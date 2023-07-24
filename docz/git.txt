@@ -432,7 +432,11 @@ PS C:\Users\krastanp> k delete po nginx-ingress-ingress-nginx-controller-6ddd876
 pod "nginx-ingress-ingress-nginx-controller-6ddd876d87-wfnp5" deleted
 
 
-
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+git reset --hard HEAD~x
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+k config use-context k8s-prod
+k port-forward svc/mongodb 27017:27017
 
 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #edit directly
@@ -475,3 +479,16 @@ apt not found
 [15:25] Krastan Petrov
 
 ama si ima curl sa she probvam get request
+
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+git stash list
+git stash save "bla bla"
+git stash pop stash@{X}
+
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+k logs nginx-ingress-ingress-nginx-controller-74475f8688-6kltl > .\Desktop\load1.log
+
+k logs nginx-ingress-ingress-nginx-controller-74475f8688-qghxm > .\Desktop\load2.log

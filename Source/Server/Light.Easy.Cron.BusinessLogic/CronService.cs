@@ -188,38 +188,39 @@
                         easy3ProvisResponse.Data.Properties.BookOtelo = Convert.ToBoolean(item.otelo);
                     }
 
-                var baseURLAM = ContainerContext.Current.Configuration.Local.Interfaces.Where(x => x.Id == InterfaceKeys.AMBase).First();
-                string amURLAdd = baseURLAM.Url + "account/add";
-                easy3ProvisResponse.Data.Id = easy3ProvisResponse.Data.Void;
-                var amResponse = this.brandApiService.Run<DealerFromProvisResponse, AccountDTO>(this.PrepareRequest(new AddAccountRequest(easy3ProvisResponse.Data, amURLAdd, token)));
-                if (amResponse.Error == null && amResponse.Data != null && amResponse.Data.Id != null)
-                {
-                    steps[DefaultsEVA.AddAccount] = (int)EStepStatus.ok;
-
-                    UserDTO newUser = this.PrepareUser(item);
-                    string amUserAddEndpoint = baseURLAM.Url + "user/Add";
-                    var respUserAdd = this.brandApiService.Run<SaveUserToAMresponse, UserDTO>(this.PrepareRequest(new SaveUserToAMrequest(newUser, amUserAddEndpoint, token)));
-
-                    if (respUserAdd.Error == null && respUserAdd.Data != null && respUserAdd.Data.Username != null)
+                    var baseURLAM = ContainerContext.Current.Configuration.Local.Interfaces.Where(x => x.Id == InterfaceKeys.AMBase).First();
+                    string amURLAdd = baseURLAM.Url + "account/add";
+                    easy3ProvisResponse.Data.Id = easy3ProvisResponse.Data.Void;
+                    var amResponse = this.brandApiService.Run<DealerFromProvisResponse, AccountDTO>(this.PrepareRequest(new AddAccountRequest(easy3ProvisResponse.Data, amURLAdd, token)));
+                    if (amResponse.Error == null && amResponse.Data != null && amResponse.Data.Id != null)
                     {
-                        steps[DefaultsEVA.AddUser] = (int)EStepStatus.ok;
+                        steps[DefaultsEVA.AddAccount] = (int)EStepStatus.ok;
+
+                        UserDTO newUser = this.PrepareUser(item);
+                        string amUserAddEndpoint = baseURLAM.Url + "user/Add";
+                        var respUserAdd = this.brandApiService.Run<SaveUserToAMresponse, UserDTO>(this.PrepareRequest(new SaveUserToAMrequest(newUser, amUserAddEndpoint, token)));
+
+                        if (respUserAdd.Error == null && respUserAdd.Data != null && respUserAdd.Data.Username != null)
+                        {
+                            steps[DefaultsEVA.AddUser] = (int)EStepStatus.ok;
+                        }
+                        else
+                        {
+                            steps[DefaultsEVA.AddUser] = (int)EStepStatus.failed;
+                        }
                     }
                     else
                     {
-                        steps[DefaultsEVA.AddUser] = (int)EStepStatus.failed;
+                        steps[DefaultsEVA.AddAccount] = (int)EStepStatus.failed;
                     }
                 }
                 else
                 {
-                    steps[DefaultsEVA.AddAccount] = (int)EStepStatus.failed;
+                    steps[DefaultsEVA.FetchEasy3Provis] = (int)EStepStatus.failed;
                 }
+                await Task.Delay(1000);
+                return;
             }
-            else
-            {
-                steps[DefaultsEVA.FetchEasy3Provis] = (int)EStepStatus.failed;
-            }
-            await Task.Delay(1000);
-            return;
         }
 
         private class LogData

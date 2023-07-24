@@ -442,12 +442,30 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 }
             }
 
-            // override them for 
+            // override them for
             contract.BookableProducts = products;
 
             if (contract.BookableProducts.Count > 0)
             {
                 this.AddPromotionsToBookable(contract.BookableProducts, promotions);
+            }
+
+#if DEBUG
+            promotions.Add(new Promotion() { Id = 21620 });
+#endif 
+
+            // 2023-07-21 sm - promotions as services bookable
+            if (promotions != null)
+            {
+                foreach (var p in promotions)
+                {
+                    var epm = this.epmPortfolio.Options.Where(x => x.Id == p.Id.ToString()).FirstOrDefault();
+
+                    if (epm != null && epm.Type.HasFlag(EServiceType.promotionAsOption))
+                    {
+                        contract.BookableOptions.Add(epm);
+                    }
+                }
             }
 
             await this.cache.SetObjectAsync(this.GetKeyCustomer(contract.Msisdn), contract, Easy.Domain.Common.Defaults.DefaultCacheLifetime);

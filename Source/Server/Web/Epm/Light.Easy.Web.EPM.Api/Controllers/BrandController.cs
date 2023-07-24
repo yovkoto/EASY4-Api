@@ -153,6 +153,7 @@
             var p = await this.brandService.Export();
 
            return Ok(Newtonsoft.Json.JsonConvert.SerializeObject(p));
+            // to do v.g. save to redis so later it can be used for startApp brand prep
 
             return Ok(p);
         }
