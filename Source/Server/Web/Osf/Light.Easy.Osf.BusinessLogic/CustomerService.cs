@@ -72,7 +72,7 @@ namespace Light.Easy.Osf.BusinessLogic
 
                 // if brand is vf only then call NBA
                 //keep for tillmann
-                 await this.LoadTariffTips(brand, res);
+                 //await this.LoadTariffTips(brand, res);
 
             }
 
