@@ -22,7 +22,6 @@
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
     using static Light.Easy.Domain.Common.Constants;
-    using System.Linq;
 
     [Route("[controller]/[action]")]
     [Authorize(Policy = Policies.Authenticated)]
@@ -210,8 +209,8 @@
                 model = new AccountQueryCriteria()
                 {
                     Paging = new Pagination() { Start = 0, PageSize = int.MaxValue },
-                    Query = new List<Easy.Domain.Shared.Models.Query>() {
-                        new Easy.Domain.Shared.Models.Query()
+                    Query = new List<Query>() {
+                        new Query()
                         {
                             Field = "TanAuthExCustomer", Operator = Easy.Domain.Common.Enums.EQueryOperator.equal, Value = Defaults.TrueInt
                         }

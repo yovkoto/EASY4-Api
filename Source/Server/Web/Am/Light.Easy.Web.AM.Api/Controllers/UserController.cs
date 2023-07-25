@@ -448,7 +448,8 @@
         [AuthorizeRoles(Roles.PortalAdministrator, Roles.ShopManager, Roles.UserManager)]
         public async Task<IActionResult> Update([FromBody] UserRequestResponse requestModel)
         {
-            return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
+            return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(
+                async () =>
             {
                 var model = MappingProfile.MapperInstance.Map<UserEditDTO>(requestModel);
                 this.logger.LogInformation($"Attempting to update user: {model.Username}");

@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Gateway.Api.Controllers
 {
+    using System;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common;
@@ -27,7 +28,6 @@
         }
 
         [HttpGet("alltypes")]
-        [AllowAnonymous]
         public async Task<GetTypesResponse> GetAllTypes()
         {
             var data = await this.cache.GetObjectAsync<GetTypesResponse>(this.key);
@@ -47,6 +47,7 @@
         }
 
         [HttpGet("brands")]
+        [AllowAnonymous]
         public async Task<GetBrandsCacheResponse> GetBrandsCache()
         {
             //most probably this needs to be done with a request to epm MS where a new endpoint for fetching this so at least the cache key will be dynamic

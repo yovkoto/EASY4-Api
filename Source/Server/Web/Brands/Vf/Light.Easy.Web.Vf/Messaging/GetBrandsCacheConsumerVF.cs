@@ -7,6 +7,7 @@
     using Light.Easy.Web.EPM.Domain;
     using MassTransit;
     using MassTransit.ConsumeConfigurators;
+    using Microsoft.Extensions.Logging;
     using System;
     using System.Collections.Generic;
     using System.Linq;
@@ -45,7 +46,7 @@
         {
             // this is probably not correct in general most probably 
             //the request from MS to saga as a type should not be the same like from saga to the coresponding MS
-            if(context.Message.Brand == null)
+            if (context.Message.Brand == null)
             {
                 return;
             }

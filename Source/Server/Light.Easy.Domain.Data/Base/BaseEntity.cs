@@ -5,6 +5,7 @@
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Interfaces;
+    using Light.Easy.Domain.Shared.Interfaces;
     using Light.Easy.Domain.Shared.Models;
     using Newtonsoft.Json;
 
@@ -173,6 +174,7 @@
 
     public class BaseEntityAddressChangedCreated<T> : BaseEntityAddress<T>, IHasAddress
     {
+        [HistoryCompare(Exclude = true)]
         public DateTime? Changed { get; set; } = DateTime.Now;
 
         public DateTime Created { get; set; }
