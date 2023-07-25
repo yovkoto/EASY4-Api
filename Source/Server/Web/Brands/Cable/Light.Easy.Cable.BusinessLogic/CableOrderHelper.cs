@@ -320,7 +320,7 @@
         /// <param name="model">Selected products in the UI</param>
         /// <param name="availability">Result from the availability check with curtrent basket. </param>
         /// <returns>true if one of the selected products in the basket has the unity flag in the businessUnitId. </returns>
-        public static bool HasUnity(Tree model, AvailabilityResponse availability) => availability.products.Where(x => model.Children.Select(x => x.Id).ToList().Contains(x.metaname))
+        public static bool HasUnity(Tree model, AvailabilityResponse availability) => availability.products.Where(x => x.selected == Constants.Properties.User && model.Children.Select(y => y.Id).ToList().Contains(x.productId))
                 .Where(x => !string.IsNullOrEmpty(x.businessUnitId) && x.businessUnitId.StartsWith(Brands.UnityMediaKey))
                 .Count() > 0;
 
