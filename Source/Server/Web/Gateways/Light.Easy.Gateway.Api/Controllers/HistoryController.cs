@@ -64,23 +64,21 @@
         [HttpGet("changes/{entity}/{id}")]
         public async Task<IActionResult> GetChangesForEntity(string entity, string id)
         {
-            return await EasyWrapper<EasyList<MongoLogEntity>>.RunAutoAsync<EasyList<MongoLogEntity>, object>(
+            return await EasyWrapper<object>.RunAutoAsync<object, object>(
                 async () =>
             {
                 EasyList<MongoLogEntity> allEntities = await this.mongoService.GetEntities(mongoConnectionString, entity, id);
                 string fullClassName = "Light.Easy.Web.Am.Domain." + entity;
 
                 Assembly accountAssembly = Assembly.Load("Light.Easy.Web.Am.Domain");
-                Type targetType = accountAssembly.GetType("Light.Easy.Web.Am.Domain."+entity);
-
-                if (targetType == null)
+                Type targetType = accountAssembly.GetType("Light.Easy.Web.Am.Domain." + entity) ??
                     throw new EasyException(ErrorCodes.Internal.EntityNotFound);
-                
+
                 Type historyHelperType = typeof(HistoryHelper<>).MakeGenericType(targetType);
                 MethodInfo compareRecordsMethod = historyHelperType.GetMethod("CompareRecords", BindingFlags.Public | BindingFlags.Static);
-                compareRecordsMethod.Invoke(null, new object[] { allEntities });
+                object changedEntities = compareRecordsMethod.Invoke(null, new object[] { allEntities });
 
-                return allEntities;
+                return changedEntities;
             }, null,
                 null);
         }
