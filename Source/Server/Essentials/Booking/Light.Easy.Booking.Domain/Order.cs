@@ -38,8 +38,6 @@
         /// </summary>
         public int? PortationNumberTypeId { get; set; }
 
-        //public bool? DifferentCustomer { get; set; }
-
         public int? MnpCustomerId { get; set; }
 
         public int? AccessOwnerId { get; set; }

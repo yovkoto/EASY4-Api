@@ -87,6 +87,8 @@
         {
             var e = entity as IDirty;
 
+            System.Diagnostics.Trace.WriteLine($"Modify: {entity.GetType().Name} / {targetState}");
+
             if (e.Dirty != Easy.Domain.Common.Enums.EDirty.undefined)
                 return;
 

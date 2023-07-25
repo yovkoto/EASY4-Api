@@ -15,6 +15,7 @@
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Extensions;
+    using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Messaging.Abstractions;
     using Light.Easy.Domain.Messaging.Services;
@@ -197,7 +198,7 @@
 
                 if (!res.Ok)
                 {
-                    throw new Exception($"{res.Error.Detail.Text};{res.Error.Status}");
+                    throw EasyException.FromApi(res.Error);
                 }
 
                 var response = JsonConvert.DeserializeObject<OrderDocumentsBase>(res.Result.Raw);
@@ -218,6 +219,20 @@
             }
 
             return result;
+        }
+
+        public async Task<ContainsErrorResponse> GetRequest(OperationContext context)
+        {
+            OrderInitiateDTO model = context.Model as OrderInitiateDTO;
+
+            ContractDTO result = new ContractDTO();
+
+            var process = await this.bookingService.Initiate(model.OrderId);
+
+            return new ContainsErrorResponse()
+            {
+                Data = this.PrepareOrder(process, context.Principal)
+            };
         }
 
         public async Task<ContractDTO> ConfirmAsync(OperationContext context)

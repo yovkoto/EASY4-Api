@@ -17,6 +17,8 @@
     using System;
     using Light.Easy.Domain.Shared.Controllers;
     using Light.Easy.Brand.Abstractions;
+    using Light.Easy.Cable.Domain.Model;
+    using Light.Easy.Domain.Common.Models;
 
     [ApiController]
     [Route("[controller]")]
@@ -60,6 +62,21 @@
                 this.logger.LogInformation($"confirm by: {context.Principal.Identity.Name}");
 
                 return await this.brandService.ConfirmAsync(context.Unwrap());
+            },
+            context,
+            null);
+        }
+
+        [HttpPost("[action]")]
+        public async Task<IActionResult> Request(OperationContextTyped<OrderInitiateDTO> context)
+        {
+            return await EasyWrapper<ContainsErrorResponse>.RunAutoAsync<ContainsErrorResponse, OperationContextTyped<OrderInitiateDTO>>(async () =>
+            {
+                context.Principal = EasyPrincipal.FromContext(HttpContext);
+
+                this.logger.LogInformation($"confirm by: {context.Principal.Identity.Name}");
+
+                return await ((CableBrandService)this.brandService).GetRequest(context.Unwrap());
             },
             context,
             null);

@@ -58,8 +58,6 @@
 
         public DateTime ActivationDate { get; set; }
 
-        public DateTime PortationDate { get; set; }
-
         public EPortingType? PortingType { get; set; }
 
         /// <summary>

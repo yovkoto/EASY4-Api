@@ -473,7 +473,7 @@
                     {
                         endOfTermMode = new EndOfTermMode()
                         {
-                            endTerm = ECablePortationType.HandInLater.ToString()
+                            endTerm = EPortingType.HandInLater.ToString()
                         }
                     }
                 };
@@ -495,15 +495,6 @@
                     }
                 };
 
-                selection.NumberPorting.PortingInformation.portingNumbers = new PortingNumbers()
-                {
-                    phoneNumbers = new PhoneNumber()
-                    {
-                        areaCode = proc.Current.DeliverySite.Tel.Prefix.CheckLeadingZero(),
-                        extensions = new List<string>()
-                    }
-                };
-
                 if (proc.Current.PortingNumberType == EPortingNumberType.later)
                 {
                     selection.NumberPorting.HandDataInLater = new HandDataInLater()
@@ -516,13 +507,22 @@
                         carrierIdentification = new CarrierIdentification() { },
                         endOfTermMode = new EndOfTermMode()
                         {
-                            endTerm = ((ECablePortationType)order.PortingType).ToString(),
-                            endDate = ((int)order.PortingType) == ((int)EPortingType.EndDate) ? order.PortationDate.ToString(Defaults.DefaultDateFormatIso) : null
+                            endTerm = ((EPortingType)order.PortingType).ToString(),
+                            endDate = ((int)order.PortingType) == ((int)EPortingType.EndDate) ? cfg.PortingDate.Value.ToString(Defaults.DefaultDateFormatIso) : null
                         }
                     };
                 }
                 else
                 {
+                    selection.NumberPorting.PortingInformation.portingNumbers = new PortingNumbers()
+                    {
+                        phoneNumbers = new PhoneNumber()
+                        {
+                            areaCode = proc.Current.DeliverySite.Tel.Prefix.CheckLeadingZero(),
+                            extensions = new List<string>()
+                        }
+                    };
+
                     foreach (var c in order.Config)
                     {
                         var sa = c.Msisdn.Split('-');
