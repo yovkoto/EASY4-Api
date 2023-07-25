@@ -70,7 +70,6 @@ namespace Light.Easy.Osf.BusinessLogic
 
                 await this.LoadProducts(brand, res);
 
-                // keep for tillmann
                 if (brand == BrandKeys.Vodafone)
                 {
                     await this.LoadNBA(brand, res, context.Principal.VoId);
@@ -202,25 +201,34 @@ namespace Light.Easy.Osf.BusinessLogic
         private async Task<object> LoadNBA(string brand, CustomerResultModel model, string contextDealerVoid)
         {
             string endPoint = string.Empty;
-
-            Cache.Domain.Dealer currentDealer = this.dealerCache.GetDealer(contextDealerVoid);
-
             var channel = "OSF";
+            Cache.Domain.Dealer currentDealer = null;
+            model.TariffTips = new GetNBAResponseModel();
 
-           if (ContainerContext.Current.Configuration.Mode == Easy.Domain.Common.Configuration.EMode.prod)
+            try
+            {
+                currentDealer = this.dealerCache.GetDealer(contextDealerVoid) ?? throw new Exception("dealerCache.GetDealer() issue");
+            }
+            catch (Exception e)
+            {
+                this.logger.LogError($"getNBA issue: The dealer is null. {e}");
+                return model;
+            }
+
+            if (ContainerContext.Current.Configuration.Mode == Easy.Domain.Common.Configuration.EMode.prod)
             {
                 channel = currentDealer.AccountTypeId == (int)EDealerType.Fachhanedler ? "FH_S_EASY" : "FH_O_EASY";
-           }
+            }
 
-            GetNBARequestModel modelNBA = new GetNBARequestModel()
+            var modelNBA = new GetNBARequestModel
             {
                 Accounts = new NBAAccount[]
-                    {
-                    new NBAAccount
-                    {
-                        AccountID = model.CustomerId.Substring(3),
-                        SI = "MobileBAN",
-                    },
+                {
+            new NBAAccount
+            {
+                AccountID = model.CustomerId.Substring(3),
+                SI = "MobileBAN",
+            },
                 },
                 VOID = currentDealer.Id,
                 SCClassification = settings.SCCassification,
@@ -243,19 +251,18 @@ namespace Light.Easy.Osf.BusinessLogic
 
                 if (respNBA.Ok)
                 {
-
-                    GetNBAResponseModel respModel = JsonConvert.DeserializeObject<GetNBAResponseModel>(respNBA.Data.ToString());
-                    model.TariffTips = respModel;
+                    model.TariffTips = JsonConvert.DeserializeObject<GetNBAResponseModel>(respNBA.Data.ToString());
                 }
                 else
                 {
-                    // Todo when getNBA do not found anything
-                    model.TariffTips.ErrorMessage = respNBA.Error;
+                    model.TariffTips.GetNBAResponseModelError.Error = respNBA.Error.Detail.Text;
+                    model.TariffTips.GetNBAResponseModelError.Code = respNBA.Error.Status;
                 }
                 return model;
             }
             catch (Exception e)
             {
+                this.logger.LogError($"getNBA issue: {e}");
                 throw e;
             }
         }
