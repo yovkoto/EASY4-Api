@@ -67,11 +67,11 @@
             return await EasyWrapper<object>.RunAutoAsync<object, object>(
                 async () =>
             {
-                EasyList<MongoLogEntity> allEntities = await this.mongoService.GetEntities(mongoConnectionString, entity, id);
+                EasyList<MongoLogEntity> allEntities = await this.mongoService.GetEntities(this.mongoConnectionString, entity, id);
                 string fullClassName = "Light.Easy.Web.Am.Domain." + entity;
 
-                Assembly accountAssembly = Assembly.Load("Light.Easy.Web.Am.Domain");
-                Type targetType = accountAssembly.GetType("Light.Easy.Web.Am.Domain." + entity) ??
+                Assembly currentAssembly = Assembly.Load("Light.Easy.Web.Am.Domain");
+                Type targetType = currentAssembly.GetType("Light.Easy.Web.Am.Domain." + entity) ??
                     throw new EasyException(ErrorCodes.Internal.EntityNotFound);
 
                 Type historyHelperType = typeof(HistoryHelper<>).MakeGenericType(targetType);
