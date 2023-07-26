@@ -34,7 +34,7 @@
                 parsedEntityDataList.Add(new EntityModel<T>()
                 {
                     Username = mongoLogEntity.Username,
-                    Type = mongoLogEntity.Type,
+                    TimeStamp = mongoLogEntity.Timestamp,
                     EntityData = entityData,
                 });
             }
@@ -81,31 +81,15 @@
                 }
             }
 
-            if (changedFields.Count > 0)
-            {
-                if (item2.EntityData.ContainsKey("ChangedBy"))
-                {
-                    object changedBy = item2.EntityData["ChangedBy"];
-                    changedFields["ChangedBy"] = changedBy;
-                }
-
-                object changed = item2.EntityData["Changed"];
-                changedFields["Changed"] = changed;
-            }
-
             return changedFields;
         }
     }
 
     public class EntityModel<T>
     {
-        public string Key { get; set; }
+        public DateTime TimeStamp { get; set; }
 
         public string? Username { get; set; }
-
-        public string State { get; set; }
-
-        public string? Type { get; set; }
 
         public Dictionary<string, object> EntityData { get; set; }
     }
