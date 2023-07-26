@@ -27,19 +27,16 @@
             {
                 string entityDataJson = mongoLogEntity.EntityData;
 
-                if (!string.IsNullOrEmpty(entityDataJson))
+                if (string.IsNullOrEmpty(entityDataJson))
+                    throw new Exception(ErrorCodes.Internal.EntityNotFound);
+
+                Dictionary<string, object> entityData = JsonConvert.DeserializeObject<Dictionary<string, object>>(entityDataJson);
+                parsedEntityDataList.Add(new EntityModel<T>()
                 {
-                    var entityData = JsonConvert.DeserializeObject<T>(entityDataJson);
-                    EntityModel<T> entityModel = new EntityModel<T>()
-                    {
-                        Key = mongoLogEntity.Key,
-                        Username = mongoLogEntity.Username,
-                        State = mongoLogEntity.State,
-                        Type = mongoLogEntity.Type,
-                        EntityData = entityData,
-                    };
-                    parsedEntityDataList.Add(entityModel);
-                }
+                    Username = mongoLogEntity.Username,
+                    Type = mongoLogEntity.Type,
+                    EntityData = entityData,
+                });
             }
 
             for (int i = 0; i < parsedEntityDataList.Count - 1; i++)
@@ -47,10 +44,13 @@
                 EntityModel<T> currentItem = parsedEntityDataList[i];
                 EntityModel<T> nextItem = parsedEntityDataList[i + 1];
 
-                bool areEqual = CompareItems(currentItem, nextItem);
+                Dictionary<string, object> changedFields = CompareItems(currentItem, nextItem);
 
-                if (!areEqual)
+                if (changedFields.Count > 0)
+                {
+                    nextItem.EntityData = changedFields;
                     filterEntityDataList.Add(nextItem);
+                }
             }
 
             filteredData.Data = filterEntityDataList;
@@ -58,48 +58,56 @@
             return filteredData;
         }
 
-        private static bool CompareItems(EntityModel<T> item1, EntityModel<T> item2)
+        private static Dictionary<string, object> CompareItems(EntityModel<T> item1, EntityModel<T> item2)
         {
             Type entityType = typeof(T);
             Type modelType = typeof(EntityModel<T>);
 
-            PropertyInfo[] modelProperties = modelType.GetProperties(BindingFlags.Public | BindingFlags.Instance)
-                .Where(prop => prop.Name != "EntityData")
-                .ToArray();
-
-            foreach (PropertyInfo modelProperty in modelProperties)
-            {
-                object value1 = modelProperty.GetValue(item1);
-                object value2 = modelProperty.GetValue(item2);
-
-                if (!Equals(value1, value2))
-                    return false;
-            }
+            Dictionary<string, object> changedFields = new Dictionary<string, object>();
 
             PropertyInfo[] entityProperties = entityType.GetProperties(BindingFlags.Public | BindingFlags.Instance)
                 .Where(prop => !prop.GetCustomAttributes<HistoryCompareAttribute>(true)
                 .Any(attr => attr.Exclude))
                 .ToArray();
 
-            foreach (PropertyInfo entityProperty in entityProperties)
+            for (int i = 0; i < entityProperties.Length; i++)
             {
-                object value1 = entityProperty.GetValue(item1.EntityData);
-                object value2 = entityProperty.GetValue(item2.EntityData);
+                string propertyName = entityProperties[i].Name;
 
-                if (!Equals(value1, value2))
-                    return false;
+                if (item1.EntityData.TryGetValue(propertyName, out object value1) &&
+                    item2.EntityData.TryGetValue(propertyName, out object value2))
+                {
+                    if (!Equals(value1, value2))
+                        changedFields[propertyName] = value2;
+                }
             }
 
-            return true;
+            if (changedFields.Count > 0)
+            {
+                if (item2.EntityData.ContainsKey("ChangedBy"))
+                {
+                    object changedBy = item2.EntityData["ChangedBy"];
+                    changedFields["ChangedBy"] = changedBy;
+                }
+
+                object changed = item2.EntityData["Changed"];
+                changedFields["Changed"] = changed;
+            }
+
+            return changedFields;
         }
     }
 
     public class EntityModel<T>
     {
         public string Key { get; set; }
+
         public string? Username { get; set; }
+
         public string State { get; set; }
+
         public string? Type { get; set; }
-        public T EntityData { get; set; }
+
+        public Dictionary<string, object> EntityData { get; set; }
     }
 }
