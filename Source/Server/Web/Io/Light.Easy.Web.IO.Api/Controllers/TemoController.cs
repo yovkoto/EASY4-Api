@@ -29,9 +29,11 @@
         private readonly ITemoService temoService;
         private readonly IBus bus;
 
-        public TemoController(ILogger<TemoController> logger,
+        public TemoController(
+            ILogger<TemoController> logger,
             ITemoService temoService,
-            IBus bus) : base()
+            IBus bus)
+            : base()
         {
             this.logger = logger;
             this.temoService = temoService;
@@ -44,11 +46,11 @@
         {
             var content = this.GetFileContent(file);
 
-            await temoService.ImportUctDialer(content);
+            await this.temoService.ImportUctDialer(content);
 
             await this.Upload(content, file.FileName);
 
-            return Ok();
+            return this.Ok();
         }
 
         public async Task<string> Upload(string data, string name)
@@ -61,7 +63,8 @@
                 BlobName = name,
                 ContentType = HttpContentType.ApplicationCsv,
                 Data = System.Text.Encoding.ASCII.GetBytes(data),
-                Tags = new Dictionary<string, string>() {
+                Tags = new Dictionary<string, string>()
+                {
                         { Light.Easy.Core.Storage.Azure.Domain.Constants.BlobTags.Name , "csv-uctdialer" },
                         { Light.Easy.Core.Storage.Azure.Domain.Constants.BlobTags.Date , DateTime.Now.ToString(Defaults.DefaultDateTimeFormatIso) }
                     }
@@ -80,7 +83,7 @@
         [Authorize(Policy = Policies.SmsSender)]
 #endif
         [AuthorizeRoles(Roles.PortalAdministrator, Roles.Temo.Dealer, Roles.E3User)]
-        public async Task<IActionResult> UctDialer(string id) => Ok(await temoService.Find(id));
+        public async Task<IActionResult> UctDialer(string id) => this.Ok(await this.temoService.Find(id));
 
         [HttpGet]
         [Route("~/[controller]/uctdialer/list")]
@@ -100,7 +103,7 @@
 
             var res = await request.GetResponse<IBlobList>();
 
-            return Ok(res.Message.Data.Select(x=>x.Name).ToList());
+            return this.Ok(res.Message.Data.Select(x => x.Name).ToList());
         }
 
         [HttpGet]
@@ -128,7 +131,7 @@
                 this.logger.LogError($"Failed to download: {id}");
             }
 
-            return NotFound();
+            return this.NotFound();
         }
     }
 }

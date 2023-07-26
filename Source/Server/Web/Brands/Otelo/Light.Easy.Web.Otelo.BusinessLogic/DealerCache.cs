@@ -103,12 +103,12 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
             if (prodRemotePUC.Ok)
             {
-                this.AddTariffsToBookable(EMarket.PUC, tariffs, prodRemotePUC.Data.Tariffs); // this.tariffs.AddRange(prodRemotePUC.data.tariffs.Select(x => MappingProfile.MapperInstance.Map<ProductDTO>(x)));
+                this.AddTariffsToBookable(EMarket.PUC, this.tariffs, prodRemotePUC.Data.Tariffs); // this.tariffs.AddRange(prodRemotePUC.data.tariffs.Select(x => MappingProfile.MapperInstance.Map<ProductDTO>(x)));
             }
 
             if (prodRemotePUA.Ok)
             {
-                this.AddTariffsToBookable(EMarket.PUA, tariffs, prodRemotePUA.Data.Tariffs); //this.tariffs.AddRange(prodRemotePUA.data.tariffs.Select(x => MappingProfile.MapperInstance.Map<ProductDTO>(x)));
+                this.AddTariffsToBookable(EMarket.PUA, this.tariffs, prodRemotePUA.Data.Tariffs); // this.tariffs.AddRange(prodRemotePUA.data.tariffs.Select(x => MappingProfile.MapperInstance.Map<ProductDTO>(x)));
             }
 
             if (promPUC.Ok)
@@ -119,7 +119,8 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             this.cache.SetObjectAsync(this, Easy.Domain.Common.Defaults.DefaultCacheLifetime).GetAwaiter().GetResult();
         }
 
-        void AddTariffsToBookable(EMarket market,
+        void AddTariffsToBookable(
+            EMarket market,
             List<ProductDTO> target,
             IEnumerable<BookableTariff> tariffs)
         {
@@ -155,7 +156,8 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             return brand;
         }
 
-        void PrepareNewCustomerProducts(BrandDTO brand,
+        void PrepareNewCustomerProducts(
+            BrandDTO brand,
             List<ProductDTO> tariffs)
         {
             foreach (var t in tariffs)
@@ -199,7 +201,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                             Hardware = new List<HardwareDTO>()
                         };
 
-                        // is suitable for portation 
+                        // is suitable for portation
                         if (t.Mnp)
                         {
                             prod.ActivationType |= EActivationType.portDefault;
@@ -230,7 +232,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                                 Hardware = new List<HardwareDTO>() { h }
                             };
 
-                            // is suitable for portation 
+                            // is suitable for portation
                             if (t.Mnp)
                             {
                                 prod.ActivationType |= EActivationType.portDefault;
@@ -243,7 +245,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                             prod.Hardware.Add(h);
                         }
 
-                        // not given for booking of any kind in epm so 
+                        // not given for booking of any kind in epm so
                         if (epm.BusinessCases == EBusinessCase.undefined)
                         {
                             prod.Bookable = false;
@@ -272,7 +274,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
             ContractConfiguration config = new ContractConfiguration()
             {
-                //compatibility so set VVLTarif to current Tariff
+                // compatibility so set VVLTarif to current Tariff
                 TargetVvlTariff = contract.BookedProduct.Id
             };
 
@@ -357,7 +359,6 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 config.TariffsVVL.ForEach(x => x.BusinessCase = EBusinessCase.vvl);
                 config.TariffsTW.ForEach(x => x.BusinessCase = EBusinessCase.tw);
 
-
                 /*
                 config.TariffsVVL = bookable
                     .Where(x => x.RequiresContractRenewal && x.IsCurrent)
@@ -401,7 +402,8 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             await this.cache.GetAndRemoveObjectAsync<ContractDTO>(this.GetKeyCustomer(msisdn));
         }
 
-        public async Task<ContractDTO> GetPortfolioForCustomer(ContractDTO contract,
+        public async Task<ContractDTO> GetPortfolioForCustomer(
+            ContractDTO contract,
             List<Promotion> promotions)
         {
             ContractDTO c = await this.cache.GetObjectAsync<ContractDTO>(this.GetKeyCustomer(contract.Msisdn));
@@ -429,8 +431,10 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                             BusinessCases = t.BusinessCase,
                             CreditDebitType = ECreditDebitType.postpaid,
                             ActivationType = EActivationType.updateContract,
-                            Hardware = new List<HardwareDTO>() {
-                                new HardwareDTO() {
+                            Hardware = new List<HardwareDTO>()
+                            {
+                                new HardwareDTO()
+                                {
                                     Id = h.HardwareClass
                                 }
                             },
@@ -438,7 +442,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                         };
 
                         products.Add(p);
-                    };
+                    }
                 }
             }
 
@@ -452,7 +456,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
 #if DEBUG
             promotions.Add(new Promotion() { Id = 21620 });
-#endif 
+#endif
 
             // 2023-07-21 sm - promotions as services bookable
             if (promotions != null)
@@ -495,6 +499,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 }
                 */
                 System.Diagnostics.Trace.WriteLine("promo" + p.Id);
+
                 // if null then for all
                 var criteriaTariffs = p.CriteriaTariffIdentifiers ?? bookableProducts.Select(x => x.Id).ToList();
 
@@ -508,13 +513,13 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                     {
                         string hardwareId = h;
 
-                        //todo: remove later --- tempfix
+                        // todo: remove later --- tempfix
                         if (hardwareId.StartsWith("*"))
                         {
                             hardwareId = "HW-I-V-" + h.Replace("*", "") + "-1";
                         }
 
-                        //find the product+hw from the bookable list
+                        // find the product+hw from the bookable list
                         var pbra = bookableProducts.Where(x => x.Id == c
                             && x.Hardware != null
                             && x.Hardware.Count > 0
@@ -543,6 +548,9 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             this.key = key;
         }
 
-        public string Key { get { return key; } }
+        public string Key
+        {
+            get { return this.key; }
+        }
     }
 }

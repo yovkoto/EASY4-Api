@@ -20,7 +20,7 @@
         {
             Easy.Domain.Shared.Models.PaymentDTO p = new Easy.Domain.Shared.Models.PaymentDTO();
 
-            //todo: tbd
+            // todo: tbd
             p.billType = Easy.Domain.Common.Enums.EBillMediumType.PAPER;
 
             if (this.BankAccount != null)

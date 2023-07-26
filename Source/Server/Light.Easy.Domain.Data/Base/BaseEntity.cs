@@ -1,10 +1,10 @@
 ﻿namespace Light.Easy.Domain.Data.Base
 {
+    using System;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Shared.Interfaces;
     using Light.Easy.Domain.Shared.Models;
     using Newtonsoft.Json;
-    using System;
 
     public class EntityShemas
     {
@@ -14,7 +14,8 @@
     public class BaseEntity<T> : IEntity
     {
         [JsonProperty("id")]
-        //[Column(Order = 0)]
+
+        // [Column(Order = 0)]
         public T Id { get; set; }
 
         public string GetKey() => this.Id == null ? null : this.Id.ToString();
@@ -30,7 +31,6 @@
         [HistoryCompare(Exclude = true)]
         public DateTime? Changed { get; set; } = DateTime.Now;
     }
-
 
     public class BaseEntityName<T> : BaseEntity<T>
     {

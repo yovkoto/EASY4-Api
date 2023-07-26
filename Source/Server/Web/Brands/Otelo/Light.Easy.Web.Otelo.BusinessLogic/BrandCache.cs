@@ -1,18 +1,18 @@
-﻿using System;
-using System.Threading.Tasks;
-using Light.Easy.Brand.Abstractions;
-using Light.Easy.Cache.Redis;
-using Light.Easy.Domain.Abstractions;
-using Light.Easy.Domain.Common.Context;
-using Light.Easy.Domain.Data.DTO;
-using Light.Easy.Domain.Security;
-using Light.Easy.Web.Otelo.Domain.Model;
-using Light.Easy.Web.Otelo.Domain.Model.Consent;
-using Light.Easy.Web.Otelo.Domain.Request;
-using Light.Easy.Web.Otelo.Domain.Response;
-
-namespace Light.Easy.Web.Otelo.BusinessLogic
+﻿namespace Light.Easy.Web.Otelo.BusinessLogic
 {
+    using System;
+    using System.Threading.Tasks;
+    using Light.Easy.Brand.Abstractions;
+    using Light.Easy.Cache.Redis;
+    using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Common.Context;
+    using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Domain.Security;
+    using Light.Easy.Web.Otelo.Domain.Model;
+    using Light.Easy.Web.Otelo.Domain.Model.Consent;
+    using Light.Easy.Web.Otelo.Domain.Request;
+    using Light.Easy.Web.Otelo.Domain.Response;
+
     public class BrandCache : ICacheable
     {
         OteloBrandCacheDTO _data { get; set; }
@@ -20,7 +20,8 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
         private readonly IBrandApiService brandApiService;
         private readonly ICache cache;
 
-        public BrandCache(IBrandApiService brandApiService,
+        public BrandCache(
+            IBrandApiService brandApiService,
             ICache cache)
         {
             this.brandApiService = brandApiService;
@@ -30,7 +31,10 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             this.Init().GetAwaiter().GetResult();
         }
 
-        public string Key { get { return $"{ContainerContext.Current.Configuration.AppKey}:".GlobalClean(); } }
+        public string Key
+        {
+            get { return $"{ContainerContext.Current.Configuration.AppKey}:".GlobalClean(); }
+        }
 
         public OteloBrandCacheDTO Data
         {

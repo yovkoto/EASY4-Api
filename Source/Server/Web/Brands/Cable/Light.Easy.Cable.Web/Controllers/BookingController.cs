@@ -31,31 +31,33 @@
         [HttpPost("[action]")]
         public async Task<IActionResult> Initiate([FromBody] OperationContextTyped<ProcessDTO> context)
         {
-            return await EasyWrapper<OrderDTO>.RunAutoAsync<OrderDTO, OperationContextTyped<ProcessDTO>>(async () =>
+            return await EasyWrapper<OrderDTO>.RunAutoAsync<OrderDTO, OperationContextTyped<ProcessDTO>>(
+                async () =>
             {
-                context.Principal = EasyPrincipal.FromContext(HttpContext);
+                context.Principal = EasyPrincipal.FromContext(this.HttpContext);
 
                 this.logger.LogInformation($"booking by: {context.Principal.Identity.Name}");
 
                 return await this.brandService.InitiateAsync(context.Unwrap());
             },
-            context,
-            null);
+                context,
+                null);
         }
 
         [HttpPost("[action]")]
         public async Task<IActionResult> Confirm(OperationContextTyped<ProcessDTO> context)
         {
-            return await EasyWrapper<ContractDTO>.RunAutoAsync<ContractDTO, OperationContextTyped<ProcessDTO>>(async () =>
+            return await EasyWrapper<ContractDTO>.RunAutoAsync<ContractDTO, OperationContextTyped<ProcessDTO>>(
+                async () =>
             {
-                context.Principal = EasyPrincipal.FromContext(HttpContext);
+                context.Principal = EasyPrincipal.FromContext(this.HttpContext);
 
                 this.logger.LogInformation($"confirm by: {context.Principal.Identity.Name}");
 
                 return await this.brandService.ConfirmAsync(context.Unwrap());
             },
-            context,
-            null);
+                context,
+                null);
         }
     }
 }

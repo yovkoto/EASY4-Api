@@ -6,7 +6,8 @@
 
     public class DocumentRequest : OteloBaseRequest
     {
-        public DocumentRequest(OperationContext context) : base(context)
+        public DocumentRequest(OperationContext context)
+            : base(context)
         {
             var data = this.Operation.Model as Document;
             this.AuthRequired = true;
@@ -32,7 +33,7 @@
             else if (data.orderType == EOrderType.serviceCancel)
                 this.Url = $"/customers/{data.login.Username}/booked-products/tariffoption/cancel/{data.processId}/documents?channel={OteloBaseRequest.Channel}";
 
-            //this.model = data;
+            // this.model = data;
             this.Method = System.Net.Http.HttpMethod.Get;
         }
     }

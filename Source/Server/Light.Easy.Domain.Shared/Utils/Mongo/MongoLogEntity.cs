@@ -8,7 +8,6 @@
 
     public class MongoLogEntity : IContainsError
     {
-
         [BsonId, BsonElement("_id"), BsonRepresentation(BsonType.ObjectId)]
         public String Id { get; set; }
 

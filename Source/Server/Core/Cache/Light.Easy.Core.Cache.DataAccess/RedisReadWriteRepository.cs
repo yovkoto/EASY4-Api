@@ -48,6 +48,7 @@
                     await cache.HashSetAsync(this.HashSetKey, this.GetEntityCacheKey(obj), obj);
                 }
             }
+
             return obj;
         }
 

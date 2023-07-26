@@ -51,7 +51,6 @@
             portirungButton.Click();
         }
 
-
         [Test, Order(4)]
         public void Msisdn_Fill()
         {
@@ -60,12 +59,12 @@
             txtMsisdn.SendKeys(this.Options.ActivationTestOptions.Msisdn);
         }
 
-        //[Test, Order(5)]
-        //public void SelectSubTarif_Click()
-        //{
+        // [Test, Order(5)]
+        // public void SelectSubTarif_Click()
+        // {
         //    IWebElement btnTarifSmartS = null;
 
-        //    var elements = this.WebDriver.FindElements(By.CssSelector(".thumb.thumb-tariff span.text"));
+        // var elements = this.WebDriver.FindElements(By.CssSelector(".thumb.thumb-tariff span.text"));
         //    foreach (var item in elements)
         //    {
         //        if (item.Text == this.Options.ActivationTestOptions.SubTarif)
@@ -78,8 +77,7 @@
         //    Thread.Sleep(500);
         //    Assert.NotNull(btnTarifSmartS);
         //    btnTarifSmartS.Click();
-        //}
-
+        // }
         [Test, Order(6)]
         public void SelectHardware_Click()
         {

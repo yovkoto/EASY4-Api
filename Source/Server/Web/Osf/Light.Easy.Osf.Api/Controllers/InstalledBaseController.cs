@@ -7,7 +7,7 @@
     using Light.Easy.Osf.Domain.InstalledBaseModels;
     using Microsoft.AspNetCore.Mvc;
 
-    [Route("")] //start routing from actions name not from controller name
+    [Route("")] // start routing from actions name not from controller name
     public class InstalledBaseController : ApiController
     {
         private const string Search = nameof(Search);
@@ -33,9 +33,10 @@
             var res = await this.service.GetCustomersInstalledBase(model, PathSeparator + GetInstalledBase.ToLower());
             if (res.Error != null)
             {
-                return StatusCode(res.Error.Status, res.Error.Detail.Text);
+                return this.StatusCode(res.Error.Status, res.Error.Detail.Text);
             }
-            return Ok(res.Data);
+
+            return this.Ok(res.Data);
         }
 
         [HttpGet(GetSearchInstalledBase)] // /search/installedbase
@@ -45,9 +46,10 @@
             var res = await this.service.GetCustomerInstalledBaseSearch(model, PathSeparator + GetSearchInstalledBase.ToLower());
             if (res.Error != null)
             {
-                return StatusCode(res.Error.Status, res.Error.Detail.Text);
+                return this.StatusCode(res.Error.Status, res.Error.Detail.Text);
             }
-            return Ok(res.Data);
+
+            return this.Ok(res.Data);
         }
 
         [HttpGet(GetSearchLegacyMobileInstalledBase)] // legacy/mobile/search/installedbase
@@ -57,9 +59,10 @@
             var res = await this.service.GetCustomerInstalledBaseSearch(model, PathSeparator + GetSearchLegacyMobileInstalledBase.ToLower());
             if (res.Error != null)
             {
-                return StatusCode(res.Error.Status, res.Error.Detail.Text);
+                return this.StatusCode(res.Error.Status, res.Error.Detail.Text);
             }
-            return Ok(res.Data);
+
+            return this.Ok(res.Data);
         }
     }
 }

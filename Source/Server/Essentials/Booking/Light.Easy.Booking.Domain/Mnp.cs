@@ -5,9 +5,8 @@
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.Base;
 
-    public class Mnp : BaseEntity<Guid> //BaseEntityCreatedChanged<Guid>
+    public class Mnp : BaseEntity<Guid> // BaseEntityCreatedChanged<Guid>
     {
-
         public Guid OrderId { get; set; }
 
         public int TypeId { get; set; }
@@ -29,6 +28,9 @@
         public virtual Order Order { get; set; }
 
         [JsonIgnore]
-        public EPortationType Type { get { return (EPortationType)this.TypeId; } set { this.TypeId = (int)value; } }
+        public EPortationType Type
+        {
+            get { return (EPortationType)this.TypeId; } set { this.TypeId = (int)value; }
+        }
     }
 }

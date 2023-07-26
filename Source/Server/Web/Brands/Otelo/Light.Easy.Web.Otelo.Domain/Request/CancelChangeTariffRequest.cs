@@ -6,7 +6,8 @@
 
     public class CancelChangeTariffRequest : OteloBaseRequest
     {
-        public CancelChangeTariffRequest(OperationContext context, HttpMethod method, string url = null) : base(context)
+        public CancelChangeTariffRequest(OperationContext context, HttpMethod method, string url = null)
+            : base(context)
         {
             var m = context.Model as CancelChangeTariff;
             this.Method = method;
@@ -15,6 +16,7 @@
             {
                 this.AuthRequired = true;
             }
+
             this.Url = $"/customer/{m.Msisdn}/cancel-change-tariff/{m.Void}";
         }
     }

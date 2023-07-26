@@ -6,6 +6,7 @@
     public class LinqFilterResponse : ContainsErrorBase
     {
         public IList<ILinqFilterResponseModel> Data { get; set; }
+
         public Pagination Paging { get; set; }
     }
 }

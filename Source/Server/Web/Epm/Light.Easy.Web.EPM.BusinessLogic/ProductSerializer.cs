@@ -1,53 +1,52 @@
 ﻿namespace Light.Easy.Web.EPM.BusinessLogic
 {
-
-    //public class ProductSerializerConverter : JsonConverter
-    //{
+    // public class ProductSerializerConverter : JsonConverter
+    // {
     //    private readonly Type[] _types;
 
-    //    public ProductSerializerConverter(params Type[] types)
+    // public ProductSerializerConverter(params Type[] types)
     //    {
     //        _types = types;
     //    }
 
-    //    public override bool CanConvert(Type objectType)
+    // public override bool CanConvert(Type objectType)
     //    {
     //        return _types.Any(t => t == objectType);
     //    }
 
-    //    public override object ReadJson(JsonReader reader, Type objectType, object existingValue, JsonSerializer serializer)
+    // public override object ReadJson(JsonReader reader, Type objectType, object existingValue, JsonSerializer serializer)
     //    {
     //        throw new Exception("not supported");
     //    }
 
-    //    public override void WriteJson(JsonWriter writer, object value, JsonSerializer serializer)
+    // public override void WriteJson(JsonWriter writer, object value, JsonSerializer serializer)
     //    {
     //        if (!(value is IWithDynamicProperties))
     //            return;
 
-    //        var props = value.GetType().GetProperties().Where(
+    // var props = value.GetType().GetProperties().Where(
     //            prop => Attribute.IsDefined(prop, typeof(PropertyTreeAttribute)));
 
-    //        foreach (var p in props)
+    // foreach (var p in props)
     //        {
     //            var attr = AttributeHelper.GetAttribute<ProductEPM, PropertyTreeAttribute>();
     //            p.SetValue(value, this.Auto(value as ProductEPM, attr.Path));
     //        }
     //    }
 
-    //    public dynamic Auto(ProductEPM item, 
+    // public dynamic Auto(ProductEPM item,
     //        string path)
     //    {
     //        var ui = item.PropertyTypes.Where(x => x.Name.ToLower() == path.ToLower()).First();
 
-    //        var d = new ExpandoObject() as IDictionary<string, object>;
+    // var d = new ExpandoObject() as IDictionary<string, object>;
 
-    //        this.Apply(ref d, ui, item.PropertyTypes, item.PropertyValues);
+    // this.Apply(ref d, ui, item.PropertyTypes, item.PropertyValues);
 
-    //        return d;
+    // return d;
     //    }
 
-    //    private void Apply(
+    // private void Apply(
     //        ref IDictionary<string, object> target,
     //        PropertyType current,
     //        List<PropertyType> maps,
@@ -61,14 +60,14 @@
     //            {
     //                var next = new ExpandoObject() as IDictionary<string, object>;
 
-    //                var cc = maps.Where(x => x.ParentId == c.Id).ToList();
+    // var cc = maps.Where(x => x.ParentId == c.Id).ToList();
 
-    //                if (cc.Count == 0) // no chidren anymore so add as dummy
+    // if (cc.Count == 0) // no chidren anymore so add as dummy
     //                    next.Add(c.Name, null);
 
-    //                this.Apply(ref next, c, maps, values);
+    // this.Apply(ref next, c, maps, values);
 
-    //                if (cc.Count > 0) // has children so add it as object
+    // if (cc.Count > 0) // has children so add it as object
     //                    target.Add(c.Name, next);
     //                else // take it from the current object
     //                    target.Add(next.First().Key, next.First().Value);
@@ -82,5 +81,5 @@
     //                target.Add(current.Name, value == null ? null : value.Value);
     //        }
     //    }
-    //}
+    // }
 }

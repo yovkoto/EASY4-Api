@@ -7,6 +7,7 @@
     {
         PortfolioRoot IApiResponse<PortfolioRoot>.Data { get; set; }
     }
+
     public class PortfolioApiResponse : CableBaseResponse, IApiResponse<ApiPortfolio>
     {
         ApiPortfolio IApiResponse<ApiPortfolio>.Data { get; set; }

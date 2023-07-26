@@ -7,7 +7,10 @@
 
     public class Order : BaseEntityCreatedChanged<Guid>
     {
-        public Order() : base() { }
+        public Order()
+            : base()
+        {
+        }
 
         public DateTime? ActivationDate { get; set; }
 
@@ -35,8 +38,7 @@
 
         public virtual ICollection<Step> Steps { get; set; }
 
-        //public virtual ICollection<OrderConfig> Configs { get; set; }
-
+        // public virtual ICollection<OrderConfig> Configs { get; set; }
         public virtual ICollection<OrderArticle> Articles { get; set; }
 
         public virtual ICollection<Document> Documents { get; set; }

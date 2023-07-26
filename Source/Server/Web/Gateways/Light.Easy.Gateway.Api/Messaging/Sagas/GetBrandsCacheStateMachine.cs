@@ -1,21 +1,23 @@
 ﻿namespace Light.Easy.Gateway.Api.Messaging.Sagas
 {
+    using System;
     using Automatonymous;
     using Light.Easy.Gateway.Domain.Support.Messages;
     using MassTransit;
     using MassTransit.Saga;
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Threading.Tasks;
 
     public class GetBrandsCacheState : SagaStateMachineInstance, ISagaVersion
     {
         public Guid CorrelationId { get; set; }
+
         public int Version { get; set; }
+
         public int CurrentState { get; set; }
+
         public Guid? RequestId { get; set; }
+
         public Uri ResponseBrandCache { get; set; }
+
         public Domain.Support.Messages.GetBrandsCacheResponse GetBrandsCacheResponse { get; set; }
     }
 
@@ -23,16 +25,16 @@
     {
         public GetBrandsCacheStateMachine()
         {
-            InstanceState(x => x.CurrentState, PendingResponses, ResponsesRecieved);
-            Event(() => GetBrandsCacheRequest, x => x.CorrelateById(c => c.Message.CorrelationId).SelectId(c => NewId.NextGuid()));
-            Event(() => GetBrandsCacheResponse);
+            this.InstanceState(x => x.CurrentState, this.PendingResponses, this.ResponsesRecieved);
+            this.Event(() => this.GetBrandsCacheRequest, x => x.CorrelateById(c => c.Message.CorrelationId).SelectId(c => NewId.NextGuid()));
+            this.Event(() => this.GetBrandsCacheResponse);
 
-            Initially(
-            When(GetBrandsCacheRequest).Then(x =>
+            this.Initially(
+            this.When(this.GetBrandsCacheRequest).Then(x =>
             {
                 x.Instance.GetBrandsCacheResponse = new Domain.Support.Messages.GetBrandsCacheResponse();
                 var test = x.Data;
-                
+
             })
             .Then(x =>
             {
@@ -88,22 +90,26 @@
                 }
 
             })
-            .TransitionTo(PendingResponses));
+            .TransitionTo(this.PendingResponses));
 
-            During(PendingResponses,
-                When(GetBrandsCacheResponse)
+            this.During(
+                this.PendingResponses,
+                this.When(this.GetBrandsCacheResponse)
                 .Then(x =>
                 {
-                  var test = x.Data.ResponseBrandsCacheFromService;
-                    // here we will receive each brand add the filtered one to the response object(substitude)
-                }) 
-               .If(x => (
-               //place here a rule such as if all brands.filtered =true
-               true
-               ), v => v.TransitionTo(ResponsesRecieved)));
+                    var test = x.Data.ResponseBrandsCacheFromService;
 
-            During(ResponsesRecieved,
-                When(ResponsesRecieved.Enter).Then(async x =>
+                    // here we will receive each brand add the filtered one to the response object(substitude)
+                })
+               .If(
+                   x =>
+
+               // place here a rule such as if all brands.filtered =true
+               true, v => v.TransitionTo(this.ResponsesRecieved)));
+
+            this.During(
+                this.ResponsesRecieved,
+                this.When(this.ResponsesRecieved.Enter).Then(async x =>
                 {
                     // check this endpoint carefully
                     var endpoint = await x.GetSendEndpoint(x.Instance.ResponseBrandCache);
@@ -113,11 +119,15 @@
                 })
                 .Finalize());
 
-            SetCompletedWhenFinalized();
+            this.SetCompletedWhenFinalized();
         }
+
         public State PendingResponses { get; private set; }
+
         public State ResponsesRecieved { get; private set; }
+
         public Event<GetBrandsCacheRequest> GetBrandsCacheRequest { get; private set; }
+
         public Event<Domain.Support.Messages.IGetBrandsCacheResponse> GetBrandsCacheResponse { get; private set; }
     }
 }

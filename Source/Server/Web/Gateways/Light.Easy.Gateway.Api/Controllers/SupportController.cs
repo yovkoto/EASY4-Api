@@ -16,6 +16,7 @@
         private readonly IBus bus;
         private readonly ICache cache;
         public string key = ContainerContext.Current.Configuration.AppKey + ":" + "supportTypes";
+
         public SupportController(IBus bus, ICache cache)
         {
             this.bus = bus;
@@ -29,7 +30,7 @@
             if (data == null)
             {
                 var client = this.bus.CreateRequestClient<GetTypesRequest>();
-                using var req = client.Create(new GetTypesRequest{ });
+                using var req = client.Create(new GetTypesRequest { });
 
                 var response = await req.GetResponse<GetTypesResponse>();
                 await this.cache.SetObjectAsync(this.key, response.Message);
@@ -44,8 +45,8 @@
         [HttpGet("brands")]
         public async Task<GetBrandsCacheResponse> GetBrandsCache()
         {
-            //read api_brands.json from Redis first
-            //use it in the request
+            // read api_brands.json from Redis first
+            // use it in the request
             var client = this.bus.CreateRequestClient<GetBrandsCacheRequest>();
             using var req = client.Create(new GetBrandsCacheRequest
             {

@@ -1,9 +1,9 @@
 ﻿namespace Light.Easy.Domain.Data.DTO
 {
+    using System;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Models.DTO.Booking;
-    using System;
 
     public class MnpDTO : Mnp
     {

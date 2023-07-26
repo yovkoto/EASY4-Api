@@ -20,36 +20,37 @@
 
         public ScheduleBrandRequestStateMachine()
         {
-            InstanceState(x => x.CurrentState, this.Scheduling);
+            this.InstanceState(x => x.CurrentState, this.Scheduling);
 
-            Event(() => this.StartScheduling, x => x.CorrelateById(m => m.Message.ScheduleId));
+            this.Event(() => this.StartScheduling, x => x.CorrelateById(m => m.Message.ScheduleId));
 
-            Event(() => this.EndScheduling, x => x.CorrelateById(m => m.Message.ScheduleId));
+            this.Event(() => this.EndScheduling, x => x.CorrelateById(m => m.Message.ScheduleId));
 
-            Event(() => this.RequestExpired, x => x.CorrelateById(m => m.Message.ScheduleId));
+            this.Event(() => this.RequestExpired, x => x.CorrelateById(m => m.Message.ScheduleId));
 
-            Schedule(() => this.BrandRequestExpired, x => x.ExpirationTokenId, x => x.Delay = TimeSpan.FromSeconds(5));
+            this.Schedule(() => this.BrandRequestExpired, x => x.ExpirationTokenId, x => x.Delay = TimeSpan.FromSeconds(5));
 
-            Initially(
-                When(this.StartScheduling)
+            this.Initially(
+                this.When(this.StartScheduling)
                     .Then(x =>
                     {
                         x.Instance.CorrelationId = x.Data.ScheduleId;
                         x.Instance.RequestId = x.Data.RequestId;
                         x.Instance.RequestListenerId = x.Data.RequestListenerId;
                     })
-                    .Schedule(this.BrandRequestExpired,
-                            context => context.Init<IRequestExpired>(new
-                            {
-                                ScheduleId = context.Instance.CorrelationId,
-                                context.Data.RequestId,
-                                context.Data.RequestListenerId
-                            }))
-                    .TransitionTo(this.Scheduling)
-                );
+                    .Schedule(
+                        this.BrandRequestExpired,
+                        context => context.Init<IRequestExpired>(new
+                        {
+                            ScheduleId = context.Instance.CorrelationId,
+                            context.Data.RequestId,
+                            context.Data.RequestListenerId
+                        }))
+                    .TransitionTo(this.Scheduling));
 
-            During(this.Scheduling,
-                When(this.RequestExpired)
+            this.During(
+                this.Scheduling,
+                this.When(this.RequestExpired)
                     .PublishAsync(x => x.Init<IExipireRequestInListener>(new
                     {
                         ScheduleId = x.Instance.CorrelationId,
@@ -58,10 +59,10 @@
                     }))
                     .Finalize(),
 
-                When(this.EndScheduling)
+                this.When(this.EndScheduling)
                     .Finalize());
 
-            SetCompletedWhenFinalized();
+            this.SetCompletedWhenFinalized();
         }
     }
 }

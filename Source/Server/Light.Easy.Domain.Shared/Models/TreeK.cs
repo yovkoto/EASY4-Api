@@ -16,20 +16,24 @@
         public Tree HasItem(string id, List<Tree> items = null)
         {
             if (items == null)
+            {
                 items = new List<Tree>() { this };
+            }
 
             foreach (var i in items)
             {
                 if (i.Id == id)
+                {
                     return i;
+                }
 
                 if (i.Children != null && i.Children.Count > 0)
                 {
-                    var ii = HasItem(id, i.Children);
+                    var ii = this.HasItem(id, i.Children);
 
                     if (ii != null)
                     {
-                        return HasItem(id, ii.Children);
+                        return this.HasItem(id, ii.Children);
                     }
                 }
             }
@@ -40,7 +44,9 @@
         public bool HasChild(string id)
         {
             if (this.Children == null)
+            {
                 return false;
+            }
 
             return this.Children.Where(x => x.Id == id).Count() > 0;
         }
@@ -48,39 +54,51 @@
         public static Tree FindPath(Tree source, List<string> path)
         {
             if (source.Children == null)
+            {
                 return null;
+            }
 
             if (path.Count() > 1)
             {
                 var c = source.Children.Where(x => x.Id == path[0]).FirstOrDefault();
                 if (c == null)
+                {
                     return null;
+                }
                 else
+                {
                     return FindPath(c, path.Skip(1).ToList());
+                }
             }
             else
             {
                 var c = source.Children.Where(x => x.Id == path[0]).FirstOrDefault();
                 if (c == null)
+                {
                     return null;
+                }
                 else
+                {
                     return c;
+                }
             }
         }
 
-        public static void GetAllPaths(List<string> paths,
+        public static void GetAllPaths(
+            List<string> paths,
             string path,
             List<Tree> current,
             int level)
         {
-
             foreach (var ti in current)
             {
                 string curPath = path == null ? "" + ti.Id : path + "/" + ti.Id;
 
-                //sole bether - implemented for cable 
+                // sole bether - implemented for cable
                 if (level < 1)
+                {
                     curPath = ti.Id;
+                }
 
                 paths.Add(curPath);
 
@@ -115,7 +133,7 @@
 
         public IEnumerable<TreeK<T>> AddChildren(params T[] values)
         {
-            return values.Select(AddChild).ToArray();
+            return values.Select(this.AddChild).ToArray();
         }
 
         public bool RemoveChild(TreeK<T> node)

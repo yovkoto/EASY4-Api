@@ -26,11 +26,11 @@
         public EposOutputMessageConsumerDefinition()
         {
             // override the default endpoint name, for whatever reason
-            EndpointName = $"epos-request-{Environment.MachineName}";
+            this.EndpointName = $"epos-request-{Environment.MachineName}";
 
             // limit the number of messages consumed concurrently
             // this applies to the consumer only, not the endpoint; needs to be > 0
-            ConcurrentMessageLimit = ThreadsCount;
+            this.ConcurrentMessageLimit = ThreadsCount;
         }
 
         protected override void ConfigureConsumer(IReceiveEndpointConfigurator endpointConfigurator, IConsumerConfigurator<EposRequestConsumer> consumerConfigurator)
@@ -56,7 +56,6 @@
             this.logger = logger;
         }
 
-
         public virtual async Task Consume(ConsumeContext<IEposRequestBasicMessage> context)
         {
             using MemoryStream stream = new MemoryStream();
@@ -68,8 +67,8 @@
 
             if (!string.IsNullOrEmpty(orderId))
             {
-                await cache.SetObjectAsync($"{orderId}_Created", context.Message.InputCreated, 60);
-                await cache.SetObjectAsync($"{orderId}_Requestor", context.Message.Requestor, 60);
+                await this.cache.SetObjectAsync($"{orderId}_Created", context.Message.InputCreated, 60);
+                await this.cache.SetObjectAsync($"{orderId}_Requestor", context.Message.Requestor, 60);
             }
 
             await context.Publish<IBlobFileUploadRequest>(new
@@ -126,7 +125,7 @@
                                 fileName = $"{now:yyyy-MM-dd-hh-mm-ss}-ResponseRequest.xml.combined.{i + j++}";
                             }
 
-                            var myDistributedLock = new RedisDistributedLock(fileName, cacheInternalDb.Database);
+                            var myDistributedLock = new RedisDistributedLock(fileName, this.cacheInternalDb.Database);
                             distributedLockHandle = await myDistributedLock.TryAcquireAsync();
                         }
                         while (distributedLockHandle == null);
@@ -148,13 +147,13 @@
                         });
 
                         //// save to blob based on if is pdf or if it has error or just its output file etc
-                        //await context.Publish<IBlobFileUploadRequest>(new
-                        //{
+                        // await context.Publish<IBlobFileUploadRequest>(new
+                        // {
                         //    ContainerName = hasError ? Core.Storage.Azure.Domain.Constants.BlobContainerNames.EposError : Core.Storage.Azure.Domain.Constants.BlobContainerNames.EposOutput,
                         //    BlobName = fileName,
                         //    ContentType = "application/xml",
                         //    Data = bytes
-                        //});
+                        // });
                     }
 
                     string respId = resp.GetResponseIdFromDocument();
@@ -174,7 +173,8 @@
 
     public class EposRequestConsumer : EposRequestConsumerBase, IConsumer<IEposRequestMessage>
     {
-        public EposRequestConsumer(IEposClientService eposClientService, ICache cache, IRedisDatabase cacheInternalDb, ILogger<EposRequestConsumer> logger) : base(eposClientService, cache, cacheInternalDb, logger)
+        public EposRequestConsumer(IEposClientService eposClientService, ICache cache, IRedisDatabase cacheInternalDb, ILogger<EposRequestConsumer> logger)
+            : base(eposClientService, cache, cacheInternalDb, logger)
         {
         }
 

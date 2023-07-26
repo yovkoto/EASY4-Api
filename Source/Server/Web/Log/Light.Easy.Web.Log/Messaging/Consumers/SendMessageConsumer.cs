@@ -19,13 +19,13 @@
 
         public async Task Consume(ConsumeContext<ISendMessageLog> context)
         {
-            var log = mapper.Map<SendMessageLogEntity>(context.Message);
+            var log = this.mapper.Map<SendMessageLogEntity>(context.Message);
             if (log.Subject == null)
             {
                 log.Subject = string.Empty;
             }
 
-            await repository.Add(log);
+            await this.repository.Add(log);
         }
     }
 }

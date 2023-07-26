@@ -135,6 +135,7 @@
                 public static class Cable
                 {
                     public static string CableValidateAddressFailed = "7x0400003-400";
+
                     ///<summary>
                     ///in the old easy3 system is -> "Ex100010";
                     /// </summary>
@@ -346,14 +347,21 @@
         public static class Containers
         {
             public static string Store => "store";
+
             public static string Booking => "booking";
+
             public static string EPM => "epm";
+
             public static string OSF => "osf";
+
             public static string Gateway => "gateway";
+
             public static string Log => "log";
+
             public static string TesterMvc => "testerMvc";
 
             public static string Cable => "cable";
+
             public static string Easy3 => "easy3";
         }
 

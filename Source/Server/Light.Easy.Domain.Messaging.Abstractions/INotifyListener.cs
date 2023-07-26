@@ -6,10 +6,11 @@
     {
         Guid ListenerId { get; }
 
-        //EasyMicroserviceOperation operation { get; set; }
+        // EasyMicroserviceOperation operation { get; set; }
     }
 
-    public enum EBusOperationState { 
+    public enum EBusOperationState
+    {
         undefined = 0,
         ok = 1,
         failed = 2,

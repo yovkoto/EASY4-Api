@@ -16,7 +16,6 @@
             object state;
             Action<CallbackRegistration> unregister;
 
-
             public CallbackRegistration(Action<object> callback, object state, Action<CallbackRegistration> unregister)
             {
                 this.callback = callback;
@@ -34,10 +33,9 @@
                 }
             }
 
-
             public void Dispose()
             {
-                var localUnregister = Interlocked.Exchange(ref unregister, null);
+                var localUnregister = Interlocked.Exchange(ref this.unregister, null);
                 if (localUnregister != null)
                 {
                     localUnregister(this);
@@ -58,7 +56,7 @@
 
         public ConfigMapFileProviderChangeToken(string rootPath, string filter, int detectChangeIntervalMs = 30_000)
         {
-            registeredCallbacks = new List<CallbackRegistration>();
+            this.registeredCallbacks = new List<CallbackRegistration>();
             this.rootPath = rootPath;
             this.filter = filter;
             this.detectChangeIntervalMs = detectChangeIntervalMs;
@@ -66,15 +64,15 @@
 
         internal void EnsureStarted()
         {
-            lock (timerLock)
+            lock (this.timerLock)
             {
-                if (timer == null)
+                if (this.timer == null)
                 {
-                    var fullPath = Path.Combine(rootPath, filter);
+                    var fullPath = Path.Combine(this.rootPath, this.filter);
                     if (File.Exists(fullPath))
                     {
-                        this.timer = new Timer(CheckForChanges);
-                        this.timer.Change(0, detectChangeIntervalMs);
+                        this.timer = new Timer(this.CheckForChanges);
+                        this.timer.Change(0, this.detectChangeIntervalMs);
                     }
                 }
             }
@@ -82,14 +80,14 @@
 
         private void CheckForChanges(object state)
         {
-            string fullPath = Path.Combine(rootPath, filter);
+            string fullPath = Path.Combine(this.rootPath, this.filter);
 
-            string newCheckSum = GetFileChecksum(fullPath);
+            string newCheckSum = this.GetFileChecksum(fullPath);
             var newHasChangesValue = false;
             if (!string.IsNullOrEmpty(this.lastChecksum) && !string.IsNullOrEmpty(newCheckSum) && this.lastChecksum != newCheckSum)
             {
                 // changed
-                NotifyChanges();
+                this.NotifyChanges();
 
                 newHasChangesValue = true;
             }
@@ -102,7 +100,7 @@
 
         private void NotifyChanges()
         {
-            var localRegisteredCallbacks = registeredCallbacks;
+            var localRegisteredCallbacks = this.registeredCallbacks;
             if (localRegisteredCallbacks != null)
             {
                 var count = localRegisteredCallbacks.Count;
@@ -140,9 +138,11 @@
 
         public IDisposable RegisterChangeCallback(Action<object> callback, object state)
         {
-            var localRegisteredCallbacks = registeredCallbacks;
+            var localRegisteredCallbacks = this.registeredCallbacks;
             if (localRegisteredCallbacks == null)
-                throw new ObjectDisposedException(nameof(registeredCallbacks));
+            {
+                throw new ObjectDisposedException(nameof(this.registeredCallbacks));
+            }
 
             var cbRegistration = new CallbackRegistration(callback, state, (cb) => localRegisteredCallbacks.Remove(cb));
             localRegisteredCallbacks.Add(cbRegistration);
@@ -152,12 +152,12 @@
 
         public void Dispose()
         {
-            Interlocked.Exchange(ref registeredCallbacks, null);
+            Interlocked.Exchange(ref this.registeredCallbacks, null);
 
             Timer localTimer = null;
-            lock (timerLock)
+            lock (this.timerLock)
             {
-                localTimer = Interlocked.Exchange(ref timer, null);
+                localTimer = Interlocked.Exchange(ref this.timer, null);
             }
 
             if (localTimer != null)

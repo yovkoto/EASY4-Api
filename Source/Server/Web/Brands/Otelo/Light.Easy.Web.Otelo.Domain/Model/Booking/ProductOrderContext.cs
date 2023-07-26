@@ -33,13 +33,14 @@
         public EMarket Market { get; set; }
 
         [JsonProperty(PropertyName = "inception_date", NullValueHandling = NullValueHandling.Ignore)]
-       // [PostParameter(Name = "inception_date", NullValueHandling = NullValueHandlingPost.Ignore, Format = "yyyy-MM-dd")]
-        //[Automap]
+
+        // [PostParameter(Name = "inception_date", NullValueHandling = NullValueHandlingPost.Ignore, Format = "yyyy-MM-dd")]
+        // [Automap]
         public string InceptionDate { get; set; }
 
         public ProductOrderContext ShallowCopy()
         {
-            return (ProductOrderContext) this.MemberwiseClone();
+            return (ProductOrderContext)this.MemberwiseClone();
         }
     }
 }

@@ -1,12 +1,12 @@
-﻿//namespace Light.Easy.Osf.BusinessLogic.Profiles
-//{
+﻿// namespace Light.Easy.Osf.BusinessLogic.Profiles
+// {
 //    using AutoMapper;
 //    using Light.Easy.ContractSummary.Domain;
 //    using Light.Easy.Domain.Security;
 //    using Light.Easy.Models.DTO.Booking;
 //    using Newtonsoft.Json;
 
-//    public class ContractSummaryEntityProfile : Profile
+// public class ContractSummaryEntityProfile : Profile
 //    {
 //        public ContractSummaryEntityProfile()
 //        {
@@ -40,4 +40,4 @@
 //                .ForAllOtherMembers(x => x.Ignore());
 //        }
 //    }
-//}
+// }

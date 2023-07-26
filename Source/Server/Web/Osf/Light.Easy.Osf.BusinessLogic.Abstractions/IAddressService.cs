@@ -7,6 +7,7 @@
     public interface IAddressService
     {
         Task<ApiResponse> GetAddress(AddressRequestModel model, string sharedUrl);
+
         Task<ApiResponse> GetCity(AddressRequestModel model);
     }
 }

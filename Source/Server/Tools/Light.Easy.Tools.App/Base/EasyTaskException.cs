@@ -4,7 +4,8 @@
 
     public class EasyTaskException : Exception
     {
-        public EasyTaskException(string message) : base(message)
+        public EasyTaskException(string message)
+            : base(message)
         {
         }
     }

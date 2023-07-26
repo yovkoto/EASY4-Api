@@ -41,7 +41,6 @@
 
     public class ConsentDocumentTemplate : ConsentVersion
     {
-
     }
 
     public class Gdpr

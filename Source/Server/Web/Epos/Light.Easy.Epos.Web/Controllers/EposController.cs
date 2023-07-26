@@ -34,16 +34,16 @@
                 throw new System.ArgumentException("Invalid file (Missing filename or file size is 0 or is not .xml extension");
             }
 
-            string requestor = Request.Headers["X-Forwarded-For"].ToString();
+            string requestor = this.Request.Headers["X-Forwarded-For"].ToString();
 
-            logger.LogInformation($"Recieved input file from: {requestor}");
+            this.logger.LogInformation($"Recieved input file from: {requestor}");
 
             string orderId = file.FileName.Split(new char[] { '_' }, StringSplitOptions.RemoveEmptyEntries)[0];
             string key = $"{ContainerContext.Current.Configuration.AppKey}:requests:{orderId}";
             var cacheObj = await this.cache.GetObjectAsync<string>(key);
             if (cacheObj != null) // route to the same pod used last time
             {
-                var sendEndpoint = await bus.GetSendEndpoint(new Uri($"queue:{cacheObj}"));
+                var sendEndpoint = await this.bus.GetSendEndpoint(new Uri($"queue:{cacheObj}"));
                 await sendEndpoint.Send<IEposRequestMessage>(new
                 {
                     file.FileName,
@@ -64,19 +64,19 @@
             }
         }
 
-        //[HttpPost("[action]")]
-        //public async Task MakeRequestMulti(IEnumerable<IFormFile> files)
-        //{
+        // [HttpPost("[action]")]
+        // public async Task MakeRequestMulti(IEnumerable<IFormFile> files)
+        // {
         //    string requestor = Request.Headers["X-Forwarded-For"].ToString();
 
-        //    foreach (var file in files)
+        // foreach (var file in files)
         //    {
         //        if (file == null || file.Length == 0 || string.IsNullOrEmpty(file.FileName) || !file.FileName.EndsWith(".xml"))
         //        {
         //            throw new System.ArgumentException("Invalid file (Missing filename or file size is 0 or is not .xml extension");
         //        }
 
-        //        await this.bus.Publish<IEposRequestMessage>(new
+        // await this.bus.Publish<IEposRequestMessage>(new
         //        {
         //            file.FileName,
         //            Requestor = requestor,
@@ -84,6 +84,6 @@
         //            InputCreated = DateTime.Now
         //        });
         //    }
-        //}
+        // }
     }
 }

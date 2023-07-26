@@ -9,14 +9,14 @@
     {
         private readonly RequestDelegate _next;
 
-        public RouteCheckerMiddleware(RequestDelegate next) => _next = next;
+        public RouteCheckerMiddleware(RequestDelegate next) => this._next = next;
 
         public async Task InvokeAsync(HttpContext context)
         {
             var endpoint = context.GetEndpoint();
             if (endpoint?.Metadata?.GetMetadata<IAllowAnonymous>() is object)
             {
-                await _next(context);
+                await this._next(context);
                 return;
             }
 
@@ -38,7 +38,7 @@
 
                 if (isPermitted)
                 {
-                    await _next(context);
+                    await this._next(context);
                     return;
                 }
             }

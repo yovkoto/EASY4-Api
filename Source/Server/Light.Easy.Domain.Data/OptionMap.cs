@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Domain.Data
 {
-    using Light.Easy.Domain.Data.Base;
     using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Data.Base;
 
     public class OptionMap : BusinesscaseActivationBase
     {
@@ -23,23 +23,27 @@
         public int BusinessCaseId { get; set; }
 
         public int ActivationTypeId { get; set; }
+
         public EBusinessCase BusinessCase
         {
             get
             {
                 return (EBusinessCase)this.BusinessCaseId;
             }
+
             set
             {
                 this.BusinessCaseId = (int)value;
             }
         }
+
         public EActivationType ActivationType
         {
             get
             {
                 return (EActivationType)this.ActivationTypeId;
             }
+
             set
             {
                 this.ActivationTypeId = (int)value;

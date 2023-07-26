@@ -1,9 +1,9 @@
-﻿using System.Threading.Tasks;
-using Light.Easy.Domain.Security;
-using Light.Easy.Osf.Domain.Customer;
-
-namespace Light.Easy.Osf.BusinessLogic.Abstractions
+﻿namespace Light.Easy.Osf.BusinessLogic.Abstractions
 {
+    using System.Threading.Tasks;
+    using Light.Easy.Domain.Security;
+    using Light.Easy.Osf.Domain.Customer;
+
     public interface IOsfCustomerService
     {
         Task<CustomerResultModel> Load(string brand, OperationContext context);

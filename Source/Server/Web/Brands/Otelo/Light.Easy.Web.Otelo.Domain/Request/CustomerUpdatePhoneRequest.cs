@@ -10,7 +10,8 @@
         /// </summary>
         /// <param name="context"></param>
         /// <param name="update">If true an update will be exec uted</param>
-        public CustomerUpdatePhoneRequest(OperationContext context) : base(context)
+        public CustomerUpdatePhoneRequest(OperationContext context)
+            : base(context)
         {
             CustomerUpdatePhone data = this.Operation.Model as CustomerUpdatePhone;
 

@@ -13,12 +13,16 @@
         private Brand brand;
 
         public List<ProductEPM> Products { get; set; }
-        public List<OptionEPM> Options { get; set; }
-        public List<HardwareEPM> Hardware { get; set; }
-        public List<OptionRuleEPM> OptionRules { get; set; }
-        public List<OptionGroupEPM> OptionGroups { get; set; }
-        public List<OptionActionEPM> OptionActions { get; set; }
 
+        public List<OptionEPM> Options { get; set; }
+
+        public List<HardwareEPM> Hardware { get; set; }
+
+        public List<OptionRuleEPM> OptionRules { get; set; }
+
+        public List<OptionGroupEPM> OptionGroups { get; set; }
+
+        public List<OptionActionEPM> OptionActions { get; set; }
 
         [JsonIgnore]
         public List<PropertyType> PropertyTypes { get; set; }
@@ -41,20 +45,20 @@
             List<OptionRule> or)
         {
             this.OptionRules = or
-                .Select(b => new OptionRuleEPM ()
+                .Select(b => new OptionRuleEPM()
                 {
                     OptionId = b.Option.Key,
                     TypeId = b.TypeId
                 }).ToList();
 
             this.OptionActions = oa
-                .Select(b => new OptionActionEPM ()
+                .Select(b => new OptionActionEPM()
                 {
                     TargetId = b.Target.Key,
                     ActionId = b.ActionId
                 }).ToList();
 
-            this.OptionGroups = brand.OptionGroups.GroupBy(x => x.Id)
+            this.OptionGroups = this.brand.OptionGroups.GroupBy(x => x.Id)
                 .Select(b => new OptionGroupEPM()
                 {
                     Brand = b.Min(x => x.Brand?.Key),
@@ -67,7 +71,7 @@
                     Options = b.Min(x => x.OptionOptionGroups?.Select(o => o.Option.Key)).ToList()
                 }).ToList();
 
-            this.Products = brand.Products
+            this.Products = this.brand.Products
                 .GroupBy(x => new
                 {
                     productId = x.Id,
@@ -89,21 +93,21 @@
                     Name = x.Min(p => p.Name),
                     CatKey = x.Min(c => c.Category.Name),
                     SortFocus = x.Min(p => p.SortFocus),
-                    Sort = x.Min(p=>p.Sort),
+                    Sort = x.Min(p => p.Sort),
                     FamilyId = x.Min(f => f.FamilyId),
                     FamilySort = x.Min(f => f.Family.Sort),
                     FamilyName = x.Min(f => f.Family.Name),
                     CustomerType = x.Min(p => p.CustomerTypeId),
                     Age = x.Min(p => p.AgeValidation),
-                    ActiveStatus = (int) x.Min(p => p.ActiveStatus),
+                    ActiveStatus = (int)x.Min(p => p.ActiveStatus),
                     ActivationFee = FeeDTO.Create(x.Min(x => x.ActivationFee), EFeeType.activation),
                     MonthlyFee = FeeDTO.Create(x.Min(x => x.MonthlyFee), EFeeType.monthly),
                     BusinessCases = x.Key.productHardware == null ? new List<int>() { (int)EBusinessCase.undefined } : x.Key.productHardware
                         .Select(h => h.optiomapsbusinessCase)
                         .Distinct()
                         .ToList(),
-                    ActivationType = (EActivationType) x.Min(p => p.ActivationTypeId),
-                    CreditDebitType = (ECreditDebitType) x.Min(p => p.CreditDebitType),
+                    ActivationType = (EActivationType)x.Min(p => p.ActivationTypeId),
+                    CreditDebitType = (ECreditDebitType)x.Min(p => p.CreditDebitType),
                     Hardware = x.Key.productHardware == null ? null : x.Key.productHardware
                         .GroupBy(h => new
                         {
@@ -118,7 +122,7 @@
                             sl = h.Select(o => new
                             {
                                 id = o.options?.Key,
-                                m = (Convert.ToInt32(o.mandatority)),
+                                m = Convert.ToInt32(o.mandatority),
                             }).ToList()
                         }).ToList(),
                     PropertyTypes = this.PropertyTypes,
@@ -126,7 +130,8 @@
                 }).ToList();
 
             this.Options = this.brand.Options
-                .Select(x => new OptionEPM() { 
+                .Select(x => new OptionEPM()
+                {
                     Id = x.Key,
                     Name = x.Name,
                     FamilyName = x.Family.Name,
@@ -135,9 +140,9 @@
                     MonthlyFee = FeeDTO.Create(x.MonthlyFee, EFeeType.monthly),
                     PropertyTypes = this.PropertyTypes,
                     Sort = x.Sort,
-                    Type = (EOptionType) x.Type,
+                    Type = (EOptionType)x.Type,
                     RetailChannelId = x.RetailChannelId,
-                    NotBookableWith = x.ExcludesOptions == null ? null : x.ExcludesOptions.Select(x=>x.Exclude.Key).ToList(),
+                    NotBookableWith = x.ExcludesOptions == null ? null : x.ExcludesOptions.Select(x => x.Exclude.Key).ToList(),
                     PropertyValues = this.Properties[typeof(OptionProperty)].Where(y => y.ParentId == x.Id).ToList()
                 })
                 .ToList();

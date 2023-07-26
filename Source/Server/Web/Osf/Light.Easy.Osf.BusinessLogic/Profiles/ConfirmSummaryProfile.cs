@@ -3,8 +3,8 @@
     using AutoMapper;
     using Domain.ContractSummaryModels;
 
-    //public class ContractSummaryCacheResolver : ITypeConverter<ConfirmSummaryRequestModel, ContractSummaryCache>
-    //{
+    // public class ContractSummaryCacheResolver : ITypeConverter<ConfirmSummaryRequestModel, ContractSummaryCache>
+    // {
     //    public ContractSummaryCache Convert(ConfirmSummaryRequestModel source, ContractSummaryCache destination, ResolutionContext context)
     //    {
     //        if (destination == null)
@@ -12,15 +12,15 @@
     //            destination = new ContractSummaryCache(source.ContractSummaryId);
     //        }
 
-    //        if (destination.RequestToLig != null)
+    // if (destination.RequestToLig != null)
     //        {
     //            KommunikationsKonfiguration communicationConfig = destination.RequestToLig.CommunicationConfiguration.DeserializeFromXmlString<KommunikationsKonfiguration>();
     //            communicationConfig.archiv = true; // confirm the CS request we send earlyear
     //            communicationConfig.kommunikationDurchfuehren = false; // TODO WE SET THIS CAUSE WE DONT WANT CALLBACK IN COFIRMATION (ARHIVATION) BUT NOT WORKING
 
-    //            Domain.DocumentModels.cs cs = destination.RequestToLig.Cs.DeserializeFromXmlString<Domain.DocumentModels.cs>();
+    // Domain.DocumentModels.cs cs = destination.RequestToLig.Cs.DeserializeFromXmlString<Domain.DocumentModels.cs>();
 
-    //            foreach (var order in source.Orders)
+    // foreach (var order in source.Orders)
     //            {
     //                if (order.BrandId == BrandKeys.Vodafone)
     //                {
@@ -37,21 +37,20 @@
     //                }
     //            }
 
-    //            destination.RequestToLig.CommunicationConfiguration = communicationConfig.SerializeToXmlString();
+    // destination.RequestToLig.CommunicationConfiguration = communicationConfig.SerializeToXmlString();
     //            destination.RequestToLig.Cs = cs.SerializeToXmlString();
     //        }
 
-    //        return destination;
+    // return destination;
     //    }
-    //}
-
+    // }
     public class ConfirmSummaryProfile : Profile
     {
         public ConfirmSummaryProfile()
         {
             this.CreateMap<Domain.Entities.ContractSummary, ConfirmSummaryResponseModel>();
 
-            //this.CreateMap<ConfirmSummaryRequestModel, ContractSummaryCache>()
+            // this.CreateMap<ConfirmSummaryRequestModel, ContractSummaryCache>()
             //    .ConvertUsing<ContractSummaryCacheResolver>();
         }
     }

@@ -22,7 +22,8 @@
             };
         }
 
-        public ApiRequest(OperationContext context) : this()
+        public ApiRequest(OperationContext context)
+            : this()
         {
             this.Operation = context;
 
@@ -32,7 +33,9 @@
         public string GetHeaders()
         {
             if (this.Headers == null)
+            {
                 return null;
+            }
 
             return string.Join(Defaults.DefaultListSeparator, this.Headers.Select(x => $"{x.Key}={x.Value}").ToList());
         }
@@ -49,7 +52,7 @@
 
         public string Compatibility { get; set; }
 
-        // default value should be false 
+        // default value should be false
         public bool AuthRequired { get; set; } = false;
 
         public Guid RequestId { get; set; } = Guid.NewGuid();

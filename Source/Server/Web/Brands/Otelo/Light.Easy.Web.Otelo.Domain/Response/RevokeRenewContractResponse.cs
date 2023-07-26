@@ -6,6 +6,7 @@
     public class RevokeRenewContractResponse : OteloBaseResponse, IApiResponse<RevokeRenewContract>, ICancelable
     {
         public new RevokeRenewContract Data { get; set; }
+
         public bool Cancelable { get; set; }
     }
 }
