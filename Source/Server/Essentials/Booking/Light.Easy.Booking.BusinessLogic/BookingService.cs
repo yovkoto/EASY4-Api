@@ -284,7 +284,7 @@
 
         private List<object> ApplySelection(List<object> forRemoval, ProcessDTO source, Process target)
         {
-            if (source.BusinessCase == Easy.Domain.Common.Enums.EBusinessCase.login || source.BusinessCase == Easy.Domain.Common.Enums.EBusinessCase.bookService)
+            if (source.BusinessCase == Easy.Domain.Common.Enums.EBusinessCase.login)
                 return null;
 
             void addOptions(Product target, List<Easy.Domain.Shared.Models.Tree> source, string parent = null)
