@@ -4,10 +4,13 @@
     using Light.Easy.Booking.BusinessLogic;
     using Light.Easy.Booking.DataAccess;
     using Light.Easy.Booking.DataAccess.Abstractions;
+    using Light.Easy.Booking.Domain;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Brand.BusinessLogic;
     using Light.Easy.Bridge.Abstractions;
     using Light.Easy.Bridge.BusinessLogic;
+    using Light.Easy.Cache.Redis;
+    using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Domain.Web;
@@ -78,6 +81,8 @@
                 .AddScoped<IProductRepository, ProductRepository>()
                 .AddScoped<IOrderProductRepository, OrderProductRepository>()
                 .AddScoped<IContractManager, ContractManagerService>()
+                .AddScoped<IBasketSupportCache, BasketSupportCache>()
+                .AddScoped<ICache, Cache>()
                 .AddScoped<Shop.Abstractions.IOrderRepository, Shop.DataAccess.OrderRepository>()
                 .AddSingleton<IAuthorizationHandler, SmsSenderAuthorizationHandler>()
                 .AddSingleton<IMongoService, MongoService>();

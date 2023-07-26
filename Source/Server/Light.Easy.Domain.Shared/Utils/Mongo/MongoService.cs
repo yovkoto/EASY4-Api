@@ -25,7 +25,40 @@
                     throw new EasyException(ErrorCodes.Mongo.CollectionNotFound, "Collection was not found");
                 }
 
-                var filter = Builders<MongoLogEntity>.Filter.Eq(e => e.Id, id);
+                var filter = Builders<MongoLogEntity>.Filter.Eq(e => e.Key, id);
+
+                result = await (await collection.FindAsync(filter)).FirstOrDefaultAsync();
+            }
+            catch (EasyException)
+            {
+                throw;
+            }
+            catch (Exception)
+            {
+                throw new EasyException(ErrorCodes.Mongo.ServerUnavailable, "Server is unavailable");
+            }
+            if (result == null)
+            {
+                throw new EasyException(ErrorCodes.Mongo.EntityNotFound, "Entity was not found");
+            }
+
+            return result;
+        }
+
+        public async Task<MongoProductEntity> GetProductEntity(string connectionString, string collectionName, string id)
+        {
+            MongoProductEntity result;
+
+            try
+            {
+                var collection = this.ConfigProductMongo(connectionString, collectionName);
+
+                if (collection == null)
+                {
+                    throw new EasyException(ErrorCodes.Mongo.CollectionNotFound, "Collection was not found");
+                }
+
+                var filter = Builders<MongoProductEntity>.Filter.Eq(e => e.Key, id);
 
                 result = await (await collection.FindAsync(filter)).FirstOrDefaultAsync();
             }
@@ -86,7 +119,7 @@
 
                     if (previousRecord != null)
                     {
-                        JObject result = CompareJObjectProperties(previousRecord, currentRecord,fullObject);
+                        JObject result = CompareJObjectProperties(previousRecord, currentRecord, fullObject);
 
                         if (result != null)
                         {
@@ -166,6 +199,15 @@
             return entityDataList;
         }
 
+        private IMongoCollection<MongoProductEntity> ConfigProductMongo(string connectionString, string collectionName)
+        {
+            MongoUrl url = new MongoUrl(connectionString);
+            MongoClient client = new MongoClient(url);
+            var mongoDb = client.GetDatabase(url.DatabaseName);
+            var collection = mongoDb.GetCollection<MongoProductEntity>(collectionName);
+            return collection;
+        }
+
         private IMongoCollection<MongoLogEntity> ConfigMongo(string connectionString, string collectionName)
         {
             MongoUrl url = new MongoUrl(connectionString);
@@ -200,6 +242,35 @@
 
                     await collection.InsertOneAsync(mongoEntity.Entity);
                 }
+            }
+            catch
+            {
+                return;
+            }
+        }
+
+        public async Task SaveProductToMongo(string connectionString, MongoProductEntity mongoEntity)
+        {
+            try
+            {
+                MongoUrl url = new MongoUrl(connectionString);
+
+                var client = new MongoClient(url);
+
+                var mongoDb = client.GetDatabase(url.DatabaseName);
+
+                var collectionNames = (await mongoDb.ListCollectionNamesAsync()).ToList();
+
+                var tableName = "ProductMap";
+
+                if (!collectionNames.Contains(tableName))
+                {
+                    await mongoDb.CreateCollectionAsync(tableName);
+                }
+
+                var collection = mongoDb.GetCollection<MongoProductEntity>(tableName);
+
+                await collection.InsertOneAsync(mongoEntity);
             }
             catch
             {

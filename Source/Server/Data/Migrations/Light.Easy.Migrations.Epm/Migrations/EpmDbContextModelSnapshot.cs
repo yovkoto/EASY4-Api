@@ -17,7 +17,7 @@ namespace Light.Easy.Migrations.Epm.Migrations
             modelBuilder
                 .UseIdentityColumns()
                 .HasAnnotation("Relational:MaxIdentifierLength", 128)
-                .HasAnnotation("ProductVersion", "5.0.1");
+                .HasAnnotation("ProductVersion", "5.0.10");
 
             modelBuilder.Entity("Light.Easy.Domain.Data.Brand", b =>
                 {
@@ -376,9 +376,6 @@ namespace Light.Easy.Migrations.Epm.Migrations
                     b.Property<int?>("LogicalLink")
                         .HasColumnType("int");
 
-                    b.Property<int>("LogicalLinkType")
-                        .HasColumnType("int");
-
                     b.Property<int?>("ParentId")
                         .HasColumnType("int");
 
@@ -517,6 +514,9 @@ namespace Light.Easy.Migrations.Epm.Migrations
 
                     b.Property<int>("BusinessCaseId")
                         .HasColumnType("int");
+
+                    b.Property<string>("CmKey")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("HardwareId")
                         .HasColumnType("int");
