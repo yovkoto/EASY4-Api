@@ -26,14 +26,18 @@
             this.mainRepository = mainRepository;
             this.productPropRepository = productPropRepository;
         }
+
         public async Task<PropertyType> Add(PropertyType entity) => await this.mainRepository.Add(entity);
+
         public Task<IEnumerable<PropertyType>> AddRange(IEnumerable<PropertyType> entities) => throw new NotImplementedException();
+
         public void Clear() => throw new NotImplementedException();
+
         public async Task<IEnumerable<PropertyType>> Get() => await this.mainRepository.Get();
 
         public async Task<ProductProperty> GetProductPropertyValue(int productId, int propertyId)
         {
-            var value = await dbContext.ProductProperty.FirstOrDefaultAsync(x => x.ProductId == productId && x.PropertyId == propertyId);
+            var value = await this.dbContext.ProductProperty.FirstOrDefaultAsync(x => x.ProductId == productId && x.PropertyId == propertyId);
 
             return value;
         }
@@ -47,6 +51,7 @@
                 .FirstOrDefaultAsync();
 
         public async Task Remove(PropertyType entity) => await this.mainRepository.Remove(entity);
+
         public async Task RemoveByKey(params object[] keyValues)
         {
             var existingProp = await this.mainRepository.GetByKey(keyValues);
@@ -58,6 +63,7 @@
 
             await this.mainRepository.Remove(existingProp);
         }
+
         public async Task Update(PropertyType entity)
         {
             var existingProp = await this.mainRepository.Query().AsNoTracking().FirstOrDefaultAsync(x => x.Id == entity.Id);

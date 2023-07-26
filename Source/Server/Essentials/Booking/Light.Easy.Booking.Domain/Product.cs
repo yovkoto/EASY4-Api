@@ -16,8 +16,7 @@
     {
         public string CatId { get; set; }
 
-        //public int orderId { get; set; }
-
+        // public int orderId { get; set; }
         public virtual Order Order { get; set; }
 
         public virtual ICollection<Option> Options { get; set; }
@@ -42,7 +41,6 @@
         /// </summary>
         public virtual ICollection<HardwareContract> HardwareContracts { get; set; }
     }
-
 
     /// <summary>
     /// Represents the mobile phones a uses has booked during his contract period

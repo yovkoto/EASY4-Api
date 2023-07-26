@@ -17,6 +17,9 @@
 
         public virtual Order Order { get; set; }
 
-        public EDocumentType DocumentType { get { return (EDocumentType)this.Type; } set { this.Type = (int)value; } }
+        public EDocumentType DocumentType
+        {
+            get { return (EDocumentType)this.Type; } set { this.Type = (int)value; }
+        }
     }
 }

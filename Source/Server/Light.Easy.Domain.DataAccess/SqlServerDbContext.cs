@@ -58,7 +58,7 @@
         {
             return this.ChangeTracker.Entries()
                                 .Where(t => t.State == EntityState.Added || t.State == EntityState.Modified || t.State == EntityState.Deleted)
-                                .Where(t => (t.Entity is ILogHistory || t.Entity is ILogModifiedOnly))
+                                .Where(t => t.Entity is ILogHistory || t.Entity is ILogModifiedOnly)
                                 .Select(t => new MongoLogEntityWrapper
                                 {
                                     EntityName = t.Entity.GetType().Name,
@@ -66,10 +66,11 @@
                                     {
                                         Timestamp = DateTime.Now,
                                         Key = (t.Entity as IEntity).GetKey(),
-                                        Username = ((t.Entity is IEntityChangedBy) ? (t.Entity as IEntityChangedBy).ChangedBy : null),
+                                        Username = (t.Entity is IEntityChangedBy) ? (t.Entity as IEntityChangedBy).ChangedBy : null,
                                         State = t.State.ToString(),
-                                            //EntityData = JsonConvert.SerializeObject(t.Entity)
-                                            EntityData = JsonConvert.SerializeObject(t.Entity is ILogModifiedOnly ? CloneEntityWithModifiedProperties(t.Entity, t.OriginalValues, t.CurrentValues) : t.Entity)
+
+                                        // EntityData = JsonConvert.SerializeObject(t.Entity)
+                                        EntityData = JsonConvert.SerializeObject(t.Entity is ILogModifiedOnly ? this.CloneEntityWithModifiedProperties(t.Entity, t.OriginalValues, t.CurrentValues) : t.Entity)
                                     }
                                 })
                                 .ToArray();
@@ -92,6 +93,7 @@
                     {
                         result.Add(property.Name, currentValue);
                     }
+
                     if (property.Name == "Id" || property.Name == "ChangedByUsername") // so we can use it later for a search criteria
                     {
                         result.Add(property.Name, currentValue);
@@ -108,7 +110,7 @@
 
         private async Task LogInfoToMongo(MongoLogEntityWrapper[] mongoEntities)
         {
-            await mongoService.Log(ConnectionStringMongoDb, mongoEntities);
+            await this.mongoService.Log(this.ConnectionStringMongoDb, mongoEntities);
         }
     }
 }

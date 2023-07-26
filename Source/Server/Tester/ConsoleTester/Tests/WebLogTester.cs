@@ -18,7 +18,7 @@
 
         public async Task Run()
         {
-            await bus.Publish(new LogWebRequest()
+            await this.bus.Publish(new LogWebRequest()
             {
                 Container = "ConsoleTester",
                 Changed = DateTime.Now,
@@ -39,10 +39,10 @@
                 Changed = DateTime.Now,
                 Started = DateTime.Now,
                 Ended = DateTime.Now,
+
                 // Username = "None",
                 Request = "test request"
             };
-
 
             var massTranWrappedMsg = new
             {
@@ -50,7 +50,8 @@
                 conversationId = "78ec0000-30b5-3c2c-4533-08d974572059",
                 sourceAddress = "sb://easy4-test.servicebus.windows.net/KYCILAPTOPNEWw_ConsoleTester_bus_yyyoyyyxieyyuyg7bdczeawafu?autodelete=300",
                 destinationAddress = "sb://easy4-test.servicebus.windows.net/light.easy.web.log.messaging.logwebrequestconsumer",
-                messageType = new string[] {
+                messageType = new string[]
+                {
                     "urn:message:Light.Easy.Web.Log.Domain:LogWebRequest",
                     "urn:message:Light.Easy.Web.Log.Domain:LogEntityBase",
                     "urn:message:Light.Easy.Domain.Data.Base:BaseEntity[[System:Int32]]"
@@ -73,9 +74,10 @@
                 },
                 sentTime = "2021-09-10T13:55:00.2940092Z",
                 headers = new { },
-                //{
+
+                // {
                 //    "MT-Activity-Id =  " | b7219522 - 461df1f1e66c762b.1."
-                //},
+                // },
                 host = new
                 {
                     machineName = "KYCILAPTOPNEW",
@@ -88,7 +90,6 @@
                     operatingSystemVersion = "Microsoft Windows NT 10.0.19042.0"
                 }
             };
-            ;
 
             var data = System.Text.Json.JsonSerializer.Serialize(massTranWrappedMsg);
 
@@ -97,8 +98,6 @@
                 ContentType = "application/vnd.masstransit+json",
                 MessageId = Guid.NewGuid().ToString()
             };
-
-
 
             Console.WriteLine(message.ToString());
 
@@ -115,7 +114,7 @@
                 Username = "None",
                 Text = "test from ConsoleTester"
             };
-            await bus.Publish(journal);
+            await this.bus.Publish(journal);
         }
     }
 }

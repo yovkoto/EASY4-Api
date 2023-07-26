@@ -9,6 +9,7 @@
         public string Key { get; set; }
 
         public virtual ICollection<AccessIp> AccessIps { get; set; }
+
         public virtual ICollection<AccessToken> AccessTokens { get; set; }
     }
 }

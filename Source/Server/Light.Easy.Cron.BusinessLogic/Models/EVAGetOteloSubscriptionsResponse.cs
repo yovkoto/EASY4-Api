@@ -11,17 +11,22 @@
 
     public class EVAGetOteloSubscriptionsResponse : Base, IApiResponse<DataRaw>
     {
-
         public DataRaw Data { get; set; }
+
         public ApiError Error { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
+
         public bool Ok { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
+
         public NetResult Result { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
+
         public Dictionary<string, string> Headers { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
 
         public string GetHeaders()
         {
             if (this.Headers == null)
+            {
                 return null;
+            }
 
             return string.Join(Defaults.DefaultListSeparator, this.Headers.Select(x => $"{x.Key}={x.Value}").ToList());
         }
@@ -66,20 +71,22 @@
         {
             get
             {
-                return string.Format("salutation: {0}; firstname: {1}; surname: {2}",
-                    (contact_salutation ?? "{null}"),
-                    (contact_forename ?? "{null}"),
-                    (contact_lastname ?? "{null}"));
+                return string.Format(
+                    "salutation: {0}; firstname: {1}; surname: {2}",
+                    this.contact_salutation ?? "{null}",
+                    this.contact_forename ?? "{null}",
+                    this.contact_lastname ?? "{null}");
             }
         }
 
         public override string ToString()
         {
-            return string.Format("void: {0}; contact: {1}; cell: {2}; mail: {3}",
-                (vodafoneId ?? "{null}"),
-                (FullName ?? "{null}"),
-                (cell ?? "{null}"),
-                (mail ?? "{null}"));
+            return string.Format(
+                "void: {0}; contact: {1}; cell: {2}; mail: {3}",
+                this.vodafoneId ?? "{null}",
+                this.FullName ?? "{null}",
+                this.cell ?? "{null}",
+                this.mail ?? "{null}");
         }
     }
 }

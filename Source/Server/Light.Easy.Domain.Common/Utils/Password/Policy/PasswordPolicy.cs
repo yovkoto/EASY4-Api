@@ -9,12 +9,19 @@
     public class PasswordPolicy : IPasswordPolicy
     {
         public int MinLower { get; set; }
+
         public int MinUpper { get; set; }
+
         public int MinSpecial { get; set; }
+
         public int MinLength { get; set; }
+
         public int MaxLength { get; set; }
+
         public bool SpecialAllowed { get; set; }
+
         public string RegEx { get; set; }
+
         public IEnumerable<char> ForbiddenCharacters { get; set; }
 
         public PasswordPolicy()

@@ -1,13 +1,14 @@
-﻿using Newtonsoft.Json;
-using Newtonsoft.Json.Serialization;
-
-namespace Light.Easy.Domain.Common.Extensions
+﻿namespace Light.Easy.Domain.Common.Extensions
 {
+    using Newtonsoft.Json;
+    using Newtonsoft.Json.Serialization;
+
     public class JsonHelper
     {
         public static JsonSerializerSettings Default
         {
-            get {
+            get
+            {
                 return new JsonSerializerSettings()
                 {
                     ReferenceLoopHandling = ReferenceLoopHandling.Ignore,
@@ -25,7 +26,8 @@ namespace Light.Easy.Domain.Common.Extensions
                 return new JsonSerializerSettings()
                 {
                     ReferenceLoopHandling = ReferenceLoopHandling.Ignore,
-                    //NullValueHandling = NullValueHandling.Ignore,
+
+                    // NullValueHandling = NullValueHandling.Ignore,
                     Formatting = Formatting.Indented,
                     ContractResolver = new DefaultContractResolver()
                 };
@@ -49,7 +51,8 @@ namespace Light.Easy.Domain.Common.Extensions
             return JsonConvert.SerializeObject(data, settings);
         }
 
-        public static JsonSerializerSettings GetDefault() {
+        public static JsonSerializerSettings GetDefault()
+        {
             return JsonHelper.Default;
         }
     }

@@ -4,7 +4,6 @@ namespace Light.Easy.Gateway.Api.Controllers
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Web.Mvc;
-    using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
 
     [Route("[controller]")]
@@ -25,13 +24,13 @@ namespace Light.Easy.Gateway.Api.Controllers
         [HttpGet]
         public async Task<IActionResult> Get()
         {
-            return Ok(await this.cache.GetKeys("*"));
+            return this.Ok(await this.cache.GetKeys("*"));
         }
 
         [HttpGet("[action]/{id}")]
         public async Task<IActionResult> Read(string id)
         {
-            return Ok(await this.cache.GetObjectAsync<object>(id));
+            return this.Ok(await this.cache.GetObjectAsync<object>(id));
         }
 
         [HttpDelete("[action]/{id}")]
@@ -42,21 +41,28 @@ namespace Light.Easy.Gateway.Api.Controllers
                 var all = await this.cache.GetKeys("*");
 
                 foreach (var a in all)
+                {
                     await this.cache.RemoveAsync(a);
+                }
             }
+
             // pattern remove
             else if (id.StartsWith("+"))
             {
                 var all = await this.cache.GetKeys("*");
                 id = id.Substring(1);
                 foreach (var a in all)
-                    if(a.StartsWith(id))
+                {
+                    if (a.StartsWith(id))
+                    {
                         await this.cache.RemoveAsync(a);
+                    }
+                }
             }
             else
                 await this.cache.RemoveAsync(id);
 
-            return NoContent();
+            return this.NoContent();
         }
     }
 }

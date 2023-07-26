@@ -6,12 +6,16 @@
     public enum EBillType
     {
         // for mapping throug int with easy3
-        DUMMY, COMPLETE, SHORTENED, NO
+        DUMMY,
+        COMPLETE,
+        SHORTENED,
+        NO
     }
 
     public enum EBillSubscriptionType
     {
-        MONTHLY, DISABLED
+        MONTHLY,
+        DISABLED
     }
 
     public class Bill

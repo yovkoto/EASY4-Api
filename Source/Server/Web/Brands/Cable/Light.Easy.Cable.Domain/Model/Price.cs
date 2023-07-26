@@ -12,6 +12,7 @@
     public class Price
     {
         public double amount { get; set; }
+
         public string billingFrequency { get; set; }
 
         public int? periodStart { get; set; }
@@ -23,10 +24,15 @@
         {
             get
             {
-                if (billingFrequency == EPriceType.MONTHLY.ToString())
+                if (this.billingFrequency == EPriceType.MONTHLY.ToString())
+                {
                     return EPriceType.MONTHLY;
-                if (billingFrequency == EPriceType.ONCE.ToString())
+                }
+
+                if (this.billingFrequency == EPriceType.ONCE.ToString())
+                {
                     return EPriceType.ONCE;
+                }
 
                 return EPriceType.undefined;
             }

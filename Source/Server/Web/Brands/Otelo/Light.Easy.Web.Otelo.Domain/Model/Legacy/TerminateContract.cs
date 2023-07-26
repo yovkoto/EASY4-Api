@@ -51,7 +51,6 @@
         }
     }
 
-
     public class TerminateContractReason
     {
         public string TerminationReason { get; set; }

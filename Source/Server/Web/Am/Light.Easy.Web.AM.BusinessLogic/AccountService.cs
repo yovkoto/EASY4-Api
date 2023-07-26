@@ -26,7 +26,8 @@
         private readonly IAccountEposRepository eposRepository;
         private readonly AmDbContext dbContext;
 
-        public AccountService(IAccountRepository mainRepository,
+        public AccountService(
+            IAccountRepository mainRepository,
             IAccountPropertiesRepository propertiesRepository,
             IAccountEposRepository eposRepository,
             AmDbContext dbContext)
@@ -258,7 +259,9 @@
             var a = await this.mainRepository.GetProperties(model.Id.ToString());
 
             if (a == null)
+            {
                 throw new EasyException(ErrorCodes.Container.Am.AccountDetailsNotFound);
+            }
 
             a.ApplyPropertyModel(model);
 
@@ -358,6 +361,7 @@
                 .ToListAsync());
 
         public async Task<IEnumerable<AccountFitStructure>> GetStructure(string id) => await this.mainRepository.GetStructure(id);
+
         public async Task<IEnumerable<AccountDTO>> GetByControllerId(string controllerId)
         {
             var accounts = await this.mainRepository

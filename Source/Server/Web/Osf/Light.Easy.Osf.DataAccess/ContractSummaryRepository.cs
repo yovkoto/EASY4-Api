@@ -13,7 +13,7 @@
 
         protected override OsfDbContext GetDbContext() => this.dbContext;
 
-        public ContractSummary GetByCsId(string id) => 
+        public ContractSummary GetByCsId(string id) =>
             this.Query().Where(x => x.ContractSummaryId == id).FirstOrDefault();
     }
 }

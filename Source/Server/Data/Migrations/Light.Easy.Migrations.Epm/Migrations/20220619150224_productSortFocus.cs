@@ -1,7 +1,7 @@
-﻿using Microsoft.EntityFrameworkCore.Migrations;
-
-namespace Light.Easy.Migrations.Epm.Migrations
+﻿namespace Light.Easy.Migrations.Epm.Migrations
 {
+    using Microsoft.EntityFrameworkCore.Migrations;
+
     public partial class productSortFocus : Migration
     {
         protected override void Up(MigrationBuilder migrationBuilder)

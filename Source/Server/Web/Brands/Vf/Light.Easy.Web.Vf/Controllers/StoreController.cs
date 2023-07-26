@@ -11,11 +11,12 @@
         [HttpGet("[action]")]
         public async Task<IActionResult> Portfolio()
         {
-            return await EasyWrapper<BrandDTO>.RunAuto<BrandDTO, object>(() =>
+            return await EasyWrapper<BrandDTO>.RunAuto<BrandDTO, object>(
+                () =>
             {
                 return this.RequestPortfolio();
             },
-            null, null);
+                null, null);
         }
     }
 }

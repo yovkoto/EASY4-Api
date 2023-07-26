@@ -21,7 +21,8 @@
         private readonly IUserSubstitutionRepository mainRepository;
         private readonly AmDbContext dbContext;
 
-        public UserSubstitutionService(IUserSubstitutionRepository mainRepository,
+        public UserSubstitutionService(
+            IUserSubstitutionRepository mainRepository,
             AmDbContext dbContext)
         {
             this.dbContext = dbContext;

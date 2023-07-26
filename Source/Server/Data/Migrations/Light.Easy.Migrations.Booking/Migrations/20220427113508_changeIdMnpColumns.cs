@@ -1,13 +1,12 @@
-﻿using System;
-using Microsoft.EntityFrameworkCore.Migrations;
-
-namespace Light.Easy.Migrations.Booking.Migrations
+﻿namespace Light.Easy.Migrations.Booking.Migrations
 {
+    using System;
+    using Microsoft.EntityFrameworkCore.Migrations;
+
     public partial class changeIdMnpColumns : Migration
     {
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-
             migrationBuilder.DropPrimaryKey(
               name: "PK_Mnp",
               table: "Mnp",
@@ -30,9 +29,9 @@ namespace Light.Easy.Migrations.Booking.Migrations
                    name: "PK_Mnp",
                    table: "Mnp",
                    column: "Id",
-                   schema: "booking"
-                );
-            //migrationBuilder.AddColumn<int>(
+                   schema: "booking");
+
+            // migrationBuilder.AddColumn<int>(
             //    name: "BusinessCaseId",
             //    schema: "booking",
             //    table: "Order",
@@ -40,7 +39,7 @@ namespace Light.Easy.Migrations.Booking.Migrations
             //    nullable: false,
             //    defaultValue: 0);
 
-            //migrationBuilder.AlterColumn<Guid>(
+            // migrationBuilder.AlterColumn<Guid>(
             //    name: "Id",
             //    schema: "booking",
             //    table: "Mnp",
@@ -50,14 +49,14 @@ namespace Light.Easy.Migrations.Booking.Migrations
             //    oldType: "int")
             //    .OldAnnotation("SqlServer:Identity", "1, 1");
 
-            //migrationBuilder.AddColumn<DateTime>(
+            // migrationBuilder.AddColumn<DateTime>(
             //    name: "Changed",
             //    schema: "booking",
             //    table: "Mnp",
             //    type: "datetime2",
             //    nullable: true);
 
-            //migrationBuilder.AddColumn<DateTime>(
+            // migrationBuilder.AddColumn<DateTime>(
             //    name: "Created",
             //    schema: "booking",
             //    table: "Mnp",
@@ -68,7 +67,6 @@ namespace Light.Easy.Migrations.Booking.Migrations
 
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-
             migrationBuilder.DropPrimaryKey(
                name: "PK_Mnp",
                schema: "booking",
@@ -84,31 +82,31 @@ namespace Light.Easy.Migrations.Booking.Migrations
               schema: "booking",
               table: "Mnp",
               type: "int",
-              nullable: false
-              ).Annotation("SqlServer:Identity", "1, 1");
+              nullable: false)
+              .Annotation("SqlServer:Identity", "1, 1");
 
             migrationBuilder.AddPrimaryKey(
                   name: "PK_Mnp",
                   table: "Mnp",
                   column: "Id",
-                  schema: "booking"
-               );
-            //migrationBuilder.DropColumn(
+                  schema: "booking");
+
+            // migrationBuilder.DropColumn(
             //    name: "BusinessCaseId",
             //    schema: "booking",
             //    table: "Order");
 
-            //migrationBuilder.DropColumn(
+            // migrationBuilder.DropColumn(
             //    name: "Changed",
             //    schema: "booking",
             //    table: "Mnp");
 
-            //migrationBuilder.DropColumn(
+            // migrationBuilder.DropColumn(
             //    name: "Created",
             //    schema: "booking",
             //    table: "Mnp");
 
-            //migrationBuilder.AlterColumn<int>(
+            // migrationBuilder.AlterColumn<int>(
             //    name: "Id",
             //    schema: "booking",
             //    table: "Mnp",

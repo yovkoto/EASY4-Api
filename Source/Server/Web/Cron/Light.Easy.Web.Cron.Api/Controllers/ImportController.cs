@@ -17,14 +17,14 @@
         }
 
         /// <summary>
-        /// /Import/Eva 
+        /// /Import/Eva
         /// </summary>
         /// <returns></returns>
         [HttpGet("[action]")]
         public async Task<IActionResult> Eva()
         {
             var res = await this.service.StartEVAimport(ContainerContext.Current.Configuration.EVAinfo.Token);
-            return Ok();
+            return this.Ok();
         }
 
         /// <summary>
@@ -34,14 +34,14 @@
         [HttpGet("[action]")]
         public IActionResult Nba()
         {
-            return Ok("done");
+            return this.Ok("done");
         }
 
         [HttpGet("[action]")]
         public IActionResult Dealers()
         {
-            service.ResetDealers();
-            return Ok("Reset Dealers Cache");
+            this.service.ResetDealers();
+            return this.Ok("Reset Dealers Cache");
         }
     }
 }

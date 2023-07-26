@@ -55,7 +55,6 @@
         public long? FamilyCategorySorting { get; set; }
     }
 
-
     public class Product
     {
         [JsonProperty("attribute_set")]
@@ -232,21 +231,89 @@
         public long ReferenceDataBuild { get; set; }
     }
 
-    public enum AttributeSet { CheckoutOption, FnAccessory, FnHardware, FnOptions, FnPromotion, FnSalesPackage };
+    public enum AttributeSet
+    {
+        CheckoutOption,
+        FnAccessory,
+        FnHardware,
+        FnOptions,
+        FnPromotion,
+        FnSalesPackage
+    }
 
-    public enum Channel { Retail };
+    public enum Channel
+    {
+        Retail
+    }
 
-    public enum DiscountPeriod { Month };
+    public enum DiscountPeriod
+    {
+        Month
+    }
 
-    public enum LifecycleStatus { Future, Legacy, Live };
+    public enum LifecycleStatus
+    {
+        Future,
+        Legacy,
+        Live
+    }
 
-    public enum PackageSubtypeId { AccessTechnology, AdditionalServices, Configurablecheckoutoptions, Goody, Hardware, Option, Tariff };
+    public enum PackageSubtypeId
+    {
+        AccessTechnology,
+        AdditionalServices,
+        Configurablecheckoutoptions,
+        Goody,
+        Hardware,
+        Option,
+        Tariff
+    }
 
-    public enum PackageTypeId { Dsl, Fibre, Lte };
+    public enum PackageTypeId
+    {
+        Dsl,
+        Fibre,
+        Lte
+    }
 
-    public enum ProductFamilyId { FnFamily1, FnFamily10, FnFamily12, FnFamily13, FnFamily14, FnFamily15, FnFamily16, FnFamily18, FnFamily19, FnFamily2, FnFamily20, FnFamily21, FnFamily22, FnFamily23, FnFamily24, FnFamily27, FnFamily28, FnFamily3, FnFamily30, FnFamily36, FnFamily37, FnFamily38, FnFamily39, FnFamily4, FnFamily40, FnFamily5, FnFamily6, FnFamily7, FnFamily8, FnFamily9 };
+    public enum ProductFamilyId
+    {
+        FnFamily1,
+        FnFamily10,
+        FnFamily12,
+        FnFamily13,
+        FnFamily14,
+        FnFamily15,
+        FnFamily16,
+        FnFamily18,
+        FnFamily19,
+        FnFamily2,
+        FnFamily20,
+        FnFamily21,
+        FnFamily22,
+        FnFamily23,
+        FnFamily24,
+        FnFamily27,
+        FnFamily28,
+        FnFamily3,
+        FnFamily30,
+        FnFamily36,
+        FnFamily37,
+        FnFamily38,
+        FnFamily39,
+        FnFamily4,
+        FnFamily40,
+        FnFamily5,
+        FnFamily6,
+        FnFamily7,
+        FnFamily8,
+        FnFamily9
+    }
 
-    public enum Status { Enabled };
+    public enum Status
+    {
+        Enabled
+    }
 
     public partial struct ProductType
     {
@@ -254,6 +321,7 @@
         public PackageTypeId[] StringArray;
 
         public static implicit operator ProductType(PackageTypeId Enum) => new ProductType { Enum = Enum };
+
         public static implicit operator ProductType(PackageTypeId[] StringArray) => new ProductType { StringArray = StringArray };
     }
 
@@ -285,7 +353,11 @@
 
         public override object ReadJson(JsonReader reader, Type t, object existingValue, JsonSerializer serializer)
         {
-            if (reader.TokenType == JsonToken.Null) return null;
+            if (reader.TokenType == JsonToken.Null)
+            {
+                return null;
+            }
+
             var value = serializer.Deserialize<string>(reader);
             return value switch
             {
@@ -306,6 +378,7 @@
                 serializer.Serialize(writer, null);
                 return;
             }
+
             var value = (AttributeSet)untypedValue;
             switch (value)
             {
@@ -328,6 +401,7 @@
                     serializer.Serialize(writer, "FN_SalesPackage");
                     return;
             }
+
             throw new Exception("Cannot marshal type AttributeSet");
         }
 
@@ -340,12 +414,17 @@
 
         public override object ReadJson(JsonReader reader, Type t, object existingValue, JsonSerializer serializer)
         {
-            if (reader.TokenType == JsonToken.Null) return null;
+            if (reader.TokenType == JsonToken.Null)
+            {
+                return null;
+            }
+
             var value = serializer.Deserialize<string>(reader);
             if (value == "retail")
             {
                 return Channel.Retail;
             }
+
             throw new Exception("Cannot unmarshal type Channel");
         }
 
@@ -356,12 +435,14 @@
                 serializer.Serialize(writer, null);
                 return;
             }
+
             var value = (Channel)untypedValue;
             if (value == Channel.Retail)
             {
                 serializer.Serialize(writer, "retail");
                 return;
             }
+
             throw new Exception("Cannot marshal type Channel");
         }
 
@@ -374,12 +455,17 @@
 
         public override object ReadJson(JsonReader reader, Type t, object existingValue, JsonSerializer serializer)
         {
-            if (reader.TokenType == JsonToken.Null) return null;
+            if (reader.TokenType == JsonToken.Null)
+            {
+                return null;
+            }
+
             var value = serializer.Deserialize<string>(reader);
             if (value == "MONTH")
             {
                 return DiscountPeriod.Month;
             }
+
             throw new Exception("Cannot unmarshal type DiscountPeriod");
         }
 
@@ -390,12 +476,14 @@
                 serializer.Serialize(writer, null);
                 return;
             }
+
             var value = (DiscountPeriod)untypedValue;
             if (value == DiscountPeriod.Month)
             {
                 serializer.Serialize(writer, "MONTH");
                 return;
             }
+
             throw new Exception("Cannot marshal type DiscountPeriod");
         }
 
@@ -408,7 +496,11 @@
 
         public override object ReadJson(JsonReader reader, Type t, object existingValue, JsonSerializer serializer)
         {
-            if (reader.TokenType == JsonToken.Null) return null;
+            if (reader.TokenType == JsonToken.Null)
+            {
+                return null;
+            }
+
             var value = serializer.Deserialize<string>(reader);
             return value switch
             {
@@ -426,6 +518,7 @@
                 serializer.Serialize(writer, null);
                 return;
             }
+
             var value = (LifecycleStatus)untypedValue;
             switch (value)
             {
@@ -439,6 +532,7 @@
                     serializer.Serialize(writer, "live");
                     return;
             }
+
             throw new Exception("Cannot marshal type LifecycleStatus");
         }
 
@@ -451,7 +545,11 @@
 
         public override object ReadJson(JsonReader reader, Type t, object existingValue, JsonSerializer serializer)
         {
-            if (reader.TokenType == JsonToken.Null) return null;
+            if (reader.TokenType == JsonToken.Null)
+            {
+                return null;
+            }
+
             var value = serializer.Deserialize<string>(reader);
 
             return value switch
@@ -474,6 +572,7 @@
                 serializer.Serialize(writer, null);
                 return;
             }
+
             var value = (PackageSubtypeId)untypedValue;
             switch (value)
             {
@@ -499,6 +598,7 @@
                     serializer.Serialize(writer, "configurablecheckoutoptions");
                     return;
             }
+
             throw new Exception("Cannot marshal type PackageSubtypeId");
         }
 
@@ -511,7 +611,11 @@
 
         public override object ReadJson(JsonReader reader, Type t, object existingValue, JsonSerializer serializer)
         {
-            if (reader.TokenType == JsonToken.Null) return null;
+            if (reader.TokenType == JsonToken.Null)
+            {
+                return null;
+            }
+
             var value = serializer.Deserialize<string>(reader);
 
             return value switch
@@ -530,6 +634,7 @@
                 serializer.Serialize(writer, null);
                 return;
             }
+
             var value = (PackageTypeId)untypedValue;
             switch (value)
             {
@@ -543,6 +648,7 @@
                     serializer.Serialize(writer, "fibre");
                     return;
             }
+
             throw new Exception("Cannot marshal type PackageTypeId");
         }
 
@@ -555,7 +661,11 @@
 
         public override object ReadJson(JsonReader reader, Type t, object existingValue, JsonSerializer serializer)
         {
-            if (reader.TokenType == JsonToken.Null) return null;
+            if (reader.TokenType == JsonToken.Null)
+            {
+                return null;
+            }
+
             var value = serializer.Deserialize<string>(reader);
 
             return value switch
@@ -601,6 +711,7 @@
                 serializer.Serialize(writer, null);
                 return;
             }
+
             var value = (ProductFamilyId)untypedValue;
             switch (value)
             {
@@ -695,6 +806,7 @@
                     serializer.Serialize(writer, "FNFamily9");
                     return;
             }
+
             throw new Exception("Cannot marshal type ProductFamilyId");
         }
 
@@ -721,11 +833,13 @@
                         case "fibre":
                             return new ProductType { Enum = PackageTypeId.Fibre };
                     }
+
                     break;
                 case JsonToken.StartArray:
                     var arrayValue = serializer.Deserialize<PackageTypeId[]>(reader);
                     return new ProductType { StringArray = arrayValue };
             }
+
             throw new Exception("Cannot unmarshal type ProductType");
         }
 
@@ -747,11 +861,13 @@
                         return;
                 }
             }
+
             if (value.StringArray != null)
             {
                 serializer.Serialize(writer, value.StringArray);
                 return;
             }
+
             throw new Exception("Cannot marshal type ProductType");
         }
 
@@ -764,12 +880,17 @@
 
         public override object ReadJson(JsonReader reader, Type t, object existingValue, JsonSerializer serializer)
         {
-            if (reader.TokenType == JsonToken.Null) return null;
+            if (reader.TokenType == JsonToken.Null)
+            {
+                return null;
+            }
+
             var value = serializer.Deserialize<string>(reader);
             if (value == "Enabled")
             {
                 return Status.Enabled;
             }
+
             throw new Exception("Cannot unmarshal type Status");
         }
 
@@ -780,12 +901,14 @@
                 serializer.Serialize(writer, null);
                 return;
             }
+
             var value = (Status)untypedValue;
             if (value == Status.Enabled)
             {
                 serializer.Serialize(writer, "Enabled");
                 return;
             }
+
             throw new Exception("Cannot marshal type Status");
         }
 
@@ -798,13 +921,18 @@
 
         public override object ReadJson(JsonReader reader, Type t, object existingValue, JsonSerializer serializer)
         {
-            if (reader.TokenType == JsonToken.Null) return null;
+            if (reader.TokenType == JsonToken.Null)
+            {
+                return null;
+            }
+
             var value = serializer.Deserialize<string>(reader);
 
             if (long.TryParse(value, out var l))
             {
                 return l;
             }
+
             throw new Exception("Cannot unmarshal type long");
         }
 
@@ -815,6 +943,7 @@
                 serializer.Serialize(writer, null);
                 return;
             }
+
             var value = (long)untypedValue;
             serializer.Serialize(writer, value.ToString());
             return;

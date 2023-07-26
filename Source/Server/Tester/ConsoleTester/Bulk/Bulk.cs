@@ -1,14 +1,14 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Reflection;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.ChangeTracking;
-using Microsoft.EntityFrameworkCore.Metadata;
-using Newtonsoft.Json;
-
-namespace Bibeto.Sql.Bulk
+﻿namespace Bibeto.Sql.Bulk
 {
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Reflection;
+    using Microsoft.EntityFrameworkCore;
+    using Microsoft.EntityFrameworkCore.ChangeTracking;
+    using Microsoft.EntityFrameworkCore.Metadata;
+    using Newtonsoft.Json;
+
     public static class Defaults
     {
         public const string DateTimeFormatIso = "yyyy-MM-ddTHH:mm:ss";
@@ -25,7 +25,6 @@ namespace Bibeto.Sql.Bulk
             t.Apply(context, all);
 
             var commands = string.Join("\n\r", t.Scripts);
-
 
             var con = context.Database.GetDbConnection();
             var cmd = con.CreateCommand();
@@ -50,17 +49,17 @@ namespace Bibeto.Sql.Bulk
 
             var entityType = context.Model.FindEntityType(type.FullName);
 
-            // Table info 
+            // Table info
             var tableName = entityType.GetTableName();
             var tableSchema = entityType.GetSchema();
 
             DbTable<T> res = new DbTable<T>(type.Name, tableSchema);
 
-            // Column info 
+            // Column info
             foreach (var property in entityType.GetProperties())
             {
                 res.AddColumn(new DbColumn(property));
-            };
+            }
 
             return res;
         }
@@ -116,7 +115,6 @@ namespace Bibeto.Sql.Bulk
                 }
                 catch (Exception ex)
                 {
-
                 }
             }
 
@@ -136,7 +134,7 @@ namespace Bibeto.Sql.Bulk
 
     public class DbTable<T>
     {
-        //public List<T> Modieifed { get; private set; }
+        // public List<T> Modieifed { get; private set; }
         List<string> updates = new List<string>();
 
         List<string> inserts = new List<string>();
@@ -154,9 +152,15 @@ namespace Bibeto.Sql.Bulk
             }
         }
 
-        public List<string> Updates { get { return this.updates; } }
+        public List<string> Updates
+        {
+            get { return this.updates; }
+        }
 
-        public List<string> Inserts { get { return this.inserts; } }
+        public List<string> Inserts
+        {
+            get { return this.inserts; }
+        }
 
         public List<DbColumn> Columns { get; private set; }
 
@@ -166,7 +170,8 @@ namespace Bibeto.Sql.Bulk
 
         public string Allias { get; private set; }
 
-        public DbTable(string name,
+        public DbTable(
+            string name,
             string schema,
             string allias = null)
         {
@@ -305,19 +310,40 @@ namespace Bibeto.Sql.Bulk
             this.property = property;
         }
 
-        public string FieldName { get { return this.property.Name; } }
+        public string FieldName
+        {
+            get { return this.property.Name; }
+        }
 
-        public Type FieldType { get { return this.property.ClrType; } }
+        public Type FieldType
+        {
+            get { return this.property.ClrType; }
+        }
 
-        public string Name { get { return this.property.GetColumnName(); } }
+        public string Name
+        {
+            get { return this.property.GetColumnName(); }
+        }
 
-        public bool IsPrimaryKey { get { return this.property.IsPrimaryKey(); } }
+        public bool IsPrimaryKey
+        {
+            get { return this.property.IsPrimaryKey(); }
+        }
 
-        public bool ValueGenerated { get { return this.property.ValueGenerated == Microsoft.EntityFrameworkCore.Metadata.ValueGenerated.OnAdd; } }
+        public bool ValueGenerated
+        {
+            get { return this.property.ValueGenerated == Microsoft.EntityFrameworkCore.Metadata.ValueGenerated.OnAdd; }
+        }
 
-        public string KeyForValue { get { return "{" + this.FieldName + "}"; } }
+        public string KeyForValue
+        {
+            get { return "{" + this.FieldName + "}"; }
+        }
 
-        public string KeyForName { get { return "[" + this.Name + "]"; } }
+        public string KeyForName
+        {
+            get { return "[" + this.Name + "]"; }
+        }
 
         public override string ToString()
         {

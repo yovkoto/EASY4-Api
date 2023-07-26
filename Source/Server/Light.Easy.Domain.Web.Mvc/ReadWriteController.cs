@@ -1,9 +1,9 @@
-﻿//namespace Light.Easy.Domain.Web.Mvc
-//{
+﻿// namespace Light.Easy.Domain.Web.Mvc
+// {
 //    using Light.Easy.Domain.Abstractions;
 //    using Microsoft.AspNetCore.Mvc;
 
-//    /// <summary>
+// /// <summary>
 //    /// Provides an <see cref="ReadWriteController{TEntity, TKey}"/> implementation with an underlying <see cref="IReadWriteService{TEntity, TKey}"/> for business logic layer.
 //    /// </summary>
 //    /// <typeparam name="TEntity">The entity type.</typeparam>
@@ -12,7 +12,7 @@
 //    {
 //        private readonly IReadWriteService<TEntity, TKey> readWriteService;
 
-//        /// <summary>
+// /// <summary>
 //        /// Initalizes a new instance of <see cref="ReadWriteController{TEntity, TKey}"/> class.
 //        /// </summary>
 //        /// <param name="readWriteService">The <see cref="IReadWriteService{TEntity, TKey}"/> which is used for business logic layer.</param>
@@ -22,7 +22,7 @@
 //            this.readWriteService = readWriteService;
 //        }
 
-//        /// <summary>
+// /// <summary>
 //        /// Update an <typeparamref name="TEntity"/> to the <see cref="ReadWriteController{TEntity, TKey}"/>.
 //        /// </summary>
 //        /// <param name="entity">The <typeparamref name="TEntity"/> to update to the <see cref="ReadWriteController{TEntity, TKey}"/>.</param>
@@ -33,7 +33,7 @@
 //            return this.readWriteService.Update(entity);
 //        }
 
-//        /// <summary>
+// /// <summary>
 //        /// Adds <typeparamref name="TEntity"/>s to the <see cref="ReadWriteController{TEntity, TKey}"/>.
 //        /// </summary>
 //        /// <param name="entity">The <typeparamref name="TEntity"/>s to add to the <see cref="ReadWriteController{TEntity, TKey}"/>.</param>
@@ -44,7 +44,7 @@
 //            return this.readWriteService.Add(entity);
 //        }
 
-//        /// <summary>
+// /// <summary>
 //        /// Remove a <typeparamref name="TEntity"/> from the <see cref="ReadWriteController{TEntity, TKey}"/> by the given <typeparamref name="TKey"/>.
 //        /// </summary>
 //        /// <param name="key">The <typeparamref name="TKey"/> from the <typeparamref name="TEntity"/>.</param>
@@ -55,7 +55,7 @@
 //        }
 //    }
 
-//    /// <summary>
+// /// <summary>
 //    /// Provides an <see cref="ReadWriteController{TEntity, TKey}"/> implementation with an underlying <see cref="IReadWriteService{TEntity, TKey}"/> for business logic layer.
 //    /// </summary>
 //    /// <typeparam name="TEntity">The entity type.</typeparam>
@@ -64,17 +64,17 @@
 //    {
 //        private readonly IReadWriteService<TEntity> readWriteService;
 
-//        /// <summary>
+// /// <summary>
 //        /// Initalizes a new instance of <see cref="ReadWriteController{TEntity}"/> class.
 //        /// </summary>
-//        /// <param name="readWriteService">The <see cref="IReadWriteService{TEntity, TKey}"/> which is used for business logic layer.</param>       
+//        /// <param name="readWriteService">The <see cref="IReadWriteService{TEntity, TKey}"/> which is used for business logic layer.</param>
 //        public ReadWriteController(IReadWriteService<TEntity> readWriteService)
 //            : base(readWriteService)
 //        {
 //            this.readWriteService = readWriteService;
 //        }
 
-//        /// <summary>
+// /// <summary>
 //        /// Update an <typeparamref name="TEntity"/> to the <see cref="ReadWriteController{TEntity, TKey}"/>.
 //        /// </summary>
 //        /// <param name="entity">The <typeparamref name="TEntity"/> to update to the <see cref="ReadWriteController{TEntity, TKey}"/>.</param>
@@ -85,7 +85,7 @@
 //            return this.readWriteService.Update(entity);
 //        }
 
-//        /// <summary>
+// /// <summary>
 //        /// Adds <typeparamref name="TEntity"/>s to the <see cref="ReadWriteController{TEntity, TKey}"/>.
 //        /// </summary>
 //        /// <param name="entity">The <typeparamref name="TEntity"/>s to add to the <see cref="ReadWriteController{TEntity, TKey}"/>.</param>
@@ -96,7 +96,7 @@
 //            return this.readWriteService.Add(entity);
 //        }
 
-//        /// <summary>
+// /// <summary>
 //        /// Remove a <typeparamref name="TEntity"/> from the <see cref="ReadWriteController{TEntity, TKey}"/> by the given <typeparamref name="TKey"/>.
 //        /// </summary>
 //        /// <param name="key">The <typeparamref name="TEntity"/> from the <typeparamref name="TEntity"/>.</param>
@@ -106,4 +106,4 @@
 //            this.readWriteService.Remove(entity);
 //        }
 //    }
-//}
+// }

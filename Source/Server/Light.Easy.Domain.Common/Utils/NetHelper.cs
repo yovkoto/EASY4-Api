@@ -51,11 +51,15 @@
                 HttpWebRequest request = (HttpWebRequest)WebRequest.Create(net.Url);
 
                 if (net.TrustSsl)
+                {
                     ServicePointManager.ServerCertificateValidationCallback =
-                        ((sender, certificate, chain, sslPolicyErrors) => true);
+                        (sender, certificate, chain, sslPolicyErrors) => true;
+                }
 
                 if (net.Method == null)
+                {
                     net.Method = HttpMethod.Post;
+                }
 
                 request.Method = net.Method.ToString(); // HttpMethod.Post.ToString();
 
@@ -73,11 +77,13 @@
                 {
                     request.Credentials = new NetworkCredential(net.Credentials.Username, net.Credentials.Password);
 
-                    //request.Headers.Add(Constants.Security.Authorization, string.Format("Basic {0}", net.Credentials.GetBasic()));
+                    // request.Headers.Add(Constants.Security.Authorization, string.Format("Basic {0}", net.Credentials.GetBasic()));
                 }
 
                 if (net.Cookies != null)
-                    request.CookieContainer = net.Cookies; //.Add(net.Cookies);
+                {
+                    request.CookieContainer = net.Cookies; // .Add(net.Cookies);
+                }
 
                 if (net.Method != HttpMethod.Get)
                 {
@@ -90,7 +96,7 @@
                             sw.Write(net.Data);
 
                             // 2023-04-27 sm -> fix not needed kills umlauts
-                            //request.ContentLength = net.Data.ToString().Length;
+                            // request.ContentLength = net.Data.ToString().Length;
                         }
                         else
                         {
@@ -99,7 +105,7 @@
                             sw.Write(d);
 
                             // 2023-04-26 sm -> fix not needed kills umlauts
-                            //request.ContentLength = d.Length;
+                            // request.ContentLength = d.Length;
                         }
                     }
 
@@ -136,8 +142,7 @@
             }
             catch (Exception ex)
             {
-                //ContainerContext.Current.Logger.Error(ex, "");
-
+                // ContainerContext.Current.Logger.Error(ex, "");
                 res.Status = WebExceptionStatus.UnknownError;
 
                 res.Raw = ex.ToString();
@@ -146,10 +151,15 @@
             try
             {
                 if (response != null)
+                {
                     foreach (var k in response.Headers.AllKeys)
+                    {
                         res.Headers.Add(k, response.Headers[k]);
+                    }
+                }
             }
-            catch(Exception e) {
+            catch (Exception e)
+            {
                 res.Headers.Add(Constants.HttpHeaders.ReadHeaderCrashed, e.Message);
             }
 
@@ -185,7 +195,8 @@
             }
 
             client.DefaultRequestHeaders.Add("User-Agent", "nethelper");
-            //client.DefaultRequestHeaders.Add("x-correlation-id")
+
+            // client.DefaultRequestHeaders.Add("x-correlation-id")
             client.DefaultRequestHeaders.Add("AllowAutoRedirect", net.FollowRedirect.ToString());
             client.DefaultRequestHeaders.Accept.Add(
                 new MediaTypeWithQualityHeaderValue(Constants.HttpContentType.ApplicationJson));
@@ -203,7 +214,8 @@
                     var json = JsonConvert.SerializeObject(net.Data, net.SerializerSettings ?? JsonConvert.DefaultSettings?.Invoke());
                     content = new StringContent(json, Encoding.UTF8, Constants.HttpContentType.ApplicationJson);
                 }
-                //for body can be raw, form-urlended, binary, form-data
+
+                // for body can be raw, form-urlended, binary, form-data
                 if (net.ContentType == Constants.HttpContentType.ApplicationFormUrlEncoded)
                 {
                     var keyValues = net.Data.ToString()
@@ -214,8 +226,8 @@
                     content = new FormUrlEncodedContent(keyValues);
                 }
 
-                response = await client.PostAsync(url, content);//.ConfigureAwait(false);
-            };
+                response = await client.PostAsync(url, content);// .ConfigureAwait(false);
+            }
 
             if (response.IsSuccessStatusCode)
             {
@@ -234,6 +246,7 @@
                 res.Raw = response.Content.ReadAsStringAsync().Result;
                 res.StatusCode = response.StatusCode;
             }
+
             res.ResponseClient = response;
             res.Ended = DateTime.UtcNow;
             return res;
@@ -251,11 +264,17 @@
                 var s = values[i].Trim('/');
 
                 if (i == values.Length - 1)
+                {
                     sb.Append("/" + s);
+                }
                 else if (i == 0)
+                {
                     sb.Append(s);
+                }
                 else
+                {
                     sb.Append("/" + s);
+                }
             }
 
             return sb.ToString();
@@ -291,7 +310,9 @@
         public string GetHeaders()
         {
             if (this.Headers == null)
+            {
                 return null;
+            }
 
             return string.Join(Defaults.DefaultListSeparator, this.Headers.Select(x => $"{x.Key}={x.Value}").ToList());
         }
@@ -306,16 +327,18 @@
         public string GetBasic()
         {
             string encoded = System.Convert.ToBase64String(Encoding.GetEncoding("ISO-8859-1")
-                                           .GetBytes(Username + ":" + Password));
+                                           .GetBytes(this.Username + ":" + this.Password));
 
             return encoded;
-            //httpWebRequest.Headers.Add("Authorization", "Basic " + encoded);
+
+            // httpWebRequest.Headers.Add("Authorization", "Basic " + encoded);
         }
     }
 
     public class NetResult
     {
         public DateTime Started { get; set; } = DateTime.UtcNow;
+
         public DateTime Ended { get; set; }
 
         public NetRequest Request { get; set; }
@@ -331,6 +354,7 @@
         public WebExceptionStatus Status { get; set; }
 
         public Dictionary<string, string> Headers { get; set; } = new Dictionary<string, string>();
+
         public Stream Stream { get; internal set; }
     }
 }

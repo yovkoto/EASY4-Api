@@ -34,7 +34,7 @@
 
             protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
             {
-                optionsBuilder.UseSqlServer(connection, options => options.EnableRetryOnFailure());
+                optionsBuilder.UseSqlServer(this.connection, options => options.EnableRetryOnFailure());
 
                 base.OnConfiguring(optionsBuilder);
             }

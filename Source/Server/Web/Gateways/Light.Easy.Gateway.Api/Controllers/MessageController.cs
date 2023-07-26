@@ -12,19 +12,21 @@
     public class MessageController : Controller
     {
         private readonly IHubContext<MainHub> _mainHub;
+
         public MessageController(IHubContext<MainHub> mainHub)
         {
-            _mainHub = mainHub;
+            this._mainHub = mainHub;
         }
 
         [HttpPost]
         [Route("create/message")]
         public async Task<IActionResult> Create([FromBody] string messagePost)
         {
-            Timer timer = new Timer(async (_) =>
+            Timer timer = new Timer(
+                async (_) =>
             {
                 string currentDate = DateTime.Now.ToString();
-                await _mainHub.Clients.All.SendAsync("sendToReact", currentDate);
+                await this._mainHub.Clients.All.SendAsync("sendToReact", currentDate);
             }, null, TimeSpan.Zero, TimeSpan.FromSeconds(10));
 
             var response = new
@@ -32,9 +34,10 @@
                 Status = "Ok"
             };
 
-            return Ok(response);
+            return this.Ok(response);
         }
     }
+
     public class MessagePost
     {
         public virtual string Message { get; set; }

@@ -4,7 +4,8 @@
 
     public enum MnpStatus
     {
-        Final, Pending
+        Final,
+        Pending
     }
 
     public static class Mnp

@@ -16,7 +16,8 @@
         readonly IStoreWebService storeWebService;
         readonly IBrandApiService brandApiService;
 
-        public PortfolioService(IStoreWebService storeWebService,
+        public PortfolioService(
+            IStoreWebService storeWebService,
             IBrandApiService brandApiService)
         {
             this.storeWebService = storeWebService;
@@ -43,13 +44,12 @@
             return api.Data;
         }
 
-        //public List<ProductDTO> GetBookableProductsTest(OperationContext context)
-        //{
+        // public List<ProductDTO> GetBookableProductsTest(OperationContext context)
+        // {
         //    var api = this.brandApiService.Run<BookableProductsResponse, BookableProducts>(new BookableProductsRequest(context));
-            
-        //    return ь;
-        //}
 
+        // return ь;
+        // }
         public List GetPromotions(OperationContext context)
         {
             var api = this.brandApiService.Run<PromotionsResponse, List>(new PromotionsRequest(context));

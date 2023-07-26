@@ -9,10 +9,15 @@
     public class GetSupportTypesState : SagaStateMachineInstance, ISagaVersion
     {
         public int Version { get; set; }
+
         public Guid CorrelationId { get; set; }
+
         public int CurrentState { get; set; }
+
         public Guid? RequestId { get; set; }
+
         public Uri ResponseAddress { get; set; }
+
         public Domain.Support.Messages.GetTypesResponse GetTypesResponse { get; set; }
     }
 
@@ -20,13 +25,13 @@
     {
         public GetSupportTypesStateMachine()
         {
-            InstanceState(x => x.CurrentState, PendingResponses, ResponsesRecieved);
+            this.InstanceState(x => x.CurrentState, this.PendingResponses, this.ResponsesRecieved);
 
-            Event(() => GetTypesRequest, x => x.CorrelateById(c => c.Message.CorrelationId).SelectId(c => NewId.NextGuid()));
-            Event(() => GetTypesResponse);
+            this.Event(() => this.GetTypesRequest, x => x.CorrelateById(c => c.Message.CorrelationId).SelectId(c => NewId.NextGuid()));
+            this.Event(() => this.GetTypesResponse);
 
-            Initially(
-             When(GetTypesRequest).Then(x =>
+            this.Initially(
+             this.When(this.GetTypesRequest).Then(x =>
              {
                  x.Instance.GetTypesResponse = new Domain.Support.Messages.GetTypesResponse();
                  var test = x.Data;
@@ -76,10 +81,11 @@
                  }
 
              })
-             .TransitionTo(PendingResponses));
+             .TransitionTo(this.PendingResponses));
 
-            During(PendingResponses,
-                When(GetTypesResponse)
+            this.During(
+                this.PendingResponses,
+                this.When(this.GetTypesResponse)
                 .Then(x =>
                 {
                     foreach (var prop in x.Data.ResponseTypeFromService.GetType().GetProperties())
@@ -90,9 +96,11 @@
                             x.Instance.GetTypesResponse.GetType().GetProperty(prop.Name).SetValue(x.Instance.GetTypesResponse, value);
                         }
                     }
-                }) // until all properties in the model response are not filled do not transition to final step response             
-                   //.If(x => x.Instance.GetTypesResponse.GetType().GetProperties().All(p => p.GetValue(x.Instance.GetTypesResponse) != null), v => v.TransitionTo(ResponsesRecieved)));
-               .If(x => (
+                }) // until all properties in the model response are not filled do not transition to final step response
+
+                   // .If(x => x.Instance.GetTypesResponse.GetType().GetProperties().All(p => p.GetValue(x.Instance.GetTypesResponse) != null), v => v.TransitionTo(ResponsesRecieved)));
+               .If(
+                   x =>
                x.Instance.GetTypesResponse.AccountBookingPackageType != null
                && x.Instance.GetTypesResponse.AccountFilterType != null
                && x.Instance.GetTypesResponse.AccountRegionType != null
@@ -103,11 +111,11 @@
                && x.Instance.GetTypesResponse.SalutationType != null
                && x.Instance.GetTypesResponse.UserPositionType != null
                && x.Instance.GetTypesResponse.UserStatusType != null
-               && x.Instance.GetTypesResponse.UserType != null
-               ), v => v.TransitionTo(ResponsesRecieved)));
+               && x.Instance.GetTypesResponse.UserType != null, v => v.TransitionTo(this.ResponsesRecieved)));
 
-            During(ResponsesRecieved,
-                When(ResponsesRecieved.Enter).Then(async x =>
+            this.During(
+                this.ResponsesRecieved,
+                this.When(this.ResponsesRecieved.Enter).Then(async x =>
                 {
                     var endpoint = await x.GetSendEndpoint(x.Instance.ResponseAddress);
                     await endpoint.Send<GetTypesResponse>(
@@ -116,11 +124,15 @@
                 })
                 .Finalize());
 
-            SetCompletedWhenFinalized();
+            this.SetCompletedWhenFinalized();
         }
+
         public State PendingResponses { get; private set; }
+
         public State ResponsesRecieved { get; private set; }
+
         public Event<GetTypesRequest> GetTypesRequest { get; private set; }
+
         public Event<Domain.Support.Messages.IGetSupportTypesResponse> GetTypesResponse { get; private set; }
     }
 }

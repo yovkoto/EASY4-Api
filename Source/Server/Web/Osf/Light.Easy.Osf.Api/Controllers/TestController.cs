@@ -39,7 +39,6 @@ namespace Light.Easy.Osf.Api.Controllers
             this.customerService = customerService;
             this.sessionService = sessionService;
             this.configuration = configuration;
-            
 
             var fName = "Ntest.json";
             var path = System.IO.Path.Combine(Environment.CurrentDirectory, $"./Data/{fName}");
@@ -193,39 +192,39 @@ namespace Light.Easy.Osf.Api.Controllers
             var query = string.Empty;
             var jsonPostModel = JsonConvert.SerializeObject(postModel);
 
-            if (!String.IsNullOrEmpty(model.Value))  //for header params model
+            if (!String.IsNullOrEmpty(model.Value))  // for header params model
             {
                 var fields = model.Value.Split(';');
                 var fd = new Dictionary<string, string>();
                 foreach (var f in fields)
                 {
                     var arr = f.Split(":");
-                    fd.Add(arr[0], arr[1]);//.ToLowerInvariant().Trim()
+                    fd.Add(arr[0], arr[1]);// .ToLowerInvariant().Trim()
                 }
 
                 dynamic obj = url switch
                 {
-                    ("search") => new CustomerRequestModel(),
-                    ("search/legacy") => new CustomerLegacyRequestModel(),
-                    ("search/legacy/mobile") => new CustomerLegacyMobileRequestModel(),
-                    ("search/legacy/fixed") => new CustomerLegacyFixedRequestModel(),
-                    ("search/legacy/cable") => new CustomerLegacyCableRequestModel(),
+                    "search" => new CustomerRequestModel(),
+                    "search/legacy" => new CustomerLegacyRequestModel(),
+                    "search/legacy/mobile" => new CustomerLegacyMobileRequestModel(),
+                    "search/legacy/fixed" => new CustomerLegacyFixedRequestModel(),
+                    "search/legacy/cable" => new CustomerLegacyCableRequestModel(),
 
-                    ("search/installedbase") => new InstalledBaseSearchRequestModel(),
-                    ("legacy/mobile/search/installedbase") => new InstalledBaseSearchRequestModel(),
-                    ("legacy/search/installedbase") => new InstalledBaseSearchRequestModel(),
-                    ("installedbase") => new InstalledBaseRequestModel(),
+                    "search/installedbase" => new InstalledBaseSearchRequestModel(),
+                    "legacy/mobile/search/installedbase" => new InstalledBaseSearchRequestModel(),
+                    "legacy/search/installedbase" => new InstalledBaseSearchRequestModel(),
+                    "installedbase" => new InstalledBaseRequestModel(),
 
-                    ("bundle/eligibility") => new InstalledBaseRequestModel(),
-                    ("bundle/eligibility/gigakombi") => new InstalledBaseRequestModel(),
-                    ("bundle/eligibility/gigakombitv") => new InstalledBaseRequestModel(),
-                    ("bundle/eligibility/gigacube") => new InstalledBaseRequestModel(),
+                    "bundle/eligibility" => new InstalledBaseRequestModel(),
+                    "bundle/eligibility/gigakombi" => new InstalledBaseRequestModel(),
+                    "bundle/eligibility/gigakombitv" => new InstalledBaseRequestModel(),
+                    "bundle/eligibility/gigacube" => new InstalledBaseRequestModel(),
 
-                    ("version") => new PcatExVersionRequestModel(),
-                    ("version/mobile") => new PcatExVersionRequestModel(),
-                    ("version/cable") => new PcatExVersionRequestModel(),
-                    ("version/fixed") => new PcatExVersionRequestModel(),
-                    ("catalog") => new PcatExCatalogResponseModel(),
+                    "version" => new PcatExVersionRequestModel(),
+                    "version/mobile" => new PcatExVersionRequestModel(),
+                    "version/cable" => new PcatExVersionRequestModel(),
+                    "version/fixed" => new PcatExVersionRequestModel(),
+                    "catalog" => new PcatExCatalogResponseModel(),
                     _ => throw new Exception($"Not expected direction value: {url}"),
                 };
 
@@ -241,13 +240,13 @@ namespace Light.Easy.Osf.Api.Controllers
 
             dynamic postObj = url switch
             {
-                ("bundle/eligibility") =>
+                "bundle/eligibility" =>
                     JsonConvert.DeserializeObject<BundleEligibilityRequestModel>(jsonPostModel),
-                ("bundle/eligibility/gigakombi") =>
+                "bundle/eligibility/gigakombi" =>
                     JsonConvert.DeserializeObject<BundleEligibilityRequestModel>(jsonPostModel),
-                ("bundle/eligibility/gigakombitv") =>
+                "bundle/eligibility/gigakombitv" =>
                 JsonConvert.DeserializeObject<BundleEligibilityRequestModel>(jsonPostModel),
-                ("bundle/eligibility/gigacube") =>
+                "bundle/eligibility/gigacube" =>
                 JsonConvert.DeserializeObject<BundleEligibilityRequestModel>(jsonPostModel),
                 _ => throw new Exception($"there is not such a body requestModel: {nameof(postModel)}")
             };
@@ -256,7 +255,8 @@ namespace Light.Easy.Osf.Api.Controllers
             {
                 Method = HttpMethod.Post,
                 Url = $"{api.Url}/{url}?{query}originator={originator}&correlationId={correlationId}",
-                Headers = new Dictionary<string, string>() {
+                Headers = new Dictionary<string, string>()
+                {
                     { "Authorization", $"Bearer {a.Token.Token}" },
                     { "x-api-key", api.ApiKey }
                     },
@@ -271,9 +271,8 @@ namespace Light.Easy.Osf.Api.Controllers
                 Status = res.StatusCode.ToString()
             });
 
-            return Ok(result);
+            return this.Ok(result);
         }
-
 
         [HttpGet("[action]")]
         public async Task<IActionResult> CheckSingle([FromQuery] CheckModel model)
@@ -294,34 +293,34 @@ namespace Light.Easy.Osf.Api.Controllers
             var correlationId = model.CorrelationId;
             var query = string.Empty;
 
-            if (!String.IsNullOrEmpty(model.Value))  //for header params model
+            if (!String.IsNullOrEmpty(model.Value))  // for header params model
             {
                 var fields = model.Value.Split(';');
                 var fd = new Dictionary<string, string>();
                 foreach (var f in fields)
                 {
                     var arr = f.Split(":");
-                    fd.Add(arr[0], arr[1]);//.ToLowerInvariant().Trim()
+                    fd.Add(arr[0], arr[1]);// .ToLowerInvariant().Trim()
                 }
 
                 dynamic obj = url switch
                 {
-                    ("search") => new CustomerRequestModel(),
-                    ("search/legacy") => new CustomerLegacyRequestModel(),
-                    ("search/legacy/mobile") => new CustomerLegacyMobileRequestModel(),
-                    ("search/legacy/fixed") => new CustomerLegacyFixedRequestModel(),
-                    ("search/legacy/cable") => new CustomerLegacyCableRequestModel(),
+                    "search" => new CustomerRequestModel(),
+                    "search/legacy" => new CustomerLegacyRequestModel(),
+                    "search/legacy/mobile" => new CustomerLegacyMobileRequestModel(),
+                    "search/legacy/fixed" => new CustomerLegacyFixedRequestModel(),
+                    "search/legacy/cable" => new CustomerLegacyCableRequestModel(),
 
-                    ("search/installedbase") => new InstalledBaseSearchRequestModel(),
-                    ("legacy/mobile/search/installedbase") => new InstalledBaseSearchRequestModel(),
-                    ("legacy/search/installedbase") => new InstalledBaseSearchRequestModel(),
-                    ("installedbase") => new InstalledBaseRequestModel(),
+                    "search/installedbase" => new InstalledBaseSearchRequestModel(),
+                    "legacy/mobile/search/installedbase" => new InstalledBaseSearchRequestModel(),
+                    "legacy/search/installedbase" => new InstalledBaseSearchRequestModel(),
+                    "installedbase" => new InstalledBaseRequestModel(),
 
-                    ("version") => new PcatExVersionRequestModel(),
-                    ("version/mobile") => new PcatExVersionRequestModel(),
-                    ("version/cable") => new PcatExVersionRequestModel(),
-                    ("version/fixed") => new PcatExVersionRequestModel(),
-                    ("catalog") => new PcatExVersionRequestModel(),
+                    "version" => new PcatExVersionRequestModel(),
+                    "version/mobile" => new PcatExVersionRequestModel(),
+                    "version/cable" => new PcatExVersionRequestModel(),
+                    "version/fixed" => new PcatExVersionRequestModel(),
+                    "catalog" => new PcatExVersionRequestModel(),
                     _ => throw new Exception($"Not expected direction value: {url}"),
                 };
 
@@ -339,7 +338,8 @@ namespace Light.Easy.Osf.Api.Controllers
             {
                 Method = HttpMethod.Get,
                 Url = $"{api.Url}/{url}?{query}originator={originator}&correlationId={correlationId}",
-                Headers = new Dictionary<string, string>() {
+                Headers = new Dictionary<string, string>()
+                {
                 { "Authorization", $"Bearer {a.Token.Token}" },
                 { "x-api-key", api.ApiKey }
                 },
@@ -353,33 +353,33 @@ namespace Light.Easy.Osf.Api.Controllers
                 Status = res.StatusCode.ToString()
             });
 
-            return Ok(result);
+            return this.Ok(result);
         }
 
-        //[HttpGet("[action]")]
-        //public string Configuration()
-        //{
+        // [HttpGet("[action]")]
+        // public string Configuration()
+        // {
         //    var root = (IConfigurationRoot)this.configuration;
         //    var debugView = root.GetDebugView();
         //    return debugView; // new JsonResult(this.configuration.AsEnumerable().ToList());
-        //}
+        // }
 
-        //[HttpPost("[action]")]
-        //public async Task<IActionResult> nba([FromQuery] CheckModel model, [FromBody] dynamic postModel)
-        //{
+        // [HttpPost("[action]")]
+        // public async Task<IActionResult> nba([FromQuery] CheckModel model, [FromBody] dynamic postModel)
+        // {
 
-        //    string contextDealerVoidValue = "99999999";
+        // string contextDealerVoidValue = "99999999";
         //    return Ok(await this.customerService.LoadTariffTips("vf", new Domain.Customer.CustomerResultModel(), contextDealerVoidValue));
 
-        //}
-
+        // }
         private ResponseCacheModel GetToken(RemoteAuth env)
         {
             var res = NetHelper.Run(new NetRequest()
             {
                 Method = HttpMethod.Post,
                 Url = env.Url,
-                Headers = new Dictionary<string, string>() {
+                Headers = new Dictionary<string, string>()
+                {
                     { "authorization", env.Auth }
                 },
                 ContentType = Constants.HttpContentType.ApplicationFormUrlEncoded,
@@ -404,6 +404,7 @@ namespace Light.Easy.Osf.Api.Controllers
         PreProd,
         Prod
     }
+
     public enum EndPoints
     {
         CustomerSearch,
@@ -422,7 +423,7 @@ namespace Light.Easy.Osf.Api.Controllers
         // prod, preprod, dev or test
         public Environments Env { get; set; }
 
-        //public string Target { get; set; }
+        // public string Target { get; set; }
 
         // id to be checked
         public string Value { get; set; }

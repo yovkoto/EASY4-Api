@@ -1,7 +1,7 @@
-﻿using Microsoft.EntityFrameworkCore.Migrations;
-
-namespace Light.Easy.Migrations.Shop.Migrations
+﻿namespace Light.Easy.Migrations.Shop.Migrations
 {
+    using Microsoft.EntityFrameworkCore.Migrations;
+
     public partial class orderStatus : Migration
     {
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -15,7 +15,6 @@ namespace Light.Easy.Migrations.Shop.Migrations
 
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-
         }
     }
 }

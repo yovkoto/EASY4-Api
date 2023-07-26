@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Domain.Data
 {
-    using Light.Easy.Domain.Data.Base;
     using System.Collections.Generic;
+    using Light.Easy.Domain.Data.Base;
 
     public class OptionGroup : BaseEntityChanged<int>
     {
@@ -21,9 +21,8 @@
 
         public int? OptionId { get; set; }
 
-        //public string Options { get; set; }
-        //public virtual ICollection<Option> Options { get; set; }
-
+        // public string Options { get; set; }
+        // public virtual ICollection<Option> Options { get; set; }
         public virtual ICollection<OptionOptionGroup> OptionOptionGroups { get; set; }
 
         public int? TypeId { get; set; }

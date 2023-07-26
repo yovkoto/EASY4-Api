@@ -1,5 +1,7 @@
 ﻿namespace Light.Easy.Models.DTO.Booking
 {
+    using System;
+    using System.Collections.Generic;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Data.DTO;
@@ -8,8 +10,6 @@
     using Light.Easy.Domain.Shared.Models.Selections;
     using Newtonsoft.Json;
     using Newtonsoft.Json.Linq;
-    using System;
-    using System.Collections.Generic;
     using static Light.Easy.Domain.Common.Constants;
 
     public class OrderDTO : BaseModelContext<Guid>, IContainsError
@@ -47,7 +47,7 @@
         /// </summary>
         public Tree Selection { get; set; }
 
-        //[JsonProperty("selection")]
+        // [JsonProperty("selection")]
         [JsonConverter(typeof(SelectionsConverter))]
         public TreeK<Selection> Selections { get; set; }
 
@@ -109,7 +109,9 @@
                 var res = new List<string>();
 
                 if (this.Sim != null)
+                {
                     res.Add(string.Format("SIM{0}", this.Sim.Count));
+                }
 
                 return res;
             }
@@ -119,15 +121,19 @@
         {
             get
             {
-                if(this.Selection != null)
+                if (this.Selection != null)
+                {
                     foreach (var c in this.Selection.Children)
+                    {
                         yield return c.Id;
+                    }
+                }
             }
         }
     }
 
     public class SimCardDTO
-    { 
+    {
         public string Serial { get; set; }
     }
 
@@ -183,6 +189,7 @@
                 serializer.Serialize(writer, null);
                 return;
             }
+
             var t = value as TreeK<Selection>;
 
             WriteChilds(writer, t);
@@ -209,7 +216,6 @@
                         writer.WritePropertyName(nameof(tree.value.Price.SinglePrice));
                         writer.WriteValue(tree.value.Price.SinglePrice);
 
-
                         writer.WritePropertyName(nameof(tree.value.Price.PricePerMonth));
                         if (tree.value.Price.PricePerMonth != null)
                         {
@@ -224,10 +230,12 @@
                                 writer.WritePropertyName(nameof(tree.value.Price.PricePerMonth.End));
                                 writer.WriteValue(tree.value.Price.PricePerMonth.End);
                             }
+
                             writer.WriteEndObject();
                         }
 
                     }
+
                     writer.WriteEndObject();
 
                 }
@@ -240,8 +248,10 @@
                     {
                         WriteChilds(writer, item);
                     }
+
                     writer.WriteEndArray();
                 }
+
                 writer.WriteEndObject();
             }
         }

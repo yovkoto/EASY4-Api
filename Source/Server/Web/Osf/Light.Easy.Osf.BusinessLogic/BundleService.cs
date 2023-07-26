@@ -23,7 +23,7 @@
 
         public async Task<ApiResponse> GetBundleEligibility(BundleRequestModel headerModel, BundleEligibilityRequestModel bodyModel, string sharedUrl)
         {
-            var result = await this.httpHelperService.MakeRequest<BundleEligibilityResponseModel>(headerModel, settings.InstalledBase, sharedUrl, bodyModel);
+            var result = await this.httpHelperService.MakeRequest<BundleEligibilityResponseModel>(headerModel, this.settings.InstalledBase, sharedUrl, bodyModel);
 
             /* Todo: SH
                 1. translate productOffering.id => easyKey

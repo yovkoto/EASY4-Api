@@ -16,8 +16,8 @@
 
         public GetSupportTypesBookingConsumerDefinition()
         {
-            EndpointName = "get-support-types-booking";
-            ConcurrentMessageLimit = ThreadsCount;
+            this.EndpointName = "get-support-types-booking";
+            this.ConcurrentMessageLimit = ThreadsCount;
         }
 
         protected override void ConfigureConsumer(IReceiveEndpointConfigurator endpointConfigurator, IConsumerConfigurator<GetSupportTypesBookingConsumer> consumerConfigurator)
@@ -36,19 +36,20 @@
         {
             this.bookingService = bookingService;
         }
+
         public async Task Consume(ConsumeContext<GetTypesRequest> context)
         {
-            //  try
+            // try
             //  {
             var resAct = this.bookingService.GetActivationTypes();
             var resBusiness = this.bookingService.GetBysinessCaseTypes();
             var resPort = this.bookingService.GetPortationTypes();
+
             // }
             //  catch (Exception e)
             //  {
             //   throw new EasyException(ErrorCodes.Container.Epm.GetTypesFailed);
             // }
-
             await context.RespondAsync<IGetSupportTypesResponse>(new
             {
                 context.Message.CorrelationId,

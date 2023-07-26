@@ -16,7 +16,7 @@
 
             this.SuccessCodes = new List<int>()
             {
-                (int) HttpStatusCode.OK
+                (int)HttpStatusCode.OK
             };
         }
     }
