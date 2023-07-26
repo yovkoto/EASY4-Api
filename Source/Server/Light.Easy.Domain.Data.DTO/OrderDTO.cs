@@ -19,6 +19,8 @@
 
         public Guid AvailabilityId { get; set; }
 
+        public string ActivityId { get; set; }
+
         public EActivationType ActivationType { get; set; }
 
         public EBusinessCase BusinessCase { get; set; }
@@ -57,8 +59,6 @@
         public ECreditDebitType CreditDebitType { get; set; }
 
         public DateTime ActivationDate { get; set; }
-
-        public DateTime PortationDate { get; set; }
 
         public EPortingType? PortingType { get; set; }
 

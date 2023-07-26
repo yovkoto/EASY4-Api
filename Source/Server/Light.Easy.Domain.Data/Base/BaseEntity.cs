@@ -2,8 +2,10 @@
 {
     using System;
     using System.ComponentModel.DataAnnotations.Schema;
+    using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Interfaces;
+    using Light.Easy.Domain.Shared.Interfaces;
     using Light.Easy.Domain.Shared.Models;
     using Newtonsoft.Json;
 
@@ -25,7 +27,14 @@
         {
             get
             {
-                if (typeof(int) == typeof(T))
+                var key = this.GetKey();
+
+                if (key != null && key.IndexOf(Defaults.DefaultKeySeparator) > 0)
+                {
+                    // unable to determine so false
+                    return false;
+                }
+                else if (typeof(int) == typeof(T))
                 {
                     return this.Id.ToString() == "0";
                 }
@@ -40,7 +49,7 @@
 
         public object GetId() => this.Id;
 
-        public string GetKey() => this.Id == null ? null : this.Id.ToString();
+        public virtual string GetKey() => this.Id == null ? null : this.Id.ToString();
     }
 
     public class EntityCreated
@@ -165,6 +174,7 @@
 
     public class BaseEntityAddressChangedCreated<T> : BaseEntityAddress<T>, IHasAddress
     {
+        [HistoryCompare(Exclude = true)]
         public DateTime? Changed { get; set; } = DateTime.Now;
 
         public DateTime Created { get; set; }

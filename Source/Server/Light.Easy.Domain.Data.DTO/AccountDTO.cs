@@ -28,6 +28,9 @@
 
     public class AccountFit
     {
+        /// <summary>
+        /// Gets or sets Id.
+        /// </summary>
         public string Id { get; set; }
     }
 

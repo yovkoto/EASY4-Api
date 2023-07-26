@@ -7,6 +7,7 @@
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Models;
     using MongoDB.Driver;
+    using MongoDB.Driver.Core.Configuration;
     using Newtonsoft.Json.Linq;
     using static Light.Easy.Domain.Common.Constants;
 

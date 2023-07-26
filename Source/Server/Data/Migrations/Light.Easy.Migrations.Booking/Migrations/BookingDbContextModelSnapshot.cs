@@ -593,6 +593,9 @@ namespace Light.Easy.Migrations.Booking.Migrations
                     b.Property<int>("ActivationTypeId")
                         .HasColumnType("int");
 
+                    b.Property<string>("ActivityId")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("BrandId")
                         .HasColumnType("nvarchar(max)");
 
@@ -788,6 +791,9 @@ namespace Light.Easy.Migrations.Booking.Migrations
                         .HasColumnType("int");
 
                     b.Property<Guid>("OperationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("ParentId")
                         .HasColumnType("uniqueidentifier");
 
                     b.HasKey("Id");

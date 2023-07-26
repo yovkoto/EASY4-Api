@@ -28,22 +28,7 @@
 
                         if (oo != null)
                         {
-                            // preserve the products
-                            //oo.Products = o.Products;
                             var order = MappingProfile.MapperInstance.Map<OrderDTO, Order>(oo, o);
-
-                            //if (order.BrandId == BrandKeys.Cable)
-                            //{
-                            //    if (source.Customer.Delivery != null)
-                            //    {
-                            //        order.DeliverySite = MappingProfile.MapperInstance.Map<DeliverySite>(source.Customer.Delivery);
-                            //    }
-
-                            //    if (source.Customer.Inst != null)
-                            //    {
-                            //        order.InstallationSite = MappingProfile.MapperInstance.Map<InstallationSite>(source.Customer.Inst);
-                            //    }
-                            //}
 
                             res.Add(order);
                         }

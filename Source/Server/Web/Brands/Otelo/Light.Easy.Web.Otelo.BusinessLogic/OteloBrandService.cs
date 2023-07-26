@@ -317,7 +317,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
             await this.dealerCache.Init(context.Principal);
 
-            OrderDTO currentOrder = process.Current; 
+            OrderDTO currentOrder = process.Current;
 
             currentOrder.Customer = process.Customer;
 

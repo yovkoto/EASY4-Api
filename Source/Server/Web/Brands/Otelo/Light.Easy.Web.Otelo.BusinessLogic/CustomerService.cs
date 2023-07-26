@@ -5,9 +5,6 @@
     using System.Globalization;
     using System.Linq;
     using System.Threading.Tasks;
-    using Domain.Model;
-    using Domain.Request;
-    using Domain.Response;
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Abstractions;
@@ -20,8 +17,11 @@
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Store.Web;
     using Light.Easy.Web.Otelo.BusinessLogic.Abstractions;
+    using Light.Easy.Web.Otelo.Domain.Model;
     using Light.Easy.Web.Otelo.Domain.Model.Consent;
     using Light.Easy.Web.Otelo.Domain.Model.Customer;
+    using Light.Easy.Web.Otelo.Domain.Request;
+    using Light.Easy.Web.Otelo.Domain.Response;
     using MassTransit;
     using Newtonsoft.Json;
     using Serilog;

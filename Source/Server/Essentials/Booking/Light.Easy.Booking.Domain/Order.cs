@@ -18,15 +18,14 @@
 
         public Guid ProcessId { get; set; }
 
-        //public string Msisdn { get; set; }
-
-        //public string Imei { get; set; }
-
-        //public string ActivationCode { get; set; }
-
         public int ActivationTypeId { get; set; }
 
         public int BusinessCaseId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the id of the order.activity e.g. nba or base.
+        /// </summary>
+        public string ActivityId { get; set; }
 
         /// <summary>
         /// asap, contractEnd etc
@@ -37,8 +36,6 @@
         /// used for cabel - single, multiple, later 
         /// </summary>
         public int? PortationNumberTypeId { get; set; }
-
-        //public bool? DifferentCustomer { get; set; }
 
         public int? MnpCustomerId { get; set; }
 

@@ -144,6 +144,8 @@
                     public static string UnitySalesIdMissingOrWrong = "7x0400005-500";
 
                     public static string CacheError = "7x0400006-500";
+
+                    public static string MissingAddressId = "7x0400007-500";
                 }
 
                 public static class Otelo

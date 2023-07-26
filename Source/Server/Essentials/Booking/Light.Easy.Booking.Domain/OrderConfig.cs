@@ -22,5 +22,7 @@
 
         [Parent]
         public virtual Order Order { get; set; }
+
+        public override string GetKey() => $"{this.Id}{Light.Easy.Domain.Common.Defaults.DefaultKeySeparator}{this.OrderId}";
     }
 }

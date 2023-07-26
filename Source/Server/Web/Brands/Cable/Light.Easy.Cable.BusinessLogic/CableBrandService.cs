@@ -15,6 +15,7 @@
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Extensions;
+    using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Messaging.Abstractions;
     using Light.Easy.Domain.Messaging.Services;
@@ -121,13 +122,6 @@
             return await Task.FromResult(adr.Data);
         }
 
-        public DocumentDTO ContractSummary(OperationContext context)
-        {
-            var prod = this.brandApiService.Run<ContractSummaryResponse, Domain.Model.ContractSummary>(this.PrepareRequest(new ContractSummaryRequest(context)));
-
-            return new DocumentDTO();
-        }
-
         /// <summary>
         /// Dummy method for further development
         /// </summary>
@@ -204,7 +198,7 @@
 
                 if (!res.Ok)
                 {
-                    throw new Exception($"{res.Error.Detail.Text};{res.Error.Status}");
+                    throw EasyException.FromApi(res.Error);
                 }
 
                 var response = JsonConvert.DeserializeObject<OrderDocumentsBase>(res.Result.Raw);
@@ -225,6 +219,20 @@
             }
 
             return result;
+        }
+
+        public async Task<ContainsErrorResponse> GetRequest(OperationContext context)
+        {
+            OrderInitiateDTO model = context.Model as OrderInitiateDTO;
+
+            ContractDTO result = new ContractDTO();
+
+            var process = await this.bookingService.Initiate(model.OrderId);
+
+            return new ContainsErrorResponse()
+            {
+                Data = this.PrepareOrder(process, context.Principal)
+            };
         }
 
         public async Task<ContractDTO> ConfirmAsync(OperationContext context)
@@ -284,6 +292,11 @@
 
         OrderBase PrepareOrder(ProcessDTO process, EasyPrincipal principal)
         {
+            if (string.IsNullOrEmpty(process.Customer.Address.AddressId))
+            {
+                throw new EasyException(ErrorCodes.Container.Cable.MissingAddressId);
+            }
+
             var orderBase = CableOrderHelper.Prepare(process, principal);
 
             this.ApplyUnity(process, orderBase, principal);
@@ -295,6 +308,8 @@
             CableOrderHelper.ApplyDeliveryInfo(orderBase, process);
 
             CableOrderHelper.ApplyConsents(orderBase, process);
+
+            CableOrderHelper.ApplyVendor(orderBase, principal, CableOrderHelper.HasUnity(process.Current.Selection, availabilityResponse));
 
             return orderBase;
         }

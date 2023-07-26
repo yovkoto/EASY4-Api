@@ -14,6 +14,11 @@
 
         public Guid OperationId { get; set; }
 
+        /// <summary>
+        /// Gets the id of the parent process.
+        /// </summary>
+        public Guid? ParentId { get; set; }
+
         public int BusinessCase { get; set; }
 
         public string Creator { get; set; }

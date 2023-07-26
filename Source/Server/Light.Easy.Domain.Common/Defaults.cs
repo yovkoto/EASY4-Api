@@ -31,6 +31,8 @@
         /// </summary>
         public static string DefaultListSeparator = ";";
 
+        public static string DefaultKeySeparator = "#";
+
         public static string DefaultSqlSeparator = ",";
 
         public static string DefaultParentSeparator = ".";
