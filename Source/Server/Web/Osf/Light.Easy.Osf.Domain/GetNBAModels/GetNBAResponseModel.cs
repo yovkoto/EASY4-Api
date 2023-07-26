@@ -3,6 +3,15 @@
     using Light.Easy.Domain.Common.Models;
     using System.Collections.Generic;
 
+    public class GetNBAResponseModelError
+    {
+
+        public string Error { get; set; }
+
+        public int Code { get; set; }
+    }
+
+
     public class GetNBAResponseModel
     {
         public string Status { get; set; }
@@ -11,7 +20,7 @@
 
         public List<RankedResult> RankedResults { get; set; }
 
-        public ApiError ErrorMessage { get; set; }
+        public GetNBAResponseModelError GetNBAResponseModelError { get; set; }
 
     }
 
@@ -25,7 +34,7 @@
 
         public OriginAccount OriginAccounts { get; set; }
 
-        public float Priority { get; set; }   
+        public float Priority { get; set; }
 
         public string Channel { get; set; }
 
@@ -45,7 +54,7 @@
 
         public List<Package> Packages { get; set; }
 
-        public int CommissionPoints { get; set; }  
+        public int CommissionPoints { get; set; }
 
         public string ChannelRemarks { get; set; }
 
