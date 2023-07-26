@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Gateway.Api.Controllers
 {
     using System;
+    using System.Linq;
     using System.Reflection;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Data.DTO;
@@ -67,12 +68,15 @@
             return await EasyWrapper<object>.RunAutoAsync<object, object>(
                 async () =>
             {
-                EasyList<MongoLogEntity> allEntities = await this.mongoService.GetEntities(this.mongoConnectionString, entity, id);
-                string fullClassName = "Light.Easy.Web.Am.Domain." + entity;
+                Assembly targetAssembly = AppDomain.CurrentDomain.GetAssemblies()
+                    .FirstOrDefault(assembly => assembly.GetTypes().Any(type => type.Name == entity)) ??
+                        throw new EasyException(ErrorCodes.Internal.EntityNotFound);
 
-                Assembly currentAssembly = Assembly.Load("Light.Easy.Web.Am.Domain");
-                Type targetType = currentAssembly.GetType("Light.Easy.Web.Am.Domain." + entity) ??
-                    throw new EasyException(ErrorCodes.Internal.EntityNotFound);
+                Type targetType = targetAssembly.GetTypes()
+                    .FirstOrDefault(type => type.Name == entity) ??
+                        throw new EasyException(ErrorCodes.Internal.EntityNotFound);
+
+                EasyList<MongoLogEntity> allEntities = await this.mongoService.GetEntities(this.mongoConnectionString, entity, id);
 
                 Type historyHelperType = typeof(HistoryHelper<>).MakeGenericType(targetType);
                 MethodInfo compareRecordsMethod = historyHelperType.GetMethod("CompareRecords", BindingFlags.Public | BindingFlags.Static);
