@@ -2,6 +2,7 @@
 {
     using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;
+    using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Models.DTO.Booking;
 
@@ -18,5 +19,10 @@
         {
             return await _customerService.LoginAsync(context);
         }
+
+        public Task<ContractDTO> ConfirmAsync(OperationContext context) => throw new System.NotImplementedException();
+        public Task<ProcessDTO> GetCustomerAsync(OperationContext context) => throw new System.NotImplementedException();
+        public Task<BrandDTO> GetPortfolioAsync(OperationContext context) => throw new System.NotImplementedException();
+        public Task<OrderDTO> InitiateAsync(OperationContext context) => throw new System.NotImplementedException();
     }
 }
