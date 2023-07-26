@@ -19,6 +19,8 @@
 
         public Guid AvailabilityId { get; set; }
 
+        public string ActivityId { get; set; }
+
         public EActivationType ActivationType { get; set; }
 
         public EBusinessCase BusinessCase { get; set; }
