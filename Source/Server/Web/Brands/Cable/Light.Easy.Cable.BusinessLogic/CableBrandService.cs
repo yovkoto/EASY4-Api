@@ -292,6 +292,11 @@
 
         OrderBase PrepareOrder(ProcessDTO process, EasyPrincipal principal)
         {
+            if (string.IsNullOrEmpty(process.Customer.Address.AddressId))
+            {
+                throw new EasyException(ErrorCodes.Container.Cable.MissingAddressId);
+            }
+
             var orderBase = CableOrderHelper.Prepare(process, principal);
 
             this.ApplyUnity(process, orderBase, principal);
