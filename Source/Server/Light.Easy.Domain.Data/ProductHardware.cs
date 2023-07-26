@@ -19,7 +19,5 @@
         public virtual Hardware Hardware { get; set; }
 
         public ICollection<OptionMap> OptionMaps { get; set; }
-
-        public string CmKey { get; set; }
     }
 }

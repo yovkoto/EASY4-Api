@@ -109,7 +109,7 @@
                 {
                     ProductKey = x.Key,
                     HardwareKey = x.ProductHardware.Where(p => p.ProductId == x.Id).FirstOrDefault().Hardware.Key,
-                    CmKey = x.ProductHardware.Where(p => p.ProductId == x.Id).FirstOrDefault().CmKey,
+                    CmKey = x.ProductHardware.Where(p => p.ProductId == x.Id).FirstOrDefault().CmKey
                 })
                 .ToListAsync();
 
