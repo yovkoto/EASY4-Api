@@ -61,7 +61,6 @@
         private static Dictionary<string, object> CompareItems(EntityModel<T> item1, EntityModel<T> item2)
         {
             Type entityType = typeof(T);
-            Type modelType = typeof(EntityModel<T>);
 
             Dictionary<string, object> changedFields = new Dictionary<string, object>();
 
@@ -70,9 +69,9 @@
                 .Any(attr => attr.Exclude))
                 .ToArray();
 
-            for (int i = 0; i < entityProperties.Length; i++)
+            foreach (PropertyInfo entityProperty in entityProperties)
             {
-                string propertyName = entityProperties[i].Name;
+                string propertyName = entityProperty.Name;
 
                 if (item1.EntityData.TryGetValue(propertyName, out object value1) &&
                     item2.EntityData.TryGetValue(propertyName, out object value2))
