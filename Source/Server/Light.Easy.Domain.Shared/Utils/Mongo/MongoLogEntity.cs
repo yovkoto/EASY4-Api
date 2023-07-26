@@ -18,6 +18,9 @@
         [BsonElement("_username"), BsonRepresentation(BsonType.String)]
         public string Username { get; set; }
 
+        [BsonElement("_type"), BsonRepresentation(BsonType.String)]
+        public string Type { get; set; }
+
         [BsonElement("_timestamp"), BsonRepresentation(BsonType.DateTime)]
         public DateTime Timestamp { get; set; }
 
