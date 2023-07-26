@@ -13,6 +13,10 @@
 
         public List<Tree> Children { get; set; } = new List<Tree>();
 
+        public string Key { get; set; }
+
+        public string OsfKey { get; set; }
+
         public Tree HasItem(string id, List<Tree> items = null)
         {
             if (items == null)

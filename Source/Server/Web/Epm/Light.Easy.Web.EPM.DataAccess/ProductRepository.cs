@@ -29,6 +29,13 @@
 
         protected override ICache GetCacheContext() => this.cache;
 
+        public async Task<IEnumerable<Brand>> GetBrands()
+        {
+            EpmDbContext dbContext = this.dbContext as EpmDbContext;
+
+            return await dbContext.Brand.ToListAsync();
+        }
+
         public async Task<LinqFilterResponse> LinqFilter(ProductFilterCriteria model)
         {
             EpmDbContext dbContext = this.dbContext as EpmDbContext;
@@ -83,6 +90,8 @@
             }
             return result;
         }
+
+
 
         private IOrderedQueryable<Product> GetOrderedQuery(IQueryable<Product> query, Sort sort, bool mainSort = false)
         {

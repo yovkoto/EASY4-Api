@@ -14,6 +14,7 @@
     using Light.Easy.Domain.Web.Attributes;
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.EPM.DataAccess.Abstractions;
+    using Light.Easy.Web.EPM.Domain;
     using Light.Easy.Web.EPM.Domain.Filter;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Http;
@@ -122,6 +123,19 @@
                 return new EasyList<ProductFamilyDTO>(prodFamilyDTOs);
 
             }, null, null);
+        }
+
+        [HttpGet("[action]")]
+        public async Task<IActionResult> GetCmExport()
+        {
+            return await EasyWrapper<EasyList<GetCmSupport>>.RunAutoAsync<EasyList<GetCmSupport>, object>(async () =>
+            {
+                var productsCm = await this.productService.GetCmExport();
+                var productsCmMapper = MappingProfile.MapperInstance.Map<IEnumerable<GetCmSupport>>(productsCm);
+
+                return new EasyList<GetCmSupport>(productsCmMapper);
+            }, null, null
+            );
         }
 
         [HttpGet("[action]")]

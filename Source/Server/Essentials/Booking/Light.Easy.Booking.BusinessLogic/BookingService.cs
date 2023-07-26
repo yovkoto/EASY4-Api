@@ -19,7 +19,17 @@
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Shared.Attributes;
     using Light.Easy.Domain.Shared.Error;
-    using Light.Easy.Domain.Common.Extensions;
+    using Microsoft.Extensions.Configuration;
+    using Light.Easy.Domain.Shared.Utils.Mongo;
+    using Light.Easy.Domain.Shared.Models;
+    using Newtonsoft.Json;
+    using Light.Easy.Domain;
+    using MongoDB.Driver.Core.Configuration;
+    using MongoDB.Driver;
+    using Newtonsoft.Json.Linq;
+    using Microsoft.AspNetCore.Mvc;
+    using Light.Easy.Domain.Shared.Models.Selections;
+    using Light.Easy.Domain.Abstractions;
 
     public class BookingService : IBookingService
     {
@@ -31,16 +41,21 @@
         private readonly IOrderConfigRepository orderConfigRepository;
         private readonly IPaymentRepository paymentRepository;
         private readonly IMapper mapper;
+        private readonly IConfiguration configuration;
+        private readonly IBasketSupportCache basketSupportCache;
         private readonly BookingDbContext bookingDbContext;
 
         public BookingService(IBookingRepository bookingReposiotry,
             IOrderRepository orderReposiotry,
             IMapper mapper,
+            IConfiguration configuration,
             IContractRepository contractRepository,
             ICustomerRepository customerRepository,
             IOptionRepository optionRepository,
             IOrderConfigRepository mnpRepository,
-            IPaymentRepository paymentRepository, BookingDbContext bookingDbContext)
+            IPaymentRepository paymentRepository,
+            IBasketSupportCache basketSupportCache,
+            BookingDbContext bookingDbContext)
         {
             this.bookingReposiotry = bookingReposiotry;
             this.orderRepository = orderReposiotry;
@@ -49,7 +64,9 @@
             this.optionRepository = optionRepository;
             this.orderConfigRepository = mnpRepository;
             this.paymentRepository = paymentRepository;
+            this.configuration = configuration;
 
+            this.basketSupportCache = basketSupportCache;
             this.mapper = mapper;
             this.bookingDbContext = bookingDbContext;
         }
@@ -59,6 +76,80 @@
             var existing = await this.GetProcess(process.Id);
 
             var postDelete = new List<object>();
+
+            foreach (var order in process.Orders.Where(x => x.BrandId == "cable" || x.BrandId == "unity"))
+            {
+                string collectionName = "ProductMap";
+
+                try
+                {
+                    var mongoConnectionString = this.configuration.GetValue<string>("Easy:Global:Bus:Repository:Url");
+
+                    MongoUrl url = new MongoUrl(mongoConnectionString);
+                    MongoClient client = new MongoClient(url);
+                    var mongoDb = client.GetDatabase(url.DatabaseName);
+                    var collection = mongoDb.GetCollection<MongoProductEntity>(collectionName);
+
+                    if (collection == null)
+                    {
+                        throw new EasyException(ErrorCodes.Mongo.CollectionNotFound, "Collection was not found");
+                    }
+
+                    List<string> allIds = new List<string>();
+                    this.TraverseTreeAndCollectIds(order.Selection, allIds);
+
+                    var filter = Builders<MongoProductEntity>.Filter.And(
+                        Builders<MongoProductEntity>.Filter.In(e => e.Key, allIds),
+                        Builders<MongoProductEntity>.Filter.Eq(e => e.Brand, order.BrandId));
+
+                    var matchingProducts = await collection.Find(filter).ToListAsync();
+
+                    foreach (var id in allIds)
+                    {
+                        var currentProductNode = FindTreeNodeByKey(order.Selection, id);
+
+                        if (!matchingProducts.Any(p => p.Key == id))
+                        {
+                            var newProduct = new MongoProductEntity
+                            {
+                                Key = id,
+                                Brand = order.BrandId,
+                                OsfKey = currentProductNode.OsfKey,
+                            };
+                            matchingProducts.Add(newProduct);
+                        }
+                    }
+
+                    foreach (var result in matchingProducts)
+                    {
+                        string osfKey = result.OsfKey;
+                        string brand = result.Brand;
+
+                        if (this.TryFindElementWithKey(order.Selection, result.Key, out var matchingNode))
+                        {
+                            if (osfKey != matchingNode.OsfKey)
+                            {
+                                result.OsfKey = matchingNode.OsfKey;
+
+                                var productFilter = Builders<MongoProductEntity>.Filter.Eq(x => x.Id, result.Id);
+                                var updateOsfKey = Builders<MongoProductEntity>.Update.Set("_osfKey", matchingNode.OsfKey);
+
+                                collection.UpdateOne(productFilter, updateOsfKey);
+                            }
+                        }
+                    }
+
+                    await this.basketSupportCache.SetCachedData(matchingProducts);
+                }
+                catch (EasyException ex)
+                {
+                    throw ex;
+                }
+                catch (Exception ex)
+                {
+                    throw new Exception(ex.Message);
+                }
+            }
 
             if (existing == null)
             {
@@ -86,14 +177,10 @@
             {
                 var newone = MappingProfile.MapperInstance.Map<ProcessDTO, Process>(process);
 
-                var original = existing.CloneJson();
-
                 existing = MappingProfile.MapperInstance.Map<ProcessDTO, Process>(process, existing);
 
-                // compare backed object before mapping with the one in db
-                this.PrepareDifferences(postDelete, newone, existing, original);
+                this.PrepareDifferences(postDelete, newone, existing);
 
-                // apply selections
                 postDelete = this.ApplySelection(postDelete, process, existing);
 
                 this.PrepareProcessWithChilds(existing);
@@ -102,7 +189,7 @@
 
                 if (postDelete.Count > 0)
                 {
-                    foreach(var o in postDelete)
+                    foreach (var o in postDelete)
                         this.bookingDbContext.Remove(o);
 
                     await this.bookingDbContext.SaveChangesAsync();
@@ -110,6 +197,90 @@
             }
 
             return process;
+        }
+
+        private Tree FindTreeNodeByKey(Tree rootNode, string key)
+        {
+            if (rootNode.Id == key)
+                return rootNode;
+
+            foreach (var childNode in rootNode.Children)
+            {
+                var foundNode = FindTreeNodeByKey(childNode, key);
+                if (foundNode != null)
+                    return foundNode;
+            }
+
+            return null;
+        }
+
+        bool TryFindElementWithKey(Tree node, string key, out Tree foundNode)
+        {
+            foundNode = null;
+
+            if (node.Id == key)
+            {
+                foundNode = node;
+                return true;
+            }
+
+            foreach (var child in node.Children)
+            {
+                if (TryFindElementWithKey(child, key, out foundNode))
+                    return true;
+            }
+
+            return false;
+        }
+
+
+        void TraverseTreeAndCollectIds(Tree tree, List<string> ids, int depthLevel = 0)
+        {
+            if (depthLevel > 0)
+            {
+                ids.Add(tree.Id);
+            }
+
+            foreach (var child in tree.Children)
+            {
+                TraverseTreeAndCollectIds(child, ids, depthLevel + 1);
+            }
+        }
+
+        bool CheckId(Tree tree, string id)
+        {
+            if (tree.Id == id)
+            {
+                return true;
+            }
+
+            foreach (var child in tree.Children)
+            {
+                if (CheckId(child, id))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        bool CheckIdRecusively(Tree tree, string id)
+        {
+            if (CheckId(tree, id))
+            {
+                return true;
+            }
+
+            foreach (var child in tree.Children)
+            {
+                if (CheckIdRecusively(child, id))
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         public async Task<ProcessDTO> Initiate(Guid orderId)
@@ -131,30 +302,12 @@
             return res;
         }
 
-        bool Modify(string prop, object o, EntityState state = EntityState.Modified)
+        bool Work(string prop, object o)
         {
+            //if ("Products".Split(';').Contains(prop))
+            //    return false;
             System.Diagnostics.Trace.WriteLine("work:" + o.GetType());
-
-            var d = o as IDirty;
-
-            var s = state;
-
-            if (d != null)
-            {
-                switch (d.Dirty)
-                {
-                    case Easy.Domain.Common.Enums.EDirty.inserted:
-                        s = EntityState.Added;
-                        break;
-                    case Easy.Domain.Common.Enums.EDirty.deleted:
-                        s = EntityState.Deleted;
-                        break;
-                    default:
-                        break;
-                }
-            }
-
-            this.bookingDbContext.Modify(o, s);
+            bookingDbContext.Modify(o);
 
             return true;
         }
@@ -172,15 +325,16 @@
                 {
                     var v = property.GetValue(source) as IEnumerable<IDirty>;
 
-                    if(v != null)
+                    if (v != null)
                         foreach (var i in v)
                         {
                             if (i == null)
                                 continue;
 
-                            if(Modify(property.Name, i))
+                            if (Work(property.Name, i))
                                 this.PrepareProcessWithChilds(i);
                         }
+                    //System.Diagnostics.Trace.WriteLine("prop" + property.Name);
                 }
                 else if (typeof(IDirty).IsAssignableFrom(property.PropertyType))
                 {
@@ -189,14 +343,14 @@
                     // is not marked as parent to prevent nested calls
                     if (i != null && AttributeHelper.GetAttribute<ParentAttribute>(property) == null)
                     {
-                        if (Modify(property.Name, i))
+                        if (Work(property.Name, i))
                             this.PrepareProcessWithChilds(i);
                     }
                 }
             }
         }
 
-        public void PrepareDifferences(List<object> forRemoval, object source, object target, object original = null)
+        public void PrepareDifferences(List<object> forRemoval, object source, object target)
         {
             if (source == null || target == null)
                 return;
@@ -213,30 +367,19 @@
                 {
                     var vs = property.GetValue(source) as IEnumerable<IDirty>;
                     var vt = property.GetValue(target) as IEnumerable<IDirty>;
-                    var vo = original != null ? property.GetValue(original) as IEnumerable<IDirty> : null;
 
                     if (vs != null)
-                    {
                         foreach (var i in vs)
                         {
                             if (i == null)
                                 continue;
 
                             var j = vt.Where(x => x.GetId().ToString() == i.GetId().ToString()).FirstOrDefault();
-                            var k = vo == null ? null : vo.Where(x => x.GetId().ToString() == i.GetId().ToString()).FirstOrDefault();
 
                             // has to be in the list
                             if (j != null)
-                                this.PrepareDifferences(forRemoval, i, j, k);
-
-                            // not in original so it has to be added
-                            if (k == null)
-                            {
-                                this.Modify(property.Name, j, EntityState.Added);
-                                (j as IDirty).Dirty = Easy.Domain.Common.Enums.EDirty.inserted;
-                            }
+                                this.PrepareDifferences(forRemoval, i, j);
                         }
-                    }
                 }
                 else if (typeof(IDirty).IsAssignableFrom(property.PropertyType))
                 {
@@ -261,10 +404,8 @@
                             vtd.Dirty = Easy.Domain.Common.Enums.EDirty.inserted;
                         }
                     }
-
                     System.Diagnostics.Trace.WriteLine("cur:" + property.Name);
-
-                    this.PrepareDifferences(forRemoval, vs, vt);
+                    PrepareDifferences(forRemoval, vs, vt);
                 }
             }
         }
@@ -284,7 +425,7 @@
 
         private List<object> ApplySelection(List<object> forRemoval, ProcessDTO source, Process target)
         {
-            if (source.BusinessCase == Easy.Domain.Common.Enums.EBusinessCase.login)
+            if (source.BusinessCase == Easy.Domain.Common.Enums.EBusinessCase.login || source.BusinessCase == Easy.Domain.Common.Enums.EBusinessCase.bookService)
                 return null;
 
             void addOptions(Product target, List<Easy.Domain.Shared.Models.Tree> source, string parent = null)
@@ -442,7 +583,7 @@
 
                 p = await q.FirstOrDefaultAsync();
 
-               
+
                 foreach (var o in p.Orders)
                 {
                     if (o.MnpCustomerId.HasValue)
