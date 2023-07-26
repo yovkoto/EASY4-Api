@@ -12,7 +12,7 @@
     using static Light.Easy.Domain.Common.Constants;
 
     public static class HistoryHelper<T>
-        where T : class
+        where T : class, ILogHistory, new()
     {
         public static EasyList<T> CompareRecords(EasyList<MongoLogEntity> collection)
         {
@@ -55,7 +55,7 @@
             Type itemType = typeof(T);
 
             PropertyInfo[] properties = itemType.GetProperties(BindingFlags.Public | BindingFlags.Instance)
-                 .Where(prop => !prop.GetCustomAttributes<HistoryCompareAttribute>(false)
+                 .Where(prop => !prop.GetCustomAttributes<HistoryCompareAttribute>(true)
                  .Any(attr => attr.Exclude == true))
                  .ToArray();
 
