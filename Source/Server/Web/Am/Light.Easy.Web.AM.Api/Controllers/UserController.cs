@@ -62,7 +62,8 @@
                 _void = currentUser.VoId;
             }
 
-            return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(async () =>
+            return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(
+                async () =>
             {
                 this.logger.LogInformation($"Attempting to activate user: {model.Username}");
                 await this.userService.ActivateUser(model, _void);
@@ -81,7 +82,8 @@
         [AuthorizeRoles(Roles.PortalAdministrator, Roles.Positions.Vb, Roles.Positions.Vl)]
         public async Task<IActionResult> Add([FromBody] UserDTO model)
         {
-            return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
+            return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(
+                async () =>
             {
                 var currentUser = EasyPrincipal.FromContext(HttpContext);
 
@@ -104,6 +106,53 @@
             },
             null, null);
         }
+
+        [HttpPost]
+        [AuthorizeRoles(Roles.PortalAdministrator)]
+        public async Task<IActionResult> AddRange([FromBody] IEnumerable<UserDTO> models)
+        {
+            return await EasyWrapper<EasyList<UserDTO>>.RunAutoAsync<EasyList<UserDTO>, object>(
+                async () =>
+                {
+                    EasyPrincipal currentUser = EasyPrincipal.FromContext(HttpContext);
+
+                    List<UserDTO> addedUsers = new List<UserDTO>();
+                    EasyList<UserDTO> users = new EasyList<UserDTO>();
+
+                    foreach (UserDTO user in models)
+                    {
+                        if (currentUser.IsDealer && !this.userService.IsAllowedToAddUser(EasyPrincipal.FromClaims(this.User), user.Void))
+                        {
+                            this.logger.LogError($"User: {this.User.Identity.Name} is not allowed to create new users in {user.Void}");
+                            throw new EasyException(ErrorCodes.Container.Am.AddUserForbidden);
+                        }
+
+                        UserDTO userDto = await this.userService.Add(user);
+                        addedUsers.Add(userDto);
+
+                        this.logger.LogInformation($"Successfully added user: {user.Username}");
+
+                        UserActivationRequest activationRequest = this.MapToUserActivationRequest(userDto);
+                        await this.Activate(activationRequest);
+                    }
+
+                    users.Data = addedUsers;
+
+                    return users;
+                },
+                null, null);
+        }
+
+        private UserActivationRequest MapToUserActivationRequest(UserDTO userDTO)
+        {
+            return new UserActivationRequest
+            {
+                Id = userDTO.Id,
+                Username = userDTO.Username,
+                Void = userDTO.Void,
+            };
+        }
+
 
         [HttpGet("{id}")]
         [AuthorizeRoles(Roles.PortalAdministrator, Roles.Positions.Vb, Roles.Positions.Vl, Roles.Positions.Hl, Roles.Positions.Bo)]

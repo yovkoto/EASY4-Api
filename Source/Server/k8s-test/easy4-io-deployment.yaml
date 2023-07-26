@@ -69,7 +69,7 @@ spec:
               subPath: shared
             - name: static-data
               mountPath: /build2/Data
-              subPath: am
+              subPath: io
         name: easy4-io
         ports:
         - containerPort: 5017
