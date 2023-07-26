@@ -1,16 +1,17 @@
 ﻿namespace ConsoleTester
 {
-    using System;
-    using System.Collections.Generic;
     using System.Threading.Tasks;
-    using AutoMapper;
-    using DemoData;
-    using Light.Easy.Cable.BusinessLogic.Abstractions;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Models.DTO.Booking;
-    using MassTransit;
     using Newtonsoft.Json;
+    using AutoMapper;
+    using MassTransit;
+    using Light.Easy.Cable.BusinessLogic.Abstractions;
+    using System;
+    using DemoData;
+    using System.Collections.Generic;
+    using Light.Easy.Domain.Data.DTO;
 
     public class CableTester : TesterBase
     {
@@ -97,10 +98,10 @@
                     Birthday = new System.DateTime(1977, 2, 19),
                     MobilePhone = new Tel()
                     {
-                        type = Light.Easy.Domain.Common.Enums.ETelType.mobile,
-                        prefix = "0173",
-                        number = "8520029",
-                        callBackTime = "11:11"
+                        Type = Light.Easy.Domain.Common.Enums.ETelType.mobile,
+                        Prefix = "0173",
+                        Number = "8520029",
+                        CallBackTime = "11:11"
                     },
                     Address = new Address()
                     {
@@ -152,34 +153,34 @@
                         },
                         payment = new PaymentDTO()
                         {
-                            iban = "DE02700100800030876808",
+                            Iban = "DE02700100800030876808",
 
                         }
                     },
-                    Delivery = new OrderDelivery()
-                    {
-                        DeliveryDate = new System.DateTime(2021, 2, 21),
-                        Person = new Person()
-                        {
-                            Salutation = Light.Easy.Domain.Common.Enums.ESalutation.male,
-                            Firstname = "Jon",
-                            Surname = "Bon Jovi"
-                        },
-                        Address = new Address()
-                        {
-                            Zip = "38448",
-                            City = "Wolfsburg",
-                            Street = "Bartenslebenring",
-                            District = "Tiergartenbreite",
-                            Nr = "11",
-                            Id = "4622098"
-                        }
-                    }
+                    //Delivery = new OrderDelivery()
+                    //{
+                    //    DeliveryDate = new System.DateTime(2021, 2, 21),
+                    //    Person = new Person()
+                    //    {
+                    //        Salutation = Light.Easy.Domain.Common.Enums.ESalutation.male,
+                    //        Firstname = "Jon",
+                    //        Surname = "Bon Jovi"
+                    //    },
+                    //    Address = new Address()
+                    //    {
+                    //        Zip = "38448",
+                    //        City = "Wolfsburg",
+                    //        Street = "Bartenslebenring",
+                    //        District = "Tiergartenbreite",
+                    //        Nr = "11",
+                    //        Id = "4622098"
+                    //    }
+                    //}
                 },
                 SupportData = sum.order
             };
             var opJson = JsonConvert.SerializeObject(op);
-            var cs = cableService.ContractSummary(op);
+            //var cs = cableService.ContractSummary(op);
         }
     }
 }

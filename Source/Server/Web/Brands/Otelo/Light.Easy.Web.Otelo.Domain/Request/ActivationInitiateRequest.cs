@@ -5,10 +5,11 @@
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Web.Otelo.Domain.Model.Booking;
     using Light.Easy.Web.Otelo.Domain.Model.Customer;
+    using System.Linq;
 
     public class ActivationInitiateRequest : OrderRequest
     {
-        public ActivationInitiateRequest(OperationContext context, 
+        public ActivationInitiateRequest(OperationContext context,
             BrandDTO epmPortfolio,
             CustomerDTO customer) : base(context, epmPortfolio, customer)
         {
@@ -22,10 +23,10 @@
 
                 ((Order)this.Model).PreactiveAuthentication = new ActivationCheckRemote()
                 {
-                    Code = data.Config.ActivationCode
+                    Code = data.Config.First().ActivationCode
                 };
 
-                this.Url = $"/preactive-card/{data.Config.Msisdn}/activation/initiate?channel={OteloBaseRequest.Channel}";
+                this.Url = $"/preactive-card/{data.Config.First().Msisdn}/activation/initiate?channel={OteloBaseRequest.Channel}";
             }
             else if (data.ActivationType == Easy.Domain.Common.Enums.EActivationType.portDefault)
             {
@@ -35,24 +36,24 @@
             }
             else if (data.ActivationType == Easy.Domain.Common.Enums.EActivationType.belatedPorting)
             {
-                this.Url = $"/customers/{data.Config.Msisdn}/belated-porting/initiate?channel={OteloBaseRequest.Channel}";
+                this.Url = $"/customers/{data.Config.First().Msisdn}/belated-porting/initiate?channel={OteloBaseRequest.Channel}";
                 this.AuthRequired = true;
             }
             else if (data.ActivationType == Easy.Domain.Common.Enums.EActivationType.updateContract)
             {
-                this.Url = $"/customers/{data.Config.Msisdn}/booked-products/tariff/initiate?channel={OteloBaseRequest.Channel}";
+                this.Url = $"/customers/{data.Config.First().Msisdn}/booked-products/tariff/initiate?channel={OteloBaseRequest.Channel}";
                 this.AuthRequired = true;
                 this.Method = System.Net.Http.HttpMethod.Put;
             }
             else if (data.ActivationType == Easy.Domain.Common.Enums.EActivationType.bookService)
             {
-                this.Url = $"/customers/{data.Config.Msisdn}/booked-products/tariffoption/initiate?channel={OteloBaseRequest.Channel}";
+                this.Url = $"/customers/{data.Config.First().Msisdn}/booked-products/tariffoption/initiate?channel={OteloBaseRequest.Channel}";
                 this.AuthRequired = true;
                 this.Method = System.Net.Http.HttpMethod.Put;
             }
             else if (data.ActivationType == Easy.Domain.Common.Enums.EActivationType.removeService)
             {
-                this.Url = $"/customers/{data.Config.Msisdn}/booked-products/tariffoption/cancel/initiate?channel={OteloBaseRequest.Channel}";
+                this.Url = $"/customers/{data.Config.First().Msisdn}/booked-products/tariffoption/cancel/initiate?channel={OteloBaseRequest.Channel}";
                 this.AuthRequired = true;
                 this.Method = System.Net.Http.HttpMethod.Put;
                 this.Model = new RemoveOption()

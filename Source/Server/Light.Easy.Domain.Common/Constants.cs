@@ -61,6 +61,7 @@
 
                 public static string InvalidUsername = "0x0000007-500";
                 public static string NotImplemented = "0x0000008-400";
+                public static string InvalidTel = "0x0000009-500";
             }
 
             public static class User
@@ -213,6 +214,8 @@
                     public static string FilterValueNotFound = "7x0900041-404";
                     public static string UserDoesNotMatchIp = "7x0900042-400";
                     public static string AppTypeDoesNotMatchIp = "7x0900043-400";
+                    public static string PortalNotInWorkingHours = "7x0900044-403";
+                    public static string RuleIdNotFound = "7x0900045-404";
                 }
             }
 
@@ -234,6 +237,7 @@
                 public static string OptionMissingEpm = "5x0000004-400";
                 public static string InvalidLigType = "5x0000005-400";
                 public static string InvalidOrderType = "5x0000006-400";
+                public static string OrderNotExist = "5x0000007-404";
             }
 
             public static class Storage
@@ -348,6 +352,7 @@
             public static string Store => "store";
             public static string Booking => "booking";
             public static string EPM => "epm";
+            public static string AM => "am";
             public static string OSF => "osf";
             public static string Gateway => "gateway";
             public static string Log => "log";
@@ -426,6 +431,11 @@
             public static string Welcome = "Welcome";
             public static string ResetPassword = "ResetPassword";
             public static string Raw = "Raw";
+        }
+
+        public static class Strings
+        {
+            public static string Mock = "mock";
         }
 
         public static class ApplicationTypes

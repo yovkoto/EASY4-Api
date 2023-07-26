@@ -144,26 +144,6 @@
             null, null);
         }
 
-        [HttpPut]
-        [AuthorizeRoles(Roles.PortalAdministrator, Roles.E3User, Roles.ShopManager, Roles.UserManager)]
-        public async Task<IActionResult> ChangePassword([FromBody] UserChangePasswordRequest model)
-        {
-            var currentUser = EasyPrincipal.FromContext(HttpContext);
-
-            var task = this.User.IsInRole(Roles.PortalAdministrator) && model.Username != currentUser.Username
-                ? this.userService.ChangePassword(model)
-                : this.userService.ChangeOwnPassword(model);
-
-            return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
-            {
-                var userDto = await task;
-
-                this.logger.LogInformation($"Password for user: {model.Username} was changed sucessfully");
-
-                return userDto;
-            },
-            null, null);
-        }
 
         [HttpPost]
         public async Task<IActionResult> ChangeStatus([FromBody] UserChangeStatusRequest model)
@@ -383,6 +363,32 @@
             }, null, null);
         }
 
+        [HttpPut]
+        [AuthorizeRoles(Roles.PortalAdministrator, Roles.E3User, Roles.ShopManager, Roles.UserManager)]
+        public async Task<IActionResult> ChangePassword([FromBody] UserChangePasswordRequest model)
+        {
+            var currentUser = EasyPrincipal.FromContext(HttpContext);
+
+            var task = this.User.IsInRole(Roles.PortalAdministrator) && model.Username != currentUser.Username
+                ? this.userService.ChangePassword(model)
+                : this.userService.ChangeOwnPassword(model);
+
+            return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
+            {
+                var userDto = await task;
+
+                this.logger.LogInformation($"Password for user: {model.Username} was changed sucessfully");
+
+                return userDto;
+            },
+            null, null);
+        }
+
+        /// <summary>
+        /// Called from sso
+        /// </summary>
+        /// <param name="model"></param>
+        /// <returns></returns>
         [HttpPatch]
         [Route("~/[controller]/{username}/changepassword")]
         [AllowAnonymous]
@@ -442,7 +448,8 @@
         [AuthorizeRoles(Roles.PortalAdministrator, Roles.ShopManager, Roles.UserManager)]
         public async Task<IActionResult> Update([FromBody] UserRequestResponse requestModel)
         {
-            return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
+            return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(
+                async () =>
             {
                 var model = MappingProfile.MapperInstance.Map<UserEditDTO>(requestModel);
                 this.logger.LogInformation($"Attempting to update user: {model.Username}");

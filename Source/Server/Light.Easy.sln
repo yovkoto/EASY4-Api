@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio Version 17
-VisualStudioVersion = 17.0.32014.148
+# Visual Studio Version 16
+VisualStudioVersion = 16.0.31205.134
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Domain.Shared", "Light.Easy.Domain.Shared\Light.Easy.Domain.Shared.csproj", "{2C8886F0-8487-42C3-BE05-C57DB4E87B2B}"
 EndProject
@@ -143,6 +143,7 @@ EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Scripts", "Scripts", "{2CCF84AA-868F-4A88-9162-E06FE89E8909}"
 	ProjectSection(SolutionItems) = preProject
 		Data\Scripts\create.sql = Data\Scripts\create.sql
+		e4.booking.sql = e4.booking.sql
 		Data\Scripts\e4.transfer.Brand.sql = Data\Scripts\e4.transfer.Brand.sql
 		Data\Scripts\e4.transfer.Structures.sql = Data\Scripts\e4.transfer.Structures.sql
 		transferUserFilterAccount.sql = transferUserFilterAccount.sql
@@ -290,6 +291,9 @@ EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Tests.Portal", "Tests\Selenium\Light.Easy.Tests.Portal\Light.Easy.Tests.Portal.csproj", "{AEA25F8D-9924-496D-A0B9-B80368CA6C28}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Cron", "Cron", "{50CA65F2-C8D9-44E6-89DF-0AB78F9E3D31}"
+	ProjectSection(SolutionItems) = preProject
+		Web\Brands\Vf\Light.Easy.Web.Vf.BusinessLogic\PortfolioService.cs = Web\Brands\Vf\Light.Easy.Web.Vf.BusinessLogic\PortfolioService.cs
+	EndProjectSection
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Web.Cron.Api", "Web\Cron\Light.Easy.Web.Cron.Api\Light.Easy.Web.Cron.Api.csproj", "{7E8F54C3-3862-47AC-B1F3-29D0E7E33E1A}"
 EndProject
@@ -321,9 +325,7 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Web.IO.Api", "We
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Migrations.Io", "Data\Migrations\Light.Easy.Migrations.Io\Light.Easy.Migrations.Io.csproj", "{5DB685D3-F730-4E0D-B2B3-BBB7A8046340}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Cache.BusinessLogic", "Essentials\Cache\Light.Easy.Cache.BusinessLogic\Light.Easy.Cache.BusinessLogic.csproj", "{911BCB92-9B73-4004-B18A-F243ABFB162F}"
-EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Cache.Domain", "Essentials\Cache\Light.Easy.Cache.Domain\Light.Easy.Cache.Domain.csproj", "{420C6D1B-3443-4D3E-874C-DC29B3B78C0C}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Vf.BusinessLogic.Abstractions", "Light.Easy.Vf.BusinessLogic.Abstractions\Light.Easy.Vf.BusinessLogic.Abstractions.csproj", "{8A28F1E4-7F49-4B30-8DAA-C542826530A1}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -791,14 +793,10 @@ Global
 		{5DB685D3-F730-4E0D-B2B3-BBB7A8046340}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{5DB685D3-F730-4E0D-B2B3-BBB7A8046340}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{5DB685D3-F730-4E0D-B2B3-BBB7A8046340}.Release|Any CPU.Build.0 = Release|Any CPU
-		{911BCB92-9B73-4004-B18A-F243ABFB162F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{911BCB92-9B73-4004-B18A-F243ABFB162F}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{911BCB92-9B73-4004-B18A-F243ABFB162F}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{911BCB92-9B73-4004-B18A-F243ABFB162F}.Release|Any CPU.Build.0 = Release|Any CPU
-		{420C6D1B-3443-4D3E-874C-DC29B3B78C0C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{420C6D1B-3443-4D3E-874C-DC29B3B78C0C}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{420C6D1B-3443-4D3E-874C-DC29B3B78C0C}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{420C6D1B-3443-4D3E-874C-DC29B3B78C0C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{8A28F1E4-7F49-4B30-8DAA-C542826530A1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8A28F1E4-7F49-4B30-8DAA-C542826530A1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8A28F1E4-7F49-4B30-8DAA-C542826530A1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8A28F1E4-7F49-4B30-8DAA-C542826530A1}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -934,8 +932,7 @@ Global
 		{E25C485E-06C4-4BA1-A9CB-CBA141468BB9} = {9FAAEF93-AA8F-4DAF-8B04-C3B8175FDEFB}
 		{7E82B588-F15C-4D97-A7DC-31FC8118B9E7} = {9FAAEF93-AA8F-4DAF-8B04-C3B8175FDEFB}
 		{5DB685D3-F730-4E0D-B2B3-BBB7A8046340} = {E0734E7F-60C0-4FCD-9ABF-CCDF453ED6EE}
-		{911BCB92-9B73-4004-B18A-F243ABFB162F} = {BB2BD171-F7D7-4D81-9425-3753EDDE5857}
-		{420C6D1B-3443-4D3E-874C-DC29B3B78C0C} = {BB2BD171-F7D7-4D81-9425-3753EDDE5857}
+		{8A28F1E4-7F49-4B30-8DAA-C542826530A1} = {67C0F31D-6749-468C-9C03-B961E1D3E405}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {1AACD4C0-D7B5-4C40-B69A-DD08D2171772}

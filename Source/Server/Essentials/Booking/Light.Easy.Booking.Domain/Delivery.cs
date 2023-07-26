@@ -1,12 +1,20 @@
 ﻿namespace Light.Easy.Booking.Domain
 {
-    using System;
     using Light.Easy.Domain.Data.Base;
+    using Light.Easy.Domain.Shared.Attributes;
+    using System;
 
-    public class DeliverySite : BaseEntityAddress<int>
+    public class DeliverySite : BaseEntityPersonAddress<int>
     {
         public Guid OrderId { get; set; }
 
+        public DateTime? DeliveryDate { get; set; }
+
+        public string CallbackTime { get; set; }
+
+        public string Tel { get; set; }
+
+        [Parent]
         public virtual Order Order { get; set; }
     }
 
@@ -14,6 +22,9 @@
     {
         public Guid OrderId { get; set; }
 
+        public string Tel { get; set; }
+
+        [Parent]
         public virtual Order Order { get; set; }
     }
 }

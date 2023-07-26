@@ -4,6 +4,7 @@
     using Microsoft.Extensions.Configuration;
     using Microsoft.EntityFrameworkCore;
     using Light.Easy.Domain.DataAccess;
+    using Light.Easy.Domain.Common.Interfaces;
 
     public class BookingDbContext : SqlServerDbContext
     {
@@ -33,6 +34,12 @@
 
         public DbSet<Payment> Payment { get; set; }
 
+        public DbSet<Identification> Identification { get; set; }
+
+        public DbSet<Consent> Consent { get; set; }
+
+        public DbSet<Evn> Evn { get; set; }
+
         public DbSet<Order> Order { get; set; }
 
         public DbSet<Step> Step { get; set; }
@@ -43,7 +50,7 @@
 
         public DbSet<DeliverySite> DeliverySite { get; set; }
 
-        public DbSet<Mnp> Mnp { get; set; }
+        //public DbSet<OrderConfig> OrderConfig { get; set; }
 
         public DbSet<Customer> Customer { get; set; }
 
@@ -74,6 +81,18 @@
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.ApplyConfigurationsFromAssembly(typeof(BookingDbContext).Assembly);
+        }
+
+        public virtual void Modify(object entity, EntityState targetState = EntityState.Modified)
+        {
+            var e = entity as IDirty;
+
+            System.Diagnostics.Trace.WriteLine($"Modify: {entity.GetType().Name} / {targetState}");
+
+            if (e.Dirty != Easy.Domain.Common.Enums.EDirty.undefined)
+                return;
+
+            this.Attach(entity).State = targetState;
         }
     }
 }

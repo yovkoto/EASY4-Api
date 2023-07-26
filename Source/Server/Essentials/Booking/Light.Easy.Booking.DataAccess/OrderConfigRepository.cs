@@ -5,11 +5,11 @@
     using Light.Easy.Domain.DataAccess;
     using Microsoft.EntityFrameworkCore;
 
-    public class MnpRepository : EntityFrameworkReadWriteRepository<Mnp, DbContext>, IMnpRepository
+    public class OrderConfigRepository : EntityFrameworkReadWriteRepository<OrderConfig, DbContext>, IOrderConfigRepository
     {
         private readonly DbContext dbContext;
 
-        public MnpRepository(BookingDbContext dbContext) => this.dbContext = dbContext;
+        public OrderConfigRepository(BookingDbContext dbContext) => this.dbContext = dbContext;
 
         protected override DbContext GetDbContext() => this.dbContext;
 

@@ -225,16 +225,17 @@
             };
 
             var o = DemoData.DemoOrder.OteloOrderBelated;
-            o.Mnp = DemoData.DemoOrder.BelatedMnp;
+            //o.Config = DemoData.DemoOrder.BelatedMnp;
 
             context.Model = o;
 
             ((OrderDTO)context.Model).Customer = DemoData.DemoOrder.CustomerExisting;
 
-            ((OrderDTO)context.Model).Config = new OrderConfigDTO()
+            ((OrderDTO)context.Model).Config = new List<OrderConfigDTO>() {
+                new OrderConfigDTO()
             {
                 Msisdn = DemoOrder.ContractExistingPostpaid.Msisdn
-            };
+            }};
 
             var resAct = brandOtelo.ActivationIntiate(context);
 
@@ -244,7 +245,7 @@
                 processId = resAct.Data.ProcessId,
                 login = new CustomerLogin()
                 {
-                    Username = DemoOrder.OteloBntProcess.Orders[0].Config.Msisdn
+                    Username = DemoOrder.OteloBntProcess.Orders[0].Config[0].Msisdn
                 }
             };
 
@@ -255,7 +256,7 @@
             {
                 ActivationType = Light.Easy.Domain.Common.Enums.EActivationType.portDefault, //EOrderType.preactive,
                 ProcessId = resAct.Data.ProcessId,
-                Msisdn = DemoOrder.OteloBntProcess.Orders[0].Config.Msisdn,
+                Msisdn = DemoOrder.OteloBntProcess.Orders[0].Config[0].Msisdn,
 
                 ContractSummaryConfirmed = false,
                 Consent = new Light.Easy.Web.Otelo.Domain.Model.Consent.OrderingConsent()
@@ -292,10 +293,10 @@
 
             ((OrderDTO)context.Model).Customer = DemoData.DemoOrder.CustomerExisting;
 
-            ((OrderDTO)context.Model).Config = new OrderConfigDTO()
+            ((OrderDTO)context.Model).Config = new List<OrderConfigDTO>() { new OrderConfigDTO()
             {
                 Msisdn = DemoOrder.ContractExistingPostpaidVVL.Msisdn
-            };
+            } };
 
             var resAct = brandOtelo.ActivationIntiate(context);
 
@@ -347,10 +348,10 @@
 
             ((OrderDTO)context.Model).Customer = DemoData.DemoOrder.CustomerExisting;
 
-            ((OrderDTO)context.Model).Config = new OrderConfigDTO()
+            ((OrderDTO)context.Model).Config = new List<OrderConfigDTO>() { new OrderConfigDTO()
             {
                 Msisdn = DemoOrder.OteloLoginPostpaidVVL.Username
-            };
+            }};
 
             var resAct = brandOtelo.ActivationIntiate(context);
 

@@ -25,7 +25,7 @@
             this.bus = bus;
         }
 
-        [HttpGet("[action]")] ///legacy/portfolio
+        [HttpGet("[action]")]
         public ActionResult Portfolio()
         {
             var res = this.cableService.GetPortfolio(new OperationContext());

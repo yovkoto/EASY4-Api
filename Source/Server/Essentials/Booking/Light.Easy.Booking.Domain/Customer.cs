@@ -12,13 +12,21 @@
 
         public string CustomerId { get; set; }
 
+        public string Email { get; set; }
+
         public string EmailStatus { get; set; }
 
         public string Password { get; set; }
 
-        public virtual Process Process { get; set; }
+        public string Tel { get; set; }
 
         public virtual Payment Payment { get; set; }
+
+        public virtual Evn Evn { get; set; }
+
+        public virtual Consent Consent { get; set; }
+
+        public virtual Identification Identification { get; set; }
 
         public virtual ICollection<Contract> Contracts { get; set; }
 

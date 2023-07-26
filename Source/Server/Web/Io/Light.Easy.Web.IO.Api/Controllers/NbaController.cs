@@ -34,7 +34,7 @@
                 ContainerName = Core.Storage.Azure.Domain.Constants.BlobContainerNames.IoNba,
                 BlobName = model.Name,
                 ContentType = HttpContentType.ApplicationCsv,
-                Data = System.Text.Encoding.ASCII.GetBytes(model.Data),
+                Data = System.Text.Encoding.UTF8.GetBytes(model.Data),
                 Tags = new Dictionary<string, string>() {
                         { Light.Easy.Core.Storage.Azure.Domain.Constants.BlobTags.Name , "io-nba" },
                         { Light.Easy.Core.Storage.Azure.Domain.Constants.BlobTags.Date , DateTime.Now.ToString(Defaults.DefaultDateTimeFormatIso) }

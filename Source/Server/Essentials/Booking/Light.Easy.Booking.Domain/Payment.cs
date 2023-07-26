@@ -1,8 +1,9 @@
 ﻿namespace Light.Easy.Booking.Domain
 {
-    using System.Text.Json.Serialization;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.Base;
+    using Light.Easy.Domain.Shared.Attributes;
+    using System.Text.Json.Serialization;
 
     public class Payment : BaseEntity<int>
     {
@@ -14,6 +15,7 @@
 
         public int CustomerId { get; set; }
 
+        [Parent]
         public virtual Customer Customer { get; set; }
 
         [JsonIgnore]

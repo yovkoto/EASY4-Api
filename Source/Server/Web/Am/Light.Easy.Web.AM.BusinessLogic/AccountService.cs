@@ -189,6 +189,7 @@
             var res = MappingProfile.MapperInstance.Map<DealerDTO>(a);
 
             res.Booking = MappingProfile.MapperInstance.Map<DealerBooking>(await this.GetProperties(id));
+
             res.Address = a.Address;
 
             return res;
