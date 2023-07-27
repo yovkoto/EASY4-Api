@@ -115,12 +115,11 @@
 
             var mongoConnectionString = this.configuration.GetValue<string>("Easy:Global:Bus:Repository:Url");
 
-            var collectionName = "ProductMap";
             MongoUrl url = new MongoUrl(mongoConnectionString);
             MongoClient client = new MongoClient(url);
             var mongoDb = client.GetDatabase(url.DatabaseName);
-            var collection = mongoDb.GetCollection<MongoProductEntity>(collectionName);
-            var filterProducts = Builders<MongoProductEntity>.Filter.Empty;
+            var collection = mongoDb.GetCollection<CmSupportEntity>(typeof(CmSupportEntity).Name);
+            var filterProducts = Builders<CmSupportEntity>.Filter.Empty;
 
             var allProducts = await collection.Find(filterProducts).ToListAsync();
 

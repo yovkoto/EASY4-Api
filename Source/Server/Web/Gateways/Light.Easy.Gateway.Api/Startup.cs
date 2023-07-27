@@ -81,7 +81,7 @@
                 .AddScoped<IProductRepository, ProductRepository>()
                 .AddScoped<IOrderProductRepository, OrderProductRepository>()
                 .AddScoped<IContractManager, ContractManagerService>()
-                .AddScoped<IBasketSupportCache, BasketSupportCache>()
+                .AddScoped<ICmSupportCache, CmSupportCache>()
                 .AddScoped<ICache, Cache>()
                 .AddScoped<Shop.Abstractions.IOrderRepository, Shop.DataAccess.OrderRepository>()
                 .AddSingleton<IAuthorizationHandler, SmsSenderAuthorizationHandler>()

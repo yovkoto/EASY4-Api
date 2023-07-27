@@ -6,19 +6,25 @@
     using MongoDB.Bson;
     using MongoDB.Bson.Serialization.Attributes;
 
-    public class MongoProductEntity : IContainsError
+    public class CmSupportEntity : IContainsError
     {
         [BsonId, BsonElement("_id"), BsonRepresentation(BsonType.ObjectId)]
         public string Id { get; set; }
 
-        [BsonElement("_brand"), BsonRepresentation(BsonType.String)]
+        [BsonElement("_brand")]
+        [BsonRepresentation(BsonType.String)]
         public string Brand { get; set; }
 
-        [BsonElement("_key"), BsonRepresentation(BsonType.String)]
+        [BsonElement("_key")]
+        [BsonRepresentation(BsonType.String)]
         public string Key { get; set; }
 
-        [BsonElement("_osfKey"), BsonRepresentation(BsonType.String)]
+        [BsonElement("_osfKey")]
+        [BsonRepresentation(BsonType.String)]
         public string OsfKey { get; set; }
+
+        [BsonIgnore]
+        public string HashKey => $"{this.Brand}-{this.Key}";
 
         [BsonIgnore]
         public EasyException Error { get; set; }

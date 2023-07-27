@@ -46,7 +46,7 @@
         [HttpGet("getProduct/{entity}/{id}")]
         public async Task<IActionResult> GetProductMongoInfo(string entity, string id)
         {
-            return await EasyWrapper<MongoProductEntity>.RunAutoAsync<MongoProductEntity, object>(async () =>
+            return await EasyWrapper<CmSupportEntity>.RunAutoAsync<CmSupportEntity, object>(async () =>
             {
                 var mongoConnectionString = configuration.GetValue<string>("Easy:Global:Bus:Repository:Url");
                 return await this.mongoService.GetProductEntity(mongoConnectionString, entity, id);

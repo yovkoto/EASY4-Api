@@ -19,7 +19,7 @@
 
             try
             {
-                var collection = ConfigMongo(connectionString, collectionName);
+                var collection = ConfigMongo<MongoLogEntity>(connectionString, collectionName);
 
                 if (collection == null)
                 {
@@ -46,9 +46,9 @@
             return result;
         }
 
-        public async Task<MongoProductEntity> GetProductEntity(string connectionString, string collectionName, string id)
+        public async Task<CmSupportEntity> GetProductEntity(string connectionString, string collectionName, string id)
         {
-            MongoProductEntity result;
+            CmSupportEntity result;
 
             try
             {
@@ -59,7 +59,7 @@
                     throw new EasyException(ErrorCodes.Mongo.CollectionNotFound, "Collection was not found");
                 }
 
-                var filter = Builders<MongoProductEntity>.Filter.Eq(e => e.Key, id);
+                var filter = Builders<CmSupportEntity>.Filter.Eq(e => e.Key, id);
 
                 result = await (await collection.FindAsync(filter)).FirstOrDefaultAsync();
             }
@@ -100,7 +100,7 @@
 
         public async Task<List<JObject>> GetOnlyModifiedRecordsFromMongo(string connectionString, string collectionName, bool fullObject)
         {
-            var collection = ConfigMongo(connectionString, collectionName);
+            var collection = ConfigMongo<MongoLogEntity>(connectionString, collectionName);
 
             if (collection == null)
             {
@@ -175,7 +175,7 @@
             // that we will save in mongo only modified columns for the certain object, so when we fetch it from mongo and when we cast it to
             //AccountProprtiesDTO we will also have everything that is inside of the class and then it will be hard to say which columns were changed by the user
             // with JObject we will return only the modified ones
-            var collection = ConfigMongo(connectionString, collectionName);
+            var collection = ConfigMongo<MongoLogEntity>(connectionString, collectionName);
 
             if (collection == null)
             {
@@ -200,21 +200,21 @@
             return entityDataList;
         }
 
-        private IMongoCollection<MongoProductEntity> ConfigProductMongo(string connectionString, string collectionName)
+        private IMongoCollection<CmSupportEntity> ConfigProductMongo(string connectionString, string collectionName)
         {
             MongoUrl url = new MongoUrl(connectionString);
             MongoClient client = new MongoClient(url);
             var mongoDb = client.GetDatabase(url.DatabaseName);
-            var collection = mongoDb.GetCollection<MongoProductEntity>(collectionName);
+            var collection = mongoDb.GetCollection<CmSupportEntity>(collectionName);
             return collection;
         }
 
-        private IMongoCollection<MongoLogEntity> ConfigMongo(string connectionString, string collectionName)
+        private IMongoCollection<T> ConfigMongo<T>(string connectionString, string collectionName)
         {
             MongoUrl url = new MongoUrl(connectionString);
             MongoClient client = new MongoClient(url);
             var mongoDb = client.GetDatabase(url.DatabaseName);
-            var collection = mongoDb.GetCollection<MongoLogEntity>(collectionName);
+            var collection = mongoDb.GetCollection<T>(collectionName);
             return collection;
         }
 
@@ -250,7 +250,7 @@
             }
         }
 
-        public async Task SaveProductToMongo(string connectionString, MongoProductEntity mongoEntity)
+        public async Task SaveEntity<T>(string connectionString, T mongoEntity)
         {
             try
             {
@@ -262,14 +262,14 @@
 
                 var collectionNames = (await mongoDb.ListCollectionNamesAsync()).ToList();
 
-                var tableName = "ProductMap";
+                var tableName = typeof(T).Name;
 
                 if (!collectionNames.Contains(tableName))
                 {
                     await mongoDb.CreateCollectionAsync(tableName);
                 }
 
-                var collection = mongoDb.GetCollection<MongoProductEntity>(tableName);
+                var collection = mongoDb.GetCollection<T>(tableName);
 
                 await collection.InsertOneAsync(mongoEntity);
             }
@@ -286,7 +286,7 @@
 
             try
             {
-                IMongoCollection<MongoLogEntity> collection = ConfigMongo(connectionString, entity)
+                IMongoCollection<MongoLogEntity> collection = ConfigMongo<MongoLogEntity>(connectionString, entity)
                     ?? throw new EasyException(ErrorCodes.Mongo.CollectionNotFound, "Collection was not found");
 
                 var filter = await collection.Find(Builders<MongoLogEntity>.Filter.Empty).ToListAsync();
@@ -312,6 +312,29 @@
             }
 
             return result;
+        }
+
+        public async Task<IList<T>> GetEntities<T>(string connectionString)
+        {
+            List<T> data = new List<T>();
+
+            try
+            {
+                IMongoCollection<T> collection = ConfigMongo<T>(connectionString, typeof(T).Name)
+                    ?? throw new EasyException(ErrorCodes.Mongo.CollectionNotFound, "Collection was not found");
+
+                return await collection.Find(Builders<T>.Filter.Empty).ToListAsync();
+            }
+            catch (EasyException)
+            {
+                throw;
+            }
+            catch (Exception)
+            {
+                throw new EasyException(ErrorCodes.Mongo.ServerUnavailable, "Server is unavailable");
+            }
+
+            return null;
         }
     }
 }

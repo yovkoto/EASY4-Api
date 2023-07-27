@@ -6,8 +6,13 @@
 
     public class Tree : BaseModel<string>
     {
-        public Tree(string id = "root")
+        public static readonly string Root = "root";
+
+        public Tree(string id = null)
         {
+            if (id == null)
+                id = Root;
+
             this.Id = id;
         }
 
@@ -93,6 +98,51 @@
                     GetAllPaths(paths, curPath, ti.Children, ++level);
                 }
             }
+        }
+
+        public static List<string> GetIds(Tree source)
+        {
+            List<string> res = new List<string>();
+
+            void Add(List<string> target, Tree item)
+            {
+                target.Add(item.Id);
+
+                if (item.Children != null)
+                {
+                    foreach (var c in item.Children)
+                    {
+                        Add(target, c);
+                    }
+                }
+            }
+
+            Add(res, source);
+
+            return res.Where(x => x != Root).Distinct().ToList();
+        }
+
+        public static Dictionary<string, string> GetIdsWithOsf(Tree source)
+        {
+            var res = new Dictionary<string, string>();
+
+            void Add(Dictionary<string, string> target, Tree item)
+            {
+                if(item.Id != Tree.Root)
+                    target.Add(item.Id, item.OsfKey);
+
+                if (item.Children != null)
+                {
+                    foreach (var c in item.Children)
+                    {
+                        Add(target, c);
+                    }
+                }
+            }
+
+            Add(res, source);
+
+            return res;
         }
     }
 

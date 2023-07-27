@@ -24,7 +24,7 @@
             this.CreateMap<Option, OptionDTO>()
                 .ForMember(t => t.Id, s => s.MapFrom(d => d.Key));
 
-            this.CreateMap<Product, MongoProductEntity>()
+            this.CreateMap<Product, CmSupportEntity>()
                 .ForMember(x => x.Brand, s => s.MapFrom(d => d.Brand.Key))
                 .ForMember(x => x.Id, s => s.Ignore())
                 .ForMember(x => x.Key, s => s.MapFrom(d => d.Key))
@@ -33,7 +33,7 @@
             this.CreateMap<Hardware, HardwareDTO>()
                 .ForMember(t => t.Id, s => s.MapFrom(d => d.Key));
 
-            this.CreateMap<MongoProductEntity, CableCmSupport>()
+            this.CreateMap<CmSupportEntity, CableCmSupport>()
             .ForMember(dest => dest.Brand, opt => opt.MapFrom(src => src.Brand))
             .ForMember(dest => dest.ProductKey, opt => opt.MapFrom(src => src.Key))
             .ForMember(dest => dest.OsfKey, opt => opt.MapFrom(src => src.OsfKey));

@@ -1,11 +1,12 @@
 ﻿namespace Light.Easy.Booking.DataAccess.Abstractions
 {
     using Light.Easy.Domain.Shared.Utils.Mongo;
+    using Light.Easy.Models.DTO.Booking;
     using System.Collections.Generic;
     using System.Threading.Tasks;
 
-    public interface IBasketSupportCache
+    public interface ICmSupportCache
     {
-        Task SetCachedData(List<MongoProductEntity> products);
+        Task Process(ProcessDTO process);
     }
 }

@@ -15,8 +15,13 @@
         Task<MongoLogEntity> GetEntity(string connectionString, string collectionName, string id);
 
         Task<List<JObject>> GetAccountPropertiesLog<T>(string connectionString, string collectionName, string voId);
-        Task<MongoProductEntity> GetProductEntity(string connectionString, string collectionName, string id);
+
+        Task<CmSupportEntity> GetProductEntity(string connectionString, string collectionName, string id);
+
         Task<List<JObject>> GetAccountPropertiesMongoByVoid(string connectionString, string collectionName, string voId, bool fullObject);
-        Task SaveProductToMongo(string connectionString, MongoProductEntity mongoEntities);
+
+        Task SaveEntity<T>(string connectionString, T mongoEntities);
+
+        Task<IList<T>> GetEntities<T>(string connectionString);
     }
 }

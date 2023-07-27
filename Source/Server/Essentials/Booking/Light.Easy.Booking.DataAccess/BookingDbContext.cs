@@ -19,7 +19,7 @@
 
         public override string MigrationsAssembly => "Light.Easy.Migrations.Booking";
 
-        public static string DefaultSchema { get; set; } = "booking";
+        public static string DefaultSchema { get; set; } = Essential.Key;
 
         public override string ConnectionString => this.connectionString;
 
@@ -49,8 +49,6 @@
         public DbSet<InstallationSite> InstallationSite { get; set; }
 
         public DbSet<DeliverySite> DeliverySite { get; set; }
-
-        //public DbSet<OrderConfig> OrderConfig { get; set; }
 
         public DbSet<Customer> Customer { get; set; }
 
