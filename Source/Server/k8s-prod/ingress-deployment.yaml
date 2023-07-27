@@ -187,7 +187,7 @@ spec:
     - host: io.vf-easy.de
       http:
         paths:
-        - path: /(.*)
+        - path: /
           pathType: Prefix
           backend:
             service:
