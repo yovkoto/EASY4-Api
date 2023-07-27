@@ -1,21 +1,21 @@
 ﻿namespace Light.Easy.Web.Otelo.Controllers
 {
+    using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;
+    using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Utils;
+    using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Web.Otelo.BusinessLogic;
-    using Microsoft.AspNetCore.Mvc;
-    using System.Threading.Tasks;
-    using Light.Easy.Domain.Data.DTO;
-    using Light.Easy.Web.Otelo.Domain.Model.Customer;
-    using Microsoft.Extensions.Logging;
-    using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Web.Otelo.Domain.Model.Consent;
+    using Light.Easy.Web.Otelo.Domain.Model.Customer;
     using Light.Easy.Web.Otelo.Domain.Model.Mnp;
     using Microsoft.AspNetCore.Authorization;
-    using Light.Easy.Domain.Common;
+    using Microsoft.AspNetCore.Mvc;
+    using Microsoft.Extensions.Logging;
 
     [Authorize(Policy = Policies.Authenticated)]
     public class CustomerController : EasyBaseController
@@ -75,10 +75,10 @@
         }
 
         [HttpPost("{msisdn}/options")]
-        public async Task<IActionResult> Options(OperationContextTyped<ProcessDTO> context,
+        public async Task<IActionResult> Options(OperationContextTyped<OrderInitiateDTO> context,
             string msisdn)
         {
-            return await EasyWrapper<OrderDTO>.RunAuto<OrderDTO, OperationContextTyped<ProcessDTO>>(() =>
+            return await EasyWrapper<OrderDTO>.RunAuto<OrderDTO, OperationContextTyped<OrderInitiateDTO>>(() =>
             {
                 context.Principal = EasyPrincipal.FromContext(HttpContext);
 
@@ -90,10 +90,10 @@
         }
 
         [HttpPut("{msisdn}/options")]
-        public async Task<IActionResult> OptionsConfirm(OperationContextTyped<ProcessConfirmDTO> context,
+        public async Task<IActionResult> OptionsConfirm(OperationContextTyped<OrderConfirmDTO> context,
             string msisdn)
         {
-            return await EasyWrapper<ContractDTO>.RunAuto<ContractDTO, OperationContextTyped<ProcessConfirmDTO>>(() =>
+            return await EasyWrapper<ContractDTO>.RunAuto<ContractDTO, OperationContextTyped<OrderConfirmDTO>>(() =>
             {
                 context.Principal = EasyPrincipal.FromContext(HttpContext);
 
@@ -105,10 +105,10 @@
         }
 
         [HttpPost("{msisdn}/[action]")]
-        public async Task<IActionResult> Tariff(OperationContextTyped<ProcessDTO> context,
+        public async Task<IActionResult> Tariff(OperationContextTyped<OrderInitiateDTO> context,
             string msisdn)
         {
-            return await EasyWrapper<OrderDTO>.RunAuto<OrderDTO, OperationContextTyped<ProcessDTO>>(() =>
+            return await EasyWrapper<OrderDTO>.RunAuto<OrderDTO, OperationContextTyped<OrderInitiateDTO>>(() =>
             {
                 context.Principal = EasyPrincipal.FromContext(HttpContext);
 
@@ -120,10 +120,10 @@
         }
 
         [HttpPut("{msisdn}/tariff/confirm")]
-        public async Task<IActionResult> TariffConfirm(OperationContextTyped<ProcessConfirmDTO> context,
+        public async Task<IActionResult> TariffConfirm(OperationContextTyped<OrderConfirmDTO> context,
             string msisdn)
         {
-            return await EasyWrapper<ContractDTO>.RunAuto<ContractDTO, OperationContextTyped<ProcessConfirmDTO>>(() =>
+            return await EasyWrapper<ContractDTO>.RunAuto<ContractDTO, OperationContextTyped<OrderConfirmDTO>>(() =>
             {
                 context.Principal = EasyPrincipal.FromContext(HttpContext);
 

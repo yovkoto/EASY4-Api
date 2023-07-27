@@ -4,8 +4,6 @@
     using Light.Easy.Domain.DataAccess;
     using Light.Easy.Web.EPM.Abstractions;
     using Microsoft.EntityFrameworkCore;
-    using System.Collections.Generic;
-    using System.Linq;
 
     public class PropertyRepository : EntityFrameworkReadWriteRepository<PropertyType, DbContext>, IPropertyRepository
     {

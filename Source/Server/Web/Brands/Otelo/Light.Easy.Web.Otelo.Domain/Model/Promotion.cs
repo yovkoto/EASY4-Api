@@ -1,15 +1,15 @@
 namespace Light.Easy.Web.Otelo.Domain.Model
 {
+    using System.Collections.Generic;
+    using System.Diagnostics;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Security;
     using Light.Easy.Web.Otelo.Domain.Enums;
     using Newtonsoft.Json;
     using Newtonsoft.Json.Converters;
-    using System.Collections.Generic;
-    using System.Diagnostics;
 
-    [DebuggerDisplay("ID {id} for {context} with tariff {DebuggerInfo}")]
+    [DebuggerDisplay("ID {Id} for {context} with tariff {DebuggerInfo}")]
     public class Promotion
     {
         [JsonProperty("promotion_id")]

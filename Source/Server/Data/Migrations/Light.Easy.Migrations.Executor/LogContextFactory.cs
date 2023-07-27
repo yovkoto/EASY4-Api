@@ -1,9 +1,9 @@
 ﻿namespace Light.Easy.Migrations.Executor
 {
+    using System.IO;
     using Light.Easy.Web.Log.DataAccess;
     using Microsoft.EntityFrameworkCore.Design;
     using Microsoft.Extensions.Configuration;
-    using System.IO;
 
     class LogContextFactory : IDesignTimeDbContextFactory<LogDbContext>
     {

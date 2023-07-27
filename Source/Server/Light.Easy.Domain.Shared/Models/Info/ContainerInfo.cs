@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Domain.Shared.Models.Info
 {
-    using Light.Easy.Domain.Common.Context;
     using System.Reflection;
+    using Light.Easy.Domain.Common.Context;
 
     public class ContainerInfo
     {

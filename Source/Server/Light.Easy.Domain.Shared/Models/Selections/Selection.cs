@@ -1,16 +1,18 @@
 namespace Light.Easy.Domain.Shared.Models.Selections
 {
+    using System;
+    using System.Collections.Generic;
     using Light.Easy.Domain.Shared.Models.Base;
     using Newtonsoft.Json;
     using Newtonsoft.Json.Linq;
-    using System;
-    using System.Collections.Generic;
 
     public class Selection : BaseModel<string>
     {
         public string Type { get; set; }
 
         public string Description { get; set; }
+
+        public string OsfKey { get; set; }
 
         public SelectionPrice Price { get; set; } = new SelectionPrice();
     }
@@ -39,6 +41,7 @@ namespace Light.Easy.Domain.Shared.Models.Selections
             {
                 Id = (string)value["id"],
                 Name = (string)value["name"],
+                OsfKey = (string)value["osfKey"],
             };
 
             var tree = new TreeK<Selection>(v1);

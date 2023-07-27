@@ -1,19 +1,19 @@
 ﻿namespace Light.Easy.Cache.BusinessLogic
 {
-    using Light.Easy.Cache.Domain;
-    using Light.Easy.Domain.Shared.Utils;
-    using Newtonsoft.Json;
     using System.Collections.Generic;
+    using System.Linq;
     using System.Net;
     using System.Net.Http;
-    using static Light.Easy.Domain.Common.Constants;
-    using Light.Easy.Domain.Abstractions;
     using System.Threading.Tasks;
-    using Light.Easy.Domain.Security;
+    using Light.Easy.Cache.Domain;
+    using Light.Easy.Cache.Redis;
+    using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Common.Context;
-    using System.Linq;
-    using Light.Easy.Cache.Redis;
+    using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Utils;
+    using Newtonsoft.Json;
+    using static Light.Easy.Domain.Common.Constants;
 
     public class DealerCache : IDealerCache
     {

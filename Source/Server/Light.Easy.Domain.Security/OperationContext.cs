@@ -1,5 +1,7 @@
 ﻿namespace Light.Easy.Domain.Security
 {
+    using System;
+    using System.Collections.Generic;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Interfaces;
@@ -8,9 +10,6 @@
     using Light.Easy.Domain.Shared.Utils;
     using Microsoft.AspNetCore.Http;
     using Newtonsoft.Json;
-    using Serilog;
-    using System;
-    using System.Collections.Generic;
 
     public enum EOperationResponse
     {
@@ -25,7 +24,11 @@
         /// <summary>
         /// Direct delivery, should be the default
         /// </summary>
-        Return = 4
+        Return = 4,
+        /// <summary>
+        /// Result will be dleivered directly over the Hub to UI
+        /// </summary>
+        Hub = 8
     }
 
     public class OperationContextTyped<T> : OperationContext
@@ -179,6 +182,17 @@
         public EOperationResponse Type { get; set; } = EOperationResponse.Return;
 
         public string Url { get; set; }
+
+        public OperationHub Hub { get; set; }
+    }
+
+    public class OperationHub
+    {
+        public string Hub { get; set; }
+
+        public string ConnectionId { get; set; }
+
+        public string WindowId { get; set; }
     }
 
     public class OperationResponse : IContainsError

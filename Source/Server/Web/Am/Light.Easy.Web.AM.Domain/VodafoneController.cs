@@ -1,9 +1,6 @@
 ﻿namespace Light.Easy.Web.Am.Domain
 {
     using Light.Easy.Domain.Data.Base;
-    using System;
-    using System.Collections.Generic;
-    using System.Text;
 
     /// <summary>
     /// replaces the all_structure - 16

@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.DigitalSigner.Api.Controllers
 {
+    using System.Threading.Tasks;
     using Light.Easy.DigitalSigner.Domain.Dtos;
     using Light.Easy.DigitalSigner.Domain.Messages;
     using Light.Easy.DigitalSigner.Domain.Settings;
@@ -8,7 +9,6 @@
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
-    using System.Threading.Tasks;
 
     [Route("[controller]")]
     [ApiController]
@@ -29,7 +29,9 @@
         public async Task<IActionResult> Initiate(SignStartRequest request)
         {
             this.logger.LogInformation($"Signer Initiate called: {request.OrderId}");
+
             var client = this.bus.CreateRequestClient<SignStartRequestMessage>();
+
             using (var req = client.Create(new { request.OrderId, request.Email, request.Gender, request.Firstname, request.Surname, request.Username, request.Pdf, request.Callback }))
             {
                 var response = await req.GetResponse<SignStartResponse>();

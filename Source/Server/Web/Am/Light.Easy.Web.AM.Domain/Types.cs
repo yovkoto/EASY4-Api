@@ -1,12 +1,13 @@
 ﻿namespace Light.Easy.Web.Am.Domain
 {
+    using System.Collections.Generic;
     using Light.Easy.Domain.Data.Base;
     using Light.Easy.Web.AM.Domain;
-    using System.Collections.Generic;
 
     public class AccountBookingPackageType : BaseEntityName<int> { }
 
-    public class AccountStatusType : BaseEntityName<string> {
+    public class AccountStatusType : BaseEntityName<string> 
+    {
         public ICollection<Account> Accounts { get; set; }
     }
 

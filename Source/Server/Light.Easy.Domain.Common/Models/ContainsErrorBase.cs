@@ -1,9 +1,12 @@
 ﻿namespace Light.Easy.Domain.Common.Models
 {
-    using Light.Easy.Domain.Common.Interfaces;
-    using Light.Easy.Domain.Shared.Error;
     using System;
     using System.ComponentModel.DataAnnotations.Schema;
+    using Light.Easy.Domain.Common.Interfaces;
+    using Light.Easy.Domain.Shared.Error;
+
+    public class ContainsErrorResponse : ContainsErrorBase
+    { }
 
     public abstract class ContainsErrorBase : IContainsError
     {
@@ -12,6 +15,9 @@
 
         [NotMapped]
         public object Context { get; set; }
+
+        [NotMapped]
+        public object Data { get; set; }
 
         /// <summary>
         /// Will add an Error object to current object, if supported

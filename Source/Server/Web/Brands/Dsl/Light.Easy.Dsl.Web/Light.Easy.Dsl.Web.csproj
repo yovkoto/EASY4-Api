@@ -6,6 +6,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\..\..\Essentials\Brand\Light.Easy.Brand.Abstractions\Light.Easy.Brand.Abstractions.csproj" />
     <ProjectReference Include="..\..\..\..\Light.Easy.Domain.Web\Light.Easy.Domain.Web.csproj" />
     <ProjectReference Include="..\Light.Easy.Dsl.BusinessLogic.Abstractions\Light.Easy.Dsl.BusinessLogic.Abstractions.csproj" />
     <ProjectReference Include="..\Light.Easy.Dsl.BusinessLogic\Light.Easy.Dsl.BusinessLogic.csproj" />
@@ -13,6 +14,10 @@
   </ItemGroup>
 
   <ItemGroup>
+      <PackageReference Include="StyleCop.Analyzers" Version="1.1.118">
+        <PrivateAssets>all</PrivateAssets>
+        <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      </PackageReference>
     <PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" Version="1.10.9" />
     <PackageReference Include="Microsoft.VisualStudio.Web.CodeGeneration.Design" Version="3.1.5" />
   </ItemGroup>

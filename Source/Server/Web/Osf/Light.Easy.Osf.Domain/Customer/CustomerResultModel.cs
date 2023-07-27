@@ -1,12 +1,13 @@
-﻿using Light.Easy.Domain.Data.DTO;
+﻿using System.Collections.Generic;
+using System.Linq;
+using Light.Easy.Domain.Common.Utils;
+using Light.Easy.Domain.Data.DTO;
+using Light.Easy.Domain.Shared.Brand;
+using Light.Easy.Osf.Domain.Common;
+using Light.Easy.Osf.Domain.getNBAModels;
 using Light.Easy.Osf.Domain.InstalledBaseModels;
 using Newtonsoft.Json;
-using System.Collections.Generic;
-using System.Linq;
-using Light.Easy.Domain.Shared.Brand;
 using static Light.Easy.Domain.Common.Constants;
-using Light.Easy.Osf.Domain.Common;
-using Light.Easy.Domain.Common.Utils;
 
 namespace Light.Easy.Osf.Domain.Customer
 {
@@ -19,6 +20,8 @@ namespace Light.Easy.Osf.Domain.Customer
         public string Msisdn { get; set; }
 
         public string BrandId { get; set; }
+
+        public GetNBAResponseModel TariffTips { get; set; }
 
         [JsonIgnore]
         public List<ProductInventory> ProductInventory { get; set; }

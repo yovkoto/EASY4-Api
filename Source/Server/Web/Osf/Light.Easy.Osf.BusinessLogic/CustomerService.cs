@@ -1,6 +1,11 @@
-﻿using Light.Easy.Domain.Common.Utils;
+﻿using System;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+using Light.Easy.Domain.Common.Utils;
 using Light.Easy.Domain.Security;
 using Light.Easy.Domain.Shared.Error;
+using Light.Easy.Domain.Shared.Utils;
 using Light.Easy.Models.DTO.Booking;
 using Light.Easy.Osf.BusinessLogic.Abstractions;
 using Light.Easy.Osf.Domain.Common.Interfaces;
@@ -12,11 +17,17 @@ using Light.Easy.Osf.Domain.Settings;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Serialization;
 using System;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using static Light.Easy.Domain.Common.Constants;
+using static Light.Easy.Osf.Domain.getNBAModels.GetNBARequestModel;
+using Light.Easy.Domain.Common.Extensions;
+using Light.Easy.Cache.BusinessLogic;
+using Light.Easy.Domain.Common.Enums;
+using Light.Easy.Domain.Common.Context;
 
 namespace Light.Easy.Osf.BusinessLogic
 {
@@ -25,14 +36,17 @@ namespace Light.Easy.Osf.BusinessLogic
         private readonly IHttpHelperService httpHelperService;
         private ILogger<OsfCustomerService> logger;
         private readonly OsfSettings settings;
+        private readonly IDealerCache dealerCache;
+
 
         public OsfCustomerService(ILogger<OsfCustomerService> logger,
             IHttpHelperService httpHelperService,
-            IOptionsMonitor<OsfSettings> settings)
+            IOptionsMonitor<OsfSettings> settings, IDealerCache dealerCache)
         {
             this.httpHelperService = httpHelperService;
             this.logger = logger;
             this.settings = settings.CurrentValue ?? throw new ArgumentNullException(nameof(settings));
+            this.dealerCache = dealerCache;
         }
 
         public async Task<CustomerResultModel> Load(string brand, OperationContext context)
@@ -56,8 +70,10 @@ namespace Light.Easy.Osf.BusinessLogic
 
                 await this.LoadProducts(brand, res);
 
-                //keep for tillmann
-                //await this.LoadTariffTips(brand, res);
+                if (brand == BrandKeys.Vodafone)
+                {
+                    await this.LoadNBA(brand, res, context.Principal.VoId);
+                }
             }
 
             return res;
@@ -182,32 +198,71 @@ namespace Light.Easy.Osf.BusinessLogic
             }
         }
 
-        public async Task<object> LoadTariffTips(string brand, CustomerResultModel model)
+        private async Task<object> LoadNBA(string brand, CustomerResultModel model, string contextDealerVoid)
         {
-            string endPoint = "";
+            string endPoint = string.Empty;
+            var channel = "OSF";
+            Cache.Domain.Dealer currentDealer = null;
+            model.TariffTips = new GetNBAResponseModel();
 
-            GetNBARequestModel modelNBA = new GetNBARequestModel()
+            try
             {
-                VOID = "12345678", //VOID
-                mobileBAN = "KS_115531536".Substring(3), //Kundennummer
-                channel = "OSF" // Online or Ofline VOID
+                currentDealer = this.dealerCache.GetDealer(contextDealerVoid) ?? throw new Exception("dealerCache.GetDealer() issue");
+            }
+            catch (Exception e)
+            {
+                this.logger.LogError($"getNBA issue: The dealer is null. {e}");
+                return model;
+            }
+
+            if (ContainerContext.Current.Configuration.Mode == Easy.Domain.Common.Configuration.EMode.prod)
+            {
+                channel = currentDealer.AccountTypeId == (int)EDealerType.Fachhanedler ? "FH_S_EASY" : "FH_O_EASY";
+            }
+
+            var modelNBA = new GetNBARequestModel
+            {
+                Accounts = new NBAAccount[]
+                {
+            new NBAAccount
+            {
+                AccountID = model.CustomerId.Substring(3),
+                SI = "MobileBAN",
+            },
+                },
+                VOID = currentDealer.Id,
+                SCClassification = settings.SCCassification,
+                ContainerName = settings.ContainerName,
+                Channel = channel,
+                Direction = "Inbound"
+            };
+
+            var serializerSettings = new JsonSerializerSettings
+            {
+                ContractResolver = new DefaultContractResolver
+                {
+                    NamingStrategy = new PreserveCaseNamingStrategy()
+                }
             };
 
             try
             {
-
-                var respNBA = await this.httpHelperService.MakeRequest<Stream>(modelNBA, settings.GetNBA, endPoint, modelNBA, default(Easy.Domain.Common.Enums.ECashType), false);
+                var respNBA = await this.httpHelperService.MakeRequest<GetNBAResponseModel>(modelNBA, settings.GetNBA, endPoint, modelNBA, default(Easy.Domain.Common.Enums.ECashType), false, serializerSettings);
 
                 if (respNBA.Ok)
                 {
-                    return respNBA;
+                    model.TariffTips = JsonConvert.DeserializeObject<GetNBAResponseModel>(respNBA.Data.ToString());
                 }
-
-                return respNBA;
-
+                else
+                {
+                    model.TariffTips.GetNBAResponseModelError.Error = respNBA.Error.Detail.Text;
+                    model.TariffTips.GetNBAResponseModelError.Code = respNBA.Error.Status;
+                }
+                return model;
             }
             catch (Exception e)
             {
+                this.logger.LogError($"getNBA issue: {e}");
                 throw e;
             }
         }

@@ -1,5 +1,9 @@
 ﻿namespace Light.Easy.Osf.Api
 {
+    using System.Net.Http;
+    using System.Net.Security;
+    using System.Security.Cryptography.X509Certificates;
+    using Light.Easy.Cache.BusinessLogic;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Web;
@@ -16,9 +20,6 @@
     using Microsoft.Extensions.DependencyInjection;
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
-    using System.Net.Http;
-    using System.Net.Security;
-    using System.Security.Cryptography.X509Certificates;
 
     public class Startup : EasyStartupBase
     {
@@ -43,7 +44,8 @@
                     .AddScoped<IPcatExService, PcatExService>()
                     .AddScoped<IOsfCustomerService, OsfCustomerService>()
                     .AddScoped<IOsfBasketService, OsfBasketService>()
-                   .AddScoped<IAddressService, AddressService>();
+                    .AddScoped<IAddressService, AddressService>()
+                    .AddScoped<Cache.BusinessLogic.IDealerCache, DealerCache>();
 
             services.Configure<OsfSettings>(this.configuration.GetSection(nameof(OsfSettings)));
 

@@ -5,7 +5,7 @@
     /// <summary>
     /// Einzelverbindungsnachweis
     /// </summary>
-    public class Evn
+    public class EvnDTO
     {
         public EEvnType EvnType { get; set; }
 

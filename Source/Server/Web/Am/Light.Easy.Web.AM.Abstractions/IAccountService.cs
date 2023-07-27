@@ -1,19 +1,18 @@
-﻿using Light.Easy.Cache.Domain;
-using Light.Easy.Domain.Abstractions;
-using Light.Easy.Domain.Common.Utils;
-using Light.Easy.Domain.Data.DTO;
-using Light.Easy.Domain.Shared.Models;
-using Light.Easy.Domain.Shared.Models.Filter;
-using Light.Easy.Web.Am.Domain;
-using Light.Easy.Web.Am.Domain.Filter;
-using Light.Easy.Web.Am.Domain.Models;
-using System.Collections.Generic;
-using System.Linq;
-using System.Security.Principal;
-using System.Threading.Tasks;
-
-namespace Light.Easy.Web.Am.Abstractions
+﻿namespace Light.Easy.Web.Am.Abstractions
 {
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Security.Principal;
+    using System.Threading.Tasks;
+    using Light.Easy.Cache.Domain;
+    using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Common.Utils;
+    using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Domain.Shared.Models.Filter;
+    using Light.Easy.Web.Am.Domain;
+    using Light.Easy.Web.Am.Domain.Filter;
+    using Light.Easy.Web.Am.Domain.Models;
+
     public interface IAccountService : IReadWriteService<AccountDTO>
     {
         Task<AccountRmsResponse> CheckRms(string id);
@@ -41,18 +40,31 @@ namespace Light.Easy.Web.Am.Abstractions
         Task<AccountPropertiesDTO> PutProperties(string id, AccountPropertiesDTO properties);
 
         List<AccountBookingPackageType> GetAccountBookingPackageTypes();
+
         List<AccountFilterType> GetAccountFilterTypes();
+
         List<AccountRegionType> GetAccountRegionTypes();
+
         Task<AccountDTO> ApplyProperties(PropertyMapperModel model);
+
         Task<AccountPropertiesDTO> ApplyPropertiesProperties(PropertyMapperModel model);
+
         Task<AccountEposDTO> PatchEpos(AccountEposDTO epos);
+
         Task<AccountEposDTO> PutEpos(AccountEposDTO epos);
+
         Task<IEnumerable<AccountDTO>> GetChildren(string id);
+
         Task<IEnumerable<AccountFitStructure>> GetStructure(string id);
+
         Task<IEnumerable<AccountDTO>> GetByControllerId(string controllerId);
+
         Task<bool> Exists(string accountId, string controllerId);
+
         Task<LinqFilterResponse> LinqFilter(IPrincipal principal, AccountFilterCriteria model);
+
         Task<VAccountBooking> GetAccountBookInfo(string voId);
+
         Task<IEnumerable<Dealer>> GetAllDealers();
     }
 }

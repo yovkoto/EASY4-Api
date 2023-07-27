@@ -6,18 +6,18 @@
     using System.Linq;
     using System.Net.Http;
     using System.Threading.Tasks;
+    using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
     using Light.Easy.Osf.Domain.Common.Interfaces;
     using Light.Easy.Osf.Domain.Settings;
+    using Light.Easy.Web.Log.Domain;
+    using MassTransit;
     using Microsoft.AspNetCore.Http;
     using Newtonsoft.Json;
     using static Light.Easy.Domain.Common.Constants;
-    using MassTransit;
-    using Light.Easy.Web.Log.Domain;
-    using Light.Easy.Domain.Common.Context;
 
     internal class HttpHelperService : IHttpHelperService
     {
@@ -42,7 +42,9 @@
             string sharedUrl,
             object data,
             Easy.Domain.Common.Enums.ECashType tokeType,
-            bool appendQueryParametersFromModel = true)
+            bool appendQueryParametersFromModel = true,
+            JsonSerializerSettings serializerSettings = null
+            )
         {
             var uid = $"{this.uid}:{tokeType}";
             var token = await this.service.FindSession(uid);

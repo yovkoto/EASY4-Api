@@ -3,7 +3,6 @@
     using System;
     using System.Collections.Generic;
     using System.IO;
-    using System.Text;
     using System.Linq;
     using iTextSharp.text;
     using iTextSharp.text.pdf.parser;

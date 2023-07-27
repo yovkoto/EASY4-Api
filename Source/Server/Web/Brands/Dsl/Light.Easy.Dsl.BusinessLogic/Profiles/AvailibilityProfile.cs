@@ -1,8 +1,8 @@
 ﻿namespace Light.Easy.Dsl.BusinessLogic.Profiles
 {
+    using System.Xml.Linq;
     using AutoMapper;
     using Light.Easy.Domain.Messaging.Responses;
-    using System.Xml.Linq;
 
     public class AvailabilityProfile : Profile
     {

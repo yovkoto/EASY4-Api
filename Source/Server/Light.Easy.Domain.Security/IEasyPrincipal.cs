@@ -1,18 +1,18 @@
 ﻿namespace Light.Easy.Domain.Security
 {
-    using Light.Easy.Domain.Common;
-    using Microsoft.AspNetCore.Http;
-    using Microsoft.IdentityModel.Tokens;
     using System;
     using System.Collections.Generic;
     using System.IdentityModel.Tokens.Jwt;
+    using System.Linq;
     using System.Security.Claims;
     using System.Security.Principal;
     using System.Text;
-    using System.Linq;
-    using static Light.Easy.Domain.Common.Constants;
-    using Light.Easy.Domain.Common.Extensions;
+    using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Common.Extensions;
+    using Microsoft.AspNetCore.Http;
+    using Microsoft.IdentityModel.Tokens;
+    using static Light.Easy.Domain.Common.Constants;
 
     public class EasyPrincipal : ClaimsPrincipal, IPrincipal
     {
@@ -115,7 +115,7 @@
 
         public static EasyPrincipal FromContext(HttpContext context)
         {
-            if (context!=null && context.Request.Headers.ContainsKey(Security.Token))
+            if (context != null && context.Request.Headers.ContainsKey(Security.Token))
             {
                 return FromToken(context.Request.Headers[Security.Token].ToString());
             }
@@ -128,7 +128,7 @@
         public static string ToString(IPrincipal principal)
         {
             var user = principal as EasyPrincipal;
-            if(user != null && user.Claims != null)
+            if (user != null && user.Claims != null)
                 return $"{principal.Identity.Name} {string.Join(Defaults.DefaultListSeparator, user.Claims.Where(x=>x.Type == ClaimTypes.Role).Select(x => x.Value))}";
 
             return Defaults.NULL;

@@ -1,21 +1,21 @@
 ﻿namespace Light.Easy.Tivano.Domain.Request
 {
+    using System.Collections.Generic;
+    using System.Net;
+    using System.Xml.Serialization;
     using Light.Easy.Brand.BusinessLogic;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Tivano.Domain.XMLrequests;
-    using System.Collections.Generic;
-    using System.Net;
-    using System.Xml.Serialization;
     using static Light.Easy.Domain.Common.Constants;
 
     public class ActivationOrderPrintRequest : ApiRequest
     {
-        public ActivationOrderPrintRequest(OperationContext context)
+        public ActivationOrderPrintRequest(OperationContext context,ProcessDTO process)
         {
             this.Method = System.Net.Http.HttpMethod.Put;
-            var m = context.Model as ProcessDTO;
+            var m = process;
             string xmlData = "";
 
             var mappedOrderToXML = ActivationOrderPrintRequestXML.MapOrderToXML(m, context.Principal);

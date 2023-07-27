@@ -1,17 +1,12 @@
 ﻿namespace Light.Easy.Cable.Web.Messaging.Consumers
 {
+    using System.Threading.Tasks;
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Cable.BusinessLogic.Abstractions;
-    using Light.Easy.Cable.Domain.Model;
     using Light.Easy.Cable.Web.Messaging.Messages;
-    using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Security;
-    using Light.Easy.Models.DTO.Booking;
     using MassTransit;
     using Microsoft.Extensions.Logging;
-    using Newtonsoft.Json;
-    using System;
-    using System.Threading.Tasks;
 
     public class OrdersConsumer : IConsumer<IOrdersRequest>
     {

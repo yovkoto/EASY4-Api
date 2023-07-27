@@ -1,9 +1,9 @@
 ﻿namespace Light.Easy.Web.Store.Consumers.Schedule
 {
-    using Automatonymous;
-    using MassTransit;
-    using Light.Easy.Domain.Messaging.Abstractions;
     using System;
+    using Automatonymous;
+    using Light.Easy.Domain.Messaging.Abstractions;
+    using MassTransit;
 
     public class ScheduleBrandRequestStateMachine :
         MassTransitStateMachine<ScheduleBrandRequest>

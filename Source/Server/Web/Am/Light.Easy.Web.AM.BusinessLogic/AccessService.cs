@@ -1,5 +1,8 @@
 ﻿namespace Light.Easy.Web.AM.BusinessLogic
 {
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Threading.Tasks;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Error;
@@ -7,9 +10,6 @@
     using Light.Easy.Web.AM.Abstractions;
     using Microsoft.EntityFrameworkCore;
     using MongoDB.Driver.Linq;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
 
     public class AccessService : IAccessService

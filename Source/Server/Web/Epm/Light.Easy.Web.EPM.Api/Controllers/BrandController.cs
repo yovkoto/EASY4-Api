@@ -1,23 +1,25 @@
 ﻿namespace Light.Easy.Web.EPM.Api.Controllers
 {
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Threading.Tasks;
+    using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Configuration;
+    using Light.Easy.Domain.Data;
     using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Services.Mapping;
+    using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.EPM.DataAccess.Abstractions;
+    using Light.Easy.Web.EPM.BusinessLogic;
+    using Microsoft.AspNetCore.Authorization;
+    using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
-    using System.Collections.Generic;
-    using System.Threading.Tasks;
-    using Light.Easy.Web.EPM.BusinessLogic;
-    using Light.Easy.Domain.Shared.Error;
-    using Light.Easy.Domain.Common;
-    using Light.Easy.Domain.Data;
-    using Microsoft.AspNetCore.Http;
-    using Light.Easy.Domain.Security;
-    using Light.Easy.Domain.Common.Configuration;
-    using Microsoft.AspNetCore.Authorization;
-    using System.Linq;
 
     [Route("[controller]")]
     [Authorize(Policy = Policies.Authenticated)]
@@ -27,15 +29,18 @@
 
         private readonly IBrandService brandService;
         private readonly IProductService productService;
+        private readonly ICache cache;
 
         public BrandController(
             IBrandService brandService,
             IProductService productService,
-            ILogger<BrandController> logger) //: base(brandService)
+            ILogger<BrandController> logger,
+            ICache cache) //: base(brandService)
         {
             this.logger = logger;
             this.brandService = brandService;
             this.productService = productService;
+            this.cache = cache;
         }
 
         [HttpGet("list")]
@@ -146,14 +151,11 @@
         }
 
         [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
-
         [HttpGet("[action]")]
         public async Task<IActionResult> Export()
         {
             var p = await this.brandService.Export();
-
-           return Ok(Newtonsoft.Json.JsonConvert.SerializeObject(p));
-
+            return Ok(Newtonsoft.Json.JsonConvert.SerializeObject(p));
             return Ok(p);
         }
     }

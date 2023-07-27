@@ -1,18 +1,18 @@
 ﻿namespace Light.Easy.Web.AM.BusinessLogic
 {
-    using Light.Easy.Web.Am.DataAccess;
-    using Light.Easy.Web.AM.Abstractions;
     using System;
     using System.Collections.Generic;
+    using System.Linq;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Data.DTO;
-    using Light.Easy.Web.Am.Abstractions;
     using Light.Easy.Domain.Services.Mapping;
-    using Light.Easy.Web.Am.Domain;
     using Light.Easy.Domain.Shared.Error;
+    using Light.Easy.Web.Am.Abstractions;
+    using Light.Easy.Web.AM.Abstractions;
+    using Light.Easy.Web.Am.DataAccess;
+    using Light.Easy.Web.Am.Domain;
     using Microsoft.EntityFrameworkCore;
     using static Light.Easy.Domain.Common.Constants;
-    using System.Linq;
 
     public class AccessTokenService : IAccessTokenService
     {
@@ -63,6 +63,7 @@
             var token = await this.mainRepository
                 .Query()
                 .Include(t => t.User)
+                .Include(i => i.Account)
                 .Include(t => t.Application)
                 .FirstOrDefaultAsync(t => keys.Contains(t.Id));
 

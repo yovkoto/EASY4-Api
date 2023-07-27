@@ -1,14 +1,11 @@
 ﻿namespace Light.Easy.Tivano.Web.Controllers
 {
+    using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Security;
-    using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Tivano.BusinessLogic;
-    using Light.Easy.Tivano.Domain.Response;
     using Microsoft.AspNetCore.Mvc;
-    using System.Net;
-    using System.Threading.Tasks;
 
     [ApiController]
     [Route("[controller]")]
@@ -23,7 +20,7 @@
 
 
         [HttpPost("[action]")]
-        public async Task<IActionResult> Initiate(OperationContextTyped<ProcessDTO> context)
+        public async Task<IActionResult> Initiate([FromBody] OperationContextTyped<OrderInitiateDTO> context)
         {           
             context.Principal = EasyPrincipal.FromContext(HttpContext);
             //this.logger.LogInformation($"booking by: {context.Principal.Identity.Name}");

@@ -1,16 +1,16 @@
 ﻿namespace Light.Easy.Domain.Messaging.Requests
 {
-    using Automatonymous;
-    using Light.Easy.Domain.Data.DTO;
-    using Light.Easy.Domain.Messaging.Abstractions;
     using System;
     using System.Collections.Generic;
     using System.Linq;
-    using MassTransit;
     using System.Threading.Tasks;
+    using Automatonymous;
     using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Domain.Messaging.Abstractions;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Error;
+    using MassTransit;
 
     public class BusRequest : SagaStateMachineInstance, MassTransit.Saga.ISagaVersion
     {

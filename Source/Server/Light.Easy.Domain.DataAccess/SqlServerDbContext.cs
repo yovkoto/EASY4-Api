@@ -1,5 +1,10 @@
 ﻿namespace Light.Easy.Domain.DataAccess
 {
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Threading;
+    using System.Threading.Tasks;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Shared.Interfaces;
     using Light.Easy.Domain.Shared.JsonResolvers;
@@ -7,11 +12,6 @@
     using Microsoft.EntityFrameworkCore;
     using Microsoft.EntityFrameworkCore.ChangeTracking;
     using Newtonsoft.Json;
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Threading;
-    using System.Threading.Tasks;
 
     public abstract class SqlServerDbContext : EntityFrameworkContext
     {
@@ -66,11 +66,11 @@
                                     {
                                         Timestamp = DateTime.Now,
                                         Key = (t.Entity as IEntity).GetKey(),
-                                        Username = ((t.Entity is IEntityChangedBy) ? (t.Entity as IEntityChangedBy).ChangedBy : null),
+                                        Username = (t.Entity is IEntityChangedBy) ? (t.Entity as IEntityChangedBy).ChangedBy : null,
                                         State = t.State.ToString(),
-                                            //EntityData = JsonConvert.SerializeObject(t.Entity)
-                                            EntityData = JsonConvert.SerializeObject(t.Entity is ILogModifiedOnly ? CloneEntityWithModifiedProperties(t.Entity, t.OriginalValues, t.CurrentValues) : t.Entity)
-                                    }
+                                        Type = t.Entity.GetType().ToString(),
+                                        EntityData = JsonConvert.SerializeObject(t.Entity is ILogModifiedOnly ? this.CloneEntityWithModifiedProperties(t.Entity, t.OriginalValues, t.CurrentValues) : t.Entity, jsonSettings),
+                                    },
                                 })
                                 .ToArray();
         }
@@ -92,6 +92,7 @@
                     {
                         result.Add(property.Name, currentValue);
                     }
+
                     if (property.Name == "Id" || property.Name == "ChangedByUsername") // so we can use it later for a search criteria
                     {
                         result.Add(property.Name, currentValue);
@@ -108,7 +109,7 @@
 
         private async Task LogInfoToMongo(MongoLogEntityWrapper[] mongoEntities)
         {
-            await mongoService.Log(ConnectionStringMongoDb, mongoEntities);
+            await this.mongoService.Log(this.ConnectionStringMongoDb, mongoEntities);
         }
     }
 }

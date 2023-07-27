@@ -1,18 +1,35 @@
 ﻿namespace Light.Easy.Booking.BusinessLogic
 {
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Threading.Tasks;
     using AutoMapper;
+    using Light.Easy.Booking.DataAccess;
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Booking.Domain;
-    using Light.Easy.Domain.Messaging.Abstractions;
-    using Light.Easy.Models.DTO.Booking;
-    using System;
-    using System.Linq;
-    using Microsoft.EntityFrameworkCore;
-    using System.Threading.Tasks;
-    using Light.Easy.Domain.Services.Mapping;
-    using System.Collections.Generic;
     using Light.Easy.Domain.Data.DTO;
-    using Light.Easy.Booking.DataAccess;
+    using Light.Easy.Domain.Messaging.Abstractions;
+    using Light.Easy.Domain.Services.Mapping;
+    using Light.Easy.Models.DTO.Booking;
+    using Microsoft.EntityFrameworkCore;
+    using static Light.Easy.Domain.Common.Constants;
+    using System.Reflection;
+    using Light.Easy.Domain.Common.Interfaces;
+    using Light.Easy.Domain.Common.Utils;
+    using Light.Easy.Domain.Shared.Attributes;
+    using Light.Easy.Domain.Shared.Error;
+    using Microsoft.Extensions.Configuration;
+    using Light.Easy.Domain.Shared.Utils.Mongo;
+    using Light.Easy.Domain.Shared.Models;
+    using Newtonsoft.Json;
+    using Light.Easy.Domain;
+    using MongoDB.Driver.Core.Configuration;
+    using MongoDB.Driver;
+    using Newtonsoft.Json.Linq;
+    using Microsoft.AspNetCore.Mvc;
+    using Light.Easy.Domain.Shared.Models.Selections;
+    using Light.Easy.Domain.Abstractions;
 
     public class BookingService : IBookingService
     {
@@ -21,28 +38,34 @@
         private readonly IContractRepository contractRepository;
         private readonly ICustomerRepository customerRepository;
         private readonly IOptionRepository optionRepository;
-        private readonly IMnpRepository mnpRepository;
+        private readonly IOrderConfigRepository orderConfigRepository;
         private readonly IPaymentRepository paymentRepository;
         private readonly IMapper mapper;
+        private readonly IConfiguration configuration;
+        private readonly ICmSupportCache cmSupportCache;
         private readonly BookingDbContext bookingDbContext;
 
         public BookingService(IBookingRepository bookingReposiotry,
             IOrderRepository orderReposiotry,
             IMapper mapper,
+            IConfiguration configuration,
             IContractRepository contractRepository,
             ICustomerRepository customerRepository,
             IOptionRepository optionRepository,
-            IMnpRepository mnpRepository,
-            IPaymentRepository paymentRepository, BookingDbContext bookingDbContext)
+            IOrderConfigRepository mnpRepository,
+            IPaymentRepository paymentRepository,
+            BookingDbContext bookingDbContext)
         {
             this.bookingReposiotry = bookingReposiotry;
             this.orderRepository = orderReposiotry;
             this.contractRepository = contractRepository;
             this.customerRepository = customerRepository;
             this.optionRepository = optionRepository;
-            this.mnpRepository = mnpRepository;
+            this.orderConfigRepository = mnpRepository;
             this.paymentRepository = paymentRepository;
+            this.configuration = configuration;
 
+            this.cmSupportCache = cmSupportCache;
             this.mapper = mapper;
             this.bookingDbContext = bookingDbContext;
         }
@@ -51,12 +74,14 @@
         {
             var existing = await this.GetProcess(process.Id);
 
+            var postDelete = new List<object>();
+
             if (existing == null)
             {
                 var p = MappingProfile.MapperInstance.Map<Process>(process);
                 //var spd = MappingProfile.MapperInstance.Map<Process>(process);
 
-                this.ApplySelection(process, p);
+                this.ApplySelection(postDelete, process, p);
 
                 // 2021-10-12 sm sometines we transfer contract inormation from easy3 e.g. bookService
                 // in this case the contract does not have accurate value for created field so set it
@@ -75,66 +100,160 @@
             }
             else
             {
-                this.Preserve(process, existing);
-
-                bool hasOrders = existing.Orders != null && existing.Orders.Count > 0;
-
-                // ToDo: check why - losing mnp Id
-                // ToDo: check why type gets lost too
-                // 2021-11-23 sm preserves the mnp id 
-                // 20220530 v.g. what was the problem -> saving as a draft otelo porting and vf actdefault
-                //upon opening the draft and moving into syncing the process with the db, the mnp block had the same Id
-                //so when we try in the booking repository to add the process in the mnp table it breaks because there is already a record with such Id
-                // the bottom case breaks because we ask for the 0 order which MIGHT not be otelo mnp order , in our case it was vf actdefault
-                //and since easy does not allow multiple porting we can just search for the correct one
-                if (existing.Orders != null && existing.Orders.Count > 0 && process.Orders.Count > 0 && process.Orders[0].Mnp != null)
-                {
-                    if (existing.Orders.Count == 1)
-                    {
-                        process.Orders.ElementAt(0).Mnp.Id = existing.Orders.ElementAt(0).Mnp.Id;
-                    }
-                    else
-                    {
-                        var index = existing.Orders.ToList().FindIndex(x => x.Mnp != null);
-                        if (index >= 0)
-                        {
-                            process.Orders.ElementAt(0).Mnp.Id = existing.Orders.ElementAt(index).Mnp.Id;
-                        }                       
-                    }                   
-                }
+                var newone = MappingProfile.MapperInstance.Map<ProcessDTO, Process>(process);
 
                 existing = MappingProfile.MapperInstance.Map<ProcessDTO, Process>(process, existing);
 
-                this.bookingReposiotry.ClearChangeTracker();
+                this.PrepareDifferences(postDelete, newone, existing);
 
-                this.ApplySelection(process, existing);
+                postDelete = this.ApplySelection(postDelete, process, existing);
 
-                // ToDo: check why
-                // 2021-10-13 sm added just for bookService, because the Map/Update does not add the incomming order to DB
-                if (!hasOrders
-                    && (process.HasActivationType(Easy.Domain.Common.Enums.EActivationType.bookService) || process.HasActivationType(Easy.Domain.Common.Enums.EActivationType.removeService)))
-                    await this.orderRepository.Add(existing.Orders.ElementAt(0));
+                this.PrepareProcessWithChilds(existing);
 
                 await this.bookingReposiotry.Update(existing);
-                await this.customerRepository.Update(existing.Customer);
 
-                if (existing.Customer.Payment != null)
+                if (postDelete.Count > 0)
                 {
-                    await this.paymentRepository.Update(existing.Customer.Payment);
+                    foreach (var o in postDelete)
+                        this.bookingDbContext.Remove(o);
+
+                    await this.bookingDbContext.SaveChangesAsync();
                 }
-           
-                existing.Orders.ToList().ForEach(x =>
-                {
-                    if (x.ActivationType == Easy.Domain.Common.Enums.EActivationType.portDefault
-                    || x.ActivationType == Easy.Domain.Common.Enums.EActivationType.belatedPorting
-                    || x.ActivationType == Easy.Domain.Common.Enums.EActivationType.partnerCardPortation)
-                    {
-                        this.mnpRepository.Update(x.Mnp);
-                    }
-                });
             }
 
             return process;
+        }
+
+        public async Task TrackSupport(ProcessDTO process)
+        {
+            this.cmSupportCache.Process(process);
+        }
+
+        public async Task<ProcessDTO> Initiate(Guid orderId)
+        {
+            var order = await this.orderRepository.Query().Where(x => x.Id == orderId).FirstOrDefaultAsync();
+
+            if (order == null)
+                throw new EasyException(ErrorCodes.Booking.OrderNotExist);
+
+            var process = await this.GetProcess(order.ProcessId);
+
+            var res = MappingProfile.MapperInstance.Map<ProcessDTO>(process);
+
+            foreach (var o in res.Orders)
+                o.Selection = process.Orders.Where(x => x.Id == o.Id).First().GetTree();
+
+            res.ProcessOrder = order.Id;
+
+            return res;
+        }
+
+        bool Work(string prop, object o)
+        {
+            //if ("Products".Split(';').Contains(prop))
+            //    return false;
+            System.Diagnostics.Trace.WriteLine("work:" + o.GetType());
+            bookingDbContext.Modify(o);
+
+            return true;
+        }
+
+        public void PrepareProcessWithChilds(object source)
+        {
+            if (source == null)
+                return;
+
+            PropertyInfo[] properties = source.GetType().GetProperties();
+
+            foreach (PropertyInfo property in properties)
+            {
+                if (typeof(IEnumerable<IDirty>).IsAssignableFrom(property.PropertyType))
+                {
+                    var v = property.GetValue(source) as IEnumerable<IDirty>;
+
+                    if (v != null)
+                        foreach (var i in v)
+                        {
+                            if (i == null)
+                                continue;
+
+                            if (Work(property.Name, i))
+                                this.PrepareProcessWithChilds(i);
+                        }
+                    //System.Diagnostics.Trace.WriteLine("prop" + property.Name);
+                }
+                else if (typeof(IDirty).IsAssignableFrom(property.PropertyType))
+                {
+                    var i = property.GetValue(source) as IDirty;
+
+                    // is not marked as parent to prevent nested calls
+                    if (i != null && AttributeHelper.GetAttribute<ParentAttribute>(property) == null)
+                    {
+                        if (Work(property.Name, i))
+                            this.PrepareProcessWithChilds(i);
+                    }
+                }
+            }
+        }
+
+        public void PrepareDifferences(List<object> forRemoval, object source, object target)
+        {
+            if (source == null || target == null)
+                return;
+
+            PropertyInfo[] properties = target.GetType().GetProperties();
+
+            foreach (PropertyInfo property in properties)
+            {
+                // is a parent reference from EF so skip it
+                if (AttributeHelper.GetAttribute<ParentAttribute>(property) != null)
+                    continue;
+
+                if (typeof(IEnumerable<IDirty>).IsAssignableFrom(property.PropertyType))
+                {
+                    var vs = property.GetValue(source) as IEnumerable<IDirty>;
+                    var vt = property.GetValue(target) as IEnumerable<IDirty>;
+
+                    if (vs != null)
+                        foreach (var i in vs)
+                        {
+                            if (i == null)
+                                continue;
+
+                            var j = vt.Where(x => x.GetId().ToString() == i.GetId().ToString()).FirstOrDefault();
+
+                            // has to be in the list
+                            if (j != null)
+                                this.PrepareDifferences(forRemoval, i, j);
+                        }
+                }
+                else if (typeof(IDirty).IsAssignableFrom(property.PropertyType))
+                {
+                    var vs = property.GetValue(source) as IDirty;
+                    var vt = property.GetValue(target) as IDirty;
+
+                    // removed from source 
+                    if (vs == null)
+                    {
+                        if (vt != null)
+                        {
+                            (vt as IDirty).Dirty = Easy.Domain.Common.Enums.EDirty.deleted;
+                            forRemoval.Add(vt);
+                        }
+                    }
+                    else
+                    {
+                        var vtd = (vt as IDirty);
+
+                        if (vtd != null && vtd.IsNew)
+                        {
+                            vtd.Dirty = Easy.Domain.Common.Enums.EDirty.inserted;
+                        }
+                    }
+                    System.Diagnostics.Trace.WriteLine("cur:" + property.Name);
+                    PrepareDifferences(forRemoval, vs, vt);
+                }
+            }
         }
 
         private void Preserve(ProcessDTO process, Process existing)
@@ -150,14 +269,40 @@
             }
         }
 
-        private void ApplySelection(ProcessDTO source, Process target)
+        private List<object> ApplySelection(List<object> forRemoval, ProcessDTO source, Process target)
         {
             if (source.BusinessCase == Easy.Domain.Common.Enums.EBusinessCase.login || source.BusinessCase == Easy.Domain.Common.Enums.EBusinessCase.bookService)
-                return;
+                return null;
+
+            void addOptions(Product target, List<Easy.Domain.Shared.Models.Tree> source, string parent = null)
+            {
+                foreach (var option in source)
+                {
+                    var targetOption = target.Options.Where(x => x.OptionId == option.Id).FirstOrDefault();
+
+                    // not found so add
+                    if (targetOption == null)
+                        target.Options.Add(new Option()
+                        {
+                            Dirty = Easy.Domain.Common.Enums.EDirty.inserted,
+                            OptionId = option.Id,
+                            ParentId = parent
+                        });
+
+                    if (option.Children != null && option.Children.Count > 0)
+                    {
+                        addOptions(target, option.Children, option.Id);
+                    }
+                }
+            }
 
             foreach (var order in source.Orders)
             {
                 var oo = target.Orders.First(x => x.Id == order.Id);
+
+                // dont touch allready booked
+                if (!oo.CanUpdate)
+                    continue;
 
                 // remove products whcih are no more part of the order
                 if (oo.Products != null && oo.Products.Count > 0)
@@ -167,8 +312,13 @@
 
                         var stillOrdered = order.Selection.Children.Where(x => x.Id == p.ProductId).FirstOrDefault();
 
-                        if (stillOrdered == null)
+                        // allways remove the complete product with options etc. since its difficult to maintain the tree structure
+                        if (true) //stillOrdered == null)
+                        {
                             oo.Products.Remove(p);
+
+                            forRemoval.Add(p);
+                        }
                     }
 
                 foreach (var product in order.Selection.Children)
@@ -183,7 +333,9 @@
                     {
                         targetProduct = new Product()
                         {
+                            Dirty = Easy.Domain.Common.Enums.EDirty.inserted,
                             ProductId = product.Id,
+                            //OrderId = oo.Id,
                             HardwareId = product.Children[0].Id,
                             Options = new List<Option>()
                         };
@@ -205,48 +357,90 @@
                             }
                     }
 
-                    foreach (var option in product.Children[0].Children)
-                    {
-                        var targetOption = targetProduct.Options.Where(x => x.OptionId == option.Id).FirstOrDefault();
-
-                        // not found so add
-                        if (targetOption == null)
-                            targetProduct.Options.Add(new Option()
-                            {
-                                OptionId = option.Id
-                            });
-                    }
+                    // for cable all eements are childs of the main product, otherwiese product->hardware->options
+                    addOptions(targetProduct, order.BrandId == BrandKeys.Cable ? product.Children : product.Children[0].Children);
                 }
+
+                //this.orderRepository.Update(oo);
             }
+
+            return forRemoval;
         }
 
         private async Task<Process> GetProcess(Guid id)
         {
-            var p = await this.bookingReposiotry.Query()
+            var q = this.bookingReposiotry.Query()
                 .Where(x => x.Id == id)
                 .Include(x => x.Orders)
-                    .ThenInclude(x => x.Mnp)
+                    .ThenInclude(x => x.Config)
                 .Include(x => x.Orders)
                     .ThenInclude(x => x.Documents)
                 .Include(x => x.Orders)
                     .ThenInclude(x => x.Contract)
+                // 2023-06-25 sm -> very very slow
+                //.Include(x => x.Orders)
+                //    .ThenInclude(x => x.MnpCustomer)
+                //.Include(x => x.Orders)
+                //    .ThenInclude(x => x.AccessOwner)
+                .Include(x => x.Orders)
+                    .ThenInclude(x => x.DeliverySite)
                 .Include(x => x.Orders)
                     .ThenInclude(x => x.Products)
                         .ThenInclude(x => x.Options)
-                //.Include(x => x.orders)
-                //    .ThenInclude(x => x.steps)
+                // 2023-07-10 sm -> moved below
+                //.Include(x => x.Customer)
+                //    .ThenInclude(x => x.Contracts)
+                //        .ThenInclude(x => x.BookableProducts)
+                //            .ThenInclude(x => x.Options)
+                //.Include(x => x.Customer)
+                //    .ThenInclude(x => x.Contracts)
+                //        .ThenInclude(x => x.BookedProduct)
+                //            .ThenInclude(x => x.Options)
+                //.Include(x => x.Customer)
+                //    .ThenInclude(x => x.Payment)
                 .Include(x => x.Customer)
+                    .ThenInclude(x => x.Evn)
+                .Include(x => x.Customer)
+                    .ThenInclude(x => x.Identification)
+                .Include(x => x.Customer)
+                    .ThenInclude(x => x.Consent);
+
+            var sql = q.ToQueryString();
+
+            Process p = null;
+
+            if (q.Count() == 1)
+            {
+                q.Include(x => x.Customer)
+                    .ThenInclude(x => x.Payment)
+                        .Load();
+
+                q.Include(x => x.Customer)
                     .ThenInclude(x => x.Contracts)
                         .ThenInclude(x => x.BookableProducts)
                             .ThenInclude(x => x.Options)
-                .Include(x => x.Customer)
+                                .Load();
+
+                q.Include(x => x.Customer)
                     .ThenInclude(x => x.Contracts)
                         .ThenInclude(x => x.BookedProduct)
                             .ThenInclude(x => x.Options)
-                .Include(x => x.Customer)
-                    .ThenInclude(x => x.Payment)
-                .AsNoTracking()
-                .FirstOrDefaultAsync();
+                                .Load();
+
+                p = await q.FirstOrDefaultAsync();
+
+
+                foreach (var o in p.Orders)
+                {
+                    if (o.MnpCustomerId.HasValue)
+                        o.MnpCustomer = await this.customerRepository.Query().Where(x => x.Id == o.MnpCustomerId.Value).FirstOrDefaultAsync();
+
+                    if (o.AccessOwnerId.HasValue)
+                        o.AccessOwner = await this.customerRepository.Query().Where(x => x.Id == o.AccessOwnerId.Value).FirstOrDefaultAsync();
+                }
+            }
+
+            this.bookingReposiotry.ClearChangeTracker();
 
             return p;
         }

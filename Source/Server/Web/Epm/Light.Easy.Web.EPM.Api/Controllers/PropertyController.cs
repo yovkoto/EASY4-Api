@@ -1,6 +1,8 @@
 ﻿namespace Light.Easy.Web.EPM.Api.Controllers
 {
-    using Amazon.Auth.AccessControlPolicy;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Threading.Tasks;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Data;
     using Light.Easy.Domain.Data.DTO;
@@ -11,9 +13,6 @@
     using Light.Easy.Web.EPM.Abstractions;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Threading.Tasks;
 
     [Route("[controller]")]
     [Authorize(Policy = Policies.Authenticated)]
@@ -50,6 +49,46 @@
                 }
 
                 return MappingProfile.MapperInstance.Map<PropertyTypeDTO>(prop);
+            },
+            null,
+            null);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> CreatePropertyValueForProduct(PropertyDTO model)
+        {
+            return await EasyWrapper<PropertyDTO>.RunAutoAsync<PropertyDTO, string>(async () =>
+            {
+                var newValue = MappingProfile.MapperInstance.Map<ProductProperty>(model);
+                newValue = await this.propertyService.Add(newValue);
+
+                if (model == null)
+                {
+                    throw new EasyException(System.Net.HttpStatusCode.NotFound,
+                        Constants.ErrorCodes.Database.NotFound,
+                        $"value {model.Id} not found");
+                }
+                return model;
+            },
+            null,
+            null);
+        }
+
+        [HttpGet("{productId}/{propertyId}")]
+        public async Task<IActionResult> GetProductValue(int productId, int propertyId)
+        {
+            return await EasyWrapper<PropertyDTO>.RunAutoAsync<PropertyDTO, string>(async () =>
+            {
+                var prop = await this.propertyService.GetProductPropertyValue(productId, propertyId);
+
+                if (prop == null)
+                {
+                    throw new EasyException(System.Net.HttpStatusCode.NotFound,
+                        Constants.ErrorCodes.Database.NotFound,
+                        $"value {productId}, {propertyId} not found");
+                }
+
+                return MappingProfile.MapperInstance.Map<PropertyDTO>(prop);
             },
             null,
             null);

@@ -1,9 +1,9 @@
-﻿using Light.Easy.Domain.Security;
+﻿using System.Threading.Tasks;
+using Light.Easy.Domain.Security;
 using Light.Easy.Domain.Shared.Controllers;
 using Light.Easy.Models.DTO.Booking;
 using Light.Easy.Osf.BusinessLogic.Abstractions;
 using Microsoft.AspNetCore.Mvc;
-using System.Threading.Tasks;
 
 namespace Light.Easy.Osf.Api.Controllers
 {

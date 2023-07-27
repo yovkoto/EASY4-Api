@@ -1,16 +1,18 @@
 ﻿namespace Light.Easy.Web.EPM.BusinessLogic
 {
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
     using AutoMapper;
+    using Light.Easy.Cache.Domain;
+    using Light.Easy.Domain.Data.Base;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Data.DTO.Vodafone;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Web.Am.Domain;
+    using Light.Easy.Web.AM.Domain;
     using Light.Easy.Web.Am.Domain.DTO;
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using Light.Easy.Cache.Domain;
-    using Light.Easy.Domain.Data.Base;
+    using Light.Easy.Web.AM.Domain.Filter;
 
     public class AutoMapperProfile : Profile
     {
@@ -20,6 +22,25 @@
                 .ForMember(des => des.AccountTypeId, opt => opt.MapFrom(src => src.AccountTypeId));
             this.CreateMap<BaseEntity<string>, Dealer>().
                 ForMember(des => des.Id, opt => opt.MapFrom(src => src.Id));
+
+            this.CreateMap<PortalAccessRulesDTO, PortalAccessRules>()
+                .ForMember(d => d.HourFrom, s => s.MapFrom(x => x.HourFrom))
+                .ForMember(d => d.HourTo, s => s.MapFrom(x => x.HourTo))
+                .ForMember(d => d.DateFrom, s => s.MapFrom(x => x.DateFrom))
+                .ForMember(d => d.DateTo, s => s.MapFrom(x => x.DateTo))
+                .ForMember(d => d.Type, s => s.MapFrom(x => x.Type));
+            this.CreateMap<PortalAccessRules, PortalAccessRulesDTO>()
+               .ForMember(d => d.HourFrom, s => s.MapFrom(x => x.HourFrom))
+               .ForMember(d => d.HourTo, s => s.MapFrom(x => x.HourTo))
+               .ForMember(d => d.DateFrom, s => s.MapFrom(x => x.DateFrom))
+               .ForMember(d => d.DateTo, s => s.MapFrom(x => x.DateTo))
+               .ForMember(d => d.Type, s => s.MapFrom(x => x.Type));
+
+            this.CreateMap<PortalAccessRoles, PortalAccessRolesDTO>();
+            this.CreateMap<PortalAccessRolesDTO, PortalAccessRoles>()
+                .ForMember(d => d.PortalAccessRuleId, s => s.MapFrom(x => x.PortalAccessRuleId))
+                .ForMember(d => d.RoleId, s => s.MapFrom(x => x.RoleId));
+
 
             this.CreateMap<VodafoneController, ControllerDTO>();
             this.CreateMap<ControllerDTO, VodafoneController>();
@@ -32,6 +53,7 @@
 
             this.CreateMap<Role, RoleDTO>();
             this.CreateMap<RoleDTO, Role>();
+
             this.CreateMap<Account, AccountDTO>()
                 .ForMember(d => d.RegionText, o => o.MapFrom(x => x.RegionType == null ? null : x.RegionType.Name))
                 .ForMember(d => d.Address, o => o.MapFrom(s => new Address()
@@ -60,6 +82,8 @@
                     Ndc = s.Ndc,
                     Sn = s.Sn
                 }));
+
+            this.CreateMap<PortalAccessRules, LinqPortalAccessFilterModel>();
 
             this.CreateMap<AccountEposDTO, AccountEposConfig>()
                 .ForMember(s => s.Street, d => d.MapFrom(x => x.Address == null ? null : x.Address.Street))

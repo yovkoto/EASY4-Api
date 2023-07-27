@@ -1,7 +1,6 @@
 ﻿namespace Light.Easy.Booking.DataAccess.ModelsConfiguration
 {
     using Microsoft.EntityFrameworkCore;
-    using Light.Easy.Booking.Domain;
     using Microsoft.EntityFrameworkCore.Metadata.Builders;
     using Process = Domain.Process;
 
@@ -15,6 +14,10 @@
 
             builder.Property(x => x.Id)
                    .ValueGeneratedOnAdd();
+
+            builder.HasOne(x => x.Customer)
+                   .WithOne()
+                   .HasForeignKey<Process>(x => x.CustomerId);
 
             builder.HasMany(x => x.Orders);
         }

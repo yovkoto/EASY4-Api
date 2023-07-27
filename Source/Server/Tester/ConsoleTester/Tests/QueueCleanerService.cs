@@ -1,12 +1,11 @@
 ﻿namespace ConsoleTester.Tests
 {
-    using MassTransit;
-    using Microsoft.Azure.ServiceBus;
-    
     using System;
     using System.Text;
     using System.Threading;
     using System.Threading.Tasks;
+    using MassTransit;
+    using Microsoft.Azure.ServiceBus;
 
     public class QueueCleanerService
     {

@@ -7,6 +7,10 @@
     public class PropertyDTO : BaseModelContext<int>, IMapFrom<ProductProperty>, IContainsError
     {
         public string Value { get; set; }
+
+        public int PropertyId { get; set; }
+        public int ProductId { get; set; }
+
     }
 
     //public class PropertyTreeAttribute : Attribute

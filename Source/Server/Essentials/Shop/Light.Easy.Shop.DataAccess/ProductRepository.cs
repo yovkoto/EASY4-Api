@@ -1,7 +1,6 @@
 ﻿namespace Light.Easy.Shop.DataAccess
 {
     using Light.Easy.Domain.DataAccess;
-    using Light.Easy.Domain.DataAccess.Abstractions;
     using Light.Easy.Shop.Abstractions;
     using Light.Easy.Shop.Domain;
     using Microsoft.EntityFrameworkCore;

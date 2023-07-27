@@ -1,12 +1,12 @@
 ﻿namespace DemoData
 {
+    using System;
+    using System.Collections.Generic;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Models.Selections;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Web.Otelo.Domain;
-    using System;
-    using System.Collections.Generic;
     using static Light.Easy.Domain.Common.Constants;
 
     public static class DemoOrder
@@ -73,15 +73,15 @@
             Type = Light.Easy.Domain.Common.Enums.ECustomerLoginType.password
         };
 
-        public static MnpDTO BelatedMnp => new MnpDTO() { 
-            Customer = new CustomerDTO() { 
-                Firstname = "CNE",
-                Surname = "Vodafone",
-                Birthday = new DateTime(1980,12,21)
-            },
-            Provider = "D1",
-            Network = "CELL_Cellway",
-            PortingConsent = true
+        public static OrderConfigDTO BelatedMnp => new OrderConfigDTO() { 
+            //Customer = new PersonAddressTel() { 
+            //    Firstname = "CNE",
+            //    Surname = "Vodafone",
+            //    Birthday = new DateTime(1980,12,21)
+            //},
+            //Provider = "D1",
+            //Network = "CELL_Cellway",
+            //PortingConsent = true
         };
 
         public static CustomerDTO CustomerExisting => new CustomerDTO()
@@ -92,19 +92,19 @@
             Email = "dummy@avarto.de",
             Firstname = "Fach",
             Surname = "Handel",
-            Consent = new Light.Easy.Domain.Shared.Models.OrderConsent()
+            Consent = new Light.Easy.Domain.Shared.Models.ConsentDTO()
             {
                 Advertising = true,
                 ContractTerms = true,
                 ShareData = true
             },
-            Payment = new Light.Easy.Domain.Shared.Models.PaymentDTO()
+            Payment = new PaymentDTO()
             {
-                type = Light.Easy.Domain.Common.Enums.EPaymentType.bank,
-                iban = "DE02700100800030876808",
-                owner = "Fach Handel"
+                Type = Light.Easy.Domain.Common.Enums.EPaymentType.bank,
+                Iban = "DE02700100800030876808",
+                Owner = "Fach Handel"
             },
-            Ident = new Light.Easy.Domain.Shared.Models.Identification()
+            Identification = new Light.Easy.Domain.Shared.Models.IdentificationDTO()
             {
                 Authority = "Bonn",
                 Number = "1234567891",
@@ -130,19 +130,19 @@
             Email = "dummy@avarto.de",
             Firstname = "Fach",
             Surname = "Handel",
-            Consent = new Light.Easy.Domain.Shared.Models.OrderConsent()
+            Consent = new Light.Easy.Domain.Shared.Models.ConsentDTO()
             {
                 Advertising = true,
                 ContractTerms = true,
                 ShareData = true
             },
-            Payment = new Light.Easy.Domain.Shared.Models.PaymentDTO()
+            Payment = new PaymentDTO()
             {
-                type = Light.Easy.Domain.Common.Enums.EPaymentType.bank,
-                iban = "DE02700100800030876808",
-                owner = "Fach Handel"
+                Type = Light.Easy.Domain.Common.Enums.EPaymentType.bank,
+                Iban = "DE02700100800030876808",
+                Owner = "Fach Handel"
             },
-            Ident = new Light.Easy.Domain.Shared.Models.Identification()
+            Identification = new Light.Easy.Domain.Shared.Models.IdentificationDTO()
             {
                 Authority = "Bonn",
                 Number = "1234567891",
@@ -159,19 +159,19 @@
             Email = "dummy@avarto.de",
             Firstname = "CNE",
             Surname = "Vodafone",
-            Consent = new Light.Easy.Domain.Shared.Models.OrderConsent()
+            Consent = new Light.Easy.Domain.Shared.Models.ConsentDTO()
             {
                 Advertising = true,
                 ContractTerms = true,
                 ShareData = true
             },
-            Payment = new Light.Easy.Domain.Shared.Models.PaymentDTO()
+            Payment = new PaymentDTO()
             {
-                type = Light.Easy.Domain.Common.Enums.EPaymentType.bank,
-                iban = "DE02700100800030876808",
-                owner = "CNE Vodafone"
+                Type = Light.Easy.Domain.Common.Enums.EPaymentType.bank,
+                Iban = "DE02700100800030876808",
+                Owner = "CNE Vodafone"
             },
-            Ident = new Light.Easy.Domain.Shared.Models.Identification()
+            Identification = new Light.Easy.Domain.Shared.Models.IdentificationDTO()
             {
                 Authority = "Bonn",
                 Number = "1234567891",
@@ -243,11 +243,11 @@
         
         public static OrderDTO OteloOrderPrepaidBnt => new OrderDTO()
         {
-            Config = new OrderConfigDTO()
+            Config = new List<OrderConfigDTO> { new OrderConfigDTO()
             {
                 Msisdn = "4915110000367",
                 ActivationCode = "1111",
-            },
+            } },
             ActivationType = Light.Easy.Domain.Common.Enums.EActivationType.actDefault,
             ActivationDate = DateTime.Now,
             Created = DateTime.Now,
@@ -266,11 +266,11 @@
 
         public static OrderDTO OteloOrderBnt => new OrderDTO() {
             Id = Guid.NewGuid(),
-            Config = new OrderConfigDTO()
+            Config = new List<OrderConfigDTO> { new OrderConfigDTO()
             {
                 Msisdn = "491620041035", //"491620041382",
                 ActivationCode = "1111",
-            },
+            } },
             ActivationType = Light.Easy.Domain.Common.Enums.EActivationType.actDefault,
             ActivationDate = DateTime.Now,
             Created = DateTime.Now,
@@ -292,18 +292,14 @@
 
         public static OrderDTO OteloOrderBntMnp => new OrderDTO()
         {
-            Mnp = new MnpDTO()
+            Config = new List<OrderConfigDTO> { new OrderConfigDTO()
             {
                 Provider = "ALPH_Alphatel",
                 Network = "O2",
-                DifferentCustomer = false,
-                Customer = CustomerBntInt,
-                PortingType = Light.Easy.Domain.Common.Enums.EPortingDateType.AS_SOON_AS_POSSIBLE 
-            },
-            Config = new OrderConfigDTO()
-            {
-                Msisdn = "491775000488"
-            },
+                //DifferentCustomer = false,
+                //Customer = CustomerBntInt,
+                Msisdn = "491775000488",
+            } },
             Customer = CustomerBntInt,
             ActivationType = Light.Easy.Domain.Common.Enums.EActivationType.portDefault,
             ActivationDate = DateTime.Now,

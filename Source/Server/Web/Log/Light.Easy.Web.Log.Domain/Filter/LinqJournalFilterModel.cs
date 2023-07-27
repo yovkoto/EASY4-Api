@@ -1,9 +1,7 @@
 ﻿namespace Light.Easy.Web.Log.Domain.Filter
 {
-    using Light.Easy.Domain.Shared.Models.Filter;
     using System;
-    using System.Collections.Generic;
-    using System.Text;
+    using Light.Easy.Domain.Shared.Models.Filter;
 
     public class LinqJournalFilterModel : ILinqFilterResponseModel
     {

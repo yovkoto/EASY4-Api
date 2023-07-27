@@ -5,7 +5,6 @@
     using Light.Easy.Web.Am.Domain;
     using Light.Easy.Web.AM.Abstractions;
     using Microsoft.EntityFrameworkCore;
-    using System.Threading.Tasks;
 
     public class SessionRepository : EntityFrameworkReadWriteRepository<Session, DbContext>, ISessionRepository
     {

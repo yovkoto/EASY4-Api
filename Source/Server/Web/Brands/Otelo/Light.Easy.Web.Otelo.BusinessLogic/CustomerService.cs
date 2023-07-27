@@ -1,31 +1,31 @@
 ﻿namespace Light.Easy.Web.Otelo.BusinessLogic
 {
+    using System;
+    using System.Collections.Generic;
+    using System.Globalization;
+    using System.Linq;
+    using System.Threading.Tasks;
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Error;
+    using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Store.Web;
-    using Domain.Model;
-    using Domain.Request;
-    using Domain.Response;
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Threading.Tasks;
-    using static Light.Easy.Domain.Common.Constants;
-    using Newtonsoft.Json;
-    using Light.Easy.Web.Otelo.Domain.Model.Consent;
-    using System.Globalization;
-    using Light.Easy.Domain.Common.Enums;
-    using Light.Easy.Web.Otelo.Domain.Model.Customer;
-    using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Web.Otelo.BusinessLogic.Abstractions;
+    using Light.Easy.Web.Otelo.Domain.Model;
+    using Light.Easy.Web.Otelo.Domain.Model.Consent;
+    using Light.Easy.Web.Otelo.Domain.Model.Customer;
+    using Light.Easy.Web.Otelo.Domain.Request;
+    using Light.Easy.Web.Otelo.Domain.Response;
     using MassTransit;
+    using Newtonsoft.Json;
     using Serilog;
+    using static Light.Easy.Domain.Common.Constants;
 
     public class CustomerService : BaseService, Abstractions.ICustomerService
     {

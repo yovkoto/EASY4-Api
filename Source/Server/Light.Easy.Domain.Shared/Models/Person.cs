@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Domain.Shared.Models
 {
     using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Common.Interfaces;
     using System;
 
     public class Person : IPerson
@@ -13,7 +14,7 @@
 
         public DateTime? Birthday { get; set; }
 
-        public Tel tel { get; set; }
+        public Tel Tel { get; set; }
     }
 
     public interface IPerson
@@ -25,6 +26,11 @@
         string Surname { get; set; }
 
         DateTime? Birthday { get; set; }
+    }
+
+    public class PersonAddressTel : Person
+    {
+        public Address Address { get; set; }
     }
 
     public class PersonAddress

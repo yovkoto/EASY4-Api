@@ -1,13 +1,9 @@
 ﻿namespace Light.Easy.Web.AM.DataAccess.ModelsConfiguration
 {
     using Light.Easy.Web.Am.DataAccess;
-    using Light.Easy.Web.Am.Domain;
     using Light.Easy.Web.AM.Domain;
     using Microsoft.EntityFrameworkCore;
     using Microsoft.EntityFrameworkCore.Metadata.Builders;
-    using System;
-    using System.Collections.Generic;
-    using System.Text;
 
     public class UserAccountFilterConfiguration : IEntityTypeConfiguration<UserAccountFilter>
     {

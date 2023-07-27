@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Web.Log.Domain
 {
-    using Light.Easy.Domain.Data.Base;
     using System;
+    using Light.Easy.Domain.Data.Base;
 
     public class SendMessageLogEntity : BaseEntity<long>
     {

@@ -1,19 +1,22 @@
-﻿using Light.Easy.Gateway.Api.Controllers;
-
-namespace Light.Easy.Gateway.Api
+﻿namespace Light.Easy.Gateway.Api
 {
+    using System;
     using Light.Easy.Booking.BusinessLogic;
     using Light.Easy.Booking.DataAccess;
     using Light.Easy.Booking.DataAccess.Abstractions;
+    using Light.Easy.Booking.Domain;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Brand.BusinessLogic;
     using Light.Easy.Bridge.Abstractions;
     using Light.Easy.Bridge.BusinessLogic;
-    using Light.Easy.Domain.Shared.Utils.Mongo;
+    using Light.Easy.Cache.Redis;
+    using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Domain.Web;
     using Light.Easy.Domain.Web.AuthPolicies;
     using Light.Easy.Domain.Web.Extensions;
+    using Light.Easy.Gateway.Api.Hubs;
     using Light.Easy.Gateway.Api.Messaging.Sagas;
     using Light.Easy.Shop.Abstractions;
     using Light.Easy.Shop.BusinessLogic;
@@ -24,8 +27,6 @@ namespace Light.Easy.Gateway.Api
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
     using MongoDB.Bson.Serialization;
-    using System;
-    using Light.Easy.Gateway.Api.Hubs;
 
     public class Startup : EasyStartupBase
     {
@@ -65,10 +66,10 @@ namespace Light.Easy.Gateway.Api
                 .AddScoped<IOptionRepository, OptionRepository>()
                 .AddScoped<ICustomerRepository, CustomerRepository>()
                 .AddScoped<IContractManager, ContractManagerService>()
-                .AddScoped<IMnpRepository, MnpRepository>()
+                .AddScoped<IOrderConfigRepository, OrderConfigRepository>()
                 .AddScoped<IPaymentRepository, PaymentRepository>()
 #if DEBUG
-                .AddScoped<IBookingService, BookingService2>()
+                .AddScoped<IBookingService, BookingService>()
 #else 
                 .AddScoped<IBookingService, BookingService>()
 #endif
@@ -80,6 +81,8 @@ namespace Light.Easy.Gateway.Api
                 .AddScoped<IProductRepository, ProductRepository>()
                 .AddScoped<IOrderProductRepository, OrderProductRepository>()
                 .AddScoped<IContractManager, ContractManagerService>()
+                .AddScoped<ICmSupportCache, CmSupportCache>()
+                .AddScoped<ICache, Cache>()
                 .AddScoped<Shop.Abstractions.IOrderRepository, Shop.DataAccess.OrderRepository>()
                 .AddSingleton<IAuthorizationHandler, SmsSenderAuthorizationHandler>()
                 .AddSingleton<IMongoService, MongoService>();

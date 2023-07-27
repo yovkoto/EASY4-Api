@@ -1,14 +1,13 @@
 ﻿namespace Light.Easy.Domain.Shared.Models
 {
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
+    using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Shared.Error;
-    using System;
-    using System.Linq;
-    using System.Collections.Generic;
-    using System.Text;
-    using Light.Easy.Domain.Common;
 
     public class FilterCriteria
     {

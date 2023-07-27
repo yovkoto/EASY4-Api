@@ -1,19 +1,17 @@
 namespace Light.Easy.Gateway.Api.Controllers
 {
+    using System.Threading.Tasks;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common;
-    using Light.Easy.Domain.Web.Attributes;
     using Light.Easy.Domain.Web.Mvc;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
-    using System.Collections.Generic;
-    using System.Threading.Tasks;
 
     [Route("[controller]")]
 #if DEBUG
-    [AuthorizeRoles(Roles.PortalAdministrator, Roles.E3User)]
+    [Light.Easy.Domain.Web.Attributes.AuthorizeRoles(Roles.PortalAdministrator, Roles.E3User)]
 #else
-    [Authorize(Roles = Roles.PortalAdministrator)]
+    [Microsoft.AspNetCore.Authorization.Authorize(Roles = Roles.PortalAdministrator)]
 #endif
     public class CacheController : EasyBaseController
     {

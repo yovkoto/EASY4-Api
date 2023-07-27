@@ -1,5 +1,8 @@
 ﻿namespace Light.Easy.Web.EPM.DataAccess
 {
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Threading.Tasks;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data;
@@ -10,9 +13,6 @@
     using Light.Easy.Web.EPM.Domain.Filter;
     using Microsoft.EntityFrameworkCore;
     using MongoDB.Driver.Linq;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Threading.Tasks;
 
     public class ProductRepository : BaseKeyableActiveRedisReadWriteRepo<Product, string, DbContext>, IProductRepository
     {
@@ -28,6 +28,13 @@
         protected override DbContext GetDbContext() => this.dbContext;
 
         protected override ICache GetCacheContext() => this.cache;
+
+        public async Task<IEnumerable<Brand>> GetBrands()
+        {
+            EpmDbContext dbContext = this.dbContext as EpmDbContext;
+
+            return await dbContext.Brand.ToListAsync();
+        }
 
         public async Task<LinqFilterResponse> LinqFilter(ProductFilterCriteria model)
         {
@@ -83,6 +90,8 @@
             }
             return result;
         }
+
+
 
         private IOrderedQueryable<Product> GetOrderedQuery(IQueryable<Product> query, Sort sort, bool mainSort = false)
         {

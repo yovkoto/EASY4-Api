@@ -1,22 +1,25 @@
 ﻿namespace Light.Easy.Domain.Shared.Utils.Mongo
 {
+    using System;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Shared.Error;
     using MongoDB.Bson;
     using MongoDB.Bson.Serialization.Attributes;
-    using System;
 
     public class MongoLogEntity : IContainsError
     {
 
         [BsonId, BsonElement("_id"), BsonRepresentation(BsonType.ObjectId)]
-        public String Id { get; set; }
+        public string Id { get; set; }
 
         [BsonElement("_key"), BsonRepresentation(BsonType.String)]
-        public String Key { get; set; }
+        public string Key { get; set; }
 
         [BsonElement("_username"), BsonRepresentation(BsonType.String)]
-        public String Username { get; set; }
+        public string Username { get; set; }
+
+        [BsonElement("_type"), BsonRepresentation(BsonType.String)]
+        public string Type { get; set; }
 
         [BsonElement("_timestamp"), BsonRepresentation(BsonType.DateTime)]
         public DateTime Timestamp { get; set; }

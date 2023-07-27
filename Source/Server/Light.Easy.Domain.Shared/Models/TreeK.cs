@@ -1,17 +1,26 @@
 ﻿namespace Light.Easy.Domain.Shared.Models
 {
-    using Light.Easy.Domain.Shared.Models.Base;
     using System.Collections.Generic;
     using System.Linq;
+    using Light.Easy.Domain.Shared.Models.Base;
 
     public class Tree : BaseModel<string>
     {
-        public Tree(string id = "root")
+        public static readonly string Root = "root";
+
+        public Tree(string id = null)
         {
+            if (id == null)
+                id = Root;
+
             this.Id = id;
         }
 
         public List<Tree> Children { get; set; } = new List<Tree>();
+
+        public string Key { get; set; }
+
+        public string OsfKey { get; set; }
 
         public Tree HasItem(string id, List<Tree> items = null)
         {
@@ -89,6 +98,51 @@
                     GetAllPaths(paths, curPath, ti.Children, ++level);
                 }
             }
+        }
+
+        public static List<string> GetIds(Tree source)
+        {
+            List<string> res = new List<string>();
+
+            void Add(List<string> target, Tree item)
+            {
+                target.Add(item.Id);
+
+                if (item.Children != null)
+                {
+                    foreach (var c in item.Children)
+                    {
+                        Add(target, c);
+                    }
+                }
+            }
+
+            Add(res, source);
+
+            return res.Where(x => x != Root).Distinct().ToList();
+        }
+
+        public static Dictionary<string, string> GetIdsWithOsf(Tree source)
+        {
+            var res = new Dictionary<string, string>();
+
+            void Add(Dictionary<string, string> target, Tree item)
+            {
+                if(item.Id != Tree.Root)
+                    target.Add(item.Id, item.OsfKey);
+
+                if (item.Children != null)
+                {
+                    foreach (var c in item.Children)
+                    {
+                        Add(target, c);
+                    }
+                }
+            }
+
+            Add(res, source);
+
+            return res;
         }
     }
 

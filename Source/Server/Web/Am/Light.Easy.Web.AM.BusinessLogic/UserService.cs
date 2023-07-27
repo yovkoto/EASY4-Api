@@ -1,5 +1,10 @@
 ﻿namespace Light.Easy.Web.AM.BusinessLogic
 {
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Security.Principal;
+    using System.Threading.Tasks;
     using Light.Easy.Bridge.Abstractions;
     using Light.Easy.Bridge.Domain.Model;
     using Light.Easy.Domain.Common;
@@ -14,20 +19,15 @@
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Models.Filter;
     using Light.Easy.Web.Am.Abstractions;
+    using Light.Easy.Web.AM.Abstractions;
     using Light.Easy.Web.Am.Domain;
     using Light.Easy.Web.Am.Domain.DTO;
-    using Light.Easy.Web.AM.Abstractions;
     using Light.Easy.Web.AM.Domain.Filter;
     using Light.Easy.Web.AM.Domain.Models;
     using MassTransit;
     using Microsoft.EntityFrameworkCore;
     using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Security.Principal;
-    using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
     using static Light.Easy.Shop.Domain.Types;
 
@@ -86,7 +86,7 @@
                     throw new EasyException(ErrorCodes.Container.Am.VoidNotValid);
 
                 // void should be present
-                if(!(await this.accountService.Exists(model.Void)))
+                if (!(await this.accountService.Exists(model.Void)))
                     throw new EasyException(ErrorCodes.Container.Am.VoidDoesNotExists);
 
                 userEntity.Username = await this.GetNextUsername(model.Void);
@@ -116,7 +116,7 @@
 
             await this.membershipRepository.AddRolesToUser(user.Id, model.Roles);
 
-            if(model.AutoActivate == true)
+            if (model.AutoActivate == true)
                 await this.ActivateSendMail(user.Username, EUserStatus.@new);
 
             return MappingProfile.MapperInstance.Map<UserDTO>(user);
@@ -461,7 +461,7 @@
             return MappingProfile.MapperInstance.Map<User, UserStatusDTO>(u);
         }
 
-        public async Task<bool> UsernameReservd(string username) => (await this.mainRepository.Query().Where(x => x.Username == username).Select(x=>x.Username).ToListAsync()).Count() > 0;
+        public async Task<bool> UsernameReservd(string username) => (await this.mainRepository.Query().Where(x => x.Username == username).Select(x => x.Username).ToListAsync()).Count() > 0;
 
         public async Task<UserStatusDTO> Exists(string username) => MappingProfile.MapperInstance.Map<User, UserStatusDTO>(await this.GetByUsername(username));
 
@@ -485,10 +485,16 @@
         //Todo: sm -> operationContext
         public async Task<UserLoginDTO> Login(UserLoginRequest model)
         {
+            var user = await this.GetByUsername(model.Username);
+
+            if (this.mainRepository.IsPortalAccessRulesFollowed(user).Result == false)
+            {
+                throw new EasyException(ErrorCodes.Container.Am.PortalNotInWorkingHours);
+            }
+
             if (model.Details == null)
                 throw new Exception(ErrorCodes.Container.Am.DetailsMissing);
 
-            var user = await this.GetByUsername(model.Username);
 
             if (user.Status == Easy.Domain.Common.Enums.EUserStatus.blockedPw)
             {
@@ -830,7 +836,7 @@
         }
 
         public async Task<IEnumerable<UserDTO>> GetTargets(Guid sessionId, string needle = null)
-        {         
+        {
             var session = await this.sessionService.GetByKey(sessionId);
 
             var requestUser = await this.mainRepository.Query()
@@ -919,7 +925,8 @@
                 .ToList();
 
             // append status code for acount 
-            model.Users.ForEach(x => {
+            model.Users.ForEach(x =>
+            {
                 x.Mobile = MsisdnHelper.ToGermanMsisdn(x.Mobile);
 
                 if (x.TypeId == (int)EUserType.dealer)

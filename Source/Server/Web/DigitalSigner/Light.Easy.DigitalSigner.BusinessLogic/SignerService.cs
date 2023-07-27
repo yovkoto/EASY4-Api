@@ -3,20 +3,19 @@
 [assembly: InternalsVisibleTo("Light.Easy.DigitalSigner.Api")]
 namespace Light.Easy.DigitalSigner.BusinessLogic
 {
-
+    using System;
+    using System.Net.Http;
+    using System.Text;
+    using System.Linq;
+    using System.Threading.Tasks;
     using Light.Easy.DigitalSigner.BusinessLogic.Abstractions;
     using Light.Easy.DigitalSigner.Domain.Dtos;
     using Light.Easy.DigitalSigner.Domain.Messages;
     using Light.Easy.DigitalSigner.Domain.Settings;
     using Light.Easy.Domain.Common;
-    using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Shared.Error;
-    using Light.Easy.Domain.Shared.Utils;
     using Microsoft.Extensions.Options;
-    using System;
-    using System.Net.Http;
-    using System.Text;
-    using System.Threading.Tasks;
+    using static Light.Easy.Domain.Common.Constants;
 
     internal class SignerService : ISignerService
     {
@@ -29,6 +28,13 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
         }
         public async Task<SignStartResponse> SendSignRequest(SignStartRequestMessage signStartRequest)
         {
+            var tags = signStartRequest.GetTags();
+
+            if (tags == null || tags.Count() == 0)
+            {
+                throw new EasyException(ErrorCodes.Container.DigitalSign.MissingTags);
+            }
+
             var modelToSend = new
             {
                 Ref = signStartRequest.OrderId,
@@ -63,7 +69,7 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
                         Filename = "test.pdf",
                         //// SignaturePosX = 35,
                         //// SignaturePosY = 40,
-                        Stamping = new [] {new { Tag = "$#Customer#$" }}
+                        Stamping = new [] { tags.Select(x => new { Tag = x }).ToArray() }
                     }
                 }
             };

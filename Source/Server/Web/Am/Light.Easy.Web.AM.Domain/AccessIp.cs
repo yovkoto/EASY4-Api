@@ -1,13 +1,13 @@
 ﻿namespace Light.Easy.Web.Am.Domain
 {
-    using Light.Easy.Domain.Data.Base;
     using System;
+    using Light.Easy.Domain.Data.Base;
 
     public class AccessIp : BaseEntity<int>
     {
         public string Ip { get; set; }
 
-        public Guid UserId { get; set; }
+        public Guid? UserId { get; set; }
         public virtual User User { get; set; }
 
 

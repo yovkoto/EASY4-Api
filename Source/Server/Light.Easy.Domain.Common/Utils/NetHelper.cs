@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Domain.Shared.Utils
 {
     using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Context;
     using Newtonsoft.Json;
     using System;
     using System.Collections.Generic;
@@ -38,10 +39,9 @@
                 Request = net
             };
 
-            bool go = false;
-            if (go)
-            {
-                return res;
+            if (ContainerContext.Current.Configuration.UseMockups)
+            { 
+                
             }
 
             HttpWebResponse response = null;
@@ -51,11 +51,11 @@
                 HttpWebRequest request = (HttpWebRequest)WebRequest.Create(net.Url);
 
                 if (net.TrustSsl)
-                    ServicePointManager.ServerCertificateValidationCallback =
+                    System.Net.ServicePointManager.ServerCertificateValidationCallback =
                         ((sender, certificate, chain, sslPolicyErrors) => true);
 
                 if (net.Method == null)
-                    net.Method = HttpMethod.Post;
+                    net.Method = System.Net.Http.HttpMethod.Post;
 
                 request.Method = net.Method.ToString(); // HttpMethod.Post.ToString();
 

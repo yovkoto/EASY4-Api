@@ -10,7 +10,10 @@ namespace Light.Easy.Tivano.Web
     using Light.Easy.Store.Web;
     using Light.Easy.Brand.BusinessLogic;
     using Light.Easy.Tivano.BusinessLogic;
-    using Light.Easy.Tivano.BusinessLogic.Abstractions;
+    using Light.Easy.Booking.BusinessLogic;
+    using Light.Easy.Booking.DataAccess.Abstractions;
+    using Light.Easy.Booking.DataAccess;
+    using Light.Easy.Domain.Web.Extensions;
 
     public class Startup : EasyStartupBase
     {
@@ -27,11 +30,22 @@ namespace Light.Easy.Tivano.Web
         {
             this.ConfigureServicesBase(services, profileAssemblyMarkerTypes: typeof(OrderProfile));
 
+
             services.AddScoped<IBrandContainerService, TivanoBrandService>();
-            //services.AddScoped<ITivanoService, TivanoBrandService>();
+
             services.AddScoped<IBrandApiService, BrandApiService>();
             services.AddScoped<IStoreWebService, StoreWebService>();
-
+            services.AddScoped<IBookingService, BookingService>();
+            services.AddScoped<IBookingRepository, BookingRepository>();
+            services.AddScoped<IOrderRepository, OrderRepository>();
+            services.AddScoped<IContractRepository, ContractRepository>();
+            services.AddScoped<IOptionRepository, OptionRepository>();
+            services.AddScoped<ICustomerRepository, CustomerRepository>();
+            services.AddScoped<IBookingRepository, BookingRepository>();
+            services.AddScoped<IOrderRepository, OrderRepository>();
+            services.AddScoped<IOrderConfigRepository, OrderConfigRepository>();
+            services.AddScoped<IPaymentRepository, PaymentRepository>()
+            .AddSqlServerDb<BookingDbContext, BookingDbContext>();
         }
     }
 }

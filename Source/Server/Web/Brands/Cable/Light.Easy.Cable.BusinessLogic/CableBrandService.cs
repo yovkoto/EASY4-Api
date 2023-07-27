@@ -1,33 +1,32 @@
 ﻿namespace Light.Easy.Cable.BusinessLogic
 {
+    using System;
+    using System.Linq;
+    using System.Threading.Tasks;
+    using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Cable.BusinessLogic.Abstractions;
-    using Light.Easy.Domain.Abstractions;
-    using Light.Easy.Domain.Data.DTO;
-    using Light.Easy.Domain.Security;
-    using Light.Easy.Domain.Common.Context;
-    using Light.Easy.Models.DTO.Booking;
-    using Light.Easy.Store.Web;
     using Light.Easy.Cable.Domain.Model;
     using Light.Easy.Cable.Domain.Request;
     using Light.Easy.Cable.Domain.Response;
-    using System.Threading.Tasks;
-    using System;
-    using Light.Easy.Domain.Common.Enums;
-    using MassTransit;
-    using Light.Easy.Domain.Messaging.Services;
-    using Newtonsoft.Json;
-    using Light.Easy.Booking.DataAccess.Abstractions;
-    using Light.Easy.Cable.BusinessLogic.Profiles;
-    using Microsoft.Extensions.Logging;
-    using Light.Easy.Domain.Shared.Error;
-    using Light.Easy.Domain.Messaging.Abstractions;
-    using MassTransit.MessageData;
-    using static Light.Easy.Domain.Common.Constants;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
+    using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common;
-    using System.Linq;
+    using Light.Easy.Domain.Common.Context;
+    using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Extensions;
+    using Light.Easy.Domain.Common.Models;
+    using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Domain.Messaging.Abstractions;
+    using Light.Easy.Domain.Messaging.Services;
+    using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Error;
+    using Light.Easy.Models.DTO.Booking;
+    using Light.Easy.Store.Web;
+    using MassTransit;
+    using Microsoft.Extensions.Logging;
+    using Newtonsoft.Json;
+    using static Light.Easy.Domain.Common.Constants;
 
     public class CableBrandService : ICableService
     {
@@ -123,13 +122,6 @@
             return await Task.FromResult(adr.Data);
         }
 
-        public DocumentDTO ContractSummary(OperationContext context)
-        {
-            var prod = this.brandApiService.Run<ContractSummaryResponse, Domain.Model.ContractSummary>(this.PrepareRequest(new ContractSummaryRequest(context)));
-
-            return new DocumentDTO();
-        }
-
         /// <summary>
         /// Dummy method for further development
         /// </summary>
@@ -181,16 +173,14 @@
 
         public async Task<OrderDTO> InitiateAsync(OperationContext context)
         {
-            ProcessDTO process = context.Model as ProcessDTO;
+            OrderInitiateDTO model = context.Model as OrderInitiateDTO;
+
+            var process = await this.bookingService.Initiate(model.OrderId);
 
             OrderDTO result = new OrderDTO()
             {
                 Id = process.Current.Id
             };
-
-            this.ValidateProcess(process, context.Principal);
-
-            process = await this.bookingService.Auto(process);
 
             try
             {
@@ -208,7 +198,7 @@
 
                 if (!res.Ok)
                 {
-                    throw new Exception($"{res.Error.Detail.Text};{res.Error.Status}");
+                    throw EasyException.FromApi(res.Error);
                 }
 
                 var response = JsonConvert.DeserializeObject<OrderDocumentsBase>(res.Result.Raw);
@@ -231,15 +221,27 @@
             return result;
         }
 
-        public async Task<ContractDTO> ConfirmAsync(OperationContext context)
+        public async Task<ContainsErrorResponse> GetRequest(OperationContext context)
         {
-            ProcessDTO process = context.Model as ProcessDTO;
+            OrderInitiateDTO model = context.Model as OrderInitiateDTO;
 
             ContractDTO result = new ContractDTO();
 
-            this.ValidateProcess(process, context.Principal);
+            var process = await this.bookingService.Initiate(model.OrderId);
 
-            process = await this.bookingService.Auto(process);
+            return new ContainsErrorResponse()
+            {
+                Data = this.PrepareOrder(process, context.Principal)
+            };
+        }
+
+        public async Task<ContractDTO> ConfirmAsync(OperationContext context)
+        {
+            OrderConfirmDTO model = context.Model as OrderConfirmDTO;
+
+            ContractDTO result = new ContractDTO();
+
+            var process = await this.bookingService.Initiate(model.OrderId);
 
             try
             {
@@ -255,7 +257,7 @@
                     Id = System.Guid.NewGuid()
                 };
 
-                var res = this.CreateOrder(ctx);
+                IApiResponse<OrderResponse> res = this.CreateOrder(ctx);
 
                 if (res.Ok)
                 {
@@ -266,6 +268,10 @@
                             c.ContractId = res.Data.orders.cable.id;
                         });
                     }
+                }
+                else
+                {
+                    throw EasyException.FromApi(res.Error);
                 }
             }
             catch (Exception ex)
@@ -286,7 +292,12 @@
 
         OrderBase PrepareOrder(ProcessDTO process, EasyPrincipal principal)
         {
-            var orderBase = CableOrderHelper.PrepareOrderRawFromProcessDTO(process, principal);
+            if (string.IsNullOrEmpty(process.Customer.Address.AddressId))
+            {
+                throw new EasyException(ErrorCodes.Container.Cable.MissingAddressId);
+            }
+
+            var orderBase = CableOrderHelper.Prepare(process, principal);
 
             this.ApplyUnity(process, orderBase, principal);
 
@@ -297,6 +308,8 @@
             CableOrderHelper.ApplyDeliveryInfo(orderBase, process);
 
             CableOrderHelper.ApplyConsents(orderBase, process);
+
+            CableOrderHelper.ApplyVendor(orderBase, principal, CableOrderHelper.HasUnity(process.Current.Selection, availabilityResponse));
 
             return orderBase;
         }

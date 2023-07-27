@@ -1,13 +1,13 @@
 ﻿namespace Light.Easy.Tests.Portal
 {
+    using System;
+    using System.IO;
+    using System.Reflection;
     using Light.Easy.Tests.Portal.Configuration;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
     using OpenQA.Selenium;
     using OpenQA.Selenium.Chrome;
-    using System;
-    using System.IO;
-    using System.Reflection;
 
     internal static class Program
     {

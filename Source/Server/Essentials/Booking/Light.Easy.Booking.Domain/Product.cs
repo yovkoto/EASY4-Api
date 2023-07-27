@@ -2,8 +2,12 @@
 {
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.Base;
+    using Light.Easy.Domain.Shared.Attributes;
+    using Light.Easy.Domain.Shared.Models;
     using System;
+    using System.Linq;
     using System.Collections.Generic;
+    using static Light.Easy.Domain.Common.Constants;
 
     public class BookingProductBase : BaseEntity<int>
     {
@@ -16,11 +20,44 @@
     {
         public string CatId { get; set; }
 
-        //public int orderId { get; set; }
-
+        [Parent]
         public virtual Order Order { get; set; }
 
         public virtual ICollection<Option> Options { get; set; }
+
+        public Tree GetTree()
+        {
+            List<Tree> children = new List<Tree>();
+
+            Tree h = new Tree(this.HardwareId);
+
+            foreach (var o in this.Options)
+            {
+                h.Children.Add(this.GetOptionTree(o));
+            }
+
+            var t = new Tree(this.ProductId)
+            {
+                Children = Order.BrandId == BrandKeys.Cable || Order.BrandId == BrandKeys.Unity ? h.Children : new List<Tree>() { h }
+            };
+
+            return t;
+        }
+
+        Tree GetOptionTree(Option current)
+        {
+            var t = new Tree(current.OptionId);
+
+            var childs = this.Options.Where(x => x.ParentId == current.OptionId).ToList();
+
+            if (childs.Count > 0)
+            {
+                foreach(var c in childs)
+                    t.Children.Add(GetOptionTree(c));
+            }
+
+            return t;
+        }
     }
 
     public class BookedProduct : BookingProductBase

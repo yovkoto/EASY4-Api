@@ -1,15 +1,14 @@
 ﻿namespace Light.Easy.Domain.DataAccess
 {
-    using Light.Easy.Domain.Common.Interfaces;
-    using Light.Easy.Domain.DataAccess.Abstractions;
-    using Light.Easy.Domain.Security;
-    using Microsoft.AspNetCore.Http;
-    using Microsoft.EntityFrameworkCore;
     using System;
     using System.Collections.Generic;
     using System.Linq;
     using System.Reflection;
     using System.Threading.Tasks;
+    using Light.Easy.Domain.DataAccess.Abstractions;
+    using Light.Easy.Domain.Security;
+    using Microsoft.AspNetCore.Http;
+    using Microsoft.EntityFrameworkCore;
 
     /// <summary>
     /// Provides an <see cref="IReadWriteRepository{TEntity}"/> implementation with EntityFramework data access.
@@ -20,12 +19,18 @@
         where TEntity : class
         where TContext : DbContext
     {
-        protected readonly IHttpContextAccessor httpContext;
+        private readonly IHttpContextAccessor httpContext;
+        private readonly string username;
 
-        string Username;
-
+        /// <summary>
+        /// Initializes a new instance of the <see cref="EntityFrameworkReadWriteRepository{TEntity, TContext}"/> class.
+        /// </summary>
         public EntityFrameworkReadWriteRepository() { }
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="EntityFrameworkReadWriteRepository{TEntity, TContext}"/> class.
+        /// </summary>
+        /// <param name="httpContext">the current httpContext needed to extract the username.</param>
         public EntityFrameworkReadWriteRepository(IHttpContextAccessor httpContext)
         {
             this.httpContext = httpContext;
@@ -34,7 +39,7 @@
 
             if (pc != null)
             {
-                this.Username = pc.Username;
+                this.username = pc.Username;
             }
         }
 
@@ -42,9 +47,6 @@
         public virtual async Task<TEntity> Add(TEntity entity)
         {
             var dbContext = this.GetDbContext();
-
-            this.ApplySystem(entity);
-
             this.GetEntities(dbContext).Add(entity);
 
             await dbContext.SaveChangesAsync();
@@ -56,11 +58,7 @@
         public virtual async Task<IEnumerable<TEntity>> AddRange(IEnumerable<TEntity> entities)
         {
             var dbContext = this.GetDbContext();
-
-            this.ApplySystem(entities);
-
             this.GetEntities(dbContext).AddRange(entities);
-
             await dbContext.SaveChangesAsync();
 
             return entities;
@@ -79,9 +77,7 @@
         public virtual async Task Remove(TEntity entity)
         {
             var dbContext = this.GetDbContext();
-
             this.GetEntities(dbContext).Remove(entity);
-
             await dbContext.SaveChangesAsync();
         }
 
@@ -89,12 +85,11 @@
         public virtual async Task RemoveRange(IEnumerable<TEntity> entities)
         {
             var dbContext = this.GetDbContext();
-
             this.GetEntities(dbContext).RemoveRange(entities);
-
             await dbContext.SaveChangesAsync();
         }
 
+        /// <inheritdoc/>
         public virtual void ClearChangeTracker()
         {
             this.GetDbContext().ChangeTracker.Clear();
@@ -104,52 +99,19 @@
         public virtual async Task Update(TEntity entity)
         {
             var dbContext = this.GetDbContext();
-
-            ApplySystem(entity);
-
             dbContext.Attach(entity).State = EntityState.Modified;
-
             await dbContext.SaveChangesAsync();
         }
 
-        void ApplySystem(IEnumerable<TEntity> entities)
+        public virtual void Modified(object entity)
         {
-            if (entities != null)
-            {
-                foreach (var e in entities)
-                {
-                    this.ApplySystem(e);
-                }
-            }
-        }
-
-        void ApplySystem(TEntity entity)
-        {
-            if (entity == null) return;
-
-            if (entity is IEntityAuto)
-            {
-                (entity as IEntityAuto).Changed = DateTime.Now;
-
-                if(!string.IsNullOrEmpty(this.Username))
-                    (entity as IEntityChangedBy).ChangedBy = this.Username;
-            }
-
-            if (entity is IEntityChanged || entity is IEntityAuto)
-            {
-                (entity as IEntityChanged).Changed = DateTime.Now;
-            }
-
-            if (!string.IsNullOrEmpty(this.Username) && entity is IEntityChangedBy)
-            {
-                (entity as IEntityChangedBy).ChangedBy = this.Username;
-            }
+            var dbContext = this.GetDbContext();
+            dbContext.Attach(entity).State = EntityState.Modified;
         }
 
         public async Task Update(TEntity originalEntity, TEntity newEntity, Type modelType)
         {
             var dbContext = this.GetDbContext();
-
             foreach (var prop in modelType.GetProperties(BindingFlags.DeclaredOnly | BindingFlags.Public | BindingFlags.Instance))
             {
                 var newValueInfo = newEntity.GetType().GetProperty(prop.Name);
@@ -166,7 +128,6 @@
             }
 
             dbContext.Update(originalEntity);
-
             await dbContext.SaveChangesAsync();
         }
     }

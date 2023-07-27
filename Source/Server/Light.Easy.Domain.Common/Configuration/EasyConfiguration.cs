@@ -1,8 +1,8 @@
 ﻿namespace Light.Easy.Domain.Common.Configuration
 {
-    using Light.Easy.Domain.Common;
     using System.Collections.Generic;
     using System.Linq;
+    using Light.Easy.Domain.Common;
 
     public class EasyConfiguration
     {
@@ -26,6 +26,8 @@
         public EVAinfo EVAinfo { get; set; }
 
         public string JwtSecret { get; set; }
+
+        public bool UseMockups { get; set; }
 
         public bool UseBus { get; set; }
 

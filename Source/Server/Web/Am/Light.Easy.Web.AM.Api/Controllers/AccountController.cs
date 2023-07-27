@@ -1,29 +1,27 @@
 ﻿namespace Light.Easy.Web.Am.Api.Controllers
 {
+    using System.Collections.Generic;
+    using System.Threading.Tasks;
+    using Light.Easy.Cache.BusinessLogic;
+    using Light.Easy.Cache.Domain;
     using Light.Easy.Domain.Common;
-    using Light.Easy.Domain.Web.Attributes;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Models;
+    using Light.Easy.Domain.Shared.Models.Filter;
     using Light.Easy.Domain.Shared.Utils;
+    using Light.Easy.Domain.Web.Attributes;
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Web.Am.Abstractions;
-    using Light.Easy.Web.Am.Domain.Filter;
     using Light.Easy.Web.AM.Abstractions;
+    using Light.Easy.Web.Am.Domain.Filter;
+    using Light.Easy.Web.Am.Domain.Models;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
-    using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
-    using System.Collections.Generic;
-    using Light.Easy.Domain.Shared.Models.Filter;
-    using Light.Easy.Cache.Domain;
-    using Light.Easy.Web.Am.DataAccess;
-    using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
-    using Light.Easy.Cache.BusinessLogic;
-    using Light.Easy.Web.Am.Domain.Models;
 
     [Route("[controller]/[action]")]
     [Authorize(Policy = Policies.Authenticated)]
@@ -107,7 +105,7 @@
 
                 return new EasyList<UserDTO>(await this.userService.GetByVoid(@void));
             },
-            null, null);
+                null, null);
         }
 
         [HttpPost]
@@ -122,6 +120,20 @@
                 return await this.accountService.Add(model);
             },
             null, null);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> AddUsers([FromBody] IEnumerable<AccountDTO> models)
+        {
+            return await EasyWrapper<EasyList<AccountDTO>>.RunAutoAsync<EasyList<AccountDTO>, object>(
+                async () =>
+                {
+                    if (!this.userService.IsAllowedToAddAccounts(EasyPrincipal.FromClaims(this.User)))
+                        throw new EasyException(ErrorCodes.Container.Am.AddAccountForbidden);
+
+                    return new EasyList<AccountDTO>(await this.accountService.AddRange(models));
+                },
+                null, null);
         }
 
         [HttpPut]
@@ -197,8 +209,8 @@
                 model = new AccountQueryCriteria()
                 {
                     Paging = new Pagination() { Start = 0, PageSize = int.MaxValue },
-                    Query = new List<Easy.Domain.Shared.Models.Query>() {
-                        new Easy.Domain.Shared.Models.Query()
+                    Query = new List<Query>() {
+                        new Query()
                         {
                             Field = "TanAuthExCustomer", Operator = Easy.Domain.Common.Enums.EQueryOperator.equal, Value = Defaults.TrueInt
                         }

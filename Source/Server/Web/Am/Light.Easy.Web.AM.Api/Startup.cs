@@ -1,18 +1,18 @@
-﻿using Light.Easy.Cache.BusinessLogic;
+﻿using System.Reflection;
+using Light.Easy.Cache.BusinessLogic;
 using Light.Easy.Domain.Data.DTO.Base;
 using Light.Easy.Domain.Web;
 using Light.Easy.Domain.Web.Extensions;
 using Light.Easy.Web.Am.Abstractions;
-using Light.Easy.Web.Am.BusinessLogic;
-using Light.Easy.Web.Am.DataAccess;
 using Light.Easy.Web.AM.Abstractions;
+using Light.Easy.Web.Am.BusinessLogic;
 using Light.Easy.Web.AM.BusinessLogic;
+using Light.Easy.Web.Am.DataAccess;
 using Light.Easy.Web.AM.DataAccess;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using System.Reflection;
 
 namespace Light.Easy.Web.AM.Api
 {
@@ -54,6 +54,10 @@ namespace Light.Easy.Web.AM.Api
                 .AddScoped<IAccessIpService, AccessIpService>()
                 .AddScoped<IUserSubstitutionRepository, UserSubstitutionRepository>()
                 .AddScoped<IUserSubstitutionService, UserSubstitutionService>()
+                .AddScoped<IPortalAccessRulesRepository, PortalAccessRulesRepository>()
+                .AddScoped<IPortalAccessRulesService, PortalAccessRulesService>()
+                .AddScoped<IPortalAccessRoleRepository, PortalAccessRoleRepository>()
+                .AddScoped<IPortalAccessRoleService, PortalAccessRoleService>()
                 .AddScoped<IAccessService, AccessService>()
                 .AddScoped<IApplicationTypeRepository, ApplicationTypeRepository>()
                 .AddScoped<IDealerCache, DealerCache>();

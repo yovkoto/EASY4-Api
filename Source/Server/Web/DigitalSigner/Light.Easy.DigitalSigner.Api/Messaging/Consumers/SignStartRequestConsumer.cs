@@ -1,12 +1,12 @@
 ﻿namespace Light.Easy.DigitalSigner.Api.Messaging.Consumers
 {
+    using System;
+    using System.Threading.Tasks;
     using Light.Easy.DigitalSigner.BusinessLogic.Abstractions;
     using Light.Easy.DigitalSigner.Domain.Dtos;
     using Light.Easy.DigitalSigner.Domain.Messages;
     using MassTransit;
     using Microsoft.Extensions.Logging;
-    using System;
-    using System.Threading.Tasks;
 
     public class SignStartRequestConsumer : IConsumer<SignStartRequestMessage>
     {
@@ -31,7 +31,7 @@
                     OrderId = context.Message.OrderId,
                     ExternalOrderId = response.ExternalOrderId,
                     QrCode = this.qrCodeService.GetQrCodeBase64(response.ExternalOrderId),
-                    Status = 0
+                    Status = 0,
                 });
             }
             catch (Exception ex)

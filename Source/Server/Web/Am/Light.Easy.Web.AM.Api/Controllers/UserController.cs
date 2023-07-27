@@ -1,5 +1,8 @@
 ﻿namespace Light.Easy.Web.AM.Api.Controllers
 {
+    using System;
+    using System.Collections.Generic;
+    using System.Threading.Tasks;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Common.Enums;
@@ -13,17 +16,14 @@
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Web.Attributes;
     using Light.Easy.Domain.Web.Mvc;
-    using Light.Easy.Web.Am.Domain.DTO;
     using Light.Easy.Web.AM.Abstractions;
+    using Light.Easy.Web.Am.Domain.DTO;
     using Light.Easy.Web.AM.Domain.Filter;
     using Light.Easy.Web.AM.Domain.Models;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
-    using System;
-    using System.Collections.Generic;
-    using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
 
     // Actions in this controller are ordered by their HTTP method
@@ -62,7 +62,8 @@
                 _void = currentUser.VoId;
             }
 
-            return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(async () =>
+            return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(
+                async () =>
             {
                 this.logger.LogInformation($"Attempting to activate user: {model.Username}");
                 await this.userService.ActivateUser(model, _void);
@@ -81,7 +82,8 @@
         [AuthorizeRoles(Roles.PortalAdministrator, Roles.Positions.Vb, Roles.Positions.Vl)]
         public async Task<IActionResult> Add([FromBody] UserDTO model)
         {
-            return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
+            return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(
+                async () =>
             {
                 var currentUser = EasyPrincipal.FromContext(HttpContext);
 
@@ -104,6 +106,53 @@
             },
             null, null);
         }
+
+        [HttpPost]
+        [AuthorizeRoles(Roles.PortalAdministrator)]
+        public async Task<IActionResult> AddRange([FromBody] IEnumerable<UserDTO> models)
+        {
+            return await EasyWrapper<EasyList<UserDTO>>.RunAutoAsync<EasyList<UserDTO>, object>(
+                async () =>
+                {
+                    EasyPrincipal currentUser = EasyPrincipal.FromContext(HttpContext);
+
+                    List<UserDTO> addedUsers = new List<UserDTO>();
+                    EasyList<UserDTO> users = new EasyList<UserDTO>();
+
+                    foreach (UserDTO user in models)
+                    {
+                        if (currentUser.IsDealer && !this.userService.IsAllowedToAddUser(EasyPrincipal.FromClaims(this.User), user.Void))
+                        {
+                            this.logger.LogError($"User: {this.User.Identity.Name} is not allowed to create new users in {user.Void}");
+                            throw new EasyException(ErrorCodes.Container.Am.AddUserForbidden);
+                        }
+
+                        UserDTO userDto = await this.userService.Add(user);
+                        addedUsers.Add(userDto);
+
+                        this.logger.LogInformation($"Successfully added user: {user.Username}");
+
+                        UserActivationRequest activationRequest = this.MapToUserActivationRequest(userDto);
+                        await this.Activate(activationRequest);
+                    }
+
+                    users.Data = addedUsers;
+
+                    return users;
+                },
+                null, null);
+        }
+
+        private UserActivationRequest MapToUserActivationRequest(UserDTO userDTO)
+        {
+            return new UserActivationRequest
+            {
+                Id = userDTO.Id,
+                Username = userDTO.Username,
+                Void = userDTO.Void,
+            };
+        }
+
 
         [HttpGet("{id}")]
         [AuthorizeRoles(Roles.PortalAdministrator, Roles.Positions.Vb, Roles.Positions.Vl, Roles.Positions.Hl, Roles.Positions.Bo)]
@@ -144,26 +193,6 @@
             null, null);
         }
 
-        [HttpPut]
-        [AuthorizeRoles(Roles.PortalAdministrator, Roles.E3User, Roles.ShopManager, Roles.UserManager)]
-        public async Task<IActionResult> ChangePassword([FromBody] UserChangePasswordRequest model)
-        {
-            var currentUser = EasyPrincipal.FromContext(HttpContext);
-
-            var task = this.User.IsInRole(Roles.PortalAdministrator) && model.Username != currentUser.Username
-                ? this.userService.ChangePassword(model)
-                : this.userService.ChangeOwnPassword(model);
-
-            return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
-            {
-                var userDto = await task;
-
-                this.logger.LogInformation($"Password for user: {model.Username} was changed sucessfully");
-
-                return userDto;
-            },
-            null, null);
-        }
 
         [HttpPost]
         public async Task<IActionResult> ChangeStatus([FromBody] UserChangeStatusRequest model)
@@ -383,6 +412,32 @@
             }, null, null);
         }
 
+        [HttpPut]
+        [AuthorizeRoles(Roles.PortalAdministrator, Roles.E3User, Roles.ShopManager, Roles.UserManager)]
+        public async Task<IActionResult> ChangePassword([FromBody] UserChangePasswordRequest model)
+        {
+            var currentUser = EasyPrincipal.FromContext(HttpContext);
+
+            var task = this.User.IsInRole(Roles.PortalAdministrator) && model.Username != currentUser.Username
+                ? this.userService.ChangePassword(model)
+                : this.userService.ChangeOwnPassword(model);
+
+            return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
+            {
+                var userDto = await task;
+
+                this.logger.LogInformation($"Password for user: {model.Username} was changed sucessfully");
+
+                return userDto;
+            },
+            null, null);
+        }
+
+        /// <summary>
+        /// Called from sso
+        /// </summary>
+        /// <param name="model"></param>
+        /// <returns></returns>
         [HttpPatch]
         [Route("~/[controller]/{username}/changepassword")]
         [AllowAnonymous]
@@ -442,7 +497,8 @@
         [AuthorizeRoles(Roles.PortalAdministrator, Roles.ShopManager, Roles.UserManager)]
         public async Task<IActionResult> Update([FromBody] UserRequestResponse requestModel)
         {
-            return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
+            return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(
+                async () =>
             {
                 var model = MappingProfile.MapperInstance.Map<UserEditDTO>(requestModel);
                 this.logger.LogInformation($"Attempting to update user: {model.Username}");

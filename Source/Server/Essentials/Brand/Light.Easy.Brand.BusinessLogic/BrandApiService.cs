@@ -1,24 +1,24 @@
 ﻿namespace Light.Easy.Brand.BusinessLogic
 {
     using System;
+    using System.Collections.Concurrent;
+    using System.Collections.Generic;
     using System.Linq;
     using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Configuration;
+    using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Security;
-    using Light.Easy.Domain.Common.Context;
+    using Light.Easy.Domain.Shared.Interfaces;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Web.Log.Domain;
     using MassTransit;
     using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
     using static Light.Easy.Domain.Common.Constants;
-    using System.Collections.Concurrent;
-    using System.Collections.Generic;
-    using Light.Easy.Domain.Shared.Interfaces;
-    using Light.Easy.Domain.Common.Configuration;
 
     public class BrandApiService : IBrandApiService
     {
@@ -80,7 +80,23 @@
             var log = new LogWebRequest();
             var netRequest = this.PrepareRequest(request);
 
-            var nr = NetHelper.Run(netRequest);
+            NetResult nr = null;
+
+            if (ContainerContext.Current.Configuration.Mode == EMode.dev)
+            {
+                nr = this.Mock<T, D>(request);
+
+                if (nr != null)
+                {
+                    nr.Request = netRequest;
+                }
+            }
+
+            if (nr == null)
+            {
+                nr = NetHelper.Run(netRequest);
+            }
+
             if (this.logger != null)
                 this.logger.LogInformation("net: " + netRequest.Url);
 
@@ -280,6 +296,31 @@
             response.Headers = result.Headers;
 
             return response;
+        }
+
+        private NetResult Mock<T, D>(IApiRequest request)
+            where T : IApiResponse<D>, new()
+            where D : new()
+        {
+            try
+            {
+                string name = $"./data/{Constants.Strings.Mock}.{ContainerContext.Current.Configuration.AppKey}.{request.GetType().Name}.json";
+
+                string s = System.IO.File.ReadAllText(name);
+
+                var mo = JsonConvert.DeserializeObject<MockObject>(s);
+
+                var nr = new NetResult()
+                {
+                    StatusCode = (System.Net.HttpStatusCode)mo.Status,
+                    Raw = JsonConvert.SerializeObject(mo.Data)
+                };
+
+                return nr;
+            }
+            catch { }
+
+            return null;
         }
     }
 }

@@ -1,8 +1,8 @@
 ﻿namespace Light.Easy.Epos.Domain.Messaging
 {
-    using MassTransit;
     using System;
     using System.IO;
+    using MassTransit;
 
     public interface IEposRequestBasicMessage
     {

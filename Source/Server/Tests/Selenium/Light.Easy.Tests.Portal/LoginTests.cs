@@ -1,9 +1,9 @@
 namespace Light.Easy.Tests.Portal
 {
-    using NUnit.Framework;
-    using OpenQA.Selenium;
     using System.Linq;
     using System.Threading;
+    using NUnit.Framework;
+    using OpenQA.Selenium;
 
     /// <summary>
     /// First test we need to ensure sso login first.

@@ -1,11 +1,11 @@
 ﻿namespace Light.Easy.Tivano.Domain.XMLrequests
 {
-    using Light.Easy.Domain.Common;
-    using Light.Easy.Domain.Security;
-    using Light.Easy.Models.DTO.Booking;
     using System;
     using System.Collections.Generic;
     using System.Xml.Serialization;
+    using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Security;
+    using Light.Easy.Models.DTO.Booking;
 
     [Serializable()]
     [XmlRoot(ElementName = "order")]
@@ -64,8 +64,8 @@
             activationOrderPrintRequest.Customer.Salutation = process.Customer.Salutation == Easy.Domain.Common.Enums.ESalutation.male ? Defaults.Male : Defaults.Female;
             activationOrderPrintRequest.Customer.Email = process.Customer.Email;
             activationOrderPrintRequest.Customer.ContactPhone = new ContactPhone();
-            activationOrderPrintRequest.Customer.ContactPhone.AreaCode = "0" + process.Customer.MobilePhone.prefix; //fix this
-            activationOrderPrintRequest.Customer.ContactPhone.Number = process.Customer.MobilePhone.number;
+            activationOrderPrintRequest.Customer.ContactPhone.AreaCode = "0" + process.Customer.MobilePhone.Prefix; //fix this
+            activationOrderPrintRequest.Customer.ContactPhone.Number = process.Customer.MobilePhone.Number;
             activationOrderPrintRequest.Customer.Birthday = process.Customer.Birthday?.ToString(Defaults.DefaultDateFormatIso);
             activationOrderPrintRequest.Customer.Keyword = process.Customer.Password;
             activationOrderPrintRequest.Installation = new Installation();
@@ -81,7 +81,7 @@
             activationOrderPrintRequest.Billing.BillingType = nameof(process.Customer.Evn.BillingType);
             activationOrderPrintRequest.Billing.PaymentType = "direct-debit";      //nameof(order.Customer.Payment.type); hmmm??
             activationOrderPrintRequest.Billing.AccountingDetail = "short";
-            activationOrderPrintRequest.Billing.Iban = process.Customer.Payment.iban;
+            activationOrderPrintRequest.Billing.Iban = process.Customer.Payment.Iban;
             activationOrderPrintRequest.Billing.BIC = "PBNKDEFFXXX"; // we dont transfer the bic from easy3 plus bic only to non german ???
             activationOrderPrintRequest.Marketing = new Marketing();
             activationOrderPrintRequest.Marketing.AllowDataUsage = "yes"; ////????????
