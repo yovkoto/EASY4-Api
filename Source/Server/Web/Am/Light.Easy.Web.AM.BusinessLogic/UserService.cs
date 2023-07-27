@@ -487,10 +487,10 @@
         {
             var user = await this.GetByUsername(model.Username);
 
-            if (this.mainRepository.IsPortalAccessRulesFollowed(user).Result == false)
-            {
-                throw new EasyException(ErrorCodes.Container.Am.PortalNotInWorkingHours);
-            }
+            //if (this.mainRepository.IsPortalAccessRulesFollowed(user).Result == false)
+            //{
+            //    throw new EasyException(ErrorCodes.Container.Am.PortalNotInWorkingHours);
+            //}
 
             if (model.Details == null)
                 throw new Exception(ErrorCodes.Container.Am.DetailsMissing);
