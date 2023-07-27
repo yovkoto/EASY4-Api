@@ -19,7 +19,17 @@
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Shared.Attributes;
     using Light.Easy.Domain.Shared.Error;
-    using Light.Easy.Domain.Common.Extensions;
+    using Microsoft.Extensions.Configuration;
+    using Light.Easy.Domain.Shared.Utils.Mongo;
+    using Light.Easy.Domain.Shared.Models;
+    using Newtonsoft.Json;
+    using Light.Easy.Domain;
+    using MongoDB.Driver.Core.Configuration;
+    using MongoDB.Driver;
+    using Newtonsoft.Json.Linq;
+    using Microsoft.AspNetCore.Mvc;
+    using Light.Easy.Domain.Shared.Models.Selections;
+    using Light.Easy.Domain.Abstractions;
 
     public class BookingService : IBookingService
     {
@@ -31,16 +41,20 @@
         private readonly IOrderConfigRepository orderConfigRepository;
         private readonly IPaymentRepository paymentRepository;
         private readonly IMapper mapper;
+        private readonly IConfiguration configuration;
+        private readonly ICmSupportCache cmSupportCache;
         private readonly BookingDbContext bookingDbContext;
 
         public BookingService(IBookingRepository bookingReposiotry,
             IOrderRepository orderReposiotry,
             IMapper mapper,
+            IConfiguration configuration,
             IContractRepository contractRepository,
             ICustomerRepository customerRepository,
             IOptionRepository optionRepository,
             IOrderConfigRepository mnpRepository,
-            IPaymentRepository paymentRepository, BookingDbContext bookingDbContext)
+            IPaymentRepository paymentRepository,
+            BookingDbContext bookingDbContext)
         {
             this.bookingReposiotry = bookingReposiotry;
             this.orderRepository = orderReposiotry;
@@ -49,7 +63,9 @@
             this.optionRepository = optionRepository;
             this.orderConfigRepository = mnpRepository;
             this.paymentRepository = paymentRepository;
+            this.configuration = configuration;
 
+            this.cmSupportCache = cmSupportCache;
             this.mapper = mapper;
             this.bookingDbContext = bookingDbContext;
         }
@@ -86,14 +102,10 @@
             {
                 var newone = MappingProfile.MapperInstance.Map<ProcessDTO, Process>(process);
 
-                var original = existing.CloneJson();
-
                 existing = MappingProfile.MapperInstance.Map<ProcessDTO, Process>(process, existing);
 
-                // compare backed object before mapping with the one in db
-                this.PrepareDifferences(postDelete, newone, existing, original);
+                this.PrepareDifferences(postDelete, newone, existing);
 
-                // apply selections
                 postDelete = this.ApplySelection(postDelete, process, existing);
 
                 this.PrepareProcessWithChilds(existing);
@@ -102,7 +114,7 @@
 
                 if (postDelete.Count > 0)
                 {
-                    foreach(var o in postDelete)
+                    foreach (var o in postDelete)
                         this.bookingDbContext.Remove(o);
 
                     await this.bookingDbContext.SaveChangesAsync();
@@ -110,6 +122,11 @@
             }
 
             return process;
+        }
+
+        public async Task TrackSupport(ProcessDTO process)
+        {
+            this.cmSupportCache.Process(process);
         }
 
         public async Task<ProcessDTO> Initiate(Guid orderId)
@@ -131,30 +148,12 @@
             return res;
         }
 
-        bool Modify(string prop, object o, EntityState state = EntityState.Modified)
+        bool Work(string prop, object o)
         {
+            //if ("Products".Split(';').Contains(prop))
+            //    return false;
             System.Diagnostics.Trace.WriteLine("work:" + o.GetType());
-
-            var d = o as IDirty;
-
-            var s = state;
-
-            if (d != null)
-            {
-                switch (d.Dirty)
-                {
-                    case Easy.Domain.Common.Enums.EDirty.inserted:
-                        s = EntityState.Added;
-                        break;
-                    case Easy.Domain.Common.Enums.EDirty.deleted:
-                        s = EntityState.Deleted;
-                        break;
-                    default:
-                        break;
-                }
-            }
-
-            this.bookingDbContext.Modify(o, s);
+            bookingDbContext.Modify(o);
 
             return true;
         }
@@ -172,15 +171,16 @@
                 {
                     var v = property.GetValue(source) as IEnumerable<IDirty>;
 
-                    if(v != null)
+                    if (v != null)
                         foreach (var i in v)
                         {
                             if (i == null)
                                 continue;
 
-                            if(Modify(property.Name, i))
+                            if (Work(property.Name, i))
                                 this.PrepareProcessWithChilds(i);
                         }
+                    //System.Diagnostics.Trace.WriteLine("prop" + property.Name);
                 }
                 else if (typeof(IDirty).IsAssignableFrom(property.PropertyType))
                 {
@@ -189,14 +189,14 @@
                     // is not marked as parent to prevent nested calls
                     if (i != null && AttributeHelper.GetAttribute<ParentAttribute>(property) == null)
                     {
-                        if (Modify(property.Name, i))
+                        if (Work(property.Name, i))
                             this.PrepareProcessWithChilds(i);
                     }
                 }
             }
         }
 
-        public void PrepareDifferences(List<object> forRemoval, object source, object target, object original = null)
+        public void PrepareDifferences(List<object> forRemoval, object source, object target)
         {
             if (source == null || target == null)
                 return;
@@ -213,30 +213,19 @@
                 {
                     var vs = property.GetValue(source) as IEnumerable<IDirty>;
                     var vt = property.GetValue(target) as IEnumerable<IDirty>;
-                    var vo = original != null ? property.GetValue(original) as IEnumerable<IDirty> : null;
 
                     if (vs != null)
-                    {
                         foreach (var i in vs)
                         {
                             if (i == null)
                                 continue;
 
                             var j = vt.Where(x => x.GetId().ToString() == i.GetId().ToString()).FirstOrDefault();
-                            var k = vo == null ? null : vo.Where(x => x.GetId().ToString() == i.GetId().ToString()).FirstOrDefault();
 
                             // has to be in the list
                             if (j != null)
-                                this.PrepareDifferences(forRemoval, i, j, k);
-
-                            // not in original so it has to be added
-                            if (k == null)
-                            {
-                                this.Modify(property.Name, j, EntityState.Added);
-                                (j as IDirty).Dirty = Easy.Domain.Common.Enums.EDirty.inserted;
-                            }
+                                this.PrepareDifferences(forRemoval, i, j);
                         }
-                    }
                 }
                 else if (typeof(IDirty).IsAssignableFrom(property.PropertyType))
                 {
@@ -261,10 +250,8 @@
                             vtd.Dirty = Easy.Domain.Common.Enums.EDirty.inserted;
                         }
                     }
-
                     System.Diagnostics.Trace.WriteLine("cur:" + property.Name);
-
-                    this.PrepareDifferences(forRemoval, vs, vt);
+                    PrepareDifferences(forRemoval, vs, vt);
                 }
             }
         }
@@ -284,7 +271,7 @@
 
         private List<object> ApplySelection(List<object> forRemoval, ProcessDTO source, Process target)
         {
-            if (source.BusinessCase == Easy.Domain.Common.Enums.EBusinessCase.login)
+            if (source.BusinessCase == Easy.Domain.Common.Enums.EBusinessCase.login || source.BusinessCase == Easy.Domain.Common.Enums.EBusinessCase.bookService)
                 return null;
 
             void addOptions(Product target, List<Easy.Domain.Shared.Models.Tree> source, string parent = null)
@@ -442,7 +429,7 @@
 
                 p = await q.FirstOrDefaultAsync();
 
-               
+
                 foreach (var o in p.Orders)
                 {
                     if (o.MnpCustomerId.HasValue)

@@ -490,6 +490,8 @@ git stash list
 git stash save "bla bla"
 git stash pop stash@{X}
 
+git stash apply 0
+
 
 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 

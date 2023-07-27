@@ -16,27 +16,43 @@
     {
         private readonly IBookingService bookingService;
         private readonly ILogger logger;
-
-        public BookingController(IBookingService bookingService, ILogger<BookingController> logger)
+        private readonly ICmSupportCache cmSupportCache;
+        public BookingController(IBookingService bookingService, 
+            ILogger<BookingController> logger,
+            ICmSupportCache cmSupportCache)
         {
             this.bookingService = bookingService;
             this.logger = logger;
+
+            this.cmSupportCache = cmSupportCache;
         }
 
         [HttpPost]
         [Route("[action]")]
         public async Task<IActionResult> Synchronise([FromBody] OperationContextTyped<ProcessDTO> context)
         {
-            return await EasyWrapper<ProcessDTO>.RunAutoAsync<ProcessDTO, OperationContextTyped<ProcessDTO>>(async () =>
+            return await EasyWrapper<ProcessDTO>.RunAutoAsync<ProcessDTO, OperationContextTyped<ProcessDTO>>(
+                async () =>
             {
-                context.Principal = EasyPrincipal.FromContext(HttpContext);
+                context.Principal = EasyPrincipal.FromContext(this.HttpContext);
 
                 this.logger.LogInformation($"synchronise booking by: {context.Principal.Identity.Name}");
 
-                return await this.bookingService.Auto(context.model);
+                var res = await this.bookingService.Auto(context.model);
+
+                try
+                {
+                    await this.cmSupportCache.Process(context.model);
+                }
+                catch (System.Exception e)
+                {
+                    this.logger.LogError(e, "{type} - {message}\n{stackTrace} ", e.GetType().Name, e.Message, e.StackTrace);
+                }
+
+                return res;
             },
-            context,
-            null);
+                context,
+                null);
         }
     }
 }

@@ -34,7 +34,7 @@
 
         public OriginAccount OriginAccounts { get; set; }
 
-        public float Priority { get; set; }   
+        public float Priority { get; set; }
 
         public string Channel { get; set; }
 
@@ -54,7 +54,7 @@
 
         public List<Package> Packages { get; set; }
 
-        public int CommissionPoints { get; set; }  
+        public int CommissionPoints { get; set; }
 
         public string ChannelRemarks { get; set; }
 
