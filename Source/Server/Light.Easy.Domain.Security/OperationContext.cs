@@ -184,6 +184,8 @@
         public string Url { get; set; }
 
         public OperationHub Hub { get; set; }
+
+        public OperationBus Bus { get; set; }
     }
 
     public class OperationHub
@@ -193,6 +195,14 @@
         public string ConnectionId { get; set; }
 
         public string WindowId { get; set; }
+    }
+
+    public class OperationBus
+    {
+        /// <summary>
+        /// Type of consumer e.g. Light.Easy.Domain.Shared.Messaging.JournalBusRequest
+        /// </summary>
+        public string ConsumerType { get; set; }
     }
 
     public class OperationResponse : IContainsError
