@@ -108,7 +108,8 @@
             Model = newModel
         };
 
-        protected void LoadPrincipal(HttpContext httpContext) {
+        protected void LoadPrincipal(HttpContext httpContext)
+        {
             this.Principal = EasyPrincipal.FromContext(httpContext);
         }
 

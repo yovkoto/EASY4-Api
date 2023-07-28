@@ -1,17 +1,16 @@
 ﻿namespace Light.Easy.Dsl.Web.Controllers
 {
-    using Amazon.Auth.AccessControlPolicy;
+    using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Utils;
+    using Light.Easy.Dsl.BusinessLogic;
     using Light.Easy.Models.DTO.Booking;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
-    using Light.Easy.Dsl.BusinessLogic;
-    using System.Threading.Tasks;
 
     [ApiController]
     [Authorize(Policy = Policies.Authenticated)]
@@ -36,7 +35,7 @@
 
                     _logger.LogInformation($"login for: {context.model.Username}");
 
-                    return ((DslBrandService)this._brandService).Login(context.Unwrap()).GetAwaiter().GetResult();
+                    return ((DslBrandService)_brandService).Login(context.Unwrap()).GetAwaiter().GetResult();
                 },
                 context,
                 null);

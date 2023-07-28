@@ -125,7 +125,7 @@
             {
                 if (request.Operation.Principal != null)
                 {
-                    x.Headers.Set(Constants.Security.Token, EasyPrincipal.GetToken(request.Operation.Principal));
+                    x.Headers.Set(Security.Token, EasyPrincipal.GetToken(request.Operation.Principal));
                 }
             }).Wait();
 
