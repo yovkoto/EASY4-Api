@@ -1,5 +1,6 @@
 namespace Light.Easy.Dsl.Web
 {
+    using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Web;
     using Light.Easy.Dsl.BusinessLogic;
     using Light.Easy.Dsl.BusinessLogic.Abstractions;
@@ -21,6 +22,8 @@ namespace Light.Easy.Dsl.Web
             this.ConfigureServicesBase(services, profileAssemblyMarkerTypes: typeof(AvailabilityProfile));
 
             services.AddScoped<IAvailabilityService, DslService>();
+            services.AddScoped<IBrandContainerService, DslBrandService>();
+            services.AddScoped<BusinessLogic.Abstractions.ICustomerService, CustomerService>();
         }
 
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)

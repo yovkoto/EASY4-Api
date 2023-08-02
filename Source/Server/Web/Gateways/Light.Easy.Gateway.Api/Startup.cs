@@ -30,8 +30,10 @@
 
     public class Startup : EasyStartupBase
     {
-        public Startup(IConfiguration configuration,
-            IWebHostEnvironment env) : base(configuration, env)
+        public Startup(
+            IConfiguration configuration,
+            IWebHostEnvironment env)
+            : base(configuration, env)
         {
         }
 
@@ -43,7 +45,7 @@
 
             app.UseEndpoints(endpoints =>
             {
-                endpoints.MapHub<MainHub>("/hubs/chat");
+                endpoints.MapHub<PortalHub>("/hubs/portal");
             });
 
             app.UseEndpoints(builder =>
@@ -70,7 +72,7 @@
                 .AddScoped<IPaymentRepository, PaymentRepository>()
 #if DEBUG
                 .AddScoped<IBookingService, BookingService>()
-#else 
+#else
                 .AddScoped<IBookingService, BookingService>()
 #endif
                 .AddScoped<IBridgeApiService, BridgeApiService>()
@@ -91,13 +93,15 @@
 
             services.AddCors(options =>
             {
-                options.AddPolicy("AllowAllOrigins",
+                options.AddPolicy(
+                    "AllowAllOrigins",
                     builder =>
                     {
-                        builder.AllowAnyHeader()
-                        .AllowAnyMethod()
-                        .SetIsOriginAllowed((host) => true)
-                        .AllowCredentials();
+                        builder
+                            .AllowAnyHeader()
+                            .AllowAnyMethod()
+                            .SetIsOriginAllowed((host) => true)
+                            .AllowCredentials();
                     });
             });
 

@@ -21,8 +21,11 @@
         }
 
         public Task<ContractDTO> ConfirmAsync(OperationContext context) => throw new System.NotImplementedException();
+
         public Task<ProcessDTO> GetCustomerAsync(OperationContext context) => throw new System.NotImplementedException();
+
         public Task<BrandDTO> GetPortfolioAsync(OperationContext context) => throw new System.NotImplementedException();
+
         public Task<OrderDTO> InitiateAsync(OperationContext context) => throw new System.NotImplementedException();
     }
 }

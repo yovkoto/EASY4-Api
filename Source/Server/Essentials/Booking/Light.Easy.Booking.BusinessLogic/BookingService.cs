@@ -450,6 +450,7 @@
             var o = await orderRepository.Query()
                 .Where(x => x.Id == id)
                 .Include(x => x.Contract)
+                .Include(x => x.Config)
                 .AsNoTracking()
                 .FirstOrDefaultAsync();
 
