@@ -143,6 +143,14 @@
                 null, null);
         }
 
+        [HttpGet("[action]")]
+        [Authorize]
+        public async Task<IActionResult> ApplyGdpr()
+        {
+            await this.userService.ApplyGdpr();
+            return this.Ok();
+        }
+
         private UserActivationRequest MapToUserActivationRequest(UserDTO userDTO)
         {
             return new UserActivationRequest
@@ -152,7 +160,6 @@
                 Void = userDTO.Void,
             };
         }
-
 
         [HttpGet("{id}")]
         [AuthorizeRoles(Roles.PortalAdministrator, Roles.Positions.Vb, Roles.Positions.Vl, Roles.Positions.Hl, Roles.Positions.Bo)]

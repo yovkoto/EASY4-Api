@@ -66,5 +66,6 @@
         Task<UserDTO> ApplyProperties(PropertyMapperModel model);
         Task<Guid> GetIdByUsername(string username);
         Task<LinqFilterResponse> LinqFilter(IPrincipal principal, UserFilterCriteria model);
+        Task ApplyGdpr();
     }
 }

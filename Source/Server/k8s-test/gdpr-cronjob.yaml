@@ -11,7 +11,7 @@ data:
     # Apply GDPR
     token=$(curl -H "Content-Type: application/x-www-form-urlencoded" -H "Accept: application/json" -H "Authorization: Basic X2ZjZTU5MjBiMmJmZjBlNzJiZjMyMzZmNjU1NTdmNDZjNzMzYjg5NDJlMDpfOTEzZTE4MDU1MTJjMDM3MmYyODliYjc4MmY4MjJmNDk2Mjk4ZWEwYmI2" --data "grant_type=client_credentials&scope=vodafone" https://easy4-sso.tradelight.net/simplesaml/module.php/oidc/token.php | grep "access_token" | sed -e 's/^.*"access_token":"\([^"]*\)".*$/\1/')
     echo $token
-    curl -i -X GET "https://easy4-am.tradelight.net/user/applygdpr" -H  "accept: */*" -H  "Authorization: Bearer $token"
+    curl -i -X GET "https://easy4-am.tradelight.net/User/ApplyGdpr" -H  "accept: */*" -H  "Authorization: Bearer $token"
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -21,7 +21,7 @@ metadata:
   labels:
     k8s-app: gdpr
 spec:
-  schedule: "0 4 * * *"
+  schedule: "0 3 * * *"
   jobTemplate:
     spec:
       template:

@@ -24,5 +24,7 @@
         Task<IEnumerable<T>> GetTypes<T>() where T : class;
 
         Task<bool> IsPortalAccessRulesFollowed(User user);
+
+        Task ApplyGdpr();
     }
 }

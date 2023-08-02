@@ -286,6 +286,25 @@
             return result;
         }
 
+        public async Task ApplyGdpr()
+        {
+            using (var con = this.dbContext.Database.GetDbConnection())
+            {
+                if (con.State != ConnectionState.Open)
+                {
+                    await con.OpenAsync();
+                }
+
+                using (var cmd = con.CreateCommand())
+                {
+                    cmd.CommandText = "exec am.sp_applyGdpr";
+                    cmd.CommandTimeout = int.MaxValue;
+
+                    await cmd.ExecuteNonQueryAsync();
+                }
+            }
+        }
+
         private IOrderedQueryable<LinqUserFilterModelExtended> GetOrderedQuery(IQueryable<LinqUserFilterModelExtended> query, Sort sort, bool mainSort = false)
         {
             switch (sort.Column.ToLower())

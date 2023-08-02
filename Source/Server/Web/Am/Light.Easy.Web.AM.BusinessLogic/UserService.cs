@@ -998,5 +998,10 @@
         {
             return await this.mainRepository.LinqFilter(principal, model);
         }
+
+        public async Task ApplyGdpr()
+        {
+            await this.mainRepository.ApplyGdpr();
+        }
     }
 }
