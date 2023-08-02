@@ -202,6 +202,7 @@
             null, null);
         }
 
+        [HttpGet("~/[controller]/[action]")]
         public async Task<IActionResult> Query(AccountQueryCriteria model)
         {
             return await EasyWrapper<object>.RunAutoAsync<object, object>(async () =>
