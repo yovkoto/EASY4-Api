@@ -143,7 +143,7 @@
                 null, null);
         }
 
-        [HttpGet("[action]")]
+        [HttpGet]
         public async Task<IActionResult> ApplyGdpr()
         {
             await this.userService.ApplyGdpr();
