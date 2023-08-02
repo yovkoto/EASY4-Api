@@ -8,6 +8,7 @@
     using System.Xml.Linq;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Epos.BusinessLogic.Abstractions;
     using Light.Easy.Epos.Domain;
     using Light.Easy.Epos.Domain.Configuration;

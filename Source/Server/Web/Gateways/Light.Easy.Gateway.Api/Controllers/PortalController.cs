@@ -14,29 +14,28 @@
     [Route("[controller]")]
     public class PortalController : Controller
     {
-        private readonly IHubContext<PortalHub> _portalHub;
-        private readonly IBus _bus;
+        private readonly IHubContext<PortalHub> portalHub;
+        private readonly IBus bus;
 
         public PortalController(IHubContext<PortalHub> portalHub, IBus bus)
         {
-            _portalHub = portalHub;
-            _bus = bus;
+            this.portalHub = portalHub;
+            this.bus = bus;
         }
 
         [HttpPost]
         [Route("login")]
         public async Task<IActionResult> Login([FromBody] LoginData loginData)
         {
-            //test purposes don't use LoginData
             loginData.ReactionStack.Push(new Reaction() { Type = "Bus", Target = "Gateway" });
 
-            await _bus.Publish(loginData, x =>
+            await this.bus.Publish(loginData, x =>
             {
                 x.Headers.Set(Constants.Security.Token, EasyPrincipal.GetToken(EasyPrincipal.ForDemo()));
             });
 
             string message = "User " + loginData.Username + " logged in successfully.";
-            await _portalHub.Clients.User(loginData.ConnectionId).SendAsync("ReceiveCustomerLoginInformation", message);
+            await this.portalHub.Clients.User(loginData.ConnectionId).SendAsync("ReceiveCustomerLoginInformation", message);
 
             return Ok("hello");
         }

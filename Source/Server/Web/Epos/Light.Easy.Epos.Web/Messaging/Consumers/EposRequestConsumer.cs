@@ -2,13 +2,16 @@
 {
     using System;
     using System.Collections.Generic;
+    using System.Data.SqlTypes;
     using System.IO;
+    using System.Text;
     using System.Threading.Tasks;
     using System.Xml.Linq;
     using Domain.Xml.Extensions;
     using GreenPipes;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Epos.BusinessLogic.Abstractions;
     using Light.Easy.Epos.Domain.Messaging;
     using MassTransit;
@@ -45,17 +48,27 @@
     {
         private readonly IEposClientService eposClientService;
         private protected ICache cache;
+        private readonly IBus _bus;
         private readonly IRedisDatabase cacheInternalDb;
         private readonly ILogger logger;
 
-        public EposRequestConsumerBase(IEposClientService eposClientService, ICache cache, IRedisDatabase cacheInternalDb, ILogger<EposRequestConsumer> logger)
+        public EposRequestConsumerBase(IEposClientService eposClientService, ICache cache, IRedisDatabase cacheInternalDb, ILogger<EposRequestConsumer> logger, IBus bus)
         {
             this.eposClientService = eposClientService;
             this.cache = cache;
             this.cacheInternalDb = cacheInternalDb;
             this.logger = logger;
+            _bus = bus;
         }
 
+        public EposRequestConsumerBase(IEposClientService eposClientService, ICache cache, IRedisDatabase cacheInternalDb, ILogger<EposOutputConsumer> logger, IBus bus)
+        {
+            this.eposClientService = eposClientService;
+            this.cache = cache;
+            this.cacheInternalDb = cacheInternalDb;
+            this.logger = logger;
+            _bus = bus;
+        }
 
         public virtual async Task Consume(ConsumeContext<IEposRequestBasicMessage> context)
         {
@@ -144,7 +157,7 @@
                             FileName = fileName,
                             Xml = bytes,
                             OutputRecieved = DateTime.Now,
-                            context.Message.InputCreated
+                            context.Message.InputCreated,
                         });
 
                         //// save to blob based on if is pdf or if it has error or just its output file etc
@@ -159,28 +172,49 @@
 
                     string respId = resp.GetResponseIdFromDocument();
                     if (respId != null)
-                    {
                         respIds.Add(respId);
-                    }
                 }
 
                 if (respIds.Count > 0)
-                {
                     await this.eposClientService.AckResponses(respIds);
-                }
             }
         }
     }
 
     public class EposRequestConsumer : EposRequestConsumerBase, IConsumer<IEposRequestMessage>
     {
-        public EposRequestConsumer(IEposClientService eposClientService, ICache cache, IRedisDatabase cacheInternalDb, ILogger<EposRequestConsumer> logger) : base(eposClientService, cache, cacheInternalDb, logger)
+        public EposRequestConsumer(IEposClientService eposClientService, ICache cache, IRedisDatabase cacheInternalDb, ILogger<EposRequestConsumer> logger,IBus bus) 
+            : base(eposClientService, cache, cacheInternalDb, logger, bus)
         {
         }
 
         public async Task Consume(ConsumeContext<IEposRequestMessage> context)
         {
             await base.Consume(context);
+        }
+    }
+
+
+    public class EposOutputConsumer : EposRequestConsumerBase, IConsumer<IEposOutputMessage>
+    {
+        private readonly ILogger<EposOutputConsumer> logger;
+        private readonly IBus bus;
+
+        public EposOutputConsumer(IEposClientService eposClientService, ICache cache, IRedisDatabase cacheInternalDb, ILogger<EposOutputConsumer> logger, IBus bus)
+            : base(eposClientService, cache, cacheInternalDb, logger, bus)
+        {
+            this.logger = logger;
+            this.bus = bus;
+        }
+
+        public async Task Consume(ConsumeContext<IEposOutputMessage> context)
+        {
+            byte[] a = await context.Message.Xml.Value;
+            LoginData login = new LoginData();
+            var b = login.RetrieveCurrentLoginData();
+            //LoginData savedLoginData = RetrieveSavedLoginData();
+            var c = 5;
+            //string xmlContent = Encoding.UTF8.GetString(a);
         }
     }
 }
