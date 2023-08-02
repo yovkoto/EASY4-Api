@@ -7,8 +7,7 @@
 
     public class ActivationConfirmRequest : OteloBaseRequest
     {
-        public ActivationConfirmRequest(OperationContext context)
-            : base(context)
+        public ActivationConfirmRequest(OperationContext context) : base(context)
         {
             var data = this.Operation.Model as OrderConfirm;
 
@@ -33,7 +32,7 @@
             {
                 this.AuthRequired = true;
                 data.Consent = null;
-                this.SuccessCodes = new List<int> { (int)HttpStatusCode.NoContent };
+                this.SuccessCodes = new List<int> { (int) HttpStatusCode.NoContent };
                 this.Url = $"/customers/{data.Msisdn}/booked-products/tariffoption/cancel/{data.ProcessId}/confirm?channel={OteloBaseRequest.Channel}";
             }
             else if (data.ActivationType == Easy.Domain.Common.Enums.EActivationType.belatedPorting)

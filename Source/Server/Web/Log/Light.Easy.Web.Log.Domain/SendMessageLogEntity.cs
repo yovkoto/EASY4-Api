@@ -7,7 +7,7 @@
     {
         public SendMessageLogEntity()
         {
-            this.SendOn = DateTime.Now;
+            SendOn = DateTime.Now;
         }
 
         public SendMessageType MessageType { get; set; }

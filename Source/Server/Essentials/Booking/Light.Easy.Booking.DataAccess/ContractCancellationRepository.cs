@@ -9,8 +9,7 @@ namespace Light.Easy.Booking.DataAccess
     {
         private readonly DbContext dbContext;
 
-        public ContractCancellationRepository(BookingDbContext dbContext)
-            : base() => this.dbContext = dbContext;
+        public ContractCancellationRepository(BookingDbContext dbContext) : base() => this.dbContext = dbContext;
 
         protected override DbContext GetDbContext() => this.dbContext;
     }

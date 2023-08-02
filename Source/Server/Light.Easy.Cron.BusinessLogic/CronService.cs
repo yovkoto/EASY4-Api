@@ -39,8 +39,9 @@
         {
             this.brandApiService = brandApiService;
             this.bus = bus;
-            this._dealerCache = dealerCache;
+            _dealerCache = dealerCache;
         }
+
 
         public async Task<object> StartEVAimport(string token)
         {
@@ -48,7 +49,7 @@
             this.processId = Guid.NewGuid();
             this.logData = new List<LogData>();
 
-            this.FetchDealersEVA();
+            FetchDealersEVA();
 
             if (this.evaData != null)
             {
@@ -56,8 +57,7 @@
                 {
                     LogData log = new LogData();
                     log.dealer = item.vodafoneId + "/" + item.contact_forename + " " + item.contact_lastname;
-                    log.steps = new Dictionary<string, int>()
-                    {
+                    log.steps = new Dictionary<string, int>() {
                         { DefaultsEVA.AddAccount, (int)EStepStatus.undefined },
                         { DefaultsEVA.AddUser, (int)EStepStatus.undefined },
                         { DefaultsEVA.CheckIfAccountExists, (int)EStepStatus.undefined },
@@ -69,7 +69,7 @@
                     string amURLGet = baseURL.Url + "account/" + item.vodafoneId;
                     var respAM = this.brandApiService.Run<DealerFromProvisResponse, AccountDTO>(this.PrepareRequest(new DealerFromProvisRequest(amURLGet, token, true)));
 
-                    if (respAM != null && respAM.Error == null && respAM.Data != null && respAM.Data.Id != null) // goto step AddShopManager
+                    if (respAM != null && respAM.Error == null && (respAM.Data != null && respAM.Data.Id != null)) //goto step AddShopManager
                     {
                         await this.AccountExistAddShopManager(item.vodafoneId, token, item, log.steps);
                     }
@@ -89,10 +89,9 @@
             }
             else
             {
-                // log error that we dont have data to work with
+                //log error that we dont have data to work with
                 await this.SendMail(this.logData, this.executionDate, this.processId);
             }
-
             return null;
         }
 
@@ -101,8 +100,9 @@
         private void FetchDealersEVA()
         {
             // var urlEVA = "https://api3.tradelight.net/r/api/account/getfakeevadata";
-            // does not work with our net helper
+            //does not work with our net helper
             // var resp = this.brandApiService.Run<EVAGetOteloSubscriptionsResponse, DataRaw>(this.PrepareRequest(new EVAGetOteloSubscriptionsRequest(urlEVA)));
+
             var urlEVA = ContainerContext.Current.Configuration
                     .Local.Interfaces.Where(x => x.Id == InterfaceKeys.EVAEndpoint).First();
 
@@ -128,7 +128,6 @@
             var voidsData = JsonConvert.DeserializeObject<DataRaw>(result);
             this.evaData = voidsData;
         }
-
         private async Task AccountExistAddShopManager(string voId, string token, Data item, Dictionary<string, int> steps)
         {
             var baseURL = ContainerContext.Current.Configuration.Local.Interfaces.Where(x => x.Id == InterfaceKeys.AMBase).First();
@@ -164,11 +163,9 @@
             {
                 steps[DefaultsEVA.FetchAllUsers] = (int)EStepStatus.failed;
             }
-
             await Task.Delay(1000);
             return;
         }
-
         private async Task TransferFromProvis(string voId, string token, Dictionary<string, int> steps, Data item)
         {
             var baseURL = ContainerContext.Current.Configuration.Local.Interfaces.Where(x => x.Id == InterfaceKeys.Easy3Provis).First();
@@ -221,7 +218,6 @@
                 {
                     steps[DefaultsEVA.FetchEasy3Provis] = (int)EStepStatus.failed;
                 }
-
                 await Task.Delay(1000);
                 return;
             }
@@ -230,7 +226,6 @@
         private class LogData
         {
             public string dealer { get; set; }
-
             public Dictionary<string, int> steps { get; set; }
         }
 
@@ -242,7 +237,6 @@
             public const string FetchAllUsers = "FetchAllUsers";
             public const string AddUser = "AddUser";
         }
-
         private enum EStepStatus
         {
             undefined = 0,
@@ -283,9 +277,7 @@
                     string cl = "ok";
 
                     if (l.steps.ContainsValue((int)EStepStatus.failed))
-                    {
                         cl = "error";
-                    }
 
                     table += @"<tr class=""" + cl + @""">
                             <td width = 40 %>" + l.dealer + @"</td>
@@ -293,20 +285,21 @@
                           </tr>";
                 }
 
-                // foreach (var l in failed)
-                // {
+                //foreach (var l in failed)
+                //{
                 //    string cl = "ok";
 
-                // if (l.EStatus.HasFlag(EVoidWhitelistStatus.AlreadyWorked))
+                //    if (l.EStatus.HasFlag(EVoidWhitelistStatus.AlreadyWorked))
                 //        cl = "warn";
                 //    else
                 //        cl = "error";
 
-                // table += @"<tr class=""" + cl + @""">
+                //    table += @"<tr class=""" + cl + @""">
                 //        <td width = 40 %>" + l.VoId + "/" + (l.Firstname ?? "") + (l.Surname ?? "") + @"</td>
                 //        <td width = 60 %>" + l.EStatus.ToString() + @" </td>
                 //        </tr>";
-                // }
+                //}
+
                 table += "</table>";
 
                 string errorsTable = @"<table width=100%>
@@ -331,8 +324,7 @@
                 {
                     using var request = bridge.Create(new
                     {
-                        Model = new List<Email>
-                        {
+                        Model = new List<Email> {
                                 new Email
                                         {
                                            Properties = new Dictionary<string, string>() {{ "raw", html }},
@@ -353,7 +345,6 @@
             {
                 // LogWrapper(ELog4NetLevel.Error, ex);
             }
-
             return true;
         }
 
@@ -361,8 +352,7 @@
         {
             UserDTO newUser = new UserDTO();
             newUser.Email = item.mail;
-
-            // newUser.Email = "vladislavg@lightds.de";
+            //newUser.Email = "vladislavg@lightds.de";
             newUser.Firstname = item.contact_forename;
             newUser.Surname = item.contact_lastname;
             newUser.StatusId = (int)EUserStatus.@new;
@@ -372,7 +362,7 @@
             newUser.Roles = new List<string>() { Roles.ShopManager, Roles.E3User };
             newUser.PositionId = 7;
             newUser.Created = DateTime.Now;
-            newUser.SalutationId = item.contact_salutation.Contains(SalutationDe.Mr) ? 1 : 2; // na . ka is missing in db and code logic
+            newUser.SalutationId = item.contact_salutation.Contains(SalutationDe.Mr) ? 1 : 2; //na . ka is missing in db and code logic                                                                                                          
             newUser.Mobile = item.cell;
             newUser.ManagerId = null;
             newUser.IsSuperuser = false;
@@ -383,6 +373,6 @@
             return newUser;
         }
 
-        public void ResetDealers() => this._dealerCache.ResetDealersCache();
+        public void ResetDealers() => _dealerCache.ResetDealersCache();
     }
 }

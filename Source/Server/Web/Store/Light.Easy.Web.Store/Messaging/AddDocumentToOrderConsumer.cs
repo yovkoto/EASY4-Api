@@ -10,8 +10,7 @@
         private readonly IBus bus;
         private readonly IBookingService bookingService;
 
-        public AddDocumentToOrderConsumer(
-            IBus bus,
+        public AddDocumentToOrderConsumer(IBus bus,
             IBookingService bookingService)
         {
             this.bus = bus;

@@ -1,7 +1,7 @@
-﻿namespace Light.Easy.Domain.Data.DTO
-{
-    using Light.Easy.Domain.Data.DTO.Base;
+﻿using Light.Easy.Domain.Data.DTO.Base;
 
+namespace Light.Easy.Domain.Data.DTO
+{
     public class ArticleDTO : BaseModel<string>
     {
         public string NetoPrice { get; set; }

@@ -20,7 +20,7 @@
     using Microsoft.Extensions.Logging;
     using static Light.Easy.Domain.Common.Constants;
 
-    // only for e3.UI - self change
+    // only for e3.UI - self change 
     [Route("[controller]/[action]")]
     [Authorize(Policy = Policies.Authenticated)]
     public class ProfileController : EasyBaseController
@@ -29,11 +29,9 @@
         private readonly IUserService userService;
         private readonly IUserTanService userTanService;
 
-        public ProfileController(
-            ILogger<UserController> logger,
+        public ProfileController(ILogger<UserController> logger,
             IUserService userService,
-            IUserTanService userTanService)
-            : base()
+            IUserTanService userTanService) : base()
         {
             this.logger = logger;
             this.userService = userService;
@@ -44,12 +42,11 @@
         [Route("~/[controller]/{username}/[action]")]
         public async Task<IActionResult> ChangePassword(string username, [FromBody] UserChangePasswordRequest model)
         {
-            return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(
-                async () =>
+            return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
             {
-                this.CheckAuth(username);
+                CheckAuth(username);
 
-                var currentUser = EasyPrincipal.FromContext(this.HttpContext);
+                var currentUser = EasyPrincipal.FromContext(HttpContext);
 
                 var userDto = await this.userService.ChangeOwnPassword(model);
 
@@ -57,19 +54,18 @@
 
                 return userDto;
             },
-                null, null);
+            null, null);
         }
 
         [HttpGet]
         [Route("~/[controller]/{username}")]
         public async Task<IActionResult> Get(string username)
         {
-            return await EasyWrapper<UserRequestResponse>.RunAutoAsync<UserRequestResponse, object>(
-                async () =>
+            return await EasyWrapper<UserRequestResponse>.RunAutoAsync<UserRequestResponse, object>(async () =>
             {
                 this.logger.LogInformation($"Getting information for user with id: {username}");
 
-                this.CheckAuth(username);
+                CheckAuth(username);
 
                 Guid userId = Guid.Empty;
 
@@ -81,24 +77,22 @@
 
                 return MappingProfile.MapperInstance.Map<UserRequestResponse>(result);
             },
-                null, null);
+            null, null);
         }
 
         [HttpPatch]
         [Route("~/[controller]/{username}/[action]")]
         public async Task<IActionResult> Update(string username, [FromBody] ProfilePatchDTO model)
         {
-            return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(
-                async () =>
+            return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
             {
                 var b = await this.GetBodyAsync();
 
                 this.logger.LogInformation($"Attempting to update user: {model.Username}");
 
-                this.CheckAuth(model.Username);
+                CheckAuth(model.Username);
 
-                var u = await this.userService.ApplyProperties(new PropertyMapperModel()
-                {
+                var u = await this.userService.ApplyProperties(new PropertyMapperModel() { 
                     Id = model.Username,
                     Properties = model.ToDictionary()
                 });
@@ -111,7 +105,6 @@
                 {
                     await this.userService.AppendDealer(uu);
                 }
-
                 return uu;
             }, null, null);
         }
@@ -119,10 +112,8 @@
         // Todo: sm - move globaly
         private void CheckAuth(string username)
         {
-            if (this.User.Identity.Name != username)
-            {
+            if (User.Identity.Name != username)
                 throw new EasyException(ErrorCodes.Security.SelfAccessError);
-            }
         }
     }
 }

@@ -152,7 +152,6 @@
             {
                 throw new ArgumentNullException("Session does not exist!");
             }
-
             await this.mainRepository.Update(session);
         }
     }

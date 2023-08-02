@@ -1,8 +1,8 @@
-﻿namespace Light.Easy.Migrations.Io.Migrations
-{
-    using System;
-    using Microsoft.EntityFrameworkCore.Migrations;
+﻿using System;
+using Microsoft.EntityFrameworkCore.Migrations;
 
+namespace Light.Easy.Migrations.Io.Migrations
+{
     public partial class baseChanged : Migration
     {
         protected override void Up(MigrationBuilder migrationBuilder)

@@ -18,7 +18,7 @@
 
         public async Task Consume(ConsumeContext<IBlobListRequest> context)
         {
-            var res = await this.storageService.List(context.Message.ContainerName);
+            var res = (await this.storageService.List(context.Message.ContainerName));
 
             await context.RespondAsync<IBlobList>(new { Data = res.Select(x => new { Name = x.Name, Tags = x.Tags }).ToList() });
         }

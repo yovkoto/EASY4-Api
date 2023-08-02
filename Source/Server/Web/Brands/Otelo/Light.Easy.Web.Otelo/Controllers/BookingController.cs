@@ -21,8 +21,7 @@
         IBrandContainerService brandService;
         private readonly ILogger<BookingController> logger;
 
-        public BookingController(
-            IBrandContainerService brandService,
+        public BookingController(IBrandContainerService brandService,
             ILogger<BookingController> logger)
         {
             this.brandService = brandService;
@@ -34,55 +33,53 @@
         {
             await ((OteloBrandService)this.brandService).Test(null);
 
-            return this.Ok();
+            return Ok();
         }
 
         [HttpPost("[action]")]
         public async Task<IActionResult> Initiate(OperationContextTyped<ProcessDTO> context)
         {
-            return await EasyWrapper<OrderDTO>.RunAutoAsync<OrderDTO, OperationContextTyped<ProcessDTO>>(
-                async () =>
+            return await EasyWrapper<OrderDTO>.RunAutoAsync<OrderDTO, OperationContextTyped<ProcessDTO>>(async() =>
             {
-                context.Principal = EasyPrincipal.FromContext(this.HttpContext);
+                context.Principal = EasyPrincipal.FromContext(HttpContext);
 
                 this.logger.LogInformation($"booking by: {context.Principal.Identity.Name}");
 
                 return await ((OteloBrandService)this.brandService).InitiateAsync(context.Unwrap());
             },
-                context,
-                null);
+            context,
+            null);
         }
 
         [HttpPost("[action]")]
         public async Task<IActionResult> Check(OperationContextTyped<ActivationCheck> context)
         {
-            return await EasyWrapper<PreactiveCard>.RunAutoAsync<PreactiveCard, OperationContextTyped<ActivationCheck>>(
-                async () =>
+            return await EasyWrapper<PreactiveCard>.RunAutoAsync<PreactiveCard, OperationContextTyped<ActivationCheck>>(async () =>
             {
-                context.Principal = EasyPrincipal.FromContext(this.HttpContext);
+                context.Principal = EasyPrincipal.FromContext(HttpContext);
 
                 this.logger.LogInformation($"check by: {context.Principal.Identity.Name}");
 
+
                 return await ((OteloBrandService)this.brandService).ActivationCheck(context.Unwrap());
             },
-                context,
-                null);
+            context,
+            null);
         }
 
         [HttpPost("[action]")]
         public async Task<IActionResult> Confirm(OperationContextTyped<ProcessConfirmDTO> context)
         {
-            return await EasyWrapper<ContractDTO>.RunAutoAsync<ContractDTO, OperationContextTyped<ProcessConfirmDTO>>(
-                async () =>
+            return await EasyWrapper<ContractDTO>.RunAutoAsync<ContractDTO, OperationContextTyped<ProcessConfirmDTO>>(async () =>
             {
-                context.Principal = EasyPrincipal.FromContext(this.HttpContext);
+                context.Principal = EasyPrincipal.FromContext(HttpContext);
 
                 this.logger.LogInformation($"confirm by: {context.Principal.Identity.Name}");
 
                 return await ((OteloBrandService)this.brandService).ConfirmAsync(context.Unwrap());
             },
-                context,
-                null);
+            context,
+            null);
         }
     }
 }

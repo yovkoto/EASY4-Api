@@ -1,12 +1,12 @@
 ﻿namespace Light.Easy.Models.DTO.Booking
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Data.DTO.Base;
     using Light.Easy.Domain.Shared.Models;
+    using System;
+    using System.Linq;
+    using System.Collections.Generic;
 
     public class ProcessDTO : BaseModelContext<Guid>, IContainsError
     {
@@ -32,9 +32,7 @@
             get
             {
                 if (this.ProcessOrder.HasValue)
-                {
                     return this.Orders.Where(x => x.Id == this.ProcessOrder.Value).FirstOrDefault();
-                }
 
                 return null;
             }
@@ -42,33 +40,27 @@
 
         public CustomerLogin GetLogin() => new CustomerLogin()
         {
-            Username = this.Customer.Contracts[0].Msisdn,
-            Password = this.Customer.Password
+            Username = Customer.Contracts[0].Msisdn,
+            Password = Customer.Password
         };
 
-        public bool HasActivationType(EActivationType type)
-        {
+        public bool HasActivationType(EActivationType type) {
             if (this.Orders != null)
-            {
                 return this.Orders.Where(x => x.ActivationType == type).Count() > 0;
-            }
 
             return false;
         }
 
-        public bool HasOneBusinesscase(EBusinessCase singleCase)
-        {
+        public bool HasOneBusinesscase(EBusinessCase singleCase) {
             if (this.Orders == null || this.Orders.Count == 0)
-            {
                 return false;
-            }
 
             return this.Orders.Count == 1 && this.Orders.Where(x => x.BusinessCase == singleCase).Count() == 1;
         }
     }
 
     public class ProcessConfirmDTO
-    {
+    { 
         public Guid orderId { get; set; }
 
         public bool contractSummaryConfirmed { get; set; }

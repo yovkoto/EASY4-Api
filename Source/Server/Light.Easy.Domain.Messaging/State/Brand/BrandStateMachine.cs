@@ -11,16 +11,17 @@
 
         public State Completed { get; }
 
-        // public Event<IBrandRequestSended> RequestSended { get; }
+        //public Event<IBrandRequestSended> RequestSended { get; }
 
-        // public Event<IBrandResponseSended>
+        //public Event<IBrandResponseSended>
+
         public BrandStateMachine()
         {
-            this.InstanceState(x => x.CurrentState, this.Sended, this.Pended, this.Completed);
+            InstanceState(x => x.CurrentState, Sended, Pended, Completed);
 
-            // Event(() => this.RequestSended, x => x.CorrelateById(m => m.Message.BrandRequestId));
+            //Event(() => this.RequestSended, x => x.CorrelateById(m => m.Message.BrandRequestId));
 
-            // Initially(
+            //Initially(
             //    When(this.RequestSended)
             //        .Then(context =>
             //        {
@@ -28,9 +29,9 @@
             //            context.Instance.BrandRequestListenerId = context.Data.BrandRequestListenerId;
             //        })
             //        .TransitionTo(this.Pended)
-            // );
+            //);
 
-            // During(this.Pended,
+            //During(this.Pended,
             //    When())
         }
     }

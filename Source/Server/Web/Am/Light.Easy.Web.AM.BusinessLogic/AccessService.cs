@@ -20,8 +20,7 @@
         private readonly IUserService userService;
         private readonly IApplicationTypeRepository typeRepository;
 
-        public AccessService(
-            IAccessTokenService tokenService,
+        public AccessService(IAccessTokenService tokenService,
             IAccessIpService ipService,
             IAccountService accountService,
             IUserService userService,
@@ -37,7 +36,7 @@
         public async Task<IEnumerable<AccountFitLevel>> GetAccounts(EasyPrincipal user, string token, string applicationKey, string ip)
         {
             var userId = await this.userService.GetIdByUsername(user.Username);
-            var tokenIsValid = await this.tokenService.TokenIsValid(userId, token, applicationKey);
+            var tokenIsValid = await tokenService.TokenIsValid(userId, token, applicationKey);
 
             if (!tokenIsValid)
             {

@@ -16,8 +16,7 @@
         private readonly IProductRepository mainRepository;
         private readonly EpmDbContext dbContext;
 
-        public ProductService(
-            EpmDbContext dbContext,
+        public ProductService(EpmDbContext dbContext,
             IProductRepository mainRepository)
         {
             this.dbContext = dbContext;

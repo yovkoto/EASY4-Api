@@ -31,31 +31,18 @@
 
         #region Hashes
         Task<bool> HashDeleteAsync(string hashKey, string key);
-
         Task<long> HashDeleteAsync(string hashKey, IEnumerable<string> keys);
-
         Task<bool> HashExistsAsync(string hashKey, string key);
-
         Task<Dictionary<string, T>> HashGetAllAsync<T>(string hashKey);
-
         Task<T> HashGetAsync<T>(string hashKey, string key);
-
         Task<Dictionary<string, T>> HashGetAsync<T>(string hashKey, IList<string> keys);
-
         Task<double> HashIncerementByAsync(string hashKey, string key, double value);
-
         Task<long> HashIncerementByAsync(string hashKey, string key, long value);
-
         Task<IEnumerable<string>> HashKeysAsync(string hashKey);
-
         Task<long> HashLengthAsync(string hashKey);
-
         Dictionary<string, T> HashScan<T>(string hashKey, string pattern, int pageSize = 10);
-
         Task HashSetAsync<T>(string hashKey, IDictionary<string, T> values);
-
         Task<bool> HashSetAsync<T>(string hashKey, string key, T value, bool nx = false);
-
         Task<IEnumerable<T>> HashValuesAsync<T>(string hashKey);
         #endregion
     }

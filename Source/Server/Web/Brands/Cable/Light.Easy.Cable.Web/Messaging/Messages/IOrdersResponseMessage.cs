@@ -5,7 +5,6 @@
     public interface IOrdersResponseMessage
     {
         string Error { get; set; }
-
         OrderResponse OrdersIds { get; set; }
     }
 }

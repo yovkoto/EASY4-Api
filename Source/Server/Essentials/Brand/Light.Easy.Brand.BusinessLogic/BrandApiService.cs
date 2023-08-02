@@ -82,13 +82,11 @@
 
             var nr = NetHelper.Run(netRequest);
             if (this.logger != null)
-            {
                 this.logger.LogInformation("net: " + netRequest.Url);
-            }
 
             var response = this.Process<T, D>(nr, request);
 
-            // todo: wrap smarter
+            //todo: wrap smarter
             log.Url = nr.Request.Url;
             log.OperationId = request.Operation.Id;
             log.ParentId = request.Operation.ParentId;
@@ -116,6 +114,7 @@
             }).Wait();
 
             response.Result = nr;
+
 
             return response;
         }
@@ -179,7 +178,7 @@
             if (go)
             {
                 result.StatusCode = System.Net.HttpStatusCode.OK;
-                result.Raw = "{\"orders\":{\"cable\":{\"id\":\"171627281\"}}}";
+                result.Raw = "{\"orders\":{\"cable\":{\"id\":\"171627281\"}}}"; ;
             }
 
             try
@@ -200,8 +199,8 @@
                         (response as ILegacyResponse).Set(result.Raw);
                     }
                     else
-                    {
-                        // todo : solve smarter
+                    { 
+                        //todo : solve smarter
                         if (response.Data == null)
                         {
                             // ins some cases the response for a api is not the same and is being worked in ApplyAfter
@@ -209,8 +208,7 @@
                             {
                                 response.Data = JsonConvert.DeserializeObject<D>(result.Raw);
                             }
-                            catch (Exception ex)
-                            {
+                            catch (Exception ex) {
                                 System.Diagnostics.Trace.WriteLine(ex);
                             }
                         }
@@ -228,7 +226,7 @@
                 }
                 else
                 {
-                    // todo: handle smarter ... details is object or string
+                    //todo: handle smarter ... details is object or string
                     try
                     {
                         try
@@ -256,11 +254,13 @@
 
                             if (response.Error.Detail == null && !String.IsNullOrEmpty(result.Raw))
                             {
+
                                 ((IContainsError)response.Data)
                                     .AppendError(new Easy.Domain.Shared.Error.EasyException(ErrorCodes.Internal.ApiError, result.Raw));
                             }
                             else
                             {
+
                                 ((IContainsError)response.Data)
                                     .AppendError(new Easy.Domain.Shared.Error.EasyException(ErrorCodes.Internal.ApiError, response.Error));
                             }
@@ -268,7 +268,7 @@
                     }
                     catch
                     {
-                        // no need to further processing is being stored
+                        // no need to further processing is being stored 
                     }
                 }
             }

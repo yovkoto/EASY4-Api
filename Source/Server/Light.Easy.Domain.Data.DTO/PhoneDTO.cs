@@ -5,5 +5,6 @@
 
     public class PhoneDTO : BaseModelContext<string>, IContainsError
     {
+
     }
 }

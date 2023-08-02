@@ -16,8 +16,7 @@
         private readonly IMapper mapper;
         private readonly IBookingService bookingService;
 
-        public CustomerController(
-            IBus publisher,
+        public CustomerController(IBus publisher,
             IMapper mapper,
             IBookingService bookingService)
         {

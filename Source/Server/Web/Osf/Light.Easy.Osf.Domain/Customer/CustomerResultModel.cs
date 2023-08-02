@@ -1,16 +1,16 @@
-﻿namespace Light.Easy.Osf.Domain.Customer
-{
-    using System.Collections.Generic;
-    using System.Linq;
-    using Light.Easy.Domain.Common.Utils;
-    using Light.Easy.Domain.Data.DTO;
-    using Light.Easy.Domain.Shared.Brand;
-    using Light.Easy.Osf.Domain.Common;
-    using Light.Easy.Osf.Domain.getNBAModels;
-    using Light.Easy.Osf.Domain.InstalledBaseModels;
-    using Newtonsoft.Json;
-    using static Light.Easy.Domain.Common.Constants;
+﻿using System.Collections.Generic;
+using System.Linq;
+using Light.Easy.Domain.Common.Utils;
+using Light.Easy.Domain.Data.DTO;
+using Light.Easy.Domain.Shared.Brand;
+using Light.Easy.Osf.Domain.Common;
+using Light.Easy.Osf.Domain.getNBAModels;
+using Light.Easy.Osf.Domain.InstalledBaseModels;
+using Newtonsoft.Json;
+using static Light.Easy.Domain.Common.Constants;
 
+namespace Light.Easy.Osf.Domain.Customer
+{
     public class CustomerResultModel
     {
         public string AddressId { get; set; }
@@ -56,9 +56,7 @@
 
             // 2022-11-21 sm https://lightds.atlassian.net/jira/software/projects/EO/boards/31?selectedIssue=EO-2104
             if (pi == null)
-            {
                 return;
-            }
 
             ProductDTO product = null;
 
@@ -71,10 +69,8 @@
                     Id = ph.Id,
                     BrandId = OSFBookedContractCategory.GetBrandId(current.productLineCategory),
                     OsfKey = pi.productOffering == null ? pi.id : pi.productOffering.id,
-                    Hardware = new List<HardwareDTO>()
-                    {
-                        new HardwareDTO()
-                        {
+                    Hardware = new List<HardwareDTO>() {
+                        new HardwareDTO() {
                             Id = ph.Hardware
                         }
                     },
@@ -96,18 +92,15 @@
                     .Where(x => x.ProductCategory == EOsfProductCategory.Hardware)
                     .ToList();
 
-                if (hw != null)
-                {
+                if(hw != null)
                     foreach (var h in hw)
                     {
-                        product.Hardware.Add(new HardwareDTO()
-                        {
+                        product.Hardware.Add(new HardwareDTO() {
                             Id = h.id,
                             OsfKey = h.productOffering != null ? h.productOffering.id : h.id,
                             Name = h.name,
                         });
                     }
-                }
             }
 
             product.Msisdn = MsisdnHelper.ToGermanMsisdn(current.id);
@@ -118,22 +111,18 @@
                     continue;
                 else
                 {
-                    if (o.ProductCategory == EOsfProductCategory.Option)
-                    {
+                    if(o.ProductCategory == EOsfProductCategory.Option)
                         product.Options.Add(new OptionDTO()
                         {
                             Id = o.id,
                             OsfKey = o.productOffering != null ? o.productOffering.id : o.id,
                             Name = o.name,
                         });
-                    }
                 }
             }
 
-            if (product != null)
-            {
+            if(product != null)
                 this.Products.Add(product);
-            }
         }
 
         public ProductInventory GetCurrentProduct()
@@ -146,9 +135,9 @@
         }
 
         public ProductInventory GetCurrentProductDSL()
-        {
-            // v.g. usually FN_******
-            // 2022-11-30 sm with indexof and fallback
+        {  
+             //v.g. usually FN_******
+             // 2022-11-30 sm with indexof and fallback
             return this.ProductInventory
                 .Where(x => x.partyId == (this.CustomerId.IndexOf("_") > 0 ? this.CustomerId.Split('_')[1] : this.CustomerId))
                 .FirstOrDefault();

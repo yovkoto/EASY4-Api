@@ -12,8 +12,7 @@
 
         public object Context { get; set; }
 
-        public void AppendError(EasyException error)
-        {
+        public void AppendError(EasyException error) {
             this.Error = error;
         }
     }

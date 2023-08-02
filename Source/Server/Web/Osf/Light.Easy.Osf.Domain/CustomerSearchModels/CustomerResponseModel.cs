@@ -48,9 +48,7 @@
     public class Account
     {
         public string id { get; set; }
-
         public string name { get; set; }
-
         public string accountType { get; set; }
 
         public EAccountType Type
@@ -62,21 +60,13 @@
                     string s = this.name.ToLower();
 
                     if (s == "mobile")
-                    {
                         return EAccountType.Mobile;
-                    }
                     else if (s == "fixed")
-                    {
                         return EAccountType.Fixed;
-                    }
                     else if (s == "cable")
-                    {
                         return EAccountType.Cable;
-                    }
                     else
-                    {
                         return EAccountType.Undefined;
-                    }
                 }
 
                 return EAccountType.Undefined;
@@ -85,7 +75,7 @@
     }
 
     public enum EAccountType
-    {
+    { 
         Undefined,
         Mobile,
         Fixed,
@@ -95,7 +85,6 @@
     public class PaymentMethod
     {
         public string id { get; set; }
-
         public string name { get; set; }
     }
 

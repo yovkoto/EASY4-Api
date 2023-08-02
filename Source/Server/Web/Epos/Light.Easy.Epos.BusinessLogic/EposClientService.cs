@@ -35,7 +35,6 @@
         const string AckRequest = @"<?xml version=""1.0"" encoding=""UTF-8""?>
 <Auftraege xmlns:xsi=""http://www.w3.org/2001/XMLSchema-instance"" xsi:noNamespaceSchemaLocation=""DEU_ANTWORTBESTAETIGUNG_001_2004.xsd"">
 </Auftraege>";
-
         const int HttpTimeoutSecs = 4;
 
         private readonly EposSettings settings;
@@ -54,14 +53,13 @@
 
             if (res.IsSuccessStatusCode)
             {
-                if (this.HasContent(res))
+                if (HasContent(res))
                 {
                     return new EposResponse<Stream>()
                     {
-                        IsPdf = this.GetFirstHeaderValue(res.Headers, "isPdfResponse") == "true",
-
+                        IsPdf = GetFirstHeaderValue(res.Headers, "isPdfResponse") == "true",
                         // IsOkey = GetFirstHeaderValue(res.Headers, "eposServerStatus") == "0",
-                        EposServerStatus = int.Parse(this.GetFirstHeaderValue(res.Headers, "eposServerStatus")),
+                        EposServerStatus = int.Parse(GetFirstHeaderValue(res.Headers, "eposServerStatus")),
                         Xml = await res.Content.ReadAsStreamAsync()
                     };
                 }
@@ -78,11 +76,11 @@
 
             if (res.IsSuccessStatusCode)
             {
-                if (this.HasContent(res))
+                if (HasContent(res))
                 {
                     return new EposResponse<Stream>()
                     {
-                        IsPdf = this.GetFirstHeaderValue(res.Headers, "isPdfResponse") == "true",
+                        IsPdf = GetFirstHeaderValue(res.Headers, "isPdfResponse") == "true",
                         Xml = await res.Content.ReadAsStreamAsync()
                     };
                 }
@@ -108,11 +106,11 @@
 
                 root.Add(answerEl);
 
+
                 string rawXml = doc.ToString();
                 rawXml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" + rawXml;
 
                 Stream stream = new MemoryStream(Encoding.UTF8.GetBytes(rawXml));
-
                 // Rewind the stream ready to read from it elsewhere
                 stream.Position = 0;
 
@@ -137,15 +135,16 @@
             using var content = new StreamContent(ms);
 
             await this.AddFormField(ms, "formSource", "VXIC");
-            await this.AddFormField(ms, "formUserId", this.settings.UserId);
-            await this.AddFormField(ms, "formPassword", this.settings.UserPassword);
-            await this.AddFormField(ms, "formFileEncoding", this.settings.FileEncoding);
-            await this.AddFormField(ms, "formContentZipped", this.settings.Compressed.ToString().ToLower());
-            await this.AddFormField(ms, "clientSoftwareId", this.settings.ClientSoftwareId);
-            await this.AddFormField(ms, "clientIp", this.settings.ClientIp);
-            await this.AddFormField(ms, "clientMacAddress", this.settings.ClientMacAddress);
+            await this.AddFormField(ms, "formUserId", settings.UserId);
+            await this.AddFormField(ms, "formPassword", settings.UserPassword);
+            await this.AddFormField(ms, "formFileEncoding", settings.FileEncoding);
+            await this.AddFormField(ms, "formContentZipped", settings.Compressed.ToString().ToLower());
+            await this.AddFormField(ms, "clientSoftwareId", settings.ClientSoftwareId);
+            await this.AddFormField(ms, "clientIp", settings.ClientIp);
+            await this.AddFormField(ms, "clientMacAddress", settings.ClientMacAddress);
 
             // this.logger.LogInformation("EposRequest" + xmlStream);
+
             await this.AddFileField(ms, xmlStream, fileName);
             await this.AddRequestEof(ms);
 
@@ -162,6 +161,7 @@
 
             request.Content.Headers.Remove("Content-Type");
             request.Content.Headers.TryAddWithoutValidation("Content-Type", $"multipart/form-data; boundary={BoundaryHeaderValue}");
+
 
             request.Headers.TryAddWithoutValidation("Cache-Control", "no-cache");
             request.Headers.TryAddWithoutValidation("Pragma", "no-cache");
@@ -210,7 +210,6 @@
                 {
                     await zip.WriteAsync(data, 0, count);
                 }
-
                 zip.PutNextEntry("end");
             }
             else
@@ -237,7 +236,7 @@
                 return true;
             }
 
-            return this.GetFirstHeaderValue(res.Headers, "isPdfResponse") == "true";
+            return GetFirstHeaderValue(res.Headers, "isPdfResponse") == "true";
         }
 
         private string GetFirstHeaderValue(HttpHeaders headers, string headerName)

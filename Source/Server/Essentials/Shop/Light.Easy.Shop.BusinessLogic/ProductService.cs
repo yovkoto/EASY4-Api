@@ -17,8 +17,7 @@
         private readonly IProductRepository mainRepository;
         private readonly ShopDbContext dbContext;
 
-        public ProductService(
-            IProductRepository mainRepository,
+        public ProductService(IProductRepository mainRepository,
             ShopDbContext dbContext)
         {
             this.dbContext = dbContext;

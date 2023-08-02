@@ -2,8 +2,7 @@
 {
     public static class PriceExtension
     {
-        public static int ToInt(object value)
-        {
+        public static int ToInt(object value) {
             return 0;
         }
     }

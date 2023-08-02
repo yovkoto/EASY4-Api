@@ -1,9 +1,9 @@
 ﻿namespace Light.Easy.Domain.Common.Configuration
 {
     using System.Collections.Generic;
-    using System.Linq;
     using System.Net;
     using System.Net.Sockets;
+    using System.Linq;
 
     public class ContainerSecurtity
     {
@@ -39,11 +39,11 @@
 
         public bool Validate(string ip)
         {
-            if (this.Type == EIpRuleType.single)
+            if (Type == EIpRuleType.single)
             {
                 return this.ValidateSingle(ip);
             }
-            else if (this.Type == EIpRuleType.range)
+            else if (Type == EIpRuleType.range)
             {
                 return this.ValidateRange(ip);
             }
@@ -54,22 +54,16 @@
         bool ValidateSingle(string ip)
         {
             if (this.Ip != null && this.Ip.Contains(ip))
-            {
                 return true;
-            }
 
             foreach (var s in this.Ip)
-            {
                 if (s.Contains("-"))
                 {
                     var sa = s.Split('-');
 
                     if (SecurityRuleIp.ValidateRange(ip, sa[0], sa[1]))
-                    {
                         return true;
-                    }
                 }
-            }
 
             return false;
         }
@@ -103,6 +97,7 @@
         public IPAddressRange(IPAddress lowerInclusive, IPAddress upperInclusive)
         {
             // Assert that lower.AddressFamily == upper.AddressFamily
+
             this.addressFamily = lowerInclusive.AddressFamily;
             this.lowerBytes = lowerInclusive.GetAddressBytes();
             this.upperBytes = upperInclusive.GetAddressBytes();
@@ -110,7 +105,7 @@
 
         public bool IsInRange(IPAddress address)
         {
-            if (address.AddressFamily != this.addressFamily)
+            if (address.AddressFamily != addressFamily)
             {
                 return false;
             }
@@ -122,14 +117,14 @@
             for (int i = 0; i < this.lowerBytes.Length &&
                 (lowerBoundary || upperBoundary); i++)
             {
-                if ((lowerBoundary && addressBytes[i] < this.lowerBytes[i]) ||
-                    (upperBoundary && addressBytes[i] > this.upperBytes[i]))
+                if ((lowerBoundary && addressBytes[i] < lowerBytes[i]) ||
+                    (upperBoundary && addressBytes[i] > upperBytes[i]))
                 {
                     return false;
                 }
 
-                lowerBoundary &= addressBytes[i] == this.lowerBytes[i];
-                upperBoundary &= addressBytes[i] == this.upperBytes[i];
+                lowerBoundary &= (addressBytes[i] == lowerBytes[i]);
+                upperBoundary &= (addressBytes[i] == upperBytes[i]);
             }
 
             return true;
@@ -155,7 +150,6 @@
     {
         public string Username { get; set; }
     }
-
     public enum EIpRuleType
     {
         single = 0,

@@ -14,8 +14,7 @@
     {
         private readonly DbContext dbContext;
 
-        public MembershipRepository(AmDbContext dbContext)
-            : base() => this.dbContext = dbContext;
+        public MembershipRepository(AmDbContext dbContext) : base() => this.dbContext = dbContext;
 
         protected override DbContext GetDbContext() => this.dbContext;
 

@@ -8,12 +8,11 @@
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common;
-    using Light.Easy.Domain.Common.Configuration;
-    using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Interfaces;
-    using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Data.DTO.Base;
     using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Common.Configuration;
+    using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Web.Otelo.Domain.Request;
@@ -21,6 +20,7 @@
     using Newtonsoft.Json;
     using static Light.Easy.Domain.Common.Constants;
     using static Light.Easy.Web.Otelo.Domain.Model.AuthTokenRequest;
+    using Light.Easy.Domain.Common.Utils;
 
     public class AuthTokenRepository : ICacheable
     {
@@ -29,8 +29,7 @@
         readonly ICache cache;
         readonly IBrandApiService brandApiService;
 
-        public AuthTokenRepository(
-            IBrandApiService brandApiService,
+        public AuthTokenRepository(IBrandApiService brandApiService,
             ICache cache)
         {
             this.brandApiService = brandApiService;
@@ -39,7 +38,7 @@
 
         public async Task<AuthToken> Get(OperationContext context, bool forceNew = false)
         {
-            this.principal = (EasyPrincipal)context.Principal;
+            this.principal = (EasyPrincipal) context.Principal;
 
             this.customer = context.Model as CustomerLogin;
 
@@ -50,13 +49,11 @@
                 var res = this.brandApiService.Run<AuthTokenResponse, TokenData>(this.GetRequest(context));
 
                 if (!res.Ok)
-                {
                     throw new EasyException(ErrorCodes.Customer.AuthTokenFailed, res.Data.Error);
-                }
 
                 token = new AuthToken()
                 {
-                    Token = res.Data,
+                    Token = res.Data, 
                     LastUsage = DateTime.Now,
                     ValidFrom = DateTime.Now
                 };
@@ -64,9 +61,7 @@
             else
             {
                 if (token.ValidTo < DateTime.Now)
-                {
                     throw new EasyException(ErrorCodes.Customer.AtuhTokenExpired);
-                }
 
                 token.LastUsage = DateTime.Now;
             }
@@ -82,24 +77,23 @@
 
             EasyConnection config = ContainerContext.Current.Configuration.Local.Interfaces.Where(x => x.Id == InterfaceKeys.ApiBrand).First();
 
-            if (string.IsNullOrEmpty(this.customer.Password))
+            if (string.IsNullOrEmpty(customer.Password))
             {
                 throw new EasyException(ErrorCodes.Customer.PasswordEmpty);
             }
 
-            r.Model = this.customer.Type == Easy.Domain.Common.Enums.ECustomerLoginType.password ?
+            r.Model = customer.Type == Easy.Domain.Common.Enums.ECustomerLoginType.password ?
                 new AuthTokenRequestData()
                 {
                     ClientId = config.ClientId,
                     ClientSecret = config.ClientSecret,
                     GrantType = "password",
                     Username = this.customer.Username,
-                    Password = this.customer.Password, // HttpUtility.UrlEncode(customer.Password),
+                    Password = customer.Password, //HttpUtility.UrlEncode(customer.Password),
                     RetailerName = HttpUtility.UrlEncode(this.principal.RetailerName),
                     VoId = this.principal.VoId
                 }
-
-                // "client_id=" + config.clientId +
+                //"client_id=" + config.clientId +
                 //    "&client_secret=" + config.clientSecret +
                 //    "&grant_type=password" +
                 //    "&username=" + customer.username +
@@ -129,7 +123,7 @@
         {
             get
             {
-                return this.ValidFrom.AddSeconds(this.Token.ExpiresIn - Tolerance);
+                return ValidFrom.AddSeconds(Token.ExpiresIn - Tolerance);
             }
         }
 
@@ -137,7 +131,7 @@
         {
             get
             {
-                return this.ValidTo > DateTime.Now;
+                return ValidTo > DateTime.Now;
             }
         }
 
@@ -189,7 +183,8 @@
             public string VoId { get; set; }
         }
 
-        // public new HttpMethod method { get; set; } = HttpMethod.Post;
+        //public new HttpMethod method { get; set; } = HttpMethod.Post;
+
         public AuthTokenRequest()
         {
             this.Url = this.Url = $"/oauth";

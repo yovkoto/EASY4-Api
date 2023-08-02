@@ -7,8 +7,8 @@
     {
         public SignStateClassMap()
         {
-            this.AutoMap();
-            this.MapIdProperty(x => x.CorrelationId).SetSerializer(new GuidSerializer(MongoDB.Bson.GuidRepresentation.CSharpLegacy));
+            AutoMap();
+            MapIdProperty(x => x.CorrelationId).SetSerializer(new GuidSerializer(MongoDB.Bson.GuidRepresentation.CSharpLegacy));
         }
     }
 }

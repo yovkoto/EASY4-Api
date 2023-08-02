@@ -1,8 +1,8 @@
 ﻿namespace Light.Easy.Osf.BusinessLogic.Profiles
 {
     using AutoMapper;
-    using Domain.DocumentModels;
     using Light.Easy.Models.DTO.Booking;
+    using Domain.DocumentModels;
 
     public class OrderDtoProfile : Profile
     {

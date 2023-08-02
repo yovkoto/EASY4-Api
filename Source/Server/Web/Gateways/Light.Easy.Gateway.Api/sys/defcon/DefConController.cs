@@ -13,6 +13,7 @@
     using Light.Easy.Gateway.Api.Hubs;
     using Light.Easy.Gateway.Api.sys.defcon.Models;
     using MassTransit;
+    using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.AspNetCore.SignalR;
     using static Light.Easy.Core.Storage.Azure.Domain.Constants;
@@ -33,8 +34,7 @@
         [HttpGet]
         public async Task<IActionResult> Get()
         {
-            return await EasyWrapper<DefCon>.RunAutoAsync<DefCon, object>(
-                async () =>
+            return await EasyWrapper<DefCon>.RunAutoAsync<DefCon, object>(async () =>
             {
                 var client = this.bus.CreateRequestClient<IBlobFileDownloadRequest>();
 
@@ -61,8 +61,7 @@
         [AuthorizeRoles(Roles.PortalAdministrator)]
         public async Task<IActionResult> Edit(DefCon model)
         {
-            return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(
-                async () =>
+            return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(async () =>
             {
                 var client = this.bus.CreateRequestClient<IBlobFileUploadRequest>();
 

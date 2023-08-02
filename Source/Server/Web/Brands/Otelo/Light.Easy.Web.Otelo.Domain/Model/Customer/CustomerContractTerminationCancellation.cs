@@ -8,6 +8,7 @@ namespace Light.Easy.Web.Otelo.Domain.Model.Customer
     {
         public bool Cancelable { get; set; }
 
+
         [JsonProperty("termination_reasons")]
         public object[] TerminationReasons { get; set; }
     }

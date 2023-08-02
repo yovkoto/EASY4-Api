@@ -23,11 +23,10 @@
         public ValidateAddressRequestConsumerDefinition()
         {
             // override the default endpoint name, for whatever reason
-            this.EndpointName = "validate-address-cable";
-
+            EndpointName = "validate-address-cable";
             // limit the number of messages consumed concurrently
             // this applies to the consumer only, not the endpoint; needs to be > 0
-            this.ConcurrentMessageLimit = ThreadsCount;
+            ConcurrentMessageLimit = ThreadsCount;
         }
 
         protected override void ConfigureConsumer(IReceiveEndpointConfigurator endpointConfigurator, IConsumerConfigurator<ValidateAddressRequestConsumer> consumerConfigurator)

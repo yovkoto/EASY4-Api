@@ -6,7 +6,6 @@
     using Light.Easy.Core.Storage.Azure.BusinessLogic.Abstractions;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using MassTransit;
-
     public class BlobFileSearchConsumer : IConsumer<IBlobSearchRequest>
     {
         private readonly IStorageService storageService;
@@ -18,7 +17,7 @@
 
         public async Task Consume(ConsumeContext<IBlobSearchRequest> context)
         {
-            var res = await this.storageService.Search(context.Message.BlobName, context.Message.ContainerName);
+            var res = (await this.storageService.Search(context.Message.BlobName, context.Message.ContainerName));
 
             await context.RespondAsync<IBlobList>(new { Data = res.Select(x => new { Name = x.Name, Tags = x.Tags }).ToList() });
         }

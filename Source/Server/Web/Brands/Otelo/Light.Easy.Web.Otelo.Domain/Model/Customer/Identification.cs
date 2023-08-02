@@ -5,32 +5,17 @@
 
     public enum EIdCardMedium
     {
-        IDC,
-        EID,
-        PSP,
-        DRL,
-        OTH,
-        TPP,
-        TIC,
-        ERP
+        IDC, EID, PSP, DRL, OTH, TPP, TIC, ERP
     }
 
     public enum EIdCardType
     {
-        DE_IDENTIFICATION_CARD,
-        EU_IDENTIFICATION_CARD,
-        PASSPORT,
-        DRIVER_LICENSE,
-        OTHER,
-        TEMPORARY_PASSPORT,
-        TEMPORARY_IDENTIFICATION_CARD,
-        ELECTRONIC_RESIDENCE_PERMIT
+        DE_IDENTIFICATION_CARD, EU_IDENTIFICATION_CARD, PASSPORT, DRIVER_LICENSE, OTHER, TEMPORARY_PASSPORT, TEMPORARY_IDENTIFICATION_CARD, ELECTRONIC_RESIDENCE_PERMIT
     }
 
     public enum EIdMethodType
     {
-        store,
-        video
+        store, video
     }
 
     public class Identification

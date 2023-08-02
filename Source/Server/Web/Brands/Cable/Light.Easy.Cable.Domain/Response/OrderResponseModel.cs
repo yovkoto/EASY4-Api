@@ -15,7 +15,6 @@
         public class OrderResponseModelInner
         {
             public OrderResponseModelInnerCable cable { get; set; }
-
             public OrderResponseModelInnerDsl dsl { get; set; }
         }
 

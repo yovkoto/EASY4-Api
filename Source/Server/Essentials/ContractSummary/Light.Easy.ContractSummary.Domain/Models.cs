@@ -1,14 +1,14 @@
-﻿namespace Light.Easy.ContractSummary.Domain
-{
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using Light.Easy.Domain.Common.Enums;
-    using Light.Easy.Domain.Shared.Models;
-    using Light.Easy.Models.DTO.Booking;
-    using Newtonsoft.Json;
-    using static Light.Easy.Domain.Common.Constants;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using Light.Easy.Domain.Common.Enums;
+using Light.Easy.Domain.Shared.Models;
+using Light.Easy.Models.DTO.Booking;
+using Newtonsoft.Json;
+using static Light.Easy.Domain.Common.Constants;
 
+namespace Light.Easy.ContractSummary.Domain
+{
     public class CsProcess : ProcessDTO
     {
         public new List<CsOrder> Orders { get; set; }
@@ -21,9 +21,7 @@
         public CsOrder GetParent()
         {
             if (this.Orders != null)
-            {
                 return this.Orders.Where(x => x.Id == Guid.Empty).FirstOrDefault();
-            }
 
             return null;
         }
@@ -37,8 +35,8 @@
         }
 
         public bool HasSmartTechOneNumberExCustomer()
-        {// v.g. this case does not have its own activationtype this is why it is made this way, also the tariff can be booked from
-            // ex customer and from normal act we need customerID only in 1 case
+        {//v.g. this case does not have its own activationtype this is why it is made this way, also the tariff can be booked from
+            //ex customer and from normal act we need customerID only in 1 case
             bool res = false;
             bool isFromExistingCustomer = this.Orders == null ? false : (this.Orders.Where(x => x.Id == Guid.Empty).FirstOrDefault() != null);
             if (this.Orders != null && isFromExistingCustomer)
@@ -51,7 +49,6 @@
                     }
                 });
             }
-
             return res;
         }
 
@@ -64,7 +61,7 @@
 
         public string GetCustomerId()
         {
-            if (this.Customer.Contracts != null && this.Customer.Contracts.Count() > 0)
+            if (this.Customer.Contracts != null && this.Customer.Contracts.Count() > 0 )
             {
                 return this.Customer.Contracts[0].ContractId;
             }
@@ -84,17 +81,15 @@
             {
                 try
                 {
-                    if (this.Orders.Count > 1
-                        && this.HasBrandOnly(BrandKeys.Vodafone)
+                    if (this.Orders.Count > 1 
+                        && this.HasBrandOnly(BrandKeys.Vodafone) 
                         && this.HasActivationTypeOnly(EActivationType.updateContract))
                     {
                         var org = this.Orders.Where(x => x.Id == Guid.Empty).First();
                         var nex = this.Orders.Where(x => x.Id != Guid.Empty).First();
 
                         if (org.Selection.ProductAndHardware == nex.Selection.ProductAndHardware)
-                        {
                             return true;
-                        }
                     }
                 }
                 catch (Exception)
@@ -133,20 +128,16 @@
         public CsTree HasItem(string id, List<CsTree> items = null)
         {
             if (items == null)
-            {
                 items = new List<CsTree>() { this };
-            }
 
             foreach (var i in items)
             {
                 if (i.Id == id)
-                {
                     return i;
-                }
 
                 if (i.Children != null && i.Children.Count > 0)
                 {
-                    var ii = this.HasItem(id, i.Children);
+                    var ii = HasItem(id, i.Children);
 
                     if (ii != null)
                     {
@@ -164,13 +155,9 @@
             get
             {
                 if (this.Children != null)
-                {
                     return string.Format("{0}{1}", this.Children[0].Id, this.Children[0].Children[0].Id);
-                }
                 else
-                {
                     return null;
-                }
             }
         }
     }

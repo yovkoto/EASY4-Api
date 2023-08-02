@@ -1,14 +1,18 @@
 ﻿namespace Light.Easy.Domain.Data.DTO
 {
-    using System;
-    using System.Collections.Generic;
-    using System.ComponentModel.DataAnnotations;
-    using System.Text.Json.Serialization;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Interfaces;
+    using Light.Easy.Domain.Common.Vodafone;
     using Light.Easy.Domain.Data.Base;
     using Light.Easy.Domain.Data.DTO.Base;
     using Light.Easy.Domain.Shared.Models;
+    using StackExchange.Redis;
+    using System;
+    using System.Collections.Generic;
+    using System.ComponentModel.DataAnnotations;
+    using System.ComponentModel.DataAnnotations.Schema;
+    using System.Linq;
+    using System.Text.Json.Serialization;
 
     public class UserResetDTO
     {
@@ -57,7 +61,8 @@
 
     public class UserResetPasswordDTO : UserStatusDTO
     {
-        // public string Password { get; set; }
+        //public string Password { get; set; }
+
         public string Mobile { get; set; }
 
         public string EMail { get; set; }
@@ -66,7 +71,6 @@
     public class UserSimpleDTO
     {
         public Guid Id { get; set; }
-
         public string Username { get; set; }
 
         public string Firstname { get; set; }
@@ -133,9 +137,7 @@
 
         [Required]
         public string Mobile { get; set; }
-
         public string PositionText { get; set; }
-
         public int PositionId { get; set; }
 
         public DateTime? PwChangedDate { get; set; }
@@ -190,33 +192,22 @@
     public class UserRequestResponse : BaseModelSessionContext<Guid>, IContainsError
     {
         public string Firstname { get; set; }
-
         public string Surname { get; set; }
-
         public string Username { get; set; }
-
         public string Email { get; set; }
-
         public string Mobile { get; set; }
-
         public DateTime? BirthDate { get; set; }
-
         public string Void { get; set; }
-
-        // public string PortalStatus { get; set; }
+        //public string PortalStatus { get; set; }
         public int SalutationId { get; set; }
-
         public int StatusId { get; set; }
-
-        // public int PositionId { get; set; }
+        //public int PositionId { get; set; }
         public short? NewsletterId { get; set; }
-
         public int TypeId { get; set; }
-
         public bool? AutoActivate { get; set; }
-
         public IEnumerable<RoleRequest> Roles { get; set; }
     }
+
 
     public interface IHasDealer
     {
@@ -231,10 +222,7 @@
 
         public int Level { get; set; }
 
-        public string Key
-        {
-            get { return this.Void; } set { this.Void = value; }
-        }
+        public string Key { get { return this.Void; } set { this.Void = value; } }
 
         public string RmsId { get; set; }
 
@@ -264,11 +252,8 @@
         public bool BookTivano { get; set; }
 
         public bool BookCallya { get; set; }
-
         public bool BookBusiness { get; set; }
-
         public bool VfVvlHardware { get; set; }
-
         public bool NbaAllowed { get; set; }
     }
 

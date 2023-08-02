@@ -9,7 +9,7 @@
     {
         public override bool CanConvert(Type objectType)
         {
-            return objectType == typeof(Claim);
+            return (objectType == typeof(Claim));
         }
 
         public override void WriteJson(JsonWriter writer, object value, JsonSerializer serializer)

@@ -20,7 +20,6 @@
         [BindNever]
         [IgnoreDataMember]
         public Guid? parentOperationId { get; set; } = null;
-
         // public string lineOfBusiness { get; set; }????? missing
     }
 }

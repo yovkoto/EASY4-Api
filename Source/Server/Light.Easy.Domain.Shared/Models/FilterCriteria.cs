@@ -73,9 +73,7 @@
     public class Sort
     {
         public string Column { get; set; }
-
         public ESortDirection Direction { get; set; }
-
         public override string ToString()
         {
             return $"{this.Column} {this.Direction.ToString()}";
@@ -92,7 +90,7 @@
 
         public string Compatibility { get; set; }
 
-        public object Context { get; set; }
+        public object Context { get; set ; }
 
         /// <summary>
         /// Will add an Error object to current object, if supported

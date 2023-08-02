@@ -13,13 +13,13 @@
 
         public IActionResult Get()
         {
-            return this.Ok("done");
+            return Ok("done");
         }
 
         [Route("~/[controller]/[action]/{token}")]
         public IActionResult CheckToken(string token)
         {
-            return this.Ok(EasyPrincipal.FromContext(this.HttpContext));
+            return Ok(EasyPrincipal.FromContext(HttpContext));
         }
     }
 }

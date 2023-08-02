@@ -1,7 +1,7 @@
-﻿namespace Light.Easy.Migrations.Osf.Migrations
-{
-    using Microsoft.EntityFrameworkCore.Migrations;
+﻿using Microsoft.EntityFrameworkCore.Migrations;
 
+namespace Light.Easy.Migrations.Osf.Migrations
+{
     public partial class contractSummaryChanges : Migration
     {
         protected override void Up(MigrationBuilder migrationBuilder)

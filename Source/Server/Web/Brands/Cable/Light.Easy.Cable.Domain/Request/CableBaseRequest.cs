@@ -7,13 +7,8 @@
     {
         public static string Channel => "POS";
 
-        public CableBaseRequest()
-        {
-        }
+        public CableBaseRequest() { }
 
-        public CableBaseRequest(OperationContext context)
-            : base(context)
-        {
-        }
+        public CableBaseRequest(OperationContext context) : base(context) { }
     }
 }

@@ -20,6 +20,7 @@
         //                 maxRetryCount: 10,
         //                 maxRetryDelay: TimeSpan.FromSeconds(30),
         //                 errorNumbersToAdd: null)));
+
         public static IServiceCollection AddAutoMapperProfile(this IServiceCollection services, Assembly assembly)
             => services.AddAutoMapper(new MappingProfile(assembly).GetType());
     }

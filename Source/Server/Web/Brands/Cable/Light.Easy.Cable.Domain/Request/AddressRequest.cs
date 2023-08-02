@@ -11,7 +11,7 @@
             this.Url = $"/serviceaddresses?zipcode={model.Zip}&street={model.Street}&houseNumber={model.Nr}&city={model.City}";
             if (!string.IsNullOrEmpty(model.Nre))
             {
-                // https://lightds.atlassian.net/browse/EO-1177
+                //https://lightds.atlassian.net/browse/EO-1177
                 this.Url = this.Url + "&houseNumberExtra=" + model.Nre;
             }
 

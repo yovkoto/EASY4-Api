@@ -20,34 +20,32 @@
         [HttpGet("[action]")]
         public async Task<IActionResult> GetPortfolio()
         {
-            return await EasyWrapper<ApiPortfolio>.RunAuto<ApiPortfolio, object>(
-                () =>
+            return await EasyWrapper<ApiPortfolio>.RunAuto<ApiPortfolio, object>(() =>
             {
                 return this.brandCache.Data.ApiPortfolio;
             },
-                null, null);
+            null, null);
         }
 
         [HttpGet("[action]")]
         public async Task<IActionResult> Cache()
         {
-            return await EasyWrapper<CableBrandCacheDTO>.RunAuto<CableBrandCacheDTO, object>(
-                () =>
+            return await EasyWrapper<CableBrandCacheDTO>.RunAuto<CableBrandCacheDTO, object>(() =>
             {
                 return this.brandCache.Data;
             },
-                null, null);
+            null, null);
         }
+
 
         [HttpGet("[action]")]
         public async Task<IActionResult> GetMnp()
         {
-            return await EasyWrapper<ApiMnpC>.RunAuto<ApiMnpC, object>(
-                () =>
+            return await EasyWrapper<ApiMnpC>.RunAuto<ApiMnpC, object>(() =>
             {
                 return this.brandCache.Data.MnpProviders;
             },
-                null, null);
+            null, null);
         }
     }
 }

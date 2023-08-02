@@ -21,13 +21,13 @@
         [HttpGet("{hash}")]
         public async Task<IActionResult> Get(string hash)
         {
-            return this.Ok(await this.cache.HashKeysAsync(hash));
+            return Ok(await this.cache.HashKeysAsync(hash));
         }
 
         [HttpGet("[action]/{hash}/{id}")]
         public async Task<IActionResult> Read(string hash, string id)
         {
-            return this.Ok(await this.cache.HashGetAsync<object>(hash, id));
+            return Ok(await this.cache.HashGetAsync<object>(hash, id));
         }
 
         [HttpDelete("[action]/{hash}/{id}")]
@@ -54,7 +54,7 @@
                 await this.cache.HashDeleteAsync(hash, id);
             }
 
-            return this.NoContent();
+            return NoContent();
         }
     }
 }

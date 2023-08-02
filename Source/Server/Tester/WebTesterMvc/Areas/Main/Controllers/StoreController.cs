@@ -11,19 +11,19 @@
 
         public StoreController(IHubContext<StoreHub> hubContext)
         {
-            this._hubContext = hubContext;
+            _hubContext = hubContext;
         }
 
         public IActionResult Index()
         {
-            return this.View();
+            return View();
         }
 
-        // [HttpPost]
-        // public IActionResult PublishPortfolio() {
+        //[HttpPost]
+        //public IActionResult PublishPortfolio() {
         //    this._hubContext.Clients.All.SendAsync("ReceivePortfolio",
         //        JsonConvert.SerializeObject());
         //    return Ok();
-        // }
+        //}
     }
 }

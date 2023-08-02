@@ -18,8 +18,7 @@
         private readonly IMapper mapper;
         private readonly IBookingService bookingService;
 
-        public BookingController(
-            IBus publisher,
+        public BookingController(IBus publisher,
             IMapper mapper,
             IBookingService bookingService)
         {
@@ -52,13 +51,13 @@
         {
             var r = await PortfolioBusRequest.Start(this.publisher, new EasyMicroserviceOperation(this.User));
 
-            return this.Ok(r);
+            return Ok(r);
         }
 
-        // [HttpPost("{action}")]
-        // public OrderDTO AddDocument(OperationContext context)
-        // {
+        //[HttpPost("{action}")]
+        //public OrderDTO AddDocument(OperationContext context)
+        //{
         //    return this.bookingService.AddDocumentToOrderAsync(context.model as IAddDocumentToOrder);
-        // }
+        //}
     }
 }

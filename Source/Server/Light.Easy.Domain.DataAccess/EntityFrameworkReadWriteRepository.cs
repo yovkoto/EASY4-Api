@@ -23,9 +23,7 @@
 
         string Username;
 
-        public EntityFrameworkReadWriteRepository()
-        {
-        }
+        public EntityFrameworkReadWriteRepository() { }
 
         public EntityFrameworkReadWriteRepository(IHttpContextAccessor httpContext)
         {
@@ -106,7 +104,7 @@
         {
             var dbContext = this.GetDbContext();
 
-            this.ApplySystem(entity);
+            ApplySystem(entity);
 
             dbContext.Attach(entity).State = EntityState.Modified;
 
@@ -126,19 +124,14 @@
 
         void ApplySystem(TEntity entity)
         {
-            if (entity == null)
-            {
-                return;
-            }
+            if (entity == null) return;
 
             if (entity is IEntityAuto)
             {
                 (entity as IEntityAuto).Changed = DateTime.Now;
 
-                if (!string.IsNullOrEmpty(this.Username))
-                {
+                if(!string.IsNullOrEmpty(this.Username))
                     (entity as IEntityChangedBy).ChangedBy = this.Username;
-                }
             }
 
             if (entity is IEntityChanged || entity is IEntityAuto)

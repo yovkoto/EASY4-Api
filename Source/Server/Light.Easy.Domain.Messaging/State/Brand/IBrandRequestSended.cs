@@ -1,9 +1,9 @@
 ﻿namespace Light.Easy.Domain.Messaging.State.Brand
 {
-    // public interface IBrandRequestSended
-    // {
+    //public interface IBrandRequestSended
+    //{
     //    Guid BrandRequestId { get; }
 
-    // Guid BrandRequestListenerId { get; }
-    // }
+    //    Guid BrandRequestListenerId { get; }
+    //}
 }

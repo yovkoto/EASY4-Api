@@ -35,22 +35,21 @@
     {
         public SmsSenderRequirement(string[] clientIds, string[] roleNames)
         {
-            this.ClientIds = clientIds;
-            this.RoleNames = roleNames;
+            ClientIds = clientIds;
+            RoleNames = roleNames;
 
-            if (this.ClientIds == null)
+            if (ClientIds == null)
             {
                 this.ClientIds = new string[0];
             }
 
-            if (this.RoleNames == null)
+            if (RoleNames == null)
             {
                 this.RoleNames = new string[0];
             }
         }
 
         public string[] ClientIds { get; private set; }
-
         public string[] RoleNames { get; set; }
     }
 }

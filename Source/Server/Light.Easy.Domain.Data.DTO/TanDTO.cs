@@ -1,9 +1,11 @@
 ﻿namespace Light.Easy.Domain.Data.DTO
 {
-    using System;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Data.DTO.Base;
     using Newtonsoft.Json;
+    using System;
+    using System.Collections.Generic;
+    using System.Text;
 
     public class TanDTO : BaseModelSessionContext<string>, IContainsError, IContainsSession
     {

@@ -1,7 +1,7 @@
-﻿namespace Light.Easy.Migrations.Booking.Migrations
-{
-    using Microsoft.EntityFrameworkCore.Migrations;
+﻿using Microsoft.EntityFrameworkCore.Migrations;
 
+namespace Light.Easy.Migrations.Booking.Migrations
+{
     public partial class addPaymentTable : Migration
     {
         protected override void Up(MigrationBuilder migrationBuilder)

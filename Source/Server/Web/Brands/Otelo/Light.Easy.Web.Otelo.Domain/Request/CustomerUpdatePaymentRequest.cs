@@ -8,8 +8,7 @@
     {
         string retailerId;
 
-        public CustomerUpdatePaymentRequest(OperationContext context)
-            : base(context)
+        public CustomerUpdatePaymentRequest(OperationContext context) : base(context)
         {
             CustomerUpdatePayment data = this.Operation.Model as CustomerUpdatePayment;
             this.retailerId = context.Principal.VoId;

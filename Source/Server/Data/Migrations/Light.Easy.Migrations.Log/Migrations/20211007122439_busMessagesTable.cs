@@ -1,7 +1,7 @@
-﻿namespace Light.Easy.Migrations.Log.Migrations
-{
-    using Microsoft.EntityFrameworkCore.Migrations;
+﻿using Microsoft.EntityFrameworkCore.Migrations;
 
+namespace Light.Easy.Migrations.Log.Migrations
+{
     public partial class busMessagesTable : Migration
     {
         protected override void Up(MigrationBuilder migrationBuilder)

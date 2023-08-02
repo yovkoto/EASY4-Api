@@ -1,11 +1,11 @@
-﻿namespace Light.Easy.Bridge.Domain.Model
-{
-    using System.Collections.Generic;
-    using System.ComponentModel.DataAnnotations;
-    using Light.Easy.Domain.Common.Interfaces;
-    using Light.Easy.Domain.Data.DTO.Base;
-    using Newtonsoft.Json;
+﻿using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using Light.Easy.Domain.Common.Interfaces;
+using Light.Easy.Domain.Data.DTO.Base;
+using Newtonsoft.Json;
 
+namespace Light.Easy.Bridge.Domain.Model
+{
     public class Bridges : BaseModelContext<string>, IContainsError
     {
         public List<object> Messages { get; set; }
@@ -30,18 +30,14 @@
         }
 
         [JsonConstructor]
-        public Sms(string msisdn)
-            : this()
+        public Sms(string msisdn) : this()
         {
             this.Mobile = msisdn;
         }
 
-        public string Mobile
-        {
-            get { return this.Target; } set { this.Target = value; }
-        }
+        public string Mobile { get { return this.Target; } set { this.Target = value; } }
 
-        // https://www.quora.com/Why-is-the-maximum-for-SMS-Sender-ID-only-11-characters
+        //https://www.quora.com/Why-is-the-maximum-for-SMS-Sender-ID-only-11-characters
         [MaxLength(11)]
         public string Sender { get; set; }
     }
@@ -52,14 +48,8 @@
         {
             this.Type = (int)Light.Easy.Domain.Common.Enums.EComType.EMail;
         }
-
-        public string Recipient
-        {
-            get { return this.Target; } set { this.Target = value; }
-        }
-
+        public string Recipient { get { return this.Target; } set { this.Target = value; } }
         public string Subject { get; set; }
-
         public string Template { get; set; }
     }
 

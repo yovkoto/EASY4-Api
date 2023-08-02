@@ -44,7 +44,7 @@
         {
             foreach (var c in this.Conditions)
             {
-                var next = this.GetActions(c);
+                var next = GetActions(c);
 
                 if (next != null && next is List<OsfPropertyMap>)
                 {
@@ -67,14 +67,10 @@
         object GetActions(Condition condition)
         {
             if (condition == null || condition.Main == null)
-            {
                 return null;
-            }
 
             if (string.IsNullOrEmpty(condition.Main.SourceId) && condition.Main.ContractSummaryType != EOsfContractSummaryType.ConditionGroup)
-            {
                 throw new EasyException(ErrorCodes.Container.Osf.OsfConditionalMapMissingSource);
-            }
 
             System.Diagnostics.Trace.WriteLine("Condition path: " + (condition.Main != null ? condition.Main.Id.ToString() : "{null}"));
 
@@ -92,23 +88,23 @@
             }
             else
             {
-                if (this.CheckCondition(condition))
+                if(CheckCondition(condition))
                 {
                     if (condition.TruePart != null)
                     {
-                        return this.GetActions(condition.TruePart);
+                        return GetActions(condition.TruePart);
                     }
                 }
             }
 
-            return this.GetActions(condition.FalsePart);
+            return GetActions(condition.FalsePart);
         }
 
         bool CheckCondition(Condition condition)
         {
-            var result = this.CheckConditionSimple(condition);
+            var result = CheckConditionSimple(condition);
 
-            // has linked conditions
+            // has linked conditions 
             if (condition.Links != null)
             {
                 foreach (var l in condition.Links)
@@ -117,15 +113,10 @@
 
                     // link type is OR so first true is master
                     if (l.Main.LogicalLinkType == ELogicalLinkType.Or && temp)
-                    {
                         return true;
-                    }
-
                     // link type is AND so first false is master
                     else if (l.Main.LogicalLinkType == ELogicalLinkType.And && !temp)
-                    {
                         return false;
-                    }
                 }
             }
 
@@ -155,9 +146,9 @@
             {
                 foreach (var s in sa)
                 {
-                    var p = this.order.Selection.HasItem(s);
+                    var p = order.Selection.HasItem(s);
 
-                    // product is in order so condition=true
+                    //product is in order so condition=true
                     if (p != null)
                     {
                         return true;
@@ -170,7 +161,7 @@
                 {
                     var p = this.basket.SearchInventory(s, true);
 
-                    // product is in inventory of installedbase so condition=true
+                    //product is in inventory of installedbase so condition=true
                     if (p != null)
                     {
                         return true;
@@ -179,7 +170,7 @@
             }
             else if (condition.Main.ContractSummaryType == EOsfContractSummaryType.ConditionOrderTag)
             {
-                if (this.order.Tags != null && this.order.Tags.ContainsAny(sa.ToList()))
+                if (order.Tags != null && order.Tags.ContainsAny(sa.ToList()))
                 {
                     return true;
                 }
@@ -209,7 +200,7 @@
             }
 
             container.Links = source.Where(x => x.IsCondition && x.Linked && x.ParentId.HasValue && x.ParentId.Value == container.Main.Id)
-                .Select(x => new Condition() { Main = x })
+                .Select(x=> new Condition() { Main = x })
                 .ToList();
 
             container.Children = source.Where(x => !x.IsCondition && x.ParentId.HasValue && x.ParentId.Value == container.Main.Id).ToList();
@@ -235,19 +226,13 @@
             target.Add(x.Main.Id);
 
             if (x.TruePart != null)
-            {
                 this.GetIds(target, x.TruePart);
-            }
 
             if (x.FalsePart != null)
-            {
                 this.GetIds(target, x.FalsePart);
-            }
 
             if (x.Children != null)
-            {
                 target.AddRange(x.Children.Select(x => x.Id).ToList());
-            }
         }
     }
 

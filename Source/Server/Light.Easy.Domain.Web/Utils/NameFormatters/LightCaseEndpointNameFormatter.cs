@@ -7,6 +7,7 @@
     using Saga;
     using Util;
 
+
     /// <summary>
     /// The default endpoint name formatter, which simply trims the words Consumer, Activity, and Saga
     /// from the type name. If you need something more readable, consider the <see cref="SnakeCaseEndpointNameFormatter" />
@@ -26,7 +27,7 @@
         /// <param name="includeNamespace">If true, the namespace is included in the name</param>
         public LightCaseEndpointNameFormatter(bool includeNamespace)
         {
-            this._includeNamespace = includeNamespace;
+            _includeNamespace = includeNamespace;
         }
 
         /// <summary>
@@ -36,13 +37,13 @@
         /// <param name="includeNamespace">If true, the namespace is included in the name</param>
         public LightCaseEndpointNameFormatter(string prefix, bool includeNamespace)
         {
-            this._prefix = prefix;
-            this._includeNamespace = includeNamespace;
+            _prefix = prefix;
+            _includeNamespace = includeNamespace;
         }
 
         protected LightCaseEndpointNameFormatter()
         {
-            this._includeNamespace = false;
+            _includeNamespace = false;
         }
 
         public static IEndpointNameFormatter Instance { get; } = new LightCaseEndpointNameFormatter();
@@ -86,26 +87,26 @@
         public string Consumer<T>()
             where T : class, IConsumer
         {
-            return this.GetConsumerName<T>();
+            return GetConsumerName<T>();
         }
 
         public string Message<T>()
             where T : class
         {
-            return this.GetMessageName(typeof(T));
+            return GetMessageName(typeof(T));
         }
 
         public string Saga<T>()
             where T : class, ISaga
         {
-            return this.GetSagaName<T>();
+            return GetSagaName<T>();
         }
 
         public string ExecuteActivity<T, TArguments>()
             where T : class, IExecuteActivity<TArguments>
             where TArguments : class
         {
-            var activityName = this.GetActivityName<T>();
+            var activityName = GetActivityName<T>();
 
             return $"{activityName}_execute";
         }
@@ -114,7 +115,7 @@
             where T : class, ICompensateActivity<TLog>
             where TLog : class
         {
-            var activityName = this.GetActivityName<T>();
+            var activityName = GetActivityName<T>();
 
             return $"{activityName}_compensate";
         }
@@ -128,63 +129,64 @@
         {
             if (typeof(T).IsGenericType)
             {
-                return this.SanitizeName(this.FormatName(typeof(T).GetGenericArguments()[0]));
+                return SanitizeName(FormatName(typeof(T).GetGenericArguments()[0]));
             }
 
-            var consumerName = this.FormatName(typeof(T));
+            var consumerName = FormatName(typeof(T));
 
-            // if (consumerName.EndsWith(consumer, StringComparison.InvariantCultureIgnoreCase))
+            //if (consumerName.EndsWith(consumer, StringComparison.InvariantCultureIgnoreCase))
             //    consumerName = consumerName.Substring(0, consumerName.Length - consumer.Length);
-            return this.SanitizeName(consumerName);
+
+            return SanitizeName(consumerName);
         }
 
         string GetMessageName(Type type)
         {
             if (type.IsGenericType)
             {
-                return this.SanitizeName(this.FormatName(type.GetGenericArguments()[0]));
+                return SanitizeName(FormatName(type.GetGenericArguments()[0]));
             }
 
             var messageName = type.Name;
 
-            return this.SanitizeName(messageName);
+            return SanitizeName(messageName);
         }
 
         string GetSagaName<T>()
         {
             const string saga = "Saga";
 
-            var sagaName = this.FormatName(typeof(T));
+            var sagaName = FormatName(typeof(T));
 
             if (sagaName.EndsWith(saga, StringComparison.InvariantCultureIgnoreCase))
             {
                 sagaName = sagaName.Substring(0, sagaName.Length - saga.Length);
             }
 
-            return this.SanitizeName(sagaName);
+            return SanitizeName(sagaName);
         }
 
         string GetActivityName<T>()
         {
             const string activity = "Activity";
 
-            var activityName = this.FormatName(typeof(T));
+            var activityName = FormatName(typeof(T));
 
             if (activityName.EndsWith(activity, StringComparison.InvariantCultureIgnoreCase))
             {
                 activityName = activityName.Substring(0, activityName.Length - activity.Length);
             }
 
-            return this.SanitizeName(activityName);
+            return SanitizeName(activityName);
         }
 
         string FormatName(Type type)
         {
-            var name = this._includeNamespace
+            var name = _includeNamespace
                 ? string.Join(".", TypeMetadataCache.GetShortName(type).Split(_removeChars))
                 : type.Name;
 
-            return string.IsNullOrWhiteSpace(this._prefix) ? name : this._prefix + name;
+            return string.IsNullOrWhiteSpace(_prefix) ? name : _prefix + name;
         }
     }
 }

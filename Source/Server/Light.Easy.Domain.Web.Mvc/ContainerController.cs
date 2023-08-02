@@ -2,13 +2,13 @@
 {
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Context;
-    using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Shared.Models.Info;
-    using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Web.Attributes;
-    using Light.Easy.Domain.Web.Mvc.Models;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
+    using Light.Easy.Domain.Common.Utils;
+    using Light.Easy.Domain.Shared.Utils;
+    using Light.Easy.Domain.Web.Mvc.Models;
 
     [ApiController]
     [Route("[controller]")]
@@ -18,7 +18,7 @@
         [HttpGet("[action]")]
         public IActionResult Version()
         {
-            return this.Ok(ContainerInfo.Get());
+            return Ok(ContainerInfo.Get());
         }
 
         [HttpGet("[action]")]
@@ -45,28 +45,28 @@
             */
 
             string yourIp = "";
-            if (!string.IsNullOrEmpty(this.Request.Headers["X-Forwarded-For"]))
+            if (!string.IsNullOrEmpty(Request.Headers["X-Forwarded-For"]))
             {
-                yourIp = this.Request.Headers["X-Forwarded-For"];
+                yourIp = Request.Headers["X-Forwarded-For"];
             }
             else
             {
-                yourIp = this.HttpContext.Connection.RemoteIpAddress.IpToString();
+                yourIp = HttpContext.Connection.RemoteIpAddress.IpToString();
             }
 
-            return this.Ok(new { yourIp });
+            return Ok(new { yourIp });
         }
 
         [HttpGet("[action]")]
         public IActionResult Context()
         {
-            return this.Ok(ContainerContext.Current);
+            return Ok(ContainerContext.Current);
         }
 
         [HttpPost("[action]")]
         public IActionResult Proxy(ProxyModel model)
         {
-            return this.Ok(NetHelper.Run(model.GetRequest(this.HttpContext)));
+            return Ok(NetHelper.Run(model.GetRequest(HttpContext)));
         }
     }
 }

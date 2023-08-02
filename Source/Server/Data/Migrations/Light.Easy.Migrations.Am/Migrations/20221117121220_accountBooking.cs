@@ -1,7 +1,7 @@
-﻿namespace Light.Easy.Migrations.Am.Migrations
-{
-    using Microsoft.EntityFrameworkCore.Migrations;
+﻿using Microsoft.EntityFrameworkCore.Migrations;
 
+namespace Light.Easy.Migrations.Am.Migrations
+{
     public partial class accountBooking : Migration
     {
         protected override void Up(MigrationBuilder migrationBuilder)

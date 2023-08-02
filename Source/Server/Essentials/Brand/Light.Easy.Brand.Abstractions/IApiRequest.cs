@@ -35,7 +35,6 @@
         string GetHeaders();
 
         bool IsLegacy { get; set; }
-
         bool noBrandRelatedRequest { get; set; }
     }
 }

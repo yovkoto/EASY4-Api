@@ -17,17 +17,15 @@
     [ApiController]
     [Route("[controller]")]
     [Authorize(Policy = Policies.SmsSender)]
-
-    // 2023-03-31 sm -> security deactivated
-    // [AllowAnonymous]
+    //2023-03-31 sm -> security deactivated
+    //[AllowAnonymous]
     public class BridgeController : ControllerBase
     {
         private readonly IBridgeService bridgeService;
         private readonly IBus bus;
         private readonly ILogger<BridgeController> logger;
 
-        public BridgeController(
-            IBridgeService bridgeService,
+        public BridgeController(IBridgeService bridgeService,
             IBus bus,
             ILogger<BridgeController> logger)
         {
@@ -40,22 +38,20 @@
         public IActionResult Send([FromBody] OperationContextTyped<Bridges> context)
         {
             return null;
-            context.Principal = EasyPrincipal.FromContext(this.HttpContext);
+            context.Principal = EasyPrincipal.FromContext(HttpContext);
             var resp = this.bridgeService.Send(context.Unwrap());
             if (resp.Count() == 1)
             {
                 if (resp.First().Error)
                 {
-                    return this.StatusCode(resp.First().Status, resp.First());
+                    return StatusCode(resp.First().Status, resp.First());
                 }
             }
-
-            return this.Ok(resp);
+            return Ok(resp);
         }
 
         [HttpPost("[action]")]
-
-        // [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
+        //[Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
         public async Task<IActionResult> Sms(Sms message)
         {
             var client = this.bus.CreateRequestClient<IBridgeSmsRequest>();
@@ -75,22 +71,21 @@
                 {
                     if (response.Message.Response.First().Error)
                     {
-                        return this.StatusCode(response.Message.Response.First().Status, response.Message.Response.First());
+                        return StatusCode(response.Message.Response.First().Status, response.Message.Response.First());
                     }
                 }
 
-                return this.Ok(response.Message.Response);
+                return Ok(response.Message.Response);
             }
         }
 
         [HttpPost("[action]")]
-
-        // [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
+        //[Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
         public async Task<IActionResult> Email(Email message)
         {
             OperationContextTyped<Bridges> context = new OperationContextTyped<Bridges>()
             {
-                Principal = EasyPrincipal.FromContext(this.HttpContext),
+                Principal = EasyPrincipal.FromContext(HttpContext),
                 Model = new Bridges()
                 {
                     Messages = new System.Collections.Generic.List<object>() { message }
@@ -103,11 +98,11 @@
             {
                 if (resp.First().Error)
                 {
-                    return this.StatusCode(resp.First().Status, resp.First());
+                    return StatusCode(resp.First().Status, resp.First());
                 }
             }
 
-            return this.Ok(resp);
+            return Ok(resp);
         }
 
         [HttpPost("[action]")]
@@ -115,9 +110,9 @@
         public async Task<IActionResult> SendAsyncParallel([FromBody] OperationContextTyped<Bridges> context)
         {
             return null;
-            context.Principal = EasyPrincipal.FromContext(this.HttpContext);
+            context.Principal = EasyPrincipal.FromContext(HttpContext);
             var resp = await this.bridgeService.SendAsyncParallel(context.Unwrap());
-            return this.Ok(resp);
+            return Ok(resp);
         }
     }
 }

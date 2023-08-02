@@ -18,10 +18,7 @@
     {
         EasyIdentity identity;
 
-        public new IIdentity Identity
-        {
-            get { return this.identity; }
-        }
+        public new IIdentity Identity { get { return this.identity; } }
 
         public new IEnumerable<Claim> Claims { get; private set; }
 
@@ -41,9 +38,7 @@
         public static string GetToken(object input)
         {
             if (input == null)
-            {
                 throw new ArgumentNullException();
-            }
 
             var principal = input as EasyPrincipal;
 
@@ -68,9 +63,7 @@
         public static EasyPrincipal ForDemo(string username = null, List<string> roles = null)
         {
             if (username == null)
-            {
                 username = "99999999-004";
-            }
 
             return new EasyPrincipal()
             {
@@ -78,8 +71,7 @@
                 {
                     Name = username,
                 },
-                Claims = new List<Claim>()
-                {
+                Claims = new List<Claim>() {
                     new Claim(EasyClaimTypes.Dealer.RetailerName, "lightds"),
                     new Claim(EasyClaimTypes.Dealer.Void, "99999999"),
                     new Claim(EasyClaimTypes.Dealer.Vpkn, "99999999"),
@@ -95,14 +87,14 @@
 
         public static EasyPrincipal GetSystem()
         {
+
             return new EasyPrincipal()
             {
                 identity = new EasyIdentity()
                 {
                     Name = "sys",
                 },
-                Claims = new List<Claim>()
-                {
+                Claims = new List<Claim>() {
                     new Claim(EasyClaimTypes.Dealer.RetailerName, "lightds"),
                     new Claim(EasyClaimTypes.Dealer.Void, "99999999"),
                     new Claim(EasyClaimTypes.Dealer.Vpkn, "99999999"),
@@ -115,12 +107,8 @@
         public bool InAnyRole(string[] roles)
         {
             foreach (var r in roles)
-            {
                 if (this.IsInRole(r))
-                {
                     return true;
-                }
-            }
 
             return false;
         }
@@ -141,9 +129,7 @@
         {
             var user = principal as EasyPrincipal;
             if (user != null && user.Claims != null)
-            {
-                return $"{principal.Identity.Name} {string.Join(Defaults.DefaultListSeparator, user.Claims.Where(x => x.Type == ClaimTypes.Role).Select(x => x.Value))}";
-            }
+                return $"{principal.Identity.Name} {string.Join(Defaults.DefaultListSeparator, user.Claims.Where(x=>x.Type == ClaimTypes.Role).Select(x => x.Value))}";
 
             return Defaults.NULL;
         }
@@ -173,7 +159,7 @@
                 Claims = token.Claims,
             };
 
-            var ci = new ClaimsIdentity(p.Claims); // .Where(claimType => claimType.Type == ClaimTypes.Role));
+            var ci = new ClaimsIdentity(p.Claims); //.Where(claimType => claimType.Type == ClaimTypes.Role));
 
             p.AddIdentity(ci);
 
@@ -199,12 +185,10 @@
             res.Add(new Claim(ClaimTypes.Name, this.identity.Name));
 
             foreach (var c in this.Claims)
-            {
                 res.Add(c);
-            }
-
-            // foreach (var r in this.Roles)
+            //foreach (var r in this.Roles)
             //    res.Add(new Claim(ClaimTypes.Role, r));
+
             return res;
         }
 
@@ -284,7 +268,7 @@
 
     public class EasyIdentity : IIdentity
     {
-        // [JsonIgnore]
+        //[JsonIgnore]
         public string AuthenticationType { get; set; }
 
         public bool IsAuthenticated { get; set; }

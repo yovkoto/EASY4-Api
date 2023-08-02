@@ -2,8 +2,6 @@
 {
     public enum EMarket
     {
-        PUC,
-        PUA,
-        MMA
+        PUC, PUA, MMA
     }
 }

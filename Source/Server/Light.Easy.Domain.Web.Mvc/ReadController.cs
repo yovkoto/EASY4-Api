@@ -20,7 +20,7 @@
         /// Initializes a new instance of the <see cref="ReadController{TEntity}"/> class.
         /// Initalizes a new instance of <see cref="ReadController{TEntity}"/> class.
         /// </summary>
-        /// <param name="readService">The <see cref="IReadService{TEntity}"/> which is used for business logic layer.</param>
+        /// <param name="readService">The <see cref="IReadService{TEntity}"/> which is used for business logic layer.</param>        
         public ReadController(IReadService<TEntity> readService)
         {
             this.readService = readService;

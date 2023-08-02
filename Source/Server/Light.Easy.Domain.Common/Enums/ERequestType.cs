@@ -30,7 +30,7 @@
         loadCustomerBookableTariffs = 108,
         loadCustomerBookedTariffs = 109,
         loadCustomerSimReplacement = 110,
-        loadCustomerDocuments = 111, // old: loadCustomerEvn = 111,
+        loadCustomerDocuments = 111, //old: loadCustomerEvn = 111,
         loadCustomerTopstop = 112,
         loadCustomerAutotop = 113,
         loadCustomerSingleTopup = 114,
@@ -45,6 +45,8 @@
         syncOrder = 123,
 
         loadCustomerSingleDocument = 124, /*new*/
+
+
 
         saveDraft = 200,
         getDrafts = 201,
@@ -64,6 +66,7 @@
         getOrdersList = 214,
 
         startApp = 220,
+
 
         getShopContacts = 250,
         setShopContact = 251,

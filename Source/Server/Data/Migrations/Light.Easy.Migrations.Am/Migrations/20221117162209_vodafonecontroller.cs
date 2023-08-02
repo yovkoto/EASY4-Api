@@ -1,8 +1,8 @@
-﻿namespace Light.Easy.Migrations.Am.Migrations
-{
-    using System;
-    using Microsoft.EntityFrameworkCore.Migrations;
+﻿using System;
+using Microsoft.EntityFrameworkCore.Migrations;
 
+namespace Light.Easy.Migrations.Am.Migrations
+{
     public partial class vodafonecontroller : Migration
     {
         protected override void Up(MigrationBuilder migrationBuilder)

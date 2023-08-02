@@ -7,6 +7,6 @@
     {
         public new PreactiveCard Data { get; set; }
 
-        // public void SetData(IEnumerable<Tariff> data) { this.bookableTariffs = data; }
+        //public void SetData(IEnumerable<Tariff> data) { this.bookableTariffs = data; }
     }
 }

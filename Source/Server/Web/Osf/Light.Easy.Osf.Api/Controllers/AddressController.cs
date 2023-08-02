@@ -9,7 +9,7 @@
     public class AddressController : ApiController
     {
         private const string Address = nameof(Address);
-        private const string GetSearchUrl = nameof(Search); // Address + PathSeparator +
+        private const string GetSearchUrl = nameof(Search); //Address + PathSeparator +
         private const string GetFileUrl = nameof(File);
         private readonly IAddressService service;
 
@@ -18,28 +18,29 @@
             this.service = service;
         }
 
+
+
         [HttpGet(GetSearchUrl)] // /address/search?
         public async Task<IActionResult> Search([FromQuery] AddressRequestModel model)
         {
             var res = await this.service.GetAddress(model, (Address + PathSeparator + GetSearchUrl).ToLower());
             if (res.Error != null)
             {
-                return this.StatusCode(res.Error.Status, res.Error.Detail.Text);
+                return StatusCode(res.Error.Status, res.Error.Detail.Text);
             }
-
-            return this.Ok(res);
+            return Ok(res);
         }
 
-        [HttpGet(GetFileUrl)] // address/file?city=Gr
+
+        [HttpGet(GetFileUrl)] //address/file?city=Gr
         public async Task<IActionResult> File([FromQuery] AddressRequestModel model)
         {
             var res = await this.service.GetCity(model);
             if (res.Error != null)
             {
-                return this.StatusCode(res.Error.Status, res.Error.Detail.Text);
+                return StatusCode(res.Error.Status, res.Error.Detail.Text);
             }
-
-            return this.Ok(res);
+            return Ok(res);
         }
     }
 }

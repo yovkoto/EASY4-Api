@@ -9,6 +9,7 @@
 
     public class BaseService
     {
+
         protected IApiRequest PrepareRequest(IApiRequest request)
         {
             this.AppendSecurity(request);

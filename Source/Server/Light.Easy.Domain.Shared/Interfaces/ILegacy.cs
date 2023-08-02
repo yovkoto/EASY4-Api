@@ -11,7 +11,7 @@
 
     public interface ILegacyResponse
     {
-        // ILegacyData Data { get; set; }
+        //ILegacyData Data { get; set; }
         void Set(string value);
 
         string Get();

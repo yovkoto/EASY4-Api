@@ -1,9 +1,9 @@
-﻿namespace Light.Easy.Web.Otelo.Domain.Model
-{
-    using Light.Easy.Web.Otelo.Domain.Enums;
-    using Newtonsoft.Json;
-    using Newtonsoft.Json.Converters;
+﻿using Light.Easy.Web.Otelo.Domain.Enums;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Converters;
 
+namespace Light.Easy.Web.Otelo.Domain.Model
+{
     public class Incentive
     {
         /// <summary>

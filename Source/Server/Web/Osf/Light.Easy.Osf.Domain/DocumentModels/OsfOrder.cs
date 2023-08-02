@@ -23,7 +23,6 @@
             {
                 return this.discountField;
             }
-
             set
             {
                 this.discountField = value;
@@ -38,7 +37,6 @@
             {
                 return this.hardwareField;
             }
-
             set
             {
                 this.hardwareField = value;
@@ -53,7 +51,6 @@
             {
                 return this.feesField;
             }
-
             set
             {
                 this.feesField = value;
@@ -84,14 +81,10 @@
         public virtual void Remove(IList<string> ids)
         {
             if (this.feesField != null)
-            {
                 this.feesField = this.feesField.Where(x => !ids.Contains(x.TechType)).ToArray();
-            }
 
-            if (this.hardwareField != null)
-            {
+            if(this.hardwareField != null)
                 this.hardwareField = this.hardwareField.Where(x => !ids.Contains(x.TechType)).ToArray();
-            }
         }
 
         public IEnumerable<IOsfFee> GetFees()
@@ -122,18 +115,11 @@
             });
         }
 
-        public IOsfWithPrice FindHardware(string key)
-        {
+        public IOsfWithPrice FindHardware(string key) {
             if (this.hardwareField != null)
-            {
                 foreach (var i in this.hardwareField)
-                {
                     if (i.Key == key)
-                    {
                         return i;
-                    }
-                }
-            }
 
             return null;
         }
@@ -161,13 +147,11 @@
     public class OsfDiscount : IOsfDiscount
     {
         public string Name { get; set; }
-
         public string Key { get; set; }
 
         public string[] Feature { get; set; }
 
         public PriceInfoType PriceInfo { get; set; }
-
         public PriceArray Prices { get; set; }
 
         [XmlIgnore]

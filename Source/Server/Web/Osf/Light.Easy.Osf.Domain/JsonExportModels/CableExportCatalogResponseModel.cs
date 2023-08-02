@@ -72,7 +72,6 @@
         public PackageTypeId PackageTypeId { get; set; }
 
         [JsonProperty("package_subtype_id")]
-
         // [JsonConverter(typeof(PackageSubtypeIdConverter))]
         public string PackageSubtypeId { get; set; }
 
@@ -131,7 +130,6 @@
         public bool SimOnly { get; set; }
 
         [JsonProperty("channel")]
-
         // [JsonConverter(typeof(ChannelConverter))]
         public string Channel { get; set; }
 
@@ -210,79 +208,27 @@
         public string ReferenceDataBuild { get; set; }
     }
 
-    public enum Stack
-    {
-        Cable
-    }
+    public enum Stack { Cable };
 
-    public enum AttributeSet
-    {
-        CheckoutOption,
-        KdCableProducts
-    }
+    public enum AttributeSet { CheckoutOption, KdCableProducts };
 
-    public enum Channel
-    {
-        Retail
-    }
+    public enum Channel { Retail };
 
-    public enum LifecycleStatus
-    {
-        Live
-    }
+    public enum LifecycleStatus { Live };
 
-    public enum PackageSubtypeId
-    {
-        Configurablecheckoutoptions,
-        Fee,
-        Goody,
-        Hardware,
-        Hidden,
-        Option,
-        Tariff
-    }
+    public enum PackageSubtypeId { Configurablecheckoutoptions, Fee, Goody, Hardware, Hidden, Option, Tariff };
 
-    public enum PackageTypeId
-    {
-        CableIndependent,
-        CableInternetPhone,
-        CableTv
-    }
+    public enum PackageTypeId { CableIndependent, CableInternetPhone, CableTv };
 
-    public enum PriceSliding
-    {
-        The1,
-        The12,
-        The1212,
-        The2,
-        The210,
-        The24,
-        The28,
-        The3,
-        The36,
-        The39,
-        The6
-    }
+    public enum PriceSliding { The1, The12, The1212, The2, The210, The24, The28, The3, The36, The39, The6 };
 
-    public enum RelationOptions
-    {
-        RnrabwvfTovdlTotbyTovdsRnrwmRnrw1TotbnRnrabwToevsToevn
-    }
+    public enum RelationOptions { RnrabwvfTovdlTotbyTovdsRnrwmRnrw1TotbnRnrabwToevsToevn };
 
-    public enum RelationPreselectedOptions
-    {
-        Rnrn
-    }
+    public enum RelationPreselectedOptions { Rnrn };
 
-    public enum Status
-    {
-        Enabled
-    }
+    public enum Status { Enabled };
 
-    public enum VatEnum
-    {
-        TaxableGoods
-    }
+    public enum VatEnum { TaxableGoods };
 
     public partial struct VatUnion
     {
@@ -290,7 +236,6 @@
         public long? Integer;
 
         public static implicit operator VatUnion(VatEnum Enum) => new VatUnion { Enum = Enum };
-
         public static implicit operator VatUnion(long Integer) => new VatUnion { Integer = Integer };
     }
 
@@ -335,7 +280,6 @@
             {
                 return Stack.Cable;
             }
-
             throw new Exception("Cannot unmarshal type Stack");
         }
 
@@ -346,14 +290,12 @@
                 serializer.Serialize(writer, null);
                 return;
             }
-
             var value = (Stack)untypedValue;
             if (value == Stack.Cable)
             {
                 serializer.Serialize(writer, "Cable");
                 return;
             }
-
             throw new Exception("Cannot marshal type Stack");
         }
 
@@ -401,7 +343,6 @@
                     serializer.Serialize(writer, "KD_Cable_Products");
                     return;
             }
-
             throw new Exception("Cannot marshal type AttributeSet");
         }
 
@@ -435,14 +376,12 @@
                 serializer.Serialize(writer, null);
                 return;
             }
-
             var value = (Channel)untypedValue;
             if (value == Channel.Retail)
             {
                 serializer.Serialize(writer, "retail");
                 return;
             }
-
             throw new Exception("Cannot marshal type Channel");
         }
 
@@ -465,7 +404,6 @@
             {
                 return LifecycleStatus.Live;
             }
-
             throw new Exception("Cannot unmarshal type LifecycleStatus");
         }
 
@@ -476,14 +414,12 @@
                 serializer.Serialize(writer, null);
                 return;
             }
-
             var value = (LifecycleStatus)untypedValue;
             if (value == LifecycleStatus.Live)
             {
                 serializer.Serialize(writer, "live");
                 return;
             }
-
             throw new Exception("Cannot marshal type LifecycleStatus");
         }
 
@@ -523,7 +459,6 @@
                 serializer.Serialize(writer, null);
                 return;
             }
-
             var value = (PackageSubtypeId)untypedValue;
             switch (value)
             {
@@ -549,7 +484,6 @@
                     serializer.Serialize(writer, "hidden");
                     return;
             }
-
             throw new Exception("Cannot marshal type PackageSubtypeId");
         }
 
@@ -584,7 +518,6 @@
                 serializer.Serialize(writer, null);
                 return;
             }
-
             var value = (PackageTypeId)untypedValue;
             switch (value)
             {
@@ -598,7 +531,6 @@
                     serializer.Serialize(writer, "CABLE_TV");
                     return;
             }
-
             throw new Exception("Cannot marshal type PackageTypeId");
         }
 
@@ -642,7 +574,6 @@
                 serializer.Serialize(writer, null);
                 return;
             }
-
             var value = (PriceSliding)untypedValue;
             switch (value)
             {
@@ -680,7 +611,6 @@
                     serializer.Serialize(writer, "6:");
                     return;
             }
-
             throw new Exception("Cannot marshal type PriceSliding");
         }
 
@@ -703,7 +633,6 @@
             {
                 return RelationOptions.RnrabwvfTovdlTotbyTovdsRnrwmRnrw1TotbnRnrabwToevsToevn;
             }
-
             throw new Exception("Cannot unmarshal type RelationOptions");
         }
 
@@ -714,14 +643,12 @@
                 serializer.Serialize(writer, null);
                 return;
             }
-
             var value = (RelationOptions)untypedValue;
             if (value == RelationOptions.RnrabwvfTovdlTotbyTovdsRnrwmRnrw1TotbnRnrabwToevsToevn)
             {
                 serializer.Serialize(writer, "RNRABWVF,TOVDL,TOTBY,TOVDS,RNRWM,RNRW1,TOTBN,RNRABW,TOEVS,TOEVN");
                 return;
             }
-
             throw new Exception("Cannot marshal type RelationOptions");
         }
 
@@ -744,7 +671,6 @@
             {
                 return RelationPreselectedOptions.Rnrn;
             }
-
             throw new Exception("Cannot unmarshal type RelationPreselectedOptions");
         }
 
@@ -755,14 +681,12 @@
                 serializer.Serialize(writer, null);
                 return;
             }
-
             var value = (RelationPreselectedOptions)untypedValue;
             if (value == RelationPreselectedOptions.Rnrn)
             {
                 serializer.Serialize(writer, "RNRN");
                 return;
             }
-
             throw new Exception("Cannot marshal type RelationPreselectedOptions");
         }
 
@@ -785,7 +709,6 @@
             {
                 return Status.Enabled;
             }
-
             throw new Exception("Cannot unmarshal type Status");
         }
 
@@ -796,14 +719,12 @@
                 serializer.Serialize(writer, null);
                 return;
             }
-
             var value = (Status)untypedValue;
             if (value == Status.Enabled)
             {
                 serializer.Serialize(writer, "Enabled");
                 return;
             }
-
             throw new Exception("Cannot marshal type Status");
         }
 
@@ -828,10 +749,8 @@
                     {
                         return new VatUnion { Enum = VatEnum.TaxableGoods };
                     }
-
                     break;
             }
-
             throw new Exception("Cannot unmarshal type VatUnion");
         }
 
@@ -843,7 +762,6 @@
                 serializer.Serialize(writer, value.Integer.Value);
                 return;
             }
-
             if (value.Enum != null)
             {
                 if (value.Enum == VatEnum.TaxableGoods)
@@ -852,7 +770,6 @@
                     return;
                 }
             }
-
             throw new Exception("Cannot marshal type VatUnion");
         }
 
@@ -875,7 +792,6 @@
             {
                 return VatEnum.TaxableGoods;
             }
-
             throw new Exception("Cannot unmarshal type VatEnum");
         }
 
@@ -886,14 +802,12 @@
                 serializer.Serialize(writer, null);
                 return;
             }
-
             var value = (VatEnum)untypedValue;
             if (value == VatEnum.TaxableGoods)
             {
                 serializer.Serialize(writer, "Taxable Goods");
                 return;
             }
-
             throw new Exception("Cannot marshal type VatEnum");
         }
 

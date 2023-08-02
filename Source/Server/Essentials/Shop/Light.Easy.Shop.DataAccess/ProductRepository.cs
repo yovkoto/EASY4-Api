@@ -9,8 +9,7 @@
     {
         private readonly DbContext dbContext;
 
-        public ProductRepository(ShopDbContext dbContext)
-            : base() => this.dbContext = dbContext;
+        public ProductRepository(ShopDbContext dbContext) : base() => this.dbContext = dbContext;
 
         protected override DbContext GetDbContext() => this.dbContext;
     }

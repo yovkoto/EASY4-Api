@@ -17,12 +17,10 @@
         /// result is being pushed to bus
         /// </summary>
         Bus = 1,
-
         /// <summary>
         /// A callback url has to be deliverd so the service cann push the response to it
         /// </summary>
         Callback = 2,
-
         /// <summary>
         /// Direct delivery, should be the default
         /// </summary>
@@ -106,8 +104,7 @@
             Model = newModel
         };
 
-        protected void LoadPrincipal(HttpContext httpContext)
-        {
+        protected void LoadPrincipal(HttpContext httpContext) {
             this.Principal = EasyPrincipal.FromContext(httpContext);
         }
 
@@ -147,8 +144,7 @@
                     Method = System.Net.Http.HttpMethod.Post,
                     Url = this.Reaction.Url,
                     Data = JsonConvert.SerializeObject(data),
-                    Headers = new Dictionary<string, string>()
-                    {
+                    Headers = new Dictionary<string, string>() {
                       { "content-type", Constants.HttpContentType.ApplicationJson }
                     }
                 });

@@ -3,7 +3,6 @@
     public class EngagedParty
     {
         public Individual Individual { get; set; }
-
         public Оrganization Organization { get; set; }
     }
 }

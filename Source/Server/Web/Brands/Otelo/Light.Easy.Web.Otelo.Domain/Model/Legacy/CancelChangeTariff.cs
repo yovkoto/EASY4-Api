@@ -7,13 +7,9 @@
     public class CancelChangeTariff : IContainsError
     {
         public string Msisdn { get; set; }
-
         public string Void { get; set; }
-
         public EasyException Error { get; set; }
-
         public object Context { get; set; }
-
         public void AppendError(EasyException error)
         {
             if (this is IContainsError)

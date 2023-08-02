@@ -7,23 +7,19 @@
     public class Carrier
     {
         public string id { get; set; }
-
         public string name { get; set; }
     }
 
     public class CarriersDsl
     {
         public string id { get; set; }
-
         public string name { get; set; }
-
         public bool requiresBuildingDetails { get; set; }
     }
 
     public class ApiMnpC : BaseModelContext<string>, IContainsError
     {
         public List<Carrier> carriers { get; set; }
-
         public List<CarriersDsl> carriersDsl { get; set; }
     }
 }

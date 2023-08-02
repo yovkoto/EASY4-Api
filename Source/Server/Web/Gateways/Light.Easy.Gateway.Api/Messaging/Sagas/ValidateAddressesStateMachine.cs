@@ -22,11 +22,9 @@
     public sealed class ValidateAddressesStateSagaDefinition : SagaDefinition<ValidateAddressesState>
     {
         private const int ConcurrencyLimit = 20; // this can go up, depending upon the database capacity
-
         public ValidateAddressesStateSagaDefinition()
         {
         }
-
         protected override void ConfigureSaga(IReceiveEndpointConfigurator endpointConfigurator, ISagaConfigurator<ValidateAddressesState> sagaConfigurator)
         {
             endpointConfigurator.UseMessageRetry(r => r.Interval(5, 1000));
@@ -39,9 +37,7 @@
     public class ValidateAddressesState : SagaStateMachineInstance, ISagaVersion
     {
         public int Version { get; set; }
-
         public Guid CorrelationId { get; set; }
-
         public int CurrentState { get; set; }
 
         public Uri ResponseAddress { get; set; }
@@ -50,8 +46,8 @@
 
         public Guid? ExpireTokenId { get; set; }
 
-        public int AddressesCount { get; set; }
 
+        public int AddressesCount { get; set; }
         public SortedList<string, AddressResponse> AddressResponses { get; set; }
     }
 
@@ -59,25 +55,25 @@
     {
         public ValidateAddressesStateMachine()
         {
-            this.InstanceState(x => x.CurrentState, this.PendingResponses, this.ResponsesRecieved);
+            InstanceState(x => x.CurrentState, PendingResponses, ResponsesRecieved);
 
-            this.Event(() => this.ValidateAddressesRequest, x => x.CorrelateById(c => c.Message.CorrelationId).SelectId(c => NewId.NextGuid()));
+            Event(() => ValidateAddressesRequest, x => x.CorrelateById(c => c.Message.CorrelationId).SelectId(c => NewId.NextGuid()));
 
-            this.Event(() => this.ValidateAddressResponse, x =>
+            Event(() => ValidateAddressResponse, x =>
             {
                 x.OnMissingInstance(m => m.Fault());
                 x.CorrelateById(c => c.Message.CorrelationId);
             });
 
-            this.Schedule(() => this.ValidateTimeout, instance => instance.ExpireTokenId, s =>
+            Schedule(() => ValidateTimeout, instance => instance.ExpireTokenId, s =>
             {
                 s.Delay = TimeSpan.FromMinutes(15);
                 s.Received = r => r.CorrelateById(context => context.Message.CorrelationId);
             });
 
-            this.Initially(
-              this.When(this.ValidateAddressesRequest)
-              .Schedule(this.ValidateTimeout, context => context.Init<IExpiredValidate>(new { CorrelationId = context.CorrelationId }))
+            Initially(
+              When(ValidateAddressesRequest)
+              .Schedule(ValidateTimeout, context => context.Init<IExpiredValidate>(new { CorrelationId = context.CorrelationId }))
               .Then(x =>
               {
                   x.Instance.AddressResponses = new SortedList<string, AddressResponse>(x.Data.Addresses.Count);
@@ -135,43 +131,38 @@
                           }).GetAwaiter().GetResult();
                       }
                   }
-              }).TransitionTo(this.PendingResponses));
+              }).TransitionTo(PendingResponses));
 
-            this.During(
-                this.PendingResponses,
-                this.When(this.ValidateAddressResponse)
+            During(PendingResponses,
+                When(ValidateAddressResponse)
                 .Then(x =>
                 {
                     x.Instance.AddressResponses.Add(x.Data.Index.ToString(), x.Data.Address);
                 })
-                .If(x => x.Instance.AddressesCount == x.Instance.AddressResponses.Count, v => v.TransitionTo(this.ResponsesRecieved)));
+                .If(x => x.Instance.AddressesCount == x.Instance.AddressResponses.Count, v => v.TransitionTo(ResponsesRecieved)));
 
-            this.During(
-                this.ResponsesRecieved,
-                this.When(this.ResponsesRecieved.Enter).Then(async x =>
+            During(ResponsesRecieved,
+                When(ResponsesRecieved.Enter).Then(async x =>
                 {
                     var endpoint = await x.GetSendEndpoint(x.Instance.ResponseAddress);
-                    await endpoint.Send<ValidateAddressesResponse>(
-                        new
-                        {
-                            Addresses = x.Instance.AddressResponses.Values
-                        }, r => r.RequestId = x.Instance.RequestId);
+                    await endpoint.Send<ValidateAddressesResponse>(new
+                    {
+                        Addresses = x.Instance.AddressResponses.Values
+                    }, r => r.RequestId = x.Instance.RequestId);
                 })
                 .Finalize());
 
-            this.DuringAny(
-                this.When(this.ValidateTimeout.Received)
+            DuringAny(
+                When(ValidateTimeout.Received)
                 .Finalize());
 
-            this.SetCompletedWhenFinalized();
+            SetCompletedWhenFinalized();
         }
 
         public State PendingResponses { get; private set; }
-
         public State ResponsesRecieved { get; private set; }
 
         public Event<ValidateAddressesRequest> ValidateAddressesRequest { get; private set; }
-
         public Event<IValidateAddressResponse> ValidateAddressResponse { get; private set; }
 
         public Schedule<ValidateAddressesState, IExpiredValidate> ValidateTimeout { get; private set; }

@@ -25,8 +25,7 @@
         private readonly DbContext dbContext;
         private readonly IAccountRepository accountRepository;
 
-        public UserRepository(AmDbContext dbContext, IAccountRepository accountRepository, IHttpContextAccessor httpContext)
-            : base(httpContext)
+        public UserRepository(AmDbContext dbContext, IAccountRepository accountRepository, IHttpContextAccessor httpContext) : base(httpContext)
         {
             this.dbContext = dbContext;
             this.accountRepository = accountRepository;
@@ -39,7 +38,7 @@
         {
             this.dbContext.Add(new UserPasswordHistory
             {
-                // User = user,
+                //User = user,
                 UserId = user.Id,
                 Password = user.Password,
             });
@@ -89,10 +88,10 @@
             List<SqlParameter> par = new List<SqlParameter>()
             {
                 new SqlParameter("@user", SqlDbType.VarChar) { Value = principal.Identity.Name },
-                new SqlParameter("@needle", SqlDbType.VarChar) { Value = string.IsNullOrEmpty(model.Needle) ? (object)DBNull.Value : model.Needle },
+                new SqlParameter("@needle", SqlDbType.VarChar) { Value = string.IsNullOrEmpty(model.Needle) ? (object) DBNull.Value : model.Needle },
                 new SqlParameter("@status", SqlDbType.Int) { Value = model.StatusId },
                 new SqlParameter("@type", SqlDbType.Int) { Value = model.TypeId },
-                new SqlParameter("@sort", SqlDbType.VarChar) { Value = string.IsNullOrEmpty(sort) ? (object)DBNull.Value : sort},
+                new SqlParameter("@sort", SqlDbType.VarChar) { Value = string.IsNullOrEmpty(sort) ? (object) DBNull.Value : sort},
                 new SqlParameter("@start", SqlDbType.Int) { Value = model.Paging.Start },
                 new SqlParameter("@pageSize", SqlDbType.Int) { Value = model.Paging.PageSize },
                 new SqlParameter("@all", SqlDbType.Int) { Direction = ParameterDirection.Output }
@@ -125,18 +124,15 @@
             if (typeId != (int)EUserType.dealer)
             {
                 sql = dbContext.User
-                    .Join(
-                        dbContext.UserStatusType,
+                    .Join(dbContext.UserStatusType,
                         user => user.StatusId,
                         status => status.Id,
                         (user, status) => new { User = user })
-                    .Join(
-                        dbContext.UserPositionType,
+                    .Join(dbContext.UserPositionType,
                         res => res.User.PositionId,
                         pos => pos.Id,
                         (res, pos) => new { User = res.User })
-                    .GroupJoin(
-                        dbContext.Account,
+                    .GroupJoin(dbContext.Account,
                         res => res.User.Void,
                         acc => acc.Id,
                         (res, accs) => new { Id = res.User.Id, Void = res.User.Void, StatusId = res.User.StatusId, TypeId = res.User.TypeId, Username = res.User.Username, accs = accs })
@@ -160,18 +156,15 @@
 
                     // vf
                     var toRemove = sql
-                        .GroupJoin(
-                            f,
+                        .GroupJoin(f,
                             res => res.Void,
                             acc => acc.Id,
                             (res, accs) => new { t = res, accs = accs })
                         .SelectMany(
                             res => res.accs.DefaultIfEmpty(),
                             (res, acc) => new { t = res.t, f = acc })
-                        .GroupJoin(
-                            dbContext.UserAccountFilter
-                            .Join(
-                                dbContext.User,
+                        .GroupJoin(dbContext.UserAccountFilter
+                            .Join(dbContext.User,
                                 accF => accF.UserId,
                                 u => u.Id,
                                 (accF, u) => new { Username = u.Username, UserId = u.Id, FilterTypeId = accF.AccountFilterTypeId })
@@ -230,12 +223,12 @@
             {
                 var sort = model.Sort.First();
 
-                IOrderedQueryable<LinqUserFilterModelExtended> final = this.GetOrderedQuery(sql, sort, true);
+                IOrderedQueryable<LinqUserFilterModelExtended> final = GetOrderedQuery(sql, sort, true);
 
                 for (int i = 1; i < model.Sort.Count(); i++)
                 {
                     sort = model.Sort.ElementAt(i);
-                    final = this.GetOrderedQuery(final, sort);
+                    final = GetOrderedQuery(final, sort);
                 }
 
                 await final
@@ -280,7 +273,6 @@
                             ? orderedQuery.ThenByDescending(x => x.Void)
                             : orderedQuery.ThenBy(x => x.Void);
                     }
-
                 case "statuscode":
                     if (mainSort)
                     {
@@ -295,7 +287,6 @@
                             ? orderedQuery.ThenByDescending(x => x.StatusCode)
                             : orderedQuery.ThenBy(x => x.StatusCode);
                     }
-
                 case "statusid":
                     if (mainSort)
                     {
@@ -310,7 +301,6 @@
                             ? orderedQuery.ThenByDescending(x => x.StatusId)
                             : orderedQuery.ThenBy(x => x.StatusId);
                     }
-
                 case "typeid":
                     if (mainSort)
                     {
@@ -325,7 +315,6 @@
                             ? orderedQuery.ThenByDescending(x => x.TypeId)
                             : orderedQuery.ThenBy(x => x.TypeId);
                     }
-
                 default:
                     if (mainSort)
                     {

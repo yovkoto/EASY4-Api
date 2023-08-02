@@ -38,8 +38,7 @@
                         }
                     };
                     c.AddSecurityDefinition("Oidc", oidcScheme);
-                    c.AddSecurityRequirement(new OpenApiSecurityRequirement
-                    {
+                    c.AddSecurityRequirement(new OpenApiSecurityRequirement {
                 {
                     new OpenApiSecurityScheme
                     {
@@ -85,8 +84,7 @@
                         }
                     };
                     c.AddSecurityDefinition("OAuth2", schemeOauth);
-                    c.AddSecurityRequirement(new OpenApiSecurityRequirement
-                    {
+                    c.AddSecurityRequirement(new OpenApiSecurityRequirement {
                 {
                     new OpenApiSecurityScheme
                     {

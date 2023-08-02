@@ -130,23 +130,19 @@
         public static void ApplyDeliveryInfo(OrderBase order, ProcessDTO process)
         {
             if (process.Customer.Delivery.Tel.type == ETelType.mobile)
-            {
                 order.order.Cable.Private.Customer.Person.PhoneNumbers.MobilePhoneNumber =
                     new MobilePhoneNumber()
                     {
                         AreaCode = process.Customer.Delivery.Tel.prefix.CheckLeadingZero(),
                         Extension = process.Customer.Delivery.Tel.number
                     };
-            }
             else
-            {
                 order.order.Cable.Private.Customer.Person.PhoneNumbers.PrivatePhoneNumber =
                     new MobilePhoneNumber()
                     {
                         AreaCode = process.Customer.Delivery.Tel.prefix.CheckLeadingZero(),
                         Extension = process.Customer.Delivery.Tel.number
                     };
-            }
 
             order.order.Cable.Private.Customer.Delivery.DeliveryAddress = new OrderBase.DeliveryAddress()
             {
@@ -156,8 +152,7 @@
                     Salutation = process.Customer.Delivery.Person.Salutation == ESalutation.male ? Constants.SalutationDe.Mr : Constants.SalutationDe.Mrs,
                     FirstName = process.Customer.Delivery.Person.Firstname,
                     LastName = process.Customer.Delivery.Person.Surname
-                }
-                :
+                } :
                  new Name()
                  {
                      Salutation = process.Customer.Salutation == ESalutation.male ? Constants.SalutationDe.Mr : Constants.SalutationDe.Mrs,
@@ -169,8 +164,7 @@
             };
         }
 
-        public static void PrepareOrderSelectionPortfolio(
-            OrderBase order,
+        public static void PrepareOrderSelectionPortfolio(OrderBase order,
             ProcessDTO process,
             AvailabilityResponse availability,
             ApiPortfolio portfolio)
@@ -199,8 +193,7 @@
             ApplyElements(order, process, availability, portfolio);
         }
 
-        public static AvailabilityResponse SyncAvailability(
-            ProcessDTO process,
+        public static AvailabilityResponse SyncAvailability(ProcessDTO process, 
             ICableService cableService,
             ApiPortfolio portfolio)
         {
@@ -239,7 +232,7 @@
 
             var res = cableService.PutAvailability(oc);
 
-            // do try catch throw error etc
+            //do try catch throw error etc
             if (res != null && res.Raw != null)
             {
                 var availabilityPutResponse = JsonConvert.DeserializeObject<AvailabilityPutResponse>(res.Raw);
@@ -264,13 +257,11 @@
                     ApplyTypes(portfolioProduct, x.elements);
                 });
             }
-
             return answerAvailability;
         }
 
-        public static void ApplyElements(
-            OrderBase order,
-            ProcessDTO process,
+        public static void ApplyElements(OrderBase order,
+            ProcessDTO process, 
             AvailabilityResponse availability,
             ApiPortfolio portfolio)
         {
@@ -322,9 +313,7 @@
         static void Reset(List<PortfolioProduct> products)
         {
             foreach (var p in products)
-            {
                 ResetElements(p.elements);
-            }
         }
 
         static void ResetElements(List<Light.Easy.Cable.Domain.Model.OrderBase.Element> elements)
@@ -340,8 +329,7 @@
             }
         }
 
-        static void ApplySelection(
-            List<Light.Easy.Cable.Domain.Model.OrderBase.Element> target,
+        static void ApplySelection(List<Light.Easy.Cable.Domain.Model.OrderBase.Element> target,
             Tree model,
             List<string> path)
         {
@@ -350,9 +338,7 @@
                 var np = new List<string>();
 
                 if (path != null)
-                {
                     np = path.Clone();
-                }
 
                 np.Add(e.Metaname);
 
@@ -373,11 +359,11 @@
             }
         }
 
-        static void SelectElement(
-            List<Light.Easy.Cable.Domain.Model.OrderBase.Portfolio> options,
+        static void SelectElement(List<Light.Easy.Cable.Domain.Model.OrderBase.Portfolio> options,
             Domain.Model.Element productAvailability,
             List<string> path)
         {
+
             var el = productAvailability.elements;
             Light.Easy.Cable.Domain.Model.OrderBase.Element element = null;
 
@@ -398,7 +384,7 @@
                 }
             }
 
-            // the first is the selected product itself
+            //the first is the selected product itself
             var op = options.Where(x => x.Metaname == productAvailability.productId).First().Elements;
 
             for (int i = 0; i < path.Count; i++)
@@ -407,9 +393,7 @@
 
                 // wegen rufnummerneuvergab in TV - solve it somehow smarter
                 if (o == null)
-                {
                     continue;
-                }
 
                 if (element != null)
                 {
@@ -465,9 +449,7 @@
             elementsForBooking.Remove("rufnummernmitnahme-f");
 
             if (!elementsForBooking.Contains("rufnummernneuvergabe"))
-            {
                 elementsForBooking.Add("rufnummernneuvergabe");
-            }
         }
 
         static void ApplyPortation(
@@ -485,26 +467,20 @@
             if (proc.Orders[0].Mnp.PortingAmount == EPortingNumberAmount.single)
             {
                 if (!elementsForBooking.Contains("rufnummernmitnahme-1"))
-                {
                     elementsForBooking.Add("rufnummernmitnahme-1");
-                }
             }
             else if (proc.Orders[0].Mnp.PortingAmount == EPortingNumberAmount.multiple)
             {
                 if (!elementsForBooking.Contains("rufnummernmitnahme-x"))
-                {
                     elementsForBooking.Add("rufnummernmitnahme-x");
-                }
             }
             else
             {
                 if (!elementsForBooking.Contains("rufnummernmitnahme-f"))
-                {
                     elementsForBooking.Add("rufnummernmitnahme-f");
-                }
             }
 
-            if ((proc.Orders[0].Mnp.PortingAmount == EPortingNumberAmount.later || proc.Orders[0].Mnp.Provider == "DEU.VFDE" || proc.Orders[0].Mnp.Provider == "DEU.DTAG") && unityProduct)
+            if ((proc.Orders[0].Mnp.PortingAmount == EPortingNumberAmount.later || (proc.Orders[0].Mnp.Provider == "DEU.VFDE" || proc.Orders[0].Mnp.Provider == "DEU.DTAG")) && unityProduct)
             {
                 selection.NumberPorting = new NumberPorting()
                 {
@@ -638,15 +614,14 @@
                                 LastName = proc.Orders[0].Mnp.AccessOwner.Person.Surname
                             },
                             Address = Domain.Model.Address.FromBase(proc.Orders[0].Mnp.AccessOwner.Address)
-
-                            // new PostalAddress()
-                            // {
+                            //new PostalAddress()
+                            //{
                             //    zipcode = proc.Orders[0].Mnp.AccessOwner.Address.Zip,
                             //    city = proc.Orders[0].Mnp.AccessOwner.Address.City,
                             //    street = proc.Orders[0].Mnp.AccessOwner.Address.Street,
                             //    houseNumber = proc.Orders[0].Mnp.AccessOwner.Address.Nr,
                             //    houseNumberExtra = String.IsNullOrEmpty(proc.Orders[0].Mnp.AccessOwner.Address.Nre) ? null : proc.Orders[0].Mnp.AccessOwner.Address.Nre
-                            // }
+                            //}
                         }
                     };
                 }

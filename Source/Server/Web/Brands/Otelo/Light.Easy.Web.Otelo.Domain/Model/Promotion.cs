@@ -25,7 +25,7 @@ namespace Light.Easy.Web.Otelo.Domain.Model
         [JsonConverter(typeof(StringEnumConverter))]
         public EPromotionContext Context { get; set; }
 
-        // [JsonIgnore]
+        //[JsonIgnore]
         public EPromotionType PromotionType { get; set; }
 
         [JsonProperty("criteria_tariff_identifiers")]
@@ -36,7 +36,7 @@ namespace Light.Easy.Web.Otelo.Domain.Model
         {
             get
             {
-                return string.Join(";", this.CriteriaTariffIdentifiers ?? new List<string>());
+                return string.Join(";", (this.CriteriaTariffIdentifiers ?? new List<string>()));
             }
         }
 
@@ -46,23 +46,13 @@ namespace Light.Easy.Web.Otelo.Domain.Model
             get
             {
                 if (this.Context == EPromotionContext.changeTarif)
-                {
                     return EBusinessCase.tw;
-                }
                 else if (this.Context == EPromotionContext.renewContract)
-                {
                     return EBusinessCase.vvl;
-                }
-
                 if (this.Context == EPromotionContext.renewContractAndChangeTarif)
-                {
                     return EBusinessCase.vvltw;
-                }
-
                 if (this.Context == EPromotionContext.registerMember)
-                {
                     return EBusinessCase.bnt;
-                }
 
                 return EBusinessCase.undefined;
             }
@@ -99,19 +89,17 @@ namespace Light.Easy.Web.Otelo.Domain.Model
             if (this.Bookable != null)
             {
                 this.Bookable.ForEach(x => x.PromotionType = EPromotionType.bookable);
-                res.AddRange(this.Bookable);
+                res.AddRange(Bookable);
             }
-
             if (this.Inclusive != null)
             {
                 this.Inclusive.ForEach(x => x.PromotionType = EPromotionType.inclusive);
-                res.AddRange(this.Inclusive);
+                res.AddRange(Inclusive);
             }
-
             if (this.Implicito != null)
             {
                 this.Implicito.ForEach(x => x.PromotionType = EPromotionType.implicito);
-                res.AddRange(this.Implicito);
+                res.AddRange(Implicito);
             }
 
             return res;
@@ -119,10 +107,10 @@ namespace Light.Easy.Web.Otelo.Domain.Model
 
         public object GetData()
         {
-            if (this.RemovedBySegmentCheck != null)
+            if (RemovedBySegmentCheck != null)
             {
                 var resVoucherCode = new List<string>();
-                resVoucherCode = this.RemovedBySegmentCheck;
+                resVoucherCode = RemovedBySegmentCheck;
                 return resVoucherCode;
             }
 

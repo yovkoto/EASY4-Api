@@ -11,9 +11,9 @@
         [HttpPost]
         public IActionResult Post(OperationContext operation)
         {
-            var pr = EasyPrincipal.FromContext(this.Request.HttpContext);
+            var pr = EasyPrincipal.FromContext(Request.HttpContext);
 
-            return this.Ok("user is " + pr.Identity.Name);
+            return Ok("user is " + pr.Identity.Name);
         }
     }
 }

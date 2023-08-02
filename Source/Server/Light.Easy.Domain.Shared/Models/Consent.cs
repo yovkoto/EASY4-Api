@@ -43,7 +43,7 @@
         {
             get
             {
-                return double.Parse(string.IsNullOrEmpty(this.Version) ? "-999" : this.Version);
+                return double.Parse(string.IsNullOrEmpty(Version) ? "-999" : Version);
             }
         }
 
@@ -77,6 +77,7 @@
         [JsonProperty(PropertyName = "update_consents")]
         public List<ConsentChannelsUpdate> UpdateConsents { get; set; }
     }
+
 
     public class ConsentChannels
     {
@@ -127,7 +128,7 @@
         {
             get
             {
-                return DateTime.ParseExact(this.ChangeDate, Defaults.DefaultDateFormatIso, CultureInfo.InvariantCulture);
+                return DateTime.ParseExact(ChangeDate, Defaults.DefaultDateFormatIso, CultureInfo.InvariantCulture);
             }
         }
 

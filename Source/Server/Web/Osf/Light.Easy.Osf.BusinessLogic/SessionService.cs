@@ -47,7 +47,6 @@
                 _ => value
             };
         }
-
         public async Task RemoveSession(string id)
         {
             await this.cache.RemoveAsync(id);
@@ -68,26 +67,24 @@
                 sessionHeaders = this.settings.Session.Headers;
             }
 
-            var res = await NetHelper.RunClientAsync(
-                new NetRequest
-                {
-                    Method = HttpMethod.Post,
-                    Url = sessionUrl,
-                    Headers = sessionHeaders,
-                    ContentType = Constants.HttpContentType.ApplicationFormUrlEncoded,
-                    Data = this.settings.Session.Data,
-                }, this.client);
+            var res = await NetHelper.RunClientAsync(new NetRequest
+            {
+                Method = HttpMethod.Post,
+                Url = sessionUrl,
+                Headers = sessionHeaders,
+                ContentType = Constants.HttpContentType.ApplicationFormUrlEncoded,
+                Data = this.settings.Session.Data,
+            }, client);
 
-            this.Process<ResponseCacheModel>(res, this.httpContextAccessor);
+            Process<ResponseCacheModel>(res, this.httpContextAccessor);
             var responseObj = JsonConvert.DeserializeObject<ResponseCacheModel>(res.Raw);
 
             var timespan = TimeSpan.FromSeconds(responseObj.Expires);
-            var expInMinutes = timespan.Hours * 60 + timespan.Minutes - RangeInMinutesBeforeTokenExpiration;
+            var expInMinutes = (timespan.Hours * 60 + timespan.Minutes) - RangeInMinutesBeforeTokenExpiration;
             await this.cache.SetObjectAsync(id, responseObj, expInMinutes);
 
             return responseObj;
         }
-
         private ApiResponse Process<T>(NetResult result, IHttpContextAccessor httpContextAccessor)
         {
             var response = new ApiResponse();
@@ -110,6 +107,7 @@
                     string responseRequest = nameof(responseRequest);
                     response.Error = new ApiError()
                     {
+
                         Detail = new ApiErrorDetail
                         {
                             Text = result.Raw
@@ -126,13 +124,11 @@
                     throw;
                 }
             }
-
-            // reaise exceptions for apiError which must be written in logs and not be showen in client api response
+            //reaise exceptions for apiError which must be written in logs and not be showen in client api response
             if (!response.Ok)
             {
                 throw new EasyException(ErrorCodes.Container.Osf.OsfAuthorizeProblems);
             }
-
             return response;
         }
     }

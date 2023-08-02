@@ -1,7 +1,7 @@
-﻿namespace Light.Easy.Web.Otelo.Domain.Model.Customer
-{
-    using Newtonsoft.Json;
+﻿using Newtonsoft.Json;
 
+namespace Light.Easy.Web.Otelo.Domain.Model.Customer
+{
     public class RemoveOption
     {
         [JsonProperty("tariffoption_id")]

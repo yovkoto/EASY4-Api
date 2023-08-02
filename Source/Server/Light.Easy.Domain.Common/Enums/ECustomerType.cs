@@ -13,5 +13,5 @@
         undefined = 0,
         knownOwner = 1,
         unknownOWner = 2
-    }
+    };
 }

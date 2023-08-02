@@ -8,7 +8,7 @@
     {
         private readonly RequestDelegate _next;
 
-        public EnrichSerilogMiddleware(RequestDelegate next) => this._next = next;
+        public EnrichSerilogMiddleware(RequestDelegate next) => _next = next;
 
         public Task Invoke(HttpContext context)
         {
@@ -24,7 +24,7 @@
             }
             catch { }
 
-            return this._next(context);
+            return _next(context);
         }
     }
 }

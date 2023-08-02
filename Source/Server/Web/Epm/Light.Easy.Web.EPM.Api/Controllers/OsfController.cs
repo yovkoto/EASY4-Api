@@ -18,7 +18,7 @@
     {
         private readonly IOsfService osfService;
 
-        public OsfController(IOsfService osfService) // : base(brandService)
+        public OsfController(IOsfService osfService) //: base(brandService)
         {
             this.osfService = osfService;
         }
@@ -37,7 +37,7 @@
             var osfProp = MappingProfile.MapperInstance.Map<OsfPropertyMap>(model);
             osfProp = await this.osfService.Add(osfProp);
 
-            return this.StatusCode(StatusCodes.Status201Created, osfProp.Id);
+            return StatusCode(StatusCodes.Status201Created, osfProp.Id);
         }
 
         [HttpPut]
@@ -45,7 +45,7 @@
         {
             await this.osfService.Update(MappingProfile.MapperInstance.Map<OsfPropertyMap>(model));
 
-            return this.Ok();
+            return Ok();
         }
 
         [HttpDelete("{id}")]
@@ -53,7 +53,7 @@
         {
             await this.osfService.RemoveByKey(id);
 
-            return this.Ok();
+            return Ok();
         }
     }
 }

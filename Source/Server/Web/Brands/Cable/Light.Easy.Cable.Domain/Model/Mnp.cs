@@ -1,7 +1,7 @@
-﻿namespace Light.Easy.Cable.Domain.Model
-{
-    using static Light.Easy.Cable.Domain.Model.OrderBase;
+﻿using static Light.Easy.Cable.Domain.Model.OrderBase;
 
+namespace Light.Easy.Cable.Domain.Model
+{
     public class Mnp
     {
         public HandDataInLater handDataInLater { get; set; }
@@ -51,15 +51,15 @@
 
     public class PortingNumbers
     {
-        // public PrivatePhoneNumber phoneNumbers { get; set; }
+        //public PrivatePhoneNumber phoneNumbers { get; set; }
         public PhoneNumber phoneNumbers { get; set; }
     }
+
 
     public class EndOfTermMode
     {
         public string endDate { get; set; }
-
-        public string endTerm { get; set; } = "NoTerm"; // "NoTerm" oder "AlreadyCanceled" oder "HandInLater"
+        public string endTerm { get; set; } = "NoTerm"; //"NoTerm" oder "AlreadyCanceled" oder "HandInLater"
     }
 
     public class CarrierIdentification

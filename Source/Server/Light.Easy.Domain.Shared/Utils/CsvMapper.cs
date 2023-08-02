@@ -11,8 +11,7 @@
 
     public static class CsvMapper
     {
-        public static void MapCsv<T>(
-            this T target,
+        public static void MapCsv<T>(this T target, 
             int offset,
             int max,
             IList<string> data)
@@ -29,14 +28,10 @@
 
                 // will skip the id field in the first implementation
                 if (idx < offset)
-                {
                     continue;
-                }
 
                 if (current >= max)
-                {
                     return;
-                }
 
                 var attr = AttributeHelper.GetAttribute<CsvMapAttribute>(p);
 
@@ -48,8 +43,7 @@
                     {
                         string sValue = value == null ? null : value.ToString().Trim();
 
-                        p.SetValue(
-                            target,
+                        p.SetValue(target,
                             value == null ? null : Convert.ChangeType(sValue, p.PropertyType),
                             null);
                     }
@@ -62,8 +56,7 @@
 
     public class CsvHelper
     {
-        public static object GetValue(
-            IList<string> data,
+        public static object GetValue(IList<string> data,
             int index,
             PropertyInfo prop,
             CsvMapAttribute attrib)
@@ -91,9 +84,7 @@
                 DateTime d;
 
                 if (DateTime.TryParseExact(s, attrib.Format, CultureInfo.InvariantCulture, DateTimeStyles.None, out d))
-                {
                     return d;
-                }
             }
 
             return null;
@@ -103,7 +94,7 @@
         {
             List<List<string>> res = new List<List<string>>();
 
-            if (raw != null)
+            if(raw != null)
             {
                 var all = raw.Split(rowDelimiter);
 
@@ -126,9 +117,7 @@
             foreach (var s in row)
             {
                 if (!string.IsNullOrEmpty(s))
-                {
                     return true;
-                }
             }
 
             return false;

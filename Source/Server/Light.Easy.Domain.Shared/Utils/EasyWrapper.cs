@@ -28,7 +28,7 @@
         public T data { get; set; }
 
         public static async Task<TResult> RunAsync<TResult>(Func<TResult> runnable)
-            where TResult : new()
+            where TResult : new() 
         {
             var rapi = new TResult();
 
@@ -40,8 +40,7 @@
             return rapi;
         }
 
-        public static async Task<TResult> RunAsync<TResult, TModel>(
-            Func<TResult> runnable,
+        public static async Task<TResult> RunAsync<TResult, TModel>(Func<TResult> runnable,
             TModel model)
             where TResult : new()
             where TModel : class
@@ -86,22 +85,20 @@
             if (model != null)
             {
                 if (wrap.data == null)
-                {
                     wrap.data = new T();
-                }
-((IContainsError)wrap.data).Context = new OperationContext()
-{
-    Id = ((OperationContext)(object)model).Id
-};
+
+                ((IContainsError)wrap.data).Context = new OperationContext()
+                {
+                    Id = ((OperationContext)(object) model).Id
+                };
             }
 
             if (e != null)
             {
                 if (wrap.data == null)
-                {
                     wrap.data = new T();
-                }
-((IContainsError)wrap.data).AppendError(e);
+
+                ((IContainsError)wrap.data).AppendError(e);
             }
 
             return wrap.data;
@@ -137,13 +134,9 @@
                 ContainerContext.Current.Logger.Error((Exception)ex, ex.Message);
 
                 if (ex.InnerException != null && ex.InnerException.GetType() == typeof(EasyException))
-                {
                     e = (EasyException)ex.InnerException;
-                }
-                else
-                {
+                else 
                     e = new EasyException(ex);
-                }
             }
 
             if (e != null)
@@ -152,7 +145,6 @@
                 {
                     wrap.data = new T();
                 }
-
                 ((IContainsError)wrap.data).AppendError(e);
             }
 
@@ -163,8 +155,7 @@
         {
             var e = this.data as IContainsError;
 
-            return new ContentResult()
-            {
+            return new ContentResult(){
                 Content = JsonConvert.SerializeObject(this.data),
                 ContentType = Constants.HttpContentType.ApplicationJson,
                 StatusCode = (int)(e.Error == null ? HttpStatusCode.OK : HttpStatusCode.InternalServerError)
@@ -230,7 +221,7 @@
                 {
                     Content = output == null ? "" : (isLegacy ? output.ToString() : JsonConvert.SerializeObject(output)),
                     ContentType = Constants.HttpContentType.ApplicationJson,
-                    StatusCode = (int)(data == null || e.Error == null ? (int)customStatus : e.Error.GetHttpStatus())
+                    StatusCode = (int)(data == null || e.Error == null ? (int) customStatus : e.Error.GetHttpStatus())
                 };
             }
         }
@@ -262,7 +253,8 @@
             string compatibility = null)
             where S : new()
         {
-            // var rapi = new S();
+            //var rapi = new S();
+
             var rapi = await EasyWrapper<S>.RunInnerAsync(runnable, model);
 
             completer?.Invoke(rapi);

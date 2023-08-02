@@ -1,24 +1,25 @@
 ﻿namespace Light.Easy.Domain.Messaging.Filters
 {
-    // public class PublishAuthHeaderFilter<T> : IFilter<PublishContext<T>> where T : class
-    // {
+
+    //public class PublishAuthHeaderFilter<T> : IFilter<PublishContext<T>> where T : class
+    //{
     //    public PublishAuthHeaderFilter()
     //    {
     //    }
 
-    // public void Probe(ProbeContext context)
+    //    public void Probe(ProbeContext context)
     //    {
     //        context.CreateFilterScope("publishheader");
     //    }
 
-    // public async Task Send(PublishContext<T> context, IPipe<PublishContext<T>> next)
+    //    public async Task Send(PublishContext<T> context, IPipe<PublishContext<T>> next)
     //    {
     //        var token = context.Headers.Where(x => x.Key == Constants.Security.Token).FirstOrDefault();
 
-    // if (!string.IsNullOrEmpty(token.Key))
+    //        if (!string.IsNullOrEmpty(token.Key))
     //            context.Headers.Set(Constants.Security.Token, token.Value);
 
-    // await next.Send(context);
+    //        await next.Send(context);
     //    }
-    // }
+    //}
 }

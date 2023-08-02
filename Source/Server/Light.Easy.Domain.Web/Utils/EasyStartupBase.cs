@@ -29,7 +29,6 @@
     using Microsoft.AspNetCore.HttpOverrides;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.AspNetCore.Mvc.Authorization;
-    using Microsoft.AspNetCore.Server.Kestrel.Core;
     using Microsoft.Azure.ServiceBus.Primitives;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
@@ -44,6 +43,26 @@
     using Serilog;
     using StackExchange.Redis.Extensions.Core.Configuration;
     using StackExchange.Redis.Extensions.Newtonsoft;
+    using StackExchange.Redis.Extensions.Core.Configuration;
+    using MassTransit.Azure.Storage.MessageData;
+    using Newtonsoft.Json.Serialization;
+    using Light.Easy.Domain.Web.Mvc.Controllers;
+    using Light.Easy.Domain.Common.Extensions;
+    using Light.Easy.Domain.Web.Utils;
+    using Light.Easy.Connectivity.Domain.ContractManager;
+    using Light.Easy.Domain.Shared.Models.Auth;
+    using Light.Easy.Domain.Web.Filters;
+    using Newtonsoft.Json.Converters;
+    using MassTransit.Definition;
+    using Microsoft.AspNetCore.HttpOverrides;
+    using System.IdentityModel.Tokens.Jwt;
+    using Microsoft.AspNetCore.Mvc;
+    using Microsoft.AspNetCore.Authorization;
+    using Light.Easy.Domain.Web.Utils.NameFormatters;
+    using MongoDB.Bson;
+    using MongoDB.Bson.Serialization.Serializers;
+    using MongoDB.Bson.Serialization;
+    using Microsoft.AspNetCore.Server.Kestrel.Core;
 
     public class EasyStartupBase
     {
@@ -51,8 +70,7 @@
         protected IConfiguration configuration;
         private readonly IWebHostEnvironment env;
 
-        public EasyStartupBase(
-            IConfiguration configuration,
+        public EasyStartupBase(IConfiguration configuration,
             IWebHostEnvironment env)
         {
             this.configuration = configuration;
@@ -65,7 +83,7 @@
             services.AddSingleton(this.configuration);
 
             System.Net.ServicePointManager.ServerCertificateValidationCallback =
-                (sender, certificate, chain, sslPolicyErrors) => true;
+                ((sender, certificate, chain, sslPolicyErrors) => true);
 
             this.InitContainer(this.env);
 
@@ -96,8 +114,7 @@
            .AddJwtBearer("SSO", options =>
             {
                 string authority = this.configuration.GetValue<string>("Easy:Auth:OpenIdConnect:DiscoveryDocument");
-
-                // string clientId = this.configuration.GetValue<string>("Easy:Auth:OpenIdConnect:ClientId");
+                //string clientId = this.configuration.GetValue<string>("Easy:Auth:OpenIdConnect:ClientId");
                 string[] audiences = this.configuration.GetSection("Easy:Auth:OpenIdConnect:Audiences").Get<string[]>();
 
                 options.Authority = authority;
@@ -150,7 +167,7 @@
 
                        if (jwtHandler.CanReadToken(token) && !string.IsNullOrEmpty(jwtTokenRaw.Issuer))
                        {
-                           if (jwtTokenRaw.Issuer == this.configuration.GetValue<string>("Easy:Auth:OpenIdConnect:DiscoveryDocument"))
+                           if (jwtTokenRaw.Issuer == configuration.GetValue<string>("Easy:Auth:OpenIdConnect:DiscoveryDocument"))
                            {
                                return "SSO";
                            }
@@ -180,9 +197,8 @@
             // services.AddAuthorization(options => options.AddPolicy("AllowedIpsPolicy", policy => policy.Requirements.Add(new ClientIpRequirement()))); // TODO IP AUTH
             var globalControllers = Assembly.GetAssembly(typeof(ContainerController));
             services
-            .AddCors(options => options.AddPolicy(
-                name: this.MyAllowSpecificOrigins,
-                builder =>
+            .AddCors(options => options.AddPolicy(name: MyAllowSpecificOrigins,
+                              builder =>
                               {
                                   builder.AllowAnyMethod()
                                   .AllowAnyHeader()
@@ -198,14 +214,13 @@
             .AddControllersAsServices()
             .AddNewtonsoftJson(options =>
             {
-                // options.SerializerSettings = JsonHelper.Default;
+                //options.SerializerSettings = JsonHelper.Default;
                 options.SerializerSettings.ReferenceLoopHandling = ReferenceLoopHandling.Ignore;
                 options.SerializerSettings.NullValueHandling = NullValueHandling.Ignore;
-
                 // 2022-02-15 sm reduce size of json
                 options.SerializerSettings.DefaultValueHandling = DefaultValueHandling.Ignore;
                 options.SerializerSettings.Formatting = Formatting.Indented;
-                options.SerializerSettings.ContractResolver = new OurContractResolver(); // CamelCasePropertyNamesContractResolver();
+                options.SerializerSettings.ContractResolver = new OurContractResolver(); //CamelCasePropertyNamesContractResolver();
                 options.SerializerSettings.Converters.Add(new StringEnumConverter());
                 options.SerializerSettings.Converters.Add(new JsonConverters.JsonClaimConverter());
                 options.SerializerSettings.Converters.Add(new JsonConverters.JsonClaimsPrincipalConverter());
@@ -330,17 +345,18 @@
                     // rmq.UseConsumeFilter(typeof(ConsumerAuthHeaderFilter<>), context); // we dont need
                     rmq.UseHealthCheck(context);
 
-                    // if (consumers != null)
-                    // {
+                    //if (consumers != null)
+                    //{
                     //    consumers.ForEach(consumer => rmq.ReceiveEndpoint(consumer.FullName, endpoint =>
                     //    {
                     //        // endpoint.UseRawJsonSerializer(); // not working please remove this line
 
-                    // endpoint.RethrowFaultedMessages();
+                    //        endpoint.RethrowFaultedMessages();
 
-                    // endpoint.ConfigureConsumer(context, consumer);
+                    //        endpoint.ConfigureConsumer(context, consumer);
                     //    }));
-                    // }
+                    //}
+
                     rmq.UseDelayedMessageScheduler();
                     rmq.Lazy = true;
                     rmq.UseInMemoryOutbox();
@@ -385,17 +401,18 @@
                     // cfg.UseConsumeFilter(typeof(ConsumerAuthHeaderFilter<>), context);
                     asb.UseHealthCheck(context);
 
-                    // if (consumers != null)
-                    // {
+                    //if (consumers != null)
+                    //{
                     //    consumers.ForEach(consumer => asb.ReceiveEndpoint(consumer.FullName, endpoint =>
                     //    {
                     //        // endpoint.UseRawJsonSerializer(); // not working please remove this line
 
-                    // endpoint.RethrowFaultedMessages();
+                    //        endpoint.RethrowFaultedMessages();
 
-                    // endpoint.ConfigureConsumer(context, consumer);
+                    //        endpoint.ConfigureConsumer(context, consumer);
                     //    }));
-                    // }
+                    //}
+
                     asb.UseServiceBusMessageScheduler();
 
                     asb.UseInMemoryOutbox();
@@ -434,7 +451,7 @@
 
             app.UseRouting();
 
-            app.UseCors(this.MyAllowSpecificOrigins);
+            app.UseCors(MyAllowSpecificOrigins);
 
             app.UseAuthentication(); // 1 order is important
             app.UseAuthorization();  // 2 order is important
@@ -497,10 +514,9 @@
 
     public class OurContractResolver : CamelCasePropertyNamesContractResolver
     {
-        public OurContractResolver()
-            : base()
+        public OurContractResolver() : base()
         {
-            this.NamingStrategy = new OurNamingStrategy();
+            NamingStrategy = new OurNamingStrategy();
         }
     }
 
@@ -508,14 +524,15 @@
     {
         protected override string ResolvePropertyName(string propertyName)
         {
-            // if (propertyName.Equals("ID"))
+            //if (propertyName.Equals("ID"))
             //    return "id";
 
             // return the camelCase
             propertyName = base.ResolvePropertyName(propertyName);
 
-            // if (propertyName.EndsWith("ID"))
+            //if (propertyName.EndsWith("ID"))
             //    propertyName = propertyName.Substring(0, propertyName.Length - 1) + "d";
+
             return propertyName;
         }
     }

@@ -8,8 +8,7 @@
     {
         private readonly LogDbContext dbContext;
 
-        public MonitoringRepository(LogDbContext dbContext)
-            : base() => this.dbContext = dbContext;
+        public MonitoringRepository(LogDbContext dbContext) : base() => this.dbContext = dbContext;
 
         protected override LogDbContext GetDbContext() => this.dbContext;
     }

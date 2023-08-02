@@ -1,10 +1,12 @@
-﻿namespace Light.Easy.Domain.Data.DTO
+﻿using Light.Easy.Domain.Common.Enums;
+using Light.Easy.Domain.Shared.Models;
+
+namespace Light.Easy.Domain.Data.DTO
 {
-    using System;
-    using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.Base;
-    using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Models.DTO.Booking;
+    using Newtonsoft.Json;
+    using System;
 
     public class OrderConfigDTO : BaseEntity<Guid>
     {
@@ -19,7 +21,6 @@
         public Tel TequiredCallNumber { get; set; }
 
         public Guid OrderId { get; set; }
-
         public string Sim { get; set; }
 
         public int? TypeId { get; set; }
@@ -49,10 +50,10 @@
         /// </summary>
         public OrderDelivery AccessOwner { get; set; }
 
-        // [JsonIgnore]
-        // public EPortationType PortingType { get { return (EPortationType)(this.PortingTypeId ?? 0); } set { this.PortingTypeId = (int)value; } }
+        //[JsonIgnore]
+        //public EPortationType PortingType { get { return (EPortationType)(this.PortingTypeId ?? 0); } set { this.PortingTypeId = (int)value; } }
 
-        // [JsonIgnore]
-        // public EPortingNumberType PortingNumberType { get { return (EPortingNumberType)this.PortingTypeId; } set { this.PortingTypeId = (int)value; } }
+        //[JsonIgnore]
+        //public EPortingNumberType PortingNumberType { get { return (EPortingNumberType)this.PortingTypeId; } set { this.PortingTypeId = (int)value; } }
     }
 }

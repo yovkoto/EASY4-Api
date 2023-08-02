@@ -23,10 +23,9 @@
             var res = await this.service.GetVersion(model);
             if (res.Error != null)
             {
-                return this.StatusCode(res.Error.Status, res.Error.Detail.Text);
+                return StatusCode(res.Error.Status, res.Error.Detail.Text);
             }
-
-            return this.Ok(res.Data);
+            return Ok(res.Data);
         }
 
         [HttpGet("version/mobile")]
@@ -35,10 +34,9 @@
             var res = await this.service.GetVersionMobile(model);
             if (res.Error != null)
             {
-                return this.StatusCode(res.Error.Status, res.Error.Detail.Text);
+                return StatusCode(res.Error.Status, res.Error.Detail.Text);
             }
-
-            return this.Ok(res.Data);
+            return Ok(res.Data);
         }
 
         [HttpGet("version/cable")]
@@ -47,10 +45,9 @@
             var res = await this.service.GetVersionCable(model);
             if (res.Error != null)
             {
-                return this.StatusCode(res.Error.Status, res.Error.Detail.Text);
+                return StatusCode(res.Error.Status, res.Error.Detail.Text);
             }
-
-            return this.Ok(res.Data);
+            return Ok(res.Data);
         }
 
         [HttpGet("version/fixed")] // version/fixed
@@ -59,22 +56,20 @@
             var res = await this.service.GetVersionFixed(model);
             if (res.Error != null)
             {
-                return this.StatusCode(res.Error.Status, res.Error.Detail.Text);
+                return StatusCode(res.Error.Status, res.Error.Detail.Text);
             }
-
-            return this.Ok(res.Data);
+            return Ok(res.Data);
         }
 
         [HttpGet("[action]")] // catalog
         public async Task<IActionResult> Catalog([FromQuery] PcatExVersionRequestModel model)
         {
             var resp = await this.service.GetCatalog(model);
-
-            // if (res.Error != null)
-            // {
+            //if (res.Error != null)
+            //{
             //    return StatusCode(res.Error.Status, res.Error.Detail.Text);
-            // }
-            // return Ok(res.Data as PcatExCatalogResponseModel);
+            //}
+            //return Ok(res.Data as PcatExCatalogResponseModel);
             string fileName = "pcat.json";
 
             if (model.osfChannel == Domain.Constants.OsfChannels.Retail)
@@ -86,8 +81,9 @@
                 fileName = Domain.Constants.OsfChannels.Telesales;
             }
 
-            return this.File(resp.Data as Stream, "application/octet-stream", fileName);
+            return File(resp.Data as Stream, "application/octet-stream", fileName);
         }
+
 
         [HttpGet("[action]")]
         public async Task<IActionResult> Process([FromQuery] PcatExVersionRequestModel model)
@@ -95,10 +91,9 @@
             var res = await this.service.Process(model);
             if (res.Error != null)
             {
-                return this.StatusCode(res.Error.Status, res.Error.Detail.Text);
+                return StatusCode(res.Error.Status, res.Error.Detail.Text);
             }
-
-            return this.Ok(res.Raw);
+            return Ok(res.Raw);
         }
     }
 }

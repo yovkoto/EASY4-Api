@@ -3,7 +3,6 @@
     public class OptionActionEPM
     {
         public string TargetId { get; set; }
-
         public int ActionId { get; set; }
     }
 }

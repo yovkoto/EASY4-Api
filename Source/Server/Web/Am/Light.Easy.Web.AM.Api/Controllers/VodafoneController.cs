@@ -14,8 +14,7 @@
         private readonly ILogger<VodafoneController> logger;
         private readonly IVodafoneService mainService;
 
-        public VodafoneController(
-            ILogger<VodafoneController> logger,
+        public VodafoneController(ILogger<VodafoneController> logger,
             IVodafoneService mainService)
         {
             this.logger = logger;
@@ -25,12 +24,11 @@
         [HttpGet("{id}")]
         public async Task<IActionResult> Get(string id)
         {
-            return await EasyWrapper<ControllerDTO>.RunAuto<ControllerDTO, object>(
-                () =>
+            return await EasyWrapper<ControllerDTO>.RunAuto<ControllerDTO, object>(() =>
             {
                 return this.mainService.GetByKey(id).Result;
             },
-                null, null);
+            null, null);
         }
     }
 }

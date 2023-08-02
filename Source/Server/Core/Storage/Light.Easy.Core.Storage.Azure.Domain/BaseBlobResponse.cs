@@ -4,9 +4,7 @@
 
     public class BaseBlobResponse
     {
-        public BaseBlobResponse()
-        {
-        }
+        public BaseBlobResponse() { }
 
         public BaseBlobResponse(byte[] data, string contentType)
         {

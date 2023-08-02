@@ -25,13 +25,11 @@
                 data = new byte[maxSize];
                 crypto.GetNonZeroBytes(data);
             }
-
             StringBuilder result = new StringBuilder(maxSize);
             foreach (byte b in data)
             {
-                result.Append(chars[b % chars.Length]);
+                result.Append(chars[b % (chars.Length)]);
             }
-
             return result.ToString();
         }
     }

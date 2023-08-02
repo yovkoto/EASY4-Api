@@ -1,8 +1,8 @@
-﻿namespace Light.Easy.Migrations.Shop.Migrations
-{
-    using System;
-    using Microsoft.EntityFrameworkCore.Migrations;
+﻿using System;
+using Microsoft.EntityFrameworkCore.Migrations;
 
+namespace Light.Easy.Migrations.Shop.Migrations
+{
     public partial class ExtendOrder : Migration
     {
         protected override void Up(MigrationBuilder migrationBuilder)

@@ -30,10 +30,9 @@
         [HttpGet("get/{entity}/{id}")]
         public async Task<IActionResult> GetMongoInfo(string entity, string id)
         {
-            return await EasyWrapper<MongoLogEntity>.RunAutoAsync<MongoLogEntity, object>(
-                async () =>
+            return await EasyWrapper<MongoLogEntity>.RunAutoAsync<MongoLogEntity, object>(async () =>
             {
-                var mongoConnectionString = this.configuration.GetValue<string>("Easy:Global:Bus:Repository:Url");
+                var mongoConnectionString = configuration.GetValue<string>("Easy:Global:Bus:Repository:Url");
                 return await this.mongoService.GetEntity(mongoConnectionString, entity, id);
             }, null, null);
         }
@@ -41,21 +40,19 @@
         [HttpGet("gateway/{entity}/{id}")]
         public async Task<IActionResult> GetAllMongoData(string entity, string id)
         {
-            return await EasyWrapper<EasyList<MongoLogEntity>>.RunAutoAsync<EasyList<MongoLogEntity>, object>(
-                async () =>
-            {
-                string mongoConnectionString = this.configuration.GetValue<string>("Easy:Global:Bus:Repository:Url");
-                return await this.mongoService.GetEntities(mongoConnectionString, entity, id);
-            }, null, null);
+           return await EasyWrapper<EasyList<MongoLogEntity>>.RunAutoAsync<EasyList<MongoLogEntity>, object>(async () =>
+           {
+               string mongoConnectionString = configuration.GetValue<string>("Easy:Global:Bus:Repository:Url");
+               return await this.mongoService.GetEntities(mongoConnectionString, entity, id);
+           }, null, null);
         }
 
         [HttpGet("getaccountprops/{entity}/{voId}")]
         public async Task<IActionResult> GetAccountPropertiesMongoInfo(string entity, string voId)
         {
-            return await EasyWrapper<EasyList<JObject>>.RunAutoAsync<EasyList<JObject>, object>(
-                async () =>
+            return await EasyWrapper<EasyList<JObject>>.RunAutoAsync<EasyList<JObject>, object>(async () =>
             {
-                var mongoConnectionString = this.configuration.GetValue<string>("Easy:Global:Bus:Repository:Url");
+                var mongoConnectionString = configuration.GetValue<string>("Easy:Global:Bus:Repository:Url");
                 var res = await this.mongoService.GetAccountPropertiesLog<AccountPropertiesDTO>(mongoConnectionString, entity, voId);
                 return new EasyList<JObject>(res);
             }, null, null);

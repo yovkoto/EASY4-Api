@@ -24,9 +24,7 @@
     public class Startup : EasyStartupBase
     {
         private readonly IWebHostEnvironment env;
-
-        public Startup(IConfiguration configuration, IWebHostEnvironment env)
-            : base(configuration, env)
+        public Startup(IConfiguration configuration, IWebHostEnvironment env) : base(configuration, env)
         {
             this.env = env;
         }
@@ -77,7 +75,6 @@
             {
                 return true;
             }
-
             return sslErrors == SslPolicyErrors.None;
         }
 

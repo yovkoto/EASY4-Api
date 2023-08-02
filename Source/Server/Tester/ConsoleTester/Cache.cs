@@ -8,8 +8,7 @@
     {
         private readonly ICache cache;
 
-        public CacheTester(ICache cache, IMapper mapper)
-            : base("cache", mapper)
+        public CacheTester(ICache cache, IMapper mapper) : base("cache", mapper)
         {
             this.cache = cache;
         }

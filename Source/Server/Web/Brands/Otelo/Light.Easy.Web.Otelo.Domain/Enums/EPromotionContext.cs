@@ -2,79 +2,45 @@
 {
     public enum EPromotionContext
     {
-        registerMember,
-        incentiveContract,
-        renewContract,
-        changeTarif,
-        renewContractAndChangeTarif,
-        historic
+        registerMember, incentiveContract, renewContract, changeTarif, renewContractAndChangeTarif, historic
     }
 
     public enum EPromotionType
     {
-        bookable,
-        implicito,
-        inclusive
+        bookable, implicito, inclusive
     }
 
     public enum EIncentiveType
-    {
-        credit,
-        volume,
-        service,
-        other
+    { 
+        credit, volume, service, other
     }
-
     public enum EActivationTime
     {
-        now,
-        future
-    }
+        now, future
+    };
 
     public enum EIncentiveCreditType
     {
-        connection_fee,
-        basic_fee,
-        article_one_time_payment,
-        article_monthly_fee,
-        option_one_time_fee,
-        option_basic_fee,
-        starter_kit_price,
-        one_time_credit,
-        hw_one_time_credit
+        connection_fee, basic_fee, article_one_time_payment, article_monthly_fee, option_one_time_fee, option_basic_fee, starter_kit_price, one_time_credit, hw_one_time_credit
     }
 
     public enum EIncentiveCreditTargetEntityType
     {
-        tariff,
-        article,
-        tariff_option,
-        starter_kit
+        tariff, article, tariff_option, starter_kit
     }
 
     public enum EIncentiveTargetType
     {
-        connection_fee,
-        onetime_fee,
-        basic_fee,
-        data,
-        sms,
-        voice,
-        smsAndVoice,
-        techStandard
+        connection_fee, onetime_fee, basic_fee, data, sms, voice, smsAndVoice, techStandard
     }
 
     public enum EIncentiveCreditFeeType
     {
-        one_time_fee,
-        monthly_fee
+        one_time_fee, monthly_fee
     }
 
     public enum EIncentiveUnitType
     {
-        MB,
-        GB,
-        MINUTE,
-        QUANTITY
+        MB, GB, MINUTE, QUANTITY
     }
 }

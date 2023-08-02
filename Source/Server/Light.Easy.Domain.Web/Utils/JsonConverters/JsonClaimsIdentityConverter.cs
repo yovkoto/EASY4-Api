@@ -9,12 +9,12 @@ namespace Light.Easy.Domain.Web.JsonConverters
 
     public class JsonClaimsIdentityConverter : JsonConverter
     {
-        public override bool CanConvert(Type objectType)
+        public override bool CanConvert(Type objectType) 
         {
             return typeof(ClaimsIdentity) == objectType;
         }
 
-        public override object ReadJson(JsonReader reader, Type objectType, object existingValue, JsonSerializer serializer)
+        public override object ReadJson(JsonReader reader, Type objectType, object existingValue, JsonSerializer serializer) 
         {
             var jObject = JObject.Load(reader);
             var claims = jObject[nameof(ClaimsIdentity.Claims)].ToObject<IEnumerable<Claim>>(serializer);
@@ -24,10 +24,10 @@ namespace Light.Easy.Domain.Web.JsonConverters
             return new ClaimsIdentity(claims, authenticationType, nameClaimType, roleClaimType);
         }
 
-        public override void WriteJson(JsonWriter writer, object value, JsonSerializer serializer)
+        public override void WriteJson(JsonWriter writer, object value, JsonSerializer serializer) 
         {
             var claimsIdentity = (ClaimsIdentity)value;
-            var jObject = new JObject
+            var jObject = new JObject 
             {
                 { nameof(ClaimsIdentity.AuthenticationType), claimsIdentity.AuthenticationType },
                 { nameof(ClaimsIdentity.IsAuthenticated), claimsIdentity.IsAuthenticated },
@@ -39,7 +39,7 @@ namespace Light.Easy.Domain.Web.JsonConverters
                 { nameof(ClaimsIdentity.NameClaimType), claimsIdentity.NameClaimType },
                 { nameof(ClaimsIdentity.RoleClaimType), claimsIdentity.RoleClaimType }
             };
-
+            
             jObject.WriteTo(writer);
         }
     }

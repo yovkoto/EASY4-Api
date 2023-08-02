@@ -6,9 +6,7 @@
     public class ValidateAddressRequest : PersonOtelo
     {
         public int Index { get; set; }
-
         public Guid CorrelationId { get; set; }
-
         public Address Address { get; set; }
     }
 }

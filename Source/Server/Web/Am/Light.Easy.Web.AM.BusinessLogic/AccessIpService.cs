@@ -18,8 +18,7 @@
         private readonly IAccessIpRepository mainRepository;
         private readonly AmDbContext dbContext;
 
-        public AccessIpService(
-            IAccessIpRepository mainRepository,
+        public AccessIpService(IAccessIpRepository mainRepository,
             AmDbContext dbContext)
         {
             this.dbContext = dbContext;

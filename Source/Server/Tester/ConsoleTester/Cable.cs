@@ -17,8 +17,7 @@
         private readonly IBus bus;
         private readonly ICableService cableService;
 
-        public CableTester(IMapper mapper, IBus bus, ICableService cableService)
-            : base("cable", mapper)
+        public CableTester(IMapper mapper, IBus bus, ICableService cableService) : base("cable", mapper)
         {
             this.bus = bus;
             this.cableService = cableService;
@@ -38,8 +37,10 @@
             // ));
 
             // CableBrandService brand = new CableBrandService(new BrandApiService(bus, null), new StoreWebService(), );
+
             string s = System.IO.File.ReadAllText(System.IO.Path.Combine(this.path, "Data\\cable.contractSummary.json"));
             Light.Easy.Cable.Domain.Model.OrderBase sum = JsonConvert.DeserializeObject<Light.Easy.Cable.Domain.Model.OrderBase>(s);
+
 
             var op = new OperationContextTyped<Address>()
             {
@@ -53,7 +54,7 @@
                     Id = Guid.NewGuid(),
                     Orders = new List<OrderDTO>()
                     {
-                        // DemoOrder.OteloOrderBntMnp,
+                        //DemoOrder.OteloOrderBntMnp,
                         DemoOrder.CableOrderBnt,
                     },
                     Creator = "9999999-004",
@@ -62,7 +63,7 @@
                 }
             };
 
-            var portfolio = await this.cableService.GetPortfolioAsync(op);
+            var portfolio = await cableService.GetPortfolioAsync(op);
 
             op.Model = new Address()
             {
@@ -72,20 +73,17 @@
                 City = "Saarbrücken"
             };
 
-            var address = this.cableService.GetAddress(op);
+            var address = cableService.GetAddress(op);
 
             (op.Model as ProcessDTO).Orders[0] = new OrderDTO()
             {
                 Selections =
-                        new TreeK<Light.Easy.Domain.Shared.Models.Selections.Selection>(
-                            new Light.Easy.Domain.Shared.Models.Selections.Selection
-                            { Id = "root", Name = "root" },
-                            new TreeK<Light.Easy.Domain.Shared.Models.Selections.Selection>(
-                                    new Light.Easy.Domain.Shared.Models.Selections.Selection
-                                    { Id = "04G", Name = "Red Internet & Phone 100 Cableeee" },
-                                    new TreeK<Light.Easy.Domain.Shared.Models.Selections.Selection>(
-                                        new Light.Easy.Domain.Shared.Models.Selections.Selection
-                                        { Id = "H3B", Name = "HomeBox Fritz!Box 649000" },
+                        new TreeK<Light.Easy.Domain.Shared.Models.Selections.Selection>(new Light.Easy.Domain.Shared.Models.Selections.Selection
+                        { Id = "root", Name = "root" },
+                                new TreeK<Light.Easy.Domain.Shared.Models.Selections.Selection>(new Light.Easy.Domain.Shared.Models.Selections.Selection
+                                { Id = "04G", Name = "Red Internet & Phone 100 Cableeee" },
+                                    new TreeK<Light.Easy.Domain.Shared.Models.Selections.Selection>(new Light.Easy.Domain.Shared.Models.Selections.Selection
+                                    { Id = "H3B", Name = "HomeBox Fritz!Box 649000" },
                                         new TreeK<Light.Easy.Domain.Shared.Models.Selections.Selection>(new Light.Easy.Domain.Shared.Models.Selections.Selection
                                         { Id = "DV2:BON", Name = "HD Premium Cable" }),
                                         new TreeK<Light.Easy.Domain.Shared.Models.Selections.Selection>(new Light.Easy.Domain.Shared.Models.Selections.Selection
@@ -181,7 +179,7 @@
                 SupportData = sum.order
             };
             var opJson = JsonConvert.SerializeObject(op);
-            var cs = this.cableService.ContractSummary(op);
+            var cs = cableService.ContractSummary(op);
         }
     }
 }

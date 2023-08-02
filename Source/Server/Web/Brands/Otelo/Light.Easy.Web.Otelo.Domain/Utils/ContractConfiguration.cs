@@ -39,11 +39,11 @@
 
         public List<BookableTariff> TariffsSR { get; set; }
 
-        // public Dictionary<string, string> GetTariffs(ETariffProcess process)
-        // {
+        //public Dictionary<string, string> GetTariffs(ETariffProcess process)
+        //{
         //    List<BookableTariff> bookable = new List<BookableTariff>();
 
-        // switch (process)
+        //    switch (process)
         //    {
         //        case ETariffProcess.ECSR:
         //            bookable = this.TariffsSR;
@@ -59,34 +59,24 @@
         //            break;
         //    }
 
-        // //todo: add name if needed
+        //    //todo: add name if needed
         //    return bookable.ToDictionary(k => k.tariffIdentifier, v => v.tariffIdentifier);
-        // }
+        //}
+
         public List<BookableTariff> TariffsAll
         {
             get
             {
                 List<BookableTariff> res = new List<BookableTariff>();
 
-                if (this.TariffsVVL != null)
-                {
-                    res.AddRange(this.TariffsVVL);
-                }
-
-                if (this.TariffsVVLTW != null)
-                {
-                    res.AddRange(this.TariffsVVLTW);
-                }
-
-                if (this.TariffsTW != null)
-                {
-                    res.AddRange(this.TariffsTW);
-                }
-
-                if (this.TariffsSR != null)
-                {
-                    res.AddRange(this.TariffsSR);
-                }
+                if (TariffsVVL != null)
+                    res.AddRange(TariffsVVL);
+                if (TariffsVVLTW != null)
+                    res.AddRange(TariffsVVLTW);
+                if (TariffsTW != null)
+                    res.AddRange(TariffsTW);
+                if (TariffsSR != null)
+                    res.AddRange(TariffsSR);
 
                 return res;
             }

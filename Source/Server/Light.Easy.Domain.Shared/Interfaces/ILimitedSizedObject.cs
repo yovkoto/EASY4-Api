@@ -3,7 +3,6 @@
     public interface ILimitedSizedObject<T>
     {
         int GetSize();
-
         T MeasureAndTruncateObject(int maxSizeInBytes = 262144);
     }
 }

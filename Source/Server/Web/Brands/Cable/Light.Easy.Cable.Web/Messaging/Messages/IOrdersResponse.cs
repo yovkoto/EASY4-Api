@@ -5,7 +5,6 @@
     public interface IOrdersResponse : ICableBaseMessage
     {
         OrderResponse OrdersIds { get; set; }
-
         string Error { get; set; }
     }
 }

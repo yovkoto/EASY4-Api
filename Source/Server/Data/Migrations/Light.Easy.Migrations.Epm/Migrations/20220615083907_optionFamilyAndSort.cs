@@ -1,7 +1,7 @@
-﻿namespace Light.Easy.Migrations.Epm.Migrations
-{
-    using Microsoft.EntityFrameworkCore.Migrations;
+﻿using Microsoft.EntityFrameworkCore.Migrations;
 
+namespace Light.Easy.Migrations.Epm.Migrations
+{
     public partial class optionFamilyAndSort : Migration
     {
         protected override void Up(MigrationBuilder migrationBuilder)

@@ -28,7 +28,7 @@
     }
 
     public class OrderConfirmed
-    {
+    { 
         [JsonProperty("deferred_identification")]
         public OrderIdentification Identification { get; set; }
 

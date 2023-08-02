@@ -6,7 +6,7 @@
     using Light.Easy.Domain.Data.DTO;
     using Newtonsoft.Json;
 
-    public class MnpProviders
+    public class MnpProviders  
     {
         public class MnpProviderItem
         {
@@ -34,17 +34,14 @@
 
         public List<MnpProviderItem> Providers { get; set; }
 
-        public MnpProviderDTO ToDTO()
-        {
-            MnpProviderDTO d = new MnpProviderDTO()
-            {
+        public MnpProviderDTO ToDTO() {
+            MnpProviderDTO d = new MnpProviderDTO() {
                 Id = ContainerContext.Current.Configuration.AppKey,
                 Networks = new List<MnpNetwork>()
             };
 
             if (this.Providers != null)
-            {
-                foreach (var p in this.Providers)
+                foreach (var p in Providers)
                 {
                     foreach (var n in p.Networks)
                     {
@@ -52,8 +49,7 @@
 
                         if (network == null)
                         {
-                            network = new MnpNetwork()
-                            {
+                            network = new MnpNetwork() {
                                 Id = n,
                                 Name = n,
                                 Providers = new List<MnpProvider>()
@@ -72,7 +68,6 @@
                         }
                     }
                 }
-            }
 
             return d;
         }

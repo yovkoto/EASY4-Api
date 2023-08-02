@@ -5,7 +5,6 @@
     public class ShopProductDTO : BaseModel<int>
     {
         public int Amount { get; set; }
-
         public double Price { get; set; }
     }
 }

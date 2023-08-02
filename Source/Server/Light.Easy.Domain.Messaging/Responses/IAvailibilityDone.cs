@@ -21,7 +21,7 @@
     {
         public AvailabilityBrand()
         {
-            this.Products = new List<AvailabilityProduct>();
+            Products = new List<AvailabilityProduct>();
         }
 
         public List<AvailabilityProduct> Products { get; set; }

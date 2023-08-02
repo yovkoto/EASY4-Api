@@ -33,7 +33,8 @@
 
             builder.HasMany(x => x.ExcludesOptions);
 
-            // builder.HasMany(x => x.OptionOptionGroups);
+            //builder.HasMany(x => x.OptionOptionGroups);
+
             builder.Ignore(x => x.Excludes);
         }
     }

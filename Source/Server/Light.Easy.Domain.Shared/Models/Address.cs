@@ -16,7 +16,7 @@
         [Required]
         public string Nr { get; set; }
 
-        // [Required]
+        //[Required]
         public string Nre { get; set; }
 
         [Required]
@@ -25,25 +25,19 @@
         [Required]
         public string City { get; set; }
 
-        // [Required]
+        //[Required]
         public string District { get; set; }
 
-        // [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
-        public string HouseNumberExtra
-        {
-            get { return this.Nre; } set { this.Nre = value; }
-        }
+        //[JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+        public string HouseNumberExtra { get { return this.Nre; } set { this.Nre = value; } }
 
         // TODO: in address validate for cable / papi we cannot map the response recieved from the external cable service
         [JsonProperty("house_number")]
-        public string HouseNumber
-        {
-            get { return this.Nr; } set { this.Nr = value; }
-        }
+        public string HouseNumber { get { return this.Nr; } set { this.Nr = value; } }
 
         public string Zipcode { get; set; }
 
-        // [Required]
+        //[Required]
         public string Void { get; set; }
 
         public string AddressId { get; set; }
@@ -59,9 +53,7 @@
         }
 
         public bool Corrected { get; set; }
-
         public string ErrorText { get; set; }
-
         public List<Address> Childs { get; set; }
     }
 
@@ -72,14 +64,12 @@
 
     public enum EPersonTypeValidation
     {
-        DELIVERY,
-        BILLING
+        DELIVERY, BILLING
     }
 
     public enum EGenderOtelo
     {
-        MALE,
-        FEMALE
+        MALE, FEMALE
     }
 
     public class PersonOtelo : PersonOteloBase

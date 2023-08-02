@@ -16,8 +16,7 @@
         private readonly ILogger<PortfolioRequestConsumer> logger;
         private readonly IBrandContainerService brandService;
 
-        public PortfolioRequestConsumer(
-            IBus bus,
+        public PortfolioRequestConsumer(IBus bus,
             IStoreWebService storeWebService,
             IBrandContainerService brandService,
             ILogger<PortfolioRequestConsumer> logger)
@@ -35,7 +34,7 @@
             this.ListenerId = context.Message.ListenerId;
 
             this.logger.LogInformation("Consume Porfolio: " + ContainerContext.Current.Configuration.AppKey + " for (" + this.Principal.Identity.Name + ")" + context.Message.ListenerId);
-
+            
             await this.bus.Publish<IPortfolioRequestAccepted>(new
             {
                 RequestId = ContainerContext.Current.Configuration.AppKey,

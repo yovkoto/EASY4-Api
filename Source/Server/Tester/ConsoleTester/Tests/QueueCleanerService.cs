@@ -21,31 +21,31 @@
         {
             try
             {
-                this.queueClient = new QueueClient(conStr, queueName, ReceiveMode.PeekLock, RetryPolicy.NoRetry);
-                this.RegisterOnMessageHandlerAndReceiveMessages();
+                queueClient = new QueueClient(conStr, queueName, ReceiveMode.PeekLock, RetryPolicy.NoRetry);
+                RegisterOnMessageHandlerAndReceiveMessages();
                 Console.WriteLine("Press enter to stop read messages");
                 Console.ReadLine();
             }
             finally
             {
-                await this.queueClient.CloseAsync();
+                await queueClient.CloseAsync();
             }
         }
 
         void RegisterOnMessageHandlerAndReceiveMessages()
         {
-            var messageHandlerOptions = new MessageHandlerOptions(this.ExceptionReceivedHandler)
+            var messageHandlerOptions = new MessageHandlerOptions(ExceptionReceivedHandler)
             {
                 MaxConcurrentCalls = 10,
                 AutoComplete = false
             };
-            this.queueClient.RegisterMessageHandler(this.ProcessMessageAsync, messageHandlerOptions);
+            queueClient.RegisterMessageHandler(ProcessMessageAsync, messageHandlerOptions);
         }
 
         async Task ProcessMessageAsync(Message message, CancellationToken token)
         {
             Console.WriteLine($"Received message: SequenceNumber:{message.SystemProperties.SequenceNumber} Body:{Encoding.UTF8.GetString(message.Body)}");
-            await this.queueClient.CompleteAsync(message.SystemProperties.LockToken);
+            await queueClient.CompleteAsync(message.SystemProperties.LockToken);
         }
 
         Task ExceptionReceivedHandler(ExceptionReceivedEventArgs exceptionReceivedEventArgs)

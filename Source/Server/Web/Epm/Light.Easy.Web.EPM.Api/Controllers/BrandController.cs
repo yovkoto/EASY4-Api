@@ -31,7 +31,7 @@
         public BrandController(
             IBrandService brandService,
             IProductService productService,
-            ILogger<BrandController> logger) // : base(brandService)
+            ILogger<BrandController> logger) //: base(brandService)
         {
             this.logger = logger;
             this.brandService = brandService;
@@ -43,8 +43,7 @@
         {
             var brands = await this.brandService.Get();
 
-            return EasyWrapper<List<BrandDTO>>.RunInner<List<BrandDTO>>(
-                () =>
+            return EasyWrapper<List<BrandDTO>>.RunInner<List<BrandDTO>>(() =>
             {
                 return brands.Select(brand => brand.To<BrandDTO>()).ToList();
             }, null);
@@ -54,9 +53,8 @@
         [Route("{brand}")]
         public async Task<IActionResult> GetSingle(string brand)
         {
-            this.logger.LogInformation("epm get:" + brand);
-            return await EasyWrapper<BrandDTO>.RunAuto<BrandDTO, object>(
-                () =>
+            logger.LogInformation("epm get:" + brand);
+            return await EasyWrapper<BrandDTO>.RunAuto<BrandDTO, object>(() =>
             {
                 return this.brandService
                     .GetByKey(brand)
@@ -64,67 +62,61 @@
                     .GetResult()
                     .ToDTO();
             },
-                null, null);
-
-            // return this.Ok((await this.brandService.GetByKey(brand)).ToDTO());
+            null, null);
+            //return this.Ok((await this.brandService.GetByKey(brand)).ToDTO());
         }
+
 
         [HttpGet("{brand}/product/{productId}")]
         public async Task<IActionResult> Product(string brand, string productId)
         {
-            return await EasyWrapper<ProductDTO>.RunAutoAsync<ProductDTO, object>(
-                async () =>
+            return await EasyWrapper<ProductDTO>.RunAutoAsync<ProductDTO, object>(async () =>
             {
                 var p = await this.productService.GetByKey(productId);
 
                 if (p == null)
                 {
-                    throw new EasyException(
-                        System.Net.HttpStatusCode.NotFound,
+                    throw new EasyException(System.Net.HttpStatusCode.NotFound,
                         Constants.ErrorCodes.Database.NotFound,
                         $"product {productId} not found");
                 }
 
                 if (p.Brand.Key != brand)
                 {
-                    throw new EasyException(
-                        System.Net.HttpStatusCode.BadRequest,
+                    throw new EasyException(System.Net.HttpStatusCode.BadRequest,
                         Constants.ErrorCodes.Database.DataMissmatch,
                         $"wrong brand");
                 }
 
                 return MappingProfile.MapperInstance.Map<ProductDTO>(p);
             },
-                null, null);
+            null, null);
         }
 
         [HttpGet("{brand}/getProductById/{productId}")]
         public async Task<IActionResult> GetProductById(string brand, int productId)
         {
-            return await EasyWrapper<ProductDTO>.RunAutoAsync<ProductDTO, object>(
-                async () =>
+            return await EasyWrapper<ProductDTO>.RunAutoAsync<ProductDTO, object>(async () =>
             {
                 var p = await this.productService.GetById(productId);
 
                 if (p == null)
                 {
-                    throw new EasyException(
-                        System.Net.HttpStatusCode.NotFound,
+                    throw new EasyException(System.Net.HttpStatusCode.NotFound,
                         Constants.ErrorCodes.Database.NotFound,
                         $"product {productId} not found");
                 }
 
                 if (p.Brand.Key != brand)
                 {
-                    throw new EasyException(
-                        System.Net.HttpStatusCode.BadRequest,
+                    throw new EasyException(System.Net.HttpStatusCode.BadRequest,
                         Constants.ErrorCodes.Database.DataMissmatch,
                         $"wrong brand");
                 }
 
                 return MappingProfile.MapperInstance.Map<ProductDTO>(p);
             },
-                null, null);
+            null, null);
         }
 
         [HttpPost]
@@ -133,15 +125,16 @@
             var brand = MappingProfile.MapperInstance.Map<Brand>(model);
             brand = await this.brandService.Add(brand);
 
-            return this.StatusCode(StatusCodes.Status201Created, brand.Id);
+            return StatusCode(StatusCodes.Status201Created, brand.Id);
         }
+
 
         [HttpPut]
         public async Task<IActionResult> Update(BrandDTO model)
         {
             await this.brandService.Update(MappingProfile.MapperInstance.Map<Brand>(model));
 
-            return this.Ok();
+            return Ok();
         }
 
         [HttpDelete("id")]
@@ -149,7 +142,7 @@
         {
             await this.brandService.RemoveByKey(id);
 
-            return this.Ok();
+            return Ok();
         }
 
         [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
@@ -159,10 +152,10 @@
         {
             var p = await this.brandService.Export();
 
-            return this.Ok(Newtonsoft.Json.JsonConvert.SerializeObject(p));
-
+           return Ok(Newtonsoft.Json.JsonConvert.SerializeObject(p));
             // to do v.g. save to redis so later it can be used for startApp brand prep
-            return this.Ok(p);
+
+            return Ok(p);
         }
     }
 }

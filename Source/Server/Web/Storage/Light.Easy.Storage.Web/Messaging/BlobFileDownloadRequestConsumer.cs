@@ -5,7 +5,6 @@
     using Light.Easy.Core.Storage.Azure.BusinessLogic.Abstractions;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using MassTransit;
-
     public class BlobFileDownloadRequestConsumer : IConsumer<IBlobFileDownloadRequest>
     {
         private readonly IStorageService storageService;

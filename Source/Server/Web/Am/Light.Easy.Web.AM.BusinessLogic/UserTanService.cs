@@ -22,12 +22,10 @@
         private readonly IUserTanRepository mainRepository;
         private readonly IUserService userService;
         private readonly IBus bus;
-
         // in minutes
         public static readonly int TanLifetime = 15;
 
-        public UserTanService(
-            IUserTanRepository userRepository,
+        public UserTanService(IUserTanRepository userRepository,
             IUserService userService,
             IBus bus)
         {
@@ -46,9 +44,7 @@
         }
 
         public Task<IEnumerable<TanDTO>> AddRange(IEnumerable<TanDTO> entities) => throw new NotImplementedException();
-
         public void Clear() => throw new NotImplementedException();
-
         public async Task<TanDTO> CreateTan(TanDTO model)
         {
             User u;
@@ -80,10 +76,8 @@
             await this.mainRepository.Add(t);
 
             // todo: sm move to config
-            if (t.Tan != Defaults.TanSm)
-            {
+            if(t.Tan != Defaults.TanSm)
                 await this.bus.SendMessage(new Sms() { Mobile = u.Mobile, Body = String.Format("Ihre aktuelle mTAN lautet: {0}\nBitte beachten Sie, dass diese mTAN nach 15 Min. verfällt.\nBenutzer: {1}", t.Tan, model.Username) });
-            }
 
             return MappingProfile.MapperInstance.Map<UserTan, TanDTO>(t);
         }
@@ -92,13 +86,9 @@
             MappingProfile.MapperInstance.Map<IEnumerable<UserTan>, IEnumerable<TanDTO>>(await this.mainRepository.Get());
 
         public Task<TanDTO> GetByKey(params object[] keyValues) => throw new NotImplementedException();
-
         public Task Remove(TanDTO entity) => throw new NotImplementedException();
-
         public Task RemoveByKey(params object[] keyValues) => throw new NotImplementedException();
-
         public Task Update(TanDTO entity) => throw new NotImplementedException();
-
         public async Task<TanDTO> ValidateTan(TanDTO model)
         {
             var u = await this.userService.GetByUsername(model.Username);
@@ -113,13 +103,12 @@
             if (t == null || !t.Used.HasValue || t.Used == false)
             {
                 // we set penalties only for login tans
-                // if (model.TypeId == (int)EUserStatus.active)
-                // {
-                await this.userService.SetPenalties(u);
-                throw EasyException.WithSupport(ErrorCodes.Container.Am.TanWrong, u.GetPenalty());
-
-                // }
-                // else
+                //if (model.TypeId == (int)EUserStatus.active)
+                //{
+                    await this.userService.SetPenalties(u);
+                    throw EasyException.WithSupport(ErrorCodes.Container.Am.TanWrong, u.GetPenalty());
+                //}
+                //else
                 //    throw new EasyException(ErrorCodes.Container.Am.TanWrong);
             }
 

@@ -6,18 +6,18 @@
     using System.Linq;
     using System.Net.Http;
     using System.Threading.Tasks;
-    using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
     using Light.Easy.Osf.Domain.Common.Interfaces;
     using Light.Easy.Osf.Domain.Settings;
-    using Light.Easy.Web.Log.Domain;
-    using MassTransit;
     using Microsoft.AspNetCore.Http;
     using Newtonsoft.Json;
     using static Light.Easy.Domain.Common.Constants;
+    using MassTransit;
+    using Light.Easy.Web.Log.Domain;
+    using Light.Easy.Domain.Common.Context;
 
     internal class HttpHelperService : IHttpHelperService
     {
@@ -43,7 +43,8 @@
             object data,
             Easy.Domain.Common.Enums.ECashType tokeType,
             bool appendQueryParametersFromModel = true,
-            JsonSerializerSettings serializerSettings = null)
+            JsonSerializerSettings serializerSettings = null
+            )
         {
             var uid = $"{this.uid}:{tokeType}";
             var token = await this.service.FindSession(uid);
@@ -52,7 +53,7 @@
             settings.Headers[HttpHeaders.CorrelationId] = model.operationId.ToString();
             var req = new NetRequest
             {
-                Method = data == null ? HttpMethod.Get : HttpMethod.Post,
+                Method = (data == null ? HttpMethod.Get : HttpMethod.Post),
                 Url = settings.Url + sharedUrl,
                 Headers = settings.Headers,
                 Data = data,
@@ -69,9 +70,9 @@
                 req.Url += this.GenerateQueryParameters(model);
             }
 
-            var res = await NetHelper.RunClientAsync(req, this.client);
+            var res = await NetHelper.RunClientAsync(req, client);
 
-            var response = this.Process<T>(res, this.httpContextAccessor);
+            var response = Process<T>(res, this.httpContextAccessor);
 
             // for low in database WeblogRequst table
             var log = new LogWebRequest();
@@ -91,7 +92,6 @@
                 {
                     StreamReader reader = new StreamReader(response.Data as Stream);
                     log.Response = reader.ReadToEnd();
-
                     // refill it
                     response.Data = new MemoryStream(System.Text.Encoding.ASCII.GetBytes(log.Response ?? ""));
                 }
@@ -103,9 +103,7 @@
 
             // todo: 2021-12-05 sm   -> azure log file + reference in the log
             if (log.Response != null && log.Response.Length > 220000)
-            {
-                log.Response = log.Response.Substring(0, 220000); // "{\"length\": " + log.Response.Length + "}";
-            }
+                log.Response = log.Response.Substring(0, 220000); // "{\"length\": " + log.Response.Length + "}"; 
 
             log.ResponseHeaders = response.GetHeaders();
             log.RequestHeaders = res.Request.GetHeaders();
@@ -131,8 +129,7 @@
                 => @$"?{string
                         .Join('&', urlParameters
                             .Where(x => x.Key != default && x.Value != default)
-                            .Select(x => $"{x.Key}={x.Value}"))}
-";
+                            .Select(x => $"{x.Key}={x.Value}"))}";
         }
 
         private ApiResponse Process<T>(NetResult result, IHttpContextAccessor httpContextAccessor)
@@ -164,6 +161,7 @@
                     string responseRequest = nameof(responseRequest);
                     response.Error = new ApiError()
                     {
+
                         Detail = new ApiErrorDetail
                         {
                             Text = result.Raw
@@ -192,8 +190,7 @@
                     throw;
                 }
             }
-
-            // reaise exceptions for apiError which must be written in logs and not be showen in client api response
+            //reaise exceptions for apiError which must be written in logs and not be showen in client api response
             if (!response.Ok)
             {
                 if (result.StatusCode == System.Net.HttpStatusCode.Unauthorized)
@@ -201,7 +198,6 @@
                     throw new EasyException(ErrorCodes.Container.Osf.OsfAuthorizeProblems);
                 }
             }
-
             response.Headers = new Dictionary<string, string>();
             foreach (var h in result.ResponseClient.Headers)
             {
@@ -210,7 +206,6 @@
                     response.Headers.Add(h.Key + i, h.Value.ElementAt(i));
                 }
             }
-
             return response;
         }
     }

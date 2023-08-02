@@ -16,8 +16,7 @@
         private readonly IVodafoneRepository mainRepository;
         private readonly AmDbContext dbContext;
 
-        public VodafoneService(
-            IVodafoneRepository mainRepository,
+        public VodafoneService(IVodafoneRepository mainRepository,
             AmDbContext dbContext)
         {
             this.dbContext = dbContext;

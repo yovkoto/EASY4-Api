@@ -18,27 +18,22 @@
     public class DealerCache : IDealerCache
     {
         private readonly ICache _cache;
-
-        public string Key
-        {
-            get { return $"cache:dealers:".GlobalClean(); }
-        }
-
+        public string Key { get { return $"cache:dealers:".GlobalClean(); } }
         public DealerCache(ICache cache)
         {
-            this._cache = cache;
+            _cache = cache;
         }
 
         public async Task<List<Dealer>> CacheDealers()
         {
-            if (this._cache.GetObject<List<Dealer>>(this.Key) != null)
+            if (_cache.GetObject<List<Dealer>>(Key) != null)
             {
-                List<Dealer> cachedValue = this._cache.GetObject<List<Dealer>>(this.Key);
+                List<Dealer> cachedValue = _cache.GetObject<List<Dealer>>(Key);
                 return cachedValue;
             }
 
-            List<Dealer> fetchedDealers = this.FetchDealersFromDataSource();
-            await this._cache.SetObjectAsync(this.Key, fetchedDealers);
+            List<Dealer> fetchedDealers = FetchDealersFromDataSource();
+            await _cache.SetObjectAsync(Key, fetchedDealers);
             return fetchedDealers;
         }
 
@@ -59,9 +54,7 @@
             });
 
             if (res.StatusCode != HttpStatusCode.OK)
-            {
                 return new List<Dealer>();
-            }
 
             List<Dealer>? fetchedDealers = JsonConvert.DeserializeObject<List<Dealer>>(res.Raw);
             return fetchedDealers!;
@@ -69,20 +62,17 @@
 
         public Dealer GetDealer(string id)
         {
-            var dealers = this.CacheDealers();
+            var dealers = CacheDealers();
             Dealer dealer = dealers.Result.Where(d => d.Id == id).FirstOrDefault();
             return dealer;
         }
 
         public async void ResetDealersCache()
         {
-            if (this._cache.GetObject<List<Dealer>>(this.Key) != null)
-            {
-                await this._cache.RemoveAsync(this.Key);
-            }
-
-            List<Dealer> fetchedDealers = this.FetchDealersFromDataSource();
-            await this._cache.SetObjectAsync(this.Key, fetchedDealers);
+            if (_cache.GetObject<List<Dealer>>(Key) != null)
+                await _cache.RemoveAsync(Key);
+            List<Dealer> fetchedDealers = FetchDealersFromDataSource();
+            await _cache.SetObjectAsync(Key, fetchedDealers);
         }
     }
 }

@@ -11,8 +11,7 @@
         const string FilePath = "./Data/Storage/test.txt";
         private readonly IBus bus;
 
-        public StorageTester(IBus bus, IMapper mapper)
-            : base("storage", mapper)
+        public StorageTester(IBus bus, IMapper mapper) : base("storage", mapper)
         {
             this.bus = bus;
         }
@@ -35,7 +34,7 @@
 
             var savedId = response.Message.Id;
 
-            bool success = await this.TestDownload(savedId, BlobContainers.Contracts);
+            bool success = await TestDownload(savedId, BlobContainers.Contracts);
 
             if (success)
             {

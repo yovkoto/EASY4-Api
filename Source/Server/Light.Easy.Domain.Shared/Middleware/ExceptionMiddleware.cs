@@ -16,18 +16,15 @@
     public class ExceptionMiddleware
     {
         private readonly RequestDelegate next;
-
-        // private readonly AppConfig config;
+        //private readonly AppConfig config;
         private readonly ILogger logger;
 
-        public ExceptionMiddleware(
-            RequestDelegate next,
+        public ExceptionMiddleware(RequestDelegate next,
             ILogger<ExceptionMiddleware> logger)
         {
             this.logger = logger;
             this.next = next;
-
-            // this.config = config;
+            //this.config = config;
         }
 
         public async Task InvokeAsync(HttpContext httpContext)
@@ -45,8 +42,7 @@
             }
         }
 
-        private async Task HandleExceptionAsync(
-            HttpContext context,
+        private async Task HandleExceptionAsync(HttpContext context,
             Exception exception)
         {
             // this.logger.LogError(exception, "middleware"); // not needed additonal error message logging withouth any information?
@@ -92,7 +88,7 @@
             context.Response.StatusCode = statusCode;
             context.Response.ContentType = "application/json";
             await context.Response.WriteAsync(JsonSerializer.Serialize(
-                error, // new { errorCode, message, debug },
+                error, //new { errorCode, message, debug },
                 new JsonSerializerOptions { IgnoreNullValues = true }));
         }
 
@@ -107,8 +103,7 @@
                     Container = ContainerContext.Current.Configuration.AppKey,
                     Code = error.Detail.Code,
                     Text = ex.ToDetailedString(),
-
-                    // Url = HttpContext
+                    //Url = HttpContext
                 };
 
                 ContainerContext.Current.LogJournal(item);

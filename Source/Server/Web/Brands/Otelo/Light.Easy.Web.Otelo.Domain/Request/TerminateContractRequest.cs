@@ -6,8 +6,7 @@
 
     public class TerminateContractRequest : OteloBaseRequest
     {
-        public TerminateContractRequest(OperationContext context, HttpMethod method, string url = null)
-            : base(context)
+        public TerminateContractRequest(OperationContext context, HttpMethod method, string url = null) : base(context)
         {
             this.Method = method;
             this.IsLegacy = true;

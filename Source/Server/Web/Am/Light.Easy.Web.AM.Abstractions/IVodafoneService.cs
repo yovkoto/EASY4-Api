@@ -5,5 +5,6 @@
 
     public interface IVodafoneService : IReadWriteService<ControllerDTO>
     {
+
     }
 }

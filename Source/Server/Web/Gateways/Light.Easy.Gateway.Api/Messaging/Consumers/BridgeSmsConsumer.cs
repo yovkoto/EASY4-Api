@@ -17,9 +17,7 @@
         private readonly ILogger<BridgeSmsConsumer> logger;
         private readonly IBridgeService bridgeService;
         private readonly IBus bus;
-
-        public BridgeSmsConsumer(
-            ILogger<BridgeSmsConsumer> logger,
+        public BridgeSmsConsumer(ILogger<BridgeSmsConsumer> logger,
             IBridgeService bridgeService,
             IBus bus)
         {
@@ -32,7 +30,7 @@
         {
             OperationContextTyped<Bridges> oc = new OperationContextTyped<Bridges>()
             {
-                // Principal = EasyPrincipal.FromToken(context.Message.Context.Data.Authorization),
+                //Principal = EasyPrincipal.FromToken(context.Message.Context.Data.Authorization),
                 Model = new Bridges()
                 {
                     Messages = new System.Collections.Generic.List<object>() { await this.Prepare(context.Message.Model.First()) }

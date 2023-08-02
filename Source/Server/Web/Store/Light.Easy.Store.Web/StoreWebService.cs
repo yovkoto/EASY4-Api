@@ -18,8 +18,7 @@
             var res = NetHelper.Run(new NetRequest()
             {
                 Url = NetPath.Combine(container.Url, "brand/" + brand),
-                Headers = new Dictionary<string, string>()
-                {
+                Headers = new Dictionary<string, string>() {
                     { Constants.Security.Authorization, "Bearer " + EasyPrincipal.GetToken(EasyPrincipal.GetSystem()) }
                 }
             });

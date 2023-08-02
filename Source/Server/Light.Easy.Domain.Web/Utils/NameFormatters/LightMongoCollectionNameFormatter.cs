@@ -23,16 +23,17 @@
 
         public string Saga<TSaga>() where TSaga : ISaga
         {
+
             const string saga = "Saga";
 
-            var sagaName = this.FormatName(typeof(TSaga));
+            var sagaName = FormatName(typeof(TSaga));
 
             if (sagaName.EndsWith(saga, StringComparison.InvariantCultureIgnoreCase))
             {
                 sagaName = sagaName.Substring(0, sagaName.Length - saga.Length);
             }
 
-            return this.SanitizeName(sagaName);
+            return SanitizeName(sagaName);
         }
     }
 }

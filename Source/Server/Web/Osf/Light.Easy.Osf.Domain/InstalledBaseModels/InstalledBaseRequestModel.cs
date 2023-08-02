@@ -20,7 +20,6 @@
                     $" At least one of the fields are mandatory -" +
                     $" {nameof(this.osfCustomerId)}"));
             }
-
             return result;
         }
 

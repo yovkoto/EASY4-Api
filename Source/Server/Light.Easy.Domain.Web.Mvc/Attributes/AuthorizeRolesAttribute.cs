@@ -4,16 +4,15 @@
 
     public class AuthorizeRolesAttribute : AuthorizeAttribute
     {
-        public AuthorizeRolesAttribute(params string[] roles)
-            : base()
+        public AuthorizeRolesAttribute(params string[] roles) : base()
         {
-            this.Roles = string.Join(",", roles);
+            Roles = string.Join(",", roles);
         }
 
-        // public AuthorizeRolesAttribute(string policy, params string[] roles) : base()
-        // {
+        //public AuthorizeRolesAttribute(string policy, params string[] roles) : base()
+        //{
         //    Policy = policy;
         //    Roles = string.Join(",", roles);
-        // }
+        //}
     }
 }

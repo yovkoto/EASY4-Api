@@ -29,8 +29,7 @@
 
         DocumentDTO ContractSummary(OperationContext context);
 
-        Task PublishJournalAsync(
-            Guid contextId,
+        Task PublishJournalAsync(Guid contextId,
             EasyPrincipal principal,
             ERequestState status,
             EJournalType type,

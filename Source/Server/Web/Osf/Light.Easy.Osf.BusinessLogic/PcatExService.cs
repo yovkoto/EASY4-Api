@@ -31,12 +31,11 @@
             this.httpHelperService = httpHelperService;
             this.logger = logger;
         }
-
         public async Task<ApiResponse> GetVersion(PcatExVersionRequestModel model, string sharedUrl = "/version")
         {
             if (model.External)
             {
-                return await this.httpHelperService.MakeRequest<PcatExResponseModel>(model, this.settings.PcatExport, sharedUrl);
+                return await this.httpHelperService.MakeRequest<PcatExResponseModel>(model, settings.PcatExport, sharedUrl);
             }
             else
             {
@@ -53,19 +52,19 @@
         }
 
         public async Task<ApiResponse> GetVersionMobile(PcatExVersionRequestModel model, string sharedUrl = "/version/mobile")
-         => await this.httpHelperService.MakeRequest<PcatExResponseModel>(model, this.settings.PcatExport, sharedUrl);
+         => await this.httpHelperService.MakeRequest<PcatExResponseModel>(model, settings.PcatExport, sharedUrl);
 
         public async Task<ApiResponse> GetVersionCable(PcatExVersionRequestModel model, string sharedUrl = "/version/cable")
-        => await this.httpHelperService.MakeRequest<PcatExResponseModel>(model, this.settings.PcatExport, sharedUrl);
+        => await this.httpHelperService.MakeRequest<PcatExResponseModel>(model, settings.PcatExport, sharedUrl);
 
         public async Task<ApiResponse> GetVersionFixed(PcatExVersionRequestModel model, string sharedUrl = "/version/fixed")
-        => await this.httpHelperService.MakeRequest<PcatExResponseModel>(model, this.settings.PcatExport, sharedUrl);
+        => await this.httpHelperService.MakeRequest<PcatExResponseModel>(model, settings.PcatExport, sharedUrl);
 
         public async Task<ApiResponse> GetCatalog(PcatExVersionRequestModel model, string sharedUrl = "/catalog")
         {
             if (model.External)
             {
-                var resp = await this.httpHelperService.MakeRequest<Stream>(model, this.settings.PcatExport, sharedUrl);
+                var resp = await this.httpHelperService.MakeRequest<Stream>(model, settings.PcatExport, sharedUrl);
                 return resp;
             }
             else
@@ -113,7 +112,7 @@
                         isNewVersion = true;
                     }
                     else
-                    { // to do change with linq join
+                    { //to do change with linq join
                         PcatExResponseModel localVersions = JsonConvert.DeserializeObject<PcatExResponseModel>(File.ReadAllText(versionFilePath, Encoding.Default));
                         foreach (var remoteVer in remoteVersions.ExportCatalogResponse.versions)
                         {
@@ -133,7 +132,6 @@
                             }
                         }
                     }
-
                     var resp = new ApiResponse();
                     if (isNewVersion)
                     {
@@ -175,7 +173,6 @@
                                     return resp;
                                 }
                             }
-
                             resp.Raw = $"New version saved {versionsStr}";
                         }
                         else
@@ -183,10 +180,8 @@
                             resp.Raw = $"No new version {versionsStr}";
                             this.logger.LogError("Cannot export PCAT");
                         }
-
                         return respCat; // api error
                     }
-
                     resp.Ok = true;
                     return resp;
                 }
@@ -195,7 +190,6 @@
             {
                 this.logger.LogError("cannot get pcat ver");
             }
-
             return respVer;// api error return
         }
     }

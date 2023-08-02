@@ -27,5 +27,5 @@
 
         public string ContractSummaryId { get; set; }
     }
-
+ 
 }

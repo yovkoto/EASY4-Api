@@ -32,7 +32,6 @@
                     await cache.UpdateExpiryAsync(this.HashSetKey, (int)(DateTime.Today.AddHours(24) - DateTime.Now).TotalMinutes);
                 }
             }
-
             return obj;
         }
     }

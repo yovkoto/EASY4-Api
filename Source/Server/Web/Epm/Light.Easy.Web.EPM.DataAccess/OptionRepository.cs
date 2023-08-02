@@ -10,8 +10,7 @@
         private readonly DbContext dbContext;
         private readonly ICache cache;
 
-        public OptionRepository(EpmDbContext dbContext, ICache cache)
-            : base()
+        public OptionRepository(EpmDbContext dbContext, ICache cache) : base()
         {
             this.dbContext = dbContext;
             this.cache = cache;

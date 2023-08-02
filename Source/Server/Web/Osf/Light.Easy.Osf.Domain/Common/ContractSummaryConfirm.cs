@@ -1,8 +1,8 @@
-﻿namespace Light.Easy.Osf.Domain.Common
-{
-    using System;
-    using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 
+namespace Light.Easy.Osf.Domain.Common
+{
     public class ContractSummaryConfirm
     {
         public Guid processId { get; set; }

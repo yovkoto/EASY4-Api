@@ -23,8 +23,7 @@
             if (this is IContainsError)
             {
                 this.Error = error;
-
-                // ((IContainsError)this).AppendError(error);
+                //((IContainsError)this).AppendError(error);
             }
             else
             {

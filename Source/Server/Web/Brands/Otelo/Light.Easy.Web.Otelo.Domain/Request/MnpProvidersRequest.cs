@@ -5,8 +5,7 @@
 
     public class MnpProvidersRequest : OteloBaseRequest
     {
-        public MnpProvidersRequest(OperationContext context)
-            : base(context)
+        public MnpProvidersRequest(OperationContext context) : base(context)
         {
             this.Url = $"/mnp-info/providers?market=PUC&channel={OteloBaseRequest.Channel}";
             this.Method = HttpMethod.Get;

@@ -1,7 +1,7 @@
-﻿namespace Light.Easy.Migrations.Am.Migrations
-{
-    using Microsoft.EntityFrameworkCore.Migrations;
+﻿using Microsoft.EntityFrameworkCore.Migrations;
 
+namespace Light.Easy.Migrations.Am.Migrations
+{
     public partial class userFilterTypeTableAddPrimaryKeys : Migration
     {
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -9,14 +9,17 @@
             migrationBuilder.DropPrimaryKey(
             name: "PK_UserAccountFilter",
             schema: "am",
-            table: "UserAccountFilter");
+            table: "UserAccountFilter"
+            );
 
-            // migrationBuilder.AlterColumn<string>(
+            //migrationBuilder.AlterColumn<string>(
             //   name: "FilterValue",
             //   schema: "am",
             //   table: "UserAccountFilter",
             //   nullable: false,
             //   oldNullable: true);
+
+        
             migrationBuilder.AddPrimaryKey(
             name: "PK_CompositePrimaryKey",
             schema: "am",
@@ -29,7 +32,8 @@
             migrationBuilder.DropPrimaryKey(
             name: "PK_CompositePrimaryKey",
             schema: "am",
-            table: "UserAccountFilter");
+            table: "UserAccountFilter"
+            );
 
             migrationBuilder.AddPrimaryKey(
             name: "PK_UserAccountFilter",
@@ -37,7 +41,7 @@
             table: "UserAccountFilter",
             columns: new[] { "UserId" });
 
-            // migrationBuilder.AlterColumn<string>(
+            //migrationBuilder.AlterColumn<string>(
             //  name: "FilterValue",
             //  schema: "am",
             //  table: "UserAccountFilter",

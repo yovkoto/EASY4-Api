@@ -6,14 +6,12 @@
     public class TerminateContractGetResponse : OteloBaseResponse, IApiResponse<TerminateContractGet>, ICancelable
     {
         public new TerminateContractGet Data { get; set; }
-
         public bool Cancelable { get; set; }
     }
 
     public class TerminateContractPutResponse : OteloBaseResponse, IApiResponse<TerminateContractPut>, ICancelable
     {
         public new TerminateContractPut Data { get; set; }
-
         public bool Cancelable { get; set; }
     }
 }

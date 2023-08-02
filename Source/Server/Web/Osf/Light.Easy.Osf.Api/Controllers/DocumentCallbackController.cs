@@ -9,7 +9,6 @@
     using Microsoft.Extensions.Logging;
 
     [AllowAnonymous]
-
     // [ServiceFilter(typeof(ClientIpCheckActionFilter))] // TODO ALLOW ONLY THE NEEDED IPS HERE VIA APPSETTINGS.JSON
     [ApiController]
     [Route("/lig/eecc/omc")]
@@ -27,13 +26,13 @@
         [HttpPost]
         public async Task<IActionResult> Post([FromBody] XmlElement xmlElement)
         {
-            this.logger.LogInformation($"Client IP: {this.HttpContext.Connection.RemoteIpAddress}");
+            this.logger.LogInformation($"Client IP: {HttpContext.Connection.RemoteIpAddress}");
 
             this.logger.LogInformation("Recieved callback");
 
             var cs = new ContentResult
             {
-                Content = await this.ligService.SaveDocumentCallback(xmlElement),
+                Content = await ligService.SaveDocumentCallback(xmlElement),
                 ContentType = "application/soap+xml",
                 StatusCode = (int)HttpStatusCode.OK
             };

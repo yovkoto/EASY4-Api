@@ -23,8 +23,7 @@
 
         private readonly IBookingService bookingService;
 
-        public SendOrderDocumentsConsumer(
-            IMessageDataRepository messageDataRepository,
+        public SendOrderDocumentsConsumer(IMessageDataRepository messageDataRepository,
             ICableService cableService,
             IBus bus, ILogger<SendOrderDocumentsConsumer> logger,
             IBookingService bookingService)
@@ -141,8 +140,7 @@
             */
         }
 
-        private void ValidateProcess(
-            ProcessDTO process,
+        private void ValidateProcess(ProcessDTO process,
             EasyPrincipal user)
         {
             process.Created = DateTime.Now;

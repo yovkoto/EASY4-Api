@@ -1,16 +1,16 @@
-﻿namespace Light.Easy.Domain.Common.Extensions
-{
-    using System;
-    using System.Collections;
-    using System.Collections.Generic;
-    using System.IO;
-    using System.Linq;
-    using System.Reflection;
-    using System.Runtime.Serialization;
-    using System.Runtime.Serialization.Formatters.Binary;
-    using System.Text.RegularExpressions;
-    using Newtonsoft.Json;
+﻿using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Runtime.Serialization;
+using System.Runtime.Serialization.Formatters.Binary;
+using System.Text.RegularExpressions;
+using Newtonsoft.Json;
 
+namespace Light.Easy.Domain.Common.Extensions
+{
     public static class StringExtensions
     {
         private static Random random = new Random();
@@ -28,9 +28,7 @@
             foreach (string needle in needles)
             {
                 if (haystack.Contains(needle))
-                {
                     return true;
-                }
             }
 
             return false;
@@ -41,7 +39,7 @@
             if (target != null && !target.StartsWith("0"))
             {
                 target = "0" + target;
-            }
+            };
 
             return target;
         }
@@ -57,9 +55,7 @@
         public static bool IsNumeric(this object value)
         {
             if (value == null)
-            {
                 return false;
-            }
 
             double d = 0;
 
@@ -75,9 +71,7 @@
         public static bool IsDate(this object value)
         {
             if (value == null)
-            {
                 return false;
-            }
 
             DateTime d = new DateTime();
 
@@ -105,7 +99,7 @@
             return obj;
         }
 
-        public static Dictionary<string, object> ToDictionary(this object o)
+        public static Dictionary<string,object> ToDictionary(this object o)
         {
             return o.GetType()
                  .GetProperties(BindingFlags.Instance | BindingFlags.Public)
@@ -115,10 +109,7 @@
         public static bool IsList(this object o)
         {
             if (o == null)
-            {
                 return false;
-            }
-
             return o is IList &&
                    o.GetType().IsGenericType &&
                    o.GetType().GetGenericTypeDefinition().IsAssignableFrom(typeof(List<>));
@@ -127,10 +118,7 @@
         public static bool IsDictionary(this object o)
         {
             if (o == null)
-            {
                 return false;
-            }
-
             return o is IDictionary &&
                    o.GetType().IsGenericType &&
                    o.GetType().GetGenericTypeDefinition().IsAssignableFrom(typeof(Dictionary<,>));
@@ -159,7 +147,6 @@
                 ms.Position = 0;
                 objResult = (T)bf.Deserialize(ms);
             }
-
             return objResult;
         }
 
@@ -223,16 +210,13 @@
                     var value = p.GetValue(source, null);
 
                     if (value == null)
-                    {
                         continue;
-                    }
 
                     string sValue = value == null ? null : value.ToString().Trim();
 
                     try
                     {
-                        p.SetValue(
-                            source,
+                        p.SetValue(source,
                             value == null ? null : Convert.ChangeType(sValue, p.PropertyType),
                             null);
                     }
@@ -243,22 +227,20 @@
                 }
                 else if (p.PropertyType.IsClass)
                 {
-                    // var ic = p as IConvertible;
+                    //var ic = p as IConvertible;
 
-                    // if (ic == null) continue;
+                    //if (ic == null) continue;
+
                     var value = p.GetValue(source, null);
 
                     if (value == null)
-                    {
                         continue;
-                    }
 
                     try
                     {
                         value = value.Trim();
 
-                        p.SetValue(
-                            source,
+                        p.SetValue(source,
                             value == null ? null : Convert.ChangeType(value, p.PropertyType),
                             null);
                     }
@@ -266,7 +248,7 @@
                     {
                         System.Diagnostics.Trace.WriteLine(ex);
                     }
-                }
+                };
             }
 
             System.Diagnostics.Trace.WriteLine("Trim end: " + DateTime.Now.ToString());
@@ -294,12 +276,11 @@
                         || p.PropertyType == typeof(Int64)
                         || p.PropertyType == typeof(bool)
                         || p.PropertyType == typeof(DateTime))
-                    {
                         res.Add(p.Name, value == null ? null : value.ToString());
-                    }
                 }
                 catch (Exception ex)
                 {
+
                 }
             }
 

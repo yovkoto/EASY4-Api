@@ -14,7 +14,7 @@
 
             while (e != null)
             {
-                s += "[" + i.ToString() + "]:" + e.Message + " Stack=>" + e.StackTrace + "\n";
+                s += "[" + i.ToString() + "]:" + (e.Message + " Stack=>" + e.StackTrace) + "\n";
 
                 i++;
 

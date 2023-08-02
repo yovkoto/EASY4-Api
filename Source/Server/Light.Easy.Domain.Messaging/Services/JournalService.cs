@@ -10,7 +10,7 @@
     {
         private readonly IBus bus;
 
-        public JournalBusService(IBus bus)
+        public JournalBusService(IBus bus) 
         {
             this.bus = bus;
         }

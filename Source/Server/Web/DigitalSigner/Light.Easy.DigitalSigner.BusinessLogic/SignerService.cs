@@ -1,13 +1,12 @@
 ﻿using System.Runtime.CompilerServices;
 
 [assembly: InternalsVisibleTo("Light.Easy.DigitalSigner.Api")]
-
 namespace Light.Easy.DigitalSigner.BusinessLogic
 {
     using System;
-    using System.Linq;
     using System.Net.Http;
     using System.Text;
+    using System.Linq;
     using System.Threading.Tasks;
     using Light.Easy.DigitalSigner.BusinessLogic.Abstractions;
     using Light.Easy.DigitalSigner.Domain.Dtos;
@@ -22,13 +21,11 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
     {
         private readonly DigitalSignerSettings options;
         private readonly HttpClient httpClient;
-
         public SignerService(IOptions<DigitalSignerSettings> options)
         {
             this.options = options.Value;
             this.httpClient = new HttpClient();
         }
-
         public async Task<SignStartResponse> SendSignRequest(SignStartRequestMessage signStartRequest)
         {
             var tags = signStartRequest.GetTags();
@@ -45,7 +42,6 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
                 Add = 132, // if 4194304 -> not working
                 signStartRequest.Email,
                 getDeepLink = true,
-
                 // Mobile = "+491711234567",
                 // RedirectURL = new
                 // {
@@ -55,8 +51,7 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
                 WebhookURL = new
                 {
                     // AfterVideo = "https://enajrpzow231.x.pipedream.net/callback/AfterVideo?orderId=[OrderId]&ref=[Ref]",
-                    OnFinal = this.options.OnFinalUrl, // "https://enajrpzow231.x.pipedream.net/callback/OnFinal?orderId=[OrderId]&ref=[Ref]"
-
+                    OnFinal = options.OnFinalUrl, // "https://enajrpzow231.x.pipedream.net/callback/OnFinal?orderId=[OrderId]&ref=[Ref]"
                     // OnError = "https://enajrpzow231.x.pipedream.net/callback/OnError?orderId=[OrderId]&ref=[Ref]",
                     // OnVideoError = "https://enajrpzow231.x.pipedream.net/callback/OnVideoError?orderId=[OrderId]&ref=[Ref]",
                     // OnStatusChange = "https://enajrpzow231.x.pipedream.net/callback/OnStatusChange?orderId=[OrderId]&ref=[Ref]"
@@ -68,10 +63,8 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
                     signStartRequest.Surname,
                     CollectedBy = $"{signStartRequest.Username}{signStartRequest.Firstname}{signStartRequest.Surname}" // Collected by is the name of the dealer (VOID (Username) First Name Lastname).
                 },
-                eSignPDF = new[]
-                {
-                    new
-                    {
+                eSignPDF = new[] {
+                    new {
                         Data = await signStartRequest.Pdf.Value,
                         Filename = "test.pdf",
                         //// SignaturePosX = 35,
@@ -81,9 +74,9 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
                 }
             };
 
-            if (!this.httpClient.DefaultRequestHeaders.Contains("Authorization"))
+            if (!httpClient.DefaultRequestHeaders.Contains("Authorization"))
             {
-                this.httpClient.DefaultRequestHeaders.TryAddWithoutValidation("Authorization", this.options.AuthAttribute);
+                httpClient.DefaultRequestHeaders.TryAddWithoutValidation("Authorization", this.options.AuthAttribute);
             }
 
             var content = new StringContent(System.Text.Json.JsonSerializer.Serialize(modelToSend), Encoding.UTF8, "application/json");
@@ -113,9 +106,9 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
 
         public async Task<string> DownloadSignedBase64Pdf(string externalOrderId)
         {
-            if (!this.httpClient.DefaultRequestHeaders.Contains("Authorization"))
+            if (!httpClient.DefaultRequestHeaders.Contains("Authorization"))
             {
-                this.httpClient.DefaultRequestHeaders.TryAddWithoutValidation("Authorization", this.options.AuthAttribute);
+                httpClient.DefaultRequestHeaders.TryAddWithoutValidation("Authorization", this.options.AuthAttribute);
             }
 
             HttpResponseMessage response = await this.httpClient.GetAsync($"{this.options.ExternalSignerUrl}/getESignPDF/{externalOrderId}");

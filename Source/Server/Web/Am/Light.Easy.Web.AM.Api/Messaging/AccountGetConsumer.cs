@@ -11,9 +11,7 @@
     {
         private readonly ILogger logger;
         private readonly IAccountService accountService;
-
-        public AccountGetConsumer(
-            IAccountService accountService,
+        public AccountGetConsumer(IAccountService accountService,
             ILogger<AccountCheckRmsConsumer> logger)
         {
             this.logger = logger;

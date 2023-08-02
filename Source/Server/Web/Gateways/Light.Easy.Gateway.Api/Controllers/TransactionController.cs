@@ -34,7 +34,7 @@
 
             if (transactions == null)
             {
-                return this.BadRequest();
+                return BadRequest();
             }
 
             this.logger.LogInformation("ConfirmContract recieved transaction: " + System.Text.Json.JsonSerializer.Serialize(transactions));
@@ -44,7 +44,7 @@
                 LogWebRequest logWebRequest = new LogWebRequest()
                 {
                     Container = ContainerContext.Current.Configuration.AppKey,
-                    OperationId = context.Id, // this is actually our usual easy3 processId
+                    OperationId = context.Id, //this is actually our usual easy3 processId
                     ParentId = transaction.OrderId, // ask stefanm CLEARLY this can not be the parent, but lets add it for easy search
                     Changed = DateTime.Now,
                     Started = DateTime.Now,
@@ -52,7 +52,7 @@
                     Request = System.Text.Json.JsonSerializer.Serialize(transaction),
                 };
 
-                // make this better v.g.
+                //make this better v.g.
                 var reqBus = this.contractManagerService.Run<CreateTransaction>(transaction, "queue:internal.post.transaction");
 
                 await reqBus;
@@ -68,10 +68,9 @@
 
                 logWebRequest.Ended = DateTime.Now;
 
-                await this.bus.Publish(logWebRequest);
+                await bus.Publish(logWebRequest);
             }
-
-            return this.Ok();
+            return Ok();
         }
 
         [HttpPost("[action]")]
@@ -81,7 +80,7 @@
 
             if (transaction == null)
             {
-                return this.BadRequest();
+                return BadRequest();
             }
 
             this.logger.LogInformation("ConfirmContractHistory recieved transaction: " + System.Text.Json.JsonSerializer.Serialize(transaction));
@@ -89,7 +88,7 @@
             LogWebRequest logWebRequest = new LogWebRequest()
             {
                 Container = ContainerContext.Current.Configuration.AppKey,
-                OperationId = context.Id, // this is actually our usual easy3 processId
+                OperationId = context.Id, //this is actually our usual easy3 processId
                 ParentId = transaction.OrderID, // ask stefanm CLEARLY this can not be the parent, but lets add it for easy search
                 Changed = DateTime.Now,
                 Started = DateTime.Now,
@@ -112,8 +111,8 @@
 
             logWebRequest.Ended = DateTime.Now;
 
-            await this.bus.Publish(logWebRequest);
-            return this.Ok();
+            await bus.Publish(logWebRequest);
+            return Ok();
         }
-    }
+    } 
 }

@@ -7,7 +7,6 @@
     public class ImeiRegister : IContainsError
     {
         public string Msisdn { get; set; }
-
         public string Imei { get; set; }
 
         public string Void { get; set; }

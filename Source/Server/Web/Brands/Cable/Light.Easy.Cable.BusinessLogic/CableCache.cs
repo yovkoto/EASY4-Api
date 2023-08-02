@@ -19,8 +19,7 @@
         private readonly IBrandApiService brandApiService;
         private readonly ICache cache;
 
-        public CableCache(
-            IBrandApiService brandApiService,
+        public CableCache(IBrandApiService brandApiService,
             ICache cache)
         {
             this.brandApiService = brandApiService;
@@ -30,10 +29,7 @@
             this.Init().GetAwaiter().GetResult();
         }
 
-        public string Key
-        {
-            get { return $"{ContainerContext.Current.Configuration.AppKey}:".GlobalClean(); }
-        }
+        public string Key { get { return $"{ContainerContext.Current.Configuration.AppKey}:".GlobalClean(); } }
 
         public CableBrandCacheDTO Data
         {
@@ -89,7 +85,6 @@
             return this._data;
         }
     }
-
     public class CableBrandCacheDTO : BrandCacheDTO
     {
         public ApiMnpC MnpProviders { get; set; }

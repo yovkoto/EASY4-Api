@@ -1,25 +1,24 @@
-﻿namespace Light.Easy.Web.AM.Api
-{
-    using System.Reflection;
-    using Light.Easy.Cache.BusinessLogic;
-    using Light.Easy.Domain.Data.DTO.Base;
-    using Light.Easy.Domain.Web;
-    using Light.Easy.Domain.Web.Extensions;
-    using Light.Easy.Web.Am.Abstractions;
-    using Light.Easy.Web.AM.Abstractions;
-    using Light.Easy.Web.Am.BusinessLogic;
-    using Light.Easy.Web.AM.BusinessLogic;
-    using Light.Easy.Web.Am.DataAccess;
-    using Light.Easy.Web.AM.DataAccess;
-    using Microsoft.AspNetCore.Builder;
-    using Microsoft.AspNetCore.Hosting;
-    using Microsoft.Extensions.Configuration;
-    using Microsoft.Extensions.DependencyInjection;
+﻿using System.Reflection;
+using Light.Easy.Cache.BusinessLogic;
+using Light.Easy.Domain.Data.DTO.Base;
+using Light.Easy.Domain.Web;
+using Light.Easy.Domain.Web.Extensions;
+using Light.Easy.Web.Am.Abstractions;
+using Light.Easy.Web.AM.Abstractions;
+using Light.Easy.Web.Am.BusinessLogic;
+using Light.Easy.Web.AM.BusinessLogic;
+using Light.Easy.Web.Am.DataAccess;
+using Light.Easy.Web.AM.DataAccess;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 
+namespace Light.Easy.Web.AM.Api
+{
     public class Startup : EasyStartupBase
     {
-        public Startup(IConfiguration configuration, IWebHostEnvironment env)
-            : base(configuration, env)
+        public Startup(IConfiguration configuration, IWebHostEnvironment env) : base(configuration, env)
         {
         }
 

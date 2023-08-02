@@ -1,15 +1,16 @@
-﻿namespace Light.Easy.Migrations.Epm.Migrations
-{
-    using Microsoft.EntityFrameworkCore.Migrations;
+﻿using Microsoft.EntityFrameworkCore.Migrations;
 
+namespace Light.Easy.Migrations.Epm.Migrations
+{
     public partial class propertyType : Migration
     {
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            // migrationBuilder.RenameTable(
+            //migrationBuilder.RenameTable(
             //    name: "OptionOptionGroup",
             //    newName: "OptionOptionGroup",
             //    newSchema: "epm");
+
             migrationBuilder.AddColumn<string>(
                 name: "Type",
                 schema: "epm",
@@ -25,7 +26,7 @@
                 schema: "epm",
                 table: "PropertyType");
 
-            // migrationBuilder.RenameTable(
+            //migrationBuilder.RenameTable(
             //    name: "OptionOptionGroup",
             //    schema: "epm",
             //    newName: "OptionOptionGroup");

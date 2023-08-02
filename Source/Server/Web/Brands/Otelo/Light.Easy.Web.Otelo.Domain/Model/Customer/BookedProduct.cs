@@ -55,10 +55,8 @@
 
                 t.Availability.Add("presales");
 
-                if (t.AvailableForContractRenewal)
-                {
+                if(t.AvailableForContractRenewal)
                     t.Availability.Add("account");
-                }
             }
 
             return this.Tariffs;

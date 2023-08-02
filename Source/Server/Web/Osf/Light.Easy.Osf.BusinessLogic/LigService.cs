@@ -2,41 +2,41 @@
 {
     using System;
     using System.Collections.Generic;
-    using System.Linq;
     using System.Security.Cryptography.X509Certificates;
     using System.ServiceModel;
     using System.ServiceModel.Channels;
     using System.Text;
     using System.Threading.Tasks;
     using System.Xml;
+    using System.Linq;
     using System.Xml.Serialization;
     using System.Xml.XPath;
-    using AutoMapper;
-    using Light.Easy.ContractSummary.Domain;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.Domain.Abstractions;
-    using Light.Easy.Domain.Common;
-    using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Messaging.Abstractions;
-    using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
     using Light.Easy.Osf.BusinessLogic.Models;
-    using Light.Easy.Osf.DataAccess.Abstractions;
-    using Light.Easy.Osf.Domain.ContractSummaryModels;
     using Light.Easy.Osf.Domain.DocumentModels;
-    using Light.Easy.Osf.Domain.Extensions;
     using Light.Easy.Osf.Domain.Settings;
     using LigReference;
     using MassTransit;
     using Microsoft.AspNetCore.Hosting;
-    using Microsoft.EntityFrameworkCore;
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
-    using Newtonsoft.Json;
     using static Light.Easy.Domain.Common.Constants;
+    using Light.Easy.Osf.Domain.Extensions;
+    using Light.Easy.Osf.DataAccess.Abstractions;
+    using AutoMapper;
+    using Light.Easy.Osf.Domain.ContractSummaryModels;
+    using Light.Easy.Domain.Security;
+    using Microsoft.EntityFrameworkCore;
+    using Light.Easy.ContractSummary.Domain;
+    using Light.Easy.Domain.Common.Enums;
+    using Newtonsoft.Json;
+    using Light.Easy.Domain.Common;
 
     internal class LigService : ILigService
     {
@@ -50,7 +50,7 @@
         private readonly IHostingEnvironment hostingEnv;
         private readonly IContractSummaryRepository contractSummaryRepository;
 
-        public LigService(IOptions<OsfSettings> settings, IServiceProvider serviceProvider,
+        public LigService(IOptions<OsfSettings> settings, IServiceProvider serviceProvider, 
             ILogger<LigService> logger, IBus bus, ICache cache, IMapper mapper,
             IHostingEnvironment hostingEnv, IContractSummaryRepository contractSummaryRepository)
         {
@@ -92,8 +92,7 @@
             return res.customerReactionStatusResponse.requestId;
         }
 
-        public async Task<LigDataModel> SendDocumentMobile(
-            cs cs,
+        public async Task<LigDataModel> SendDocumentMobile(cs cs,
             OperationContextTyped<CsProcess> context)
         {
             CsProcess process = context.model as CsProcess;
@@ -104,15 +103,15 @@
                 kommunikationsZeitpunkt = DateTime.Now,
                 dokumentenFormat = DokumentenFormat.letter,
                 Item = KommunikationsArt.esb,
-                useCase = "MobileCS", // check this it was not there before
-                mandant = Mandant.MMC, // this is correct but it needs to be dynamic based on the if it is an existing customer or not
+                useCase = "MobileCS", //check this it was not there before
+                mandant = Mandant.MMC, // this is correct but it needs to be dynamic based on the if it is an existing customer or not           
                 archiv = false,
                 kommunikationDurchfuehren = true,
                 quellenId = "EASYPORTAL",
                 auftraggeber = "EASYPORTAL",
                 externeId = "EP-" + process.Id.ToString() + "",
                 kostenTraeger = " EASYPORTAL",
-                suppressionBestaetigeVersandEvent = false, // this is ok
+                suppressionBestaetigeVersandEvent = false, //this is ok
             };
 
             var kommunikationsAuftrag = new KommunikationsAuftrag()
@@ -129,7 +128,7 @@
                             Kundennummer = "000000000",
                             KundennummerArt = "BAN",
                             Kundenklasse = nameof(EKundenklasse.MFR),// KIAS-Kundensegment für Privatkunden (mit 1260_InfoMail_CCC eingeführt). correct
-                            EmailAddress = process.Customer.Email, // check if it is possible to remove it in general
+                            EmailAddress = process.Customer.Email, //check if it is possible to remove it in general
                             Sprache = DispatchInfoTypeReceiverSprache.ger,
                             Ort = process.Customer.Address.City,// probably this should be the delivery address!!!!! used to be DUMMY BASED ON DOCU
                             ItemsElementName = this.GetReceiverItems(process.Customer).Item1,
@@ -155,7 +154,7 @@
                 kommunikationsZeitpunkt = DateTime.Now,
                 dokumentenFormat = DokumentenFormat.letter,
                 Item = KommunikationsArt.esb,
-                mandant = Mandant.A, // this is correct but it needs to be dynamic based on the if it is an exsiting customer or not
+                mandant = Mandant.A, // this is correct but it needs to be dynamic based on the if it is an exsiting customer or not 
                 useCase = "FixedNetCS",
                 archiv = false, // here we  check in easy3 parser for the customer/contractid value
                 kommunikationDurchfuehren = true,
@@ -169,7 +168,7 @@
             var kommunikationsAuftrag = new KommunikationsAuftrag()
             {
                 version = "01.00",
-                applikationsId = "EASYPORTAL", // used to be COM
+                applikationsId = "EASYPORTAL", //used to be COM
                 MasterData = new MasterData()
                 {
                     Identification = new IdentificationType() { DocumentType = "3100_Gen_ContractSummary" },
@@ -178,8 +177,8 @@
                         Receiver = new DispatchInfoTypeReceiver()
                         {
                             Kundennummer = "000000000000",
-                            KundennummerArt = "CCB", // it was missing
-                            Kundenklasse = nameof(EKundenklasse.VE), // Vodafone-Privatkunden (Massenmarkt)     used to be KDR
+                            KundennummerArt = "CCB", //it was missing
+                            Kundenklasse = nameof(EKundenklasse.VE), //Vodafone-Privatkunden (Massenmarkt)     used to be KDR
                             Sprache = DispatchInfoTypeReceiverSprache.ger,
                             EmailAddress = process.Customer.Email, // try if it is possible to skip it if it is null
                             ItemsElementName = this.GetReceiverItems(process.Customer).Item1,
@@ -232,9 +231,8 @@
                         {
                             Kundennummer = "0000000000", // work on this easy3 after activation get the customernumber etc
                             KundennummerArt = LigService.AssignCorrectKundennummerArt(order),
-                            Kundenklasse = order.Selection.Children[0].BusinessUnitId.Contains(Easy.Domain.Common.Constants.Brands.UnityMediaKey) ? nameof(EKundenklasse.UMC) : nameof(EKundenklasse.KDR),
-
-                            // Kundenklasse = GetCustomerTypeCS(process.Customer),
+                            Kundenklasse = order.Selection.Children[0].BusinessUnitId.Contains(Easy.Domain.Common.Constants.Brands.UnityMediaKey) ? nameof(EKundenklasse.UMC) : nameof(EKundenklasse.KDR), 
+                           // Kundenklasse = GetCustomerTypeCS(process.Customer),
                             Sprache = DispatchInfoTypeReceiverSprache.ger,
                             EmailAddress = process.Customer.Email,
                             ItemsElementName = new LigReference.ItemsChoiceType[] { LigReference.ItemsChoiceType.Anrede, LigReference.ItemsChoiceType.Vorname, LigReference.ItemsChoiceType.Nachname },
@@ -259,15 +257,14 @@
                 kommunikationsZeitpunkt = DateTime.Now,
                 dokumentenFormat = DokumentenFormat.letter,
                 Item = KommunikationsArt.esb,
-                mandant = Mandant.MMC, // currently in their system for converged cs this is not correct
+                mandant = Mandant.MMC, //  currently in their system for converged cs this is not correct
                 useCase = "ConvergedCS",
                 archiv = false,
                 kommunikationDurchfuehren = true,
                 quellenId = "EASYPORTAL",
                 auftraggeber = "EASYPORTAL",
-                externeId = "EP-" + process.Id.ToString(), // check in easy3, it can not be the orderid we have more than1
+                externeId = "EP-" + process.Id.ToString(), //check in easy3, it can not be the orderid we have more than1
                 kostenTraeger = "EASYPORTAL"
-
                 // suppressionBestaetigeVersandEvent = false,
             };
 
@@ -282,7 +279,7 @@
                     {
                         Receiver = new DispatchInfoTypeReceiver()
                         {
-                            Kundennummer = "0", // always zero since we have multicustomerid
+                            Kundennummer = "0", //always zero since we have multicustomerid
                             KundennummerArt = "MULTI",
                             MultiKundennummern = new DispatchInfoTypeReceiverMultiKundennummern()
                             {
@@ -305,7 +302,7 @@
                 kommunikationsAuftrag.MasterData.DispatchInfo.Receiver.MultiKundennummern.Kundennummer[i] = new DispatchInfoTypeReceiverMultiKundennummernKundennummer()
                 {
                     art = CustomerMapper.FindCustomerType(process.Orders[i].BrandId),
-                    Value = this.AssignDummyCustomerNumber(process.Orders[i])  // fix eventually for activation
+                    Value = AssignDummyCustomerNumber(process.Orders[i])  // fix eventually for activation
                 };
             }
 
@@ -314,7 +311,6 @@
             {
                 kommunikationsAuftrag.MasterData.DispatchInfo.Receiver.MultiKundennummern.Kundennummer = kommunikationsAuftrag.MasterData.DispatchInfo.Receiver.MultiKundennummern.Kundennummer.GroupBy(k => k.art).Select(g => g.First()).ToArray();
             }
-
             return await this.SendRequestToLig(kommunikationsKonfiguration, kommunikationsAuftrag, cs, context);
         }
 
@@ -332,8 +328,7 @@
                 throw new EasyException(ErrorCodes.Container.Osf.OsfUnsupportedDocument);
             }
 
-            return await this.SendRequestToLig(
-                data.communicationConfiguration,
+            return await this.SendRequestToLig(data.communicationConfiguration,
                 data.communicationOrder,
                 data.cs,
                 null);
@@ -372,6 +367,7 @@
                 if (!string.IsNullOrEmpty(errorText))
                 {
                     // this.SaveXMLtoBlob(xmlElement.OuterXml, EXmlDocumentType.CsCallbackError, contractSummaryId + "-" + Guid.NewGuid().ToString());
+
                     this.logger.LogWarning($"Callback error recieved from LIG: {errorText}");
 
                     throw new EasyException(ErrorCodes.Container.Osf.OsfInvalidCallback, errorText);
@@ -392,8 +388,7 @@
                     BlobName = docName,
                     ContentType = "application/pdf",
                     Data = docBytes,
-                    Tags = new Dictionary<string, string>()
-                    {
+                    Tags = new Dictionary<string, string>() {
                         { Light.Easy.Core.Storage.Azure.Domain.Constants.BlobTags.Name , docName },
                         { Light.Easy.Core.Storage.Azure.Domain.Constants.BlobTags.Date , DateTime.Now.ToString(Defaults.DefaultDateTimeFormatIso) },
                         { Light.Easy.Core.Storage.Azure.Domain.Constants.BlobTags.Id , contractSummaryId },
@@ -404,8 +399,9 @@
 
                 var savedId = response.Message.Id;
 
-                // return "";
-                // ContractSummaryCache csEntity = await this.cache.GetObjectAsync<ContractSummaryCache>(new ContractSummaryCache(contractSummaryId).Key);
+                //return "";
+                //ContractSummaryCache csEntity = await this.cache.GetObjectAsync<ContractSummaryCache>(new ContractSummaryCache(contractSummaryId).Key);
+
                 var csEntity = await this.contractSummaryRepository.GetByKey(contractSummaryId);
 
                 OperationContextTyped<CsProcess> context = JsonConvert.DeserializeObject<OperationContextTyped<CsProcess>>(csEntity.Context);
@@ -449,7 +445,7 @@
 
                     if (res != null && res.Status != System.Net.WebExceptionStatus.Success)
                     {
-                        this.logger.LogError(JsonConvert.SerializeObject(res));
+                        logger.LogError(JsonConvert.SerializeObject(res));
                     }
                 }
 
@@ -515,8 +511,8 @@
             CsCallbackError = 4
         }
 
-        // void SaveXMLtoBlob(string data, EXmlDocumentType type, string processId)
-        // {
+        //void SaveXMLtoBlob(string data, EXmlDocumentType type, string processId)
+        //{
         //    bus.Publish<IBlobFileUploadRequest>(new
         //    {
         //        ContainerName = Constants.BlobContainerNames.ContractSummaryXMLs,
@@ -524,7 +520,8 @@
         //        ContentType = "application/soap+xml",
         //        Data = new UnicodeEncoding().GetBytes(data)
         //    }).Wait();
-        // }
+        //}
+
         public string AssignDummyCustomerNumber(OrderDTO order)
         {
             var customerId = "";
@@ -535,7 +532,7 @@
             }
             else if (order.BrandId == BrandKeys.Cable)
             {
-                customerId = "000000000"; // check this
+                customerId = "000000000"; //check this
             }
             else if (order.BrandId == BrandKeys.Dsl)
             {
@@ -545,8 +542,7 @@
             return customerId;
         }
 
-        public static CableContractTypeLegalPartnerId GetCableLegalPartner(CsOrder order)
-        {
+        public static CableContractTypeLegalPartnerId GetCableLegalPartner(CsOrder order) {
             CableContractTypeLegalPartnerId result = CableContractTypeLegalPartnerId.VKD;
 
             switch (order.Selection.Children[0].BusinessUnitId)
@@ -568,7 +564,7 @@
             return result;
         }
 
-        public static string AssignCorrectKundennummerArt(CsOrder order) // ultimately this will be called twice if MBC cable
+        public static string AssignCorrectKundennummerArt(CsOrder order) //ultimately this will be called twice if MBC cable
         {
             string result = nameof(EContractSummaryCustomerType.NULL);
 
@@ -586,7 +582,7 @@
                 case CableBusinessUnitId.UMENRW:
                     result = nameof(EContractSummaryCustomerType.UnityNW);
                     break;
-                case CableBusinessUnitId.UNKNOWN: // In some cases when a tariff is not available, also the business unit is unknown
+                case CableBusinessUnitId.UNKNOWN: //In some cases when a tariff is not available, also the business unit is unknown
                     result = nameof(EContractSummaryCustomerType.NULL);
                     break;
             }
@@ -655,8 +651,7 @@
             return result;
         }
 
-        public async Task<LigDataModel> SendRequestToLig(
-            KommunikationsKonfiguration kommunikationsKonfiguration,
+        public async Task<LigDataModel> SendRequestToLig(KommunikationsKonfiguration kommunikationsKonfiguration,
             KommunikationsAuftrag kommunikationsAuftrag,
             cs cs,
             OperationContextTyped<CsProcess> context,
@@ -666,7 +661,7 @@
 
             Task<SendDocumentResponse1> task;
 
-            new CustomerMapper().Apply(kommunikationsAuftrag, cs, context.model, confirm);
+            (new CustomerMapper()).Apply(kommunikationsAuftrag, cs, context.model, confirm);
 
             var client = await this.InitClientAsync();
 
@@ -734,6 +729,7 @@
 
             SendDocumentResponse1 res = await task;
 
+
             inner.ContractId = res.sendDocumentResponse.VersendeDokumentOutput.auftragId;
 
             if (!kommunikationsKonfiguration.archiv)
@@ -794,29 +790,29 @@
             LigReference.ItemsChoiceType[] itemsChoiceTypes = new LigReference.ItemsChoiceType[3];
             string[] values = new string[3];
 
-            // do not delete
-            // if (customer.CustomerType == ECustomerType.business)
-            // {
+            //do not delete
+            //if (customer.CustomerType == ECustomerType.business)
+            //{
             //    itemsChoiceTypes[0] = LigReference.ItemsChoiceType.Anrede;
             //    itemsChoiceTypes[1] = LigReference.ItemsChoiceType.Firmenname;
             //    itemsChoiceTypes[2] = LigReference.ItemsChoiceType.Namenszusatz;
 
-            // values[0] = SalutationDe.Firma;
+            //    values[0] = SalutationDe.Firma;
             //    values[1] = customer.Firstname;
             //    values[2] = customer.Surname;
-            // }
-            // else
-            // {
+            //}
+            //else
+            //{
             //    itemsChoiceTypes[0] = LigReference.ItemsChoiceType.Anrede;
             //    itemsChoiceTypes[1] = LigReference.ItemsChoiceType.Vorname;
             //    itemsChoiceTypes[2] = LigReference.ItemsChoiceType.Nachname;
 
-            // values[0] = customer.Salutation == Easy.Domain.Common.Enums.ESalutation.male ? SalutationDe.Mr : SalutationDe.Mrs;
+            //    values[0] = customer.Salutation == Easy.Domain.Common.Enums.ESalutation.male ? SalutationDe.Mr : SalutationDe.Mrs;
             //    values[1] = customer.Firstname;
             //    values[2] = customer.Surname;
-            // }
+            //}
 
-            // temp logic
+            //temp logic
             itemsChoiceTypes[0] = LigReference.ItemsChoiceType.Anrede;
             itemsChoiceTypes[1] = LigReference.ItemsChoiceType.Vorname;
             itemsChoiceTypes[2] = LigReference.ItemsChoiceType.Nachname;
@@ -831,7 +827,7 @@
         public string GetCustomerTypeCS(CustomerDTO customer)
         {
             string custType;
-            if (customer.CustomerType == ECustomerType.business)
+            if(customer.CustomerType == ECustomerType.business)
             {
                 custType = nameof(EKundenklasse.OSFB);
             }
@@ -843,7 +839,6 @@
             {
                 custType = nameof(EKundenklasse.OSFC);
             }
-
             return custType;
         }
     }
@@ -852,28 +847,24 @@
     {
         bool inConfirmation;
 
-        public void Apply(
-            KommunikationsAuftrag ka,
+        public void Apply(KommunikationsAuftrag ka,
             cs cs,
             CsProcess process,
             ConfirmSummaryRequestModel confirm = null)
         {
             this.inConfirmation = confirm != null;
 
-            this.ApplyCustomerNumber(ka, process, confirm);
+            ApplyCustomerNumber(ka, process, confirm);
 
             if (this.inConfirmation)
-            {
-                this.ApplyOrderNumber(cs, process, confirm);
-            }
+                ApplyOrderNumber(cs, process, confirm);
         }
 
-        void ApplyCustomerNumber(
-            KommunikationsAuftrag kommunikationsAuftrag,
+        void ApplyCustomerNumber(KommunikationsAuftrag kommunikationsAuftrag,
             CsProcess process,
             ConfirmSummaryRequestModel confirm = null)
         {
-            // v.g. this long if was added -> case was -> otelo login, crosseling vf , otelo is never part of CS so the case will never be MultiKundennummern
+            //v.g. this long if was added -> case was -> otelo login, crosseling vf , otelo is never part of CS so the case will never be MultiKundennummern
             if (process.IsCrossSelling &&
                 kommunikationsAuftrag.MasterData != null
                  && kommunikationsAuftrag.MasterData.DispatchInfo != null
@@ -932,8 +923,7 @@
             return type.ToString();
         }
 
-        void ApplyOrderNumber(
-            cs cs,
+        void ApplyOrderNumber(cs cs,
             CsProcess process = null,
             ConfirmSummaryRequestModel confirm = null)
         {
@@ -943,15 +933,11 @@
 
                 // parent orders can be not present in the confirmation
                 if (confirmation == null && o.Id != Guid.Empty)
-                {
                     throw new EasyException(ErrorCodes.Container.Osf.OsfContractSummaryConfirmationMissing);
-                }
 
                 // parent orders no confirm
                 if (confirmation == null && o.Id == Guid.Empty)
-                {
                     continue;
-                }
 
                 var container = cs.GetContainer(o.BrandId);
 

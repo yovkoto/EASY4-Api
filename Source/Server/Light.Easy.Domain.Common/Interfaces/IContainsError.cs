@@ -31,7 +31,7 @@
     }
 
     public interface IContainsBinary
-    {
+    { 
         byte[] Binary { get; }
 
         string ContentType { get; }

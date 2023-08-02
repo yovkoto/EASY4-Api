@@ -9,7 +9,6 @@
         Warning = 1,
         Error = 2,
         Info = 4,
-
         /// <summary>
         /// will be set if the text contains a json object
         /// </summary>
@@ -33,11 +32,8 @@
 
         [MaxLength(150)]
         public string Container { get; set; }
-
         public string Username { get; set; }
-
         public EMonitoringStatus Status { get; set; }
-
         public EMonitoringType Type { get; set; }
 
         [MaxLength(127)]

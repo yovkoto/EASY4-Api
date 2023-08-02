@@ -1,15 +1,15 @@
 ﻿namespace Light.Easy.Domain.Data.DTO
 {
-    using System;
-    using System.Collections.Generic;
-    using System.ComponentModel.DataAnnotations;
-    using System.ComponentModel.DataAnnotations.Schema;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Data.DTO.Base;
     using Light.Easy.Domain.Shared.Interfaces;
     using Light.Easy.Domain.Shared.Models;
     using Newtonsoft.Json;
+    using System;
+    using System.Collections.Generic;
+    using System.ComponentModel.DataAnnotations;
+    using System.ComponentModel.DataAnnotations.Schema;
 
     public class AccountFitStructure : AccountFitLevel
     {
@@ -74,28 +74,27 @@
 
         public float? Longitude { get; set; }
 
-        // public bool BookVodafone { get; set; }
+        //public bool BookVodafone { get; set; }
 
-        // public bool BookOtelo { get; set; }
+        //public bool BookOtelo { get; set; }
 
-        // public bool BookCable { get; set; }
+        //public bool BookCable { get; set; }
 
-        // public bool BookDsl { get; set; }
+        //public bool BookDsl { get; set; }
 
-        // public bool BookTivano { get; set; }
+        //public bool BookTivano { get; set; }
 
-        // public bool BookCallya { get; set; }
+        //public bool BookCallya { get; set; }
 
-        // public bool BookUnity { get; set; }
+        //public bool BookUnity { get; set; }
+
         public DateTime? RegistrationDate { get; set; }
 
         /// <summary>
         /// Both Sf fieldsa are used for the mapping to an AccountBookingPackage
         /// </summary>
         public string SfForm { get; set; }
-
         public string SfType { get; set; }
-
         public string KamName { get; set; }
 
         public string VbName { get; set; }
@@ -128,7 +127,7 @@
 
     public class AccountPropertiesDTO : BaseModelContext<string>, IContainsError
     {
-        // 2023-04-12 sm - added
+        // 2023-04-12 sm - added 
         [HistoryCompare(Exclude = true)]
         public DateTime? BookManualDate { get; set; }
 
@@ -179,7 +178,7 @@
         public bool BookHardwarelistBNTmnpDCS { get; set; }
 
         /// <summary>
-        /// 2022-01-17 vg -> will block dealers from trying to log more than 100 customers, if value is 0 then no blocking is applyed
+        /// 2022-01-17 vg -> will block dealers from trying to log more than 100 customers, if value is 0 then no blocking is applyed 
         /// </summary>
         public int FraudCounter { get; set; }
 
@@ -192,9 +191,7 @@
         /// 2022-01-17 vg -> after a contract activation if true we will give the delaer the possibility to write a remark on the contract
         /// </summary>
         public bool FreeTextCMallowed { get; set; }
-
         public string Comment { get; set; }
-
         public string ChangedByUsername { get; set; }
     }
 
@@ -210,7 +207,7 @@
 
         public EAccountLevel AccountLevel
         {
-            get { return (EAccountLevel)this.Level; }
+            get { return (EAccountLevel)this.Level;}
 
             set { this.Level = (int)value; }
         }

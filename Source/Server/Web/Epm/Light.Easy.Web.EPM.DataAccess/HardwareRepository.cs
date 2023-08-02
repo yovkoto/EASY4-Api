@@ -10,8 +10,7 @@
         private readonly DbContext dbContext;
         private readonly ICache cache;
 
-        public HardwareRepository(EpmDbContext dbContext, ICache cache)
-            : base()
+        public HardwareRepository(EpmDbContext dbContext, ICache cache) : base()
         {
             this.dbContext = dbContext;
             this.cache = cache;

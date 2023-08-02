@@ -6,9 +6,7 @@
     public interface IValidateAddressResponse
     {
         public int Index { get; set; }
-
         public Guid CorrelationId { get; set; }
-
         public AddressResponse Address { get; set; }
     }
 }

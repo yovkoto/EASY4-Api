@@ -11,15 +11,10 @@
     public interface IUserRepository : IReadWriteRepository<User>
     {
         Task SaveUserPasswordHistory(User user);
-
         Task<bool> PasswordIsRepeated(string passwordHash);
-
         Task<User> AddFirstLogin(string username, string _void, string firstName, string email, string mobile);
-
         Task<UserFilterResponse> Filter(IPrincipal pricipal, UserFilterCriteria model);
-
         Task<LinqFilterResponse> LinqFilter(IPrincipal principal, UserFilterCriteria model);
-
         Task<IEnumerable<T>> GetTypes<T>() where T : class;
     }
 }

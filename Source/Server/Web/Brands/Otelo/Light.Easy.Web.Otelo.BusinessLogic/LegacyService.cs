@@ -16,8 +16,7 @@
         public LegacyService(
             IBrandApiService brandApiService,
             ICache cache,
-            IBus bus)
-            : base(brandApiService, null, cache, bus)
+            IBus bus) : base(brandApiService, null, cache, bus)
         {
         }
 

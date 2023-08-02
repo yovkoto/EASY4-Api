@@ -17,10 +17,7 @@
 
     public class ContainerCache : ICacheable
     {
-        public string Key
-        {
-            get { return $"{ContainerContext.Current.Configuration.AppKey.GlobalClean()}"; }
-        }
+        public string Key { get { return $"{ContainerContext.Current.Configuration.AppKey.GlobalClean()}"; } }
 
         public List<OsfPropertyMap> Maps { get; set; }
 

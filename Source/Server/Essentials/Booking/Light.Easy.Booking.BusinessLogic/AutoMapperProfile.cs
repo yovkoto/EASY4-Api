@@ -23,13 +23,13 @@
                     return (ICollection<Product>)x.Products;
                 }));
 
-            // .BeforeMap((s, d) =>
-            // {
+            //.BeforeMap((s, d) =>
+            //{
             //    d.config = new OrderConfigDTO();
-            // })
-            // .ForMember(t => t.config.msisdn, s => s.MapFrom(d => d.msisdn))
-            // .ForMember(t => t.config.imei, s => s.MapFrom(d => d.imei))
-            // .ForMember(t => t.config.activationCode, s => s.MapFrom(d => d.activationCode));
+            //})
+            //.ForMember(t => t.config.msisdn, s => s.MapFrom(d => d.msisdn))
+            //.ForMember(t => t.config.imei, s => s.MapFrom(d => d.imei))
+            //.ForMember(t => t.config.activationCode, s => s.MapFrom(d => d.activationCode));
             /*
             .BeforeMap((s, d) =>
             {
@@ -44,7 +44,7 @@
             });
             */
 
-            // this.CreateMap<CustomerDTO, Customer>();
+            //this.CreateMap<CustomerDTO, Customer>();
             this.CreateMap<Customer, CustomerDTO>()
               .ForMember(
                   dest => dest.Address,
@@ -55,7 +55,6 @@
                       Zip = src.Zip,
                       Nr = src.Nr,
                       Street = src.Street
-
                       // District = src.Nre
                   }));
 
@@ -120,7 +119,8 @@
                .ForMember(dest => dest.Zip, opt => opt.MapFrom(src => src.Address.Zip))
                .ForMember(dest => dest.Street, opt => opt.MapFrom(src => src.Address.Street));
 
-            // this.CreateMap<Customer, CustomerDTO>();
+            //this.CreateMap<Customer, CustomerDTO>();
+
             this.CreateMap<Contract, ContractDTO>();
 
             this.CreateMap<Document, DocumentDTO>();

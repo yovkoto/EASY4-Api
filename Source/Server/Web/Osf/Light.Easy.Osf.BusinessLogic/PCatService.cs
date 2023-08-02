@@ -78,10 +78,8 @@
 
     public static class PCatExtension
     {
-        public static string ApplyVirtual(this string value)
-        {
+        public static string ApplyVirtual(this string value) {
             string temp = value;
-
             // 2021-12-07 sm logic for virtual services
             if (temp != null && temp.IndexOf("!") > 0)
             {

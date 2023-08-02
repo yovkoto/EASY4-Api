@@ -1,7 +1,6 @@
 ﻿using System.Runtime.CompilerServices;
 
 [assembly: InternalsVisibleTo("Light.Easy.DigitalSigner.Api")]
-
 namespace Light.Easy.DigitalSigner.BusinessLogic
 {
     using Light.Easy.DigitalSigner.BusinessLogic.Abstractions;

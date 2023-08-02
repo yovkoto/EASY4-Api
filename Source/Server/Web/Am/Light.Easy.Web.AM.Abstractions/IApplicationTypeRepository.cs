@@ -1,9 +1,7 @@
-﻿namespace Light.Easy.Web.Am.Abstractions
-{
-    using Light.Easy.Domain.DataAccess.Abstractions;
-    using Light.Easy.Web.Am.Domain;
+﻿using Light.Easy.Domain.DataAccess.Abstractions;
+using Light.Easy.Web.Am.Domain;
 
-    public interface IApplicationTypeRepository : IReadWriteRepository<ApplicationType>
-    {
-    }
+namespace Light.Easy.Web.Am.Abstractions
+{
+    public interface IApplicationTypeRepository : IReadWriteRepository<ApplicationType> { }
 }

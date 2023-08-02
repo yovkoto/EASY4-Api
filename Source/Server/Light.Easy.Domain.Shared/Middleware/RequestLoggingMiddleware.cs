@@ -31,7 +31,6 @@
             }
         }
     }
-
     public static class RequestLoggingMiddlewareExtensions
     {
         public static IApplicationBuilder UseRequestLoggin(this IApplicationBuilder app)

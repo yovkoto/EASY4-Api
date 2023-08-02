@@ -19,8 +19,7 @@
         private readonly IAccessTokenRepository mainRepository;
         private readonly AmDbContext dbContext;
 
-        public AccessTokenService(
-            IAccessTokenRepository mainRepository,
+        public AccessTokenService(IAccessTokenRepository mainRepository,
             AmDbContext dbContext)
         {
             this.dbContext = dbContext;

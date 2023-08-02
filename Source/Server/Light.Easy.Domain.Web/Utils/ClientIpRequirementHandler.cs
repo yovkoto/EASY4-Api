@@ -6,9 +6,7 @@
     using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Configuration;
 
-    public class ClientIpRequirement : IAuthorizationRequirement
-    {
-    }
+    public class ClientIpRequirement : IAuthorizationRequirement { }
 
     public class ClientIpRequirementHandler : AuthorizationHandler<ClientIpRequirement>
     {
@@ -28,7 +26,6 @@
             {
                 context.Succeed(requirement);
             }
-
             return Task.CompletedTask;
         }
 

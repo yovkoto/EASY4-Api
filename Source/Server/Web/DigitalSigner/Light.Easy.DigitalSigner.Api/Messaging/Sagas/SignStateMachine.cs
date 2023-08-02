@@ -17,21 +17,13 @@
     public class SignState : SagaStateMachineInstance, ISagaVersion
     {
         public int Version { get; set; }
-
         public Guid CorrelationId { get; set; }
-
         public string OrderId { get; set; }
-
         public int CurrentState { get; set; }
-
         public string CallbackPostUrl { get; set; }
-
         public Uri ResponseAddress { get; set; }
-
         public Guid? RequestId { get; set; }
-
         public Guid? ExpireTokenId { get; set; }
-
         public string ExternalOrderId { get; internal set; }
     }
 
@@ -39,24 +31,24 @@
     {
         public SignStateMachine()
         {
-            this.InstanceState(x => x.CurrentState, this.WaitForSigning, this.Signed);
+            InstanceState(x => x.CurrentState, WaitForSigning, Signed);
 
-            this.Schedule(() => this.SignCompletionTimeout, instance => instance.ExpireTokenId, s =>
+            Schedule(() => SignCompletionTimeout, instance => instance.ExpireTokenId, s =>
             {
                 s.Delay = TimeSpan.FromHours(1);
                 s.Received = r => r.CorrelateById(context => context.Message.CorrelationId);
             });
 
-            this.Event(() => this.SignStartRequestEvent, x => x.CorrelateById(c => c.Message.CorrelationId).SelectId(c => NewId.NextGuid()));
+            Event(() => SignStartRequestEvent, x => x.CorrelateById(c => c.Message.CorrelationId).SelectId(c => NewId.NextGuid()));
 
-            this.Event(() => this.SignStartResponseEvent, x => x.CorrelateBy(c => c.OrderId, x => x.Message.OrderId));
+            Event(() => SignStartResponseEvent, x => x.CorrelateBy(c => c.OrderId, x => x.Message.OrderId));
 
-            this.Event(() => this.SignCallbackEvent, x => x.CorrelateBy(c => c.OrderId, x => x.Message.Ref));
+            Event(() => SignCallbackEvent, x => x.CorrelateBy(c => c.OrderId, x => x.Message.Ref));
 
-            this.Event(() => this.DownloadSignedPdfResponseEvent, x => x.CorrelateById(x => x.Message.CorrelationId));
+            Event(() => DownloadSignedPdfResponseEvent, x => x.CorrelateById(x => x.Message.CorrelationId));
 
-            this.Initially(
-              this.When(this.SignStartRequestEvent).Then(x =>
+            Initially(
+              When(SignStartRequestEvent).Then(x =>
               {
                   x.Instance.OrderId = x.Data.OrderId;
                   x.Instance.CallbackPostUrl = x.Data.Callback;
@@ -65,15 +57,13 @@
                   {
                       throw new Exception("Unable to retrieve required payload for callback data.");
                   }
-
                   x.Instance.RequestId = payload.RequestId;
                   x.Instance.ResponseAddress = payload.ResponseAddress;
-              }).TransitionTo(this.WaitForSigning));
+              }).TransitionTo(WaitForSigning));
 
-            this.During(
-                this.WaitForSigning,
-                this.When(this.SignStartResponseEvent)
-                .Schedule(this.SignCompletionTimeout, context => context.Init<IExpiredSign>(new { CorrelationId = context.CorrelationId }))
+            During(WaitForSigning,
+                When(SignStartResponseEvent)
+                .Schedule(SignCompletionTimeout, context => context.Init<IExpiredSign>(new { CorrelationId = context.CorrelationId }))
                 .ThenAsync(async x =>
                 {
                     x.Instance.ExternalOrderId = x.Data.ExternalOrderId;
@@ -81,13 +71,12 @@
                     var endpoint = await x.GetSendEndpoint(x.Instance.ResponseAddress);
                     await endpoint.Send<SignStartResponse>(x.Data, r => r.RequestId = x.Instance.RequestId);
                 }),
-                this.When(this.SignCallbackEvent)
+                When(SignCallbackEvent)
                 .Publish<SignState, ISignCallbackMessage, DownloadSignedPdfRequest>(x => new DownloadSignedPdfRequest() { CorrelationId = x.Instance.CorrelationId, ExternalOderId = x.Instance.ExternalOrderId })
-                .TransitionTo(this.Signed));
+                .TransitionTo(Signed));
 
-            this.During(
-                this.Signed,
-                this.When(this.DownloadSignedPdfResponseEvent)
+            During(Signed,
+                When(DownloadSignedPdfResponseEvent)
                 .ThenAsync(async x =>
                 {
                     // var signedPdf = await this.signerService.DownloadSignedBase64Pdf(x.Instance.ExternalOrderId);
@@ -100,23 +89,19 @@
                 })
                 .Finalize());
 
-            this.DuringAny(
-                this.When(this.SignCompletionTimeout.Received)
+            DuringAny(
+                When(SignCompletionTimeout.Received)
                 .Finalize());
 
-            this.SetCompletedWhenFinalized();
+            SetCompletedWhenFinalized();
         }
 
         public State WaitForSigning { get; private set; }
-
         public State Signed { get; private set; }
 
         public Event<SignStartRequestMessage> SignStartRequestEvent { get; private set; }
-
         public Event<SignStartResponse> SignStartResponseEvent { get; private set; }
-
         public Event<ISignCallbackMessage> SignCallbackEvent { get; private set; }
-
         public Event<DownloadSignedPdfResponse> DownloadSignedPdfResponseEvent { get; private set; }
 
         public Schedule<SignState, IExpiredSign> SignCompletionTimeout { get; private set; }

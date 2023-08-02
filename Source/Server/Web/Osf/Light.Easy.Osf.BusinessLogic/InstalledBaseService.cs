@@ -22,10 +22,9 @@
         }
 
         public async Task<ApiResponse> GetCustomersInstalledBase(InstalledBaseRequestModel model, string sharedUrl)
-            => await this.httpHelperService.MakeRequest<InstalledBaseResponseModel>(model, this.settings.InstalledBase, sharedUrl);
-
+            => await this.httpHelperService.MakeRequest<InstalledBaseResponseModel>(model, settings.InstalledBase, sharedUrl);
         public async Task<ApiResponse> GetCustomerInstalledBaseSearch(InstalledBaseSearchRequestModel model, string sharedUrl)
-          => await this.httpHelperService.MakeRequest<InstalledBaseResponseModel>(model, this.settings.InstalledBase, sharedUrl);
+          => await this.httpHelperService.MakeRequest<InstalledBaseResponseModel>(model, settings.InstalledBase, sharedUrl);
 
     }
 }

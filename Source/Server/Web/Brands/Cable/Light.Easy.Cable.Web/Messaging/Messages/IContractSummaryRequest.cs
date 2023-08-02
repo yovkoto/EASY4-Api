@@ -7,7 +7,6 @@
     public interface IContractSummaryRequest
     {
         Guid CorrelationId { get; set; }
-
         OperationContextTyped<ProcessDTO> OperationContext { get; set; }
     }
 }

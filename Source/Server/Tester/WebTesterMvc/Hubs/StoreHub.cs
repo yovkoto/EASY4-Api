@@ -15,27 +15,26 @@
         {
             var container = ContainerContext.Current.Configuration.GetContainer(Constants.Containers.Store);
 
-            var res = NetHelper.Run(new NetRequest()
-            {
-                Method = HttpMethod.Post,
-                Url = NetPath.Combine(container.Url, "portfolio"),
-                Headers = new Dictionary<string, string>()
-                {
+            var res = NetHelper.Run(new NetRequest() { 
+                    Method = HttpMethod.Post,
+                    Url = NetPath.Combine(container.Url, "portfolio"),
+                    Headers = new Dictionary<string, string>() { 
                         { Constants.Security.Token, EasyPrincipal.GetToken(EasyPrincipal.Test(message)) }
                     }
-            });
+                }
+            );
 
             if (res.StatusCode == System.Net.HttpStatusCode.OK)
             {
-                await this.Clients.All.SendAsync("ReceiveMessage", "Process started for:" + message);
+                await Clients.All.SendAsync("ReceiveMessage", "Process started for:" + message);
             }
             else
-                await this.Clients.All.SendAsync("ReceiveMessage", "Err:" + res.Raw);
+                await Clients.All.SendAsync("ReceiveMessage", "Err:" + res.Raw);
         }
 
         public async Task DeliverMessage(string type, string message)
         {
-            await this.Clients.All.SendAsync(type, message);
+            await Clients.All.SendAsync(type, message);
         }
     }
 }

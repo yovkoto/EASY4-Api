@@ -7,14 +7,10 @@
 
     public enum EEmailConfirmationStatus
     {
-        CREATED,
-        REMINDED,
-        VALIDATED,
-        NOT_VALIDATED,
-        NO_PROCESS_FOUND
+        CREATED, REMINDED, VALIDATED, NOT_VALIDATED, NO_PROCESS_FOUND
     }
 
-    public class EmailConfirmation : BaseModelContext<string>, IContainsError
+    public class EmailConfirmation : BaseModelContext<string> , IContainsError
     {
         [JsonProperty("email_validation_status")]
         [JsonConverter(typeof(StringEnumConverter))]

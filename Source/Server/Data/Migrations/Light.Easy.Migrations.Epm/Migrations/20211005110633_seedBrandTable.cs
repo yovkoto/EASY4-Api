@@ -1,7 +1,7 @@
-﻿namespace Light.Easy.Migrations.Epm.Migrations
-{
-    using Microsoft.EntityFrameworkCore.Migrations;
+﻿using Microsoft.EntityFrameworkCore.Migrations;
 
+namespace Light.Easy.Migrations.Epm.Migrations
+{
     public partial class seedBrandTable : Migration
     {
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -33,6 +33,7 @@
                 principalTable: "Option",
                 principalColumn: "Id",
                 onDelete: ReferentialAction.Restrict);
+
 
             migrationBuilder.InsertData(table: "Brand", columns: new[] { "Id", "Name", "Key" }, values: new object[] { 1, "Vodafone", "vf" }, schema: "epm");
             migrationBuilder.InsertData(table: "Brand", columns: new[] { "Id", "Name", "Key" }, values: new object[] { 2, "otelo", "otelo" }, schema: "epm");

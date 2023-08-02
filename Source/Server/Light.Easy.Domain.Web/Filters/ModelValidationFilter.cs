@@ -69,7 +69,6 @@
                     return context.ActionArguments[Constants.Mvc.Model];
                 }
             }
-
             return null;
         }
     }

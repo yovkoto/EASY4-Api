@@ -25,23 +25,22 @@
             this.client = client;
             this.httpContextAccessor = httpContextAccessor;
         }
-
         public async Task<ApiResponse> MakeRequest<T>(string url, Dictionary<string, string> headers, string token, string data)
         {
             headers[HttpHeaders.Authorization] = token;
+            //headers[HttpHeaders.CorrelationId] = model.operationId.ToString();
 
-            // headers[HttpHeaders.CorrelationId] = model.operationId.ToString();
-            var res = await NetHelper.RunClientAsync(
-                new NetRequest
-                {
-                    Method = data == null ? HttpMethod.Get : HttpMethod.Post,
-                    Url = url,
-                    Headers = headers,
-                    Data = data,
-                    ReturnStream = typeof(T) == typeof(Stream),
-                }, this.client);
+            var res = await NetHelper.RunClientAsync(new NetRequest
+            {
+                Method = (data == null ? HttpMethod.Get : HttpMethod.Post),
+                Url = url,
+                Headers = headers,
+                Data = data,
+                ReturnStream = typeof(T) == typeof(Stream),
+            }, client);
 
-            var response = this.Process<T>(res, this.httpContextAccessor);
+
+            var response = Process<T>(res, this.httpContextAccessor);
 
             return response;
         }
@@ -75,6 +74,7 @@
                     string responseRequest = nameof(responseRequest);
                     response.Error = new ApiError()
                     {
+
                         Detail = new ApiErrorDetail
                         {
                             Text = result.Raw
@@ -103,8 +103,7 @@
                     throw;
                 }
             }
-
-            // reaise exceptions for apiError which must be written in logs and not be showen in client api response
+            //reaise exceptions for apiError which must be written in logs and not be showen in client api response
             if (!response.Ok)
             {
                 if (result.StatusCode == System.Net.HttpStatusCode.Unauthorized)
@@ -112,7 +111,6 @@
                     throw new EasyException(ErrorCodes.Container.Osf.OsfAuthorizeProblems);
                 }
             }
-
             response.Headers = new Dictionary<string, string>();
             foreach (var h in result.ResponseClient.Headers)
             {
@@ -121,7 +119,6 @@
                     response.Headers.Add(h.Key + i, h.Value.ElementAt(i));
                 }
             }
-
             return response;
         }
     }

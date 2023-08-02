@@ -21,7 +21,6 @@
                     $" {nameof(this.id)}," +
                     $" {nameof(this.phoneNumber)}"));
             }
-
             return result;
         }
 

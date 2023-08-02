@@ -82,7 +82,7 @@
 
                         if (net.Data is string)
                             sw.Write(net.Data);
-                        else
+                        else 
                             sw.Write(JsonConvert.SerializeObject(net.Data));
                     }
 

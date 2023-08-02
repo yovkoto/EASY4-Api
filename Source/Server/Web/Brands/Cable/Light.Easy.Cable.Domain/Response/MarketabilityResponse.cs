@@ -6,22 +6,17 @@
 
     public class MarketabilityResponse : CableBaseResponse, IApiResponse<MarketablityResponseRaw>
     {
-        // Marketability IApiResponse<Marketability>.Data { get; set; }
+        //Marketability IApiResponse<Marketability>.Data { get; set; }
         MarketablityResponseRaw IApiResponse<MarketablityResponseRaw>.Data { get; set; }
     }
 
     public class MarketablityResponseRaw : BaseModelContext<string>, IContainsError
     {
         public bool digitalMarketability { get; set; }
-
         public bool selfInstall { get; set; }
-
         public MarketabilityInfo digital { get; set; }
-
         public MarketabilityInfo analog { get; set; }
-
         public MarketabilityInfo internet { get; set; }
-
         public MarketabilityInfo cableIndependent { get; set; }
     }
 
@@ -35,7 +30,6 @@
         /// PRESALE	The service category will be available in the near future. Orders are accepted, but might be cancelled later. Vodafone will inform the customer about whether the order can be accepted or not.
         /// </summary>
         public string marketabilityFlag { get; set; }
-
         public string marketabilityText { get; set; }
 
         /// <summary>

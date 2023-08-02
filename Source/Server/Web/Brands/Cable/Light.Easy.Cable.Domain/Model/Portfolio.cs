@@ -9,13 +9,9 @@
     public class PortfolioProperty
     {
         public string name { get; set; }
-
         public string displayName { get; set; }
-
         public object value { get; set; }
-
         public string displayValue { get; set; }
-
         public string type { get; set; }
 
         public static readonly string PropertyCostGerman = "CALLING_COSTS_GERMAN_LANDLINE";

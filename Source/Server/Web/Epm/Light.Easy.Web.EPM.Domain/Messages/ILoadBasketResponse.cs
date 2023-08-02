@@ -6,7 +6,6 @@
     public interface ILoadBasketResponse
     {
         Guid CorrelationId { get; set; }
-
         ProductDTO[] Products { get; set; }
     }
 }

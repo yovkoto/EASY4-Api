@@ -6,8 +6,7 @@
 
     public enum EPersonTypeValidation
     {
-        DELIVERY,
-        BILLING
+        DELIVERY, BILLING
     }
 
     public class Person : Base.Person

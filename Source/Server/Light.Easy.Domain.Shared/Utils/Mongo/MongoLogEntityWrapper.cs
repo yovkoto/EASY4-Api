@@ -3,7 +3,6 @@
     public class MongoLogEntityWrapper
     {
         public string EntityName { get; set; }
-
         public MongoLogEntity Entity { get; set; }
     }
 }

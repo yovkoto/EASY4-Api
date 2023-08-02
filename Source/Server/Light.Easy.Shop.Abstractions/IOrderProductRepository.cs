@@ -5,5 +5,6 @@
 
     public interface IOrderProductRepository : IReadWriteRepository<OrderProduct>
     {
+
     }
 }
