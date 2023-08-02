@@ -113,6 +113,64 @@
                 })
                 .ToListAsync();
 
+            var vfHardwares = await this.dbContext.Hardware
+                .Where(x => x.BrandId == 1)
+                .Select(x => new VfCmSupport
+                {
+                    Key = x.Key,
+                    OsfKey = x.OsfKey,
+                })
+                .ToListAsync();
+
+            var vfProducts = await this.dbContext.Products
+                .Where(x => x.BrandId == 1)
+                .Select(x => new VfCmSupport
+                {
+                    Key = x.Key,
+                    OsfKey = x.OsfKey,
+                })
+                .ToListAsync();
+
+            var vfOptions = await this.dbContext.Option
+                .Where(x => x.BrandId == 1)
+                .Select(x => new VfCmSupport
+                {
+                    Key = x.Key,
+                    OsfKey = x.OsfKey,
+                })
+                .ToListAsync();
+
+            var vf = vfHardwares.Concat(vfProducts).Concat(vfOptions).ToList();
+
+            var dslProducts = await this.dbContext.Products
+               .Where(x => x.BrandId == 4)
+               .Select(x => new DslCmSupport
+               {
+                   Key = x.Key,
+                   OsfKey = x.OsfKey,
+               })
+               .ToListAsync();
+
+            var dslHardwares = await this.dbContext.Hardware
+               .Where(x => x.BrandId == 4)
+               .Select(x => new DslCmSupport
+               {
+                   Key = x.Key,
+                   OsfKey = x.OsfKey,
+               })
+               .ToListAsync();
+
+            var dslOptions = await this.dbContext.Option
+               .Where(x => x.BrandId == 4)
+               .Select(x => new DslCmSupport
+               {
+                   Key = x.Key,
+                   OsfKey = x.OsfKey,
+               })
+               .ToListAsync();
+
+            var dsl = dslHardwares.Concat(dslProducts).Concat(dslOptions).ToList();
+
             var mongoConnectionString = this.configuration.GetValue<string>("Easy:Global:Bus:Repository:Url");
 
             MongoUrl url = new MongoUrl(mongoConnectionString);
@@ -133,6 +191,8 @@
             var getCmSupport = new GetCmSupport
             {
                 Otelo = oteloProducts,
+                Vf = vf,
+                Dsl = dsl,
                 Cable = cableProducts,
             };
 
