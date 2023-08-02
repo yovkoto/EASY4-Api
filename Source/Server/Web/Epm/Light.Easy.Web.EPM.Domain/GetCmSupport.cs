@@ -8,6 +8,10 @@
     {
         public List<OteloCmSupport> Otelo { get; set; }
 
+        public dynamic Vf { get; set; }
+
+        public dynamic Dsl { get; set; }
+
         public List<CableCmSupport> Cable { get; set; }
     }
 }
