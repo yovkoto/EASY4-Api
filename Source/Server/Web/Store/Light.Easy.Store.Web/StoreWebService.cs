@@ -30,5 +30,29 @@
 
             throw new EasyException(Constants.ErrorCodes.Internal.UnknownError);
         }
+
+        public AccountDTO GetAccountFullInfo(string voId)
+        {
+            //var container = ContainerContext.Current.Configuration.Global.Containers.Find(x => x.Key == Constants.Containers.AM);
+            var container = "http://localhost:5009";
+
+            var res = NetHelper.Run(new NetRequest()
+            {
+                Url = NetPath.Combine(container, "account/" + voId),
+                Headers = new Dictionary<string, string>()
+                {
+                    {
+                        Constants.Security.Authorization, "Bearer " + EasyPrincipal.GetToken(EasyPrincipal.GetSystem())
+                    },
+                },
+            });
+
+            if (res.StatusCode == System.Net.HttpStatusCode.OK)
+            {
+                return JsonConvert.DeserializeObject<AccountDTO>(res.Raw);
+            }
+
+            throw new EasyException(Constants.ErrorCodes.Internal.UnknownError);
+        }
     }
 }

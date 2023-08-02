@@ -7,6 +7,7 @@
     using System;
     using System.Linq;
     using System.Collections.Generic;
+    using Newtonsoft.Json;
 
     public class ProcessDTO : BaseModelContext<Guid>, IContainsError
     {
@@ -21,18 +22,28 @@
         public CustomerDTO Customer { get; set; }
 
         /// <summary>
-        /// needed to differentiate which order is being processed in the current scope, in case of multiple orders delivered
+        /// needed to differentiate which order is being processed in the current scope, in case of multiple orders delivered.
         /// </summary>
         public Guid? ProcessOrder { get; set; }
 
         public bool IsCrossSelling { get; set; }
 
+        /// <summary>
+        /// Gets: Will deliver the OrderDTO specified by ProcessOrder, or the first one.
+        /// </summary>
+        [JsonIgnore]
         public OrderDTO Current
         {
             get
             {
                 if (this.ProcessOrder.HasValue)
+                {
                     return this.Orders.Where(x => x.Id == this.ProcessOrder.Value).FirstOrDefault();
+                }
+                else if (this.Orders != null && this.Orders.Count == 1)
+                {
+                    return this.Orders[0];
+                }
 
                 return null;
             }
@@ -59,10 +70,16 @@
         }
     }
 
-    public class ProcessConfirmDTO
-    { 
-        public Guid orderId { get; set; }
+    public class OrderConfirmDTO : OrderInitiateDTO
+    {
+        /// <summary>
+        /// used only for otelo
+        /// </summary>
+        public bool ContractSummaryConfirmed { get; set; }
+    }
 
-        public bool contractSummaryConfirmed { get; set; }
+    public class OrderInitiateDTO
+    {
+        public Guid OrderId { get; set; }
     }
 }

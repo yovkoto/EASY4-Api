@@ -3,8 +3,10 @@
     using AutoMapper;
     using Light.Easy.Domain.Data;
     using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Web.EPM.Domain;
     using Light.Easy.Web.EPM.Domain.Filter;
+    using System.Linq;
 
     public class AutoMapperProfile : Profile
     {
@@ -22,8 +24,24 @@
             this.CreateMap<Option, OptionDTO>()
                 .ForMember(t => t.Id, s => s.MapFrom(d => d.Key));
 
+            this.CreateMap<Product, CmSupportEntity>()
+                .ForMember(x => x.Brand, s => s.MapFrom(d => d.Brand.Key))
+                .ForMember(x => x.Id, s => s.Ignore())
+                .ForMember(x => x.Key, s => s.MapFrom(d => d.Key))
+                .ForMember(x => x.OsfKey, s => s.MapFrom(d => d.OsfKey));
+
             this.CreateMap<Hardware, HardwareDTO>()
                 .ForMember(t => t.Id, s => s.MapFrom(d => d.Key));
+
+            this.CreateMap<CmSupportEntity, CableCmSupport>()
+            .ForMember(dest => dest.Brand, opt => opt.MapFrom(src => src.Brand))
+            .ForMember(dest => dest.ProductKey, opt => opt.MapFrom(src => src.Key))
+            .ForMember(dest => dest.OsfKey, opt => opt.MapFrom(src => src.OsfKey));
+
+            this.CreateMap<Product, OteloCmSupport>()
+                .ForMember(x => x.ProductKey, s => s.MapFrom(d => d.Key))
+                .ForMember(x => x.HardwareKey, s => s.MapFrom(d => d.ProductHardware.Where(x => x.ProductId == d.Id).FirstOrDefault().Hardware.Key))
+                .ForMember(x => x.CmKey, s => s.MapFrom(d => d.ProductHardware.Where(x => x.ProductId == d.Id).FirstOrDefault().CmKey));
 
             this.CreateMap<ProductProperty, PropertyDTO>()
                 .ForMember(t => t.Id, s => s.MapFrom(d => d.Property.Name))

@@ -24,7 +24,11 @@
         /// <summary>
         /// Direct delivery, should be the default
         /// </summary>
-        Return = 4
+        Return = 4,
+        /// <summary>
+        /// Result will be dleivered directly over the Hub to UI
+        /// </summary>
+        Hub = 8
     }
 
     public class OperationContextTyped<T> : OperationContext
@@ -104,7 +108,8 @@
             Model = newModel
         };
 
-        protected void LoadPrincipal(HttpContext httpContext) {
+        protected void LoadPrincipal(HttpContext httpContext)
+        {
             this.Principal = EasyPrincipal.FromContext(httpContext);
         }
 
@@ -178,6 +183,27 @@
         public EOperationResponse Type { get; set; } = EOperationResponse.Return;
 
         public string Url { get; set; }
+
+        public OperationHub Hub { get; set; }
+
+        public OperationBus Bus { get; set; }
+    }
+
+    public class OperationHub
+    {
+        public string Hub { get; set; }
+
+        public string ConnectionId { get; set; }
+
+        public string WindowId { get; set; }
+    }
+
+    public class OperationBus
+    {
+        /// <summary>
+        /// Type of consumer e.g. Light.Easy.Domain.Shared.Messaging.JournalBusRequest
+        /// </summary>
+        public string ConsumerType { get; set; }
     }
 
     public class OperationResponse : IContainsError

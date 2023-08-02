@@ -258,14 +258,14 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
         public async Task<ContractDTO> ConfirmAsync(OperationContext context)
         {
-            ProcessConfirmDTO model = context.Model as ProcessConfirmDTO;
+            OrderConfirmDTO model = context.Model as OrderConfirmDTO;
 
-            OrderDTO order = await this.bookingService.GetOrderAsync(model.orderId);
+            OrderDTO order = await this.bookingService.GetOrderAsync(model.OrderId);
 
             OrderConfirm confirm = new OrderConfirm()
             {
-                ContractSummaryConfirmed = model.contractSummaryConfirmed,
-                Msisdn = order.Config.Msisdn,
+                ContractSummaryConfirmed = model.ContractSummaryConfirmed,
+                Msisdn = order.Config.First().Msisdn,
                 ProcessId = order.Contract.RemoteProcessId,
                 ActivationType = order.ActivationType
             };
@@ -294,7 +294,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
                 order.Contract = await this.bookingService.ConfirmContractAsync(order.Contract);
 
-                await this.PublishJournalAsync(context, ERequestState.done, EJournalType.bookingConfirm, $"BNT {order.Config.Msisdn}");
+                await this.PublishJournalAsync(context, ERequestState.done, EJournalType.bookingConfirm, $"BNT {order.Config.First().Msisdn}");
             }
             else
             {
@@ -311,17 +311,13 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
         /// <returns></returns>
         public async Task<OrderDTO> InitiateAsync(OperationContext context)
         {
-            ProcessDTO process = context.Model as ProcessDTO;
+            var temp = context.Model as OrderInitiateDTO;
 
-            this.ValidateProcess(process, context.Principal);
-
-            process = await this.bookingService.Auto(process);
-
-            OrderDTO model = (context.Model as ProcessDTO).Orders[0];
+            var process = await this.bookingService.Initiate(temp.OrderId);
 
             await this.dealerCache.Init(context.Principal);
 
-            OrderDTO currentOrder = process.Orders[0]; //await this.bookingService.GetOrderAsync(model.id);
+            OrderDTO currentOrder = process.Current;
 
             currentOrder.Customer = process.Customer;
 
@@ -337,7 +333,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 processId = resultInitiate.Data.ProcessId,
                 login = new CustomerLogin()
                 {
-                    Username = model.Config.Msisdn
+                    Username = process.Current.Config.First().Msisdn
                 }
             };
 
@@ -349,7 +345,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             }
 
             // append info to document
-            resultDocument.Data.Name = $"{ContainerContext.Current.Configuration.AppKey}-{model.ActivationType}-{context.Principal.Identity.Name}-{DateTime.Now.ToString(Defaults.UniqueDateTime)}.pdf";
+            resultDocument.Data.Name = $"{ContainerContext.Current.Configuration.AppKey}-{process.Current.ActivationType}-{context.Principal.Identity.Name}-{DateTime.Now.ToString(Defaults.UniqueDateTime)}.pdf";
             resultDocument.Data.Type = EDocumentType.contract | EDocumentType.contractsummary;
 
             /* !!!!! dont deelte !!!!!!!! */
@@ -378,7 +374,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             {
                 currentOrder = await this.bookingService.AddDocumentToOrderAsync(new AddDocumentToOrder()
                 {
-                    orderId = model.Id,
+                    orderId = process.Current.Id,
                     document = resultDocument.Data,
                     username = context.Principal.Username
                 });
@@ -396,15 +392,15 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 throw new EasyException(ErrorCodes.Booking.DocumentOrder, e);
             }
 
-            await this.bookingService.AddContractToOrderAsync(currentOrder, (c) =>
+            await this.bookingService.AddContractToOrderAsync(currentOrder, (Action<Booking.Domain.Contract>)((c) =>
             {
                 c.RemoteProcessId = resultInitiate.Data.ProcessId;
-                c.Msisdn = model.Config.Msisdn;
-            });
+                c.Msisdn = process.Current.Config.First().Msisdn;
+            }));
 
             currentOrder.Products = null;
 
-            await this.PublishJournalAsync(context, ERequestState.done, EJournalType.bookingPrint, $"{currentOrder.ActivationType}/{model.Config.Msisdn}");
+            await this.PublishJournalAsync(context, ERequestState.done, EJournalType.bookingPrint, $"{currentOrder.ActivationType}/{process.Current.Config.First().Msisdn}");
 
             return currentOrder;
         }
@@ -436,7 +432,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 || data.ActivationType == EActivationType.bookService
                 || data.ActivationType == EActivationType.removeService)
             {
-                Task<AuthToken> t = this.tokenRepository.Get(operation.Clone(new Light.Easy.Domain.Shared.Models.CustomerLogin() { Username = data.Config.Msisdn }));
+                Task<AuthToken> t = this.tokenRepository.Get(operation.Clone(new Light.Easy.Domain.Shared.Models.CustomerLogin() { Username = data.Config.First().Msisdn }));
                 t.Wait();
                 token = t.Result;
             }

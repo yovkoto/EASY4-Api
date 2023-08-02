@@ -14,8 +14,6 @@ namespace Light.Easy.Cable.Domain.Model
         public Order order { get; set; }
         public MarketingPermissions marketingPermissions { get; set; }
 
-        public ContractSummary contractSummary { get; set; }
-
         // Root myDeserializedClass = JsonConvert.DeserializeObject<Root>(myJsonResponse); 
         public class VendorIdentification
         {

@@ -2,6 +2,7 @@ namespace Light.Easy.Web.EPM.Api
 {
     using System.Reflection;
     using Light.Easy.Domain.Data.DTO.Base;
+    using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Domain.Web;
     using Light.Easy.Domain.Web.Extensions;
     using Light.Easy.EPM.BusinessLogic;
@@ -42,6 +43,7 @@ namespace Light.Easy.Web.EPM.Api
                 .AddScoped<IProductRepository, ProductRepository>()
                 .AddScoped<IHardwareRepository, HardwareRepository>()
                 .AddScoped<IOptionRepository, OptionRepository>()
+                .AddScoped<IMongoService, MongoService>()
                 .AddScoped<IBrandRepository, BrandRepository>()
                 .AddScoped<IPropertyRepository, PropertyRepository>()
                 .AddScoped<IProductPropertyRepository, ProductPropertyRepository>();

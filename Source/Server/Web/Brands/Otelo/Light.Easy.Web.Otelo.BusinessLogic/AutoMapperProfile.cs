@@ -25,7 +25,7 @@
 
             this.CreateMap<Domain.Model.Base.Address, Address>();
 
-            this.CreateMap<Domain.Model.Base.Payment, Easy.Domain.Shared.Models.PaymentDTO>();
+            this.CreateMap<Domain.Model.Base.Payment, PaymentDTO>();
 
             this.CreateMap<Domain.Model.Store.Product, ProductDTO>()
                 .ForMember(t => t.Id, s => s.MapFrom(d => d.Id.ToString()));
@@ -36,10 +36,6 @@
 
             this.CreateMap<ProductDTO, BookableTariff>()
                 .ForMember(t => t.Id, s => s.MapFrom(d => int.Parse(d.Id)));
-
-            this.CreateMap<MnpDTO, Booking.Domain.Mnp>()
-                .ForMember(t => t.Type, s => s.MapFrom(d => (EPortationType)d.PortingType))
-                .ForMember(t => t.Id, s => s.Ignore());
 
             this.CreateMap<ProductDTO, BookedTariff>()
                 .ForMember(t => t.Id, s => s.MapFrom(d => int.Parse(d.Id)));

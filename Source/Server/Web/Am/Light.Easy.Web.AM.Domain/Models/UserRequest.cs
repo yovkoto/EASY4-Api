@@ -1,11 +1,11 @@
 ﻿namespace Light.Easy.Web.AM.Domain.Models
 {
-    using System;
-    using System.ComponentModel.DataAnnotations;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Common.Utils.Password.Policy;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Shared.Attributes;
+    using System;
+    using System.ComponentModel.DataAnnotations;
 
     public class UsernameRequest
     {

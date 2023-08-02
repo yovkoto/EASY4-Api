@@ -11,7 +11,8 @@
 
     public class Startup : EasyStartupBase
     {
-        public Startup(IConfiguration configuration, IWebHostEnvironment env) : base(configuration, env)
+        public Startup(IConfiguration configuration, IWebHostEnvironment env)
+            : base(configuration, env)
         {
         }
 
@@ -25,7 +26,9 @@
             this.ConfigureServicesBase(services);
 
             services.AddScoped<IPortfolioService, PortfolioService>();
+            services.AddScoped<IBrandContainerService, VfBrandService>();
             services.AddScoped<IStoreWebService, StoreWebService>();
+            services.AddScoped<Easy.Vf.BusinessLogic.Abstractions.ICustomerService, CustomerService>();
         }
     }
 }

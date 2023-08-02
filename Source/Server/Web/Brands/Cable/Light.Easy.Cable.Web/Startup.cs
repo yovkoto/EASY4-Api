@@ -44,7 +44,7 @@
                 .AddScoped<ICustomerRepository, CustomerRepository>()
                 .AddScoped<IBookingRepository, BookingRepository>()
                 .AddScoped<IOrderRepository, OrderRepository>()
-                .AddScoped<IMnpRepository, MnpRepository>()
+                .AddScoped<IOrderConfigRepository, OrderConfigRepository>()
                 .AddScoped<IPaymentRepository, PaymentRepository>()
 
                 .AddSqlServerDb<BookingDbContext, BookingDbContext>();

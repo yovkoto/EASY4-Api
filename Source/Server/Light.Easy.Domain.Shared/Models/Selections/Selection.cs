@@ -12,6 +12,8 @@ namespace Light.Easy.Domain.Shared.Models.Selections
 
         public string Description { get; set; }
 
+        public string OsfKey { get; set; }
+
         public SelectionPrice Price { get; set; } = new SelectionPrice();
     }
 
@@ -39,6 +41,7 @@ namespace Light.Easy.Domain.Shared.Models.Selections
             {
                 Id = (string)value["id"],
                 Name = (string)value["name"],
+                OsfKey = (string)value["osfKey"],
             };
 
             var tree = new TreeK<Selection>(v1);

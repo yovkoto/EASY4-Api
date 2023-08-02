@@ -15,6 +15,10 @@
             builder.Property(x => x.Id)
                    .ValueGeneratedOnAdd();
 
+            builder.HasOne(x => x.Customer)
+                   .WithOne()
+                   .HasForeignKey<Process>(x => x.CustomerId);
+
             builder.HasMany(x => x.Orders);
         }
     }

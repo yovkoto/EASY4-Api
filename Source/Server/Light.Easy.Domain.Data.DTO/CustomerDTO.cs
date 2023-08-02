@@ -33,22 +33,22 @@
 
         public Address Address { get; set; }
 
-        public Evn Evn { get; set; }
+        public EvnDTO Evn { get; set; }
 
-        public OrderDelivery Delivery { get; set; }
+        //public OrderDelivery Delivery { get; set; }
 
         public OrderBilling Billing { get; set; }
 
-        public OrderInstallation Inst { get; set; }
+        //public OrderInstallation Inst { get; set; }
 
-        public Domain.Shared.Models.PaymentDTO Payment { get; set; }
+        public PaymentDTO Payment { get; set; }
 
-        public Identification Ident { get; set; }
+        public IdentificationDTO Identification { get; set; }
 
         /// <summary>
         /// This model will be sent from UI
         /// </summary>
-        public OrderConsent Consent { get; set; }
+        public ConsentDTO Consent { get; set; }
 
         /// <summary>
         /// Willbe filled by backend api and send to UI

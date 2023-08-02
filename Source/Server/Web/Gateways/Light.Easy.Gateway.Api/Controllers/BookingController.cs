@@ -2,25 +2,57 @@
 {
     using System.Threading.Tasks;
     using Light.Easy.Booking.DataAccess.Abstractions;
+    using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Controllers;
+    using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Models.DTO.Booking;
     using Microsoft.AspNetCore.Mvc;
+    using Microsoft.Extensions.Logging;
+    using Newtonsoft.Json;
 
     [Route("[controller]")]
     [ApiController]
-    public class BookingController : ControllerBase
+    public class BookingController : ApiController
     {
         private readonly IBookingService bookingService;
-
-        public BookingController(IBookingService bookingService)
+        private readonly ILogger logger;
+        private readonly ICmSupportCache cmSupportCache;
+        public BookingController(IBookingService bookingService, 
+            ILogger<BookingController> logger,
+            ICmSupportCache cmSupportCache)
         {
             this.bookingService = bookingService;
+            this.logger = logger;
+
+            this.cmSupportCache = cmSupportCache;
         }
 
         [HttpPost]
         [Route("[action]")]
-        public async Task<ProcessDTO> Synchronise(ProcessDTO process)
+        public async Task<IActionResult> Synchronise([FromBody] OperationContextTyped<ProcessDTO> context)
         {
-            return await this.bookingService.Auto(process);
+            return await EasyWrapper<ProcessDTO>.RunAutoAsync<ProcessDTO, OperationContextTyped<ProcessDTO>>(
+                async () =>
+            {
+                context.Principal = EasyPrincipal.FromContext(this.HttpContext);
+
+                this.logger.LogInformation($"synchronise booking by: {context.Principal.Identity.Name}");
+
+                var res = await this.bookingService.Auto(context.model);
+
+                try
+                {
+                    await this.cmSupportCache.Process(context.model);
+                }
+                catch (System.Exception e)
+                {
+                    this.logger.LogError(e, "{type} - {message}\n{stackTrace} ", e.GetType().Name, e.Message, e.StackTrace);
+                }
+
+                return res;
+            },
+                context,
+                null);
         }
     }
 }
