@@ -75,14 +75,14 @@
             using MemoryStream stream = new MemoryStream();
             await (await context.Message.Xml.Value).CopyToAsync(stream);
             stream.Seek(0, SeekOrigin.Begin);
-            var inputDoc = XDocument.Load(stream);
+            XDocument inputDoc = XDocument.Load(stream);
             string orderId = inputDoc.GetOrderIdFromDocument();
             this.logger.LogDebug("Make request to epos: {OrderId} {FileName} {Xml}", orderId, context.Message.FileName, inputDoc.ToString());
 
             if (!string.IsNullOrEmpty(orderId))
             {
-                await cache.SetObjectAsync($"{orderId}_Created", context.Message.InputCreated, 60);
-                await cache.SetObjectAsync($"{orderId}_Requestor", context.Message.Requestor, 60);
+                await this.cache.SetObjectAsync($"{orderId}_Created", context.Message.InputCreated, 60);
+                await this.cache.SetObjectAsync($"{orderId}_Requestor", context.Message.Requestor, 60);
             }
 
             await context.Publish<IBlobFileUploadRequest>(new
@@ -90,7 +90,7 @@
                 ContainerName = Core.Storage.Azure.Domain.Constants.BlobContainerNames.EposInput,
                 BlobName = context.Message.FileName,
                 ContentType = "application/xml",
-                Data = stream.ToArray()
+                Data = stream.ToArray(),
             });
 
             var res = await this.eposClientService.MakeRequest(stream);
@@ -116,7 +116,7 @@
                                 ContainerName = Core.Storage.Azure.Domain.Constants.BlobContainerNames.EposDones,
                                 BlobName = $"docs/{orderId}.pdf",
                                 ContentType = "application/pdf",
-                                Data = pdfBytes
+                                Data = pdfBytes,
                             });
                         }
 
@@ -139,7 +139,7 @@
                                 fileName = $"{now:yyyy-MM-dd-hh-mm-ss}-ResponseRequest.xml.combined.{i + j++}";
                             }
 
-                            var myDistributedLock = new RedisDistributedLock(fileName, cacheInternalDb.Database);
+                            var myDistributedLock = new RedisDistributedLock(fileName, this.cacheInternalDb.Database);
                             distributedLockHandle = await myDistributedLock.TryAcquireAsync();
                         }
                         while (distributedLockHandle == null);
@@ -194,27 +194,32 @@
         }
     }
 
-
     public class EposOutputConsumer : EposRequestConsumerBase, IConsumer<IEposOutputMessage>
     {
         private readonly ILogger<EposOutputConsumer> logger;
+        private readonly ICache cache;
         private readonly IBus bus;
 
         public EposOutputConsumer(IEposClientService eposClientService, ICache cache, IRedisDatabase cacheInternalDb, ILogger<EposOutputConsumer> logger, IBus bus)
             : base(eposClientService, cache, cacheInternalDb, logger, bus)
         {
             this.logger = logger;
+            this.cache = cache;
             this.bus = bus;
         }
 
         public async Task Consume(ConsumeContext<IEposOutputMessage> context)
         {
-            byte[] a = await context.Message.Xml.Value;
-            LoginData login = new LoginData();
-            var b = login.RetrieveCurrentLoginData();
-            //LoginData savedLoginData = RetrieveSavedLoginData();
-            var c = 5;
-            //string xmlContent = Encoding.UTF8.GetString(a);
+            byte[] xml = await context.Message.Xml.Value;
+            var loginData = await this.cache.GetObjectAsync<LoginData>("LoginData");
+            Reaction reaction = new Reaction() { Type = "Parser", Target = "Bus" };
+            loginData.ReactionStack.Push(reaction);
+
+            await this.bus.Publish(new EposOutputMessage()
+            {
+                UpdatedLoginData = loginData,
+                XML = xml,
+            });
         }
     }
 }

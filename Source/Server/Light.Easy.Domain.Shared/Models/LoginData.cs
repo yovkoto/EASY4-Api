@@ -13,8 +13,6 @@
 
         public string Brand { get; set; }
 
-        public byte[]? XML { get; set; }
-
         public Stack<Reaction> ReactionStack { get; set; }
     }
 

@@ -6,8 +6,8 @@
     using System.Net.Http;
     using System.Net.Http.Headers;
     using System.Threading.Tasks;
-    using System.Xml;
     using GreenPipes;
+    using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Models;
@@ -35,6 +35,12 @@
 
     public class LoginDataConsumer : IConsumer<LoginData>
     {
+        private readonly ICache cache;
+
+        public LoginDataConsumer(ICache cache)
+        {
+            this.cache = cache;
+        }
 
         public async Task Consume(ConsumeContext<LoginData> context)
         {
@@ -43,7 +49,7 @@
 
             context.Message.ReactionStack.Push(new Reaction() { Type = "Bus", Target = "DSL" });
 
-            string xmlFilePath = "D:\\projects\\easy4\\Api\\Source\\Server\\Web\\Brands\\Dsl\\Light.Easy.Dsl.Web\\Messaging\\2023073116051899999999004_1045.xml";
+            string xmlFilePath = "D:\\projects\\easy4\\Api\\Source\\Server\\Web\\Brands\\Dsl\\Light.Easy.Dsl.Web\\Messaging\\2023073116051899999999004_1048.xml";
 
             using HttpClient httpClient = new HttpClient();
 
@@ -61,7 +67,8 @@
 
             if (!response.IsSuccessStatusCode)
                 throw new EasyException(ErrorCodes.Parser.GeneralParserError);
-
+            else
+                await this.cache.SetObjectAsync("LoginData", context.Message);
         }
     }
 }

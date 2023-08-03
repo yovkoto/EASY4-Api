@@ -15,9 +15,8 @@
     public class EposController : ControllerBase
     {
         private readonly IBus bus;
-
-        private readonly ILogger<EposController> logger;
         private readonly ICache cache;
+        private readonly ILogger<EposController> logger;
 
         public EposController(IBus bus, ILogger<EposController> logger, ICache cache)
         {
@@ -31,25 +30,25 @@
         {
             if (file == null || file.Length == 0 || string.IsNullOrEmpty(file.FileName) || !file.FileName.EndsWith(".xml"))
             {
-                throw new System.ArgumentException("Invalid file (Missing filename or file size is 0 or is not .xml extension");
+                throw new ArgumentException("Invalid file (Missing filename or file size is 0 or is not .xml extension");
             }
 
-            string requestor = Request.Headers["X-Forwarded-For"].ToString();
+            string requestor = this.Request.Headers["X-Forwarded-For"].ToString();
 
-            logger.LogInformation($"Recieved input file from: {requestor}");
+            this.logger.LogInformation($"Recieved input file from: {requestor}");
 
             string orderId = file.FileName.Split(new char[] { '_' }, StringSplitOptions.RemoveEmptyEntries)[0];
             string key = $"{ContainerContext.Current.Configuration.AppKey}:requests:{orderId}";
-            var cacheObj = await this.cache.GetObjectAsync<string>(key);
+            string cacheObj = await this.cache.GetObjectAsync<string>(key);
             if (cacheObj != null) // route to the same pod used last time
             {
-                var sendEndpoint = await bus.GetSendEndpoint(new Uri($"queue:{cacheObj}"));
+                ISendEndpoint sendEndpoint = await this.bus.GetSendEndpoint(new Uri($"queue:{cacheObj}"));
                 await sendEndpoint.Send<IEposRequestMessage>(new
                 {
                     file.FileName,
                     Requestor = requestor,
                     Xml = file.OpenReadStream(),
-                    InputCreated = DateTime.Now
+                    InputCreated = DateTime.Now,
                 });
             }
             else
@@ -59,7 +58,7 @@
                     file.FileName,
                     Requestor = requestor,
                     Xml = file.OpenReadStream(),
-                    InputCreated = DateTime.Now
+                    InputCreated = DateTime.Now,
                 });
             }
         }

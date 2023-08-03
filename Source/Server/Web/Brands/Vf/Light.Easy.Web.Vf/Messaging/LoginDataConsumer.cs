@@ -1,25 +1,16 @@
 ﻿namespace Light.Easy.Web.Vf.Messaging
 {
-    using System;
-    using System.Collections.Generic;
     using System.IO;
     using System.Net.Http;
     using System.Net.Http.Headers;
-    using System.Text;
     using System.Threading.Tasks;
-    using System.Xml;
     using GreenPipes;
     using Light.Easy.Domain.Abstractions;
-    using Light.Easy.Domain.Common;
-    using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Models;
-    using Light.Easy.Domain.Shared.Utils;
     using MassTransit;
     using MassTransit.ConsumeConfigurators;
-    using Microsoft.AspNetCore.Http;
-    using Newtonsoft.Json;
     using static Light.Easy.Domain.Common.Constants;
 
     public class GetLoginDataConsumerDefinition : MassTransit.Definition.ConsumerDefinition<LoginDataConsumer>
@@ -42,6 +33,13 @@
 
     public class LoginDataConsumer : IConsumer<LoginData>
     {
+        private readonly ICache cache;
+
+        public LoginDataConsumer(ICache cache)
+        {
+            this.cache = cache;
+        }
+
         public async Task Consume(ConsumeContext<LoginData> context)
         {
             if (context.Message.Brand != "VF")
@@ -49,7 +47,7 @@
 
             context.Message.ReactionStack.Push(new Reaction() { Type = "Bus", Target = "VF" });
 
-            string xmlFilePath = "D:\\projects\\easy4\\Api\\Source\\Server\\Web\\Brands\\Dsl\\Light.Easy.Dsl.Web\\Messaging\\2023073116051899999999004_1045.xml";
+            string xmlFilePath = "D:\\projects\\easy4\\Api\\Source\\Server\\Web\\Brands\\Dsl\\Light.Easy.Dsl.Web\\Messaging\\2023073116051899999999004_1048.xml";
 
             using HttpClient httpClient = new HttpClient();
 
@@ -64,10 +62,11 @@
             formContent.Add(xmlContent, "file", Path.GetFileName(xmlFilePath));
 
             HttpResponseMessage response = await httpClient.PostAsync("http://localhost:5012/epos", formContent);
-
+           //Encoding.UTF8.GetString(bytes)
             if (!response.IsSuccessStatusCode)
                 throw new EasyException(ErrorCodes.Parser.GeneralParserError);
-
+            else
+                await this.cache.SetObjectAsync("LoginData", context.Message);
         }
     }
 }

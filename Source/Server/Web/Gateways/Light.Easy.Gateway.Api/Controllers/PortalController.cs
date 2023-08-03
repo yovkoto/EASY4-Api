@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Gateway.Api.Controllers
 {
-    using System.Collections.Generic;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Security;
@@ -25,7 +24,7 @@
 
         [HttpPost]
         [Route("login")]
-        public async Task<IActionResult> Login([FromBody] LoginData loginData)
+        public async Task Login([FromBody] LoginData loginData)
         {
             loginData.ReactionStack.Push(new Reaction() { Type = "Bus", Target = "Gateway" });
 
@@ -33,11 +32,6 @@
             {
                 x.Headers.Set(Constants.Security.Token, EasyPrincipal.GetToken(EasyPrincipal.ForDemo()));
             });
-
-            string message = "User " + loginData.Username + " logged in successfully.";
-            await this.portalHub.Clients.User(loginData.ConnectionId).SendAsync("ReceiveCustomerLoginInformation", message);
-
-            return Ok("hello");
         }
     }
 }
