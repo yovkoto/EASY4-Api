@@ -63,6 +63,8 @@
     using MongoDB.Bson.Serialization.Serializers;
     using MongoDB.Bson.Serialization;
     using Microsoft.AspNetCore.Server.Kestrel.Core;
+    using System.Linq;
+    using System.Collections.Generic;
 
     public class EasyStartupBase
     {
@@ -189,6 +191,18 @@
                     options.AddPolicy(Policies.SmsSender, policy => policy.Requirements.Add(new AuthPolicies.SmsSenderRequirement(this.configuration.GetSection("Easy:Auth:SmsSenderAllowedClients").Get<string[]>(), new string[] { Roles.Bridge.SmsSender })));
                     options.AddPolicy(Policies.Authenticated, policy => policy.RequireRole(Roles.PortalAdministrator, Roles.E3User));
                     options.AddPolicy(Policies.ActivateDeactivate, policy => policy.RequireRole(Roles.PortalAdministrator, Roles.Positions.Bo, Roles.Positions.Hl, Roles.ShopManager, Roles.UserManager, Roles.Positions.Vb, Roles.Positions.Vl));
+
+                    options.AddPolicy(Policies.AlowedClientApps, policy => policy.RequireAssertion(x =>
+                    {
+                        var allowedClients = new HashSet<string>(this.configuration.GetSection("Easy:Auth:OpenIdConnect:Audiences").Get<IEnumerable<string>>().Distinct());
+                        var audClaim = x.User.Claims.FirstOrDefault(x => x.Type == "aud");
+                        if (audClaim != null && !string.IsNullOrEmpty(audClaim.Value))
+                        {
+                            return allowedClients.Contains(audClaim.Value);
+                        }
+
+                        return false;
+                    }));
 
                     // options.DefaultPolicy = options.GetPolicy(Policies.Authenticated);
                     // options.FallbackPolicy = options.GetPolicy(Policies.Authenticated); // kp commented as it restricts all endpoints like /swagger/*.js and etc.

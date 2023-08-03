@@ -143,13 +143,6 @@
                 null, null);
         }
 
-        [HttpGet]
-        public async Task<IActionResult> ApplyGdpr()
-        {
-            await this.userService.ApplyGdpr();
-            return this.Ok();
-        }
-
         private UserActivationRequest MapToUserActivationRequest(UserDTO userDTO)
         {
             return new UserActivationRequest
