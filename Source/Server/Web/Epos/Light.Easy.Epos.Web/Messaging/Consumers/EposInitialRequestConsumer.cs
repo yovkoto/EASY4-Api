@@ -1,9 +1,12 @@
 ﻿namespace Light.Easy.Epos.Web.Messaging.Consumers
 {
     using System;
+    using System.Collections.Generic;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common.Context;
+    using Light.Easy.Domain.Shared.Interfaces;
+    using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Epos.BusinessLogic.Abstractions;
     using Light.Easy.Epos.Domain.Messaging;
     using MassTransit;
@@ -12,7 +15,8 @@
 
     public class EposInitialRequestConsumer : EposRequestConsumerBase, IConsumer<IInitialEposRequestMessage>
     {
-        public EposInitialRequestConsumer(IEposClientService eposClientService, ICache cache, IRedisDatabase cacheInternalDb, ILogger<EposRequestConsumer> logger) : base(eposClientService, cache, cacheInternalDb, logger)
+        public EposInitialRequestConsumer(IEposClientService eposClientService, ICache cache, IRedisDatabase cacheInternalDb, ILogger<EposRequestConsumer> logger,IBus bus)
+            : base(eposClientService, cache, cacheInternalDb, logger, bus)
         {
         }
 

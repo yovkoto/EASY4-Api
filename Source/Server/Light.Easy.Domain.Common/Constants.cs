@@ -76,6 +76,11 @@
                 public static string EpmProductsMissing = "1x0000100";
             }
 
+            public static class Parser
+            {
+                public static string GeneralParserError = "1x7369142y";
+            }
+
             public static class Container
             {
                 public static class Osf

@@ -3,11 +3,13 @@
     using System;
     using System.Collections.Generic;
     using System.IO;
+    using System.Text;
     using System.Threading;
     using System.Threading.Tasks;
     using System.Xml.Linq;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Epos.BusinessLogic.Abstractions;
     using Light.Easy.Epos.Domain;
     using Light.Easy.Epos.Domain.Configuration;
@@ -128,7 +130,7 @@
                                         ContainerName = Core.Storage.Azure.Domain.Constants.BlobContainerNames.EposDones,
                                         BlobName = $"docs/{orderId}.pdf",
                                         ContentType = "application/pdf",
-                                        Data = pdfBytes
+                                        Data = pdfBytes,
                                     });
                                 }
 
@@ -161,6 +163,7 @@
                                 this.logger.LogDebug($"Response from epos: IsPdf: {res.IsPdf}, HasError: {hasError}, InputFileName: 'None', {{OrderId}} {{FileName}} {{Xml}}", orderId, fileName, doc.ToString());
 
                                 var bytes = ms.ToArray();
+
                                 await this.bus.Publish<IEposOutputMessage>(new
                                 {
                                     res.IsPdf,
@@ -170,7 +173,7 @@
                                     FileName = fileName,
                                     Xml = bytes,
                                     OutputRecieved = DateTime.Now,
-                                    InputCreated = inputCreatedDate
+                                    InputCreated = inputCreatedDate,
                                 });
 
                                 //// save to blob based on if is pdf or if it has error or just its output file etc
