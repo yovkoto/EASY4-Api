@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio Version 17
-VisualStudioVersion = 17.0.32014.148
+# Visual Studio Version 16
+VisualStudioVersion = 16.0.31205.134
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Domain.Shared", "Light.Easy.Domain.Shared\Light.Easy.Domain.Shared.csproj", "{2C8886F0-8487-42C3-BE05-C57DB4E87B2B}"
 EndProject
@@ -327,9 +327,13 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Migrations.Io", 
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Vf.BusinessLogic.Abstractions", "Light.Easy.Vf.BusinessLogic.Abstractions\Light.Easy.Vf.BusinessLogic.Abstractions.csproj", "{8A28F1E4-7F49-4B30-8DAA-C542826530A1}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Gateway.Abstractions", "Web\Gateways\Light.Easy.Gateway.Abstractions\Light.Easy.Gateway.Abstractions.csproj", "{3039D80C-9C40-4A86-95B8-4B0C4652E21B}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Gateway.Abstractions", "Web\Gateways\Light.Easy.Gateway.Abstractions\Light.Easy.Gateway.Abstractions.csproj", "{3039D80C-9C40-4A86-95B8-4B0C4652E21B}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Gateway.BusinessLogic", "Web\Gateways\Light.Easy.Gateway.BusinessLogic\Light.Easy.Gateway.BusinessLogic.csproj", "{8F1BFF7E-8AA9-48E1-A01B-6C58FEEA9AA1}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Cache.Domain", "Essentials\Cache\Light.Easy.Cache.Domain\Light.Easy.Cache.Domain.csproj", "{A582F9A3-13ED-4028-A2CA-7A406179336A}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Cache.BusinessLogic", "Essentials\Cache\Light.Easy.Cache.BusinessLogic\Light.Easy.Cache.BusinessLogic.csproj", "{F7C8540A-025C-4112-8FB4-0669456C62DE}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -809,6 +813,14 @@ Global
 		{8F1BFF7E-8AA9-48E1-A01B-6C58FEEA9AA1}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{8F1BFF7E-8AA9-48E1-A01B-6C58FEEA9AA1}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{8F1BFF7E-8AA9-48E1-A01B-6C58FEEA9AA1}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A582F9A3-13ED-4028-A2CA-7A406179336A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A582F9A3-13ED-4028-A2CA-7A406179336A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A582F9A3-13ED-4028-A2CA-7A406179336A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A582F9A3-13ED-4028-A2CA-7A406179336A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F7C8540A-025C-4112-8FB4-0669456C62DE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F7C8540A-025C-4112-8FB4-0669456C62DE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F7C8540A-025C-4112-8FB4-0669456C62DE}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F7C8540A-025C-4112-8FB4-0669456C62DE}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -947,6 +959,8 @@ Global
 		{8A28F1E4-7F49-4B30-8DAA-C542826530A1} = {67C0F31D-6749-468C-9C03-B961E1D3E405}
 		{3039D80C-9C40-4A86-95B8-4B0C4652E21B} = {0C5D3293-6859-4337-A1CA-AD07F97248F1}
 		{8F1BFF7E-8AA9-48E1-A01B-6C58FEEA9AA1} = {0C5D3293-6859-4337-A1CA-AD07F97248F1}
+		{A582F9A3-13ED-4028-A2CA-7A406179336A} = {BB2BD171-F7D7-4D81-9425-3753EDDE5857}
+		{F7C8540A-025C-4112-8FB4-0669456C62DE} = {BB2BD171-F7D7-4D81-9425-3753EDDE5857}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {1AACD4C0-D7B5-4C40-B69A-DD08D2171772}
