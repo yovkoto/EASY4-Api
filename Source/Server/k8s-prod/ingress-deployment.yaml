@@ -183,7 +183,6 @@ spec:
               name: easy4-digitalsigner
               port:
                 name: web
-
     - host: io.vf-easy.de
       http:
         paths:
