@@ -90,7 +90,8 @@
                 if (wrap.data == null)
                 {
                     wrap.data = new T();
-                } ((IContainsError)wrap.data).Context = new OperationContext()
+                } 
+((IContainsError)wrap.data).Context = new OperationContext()
                 {
                     Id = ((OperationContext)(object)model).Id
                 };
@@ -101,7 +102,8 @@
                 if (wrap.data == null)
                 {
                     wrap.data = new T();
-                } ((IContainsError)wrap.data).AppendError(e);
+                } 
+((IContainsError)wrap.data).AppendError(e);
             }
 
             return wrap.data;

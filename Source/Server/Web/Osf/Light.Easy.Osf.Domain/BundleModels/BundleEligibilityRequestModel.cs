@@ -7,6 +7,7 @@
     {
         public IEnumerable<OfferContainer> offerContainer { get; set; }
     }
+
     public class ServiceAddress
     {
         public string city { get; set; }

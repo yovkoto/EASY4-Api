@@ -34,6 +34,7 @@
                 p.Id = input.Substring(0, input.Length - 2);
                 p.Hardware = input.Substring(input.Length - 2);
             }
+
             // special case for RED VVL
             else if (input.Length > 3 && input.Substring(input.Length - 3, 1).ToLower() != "h")
             {

@@ -192,6 +192,7 @@
                                 this.PrepareProcessWithChilds(i);
                             }
                         }
+
                     // System.Diagnostics.Trace.WriteLine("prop" + property.Name);
                 }
                 else if (typeof(IDirty).IsAssignableFrom(property.PropertyType))
@@ -272,6 +273,7 @@
                             vtd.Dirty = Easy.Domain.Common.Enums.EDirty.inserted;
                         }
                     }
+
                     System.Diagnostics.Trace.WriteLine("cur:" + property.Name);
                     this.PrepareDifferences(forRemoval, vs, vt);
                 }

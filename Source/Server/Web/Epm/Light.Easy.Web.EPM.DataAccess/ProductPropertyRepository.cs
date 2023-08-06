@@ -15,6 +15,7 @@
         {
             this.dbContext = dbContext;
         }
+
         public ProductProperty Deserialize(object serialized) => throw new NotImplementedException();
         public Task<ProductProperty> GetCached(string key) => throw new NotImplementedException();
         public object Serialize(ProductProperty obj) => throw new NotImplementedException();

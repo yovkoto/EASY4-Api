@@ -275,6 +275,7 @@
                 {
                     await this.userService.RemoveByUsername(username);
                 }
+
                 return new VoidResponseDTO();
             }, null, null);
         }
@@ -425,6 +426,7 @@
                 {
                     await this.userService.AppendDealer(uu);
                 }
+
                 return uu;
             }, null, null);
         }
@@ -559,6 +561,7 @@
                 {
                     await this.userService.AppendDealer(uu);
                 }
+
                 return uu;
             }, null, null);
         }

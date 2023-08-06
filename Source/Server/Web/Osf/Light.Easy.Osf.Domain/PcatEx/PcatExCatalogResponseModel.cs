@@ -9,6 +9,7 @@
         {
             public ExportCatalogResponse ExportCatalogResponse { get; set; }
         }
+
         public class ExportCatalogResponse
         {
             public IEnumerable<Version> versions { get; set; }
@@ -19,6 +20,7 @@
             public IEnumerable<Mixmatch> mixmatches { get; set; }
             public IEnumerable<Promotion> promotions { get; set; }
         }
+
         public class Version
         {
             public string date { get; set; }

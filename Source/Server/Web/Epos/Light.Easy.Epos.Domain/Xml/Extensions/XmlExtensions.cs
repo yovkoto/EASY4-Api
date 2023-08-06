@@ -156,6 +156,7 @@
                     }
                 }
             }
+
             return arrayOfByte;
         }
 
@@ -195,6 +196,7 @@
                     return null;
                 }
             }
+
             byte[] arrayOfByte3 = new byte[j];
             Array.Copy(arrayOfByte1, 0, arrayOfByte3, 0, j);
             return arrayOfByte3;
@@ -208,6 +210,7 @@
                 paramArrayOfbyte2[paramInt2] = (sbyte)(i >> 16);
                 return 1;
             }
+
             if (paramArrayOfbyte1[paramInt1 + 3] == 61)
             {
                 int i = (DECODABET[paramArrayOfbyte1[paramInt1]] & 0xFF) << 18 | (DECODABET[paramArrayOfbyte1[paramInt1 + 1]] & 0xFF) << 12 | (DECODABET[paramArrayOfbyte1[paramInt1 + 2]] & 0xFF) << 6;
@@ -215,6 +218,7 @@
                 paramArrayOfbyte2[paramInt2 + 1] = (sbyte)(i >> 8);
                 return 2;
             }
+
             try
             {
                 int i = (DECODABET[paramArrayOfbyte1[paramInt1]] & 0xFF) << 18 | (DECODABET[paramArrayOfbyte1[paramInt1 + 1]] & 0xFF) << 12 | (DECODABET[paramArrayOfbyte1[paramInt1 + 2]] & 0xFF) << 6 | DECODABET[paramArrayOfbyte1[paramInt1 + 3]] & 0xFF;
@@ -251,6 +255,7 @@
 
                     return sb.ToString();
                 }
+
                 return paramString;
             }
             catch (Exception exception)

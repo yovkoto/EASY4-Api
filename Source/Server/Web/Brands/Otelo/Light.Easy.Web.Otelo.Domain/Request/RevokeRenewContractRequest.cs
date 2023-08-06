@@ -16,6 +16,7 @@
             {
                 this.AuthRequired = true;
             }
+
             this.Url = $"/customer/{m.Msisdn}/revoke-renew-contract/{m.Void}";
         }
     }

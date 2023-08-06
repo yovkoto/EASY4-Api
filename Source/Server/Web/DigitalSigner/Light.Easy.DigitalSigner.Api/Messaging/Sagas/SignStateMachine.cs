@@ -57,6 +57,7 @@
                   {
                       throw new Exception("Unable to retrieve required payload for callback data.");
                   }
+
                   x.Instance.RequestId = payload.RequestId;
                   x.Instance.ResponseAddress = payload.ResponseAddress;
               }).TransitionTo(this.WaitForSigning));

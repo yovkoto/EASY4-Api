@@ -202,6 +202,7 @@
                            node1.AddChild(new Selection() { Id = "3030631" });
                        }
                    }
+
                    return root;
                }))()
         };
@@ -225,6 +226,7 @@
                            node1.AddChild(new Selection() { Id = "3030631" });
                        }
                    }
+
                    return root;
                }))()
         };
@@ -266,6 +268,7 @@
                    var node0 = root.AddChild(new Selection
                    { Id = "8" });
                }
+
                return root;
            }))()
         };
@@ -335,6 +338,7 @@
                                    { Id = HardwareClasses.items[0].Id, Name = "Sub " });
                                }
                            }
+
                            return root;
                        }))()
         };
@@ -365,6 +369,7 @@
                                    }
                                }
                            }
+
                            return root;
                        }))()
                 };

@@ -176,6 +176,7 @@
             {
                 sb.AppendLine($"ApiError: {this.ApiError}");
             }
+
             sb.AppendLine(base.ToString());
 
             return sb.ToString();

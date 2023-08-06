@@ -524,6 +524,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             {
                 throw EasyException.FromApi(res.Error);
             }
+
             return MnpStatusSummary.FromInfo(res.Data);
         }
 

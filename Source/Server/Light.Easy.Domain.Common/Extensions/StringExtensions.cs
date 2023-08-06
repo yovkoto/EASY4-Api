@@ -41,7 +41,8 @@
             if (target != null && !target.StartsWith("0"))
             {
                 target = "0" + target;
-            };
+            }
+;
 
             return target;
         }
@@ -179,6 +180,7 @@
                 ms.Position = 0;
                 objResult = (T)bf.Deserialize(ms);
             }
+
             return objResult;
         }
 
@@ -285,7 +287,8 @@
                     {
                         System.Diagnostics.Trace.WriteLine(ex);
                     }
-                };
+                }
+;
             }
 
             System.Diagnostics.Trace.WriteLine("Trim end: " + DateTime.Now.ToString());

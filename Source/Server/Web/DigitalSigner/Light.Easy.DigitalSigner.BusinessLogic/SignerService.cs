@@ -26,6 +26,7 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
             this.options = options.Value;
             this.httpClient = new HttpClient();
         }
+
         public async Task<SignStartResponse> SendSignRequest(SignStartRequestMessage signStartRequest)
         {
             var tags = signStartRequest.GetTags();

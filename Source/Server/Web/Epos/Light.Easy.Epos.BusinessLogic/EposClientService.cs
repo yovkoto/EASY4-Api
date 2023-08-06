@@ -207,6 +207,7 @@
                 {
                     await zip.WriteAsync(data, 0, count);
                 }
+
                 zip.PutNextEntry("end");
             }
             else

@@ -6,10 +6,12 @@
     {
         public ExportCatalogResponse ExportCatalogResponse { get; set; }
     }
+
     public class ExportCatalogResponse
     {
         public IEnumerable<Version> versions { get; set; }
     }
+
     public class Version
     {
         public string date { get; set; }

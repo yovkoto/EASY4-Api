@@ -59,7 +59,8 @@
             foreach (var property in entityType.GetProperties())
             {
                 res.AddColumn(new DbColumn(property));
-            };
+            }
+;
 
             return res;
         }

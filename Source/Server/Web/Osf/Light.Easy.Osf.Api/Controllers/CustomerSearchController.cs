@@ -40,6 +40,7 @@
             {
                 return this.StatusCode(res.Error.Status, res.Error.Detail.Text);
             }
+
             return this.Ok(res.Data);
         }
 
@@ -61,6 +62,7 @@
             {
                 return this.StatusCode(res.Error.Status, res.Error.Detail.Text);
             }
+
             return this.Ok(res.Data);
         }
 
@@ -73,6 +75,7 @@
             {
                 return this.StatusCode(res.Error.Status, res.Error.Detail.Text);
             }
+
             return this.Ok(res.Data);
         }
 
@@ -85,6 +88,7 @@
             {
                 return this.StatusCode(res.Error.Status, res.Error.Detail.Text);
             }
+
             return this.Ok(res.Data);
         }
 
@@ -98,6 +102,7 @@
                 // dont return inner -there is info for whole the request
                 return this.StatusCode(res.Error.Status, res.Error.Detail.Text);
             }
+
             return this.Ok(res.Data);
         }
     }

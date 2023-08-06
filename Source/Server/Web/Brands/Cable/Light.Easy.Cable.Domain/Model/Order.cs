@@ -214,6 +214,7 @@
                     this.Type = this.GetelementType();
                 }
             }
+
             public PortfolioProperty GetProperty(string key)
             {
                 var p = this.Properties.Where(x => x.Key == key).FirstOrDefault();

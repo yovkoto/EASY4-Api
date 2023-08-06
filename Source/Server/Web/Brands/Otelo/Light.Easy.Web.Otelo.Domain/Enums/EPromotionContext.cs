@@ -24,11 +24,13 @@
         service,
         other
     }
+
     public enum EActivationTime
     {
         now,
         future
-    };
+    }
+;
 
     public enum EIncentiveCreditType
     {

@@ -88,6 +88,7 @@
                     .Take(model.Paging.PageSize)
                     .ForEachAsync(x => result.Data.Add(MappingProfile.MapperInstance.Map<LinqProductFilterModel>(x)));
             }
+
             return result;
         }
 
@@ -109,6 +110,7 @@
                             ? orderedQuery.ThenByDescending(x => x.BrandId)
                             : orderedQuery.ThenBy(x => x.BrandId);
                     }
+
                 default:
                     if (mainSort)
                     {

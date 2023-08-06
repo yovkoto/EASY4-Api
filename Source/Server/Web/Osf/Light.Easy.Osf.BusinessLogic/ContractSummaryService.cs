@@ -491,9 +491,11 @@
                                     }
                                 }
                             }
-                        };
+                        }
+;
                     }
                 }
+
                 return contracts;
             }
 
@@ -519,7 +521,8 @@
                     });
                 default:
                     throw new EasyException(ErrorCodes.Booking.InvalidLigType);
-            };
+            }
+;
         }
 
         /// <summary>
@@ -974,8 +977,10 @@
                     {
                         return mnp;
                     }
+
                     mnp.AddRange(x);
                 }
+
                 return mnp;
             };
 

@@ -34,6 +34,7 @@
                 this.BusinessCaseId = (int)value;
             }
         }
+
         public EActivationType ActivationType
         {
             get

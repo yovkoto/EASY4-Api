@@ -442,7 +442,8 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                         };
 
                         products.Add(p);
-                    };
+                    }
+;
                 }
             }
 

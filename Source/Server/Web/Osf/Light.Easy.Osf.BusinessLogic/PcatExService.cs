@@ -31,6 +31,7 @@
             this.httpHelperService = httpHelperService;
             this.logger = logger;
         }
+
         public async Task<ApiResponse> GetVersion(PcatExVersionRequestModel model, string sharedUrl = "/version")
         {
             if (model.External)
@@ -132,6 +133,7 @@
                             }
                         }
                     }
+
                     var resp = new ApiResponse();
                     if (isNewVersion)
                     {
@@ -173,6 +175,7 @@
                                     return resp;
                                 }
                             }
+
                             resp.Raw = $"New version saved {versionsStr}";
                         }
                         else
@@ -180,8 +183,10 @@
                             resp.Raw = $"No new version {versionsStr}";
                             this.logger.LogError("Cannot export PCAT");
                         }
+
                         return respCat; // api error
                     }
+
                     resp.Ok = true;
                     return resp;
                 }
@@ -190,6 +195,7 @@
             {
                 this.logger.LogError("cannot get pcat ver");
             }
+
             return respVer;// api error return
         }
     }

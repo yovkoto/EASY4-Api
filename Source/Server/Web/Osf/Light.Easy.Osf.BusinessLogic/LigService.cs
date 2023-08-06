@@ -311,6 +311,7 @@
             {
                 kommunikationsAuftrag.MasterData.DispatchInfo.Receiver.MultiKundennummern.Kundennummer = kommunikationsAuftrag.MasterData.DispatchInfo.Receiver.MultiKundennummern.Kundennummer.GroupBy(k => k.art).Select(g => g.First()).ToArray();
             }
+
             return await this.SendRequestToLig(kommunikationsKonfiguration, kommunikationsAuftrag, cs, context);
         }
 
@@ -837,6 +838,7 @@
             {
                 custType = nameof(EKundenklasse.OSFC);
             }
+
             return custType;
         }
     }

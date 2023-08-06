@@ -153,6 +153,7 @@
     {
         public string Username { get; set; }
     }
+
     public enum EIpRuleType
     {
         single = 0,

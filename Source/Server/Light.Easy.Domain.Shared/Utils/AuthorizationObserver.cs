@@ -62,6 +62,7 @@
                             ctorArgArr.Add(arg.Value.ToString());
                         }
                     }
+
                     obj.Add(CONSTRUCTOR_ARGS_PROP_NAME, ctorArgArr);
                     authAttrObj.Add(attData.AttributeType.Name, obj);
                 }
@@ -105,9 +106,11 @@
                                 ctorArgArr.Add(arg.Value.ToString());
                             }
                         }
+
                         obj.Add(CONSTRUCTOR_ARGS_PROP_NAME, ctorArgArr);
                         attrObj.Add(attData.AttributeType.Name, obj);
                     }
+
                     if (actObj.ContainsKey(methodData.Name))
                     {
                         actObj.Value<JArray>(methodData.Name).Add(attrObj);
@@ -117,6 +120,7 @@
                         actObj.Add(methodData.Name, new JArray(attrObj));
                     }
                 }
+
                 classObj.Add(ACTIONS_PROP_NAME, actObj);
                 projObj.Add(classType.Name, classObj);
             }

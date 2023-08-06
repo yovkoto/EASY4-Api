@@ -500,6 +500,7 @@
             {
                 throw new EasyException(ErrorCodes.Container.Am.UserStatusError);
             }
+
             // 2023-03-06 sm disabeld, first TAN
             // await this.ActivateSendMail(u, EUserStatus.resetPassword);
             return MappingProfile.MapperInstance.Map<User, UserResetPasswordDTO>(u);
@@ -791,12 +792,14 @@
                 {
                     u.Email = model.Email;
                 }
+
                 if (!string.IsNullOrEmpty(model.Mobile))
                 {
                     u.Mobile = model.Mobile;
                 }
             });
         }
+
         /*
             await this.GetByUsername(model.Username)
                 .ContinueWith(x => this.ActivateSendMail(x.Result, status, (u) => {

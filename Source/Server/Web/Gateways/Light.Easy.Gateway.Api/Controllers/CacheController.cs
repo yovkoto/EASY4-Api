@@ -46,6 +46,7 @@ namespace Light.Easy.Gateway.Api.Controllers
                     await this.cache.RemoveAsync(a);
                 }
             }
+
             // pattern remove
             else if (id.StartsWith("+"))
             {

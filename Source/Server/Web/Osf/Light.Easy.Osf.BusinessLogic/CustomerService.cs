@@ -261,6 +261,7 @@
                     model.TariffTips.GetNBAResponseModelError.Error = respNBA.Error.Detail.Text;
                     model.TariffTips.GetNBAResponseModelError.Code = respNBA.Error.Status;
                 }
+
                 return model;
             }
             catch (Exception e)

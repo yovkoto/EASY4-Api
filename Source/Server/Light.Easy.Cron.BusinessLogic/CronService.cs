@@ -92,6 +92,7 @@
                 // log error that we dont have data to work with
                 await this.SendMail(this.logData, this.executionDate, this.processId);
             }
+
             return null;
         }
 
@@ -127,6 +128,7 @@
             var voidsData = JsonConvert.DeserializeObject<DataRaw>(result);
             this.evaData = voidsData;
         }
+
         private async Task AccountExistAddShopManager(string voId, string token, Data item, Dictionary<string, int> steps)
         {
             var baseURL = ContainerContext.Current.Configuration.Local.Interfaces.Where(x => x.Id == InterfaceKeys.AMBase).First();
@@ -162,9 +164,11 @@
             {
                 steps[DefaultsEVA.FetchAllUsers] = (int)EStepStatus.failed;
             }
+
             await Task.Delay(1000);
             return;
         }
+
         private async Task TransferFromProvis(string voId, string token, Dictionary<string, int> steps, Data item)
         {
             var baseURL = ContainerContext.Current.Configuration.Local.Interfaces.Where(x => x.Id == InterfaceKeys.Easy3Provis).First();
@@ -217,6 +221,7 @@
                 {
                     steps[DefaultsEVA.FetchEasy3Provis] = (int)EStepStatus.failed;
                 }
+
                 await Task.Delay(1000);
                 return;
             }
@@ -236,6 +241,7 @@
             public const string FetchAllUsers = "FetchAllUsers";
             public const string AddUser = "AddUser";
         }
+
         private enum EStepStatus
         {
             undefined = 0,
@@ -346,6 +352,7 @@
             {
                 // LogWrapper(ELog4NetLevel.Error, ex);
             }
+
             return true;
         }
 

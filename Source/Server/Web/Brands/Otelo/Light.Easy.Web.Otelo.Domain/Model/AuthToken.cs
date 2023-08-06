@@ -98,6 +98,7 @@
                     RetailerName = HttpUtility.UrlEncode(this.principal.RetailerName),
                     VoId = this.principal.VoId
                 }
+
                 // "client_id=" + config.clientId +
                 //    "&client_secret=" + config.clientSecret +
                 //    "&grant_type=password" +

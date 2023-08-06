@@ -270,6 +270,7 @@
                     ApplyTypes(portfolioProduct, x.elements);
                 });
             }
+
             return answerAvailability;
         }
 

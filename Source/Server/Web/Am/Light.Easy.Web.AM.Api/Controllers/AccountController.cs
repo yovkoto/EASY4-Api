@@ -124,6 +124,7 @@
                 {
                     throw new EasyException(ErrorCodes.Container.Am.AddAccountForbidden);
                 }
+
                 return await this.accountService.Add(model);
             },
             null, null);

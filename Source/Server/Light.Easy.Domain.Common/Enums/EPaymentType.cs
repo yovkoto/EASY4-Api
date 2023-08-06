@@ -7,5 +7,6 @@
         bank = 1,
         creditcard = 2,
         cash = 4
-    };
+    }
+;
 }

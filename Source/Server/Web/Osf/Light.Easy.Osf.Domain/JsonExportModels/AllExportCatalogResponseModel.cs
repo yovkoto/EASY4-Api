@@ -386,6 +386,7 @@ namespace Light.Easy.Osf.Domain.PCat
             {
                 return token.ToObject<T[]>();
             }
+
             return new T[] { token.ToObject<T>() };
         }
 

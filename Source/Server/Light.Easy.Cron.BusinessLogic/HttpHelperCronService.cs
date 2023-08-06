@@ -25,6 +25,7 @@
             this.client = client;
             this.httpContextAccessor = httpContextAccessor;
         }
+
         public async Task<ApiResponse> MakeRequest<T>(string url, Dictionary<string, string> headers, string token, string data)
         {
             headers[HttpHeaders.Authorization] = token;
@@ -101,6 +102,7 @@
                     throw;
                 }
             }
+
             // reaise exceptions for apiError which must be written in logs and not be showen in client api response
             if (!response.Ok)
             {
@@ -109,6 +111,7 @@
                     throw new EasyException(ErrorCodes.Container.Osf.OsfAuthorizeProblems);
                 }
             }
+
             response.Headers = new Dictionary<string, string>();
             foreach (var h in result.ResponseClient.Headers)
             {
@@ -117,6 +120,7 @@
                     response.Headers.Add(h.Key + i, h.Value.ElementAt(i));
                 }
             }
+
             return response;
         }
     }

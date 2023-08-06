@@ -66,6 +66,7 @@
                     break;
                 }
             }
+
             Assert.NotNull(btnTarifSmartS);
             btnTarifSmartS.Click();
         }

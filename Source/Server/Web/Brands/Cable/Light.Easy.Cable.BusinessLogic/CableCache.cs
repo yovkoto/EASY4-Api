@@ -86,6 +86,7 @@
             return this._data;
         }
     }
+
     public class CableBrandCacheDTO : BrandCacheDTO
     {
         public ApiMnpC MnpProviders { get; set; }

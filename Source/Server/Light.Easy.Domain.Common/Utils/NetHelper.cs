@@ -208,6 +208,7 @@
                     var json = JsonConvert.SerializeObject(net.Data, net.SerializerSettings);
                     content = new StringContent(json, Encoding.UTF8, Constants.HttpContentType.ApplicationJson);
                 }
+
                 // for body can be raw, form-urlended, binary, form-data
                 if (net.ContentType == Constants.HttpContentType.ApplicationFormUrlEncoded)
                 {
@@ -220,7 +221,8 @@
                 }
 
                 response = await client.PostAsync(url, content);// .ConfigureAwait(false);
-            };
+            }
+;
 
             if (response.IsSuccessStatusCode)
             {
@@ -239,6 +241,7 @@
                 res.Raw = response.Content.ReadAsStringAsync().Result;
                 res.StatusCode = response.StatusCode;
             }
+
             res.ResponseClient = response;
             res.Ended = DateTime.UtcNow;
             return res;

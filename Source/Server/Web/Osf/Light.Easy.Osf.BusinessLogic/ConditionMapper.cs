@@ -120,6 +120,7 @@
                     {
                         return true;
                     }
+
                     // link type is AND so first false is master
                     else if (l.Main.LogicalLinkType == ELogicalLinkType.And && !temp)
                     {

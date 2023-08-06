@@ -262,7 +262,8 @@
     {
         Mobile,
         Prepaid
-    };
+    }
+;
 
     public enum AttributeSet
     {
@@ -272,7 +273,8 @@
         MobileFootnote,
         MobilePrepaidTariff,
         MobileVoiceDataTariff
-    };
+    }
+;
 
     public enum Channel { Retail };
 
@@ -281,21 +283,24 @@
         Evn,
         His,
         Pbl
-    };
+    }
+;
 
     public enum InitCnlNoticePrd
     {
         D,
         M,
         W
-    };
+    }
+;
 
     public enum LifecycleStatus
     {
         Future,
         Legacy,
         Live
-    };
+    }
+;
 
     public enum PackageSubtypeId
     {
@@ -306,7 +311,8 @@
         Footnote,
         Option,
         Tariff
-    };
+    }
+;
 
     public enum ProductFamilyId
     {
@@ -316,20 +322,23 @@
         Hardware,
         VoiceData,
         Zuhause
-    };
+    }
+;
 
     public enum RedplusRole
     {
         Member,
         None,
         Owner
-    };
+    }
+;
 
     public enum Status
     {
         Disabled,
         Enabled
-    };
+    }
+;
 
     public partial struct PackageTypeId
     {
@@ -391,6 +400,7 @@
                 serializer.Serialize(writer, null);
                 return;
             }
+
             var value = (Stack)untypedValue;
             switch (value)
             {
@@ -401,6 +411,7 @@
                     serializer.Serialize(writer, "Prepaid");
                     return;
             }
+
             throw new Exception("Cannot marshal type Stack");
         }
 
@@ -438,6 +449,7 @@
                 serializer.Serialize(writer, null);
                 return;
             }
+
             var value = (AttributeSet)untypedValue;
             switch (value)
             {
@@ -460,6 +472,7 @@
                     serializer.Serialize(writer, "Mobile_Voice_Data_Tariff");
                     return;
             }
+
             throw new Exception("Cannot marshal type AttributeSet");
         }
 
@@ -482,6 +495,7 @@
             {
                 return Channel.Retail;
             }
+
             throw new Exception("Cannot unmarshal type Channel");
         }
 
@@ -492,12 +506,14 @@
                 serializer.Serialize(writer, null);
                 return;
             }
+
             var value = (Channel)untypedValue;
             if (value == Channel.Retail)
             {
                 serializer.Serialize(writer, "retail");
                 return;
             }
+
             throw new Exception("Cannot marshal type Channel");
         }
 
@@ -532,6 +548,7 @@
                 serializer.Serialize(writer, null);
                 return;
             }
+
             var value = (ExtraHandleIndicator)untypedValue;
             switch (value)
             {
@@ -545,6 +562,7 @@
                     serializer.Serialize(writer, "pbl");
                     return;
             }
+
             throw new Exception("Cannot marshal type ExtraHandleIndicator");
         }
 
@@ -579,6 +597,7 @@
                 serializer.Serialize(writer, null);
                 return;
             }
+
             var value = (InitCnlNoticePrd)untypedValue;
             switch (value)
             {
@@ -592,6 +611,7 @@
                     serializer.Serialize(writer, "W");
                     return;
             }
+
             throw new Exception("Cannot marshal type InitCnlNoticePrd");
         }
 
@@ -626,6 +646,7 @@
                 serializer.Serialize(writer, null);
                 return;
             }
+
             var value = (LifecycleStatus)untypedValue;
             switch (value)
             {
@@ -639,6 +660,7 @@
                     serializer.Serialize(writer, "live");
                     return;
             }
+
             throw new Exception("Cannot marshal type LifecycleStatus");
         }
 
@@ -662,6 +684,7 @@
             {
                 return l;
             }
+
             throw new Exception("Cannot unmarshal type long");
         }
 
@@ -672,6 +695,7 @@
                 serializer.Serialize(writer, null);
                 return;
             }
+
             var value = (long)untypedValue;
             serializer.Serialize(writer, value.ToString());
             return;
@@ -712,6 +736,7 @@
                 serializer.Serialize(writer, null);
                 return;
             }
+
             var value = (PackageSubtypeId)untypedValue;
             switch (value)
             {
@@ -737,6 +762,7 @@
                     serializer.Serialize(writer, "configurablecheckoutoptions");
                     return;
             }
+
             throw new Exception("Cannot marshal type PackageSubtypeId");
         }
 
@@ -761,11 +787,13 @@
                         case "Prepaid":
                             return new PackageTypeId { Enum = Stack.Prepaid };
                     }
+
                     break;
                 case JsonToken.StartArray:
                     var arrayValue = serializer.Deserialize<Stack[]>(reader);
                     return new PackageTypeId { StringArray = arrayValue };
             }
+
             throw new Exception("Cannot unmarshal type PackageTypeId");
         }
 
@@ -784,11 +812,13 @@
                         return;
                 }
             }
+
             if (value.StringArray != null)
             {
                 serializer.Serialize(writer, value.StringArray);
                 return;
             }
+
             throw new Exception("Cannot marshal type PackageTypeId");
         }
 
@@ -826,6 +856,7 @@
                 serializer.Serialize(writer, null);
                 return;
             }
+
             var value = (ProductFamilyId)untypedValue;
             switch (value)
             {
@@ -848,6 +879,7 @@
                     serializer.Serialize(writer, "ZUHAUSE");
                     return;
             }
+
             throw new Exception("Cannot marshal type ProductFamilyId");
         }
 
@@ -882,6 +914,7 @@
                 serializer.Serialize(writer, null);
                 return;
             }
+
             var value = (RedplusRole)untypedValue;
             switch (value)
             {
@@ -895,6 +928,7 @@
                     serializer.Serialize(writer, "owner");
                     return;
             }
+
             throw new Exception("Cannot marshal type RedplusRole");
         }
 
@@ -928,6 +962,7 @@
                 serializer.Serialize(writer, null);
                 return;
             }
+
             var value = (Status)untypedValue;
             switch (value)
             {
@@ -938,6 +973,7 @@
                     serializer.Serialize(writer, "Enabled");
                     return;
             }
+
             throw new Exception("Cannot marshal type Status");
         }
 

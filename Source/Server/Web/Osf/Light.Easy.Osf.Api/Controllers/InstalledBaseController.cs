@@ -35,6 +35,7 @@
             {
                 return this.StatusCode(res.Error.Status, res.Error.Detail.Text);
             }
+
             return this.Ok(res.Data);
         }
 
@@ -47,6 +48,7 @@
             {
                 return this.StatusCode(res.Error.Status, res.Error.Detail.Text);
             }
+
             return this.Ok(res.Data);
         }
 
@@ -59,6 +61,7 @@
             {
                 return this.StatusCode(res.Error.Status, res.Error.Detail.Text);
             }
+
             return this.Ok(res.Data);
         }
     }

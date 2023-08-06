@@ -23,6 +23,7 @@
             this.bookingService = bookingService;
             this.logger = logger;
         }
+
         public async Task Consume(ConsumeContext<IOrdersRequest> context)
         {
             var contextPrincipal = EasyPrincipal.FromToken(context.Message.OperationContext.Data.Authorization);

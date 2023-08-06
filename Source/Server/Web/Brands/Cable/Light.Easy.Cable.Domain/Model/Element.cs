@@ -20,6 +20,7 @@
             this.prices = new List<Light.Easy.Cable.Domain.Model.OrderBase.Price>();
             this.elements = new List<Light.Easy.Cable.Domain.Model.OrderBase.Element>();
         }
+
         public string GetelementType()
         {
             var p = this.GetProperty(PortfolioProperty.PropertyCostSheetTm);

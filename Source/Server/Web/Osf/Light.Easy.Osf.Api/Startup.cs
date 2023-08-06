@@ -76,6 +76,7 @@
             {
                 return true;
             }
+
             return sslErrors == SslPolicyErrors.None;
         }
 

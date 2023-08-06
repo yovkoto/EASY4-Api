@@ -105,6 +105,7 @@
                         {
                             x.Instance.GetBrandsCacheResponse.Brands = new List<BrandEPM>();
                         }
+
                         x.Instance.GetBrandsCacheResponse.Brands.Add(x.Data.ResponseBrandsCacheFromService.Brand);
                         // }
                     }
@@ -128,6 +129,7 @@
 
             this.SetCompletedWhenFinalized();
         }
+
         public State PendingResponses { get; private set; }
         public State ResponsesRecieved { get; private set; }
         public Event<GetBrandsCacheRequest> GetBrandsCacheRequest { get; private set; }

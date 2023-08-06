@@ -70,6 +70,7 @@
 
                 await this.bus.Publish(logWebRequest);
             }
+
             return this.Ok();
         }
 

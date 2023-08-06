@@ -34,10 +34,12 @@
             {
                 return this.BadRequest(); // Here is one return type
             }
+
             if (res.Error?.ApiError != null)
             {
                 return this.StatusCode((int)res.Error.HttpStatus, res.Error.ApiError);
             }
+
             return this.Ok(res.Portfolio.Cable);
         }
 

@@ -26,6 +26,7 @@
             {
                 context.Succeed(requirement);
             }
+
             return Task.CompletedTask;
         }
     }

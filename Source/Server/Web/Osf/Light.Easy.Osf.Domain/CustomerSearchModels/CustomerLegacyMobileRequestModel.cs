@@ -33,8 +33,10 @@
                     $"{nameof(this.postalCode)}"));
                 }
             }
+
             return result;
         }
+
         public string id { get; set; }
 
         [BindNever]

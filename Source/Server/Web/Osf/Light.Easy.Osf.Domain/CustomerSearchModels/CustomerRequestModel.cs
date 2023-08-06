@@ -32,8 +32,10 @@
                     $"{nameof(this.postalCode)}"));
                 }
             }
+
             return result;
         }
+
         public string id { get; set; }
 
         [BindNever] // not be shown in swagger

@@ -345,6 +345,7 @@
                             ? orderedQuery.ThenByDescending(x => x.Void)
                             : orderedQuery.ThenBy(x => x.Void);
                     }
+
                 case "statuscode":
                     if (mainSort)
                     {
@@ -359,6 +360,7 @@
                             ? orderedQuery.ThenByDescending(x => x.StatusCode)
                             : orderedQuery.ThenBy(x => x.StatusCode);
                     }
+
                 case "statusid":
                     if (mainSort)
                     {
@@ -373,6 +375,7 @@
                             ? orderedQuery.ThenByDescending(x => x.StatusId)
                             : orderedQuery.ThenBy(x => x.StatusId);
                     }
+
                 case "typeid":
                     if (mainSort)
                     {
@@ -387,6 +390,7 @@
                             ? orderedQuery.ThenByDescending(x => x.TypeId)
                             : orderedQuery.ThenBy(x => x.TypeId);
                     }
+
                 default:
                     if (mainSort)
                     {

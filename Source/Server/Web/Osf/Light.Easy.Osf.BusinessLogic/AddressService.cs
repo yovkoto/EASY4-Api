@@ -39,6 +39,7 @@
                     .TrimStart().TrimEnd().ToLower()
                     .StartsWith(city)).Select(x => x).ToList();
             }
+
             if (!string.IsNullOrEmpty(model.zip))
             {
                 var zip = model.zip.TrimStart().TrimEnd().ToLower();
@@ -46,6 +47,7 @@
                     .TrimStart().TrimEnd().ToLower()
                     .StartsWith(zip)).Select(x => x).ToList();
             }
+
             return apiResponse;
         }
     }

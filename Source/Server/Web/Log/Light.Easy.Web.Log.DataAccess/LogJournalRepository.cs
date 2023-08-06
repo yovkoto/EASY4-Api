@@ -71,6 +71,7 @@
                     .Take(model.Paging.PageSize)
                     .ForEachAsync(x => result.Data.Add(MappingProfile.MapperInstance.Map<LinqJournalFilterModel>(x)));
             }
+
             return result;
         }
 
@@ -92,6 +93,7 @@
                             ? orderedQuery.ThenByDescending(x => x.Text)
                             : orderedQuery.ThenBy(x => x.Text);
                     }
+
                 case "code":
                     if (mainSort)
                     {
@@ -106,6 +108,7 @@
                             ? orderedQuery.ThenByDescending(x => x.Code)
                             : orderedQuery.ThenBy(x => x.Code);
                     }
+
                 case "status":
                     if (mainSort)
                     {
@@ -120,6 +123,7 @@
                             ? orderedQuery.ThenByDescending(x => x.Status)
                             : orderedQuery.ThenBy(x => x.Status);
                     }
+
                 default:
                     if (mainSort)
                     {
@@ -136,6 +140,7 @@
                     }
             }
         }
+
         public async Task<IEnumerable<int>> GetJournalTypes()
         {
             LogDbContext dbContext = this.dbContext as LogDbContext;

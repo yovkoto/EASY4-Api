@@ -47,6 +47,7 @@
                 _ => value
             };
         }
+
         public async Task RemoveSession(string id)
         {
             await this.cache.RemoveAsync(id);
@@ -86,6 +87,7 @@
 
             return responseObj;
         }
+
         private ApiResponse Process<T>(NetResult result, IHttpContextAccessor httpContextAccessor)
         {
             var response = new ApiResponse();
@@ -124,11 +126,13 @@
                     throw;
                 }
             }
+
             // reaise exceptions for apiError which must be written in logs and not be showen in client api response
             if (!response.Ok)
             {
                 throw new EasyException(ErrorCodes.Container.Osf.OsfAuthorizeProblems);
             }
+
             return response;
         }
     }

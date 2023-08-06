@@ -38,6 +38,7 @@
             {
                 throw new EasyException(ErrorCodes.Mongo.ServerUnavailable, "Server is unavailable");
             }
+
             if (result == null)
             {
                 throw new EasyException(ErrorCodes.Mongo.EntityNotFound, "Entity was not found");
@@ -71,6 +72,7 @@
             {
                 throw new EasyException(ErrorCodes.Mongo.ServerUnavailable, "Server is unavailable");
             }
+
             if (result == null)
             {
                 throw new EasyException(ErrorCodes.Mongo.EntityNotFound, "Entity was not found");

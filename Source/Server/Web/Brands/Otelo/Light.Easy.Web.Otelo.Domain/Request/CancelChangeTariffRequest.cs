@@ -16,6 +16,7 @@
             {
                 this.AuthRequired = true;
             }
+
             this.Url = $"/customer/{m.Msisdn}/cancel-change-tariff/{m.Void}";
         }
     }

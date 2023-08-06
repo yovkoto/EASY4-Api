@@ -101,11 +101,13 @@ namespace Light.Easy.Web.Otelo.Domain.Model
                 this.Bookable.ForEach(x => x.PromotionType = EPromotionType.bookable);
                 res.AddRange(this.Bookable);
             }
+
             if (this.Inclusive != null)
             {
                 this.Inclusive.ForEach(x => x.PromotionType = EPromotionType.inclusive);
                 res.AddRange(this.Inclusive);
             }
+
             if (this.Implicito != null)
             {
                 this.Implicito.ForEach(x => x.PromotionType = EPromotionType.implicito);

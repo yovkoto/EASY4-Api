@@ -119,6 +119,7 @@
 
             this.SetCompletedWhenFinalized();
         }
+
         public State PendingResponses { get; private set; }
         public State ResponsesRecieved { get; private set; }
         public Event<GetTypesRequest> GetTypesRequest { get; private set; }

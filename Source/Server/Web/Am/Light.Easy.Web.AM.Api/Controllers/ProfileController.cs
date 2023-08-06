@@ -111,6 +111,7 @@
                 {
                     await this.userService.AppendDealer(uu);
                 }
+
                 return uu;
             }, null, null);
         }

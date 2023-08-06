@@ -203,6 +203,7 @@
                 serializer.Serialize(writer, null);
                 return;
             }
+
             var t = value as TreeK<Selection>;
 
             WriteChilds(writer, t);
@@ -243,9 +244,11 @@
                                 writer.WritePropertyName(nameof(tree.value.Price.PricePerMonth.End));
                                 writer.WriteValue(tree.value.Price.PricePerMonth.End);
                             }
+
                             writer.WriteEndObject();
                         }
                     }
+
                     writer.WriteEndObject();
                 }
 
@@ -257,8 +260,10 @@
                     {
                         WriteChilds(writer, item);
                     }
+
                     writer.WriteEndArray();
                 }
+
                 writer.WriteEndObject();
             }
         }

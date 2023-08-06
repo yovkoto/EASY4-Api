@@ -36,6 +36,7 @@
         {
             this.bookingService = bookingService;
         }
+
         public async Task Consume(ConsumeContext<GetTypesRequest> context)
         {
             // try

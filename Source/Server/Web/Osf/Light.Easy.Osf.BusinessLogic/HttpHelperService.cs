@@ -130,7 +130,8 @@
                 => @$"?{string
                         .Join('&', urlParameters
                             .Where(x => x.Key != default && x.Value != default)
-                            .Select(x => $"{x.Key}={x.Value}"))}";
+                            .Select(x => $"{x.Key}={x.Value}"))}
+";
         }
 
         private ApiResponse Process<T>(NetResult result, IHttpContextAccessor httpContextAccessor)
@@ -190,6 +191,7 @@
                     throw;
                 }
             }
+
             // reaise exceptions for apiError which must be written in logs and not be showen in client api response
             if (!response.Ok)
             {
@@ -198,6 +200,7 @@
                     throw new EasyException(ErrorCodes.Container.Osf.OsfAuthorizeProblems);
                 }
             }
+
             response.Headers = new Dictionary<string, string>();
             foreach (var h in result.ResponseClient.Headers)
             {
@@ -206,6 +209,7 @@
                     response.Headers.Add(h.Key + i, h.Value.ElementAt(i));
                 }
             }
+
             return response;
         }
     }
