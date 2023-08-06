@@ -1,15 +1,15 @@
 ﻿namespace Light.Easy.Domain.Data.DTO
 {
+    using System;
+    using System.Collections.Generic;
+    using System.ComponentModel.DataAnnotations;
+    using System.ComponentModel.DataAnnotations.Schema;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Data.DTO.Base;
     using Light.Easy.Domain.Shared.Interfaces;
     using Light.Easy.Domain.Shared.Models;
     using Newtonsoft.Json;
-    using System;
-    using System.Collections.Generic;
-    using System.ComponentModel.DataAnnotations;
-    using System.ComponentModel.DataAnnotations.Schema;
 
     public class AccountFitStructure : AccountFitLevel
     {

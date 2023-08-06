@@ -1,9 +1,9 @@
 ﻿namespace Light.Easy.Web.Vf.BusinessLogic
 {
+    using System.Threading.Tasks;
     using Light.Easy.Domain.Security;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Vf.BusinessLogic.Abstractions;
-    using System.Threading.Tasks;
 
     public class CustomerService : BaseService, ICustomerService
     {

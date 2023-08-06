@@ -1,13 +1,13 @@
 ﻿namespace Light.Easy.Domain.Data.DTO
 {
+    using System;
+    using System.Collections.Generic;
+    using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Data.DTO.Base;
     using Light.Easy.Domain.Services.Mapping;
-    using Light.Easy.Domain.Common.Enums;
     using Newtonsoft.Json;
-    using System.Collections.Generic;
     using Newtonsoft.Json.Converters;
-    using System;
-    using Light.Easy.Domain.Common.Interfaces;
 
     public class HardwareDTO : BaseModelBooking<string>, IMapFrom<Hardware>, IHasOsfKey
     {

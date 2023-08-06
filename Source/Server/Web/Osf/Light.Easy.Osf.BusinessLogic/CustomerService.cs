@@ -1,9 +1,17 @@
 ﻿namespace Light.Easy.Osf.BusinessLogic
 {
     using System;
+    using System;
+    using System.IO;
     using System.IO;
     using System.Linq;
+    using System.Linq;
     using System.Threading.Tasks;
+    using System.Threading.Tasks;
+    using Light.Easy.Cache.BusinessLogic;
+    using Light.Easy.Domain.Common.Context;
+    using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Error;
@@ -20,16 +28,8 @@
     using Microsoft.Extensions.Options;
     using Newtonsoft.Json;
     using Newtonsoft.Json.Serialization;
-    using System;
-    using System.IO;
-    using System.Linq;
-    using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
     using static Light.Easy.Osf.Domain.getNBAModels.GetNBARequestModel;
-    using Light.Easy.Domain.Common.Extensions;
-    using Light.Easy.Cache.BusinessLogic;
-    using Light.Easy.Domain.Common.Enums;
-    using Light.Easy.Domain.Common.Context;
 
     public class OsfCustomerService : IOsfCustomerService
     {

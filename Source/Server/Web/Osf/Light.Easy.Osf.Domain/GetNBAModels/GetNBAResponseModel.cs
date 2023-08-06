@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Osf.Domain.getNBAModels
 {
-    using Light.Easy.Domain.Common.Models;
     using System.Collections.Generic;
+    using Light.Easy.Domain.Common.Models;
 
     public class GetNBAResponseModelError
     {

@@ -1,10 +1,10 @@
 ﻿namespace Light.Easy.Booking.Domain
 {
-    using Light.Easy.Domain.Data.Base;
-    using Light.Easy.Domain.Shared.Attributes;
     using System;
     using System.Collections.Generic;
     using System.Text;
+    using Light.Easy.Domain.Data.Base;
+    using Light.Easy.Domain.Shared.Attributes;
 
     public class Consent : BaseEntity<int>
     {

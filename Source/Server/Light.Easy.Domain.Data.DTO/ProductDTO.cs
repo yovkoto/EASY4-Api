@@ -1,12 +1,12 @@
 ﻿namespace Light.Easy.Domain.Data.DTO
 {
+    using System.Collections.Generic;
+    using System.Diagnostics;
+    using System.Linq;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Services.Mapping;
     using Newtonsoft.Json;
-    using System.Collections.Generic;
-    using System.Diagnostics;
-    using System.Linq;
 
     [DebuggerDisplay("Product: {Id} inosf {OsfKey}")]
     public class ProductDTO : Base.BaseModelBooking<string>, IMapFrom<Product>, IContainsError, IHasOsfKey

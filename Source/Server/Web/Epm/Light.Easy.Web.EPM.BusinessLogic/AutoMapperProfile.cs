@@ -1,12 +1,12 @@
 ﻿namespace Light.Easy.Web.EPM.BusinessLogic
 {
+    using System.Linq;
     using AutoMapper;
     using Light.Easy.Domain.Data;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Web.EPM.Domain;
     using Light.Easy.Web.EPM.Domain.Filter;
-    using System.Linq;
 
     public class AutoMapperProfile : Profile
     {

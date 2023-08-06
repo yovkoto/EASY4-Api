@@ -1,12 +1,12 @@
 ﻿namespace Light.Easy.Domain.Data.DTO
 {
+    using System.Collections.Generic;
+    using System.Text.Json.Serialization;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Data.DTO.Base;
     using Light.Easy.Domain.Services.Mapping;
-    using System.Collections.Generic;
-    using System.Text.Json.Serialization;
 
     public class OptionMapDTO
     {

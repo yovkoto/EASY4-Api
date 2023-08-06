@@ -1,12 +1,11 @@
 ﻿namespace Light.Easy.Domain.DataAccess
 {
-    using Light.Easy.Domain.DataAccess.Abstractions;
-    using Microsoft.EntityFrameworkCore;
     using System;
     using System.Collections.Generic;
     using System.Linq;
     using System.Threading.Tasks;
-
+    using Light.Easy.Domain.DataAccess.Abstractions;
+    using Microsoft.EntityFrameworkCore;
 
     /// <summary>
     /// Provides an <see cref="IReadRepository{TEntity, TKey}"/> implementation with EntityFramework data access.

@@ -1,12 +1,12 @@
 ﻿namespace Light.Easy.Models.DTO.Booking
 {
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Data.DTO.Base;
     using Light.Easy.Domain.Shared.Models;
-    using System;
-    using System.Linq;
-    using System.Collections.Generic;
     using Newtonsoft.Json;
 
     public class ProcessDTO : BaseModelContext<Guid>, IContainsError

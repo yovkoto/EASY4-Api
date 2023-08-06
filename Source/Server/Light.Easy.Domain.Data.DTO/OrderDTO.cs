@@ -1,5 +1,8 @@
 ﻿namespace Light.Easy.Models.DTO.Booking
 {
+    using System;
+    using System.Collections.Generic;
+    using System.ComponentModel.DataAnnotations.Schema;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Data.DTO;
@@ -8,9 +11,6 @@
     using Light.Easy.Domain.Shared.Models.Selections;
     using Newtonsoft.Json;
     using Newtonsoft.Json.Linq;
-    using System;
-    using System.Collections.Generic;
-    using System.ComponentModel.DataAnnotations.Schema;
     using static Light.Easy.Domain.Common.Constants;
 
     public class OrderDTO : BaseModelContext<Guid>, IContainsError

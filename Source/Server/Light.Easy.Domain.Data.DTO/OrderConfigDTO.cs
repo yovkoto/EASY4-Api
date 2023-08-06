@@ -1,12 +1,12 @@
 ﻿namespace Light.Easy.Domain.Data.DTO
 {
-    using Light.Easy.Domain.Common.Enums;
-    using Light.Easy.Domain.Shared.Models;
-    using Light.Easy.Domain.Data.Base;
-    using Light.Easy.Models.DTO.Booking;
-    using Newtonsoft.Json;
     using System;
     using System.ComponentModel.DataAnnotations.Schema;
+    using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Data.Base;
+    using Light.Easy.Domain.Shared.Models;
+    using Light.Easy.Models.DTO.Booking;
+    using Newtonsoft.Json;
 
     public class OrderConfigDTO : BaseEntity<int>
     {

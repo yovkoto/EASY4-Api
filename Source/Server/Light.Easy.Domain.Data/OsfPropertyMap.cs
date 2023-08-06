@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Domain.Data
 {
-    using Light.Easy.Domain.Data.Base;
     using System.ComponentModel.DataAnnotations.Schema;
+    using Light.Easy.Domain.Data.Base;
 
     public class OsfPropertyMap : BaseEntityCreatedChanged<int>
     {

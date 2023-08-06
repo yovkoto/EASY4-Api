@@ -1,12 +1,12 @@
 ﻿namespace Light.Easy.Gateway.Domain.Support.Messages
 {
-    using Light.Easy.Domain.Common.Interfaces;
-    using Light.Easy.Domain.Data.DTO.Base;
-    using Light.Easy.Web.EPM.Domain;
     using System;
     using System.Collections.Generic;
     using System.Text;
     using System.Threading.Tasks;
+    using Light.Easy.Domain.Common.Interfaces;
+    using Light.Easy.Domain.Data.DTO.Base;
+    using Light.Easy.Web.EPM.Domain;
 
     public class GetBrandsCacheResponse : BaseModelContext<string>, IContainsError
     {

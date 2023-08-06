@@ -1,5 +1,11 @@
 ﻿namespace Light.Easy.Domain.Data.DTO
 {
+    using System;
+    using System.Collections.Generic;
+    using System.ComponentModel.DataAnnotations;
+    using System.ComponentModel.DataAnnotations.Schema;
+    using System.Linq;
+    using System.Text.Json.Serialization;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Common.Utils.Password.Policy;
@@ -9,12 +15,6 @@
     using Light.Easy.Domain.Shared.Attributes;
     using Light.Easy.Domain.Shared.Models;
     using StackExchange.Redis;
-    using System;
-    using System.Collections.Generic;
-    using System.ComponentModel.DataAnnotations;
-    using System.ComponentModel.DataAnnotations.Schema;
-    using System.Linq;
-    using System.Text.Json.Serialization;
 
     public class UserResetDTO
     {

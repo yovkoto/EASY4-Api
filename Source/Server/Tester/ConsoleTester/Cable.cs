@@ -1,17 +1,17 @@
 ﻿namespace ConsoleTester
 {
+    using System;
+    using System.Collections.Generic;
     using System.Threading.Tasks;
+    using AutoMapper;
+    using DemoData;
+    using Light.Easy.Cable.BusinessLogic.Abstractions;
+    using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Models.DTO.Booking;
-    using Newtonsoft.Json;
-    using AutoMapper;
     using MassTransit;
-    using Light.Easy.Cable.BusinessLogic.Abstractions;
-    using System;
-    using DemoData;
-    using System.Collections.Generic;
-    using Light.Easy.Domain.Data.DTO;
+    using Newtonsoft.Json;
 
     public class CableTester : TesterBase
     {

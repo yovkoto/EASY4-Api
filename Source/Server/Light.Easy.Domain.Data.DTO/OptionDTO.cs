@@ -1,12 +1,12 @@
 ﻿namespace Light.Easy.Domain.Data.DTO
 {
-    using AutoMapper;
-    using Light.Easy.Domain.Data.DTO.Base;
-    using Light.Easy.Domain.Services.Mapping;
-    using Light.Easy.Domain.Common.Enums;
     using System.Collections.Generic;
     using System.Linq;
+    using AutoMapper;
+    using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Interfaces;
+    using Light.Easy.Domain.Data.DTO.Base;
+    using Light.Easy.Domain.Services.Mapping;
 
     public class OptionDTO : BaseModelBooking<string>, IMapFrom<Option>, IHaveCustomMappings, IHasOsfKey
     {
