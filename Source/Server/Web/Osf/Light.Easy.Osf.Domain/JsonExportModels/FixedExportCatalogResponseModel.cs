@@ -55,7 +55,6 @@
         public long? FamilyCategorySorting { get; set; }
     }
 
-
     public class Product
     {
         [JsonProperty("attribute_set")]

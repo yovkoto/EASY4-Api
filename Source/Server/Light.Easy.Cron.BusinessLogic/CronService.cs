@@ -42,7 +42,6 @@
             this._dealerCache = dealerCache;
         }
 
-
         public async Task<object> StartEVAimport(string token)
         {
             this.executionDate = DateTime.Now;

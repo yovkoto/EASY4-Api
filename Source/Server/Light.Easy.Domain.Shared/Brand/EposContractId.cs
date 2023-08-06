@@ -15,7 +15,6 @@
         activateOption = 6,
         login = 7,
 
-
         dslPrint = 50,
         dslActivate = 51,
         dslLogin = 57

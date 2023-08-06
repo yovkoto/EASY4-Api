@@ -66,7 +66,6 @@
 
                 this.logger.LogInformation($"check by: {context.Principal.Identity.Name}");
 
-
                 return await ((OteloBrandService)this.brandService).ActivationCheck(context.Unwrap());
             },
             context,

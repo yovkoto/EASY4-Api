@@ -104,7 +104,6 @@
         [HttpGet("[action]/{id}")]
         public async Task<IActionResult> Cached(string id) => this.Ok(await this.productService.GetCached(id));
 
-
         [HttpPost("~/[controller]/v2/filter")]
         [AuthorizeRoles(Roles.E3User, Roles.PortalAdministrator, Roles.Positions.Vb, Roles.Positions.Vl, Roles.Positions.Bo, Roles.Positions.Hl)]
         public async Task<IActionResult> FilterV2(ProductFilterCriteria model)

@@ -38,7 +38,6 @@
         private readonly OsfSettings settings;
         private readonly IDealerCache dealerCache;
 
-
         public OsfCustomerService(
             ILogger<OsfCustomerService> logger,
             IHttpHelperService httpHelperService,

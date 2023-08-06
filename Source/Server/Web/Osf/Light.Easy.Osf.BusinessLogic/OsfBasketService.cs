@@ -372,7 +372,6 @@
                     // https://lightds.atlassian.net/browse/EO-2897
                     options.Add(o);
 
-
                     var epmGKrabat = this.containerCache.OptionMaps.Where(x => x.ProductKey == vvlOrder.Selection.Children[0].Id
                            && x.HardwareKey == vvlOrder.Selection.Children[0].Children[0].Id
                            && x.OptionKey.StartsWith(o.OsfKey == "KVFAIO2MRK" ? "VFAIO2MRK" : "SOHOV15_1")).FirstOrDefault();

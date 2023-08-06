@@ -40,7 +40,6 @@
                 ReturnStream = typeof(T) == typeof(Stream),
             }, this.client);
 
-
             var response = this.Process<T>(res, this.httpContextAccessor);
 
             return response;

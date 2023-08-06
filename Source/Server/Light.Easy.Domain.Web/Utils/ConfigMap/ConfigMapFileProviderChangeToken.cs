@@ -16,7 +16,6 @@
             object state;
             Action<CallbackRegistration> unregister;
 
-
             public CallbackRegistration(Action<object> callback, object state, Action<CallbackRegistration> unregister)
             {
                 this.callback = callback;
@@ -33,7 +32,6 @@
                     localCallback.Invoke(localState);
                 }
             }
-
 
             public void Dispose()
             {

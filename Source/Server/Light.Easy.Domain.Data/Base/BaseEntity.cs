@@ -62,7 +62,6 @@
         public DateTime? Changed { get; set; } = DateTime.Now;
     }
 
-
     public class BaseEntityName<T> : BaseEntity<T>
     {
         public string Name { get; set; }

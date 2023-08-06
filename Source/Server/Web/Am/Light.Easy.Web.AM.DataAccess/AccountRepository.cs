@@ -124,7 +124,6 @@
                 .Where(res => res.F.AccountFilterTypeId == 4 && res.User.Username == principal.Identity.Name)
                 .Select(res => new LinqAccountFilterModel { Id = res.Account.Id, VoidL1 = null, VoidL2 = null });
 
-
             var tByControllerId = dbContext.Account
                 .Join(
                     dbContext.UserAccountFilter,
@@ -149,9 +148,7 @@
                     && res.User.Username == principal.Identity.Name)
                 .Select(res => new LinqAccountFilterModel { Id = res.Account.Id, VoidL1 = null, VoidL2 = null });
 
-
             tResult = tByAdmin.Concat(tByControllerId);
-
 
             var tByRegion = dbContext.Account
                 .Join(
@@ -177,9 +174,7 @@
                     && res.User.Username == principal.Identity.Name)
                 .Select(res => new LinqAccountFilterModel { Id = res.Account.Id, VoidL1 = null, VoidL2 = null });
 
-
             tResult = tResult.Concat(tByRegion);
-
 
             var tBySubtitution = dbContext.Account
                 .Join(
@@ -202,9 +197,7 @@
                     && DateTime.Now <= res.Substitution.To)
                 .Select(res => new LinqAccountFilterModel { Id = res.Account.Id, VoidL1 = null, VoidL2 = null });
 
-
             tResult = tResult.Concat(tBySubtitution);
-
 
             tResult = dbContext.Account
                 .Join(

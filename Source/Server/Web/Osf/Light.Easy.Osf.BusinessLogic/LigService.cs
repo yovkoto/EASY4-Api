@@ -734,7 +734,6 @@
 
             SendDocumentResponse1 res = await task;
 
-
             inner.ContractId = res.sendDocumentResponse.VersendeDokumentOutput.auftragId;
 
             if (!kommunikationsKonfiguration.archiv)

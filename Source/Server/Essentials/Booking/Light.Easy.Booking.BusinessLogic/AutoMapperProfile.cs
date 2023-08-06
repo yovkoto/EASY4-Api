@@ -121,7 +121,6 @@
                 .ForMember(t => t.PortingNumberType, s => s.MapFrom(d => d.PortationNumberTypeId.HasValue ? (EPortingNumberType?)d.PortationNumberTypeId.Value : null))
                 .ForMember(t => t.PortingType, s => s.MapFrom(d => d.PortationTypeId.HasValue ? (EPortingType?)d.PortationTypeId.Value : null));
 
-
             this.CreateMap<OrderConfigDTO, OrderConfig>();
 
             this.CreateMap<Customer, CustomerDTO>()

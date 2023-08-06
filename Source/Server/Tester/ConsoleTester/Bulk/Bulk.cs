@@ -26,7 +26,6 @@
 
             var commands = string.Join("\n\r", t.Scripts);
 
-
             var con = context.Database.GetDbConnection();
             var cmd = con.CreateCommand();
             cmd.CommandText = commands;

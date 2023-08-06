@@ -92,8 +92,6 @@
             return result;
         }
 
-
-
         private IOrderedQueryable<Product> GetOrderedQuery(IQueryable<Product> query, Sort sort, bool mainSort = false)
         {
             switch (sort.Column.ToLower())

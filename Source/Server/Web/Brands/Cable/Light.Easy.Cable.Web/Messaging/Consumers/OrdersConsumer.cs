@@ -14,7 +14,6 @@
         private readonly ICableService cableService;
         private readonly ILogger logger;
 
-
         public OrdersConsumer(
             ICableService cableService,
             IBookingService bookingService,

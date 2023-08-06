@@ -45,7 +45,6 @@
         public OrderResponse OrdersIds { get; set; }
     }
 
-
     public class OrderStateMachine : MassTransitStateMachine<OrderState>
     {
         private readonly ILogger logger;
@@ -119,7 +118,6 @@
                    Context = x.Data.OperationContext
                }))
                .TransitionTo(this.SendOrderDocuments.Pending));
-
 
             this.During(
                 this.SendOrderDocuments.Pending,
@@ -210,7 +208,6 @@
                     }, r => r.RequestId = context.Instance.RequestId);
                 })
                 .Finalize());
-
 
             this.DuringAny(
               this.When(this.Expired)

@@ -73,7 +73,6 @@
             // return this.Ok((await this.brandService.GetByKey(brand)).ToDTO());
         }
 
-
         [HttpGet("{brand}/product/{productId}")]
         public async Task<IActionResult> Product(string brand, string productId)
         {
@@ -140,7 +139,6 @@
 
             return this.StatusCode(StatusCodes.Status201Created, brand.Id);
         }
-
 
         [HttpPut]
         public async Task<IActionResult> Update(BrandDTO model)

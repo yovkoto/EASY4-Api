@@ -46,8 +46,6 @@
 
         loadCustomerSingleDocument = 124, /*new*/
 
-
-
         saveDraft = 200,
         getDrafts = 201,
         removeDraft = 202,
@@ -66,7 +64,6 @@
         getOrdersList = 214,
 
         startApp = 220,
-
 
         getShopContacts = 250,
         setShopContact = 251,

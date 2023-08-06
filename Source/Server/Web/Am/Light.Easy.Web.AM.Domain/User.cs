@@ -39,7 +39,6 @@
         public int SalutationId { get; set; }
         public virtual SalutationType Salutation { get; set; }
 
-
         /// <summary>
         ///
         /// </summary>

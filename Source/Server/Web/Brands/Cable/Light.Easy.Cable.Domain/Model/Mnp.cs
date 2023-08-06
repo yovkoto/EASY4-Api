@@ -55,7 +55,6 @@
         public PhoneNumber phoneNumbers { get; set; }
     }
 
-
     public class EndOfTermMode
     {
         public string endDate { get; set; }

@@ -10,7 +10,6 @@
         public Guid? UserId { get; set; }
         public virtual User User { get; set; }
 
-
         public string AccountId { get; set; }
         public virtual Account Account { get; set; }
 

@@ -359,7 +359,6 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 config.TariffsVVL.ForEach(x => x.BusinessCase = EBusinessCase.vvl);
                 config.TariffsTW.ForEach(x => x.BusinessCase = EBusinessCase.tw);
 
-
                 /*
                 config.TariffsVVL = bookable
                     .Where(x => x.RequiresContractRenewal && x.IsCurrent)

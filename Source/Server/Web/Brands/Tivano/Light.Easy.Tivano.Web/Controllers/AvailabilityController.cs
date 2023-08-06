@@ -19,7 +19,6 @@
             this.brandService = brandService;
         }
 
-
         [HttpPost("[action]")]
         public async Task<IActionResult> GetAvailability(OperationContextTyped<Easy.Domain.Shared.Models.Address> context)
         {

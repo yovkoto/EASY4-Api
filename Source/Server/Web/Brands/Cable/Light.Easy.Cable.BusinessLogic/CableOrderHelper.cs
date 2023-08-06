@@ -467,7 +467,6 @@
             }
         }
 
-
         static void ApplyPortation(
             ProcessDTO proc,
             List<string> elementsForBooking,

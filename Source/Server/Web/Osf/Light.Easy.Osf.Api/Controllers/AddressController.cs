@@ -18,8 +18,6 @@
             this.service = service;
         }
 
-
-
         [HttpGet(GetSearchUrl)] // /address/search?
         public async Task<IActionResult> Search([FromQuery] AddressRequestModel model)
         {
@@ -30,7 +28,6 @@
             }
             return this.Ok(res);
         }
-
 
         [HttpGet(GetFileUrl)] // address/file?city=Gr
         public async Task<IActionResult> File([FromQuery] AddressRequestModel model)

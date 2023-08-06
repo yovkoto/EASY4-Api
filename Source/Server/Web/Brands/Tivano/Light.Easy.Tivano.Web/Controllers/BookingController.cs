@@ -18,7 +18,6 @@
             this.brandService = brandService;
         }
 
-
         [HttpPost("[action]")]
         public async Task<IActionResult> Initiate([FromBody] OperationContextTyped<OrderInitiateDTO> context)
         {

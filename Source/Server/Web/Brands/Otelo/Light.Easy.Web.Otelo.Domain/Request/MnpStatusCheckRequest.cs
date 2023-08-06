@@ -21,7 +21,6 @@
                 (int)HttpStatusCode.OK,
             };
 
-
             this.Model = model;
         }
 

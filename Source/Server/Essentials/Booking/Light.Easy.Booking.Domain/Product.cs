@@ -82,7 +82,6 @@
         public virtual ICollection<HardwareContract> HardwareContracts { get; set; }
     }
 
-
     /// <summary>
     /// Represents the mobile phones a uses has booked during his contract period
     /// the one with status ACT is the last one

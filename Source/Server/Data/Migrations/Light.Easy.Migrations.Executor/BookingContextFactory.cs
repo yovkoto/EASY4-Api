@@ -14,23 +14,15 @@
             //     System.Diagnostics.Debugger.Launch();
             // }
 
-
-
-
-
             // Build config
             IConfiguration config = new ConfigurationBuilder()
                 .SetBasePath(Directory.GetCurrentDirectory())
                 .AddJsonFile("appsettings.Migrations.json", optional: false, reloadOnChange: true)
                 .Build();
 
-
-
             //// Get connection string
             // var optionsBuilder = new DbContextOptionsBuilder<BookingDbContext>();
             // var connectionString = config.GetConnectionString(nameof(LoopDb));
-
-
 
             // optionsBuilder.UseSqlServer(connectionString, b => b.MigrationsAssembly("Bgf.Data.Migrations"));
             var db = new BookingDbContext(config);

@@ -13,7 +13,6 @@
     {
         public int Amount { get; set; }
 
-
         public ERuntimeUnit Unit { get; set; }
     }
 }

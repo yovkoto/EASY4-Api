@@ -25,7 +25,6 @@
             {
             }
 
-
                 // Parse page 1 of the document above
                 using (var r = new PdfReader(testFile))
                 {
@@ -72,7 +71,6 @@
         //        }
         //    }
 
-
         // //Open PDF document
         //    using (var doc = new PdfDocument(new PdfReader(@"d:\\sex.pdf"), new PdfWriter(@"d:\\sex-image.pdf")))
         //    {
@@ -96,8 +94,6 @@
 
         // // Get decoded stream bytes.
         //                    b = ((PdfStream)o).GetBytes();
-
-
 
         // }
         //                catch (PdfException exc)
@@ -232,7 +228,6 @@
 
         // //var oi = r.Value as PdfObjectInternals;
 
-
         // }
         //    }
         // }
@@ -333,7 +328,6 @@
             var firstChar = chars.First();
             var lastChar = chars.Last();
 
-
             // Get the bounding box for the chunk of text
             var bottomLeft = firstChar.GetDescentLine().GetStartPoint();
             var topRight = lastChar.GetAscentLine().GetEndPoint();
@@ -368,8 +362,6 @@
 
         // #endregion
 
-
-
         // #region ExtractTextFromPDFBytes
         //    /// <summary>
         //    /// This method processes an uncompressed Adobe (text) object
@@ -400,7 +392,6 @@
         //            char[] previousCharacters = new char[_numberOfCharsToKeep];
         //            for (int j = 0; j < _numberOfCharsToKeep; j++)
         //                previousCharacters[j] = ' ';
-
 
         // for (int i = 0; i < input.Length; i++)
         //            {

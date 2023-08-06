@@ -101,7 +101,6 @@
             await this.mainRepository.Update(entity);
         }
 
-
         public async Task<GetCmSupport> GetCmExport()
         {
             var oteloProducts = await this.dbContext.Products

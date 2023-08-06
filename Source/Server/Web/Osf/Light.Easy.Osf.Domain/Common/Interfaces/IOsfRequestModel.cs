@@ -10,7 +10,6 @@
 
         string originator { get; set; }
 
-
         public Guid operationId { get; set; }
 
         public Guid? parentOperationId { get; set; }

@@ -200,7 +200,6 @@
             null, null);
         }
 
-
         [HttpPost]
         public async Task<IActionResult> ChangeStatus([FromBody] UserChangeStatusRequest model)
         {

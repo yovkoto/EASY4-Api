@@ -46,7 +46,6 @@
 
         public Guid? ExpireTokenId { get; set; }
 
-
         public int AddressesCount { get; set; }
         public SortedList<string, AddressResponse> AddressResponses { get; set; }
     }

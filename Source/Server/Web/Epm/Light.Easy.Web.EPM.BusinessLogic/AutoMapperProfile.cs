@@ -50,7 +50,6 @@
             this.CreateMap<int, FeeDTO>()
                 .ForMember(t => t.Price, s => s.MapFrom(d => d));
 
-
             this.CreateMap<BrandDTO, Brand>();
             this.CreateMap<PropertyDTO, ProductProperty>()
                 .ForMember(t => t.ProductId, x => x.MapFrom(d => d.ProductId))
@@ -64,7 +63,6 @@
             this.CreateMap<HardwareDTO, Hardware>();
 
             this.CreateMap<OsfPropertyMapDTO, OsfPropertyMap>();
-
 
             this.CreateMap<Product, ProductEPM>()
                 .ForMember(t => t.Id, s => s.MapFrom(d => d.Key));

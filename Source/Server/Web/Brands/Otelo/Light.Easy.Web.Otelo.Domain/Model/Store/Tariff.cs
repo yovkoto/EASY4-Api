@@ -200,7 +200,6 @@
                 }
              */
 
-
             if (this.Conditions == null)
             {
                 return false;

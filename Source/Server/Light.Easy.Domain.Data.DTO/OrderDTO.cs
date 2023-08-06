@@ -229,7 +229,6 @@
                         writer.WritePropertyName(nameof(tree.value.Price.SinglePrice));
                         writer.WriteValue(tree.value.Price.SinglePrice);
 
-
                         writer.WritePropertyName(nameof(tree.value.Price.PricePerMonth));
                         if (tree.value.Price.PricePerMonth != null)
                         {

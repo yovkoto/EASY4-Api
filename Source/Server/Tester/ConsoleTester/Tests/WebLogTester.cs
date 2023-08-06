@@ -43,7 +43,6 @@
                 Request = "test request"
             };
 
-
             var massTranWrappedMsg = new
             {
                 messageId = "78ec0000-30b5-3c2c-42bc-08d974572059",
@@ -98,8 +97,6 @@
                 ContentType = "application/vnd.masstransit+json",
                 MessageId = Guid.NewGuid().ToString()
             };
-
-
 
             Console.WriteLine(message.ToString());
 

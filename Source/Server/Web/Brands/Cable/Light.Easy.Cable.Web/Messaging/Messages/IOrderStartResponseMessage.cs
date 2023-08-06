@@ -2,7 +2,6 @@
 {
     using MassTransit;
 
-
     public interface IOrderStartResponseMessage
     {
         OrderStartResponseMessage[] Items { get; set; }

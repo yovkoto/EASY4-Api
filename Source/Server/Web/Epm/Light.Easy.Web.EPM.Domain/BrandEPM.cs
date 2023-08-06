@@ -19,7 +19,6 @@
         public List<OptionGroupEPM> OptionGroups { get; set; }
         public List<OptionActionEPM> OptionActions { get; set; }
 
-
         [JsonIgnore]
         public List<PropertyType> PropertyTypes { get; set; }
 

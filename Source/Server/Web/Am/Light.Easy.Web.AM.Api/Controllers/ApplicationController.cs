@@ -86,7 +86,6 @@
             null, null);
         }
 
-
         [HttpPost("accessip/[action]")]
         public async Task<IActionResult> Add([FromBody] AccessIpDTO model)
         {

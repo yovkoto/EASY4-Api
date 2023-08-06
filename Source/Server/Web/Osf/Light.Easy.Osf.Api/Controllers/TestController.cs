@@ -40,7 +40,6 @@ namespace Light.Easy.Osf.Api.Controllers
             this.sessionService = sessionService;
             this.configuration = configuration;
 
-
             var fName = "Ntest.json";
             var path = System.IO.Path.Combine(Environment.CurrentDirectory, $"./Data/{fName}");
             if (!System.IO.File.Exists(path))
@@ -274,7 +273,6 @@ namespace Light.Easy.Osf.Api.Controllers
 
             return this.Ok(result);
         }
-
 
         [HttpGet("[action]")]
         public async Task<IActionResult> CheckSingle([FromQuery] CheckModel model)

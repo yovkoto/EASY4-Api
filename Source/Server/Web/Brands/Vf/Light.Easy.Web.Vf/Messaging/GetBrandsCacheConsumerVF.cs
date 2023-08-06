@@ -50,7 +50,6 @@
                 return;
             }
 
-
             var dataFromExportBrands = context.Message.Brand;
             var amResult = this.storeWebService.GetAccountFullInfo(context.Message.VoId);
             if (amResult != null)

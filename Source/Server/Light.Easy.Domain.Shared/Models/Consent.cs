@@ -78,7 +78,6 @@
         public List<ConsentChannelsUpdate> UpdateConsents { get; set; }
     }
 
-
     public class ConsentChannels
     {
         [JsonProperty(PropertyName = "consent_type")]

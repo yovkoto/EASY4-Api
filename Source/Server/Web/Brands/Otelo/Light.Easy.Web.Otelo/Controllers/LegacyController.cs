@@ -43,7 +43,6 @@
             null);
         }
 
-
         [HttpGet("cancellation/contract/{msisdn}")]
         public async Task<IActionResult> ContractCancellation(OperationContextTyped<TerminateContractGet> context)
         {

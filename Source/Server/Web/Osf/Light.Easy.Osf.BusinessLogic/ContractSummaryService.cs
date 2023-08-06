@@ -983,7 +983,6 @@
                 return mnp;
             };
 
-
             var listP = new List<ProductDTO>();
             listP.Add(parent);
 
@@ -2224,7 +2223,6 @@
                 }
             }
         }
-
 
         /// <summary>
         /// will overwrite the prices for cable depending ont specified fields in pcat

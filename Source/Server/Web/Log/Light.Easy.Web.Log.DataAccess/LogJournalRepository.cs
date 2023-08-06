@@ -31,7 +31,6 @@
                 && (p.Text.Contains(model.Needle ?? "") || p.Code.Contains(model.Needle ?? "")))
             .OrderBy(p => p.Id);
 
-
             var all = await query.CountAsync();
 
             model.Paging.All = all;
@@ -74,7 +73,6 @@
             }
             return result;
         }
-
 
         private IOrderedQueryable<LogJournal> GetOrderedQuery(IQueryable<LogJournal> query, Sort sort, bool mainSort = false)
         {

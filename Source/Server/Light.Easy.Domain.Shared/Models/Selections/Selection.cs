@@ -17,7 +17,6 @@ namespace Light.Easy.Domain.Shared.Models.Selections
         public SelectionPrice Price { get; set; } = new SelectionPrice();
     }
 
-
     public class SelectionsTree
     {
         [JsonConverter(typeof(SelectionsConverter))]
@@ -104,7 +103,6 @@ namespace Light.Easy.Domain.Shared.Models.Selections
                         writer.WritePropertyName(nameof(tree.value.Price.SinglePrice));
                         writer.WriteValue(tree.value.Price.SinglePrice);
 
-
                         writer.WritePropertyName(nameof(tree.value.Price.PricePerMonth));
                         if (tree.value.Price.PricePerMonth != null)
                         {
@@ -141,7 +139,6 @@ namespace Light.Easy.Domain.Shared.Models.Selections
             }
         }
     }
-
 
     public class SelectionPrice
     {

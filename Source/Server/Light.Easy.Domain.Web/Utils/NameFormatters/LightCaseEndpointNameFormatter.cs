@@ -7,7 +7,6 @@
     using Saga;
     using Util;
 
-
     /// <summary>
     /// The default endpoint name formatter, which simply trims the words Consumer, Activity, and Saga
     /// from the type name. If you need something more readable, consider the <see cref="SnakeCaseEndpointNameFormatter" />

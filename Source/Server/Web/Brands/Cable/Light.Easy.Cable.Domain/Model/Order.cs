@@ -129,7 +129,6 @@
 
             public string BillingFrequency { get; set; }
 
-
             [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
             public int PeriodStart { get; set; } = 0;
 
@@ -320,7 +319,6 @@
             [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
             public CancelCarrierContract CancelCarrierContract { get; set; }
 
-
             [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
             public PortingSubscriber Subscriber { get; set; }
         }
@@ -355,7 +353,6 @@
             public ContractSummary ContractSummary { get; set; }
         }
 
-
         public class Order
         {
             public Cable Cable { get; set; }
@@ -375,7 +372,6 @@
             public List<string> Granted { get; set; }
         }
     }
-
 
     public class Document
     {

@@ -105,7 +105,6 @@
                 requests.Add(this.PrepareRequest(new BridgeRequest(cnt)));
             });
 
-
             var bag = await this.apiService.RunParallelAsync<BridgeResponse, BridgeResponseModel>(requests);
             IApiResponse<BridgeResponseModel> response;
             var lstresp = new BlockingCollection<BridgeSmsResponseModel>();// use BC to add data in a singele list/collection

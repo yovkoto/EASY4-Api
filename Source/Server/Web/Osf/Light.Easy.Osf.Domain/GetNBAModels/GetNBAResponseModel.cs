@@ -10,7 +10,6 @@
         public int Code { get; set; }
     }
 
-
     public class GetNBAResponseModel
     {
         public string Status { get; set; }
@@ -56,7 +55,6 @@
         public int CommissionPoints { get; set; }
 
         public string ChannelRemarks { get; set; }
-
 
     }
 

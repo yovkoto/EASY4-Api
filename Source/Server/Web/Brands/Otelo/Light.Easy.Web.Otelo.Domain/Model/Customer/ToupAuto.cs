@@ -2,7 +2,6 @@
 {
     using Newtonsoft.Json;
 
-
     // public class ToupAuto : TopupAutoDTO
     // {
     //    [JsonProperty("")]

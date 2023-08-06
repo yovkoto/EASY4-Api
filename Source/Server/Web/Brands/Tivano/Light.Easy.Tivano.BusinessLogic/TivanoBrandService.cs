@@ -45,7 +45,6 @@
                 Id = process.Current.Id
             };
 
-
             IApiResponse<ActivationOrderPrintResponseRaw> res = await this.brandApiService.RunAsync<ActivationOrderPrintResponse, ActivationOrderPrintResponseRaw>
                 (this.PrepareRequest(new ActivationOrderPrintRequest(context, process)));
 

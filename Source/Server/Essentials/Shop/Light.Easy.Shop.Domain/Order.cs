@@ -32,7 +32,6 @@
 
         public ICollection<OrderProduct> Products { get; set; }
 
-
         public string Zip { get; set; }
 
         public string City { get; set; }

@@ -41,7 +41,6 @@
                 .ForMember(d => d.PortalAccessRuleId, s => s.MapFrom(x => x.PortalAccessRuleId))
                 .ForMember(d => d.RoleId, s => s.MapFrom(x => x.RoleId));
 
-
             this.CreateMap<VodafoneController, ControllerDTO>();
             this.CreateMap<ControllerDTO, VodafoneController>();
 
@@ -209,7 +208,6 @@
             this.CreateMap<RoleDTO, RoleRequest>()
                 .ForMember(d => d.Text, o => o.MapFrom(src => src.Label))
                 .ForMember(d => d.Value, o => o.MapFrom(src => src.Description));
-
 
             this.CreateMap<User, UserSimpleDTO>();
             this.CreateMap<UserDTO, UserSimpleDTO>();

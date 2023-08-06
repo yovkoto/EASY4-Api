@@ -106,7 +106,6 @@
                     Changed = DateTime.Now
                 };
 
-
                 db.Products.Add(p);
             }
 

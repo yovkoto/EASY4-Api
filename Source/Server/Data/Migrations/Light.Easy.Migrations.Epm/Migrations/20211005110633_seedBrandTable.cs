@@ -34,7 +34,6 @@
                 principalColumn: "Id",
                 onDelete: ReferentialAction.Restrict);
 
-
             migrationBuilder.InsertData(table: "Brand", columns: new[] { "Id", "Name", "Key" }, values: new object[] { 1, "Vodafone", "vf" }, schema: "epm");
             migrationBuilder.InsertData(table: "Brand", columns: new[] { "Id", "Name", "Key" }, values: new object[] { 2, "otelo", "otelo" }, schema: "epm");
             migrationBuilder.InsertData(table: "Brand", columns: new[] { "Id", "Name", "Key" }, values: new object[] { 3, "Kabel Deutschland", "cabel" }, schema: "epm");

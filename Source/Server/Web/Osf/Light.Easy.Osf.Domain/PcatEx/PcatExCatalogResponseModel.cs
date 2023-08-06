@@ -198,6 +198,5 @@
             public List<Promotion> promotions { get; set; }
         }
 
-
     }
 }

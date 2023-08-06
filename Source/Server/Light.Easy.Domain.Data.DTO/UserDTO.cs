@@ -212,7 +212,6 @@
         public IEnumerable<RoleRequest> Roles { get; set; }
     }
 
-
     public interface IHasDealer
     {
         DealerDTO Dealer { get; set; }

@@ -30,7 +30,6 @@
             return prop;
         }
 
-
         private bool ShouldSerialize(Type type, JsonProperty prop)
         {
             var isVirtual = type

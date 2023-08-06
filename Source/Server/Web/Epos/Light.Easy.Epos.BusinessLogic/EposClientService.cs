@@ -106,7 +106,6 @@
 
                 root.Add(answerEl);
 
-
                 string rawXml = doc.ToString();
                 rawXml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" + rawXml;
 
@@ -161,7 +160,6 @@
 
             request.Content.Headers.Remove("Content-Type");
             request.Content.Headers.TryAddWithoutValidation("Content-Type", $"multipart/form-data; boundary={BoundaryHeaderValue}");
-
 
             request.Headers.TryAddWithoutValidation("Cache-Control", "no-cache");
             request.Headers.TryAddWithoutValidation("Pragma", "no-cache");

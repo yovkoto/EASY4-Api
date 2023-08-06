@@ -25,7 +25,6 @@
                 .GetTypes()
                 .Where(x => x.IsClass && !x.IsAbstract && x.IsSubclassOf(typeof(ControllerBase)));
 
-
             var projObj = new JObject();
             foreach (var classType in classTypes)
             {

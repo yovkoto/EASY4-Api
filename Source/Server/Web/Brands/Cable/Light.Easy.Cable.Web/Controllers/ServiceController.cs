@@ -39,7 +39,6 @@
             null, null);
         }
 
-
         [HttpGet("[action]")]
         public async Task<IActionResult> GetMnp()
         {

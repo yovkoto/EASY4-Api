@@ -50,7 +50,6 @@
                 });
             }
 
-
             return MappingProfile.MapperInstance.Map<ShopOrderDTO>(addedOrder);
         }
 

@@ -52,7 +52,6 @@
             activationOrderPrintRequest.Product.option.Add(new Option() { Value = process.Orders[0].Selection.Children[0].Children[0].Id, Id = "Hardware.Modem" });
             activationOrderPrintRequest.Product.option.Add(new Option() { Value = process.Orders[0].Selection.Children[0].Children[0].Children[0].Id, Id = "Phone.Extra" });
 
-
             activationOrderPrintRequest.Product.option.Add(new Option() { Value = "BE-DSL", Id = "Bereitstellung" });
             activationOrderPrintRequest.Product.option.Add(new Option() { Value = "KomfortanschlussFritzBox", Id = "Phone.Anschluss" });
 
