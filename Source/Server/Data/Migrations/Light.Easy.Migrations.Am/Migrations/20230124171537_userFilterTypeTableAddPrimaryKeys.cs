@@ -17,7 +17,6 @@
             //   table: "UserAccountFilter",
             //   nullable: false,
             //   oldNullable: true);
-
             migrationBuilder.AddPrimaryKey(
             name: "PK_CompositePrimaryKey",
             schema: "am",

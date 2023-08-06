@@ -38,7 +38,6 @@
         public virtual ICollection<OptionGroup> OptionGroups { get; set; }
 
         // public virtual ICollection<OptionOptionGroup> OptionOptionGroups { get; set; }
-
         public IEnumerable<string> Excludes { get; set; }
 
         public ICollection<OptionProperty> Properties { get; set; }

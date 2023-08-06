@@ -5,7 +5,6 @@
     //    public ProductFamilyDTO Family { get; set; }
     //    public ProductUIDTO UI { get; set; }
     // }
-
     public class ProductFamilyDTO
     {
         public int Id { get; set; }

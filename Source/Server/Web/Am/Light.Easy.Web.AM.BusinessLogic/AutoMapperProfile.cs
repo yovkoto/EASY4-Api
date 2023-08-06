@@ -182,7 +182,6 @@
 
             this.CreateMap<UserDTO, User>();
             // .ForMember(dest => dest.Memberships, opts => opts.MapFrom(src => src.Roles));
-
             this.CreateMap<UserPatchDTO, User>()
                 .ForMember(d => d.Id, o => o.Ignore())
                 .ForMember(d => d.Changed, o => o.MapFrom(x => DateTime.Now))
@@ -193,7 +192,6 @@
                 .ForMember(d => d.Memberships, o => o.Ignore());
             // 2023-01-24 sm status enabled for BO
             // .ForMember(d => d.StatusId, o => o.Ignore());
-
             this.CreateMap<User, UserPatchDTO>()
                 .ForMember(d => d.Password, o => o.Ignore());
 

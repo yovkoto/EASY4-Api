@@ -10,7 +10,6 @@
             //    name: "OptionOptionGroup",
             //    newName: "OptionOptionGroup",
             //    newSchema: "epm");
-
             migrationBuilder.CreateTable(
                 name: "HardwareProperty",
                 schema: "epm",

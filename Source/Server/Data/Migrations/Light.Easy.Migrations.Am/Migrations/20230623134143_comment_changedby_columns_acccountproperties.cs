@@ -20,7 +20,6 @@
             //    type: "bit",
             //    nullable: false,
             //    defaultValue: false);
-
             migrationBuilder.AddColumn<string>(
                 name: "ChangedByUsername",
                 schema: "am",
@@ -54,7 +53,6 @@
             //    name: "BookVfBusinessBrand",
             //    schema: "am",
             //    table: "AccountProperties");
-
             migrationBuilder.DropColumn(
                 name: "ChangedByUsername",
                 schema: "am",

@@ -1,7 +1,6 @@
 ﻿namespace Light.Easy.Cable.BusinessLogic.Profiles
 {
     // using AutoMapper;
-
     public class OrderProfile // : Profile
     {
         public OrderProfile()

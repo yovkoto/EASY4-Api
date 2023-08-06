@@ -368,7 +368,6 @@
                 if (!string.IsNullOrEmpty(errorText))
                 {
                     // this.SaveXMLtoBlob(xmlElement.OuterXml, EXmlDocumentType.CsCallbackError, contractSummaryId + "-" + Guid.NewGuid().ToString());
-
                     this.logger.LogWarning($"Callback error recieved from LIG: {errorText}");
 
                     throw new EasyException(ErrorCodes.Container.Osf.OsfInvalidCallback, errorText);
@@ -403,7 +402,6 @@
 
                 // return "";
                 // ContractSummaryCache csEntity = await this.cache.GetObjectAsync<ContractSummaryCache>(new ContractSummaryCache(contractSummaryId).Key);
-
                 var csEntity = await this.contractSummaryRepository.GetByKey(contractSummaryId);
 
                 OperationContextTyped<CsProcess> context = JsonConvert.DeserializeObject<OperationContextTyped<CsProcess>>(csEntity.Context);
@@ -522,7 +520,6 @@
         //        Data = new UnicodeEncoding().GetBytes(data)
         //    }).Wait();
         // }
-
         public string AssignDummyCustomerNumber(OrderDTO order)
         {
             var customerId = "";

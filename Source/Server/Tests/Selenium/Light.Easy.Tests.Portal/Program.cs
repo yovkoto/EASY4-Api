@@ -45,7 +45,6 @@
             IConfiguration configuration = configBuilder.Build();
             // TestOptions opts = new TestOptions();
             // configuration.GetSection(nameof(TestOptions)).Bind(opts);
-
             services.Configure<TestOptions>(options => configuration.GetSection(nameof(TestOptions)).Bind(options));
 
             ChromeOptions options = new ChromeOptions();

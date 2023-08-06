@@ -372,7 +372,6 @@ namespace Light.Easy.Osf.Api.Controllers
         //    return Ok(await this.customerService.LoadTariffTips("vf", new Domain.Customer.CustomerResultModel(), contextDealerVoidValue));
 
         // }
-
         private ResponseCacheModel GetToken(RemoteAuth env)
         {
             var res = NetHelper.Run(new NetRequest()

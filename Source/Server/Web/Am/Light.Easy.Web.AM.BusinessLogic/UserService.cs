@@ -124,7 +124,6 @@
             //    if(model.TypeId != (int)EUserType.vodafone)
             //        throw new EasyException(ErrorCodes.Container.Am.RolesNotSet);
             // }
-
             var user = await this.mainRepository.Add(userEntity);
 
             await this.membershipRepository.AddRolesToUser(user.Id, model.Roles);
@@ -503,7 +502,6 @@
             }
             // 2023-03-06 sm disabeld, first TAN
             // await this.ActivateSendMail(u, EUserStatus.resetPassword);
-
             return MappingProfile.MapperInstance.Map<User, UserResetPasswordDTO>(u);
         }
 

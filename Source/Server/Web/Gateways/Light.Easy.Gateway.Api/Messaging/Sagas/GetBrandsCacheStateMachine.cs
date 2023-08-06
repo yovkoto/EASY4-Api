@@ -54,7 +54,6 @@
                 // endpointKabel = await x.GetSendEndpoint(new Uri("queue:get-brand-cache-kabel"));
                 // endpointOtelo = await x.GetSendEndpoint(new Uri("queue:get-brand-cache-otelo"));
                 // endpointDSL = await x.GetSendEndpoint(new Uri("queue:get-brand-cache-dsl"));
-
                 if (endpointVF != null)
                 {
                     await endpointVF.Send<GetBrandsCacheRequest>(new

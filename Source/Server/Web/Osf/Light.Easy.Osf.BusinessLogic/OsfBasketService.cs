@@ -183,7 +183,6 @@
                 // {
                 //    this.SmartTechOneNumberCheck(product, this.customerData,o);
                 // }
-
                 if (product == null)
                 {
                     throw new EasyException(ErrorCodes.Container.Osf.OsfBasketProductNull);

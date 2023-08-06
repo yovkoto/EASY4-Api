@@ -372,7 +372,6 @@
                     // endpoint.ConfigureConsumer(context, consumer);
                     //    }));
                     // }
-
                     rmq.UseDelayedMessageScheduler();
                     rmq.Lazy = true;
                     rmq.UseInMemoryOutbox();
@@ -428,7 +427,6 @@
                     // endpoint.ConfigureConsumer(context, consumer);
                     //    }));
                     // }
-
                     asb.UseServiceBusMessageScheduler();
 
                     asb.UseInMemoryOutbox();
@@ -549,7 +547,6 @@
 
             // if (propertyName.EndsWith("ID"))
             //    propertyName = propertyName.Substring(0, propertyName.Length - 1) + "d";
-
             return propertyName;
         }
     }

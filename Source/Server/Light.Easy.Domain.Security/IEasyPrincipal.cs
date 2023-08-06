@@ -199,7 +199,6 @@
             }
             // foreach (var r in this.Roles)
             //    res.Add(new Claim(ClaimTypes.Role, r));
-
             return res;
         }
 

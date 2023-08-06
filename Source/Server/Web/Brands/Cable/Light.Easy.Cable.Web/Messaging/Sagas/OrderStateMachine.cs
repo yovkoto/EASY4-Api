@@ -35,7 +35,6 @@
         // public List<byte[]> Pdfs { get; set; }
 
         // public List<string> PdfFileNames { get; set; }
-
         public int Version { get; set; }
 
         public Uri ResponseAddress { get; set; }

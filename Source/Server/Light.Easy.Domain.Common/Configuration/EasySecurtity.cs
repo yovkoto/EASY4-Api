@@ -101,7 +101,6 @@
         public IPAddressRange(IPAddress lowerInclusive, IPAddress upperInclusive)
         {
             // Assert that lower.AddressFamily == upper.AddressFamily
-
             this.addressFamily = lowerInclusive.AddressFamily;
             this.lowerBytes = lowerInclusive.GetAddressBytes();
             this.upperBytes = upperInclusive.GetAddressBytes();

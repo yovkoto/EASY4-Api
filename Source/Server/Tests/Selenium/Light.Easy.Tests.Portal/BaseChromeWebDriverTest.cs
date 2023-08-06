@@ -25,7 +25,6 @@
 
         protected WebDriverWait WebDriverWait { get; private set; }
         // protected Mock<IMatchService> MockedMatchService => Mock.Get(MatchService);
-
         [OneTimeSetUp]
         public void Setup()
         {

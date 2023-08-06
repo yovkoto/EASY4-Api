@@ -20,7 +20,6 @@
             //    type: "int",
             //    nullable: false,
             //    defaultValue: 0);
-
             migrationBuilder.AddColumn<string>(
                 name: "AgeValidation",
                 schema: "epm",
@@ -54,7 +53,6 @@
             //    name: "ActivationTypeId",
             //    schema: "epm",
             //    table: "Product");
-
             migrationBuilder.DropColumn(
                 name: "AgeValidation",
                 schema: "epm",

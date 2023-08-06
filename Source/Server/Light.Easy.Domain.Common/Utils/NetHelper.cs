@@ -140,7 +140,6 @@
             catch (Exception ex)
             {
                 // ContainerContext.Current.Logger.Error(ex, "");
-
                 res.Status = WebExceptionStatus.UnknownError;
 
                 res.Raw = ex.ToString();

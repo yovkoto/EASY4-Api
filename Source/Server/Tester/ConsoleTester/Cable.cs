@@ -39,7 +39,6 @@
             // ));
 
             // CableBrandService brand = new CableBrandService(new BrandApiService(bus, null), new StoreWebService(), );
-
             string s = System.IO.File.ReadAllText(System.IO.Path.Combine(this.path, "Data\\cable.contractSummary.json"));
             Light.Easy.Cable.Domain.Model.OrderBase sum = JsonConvert.DeserializeObject<Light.Easy.Cable.Domain.Model.OrderBase>(s);
 

@@ -135,7 +135,6 @@
 
             // if (consumerName.EndsWith(consumer, StringComparison.InvariantCultureIgnoreCase))
             //    consumerName = consumerName.Substring(0, consumerName.Length - consumer.Length);
-
             return this.SanitizeName(consumerName);
         }
 

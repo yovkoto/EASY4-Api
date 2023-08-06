@@ -11,7 +11,6 @@
         public int TypeId { get; set; }
 
         // public int orderId { get; set; }
-
         [Parent]
         public virtual Order Order { get; set; }
 

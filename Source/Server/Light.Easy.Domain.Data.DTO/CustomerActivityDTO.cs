@@ -59,7 +59,6 @@
     // [JsonProperty(PropertyName = "f", NullValueHandling = NullValueHandling.Ignore)]
     //    public FeeDTO fee { get; set; }
     // }
-
     public class CustomerNba
     {
         public int nbaId { get; set; }

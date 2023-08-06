@@ -29,7 +29,6 @@
             this.ConfigureServicesBase(services);
 
             // services.AddAutoMapperProfile(Assembly.GetExecutingAssembly());
-
             services.AddAutoMapper(typeof(AutoMapperProfile));
 
             services.AddSqlServerDb<BookingDbContext, BookingDbContext>();

@@ -81,7 +81,6 @@
             {
                 var p = MappingProfile.MapperInstance.Map<Process>(process);
                 // var spd = MappingProfile.MapperInstance.Map<Process>(process);
-
                 this.ApplySelection(postDelete, process, p);
 
                 // 2021-10-12 sm sometines we transfer contract inormation from easy3 e.g. bookService

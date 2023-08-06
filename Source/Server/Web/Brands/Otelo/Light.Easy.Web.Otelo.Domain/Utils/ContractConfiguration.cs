@@ -62,7 +62,6 @@
         // //todo: add name if needed
         //    return bookable.ToDictionary(k => k.tariffIdentifier, v => v.tariffIdentifier);
         // }
-
         public List<BookableTariff> TariffsAll
         {
             get

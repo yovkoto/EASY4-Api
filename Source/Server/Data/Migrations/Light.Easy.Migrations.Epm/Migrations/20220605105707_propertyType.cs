@@ -10,7 +10,6 @@
             //    name: "OptionOptionGroup",
             //    newName: "OptionOptionGroup",
             //    newSchema: "epm");
-
             migrationBuilder.AddColumn<string>(
                 name: "Type",
                 schema: "epm",

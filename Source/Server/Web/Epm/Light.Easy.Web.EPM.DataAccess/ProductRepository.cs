@@ -73,7 +73,6 @@
             else
             {
                 // Sorting
-
                 var sort = model.Sort.First();
 
                 IOrderedQueryable<Product> final = this.GetOrderedQuery(query, sort, true);

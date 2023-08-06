@@ -28,7 +28,6 @@ namespace Light.Easy.Web.Cron.Api
             this.ConfigureServicesBase(services);
 
             // TODO: add services here
-
             services
                 // .AddSqlServerDb<EpmDbContext, EpmDbContext>()
                 //    .AddAutoMapperProfile(typeof(IDeletableEntity).GetTypeInfo().Assembly)
@@ -40,7 +39,6 @@ namespace Light.Easy.Web.Cron.Api
                 //    .AddScoped<IOsfRepository, OsfRepository>()
                 //    .AddScoped<IProductRepository, ProductRepository>()
                 //    .AddScoped<IHardwareRepository, HardwareRepository>()
-
                 .AddScoped<ICronService, CronService>()
                 .AddScoped<IBrandApiService, BrandApiService>()
                 .AddScoped<IDealerCache, DealerCache>();

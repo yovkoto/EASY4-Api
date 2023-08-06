@@ -18,7 +18,6 @@
         public const string Id = "{id}";
 
         // protected EasyPrincipal EasyUser { get; set; }
-
         public EasyBaseController()
         {
             // this.EasyUser = EasyPrincipal.FromContext(HttpContext);

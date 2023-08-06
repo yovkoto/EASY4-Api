@@ -82,7 +82,6 @@
     // {
     //    public List<Detail> details { get; set; }
     // }
-
     public class Detail
     {
         public string key { get; set; }

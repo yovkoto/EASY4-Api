@@ -59,7 +59,6 @@
             //  {
             //   throw new EasyException(ErrorCodes.Container.Epm.GetTypesFailed);
             // }
-
             await context.RespondAsync<IGetSupportTypesResponse>(new
             {
                 context.Message.CorrelationId,

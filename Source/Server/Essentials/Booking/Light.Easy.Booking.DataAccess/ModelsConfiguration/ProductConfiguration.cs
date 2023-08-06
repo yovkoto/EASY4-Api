@@ -11,7 +11,6 @@
             builder.ToTable(nameof(Product), BookingDbContext.DefaultSchema);
 
             // builder.HasKey(x => new { x.ProductId, x.OrderId });
-
             builder.Property(x => x.Id)
                 .ValueGeneratedOnAdd();
         }

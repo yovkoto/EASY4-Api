@@ -78,7 +78,6 @@
         //    Assert.NotNull(btnTarifSmartS);
         //    btnTarifSmartS.Click();
         // }
-
         [Test, Order(6)]
         public void SelectHardware_Click()
         {

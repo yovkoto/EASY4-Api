@@ -265,7 +265,6 @@
                     // var ic = p as IConvertible;
 
                     // if (ic == null) continue;
-
                     var value = p.GetValue(source, null);
 
                     if (value == null)

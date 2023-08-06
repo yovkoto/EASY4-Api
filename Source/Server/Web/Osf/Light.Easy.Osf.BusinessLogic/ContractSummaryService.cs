@@ -885,7 +885,6 @@
                     //        return;
                     //    }
                     // }
-
                     bool inOptions = product.Options != null && product.Options.Select(x => x.OsfKey).ToList().Contains(m.SourceId);
 
                     if (m.TargetId != "KONENUMBERrc1_5")
@@ -944,7 +943,6 @@
             // {
             //    target.AddRange(this.containerCache.Maps.Where(x => x.ContractSummaryType == EOsfContractSummaryType.FeeForcedOneNumber).ToList());
             // }
-
             return target;
         }
 
@@ -956,7 +954,6 @@
         List<OsfPropertyMap> FilterMapsError(ProductDTO parent, string brand)
         {
             // return this.containerCache.Maps;
-
             var dynamickeys = new Tuple<string, string>("dynamic", "d");
 
             Func<List<OsfPropertyMap>, List<OsfPropertyMap>> fseekTarget = null;
@@ -1137,7 +1134,6 @@
                 try
                 {
                     // System.Diagnostics.Trace.WriteLine("Current:" + property.Name);
-
                     var current = property.GetValue(entry);
 
                     if (current != null)

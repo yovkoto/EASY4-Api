@@ -22,7 +22,6 @@
 
             // builder.HasMany(s => s.Options)
             //        .WithMany(c => c.OptionGroups);
-
             builder.HasMany(s => s.OptionOptionGroups)
                     .WithOne(c => c.OptionGroup);
         }

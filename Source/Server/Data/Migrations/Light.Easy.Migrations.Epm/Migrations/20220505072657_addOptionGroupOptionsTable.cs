@@ -109,7 +109,6 @@
             //            principalColumn: "Id",
             //            onDelete: ReferentialAction.Cascade);
             //    });
-
             migrationBuilder.CreateIndex(
                 name: "IX_OptionGroup_BrandId",
                 schema: "epm",
@@ -156,7 +155,6 @@
             // migrationBuilder.DropTable(
             //    name: "OptionOptionGroup",
             //    schema: "epm");
-
             migrationBuilder.DropTable(
                 name: "OptionGroup",
                 schema: "epm");

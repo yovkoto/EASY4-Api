@@ -99,7 +99,6 @@
                 // 2023-04-09 sm - disabled
                 // if(!model.AutoActivate.HasValue)
                 //    model.AutoActivate = true;
-
                 var userDto = await this.userService.Add(model);
 
                 this.logger.LogInformation($"Successfully added user: {model.Username}");

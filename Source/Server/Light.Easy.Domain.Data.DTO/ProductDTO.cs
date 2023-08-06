@@ -92,7 +92,6 @@
         //    get { return (EProductCategory)this.CategoryId; }
         //    set { this.CategoryId = (int)value; }
         // }
-
         [JsonIgnore]
         public bool RenewContractFlag { get; set; }
 

@@ -14,7 +14,6 @@
         // public Event<IBrandRequestSended> RequestSended { get; }
 
         // public Event<IBrandResponseSended>
-
         public BrandStateMachine()
         {
             this.InstanceState(x => x.CurrentState, this.Sended, this.Pended, this.Completed);

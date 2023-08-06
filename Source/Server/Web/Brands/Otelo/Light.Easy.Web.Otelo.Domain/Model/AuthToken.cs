@@ -189,7 +189,6 @@
         }
 
         // public new HttpMethod method { get; set; } = HttpMethod.Post;
-
         public AuthTokenRequest()
         {
             this.Url = this.Url = $"/oauth";

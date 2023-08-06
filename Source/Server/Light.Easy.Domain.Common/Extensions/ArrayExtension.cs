@@ -15,7 +15,6 @@
             }
 
             // data.ForEach(x => x = initialValue);
-
             return data.ToArray();
         }
 

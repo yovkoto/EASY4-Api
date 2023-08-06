@@ -53,7 +53,6 @@
         public int PositionId { get; set; }
         public virtual UserPositionType Position { get; set; }
         // public virtual AccountFilterType AccountFilterType { get; set; }
-
         public DateTime? LastLoginDate { get; set; }
 
         public DateTime? PwChangedDate { get; set; }

@@ -50,7 +50,6 @@
 
         // return ь;
         // }
-
         public List GetPromotions(OperationContext context)
         {
             var api = this.brandApiService.Run<PromotionsResponse, List>(new PromotionsRequest(context));

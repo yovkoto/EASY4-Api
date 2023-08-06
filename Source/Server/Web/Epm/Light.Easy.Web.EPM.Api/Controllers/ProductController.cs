@@ -45,11 +45,9 @@
             var r = (await base.Get());
 
             // var t = r.Select(x => MappingProfile.MapperInstance.Map<ProductDTO>(x)).ToList();
-
             return this.Ok(r.Select(x => MappingProfile.MapperInstance.Map<ProductDTO>(x)).ToList());
         }
         // => Ok((await base.Get()).Select(x => MappingProfile.MapperInstance.Map<ProductDTO>(x)).ToList());
-
         [HttpGet]
         [Route("[action]/{productKey}")]
         public async Task<IActionResult> GetProductByKey(string productKey)

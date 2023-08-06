@@ -90,7 +90,6 @@
         // public bool BookCallya { get; set; }
 
         // public bool BookUnity { get; set; }
-
         public DateTime? RegistrationDate { get; set; }
 
         /// <summary>

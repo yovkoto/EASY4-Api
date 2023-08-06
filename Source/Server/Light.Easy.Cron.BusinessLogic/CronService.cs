@@ -102,7 +102,6 @@
             // var urlEVA = "https://api3.tradelight.net/r/api/account/getfakeevadata";
             // does not work with our net helper
             // var resp = this.brandApiService.Run<EVAGetOteloSubscriptionsResponse, DataRaw>(this.PrepareRequest(new EVAGetOteloSubscriptionsRequest(urlEVA)));
-
             var urlEVA = ContainerContext.Current.Configuration
                     .Local.Interfaces.Where(x => x.Id == InterfaceKeys.EVAEndpoint).First();
 
@@ -301,7 +300,6 @@
                 //        <td width = 60 %>" + l.EStatus.ToString() + @" </td>
                 //        </tr>";
                 // }
-
                 table += "</table>";
 
                 string errorsTable = @"<table width=100%>

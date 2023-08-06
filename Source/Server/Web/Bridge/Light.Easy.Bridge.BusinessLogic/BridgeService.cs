@@ -60,7 +60,6 @@
                 if (!response.Ok || (response.Result != null && response.Result.Raw != null && response.Result.Raw.IndexOf("\"error\"") > 0))
                 {
                     // rm.Error = true;
-
                     if (response.Error != null)
                     {
                         rm.Text = response.Error.Detail.Text;

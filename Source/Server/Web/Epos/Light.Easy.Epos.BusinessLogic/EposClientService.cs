@@ -143,7 +143,6 @@
             await this.AddFormField(ms, "clientMacAddress", this.settings.ClientMacAddress);
 
             // this.logger.LogInformation("EposRequest" + xmlStream);
-
             await this.AddFileField(ms, xmlStream, fileName);
             await this.AddRequestEof(ms);
 

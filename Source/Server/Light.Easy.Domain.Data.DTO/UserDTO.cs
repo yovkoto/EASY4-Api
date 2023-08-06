@@ -66,7 +66,6 @@
     public class UserResetPasswordDTO : UserStatusDTO
     {
         // public string Password { get; set; }
-
         public string Mobile { get; set; }
 
         public string EMail { get; set; }

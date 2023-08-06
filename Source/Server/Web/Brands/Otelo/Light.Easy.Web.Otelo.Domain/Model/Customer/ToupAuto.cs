@@ -8,7 +8,6 @@
     //    [JsonConverter(typeof(StringEnumConverter))]
     //    public EToupupAutoType type { get; set; }
     // }
-
     public class TopupAutoUpdate
     {
         [JsonProperty("amount")]

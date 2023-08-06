@@ -64,7 +64,6 @@
             // Task.Delay(10 * 1000).Wait();
 
             // SendAzure().Wait();
-
             MainAsync();
 
             host.StartAsync().Wait();
@@ -79,7 +78,6 @@
         {
             using var db = new EpmDbContext(configuration);
             // var prod = db.Products.Take(5);
-
             var con = db.Database.GetDbConnection();
             var cmd = con.CreateCommand();
             cmd.CommandText = "DELETE FROM epm.Product WHERE id > 100";
@@ -197,7 +195,6 @@
                 string topicName = "internal.post.transaction";
                 // "internal.post.transactionhistory";
                 // string msg = "{\"messageType\": [ \"urn:message:MassTransit.Tests:ValueMessage\" ], \"message\": {     \"changed\": \"2021-05-07T08:42:45.21Z\",    \"started\": \"2021-05-07T08:42:45.21Z\",    \"ended\": \"2021-05-07T08:42:45.21Z\",    \"parentId\": \"3fa85f64-5717-4562-b3fc-2c963f66afa6\",    \"container\": \"string\",    \"username\": \"masssssss\",    \"request\": \"string\",    \"response\": \"string\",    \"requestHeaders\": \"string\",    \"responseHeaders\": \"string\",    \"httpCode\": 0,    \"method\": \"string\",    \"detailCode\": \"string\",    \"url\": \"string\"  }}";
-
                 var msg = new ServiceBusModel()
                 {
                     Message = new Light.Easy.Connectivity.Domain.ContractManager.CreateTransaction()
@@ -230,7 +227,6 @@
                 //        Text = "Sofia"
                 //    }
                 // };
-
                 await using (ServiceBusClient client = new ServiceBusClient(connectionString))
                 {
                     // create a sender for the topic
@@ -249,7 +245,6 @@
 
                     // get the message body as a string
                     // string body = receivedMessage.Body.ToString();
-
                     Console.WriteLine($"Sent a single message to the topic: {topicName}");
                 }
 

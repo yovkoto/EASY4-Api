@@ -23,7 +23,6 @@
 
         // public string Options { get; set; }
         // public virtual ICollection<Option> Options { get; set; }
-
         public virtual ICollection<OptionOptionGroup> OptionOptionGroups { get; set; }
 
         public int? TypeId { get; set; }

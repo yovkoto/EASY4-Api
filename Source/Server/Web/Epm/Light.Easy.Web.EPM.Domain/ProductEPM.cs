@@ -138,7 +138,6 @@
 
             // var pr = ((ProductEPM)target);
             // System.Diagnostics.Trace.WriteLine("Apply " + pr.Id + "+++++++++++++++++++++++++++++++++++++++++++++++");
-
             foreach (var p in props)
             {
                 PropertyTreeAttribute attr = null;

@@ -65,7 +65,6 @@
 
         // }
         // }
-
         public async Task RunValidate()
         {
             OperationContext context = new OperationContext()
@@ -227,7 +226,6 @@
 
             var o = DemoData.DemoOrder.OteloOrderBelated;
             // o.Config = DemoData.DemoOrder.BelatedMnp;
-
             context.Model = o;
 
             ((OrderDTO)context.Model).Customer = DemoData.DemoOrder.CustomerExisting;

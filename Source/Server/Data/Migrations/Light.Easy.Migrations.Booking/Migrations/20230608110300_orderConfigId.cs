@@ -10,7 +10,6 @@
             // migrationBuilder.DropTable(
             //    name: "Mnp",
             //    schema: "booking");
-
             migrationBuilder.DropPrimaryKey(
                 table: "OrderConfig",
                 name: "PK_OrderConfig",

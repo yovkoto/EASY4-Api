@@ -29,7 +29,6 @@
         {
             headers[HttpHeaders.Authorization] = token;
             // headers[HttpHeaders.CorrelationId] = model.operationId.ToString();
-
             var res = await NetHelper.RunClientAsync(
                 new NetRequest
             {

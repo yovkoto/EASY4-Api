@@ -13,7 +13,6 @@
         public int BrandId { get; set; }
 
         // public int businessCases { get; set; }
-
         public int CreditDebitType { get; set; }
 
         public int FamilyId { get; set; }
@@ -37,7 +36,6 @@
         /// demo filed for bulk operations
         /// </summary>
         // public string Demo { get; set; }
-
         public DateTime Changed { get; set; }
 
         public ICollection<ProductHardware> ProductHardware { get; set; }
