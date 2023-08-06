@@ -51,7 +51,7 @@ namespace Light.Easy.Cable.Domain.Model
 
     public class PortingNumbers
     {
-        //public PrivatePhoneNumber phoneNumbers { get; set; }
+        // public PrivatePhoneNumber phoneNumbers { get; set; }
         public PhoneNumber phoneNumbers { get; set; }
     }
 
@@ -59,7 +59,7 @@ namespace Light.Easy.Cable.Domain.Model
     public class EndOfTermMode
     {
         public string endDate { get; set; }
-        public string endTerm { get; set; } = "NoTerm"; //"NoTerm" oder "AlreadyCanceled" oder "HandInLater"
+        public string endTerm { get; set; } = "NoTerm"; // "NoTerm" oder "AlreadyCanceled" oder "HandInLater"
     }
 
     public class CarrierIdentification

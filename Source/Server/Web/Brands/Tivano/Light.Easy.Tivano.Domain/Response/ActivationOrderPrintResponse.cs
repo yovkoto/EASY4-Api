@@ -28,7 +28,7 @@
         public EasyException Error { get; set; }
 
         public object Context { get; set; }
-        //public string Compatibility { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
+        // public string Compatibility { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
         public string Pdf { get; set; }
 
         public void AppendError(EasyException error) => this.Error = error;

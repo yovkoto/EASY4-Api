@@ -8,7 +8,7 @@
 
     public class PortfolioService : IPortfolioService
     {
-        //not used
+        // not used
         readonly IStoreWebService storeWebService;
 
         public PortfolioService(IStoreWebService storeWebService)

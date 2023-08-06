@@ -208,7 +208,7 @@
         GoodyAsDiscount = 504,
 
         // 2021-12-15 m not needed
-        //DiscountDynamicAllways = 1004,
+        // DiscountDynamicAllways = 1004,
         HardwareNonDiscount = 904,
 
         /// <summary>
@@ -229,12 +229,12 @@
         /// <summary>
         /// in multisimbooking if smartech oneNumber is booked we need to add 3 services, otherwise only 1 https://lightds.atlassian.net/browse/EPS-471
         /// </summary>
-        //SmartTechIsBookedSkipDiscount = 8,
+        // SmartTechIsBookedSkipDiscount = 8,
 
         /// <summary>
         /// replace default activation fee if exists, or add the activationfee for OneNumber. In this case the targetid contains ";" separated activationTypes
         /// </summary>
-        //FeeForcedOneNumber = 102,
+        // FeeForcedOneNumber = 102,
 
         /// <summary>
         /// dummy 

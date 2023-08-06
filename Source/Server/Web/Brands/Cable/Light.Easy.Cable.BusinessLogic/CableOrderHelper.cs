@@ -240,7 +240,7 @@
 
             var res = cableService.PutAvailability(oc);
 
-            //do try catch throw error etc
+            // do try catch throw error etc
             if (res != null && res.Raw != null)
             {
                 var availabilityPutResponse = JsonConvert.DeserializeObject<AvailabilityPutResponse>(res.Raw);
@@ -398,7 +398,7 @@
                 }
             }
 
-            //the first is the selected product itself
+            // the first is the selected product itself
             var op = options.Where(x => x.Metaname == productAvailability.productId).First().Elements;
 
             for (int i = 0; i < path.Count; i++)

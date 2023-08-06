@@ -94,7 +94,7 @@
             var res = await this.service.GetCustomerLegacyCable(model, PathSeparator + GetLegacyCableUrl.ToLower());
             if (res.Error != null)
             {
-                //dont return inner -there is info for whole the request
+                // dont return inner -there is info for whole the request
                 return StatusCode(res.Error.Status, res.Error.Detail.Text);
             }
             return Ok(res.Data);

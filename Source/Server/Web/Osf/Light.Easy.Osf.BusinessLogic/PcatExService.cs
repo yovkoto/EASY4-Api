@@ -112,7 +112,7 @@
                         isNewVersion = true;
                     }
                     else
-                    { //to do change with linq join
+                    { // to do change with linq join
                         PcatExResponseModel localVersions = JsonConvert.DeserializeObject<PcatExResponseModel>(File.ReadAllText(versionFilePath, Encoding.Default));
                         foreach (var remoteVer in remoteVersions.ExportCatalogResponse.versions)
                         {

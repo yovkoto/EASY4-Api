@@ -16,7 +16,7 @@
         [Required]
         public string Nr { get; set; }
 
-        //[Required]
+        // [Required]
         public string Nre { get; set; }
 
         [Required]
@@ -25,10 +25,10 @@
         [Required]
         public string City { get; set; }
 
-        //[Required]
+        // [Required]
         public string District { get; set; }
 
-        //[JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+        // [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
         public string HouseNumberExtra { get { return this.Nre; } set { this.Nre = value; } }
 
         // TODO: in address validate for cable / papi we cannot map the response recieved from the external cable service
@@ -37,7 +37,7 @@
 
         public string Zipcode { get; set; }
 
-        //[Required]
+        // [Required]
         public string Void { get; set; }
 
         public string AddressId { get; set; }

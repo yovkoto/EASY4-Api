@@ -193,14 +193,14 @@ namespace Light.Easy.Osf.Api.Controllers
             var query = string.Empty;
             var jsonPostModel = JsonConvert.SerializeObject(postModel);
 
-            if (!String.IsNullOrEmpty(model.Value))  //for header params model
+            if (!String.IsNullOrEmpty(model.Value))  // for header params model
             {
                 var fields = model.Value.Split(';');
                 var fd = new Dictionary<string, string>();
                 foreach (var f in fields)
                 {
                     var arr = f.Split(":");
-                    fd.Add(arr[0], arr[1]);//.ToLowerInvariant().Trim()
+                    fd.Add(arr[0], arr[1]);// .ToLowerInvariant().Trim()
                 }
 
                 dynamic obj = url switch
@@ -294,14 +294,14 @@ namespace Light.Easy.Osf.Api.Controllers
             var correlationId = model.CorrelationId;
             var query = string.Empty;
 
-            if (!String.IsNullOrEmpty(model.Value))  //for header params model
+            if (!String.IsNullOrEmpty(model.Value))  // for header params model
             {
                 var fields = model.Value.Split(';');
                 var fd = new Dictionary<string, string>();
                 foreach (var f in fields)
                 {
                     var arr = f.Split(":");
-                    fd.Add(arr[0], arr[1]);//.ToLowerInvariant().Trim()
+                    fd.Add(arr[0], arr[1]);// .ToLowerInvariant().Trim()
                 }
 
                 dynamic obj = url switch
@@ -356,22 +356,22 @@ namespace Light.Easy.Osf.Api.Controllers
             return Ok(result);
         }
 
-        //[HttpGet("[action]")]
-        //public string Configuration()
-        //{
+        // [HttpGet("[action]")]
+        // public string Configuration()
+        // {
         //    var root = (IConfigurationRoot)this.configuration;
         //    var debugView = root.GetDebugView();
         //    return debugView; // new JsonResult(this.configuration.AsEnumerable().ToList());
-        //}
+        // }
 
-        //[HttpPost("[action]")]
-        //public async Task<IActionResult> nba([FromQuery] CheckModel model, [FromBody] dynamic postModel)
-        //{
+        // [HttpPost("[action]")]
+        // public async Task<IActionResult> nba([FromQuery] CheckModel model, [FromBody] dynamic postModel)
+        // {
 
-        //    string contextDealerVoidValue = "99999999";
+        // string contextDealerVoidValue = "99999999";
         //    return Ok(await this.customerService.LoadTariffTips("vf", new Domain.Customer.CustomerResultModel(), contextDealerVoidValue));
 
-        //}
+        // }
 
         private ResponseCacheModel GetToken(RemoteAuth env)
         {
@@ -422,7 +422,7 @@ namespace Light.Easy.Osf.Api.Controllers
         // prod, preprod, dev or test
         public Environments Env { get; set; }
 
-        //public string Target { get; set; }
+        // public string Target { get; set; }
 
         // id to be checked
         public string Value { get; set; }

@@ -44,7 +44,7 @@
 
         public async Task Consume(ConsumeContext<GetTypesRequest> context)
         {
-            //  try
+            // try
             //  {
             var resBokPackage = this.accountService.GetAccountBookingPackageTypes();
             var resFilter = this.accountService.GetAccountFilterTypes();

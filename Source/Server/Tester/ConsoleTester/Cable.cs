@@ -55,7 +55,7 @@
                     Id = Guid.NewGuid(),
                     Orders = new List<OrderDTO>()
                     {
-                        //DemoOrder.OteloOrderBntMnp,
+                        // DemoOrder.OteloOrderBntMnp,
                         DemoOrder.CableOrderBnt,
                     },
                     Creator = "9999999-004",
@@ -157,8 +157,8 @@
 
                         }
                     },
-                    //Delivery = new OrderDelivery()
-                    //{
+                    // Delivery = new OrderDelivery()
+                    // {
                     //    DeliveryDate = new System.DateTime(2021, 2, 21),
                     //    Person = new Person()
                     //    {
@@ -175,12 +175,12 @@
                     //        Nr = "11",
                     //        Id = "4622098"
                     //    }
-                    //}
+                    // }
                 },
                 SupportData = sum.order
             };
             var opJson = JsonConvert.SerializeObject(op);
-            //var cs = cableService.ContractSummary(op);
+            // var cs = cableService.ContractSummary(op);
         }
     }
 }

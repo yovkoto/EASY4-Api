@@ -30,7 +30,7 @@
         loadCustomerBookableTariffs = 108,
         loadCustomerBookedTariffs = 109,
         loadCustomerSimReplacement = 110,
-        loadCustomerDocuments = 111, //old: loadCustomerEvn = 111,
+        loadCustomerDocuments = 111, // old: loadCustomerEvn = 111,
         loadCustomerTopstop = 112,
         loadCustomerAutotop = 113,
         loadCustomerSingleTopup = 114,

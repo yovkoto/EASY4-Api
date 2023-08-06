@@ -6,7 +6,7 @@ namespace Light.Easy.Migrations.Epm.Migrations
     {
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            //migrationBuilder.RenameTable(
+            // migrationBuilder.RenameTable(
             //    name: "OptionOptionGroup",
             //    newName: "OptionOptionGroup",
             //    newSchema: "epm");

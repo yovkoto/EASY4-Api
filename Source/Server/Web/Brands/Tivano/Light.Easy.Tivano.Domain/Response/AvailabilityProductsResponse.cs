@@ -79,10 +79,10 @@
         public string unit { get; set; }
     }
 
-    //public class Details
-    //{
+    // public class Details
+    // {
     //    public List<Detail> details { get; set; }
-    //}
+    // }
 
     public class Detail
     {

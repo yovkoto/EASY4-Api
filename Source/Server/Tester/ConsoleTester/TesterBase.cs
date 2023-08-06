@@ -109,17 +109,17 @@
 
             mapper.Map(c, cc);
 
-            //BookingRepository br = new BookingRepository(bookingContext);
-            //OrderRepository or = new OrderRepository(bookingContext);
+            // BookingRepository br = new BookingRepository(bookingContext);
+            // OrderRepository or = new OrderRepository(bookingContext);
 
-            //this.bookingService = new BookingService(br, or, MappingProfile.MapperInstance);
+            // this.bookingService = new BookingService(br, or, MappingProfile.MapperInstance);
 
-            //services.Configure<BlobStorageSettings>(this.configuration.GetSection(nameof(BlobStorageSettings)));
-            //services.AddTransient<IStorageService, StorageService>();
+            // services.Configure<BlobStorageSettings>(this.configuration.GetSection(nameof(BlobStorageSettings)));
+            // services.AddTransient<IStorageService, StorageService>();
 
-            //this.storage = (IStorageService) Program.host.Services.GetRequiredService(typeof(IStorageService));
-            //.BuildServiceProvider().GetService<IStorageService>();
-            //this.storage = (IStorageService) services[services.Count - 1];
+            // this.storage = (IStorageService) Program.host.Services.GetRequiredService(typeof(IStorageService));
+            // .BuildServiceProvider().GetService<IStorageService>();
+            // this.storage = (IStorageService) services[services.Count - 1];
 
             this.user = EasyPrincipal.ForDemo();
         }

@@ -52,11 +52,11 @@ namespace Light.Easy.Osf.BusinessLogic
         public async Task<CustomerResultModel> Load(string brand, OperationContext context)
         {
 #if DEBUG
-            //string f = "f:\\cs.json";
-            //if (File.Exists(f))
-            //{
+            // string f = "f:\\cs.json";
+            // if (File.Exists(f))
+            // {
             //    return JsonConvert.DeserializeObject<CustomerResultModel>(File.ReadAllText(f));
-            //}
+            // }
 #endif 
             var customer = context.Model as CustomerDTO;
 
@@ -103,12 +103,12 @@ namespace Light.Easy.Osf.BusinessLogic
 
                 if (brand == BrandKeys.Dsl)
                 {
-                    //v.g. 20220517 information for the future -> https://lightds.atlassian.net/browse/EO-1460
+                    // v.g. 20220517 information for the future -> https://lightds.atlassian.net/browse/EO-1460
                     // the case was dsl login + crosseling TV
-                    //mistake number 1 -> we take the msisdn from the booked contract and use it as a search criteria in cust search, we should take the login fn number
+                    // mistake number 1 -> we take the msisdn from the booked contract and use it as a search criteria in cust search, we should take the login fn number
                     // mistake number 2 -> presumambly in this case the response is 5 fn contracts and since we are taking the first fn we use the wrong one for INTSB
                     // we can use the cutsomerid from subhandy(epos) to filter the correct  contract
-                    //ultimately we have decided to totally limit parent adding (easy3) in dsl login when we are doing crosseling with tv, for now .....
+                    // ultimately we have decided to totally limit parent adding (easy3) in dsl login when we are doing crosseling with tv, for now .....
                     customerFromCustomerSearch = respModel.customers.FirstOrDefault(x => x.account.ToList()[0].Type == EAccountType.Fixed);
                     result.CustomerId = customerFromCustomerSearch.id;
                 }

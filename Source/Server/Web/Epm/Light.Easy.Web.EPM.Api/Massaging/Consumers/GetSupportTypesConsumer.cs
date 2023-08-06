@@ -38,7 +38,7 @@
 
         public async Task Consume(ConsumeContext<GetTypesRequest> context)
         {
-            //  try
+            // try
             //  {
             var res = this.productService.GetPropertyTypes();
             // }

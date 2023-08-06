@@ -5,7 +5,7 @@
         undefined = 0,
         asap = 1,
         contractEnd = 2,
-        custom = 3, //8,
+        custom = 3, // 8,
         date = 4,
 
         // below for cable only

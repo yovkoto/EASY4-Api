@@ -65,7 +65,7 @@
 
     public class UserResetPasswordDTO : UserStatusDTO
     {
-        //public string Password { get; set; }
+        // public string Password { get; set; }
 
         public string Mobile { get; set; }
 
@@ -202,10 +202,10 @@
         public string Mobile { get; set; }
         public DateTime? BirthDate { get; set; }
         public string Void { get; set; }
-        //public string PortalStatus { get; set; }
+        // public string PortalStatus { get; set; }
         public int SalutationId { get; set; }
         public int StatusId { get; set; }
-        //public int PositionId { get; set; }
+        // public int PositionId { get; set; }
         public short? NewsletterId { get; set; }
         public int TypeId { get; set; }
         public bool? AutoActivate { get; set; }

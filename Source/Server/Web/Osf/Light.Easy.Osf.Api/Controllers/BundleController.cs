@@ -6,7 +6,7 @@
     using Light.Easy.Osf.Domain.BundleModels;
     using Microsoft.AspNetCore.Mvc;
 
-    [Route("")] //start routing from actions name not from controller name
+    [Route("")] // start routing from actions name not from controller name
     public class BundleController : ApiController
     {
         private const string Bundle = nameof(Bundle);

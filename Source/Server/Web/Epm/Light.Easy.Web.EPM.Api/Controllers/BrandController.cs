@@ -35,7 +35,7 @@
             IBrandService brandService,
             IProductService productService,
             ILogger<BrandController> logger,
-            ICache cache) //: base(brandService)
+            ICache cache) // : base(brandService)
         {
             this.logger = logger;
             this.brandService = brandService;
@@ -68,7 +68,7 @@
                     .ToDTO();
             },
             null, null);
-            //return this.Ok((await this.brandService.GetByKey(brand)).ToDTO());
+            // return this.Ok((await this.brandService.GetByKey(brand)).ToDTO());
         }
 
 

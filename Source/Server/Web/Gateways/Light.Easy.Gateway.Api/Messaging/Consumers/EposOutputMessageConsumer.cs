@@ -17,7 +17,7 @@
 
         public async Task Consume(ConsumeContext<EposOutputMessage> context)
         {
-            //here I need to create process in DB for login user if succ
+            // here I need to create process in DB for login user if succ
             await this.portalHub.Clients.All.SendAsync("ReceiveCustomerLoginInformation", context.Message);
         }
     }

@@ -1,8 +1,8 @@
 ﻿namespace ConsoleTester
 {
 
-    //public class BookingTester : TesterBase
-    //{
+    // public class BookingTester : TesterBase
+    // {
     //    public BookingTester() : base("otelo")
     //    {
     //        this.configuration = new ConfigurationBuilder()
@@ -11,11 +11,11 @@
     //            .Build();
     //    }
 
-    //    public override async Task Run()
+    // public override async Task Run()
     //    {
     //        BookingDbContext db = new BookingDbContext(this.configuration);
 
-    //        try
+    // try
     //        {
     //            Process p = new Process()
     //            {
@@ -41,13 +41,13 @@
     //            }
     //            };
 
-    //            db.Add(p);
+    // db.Add(p);
 
-    //            await db.SaveChangesAsync();
+    // await db.SaveChangesAsync();
     //        }
     //        catch (Exception e)
     //        {
     //        }
     //    }
-    //}
+    // }
 }

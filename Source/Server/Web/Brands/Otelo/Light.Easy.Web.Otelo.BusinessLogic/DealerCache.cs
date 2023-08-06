@@ -108,7 +108,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
             if (prodRemotePUA.Ok)
             {
-                this.AddTariffsToBookable(EMarket.PUA, tariffs, prodRemotePUA.Data.Tariffs); //this.tariffs.AddRange(prodRemotePUA.data.tariffs.Select(x => MappingProfile.MapperInstance.Map<ProductDTO>(x)));
+                this.AddTariffsToBookable(EMarket.PUA, tariffs, prodRemotePUA.Data.Tariffs); // this.tariffs.AddRange(prodRemotePUA.data.tariffs.Select(x => MappingProfile.MapperInstance.Map<ProductDTO>(x)));
             }
 
             if (promPUC.Ok)
@@ -272,7 +272,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
             ContractConfiguration config = new ContractConfiguration()
             {
-                //compatibility so set VVLTarif to current Tariff
+                // compatibility so set VVLTarif to current Tariff
                 TargetVvlTariff = contract.BookedProduct.Id
             };
 
@@ -508,13 +508,13 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                     {
                         string hardwareId = h;
 
-                        //todo: remove later --- tempfix
+                        // todo: remove later --- tempfix
                         if (hardwareId.StartsWith("*"))
                         {
                             hardwareId = "HW-I-V-" + h.Replace("*", "") + "-1";
                         }
 
-                        //find the product+hw from the bookable list
+                        // find the product+hw from the bookable list
                         var pbra = bookableProducts.Where(x => x.Id == c
                             && x.Hardware != null
                             && x.Hardware.Count > 0

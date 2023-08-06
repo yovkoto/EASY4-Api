@@ -13,7 +13,7 @@ namespace Light.Easy.Migrations.Am.Migrations
                 keyColumn: "Id",
                 keyValue: new Guid("c78b2551-d281-445f-bb02-5071327d8cd9"));
 
-            //migrationBuilder.AddColumn<bool>(
+            // migrationBuilder.AddColumn<bool>(
             //    name: "BookVfBusinessBrand",
             //    schema: "am",
             //    table: "AccountProperties",
@@ -50,7 +50,7 @@ namespace Light.Easy.Migrations.Am.Migrations
                 keyColumn: "Id",
                 keyValue: new Guid("63466f59-2396-48f9-b9af-7da064cac051"));
 
-            //migrationBuilder.DropColumn(
+            // migrationBuilder.DropColumn(
             //    name: "BookVfBusinessBrand",
             //    schema: "am",
             //    table: "AccountProperties");

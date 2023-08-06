@@ -11,7 +11,7 @@
         public string version { get; set; }
 
         public string serviceCategory { get; set; }
-        //public string metaname { get; set; }
+        // public string metaname { get; set; }
         /// <summary>
         /// will hold information for osfkey
         /// </summary>
@@ -43,7 +43,7 @@
 
         public PortfolioProperty GetProperty(string key)
         {
-            //todo fix
+            // todo fix
             var p = this.properties.Where(x => x.Key == key).FirstOrDefault();
             return p.Value;
         }

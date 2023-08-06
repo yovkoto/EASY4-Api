@@ -25,7 +25,7 @@ namespace Light.Easy.Web.Otelo.Domain.Model
         [JsonConverter(typeof(StringEnumConverter))]
         public EPromotionContext Context { get; set; }
 
-        //[JsonIgnore]
+        // [JsonIgnore]
         public EPromotionType PromotionType { get; set; }
 
         [JsonProperty("criteria_tariff_identifiers")]

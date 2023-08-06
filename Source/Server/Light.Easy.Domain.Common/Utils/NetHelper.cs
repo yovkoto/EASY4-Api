@@ -73,11 +73,11 @@
                 {
                     request.Credentials = new NetworkCredential(net.Credentials.Username, net.Credentials.Password);
 
-                    //request.Headers.Add(Constants.Security.Authorization, string.Format("Basic {0}", net.Credentials.GetBasic()));
+                    // request.Headers.Add(Constants.Security.Authorization, string.Format("Basic {0}", net.Credentials.GetBasic()));
                 }
 
                 if (net.Cookies != null)
-                    request.CookieContainer = net.Cookies; //.Add(net.Cookies);
+                    request.CookieContainer = net.Cookies; // .Add(net.Cookies);
 
                 if (net.Method != HttpMethod.Get)
                 {
@@ -90,7 +90,7 @@
                             sw.Write(net.Data);
 
                             // 2023-04-27 sm -> fix not needed kills umlauts
-                            //request.ContentLength = net.Data.ToString().Length;
+                            // request.ContentLength = net.Data.ToString().Length;
                         }
                         else
                         {
@@ -99,7 +99,7 @@
                             sw.Write(d);
 
                             // 2023-04-26 sm -> fix not needed kills umlauts
-                            //request.ContentLength = d.Length;
+                            // request.ContentLength = d.Length;
                         }
                     }
 
@@ -136,7 +136,7 @@
             }
             catch (Exception ex)
             {
-                //ContainerContext.Current.Logger.Error(ex, "");
+                // ContainerContext.Current.Logger.Error(ex, "");
 
                 res.Status = WebExceptionStatus.UnknownError;
 
@@ -185,7 +185,7 @@
             }
 
             client.DefaultRequestHeaders.Add("User-Agent", "nethelper");
-            //client.DefaultRequestHeaders.Add("x-correlation-id")
+            // client.DefaultRequestHeaders.Add("x-correlation-id")
             client.DefaultRequestHeaders.Add("AllowAutoRedirect", net.FollowRedirect.ToString());
             client.DefaultRequestHeaders.Accept.Add(
                 new MediaTypeWithQualityHeaderValue(Constants.HttpContentType.ApplicationJson));
@@ -203,7 +203,7 @@
                     var json = JsonConvert.SerializeObject(net.Data, net.SerializerSettings);
                     content = new StringContent(json, Encoding.UTF8, Constants.HttpContentType.ApplicationJson);
                 }
-                //for body can be raw, form-urlended, binary, form-data
+                // for body can be raw, form-urlended, binary, form-data
                 if (net.ContentType == Constants.HttpContentType.ApplicationFormUrlEncoded)
                 {
                     var keyValues = net.Data.ToString()
@@ -214,7 +214,7 @@
                     content = new FormUrlEncodedContent(keyValues);
                 }
 
-                response = await client.PostAsync(url, content);//.ConfigureAwait(false);
+                response = await client.PostAsync(url, content);// .ConfigureAwait(false);
             };
 
             if (response.IsSuccessStatusCode)
@@ -309,7 +309,7 @@
                                            .GetBytes(Username + ":" + Password));
 
             return encoded;
-            //httpWebRequest.Headers.Add("Authorization", "Basic " + encoded);
+            // httpWebRequest.Headers.Add("Authorization", "Basic " + encoded);
         }
     }
 

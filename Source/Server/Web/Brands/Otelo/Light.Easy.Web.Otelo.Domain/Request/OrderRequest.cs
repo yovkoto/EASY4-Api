@@ -191,7 +191,7 @@
                         ValidFrom = data.Customer.Identification.ValidFrom.Value.ToString(Defaults.DefaultDateFormatIso),
                         ValidTo = data.Customer.Identification.ValidTo.Value.ToString(Defaults.DefaultDateFormatIso),
                         IdentPerson = data.Customer.Identification.IdentPerson,
-                        //Method = Domain.Model.Customer.EIdMethodType.store
+                        // Method = Domain.Model.Customer.EIdMethodType.store
                     };
                 }
 
@@ -215,7 +215,7 @@
 
             this.ApplySelection(data, order.Product, data.Selection);
 
-            //v.g. 10.01.2022  --> https://lightds.atlassian.net/browse/EO-820
+            // v.g. 10.01.2022  --> https://lightds.atlassian.net/browse/EO-820
             if (data.ActivationType == Easy.Domain.Common.Enums.EActivationType.belatedPorting)
             {
                 order.Product = null;

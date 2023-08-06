@@ -20,14 +20,14 @@
             Order tmp = input.SupportData as Order;
 
             return tmp;
-            //Order o = new Order()
-            //{
+            // Order o = new Order()
+            // {
             //    cable = new OrderCable() { 
             //        @private = new PrivateOrder() { 
             //            selection = tmp.cable.@private.selection
             //        }
             //    }
-            //};
+            // };
         }
     }
 }

@@ -62,7 +62,7 @@
                     return this.AvailabilityRestrictions.mnp != EAvailabilityMnp.NO_MNP;
                 }
 
-                //todo : maybe wrong check with nils!
+                // todo : maybe wrong check with nils!
                 return true;
             }
         }
@@ -70,7 +70,7 @@
         [Easy3]
         [JsonProperty("bookable_tariffoptions")]
         public List<TariffOption> BookableTariffoptions { get; set; }
-        //public Dictionary<string, TariffOption> bookableTariffoptions { get; set; }
+        // public Dictionary<string, TariffOption> bookableTariffoptions { get; set; }
     }
 
     public class BookedTariff : Tariff

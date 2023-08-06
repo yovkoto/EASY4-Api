@@ -11,7 +11,7 @@
     {
         public string Region { get; set; }
 
-        //[JsonProperty("house_number")]
+        // [JsonProperty("house_number")]
         /// <summary>
         /// Overrides the base.Housenumber for cable, because the default HouseNumber serializes to json like house_number
         /// </summary>

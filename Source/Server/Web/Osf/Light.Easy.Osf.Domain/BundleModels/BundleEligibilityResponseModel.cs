@@ -19,7 +19,7 @@
 
     public class ProductPrice
     {
-        public double price { get; set; } //number floating format
+        public double price { get; set; } // number floating format
 
         public int tax { get; set; }// % not up to 100
 
@@ -29,7 +29,7 @@
 
         public int startPeriod { get; set; }
 
-        public int endPeriod { get; set; }//number maybe days
+        public int endPeriod { get; set; }// number maybe days
 
         public IEnumerable<Characteristic> characteristic { get; set; }
     }
@@ -60,7 +60,7 @@
 
         public string packageTypeId { get; set; }
 
-        public int vat { get; set; }//% not up to 100
+        public int vat { get; set; }// % not up to 100
 
         public string stack { get; set; }
 

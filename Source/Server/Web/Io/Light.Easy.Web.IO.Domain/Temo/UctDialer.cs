@@ -21,7 +21,7 @@
         [MaxLength(20)]
         public string CellCode { get; set; }
 
-        //20230219T230000.000 GMT
+        // 20230219T230000.000 GMT
         [CsvMap(Format = Defaults.DateTimePlain)]
         public DateTime ExtractDate { get; set; }
         [MaxLength(15)]

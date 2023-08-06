@@ -65,11 +65,11 @@
         public async Task<IActionResult> Catalog([FromQuery] PcatExVersionRequestModel model)
         {
             var resp = await this.service.GetCatalog(model);
-            //if (res.Error != null)
-            //{
+            // if (res.Error != null)
+            // {
             //    return StatusCode(res.Error.Status, res.Error.Detail.Text);
-            //}
-            //return Ok(res.Data as PcatExCatalogResponseModel);
+            // }
+            // return Ok(res.Data as PcatExCatalogResponseModel);
             string fileName = "pcat.json";
 
             if (model.osfChannel == Domain.Constants.OsfChannels.Retail)

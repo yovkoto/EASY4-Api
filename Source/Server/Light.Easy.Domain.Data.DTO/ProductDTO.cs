@@ -31,7 +31,7 @@
 
         public List<OptionDTO> Options { get; set; }
 
-        //public List<PropertyDTO> Properties { get; set; }
+        // public List<PropertyDTO> Properties { get; set; }
 
         /// <summary>
         /// in case of otelo
@@ -81,15 +81,15 @@
         [JsonIgnore]
         public bool TariffChangePossible { get; set; }
 
-        //[JsonIgnore]
+        // [JsonIgnore]
         public bool ChangeTariffFlag { get; set; }
 
-        //[JsonIgnore]
-        //public EProductCategory Category
-        //{
+        // [JsonIgnore]
+        // public EProductCategory Category
+        // {
         //    get { return (EProductCategory)this.CategoryId; }
         //    set { this.CategoryId = (int)value; }
-        //}
+        // }
 
         [JsonIgnore]
         public bool RenewContractFlag { get; set; }

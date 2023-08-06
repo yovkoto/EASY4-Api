@@ -31,7 +31,7 @@
     {
         readonly IStoreWebService storeWebService;
         readonly IContractCancellationService contractCancellationService;
-        //readonly DealerCache dealerCache;
+        // readonly DealerCache dealerCache;
         private readonly ILogger logger;
 
         readonly ICustomerRepository customerRepository;
@@ -212,13 +212,13 @@
                     if (emailStatus.Ok)
                         res.Customer.EmailStatus = emailStatus.Data.Statuss.ToString();
 
-                    //store it to DB
+                    // store it to DB
                     await this.bookingService.Auto(res);
                 }
                 catch (Exception e)
                 {
                     this.logger.Error(e.Message);
-                    //throw new EasyException(ErrorCodes.Database.InsertFailed, e);
+                    // throw new EasyException(ErrorCodes.Database.InsertFailed, e);
                 }
             }
             else
@@ -446,10 +446,10 @@
 
                 var gdpr = JsonConvert.DeserializeObject<Domain.Model.Customer.BookableProducts>(data["gdpr"]);
 
-                //store it to DB
+                // store it to DB
                 var p = this.bookingService.Auto(res);
 
-                //this.dealerCache.GetBrandCustomer(p.customer.contracts[0], prom);
+                // this.dealerCache.GetBrandCustomer(p.customer.contracts[0], prom);
             }
             catch (Exception e)
             {

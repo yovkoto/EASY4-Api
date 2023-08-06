@@ -30,9 +30,9 @@ namespace Light.Easy.Web.Otelo.BusinessLogic.Abstractions
 
         ContractTerminateDTO ContractTerminate(OperationContext operation, AuthToken token);
 
-        //Task<bool> SetTerminationCancellation(OperationContext operation, AuthToken token);
+        // Task<bool> SetTerminationCancellation(OperationContext operation, AuthToken token);
 
-        //Task<bool> SetDismissalCancellation(OperationContext operation, AuthToken token);
+        // Task<bool> SetDismissalCancellation(OperationContext operation, AuthToken token);
 
         EmptyDTO UpdateConsents(OperationContext operation, AuthToken token);
 

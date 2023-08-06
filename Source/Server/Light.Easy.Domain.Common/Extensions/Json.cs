@@ -26,7 +26,7 @@
                 return new JsonSerializerSettings()
                 {
                     ReferenceLoopHandling = ReferenceLoopHandling.Ignore,
-                    //NullValueHandling = NullValueHandling.Ignore,
+                    // NullValueHandling = NullValueHandling.Ignore,
                     Formatting = Formatting.Indented,
                     ContractResolver = new DefaultContractResolver(),
                 };

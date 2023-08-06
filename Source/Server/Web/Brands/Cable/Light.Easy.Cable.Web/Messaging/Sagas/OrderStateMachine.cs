@@ -19,8 +19,8 @@
 
         public OrderState()
         {
-            //this.Pdfs = new List<byte[]>();
-            //this.PdfFileNames = new List<string>();
+            // this.Pdfs = new List<byte[]>();
+            // this.PdfFileNames = new List<string>();
         }
 
         public int CurrentState { get; set; }
@@ -33,9 +33,9 @@
 
         public OperationContextTyped<ProcessDTO> OperationContext { get; internal set; }
 
-        //public List<byte[]> Pdfs { get; set; }
+        // public List<byte[]> Pdfs { get; set; }
 
-        //public List<string> PdfFileNames { get; set; }
+        // public List<string> PdfFileNames { get; set; }
 
         public int Version { get; set; }
 
@@ -140,7 +140,7 @@
                         Items = respList.ToArray()
                     }, r => r.RequestId = context.Instance.RequestId);
                 })
-                 //.TransitionTo(Initiated)
+                 // .TransitionTo(Initiated)
                  .Finalize(),
             When(SendOrderDocuments.Faulted)
                 .ThenAsync(async context =>
@@ -153,7 +153,7 @@
                 })
                 .Finalize());
 
-            //During(Initiated,
+            // During(Initiated,
             Initially(
                 When(OrdersStartRequest)
                 .Schedule(ProcessExpired, context => context.Init<IExpired>(new { context.Instance.CorrelationId, context.Instance.ExpirationTokenId }))
@@ -219,7 +219,7 @@
         }
 
         public State Initiated { get; private set; }
-        //public State Confirmed { get; private set; }
+        // public State Confirmed { get; private set; }
         public Event<IOrderStartRequestMessage> OrderStartRequest { get; private set; }
 
         public Event<IExpired> Expired { get; private set; }

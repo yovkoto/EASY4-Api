@@ -33,37 +33,37 @@
         public override async Task Run()
         {
             await Task.CompletedTask;
-            //this.Mass();
-            //await this.RunValidate();
-            //await this.RunTest();
-            //await this.RunMapper();
-            //await this.RunBelated();
-            //await this.RunTariffChange();
-            //await this.RunCancelation();
-            //await this.RunTariffOption();
-            //this.RunEC();
-            //await this.RunBNT();
-            //await this.RunLogin(DemoData.DemoOrder.OteloLoginPrepaid);
+            // this.Mass();
+            // await this.RunValidate();
+            // await this.RunTest();
+            // await this.RunMapper();
+            // await this.RunBelated();
+            // await this.RunTariffChange();
+            // await this.RunCancelation();
+            // await this.RunTariffOption();
+            // this.RunEC();
+            // await this.RunBNT();
+            // await this.RunLogin(DemoData.DemoOrder.OteloLoginPrepaid);
         }
 
-        //private void Mass()
-        //{
+        // private void Mass()
+        // {
         //    try
         //    {
         //        string s = "{\"changed\":\"2021-04-30T09:16:10.985Z\",\"started\":\"2021-04-30T09:16:10.985Z\",\"ended\":\"2021-04-30T09:16:10.985Z\",\"parentId\":\"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\"container\":\"string\",\"username\":\"string\",\"request\":\"string\",\"response\":\"string\",\"requestHeaders\":\"string\",\"responseHeaders\":\"string\",\"httpCode\":0,\"method\":\"string\",\"detailCode\":\"string\",\"url\":\"string\"}";
 
-        //        string cnn = "Endpoint=sb://easy4-test.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=9jyhQ+E5NjHDtvRCq9/w/49j1velWs+hb4armb4gKO4=";
+        // string cnn = "Endpoint=sb://easy4-test.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=9jyhQ+E5NjHDtvRCq9/w/49j1velWs+hb4armb4gKO4=";
 
-        //        string que = "light.easy.web.log.messaging.logwebrequestconsumer";
+        // string que = "light.easy.web.log.messaging.logwebrequestconsumer";
 
-        //        this.bus.Send(s);
+        // this.bus.Send(s);
         //        this.bus.Publish(s, new );
         //    }
         //    catch (Exception e)
         //    {
 
-        //    }
-        //}
+        // }
+        // }
 
         public async Task RunValidate()
         {
@@ -71,7 +71,7 @@
             {
                 Id = Guid.NewGuid(),
                 Principal = user,
-                //Model = DemoData.DemoOrder.Add, //bnt, bntPort, postpaidBnt,
+                // Model = DemoData.DemoOrder.Add, //bnt, bntPort, postpaidBnt,
                 Data = new OperationData()
                 {
                     ClientIp = "83.169.48.67",
@@ -110,7 +110,7 @@
             {
                 Id = Guid.NewGuid(),
                 Principal = user,
-                Model = DemoData.DemoOrder.OteloBntProcess, //bnt, bntPort, postpaidBnt,
+                Model = DemoData.DemoOrder.OteloBntProcess, // bnt, bntPort, postpaidBnt,
                 Data = new OperationData()
                 {
                     ClientIp = "83.169.48.67",
@@ -125,15 +125,15 @@
             (context.Model as ProcessDTO).Orders[0].Id = Guid.NewGuid();
 
             var p = await brandOtelo.Test(context);
-            //var o = await this.bookingService.AddDocumentToOrderAsync(new AddDocumentToOrder()
-            //{
+            // var o = await this.bookingService.AddDocumentToOrderAsync(new AddDocumentToOrder()
+            // {
             //    orderId = Guid.Parse("D9120051-3154-80B2-FDC0-4CE36D4F6C39"),
             //    username = "smm",
             //    document = new Document()
             //    {
             //        name = "test.pdf"
             //    }
-            //});
+            // });
         }
 
         public async Task RunMapper()
@@ -142,7 +142,7 @@
             {
                 Id = Guid.NewGuid(),
                 Principal = user,
-                Model = DemoData.DemoOrder.OteloBntProcess, //bnt, bntPort, postpaidBnt,
+                Model = DemoData.DemoOrder.OteloBntProcess, // bnt, bntPort, postpaidBnt,
                 Data = new OperationData()
                 {
                     ClientIp = "83.169.48.67",
@@ -186,7 +186,7 @@
 
             context.Model = new ContractDismissalDTO()
             {
-                //@void = user.VoId,
+                // @void = user.VoId,
                 ContractId = "2721028",
                 Reason = "WZA",
                 Comment = "Test cancellation",
@@ -197,7 +197,7 @@
 
             context.Model = new ContractTerminateDTO()
             {
-                VoId = "10001020", //user.VoId,
+                VoId = "10001020", // user.VoId,
                 Reason = "WZA",
                 Comment = "Cancellation TW/VVL"
             };
@@ -225,7 +225,7 @@
             };
 
             var o = DemoData.DemoOrder.OteloOrderBelated;
-            //o.Config = DemoData.DemoOrder.BelatedMnp;
+            // o.Config = DemoData.DemoOrder.BelatedMnp;
 
             context.Model = o;
 
@@ -241,7 +241,7 @@
 
             context.Model = new Light.Easy.Web.Otelo.Domain.Model.Document.Document()
             {
-                orderType = EOrderType.belatedMnp, //EOrderType.preactive,
+                orderType = EOrderType.belatedMnp, // EOrderType.preactive,
                 processId = resAct.Data.ProcessId,
                 login = new CustomerLogin()
                 {
@@ -254,7 +254,7 @@
 
             context.Model = new OrderConfirm()
             {
-                ActivationType = Light.Easy.Domain.Common.Enums.EActivationType.portDefault, //EOrderType.preactive,
+                ActivationType = Light.Easy.Domain.Common.Enums.EActivationType.portDefault, // EOrderType.preactive,
                 ProcessId = resAct.Data.ProcessId,
                 Msisdn = DemoOrder.OteloBntProcess.Orders[0].Config[0].Msisdn,
 
@@ -302,7 +302,7 @@
 
             context.Model = new Light.Easy.Web.Otelo.Domain.Model.Document.Document()
             {
-                orderType = EOrderType.updateContract, //EOrderType.preactive,
+                orderType = EOrderType.updateContract, // EOrderType.preactive,
                 processId = resAct.Data.ProcessId,
                 login = new CustomerLogin()
                 {
@@ -315,7 +315,7 @@
 
             context.Model = new OrderConfirm()
             {
-                ActivationType = Light.Easy.Domain.Common.Enums.EActivationType.updateContract, //EOrderType.preactive,
+                ActivationType = Light.Easy.Domain.Common.Enums.EActivationType.updateContract, // EOrderType.preactive,
                 ProcessId = resAct.Data.ProcessId,
                 Msisdn = DemoOrder.ContractExistingPostpaidVVL.Msisdn,
 
@@ -357,7 +357,7 @@
 
             context.Model = new Light.Easy.Web.Otelo.Domain.Model.Document.Document()
             {
-                orderType = EOrderType.service, //EOrderType.updateContract, //EOrderType.preactive,
+                orderType = EOrderType.service, // EOrderType.updateContract, //EOrderType.preactive,
                 processId = resAct.Data.ProcessId,
                 login = new CustomerLogin()
                 {
@@ -409,7 +409,7 @@
             {
                 Id = Guid.NewGuid(),
                 Principal = user,
-                Model = DemoData.DemoOrder.OteloBntProcess, //bnt, bntPort, postpaidBnt,
+                Model = DemoData.DemoOrder.OteloBntProcess, // bnt, bntPort, postpaidBnt,
                 Data = new OperationData()
                 {
                     ClientIp = "83.169.48.67",

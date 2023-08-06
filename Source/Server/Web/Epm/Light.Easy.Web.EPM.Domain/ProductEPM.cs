@@ -66,7 +66,7 @@
 
             this.Ui = d;
 
-            return this; //this.dto;
+            return this; // this.dto;
         }
 
         private void Apply(
@@ -125,8 +125,8 @@
             var props = target.GetType().GetProperties().Where(
                 prop => Attribute.IsDefined(prop, typeof(PropertyTreeAttribute)));
 
-            //var pr = ((ProductEPM)target);
-            //System.Diagnostics.Trace.WriteLine("Apply " + pr.Id + "+++++++++++++++++++++++++++++++++++++++++++++++");
+            // var pr = ((ProductEPM)target);
+            // System.Diagnostics.Trace.WriteLine("Apply " + pr.Id + "+++++++++++++++++++++++++++++++++++++++++++++++");
 
             foreach (var p in props)
             {
@@ -147,7 +147,7 @@
 
         static dynamic Auto(IWithDynamicProperties item, string path)
         {
-            var dyn = PropertyTreeJson.FindType(item.PropertyTypes, item.PropertyTypes, path); //item.PropertyTypes.Where(x => x.Name.ToLower() == path.ToLower()).FirstOrDefault();
+            var dyn = PropertyTreeJson.FindType(item.PropertyTypes, item.PropertyTypes, path); // item.PropertyTypes.Where(x => x.Name.ToLower() == path.ToLower()).FirstOrDefault();
 
             if (dyn == null)
                 return null;
@@ -221,7 +221,7 @@
                 }
                 else
                     target.Add(current.Name, value == null ? null : value.Value);
-                //if(value != null && value.Value != null && !target.ContainsKey(current.Name))
+                // if(value != null && value.Value != null && !target.ContainsKey(current.Name))
                 //    target.Add(current.Name, value.Value);
             }
         }

@@ -159,7 +159,7 @@
                 Claims = token.Claims,
             };
 
-            var ci = new ClaimsIdentity(p.Claims); //.Where(claimType => claimType.Type == ClaimTypes.Role));
+            var ci = new ClaimsIdentity(p.Claims); // .Where(claimType => claimType.Type == ClaimTypes.Role));
 
             p.AddIdentity(ci);
 
@@ -186,7 +186,7 @@
 
             foreach (var c in this.Claims)
                 res.Add(c);
-            //foreach (var r in this.Roles)
+            // foreach (var r in this.Roles)
             //    res.Add(new Claim(ClaimTypes.Role, r));
 
             return res;
@@ -268,7 +268,7 @@
 
     public class EasyIdentity : IIdentity
     {
-        //[JsonIgnore]
+        // [JsonIgnore]
         public string AuthenticationType { get; set; }
 
         public bool IsAuthenticated { get; set; }

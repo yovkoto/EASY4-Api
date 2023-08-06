@@ -51,7 +51,7 @@
 
             if (rule == null || !rule.Validate(ip))
             {
-                context.Result = new CustomUnauthorizedResult("Access denied for " + ip, System.Net.HttpStatusCode.Forbidden); //new ForbidResult();
+                context.Result = new CustomUnauthorizedResult("Access denied for " + ip, System.Net.HttpStatusCode.Forbidden); // new ForbidResult();
             }
         }
 

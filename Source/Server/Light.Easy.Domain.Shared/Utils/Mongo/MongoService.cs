@@ -169,11 +169,11 @@
 
         public async Task<List<JObject>> GetAccountPropertiesLog<T>(string connectionString, string collectionName, string voId)
         {
-            //v.g. 20230622 explanation why it was built like that:
+            // v.g. 20230622 explanation why it was built like that:
             // from here we can not give reference to AccountPropertiesDTO so T was introduced and this type was given upon calling the method from the gateway 
             // where this class is accesible, the deserialization is not done based on this type because we are losing the logic->
             // that we will save in mongo only modified columns for the certain object, so when we fetch it from mongo and when we cast it to
-            //AccountProprtiesDTO we will also have everything that is inside of the class and then it will be hard to say which columns were changed by the user
+            // AccountProprtiesDTO we will also have everything that is inside of the class and then it will be hard to say which columns were changed by the user
             // with JObject we will return only the modified ones
             var collection = ConfigMongo<MongoLogEntity>(connectionString, collectionName);
 

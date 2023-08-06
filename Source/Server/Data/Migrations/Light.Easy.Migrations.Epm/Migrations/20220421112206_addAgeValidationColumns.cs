@@ -13,7 +13,7 @@ namespace Light.Easy.Migrations.Epm.Migrations
                 type: "nvarchar(max)",
                 nullable: true);
 
-            //migrationBuilder.AddColumn<int>(
+            // migrationBuilder.AddColumn<int>(
             //    name: "ActivationTypeId",
             //    schema: "epm",
             //    table: "Product",
@@ -28,7 +28,7 @@ namespace Light.Easy.Migrations.Epm.Migrations
                 type: "varchar(40)",
                 nullable: true);
 
-            //migrationBuilder.AddColumn<int>(
+            // migrationBuilder.AddColumn<int>(
             //    name: "CustomerTypeId",
             //    schema: "epm",
             //    table: "Product",
@@ -36,7 +36,7 @@ namespace Light.Easy.Migrations.Epm.Migrations
             //    nullable: false,
             //    defaultValue: 0);
 
-            //migrationBuilder.RenameColumn(
+            // migrationBuilder.RenameColumn(
             //    name: "MonthlyFee",
             //    schema: "epm",
             //    table: "Product",
@@ -50,7 +50,7 @@ namespace Light.Easy.Migrations.Epm.Migrations
                 schema: "epm",
                 table: "ProductCategory");
 
-            //migrationBuilder.DropColumn(
+            // migrationBuilder.DropColumn(
             //    name: "ActivationTypeId",
             //    schema: "epm",
             //    table: "Product");
@@ -60,12 +60,12 @@ namespace Light.Easy.Migrations.Epm.Migrations
                 schema: "epm",
                 table: "Product");
 
-            //migrationBuilder.DropColumn(
+            // migrationBuilder.DropColumn(
             //    name: "CustomerTypeId",
             //    schema: "epm",
             //    table: "Product");
 
-            //migrationBuilder.DropColumn(
+            // migrationBuilder.DropColumn(
             //    name: "MonthlyFee",
             //    schema: "epm",
             //    table: "Product");

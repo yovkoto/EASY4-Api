@@ -279,7 +279,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 // if removeService or addService there is no data
                 if (data != null)
                 {
-                    //v.g. 21.12.2021 -> https://lightds.atlassian.net/browse/EO-707
+                    // v.g. 21.12.2021 -> https://lightds.atlassian.net/browse/EO-707
                     if (order.ActivationType == EActivationType.belatedPorting)
                     {
                         order.Contract.ContractId = data.PortingContractId;
@@ -513,14 +513,14 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
         public async Task<object> Test(object someData)
         {
 
-            //var cnt = await this.bookingService.GetCountProcess();
+            // var cnt = await this.bookingService.GetCountProcess();
             OperationContext oc = someData as OperationContext;
             await Task.Run(() => this.PublishJournal(oc, ERequestState.done, EJournalType.login, "asdasd"));
             return null;
-            //var oc = someData as OperationContext;
+            // var oc = someData as OperationContext;
 
-            //return await this.bookingService.Auto(oc.model as ProcessDTO);
-            //this.customerService.Test(someData);
+            // return await this.bookingService.Auto(oc.model as ProcessDTO);
+            // this.customerService.Test(someData);
         }
     }
 }

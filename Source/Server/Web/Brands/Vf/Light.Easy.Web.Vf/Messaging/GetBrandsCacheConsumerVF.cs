@@ -45,7 +45,7 @@
         public async Task Consume(ConsumeContext<GetBrandsCacheRequest> context)
         {
             // this is probably not correct in general most probably 
-            //the request from MS to saga as a type should not be the same like from saga to the coresponding MS
+            // the request from MS to saga as a type should not be the same like from saga to the coresponding MS
             if (context.Message.Brand == null)
             {
                 return;

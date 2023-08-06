@@ -18,7 +18,7 @@
     {
         private readonly IOsfService osfService;
 
-        public OsfController(IOsfService osfService) //: base(brandService)
+        public OsfController(IOsfService osfService) // : base(brandService)
         {
             this.osfService = osfService;
         }

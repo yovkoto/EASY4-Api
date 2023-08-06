@@ -124,7 +124,7 @@
                     throw;
                 }
             }
-            //reaise exceptions for apiError which must be written in logs and not be showen in client api response
+            // reaise exceptions for apiError which must be written in logs and not be showen in client api response
             if (!response.Ok)
             {
                 throw new EasyException(ErrorCodes.Container.Osf.OsfAuthorizeProblems);

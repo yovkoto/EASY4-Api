@@ -79,7 +79,7 @@
             if (existing == null)
             {
                 var p = MappingProfile.MapperInstance.Map<Process>(process);
-                //var spd = MappingProfile.MapperInstance.Map<Process>(process);
+                // var spd = MappingProfile.MapperInstance.Map<Process>(process);
 
                 this.ApplySelection(postDelete, process, p);
 
@@ -150,7 +150,7 @@
 
         bool Work(string prop, object o)
         {
-            //if ("Products".Split(';').Contains(prop))
+            // if ("Products".Split(';').Contains(prop))
             //    return false;
             System.Diagnostics.Trace.WriteLine("work:" + o.GetType());
             bookingDbContext.Modify(o);
@@ -180,7 +180,7 @@
                             if (Work(property.Name, i))
                                 this.PrepareProcessWithChilds(i);
                         }
-                    //System.Diagnostics.Trace.WriteLine("prop" + property.Name);
+                    // System.Diagnostics.Trace.WriteLine("prop" + property.Name);
                 }
                 else if (typeof(IDirty).IsAssignableFrom(property.PropertyType))
                 {
@@ -313,7 +313,7 @@
                         var stillOrdered = order.Selection.Children.Where(x => x.Id == p.ProductId).FirstOrDefault();
 
                         // allways remove the complete product with options etc. since its difficult to maintain the tree structure
-                        if (true) //stillOrdered == null)
+                        if (true) // stillOrdered == null)
                         {
                             oo.Products.Remove(p);
 
@@ -335,7 +335,7 @@
                         {
                             Dirty = Easy.Domain.Common.Enums.EDirty.inserted,
                             ProductId = product.Id,
-                            //OrderId = oo.Id,
+                            // OrderId = oo.Id,
                             HardwareId = product.Children[0].Id,
                             Options = new List<Option>()
                         };
@@ -361,7 +361,7 @@
                     addOptions(targetProduct, order.BrandId == BrandKeys.Cable ? product.Children : product.Children[0].Children);
                 }
 
-                //this.orderRepository.Update(oo);
+                // this.orderRepository.Update(oo);
             }
 
             return forRemoval;
@@ -378,9 +378,9 @@
                 .Include(x => x.Orders)
                     .ThenInclude(x => x.Contract)
                 // 2023-06-25 sm -> very very slow
-                //.Include(x => x.Orders)
+                // .Include(x => x.Orders)
                 //    .ThenInclude(x => x.MnpCustomer)
-                //.Include(x => x.Orders)
+                // .Include(x => x.Orders)
                 //    .ThenInclude(x => x.AccessOwner)
                 .Include(x => x.Orders)
                     .ThenInclude(x => x.DeliverySite)
@@ -388,15 +388,15 @@
                     .ThenInclude(x => x.Products)
                         .ThenInclude(x => x.Options)
                 // 2023-07-10 sm -> moved below
-                //.Include(x => x.Customer)
+                // .Include(x => x.Customer)
                 //    .ThenInclude(x => x.Contracts)
                 //        .ThenInclude(x => x.BookableProducts)
                 //            .ThenInclude(x => x.Options)
-                //.Include(x => x.Customer)
+                // .Include(x => x.Customer)
                 //    .ThenInclude(x => x.Contracts)
                 //        .ThenInclude(x => x.BookedProduct)
                 //            .ThenInclude(x => x.Options)
-                //.Include(x => x.Customer)
+                // .Include(x => x.Customer)
                 //    .ThenInclude(x => x.Payment)
                 .Include(x => x.Customer)
                     .ThenInclude(x => x.Evn)

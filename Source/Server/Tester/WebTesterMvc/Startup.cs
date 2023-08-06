@@ -12,7 +12,7 @@ namespace WebTesterMvc
     {
         public Startup(IConfiguration configuration, IWebHostEnvironment env) : base(configuration, env)
         {
-            //Configuration = configuration;
+            // Configuration = configuration;
         }
 
         // This method gets called by the runtime. Use this method to add services to the container.
@@ -72,16 +72,16 @@ namespace WebTesterMvc
 
             app.UseCors(option => option.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader().WithOrigins("http://localhost:50864").AllowCredentials());
 
-            //app.UseEndpoints(endpoints => {
+            // app.UseEndpoints(endpoints => {
             //    endpoints.MapControllers();
             //    endpoints.MapRazorPages();
             //    endpoints.MapHub<StoreHub>("/store");
-            //});
+            // });
 
-            //app.UseSignalR(routes =>
-            //{
+            // app.UseSignalR(routes =>
+            // {
             //    routes.MapHub<StoreHub>("/store");
-            //});
+            // });
         }
     }
 }

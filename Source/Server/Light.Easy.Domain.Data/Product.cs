@@ -12,7 +12,7 @@
 
         public int BrandId { get; set; }
 
-        //public int businessCases { get; set; }
+        // public int businessCases { get; set; }
 
         public int CreditDebitType { get; set; }
 
@@ -36,7 +36,7 @@
         /// <summary>
         /// demo filed for bulk operations
         /// </summary>
-        //public string Demo { get; set; }
+        // public string Demo { get; set; }
 
         public DateTime Changed { get; set; }
 

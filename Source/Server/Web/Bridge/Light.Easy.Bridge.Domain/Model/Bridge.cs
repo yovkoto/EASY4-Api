@@ -37,7 +37,7 @@ namespace Light.Easy.Bridge.Domain.Model
 
         public string Mobile { get { return this.Target; } set { this.Target = value; } }
 
-        //https://www.quora.com/Why-is-the-maximum-for-SMS-Sender-ID-only-11-characters
+        // https://www.quora.com/Why-is-the-maximum-for-SMS-Sender-ID-only-11-characters
         [MaxLength(11)]
         public string Sender { get; set; }
     }

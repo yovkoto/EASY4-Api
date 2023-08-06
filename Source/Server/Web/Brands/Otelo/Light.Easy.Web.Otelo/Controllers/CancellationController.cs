@@ -12,7 +12,7 @@
     [Authorize(Policy = Policies.Authenticated)]
     public class CancellationController : EasyBaseController
     {
-        //private readonly BusinessLogic.Abstractions.ICustomerService customerService;
+        // private readonly BusinessLogic.Abstractions.ICustomerService customerService;
         private readonly BusinessLogic.Abstractions.IContractCancellationService cancellationService;
 
         public CancellationController(BusinessLogic.Abstractions.IContractCancellationService cancellationService)
@@ -46,24 +46,24 @@
             null);
         }
 
-        //[HttpPost(nameof(Termination))]
-        //public async Task<object> Termination(OperationContextTyped<CustomerLogin> context)
-        //{
+        // [HttpPost(nameof(Termination))]
+        // public async Task<object> Termination(OperationContextTyped<CustomerLogin> context)
+        // {
         //    context.Principal = EasyPrincipal.FromContext(HttpContext);
 
-        //    var contractCancellation = await this.customerService.SetTerminationCancellation(context.Unwrap(), default);
+        // var contractCancellation = await this.customerService.SetTerminationCancellation(context.Unwrap(), default);
 
-        //    return contractCancellation;
-        //}
+        // return contractCancellation;
+        // }
 
-        //[HttpPost(nameof(Dismissal))]
-        //public async Task<object> Dismissal(OperationContextTyped<CustomerLogin> context)
-        //{
+        // [HttpPost(nameof(Dismissal))]
+        // public async Task<object> Dismissal(OperationContextTyped<CustomerLogin> context)
+        // {
         //    context.Principal = EasyPrincipal.FromContext(HttpContext);
 
-        //    var contractCancellation = await this.customerService.SetDismissalCancellation(context.Unwrap(), default);
+        // var contractCancellation = await this.customerService.SetDismissalCancellation(context.Unwrap(), default);
 
-        //    return contractCancellation;
-        //}
+        // return contractCancellation;
+        // }
     }
 }

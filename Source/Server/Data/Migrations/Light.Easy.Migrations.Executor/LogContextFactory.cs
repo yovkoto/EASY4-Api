@@ -27,8 +27,8 @@
 
 
             //// Get connection string
-            //var optionsBuilder = new DbContextOptionsBuilder<BookingDbContext>();
-            //var connectionString = config.GetConnectionString(nameof(LoopDb));
+            // var optionsBuilder = new DbContextOptionsBuilder<BookingDbContext>();
+            // var connectionString = config.GetConnectionString(nameof(LoopDb));
 
 
 

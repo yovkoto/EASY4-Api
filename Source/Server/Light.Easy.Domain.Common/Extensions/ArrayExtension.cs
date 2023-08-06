@@ -13,7 +13,7 @@ namespace Light.Easy.Domain.Common.Extensions
                 data[i] = initialValue;
             }
 
-            //data.ForEach(x => x = initialValue);
+            // data.ForEach(x => x = initialValue);
 
             return data.ToArray();
         }

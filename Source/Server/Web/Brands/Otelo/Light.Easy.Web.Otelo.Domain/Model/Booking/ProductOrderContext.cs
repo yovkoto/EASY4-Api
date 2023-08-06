@@ -34,7 +34,7 @@
 
         [JsonProperty(PropertyName = "inception_date", NullValueHandling = NullValueHandling.Ignore)]
        // [PostParameter(Name = "inception_date", NullValueHandling = NullValueHandlingPost.Ignore, Format = "yyyy-MM-dd")]
-        //[Automap]
+        // [Automap]
         public string InceptionDate { get; set; }
 
         public ProductOrderContext ShallowCopy()

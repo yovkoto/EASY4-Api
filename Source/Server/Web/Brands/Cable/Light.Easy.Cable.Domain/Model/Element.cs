@@ -42,7 +42,7 @@
         public List<Light.Easy.Cable.Domain.Model.OrderBase.Element> elements { get; set; }
         public string businessUnitId { get; set; }
 
-        public string productCode { get; set; } //osfkey
+        public string productCode { get; set; } // osfkey
 
         private Dictionary<string, PortfolioProperty> _properties { get; set; } = new Dictionary<string, PortfolioProperty>();
 

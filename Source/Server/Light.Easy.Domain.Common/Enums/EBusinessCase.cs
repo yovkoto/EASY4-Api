@@ -24,7 +24,7 @@
         /// 32
         /// </summary>
         cancel = 32,
-        //subremove = 32,
+        // subremove = 32,
         /// <summary>
         /// 64
         /// </summary>

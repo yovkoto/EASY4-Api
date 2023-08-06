@@ -50,7 +50,7 @@
         /// </summary>
         public Tree Selection { get; set; }
 
-        //[JsonProperty("selection")]
+        // [JsonProperty("selection")]
         [JsonConverter(typeof(SelectionsConverter))]
         public TreeK<Selection> Selections { get; set; }
 

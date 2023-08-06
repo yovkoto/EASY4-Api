@@ -103,7 +103,7 @@
                 kommunikationsZeitpunkt = DateTime.Now,
                 dokumentenFormat = DokumentenFormat.letter,
                 Item = KommunikationsArt.esb,
-                useCase = "MobileCS", //check this it was not there before
+                useCase = "MobileCS", // check this it was not there before
                 mandant = Mandant.MMC, // this is correct but it needs to be dynamic based on the if it is an existing customer or not           
                 archiv = false,
                 kommunikationDurchfuehren = true,
@@ -111,7 +111,7 @@
                 auftraggeber = "EASYPORTAL",
                 externeId = "EP-" + process.Id.ToString() + "",
                 kostenTraeger = " EASYPORTAL",
-                suppressionBestaetigeVersandEvent = false, //this is ok
+                suppressionBestaetigeVersandEvent = false, // this is ok
             };
 
             var kommunikationsAuftrag = new KommunikationsAuftrag()
@@ -128,7 +128,7 @@
                             Kundennummer = "000000000",
                             KundennummerArt = "BAN",
                             Kundenklasse = nameof(EKundenklasse.MFR),// KIAS-Kundensegment für Privatkunden (mit 1260_InfoMail_CCC eingeführt). correct
-                            EmailAddress = process.Customer.Email, //check if it is possible to remove it in general
+                            EmailAddress = process.Customer.Email, // check if it is possible to remove it in general
                             Sprache = DispatchInfoTypeReceiverSprache.ger,
                             Ort = process.Customer.Address.City,// probably this should be the delivery address!!!!! used to be DUMMY BASED ON DOCU
                             ItemsElementName = this.GetReceiverItems(process.Customer).Item1,
@@ -168,7 +168,7 @@
             var kommunikationsAuftrag = new KommunikationsAuftrag()
             {
                 version = "01.00",
-                applikationsId = "EASYPORTAL", //used to be COM
+                applikationsId = "EASYPORTAL", // used to be COM
                 MasterData = new MasterData()
                 {
                     Identification = new IdentificationType() { DocumentType = "3100_Gen_ContractSummary" },
@@ -177,8 +177,8 @@
                         Receiver = new DispatchInfoTypeReceiver()
                         {
                             Kundennummer = "000000000000",
-                            KundennummerArt = "CCB", //it was missing
-                            Kundenklasse = nameof(EKundenklasse.VE), //Vodafone-Privatkunden (Massenmarkt)     used to be KDR
+                            KundennummerArt = "CCB", // it was missing
+                            Kundenklasse = nameof(EKundenklasse.VE), // Vodafone-Privatkunden (Massenmarkt)     used to be KDR
                             Sprache = DispatchInfoTypeReceiverSprache.ger,
                             EmailAddress = process.Customer.Email, // try if it is possible to skip it if it is null
                             ItemsElementName = this.GetReceiverItems(process.Customer).Item1,
@@ -257,13 +257,13 @@
                 kommunikationsZeitpunkt = DateTime.Now,
                 dokumentenFormat = DokumentenFormat.letter,
                 Item = KommunikationsArt.esb,
-                mandant = Mandant.MMC, //  currently in their system for converged cs this is not correct
+                mandant = Mandant.MMC, // currently in their system for converged cs this is not correct
                 useCase = "ConvergedCS",
                 archiv = false,
                 kommunikationDurchfuehren = true,
                 quellenId = "EASYPORTAL",
                 auftraggeber = "EASYPORTAL",
-                externeId = "EP-" + process.Id.ToString(), //check in easy3, it can not be the orderid we have more than1
+                externeId = "EP-" + process.Id.ToString(), // check in easy3, it can not be the orderid we have more than1
                 kostenTraeger = "EASYPORTAL"
                 // suppressionBestaetigeVersandEvent = false,
             };
@@ -279,7 +279,7 @@
                     {
                         Receiver = new DispatchInfoTypeReceiver()
                         {
-                            Kundennummer = "0", //always zero since we have multicustomerid
+                            Kundennummer = "0", // always zero since we have multicustomerid
                             KundennummerArt = "MULTI",
                             MultiKundennummern = new DispatchInfoTypeReceiverMultiKundennummern()
                             {
@@ -399,8 +399,8 @@
 
                 var savedId = response.Message.Id;
 
-                //return "";
-                //ContractSummaryCache csEntity = await this.cache.GetObjectAsync<ContractSummaryCache>(new ContractSummaryCache(contractSummaryId).Key);
+                // return "";
+                // ContractSummaryCache csEntity = await this.cache.GetObjectAsync<ContractSummaryCache>(new ContractSummaryCache(contractSummaryId).Key);
 
                 var csEntity = await this.contractSummaryRepository.GetByKey(contractSummaryId);
 
@@ -511,8 +511,8 @@
             CsCallbackError = 4
         }
 
-        //void SaveXMLtoBlob(string data, EXmlDocumentType type, string processId)
-        //{
+        // void SaveXMLtoBlob(string data, EXmlDocumentType type, string processId)
+        // {
         //    bus.Publish<IBlobFileUploadRequest>(new
         //    {
         //        ContainerName = Constants.BlobContainerNames.ContractSummaryXMLs,
@@ -520,7 +520,7 @@
         //        ContentType = "application/soap+xml",
         //        Data = new UnicodeEncoding().GetBytes(data)
         //    }).Wait();
-        //}
+        // }
 
         public string AssignDummyCustomerNumber(OrderDTO order)
         {
@@ -532,7 +532,7 @@
             }
             else if (order.BrandId == BrandKeys.Cable)
             {
-                customerId = "000000000"; //check this
+                customerId = "000000000"; // check this
             }
             else if (order.BrandId == BrandKeys.Dsl)
             {
@@ -564,7 +564,7 @@
             return result;
         }
 
-        public static string AssignCorrectKundennummerArt(CsOrder order) //ultimately this will be called twice if MBC cable
+        public static string AssignCorrectKundennummerArt(CsOrder order) // ultimately this will be called twice if MBC cable
         {
             string result = nameof(EContractSummaryCustomerType.NULL);
 
@@ -582,7 +582,7 @@
                 case CableBusinessUnitId.UMENRW:
                     result = nameof(EContractSummaryCustomerType.UnityNW);
                     break;
-                case CableBusinessUnitId.UNKNOWN: //In some cases when a tariff is not available, also the business unit is unknown
+                case CableBusinessUnitId.UNKNOWN: // In some cases when a tariff is not available, also the business unit is unknown
                     result = nameof(EContractSummaryCustomerType.NULL);
                     break;
             }
@@ -790,29 +790,29 @@
             LigReference.ItemsChoiceType[] itemsChoiceTypes = new LigReference.ItemsChoiceType[3];
             string[] values = new string[3];
 
-            //do not delete
-            //if (customer.CustomerType == ECustomerType.business)
-            //{
+            // do not delete
+            // if (customer.CustomerType == ECustomerType.business)
+            // {
             //    itemsChoiceTypes[0] = LigReference.ItemsChoiceType.Anrede;
             //    itemsChoiceTypes[1] = LigReference.ItemsChoiceType.Firmenname;
             //    itemsChoiceTypes[2] = LigReference.ItemsChoiceType.Namenszusatz;
 
-            //    values[0] = SalutationDe.Firma;
+            // values[0] = SalutationDe.Firma;
             //    values[1] = customer.Firstname;
             //    values[2] = customer.Surname;
-            //}
-            //else
-            //{
+            // }
+            // else
+            // {
             //    itemsChoiceTypes[0] = LigReference.ItemsChoiceType.Anrede;
             //    itemsChoiceTypes[1] = LigReference.ItemsChoiceType.Vorname;
             //    itemsChoiceTypes[2] = LigReference.ItemsChoiceType.Nachname;
 
-            //    values[0] = customer.Salutation == Easy.Domain.Common.Enums.ESalutation.male ? SalutationDe.Mr : SalutationDe.Mrs;
+            // values[0] = customer.Salutation == Easy.Domain.Common.Enums.ESalutation.male ? SalutationDe.Mr : SalutationDe.Mrs;
             //    values[1] = customer.Firstname;
             //    values[2] = customer.Surname;
-            //}
+            // }
 
-            //temp logic
+            // temp logic
             itemsChoiceTypes[0] = LigReference.ItemsChoiceType.Anrede;
             itemsChoiceTypes[1] = LigReference.ItemsChoiceType.Vorname;
             itemsChoiceTypes[2] = LigReference.ItemsChoiceType.Nachname;
@@ -864,7 +864,7 @@
             CsProcess process,
             ConfirmSummaryRequestModel confirm = null)
         {
-            //v.g. this long if was added -> case was -> otelo login, crosseling vf , otelo is never part of CS so the case will never be MultiKundennummern
+            // v.g. this long if was added -> case was -> otelo login, crosseling vf , otelo is never part of CS so the case will never be MultiKundennummern
             if (process.IsCrossSelling &&
                 kommunikationsAuftrag.MasterData != null
                  && kommunikationsAuftrag.MasterData.DispatchInfo != null

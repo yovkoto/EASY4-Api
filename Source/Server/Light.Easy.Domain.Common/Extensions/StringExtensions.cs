@@ -247,9 +247,9 @@ namespace Light.Easy.Domain.Common.Extensions
                 }
                 else if (p.PropertyType.IsClass)
                 {
-                    //var ic = p as IConvertible;
+                    // var ic = p as IConvertible;
 
-                    //if (ic == null) continue;
+                    // if (ic == null) continue;
 
                     var value = p.GetValue(source, null);
 

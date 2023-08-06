@@ -71,8 +71,8 @@
             if (model.TypeId == (int)EUserType.vodafone)
             {
                 // vf needs a controller id 
-                //v.g. 20230511 we have decided we will allow null ui and be
-                //if (string.IsNullOrEmpty(model.ControllerId))
+                // v.g. 20230511 we have decided we will allow null ui and be
+                // if (string.IsNullOrEmpty(model.ControllerId))
                 //    throw new EasyException(ErrorCodes.Container.Am.ControllerIdMissing);
 
                 // vf needs manager id
@@ -104,13 +104,13 @@
                 }
             }
 
-            //v.g. skipped since 20230418
-            //if (model.Roles == null || model.Roles.Count() == 0)
-            //{
+            // v.g. skipped since 20230418
+            // if (model.Roles == null || model.Roles.Count() == 0)
+            // {
             //    // 2023-04-10 sm => vf user can have position only
             //    if(model.TypeId != (int)EUserType.vodafone)
             //        throw new EasyException(ErrorCodes.Container.Am.RolesNotSet);
-            //}
+            // }
 
             var user = await this.mainRepository.Add(userEntity);
 
@@ -483,12 +483,12 @@
                 throw new EasyException(ErrorCodes.Container.Am.UserStatusError);
             }
             // 2023-03-06 sm disabeld, first TAN
-            //await this.ActivateSendMail(u, EUserStatus.resetPassword);
+            // await this.ActivateSendMail(u, EUserStatus.resetPassword);
 
             return MappingProfile.MapperInstance.Map<User, UserResetPasswordDTO>(u);
         }
 
-        //Todo: sm -> operationContext
+        // Todo: sm -> operationContext
         public async Task<UserLoginDTO> Login(UserLoginRequest model)
         {
             var user = await this.GetByUsername(model.Username);
@@ -749,7 +749,7 @@
                         }
                 });
 
-                //todo: sm-> validate response
+                // todo: sm-> validate response
                 var response = await request.GetResponse<IBridgeResponse>();
             }
             catch (Exception e)

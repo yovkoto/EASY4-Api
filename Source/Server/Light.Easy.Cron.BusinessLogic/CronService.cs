@@ -69,7 +69,7 @@
                     string amURLGet = baseURL.Url + "account/" + item.vodafoneId;
                     var respAM = this.brandApiService.Run<DealerFromProvisResponse, AccountDTO>(this.PrepareRequest(new DealerFromProvisRequest(amURLGet, token, true)));
 
-                    if (respAM != null && respAM.Error == null && (respAM.Data != null && respAM.Data.Id != null)) //goto step AddShopManager
+                    if (respAM != null && respAM.Error == null && (respAM.Data != null && respAM.Data.Id != null)) // goto step AddShopManager
                     {
                         await this.AccountExistAddShopManager(item.vodafoneId, token, item, log.steps);
                     }
@@ -89,7 +89,7 @@
             }
             else
             {
-                //log error that we dont have data to work with
+                // log error that we dont have data to work with
                 await this.SendMail(this.logData, this.executionDate, this.processId);
             }
             return null;
@@ -100,7 +100,7 @@
         private void FetchDealersEVA()
         {
             // var urlEVA = "https://api3.tradelight.net/r/api/account/getfakeevadata";
-            //does not work with our net helper
+            // does not work with our net helper
             // var resp = this.brandApiService.Run<EVAGetOteloSubscriptionsResponse, DataRaw>(this.PrepareRequest(new EVAGetOteloSubscriptionsRequest(urlEVA)));
 
             var urlEVA = ContainerContext.Current.Configuration
@@ -285,20 +285,20 @@
                           </tr>";
                 }
 
-                //foreach (var l in failed)
-                //{
+                // foreach (var l in failed)
+                // {
                 //    string cl = "ok";
 
-                //    if (l.EStatus.HasFlag(EVoidWhitelistStatus.AlreadyWorked))
+                // if (l.EStatus.HasFlag(EVoidWhitelistStatus.AlreadyWorked))
                 //        cl = "warn";
                 //    else
                 //        cl = "error";
 
-                //    table += @"<tr class=""" + cl + @""">
+                // table += @"<tr class=""" + cl + @""">
                 //        <td width = 40 %>" + l.VoId + "/" + (l.Firstname ?? "") + (l.Surname ?? "") + @"</td>
                 //        <td width = 60 %>" + l.EStatus.ToString() + @" </td>
                 //        </tr>";
-                //}
+                // }
 
                 table += "</table>";
 
@@ -352,7 +352,7 @@
         {
             UserDTO newUser = new UserDTO();
             newUser.Email = item.mail;
-            //newUser.Email = "vladislavg@lightds.de";
+            // newUser.Email = "vladislavg@lightds.de";
             newUser.Firstname = item.contact_forename;
             newUser.Surname = item.contact_lastname;
             newUser.StatusId = (int)EUserStatus.@new;
@@ -362,7 +362,7 @@
             newUser.Roles = new List<string>() { Roles.ShopManager, Roles.E3User };
             newUser.PositionId = 7;
             newUser.Created = DateTime.Now;
-            newUser.SalutationId = item.contact_salutation.Contains(SalutationDe.Mr) ? 1 : 2; //na . ka is missing in db and code logic                                                                                                          
+            newUser.SalutationId = item.contact_salutation.Contains(SalutationDe.Mr) ? 1 : 2; // na . ka is missing in db and code logic                                                                                                          
             newUser.Mobile = item.cell;
             newUser.ManagerId = null;
             newUser.IsSuperuser = false;

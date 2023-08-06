@@ -81,7 +81,7 @@
                     {
                         x.Instance.ApplyState(new BrandDTO() { Id = x.Data.RequestId, State = Domain.Common.Enums.ERequestState.running });
                     }),
-                //When(this.RequestExpired)
+                // When(this.RequestExpired)
                 //    .Then(x=>{
                 //        x.Instance.Finish();
                 //    }).Finalize(),
@@ -107,7 +107,7 @@
                 Result = y.Instance.GetResult()
             })));
 
-            //DuringAny(
+            // DuringAny(
             //    When(this.RequestExpired)
             //         .Then(x =>
             //         {
@@ -119,7 +119,7 @@
             //         //}))
             //         .Finalize()
 
-            //    //When(this.ResponseReceived)
+            // //When(this.ResponseReceived)
             //    //     .If(x => x.Instance.Complete, x => x.Finalize())
             //    //     .PublishAsync(x => x.Init<IPortfolioDelivery>(new
             //    //     {

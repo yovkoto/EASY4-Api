@@ -89,11 +89,11 @@
                     ClientSecret = config.ClientSecret,
                     GrantType = "password",
                     Username = this.customer.Username,
-                    Password = customer.Password, //HttpUtility.UrlEncode(customer.Password),
+                    Password = customer.Password, // HttpUtility.UrlEncode(customer.Password),
                     RetailerName = HttpUtility.UrlEncode(this.principal.RetailerName),
                     VoId = this.principal.VoId
                 }
-                //"client_id=" + config.clientId +
+                // "client_id=" + config.clientId +
                 //    "&client_secret=" + config.clientSecret +
                 //    "&grant_type=password" +
                 //    "&username=" + customer.username +
@@ -183,7 +183,7 @@
             public string VoId { get; set; }
         }
 
-        //public new HttpMethod method { get; set; } = HttpMethod.Post;
+        // public new HttpMethod method { get; set; } = HttpMethod.Post;
 
         public AuthTokenRequest()
         {

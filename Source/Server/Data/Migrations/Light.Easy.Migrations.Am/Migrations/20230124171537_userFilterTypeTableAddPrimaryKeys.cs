@@ -12,7 +12,7 @@ namespace Light.Easy.Migrations.Am.Migrations
             table: "UserAccountFilter"
             );
 
-            //migrationBuilder.AlterColumn<string>(
+            // migrationBuilder.AlterColumn<string>(
             //   name: "FilterValue",
             //   schema: "am",
             //   table: "UserAccountFilter",
@@ -41,7 +41,7 @@ namespace Light.Easy.Migrations.Am.Migrations
             table: "UserAccountFilter",
             columns: new[] { "UserId" });
 
-            //migrationBuilder.AlterColumn<string>(
+            // migrationBuilder.AlterColumn<string>(
             //  name: "FilterValue",
             //  schema: "am",
             //  table: "UserAccountFilter",

@@ -1,31 +1,31 @@
 ﻿namespace Light.Easy.Domain.Messaging.State.Listener
 {
 
-    //public class RequestListenerStateMachine :
+    // public class RequestListenerStateMachine :
     //    MassTransitStateMachine<RequestListener>
-    //{
+    // {
     //    public State Created { get; }
 
-    //    public State Listening { get; }
+    // public State Listening { get; }
 
-    //    public Event<INotifyListener> Notify { get; }
+    // public Event<INotifyListener> Notify { get; }
 
-    //    public Event<IRequestSended> RequestSended { get; }
+    // public Event<IRequestSended> RequestSended { get; }
 
-    //    public Event<IResponseReceived> ResponseReceived { get; }
+    // public Event<IResponseReceived> ResponseReceived { get; }
 
-    //    public Event<IExipireRequestInListener> RequestExpired { get; }
+    // public Event<IExipireRequestInListener> RequestExpired { get; }
 
-    //    public RequestListenerStateMachine()
+    // public RequestListenerStateMachine()
     //    {
     //        InstanceState(x => x.CurrentState, Created, Listening);
 
-    //        Event(() => this.Notify, x => x.CorrelateById(m => m.Message.ListenerId));
+    // Event(() => this.Notify, x => x.CorrelateById(m => m.Message.ListenerId));
     //        Event(() => this.RequestSended, x => x.CorrelateById(m => m.Message.RequestListenerId));
     //        Event(() => this.RequestExpired, x => x.CorrelateById(m => m.Message.RequestListenerId));
     //        Event(() => this.ResponseReceived, x => x.CorrelateById(m => m.Message.RequestListenerId));
 
-    //        Initially(
+    // Initially(
     //            When(this.Notify)
     //                .Then(x =>
     //                {
@@ -36,7 +36,7 @@
     //                .TransitionTo(this.Listening)
     //            );
 
-    //        During(this.Listening,
+    // During(this.Listening,
     //            When(this.RequestSended)
     //                .If(c => c.Instance.CorrelationId == c.Data.RequestListenerId,
     //                    c => c
@@ -44,9 +44,9 @@
     //                    {
     //                        var scheduleId = Guid.NewGuid();
 
-    //                        context.Instance.ScheduleRequests.Add((RequestId: context.Data.RequestId, scheduleId));
+    // context.Instance.ScheduleRequests.Add((RequestId: context.Data.RequestId, scheduleId));
 
-    //                        return context.Init<IStartScheduleRequest>(new
+    // return context.Init<IStartScheduleRequest>(new
     //                        {
     //                            ScheduleId = scheduleId,
     //                            context.Data.RequestId,
@@ -55,13 +55,13 @@
     //                    })
     //                    ),
 
-    //            When(this.RequestExpired)
+    // When(this.RequestExpired)
     //                .Then(x =>
     //                {
     //                    x.Instance.Responses.Add((Id: x.Data.RequestId, Brand: default));
     //                }),
 
-    //            When(this.ResponseReceived)
+    // When(this.ResponseReceived)
     //                .If(c => !c.Instance.Responses.Select(x => x.Id).Contains(c.Data.RequestId) &&
     //                         c.Instance.ScheduleRequests.Select(x => x.RequestId).Contains(c.Data.RequestId),
     //                    c => c
@@ -74,24 +74,24 @@
     //                    .Then(x =>
     //                    {
 
-    //                        x.Instance.BrandResponses.Add((Id: x.Data.RequestId, x.Data.Brand));
+    // x.Instance.BrandResponses.Add((Id: x.Data.RequestId, x.Data.Brand));
     //                    }))
     //            );
 
-    //        DuringAny(
+    // DuringAny(
     //            When(this.RequestExpired)
     //                .CheckForFinalize(),
 
-    //            When(this.ResponseReceived)
+    // When(this.ResponseReceived)
     //                .CheckForFinalize()
     //            );
 
-    //        SetCompletedWhenFinalized();
+    // SetCompletedWhenFinalized();
     //    }
-    //}
+    // }
 
-    //public static class BrandRequestListenerExtensions
-    //{
+    // public static class BrandRequestListenerExtensions
+    // {
     //    public static EventActivityBinder<RequestListener, TData> CheckForFinalize<TData>(this EventActivityBinder<RequestListener, TData> binder)
     //        where TData : class, IBrand
     //        => binder.If(condition =>
@@ -103,5 +103,5 @@
     //                var serObj = JsonConvert.SerializeObject(context.Instance.BrandResponses.Select(x => new { BrandId = x.Id, x.Brand }), Formatting.Indented);
     //            })
     //            .Finalize());
-    //}
+    // }
 }

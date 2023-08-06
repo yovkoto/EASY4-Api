@@ -95,7 +95,7 @@
                 }
 
                 // 2023-04-09 sm - disabled
-                //if(!model.AutoActivate.HasValue)
+                // if(!model.AutoActivate.HasValue)
                 //    model.AutoActivate = true;
 
                 var userDto = await this.userService.Add(model);
@@ -276,7 +276,7 @@
         public async Task<IActionResult> Exists(string username) => Ok(await this.userService.Exists(username));
 
         [HttpPost]
-        //[Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
+        // [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
         [AuthorizeRoles(Roles.PortalAdministrator, Roles.Positions.Vb, Roles.Positions.Vl, Roles.Positions.Bo, Roles.Positions.Hl)]
         public async Task<IActionResult> Filter(UserFilterCriteria model)
         {
@@ -367,15 +367,15 @@
         [Route("~/[controller]/{sessionId}/[action]")]
         public async Task<IActionResult> Logout(Guid sessionId)
         {
-            //return await EasyWrapper<SessionDTO>.RunAutoAsync<SessionDTO, object>(async () =>
-            //{
+            // return await EasyWrapper<SessionDTO>.RunAutoAsync<SessionDTO, object>(async () =>
+            // {
                 this.logger.LogInformation($"Logout: {sessionId} ");
 
                 await this.userService.Logout(sessionId);
 
             return NoContent();
-            //},
-            //null, null);
+            // },
+            // null, null);
         }
 
         [HttpPost("~/[controller]/{voidx}/[action]")]

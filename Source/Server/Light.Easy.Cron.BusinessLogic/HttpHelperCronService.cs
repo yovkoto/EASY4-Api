@@ -28,7 +28,7 @@
         public async Task<ApiResponse> MakeRequest<T>(string url, Dictionary<string, string> headers, string token, string data)
         {
             headers[HttpHeaders.Authorization] = token;
-            //headers[HttpHeaders.CorrelationId] = model.operationId.ToString();
+            // headers[HttpHeaders.CorrelationId] = model.operationId.ToString();
 
             var res = await NetHelper.RunClientAsync(new NetRequest
             {
@@ -103,7 +103,7 @@
                     throw;
                 }
             }
-            //reaise exceptions for apiError which must be written in logs and not be showen in client api response
+            // reaise exceptions for apiError which must be written in logs and not be showen in client api response
             if (!response.Ok)
             {
                 if (result.StatusCode == System.Net.HttpStatusCode.Unauthorized)

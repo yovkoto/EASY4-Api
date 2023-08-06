@@ -44,7 +44,7 @@
                 LogWebRequest logWebRequest = new LogWebRequest()
                 {
                     Container = ContainerContext.Current.Configuration.AppKey,
-                    OperationId = context.Id, //this is actually our usual easy3 processId
+                    OperationId = context.Id, // this is actually our usual easy3 processId
                     ParentId = transaction.OrderId, // ask stefanm CLEARLY this can not be the parent, but lets add it for easy search
                     Changed = DateTime.Now,
                     Started = DateTime.Now,
@@ -52,7 +52,7 @@
                     Request = System.Text.Json.JsonSerializer.Serialize(transaction),
                 };
 
-                //make this better v.g.
+                // make this better v.g.
                 var reqBus = this.contractManagerService.Run<CreateTransaction>(transaction, "queue:internal.post.transaction");
 
                 await reqBus;
@@ -88,7 +88,7 @@
             LogWebRequest logWebRequest = new LogWebRequest()
             {
                 Container = ContainerContext.Current.Configuration.AppKey,
-                OperationId = context.Id, //this is actually our usual easy3 processId
+                OperationId = context.Id, // this is actually our usual easy3 processId
                 ParentId = transaction.OrderID, // ask stefanm CLEARLY this can not be the parent, but lets add it for easy search
                 Changed = DateTime.Now,
                 Started = DateTime.Now,

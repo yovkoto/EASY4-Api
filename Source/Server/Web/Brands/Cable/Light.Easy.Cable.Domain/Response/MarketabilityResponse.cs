@@ -6,7 +6,7 @@
 
     public class MarketabilityResponse : CableBaseResponse, IApiResponse<MarketablityResponseRaw>
     {
-        //Marketability IApiResponse<Marketability>.Data { get; set; }
+        // Marketability IApiResponse<Marketability>.Data { get; set; }
         MarketablityResponseRaw IApiResponse<MarketablityResponseRaw>.Data { get; set; }
     }
 

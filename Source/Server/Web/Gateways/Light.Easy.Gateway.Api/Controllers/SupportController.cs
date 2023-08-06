@@ -50,7 +50,7 @@
         [AllowAnonymous]
         public async Task<GetBrandsCacheResponse> GetBrandsCache()
         {
-            //most probably this needs to be done with a request to epm MS where a new endpoint for fetching this so at least the cache key will be dynamic
+            // most probably this needs to be done with a request to epm MS where a new endpoint for fetching this so at least the cache key will be dynamic
             var res = await this.cache.GetObjectAsync<EpmCacheDTO>("epm::global");
 
             var user = EasyPrincipal.FromContext(HttpContext);
@@ -71,7 +71,7 @@
             });
 
             var response = await req.GetResponse<GetBrandsCacheResponse>();
-            //await this.cache.SetObjectAsync(this.key, response.Message);
+            // await this.cache.SetObjectAsync(this.key, response.Message);
             return response.Message;
         }
     }

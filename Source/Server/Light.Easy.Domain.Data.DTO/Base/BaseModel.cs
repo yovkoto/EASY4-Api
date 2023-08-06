@@ -22,7 +22,7 @@
 
         public FeeDTO MonthlyFee { get; set; }
 
-        //public ConfigDTO Config { get; set; }
+        // public ConfigDTO Config { get; set; }
     }
 
     public class BaseModelContext<TKey> : BaseModel<TKey>
@@ -66,7 +66,7 @@
             if (this is IContainsError)
             {
                 this.Error = error;
-                //((IContainsError)this).AppendError(error);
+                // ((IContainsError)this).AppendError(error);
             }
             else
             {

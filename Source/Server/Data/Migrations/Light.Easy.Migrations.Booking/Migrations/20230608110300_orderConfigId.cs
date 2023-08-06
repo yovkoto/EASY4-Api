@@ -7,7 +7,7 @@ namespace Light.Easy.Migrations.Booking.Migrations
     {
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            //migrationBuilder.DropTable(
+            // migrationBuilder.DropTable(
             //    name: "Mnp",
             //    schema: "booking");
 

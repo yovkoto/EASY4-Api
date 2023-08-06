@@ -73,7 +73,7 @@
 
             var response = this.Process<T, D>(nr, request);
 
-            //todo: wrap smarter
+            // todo: wrap smarter
             log.Url = nr.Request.Url;
             log.OperationId = request.Operation.Id;
             log.ParentId = request.Operation.ParentId;
@@ -93,13 +93,13 @@
             }
             // TODO code from Svetla not working here cause we may have a case where we are not a user (We dont haave a name)
             // its like when we provide client_credentials and we are just an application that try to access the Bridge/Sms
-            //this.bus.Publish<LogWebRequest>(log, x =>
-            //{
+            // this.bus.Publish<LogWebRequest>(log, x =>
+            // {
             //    if (request.Operation.Principal != null)
             //    {
             //        x.Headers.Set(Constants.Security.Token, EasyPrincipal.GetToken(request.Operation.Principal));
             //    }
-            //});
+            // });
 
             return response;
         }
@@ -132,7 +132,7 @@
                 }
                 else
                 {
-                    //todo: handle smarter ... details is object or string
+                    // todo: handle smarter ... details is object or string
                     try
                     {
 

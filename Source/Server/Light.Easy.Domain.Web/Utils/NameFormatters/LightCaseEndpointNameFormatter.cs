@@ -134,7 +134,7 @@
 
             var consumerName = FormatName(typeof(T));
 
-            //if (consumerName.EndsWith(consumer, StringComparison.InvariantCultureIgnoreCase))
+            // if (consumerName.EndsWith(consumer, StringComparison.InvariantCultureIgnoreCase))
             //    consumerName = consumerName.Substring(0, consumerName.Length - consumer.Length);
 
             return SanitizeName(consumerName);

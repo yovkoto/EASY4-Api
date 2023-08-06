@@ -78,10 +78,10 @@
         public async Task<T> RunWithAuthLocal<T>(OperationContext context,
             Func<OperationContext, AuthToken, T> runnable)
         {
-            //load the process for this customer
+            // load the process for this customer
             var process = await this.bookingService.GetProcessForExistingCustomerAsync(context.Id);
 
-            //get token
+            // get token
             var token = await this.tokenRepository.Get(context.Clone(process.GetLogin()));
 
             // append the client-context to context so it is accessible in further operations
@@ -90,7 +90,7 @@
                 ClientId = process.Customer.Contracts[0].Msisdn
             };
 
-            //run the function with auth
+            // run the function with auth
             return runnable.Invoke(context, token);
         }
 
@@ -107,12 +107,12 @@
             if (context.ClientContext == null)
                 throw new EasyException(ErrorCodes.Internal.AuthorizationNoContext);
 
-            //get token
+            // get token
             var token = await this.tokenRepository.Get(context.Clone(new CustomerLogin() { 
                 Username = context.ClientContext.ClientId
             }));
 
-            //run the function with auth
+            // run the function with auth
             return runnable.Invoke(context, token);
         }
 

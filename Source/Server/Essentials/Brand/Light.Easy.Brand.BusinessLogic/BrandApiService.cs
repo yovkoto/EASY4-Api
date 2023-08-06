@@ -104,7 +104,7 @@
 
             var response = this.Process<T, D>(nr, request);
 
-            //todo: wrap smarter
+            // todo: wrap smarter
             log.Url = nr.Request.Url;
             log.OperationId = request.Operation.Id;
             log.ParentId = request.Operation.ParentId;
@@ -222,7 +222,7 @@
                     }
                     else
                     { 
-                        //todo : solve smarter
+                        // todo : solve smarter
                         if (response.Data == null)
                         {
                             // ins some cases the response for a api is not the same and is being worked in ApplyAfter

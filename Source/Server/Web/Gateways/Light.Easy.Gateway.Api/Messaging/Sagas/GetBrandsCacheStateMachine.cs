@@ -51,9 +51,9 @@
                 ISendEndpoint endpointDSL = null;
 
                 endpointVF = await x.GetSendEndpoint(new Uri("queue:get-brand-cache-vf"));
-                //endpointKabel = await x.GetSendEndpoint(new Uri("queue:get-brand-cache-kabel"));
-                //endpointOtelo = await x.GetSendEndpoint(new Uri("queue:get-brand-cache-otelo"));
-                //endpointDSL = await x.GetSendEndpoint(new Uri("queue:get-brand-cache-dsl"));
+                // endpointKabel = await x.GetSendEndpoint(new Uri("queue:get-brand-cache-kabel"));
+                // endpointOtelo = await x.GetSendEndpoint(new Uri("queue:get-brand-cache-otelo"));
+                // endpointDSL = await x.GetSendEndpoint(new Uri("queue:get-brand-cache-dsl"));
 
                 if (endpointVF != null)
                 {
@@ -66,29 +66,29 @@
                     ;
                 }
 
-                //if (endpointKabel != null)
-                //{
+                // if (endpointKabel != null)
+                // {
                 //    await endpointKabel.Send<GetBrandsCacheRequest>(new
                 //    {
                 //        x.Instance.CorrelationId
                 //    });
-                //}
+                // }
 
-                //if (endpointOtelo != null)
-                //{
+                // if (endpointOtelo != null)
+                // {
                 //    await endpointOtelo.Send<GetBrandsCacheRequest>(new
                 //    {
                 //        x.Instance.CorrelationId
                 //    });
-                //}
+                // }
 
-                //if (endpointDSL != null)
-                //{
+                // if (endpointDSL != null)
+                // {
                 //    await endpointDSL.Send<GetBrandsCacheRequest>(new
                 //    {
                 //        x.Instance.CorrelationId
                 //    });
-                //}
+                // }
 
             })
             .TransitionTo(PendingResponses));
@@ -100,19 +100,19 @@
                   
                     if (x.Data.ResponseBrandsCacheFromService.Brand.Filtered)
                     {
-                        //var index = x.Instance.GetBrandsCacheResponse.Brands.FindIndex(b => b.Id == x.Data.ResponseBrandsCacheFromService.Brand.Id);
-                        //if (index > -1)
-                        //{
+                        // var index = x.Instance.GetBrandsCacheResponse.Brands.FindIndex(b => b.Id == x.Data.ResponseBrandsCacheFromService.Brand.Id);
+                        // if (index > -1)
+                        // {
                         if (x.Instance.GetBrandsCacheResponse.Brands == null)
                         {
                             x.Instance.GetBrandsCacheResponse.Brands = new List<BrandEPM>();
                         }
                         x.Instance.GetBrandsCacheResponse.Brands.Add(x.Data.ResponseBrandsCacheFromService.Brand);
-                        //}
+                        // }
                     }
                 }) 
                .If(x => (
-               //place here a rule such as if all brands.filtered =true
+               // place here a rule such as if all brands.filtered =true
                true
                ), v => v.TransitionTo(ResponsesRecieved)));
 

@@ -29,7 +29,7 @@ namespace Light.Easy.Web.Cron.Api
             // TODO: add services here
 
             services
-                //    .AddSqlServerDb<EpmDbContext, EpmDbContext>()
+                // .AddSqlServerDb<EpmDbContext, EpmDbContext>()
                 //    .AddAutoMapperProfile(typeof(IDeletableEntity).GetTypeInfo().Assembly)
                 //    .AddScoped<IOsfService, OsfService>()
                 //    .AddScoped<IProductService, ProductService>()

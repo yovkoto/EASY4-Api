@@ -131,9 +131,9 @@
                 this.result.cs.AddContainer(container);
             }
 
-            if (process.Orders.Count == 1) //v.g. 19.07.2021 monitor this section, probably not needed since we map this section in the xml individually by containertype, for multicase is not usable
+            if (process.Orders.Count == 1) // v.g. 19.07.2021 monitor this section, probably not needed since we map this section in the xml individually by containertype, for multicase is not usable
             {
-                //this.ConfigureCommunication(this.result, process);
+                // this.ConfigureCommunication(this.result, process);
             }
 
             var test = JsonConvert.SerializeObject(this.result.cs);
@@ -235,18 +235,18 @@
 
             data.MasterData.DispatchInfo.Receiver.KundennummerArt = type.ToString();
 
-            data.MasterData.DispatchInfo.Receiver.Kundenklasse = "KDR"; //KAD ist kein CommonLayout zugeordnet. v.g.
+            data.MasterData.DispatchInfo.Receiver.Kundenklasse = "KDR"; // KAD ist kein CommonLayout zugeordnet. v.g.
         }
 
         async Task<ProductInventory> LoadCustomerFromCustomerSearchAndInstallBase(CustomerDTO customer, Guid mainOperationId,string brandKey = null)
         {
             try
             {
-                //Random rnd = new Random();
+                // Random rnd = new Random();
                 ProductInventory inventory = new ProductInventory();
                 CustomerRequestModel modelCS = new CustomerRequestModel()
                 {
-                    phoneNumber = customer.Contracts[0].Msisdn, //API is ok even if the number might be witha  separated area code e.g. 0171  12345
+                    phoneNumber = customer.Contracts[0].Msisdn, // API is ok even if the number might be witha  separated area code e.g. 0171  12345
                     givenName = customer.Firstname,
                     familyName = customer.Surname,
                     city = customer.Address.City,
@@ -270,7 +270,7 @@
                 {
                     CustomerResponseModel respModel = JsonConvert.DeserializeObject<CustomerResponseModel>(resp.Data.ToString());
 
-                    //the possibilities are the customer might have a VF contract and  a kabel contract , find the vf one, also isnide the account[] we might have double info about 2 vf contracts
+                    // the possibilities are the customer might have a VF contract and  a kabel contract , find the vf one, also isnide the account[] we might have double info about 2 vf contracts
                     // the good things is customerid is always the same in this two vf contracts
                     Domain.CustomerSearchModels.Customer customerFromCustomerSearch = new Domain.CustomerSearchModels.Customer();
 
@@ -333,7 +333,7 @@
                     }
                 }
 
-                if (brandKey == null) //for dsl we need it
+                if (brandKey == null) // for dsl we need it
                 {
                     // 2021-12-14 sm, js - remove products etc because of SpeedUp 1 GB in vf vvl
                     inventory.products = inventory.products.Where(x => x.ProductCategory == EOsfProductCategory.Tariff).ToList();
@@ -378,7 +378,7 @@
                         container.tariffs = new List<string> { product.OsfKey };
                         container.cartItemSkus = new List<string>();
                         var cartItems = new List<string>();
-                        cartItems.Add(product.OsfKey); //according to the docu they want the product here too.....
+                        cartItems.Add(product.OsfKey); // according to the docu they want the product here too.....
                         cartItems.AddRange(product.Options.Select(x => x.OsfKey));
 
                         container.phoneNumber = customer.Contracts[0].Msisdn;
@@ -405,13 +405,13 @@
                             postCode = customer.Address.Zip,
                             streetName = customer.Address.Street,
                             streetNr = customer.Address.Nr,
-                            //locality = "Munchen", //???????? lets move it for now //its not working with this
-                            //addressId = customer.Address.Id // lets move it for now //its not working with this
+                            // locality = "Munchen", //???????? lets move it for now //its not working with this
+                            // addressId = customer.Address.Id // lets move it for now //its not working with this
                         };
                         container.cartItemSkus = new List<string>();
                         var cartItems = new List<string>();
                         cartItems.Add(product.OsfKey);
-                        cartItems.Add(product.Hardware[0].OsfKey); //for now only 1 hardware  for dsl
+                        cartItems.Add(product.Hardware[0].OsfKey); // for now only 1 hardware  for dsl
                         cartItems.AddRange(product.Options.Select(x => x.OsfKey));
                         container.phoneNumber = customer.Contracts[0].Msisdn;
                         container.serviceLineId = customer.ProductInventoryIdFromInstallBase;
@@ -421,7 +421,7 @@
                         containers.Add(container);
                     }
                     else if (x.ToList()[0].BrandId == BrandKeys.Cable && x.ToList()[0].ActivationType == EActivationType.actDefault)
-                    { //for now in this case where we do crosseling  kabel multibasekt case will not be possible cuz we will limit the GK UI
+                    { // for now in this case where we do crosseling  kabel multibasekt case will not be possible cuz we will limit the GK UI
                       // maybe in the future kabel multibcase should have the kip product as a third separated element
 
                     }
@@ -432,8 +432,8 @@
                 });
 
                 bodyModel.offerContainer = containers;
-                //var test  = JsonConvert.SerializeObject(bodyModel, new JsonSerializerSettings { Formatting = Newtonsoft.Json.Formatting.Indented });
-                //bodyModel = JsonConvert.DeserializeObject<BundleEligibilityRequestModel>(, new JsonSerializerSettings { Formatting = Newtonsoft.Json.Formatting.Indented });
+                // var test  = JsonConvert.SerializeObject(bodyModel, new JsonSerializerSettings { Formatting = Newtonsoft.Json.Formatting.Indented });
+                // bodyModel = JsonConvert.DeserializeObject<BundleEligibilityRequestModel>(, new JsonSerializerSettings { Formatting = Newtonsoft.Json.Formatting.Indented });
                 var respBE = await this.httpHelperService.MakeRequest<Stream>(headerModel, settings.InstalledBase, endPoint, bodyModel);
                 if (respBE.Ok)
                 {
@@ -443,13 +443,13 @@
                     var isBundleEligible = respModel.isBundleEligible;
                     if (isBundleEligible)
                     {
-                        var oCtariffsIds = respModel.offerContainer.Select(x => x.tariff);//from Bundel tarrifs ids
+                        var oCtariffsIds = respModel.offerContainer.Select(x => x.tariff);// from Bundel tarrifs ids
                         foreach (var t in oCtariffsIds)
                         {
-                            var cotract = contracts.Where(x => x.Any(y => y.OsfKey == t));//from our contracts osfKeys
+                            var cotract = contracts.Where(x => x.Any(y => y.OsfKey == t));// from our contracts osfKeys
                             if (cotract.Count() > 0)
                             {
-                                var productOffer = respModel.offerContainer.Where(x => x.tariff == t);//take tariff object
+                                var productOffer = respModel.offerContainer.Where(x => x.tariff == t);// take tariff object
                                 var productOffering = productOffer.ToList()
                                     .Select(x =>
                                         x.productOffering
@@ -457,7 +457,7 @@
 
                                 if (productOffering.Count() > 0)
                                 {
-                                    //bundle adds options or hardwares to posible tariffs. Bundle dont add tariffs.
+                                    // bundle adds options or hardwares to posible tariffs. Bundle dont add tariffs.
                                     var curentCotract = cotract.ToList().FirstOrDefault().FirstOrDefault();
                                     var options = productOffering.ToList().First()
                                         .Where(x => x.category == OSFProductInventoryCategory.Option)
@@ -475,8 +475,8 @@
                                        .Where(x => x.category == OSFProductInventoryCategory.Hardware)
                                        .Select(x => new HardwareDTO
                                        {
-                                           //ActivationType = ???
-                                           //BrandId = y.packageTypeId,???
+                                           // ActivationType = ???
+                                           // BrandId = y.packageTypeId,???
                                            OsfKey = x.id,
                                        }).ToList();
 
@@ -599,7 +599,7 @@
             if (container.GetContainerType() == EOsfContainerType.Mobile && order.ActivationType == EActivationType.updateContract)
             {
                 (new OptionMapper()).Apply(order, this.containerCache, product);
-                //await this.ApplyOptionMapping(product);
+                // await this.ApplyOptionMapping(product);
             }
 
             if (product.Options != null)
@@ -640,7 +640,7 @@
                 csHardware.PriceInfo.SlidingPrice = null;
             }
 
-            XmlSerializer xmlserializer = new XmlSerializer(container.GetType()); //keep for testing
+            XmlSerializer xmlserializer = new XmlSerializer(container.GetType()); // keep for testing
 
             StringBuilder sb = new StringBuilder();
             using XmlWriter writer = XmlWriter.Create(sb);
@@ -660,7 +660,7 @@
             var csHardware = this.InitializeHardware(container);
 
             if (container.GetContainerType() == EOsfContainerType.Cable && product.Hardware.Count == 0)
-            {//v.g. 20230502 the case was tv-connect-kv9 this product has no HW in general and can be booked without it
+            {// v.g. 20230502 the case was tv-connect-kv9 this product has no HW in general and can be booked without it
                return csHardware = null;
             }
 
@@ -831,7 +831,7 @@
                 else if (m.ContractSummaryType == EOsfContractSummaryType.Fee
                     || m.ContractSummaryType == EOsfContractSummaryType.ConditionalFee)
                     // 2023-01-31 sm disabled
-                    //|| m.ContractSummaryType == EOsfContractSummaryType.FeeForcedOneNumber)
+                    // || m.ContractSummaryType == EOsfContractSummaryType.FeeForcedOneNumber)
                 {
                     // 2021-12-04 sm only for BNT
                     // 2021-12-09 sm added for partnerCard
@@ -851,23 +851,23 @@
                 }
                 else if (m.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelected
                     || m.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelectedLeaveAsOption
-                    //|| m.ContractSummaryType == EOsfContractSummaryType.SmartTechIsBookedSkipDiscount
+                    // || m.ContractSummaryType == EOsfContractSummaryType.SmartTechIsBookedSkipDiscount
                     || m.ContractSummaryType == EOsfContractSummaryType.GoodyAsDiscount)
                 {
                     // 2023-01-31 sm disabled both below
                     // 2022-05-12 sm fix no rabat on vvl
-                    //if (m.ContractSummaryType == EOsfContractSummaryType.SmartTechIsBookedSkipDiscount && order.ActivationType != EActivationType.multiSimBooking)
-                    //{
+                    // if (m.ContractSummaryType == EOsfContractSummaryType.SmartTechIsBookedSkipDiscount && order.ActivationType != EActivationType.multiSimBooking)
+                    // {
                     //    return;
-                    //}
+                    // }
 
-                    //if (order.ActivationType == EActivationType.multiSimBooking)
-                    //{
+                    // if (order.ActivationType == EActivationType.multiSimBooking)
+                    // {
                     //    if (m.ContractSummaryType == EOsfContractSummaryType.SmartTechIsBookedSkipDiscount && order.DynamicObject != null && order.DynamicObject == false)
                     //    {
                     //        return;
                     //    }
-                    //}
+                    // }
 
                     bool inOptions = product.Options != null && product.Options.Select(x => x.OsfKey).ToList().Contains(m.SourceId);
 
@@ -922,10 +922,10 @@
 
             // 2023-01-31 sm disabled
             // 2022-05-11 sm for the top level add addtional maps which do not belong to any element
-            //if (main)
-            //{
+            // if (main)
+            // {
             //    target.AddRange(this.containerCache.Maps.Where(x => x.ContractSummaryType == EOsfContractSummaryType.FeeForcedOneNumber).ToList());
-            //}
+            // }
 
             return target;
         }
@@ -937,7 +937,7 @@
         /// <returns></returns>
         List<OsfPropertyMap> FilterMapsError(ProductDTO parent, string brand)
         {
-            //return this.containerCache.Maps;
+            // return this.containerCache.Maps;
             
             var dynamickeys = new Tuple<string, string>("dynamic", "d");
 
@@ -951,7 +951,7 @@
             frecur = (x) =>
             {
                 var mnp = new List<OsfPropertyMap>();
-                //x.ForEach(y => Console.WriteLine($"{y.TargetId}/{y.SourceId}"));
+                // x.ForEach(y => Console.WriteLine($"{y.TargetId}/{y.SourceId}"));
                 while (x.Count != 0)
                 {
                     x = fseekTarget(x);
@@ -968,7 +968,7 @@
             var listP = new List<ProductDTO>();
             listP.Add(parent);
 
-            if (brand == BrandKeys.Vodafone)//for hardware and product together in osfPropertyMaps
+            if (brand == BrandKeys.Vodafone)// for hardware and product together in osfPropertyMaps
             {
                 var keyPH = parent.OsfKey + parent.Hardware.First().OsfKey;
                 listP.First().OsfKey = keyPH;
@@ -977,7 +977,7 @@
                          from result_p in g_p.DefaultIfEmpty()
                          join o in parent.Options on m.TargetId equals o.OsfKey into g_o
                          from result_o in g_o.DefaultIfEmpty()
-                         join oo in parent.Options on m.SourceId equals oo.OsfKey into g_oo //for dynamic joins on product
+                         join oo in parent.Options on m.SourceId equals oo.OsfKey into g_oo // for dynamic joins on product
                          from result_oo in g_oo.DefaultIfEmpty()
                          where
                           (m.TargetId != null || m.SourceId != null)
@@ -1017,7 +1017,7 @@
                          from result_h in g_h.DefaultIfEmpty()
                          join o in parent.Options on m.TargetId equals o.OsfKey into g_o
                          from result_o in g_o.DefaultIfEmpty()
-                         join oo in parent.Options on m.SourceId equals oo.OsfKey into g_oo //for dynamic joins on product
+                         join oo in parent.Options on m.SourceId equals oo.OsfKey into g_oo // for dynamic joins on product
                          from result_oo in g_oo.DefaultIfEmpty()
                          where
                          (m.TargetId != null || m.SourceId != null)
@@ -1033,7 +1033,7 @@
                          })
                         .ToList();
 
-                //dynamic option over product
+                // dynamic option over product
                 var dynamicProduct = j.Where(x => x.OpPrSource != null && x.maps.TargetId.Contains(dynamickeys.Item2))
                     .Select(c =>
                     {
@@ -1115,7 +1115,7 @@
             {
                 try
                 {
-                    //System.Diagnostics.Trace.WriteLine("Current:" + property.Name);
+                    // System.Diagnostics.Trace.WriteLine("Current:" + property.Name);
 
                     var current = property.GetValue(entry);
 
@@ -1217,12 +1217,12 @@
             if (source == null)
                 throw new EasyException(ErrorCodes.Container.Osf.OsfSourceNotFoundInPCAT, "Missing:" + map.SourceId);
 
-            //var f = order.GetFees();
+            // var f = order.GetFees();
 
-            //if (f != null && f.Count() > 0)
-            //{
+            // if (f != null && f.Count() > 0)
+            // {
             //    order.RemoveFees();
-            //}
+            // }
 
             // 2023-01-31 sm conditional maps support empty target since in the condition can contain a lot of tariffs, so the current tariff becomes target
             if (target == null)
@@ -1449,7 +1449,7 @@
         {
             var target = order.Find(productKey, map.TargetId);
 
-            //tyarget not found - probably not booked at all
+            // tyarget not found - probably not booked at all
             if (target == null)
             {
                 return;
@@ -1491,7 +1491,7 @@
                             UpMax = Math.Round(source.BandwidthUpMax, 2),
                             DownMax = Math.Round(source.BandwidthDownMax, 2),
                             Unit = (BandwidthUnitType) Enum.Parse(typeof(BandwidthUnitType), source.BandwidthUnit),
-                            ThrottleUpMax = Math.Round(source.ThrottleUpMax, 2), //source.BandwidthUpMax,
+                            ThrottleUpMax = Math.Round(source.ThrottleUpMax, 2), // source.BandwidthUpMax,
                             ThrottleDownMax = Math.Round(source.ThrottleDownMax, 2),
                             ThrottleUnit = (BandwidthUnitType)Enum.Parse(typeof(BandwidthUnitType), source.ThrottleUnit)
                         });
@@ -1848,7 +1848,7 @@
                     StartingMonth = 1.ToString(),
                     // 2022-11-29 sm,tg dsl wowi goody as discount
                     // 2022-05-12 sm -> communicate with SP & TG
-                    MonthlyPriceIncTax = source.PackageSubtypeId == OSFProductInventoryCategory.Goody ? Math.Abs(this.value) : - Math.Abs(this.value) //this.value //new: -Math.Abs(this.value)
+                    MonthlyPriceIncTax = source.PackageSubtypeId == OSFProductInventoryCategory.Goody ? Math.Abs(this.value) : - Math.Abs(this.value) // this.value //new: -Math.Abs(this.value)
                 };
 
                 priceInfo.AddSliding(sp);
@@ -1864,7 +1864,7 @@
             if (map.ContractSummaryType == EOsfContractSummaryType.DiscountAsDiscount 
                 || map.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelected)
                 // 2023-01-31 sm disabled
-                //|| map.ContractSummaryType == EOsfContractSummaryType.SmartTechIsBookedSkipDiscount)
+                // || map.ContractSummaryType == EOsfContractSummaryType.SmartTechIsBookedSkipDiscount)
             {
                 order.AddDiscount(new OsfDiscount
                 {
@@ -1876,7 +1876,7 @@
                 || map.ContractSummaryType == EOsfContractSummaryType.DiscountAsOption
                 || map.ContractSummaryType == EOsfContractSummaryType.GoodyAsDiscount)
             {
-                //readd discoutn as option
+                // readd discoutn as option
                 var p = order.GetProducts().First() as IOsfProduct;
 
                 priceInfo.Type = EPriceType.Monthly;
@@ -1937,7 +1937,7 @@
 
             if (pcat == null) // for now  if not in pcat do not include 
             {
-                //throw new EasyException(ErrorCodes.Container.Osf.OsfLoadPCatProduct);
+                // throw new EasyException(ErrorCodes.Container.Osf.OsfLoadPCatProduct);
             }
             else
             {
@@ -2061,7 +2061,7 @@
                     {
                         i.TechType = osfKey;
 
-                        //i.Feature = pcat.DisplayNameInventory != null ? pcat.DisplayNameInventory.Split(',').ToList().Select(x => x.Trim()).ToArray() : null;
+                        // i.Feature = pcat.DisplayNameInventory != null ? pcat.DisplayNameInventory.Split(',').ToList().Select(x => x.Trim()).ToArray() : null;
                         i.Feature = new string[] { pcat.GetFeatures(container.GetContainerType()) }; // != null ? pcat.SummaryText.Split(',').ToList().Select(x => x.Trim()).ToArray() : null;
                     }
                 }
@@ -2192,7 +2192,7 @@
                     int j = getIndex(i);
 
                     target.Prices.Values[i] = prices[j];
-                    //arr.Values[i] = prices[j];
+                    // arr.Values[i] = prices[j];
                 }
             }
             catch

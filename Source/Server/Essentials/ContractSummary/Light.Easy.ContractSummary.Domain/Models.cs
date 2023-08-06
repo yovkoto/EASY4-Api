@@ -35,8 +35,8 @@ namespace Light.Easy.ContractSummary.Domain
         }
 
         public bool HasSmartTechOneNumberExCustomer()
-        {//v.g. this case does not have its own activationtype this is why it is made this way, also the tariff can be booked from
-            //ex customer and from normal act we need customerID only in 1 case
+        {// v.g. this case does not have its own activationtype this is why it is made this way, also the tariff can be booked from
+            // ex customer and from normal act we need customerID only in 1 case
             bool res = false;
             bool isFromExistingCustomer = this.Orders == null ? false : (this.Orders.Where(x => x.Id == Guid.Empty).FirstOrDefault() != null);
             if (this.Orders != null && isFromExistingCustomer)

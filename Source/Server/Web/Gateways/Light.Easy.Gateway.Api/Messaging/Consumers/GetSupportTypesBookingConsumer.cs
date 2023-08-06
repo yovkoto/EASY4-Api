@@ -38,7 +38,7 @@
         }
         public async Task Consume(ConsumeContext<GetTypesRequest> context)
         {
-            //  try
+            // try
             //  {
             var resAct = this.bookingService.GetActivationTypes();
             var resBusiness = this.bookingService.GetBysinessCaseTypes();

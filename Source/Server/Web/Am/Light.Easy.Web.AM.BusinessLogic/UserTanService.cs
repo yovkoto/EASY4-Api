@@ -103,12 +103,12 @@
             if (t == null || !t.Used.HasValue || t.Used == false)
             {
                 // we set penalties only for login tans
-                //if (model.TypeId == (int)EUserStatus.active)
-                //{
+                // if (model.TypeId == (int)EUserStatus.active)
+                // {
                     await this.userService.SetPenalties(u);
                     throw EasyException.WithSupport(ErrorCodes.Container.Am.TanWrong, u.GetPenalty());
-                //}
-                //else
+                // }
+                // else
                 //    throw new EasyException(ErrorCodes.Container.Am.TanWrong);
             }
 

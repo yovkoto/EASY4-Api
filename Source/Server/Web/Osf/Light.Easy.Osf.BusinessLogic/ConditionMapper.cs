@@ -148,7 +148,7 @@
                 {
                     var p = order.Selection.HasItem(s);
 
-                    //product is in order so condition=true
+                    // product is in order so condition=true
                     if (p != null)
                     {
                         return true;
@@ -161,7 +161,7 @@
                 {
                     var p = this.basket.SearchInventory(s, true);
 
-                    //product is in inventory of installedbase so condition=true
+                    // product is in inventory of installedbase so condition=true
                     if (p != null)
                     {
                         return true;

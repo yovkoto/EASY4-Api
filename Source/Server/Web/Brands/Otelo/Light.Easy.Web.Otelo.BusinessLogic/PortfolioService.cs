@@ -43,12 +43,12 @@
             return api.Data;
         }
 
-        //public List<ProductDTO> GetBookableProductsTest(OperationContext context)
-        //{
+        // public List<ProductDTO> GetBookableProductsTest(OperationContext context)
+        // {
         //    var api = this.brandApiService.Run<BookableProductsResponse, BookableProducts>(new BookableProductsRequest(context));
             
-        //    return ь;
-        //}
+        // return ь;
+        // }
 
         public List GetPromotions(OperationContext context)
         {

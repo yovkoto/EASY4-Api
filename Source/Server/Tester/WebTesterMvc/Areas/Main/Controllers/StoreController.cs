@@ -19,11 +19,11 @@
             return View();
         }
 
-        //[HttpPost]
-        //public IActionResult PublishPortfolio() {
+        // [HttpPost]
+        // public IActionResult PublishPortfolio() {
         //    this._hubContext.Clients.All.SendAsync("ReceivePortfolio",
         //        JsonConvert.SerializeObject());
         //    return Ok();
-        //}
+        // }
     }
 }

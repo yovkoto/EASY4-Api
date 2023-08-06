@@ -18,8 +18,8 @@
 
         public string Get() { return this.Data == null ? this.Data.Raw : null; }
 
-        //public string Raw
-        //{
+        // public string Raw
+        // {
         //    get
         //    {
         //        return this.Data != null ? this.Data.Raw : null;
@@ -34,7 +34,7 @@
         //        else
         //            this.Data.Raw = value;
         //    }
-        //}
+        // }
     }
 
     public class LegacyResult : BaseModelContext<string>, IContainsError, ILegacyData

@@ -116,7 +116,7 @@
            .AddJwtBearer("SSO", options =>
             {
                 string authority = this.configuration.GetValue<string>("Easy:Auth:OpenIdConnect:DiscoveryDocument");
-                //string clientId = this.configuration.GetValue<string>("Easy:Auth:OpenIdConnect:ClientId");
+                // string clientId = this.configuration.GetValue<string>("Easy:Auth:OpenIdConnect:ClientId");
                 string[] audiences = this.configuration.GetSection("Easy:Auth:OpenIdConnect:Audiences").Get<string[]>();
 
                 options.Authority = authority;
@@ -228,13 +228,13 @@
             .AddControllersAsServices()
             .AddNewtonsoftJson(options =>
             {
-                //options.SerializerSettings = JsonHelper.Default;
+                // options.SerializerSettings = JsonHelper.Default;
                 options.SerializerSettings.ReferenceLoopHandling = ReferenceLoopHandling.Ignore;
                 options.SerializerSettings.NullValueHandling = NullValueHandling.Ignore;
                 // 2022-02-15 sm reduce size of json
                 options.SerializerSettings.DefaultValueHandling = DefaultValueHandling.Ignore;
                 options.SerializerSettings.Formatting = Formatting.Indented;
-                options.SerializerSettings.ContractResolver = new OurContractResolver(); //CamelCasePropertyNamesContractResolver();
+                options.SerializerSettings.ContractResolver = new OurContractResolver(); // CamelCasePropertyNamesContractResolver();
                 options.SerializerSettings.Converters.Add(new StringEnumConverter());
                 options.SerializerSettings.Converters.Add(new JsonConverters.JsonClaimConverter());
                 options.SerializerSettings.Converters.Add(new JsonConverters.JsonClaimsPrincipalConverter());
@@ -359,17 +359,17 @@
                     // rmq.UseConsumeFilter(typeof(ConsumerAuthHeaderFilter<>), context); // we dont need
                     rmq.UseHealthCheck(context);
 
-                    //if (consumers != null)
-                    //{
+                    // if (consumers != null)
+                    // {
                     //    consumers.ForEach(consumer => rmq.ReceiveEndpoint(consumer.FullName, endpoint =>
                     //    {
                     //        // endpoint.UseRawJsonSerializer(); // not working please remove this line
 
-                    //        endpoint.RethrowFaultedMessages();
+                    // endpoint.RethrowFaultedMessages();
 
-                    //        endpoint.ConfigureConsumer(context, consumer);
+                    // endpoint.ConfigureConsumer(context, consumer);
                     //    }));
-                    //}
+                    // }
 
                     rmq.UseDelayedMessageScheduler();
                     rmq.Lazy = true;
@@ -415,17 +415,17 @@
                     // cfg.UseConsumeFilter(typeof(ConsumerAuthHeaderFilter<>), context);
                     asb.UseHealthCheck(context);
 
-                    //if (consumers != null)
-                    //{
+                    // if (consumers != null)
+                    // {
                     //    consumers.ForEach(consumer => asb.ReceiveEndpoint(consumer.FullName, endpoint =>
                     //    {
                     //        // endpoint.UseRawJsonSerializer(); // not working please remove this line
 
-                    //        endpoint.RethrowFaultedMessages();
+                    // endpoint.RethrowFaultedMessages();
 
-                    //        endpoint.ConfigureConsumer(context, consumer);
+                    // endpoint.ConfigureConsumer(context, consumer);
                     //    }));
-                    //}
+                    // }
 
                     asb.UseServiceBusMessageScheduler();
 
@@ -538,13 +538,13 @@
     {
         protected override string ResolvePropertyName(string propertyName)
         {
-            //if (propertyName.Equals("ID"))
+            // if (propertyName.Equals("ID"))
             //    return "id";
 
             // return the camelCase
             propertyName = base.ResolvePropertyName(propertyName);
 
-            //if (propertyName.EndsWith("ID"))
+            // if (propertyName.EndsWith("ID"))
             //    propertyName = propertyName.Substring(0, propertyName.Length - 1) + "d";
 
             return propertyName;

@@ -177,13 +177,13 @@
                                 });
 
                                 //// save to blob based on if is pdf or if it has error or just its output file etc
-                                //await this.bus.Publish<IBlobFileUploadRequest>(new
-                                //{
+                                // await this.bus.Publish<IBlobFileUploadRequest>(new
+                                // {
                                 //    ContainerName = hasError ? Core.Storage.Azure.Domain.Constants.BlobContainerNames.EposError : Core.Storage.Azure.Domain.Constants.BlobContainerNames.EposOutput,
                                 //    BlobName = fileName,
                                 //    ContentType = "application/xml",
                                 //    Data = bytes
-                                //});
+                                // });
                             }
 
                             string respId = resp.GetResponseIdFromDocument();

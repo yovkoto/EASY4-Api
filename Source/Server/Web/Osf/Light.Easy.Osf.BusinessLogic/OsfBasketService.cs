@@ -140,7 +140,7 @@ namespace Light.Easy.Osf.BusinessLogic
                     continue;
 
                 // 2022-03-10 sm, sp = remove epos services https://lightds.atlassian.net/jira/software/projects/EO/boards/31?selectedIssue=EO-1154
-                //if (o.Id != Guid.Empty && this.NeedsParent(o))
+                // if (o.Id != Guid.Empty && this.NeedsParent(o))
                 //    this.AppendFromParent(o, model);
 
                 // translate with epm
@@ -171,15 +171,15 @@ namespace Light.Easy.Osf.BusinessLogic
 
                 this.MapServices(product, this.customerData);
 
-                //if (o.ActivationType == EActivationType.multiSimBooking)
-                //{
+                // if (o.ActivationType == EActivationType.multiSimBooking)
+                // {
                 //    this.SmartTechOneNumberCheck(product, this.customerData,o);
-                //}
+                // }
 
                 if (product == null)
                     throw new EasyException(ErrorCodes.Container.Osf.OsfBasketProductNull);
 
-                //v.g. 20230721 if on depl day the HW logic for sogo and GK fails we can make isVVLThere = null and in the filter method nothing new will be done
+                // v.g. 20230721 if on depl day the HW logic for sogo and GK fails we can make isVVLThere = null and in the filter method nothing new will be done
                 var isVVLThere = model.Orders.Where(x => x.ActivationType == EActivationType.updateContract && x.BrandId == BrandKeys.Vodafone).FirstOrDefault();
 
                 await this.Filter(product, o, model.Orders.Count == 2 ? isVVLThere : null);
@@ -310,7 +310,7 @@ namespace Light.Easy.Osf.BusinessLogic
             foreach (var o in product.Options)
             {
                 var pcat = await this.pcatService.GetProductAsync(o.OsfKey);
-                //https://lightds.atlassian.net/browse/EO-2699  v.g. 20230518
+                // https://lightds.atlassian.net/browse/EO-2699  v.g. 20230518
                 var epm = this.containerCache.Options.Select(x => x.OsfKey).Contains(o.OsfKey);
                 bool subServiceVVLCheckNeeded = false;
                 bool foundInSubServiceEPM = false;
@@ -344,12 +344,12 @@ namespace Light.Easy.Osf.BusinessLogic
                 }
                 else if (pcat != null && (o.OsfKey == "KVFAIO2MRK" || o.OsfKey == "KSOHOV15_1"))
                 {
-                    //v.g. 20230719 explanation why they are hardcoded in case SM is angry
+                    // v.g. 20230719 explanation why they are hardcoded in case SM is angry
                     // in general the upper limit to the book services from INSTB is based on the 2699
                     // only for these 2 services we want to skip this rule 
-                    //at the same time there is no record in azure options table with this osfkey KVFAIO2MRK
+                    // at the same time there is no record in azure options table with this osfkey KVFAIO2MRK
                     // more information regrading this topic  from freddy
-                    //https://lightds.atlassian.net/browse/EO-2897
+                    // https://lightds.atlassian.net/browse/EO-2897
                     options.Add(o);
 
 

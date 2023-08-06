@@ -7,7 +7,7 @@
     using Light.Easy.Osf.Domain.InstalledBaseModels;
     using Microsoft.AspNetCore.Mvc;
 
-    [Route("")] //start routing from actions name not from controller name
+    [Route("")] // start routing from actions name not from controller name
     public class InstalledBaseController : ApiController
     {
         private const string Search = nameof(Search);

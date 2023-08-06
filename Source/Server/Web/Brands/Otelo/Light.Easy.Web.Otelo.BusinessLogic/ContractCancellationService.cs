@@ -69,61 +69,61 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             return api.Data;
         }
 
-        //public async Task<bool> SetTerminationCancellation(OperationContext operation, AuthToken token)
-        //{
+        // public async Task<bool> SetTerminationCancellation(OperationContext operation, AuthToken token)
+        // {
         //    var customerContract = await this.GetCustomerContractsAsync(operation);
 
-        //    foreach (var contract in customerContract.Contracts)
+        // foreach (var contract in customerContract.Contracts)
         //    {
         //        var cancellationValue = base.brandApiService
         //            .Run<CustomerContractTerminationCancellationResponse, CustomerContractTerminationCancellation>(
         //                base.PrepareRequest(new CustomerContractTerminationCancellationRequest(operation, contract.Msisdn), token));
 
-        //        if (cancellationValue.Data is null || cancellationValue.Data.TerminationReasons is null || cancellationValue.Data.TerminationReasons.Length == 0)
+        // if (cancellationValue.Data is null || cancellationValue.Data.TerminationReasons is null || cancellationValue.Data.TerminationReasons.Length == 0)
         //        {
         //            return false;
         //        }
 
-        //        var contractCancellation = new ContractCancellation
+        // var contractCancellation = new ContractCancellation
         //        {
         //            RemoteContractId = contract.ContractId,
         //            Model = JsonConvert.SerializeObject(cancellationValue.Data),
         //            ContractId = contract.Id
         //        };
 
-        //        this.contractCancellationService.AddCancellation(contractCancellation);
+        // this.contractCancellationService.AddCancellation(contractCancellation);
         //    }
 
-        //    return true;
-        //}
+        // return true;
+        // }
 
-        //public async Task<bool> SetDismissalCancellation(OperationContext operation, AuthToken token)
-        //{
+        // public async Task<bool> SetDismissalCancellation(OperationContext operation, AuthToken token)
+        // {
         //    var customerContract = await this.GetCustomerContractsAsync(operation);
 
-        //    foreach (var contract in customerContract.Contracts)
+        // foreach (var contract in customerContract.Contracts)
         //    {
         //        var cancellationValue = this.brandApiService
         //            .Run<CustomerContractDismissalCancellationResponse, CustomerContractDismissalCancellation>(
         //                base.PrepareRequest(new CustomerContractDismissalCancellationRequest(operation, contract.Msisdn), token));
 
-        //        if (cancellationValue.Data is null || cancellationValue?.Data?.PossibleDismissal?.PossibleDismissalReasons?.Length == 0)
+        // if (cancellationValue.Data is null || cancellationValue?.Data?.PossibleDismissal?.PossibleDismissalReasons?.Length == 0)
         //        {
         //            return false;
         //        }
 
-        //        var contractCancellation = new ContractCancellation
+        // var contractCancellation = new ContractCancellation
         //        {
         //            RemoteContractId = contract.ContractId,
         //            Model = JsonConvert.SerializeObject(cancellationValue.Data),
         //            ContractId = contract.Id
         //        };
 
-        //        this.contractCancellationService.AddCancellation(contractCancellation);
+        // this.contractCancellationService.AddCancellation(contractCancellation);
         //    }
 
-        //    return true;
-        //}
+        // return true;
+        // }
 
     }
 }

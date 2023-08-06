@@ -70,7 +70,7 @@
         }
 
         [HttpGet("availability/{addressId}")]
-        public async Task<IActionResult> Availability(string addressId) //[FromBody] string value)
+        public async Task<IActionResult> Availability(string addressId) // [FromBody] string value)
         {
             return await EasyWrapper<LegacyResult>.RunAutoAsync<LegacyResult, OperationContext>(async () =>
             {
@@ -87,7 +87,7 @@
         }
 
         [HttpPut("availability/{addressId}")]
-        public async Task<IActionResult> AvailabilityPut(string addressId) //[FromBody] string value)
+        public async Task<IActionResult> AvailabilityPut(string addressId) // [FromBody] string value)
         {
             return await EasyWrapper<LegacyResult>.RunAutoAsync<LegacyResult, OperationContext>(async () =>
             {

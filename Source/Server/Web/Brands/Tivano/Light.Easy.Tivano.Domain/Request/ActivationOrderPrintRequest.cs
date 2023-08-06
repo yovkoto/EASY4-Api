@@ -28,14 +28,14 @@
             this.Headers.Add(HttpHeaders.ContentType, HttpContentType.ApplicationXML);
 
             // this.Url = "/validate-order/" + context.Principal.VoId;
-            this.Url = "validate-order/97564551"; //for now hardcoded it does not work with 99999999 or most voids
+            this.Url = "validate-order/97564551"; // for now hardcoded it does not work with 99999999 or most voids
             this.Operation = context;
 
             this.SuccessCodes = new List<int>()
             {
                 (int) HttpStatusCode.OK,
                 (int) HttpStatusCode.NotAcceptable
-                //check in docu for more codes
+                // check in docu for more codes
             };
         }
     }

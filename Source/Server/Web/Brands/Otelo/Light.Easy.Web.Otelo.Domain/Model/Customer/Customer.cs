@@ -61,13 +61,13 @@
 
     public class CustomerUpdatePhone
     {
-        //[JsonProperty("phone_number")]
+        // [JsonProperty("phone_number")]
         public string PhoneNumber { get; set; }
     }
 
     public class CustomerUpdatePayment : Payment
     {
-        //public string msisdn { get; set; }
+        // public string msisdn { get; set; }
     }
 
     public class CustomerUpdateAddress

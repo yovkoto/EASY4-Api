@@ -40,9 +40,9 @@ namespace ConsoleTester
             }
         }
 
-        //public List<OsfPropertyMap> FilterMaps(ProductDTO product, List<OsfPropertyMap> maps)
-        //{ 
+        // public List<OsfPropertyMap> FilterMaps(ProductDTO product, List<OsfPropertyMap> maps)
+        // { 
             
-        //}
+        // }
     }
 }

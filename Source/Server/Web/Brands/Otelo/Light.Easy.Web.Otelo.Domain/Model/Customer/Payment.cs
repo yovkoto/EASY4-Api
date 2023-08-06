@@ -21,7 +21,7 @@
         {
             PaymentDTO p = new PaymentDTO();
 
-            //todo: tbd
+            // todo: tbd
             p.BillType = Easy.Domain.Common.Enums.EBillMediumType.PAPER;
 
             if (this.BankAccount != null)

@@ -74,14 +74,14 @@
         };
 
         public static OrderConfigDTO BelatedMnp => new OrderConfigDTO() { 
-            //Customer = new PersonAddressTel() { 
+            // Customer = new PersonAddressTel() { 
             //    Firstname = "CNE",
             //    Surname = "Vodafone",
             //    Birthday = new DateTime(1980,12,21)
-            //},
-            //Provider = "D1",
-            //Network = "CELL_Cellway",
-            //PortingConsent = true
+            // },
+            // Provider = "D1",
+            // Network = "CELL_Cellway",
+            // PortingConsent = true
         };
 
         public static CustomerDTO CustomerExisting => new CustomerDTO()
@@ -236,7 +236,7 @@
                {
                    var root = new TreeK<Selection>(new Selection() { Id = "root" });
                    root.AddChild(new Selection() { Id = "3031131" });
-                   //root.AddChild(new Selection() { id = "3030631" });
+                   // root.AddChild(new Selection() { id = "3030631" });
                    return root;
                }))()
         };
@@ -268,7 +268,7 @@
             Id = Guid.NewGuid(),
             Config = new List<OrderConfigDTO> { new OrderConfigDTO()
             {
-                Msisdn = "491620041035", //"491620041382",
+                Msisdn = "491620041035", // "491620041382",
                 ActivationCode = "1111",
             } },
             ActivationType = Light.Easy.Domain.Common.Enums.EActivationType.actDefault,
@@ -296,8 +296,8 @@
             {
                 Provider = "ALPH_Alphatel",
                 Network = "O2",
-                //DifferentCustomer = false,
-                //Customer = CustomerBntInt,
+                // DifferentCustomer = false,
+                // Customer = CustomerBntInt,
                 Msisdn = "491775000488",
             } },
             Customer = CustomerBntInt,
@@ -403,8 +403,8 @@
             Orders = new List<OrderDTO>()
                     {
                         DemoOrder.OteloOrderBnt, 
-                        //DemoOrder.OteloOrderBntMnp,
-                        //DemoOrder.OteloOrderPrepaidBnt,
+                        // DemoOrder.OteloOrderBntMnp,
+                        // DemoOrder.OteloOrderPrepaidBnt,
                     },
             Creator = "9999999-004",
             Created = DateTime.Now,

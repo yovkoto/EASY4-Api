@@ -1,31 +1,31 @@
 ﻿namespace Light.Easy.Web.Store.Consumers.Schedule
 {
-    //public class ScheduleRequestState : // TODO check do you need to rename
+    // public class ScheduleRequestState : // TODO check do you need to rename
     //    MassTransitStateMachine<ScheduleRequest>  
-    //{
+    // {
     //    public State Scheduling { get; }
 
-    //    public Event<IStartScheduleRequest> StartScheduling { get; }
+    // public Event<IStartScheduleRequest> StartScheduling { get; }
 
-    //    public Event<IEndScheduleRequest> EndScheduling { get; }
+    // public Event<IEndScheduleRequest> EndScheduling { get; }
 
-    //    public Event<IRequestExpired> RequestExpired { get; }
+    // public Event<IRequestExpired> RequestExpired { get; }
 
-    //    public Schedule<ScheduleRequest, IRequestExpired> BrandRequestExpired { get; }
+    // public Schedule<ScheduleRequest, IRequestExpired> BrandRequestExpired { get; }
 
-    //    public ScheduleRequestState()
+    // public ScheduleRequestState()
     //    {
     //        InstanceState(x => x.CurrentState, this.Scheduling);
 
-    //        Event(() => this.StartScheduling, x => x.CorrelateById(m => m.Message.ScheduleId));
+    // Event(() => this.StartScheduling, x => x.CorrelateById(m => m.Message.ScheduleId));
 
-    //        Event(() => this.EndScheduling, x => x.CorrelateById(m => m.Message.ScheduleId));
+    // Event(() => this.EndScheduling, x => x.CorrelateById(m => m.Message.ScheduleId));
 
-    //        Event(() => this.RequestExpired, x => x.CorrelateById(m => m.Message.ScheduleId));
+    // Event(() => this.RequestExpired, x => x.CorrelateById(m => m.Message.ScheduleId));
 
-    //        Schedule(() => this.BrandRequestExpired, x => x.ExpirationTokenId, x => x.Delay = TimeSpan.FromSeconds(5));
+    // Schedule(() => this.BrandRequestExpired, x => x.ExpirationTokenId, x => x.Delay = TimeSpan.FromSeconds(5));
 
-    //        Initially(
+    // Initially(
     //            When(this.StartScheduling)
     //                .Then(x =>
     //                {
@@ -43,7 +43,7 @@
     //                .TransitionTo(this.Scheduling)
     //            );
 
-    //        During(this.Scheduling,
+    // During(this.Scheduling,
     //            When(this.RequestExpired)
     //                .PublishAsync(x => x.Init<IExipireRequestInListener>(new
     //                {
@@ -53,10 +53,10 @@
     //                }))
     //                .Finalize(),
 
-    //            When(this.EndScheduling)
+    // When(this.EndScheduling)
     //                .Finalize());
 
-    //        SetCompletedWhenFinalized();
+    // SetCompletedWhenFinalized();
     //    }
-    //}
+    // }
 }

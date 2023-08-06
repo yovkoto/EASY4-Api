@@ -58,7 +58,7 @@
 
                 if (!response.Ok || (response.Result != null && response.Result.Raw != null && response.Result.Raw.IndexOf("\"error\"") > 0))
                 {
-                    //rm.Error = true;
+                    // rm.Error = true;
 
                     if (response.Error != null)
                     {
@@ -82,8 +82,8 @@
                     this.bus.Publish<ISendMessageLog>(message);
                     logger.LogInformation(message.MessageType.ToString() + " send.");
 
-                    //rm.Error = false;
-                    //rm.Text = response.Result.Raw;
+                    // rm.Error = false;
+                    // rm.Text = response.Result.Raw;
                     rm.Status = (int)HttpStatusCode.OK;
                     rm.Recipient = (response.Result.Request.Data as BridgeBase)?.Target;
                     lstresp.Add(rm);

@@ -136,7 +136,7 @@ namespace Bibeto.Sql.Bulk
 
     public class DbTable<T>
     {
-        //public List<T> Modieifed { get; private set; }
+        // public List<T> Modieifed { get; private set; }
         List<string> updates = new List<string>();
 
         List<string> inserts = new List<string>();

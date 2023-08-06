@@ -136,7 +136,7 @@ namespace Light.Easy.Osf.Domain.Customer
 
         public ProductInventory GetCurrentProductDSL()
         {  
-             //v.g. usually FN_******
+             // v.g. usually FN_******
              // 2022-11-30 sm with indexof and fallback
             return this.ProductInventory
                 .Where(x => x.partyId == (this.CustomerId.IndexOf("_") > 0 ? this.CustomerId.Split('_')[1] : this.CustomerId))
