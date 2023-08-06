@@ -11,7 +11,6 @@
 
     public class BridgeResponseModel : BaseModelContext<string>, IContainsError
     {
-
     }
 
     public class BridgeSmsResponseModel

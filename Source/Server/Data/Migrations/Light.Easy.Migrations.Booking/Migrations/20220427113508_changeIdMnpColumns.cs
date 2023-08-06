@@ -7,7 +7,6 @@
     {
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-
             migrationBuilder.DropPrimaryKey(
               name: "PK_Mnp",
               table: "Mnp",
@@ -67,7 +66,6 @@
 
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-
             migrationBuilder.DropPrimaryKey(
                name: "PK_Mnp",
                schema: "booking",

@@ -94,7 +94,6 @@
         [HttpPost("[action]")]
         public async Task<ActionResult<ConfirmSummaryResponseModel>> Confirm(OperationContextTyped<ConfirmSummaryRequestModel> req)
         {
-
             var csEntity = await this.contractSummaryRepository.GetByKey(req.model.ContractSummaryId);
 
             if (csEntity == null)

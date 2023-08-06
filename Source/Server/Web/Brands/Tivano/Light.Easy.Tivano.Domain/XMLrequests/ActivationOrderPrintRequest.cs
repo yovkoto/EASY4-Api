@@ -95,7 +95,6 @@
     [Serializable()]
     public class Product
     {
-
         [XmlElement("id")]
         public string Id { get; set; }
 

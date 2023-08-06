@@ -1,6 +1,5 @@
 ﻿namespace ConsoleTester
 {
-
     // public class BookingTester : TesterBase
     // {
     //    public BookingTester() : base("otelo")

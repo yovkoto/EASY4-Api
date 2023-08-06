@@ -241,7 +241,6 @@
             Model.Store.Product target,
             Tree tree)
         {
-
             Tree options = null;
 
             if (order.ActivationType == EActivationType.bookService

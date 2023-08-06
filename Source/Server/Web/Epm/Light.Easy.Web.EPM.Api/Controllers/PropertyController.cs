@@ -36,7 +36,6 @@
         [HttpGet("{id}")]
         public async Task<IActionResult> GetById(int id)
         {
-
             return await EasyWrapper<PropertyTypeDTO>.RunAutoAsync<PropertyTypeDTO, string>(
                 async () =>
             {

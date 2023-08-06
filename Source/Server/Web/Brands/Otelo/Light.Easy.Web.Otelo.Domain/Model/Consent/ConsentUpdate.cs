@@ -1,6 +1,5 @@
 namespace Light.Easy.Web.Otelo.Domain.Model.Consent
 {
-
     // public class ConsentUpdate
     // {
     //    [JsonProperty("channel")]

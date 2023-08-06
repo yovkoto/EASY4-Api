@@ -11,7 +11,6 @@
 
     public class DocumentDTO : BaseModelContext<string>, IContainsError
     {
-
         public EDocumentType Type { get; set; }
 
         /// <summary>

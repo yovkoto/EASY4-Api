@@ -21,7 +21,6 @@
         public ConsentsUpdateRequest(OperationContext context, string msisdn)
             : base(context)
         {
-
             this.Url = $"/customers/{msisdn}/consents?channel={OteloBaseRequest.Channel}";
             this.Method = HttpMethod.Patch;
             this.Model = context.Model as CustomerConsents;

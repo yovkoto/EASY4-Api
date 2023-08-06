@@ -162,7 +162,6 @@
                     string responseRequest = nameof(responseRequest);
                     response.Error = new ApiError()
                     {
-
                         Detail = new ApiErrorDetail
                         {
                             Text = result.Raw

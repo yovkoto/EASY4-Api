@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Web.Log.Domain
 {
-
     using System;
     using Light.Easy.Domain.Shared.Interfaces;
 

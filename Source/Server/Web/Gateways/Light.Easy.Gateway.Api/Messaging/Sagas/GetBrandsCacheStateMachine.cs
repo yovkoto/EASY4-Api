@@ -98,7 +98,6 @@
                 this.When(this.GetBrandsCacheResponse)
                 .Then(x =>
                 {
-
                     if (x.Data.ResponseBrandsCacheFromService.Brand.Filtered)
                     {
                         // var index = x.Instance.GetBrandsCacheResponse.Brands.FindIndex(b => b.Id == x.Data.ResponseBrandsCacheFromService.Brand.Id);

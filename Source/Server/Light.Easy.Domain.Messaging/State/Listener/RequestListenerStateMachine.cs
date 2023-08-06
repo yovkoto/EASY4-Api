@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Domain.Messaging.State.Listener
 {
-
     // public class RequestListenerStateMachine :
     //    MassTransitStateMachine<RequestListener>
     // {

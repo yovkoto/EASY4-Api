@@ -195,6 +195,5 @@
 
     public interface IOsfDiscount : IOsfItem, IOsfWithPrice
     {
-
     }
 }

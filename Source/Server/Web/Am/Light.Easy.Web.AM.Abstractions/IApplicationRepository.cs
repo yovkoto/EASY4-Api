@@ -5,6 +5,5 @@
 
     public interface IAccessTokenRepository : IReadWriteRepository<AccessToken>
     {
-
     }
 }

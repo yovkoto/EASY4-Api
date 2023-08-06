@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Domain.Messaging.Filters
 {
-
     // public class PublishAuthHeaderFilter<T> : IFilter<PublishContext<T>> where T : class
     // {
     //    public PublishAuthHeaderFilter()

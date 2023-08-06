@@ -7,7 +7,6 @@
         public OsfException(string message)
             : base(message)
         {
-
         }
     }
 }

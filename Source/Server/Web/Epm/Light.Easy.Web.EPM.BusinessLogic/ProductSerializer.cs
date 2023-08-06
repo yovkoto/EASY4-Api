@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Web.EPM.BusinessLogic
 {
-
     // public class ProductSerializerConverter : JsonConverter
     // {
     //    private readonly Type[] _types;

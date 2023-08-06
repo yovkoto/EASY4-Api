@@ -16,7 +16,6 @@
 
     public class OrderState : SagaStateMachineInstance, ISagaVersion
     {
-
         public OrderState()
         {
             // this.Pdfs = new List<byte[]>();

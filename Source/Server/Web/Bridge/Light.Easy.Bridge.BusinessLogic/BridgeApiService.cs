@@ -138,7 +138,6 @@
                     // todo: handle smarter ... details is object or string
                     try
                     {
-
                         response.Error = new ApiError()
                         {
                             Detail = new ApiErrorDetail

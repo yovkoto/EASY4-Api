@@ -7,7 +7,6 @@
 
     public class AddressRequestModel : IOsfRequestModel
     {
-
         [BindNever]
         [IgnoreDataMember]
         public Guid operationId { get; set; } = Guid.NewGuid();

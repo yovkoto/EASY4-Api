@@ -5,7 +5,6 @@
 
     public class GetNBAResponseModelError
     {
-
         public string Error { get; set; }
 
         public int Code { get; set; }

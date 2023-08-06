@@ -101,7 +101,6 @@
             List<Tree> current,
             int level)
         {
-
             foreach (var ti in current)
             {
                 string curPath = path == null ? "" + ti.Id : path + "/" + ti.Id;

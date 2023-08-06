@@ -6,7 +6,6 @@
 
     public class InstalledBaseResponseModel
     {
-
         public Customer customer { get; set; }
         public List<ProductInventory> productInventory { get; set; }
 

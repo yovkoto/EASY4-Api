@@ -92,7 +92,6 @@
 
         public static EasyPrincipal GetSystem()
         {
-
             return new EasyPrincipal()
             {
                 identity = new EasyIdentity()

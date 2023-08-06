@@ -11,7 +11,6 @@
 
     public class EVAGetOteloSubscriptionsResponse : Base, IApiResponse<DataRaw>
     {
-
         public DataRaw Data { get; set; }
         public ApiError Error { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
         public bool Ok { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }

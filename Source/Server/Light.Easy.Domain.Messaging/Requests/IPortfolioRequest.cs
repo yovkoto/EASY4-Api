@@ -5,7 +5,6 @@
 
     public interface IPortfolioRequest : IRequestBase
     {
-
     }
 
     public interface IPortfolioRequestAccepted : IRequestBase

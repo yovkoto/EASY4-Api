@@ -529,7 +529,6 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
         public async Task<object> Test(object someData)
         {
-
             // var cnt = await this.bookingService.GetCountProcess();
             OperationContext oc = someData as OperationContext;
             await Task.Run(() => this.PublishJournal(oc, ERequestState.done, EJournalType.login, "asdasd"));

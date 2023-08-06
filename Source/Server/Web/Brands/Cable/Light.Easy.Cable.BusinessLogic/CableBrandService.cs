@@ -155,7 +155,6 @@
             EJournalType type,
             string text)
         {
-
             this.journalService.Publish(principal, new Easy.Domain.Shared.Messaging.JournalBusRequest()
             {
                 Username = principal.Username,

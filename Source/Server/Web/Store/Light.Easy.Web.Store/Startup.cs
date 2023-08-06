@@ -17,7 +17,6 @@
         public Startup(IConfiguration configuration, IWebHostEnvironment env)
             : base(configuration, env)
         {
-
         }
 
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)

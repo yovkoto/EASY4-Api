@@ -23,7 +23,6 @@
 
         public string Saga<TSaga>() where TSaga : ISaga
         {
-
             const string saga = "Saga";
 
             var sagaName = this.FormatName(typeof(TSaga));

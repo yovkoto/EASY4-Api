@@ -27,7 +27,6 @@
 
         public async Task<MonitoringLogsFilterResponse> GetLogs(MonitoringLogsFilterCriteria model)
         {
-
             var entities = this.monitoringRepository
                 .Query()
                 .AsNoTracking()

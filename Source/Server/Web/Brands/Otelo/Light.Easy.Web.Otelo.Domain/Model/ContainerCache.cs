@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Web.Otelo.Domain.Model
 {
-
     /// <summary>
     /// Class we use to cache global stuff
     /// </summary>

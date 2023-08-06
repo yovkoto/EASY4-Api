@@ -413,7 +413,6 @@
 
             if (string.IsNullOrEmpty(model.Password))
             {
-
             }
 
             await this.mainRepository.Update(u);

@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Domain.Web.Mvc
 {
-
     ///// <summary>
     ///// Provides an <see cref="ReadWriteController{TEntity, TKey}"/> implementation with an underlying <see cref="IReadWriteService{TEntity, TKey}"/> for business logic layer.
     ///// </summary>

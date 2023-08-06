@@ -389,7 +389,6 @@
             Domain.Model.Element productAvailability,
             List<string> path)
         {
-
             var el = productAvailability.elements;
             Light.Easy.Cable.Domain.Model.OrderBase.Element element = null;
 

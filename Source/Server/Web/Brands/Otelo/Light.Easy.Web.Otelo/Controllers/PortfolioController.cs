@@ -43,7 +43,6 @@
             return await EasyWrapper<BookableProducts>.RunAutoAsync<BookableProducts, OperationContext>(
                 async () =>
             {
-
                 OperationContext oc = OperationContext.CreateInstanceFromHttp(this.HttpContext, c =>
                 {
                     c.Model = new Portfolio()

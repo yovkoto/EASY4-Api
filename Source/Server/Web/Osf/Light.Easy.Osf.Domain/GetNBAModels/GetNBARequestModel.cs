@@ -10,7 +10,6 @@
 
     public class GetNBARequestModel : IOsfRequestModel, IValidatableObject
     {
-
         [BindNever]
         [IgnoreDataMember]
         public Guid operationId { get; set; } = Guid.NewGuid();

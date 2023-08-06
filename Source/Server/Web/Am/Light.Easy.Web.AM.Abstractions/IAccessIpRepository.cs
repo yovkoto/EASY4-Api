@@ -5,6 +5,5 @@
 
     public interface IAccessIpRepository : IReadWriteRepository<AccessIp>
     {
-
     }
 }

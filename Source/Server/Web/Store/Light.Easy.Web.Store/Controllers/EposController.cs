@@ -8,7 +8,6 @@ namespace Light.Easy.Web.Store.Controllers
     {
         public EposController()
         {
-
         }
 
         // /epos/reply/json and /epos/reply

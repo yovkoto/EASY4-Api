@@ -5,6 +5,5 @@
 
     public interface IUserSubstitutionRepository : IReadWriteRepository<UserSubstitution>
     {
-
     }
 }

@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Domain.Messaging.Filters
 {
-
     // public class ConsumerAuthHeaderFilter<T> : IFilter<ConsumeContext<T>> where T : class
     // {
     //    public ConsumerAuthHeaderFilter()

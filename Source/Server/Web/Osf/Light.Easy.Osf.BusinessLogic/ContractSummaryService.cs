@@ -434,7 +434,6 @@
                     }
                     else if (x.ToList()[0].BrandId == BrandKeys.Vodafone && x.ToList()[0].ActivationType == EActivationType.actDefault)
                     {
-
                     }
                 });
 
@@ -1029,7 +1028,6 @@
             }
             else
             {
-
                 var j = (from m in this.containerCache.Maps
                          join p in listP on m.TargetId equals p.OsfKey into g_p
                          from result_p in g_p.DefaultIfEmpty()
