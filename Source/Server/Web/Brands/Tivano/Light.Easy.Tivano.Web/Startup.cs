@@ -1,19 +1,19 @@
 namespace Light.Easy.Tivano.Web
 {
+    using Light.Easy.Booking.BusinessLogic;
+    using Light.Easy.Booking.DataAccess;
+    using Light.Easy.Booking.DataAccess.Abstractions;
+    using Light.Easy.Brand.Abstractions;
+    using Light.Easy.Brand.BusinessLogic;
+    using Light.Easy.Cable.BusinessLogic.Profiles;
     using Light.Easy.Domain.Web;
+    using Light.Easy.Domain.Web.Extensions;
+    using Light.Easy.Store.Web;
+    using Light.Easy.Tivano.BusinessLogic;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
-    using Microsoft.Extensions.DependencyInjection;
     using Microsoft.Extensions.Configuration;
-    using Light.Easy.Cable.BusinessLogic.Profiles;
-    using Light.Easy.Brand.Abstractions;
-    using Light.Easy.Store.Web;
-    using Light.Easy.Brand.BusinessLogic;
-    using Light.Easy.Tivano.BusinessLogic;
-    using Light.Easy.Booking.BusinessLogic;
-    using Light.Easy.Booking.DataAccess.Abstractions;
-    using Light.Easy.Booking.DataAccess;
-    using Light.Easy.Domain.Web.Extensions;
+    using Microsoft.Extensions.DependencyInjection;
 
     public class Startup : EasyStartupBase
     {

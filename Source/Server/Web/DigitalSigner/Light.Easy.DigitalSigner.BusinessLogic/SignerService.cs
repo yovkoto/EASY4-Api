@@ -4,9 +4,9 @@
 namespace Light.Easy.DigitalSigner.BusinessLogic
 {
     using System;
+    using System.Linq;
     using System.Net.Http;
     using System.Text;
-    using System.Linq;
     using System.Threading.Tasks;
     using Light.Easy.DigitalSigner.BusinessLogic.Abstractions;
     using Light.Easy.DigitalSigner.Domain.Dtos;

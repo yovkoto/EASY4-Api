@@ -1,10 +1,10 @@
 ﻿namespace Light.Easy.Booking.DataAccess
 {
     using Light.Easy.Booking.Domain;
-    using Microsoft.Extensions.Configuration;
-    using Microsoft.EntityFrameworkCore;
-    using Light.Easy.Domain.DataAccess;
     using Light.Easy.Domain.Common.Interfaces;
+    using Light.Easy.Domain.DataAccess;
+    using Microsoft.EntityFrameworkCore;
+    using Microsoft.Extensions.Configuration;
 
     public class BookingDbContext : SqlServerDbContext
     {

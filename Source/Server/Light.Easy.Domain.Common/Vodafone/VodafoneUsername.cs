@@ -1,8 +1,8 @@
 ﻿namespace Light.Easy.Domain.Common.Vodafone
 {
+    using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Shared.Error;
     using static Light.Easy.Domain.Common.Constants;
-    using Light.Easy.Domain.Common.Extensions;
 
     public class VodafoneUsername
     {

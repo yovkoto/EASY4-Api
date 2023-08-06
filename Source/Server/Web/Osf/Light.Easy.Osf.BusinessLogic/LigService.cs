@@ -2,41 +2,41 @@
 {
     using System;
     using System.Collections.Generic;
+    using System.Linq;
     using System.Security.Cryptography.X509Certificates;
     using System.ServiceModel;
     using System.ServiceModel.Channels;
     using System.Text;
     using System.Threading.Tasks;
     using System.Xml;
-    using System.Linq;
     using System.Xml.Serialization;
     using System.Xml.XPath;
+    using AutoMapper;
+    using Light.Easy.ContractSummary.Domain;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Messaging.Abstractions;
+    using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
     using Light.Easy.Osf.BusinessLogic.Models;
+    using Light.Easy.Osf.DataAccess.Abstractions;
+    using Light.Easy.Osf.Domain.ContractSummaryModels;
     using Light.Easy.Osf.Domain.DocumentModels;
+    using Light.Easy.Osf.Domain.Extensions;
     using Light.Easy.Osf.Domain.Settings;
     using LigReference;
     using MassTransit;
     using Microsoft.AspNetCore.Hosting;
+    using Microsoft.EntityFrameworkCore;
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
-    using static Light.Easy.Domain.Common.Constants;
-    using Light.Easy.Osf.Domain.Extensions;
-    using Light.Easy.Osf.DataAccess.Abstractions;
-    using AutoMapper;
-    using Light.Easy.Osf.Domain.ContractSummaryModels;
-    using Light.Easy.Domain.Security;
-    using Microsoft.EntityFrameworkCore;
-    using Light.Easy.ContractSummary.Domain;
-    using Light.Easy.Domain.Common.Enums;
     using Newtonsoft.Json;
-    using Light.Easy.Domain.Common;
+    using static Light.Easy.Domain.Common.Constants;
 
     internal class LigService : ILigService
     {

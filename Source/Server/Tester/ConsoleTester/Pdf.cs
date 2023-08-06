@@ -5,8 +5,8 @@
     using System.IO;
     using System.Linq;
     using iTextSharp.text;
-    using iTextSharp.text.pdf.parser;
     using iTextSharp.text.pdf;
+    using iTextSharp.text.pdf.parser;
 
     public class Pdf
     {

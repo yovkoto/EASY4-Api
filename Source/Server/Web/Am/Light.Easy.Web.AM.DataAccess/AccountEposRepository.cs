@@ -1,9 +1,9 @@
 ﻿namespace Light.Easy.Web.Am.DataAccess
 {
     using Light.Easy.Domain.DataAccess;
-    using Microsoft.EntityFrameworkCore;
     using Light.Easy.Web.Am.Abstractions;
     using Light.Easy.Web.Am.Domain;
+    using Microsoft.EntityFrameworkCore;
 
     public class AccountEposRepository : EntityFrameworkReadWriteRepository<AccountEposConfig, DbContext>, IAccountEposRepository
     {
