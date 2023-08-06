@@ -149,7 +149,8 @@
                     Method = System.Net.Http.HttpMethod.Post,
                     Url = this.Reaction.Url,
                     Data = JsonConvert.SerializeObject(data),
-                    Headers = new Dictionary<string, string>() {
+                    Headers = new Dictionary<string, string>()
+                    {
                       { "content-type", Constants.HttpContentType.ApplicationJson }
                     }
                 });

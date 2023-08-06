@@ -17,7 +17,8 @@
     public class AvailabilityGetRequest : LegacyRequest, ILegacy
     {
         public AvailabilityGetRequest(string addressId)
-            : base(null) {
+            : base(null)
+            {
             this.Url = $"availability/{addressId}";
         }
     }

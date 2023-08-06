@@ -232,11 +232,13 @@
 
             ((OrderDTO)context.Model).Customer = DemoData.DemoOrder.CustomerExisting;
 
-            ((OrderDTO)context.Model).Config = new List<OrderConfigDTO>() {
+            ((OrderDTO)context.Model).Config = new List<OrderConfigDTO>()
+            {
                 new OrderConfigDTO()
             {
                 Msisdn = DemoOrder.ContractExistingPostpaid.Msisdn
-            }};
+            }
+            };
 
             var resAct = this.brandOtelo.ActivationIntiate(context);
 
@@ -294,10 +296,13 @@
 
             ((OrderDTO)context.Model).Customer = DemoData.DemoOrder.CustomerExisting;
 
-            ((OrderDTO)context.Model).Config = new List<OrderConfigDTO>() { new OrderConfigDTO()
+            ((OrderDTO)context.Model).Config = new List<OrderConfigDTO>()
+            {
+                new OrderConfigDTO()
             {
                 Msisdn = DemoOrder.ContractExistingPostpaidVVL.Msisdn
-            } };
+            }
+            };
 
             var resAct = this.brandOtelo.ActivationIntiate(context);
 
@@ -349,10 +354,13 @@
 
             ((OrderDTO)context.Model).Customer = DemoData.DemoOrder.CustomerExisting;
 
-            ((OrderDTO)context.Model).Config = new List<OrderConfigDTO>() { new OrderConfigDTO()
+            ((OrderDTO)context.Model).Config = new List<OrderConfigDTO>()
+            {
+                new OrderConfigDTO()
             {
                 Msisdn = DemoOrder.OteloLoginPostpaidVVL.Username
-            }};
+            }
+            };
 
             var resAct = this.brandOtelo.ActivationIntiate(context);
 

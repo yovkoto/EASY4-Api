@@ -71,7 +71,8 @@
                 {
                     Name = username,
                 },
-                Claims = new List<Claim>() {
+                Claims = new List<Claim>()
+                {
                     new Claim(EasyClaimTypes.Dealer.RetailerName, "lightds"),
                     new Claim(EasyClaimTypes.Dealer.Void, "99999999"),
                     new Claim(EasyClaimTypes.Dealer.Vpkn, "99999999"),
@@ -94,7 +95,8 @@
                 {
                     Name = "sys",
                 },
-                Claims = new List<Claim>() {
+                Claims = new List<Claim>()
+                {
                     new Claim(EasyClaimTypes.Dealer.RetailerName, "lightds"),
                     new Claim(EasyClaimTypes.Dealer.Void, "99999999"),
                     new Claim(EasyClaimTypes.Dealer.Vpkn, "99999999"),

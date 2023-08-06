@@ -201,7 +201,8 @@
 
         async Task<ProductDTO> GetBookedFromInstalled(CustomerResultModel crm)
         {
-            var result = new ProductDTO() {
+            var result = new ProductDTO()
+            {
                 Options = new List<OptionDTO>()
             };
 
@@ -214,8 +215,10 @@
             if (p.productOffering.id.EndsWith(VodafoneProductHardware.NoHardware))
             {
                 result.Id = result.OsfKey = p.productOffering.id.Substring(0, p.productOffering.id.Length - 2);
-                result.Hardware = new List<HardwareDTO>() {
-                    new HardwareDTO() {
+                result.Hardware = new List<HardwareDTO>()
+                {
+                    new HardwareDTO()
+                    {
                         Id = VodafoneProductHardware.NoHardware,
                         OsfKey = VodafoneProductHardware.NoHardware
                     }
@@ -224,8 +227,10 @@
             else
             {
                 result.Id = result.OsfKey = p.productOffering.id.Substring(0, p.productOffering.id.Length - 3);
-                result.Hardware = new List<HardwareDTO>() {
-                    new HardwareDTO() {
+                result.Hardware = new List<HardwareDTO>()
+                {
+                    new HardwareDTO()
+                    {
                         Id = p.productOffering.id.Substring(p.productOffering.id.Length - 3),
                         OsfKey = p.productOffering.id.Substring(p.productOffering.id.Length - 3)
                     }
@@ -549,7 +554,8 @@
                 OsfKey = ph.Id,
                 Hardware = new List<HardwareDTO>()
                 {
-                    new HardwareDTO() {
+                    new HardwareDTO()
+                    {
                         Id = ph.Hardware,
                         OsfKey = ph.Hardware,
                     }
@@ -558,7 +564,8 @@
             };
         }
 
-        void AppendFromParent(CsOrder order, CsProcess process) {
+        void AppendFromParent(CsOrder order, CsProcess process)
+        {
             var parent = process.Orders.Where(x => x.Id == Guid.Empty).First();
 
             foreach (var s in parent.Selection.Children[0].Children[0].Children)

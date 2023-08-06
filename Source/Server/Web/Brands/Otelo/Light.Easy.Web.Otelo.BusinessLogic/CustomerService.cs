@@ -398,8 +398,10 @@
 
                 MappingProfile.MapperInstance.Map(c, res.Customer);
 
-                res.Customer.Contracts = new List<Light.Easy.Domain.Data.DTO.ContractDTO>() {
-                    new ContractDTO() {
+                res.Customer.Contracts = new List<Light.Easy.Domain.Data.DTO.ContractDTO>()
+                {
+                    new ContractDTO()
+                    {
                         Actions = new List<CustomerActivityDTO>()
                     }
                 };

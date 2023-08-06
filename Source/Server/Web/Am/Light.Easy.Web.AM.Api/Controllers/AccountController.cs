@@ -220,7 +220,8 @@
                 model = new AccountQueryCriteria()
                 {
                     Paging = new Pagination() { Start = 0, PageSize = int.MaxValue },
-                    Query = new List<Query>() {
+                    Query = new List<Query>()
+                    {
                         new Query()
                         {
                             Field = "TanAuthExCustomer", Operator = Easy.Domain.Common.Enums.EQueryOperator.equal, Value = Defaults.TrueInt

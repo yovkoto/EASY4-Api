@@ -45,7 +45,8 @@
 
                 return new DateTime(1900, 1, 1);
             }
-            set {
+            set
+            {
                 if (value.IsDate())
                 {
                     this.BirthDate = value.ToString(Defaults.DefaultDateFormatIso);

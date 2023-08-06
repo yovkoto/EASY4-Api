@@ -134,7 +134,8 @@
                     new List<string>(src.Memberships.Select(m => m.Role.Name).ToList())
                     {
                         src.Position.Name
-                    } : new List<string>(src.Memberships.Select(m => m.Role.Name).ToList())))
+                    }
+                    : new List<string>(src.Memberships.Select(m => m.Role.Name).ToList())))
                 // .ForMember(d => d.RoleDTOs, opts => opts.MapFrom(src => src.Memberships.Select(m => m.Role)))
                 .ForMember(d => d.Password, o => o.Ignore())
                 .ForMember(d => d.StatusText, o => o.MapFrom(x => x.StatusType == null ? null : x.StatusType.Name))
@@ -153,7 +154,8 @@
                     new List<string>(src.Memberships.Select(m => m.Role.Name).ToList())
                     {
                         src.Position.Name
-                    } : new List<string>(src.Memberships.Select(m => m.Role.Name).ToList())))
+                    }
+                    : new List<string>(src.Memberships.Select(m => m.Role.Name).ToList())))
                 .ForMember(d => d.RoleDTOs, opts => opts.MapFrom(src => src.Memberships.Select(m => m.Role)))
                 .ForMember(d => d.Password, o => o.Ignore())
                 .ForMember(d => d.StatusText, o => o.MapFrom(x => x.StatusType == null ? null : x.StatusType.Name))

@@ -149,7 +149,8 @@
                     foreach (var k in response.Headers.AllKeys)
                         res.Headers.Add(k, response.Headers[k]);
             }
-            catch(Exception e) {
+            catch(Exception e)
+            {
                 res.Headers.Add(Constants.HttpHeaders.ReadHeaderCrashed, e.Message);
             }
 

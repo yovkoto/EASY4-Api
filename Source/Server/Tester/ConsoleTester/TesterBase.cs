@@ -61,9 +61,11 @@
                         clientSecret = "87BZfmQ4YBvNKBvN"
 
                 */
-                Interfaces = new List<Light.Easy.Domain.Common.Configuration.EasyConnection>() {
+                Interfaces = new List<Light.Easy.Domain.Common.Configuration.EasyConnection>()
+                {
                         key == BrandKeys.Otelo ?
-                        new Light.Easy.Domain.Common.Configuration.EasyConnection() {
+                        new Light.Easy.Domain.Common.Configuration.EasyConnection()
+                        {
                             Id = InterfaceKeys.ApiBrand,
                             Url = "https://83.169.48.67:8000/oteloproxy/test/api/brands/otelo/",
                             Username = "otelo-easy",
@@ -72,7 +74,8 @@
                             ClientSecret = "sxUtTU6NvUbTFzSS"
                         }
                         :
-                        new Light.Easy.Domain.Common.Configuration.EasyConnection() {
+                        new Light.Easy.Domain.Common.Configuration.EasyConnection()
+                        {
                             Id = InterfaceKeys.ApiBrand,
                             Url = "https://83.169.48.67:8000/cableproxy/test",
                             Username = "PM019501",
@@ -84,7 +87,8 @@
             var res = NetHelper.Run(new NetRequest()
             {
                 Url = NetPath.Combine("http://localhost:5005", "configuration/containers/test"),
-                Headers = new Dictionary<string, string>() {
+                Headers = new Dictionary<string, string>()
+                {
                     { Security.Authorization, JwtBearerDefaults.AuthenticationScheme + " " + EasyPrincipal.GetToken(EasyPrincipal.GetSystem()) }
                 }
             });

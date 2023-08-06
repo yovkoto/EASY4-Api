@@ -390,7 +390,8 @@
                     BlobName = docName,
                     ContentType = "application/pdf",
                     Data = docBytes,
-                    Tags = new Dictionary<string, string>() {
+                    Tags = new Dictionary<string, string>()
+                    {
                         { Light.Easy.Core.Storage.Azure.Domain.Constants.BlobTags.Name , docName },
                         { Light.Easy.Core.Storage.Azure.Domain.Constants.BlobTags.Date , DateTime.Now.ToString(Defaults.DefaultDateTimeFormatIso) },
                         { Light.Easy.Core.Storage.Azure.Domain.Constants.BlobTags.Id , contractSummaryId },
@@ -544,7 +545,8 @@
             return customerId;
         }
 
-        public static CableContractTypeLegalPartnerId GetCableLegalPartner(CsOrder order) {
+        public static CableContractTypeLegalPartnerId GetCableLegalPartner(CsOrder order)
+        {
             CableContractTypeLegalPartnerId result = CableContractTypeLegalPartnerId.VKD;
 
             switch (order.Selection.Children[0].BusinessUnitId)

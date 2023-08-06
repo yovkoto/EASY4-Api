@@ -30,7 +30,8 @@
 
         public Document() { }
 
-        public Document(OrderDTO order) {
+        public Document(OrderDTO order)
+        {
             switch (order.ActivationType)
             {
                 case EActivationType.belatedPorting:

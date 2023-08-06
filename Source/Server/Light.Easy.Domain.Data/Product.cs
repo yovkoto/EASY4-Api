@@ -45,7 +45,8 @@
         public ICollection<ProductProperty> Properties { get; set; }
 
         [JsonIgnore]
-        public ECreditDebitType CreditDebit {
+        public ECreditDebitType CreditDebit
+        {
             get { return (ECreditDebitType)this.CreditDebitType; }
             set { this.CreditDebitType = (int)value; }
         }

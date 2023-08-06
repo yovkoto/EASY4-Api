@@ -177,7 +177,8 @@
                                 ActivationType = o.ActivationType,
                                 Selection = new CsTree()
                                 {
-                                    Children = new List<CsTree>() {
+                                    Children = new List<CsTree>()
+                                    {
                                         o.Selection.Children[j]
                                     }
                                 }
@@ -510,7 +511,8 @@
                 case BrandKeys.Vodafone:
                     return (new csMobilePostPaid()).Create(null);
                 case BrandKeys.Cable:
-                    return (new CableContractType()).Create((c) => {
+                    return (new CableContractType()).Create((c) =>
+                    {
                         ((CableContractType)c).LegalPartnerId = LigService.GetCableLegalPartner(order);
                     });
                 default:
@@ -1066,7 +1068,8 @@
         private void ApplySelection(
             EOsfContainerType type,
             ProductDTO product,
-            IEnumerable<OptionDTO> options) {
+            IEnumerable<OptionDTO> options)
+            {
             if (type != EOsfContainerType.Cable)
                 return;
 
@@ -1078,7 +1081,8 @@
 
                     if (!product.Options.Select(x => x.Id).ToList().Contains(o.Id))
                     {
-                        product.Options.Add(new OptionDTO() {
+                        product.Options.Add(new OptionDTO()
+                        {
                             Id = o.Id,
                             OsfKey = o.OsfKey,
                             BrandId = o.BrandId
@@ -1607,7 +1611,8 @@
             IOsfContainer container,
             IOsfOrder order,
             string productKey,
-            OsfPropertyMap map) {
+            OsfPropertyMap map)
+            {
         }
 
         private void ApplyDiscount(

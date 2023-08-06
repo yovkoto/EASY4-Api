@@ -64,8 +64,10 @@
         public List<string> Availability { get; set; }
 
         [Easy3]
-        public bool Mnp {
-            get {
+        public bool Mnp
+        {
+            get
+            {
                 if (this.AvailabilityRestrictions != null)
                 {
                     return this.AvailabilityRestrictions.mnp != EAvailabilityMnp.NO_MNP;
@@ -148,7 +150,8 @@
             }
         }
 
-        public BookableConditionDTO GetConditionFor(EBusinessCase bc, bool hardware) {
+        public BookableConditionDTO GetConditionFor(EBusinessCase bc, bool hardware)
+        {
             if (this.Conditions == null)
             {
                 return null;
@@ -171,7 +174,8 @@
                 this.Hardware = new List<Hardware>();
             }
 
-            this.Hardware.Add( new Hardware() {
+            this.Hardware.Add( new Hardware()
+            {
                 HardwareClass = HardwareClasses.SIMONLY,
                 HardwareClassName = HardwareClasses.SIMONLY
             });

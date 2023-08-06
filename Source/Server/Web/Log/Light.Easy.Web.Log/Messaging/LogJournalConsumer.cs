@@ -42,7 +42,8 @@
                     Url = NetPath.Combine(container.Url, "e4/journal/notify"),
                     Method = System.Net.Http.HttpMethod.Post,
                     Data = context.Message,
-                    Headers = new Dictionary<string, string>() {
+                    Headers = new Dictionary<string, string>()
+                    {
                         { Constants.Security.Authorization, FromConsumerContext(context) }
                     }
                 });

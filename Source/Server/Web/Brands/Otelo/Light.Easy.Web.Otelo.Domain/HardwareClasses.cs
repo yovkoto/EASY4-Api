@@ -9,7 +9,8 @@
     {
         public const string SIMONLY = "SIM";
 
-        public static List<HardwareClass> items = new List<HardwareClass>() {
+        public static List<HardwareClass> items = new List<HardwareClass>()
+        {
             new HardwareClass() { iid = int.MinValue, Id = SIMONLY,  priority = 100, fee = new FeeDTO(int.MinValue) },
             new HardwareClass() { iid = 0, Id = "HW-I-V-SUB0-1",  priority = 0, fee = new FeeDTO(0) },
             new HardwareClass() { iid = 250, Id = "HW-I-V-SUB250C-1",  priority = 2, fee = new FeeDTO(250)  },

@@ -64,7 +64,8 @@
 
             Response<IServicesAddressResponse> addrResponse = await request.GetResponse<IServicesAddressResponse>();
 
-            return this.Ok(new {
+            return this.Ok(new
+            {
                 serviceAddresses = addrResponse.Message.ServiceAddresses
             });
         }

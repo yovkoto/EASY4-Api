@@ -51,7 +51,8 @@
 
                         foreach (var s in ids)
                         {
-                            await this.Check(new CmSupportEntity() {
+                            await this.Check(new CmSupportEntity()
+                            {
                                 Key = s.Key,
                                 Brand = o.BrandId,
                                 OsfKey = s.Value

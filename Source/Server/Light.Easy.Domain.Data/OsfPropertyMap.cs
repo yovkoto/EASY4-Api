@@ -83,13 +83,16 @@
         [NotMapped]
         public bool IsCondition
         {
-            get { return this.ContractSummaryType == EOsfContractSummaryType.Conditional
+            get
+            {
+                return this.ContractSummaryType == EOsfContractSummaryType.Conditional
                     || this.ContractSummaryType == EOsfContractSummaryType.ConditionInBasket
                     || this.ContractSummaryType == EOsfContractSummaryType.ConditionInInventory
                     || this.ContractSummaryType == EOsfContractSummaryType.ConditionGroup
                     || this.ContractSummaryType == EOsfContractSummaryType.ConditionActivationType
                     || this.ContractSummaryType == EOsfContractSummaryType.ConditionBusinessCase
-                    || this.ContractSummaryType == EOsfContractSummaryType.ConditionOrderTag; }
+                    || this.ContractSummaryType == EOsfContractSummaryType.ConditionOrderTag;
+            }
         }
 
         [NotMapped]

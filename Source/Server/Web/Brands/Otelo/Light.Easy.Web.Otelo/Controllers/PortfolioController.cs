@@ -114,7 +114,8 @@
                             PromoCode = String.IsNullOrEmpty(promocode) ? null:promocode
                         };
                     }
-                    catch (Exception ex) {
+                    catch (Exception ex)
+                    {
                         throw new EasyException(ErrorCodes.Container.Otelo.OteloInvalidMarket, ex);
                     }
                 })).GetAwaiter().GetResult();

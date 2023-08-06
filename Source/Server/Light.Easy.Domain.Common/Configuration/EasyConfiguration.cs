@@ -58,8 +58,10 @@
             return this.Global.Containers.Where(x => x.Key == key).FirstOrDefault();
         }
 
-        public string GetProperty(string key) {
-            if(this.Properties != null) {
+        public string GetProperty(string key)
+        {
+            if(this.Properties != null)
+            {
                 var kvp = this.Properties.FirstOrDefault(x => x.Key == key);
 
                 return kvp.Value;

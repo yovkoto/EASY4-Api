@@ -14,7 +14,8 @@
         // todo: should be removed in next versions
         public object Config { get; set; }
 
-        public static ContainerInfo Get() {
+        public static ContainerInfo Get()
+        {
             var asm = Assembly.GetEntryAssembly().GetName();
             return new ContainerInfo()
             {

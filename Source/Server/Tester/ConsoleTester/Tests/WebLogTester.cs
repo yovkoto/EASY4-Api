@@ -50,7 +50,8 @@
                 conversationId = "78ec0000-30b5-3c2c-4533-08d974572059",
                 sourceAddress = "sb://easy4-test.servicebus.windows.net/KYCILAPTOPNEWw_ConsoleTester_bus_yyyoyyyxieyyuyg7bdczeawafu?autodelete=300",
                 destinationAddress = "sb://easy4-test.servicebus.windows.net/light.easy.web.log.messaging.logwebrequestconsumer",
-                messageType = new string[] {
+                messageType = new string[]
+                {
                     "urn:message:Light.Easy.Web.Log.Domain:LogWebRequest",
                     "urn:message:Light.Easy.Web.Log.Domain:LogEntityBase",
                     "urn:message:Light.Easy.Domain.Data.Base:BaseEntity[[System:Int32]]"

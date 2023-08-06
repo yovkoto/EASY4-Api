@@ -210,26 +210,37 @@
 
     public enum Stack { Cable };
 
-    public enum AttributeSet { CheckoutOption,
-        KdCableProducts };
+    public enum AttributeSet
+    {
+        CheckoutOption,
+        KdCableProducts
+    };
 
     public enum Channel { Retail };
 
     public enum LifecycleStatus { Live };
 
-    public enum PackageSubtypeId { Configurablecheckoutoptions,
+    public enum PackageSubtypeId
+    {
+        Configurablecheckoutoptions,
         Fee,
         Goody,
         Hardware,
         Hidden,
         Option,
-        Tariff };
+        Tariff
+    };
 
-    public enum PackageTypeId { CableIndependent,
+    public enum PackageTypeId
+    {
+        CableIndependent,
         CableInternetPhone,
-        CableTv };
+        CableTv
+    };
 
-    public enum PriceSliding { The1,
+    public enum PriceSliding
+    {
+        The1,
         The12,
         The1212,
         The2,
@@ -239,7 +250,8 @@
         The3,
         The36,
         The39,
-        The6 };
+        The6
+    };
 
     public enum RelationOptions { RnrabwvfTovdlTotbyTovdsRnrwmRnrw1TotbnRnrabwToevsToevn };
 

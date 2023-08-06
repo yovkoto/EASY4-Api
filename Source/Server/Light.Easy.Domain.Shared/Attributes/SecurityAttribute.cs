@@ -73,7 +73,8 @@
                 {
                     Status = (int)statusCode,
                     Title = message,
-                    Detail = new Common.Models.ApiErrorDetail() {
+                    Detail = new Common.Models.ApiErrorDetail()
+                    {
                         Code = ErrorCodes.Security.IpRulesValidation
                     }
                 })

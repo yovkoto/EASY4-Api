@@ -97,7 +97,8 @@
 
                 this.CheckAuth(model.Username);
 
-                var u = await this.userService.ApplyProperties(new PropertyMapperModel() {
+                var u = await this.userService.ApplyProperties(new PropertyMapperModel()
+                {
                     Id = model.Username,
                     Properties = model.ToDictionary()
                 });

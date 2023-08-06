@@ -30,7 +30,8 @@
             1111
          */
 
-        public static Address AddressMyCologne => new Address() {
+        public static Address AddressMyCologne => new Address()
+        {
             Street = "Vogelsanger Str.",
             Nr = "126",
             Zip = "50823",
@@ -73,7 +74,8 @@
             Type = Light.Easy.Domain.Common.Enums.ECustomerLoginType.password
         };
 
-        public static OrderConfigDTO BelatedMnp => new OrderConfigDTO() {
+        public static OrderConfigDTO BelatedMnp => new OrderConfigDTO()
+        {
             // Customer = new PersonAddressTel() {
             //    Firstname = "CNE",
             //    Surname = "Vodafone",
@@ -113,7 +115,8 @@
             }
         };
 
-        public static ContractDTO ContractExistingPostpaid => new ContractDTO() {
+        public static ContractDTO ContractExistingPostpaid => new ContractDTO()
+        {
             Msisdn = "491723120289"
         };
 
@@ -243,11 +246,14 @@
 
         public static OrderDTO OteloOrderPrepaidBnt => new OrderDTO()
         {
-            Config = new List<OrderConfigDTO> { new OrderConfigDTO()
+            Config = new List<OrderConfigDTO>
+            {
+                new OrderConfigDTO()
             {
                 Msisdn = "4915110000367",
                 ActivationCode = "1111",
-            } },
+            }
+            },
             ActivationType = Light.Easy.Domain.Common.Enums.EActivationType.actDefault,
             ActivationDate = DateTime.Now,
             Created = DateTime.Now,
@@ -264,23 +270,33 @@
            }))()
         };
 
-        public static OrderDTO OteloOrderBnt => new OrderDTO() {
+        public static OrderDTO OteloOrderBnt => new OrderDTO()
+        {
             Id = Guid.NewGuid(),
-            Config = new List<OrderConfigDTO> { new OrderConfigDTO()
+            Config = new List<OrderConfigDTO>
+            {
+                new OrderConfigDTO()
             {
                 Msisdn = "491620041035", // "491620041382",
                 ActivationCode = "1111",
-            } },
+            }
+            },
             ActivationType = Light.Easy.Domain.Common.Enums.EActivationType.actDefault,
             ActivationDate = DateTime.Now,
             Created = DateTime.Now,
             Customer = CustomerBntInt,
-            Selection = new Tree() {
-                Children= new List<Tree>() {
-                    new Tree("55") {
-                        Children = new List<Tree>() {
-                            new Tree(HardwareClasses.items[0].Id) {
-                                Children = new List<Tree>() {
+            Selection = new Tree()
+            {
+                Children= new List<Tree>()
+                {
+                    new Tree("55")
+                    {
+                        Children = new List<Tree>()
+                        {
+                            new Tree(HardwareClasses.items[0].Id)
+                            {
+                                Children = new List<Tree>()
+                                {
                                     new Tree("3031131")
                                 }
                             }
@@ -292,14 +308,17 @@
 
         public static OrderDTO OteloOrderBntMnp => new OrderDTO()
         {
-            Config = new List<OrderConfigDTO> { new OrderConfigDTO()
+            Config = new List<OrderConfigDTO>
+            {
+                new OrderConfigDTO()
             {
                 Provider = "ALPH_Alphatel",
                 Network = "O2",
                 // DifferentCustomer = false,
                 // Customer = CustomerBntInt,
                 Msisdn = "491775000488",
-            } },
+            }
+            },
             Customer = CustomerBntInt,
             ActivationType = Light.Easy.Domain.Common.Enums.EActivationType.portDefault,
             ActivationDate = DateTime.Now,
@@ -359,35 +378,47 @@
             BookedProduct = new ProductDTO()
             {
                 Id = "3",
-                Hardware = new List<HardwareDTO>() {
-                            new HardwareDTO() {
+                Hardware = new List<HardwareDTO>()
+                {
+                            new HardwareDTO()
+                            {
                                 Id = "SIM",
-                                Options = new List<OptionDTO>() {
+                                Options = new List<OptionDTO>()
+                                {
                                     new OptionDTO() { Id = "mutli" },
                                     new OptionDTO() { Id = "home" }
                                 }
                             }
                         }
             },
-            BookableProducts = new List<ProductDTO>() {
-                         new ProductDTO() {
+            BookableProducts = new List<ProductDTO>()
+            {
+                         new ProductDTO()
+                        {
                             Id = "31",
-                            Hardware = new List<HardwareDTO>() {
-                                new HardwareDTO() {
+                            Hardware = new List<HardwareDTO>()
+                            {
+                                new HardwareDTO()
+                                {
                                     Id = "SIM",
-                                    Options = new List<OptionDTO>() {
+                                    Options = new List<OptionDTO>()
+                                    {
                                         new OptionDTO() { Id = "mutli" },
                                         new OptionDTO() { Id = "home" }
                                     }
                                 }
                             }
                         },
-                        new ProductDTO() {
+                        new ProductDTO()
+                        {
                             Id = "32",
-                            Hardware = new List<HardwareDTO>() {
-                                new HardwareDTO() {
+                            Hardware = new List<HardwareDTO>()
+                            {
+                                new HardwareDTO()
+                                {
                                     Id = "SIM",
-                                    Options = new List<OptionDTO>() {
+                                    Options = new List<OptionDTO>()
+                                    {
                                         new OptionDTO() { Id = "mutli" },
                                         new OptionDTO() { Id = "home" }
                                     }
@@ -441,7 +472,8 @@
                     Created = DateTime.Now,
                 };
 
-                p.Customer.Contracts = new List<ContractDTO>() {
+                p.Customer.Contracts = new List<ContractDTO>()
+                {
                     DemoOrder.OteloContract
                 };
 

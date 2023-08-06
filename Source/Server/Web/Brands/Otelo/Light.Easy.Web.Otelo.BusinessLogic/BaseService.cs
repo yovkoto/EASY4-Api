@@ -110,7 +110,8 @@
                 throw new EasyException(ErrorCodes.Internal.AuthorizationNoContext);
 
             // get token
-            var token = await this.tokenRepository.Get(context.Clone(new CustomerLogin() {
+            var token = await this.tokenRepository.Get(context.Clone(new CustomerLogin()
+            {
                 Username = context.ClientContext.ClientId
             }));
 
@@ -134,7 +135,8 @@
             OperationContext context,
             ERequestState status,
             EJournalType type,
-            string text) {
+            string text)
+            {
 
             this.journalService.Publish(context.Principal, new Easy.Domain.Shared.Messaging.JournalBusRequest()
             {

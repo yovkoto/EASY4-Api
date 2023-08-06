@@ -281,7 +281,8 @@
 
         public class ServiceBusModel
         {
-            public string[] MessageType { get; set; } = new string[] {
+            public string[] MessageType { get; set; } = new string[]
+            {
                 "urn:message:MassTransit.Tests:ValueMessage"
             };
 

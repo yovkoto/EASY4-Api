@@ -23,11 +23,13 @@
     }
 
     public enum EHardwareContractStatus
-    { CRE,
+    {
+        CRE,
         ACT,
         TER,
         DIS,
-        CAN }
+        CAN
+    }
 
     /// <summary>
     /// used for otelo

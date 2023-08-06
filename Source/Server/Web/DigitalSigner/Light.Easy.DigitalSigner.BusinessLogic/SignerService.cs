@@ -63,8 +63,10 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
                     signStartRequest.Surname,
                     CollectedBy = $"{signStartRequest.Username}{signStartRequest.Firstname}{signStartRequest.Surname}" // Collected by is the name of the dealer (VOID (Username) First Name Lastname).
                 },
-                eSignPDF = new[] {
-                    new {
+                eSignPDF = new[]
+                {
+                    new
+                    {
                         Data = await signStartRequest.Pdf.Value,
                         Filename = "test.pdf",
                         //// SignaturePosX = 35,

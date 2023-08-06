@@ -56,7 +56,8 @@
             MapperInstance = new Mapper(cfg);
         }
 
-        private void RegisterGlobalProfiles(MapperConfigurationExpression config) {
+        private void RegisterGlobalProfiles(MapperConfigurationExpression config)
+        {
             var type = typeof(Profile);
 
             var types = AppDomain.CurrentDomain.GetAssemblies()

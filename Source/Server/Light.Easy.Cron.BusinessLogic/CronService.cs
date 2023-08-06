@@ -57,7 +57,8 @@
                 {
                     LogData log = new LogData();
                     log.dealer = item.vodafoneId + "/" + item.contact_forename + " " + item.contact_lastname;
-                    log.steps = new Dictionary<string, int>() {
+                    log.steps = new Dictionary<string, int>()
+                    {
                         { DefaultsEVA.AddAccount, (int)EStepStatus.undefined },
                         { DefaultsEVA.AddUser, (int)EStepStatus.undefined },
                         { DefaultsEVA.CheckIfAccountExists, (int)EStepStatus.undefined },
@@ -324,7 +325,8 @@
                 {
                     using var request = bridge.Create(new
                     {
-                        Model = new List<Email> {
+                        Model = new List<Email>
+                        {
                                 new Email
                                         {
                                            Properties = new Dictionary<string, string>() {{ "raw", html }},

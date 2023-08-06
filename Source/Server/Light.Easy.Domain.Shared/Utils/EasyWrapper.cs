@@ -166,7 +166,8 @@
         {
             var e = this.data as IContainsError;
 
-            return new ContentResult() {
+            return new ContentResult()
+            {
                 Content = JsonConvert.SerializeObject(this.data),
                 ContentType = Constants.HttpContentType.ApplicationJson,
                 StatusCode = (int)(e.Error == null ? HttpStatusCode.OK : HttpStatusCode.InternalServerError)

@@ -232,34 +232,48 @@
         public long ReferenceDataBuild { get; set; }
     }
 
-    public enum AttributeSet { CheckoutOption,
+    public enum AttributeSet
+    {
+        CheckoutOption,
         FnAccessory,
         FnHardware,
         FnOptions,
         FnPromotion,
-        FnSalesPackage };
+        FnSalesPackage
+    };
 
     public enum Channel { Retail };
 
     public enum DiscountPeriod { Month };
 
-    public enum LifecycleStatus { Future,
+    public enum LifecycleStatus
+    {
+        Future,
         Legacy,
-        Live };
+        Live
+    };
 
-    public enum PackageSubtypeId { AccessTechnology,
+    public enum PackageSubtypeId
+    {
+        AccessTechnology,
         AdditionalServices,
         Configurablecheckoutoptions,
         Goody,
         Hardware,
         Option,
-        Tariff };
+        Tariff
+    };
 
-    public enum PackageTypeId { Dsl,
+    public enum PackageTypeId
+    {
+        Dsl,
         Fibre,
-        Lte };
+        Lte
+    };
 
-    public enum ProductFamilyId { FnFamily1,
+    public enum ProductFamilyId
+    {
+        FnFamily1,
         FnFamily10,
         FnFamily12,
         FnFamily13,
@@ -288,7 +302,8 @@
         FnFamily6,
         FnFamily7,
         FnFamily8,
-        FnFamily9 };
+        FnFamily9
+    };
 
     public enum Status { Enabled };
 

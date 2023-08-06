@@ -15,7 +15,8 @@
             {
                 var market = ((BookableProductsRequest)request).market;
 
-                this.Data.Tariffs.ToList().ForEach(x => {
+                this.Data.Tariffs.ToList().ForEach(x =>
+                {
                     x.Market = market;
                     x.BusinessCase = Easy.Domain.Common.Enums.EBusinessCase.bnt;
                 });

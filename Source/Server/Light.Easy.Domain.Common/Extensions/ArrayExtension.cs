@@ -5,7 +5,8 @@
 
     public static class ArrayExtension
     {
-        public static T[] Initialize<T>(int length, T initialValue) {
+        public static T[] Initialize<T>(int length, T initialValue)
+        {
             var data = (new T[length]).ToList();
 
             for (int i = 0; i < length; i++)

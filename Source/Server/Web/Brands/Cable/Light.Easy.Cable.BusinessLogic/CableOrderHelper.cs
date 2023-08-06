@@ -162,7 +162,8 @@
                     Salutation = process.Current.DeliverySite.Person.Salutation == ESalutation.male ? Constants.SalutationDe.Mr : Constants.SalutationDe.Mrs,
                     FirstName = process.Current.DeliverySite.Person.Firstname,
                     LastName = process.Current.DeliverySite.Person.Surname
-                } :
+                }
+                :
                  new Name()
                  {
                      Salutation = process.Customer.Salutation == ESalutation.male ? Constants.SalutationDe.Mr : Constants.SalutationDe.Mrs,

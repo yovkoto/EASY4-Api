@@ -13,7 +13,8 @@
 
         public FeeDTO() { }
 
-        public static FeeDTO Create(int? value) {
+        public static FeeDTO Create(int? value)
+        {
             if (value.HasValue)
                 return new FeeDTO(value.Value);
 

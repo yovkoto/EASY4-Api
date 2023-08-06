@@ -34,8 +34,10 @@
 
         public List<MnpProviderItem> Providers { get; set; }
 
-        public MnpProviderDTO ToDTO() {
-            MnpProviderDTO d = new MnpProviderDTO() {
+        public MnpProviderDTO ToDTO()
+        {
+            MnpProviderDTO d = new MnpProviderDTO()
+            {
                 Id = ContainerContext.Current.Configuration.AppKey,
                 Networks = new List<MnpNetwork>()
             };
@@ -49,7 +51,8 @@
 
                         if (network == null)
                         {
-                            network = new MnpNetwork() {
+                            network = new MnpNetwork()
+                            {
                                 Id = n,
                                 Name = n,
                                 Providers = new List<MnpProvider>()

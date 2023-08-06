@@ -69,8 +69,10 @@
                     Id = ph.Id,
                     BrandId = OSFBookedContractCategory.GetBrandId(current.productLineCategory),
                     OsfKey = pi.productOffering == null ? pi.id : pi.productOffering.id,
-                    Hardware = new List<HardwareDTO>() {
-                        new HardwareDTO() {
+                    Hardware = new List<HardwareDTO>()
+                    {
+                        new HardwareDTO()
+                        {
                             Id = ph.Hardware
                         }
                     },
@@ -95,7 +97,8 @@
                 if(hw != null)
                     foreach (var h in hw)
                     {
-                        product.Hardware.Add(new HardwareDTO() {
+                        product.Hardware.Add(new HardwareDTO()
+                        {
                             Id = h.id,
                             OsfKey = h.productOffering != null ? h.productOffering.id : h.id,
                             Name = h.name,

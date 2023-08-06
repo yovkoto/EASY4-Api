@@ -51,7 +51,8 @@
         [JsonIgnore]
         public List<IPropertyObject> PropertyValues { get; set; }
 
-        public ProductEPM() {
+        public ProductEPM()
+        {
         }
 
         public ProductEPM Auto(

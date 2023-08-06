@@ -34,7 +34,8 @@
 
         public object Context { get; set; }
 
-        public static MnpStatusSummary FromInfo(MnpInfo info) {
+        public static MnpStatusSummary FromInfo(MnpInfo info)
+        {
             return MappingProfile.MapperInstance.Map<MnpStatusSummary>(info);
         }
 

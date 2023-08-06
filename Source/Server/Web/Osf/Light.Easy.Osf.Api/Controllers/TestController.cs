@@ -256,7 +256,8 @@ namespace Light.Easy.Osf.Api.Controllers
             {
                 Method = HttpMethod.Post,
                 Url = $"{api.Url}/{url}?{query}originator={originator}&correlationId={correlationId}",
-                Headers = new Dictionary<string, string>() {
+                Headers = new Dictionary<string, string>()
+                {
                     { "Authorization", $"Bearer {a.Token.Token}" },
                     { "x-api-key", api.ApiKey }
                     },
@@ -339,7 +340,8 @@ namespace Light.Easy.Osf.Api.Controllers
             {
                 Method = HttpMethod.Get,
                 Url = $"{api.Url}/{url}?{query}originator={originator}&correlationId={correlationId}",
-                Headers = new Dictionary<string, string>() {
+                Headers = new Dictionary<string, string>()
+                {
                 { "Authorization", $"Bearer {a.Token.Token}" },
                 { "x-api-key", api.ApiKey }
                 },
@@ -379,7 +381,8 @@ namespace Light.Easy.Osf.Api.Controllers
             {
                 Method = HttpMethod.Post,
                 Url = env.Url,
-                Headers = new Dictionary<string, string>() {
+                Headers = new Dictionary<string, string>()
+                {
                     { "authorization", env.Auth }
                 },
                 ContentType = Constants.HttpContentType.ApplicationFormUrlEncoded,
