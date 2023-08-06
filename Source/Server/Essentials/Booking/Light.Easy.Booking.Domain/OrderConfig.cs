@@ -10,7 +10,8 @@
 
     public class OrderConfig : OrderConfigDTO
     {
-        public OrderConfig() : base() { }
+        public OrderConfig()
+            : base() { }
 
         public string Firstname { get; set; }
 

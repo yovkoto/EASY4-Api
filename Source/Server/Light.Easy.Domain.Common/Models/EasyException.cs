@@ -113,7 +113,8 @@
             this.ErrorCode = code;
         }
 
-        public EasyException(string code, string message) : base(message)
+        public EasyException(string code, string message)
+            : base(message)
         {
             this.ErrorCode = code;
         }
@@ -121,14 +122,16 @@
         public EasyException(
             System.Net.HttpStatusCode httpStatus,
             string code,
-            string message) : this(code, message)
+            string message)
+            : this(code, message)
         {
             this.HttpStatus = httpStatus;
 
             this.ErrorCode = code;
         }
 
-        public EasyException(string code, object item) : this(code)
+        public EasyException(string code, object item)
+            : this(code)
         {
             this.Item = item;
 
@@ -143,7 +146,8 @@
             }
         }
 
-        public EasyException(string code, EasyException exception) : this(code)
+        public EasyException(string code, EasyException exception)
+            : this(code)
         {
             this.InnerException = exception;
             this.ApiError = exception.ApiError;

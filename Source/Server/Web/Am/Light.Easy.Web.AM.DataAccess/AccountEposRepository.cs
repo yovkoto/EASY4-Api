@@ -9,7 +9,8 @@
     {
         private readonly DbContext dbContext;
 
-        public AccountEposRepository(AmDbContext dbContext) : base() => this.dbContext = dbContext;
+        public AccountEposRepository(AmDbContext dbContext)
+            : base() => this.dbContext = dbContext;
 
         protected override DbContext GetDbContext() => this.dbContext;
     }

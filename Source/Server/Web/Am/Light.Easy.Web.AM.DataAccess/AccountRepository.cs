@@ -23,7 +23,8 @@
     {
         private readonly DbContext dbContext;
 
-        public AccountRepository(AmDbContext dbContext, IHttpContextAccessor httpContext) : base(httpContext)
+        public AccountRepository(AmDbContext dbContext, IHttpContextAccessor httpContext)
+            : base(httpContext)
         {
             this.dbContext = dbContext;
         }

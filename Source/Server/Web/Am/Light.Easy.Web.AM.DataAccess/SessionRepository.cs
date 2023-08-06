@@ -10,7 +10,8 @@
     {
         private readonly DbContext dbContext;
 
-        public SessionRepository(AmDbContext dbContext) : base() => this.dbContext = dbContext;
+        public SessionRepository(AmDbContext dbContext)
+            : base() => this.dbContext = dbContext;
 
         protected override DbContext GetDbContext() => this.dbContext;
     }

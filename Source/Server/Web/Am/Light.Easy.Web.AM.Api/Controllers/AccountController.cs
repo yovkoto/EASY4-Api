@@ -36,7 +36,8 @@
             ILogger<AccountController> logger,
             IAccountService accountService,
             IUserService userService,
-            IDealerCache dealerCache) : base()
+            IDealerCache dealerCache)
+            : base()
         {
             this.logger = logger;
             this.accountService = accountService;

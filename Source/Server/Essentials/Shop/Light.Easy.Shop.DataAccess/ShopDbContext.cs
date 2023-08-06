@@ -12,7 +12,8 @@
 
         public static string DefaultSchema { get; set; } = "shop";
 
-        public ShopDbContext(IConfiguration configuration) : base()
+        public ShopDbContext(IConfiguration configuration)
+            : base()
         {
             this.connectionString = configuration.GetConnectionString(typeof(ShopDbContext).Name);
             this.connectionStringMongoDb = configuration.GetValue<string>("Easy:Global:Bus:Repository:Url");

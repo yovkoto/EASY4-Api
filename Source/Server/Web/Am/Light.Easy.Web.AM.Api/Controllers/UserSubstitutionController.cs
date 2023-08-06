@@ -23,7 +23,8 @@
 
         public UserSubstitutionController(
             ILogger<UserSubstitutionController> logger,
-            IUserSubstitutionService userSubstitutionService) : base()
+            IUserSubstitutionService userSubstitutionService)
+            : base()
         {
             this.logger = logger;
             this.userSubstitutionService = userSubstitutionService;

@@ -19,7 +19,8 @@
         private readonly DbContext dbContext;
         private readonly ICache cache;
 
-        public ProductRepository(EpmDbContext dbContext, ICache cache) : base()
+        public ProductRepository(EpmDbContext dbContext, ICache cache)
+            : base()
         {
             this.dbContext = dbContext;
             this.cache = cache;

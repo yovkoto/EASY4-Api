@@ -17,7 +17,8 @@
     {
         private readonly DbContext dbContext;
 
-        public OrderRepository(ShopDbContext dbContext) : base() => this.dbContext = dbContext;
+        public OrderRepository(ShopDbContext dbContext)
+            : base() => this.dbContext = dbContext;
 
         protected override DbContext GetDbContext() => this.dbContext;
 

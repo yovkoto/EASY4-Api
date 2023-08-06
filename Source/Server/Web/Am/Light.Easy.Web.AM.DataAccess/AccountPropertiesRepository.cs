@@ -10,7 +10,8 @@
     {
         private readonly DbContext dbContext;
 
-        public AccountPropertiesRepository(AmDbContext dbContext, IHttpContextAccessor httpContext) : base(httpContext) => this.dbContext = dbContext;
+        public AccountPropertiesRepository(AmDbContext dbContext, IHttpContextAccessor httpContext)
+            : base(httpContext) => this.dbContext = dbContext;
 
         protected override DbContext GetDbContext() => this.dbContext;
     }

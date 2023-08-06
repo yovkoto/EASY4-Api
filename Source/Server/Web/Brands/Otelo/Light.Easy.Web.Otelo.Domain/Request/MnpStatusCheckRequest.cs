@@ -8,7 +8,8 @@
 
     public class MnpStatusCheckRequest : OteloBaseRequest
     {
-        public MnpStatusCheckRequest(OperationContext context, string msisdn) : base(context)
+        public MnpStatusCheckRequest(OperationContext context, string msisdn)
+            : base(context)
         {
             this.Url = $"/mnp-info/{msisdn}?channel={OteloBaseRequest.Channel}";
             this.Method = HttpMethod.Get;

@@ -21,7 +21,8 @@
         public OrderRequest(
             OperationContext operation,
             BrandDTO epmPortfolio,
-            CustomerDTO customer) : base(operation)
+            CustomerDTO customer)
+            : base(operation)
         {
             this.epmPortfolio = epmPortfolio;
             this.customer = customer;

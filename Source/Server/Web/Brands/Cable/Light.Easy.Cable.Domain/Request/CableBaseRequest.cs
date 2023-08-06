@@ -9,6 +9,7 @@
 
         public CableBaseRequest() { }
 
-        public CableBaseRequest(OperationContext context) : base(context) { }
+        public CableBaseRequest(OperationContext context)
+            : base(context) { }
     }
 }

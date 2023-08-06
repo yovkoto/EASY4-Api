@@ -17,7 +17,8 @@
     {
         private readonly DbContext dbContext;
 
-        public UserTanRepository(AmDbContext dbContext) : base() => this.dbContext = dbContext;
+        public UserTanRepository(AmDbContext dbContext)
+            : base() => this.dbContext = dbContext;
 
         protected override DbContext GetDbContext() => this.dbContext;
 

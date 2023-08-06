@@ -8,7 +8,8 @@
 
     public class ImeiRegisterRequest : OteloBaseRequest
     {
-        public ImeiRegisterRequest(OperationContext context, string url = null) : base(context)
+        public ImeiRegisterRequest(OperationContext context, string url = null)
+            : base(context)
         {
             this.IsLegacy = true;
             this.Url = (url == null ? "" : url) + "imei-later-registration";

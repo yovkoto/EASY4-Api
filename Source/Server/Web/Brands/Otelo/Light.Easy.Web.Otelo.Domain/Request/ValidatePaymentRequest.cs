@@ -8,7 +8,8 @@
 
     public class ValidatePaymentRequest : OteloBaseRequest
     {
-        public ValidatePaymentRequest(OperationContext context) : base(context)
+        public ValidatePaymentRequest(OperationContext context)
+            : base(context)
         {
             this.Url = $"/payment/validate?channel={OteloBaseRequest.Channel}";
             this.Method = System.Net.Http.HttpMethod.Post;

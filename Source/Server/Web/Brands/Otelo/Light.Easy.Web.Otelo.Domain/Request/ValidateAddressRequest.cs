@@ -8,7 +8,8 @@
 
     public class ValidateAddressRequest : OteloBaseRequest
     {
-        public ValidateAddressRequest(OperationContext context) : base(context)
+        public ValidateAddressRequest(OperationContext context)
+            : base(context)
         {
             this.Url = $"/address/validate?channel={OteloBaseRequest.Channel}";
             this.Method = System.Net.Http.HttpMethod.Post;

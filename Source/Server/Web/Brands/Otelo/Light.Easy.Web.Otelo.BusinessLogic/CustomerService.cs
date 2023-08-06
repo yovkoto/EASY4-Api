@@ -45,7 +45,8 @@
             ICache cache,
             AuthTokenRepository tokenRepository,
             IBus bus,
-            ILogger logger) : base(brandApiService, bookingService, cache, bus)
+            ILogger logger)
+            : base(brandApiService, bookingService, cache, bus)
         {
             this.logger = logger;
             this.contractCancellationService = contractCancellationService;

@@ -16,16 +16,19 @@
 
     public class AvailabilityGetRequest : LegacyRequest, ILegacy
     {
-        public AvailabilityGetRequest(string addressId) : base(null) {
+        public AvailabilityGetRequest(string addressId)
+            : base(null) {
             this.Url = $"availability/{addressId}";
         }
     }
 
     public class AvailabilityPutRequest : LegacyRequest, ILegacy, ILegacyRequest
     {
-        public AvailabilityPutRequest(string addressId) : this(addressId, null) { }
+        public AvailabilityPutRequest(string addressId)
+            : this(addressId, null) { }
 
-        public AvailabilityPutRequest(string addressId, string model) : base(null)
+        public AvailabilityPutRequest(string addressId, string model)
+            : base(null)
         {
             this.Url = $"availability/{addressId}";
             this.Data = model;

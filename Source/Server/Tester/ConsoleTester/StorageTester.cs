@@ -11,7 +11,8 @@
         const string FilePath = "./Data/Storage/test.txt";
         private readonly IBus bus;
 
-        public StorageTester(IBus bus, IMapper mapper) : base("storage", mapper)
+        public StorageTester(IBus bus, IMapper mapper)
+            : base("storage", mapper)
         {
             this.bus = bus;
         }

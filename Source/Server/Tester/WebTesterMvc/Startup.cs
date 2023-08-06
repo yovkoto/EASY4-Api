@@ -10,7 +10,8 @@ namespace WebTesterMvc
 
     public class Startup : EasyStartupBase
     {
-        public Startup(IConfiguration configuration, IWebHostEnvironment env) : base(configuration, env)
+        public Startup(IConfiguration configuration, IWebHostEnvironment env)
+            : base(configuration, env)
         {
             // Configuration = configuration;
         }

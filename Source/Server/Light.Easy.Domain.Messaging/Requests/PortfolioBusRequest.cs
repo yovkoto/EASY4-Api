@@ -29,7 +29,8 @@
     {
         public Dictionary<string, BrandDTO> Brands { get; set; } = new Dictionary<string, BrandDTO>();
 
-        public PortfolioBusRequest() : base()
+        public PortfolioBusRequest()
+            : base()
         {
             this.CorrelationId = Guid.NewGuid();
 

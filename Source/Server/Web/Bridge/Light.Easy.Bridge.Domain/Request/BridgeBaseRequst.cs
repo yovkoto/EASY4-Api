@@ -10,7 +10,8 @@
 
             public BridgeBaseRequest() { }
 
-            public BridgeBaseRequest(OperationContext context) : base(context) { }
+            public BridgeBaseRequest(OperationContext context)
+                : base(context) { }
         }
     }
 }

@@ -8,7 +8,8 @@
 
     public class ConsentsRequest : OteloBaseRequest
     {
-        public ConsentsRequest(OperationContext operation) : base(operation)
+        public ConsentsRequest(OperationContext operation)
+            : base(operation)
         {
             this.Url = $"/consents/?channel={OteloBaseRequest.Channel}";// &retailerId={operation.principal.VoId}";
             this.Method = HttpMethod.Get;
@@ -17,7 +18,8 @@
 
     public class ConsentsUpdateRequest : OteloBaseRequest
     {
-        public ConsentsUpdateRequest(OperationContext context, string msisdn) : base(context)
+        public ConsentsUpdateRequest(OperationContext context, string msisdn)
+            : base(context)
         {
 
             this.Url = $"/customers/{msisdn}/consents?channel={OteloBaseRequest.Channel}";

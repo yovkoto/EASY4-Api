@@ -22,7 +22,8 @@
             };
         }
 
-        public ApiRequest(OperationContext context) : this()
+        public ApiRequest(OperationContext context)
+            : this()
         {
             this.Operation = context;
 

@@ -31,7 +31,8 @@
         public ProductController(
             IProductService productService,
             IHardwareService hardwareService,
-            IOptionService optionService) : base(productService)
+            IOptionService optionService)
+            : base(productService)
         {
             this.productService = productService;
             this.hardwareService = hardwareService;

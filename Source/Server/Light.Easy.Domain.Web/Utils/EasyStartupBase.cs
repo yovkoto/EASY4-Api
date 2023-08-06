@@ -530,7 +530,8 @@
 
     public class OurContractResolver : CamelCasePropertyNamesContractResolver
     {
-        public OurContractResolver() : base()
+        public OurContractResolver()
+            : base()
         {
             this.NamingStrategy = new OurNamingStrategy();
         }

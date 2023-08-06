@@ -10,7 +10,8 @@
     {
         private readonly DbContext dbContext;
 
-        public VodafoneRepository(AmDbContext dbContext) : base() => this.dbContext = dbContext;
+        public VodafoneRepository(AmDbContext dbContext)
+            : base() => this.dbContext = dbContext;
 
         protected override DbContext GetDbContext() => this.dbContext;
     }

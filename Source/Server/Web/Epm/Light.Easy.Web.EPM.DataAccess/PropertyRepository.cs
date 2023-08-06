@@ -9,7 +9,8 @@
     {
         private readonly DbContext dbContext;
 
-        public PropertyRepository(EpmDbContext epmDbContext) : base() => this.dbContext = epmDbContext;
+        public PropertyRepository(EpmDbContext epmDbContext)
+            : base() => this.dbContext = epmDbContext;
 
         protected override DbContext GetDbContext() => this.dbContext;
     }

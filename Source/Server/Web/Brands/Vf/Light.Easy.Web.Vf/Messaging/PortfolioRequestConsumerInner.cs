@@ -9,6 +9,7 @@
     {
         // IStoreWebService storeWebService;
 
-        public PortfolioRequestConsumerInner(IBus bus, IStoreWebService storeWebService, IBrandContainerService brandService, ILogger<PortfolioRequestConsumer> logger) : base(bus, storeWebService, brandService, logger) { }
+        public PortfolioRequestConsumerInner(IBus bus, IStoreWebService storeWebService, IBrandContainerService brandService, ILogger<PortfolioRequestConsumer> logger)
+            : base(bus, storeWebService, brandService, logger) { }
     }
 }

@@ -18,7 +18,8 @@
     {
         private readonly IHardwareService hardwareService;
 
-        public HardwareController(IHardwareService hardwareService) : base(hardwareService)
+        public HardwareController(IHardwareService hardwareService)
+            : base(hardwareService)
         {
             this.hardwareService = hardwareService;
         }

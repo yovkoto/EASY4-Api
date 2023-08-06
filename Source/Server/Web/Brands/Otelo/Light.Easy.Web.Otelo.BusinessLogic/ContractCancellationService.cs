@@ -23,7 +23,8 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             ICache cache,
             IBookingService bookingService,
             IContractCancellationRepository contractCancellationRepository,
-            IBus bus) : base(brandApiService, bookingService, cache, bus)
+            IBus bus)
+            : base(brandApiService, bookingService, cache, bus)
         {
             this.contractCancelationRepository = contractCancellationRepository;
         }

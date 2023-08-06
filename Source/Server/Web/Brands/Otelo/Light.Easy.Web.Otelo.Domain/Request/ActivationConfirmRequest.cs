@@ -7,7 +7,8 @@
 
     public class ActivationConfirmRequest : OteloBaseRequest
     {
-        public ActivationConfirmRequest(OperationContext context) : base(context)
+        public ActivationConfirmRequest(OperationContext context)
+            : base(context)
         {
             var data = this.Operation.Model as OrderConfirm;
 

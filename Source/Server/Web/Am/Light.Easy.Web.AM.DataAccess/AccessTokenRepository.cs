@@ -10,7 +10,8 @@
     {
         private readonly DbContext dbContext;
 
-        public AccessTokenRepository(AmDbContext dbContext) : base() => this.dbContext = dbContext;
+        public AccessTokenRepository(AmDbContext dbContext)
+            : base() => this.dbContext = dbContext;
 
         protected override DbContext GetDbContext() => this.dbContext;
     }

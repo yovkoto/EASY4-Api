@@ -18,7 +18,8 @@
         private readonly IBus bus;
         private readonly ICableService cableService;
 
-        public CableTester(IMapper mapper, IBus bus, ICableService cableService) : base("cable", mapper)
+        public CableTester(IMapper mapper, IBus bus, ICableService cableService)
+            : base("cable", mapper)
         {
             this.bus = bus;
             this.cableService = cableService;

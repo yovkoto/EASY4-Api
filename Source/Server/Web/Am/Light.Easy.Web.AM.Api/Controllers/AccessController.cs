@@ -23,7 +23,8 @@
         private readonly IAccessService accessService;
 
         public AccessController(
-            ILogger<AccessController> logger, IAccessService accessService) : base()
+            ILogger<AccessController> logger, IAccessService accessService)
+            : base()
         {
             this.logger = logger;
             this.accessService = accessService;

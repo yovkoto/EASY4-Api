@@ -32,7 +32,8 @@
         public ProfileController(
             ILogger<UserController> logger,
             IUserService userService,
-            IUserTanService userTanService) : base()
+            IUserTanService userTanService)
+            : base()
         {
             this.logger = logger;
             this.userService = userService;

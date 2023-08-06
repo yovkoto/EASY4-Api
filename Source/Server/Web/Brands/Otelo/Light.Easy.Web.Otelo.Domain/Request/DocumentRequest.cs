@@ -6,7 +6,8 @@
 
     public class DocumentRequest : OteloBaseRequest
     {
-        public DocumentRequest(OperationContext context) : base(context)
+        public DocumentRequest(OperationContext context)
+            : base(context)
         {
             var data = this.Operation.Model as Document;
             this.AuthRequired = true;

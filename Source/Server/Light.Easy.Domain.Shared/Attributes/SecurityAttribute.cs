@@ -13,7 +13,8 @@
 
     public class SecurityAttribute : TypeFilterAttribute
     {
-        public SecurityAttribute(string rule, ESecurityType type) : base(typeof(SecurityFilter))
+        public SecurityAttribute(string rule, ESecurityType type)
+            : base(typeof(SecurityFilter))
         {
             this.Arguments = new object[] { new SecurityRuleIp() { Key = rule } };
         }

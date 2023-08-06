@@ -4,7 +4,8 @@
 
     public class OsfException : Exception
     {
-        public OsfException(string message) : base(message)
+        public OsfException(string message)
+            : base(message)
         {
 
         }

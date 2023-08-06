@@ -11,7 +11,8 @@
     {
         private readonly DbContext dbContext;
 
-        public BrandRepository(EpmDbContext dbContext) : base() => this.dbContext = dbContext;
+        public BrandRepository(EpmDbContext dbContext)
+            : base() => this.dbContext = dbContext;
 
         public DbSet<ProductHardware> GetProductHardware() => this.GetDbContext().Set<ProductHardware>();
 

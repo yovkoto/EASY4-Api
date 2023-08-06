@@ -17,7 +17,8 @@
     {
         private readonly LogDbContext dbContext;
 
-        public LogJournalRepository(LogDbContext dbContext) : base() => this.dbContext = dbContext;
+        public LogJournalRepository(LogDbContext dbContext)
+            : base() => this.dbContext = dbContext;
 
         protected override LogDbContext GetDbContext() => this.dbContext;
 

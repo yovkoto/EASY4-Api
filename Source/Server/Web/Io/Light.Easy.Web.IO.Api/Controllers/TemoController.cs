@@ -32,7 +32,8 @@
         public TemoController(
             ILogger<TemoController> logger,
             ITemoService temoService,
-            IBus bus) : base()
+            IBus bus)
+            : base()
         {
             this.logger = logger;
             this.temoService = temoService;

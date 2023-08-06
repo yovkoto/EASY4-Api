@@ -12,7 +12,8 @@
     {
         private readonly DbContext dbContext;
 
-        public OrderRepository(BookingDbContext dbContext) : base() => this.dbContext = dbContext;
+        public OrderRepository(BookingDbContext dbContext)
+            : base() => this.dbContext = dbContext;
 
         protected override DbContext GetDbContext() => this.dbContext;
 

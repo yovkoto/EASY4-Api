@@ -51,7 +51,8 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             IBus bus,
             Abstractions.ICustomerService customerService,
             ILegacyService legacyService,
-            ILogger<OteloBrandService> logger) : base(brandApiService, bookingService, cache, bus)
+            ILogger<OteloBrandService> logger)
+            : base(brandApiService, bookingService, cache, bus)
         {
             this.storeWebService = storeWebService;
             this.portfolioService = new PortfolioService(this.storeWebService, this.brandApiService);

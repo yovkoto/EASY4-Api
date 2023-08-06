@@ -6,7 +6,8 @@
 
     public class RevokeRenewContractRequest : OteloBaseRequest
     {
-        public RevokeRenewContractRequest(OperationContext context, HttpMethod method, string url = null) : base(context)
+        public RevokeRenewContractRequest(OperationContext context, HttpMethod method, string url = null)
+            : base(context)
         {
             var m = context.Model as RevokeRenewContract;
             this.IsLegacy = true;

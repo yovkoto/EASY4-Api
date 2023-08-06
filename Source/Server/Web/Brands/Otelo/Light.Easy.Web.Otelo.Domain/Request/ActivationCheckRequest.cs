@@ -5,7 +5,8 @@
 
     public class ActivationCheckRequest : OteloBaseRequest
     {
-        public ActivationCheckRequest(OperationContext context) : base(context)
+        public ActivationCheckRequest(OperationContext context)
+            : base(context)
         {
             ActivationCheck model = this.Operation.Model as ActivationCheck;
             this.Url = $"/preactive-card/{model.msisdn}/activation/check?channel={OteloBaseRequest.Channel}";

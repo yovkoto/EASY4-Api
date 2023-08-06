@@ -12,7 +12,8 @@
         public ActivationInitiateRequest(
             OperationContext context,
             BrandDTO epmPortfolio,
-            CustomerDTO customer) : base(context, epmPortfolio, customer)
+            CustomerDTO customer)
+            : base(context, epmPortfolio, customer)
         {
             var data = this.Operation.Model as OrderDTO;
 

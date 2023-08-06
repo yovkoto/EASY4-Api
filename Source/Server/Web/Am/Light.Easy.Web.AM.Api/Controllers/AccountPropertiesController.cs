@@ -26,7 +26,8 @@
         public AccountPropertiesController(
             ILogger<AccountController> logger,
             IAccountService accountService,
-            IUserService userService) : base()
+            IUserService userService)
+            : base()
         {
             this.logger = logger;
             this.accountService = accountService;

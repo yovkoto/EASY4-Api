@@ -30,7 +30,8 @@ namespace Light.Easy.Bridge.Domain.Model
         }
 
         [JsonConstructor]
-        public Sms(string msisdn) : this()
+        public Sms(string msisdn)
+            : this()
         {
             this.Mobile = msisdn;
         }
