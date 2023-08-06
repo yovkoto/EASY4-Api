@@ -258,25 +258,51 @@
         public long ReferenceDataBuild { get; set; }
     }
 
-    public enum Stack { Mobile, Prepaid };
+    public enum Stack { Mobile,
+        Prepaid };
 
-    public enum AttributeSet { MobileAdditionalService, MobileDataTariff, MobileDevice, MobileFootnote, MobilePrepaidTariff, MobileVoiceDataTariff };
+    public enum AttributeSet { MobileAdditionalService,
+        MobileDataTariff,
+        MobileDevice,
+        MobileFootnote,
+        MobilePrepaidTariff,
+        MobileVoiceDataTariff };
 
     public enum Channel { Retail };
 
-    public enum ExtraHandleIndicator { Evn, His, Pbl };
+    public enum ExtraHandleIndicator { Evn,
+        His,
+        Pbl };
 
-    public enum InitCnlNoticePrd { D, M, W };
+    public enum InitCnlNoticePrd { D,
+        M,
+        W };
 
-    public enum LifecycleStatus { Future, Legacy, Live };
+    public enum LifecycleStatus { Future,
+        Legacy,
+        Live };
 
-    public enum PackageSubtypeId { Configurablecheckoutoptions, Device, Discount, Fee, Footnote, Option, Tariff };
+    public enum PackageSubtypeId { Configurablecheckoutoptions,
+        Device,
+        Discount,
+        Fee,
+        Footnote,
+        Option,
+        Tariff };
 
-    public enum ProductFamilyId { Data, Footnote, Gigacube, Hardware, VoiceData, Zuhause };
+    public enum ProductFamilyId { Data,
+        Footnote,
+        Gigacube,
+        Hardware,
+        VoiceData,
+        Zuhause };
 
-    public enum RedplusRole { Member, None, Owner };
+    public enum RedplusRole { Member,
+        None,
+        Owner };
 
-    public enum Status { Disabled, Enabled };
+    public enum Status { Disabled,
+        Enabled };
 
     public partial struct PackageTypeId
     {

@@ -5,7 +5,8 @@
 
     public enum EPaymentModel
     {
-        PREPAID, POSTPAID
+        PREPAID,
+        POSTPAID
     }
 
     public enum EOteloPaymentType

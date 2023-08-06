@@ -232,19 +232,63 @@
         public long ReferenceDataBuild { get; set; }
     }
 
-    public enum AttributeSet { CheckoutOption, FnAccessory, FnHardware, FnOptions, FnPromotion, FnSalesPackage };
+    public enum AttributeSet { CheckoutOption,
+        FnAccessory,
+        FnHardware,
+        FnOptions,
+        FnPromotion,
+        FnSalesPackage };
 
     public enum Channel { Retail };
 
     public enum DiscountPeriod { Month };
 
-    public enum LifecycleStatus { Future, Legacy, Live };
+    public enum LifecycleStatus { Future,
+        Legacy,
+        Live };
 
-    public enum PackageSubtypeId { AccessTechnology, AdditionalServices, Configurablecheckoutoptions, Goody, Hardware, Option, Tariff };
+    public enum PackageSubtypeId { AccessTechnology,
+        AdditionalServices,
+        Configurablecheckoutoptions,
+        Goody,
+        Hardware,
+        Option,
+        Tariff };
 
-    public enum PackageTypeId { Dsl, Fibre, Lte };
+    public enum PackageTypeId { Dsl,
+        Fibre,
+        Lte };
 
-    public enum ProductFamilyId { FnFamily1, FnFamily10, FnFamily12, FnFamily13, FnFamily14, FnFamily15, FnFamily16, FnFamily18, FnFamily19, FnFamily2, FnFamily20, FnFamily21, FnFamily22, FnFamily23, FnFamily24, FnFamily27, FnFamily28, FnFamily3, FnFamily30, FnFamily36, FnFamily37, FnFamily38, FnFamily39, FnFamily4, FnFamily40, FnFamily5, FnFamily6, FnFamily7, FnFamily8, FnFamily9 };
+    public enum ProductFamilyId { FnFamily1,
+        FnFamily10,
+        FnFamily12,
+        FnFamily13,
+        FnFamily14,
+        FnFamily15,
+        FnFamily16,
+        FnFamily18,
+        FnFamily19,
+        FnFamily2,
+        FnFamily20,
+        FnFamily21,
+        FnFamily22,
+        FnFamily23,
+        FnFamily24,
+        FnFamily27,
+        FnFamily28,
+        FnFamily3,
+        FnFamily30,
+        FnFamily36,
+        FnFamily37,
+        FnFamily38,
+        FnFamily39,
+        FnFamily4,
+        FnFamily40,
+        FnFamily5,
+        FnFamily6,
+        FnFamily7,
+        FnFamily8,
+        FnFamily9 };
 
     public enum Status { Enabled };
 

@@ -8,7 +8,10 @@
 
     public enum EOsfContainerType
     {
-        undefined, Fixed, Cable, Mobile
+        undefined,
+        Fixed,
+        Cable,
+        Mobile
     }
 
     public interface IOsfContainer

@@ -64,12 +64,14 @@
 
     public enum EPersonTypeValidation
     {
-        DELIVERY, BILLING
+        DELIVERY,
+        BILLING
     }
 
     public enum EGenderOtelo
     {
-        MALE, FEMALE
+        MALE,
+        FEMALE
     }
 
     public class PersonOtelo : PersonOteloBase

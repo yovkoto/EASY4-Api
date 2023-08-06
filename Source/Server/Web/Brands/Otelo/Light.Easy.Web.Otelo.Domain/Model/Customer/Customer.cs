@@ -86,12 +86,28 @@
 
     public enum EBrandOtelo
     {
-        OTELO, BILD, LIDL, FYVE, SMILE, PRO7, EDEKA, ROSSMANN, MOBI, PHONEHOUSE, KABEL, PUREMOBILE, SIMON
+        OTELO,
+        BILD,
+        LIDL,
+        FYVE,
+        SMILE,
+        PRO7,
+        EDEKA,
+        ROSSMANN,
+        MOBI,
+        PHONEHOUSE,
+        KABEL,
+        PUREMOBILE,
+        SIMON
     }
 
     public enum EContractStatus
     {
-        CREATED, ACTIVE, TERMINATED_BY_SYSTEM, DISMISSED_BY_CUSTOMER, CANCELLED
+        CREATED,
+        ACTIVE,
+        TERMINATED_BY_SYSTEM,
+        DISMISSED_BY_CUSTOMER,
+        CANCELLED
     }
 
     public class Contract

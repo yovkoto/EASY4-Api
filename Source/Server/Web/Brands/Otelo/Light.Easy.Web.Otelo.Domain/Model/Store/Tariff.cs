@@ -10,7 +10,12 @@
 
     public enum EFlat
     {
-        none, otelo, community, festnetz, otelo_festnetz, all
+        none,
+        otelo,
+        community,
+        festnetz,
+        otelo_festnetz,
+        all
     }
 
     /*
@@ -22,7 +27,11 @@
      */
     public enum EBookedTariffStatus
     {
-        IDL, IPL, CDL, TER, SUS
+        IDL,
+        IPL,
+        CDL,
+        TER,
+        SUS
     }
 
     public class Tariff : Store.Product
@@ -210,7 +219,10 @@
 
     public enum EAvailabilityMnp
     {
-        undefined, NO_MNP, MNP, MNP_RESTRICTED_PROVIDER
+        undefined,
+        NO_MNP,
+        MNP,
+        MNP_RESTRICTED_PROVIDER
     }
 
     public class AvailabilityRestrictions

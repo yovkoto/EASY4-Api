@@ -2,7 +2,11 @@
 {
     public enum ERuntimeUnit
     {
-        minute, day, hour, month, year
+        minute,
+        day,
+        hour,
+        month,
+        year
     }
 
     public class Runtime

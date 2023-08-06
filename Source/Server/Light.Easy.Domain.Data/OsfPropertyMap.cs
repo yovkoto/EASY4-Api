@@ -125,12 +125,17 @@
 
     public enum ELogicalLinkType
     {
-        Undefined = 0, Or = 1, And = 2
+        Undefined = 0,
+        Or = 1,
+        And = 2
     }
 
     public enum EOsfMapType
     {
-        Undeined = 0, Product = 1, Option = 2, Promotion = 3
+        Undeined = 0,
+        Product = 1,
+        Option = 2,
+        Promotion = 3
     }
 
     public enum EPriceType
