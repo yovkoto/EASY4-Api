@@ -1,7 +1,7 @@
-﻿using static Light.Easy.Cable.Domain.Model.OrderBase;
-
-namespace Light.Easy.Cable.Domain.Model
+﻿namespace Light.Easy.Cable.Domain.Model
 {
+    using static Light.Easy.Cable.Domain.Model.OrderBase;
+
     public class Mnp
     {
         public HandDataInLater handDataInLater { get; set; }

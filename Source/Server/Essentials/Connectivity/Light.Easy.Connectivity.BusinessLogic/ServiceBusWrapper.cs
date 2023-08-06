@@ -1,11 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
-using Azure.Messaging.ServiceBus;
-using Newtonsoft.Json;
-
-namespace Light.Easy.Connectivity.BusinessLogic
+﻿namespace Light.Easy.Connectivity.BusinessLogic
 {
+    using System;
+    using System.Collections.Generic;
+    using System.Threading.Tasks;
+    using Azure.Messaging.ServiceBus;
+    using Newtonsoft.Json;
+
     public class ServiceBusWrapper
     {
         public static class ConnectivityQueues

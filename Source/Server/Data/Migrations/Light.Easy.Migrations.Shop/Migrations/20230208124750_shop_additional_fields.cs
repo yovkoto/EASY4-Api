@@ -1,7 +1,7 @@
-﻿using Microsoft.EntityFrameworkCore.Migrations;
-
-namespace Light.Easy.Migrations.Shop.Migrations
+﻿namespace Light.Easy.Migrations.Shop.Migrations
 {
+    using Microsoft.EntityFrameworkCore.Migrations;
+
     public partial class shop_additional_fields : Migration
     {
         protected override void Up(MigrationBuilder migrationBuilder)

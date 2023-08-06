@@ -1,36 +1,36 @@
-﻿using System;
-using System.IO;
-using System.Linq;
-using System.Threading.Tasks;
-using Light.Easy.Domain.Common.Utils;
-using Light.Easy.Domain.Security;
-using Light.Easy.Domain.Shared.Error;
-using Light.Easy.Domain.Shared.Utils;
-using Light.Easy.Models.DTO.Booking;
-using Light.Easy.Osf.BusinessLogic.Abstractions;
-using Light.Easy.Osf.Domain.Common.Interfaces;
-using Light.Easy.Osf.Domain.Customer;
-using Light.Easy.Osf.Domain.CustomerSearchModels;
-using Light.Easy.Osf.Domain.getNBAModels;
-using Light.Easy.Osf.Domain.InstalledBaseModels;
-using Light.Easy.Osf.Domain.Settings;
-using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Serialization;
-using System;
-using System.IO;
-using System.Linq;
-using System.Threading.Tasks;
-using static Light.Easy.Domain.Common.Constants;
-using static Light.Easy.Osf.Domain.getNBAModels.GetNBARequestModel;
-using Light.Easy.Domain.Common.Extensions;
-using Light.Easy.Cache.BusinessLogic;
-using Light.Easy.Domain.Common.Enums;
-using Light.Easy.Domain.Common.Context;
-
-namespace Light.Easy.Osf.BusinessLogic
+﻿namespace Light.Easy.Osf.BusinessLogic
 {
+    using System;
+    using System.IO;
+    using System.Linq;
+    using System.Threading.Tasks;
+    using Light.Easy.Domain.Common.Utils;
+    using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Error;
+    using Light.Easy.Domain.Shared.Utils;
+    using Light.Easy.Models.DTO.Booking;
+    using Light.Easy.Osf.BusinessLogic.Abstractions;
+    using Light.Easy.Osf.Domain.Common.Interfaces;
+    using Light.Easy.Osf.Domain.Customer;
+    using Light.Easy.Osf.Domain.CustomerSearchModels;
+    using Light.Easy.Osf.Domain.getNBAModels;
+    using Light.Easy.Osf.Domain.InstalledBaseModels;
+    using Light.Easy.Osf.Domain.Settings;
+    using Microsoft.Extensions.Logging;
+    using Microsoft.Extensions.Options;
+    using Newtonsoft.Json;
+    using Newtonsoft.Json.Serialization;
+    using System;
+    using System.IO;
+    using System.Linq;
+    using System.Threading.Tasks;
+    using static Light.Easy.Domain.Common.Constants;
+    using static Light.Easy.Osf.Domain.getNBAModels.GetNBARequestModel;
+    using Light.Easy.Domain.Common.Extensions;
+    using Light.Easy.Cache.BusinessLogic;
+    using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Common.Context;
+
     public class OsfCustomerService : IOsfCustomerService
     {
         private readonly IHttpHelperService httpHelperService;

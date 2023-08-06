@@ -1,8 +1,8 @@
-﻿using System;
-using System.Linq;
-
-namespace Light.Easy.Domain.Common.Extensions
+﻿namespace Light.Easy.Domain.Common.Extensions
 {
+    using System;
+    using System.Linq;
+
     public static class ArrayExtension
     {
         public static T[] Initialize<T>(int length, T initialValue) {

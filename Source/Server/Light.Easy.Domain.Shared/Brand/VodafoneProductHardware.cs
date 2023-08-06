@@ -1,7 +1,7 @@
-﻿using System;
-
-namespace Light.Easy.Domain.Shared.Brand
+﻿namespace Light.Easy.Domain.Shared.Brand
 {
+    using System;
+
     public class VodafoneProductHardware
     {
         public readonly static string NoHardware = "OS";

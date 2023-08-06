@@ -1,27 +1,27 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Light.Easy.ContractSummary.Domain;
-using Light.Easy.Domain.Abstractions;
-using Light.Easy.Domain.Common.Enums;
-using Light.Easy.Domain.Common.Interfaces;
-using Light.Easy.Domain.Common.Utils;
-using Light.Easy.Domain.Data.DTO;
-using Light.Easy.Domain.Security;
-using Light.Easy.Domain.Shared.Brand;
-using Light.Easy.Domain.Shared.Error;
-using Light.Easy.Osf.BusinessLogic.Abstractions;
-using Light.Easy.Osf.Domain.Customer;
-using Light.Easy.Osf.Domain.Settings;
-using Light.Easy.Web.EPM.Domain.Messages;
-using MassTransit;
-using Microsoft.Extensions.Options;
-using Newtonsoft.Json;
-using static Light.Easy.Domain.Common.Constants;
-
-namespace Light.Easy.Osf.BusinessLogic
+﻿namespace Light.Easy.Osf.BusinessLogic
 {
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Threading.Tasks;
+    using Light.Easy.ContractSummary.Domain;
+    using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Common.Interfaces;
+    using Light.Easy.Domain.Common.Utils;
+    using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Brand;
+    using Light.Easy.Domain.Shared.Error;
+    using Light.Easy.Osf.BusinessLogic.Abstractions;
+    using Light.Easy.Osf.Domain.Customer;
+    using Light.Easy.Osf.Domain.Settings;
+    using Light.Easy.Web.EPM.Domain.Messages;
+    using MassTransit;
+    using Microsoft.Extensions.Options;
+    using Newtonsoft.Json;
+    using static Light.Easy.Domain.Common.Constants;
+
     public class OsfBasketService : IOsfBasketService
     {
         private readonly IBus bus;

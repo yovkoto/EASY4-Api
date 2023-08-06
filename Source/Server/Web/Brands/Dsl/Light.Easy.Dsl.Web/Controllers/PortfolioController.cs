@@ -1,7 +1,7 @@
-﻿using Microsoft.AspNetCore.Mvc;
-
-namespace Light.Easy.Dsl.Web.Controllers
+﻿namespace Light.Easy.Dsl.Web.Controllers
 {
+    using Microsoft.AspNetCore.Mvc;
+
     public class PortfolioController : Controller
     {
         public IActionResult Index()

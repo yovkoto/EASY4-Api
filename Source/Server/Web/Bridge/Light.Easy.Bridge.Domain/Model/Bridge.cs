@@ -1,11 +1,11 @@
-﻿using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
-using Light.Easy.Domain.Common.Interfaces;
-using Light.Easy.Domain.Data.DTO.Base;
-using Newtonsoft.Json;
-
-namespace Light.Easy.Bridge.Domain.Model
+﻿namespace Light.Easy.Bridge.Domain.Model
 {
+    using System.Collections.Generic;
+    using System.ComponentModel.DataAnnotations;
+    using Light.Easy.Domain.Common.Interfaces;
+    using Light.Easy.Domain.Data.DTO.Base;
+    using Newtonsoft.Json;
+
     public class Bridges : BaseModelContext<string>, IContainsError
     {
         public List<object> Messages { get; set; }

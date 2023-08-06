@@ -1,8 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-
-namespace Light.Easy.Connectivity.Domain.ContractManager
+﻿namespace Light.Easy.Connectivity.Domain.ContractManager
 {
+    using System;
+    using System.Collections.Generic;
+
     public class PostTransactionHistoryModel
     {
         public string Brand { get; set; }

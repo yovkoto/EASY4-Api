@@ -1,7 +1,7 @@
-﻿using System;
-
-namespace Light.Easy.Osf.Domain.Common.Interfaces
+﻿namespace Light.Easy.Osf.Domain.Common.Interfaces
 {
+    using System;
+
     public interface IOsfRequestModel
     {
         // use operationID as correlationId for identity of api/call requst for tracing info

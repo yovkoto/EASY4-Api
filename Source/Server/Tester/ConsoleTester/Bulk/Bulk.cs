@@ -1,14 +1,14 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Reflection;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.ChangeTracking;
-using Microsoft.EntityFrameworkCore.Metadata;
-using Newtonsoft.Json;
-
-namespace Bibeto.Sql.Bulk
+﻿namespace Bibeto.Sql.Bulk
 {
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Reflection;
+    using Microsoft.EntityFrameworkCore;
+    using Microsoft.EntityFrameworkCore.ChangeTracking;
+    using Microsoft.EntityFrameworkCore.Metadata;
+    using Newtonsoft.Json;
+
     public static class Defaults
     {
         public const string DateTimeFormatIso = "yyyy-MM-ddTHH:mm:ss";
