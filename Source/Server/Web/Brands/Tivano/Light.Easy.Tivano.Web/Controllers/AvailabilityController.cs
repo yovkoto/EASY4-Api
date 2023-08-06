@@ -13,7 +13,7 @@
     public class AvailabilityController : Controller
     {
         IBrandContainerService brandService;
-       
+
         public AvailabilityController(IBrandContainerService brandService)
         {
             this.brandService = brandService;

@@ -11,7 +11,7 @@
     }
 
     public enum EIncentiveType
-    { 
+    {
         credit, volume, service, other
     }
     public enum EActivationTime

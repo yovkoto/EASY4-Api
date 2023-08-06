@@ -2,7 +2,7 @@
 {
     public enum ERequestState
     {
-        undefined = 0, 
+        undefined = 0,
         running = 1,
         failed = 2,
         done = 4,

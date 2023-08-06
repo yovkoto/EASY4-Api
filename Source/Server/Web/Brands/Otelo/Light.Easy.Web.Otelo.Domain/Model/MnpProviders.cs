@@ -6,7 +6,7 @@
     using Light.Easy.Domain.Data.DTO;
     using Newtonsoft.Json;
 
-    public class MnpProviders  
+    public class MnpProviders
     {
         public class MnpProviderItem
         {

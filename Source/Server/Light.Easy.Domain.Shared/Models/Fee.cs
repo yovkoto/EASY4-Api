@@ -2,7 +2,7 @@
 {
     // public class Fee
     // {
-    //    public int price { get; set; } 
+    //    public int price { get; set; }
 
     // [JsonProperty("unit")]
     //    public string unit { get; set; } = Constants.Units.CurrencyUnit;

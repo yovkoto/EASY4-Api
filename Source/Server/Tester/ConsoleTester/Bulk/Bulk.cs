@@ -50,13 +50,13 @@ namespace Bibeto.Sql.Bulk
 
             var entityType = context.Model.FindEntityType(type.FullName);
 
-            // Table info 
+            // Table info
             var tableName = entityType.GetTableName();
             var tableSchema = entityType.GetSchema();
 
             DbTable<T> res = new DbTable<T>(type.Name, tableSchema);
 
-            // Column info 
+            // Column info
             foreach (var property in entityType.GetProperties())
             {
                 res.AddColumn(new DbColumn(property));

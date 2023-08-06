@@ -104,7 +104,7 @@
         {
             var result = CheckConditionSimple(condition);
 
-            // has linked conditions 
+            // has linked conditions
             if (condition.Links != null)
             {
                 foreach (var l in condition.Links)

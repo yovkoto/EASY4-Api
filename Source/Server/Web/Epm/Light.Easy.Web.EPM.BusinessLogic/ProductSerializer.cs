@@ -35,7 +35,7 @@
     //        }
     //    }
 
-    // public dynamic Auto(ProductEPM item, 
+    // public dynamic Auto(ProductEPM item,
     //        string path)
     //    {
     //        var ui = item.PropertyTypes.Where(x => x.Name.ToLower() == path.ToLower()).First();

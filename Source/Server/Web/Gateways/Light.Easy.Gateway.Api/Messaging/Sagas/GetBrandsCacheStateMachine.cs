@@ -97,7 +97,7 @@
                 When(GetBrandsCacheResponse)
                 .Then(x =>
                 {
-                  
+
                     if (x.Data.ResponseBrandsCacheFromService.Brand.Filtered)
                     {
                         // var index = x.Instance.GetBrandsCacheResponse.Brands.FindIndex(b => b.Id == x.Data.ResponseBrandsCacheFromService.Brand.Id);
@@ -110,7 +110,7 @@
                         x.Instance.GetBrandsCacheResponse.Brands.Add(x.Data.ResponseBrandsCacheFromService.Brand);
                         // }
                     }
-                }) 
+                })
                .If(x => (
                // place here a rule such as if all brands.filtered =true
                true), v => v.TransitionTo(ResponsesRecieved)));

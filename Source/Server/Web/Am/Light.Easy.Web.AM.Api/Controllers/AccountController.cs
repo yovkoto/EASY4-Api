@@ -64,7 +64,7 @@
 
                 var a = await this.accountService.GetByKey(@void);
 
-                // dummy param 
+                // dummy param
                 if (options != null)
                 {
                     a.Parents = await this.accountService.GetParents(@void);

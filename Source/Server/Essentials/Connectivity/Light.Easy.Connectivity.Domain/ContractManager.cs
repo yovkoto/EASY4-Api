@@ -23,7 +23,7 @@ namespace Light.Easy.Connectivity.Domain.ContractManager
     public class CreateTransaction
     {
         /// <summary>
-        /// VOID 
+        /// VOID
         /// </summary>
         public string AccountId { get; set; }
         public DateTime TransDateTime { get; set; }

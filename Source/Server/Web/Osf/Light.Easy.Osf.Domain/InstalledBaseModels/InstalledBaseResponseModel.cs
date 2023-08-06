@@ -12,7 +12,7 @@
 
     }
 
-    // Root myDeserializedClass = JsonConvert.DeserializeObject<Root>(myJsonResponse); 
+    // Root myDeserializedClass = JsonConvert.DeserializeObject<Root>(myJsonResponse);
     public class BillingAccountDetail
     {
         public string accountNumber { get; set; }

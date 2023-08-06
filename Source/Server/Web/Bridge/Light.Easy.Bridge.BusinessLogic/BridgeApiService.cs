@@ -22,7 +22,7 @@
         private readonly IBus bus;
         private readonly ILogger<BridgeApiService> logger;
 
-        public BridgeApiService(IBus bus, 
+        public BridgeApiService(IBus bus,
             ILogger<BridgeApiService> logger)
         {
             if (bus == null)
@@ -156,7 +156,7 @@
                     }
                     catch
                     {
-                        // no need to further processing is being stored 
+                        // no need to further processing is being stored
                     }
                 }
             }

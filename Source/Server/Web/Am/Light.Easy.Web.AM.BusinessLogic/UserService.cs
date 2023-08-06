@@ -70,7 +70,7 @@
 
             if (model.TypeId == (int)EUserType.vodafone)
             {
-                // vf needs a controller id 
+                // vf needs a controller id
                 // v.g. 20230511 we have decided we will allow null ui and be
                 // if (string.IsNullOrEmpty(model.ControllerId))
                 //    throw new EasyException(ErrorCodes.Container.Am.ControllerIdMissing);
@@ -930,7 +930,7 @@
                 .Select(x => MappingProfile.MapperInstance.Map<User, UserDTO>(x))
                 .ToList();
 
-            // append status code for acount 
+            // append status code for acount
             model.Users.ForEach(x =>
             {
                 x.Mobile = MsisdnHelper.ToGermanMsisdn(x.Mobile);

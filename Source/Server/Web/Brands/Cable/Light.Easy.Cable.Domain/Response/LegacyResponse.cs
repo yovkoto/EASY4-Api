@@ -11,7 +11,7 @@
 
         public void Set(string data)
         {
-            this.Data = new LegacyResult() { 
+            this.Data = new LegacyResult() {
                 Raw = data
             };
         }

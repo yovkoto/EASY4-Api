@@ -32,7 +32,7 @@
         }
 
         /// <summary>
-        /// Will change the status of an user. 
+        /// Will change the status of an user.
         /// 2023-03.23 sm -> used in e3 FraudManager to block the user. Should be disabled after transfer of the FraudManager to E4
         /// </summary>
         /// <param name="username"></param>

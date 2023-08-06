@@ -22,7 +22,7 @@ namespace Light.Easy.Domain.Data.DTO
         public Guid OrderId { get; set; }
 
         /// <summary>
-        /// configuration type 
+        /// configuration type
         /// </summary>
         public int? TypeId { get; set; }
 

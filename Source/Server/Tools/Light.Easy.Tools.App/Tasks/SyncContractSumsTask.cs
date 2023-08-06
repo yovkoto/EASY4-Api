@@ -190,13 +190,13 @@
 //                        }).Where(x => x.ContractSummaryId != null).ToArray();
 
 // var updatedCnt = con.Execute(@"update osf.ContractSummary set
-//                                    ProcessId = @ProcessId, 
-//                                    ArchivedContractSummaryId = @ArchivedContractSummaryId, 
+//                                    ProcessId = @ProcessId,
+//                                    ArchivedContractSummaryId = @ArchivedContractSummaryId,
 //                                    ContractSummaryId = @ContractSummaryId,
-//                                    FileName = @FileName, 
-//                                    Void = @Void, 
+//                                    FileName = @FileName,
+//                                    Void = @Void,
 //                                    Callback = @Callback,
-//                                    Request = @Request, 
+//                                    Request = @Request,
 //                                    Response = @Response,
 //                                    Context = @Context
 //                                    where ContractSummaryId = @ContractSummaryId", asParams, transactionScope);

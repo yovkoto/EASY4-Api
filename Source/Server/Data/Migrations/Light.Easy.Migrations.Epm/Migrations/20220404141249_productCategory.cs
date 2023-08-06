@@ -81,7 +81,7 @@ namespace Light.Easy.Migrations.Epm.Migrations
 	        [Id] [int] IDENTITY(1,1) NOT NULL,
 	        [Sort] [int] NULL,
 	        [Name] [nvarchar](max) NULL,
-         CONSTRAINT [PK_ProductCategory] PRIMARY KEY CLUSTERED 
+         CONSTRAINT [PK_ProductCategory] PRIMARY KEY CLUSTERED
         (
 	        [Id] ASC
         )WITH (STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
@@ -91,7 +91,7 @@ namespace Light.Easy.Migrations.Epm.Migrations
 
         alter table product add constraint fk_product_productCategory foreign key references epm.ProductCategory(id);
 
-        update p set 
+        update p set
 	        p.categoryId = pp.cat_id
         from easy4prod.easy4_prodt.epm.product as p
         from easy4int.easy4_test.epm.product as p

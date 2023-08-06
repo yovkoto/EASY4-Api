@@ -57,7 +57,7 @@ namespace Light.Easy.Osf.BusinessLogic
             // {
             //    return JsonConvert.DeserializeObject<CustomerResultModel>(File.ReadAllText(f));
             // }
-#endif 
+#endif
             var customer = context.Model as CustomerDTO;
 
             CustomerResultModel res = await this.LoadCustomer(brand, customer);

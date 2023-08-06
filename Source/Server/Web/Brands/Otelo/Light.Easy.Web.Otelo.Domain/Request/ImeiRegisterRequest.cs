@@ -20,7 +20,7 @@
         }
 
         public class ImeiRegistration
-        { 
+        {
             [JsonProperty("imei_registrations")]
             public List<ImeiRegister> ImeiRegistrations { get; set; }
         }

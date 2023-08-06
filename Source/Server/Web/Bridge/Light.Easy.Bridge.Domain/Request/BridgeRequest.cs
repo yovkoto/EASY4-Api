@@ -38,7 +38,7 @@
             this.Operation = context;
             this.Method = HttpMethod.Post;
             this.Url = brandApi.Url;
-            this.Credentials = string.IsNullOrEmpty(brandApi.Username) ? null : new NetCredentials() { 
+            this.Credentials = string.IsNullOrEmpty(brandApi.Username) ? null : new NetCredentials() {
                 Username = brandApi.Username,
                 Password = brandApi.Password
             };

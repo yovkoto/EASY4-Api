@@ -221,7 +221,7 @@
                         (response as ILegacyResponse).Set(result.Raw);
                     }
                     else
-                    { 
+                    {
                         // todo : solve smarter
                         if (response.Data == null)
                         {

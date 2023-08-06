@@ -57,7 +57,7 @@
                         hardware = new List<HardwareDTO>()
                     };
 
-                    
+
                     foreach (var ph in product.productHardware)
                     {
                         var businessCases = ph
@@ -98,7 +98,7 @@
 
                     res.products.Add(prod);
                 }
-                catch(System.Exception e) 
+                catch(System.Exception e)
                 {
                 }
             }

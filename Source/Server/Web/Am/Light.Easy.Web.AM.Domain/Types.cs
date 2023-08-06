@@ -6,7 +6,7 @@
 
     public class AccountBookingPackageType : BaseEntityName<int> { }
 
-    public class AccountStatusType : BaseEntityName<string> 
+    public class AccountStatusType : BaseEntityName<string>
     {
         public ICollection<Account> Accounts { get; set; }
     }

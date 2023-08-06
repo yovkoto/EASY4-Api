@@ -63,7 +63,7 @@
                         Street = data.Customer.Address.Street,
                         Zip = data.Customer.Address.Zip,
                         City = data.Customer.Address.City
-                        // Supplement = string.IsNullOrEmpty(data.Customer.Address.Nre) ? null : data.Customer.Address.Nre                   
+                        // Supplement = string.IsNullOrEmpty(data.Customer.Address.Nre) ? null : data.Customer.Address.Nre
                     }
                 },
                 Payment = new Model.Base.Payment()
@@ -95,7 +95,7 @@
                 },
                 Bill = new Model.Billing.Bill()
                 {
-                    Type = (EBillType)((int)data.Customer.Evn.EvnType), 
+                    Type = (EBillType)((int)data.Customer.Evn.EvnType),
                     SubscriptionType = EBillSubscriptionType.MONTHLY
                 }
             };

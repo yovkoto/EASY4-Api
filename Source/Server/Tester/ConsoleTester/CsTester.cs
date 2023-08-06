@@ -32,7 +32,7 @@ namespace ConsoleTester
                             Id = "H05"
                         }
                     },
-                    Options = new List<OptionDTO>() { 
+                    Options = new List<OptionDTO>() {
                         new OptionDTO() { Id = "aaa" },
                         new OptionDTO() { Id = "bbb" },
                     }
@@ -41,8 +41,8 @@ namespace ConsoleTester
         }
 
         // public List<OsfPropertyMap> FilterMaps(ProductDTO product, List<OsfPropertyMap> maps)
-        // { 
-            
+        // {
+
         // }
     }
 }

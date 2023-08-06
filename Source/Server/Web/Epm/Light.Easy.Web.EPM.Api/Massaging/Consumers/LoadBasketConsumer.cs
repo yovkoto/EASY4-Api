@@ -70,7 +70,7 @@
                     products.Add(p);
                 }
 
-                // Todo: 2021-12-05 sm easy3 bugs -> some options are delivered more than once (mandatory, inclusve, optional) so filter them 
+                // Todo: 2021-12-05 sm easy3 bugs -> some options are delivered more than once (mandatory, inclusve, optional) so filter them
                 foreach (var p in products)
                 {
                     if (p.Options == null)
@@ -100,7 +100,7 @@
             }
         }
 
-        async Task MapChild(ProductDTO target, 
+        async Task MapChild(ProductDTO target,
             CsTree current,
             bool isHardware,
             bool skipHardware)
@@ -390,7 +390,7 @@
                     throw new EasyException(ErrorCodes.Container.Epm.EpmKeyMissing, $"Missing { keyNotFound }");
                 }
 
-                // Todo: 2021-12-05 sm easy3 bugs -> some options are delivered more than once (mandatory, inclusve, optional) so filter them 
+                // Todo: 2021-12-05 sm easy3 bugs -> some options are delivered more than once (mandatory, inclusve, optional) so filter them
                 foreach (var p in products)
                 {
                     if (p.Options == null)

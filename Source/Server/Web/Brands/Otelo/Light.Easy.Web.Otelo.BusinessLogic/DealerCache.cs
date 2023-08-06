@@ -199,7 +199,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                             Hardware = new List<HardwareDTO>()
                         };
 
-                        // is suitable for portation 
+                        // is suitable for portation
                         if (t.Mnp)
                         {
                             prod.ActivationType |= EActivationType.portDefault;
@@ -230,7 +230,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                                 Hardware = new List<HardwareDTO>() { h }
                             };
 
-                            // is suitable for portation 
+                            // is suitable for portation
                             if (t.Mnp)
                             {
                                 prod.ActivationType |= EActivationType.portDefault;
@@ -243,7 +243,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                             prod.Hardware.Add(h);
                         }
 
-                        // not given for booking of any kind in epm so 
+                        // not given for booking of any kind in epm so
                         if (epm.BusinessCases == EBusinessCase.undefined)
                         {
                             prod.Bookable = false;
@@ -452,7 +452,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
 #if DEBUG
             promotions.Add(new Promotion() { Id = 21620 });
-#endif 
+#endif
 
             // 2023-07-21 sm - promotions as services bookable
             if (promotions != null)

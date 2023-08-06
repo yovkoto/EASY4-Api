@@ -50,7 +50,7 @@
         private readonly IHostingEnvironment hostingEnv;
         private readonly IContractSummaryRepository contractSummaryRepository;
 
-        public LigService(IOptions<OsfSettings> settings, IServiceProvider serviceProvider, 
+        public LigService(IOptions<OsfSettings> settings, IServiceProvider serviceProvider,
             ILogger<LigService> logger, IBus bus, ICache cache, IMapper mapper,
             IHostingEnvironment hostingEnv, IContractSummaryRepository contractSummaryRepository)
         {
@@ -104,7 +104,7 @@
                 dokumentenFormat = DokumentenFormat.letter,
                 Item = KommunikationsArt.esb,
                 useCase = "MobileCS", // check this it was not there before
-                mandant = Mandant.MMC, // this is correct but it needs to be dynamic based on the if it is an existing customer or not           
+                mandant = Mandant.MMC, // this is correct but it needs to be dynamic based on the if it is an existing customer or not
                 archiv = false,
                 kommunikationDurchfuehren = true,
                 quellenId = "EASYPORTAL",
@@ -154,7 +154,7 @@
                 kommunikationsZeitpunkt = DateTime.Now,
                 dokumentenFormat = DokumentenFormat.letter,
                 Item = KommunikationsArt.esb,
-                mandant = Mandant.A, // this is correct but it needs to be dynamic based on the if it is an exsiting customer or not 
+                mandant = Mandant.A, // this is correct but it needs to be dynamic based on the if it is an exsiting customer or not
                 useCase = "FixedNetCS",
                 archiv = false, // here we  check in easy3 parser for the customer/contractid value
                 kommunikationDurchfuehren = true,
@@ -231,7 +231,7 @@
                         {
                             Kundennummer = "0000000000", // work on this easy3 after activation get the customernumber etc
                             KundennummerArt = LigService.AssignCorrectKundennummerArt(order),
-                            Kundenklasse = order.Selection.Children[0].BusinessUnitId.Contains(Easy.Domain.Common.Constants.Brands.UnityMediaKey) ? nameof(EKundenklasse.UMC) : nameof(EKundenklasse.KDR), 
+                            Kundenklasse = order.Selection.Children[0].BusinessUnitId.Contains(Easy.Domain.Common.Constants.Brands.UnityMediaKey) ? nameof(EKundenklasse.UMC) : nameof(EKundenklasse.KDR),
                            // Kundenklasse = GetCustomerTypeCS(process.Customer),
                             Sprache = DispatchInfoTypeReceiverSprache.ger,
                             EmailAddress = process.Customer.Email,

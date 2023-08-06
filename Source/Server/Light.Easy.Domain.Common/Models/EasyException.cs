@@ -99,7 +99,7 @@
             e.ApiError = new ApiError()
             {
                 Status = e.GetStatusCodeFromException(),
-                Detail = new ApiErrorDetail() { 
+                Detail = new ApiErrorDetail() {
                     Code = code,
                     Support = support
                 }

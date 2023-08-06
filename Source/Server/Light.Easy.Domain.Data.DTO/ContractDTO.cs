@@ -9,7 +9,7 @@
     public class ContractDTO : BaseModelContext<int>, IContainsError
     {
         /// <summary>
-        /// new property so its not scipped 
+        /// new property so its not scipped
         /// </summary>
         [JsonProperty("created")]
         public new DateTime Created { get; set; }

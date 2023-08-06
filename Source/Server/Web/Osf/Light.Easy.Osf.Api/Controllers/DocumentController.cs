@@ -36,7 +36,7 @@
         private readonly IBus bus;
         private readonly ILogger<DocumentController> logger;
 
-        public DocumentController(ILigService ligService, IContractSummaryService contractSummaryService, 
+        public DocumentController(ILigService ligService, IContractSummaryService contractSummaryService,
             IContractSummaryRepository contractSummaryRepository, ICache cache,
             IMapper mapper,
             IBus bus,
@@ -94,7 +94,7 @@
         [HttpPost("[action]")]
         public async Task<ActionResult<ConfirmSummaryResponseModel>> Confirm(OperationContextTyped<ConfirmSummaryRequestModel> req)
         {
-            
+
             var csEntity = await contractSummaryRepository.GetByKey(req.model.ContractSummaryId);
 
             if (csEntity == null)
@@ -109,8 +109,8 @@
 
             res.communicationConfiguration.archiv = true; // confirm the CS request we send earlyear
             res.communicationConfiguration.kommunikationDurchfuehren = false; // TODO WE SET THIS CAUSE WE DONT WANT CALLBACK IN COFIRMATION (ARHIVATION) BUT NOT WORKING
-          
-            
+
+
             Domain.DocumentModels.cs cs = res.cs;
 
             ConfirmSummaryRequestModel model = req.model;
@@ -157,7 +157,7 @@
             }
 
             /*
-             * 2023-04-03 sm -> we confirm only the orders that are part of the request, e.g. DSL customer books VF and in entity are both stored 
+             * 2023-04-03 sm -> we confirm only the orders that are part of the request, e.g. DSL customer books VF and in entity are both stored
              */
             var process = JsonConvert.DeserializeObject<OperationContextTyped<CsProcess>>(csEntity.Context);
             process.model.Orders = process.model.Orders

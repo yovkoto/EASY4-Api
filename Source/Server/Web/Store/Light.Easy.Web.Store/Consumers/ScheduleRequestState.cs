@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Web.Store.Consumers.Schedule
 {
     // public class ScheduleRequestState : // TODO check do you need to rename
-    //    MassTransitStateMachine<ScheduleRequest>  
+    //    MassTransitStateMachine<ScheduleRequest>
     // {
     //    public State Scheduling { get; }
 

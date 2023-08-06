@@ -11,7 +11,7 @@
         private readonly IBus bus;
         private readonly IBrandContainerService brandService;
 
-        public CustomerLoginConsumerInner(IBus bus, 
+        public CustomerLoginConsumerInner(IBus bus,
             IBrandContainerService brandService)
         {
             this.bus = bus;

@@ -7,8 +7,8 @@
     using static Light.Easy.Domain.Common.Constants;
 
     public enum EOsfContainerType
-    { 
-        undefined, Fixed, Cable, Mobile 
+    {
+        undefined, Fixed, Cable, Mobile
     }
 
     public interface IOsfContainer
@@ -50,7 +50,7 @@
     }
 
     public interface IOsfFee
-    { 
+    {
         string Name { get; set; }
 
         decimal Price { get; set; }
@@ -185,7 +185,7 @@
     }
 
     public interface IOsfDiscount : IOsfItem, IOsfWithPrice
-    { 
-        
+    {
+
     }
 }

@@ -8,7 +8,7 @@
     ///// <typeparam name="TKey">The key type.</typeparam>
     // public abstract class ReadWriteController<TEntity, TKey> : ReadController<TEntity, TKey>
     // {
-    //    private readonly 
+    //    private readonly
     //        IReadWriteService<TEntity, TKey> readWriteService;
 
     // /// <summary>
@@ -66,7 +66,7 @@
     // /// <summary>
     //    /// Initalizes a new instance of <see cref="ReadWriteController{TEntity}"/> class.
     //    /// </summary>
-    //    /// <param name="readWriteService">The <see cref="IReadWriteService{TEntity, TKey}"/> which is used for business logic layer.</param>       
+    //    /// <param name="readWriteService">The <see cref="IReadWriteService{TEntity, TKey}"/> which is used for business logic layer.</param>
     //    public ReadWriteController(IReadWriteService<TEntity> readWriteService)
     //        : base(readWriteService)
     //    {

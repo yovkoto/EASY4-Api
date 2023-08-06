@@ -81,8 +81,8 @@ namespace Light.Easy.ContractSummary.Domain
             {
                 try
                 {
-                    if (this.Orders.Count > 1 
-                        && this.HasBrandOnly(BrandKeys.Vodafone) 
+                    if (this.Orders.Count > 1
+                        && this.HasBrandOnly(BrandKeys.Vodafone)
                         && this.HasActivationTypeOnly(EActivationType.updateContract))
                     {
                         var org = this.Orders.Where(x => x.Id == Guid.Empty).First();

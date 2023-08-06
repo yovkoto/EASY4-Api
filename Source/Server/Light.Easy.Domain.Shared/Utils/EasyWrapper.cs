@@ -30,7 +30,7 @@
         public T data { get; set; }
 
         public static async Task<TResult> RunAsync<TResult>(Func<TResult> runnable)
-            where TResult : new() 
+            where TResult : new()
         {
             var rapi = new TResult();
 
@@ -137,7 +137,7 @@
 
                 if (ex.InnerException != null && ex.InnerException.GetType() == typeof(EasyException))
                     e = (EasyException)ex.InnerException;
-                else 
+                else
                     e = new EasyException(ex);
             }
 

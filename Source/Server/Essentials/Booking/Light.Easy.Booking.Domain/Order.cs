@@ -33,7 +33,7 @@
         public int? PortationTypeId { get; set; }
 
         /// <summary>
-        /// used for cabel - single, multiple, later 
+        /// used for cabel - single, multiple, later
         /// </summary>
         public int? PortationNumberTypeId { get; set; }
 

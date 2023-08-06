@@ -340,7 +340,7 @@ namespace Light.Easy.Osf.Domain.PCat
                     return true;
                 }
 
-                // cable 
+                // cable
                 if (this.PriceSliding != null)
                 {
                     return true;

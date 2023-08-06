@@ -130,7 +130,7 @@
 
     public class AccountPropertiesDTO : BaseModelContext<string>, IContainsError
     {
-        // 2023-04-12 sm - added 
+        // 2023-04-12 sm - added
         [HistoryCompare(Exclude = true)]
         public DateTime? BookManualDate { get; set; }
 
@@ -181,7 +181,7 @@
         public bool BookHardwarelistBNTmnpDCS { get; set; }
 
         /// <summary>
-        /// 2022-01-17 vg -> will block dealers from trying to log more than 100 customers, if value is 0 then no blocking is applyed 
+        /// 2022-01-17 vg -> will block dealers from trying to log more than 100 customers, if value is 0 then no blocking is applyed
         /// </summary>
         public int FraudCounter { get; set; }
 

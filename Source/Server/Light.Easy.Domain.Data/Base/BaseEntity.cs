@@ -140,7 +140,7 @@
         public string Surname { get; set; }
 
         /// <summary>
-        /// used for cable 
+        /// used for cable
         /// </summary>
         public string AddressId { get; set; }
 

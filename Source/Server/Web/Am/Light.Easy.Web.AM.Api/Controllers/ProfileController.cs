@@ -20,7 +20,7 @@
     using Microsoft.Extensions.Logging;
     using static Light.Easy.Domain.Common.Constants;
 
-    // only for e3.UI - self change 
+    // only for e3.UI - self change
     [Route("[controller]/[action]")]
     [Authorize(Policy = Policies.Authenticated)]
     public class ProfileController : EasyBaseController
@@ -92,7 +92,7 @@
 
                 CheckAuth(model.Username);
 
-                var u = await this.userService.ApplyProperties(new PropertyMapperModel() { 
+                var u = await this.userService.ApplyProperties(new PropertyMapperModel() {
                     Id = model.Username,
                     Properties = model.ToDictionary()
                 });

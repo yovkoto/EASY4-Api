@@ -41,7 +41,7 @@
 
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         public int TypeId { get; set; }
 

@@ -232,7 +232,7 @@
                     var vs = property.GetValue(source) as IDirty;
                     var vt = property.GetValue(target) as IDirty;
 
-                    // removed from source 
+                    // removed from source
                     if (vs == null)
                     {
                         if (vt != null)

@@ -69,12 +69,12 @@
                 {
                     if (a == typeof(MappingProfile))
                         continue;
-                    
+
                     config.AddProfile(a);
                 }
                 catch { }
             }
-        } 
+        }
 
         private static IEnumerable<TypesMap> GetFromMaps(IEnumerable<Type> types)
         {

@@ -75,7 +75,7 @@
     }
 
     public enum EAccountType
-    { 
+    {
         Undefined,
         Mobile,
         Fixed,

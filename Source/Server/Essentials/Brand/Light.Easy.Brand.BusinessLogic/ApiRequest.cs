@@ -49,7 +49,7 @@
 
         public string Compatibility { get; set; }
 
-        // default value should be false 
+        // default value should be false
         public bool AuthRequired { get; set; } = false;
 
         public Guid RequestId { get; set; } = Guid.NewGuid();

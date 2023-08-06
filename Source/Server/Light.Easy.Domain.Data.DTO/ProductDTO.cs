@@ -45,7 +45,7 @@
         public string BusinessUnitId { get; set; }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         public int CategoryId { get; set; }
 
@@ -55,7 +55,7 @@
         public bool Mnp { get; set; }
 
         /// <summary>
-        /// For otelo 
+        /// For otelo
         /// for which activationtypes is the product bookable
         /// </summary>
         public EActivationType ActivationType { get; set; }

@@ -124,13 +124,13 @@
     }
 
     public enum ELogicalLinkType
-    { 
+    {
         Undefined = 0, Or = 1, And = 2
     }
 
     public enum EOsfMapType
     {
-        Undeined = 0, Product = 1, Option = 2, Promotion = 3 
+        Undeined = 0, Product = 1, Option = 2, Promotion = 3
     }
 
     public enum EPriceType
@@ -158,7 +158,7 @@
         Discount = 4,
 
         /// <summary>
-        /// Will overwrite the price of target 
+        /// Will overwrite the price of target
         /// </summary>
         OverwritePrice = 5,
 
@@ -220,7 +220,7 @@
         ApplyPeriodShiftFromSource = 105,
 
         /// <summary>
-        /// This one will check for a specific sourceId prefix inside the IB options and if 
+        /// This one will check for a specific sourceId prefix inside the IB options and if
         /// necessarry will apply the one which is appropriate for the current tariff. If no
         /// option is availabel for it -> the one delivered will be removed
         /// </summary>
@@ -237,7 +237,7 @@
         // FeeForcedOneNumber = 102,
 
         /// <summary>
-        /// dummy 
+        /// dummy
         /// </summary>
         Conditional = 1000,
         /// <summary>

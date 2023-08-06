@@ -143,7 +143,7 @@
     }
 
     public class SimCardDTO
-    { 
+    {
         public string Serial { get; set; }
     }
 

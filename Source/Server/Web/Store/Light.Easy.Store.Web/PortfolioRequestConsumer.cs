@@ -34,7 +34,7 @@
             this.ListenerId = context.Message.ListenerId;
 
             this.logger.LogInformation("Consume Porfolio: " + ContainerContext.Current.Configuration.AppKey + " for (" + this.Principal.Identity.Name + ")" + context.Message.ListenerId);
-            
+
             await this.bus.Publish<IPortfolioRequestAccepted>(new
             {
                 RequestId = ContainerContext.Current.Configuration.AppKey,

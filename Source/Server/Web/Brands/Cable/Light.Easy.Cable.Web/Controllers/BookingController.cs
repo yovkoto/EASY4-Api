@@ -29,7 +29,7 @@
         private readonly ILogger logger;
         private readonly IBus bus;
 
-        public BookingController(IBrandContainerService brandService, 
+        public BookingController(IBrandContainerService brandService,
             ILogger<BookingController> logger, IBus bus)
         {
             this.brandService = brandService;

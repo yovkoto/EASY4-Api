@@ -143,12 +143,12 @@
 
         CsProcess FilterOrders(CsProcess process)
         {
-            // a Vf customer can start crosseliing but it's not a crosseslling 
+            // a Vf customer can start crosseliing but it's not a crosseslling
             if (process.HasBrandOnly(BrandKeys.Vodafone) && process.IsCrossSelling)
             {
                 // no more as crosselling
                 process.IsCrossSelling = false;
-                // but 
+                // but
                 process.NeedsCustomerId = true;
 
                 process.Orders = process.Orders.Where(x => x.Id != Guid.Empty).ToList();
@@ -595,7 +595,7 @@
 
             csOrder.AddProduct(csProduct);
 
-            // 2022-03-25 sm 
+            // 2022-03-25 sm
             if (container.GetContainerType() == EOsfContainerType.Mobile && order.ActivationType == EActivationType.updateContract)
             {
                 (new OptionMapper()).Apply(order, this.containerCache, product);
@@ -835,7 +835,7 @@
                 {
                     // 2021-12-04 sm only for BNT
                     // 2021-12-09 sm added for partnerCard
-                    // 2022-05-11 sm multisimbooking added 
+                    // 2022-05-11 sm multisimbooking added
                     if (order.ActivationType == EActivationType.actDefault
                         || order.ActivationType == EActivationType.portDefault
                         || order.ActivationType == EActivationType.partnerCard
@@ -871,7 +871,7 @@
 
                     bool inOptions = product.Options != null && product.Options.Select(x => x.OsfKey).ToList().Contains(m.SourceId);
 
-                    if (m.TargetId != "KONENUMBERrc1_5") 
+                    if (m.TargetId != "KONENUMBERrc1_5")
                     {
                         if ((m.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelected || m.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelectedLeaveAsOption)
                         && !inOptions)  // s.m. not in the options list and type needs to be selected
@@ -892,7 +892,7 @@
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         /// <param name="target">Temp array of maps</param>
         /// <param name="selection">OsfKeys to be checked</param>
@@ -938,7 +938,7 @@
         List<OsfPropertyMap> FilterMapsError(ProductDTO parent, string brand)
         {
             // return this.containerCache.Maps;
-            
+
             var dynamickeys = new Tuple<string, string>("dynamic", "d");
 
             Func<List<OsfPropertyMap>, List<OsfPropertyMap>> fseekTarget = null;
@@ -1071,7 +1071,7 @@
 
                     if (!product.Options.Select(x => x.Id).ToList().Contains(o.Id))
                     {
-                        product.Options.Add(new OptionDTO() { 
+                        product.Options.Add(new OptionDTO() {
                             Id = o.Id,
                             OsfKey = o.OsfKey,
                             BrandId = o.BrandId
@@ -1160,7 +1160,7 @@
         {
             if(source is IOsfTariff && source is IOsfProduct)
                 this.ApplySlidingPrices(source.PriceInfo, source.PricesOriginal);
-            else 
+            else
                 this.ApplySlidingPrices(source.PriceInfo, source.Prices);
         }
 
@@ -1172,7 +1172,7 @@
             IOsfWithPrice inBasket = null;
             var source = this.pcatService.GetProductAsync(map.SourceId).Result;
             var target = map.TargetId == null ? null : this.pcatService.GetProductAsync(map.TargetId).Result;
-           
+
             // 2023-01-31 sm workarround for conditional
             if (target == null && map.ContractSummaryType == EOsfContractSummaryType.ConditionalOption)
             {
@@ -1321,7 +1321,7 @@
                         if (o.Prices != null && o.Prices.TotalForPeriod == 0 && o.PriceInfo.Type != EPriceType.Monthly)
                             o.PriceInfo.SlidingPrice = null;
 
-                        // 2021-12-06 sm 
+                        // 2021-12-06 sm
                         if (o.PriceInfo != null && o.PriceInfo.OneTimeTotalIncTax == null && o.PriceInfo.SlidingPrice == null)
                         {
                             o.PriceInfo.OneTimeTotalIncTax = 0;
@@ -1398,7 +1398,7 @@
                 return;
             }
 
-            // prices is calculated over virtual discounts-options so dont touch it 
+            // prices is calculated over virtual discounts-options so dont touch it
             if (price.SkipFurtherPriceing)
                 return;
 
@@ -1594,7 +1594,7 @@
         public void AddHardwareOption(IOsfContainer container,
             IOsfOrder order,
             string productKey,
-            OsfPropertyMap map) { 
+            OsfPropertyMap map) {
         }
 
         private void ApplyDiscount(IOsfContainer container,
@@ -1680,7 +1680,7 @@
     {
         public void Apply(
             CsOrder order,
-            ContainerCache cache, 
+            ContainerCache cache,
             ProductDTO product)
         {
             if (product.Options == null || product.Options.Count == 0)
@@ -1749,7 +1749,7 @@
             this.type = type;
         }
 
-        void Prepare(Domain.PCat.Product target, 
+        void Prepare(Domain.PCat.Product target,
             Domain.PCat.Product source,
             OsfPropertyMap map)
         {
@@ -1779,7 +1779,7 @@
                 // 2022-11-29 sm,tg DSL WOWI goody as discount
                 if (map.ContractSummaryType == EOsfContractSummaryType.GoodyAsDiscount)
                     this.value = source.MafDiscount;
-                else 
+                else
                     // 2021-12 vf allways positive
                     this.value = Math.Abs(source.MafDiscount);
             }
@@ -1802,7 +1802,7 @@
             Domain.PCat.Product source)
         {
             this.Prepare(target, source, map);
-            
+
             // 2021-12-13 sm,js,ng - hürth - if period 0 then hard on 24, DSL Gigakombi discount
             if (this.period == 0)
             {
@@ -1854,14 +1854,14 @@
                 priceInfo.AddSliding(sp);
             }
 
-            // 2022-05-11 sm in some cases we need to display 2 prices e.g. smarttech discount 
+            // 2022-05-11 sm in some cases we need to display 2 prices e.g. smarttech discount
             if (source.Price == 0 && source.Maf == 0 && source.PriceDiscount != 0)
             {
                 priceInfo.Type = EPriceType.Both;
                 priceInfo.OneTimeTotalIncTax = -Math.Abs(source.PriceDiscount);
             }
 
-            if (map.ContractSummaryType == EOsfContractSummaryType.DiscountAsDiscount 
+            if (map.ContractSummaryType == EOsfContractSummaryType.DiscountAsDiscount
                 || map.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelected)
                 // 2023-01-31 sm disabled
                 // || map.ContractSummaryType == EOsfContractSummaryType.SmartTechIsBookedSkipDiscount)
@@ -1886,7 +1886,7 @@
                     // 2022-11-29 sm,tg DSL WOWI goody as discount
                     if(map.ContractSummaryType == EOsfContractSummaryType.GoodyAsDiscount)
                         priceInfo.SlidingPrice[0].MonthlyPriceIncTax = priceInfo.SlidingPrice[0].MonthlyPriceIncTax;
-                    else 
+                    else
                         priceInfo.SlidingPrice[0].MonthlyPriceIncTax = -Math.Abs(priceInfo.SlidingPrice[0].MonthlyPriceIncTax);
                     priceInfo.SlidingPrice[0].EndMonth = this.period.ToString();
                     priceInfo.SkipFurtherPriceing = true;
@@ -1935,7 +1935,7 @@
 
             var pcat = await pcatService.GetProductAsync(osfKey);
 
-            if (pcat == null) // for now  if not in pcat do not include 
+            if (pcat == null) // for now  if not in pcat do not include
             {
                 // throw new EasyException(ErrorCodes.Container.Osf.OsfLoadPCatProduct);
             }
@@ -2077,7 +2077,7 @@
 
                     i.Prices = new PriceArray(runtime, pcat.Maf);
 
-                    // 2023-01-31 sm onenumber fix 
+                    // 2023-01-31 sm onenumber fix
                     if (container.GetContainerType() == EOsfContainerType.Mobile && pcat.Maf == 0 && pcat.PriceDiscount > 0)
                     {
                         i.PriceInfo.Type = EPriceType.OneTime;
@@ -2100,7 +2100,7 @@
                     }
                 }
 
-                if (item is IOsfOption && 
+                if (item is IOsfOption &&
                     isService &&
                     (container.GetContainerType() == EOsfContainerType.Mobile || container.GetContainerType() == EOsfContainerType.Cable))
                 {

@@ -5,7 +5,7 @@
     using Newtonsoft.Json;
 
     public enum EOrderType
-    { 
+    {
         order, preactive, mnp, updateContract, belatedMnp, service, serviceCancel
     }
 

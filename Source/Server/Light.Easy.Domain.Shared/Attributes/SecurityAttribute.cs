@@ -45,7 +45,7 @@
         {
             var ip = GetIPAddress(context.HttpContext).Normalize();
 
-            var rule = ContainerContext.Current.Configuration.Security != null && ContainerContext.Current.Configuration.Security.IpRules != null 
+            var rule = ContainerContext.Current.Configuration.Security != null && ContainerContext.Current.Configuration.Security.IpRules != null
                 ? ContainerContext.Current.Configuration.Security.IpRules.Where(x => x.Key.ToLower() == this.iprule.Key.ToLower()).FirstOrDefault()
                 : null;
 
@@ -72,7 +72,7 @@
                 {
                     Status = (int)statusCode,
                     Title = message,
-                    Detail = new Common.Models.ApiErrorDetail() { 
+                    Detail = new Common.Models.ApiErrorDetail() {
                         Code = ErrorCodes.Security.IpRulesValidation
                     }
                 })

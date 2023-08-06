@@ -71,10 +71,10 @@
             return resFinal;
         }
 
-        // maybe we will have 
+        // maybe we will have
         public Task<ProcessDTO> GetCustomerAsync(OperationContext context) => throw new NotImplementedException();
 
-        // maybe we will have 
+        // maybe we will have
         public Task<BrandDTO> GetPortfolioAsync(OperationContext context) => throw new NotImplementedException();
 
         Task<OrderDTO> IBrandContainerService.InitiateAsync(OperationContext context) => throw new NotImplementedException();

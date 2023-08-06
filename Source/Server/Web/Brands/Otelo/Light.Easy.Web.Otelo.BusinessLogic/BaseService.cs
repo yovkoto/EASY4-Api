@@ -68,7 +68,7 @@
         }
 
         /// <summary>
-        /// Will execute an api request with the context of the logged in user. 
+        /// Will execute an api request with the context of the logged in user.
         /// The operationContext.id represents the id of the internal loggin process
         /// </summary>
         /// <typeparam name="T"></typeparam>
@@ -108,7 +108,7 @@
                 throw new EasyException(ErrorCodes.Internal.AuthorizationNoContext);
 
             // get token
-            var token = await this.tokenRepository.Get(context.Clone(new CustomerLogin() { 
+            var token = await this.tokenRepository.Get(context.Clone(new CustomerLogin() {
                 Username = context.ClientContext.ClientId
             }));
 

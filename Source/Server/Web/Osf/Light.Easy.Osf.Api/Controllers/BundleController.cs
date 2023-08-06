@@ -22,7 +22,7 @@
             this.service = service;
         }
 
-        [HttpPost(GetBundleEligibilityUrl)] // /bundle/eligibility 
+        [HttpPost(GetBundleEligibilityUrl)] // /bundle/eligibility
         public async Task<IActionResult> Eligibility([FromQuery] BundleRequestModel headerModel, [FromBody] BundleEligibilityRequestModel bodyModel)
         {
             var res = await this.service.GetBundleEligibility(headerModel, bodyModel, PathSeparator + GetBundleEligibilityUrl.ToLower());

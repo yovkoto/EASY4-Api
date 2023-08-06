@@ -39,7 +39,7 @@ namespace Light.Easy.Osf.Api.Controllers
             this.customerService = customerService;
             this.sessionService = sessionService;
             this.configuration = configuration;
-            
+
 
             var fName = "Ntest.json";
             var path = System.IO.Path.Combine(Environment.CurrentDirectory, $"./Data/{fName}");

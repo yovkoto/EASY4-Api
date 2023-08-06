@@ -39,7 +39,7 @@
             }
         }
 
-        public static void ApplyVendor(OrderBase order, 
+        public static void ApplyVendor(OrderBase order,
             EasyPrincipal principal,
             bool isUnityMedia)
         {
@@ -201,7 +201,7 @@
             ApplyElements(order, process, availability, portfolio);
         }
 
-        public static AvailabilityResponse SyncAvailability(ProcessDTO process, 
+        public static AvailabilityResponse SyncAvailability(ProcessDTO process,
             ICableService cableService,
             ApiPortfolio portfolio)
         {
@@ -269,7 +269,7 @@
         }
 
         public static void ApplyElements(OrderBase order,
-            ProcessDTO process, 
+            ProcessDTO process,
             AvailabilityResponse availability,
             ApiPortfolio portfolio)
         {

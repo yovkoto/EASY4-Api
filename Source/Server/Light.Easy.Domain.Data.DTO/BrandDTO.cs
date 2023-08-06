@@ -9,7 +9,7 @@
     using System.Text.Json.Serialization;
 
     public class OptionMapDTO
-    { 
+    {
         public string productId { get; set; }
 
         public string hardwareId { get; set; }

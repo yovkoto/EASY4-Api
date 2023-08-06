@@ -126,7 +126,7 @@
                 }).ToList();
 
             this.Options = this.brand.Options
-                .Select(x => new OptionEPM() { 
+                .Select(x => new OptionEPM() {
                     Id = x.Key,
                     Name = x.Name,
                     FamilyName = x.Family.Name,

@@ -13,17 +13,17 @@
     {
         /*
             [09.03 17:25] Datskovskiy, Jan, Vodafone DE (External)
-            491740334073 Test123 
-            491740334074 Test123 
-            491740334079 Test123 
-            491740334081 wxo12345 
+            491740334073 Test123
+            491740334074 Test123
+            491740334079 Test123
+            491740334081 wxo12345
         */
 
         /*
             Otelo Postpaid
             491620041382-491620041399
             1111
- 
+
             Otelo Prepaid
             4915110000350-4915110000355
             491701234588-491701234599
@@ -73,8 +73,8 @@
             Type = Light.Easy.Domain.Common.Enums.ECustomerLoginType.password
         };
 
-        public static OrderConfigDTO BelatedMnp => new OrderConfigDTO() { 
-            // Customer = new PersonAddressTel() { 
+        public static OrderConfigDTO BelatedMnp => new OrderConfigDTO() {
+            // Customer = new PersonAddressTel() {
             //    Firstname = "CNE",
             //    Surname = "Vodafone",
             //    Birthday = new DateTime(1980,12,21)
@@ -113,7 +113,7 @@
             }
         };
 
-        public static ContractDTO ContractExistingPostpaid => new ContractDTO() { 
+        public static ContractDTO ContractExistingPostpaid => new ContractDTO() {
             Msisdn = "491723120289"
         };
 
@@ -240,7 +240,7 @@
                    return root;
                }))()
         };
-        
+
         public static OrderDTO OteloOrderPrepaidBnt => new OrderDTO()
         {
             Config = new List<OrderConfigDTO> { new OrderConfigDTO()
@@ -275,7 +275,7 @@
             ActivationDate = DateTime.Now,
             Created = DateTime.Now,
             Customer = CustomerBntInt,
-            Selection = new Tree() { 
+            Selection = new Tree() {
                 Children= new List<Tree>() {
                     new Tree("55") {
                         Children = new List<Tree>() {
@@ -402,7 +402,7 @@
             Id = Guid.NewGuid(),
             Orders = new List<OrderDTO>()
                     {
-                        DemoOrder.OteloOrderBnt, 
+                        DemoOrder.OteloOrderBnt,
                         // DemoOrder.OteloOrderBntMnp,
                         // DemoOrder.OteloOrderPrepaidBnt,
                     },

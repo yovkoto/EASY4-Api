@@ -22,8 +22,8 @@
             return tmp;
             // Order o = new Order()
             // {
-            //    cable = new OrderCable() { 
-            //        @private = new PrivateOrder() { 
+            //    cable = new OrderCable() {
+            //        @private = new PrivateOrder() {
             //            selection = tmp.cable.@private.selection
             //        }
             //    }

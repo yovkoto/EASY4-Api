@@ -213,7 +213,7 @@ namespace Light.Easy.Osf.BusinessLogic
             if (p.productOffering.id.EndsWith(VodafoneProductHardware.NoHardware))
             {
                 result.Id = result.OsfKey = p.productOffering.id.Substring(0, p.productOffering.id.Length - 2);
-                result.Hardware = new List<HardwareDTO>() { 
+                result.Hardware = new List<HardwareDTO>() {
                     new HardwareDTO() {
                         Id = VodafoneProductHardware.NoHardware,
                         OsfKey = VodafoneProductHardware.NoHardware
@@ -344,7 +344,7 @@ namespace Light.Easy.Osf.BusinessLogic
                 {
                     // v.g. 20230719 explanation why they are hardcoded in case SM is angry
                     // in general the upper limit to the book services from INSTB is based on the 2699
-                    // only for these 2 services we want to skip this rule 
+                    // only for these 2 services we want to skip this rule
                     // at the same time there is no record in azure options table with this osfkey KVFAIO2MRK
                     // more information regrading this topic  from freddy
                     // https://lightds.atlassian.net/browse/EO-2897
@@ -420,7 +420,7 @@ namespace Light.Easy.Osf.BusinessLogic
             return false;
         }
 
-        void AppendFromInstalled(ref ProductDTO product, 
+        void AppendFromInstalled(ref ProductDTO product,
             CustomerResultModel crm)
         {
             var current = crm.BrandId == BrandKeys.Dsl ? crm.GetCurrentProductDSL() : crm.GetCurrentProduct();
@@ -545,7 +545,7 @@ namespace Light.Easy.Osf.BusinessLogic
                 Id = ph.Id,
                 OsfKey = ph.Id,
                 Hardware = new List<HardwareDTO>()
-                { 
+                {
                     new HardwareDTO() {
                         Id = ph.Hardware,
                         OsfKey = ph.Hardware,

@@ -15,10 +15,10 @@
         {
             var container = ContainerContext.Current.Configuration.GetContainer(Constants.Containers.Store);
 
-            var res = NetHelper.Run(new NetRequest() { 
+            var res = NetHelper.Run(new NetRequest() {
                     Method = HttpMethod.Post,
                     Url = NetPath.Combine(container.Url, "portfolio"),
-                    Headers = new Dictionary<string, string>() { 
+                    Headers = new Dictionary<string, string>() {
                         { Constants.Security.Token, EasyPrincipal.GetToken(EasyPrincipal.Test(message)) }
                     }
                 });

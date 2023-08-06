@@ -362,7 +362,7 @@
             newUser.Roles = new List<string>() { Roles.ShopManager, Roles.E3User };
             newUser.PositionId = 7;
             newUser.Created = DateTime.Now;
-            newUser.SalutationId = item.contact_salutation.Contains(SalutationDe.Mr) ? 1 : 2; // na . ka is missing in db and code logic                                                                                                          
+            newUser.SalutationId = item.contact_salutation.Contains(SalutationDe.Mr) ? 1 : 2; // na . ka is missing in db and code logic
             newUser.Mobile = item.cell;
             newUser.ManagerId = null;
             newUser.IsSuperuser = false;

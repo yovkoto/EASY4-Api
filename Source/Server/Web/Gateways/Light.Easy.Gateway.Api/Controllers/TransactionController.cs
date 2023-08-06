@@ -114,5 +114,5 @@
             await bus.Publish(logWebRequest);
             return Ok();
         }
-    } 
+    }
 }

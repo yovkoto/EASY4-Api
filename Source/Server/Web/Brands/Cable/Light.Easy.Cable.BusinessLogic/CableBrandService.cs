@@ -167,7 +167,7 @@
         public async Task<OrderStateResponseRaw> GetOrderState(OperationContext context)
         {
             var state = this.brandApiService.Run<OrderStateResponse, OrderStateResponseRaw>(this.PrepareRequest(new OrderStateRequest(context)));
-     
+
             return await Task.FromResult(state.Data);
         }
 

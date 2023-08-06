@@ -26,12 +26,12 @@
         public static IConfiguration configuration;
 
         public class Cont
-        { 
+        {
             public List<Some> all { get; set; }
         }
 
         public class Some
-        { 
+        {
             public string x { get; set; }
         }
 
@@ -226,7 +226,7 @@
 
                 // var msg1 = new ServiceBusModel()
                 // {
-                //    Message = new Light.Easy.Connectivity.Domain.ContractManager.PostTransactionHistoryModel() { 
+                //    Message = new Light.Easy.Connectivity.Domain.ContractManager.PostTransactionHistoryModel() {
                 //        Date = DateTime.Now,
                 //        HistoryTypeId = 1,
                 //        Text = "Sofia"

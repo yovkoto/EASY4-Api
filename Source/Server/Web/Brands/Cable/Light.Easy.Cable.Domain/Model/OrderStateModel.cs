@@ -39,7 +39,7 @@
         ///  BuV ->	“Order is conditional”:  The order is still on hold because the technical or contractual requirements are not yet in place.
         ///  VVM-> “Pre-marketing”: Order is still in the queue because technical or contractual requirements are not yet in place.
         /// </summary>
-        public string processingState { get; set; } // 
+        public string processingState { get; set; } //
         public bool isActivated { get; set; }
         public string cancellationReason { get; set; }
         public string[] workorderIds { get; set; }

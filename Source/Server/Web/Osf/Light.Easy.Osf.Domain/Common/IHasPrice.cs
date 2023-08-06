@@ -10,7 +10,7 @@
 
         public int Period { get; private set; }
 
-        public PriceArray(int contractPeriod, decimal value = 0) 
+        public PriceArray(int contractPeriod, decimal value = 0)
         {
             this.Period = contractPeriod;
 

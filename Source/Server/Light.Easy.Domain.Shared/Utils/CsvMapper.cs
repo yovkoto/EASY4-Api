@@ -11,7 +11,7 @@
 
     public static class CsvMapper
     {
-        public static void MapCsv<T>(this T target, 
+        public static void MapCsv<T>(this T target,
             int offset,
             int max,
             IList<string> data)

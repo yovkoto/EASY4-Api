@@ -16,8 +16,8 @@
 
         public static ContainerInfo Get() {
             var asm = Assembly.GetEntryAssembly().GetName();
-            return new ContainerInfo() 
-            { 
+            return new ContainerInfo()
+            {
                 Name = ContainerContext.Current.Configuration.AppKey,
                 Version = $"{asm.Version.Major}.{asm.Version.Minor}.{asm.Version.Build}",
                 Gateway = ContainerContext.Current.Configuration.Gateway.Url,

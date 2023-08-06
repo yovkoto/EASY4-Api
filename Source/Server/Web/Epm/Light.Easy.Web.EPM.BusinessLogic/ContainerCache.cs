@@ -62,7 +62,7 @@
     }
 
     public class EpmCacheDTO
-    { 
+    {
         public List<BrandEPM> Brands { get; set; }
     }
 }

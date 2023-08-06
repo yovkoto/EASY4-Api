@@ -36,7 +36,7 @@
         [JsonIgnore]
         public DateTime Birthday
         {
-            get 
+            get
             {
                 if (this.BirthDate.IsDate())
                 {

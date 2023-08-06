@@ -39,7 +39,7 @@
 
             var bridges = context.Model as Bridges;
 
-            // 2022-04-04 sm multiple evtl. in the future 
+            // 2022-04-04 sm multiple evtl. in the future
             if (bridges.Messages.Count > 1)
             {
                 throw new EasyException(ErrorCodes.Container.Gateway.SingleSmsAllowed);

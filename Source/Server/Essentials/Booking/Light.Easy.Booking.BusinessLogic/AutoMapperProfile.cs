@@ -62,7 +62,7 @@
             {
                 if (s == null)
                     return c;
-                else 
+                else
                     return MappingProfile.MapperInstance.Map<Customer>(s);
             }
 

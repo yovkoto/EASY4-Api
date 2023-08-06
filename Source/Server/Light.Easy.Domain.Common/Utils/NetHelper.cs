@@ -40,8 +40,8 @@
             };
 
             if (ContainerContext.Current.Configuration.UseMockups)
-            { 
-                
+            {
+
             }
 
             HttpWebResponse response = null;
