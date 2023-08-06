@@ -33,7 +33,7 @@
 
         public async Task<ProductProperty> GetProductPropertyValue(int productId, int propertyId)
         {
-            var value = await dbContext.ProductProperty.FirstOrDefaultAsync(x => x.ProductId == productId && x.PropertyId == propertyId);
+            var value = await this.dbContext.ProductProperty.FirstOrDefaultAsync(x => x.ProductId == productId && x.PropertyId == propertyId);
 
             return value;
         }

@@ -77,19 +77,19 @@
 
             EasyConnection config = ContainerContext.Current.Configuration.Local.Interfaces.Where(x => x.Id == InterfaceKeys.ApiBrand).First();
 
-            if (string.IsNullOrEmpty(customer.Password))
+            if (string.IsNullOrEmpty(this.customer.Password))
             {
                 throw new EasyException(ErrorCodes.Customer.PasswordEmpty);
             }
 
-            r.Model = customer.Type == Easy.Domain.Common.Enums.ECustomerLoginType.password ?
+            r.Model = this.customer.Type == Easy.Domain.Common.Enums.ECustomerLoginType.password ?
                 new AuthTokenRequestData()
                 {
                     ClientId = config.ClientId,
                     ClientSecret = config.ClientSecret,
                     GrantType = "password",
                     Username = this.customer.Username,
-                    Password = customer.Password, // HttpUtility.UrlEncode(customer.Password),
+                    Password = this.customer.Password, // HttpUtility.UrlEncode(customer.Password),
                     RetailerName = HttpUtility.UrlEncode(this.principal.RetailerName),
                     VoId = this.principal.VoId
                 }
@@ -123,7 +123,7 @@
         {
             get
             {
-                return ValidFrom.AddSeconds(Token.ExpiresIn - Tolerance);
+                return this.ValidFrom.AddSeconds(this.Token.ExpiresIn - Tolerance);
             }
         }
 
@@ -131,7 +131,7 @@
         {
             get
             {
-                return ValidTo > DateTime.Now;
+                return this.ValidTo > DateTime.Now;
             }
         }
 

@@ -21,7 +21,7 @@
 
         public TesterBase(string key, IMapper mapper)
         {
-            path = System.IO.Path.GetDirectoryName(Assembly.GetEntryAssembly().Location);
+            this.path = System.IO.Path.GetDirectoryName(Assembly.GetEntryAssembly().Location);
 
             this.mapper = mapper;
 

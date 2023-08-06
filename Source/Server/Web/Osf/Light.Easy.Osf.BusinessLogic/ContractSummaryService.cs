@@ -265,7 +265,7 @@
                 string osfCustomerId = "";
 
                 var endPoint = "/search";
-                var resp = await this.httpHelperService.MakeRequest<CustomerResponseModel>(modelCS, settings.CustomerSearch, endPoint);
+                var resp = await this.httpHelperService.MakeRequest<CustomerResponseModel>(modelCS, this.settings.CustomerSearch, endPoint);
                 if (resp.Ok)
                 {
                     CustomerResponseModel respModel = JsonConvert.DeserializeObject<CustomerResponseModel>(resp.Data.ToString());
@@ -305,7 +305,7 @@
                 {
                     endPoint = "/installedbase";
                     modelIB.osfCustomerId = osfCustomerId;
-                    var respIB = await this.httpHelperService.MakeRequest<Stream>(modelIB, settings.InstalledBase, endPoint);
+                    var respIB = await this.httpHelperService.MakeRequest<Stream>(modelIB, this.settings.InstalledBase, endPoint);
                     if (respIB.Ok)
                     {
                         StreamReader reader = new StreamReader(respIB.Data as Stream);
@@ -434,7 +434,7 @@
                 bodyModel.offerContainer = containers;
                 // var test  = JsonConvert.SerializeObject(bodyModel, new JsonSerializerSettings { Formatting = Newtonsoft.Json.Formatting.Indented });
                 // bodyModel = JsonConvert.DeserializeObject<BundleEligibilityRequestModel>(, new JsonSerializerSettings { Formatting = Newtonsoft.Json.Formatting.Indented });
-                var respBE = await this.httpHelperService.MakeRequest<Stream>(headerModel, settings.InstalledBase, endPoint, bodyModel);
+                var respBE = await this.httpHelperService.MakeRequest<Stream>(headerModel, this.settings.InstalledBase, endPoint, bodyModel);
                 if (respBE.Ok)
                 {
                     StreamReader reader = new StreamReader(respBE.Data as Stream);
@@ -1285,7 +1285,7 @@
         {
             target.Totals = new PriceInfoType();
 
-            var totals = GetTotals(target);
+            var totals = this.GetTotals(target);
 
             var pa = PriceArray.Sum(target.GetProducts().ToList()[0].MinimumRuntime.Runtime, totals);
 
@@ -1506,8 +1506,8 @@
                             DownMin = Math.Round(source.BandwidthDownMin, 2),
                             DownMax = Math.Round(source.BandwidthDownMax, 2),
                             DownAvg = Math.Round(source.BandwidthDownAvg, 2),
-                            Unit = ParseBandwidth(source.BandwidthUnit),
-                            ThrottleUnit = ParseBandwidth(source.ThrottleUnit)
+                            Unit = this.ParseBandwidth(source.BandwidthUnit),
+                            ThrottleUnit = this.ParseBandwidth(source.ThrottleUnit)
                         });
                     }
                 }
@@ -1587,7 +1587,7 @@
             {
                 osfOrder.AddFee(fee);
 
-                result.DebugInformation.Add($"Fee applied {map.SourceId} -> {map.TargetId} with value {source.Price}");
+                this.result.DebugInformation.Add($"Fee applied {map.SourceId} -> {map.TargetId} with value {source.Price}");
             }
         }
 
@@ -1806,20 +1806,20 @@
             // 2021-12-13 sm,js,ng - hürth - if period 0 then hard on 24, DSL Gigakombi discount
             if (this.period == 0)
             {
-                period = 24;
+                this.period = 24;
             }
 
-            for (int i = 0; i < period; i++)
+            for (int i = 0; i < this.period; i++)
             {
                 if (this.isPercent)
                 {
                     receiver.Prices.Values[i] = receiver.Prices.Values[i] - receiver.Prices.Values[i] * Math.Abs(this.value) / 100;
-                    model.DebugInformation.Add($"Apply percent from {source.Sku} on {target.Sku} with {this.value} % for period {i}");
+                    this.model.DebugInformation.Add($"Apply percent from {source.Sku} on {target.Sku} with {this.value} % for period {i}");
                 }
                 else
                 {
                     receiver.Prices.Values[i] = receiver.Prices.Values[i] - this.value;
-                    model.DebugInformation.Add($"Apply value from {source.Sku} on {target.Sku} with {this.value} for period {i}");
+                    this.model.DebugInformation.Add($"Apply value from {source.Sku} on {target.Sku} with {this.value} for period {i}");
                 }
             }
 
@@ -1837,7 +1837,7 @@
                 priceInfo.AddSliding(new SlidingPriceType()
                 {
                     StartingMonth = 1.ToString(),
-                    EndMonth = period.ToString(),
+                    EndMonth = this.period.ToString(),
                     MonthlyPriceIncTax = -price
                 });
             }
@@ -2264,7 +2264,7 @@
             if (pcat.IsOptionDiscountSliding)
             {
                 this.InitMonthly(option as IOsfWithPrice, pcat.SlidingCalculatorNumber);
-                ApplyOptionDiscountMonthly(option, pcat);
+                this.ApplyOptionDiscountMonthly(option, pcat);
             }
         }
 

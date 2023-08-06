@@ -35,7 +35,7 @@
         {
             if (model.External)
             {
-                return await this.httpHelperService.MakeRequest<PcatExResponseModel>(model, settings.PcatExport, sharedUrl);
+                return await this.httpHelperService.MakeRequest<PcatExResponseModel>(model, this.settings.PcatExport, sharedUrl);
             }
             else
             {
@@ -52,19 +52,19 @@
         }
 
         public async Task<ApiResponse> GetVersionMobile(PcatExVersionRequestModel model, string sharedUrl = "/version/mobile")
-         => await this.httpHelperService.MakeRequest<PcatExResponseModel>(model, settings.PcatExport, sharedUrl);
+         => await this.httpHelperService.MakeRequest<PcatExResponseModel>(model, this.settings.PcatExport, sharedUrl);
 
         public async Task<ApiResponse> GetVersionCable(PcatExVersionRequestModel model, string sharedUrl = "/version/cable")
-        => await this.httpHelperService.MakeRequest<PcatExResponseModel>(model, settings.PcatExport, sharedUrl);
+        => await this.httpHelperService.MakeRequest<PcatExResponseModel>(model, this.settings.PcatExport, sharedUrl);
 
         public async Task<ApiResponse> GetVersionFixed(PcatExVersionRequestModel model, string sharedUrl = "/version/fixed")
-        => await this.httpHelperService.MakeRequest<PcatExResponseModel>(model, settings.PcatExport, sharedUrl);
+        => await this.httpHelperService.MakeRequest<PcatExResponseModel>(model, this.settings.PcatExport, sharedUrl);
 
         public async Task<ApiResponse> GetCatalog(PcatExVersionRequestModel model, string sharedUrl = "/catalog")
         {
             if (model.External)
             {
-                var resp = await this.httpHelperService.MakeRequest<Stream>(model, settings.PcatExport, sharedUrl);
+                var resp = await this.httpHelperService.MakeRequest<Stream>(model, this.settings.PcatExport, sharedUrl);
                 return resp;
             }
             else

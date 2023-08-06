@@ -20,9 +20,9 @@ namespace Light.Easy.Osf.Api.Controllers
         [Route("[action]/{brand}")]
         public async Task<IActionResult> Load(string brand, OperationContextTyped<CustomerDTO> context)
         {
-            context.Principal = EasyPrincipal.FromContext(HttpContext);
+            context.Principal = EasyPrincipal.FromContext(this.HttpContext);
 
-            return Ok(await this.customerService.Load(brand, context.Unwrap(HttpContext)));
+            return this.Ok(await this.customerService.Load(brand, context.Unwrap(this.HttpContext)));
         }
     }
 }

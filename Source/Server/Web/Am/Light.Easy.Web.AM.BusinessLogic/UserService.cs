@@ -199,7 +199,7 @@
             {
                 if (!PasswordManager.ValidatePassword(model.Password, entity.Password))
                 {
-                    logger.LogInformation("Model: " + JsonConvert.SerializeObject(model));
+                    this.logger.LogInformation("Model: " + JsonConvert.SerializeObject(model));
                     throw new EasyException(ErrorCodes.Container.Am.OldPasswordMissmatch);
                 }
 

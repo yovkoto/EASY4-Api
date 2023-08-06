@@ -137,7 +137,7 @@ namespace Light.Easy.ContractSummary.Domain
 
                 if (i.Children != null && i.Children.Count > 0)
                 {
-                    var ii = HasItem(id, i.Children);
+                    var ii = this.HasItem(id, i.Children);
 
                     if (ii != null)
                     {

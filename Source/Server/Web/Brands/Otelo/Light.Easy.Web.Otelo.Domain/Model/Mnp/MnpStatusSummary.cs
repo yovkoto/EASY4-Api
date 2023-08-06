@@ -28,7 +28,7 @@
         public string Status => this.IsFinal ? Mnp.MnpStatusMap[MnpStatus.Final] : Mnp.MnpStatusMap[MnpStatus.Pending];
 
         [JsonProperty("is_final")]
-        public bool IsFinal => FinalStates.Contains(this.State);
+        public bool IsFinal => this.FinalStates.Contains(this.State);
 
         public EasyException Error {get; set;}
 

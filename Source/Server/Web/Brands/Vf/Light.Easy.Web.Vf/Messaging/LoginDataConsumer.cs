@@ -20,7 +20,7 @@
 
         public GetLoginDataConsumerDefinition()
         {
-            EndpointName = "get-login-data-vf";
+            this.EndpointName = "get-login-data-vf";
         }
 
         protected override void ConfigureConsumer(IReceiveEndpointConfigurator endpointConfigurator, IConsumerConfigurator<LoginDataConsumer> consumerConfigurator)

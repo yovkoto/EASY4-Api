@@ -45,7 +45,7 @@
 
             // var t = r.Select(x => MappingProfile.MapperInstance.Map<ProductDTO>(x)).ToList();
 
-            return Ok(r.Select(x => MappingProfile.MapperInstance.Map<ProductDTO>(x)).ToList());
+            return this.Ok(r.Select(x => MappingProfile.MapperInstance.Map<ProductDTO>(x)).ToList());
         }
         // => Ok((await base.Get()).Select(x => MappingProfile.MapperInstance.Map<ProductDTO>(x)).ToList());
 
@@ -55,7 +55,7 @@
         {
             return await EasyWrapper<ProductDTO>.RunAutoAsync<ProductDTO, string>(async () =>
             {
-                var product = await productService.GetByKey(productKey);
+                var product = await this.productService.GetByKey(productKey);
 
                 if (product == null)
                 {
@@ -76,7 +76,7 @@
             var product = MappingProfile.MapperInstance.Map<Product>(model);
             product = await this.productService.Add(product);
 
-            return StatusCode(StatusCodes.Status201Created, product.Id);
+            return this.StatusCode(StatusCodes.Status201Created, product.Id);
         }
 
         [HttpPut]
@@ -94,11 +94,11 @@
         {
             await this.productService.RemoveByKey(id);
 
-            return Ok();
+            return this.Ok();
         }
 
         [HttpGet("[action]/{id}")]
-        public async Task<IActionResult> Cached(string id) => Ok(await this.productService.GetCached(id));
+        public async Task<IActionResult> Cached(string id) => this.Ok(await this.productService.GetCached(id));
 
 
         [HttpPost("~/[controller]/v2/filter")]

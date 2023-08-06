@@ -46,8 +46,8 @@
             options.OnChange((vals) =>
             {
                 this.logger.LogWarning("Settings changed");
-                bool temp = lastIsMaster;
-                lastIsMaster = vals.IsMasterNode;
+                bool temp = this.lastIsMaster;
+                this.lastIsMaster = vals.IsMasterNode;
                 if (!temp && vals.IsMasterNode)
                 {
                     this.DoWork();
@@ -57,12 +57,12 @@
 
         public Task StartAsync(CancellationToken stoppingToken)
         {
-            return Task.Run(() => DoWork());
+            return Task.Run(() => this.DoWork());
         }
 
         public Task StopAsync(CancellationToken stoppingToken)
         {
-            logger.LogInformation($"{nameof(EposCheckHostedService)} is stopping.");
+            this.logger.LogInformation($"{nameof(EposCheckHostedService)} is stopping.");
 
             return Task.CompletedTask;
         }
@@ -72,7 +72,7 @@
             this.logger.LogInformation($"DoWork called with: {this.options.CurrentValue.EposDelayCheckResponseSecs} interval; IP: {this.options.CurrentValue.ClientIp} MAC: {this.options.CurrentValue.ClientMacAddress}");
             var watch = new System.Diagnostics.Stopwatch();
             int currentRetry = 0;
-            while (options.CurrentValue.IsMasterNode)
+            while (this.options.CurrentValue.IsMasterNode)
             {
                 watch.Restart();
                 this.logger.LogDebug($"Make check to epos");
@@ -92,13 +92,13 @@
                         Thread.Sleep(RetryTimeoutSecs * 1000); // wait some timeout -> maybe vpn is re-connecting at this time
                         if (currentRetry > MaxRetryCounter)
                         {
-                            logger.LogWarning("Failed to check for epos response: {Exception}", ex);
+                            this.logger.LogWarning("Failed to check for epos response: {Exception}", ex);
                             await Task.Delay(2_000); // to complete the logging
                         }
                     }
                     catch (Exception ex)
                     {
-                        logger.LogWarning("Failed to check for epos response: {Exception}", ex);
+                        this.logger.LogWarning("Failed to check for epos response: {Exception}", ex);
                         await Task.Delay(2_000); // to complete the logging
                     }
 
@@ -202,7 +202,7 @@
 
                 watch.Stop();
                 int elapsedMs = (int)watch.ElapsedMilliseconds;
-                int eposDelayMs = options.CurrentValue.EposDelayCheckResponseSecs * 1000;
+                int eposDelayMs = this.options.CurrentValue.EposDelayCheckResponseSecs * 1000;
 
                 if (elapsedMs < eposDelayMs)
                 {

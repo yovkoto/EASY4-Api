@@ -42,7 +42,7 @@
             });
             var response = await request.GetResponse<IBlobFileUploadResponse<string>>();
 
-            return Ok(response);
+            return this.Ok(response);
         }
     }
 }

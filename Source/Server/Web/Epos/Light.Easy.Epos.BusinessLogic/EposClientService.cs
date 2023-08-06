@@ -53,13 +53,13 @@
 
             if (res.IsSuccessStatusCode)
             {
-                if (HasContent(res))
+                if (this.HasContent(res))
                 {
                     return new EposResponse<Stream>()
                     {
-                        IsPdf = GetFirstHeaderValue(res.Headers, "isPdfResponse") == "true",
+                        IsPdf = this.GetFirstHeaderValue(res.Headers, "isPdfResponse") == "true",
                         // IsOkey = GetFirstHeaderValue(res.Headers, "eposServerStatus") == "0",
-                        EposServerStatus = int.Parse(GetFirstHeaderValue(res.Headers, "eposServerStatus")),
+                        EposServerStatus = int.Parse(this.GetFirstHeaderValue(res.Headers, "eposServerStatus")),
                         Xml = await res.Content.ReadAsStreamAsync()
                     };
                 }
@@ -76,11 +76,11 @@
 
             if (res.IsSuccessStatusCode)
             {
-                if (HasContent(res))
+                if (this.HasContent(res))
                 {
                     return new EposResponse<Stream>()
                     {
-                        IsPdf = GetFirstHeaderValue(res.Headers, "isPdfResponse") == "true",
+                        IsPdf = this.GetFirstHeaderValue(res.Headers, "isPdfResponse") == "true",
                         Xml = await res.Content.ReadAsStreamAsync()
                     };
                 }
@@ -135,13 +135,13 @@
             using var content = new StreamContent(ms);
 
             await this.AddFormField(ms, "formSource", "VXIC");
-            await this.AddFormField(ms, "formUserId", settings.UserId);
-            await this.AddFormField(ms, "formPassword", settings.UserPassword);
-            await this.AddFormField(ms, "formFileEncoding", settings.FileEncoding);
-            await this.AddFormField(ms, "formContentZipped", settings.Compressed.ToString().ToLower());
-            await this.AddFormField(ms, "clientSoftwareId", settings.ClientSoftwareId);
-            await this.AddFormField(ms, "clientIp", settings.ClientIp);
-            await this.AddFormField(ms, "clientMacAddress", settings.ClientMacAddress);
+            await this.AddFormField(ms, "formUserId", this.settings.UserId);
+            await this.AddFormField(ms, "formPassword", this.settings.UserPassword);
+            await this.AddFormField(ms, "formFileEncoding", this.settings.FileEncoding);
+            await this.AddFormField(ms, "formContentZipped", this.settings.Compressed.ToString().ToLower());
+            await this.AddFormField(ms, "clientSoftwareId", this.settings.ClientSoftwareId);
+            await this.AddFormField(ms, "clientIp", this.settings.ClientIp);
+            await this.AddFormField(ms, "clientMacAddress", this.settings.ClientMacAddress);
 
             // this.logger.LogInformation("EposRequest" + xmlStream);
 
@@ -236,7 +236,7 @@
                 return true;
             }
 
-            return GetFirstHeaderValue(res.Headers, "isPdfResponse") == "true";
+            return this.GetFirstHeaderValue(res.Headers, "isPdfResponse") == "true";
         }
 
         private string GetFirstHeaderValue(HttpHeaders headers, string headerName)

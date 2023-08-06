@@ -37,7 +37,7 @@
             var osfProp = MappingProfile.MapperInstance.Map<OsfPropertyMap>(model);
             osfProp = await this.osfService.Add(osfProp);
 
-            return StatusCode(StatusCodes.Status201Created, osfProp.Id);
+            return this.StatusCode(StatusCodes.Status201Created, osfProp.Id);
         }
 
         [HttpPut]
@@ -45,7 +45,7 @@
         {
             await this.osfService.Update(MappingProfile.MapperInstance.Map<OsfPropertyMap>(model));
 
-            return Ok();
+            return this.Ok();
         }
 
         [HttpDelete("{id}")]
@@ -53,7 +53,7 @@
         {
             await this.osfService.RemoveByKey(id);
 
-            return Ok();
+            return this.Ok();
         }
     }
 }

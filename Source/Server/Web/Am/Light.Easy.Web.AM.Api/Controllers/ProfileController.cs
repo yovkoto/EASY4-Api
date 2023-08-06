@@ -44,9 +44,9 @@
         {
             return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
             {
-                CheckAuth(username);
+                this.CheckAuth(username);
 
-                var currentUser = EasyPrincipal.FromContext(HttpContext);
+                var currentUser = EasyPrincipal.FromContext(this.HttpContext);
 
                 var userDto = await this.userService.ChangeOwnPassword(model);
 
@@ -65,7 +65,7 @@
             {
                 this.logger.LogInformation($"Getting information for user with id: {username}");
 
-                CheckAuth(username);
+                this.CheckAuth(username);
 
                 Guid userId = Guid.Empty;
 
@@ -90,7 +90,7 @@
 
                 this.logger.LogInformation($"Attempting to update user: {model.Username}");
 
-                CheckAuth(model.Username);
+                this.CheckAuth(model.Username);
 
                 var u = await this.userService.ApplyProperties(new PropertyMapperModel() {
                     Id = model.Username,
@@ -112,7 +112,7 @@
         // Todo: sm - move globaly
         private void CheckAuth(string username)
         {
-            if (User.Identity.Name != username)
+            if (this.User.Identity.Name != username)
                 throw new EasyException(ErrorCodes.Security.SelfAccessError);
         }
     }

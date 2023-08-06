@@ -30,7 +30,7 @@
             {
                 var res = new ApiError()
                 {
-                    Status = (int)(HttpStatus == System.Net.HttpStatusCode.Continue ? System.Net.HttpStatusCode.InternalServerError : HttpStatus),
+                    Status = (int)(this.HttpStatus == System.Net.HttpStatusCode.Continue ? System.Net.HttpStatusCode.InternalServerError : this.HttpStatus),
                     Title = this.Message,
                     Detail = new ApiErrorDetail()
                     {
@@ -52,7 +52,7 @@
         {
             if (this.ApiError == null)
             {
-                this.ApiError = GetError();
+                this.ApiError = this.GetError();
             }
 
             if (this.ApiError != null)

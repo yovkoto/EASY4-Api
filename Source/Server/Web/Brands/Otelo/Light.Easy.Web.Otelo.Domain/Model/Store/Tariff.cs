@@ -188,7 +188,7 @@
              */
 
 
-            if (Conditions == null)
+            if (this.Conditions == null)
             {
                 return false;
             }
@@ -199,11 +199,11 @@
             }
             else if (bc == EBusinessCase.tw)
             {
-                return Conditions.Where(x => !x.RequiresContractRenewal && x.IncludesHardware).Count() > 0;
+                return this.Conditions.Where(x => !x.RequiresContractRenewal && x.IncludesHardware).Count() > 0;
             }
             else
             {
-                return Conditions.Where(x => x.RequiresContractRenewal && x.IncludesHardware).Count() > 0;
+                return this.Conditions.Where(x => x.RequiresContractRenewal && x.IncludesHardware).Count() > 0;
             }
         }
     }

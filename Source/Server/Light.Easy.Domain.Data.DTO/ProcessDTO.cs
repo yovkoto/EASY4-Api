@@ -51,8 +51,8 @@
 
         public CustomerLogin GetLogin() => new CustomerLogin()
         {
-            Username = Customer.Contracts[0].Msisdn,
-            Password = Customer.Password
+            Username = this.Customer.Contracts[0].Msisdn,
+            Password = this.Customer.Password
         };
 
         public bool HasActivationType(EActivationType type) {

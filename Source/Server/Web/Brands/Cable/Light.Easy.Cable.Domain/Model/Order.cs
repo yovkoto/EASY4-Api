@@ -212,7 +212,7 @@ namespace Light.Easy.Cable.Domain.Model
                 set
                 {
                     this._properties = value;
-                    this.Type = GetelementType();
+                    this.Type = this.GetelementType();
                 }
             }
             public PortfolioProperty GetProperty(string key)

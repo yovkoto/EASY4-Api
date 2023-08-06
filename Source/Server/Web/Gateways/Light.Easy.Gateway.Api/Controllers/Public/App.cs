@@ -14,7 +14,7 @@
         {
             List<EasyContainer> containersConfiguration = ContainerContext.Current.Configuration.Global.Containers;
 
-            return containersConfiguration == null ? NotFound("Containers not found in appsettings.json.") : (IActionResult)Ok(containersConfiguration);
+            return containersConfiguration == null ? this.NotFound("Containers not found in appsettings.json.") : (IActionResult)this.Ok(containersConfiguration);
         }
     }
 }

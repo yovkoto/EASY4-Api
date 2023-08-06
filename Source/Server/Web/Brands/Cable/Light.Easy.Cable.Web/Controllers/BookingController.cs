@@ -42,7 +42,7 @@
         {
             return await EasyWrapper<OrderDTO>.RunAutoAsync<OrderDTO, OperationContextTyped<OrderInitiateDTO>>(async () =>
             {
-                context.Principal = EasyPrincipal.FromContext(HttpContext);
+                context.Principal = EasyPrincipal.FromContext(this.HttpContext);
 
                 this.logger.LogInformation($"initiate by: {context.Principal.Identity.Name}");
 
@@ -57,7 +57,7 @@
         {
             return await EasyWrapper<ContractDTO>.RunAutoAsync<ContractDTO, OperationContextTyped<OrderConfirmDTO>>(async () =>
             {
-                context.Principal = EasyPrincipal.FromContext(HttpContext);
+                context.Principal = EasyPrincipal.FromContext(this.HttpContext);
 
                 this.logger.LogInformation($"confirm by: {context.Principal.Identity.Name}");
 
@@ -72,7 +72,7 @@
         {
             return await EasyWrapper<ContainsErrorResponse>.RunAutoAsync<ContainsErrorResponse, OperationContextTyped<OrderInitiateDTO>>(async () =>
             {
-                context.Principal = EasyPrincipal.FromContext(HttpContext);
+                context.Principal = EasyPrincipal.FromContext(this.HttpContext);
 
                 this.logger.LogInformation($"confirm by: {context.Principal.Identity.Name}");
 

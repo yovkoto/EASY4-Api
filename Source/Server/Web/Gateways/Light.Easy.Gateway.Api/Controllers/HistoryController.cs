@@ -39,7 +39,7 @@
         {
             return await EasyWrapper<MongoLogEntity>.RunAutoAsync<MongoLogEntity, object>(async () =>
             {
-                return await this.mongoService.GetEntity(mongoConnectionString, entity, id);
+                return await this.mongoService.GetEntity(this.mongoConnectionString, entity, id);
             }, null, null);
         }
 
@@ -48,7 +48,7 @@
         {
             return await EasyWrapper<CmSupportEntity>.RunAutoAsync<CmSupportEntity, object>(async () =>
             {
-                var mongoConnectionString = configuration.GetValue<string>("Easy:Global:Bus:Repository:Url");
+                var mongoConnectionString = this.configuration.GetValue<string>("Easy:Global:Bus:Repository:Url");
                 return await this.mongoService.GetProductEntity(mongoConnectionString, entity, id);
             }, null, null);
         }
@@ -58,7 +58,7 @@
         {
            return await EasyWrapper<EasyList<MongoLogEntity>>.RunAutoAsync<EasyList<MongoLogEntity>, object>(async () =>
            {
-               return await this.mongoService.GetEntities(mongoConnectionString, entity, id);
+               return await this.mongoService.GetEntities(this.mongoConnectionString, entity, id);
            }, null, null);
         }
 
@@ -67,7 +67,7 @@
         {
             return await EasyWrapper<EasyList<JObject>>.RunAutoAsync<EasyList<JObject>, object>(async () =>
             {
-                var res = await this.mongoService.GetAccountPropertiesLog<AccountPropertiesDTO>(mongoConnectionString, entity, voId);
+                var res = await this.mongoService.GetAccountPropertiesLog<AccountPropertiesDTO>(this.mongoConnectionString, entity, voId);
                 return new EasyList<JObject>(res);
             }, null, null);
         }

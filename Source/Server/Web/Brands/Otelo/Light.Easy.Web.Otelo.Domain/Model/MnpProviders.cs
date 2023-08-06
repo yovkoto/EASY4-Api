@@ -41,7 +41,7 @@
             };
 
             if (this.Providers != null)
-                foreach (var p in Providers)
+                foreach (var p in this.Providers)
                 {
                     foreach (var n in p.Networks)
                     {

@@ -29,11 +29,11 @@
         public EposOutputMessageConsumerDefinition()
         {
             // override the default endpoint name, for whatever reason
-            EndpointName = $"epos-request-{Environment.MachineName}";
+            this.EndpointName = $"epos-request-{Environment.MachineName}";
 
             // limit the number of messages consumed concurrently
             // this applies to the consumer only, not the endpoint; needs to be > 0
-            ConcurrentMessageLimit = ThreadsCount;
+            this.ConcurrentMessageLimit = ThreadsCount;
         }
 
         protected override void ConfigureConsumer(IReceiveEndpointConfigurator endpointConfigurator, IConsumerConfigurator<EposRequestConsumer> consumerConfigurator)
@@ -58,7 +58,7 @@
             this.cache = cache;
             this.cacheInternalDb = cacheInternalDb;
             this.logger = logger;
-            _bus = bus;
+            this._bus = bus;
         }
 
         public EposRequestConsumerBase(IEposClientService eposClientService, ICache cache, IRedisDatabase cacheInternalDb, ILogger<EposOutputConsumer> logger, IBus bus)
@@ -67,7 +67,7 @@
             this.cache = cache;
             this.cacheInternalDb = cacheInternalDb;
             this.logger = logger;
-            _bus = bus;
+            this._bus = bus;
         }
 
         public virtual async Task Consume(ConsumeContext<IEposRequestBasicMessage> context)

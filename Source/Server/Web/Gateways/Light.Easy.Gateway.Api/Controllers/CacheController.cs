@@ -25,13 +25,13 @@ namespace Light.Easy.Gateway.Api.Controllers
         [HttpGet]
         public async Task<IActionResult> Get()
         {
-            return Ok(await this.cache.GetKeys("*"));
+            return this.Ok(await this.cache.GetKeys("*"));
         }
 
         [HttpGet("[action]/{id}")]
         public async Task<IActionResult> Read(string id)
         {
-            return Ok(await this.cache.GetObjectAsync<object>(id));
+            return this.Ok(await this.cache.GetObjectAsync<object>(id));
         }
 
         [HttpDelete("[action]/{id}")]
@@ -56,7 +56,7 @@ namespace Light.Easy.Gateway.Api.Controllers
             else
                 await this.cache.RemoveAsync(id);
 
-            return NoContent();
+            return this.NoContent();
         }
     }
 }

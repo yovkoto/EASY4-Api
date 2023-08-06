@@ -159,7 +159,7 @@ namespace Light.Easy.Osf.BusinessLogic
 
                 var endPoint = brand == BrandKeys.Vodafone ? "/search/legacy/mobile" : "/search";
 
-                var resp = await this.httpHelperService.MakeRequest<CustomerResponseModel>(modelCS, settings.CustomerSearch, endPoint);
+                var resp = await this.httpHelperService.MakeRequest<CustomerResponseModel>(modelCS, this.settings.CustomerSearch, endPoint);
 
                 // 2022-08-02 try again over /search
                 if (!resp.Ok && brand == BrandKeys.Vodafone)
@@ -178,7 +178,7 @@ namespace Light.Easy.Osf.BusinessLogic
 
                     endPoint = "/search";
 
-                    resp = await this.httpHelperService.MakeRequest<CustomerResponseModel>(modelCS, settings.CustomerSearch, endPoint);
+                    resp = await this.httpHelperService.MakeRequest<CustomerResponseModel>(modelCS, this.settings.CustomerSearch, endPoint);
                 }
 
                 return resp;
@@ -231,8 +231,8 @@ namespace Light.Easy.Osf.BusinessLogic
             },
                 },
                 VOID = currentDealer.Id,
-                SCClassification = settings.SCCassification,
-                ContainerName = settings.ContainerName,
+                SCClassification = this.settings.SCCassification,
+                ContainerName = this.settings.ContainerName,
                 Channel = channel,
                 Direction = "Inbound"
             };
@@ -247,7 +247,7 @@ namespace Light.Easy.Osf.BusinessLogic
 
             try
             {
-                var respNBA = await this.httpHelperService.MakeRequest<GetNBAResponseModel>(modelNBA, settings.GetNBA, endPoint, modelNBA, default(Easy.Domain.Common.Enums.ECashType), false, serializerSettings);
+                var respNBA = await this.httpHelperService.MakeRequest<GetNBAResponseModel>(modelNBA, this.settings.GetNBA, endPoint, modelNBA, default(Easy.Domain.Common.Enums.ECashType), false, serializerSettings);
 
                 if (respNBA.Ok)
                 {
@@ -278,7 +278,7 @@ namespace Light.Easy.Osf.BusinessLogic
             };
             try
             {
-                var respIB = await this.httpHelperService.MakeRequest<Stream>(modelIB, settings.InstalledBase, endPoint);
+                var respIB = await this.httpHelperService.MakeRequest<Stream>(modelIB, this.settings.InstalledBase, endPoint);
 
                 if (respIB.Ok)
                 {

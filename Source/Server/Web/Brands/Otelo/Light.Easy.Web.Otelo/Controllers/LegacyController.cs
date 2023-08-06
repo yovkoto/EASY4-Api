@@ -33,7 +33,7 @@
         {
             return await EasyWrapper<ImeiRegister>.RunAuto<ImeiRegister, OperationContextTyped<List<ImeiRegister>>>(() =>
             {
-                context.Principal = EasyPrincipal.FromContext(HttpContext);
+                context.Principal = EasyPrincipal.FromContext(this.HttpContext);
 
                 return ((OteloBrandService)this.brandService)
                     .ImeiRegister(context.Unwrap()).GetAwaiter().GetResult();
@@ -48,7 +48,7 @@
         {
             return await EasyWrapper<TerminateContractGet>.RunAuto<TerminateContractGet, OperationContextTyped<TerminateContractGet>>(() =>
             {
-                context.Principal = EasyPrincipal.FromContext(HttpContext);
+                context.Principal = EasyPrincipal.FromContext(this.HttpContext);
 
                 return ((OteloBrandService)this.brandService)
                     .TerminateContractGet(context.Unwrap()).GetAwaiter().GetResult();
@@ -62,7 +62,7 @@
         {
             return await EasyWrapper<RevokeRenewContract>.RunAuto<RevokeRenewContract, OperationContextTyped<RevokeRenewContract>>(() =>
             {
-                context.Principal = EasyPrincipal.FromContext(HttpContext);
+                context.Principal = EasyPrincipal.FromContext(this.HttpContext);
 
                 return ((OteloBrandService)this.brandService)
                     .RevokeRenewContract(context.Unwrap()).GetAwaiter().GetResult();
@@ -76,7 +76,7 @@
         {
             return await EasyWrapper<CancelChangeTariff>.RunAuto<CancelChangeTariff, OperationContextTyped<CancelChangeTariff>>(() =>
             {
-                context.Principal = EasyPrincipal.FromContext(HttpContext);
+                context.Principal = EasyPrincipal.FromContext(this.HttpContext);
 
                 return ((OteloBrandService)this.brandService)
                     .CancelChangeTariff(context.Unwrap()).GetAwaiter().GetResult();
@@ -90,7 +90,7 @@
         {
             return await EasyWrapper<TerminateContractPut>.RunAuto<TerminateContractPut, OperationContextTyped<TerminateContractPut>>(() =>
             {
-                context.Principal = EasyPrincipal.FromContext(HttpContext);
+                context.Principal = EasyPrincipal.FromContext(this.HttpContext);
 
                 return ((OteloBrandService)this.brandService)
                     .TerminateContractPut(context.Unwrap()).GetAwaiter().GetResult();
@@ -104,7 +104,7 @@
         {
             return await EasyWrapper<RevokeRenewContract>.RunAuto<RevokeRenewContract, OperationContextTyped<RevokeRenewContract>>(() =>
             {
-                context.Principal = EasyPrincipal.FromContext(HttpContext);
+                context.Principal = EasyPrincipal.FromContext(this.HttpContext);
 
                 return ((OteloBrandService)this.brandService)
                     .RevokeRenewContractPut(context.Unwrap()).GetAwaiter().GetResult();
@@ -118,7 +118,7 @@
         {
             return await EasyWrapper<CancelChangeTariff>.RunAuto<CancelChangeTariff, OperationContextTyped<CancelChangeTariff>>(() =>
             {
-                context.Principal = EasyPrincipal.FromContext(HttpContext);
+                context.Principal = EasyPrincipal.FromContext(this.HttpContext);
 
                 return ((OteloBrandService)this.brandService)
                     .CancelChangeTariffPut(context.Unwrap()).GetAwaiter().GetResult();

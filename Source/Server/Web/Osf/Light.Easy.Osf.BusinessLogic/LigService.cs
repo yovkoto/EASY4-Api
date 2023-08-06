@@ -302,7 +302,7 @@
                 kommunikationsAuftrag.MasterData.DispatchInfo.Receiver.MultiKundennummern.Kundennummer[i] = new DispatchInfoTypeReceiverMultiKundennummernKundennummer()
                 {
                     art = CustomerMapper.FindCustomerType(process.Orders[i].BrandId),
-                    Value = AssignDummyCustomerNumber(process.Orders[i])  // fix eventually for activation
+                    Value = this.AssignDummyCustomerNumber(process.Orders[i])  // fix eventually for activation
                 };
             }
 
@@ -445,7 +445,7 @@
 
                     if (res != null && res.Status != System.Net.WebExceptionStatus.Success)
                     {
-                        logger.LogError(JsonConvert.SerializeObject(res));
+                        this.logger.LogError(JsonConvert.SerializeObject(res));
                     }
                 }
 
@@ -854,10 +854,10 @@
         {
             this.inConfirmation = confirm != null;
 
-            ApplyCustomerNumber(ka, process, confirm);
+            this.ApplyCustomerNumber(ka, process, confirm);
 
             if (this.inConfirmation)
-                ApplyOrderNumber(cs, process, confirm);
+                this.ApplyOrderNumber(cs, process, confirm);
         }
 
         void ApplyCustomerNumber(KommunikationsAuftrag kommunikationsAuftrag,

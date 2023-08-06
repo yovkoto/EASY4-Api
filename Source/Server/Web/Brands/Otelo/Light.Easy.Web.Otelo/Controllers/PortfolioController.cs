@@ -42,7 +42,7 @@
             return await EasyWrapper<BookableProducts>.RunAutoAsync<BookableProducts, OperationContext>(async () =>
             {
 
-                OperationContext oc = OperationContext.CreateInstanceFromHttp(HttpContext, c =>
+                OperationContext oc = OperationContext.CreateInstanceFromHttp(this.HttpContext, c =>
                 {
                     c.Model = new Portfolio()
                     {
@@ -61,7 +61,7 @@
         {
             return await EasyWrapper<BrandDTO>.RunAuto<BrandDTO, object>(() =>
             {
-                OperationContext oc = OperationContext.CreateInstanceFromHttp(HttpContext, c =>
+                OperationContext oc = OperationContext.CreateInstanceFromHttp(this.HttpContext, c =>
                 {
                 });
 
@@ -98,7 +98,7 @@
         {
             return await EasyWrapper<List>.RunAuto<List, object>(() =>
             {
-                return ((OteloBrandService)this.brandService).GetPromotionsAsync(OperationContext.CreateInstanceFromHttp(HttpContext, c =>
+                return ((OteloBrandService)this.brandService).GetPromotionsAsync(OperationContext.CreateInstanceFromHttp(this.HttpContext, c =>
                 {
                     try
                     {
@@ -123,7 +123,7 @@
             return await EasyWrapper<MnpProviderDTO>.RunAuto<MnpProviderDTO, object>(() =>
             {
                 return ((OteloBrandService)this.brandService)
-                    .GetMnpProvidersAsync(OperationContext.CreateInstanceFromHttp(HttpContext))
+                    .GetMnpProvidersAsync(OperationContext.CreateInstanceFromHttp(this.HttpContext))
                     .GetAwaiter()
                     .GetResult();
             },

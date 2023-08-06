@@ -39,11 +39,11 @@
 
         public bool Validate(string ip)
         {
-            if (Type == EIpRuleType.single)
+            if (this.Type == EIpRuleType.single)
             {
                 return this.ValidateSingle(ip);
             }
-            else if (Type == EIpRuleType.range)
+            else if (this.Type == EIpRuleType.range)
             {
                 return this.ValidateRange(ip);
             }
@@ -105,7 +105,7 @@
 
         public bool IsInRange(IPAddress address)
         {
-            if (address.AddressFamily != addressFamily)
+            if (address.AddressFamily != this.addressFamily)
             {
                 return false;
             }
@@ -117,14 +117,14 @@
             for (int i = 0; i < this.lowerBytes.Length &&
                 (lowerBoundary || upperBoundary); i++)
             {
-                if ((lowerBoundary && addressBytes[i] < lowerBytes[i]) ||
-                    (upperBoundary && addressBytes[i] > upperBytes[i]))
+                if ((lowerBoundary && addressBytes[i] < this.lowerBytes[i]) ||
+                    (upperBoundary && addressBytes[i] > this.upperBytes[i]))
                 {
                     return false;
                 }
 
-                lowerBoundary &= (addressBytes[i] == lowerBytes[i]);
-                upperBoundary &= (addressBytes[i] == upperBytes[i]);
+                lowerBoundary &= (addressBytes[i] == this.lowerBytes[i]);
+                upperBoundary &= (addressBytes[i] == this.upperBytes[i]);
             }
 
             return true;

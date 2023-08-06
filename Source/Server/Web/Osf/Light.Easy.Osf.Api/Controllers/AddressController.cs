@@ -26,9 +26,9 @@
             var res = await this.service.GetAddress(model, (Address + PathSeparator + GetSearchUrl).ToLower());
             if (res.Error != null)
             {
-                return StatusCode(res.Error.Status, res.Error.Detail.Text);
+                return this.StatusCode(res.Error.Status, res.Error.Detail.Text);
             }
-            return Ok(res);
+            return this.Ok(res);
         }
 
 
@@ -38,9 +38,9 @@
             var res = await this.service.GetCity(model);
             if (res.Error != null)
             {
-                return StatusCode(res.Error.Status, res.Error.Detail.Text);
+                return this.StatusCode(res.Error.Status, res.Error.Detail.Text);
             }
-            return Ok(res);
+            return this.Ok(res);
         }
     }
 }

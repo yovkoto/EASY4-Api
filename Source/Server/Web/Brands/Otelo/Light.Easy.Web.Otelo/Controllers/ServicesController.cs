@@ -30,7 +30,7 @@
         {
             return await EasyWrapper<Domain.Model.Validation.Address>.RunAutoAsync<Domain.Model.Validation.Address, object>(async () =>
             {
-                return await ((OteloBrandService)this.brandService).ValidateAddressAsync(context.Unwrap(HttpContext));
+                return await ((OteloBrandService)this.brandService).ValidateAddressAsync(context.Unwrap(this.HttpContext));
             },
             null, null);
         }
@@ -40,7 +40,7 @@
         {
             return await EasyWrapper<Domain.Model.Validation.Payment>.RunAutoAsync<Domain.Model.Validation.Payment, object>(async () =>
             {
-                return await ((OteloBrandService)this.brandService).ValidatePaymentAsync(context.Unwrap(HttpContext));
+                return await ((OteloBrandService)this.brandService).ValidatePaymentAsync(context.Unwrap(this.HttpContext));
             },
             null, null);
         }
@@ -51,7 +51,7 @@
         {
             return await EasyWrapper<MnpProviderDTO>.RunAuto<MnpProviderDTO, object>(() =>
             {
-                OperationContext oc = OperationContext.CreateInstanceFromHttp(HttpContext, c =>
+                OperationContext oc = OperationContext.CreateInstanceFromHttp(this.HttpContext, c =>
                 {
                 });
 

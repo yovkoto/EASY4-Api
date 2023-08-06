@@ -53,7 +53,7 @@
         [Authorize(Policy = Policies.ActivateDeactivate)]
         public async Task<IActionResult> Activate([FromBody] UserActivationRequest model)
         {
-            var currentUser = EasyPrincipal.FromContext(HttpContext);
+            var currentUser = EasyPrincipal.FromContext(this.HttpContext);
 
             string _void = null;
 
@@ -85,7 +85,7 @@
             return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(
                 async () =>
             {
-                var currentUser = EasyPrincipal.FromContext(HttpContext);
+                var currentUser = EasyPrincipal.FromContext(this.HttpContext);
 
                 if (currentUser.IsDealer && !this.userService.IsAllowedToAddUser(EasyPrincipal.FromClaims(this.User), model.Void))
                 {
@@ -114,7 +114,7 @@
             return await EasyWrapper<EasyList<UserDTO>>.RunAutoAsync<EasyList<UserDTO>, object>(
                 async () =>
                 {
-                    EasyPrincipal currentUser = EasyPrincipal.FromContext(HttpContext);
+                    EasyPrincipal currentUser = EasyPrincipal.FromContext(this.HttpContext);
 
                     List<UserDTO> addedUsers = new List<UserDTO>();
                     EasyList<UserDTO> users = new EasyList<UserDTO>();
@@ -224,7 +224,7 @@
         [Authorize(Policy = Policies.ActivateDeactivate)]
         public async Task<IActionResult> Deactivate([FromBody] UserDeactivationRequest model)
         {
-            var currentUser = EasyPrincipal.FromContext(HttpContext);
+            var currentUser = EasyPrincipal.FromContext(this.HttpContext);
             string _void = null;
 
             if (currentUser.IsInRole(Roles.ShopManager) || currentUser.IsInRole(Roles.UserManager))
@@ -248,7 +248,7 @@
             this.logger.LogInformation($"Attempting to delete user: {model.Username}");
             await this.userService.Remove(model);
             this.logger.LogInformation($"User: {model.Username} deleted successfully");
-            return Ok();
+            return this.Ok();
         }
 
         [HttpDelete("~/[controller]/{username}/delete")]
@@ -273,7 +273,7 @@
         [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
         [AllowAnonymous]
         [Route("~/[controller]/{username}/[action]")]
-        public async Task<IActionResult> Exists(string username) => Ok(await this.userService.Exists(username));
+        public async Task<IActionResult> Exists(string username) => this.Ok(await this.userService.Exists(username));
 
         [HttpPost]
         // [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
@@ -321,7 +321,7 @@
         {
             this.logger.LogInformation("Getting information for all users");
             var users = await this.userService.Get();
-            return Ok(users);
+            return this.Ok(users);
         }
 
         [HttpGet("{type}")]
@@ -373,7 +373,7 @@
 
                 await this.userService.Logout(sessionId);
 
-            return NoContent();
+            return this.NoContent();
             // },
             // null, null);
         }
@@ -415,7 +415,7 @@
         [AuthorizeRoles(Roles.PortalAdministrator, Roles.E3User, Roles.ShopManager, Roles.UserManager)]
         public async Task<IActionResult> ChangePassword([FromBody] UserChangePasswordRequest model)
         {
-            var currentUser = EasyPrincipal.FromContext(HttpContext);
+            var currentUser = EasyPrincipal.FromContext(this.HttpContext);
 
             var task = this.User.IsInRole(Roles.PortalAdministrator) && model.Username != currentUser.Username
                 ? this.userService.ChangePassword(model)
@@ -479,7 +479,7 @@
         [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
         [AllowAnonymous]
         [Route("~/[controller]/{username}/[action]")]
-        public async Task<IActionResult> ResetPassword(string username) => Ok(await this.userService.ResetPassword(username));
+        public async Task<IActionResult> ResetPassword(string username) => this.Ok(await this.userService.ResetPassword(username));
 
         [HttpPatch]
         [AuthorizeRoles(Roles.PortalAdministrator, Roles.ShopManager, Roles.UserManager)]
@@ -489,7 +489,7 @@
             this.logger.LogInformation($"Attempting to change status: {username} = {status}");
             var u = await this.userService.PatchStatus(username, status);
             this.logger.LogInformation($"Successfully changed status: {username} = {status}");
-            return Ok(u);
+            return this.Ok(u);
         }
 
         [HttpPut]

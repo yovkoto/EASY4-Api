@@ -34,7 +34,7 @@
 
             var savedId = response.Message.Id;
 
-            bool success = await TestDownload(savedId, BlobContainers.Contracts);
+            bool success = await this.TestDownload(savedId, BlobContainers.Contracts);
 
             if (success)
             {

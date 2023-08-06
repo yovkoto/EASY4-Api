@@ -17,8 +17,8 @@
     {
         public Element()
         {
-            prices = new List<Light.Easy.Cable.Domain.Model.OrderBase.Price>();
-            elements = new List<Light.Easy.Cable.Domain.Model.OrderBase.Element>();
+            this.prices = new List<Light.Easy.Cable.Domain.Model.OrderBase.Price>();
+            this.elements = new List<Light.Easy.Cable.Domain.Model.OrderBase.Element>();
         }
         public string GetelementType()
         {
@@ -54,7 +54,7 @@
             set
             {
                 this._properties = value;
-                this.type = GetelementType();
+                this.type = this.GetelementType();
             }
         }
 

@@ -22,8 +22,8 @@
 
         public GetBrandsCacheConsumerVFDefinition()
         {
-            EndpointName = "get-brand-cache-vf";
-            ConcurrentMessageLimit = ThreadsCount;
+            this.EndpointName = "get-brand-cache-vf";
+            this.ConcurrentMessageLimit = ThreadsCount;
         }
 
         protected override void ConfigureConsumer(IReceiveEndpointConfigurator endpointConfigurator, IConsumerConfigurator<GetBrandsCacheConsumerVF> consumerConfigurator)

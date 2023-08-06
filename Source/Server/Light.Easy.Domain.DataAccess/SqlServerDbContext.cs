@@ -69,7 +69,7 @@
                                         Username = (t.Entity is IEntityChangedBy) ? (t.Entity as IEntityChangedBy).ChangedBy : null,
                                         State = t.State.ToString(),
                                         Type = t.Entity.GetType().ToString(),
-                                        EntityData = JsonConvert.SerializeObject(t.Entity is ILogModifiedOnly ? this.CloneEntityWithModifiedProperties(t.Entity, t.OriginalValues, t.CurrentValues) : t.Entity, jsonSettings),
+                                        EntityData = JsonConvert.SerializeObject(t.Entity is ILogModifiedOnly ? this.CloneEntityWithModifiedProperties(t.Entity, t.OriginalValues, t.CurrentValues) : t.Entity, this.jsonSettings),
                                     },
                                 })
                                 .ToArray();

@@ -61,7 +61,7 @@
         [Authorize(Roles = Roles.PortalAdministrator)]
         public IActionResult GetHash(string pw)
         {
-            return Ok(new { password = pw, hash = PasswordManager.CreateHash(pw) });
+            return this.Ok(new { password = pw, hash = PasswordManager.CreateHash(pw) });
         }
     }
 }

@@ -80,7 +80,7 @@
                     var smses = response.Result.Request.Data as BridgeBase;
                     var message = MappingProfile.MapperInstance.Map<SendMessageLogEntity>(smses);
                     this.bus.Publish<ISendMessageLog>(message);
-                    logger.LogInformation(message.MessageType.ToString() + " send.");
+                    this.logger.LogInformation(message.MessageType.ToString() + " send.");
 
                     // rm.Error = false;
                     // rm.Text = response.Result.Raw;
@@ -127,7 +127,7 @@
                         var smses = response.Result.Request.Data as Sms;
                         var message = MappingProfile.MapperInstance.Map<SendMessageLogEntity>(smses);
                         await this.bus.Publish<ISendMessageLog>(message);
-                        logger.LogInformation(message.MessageType.ToString() + " send.");
+                        this.logger.LogInformation(message.MessageType.ToString() + " send.");
 
                         rm.Error = false;
                         rm.Text = response.Result.Raw;

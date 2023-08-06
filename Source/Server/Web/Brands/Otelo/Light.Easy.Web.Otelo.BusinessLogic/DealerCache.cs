@@ -103,12 +103,12 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
             if (prodRemotePUC.Ok)
             {
-                this.AddTariffsToBookable(EMarket.PUC, tariffs, prodRemotePUC.Data.Tariffs); // this.tariffs.AddRange(prodRemotePUC.data.tariffs.Select(x => MappingProfile.MapperInstance.Map<ProductDTO>(x)));
+                this.AddTariffsToBookable(EMarket.PUC, this.tariffs, prodRemotePUC.Data.Tariffs); // this.tariffs.AddRange(prodRemotePUC.data.tariffs.Select(x => MappingProfile.MapperInstance.Map<ProductDTO>(x)));
             }
 
             if (prodRemotePUA.Ok)
             {
-                this.AddTariffsToBookable(EMarket.PUA, tariffs, prodRemotePUA.Data.Tariffs); // this.tariffs.AddRange(prodRemotePUA.data.tariffs.Select(x => MappingProfile.MapperInstance.Map<ProductDTO>(x)));
+                this.AddTariffsToBookable(EMarket.PUA, this.tariffs, prodRemotePUA.Data.Tariffs); // this.tariffs.AddRange(prodRemotePUA.data.tariffs.Select(x => MappingProfile.MapperInstance.Map<ProductDTO>(x)));
             }
 
             if (promPUC.Ok)
@@ -543,6 +543,6 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             this.key = key;
         }
 
-        public string Key { get { return key; } }
+        public string Key { get { return this.key; } }
     }
 }

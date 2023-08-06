@@ -306,7 +306,7 @@
         public string GetBasic()
         {
             string encoded = System.Convert.ToBase64String(Encoding.GetEncoding("ISO-8859-1")
-                                           .GetBytes(Username + ":" + Password));
+                                           .GetBytes(this.Username + ":" + this.Password));
 
             return encoded;
             // httpWebRequest.Headers.Add("Authorization", "Basic " + encoded);

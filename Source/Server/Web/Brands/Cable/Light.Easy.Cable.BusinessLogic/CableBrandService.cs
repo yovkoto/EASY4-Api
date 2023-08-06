@@ -343,7 +343,7 @@
             {
                 string fileName = $"{DateTime.Now.ToString(Defaults.UniqueDateTime)}_{file.Filename}";
 
-                await bus.Publish<IBlobFileUploadRequest>(new
+                await this.bus.Publish<IBlobFileUploadRequest>(new
                 {
                     ContainerName = BlobContainers.Contracts,
                     BlobName = fileName,

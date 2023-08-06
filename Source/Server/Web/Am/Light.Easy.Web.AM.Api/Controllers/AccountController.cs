@@ -41,7 +41,7 @@
             this.logger = logger;
             this.accountService = accountService;
             this.userService = userService;
-            _dealerCache = dealerCache;
+            this._dealerCache = dealerCache;
         }
 
         [HttpGet("{id}")]
@@ -82,7 +82,7 @@
         public async Task<IActionResult> Get()
         {
             var accounts = await this.accountService.Get();
-            return Ok(accounts);
+            return this.Ok(accounts);
         }
 
         /// <summary>
@@ -98,7 +98,7 @@
         {
             return await EasyWrapper<EasyList<UserDTO>>.RunAutoAsync<EasyList<UserDTO>, object>(async () =>
             {
-                var easyUser = EasyPrincipal.FromContext(HttpContext);
+                var easyUser = EasyPrincipal.FromContext(this.HttpContext);
 
                 if (@void != easyUser.VoId && easyUser.InAnyRole(new string[] { Roles.UserManager, Roles.ShopManager }))
                     throw new EasyException(ErrorCodes.Security.VoidAccessError);
@@ -142,21 +142,21 @@
             model.Properties.ChangedByUsername = this.User.Identity.Name;
 
             await this.accountService.Update(model);
-            return Ok();
+            return this.Ok();
         }
 
         [HttpDelete]
         public async Task<IActionResult> Delete([FromBody] AccountDTO model)
         {
             await this.accountService.Remove(model);
-            return Ok();
+            return this.Ok();
         }
 
         [HttpDelete("{key}")]
         public async Task<IActionResult> Delete(string key)
         {
             await this.accountService.RemoveByKey(key);
-            return Ok();
+            return this.Ok();
         }
 
         [HttpGet("{id}")]

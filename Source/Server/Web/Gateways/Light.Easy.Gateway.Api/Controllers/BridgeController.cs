@@ -38,16 +38,16 @@
         public IActionResult Send([FromBody] OperationContextTyped<Bridges> context)
         {
             return null;
-            context.Principal = EasyPrincipal.FromContext(HttpContext);
+            context.Principal = EasyPrincipal.FromContext(this.HttpContext);
             var resp = this.bridgeService.Send(context.Unwrap());
             if (resp.Count() == 1)
             {
                 if (resp.First().Error)
                 {
-                    return StatusCode(resp.First().Status, resp.First());
+                    return this.StatusCode(resp.First().Status, resp.First());
                 }
             }
-            return Ok(resp);
+            return this.Ok(resp);
         }
 
         [HttpPost("[action]")]
@@ -71,11 +71,11 @@
                 {
                     if (response.Message.Response.First().Error)
                     {
-                        return StatusCode(response.Message.Response.First().Status, response.Message.Response.First());
+                        return this.StatusCode(response.Message.Response.First().Status, response.Message.Response.First());
                     }
                 }
 
-                return Ok(response.Message.Response);
+                return this.Ok(response.Message.Response);
             }
         }
 
@@ -85,7 +85,7 @@
         {
             OperationContextTyped<Bridges> context = new OperationContextTyped<Bridges>()
             {
-                Principal = EasyPrincipal.FromContext(HttpContext),
+                Principal = EasyPrincipal.FromContext(this.HttpContext),
                 Model = new Bridges()
                 {
                     Messages = new System.Collections.Generic.List<object>() { message }
@@ -98,11 +98,11 @@
             {
                 if (resp.First().Error)
                 {
-                    return StatusCode(resp.First().Status, resp.First());
+                    return this.StatusCode(resp.First().Status, resp.First());
                 }
             }
 
-            return Ok(resp);
+            return this.Ok(resp);
         }
 
         [HttpPost("[action]")]
@@ -110,9 +110,9 @@
         public async Task<IActionResult> SendAsyncParallel([FromBody] OperationContextTyped<Bridges> context)
         {
             return null;
-            context.Principal = EasyPrincipal.FromContext(HttpContext);
+            context.Principal = EasyPrincipal.FromContext(this.HttpContext);
             var resp = await this.bridgeService.SendAsyncParallel(context.Unwrap());
-            return Ok(resp);
+            return this.Ok(resp);
         }
     }
 }

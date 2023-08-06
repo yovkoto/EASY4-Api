@@ -53,7 +53,7 @@
             // most probably this needs to be done with a request to epm MS where a new endpoint for fetching this so at least the cache key will be dynamic
             var res = await this.cache.GetObjectAsync<EpmCacheDTO>("epm::global");
 
-            var user = EasyPrincipal.FromContext(HttpContext);
+            var user = EasyPrincipal.FromContext(this.HttpContext);
 
             if (res == null)
             {

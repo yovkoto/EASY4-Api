@@ -37,9 +37,9 @@
             var res = await this.service.GetCustomers(model, PathSeparator + GetSearchUrl.ToLower());
             if (res.Error != null)
             {
-                return StatusCode(res.Error.Status, res.Error.Detail.Text);
+                return this.StatusCode(res.Error.Status, res.Error.Detail.Text);
             }
-            return Ok(res.Data);
+            return this.Ok(res.Data);
         }
 
         [HttpPost(GetAutoUrl)] // /customersearch/search/legacy?
@@ -48,7 +48,7 @@
         {
             var res = await this.osfCustomerService.Load(BrandKeys.Vodafone, new OperationContext() { Model = model });
 
-            return Ok(res);
+            return this.Ok(res);
         }
 
         [HttpGet(GetLegacyUrl)] // /customersearch/search/legacy?
@@ -58,9 +58,9 @@
             var res = await this.service.GetCustomerLegacy(model, PathSeparator + GetLegacyUrl.ToLower());
             if (res.Error != null)
             {
-                return StatusCode(res.Error.Status, res.Error.Detail.Text);
+                return this.StatusCode(res.Error.Status, res.Error.Detail.Text);
             }
-            return Ok(res.Data);
+            return this.Ok(res.Data);
         }
 
         [HttpGet(GetLegacyMobileUrl)] // /customersearch/search/legacy/mobile?
@@ -70,9 +70,9 @@
             var res = await this.service.GetCustomerLegacyMobile(model, PathSeparator + GetLegacyMobileUrl.ToLower());
             if (res.Error != null)
             {
-                return StatusCode(res.Error.Status, res.Error.Detail.Text);
+                return this.StatusCode(res.Error.Status, res.Error.Detail.Text);
             }
-            return Ok(res.Data);
+            return this.Ok(res.Data);
         }
 
         [HttpGet(GetLegacyFixedUrl)] // /customersearch/search/legacy/fixed?
@@ -82,9 +82,9 @@
             var res = await this.service.GetCustomerLegacyFixed(model, PathSeparator + GetLegacyFixedUrl.ToLower());
             if (res.Error != null)
             {
-                return StatusCode(res.Error.Status, res.Error.Detail.Text);
+                return this.StatusCode(res.Error.Status, res.Error.Detail.Text);
             }
-            return Ok(res.Data);
+            return this.Ok(res.Data);
         }
 
         [HttpGet(GetLegacyCableUrl)] // /customersearch/search/legacy/cable?
@@ -95,9 +95,9 @@
             if (res.Error != null)
             {
                 // dont return inner -there is info for whole the request
-                return StatusCode(res.Error.Status, res.Error.Detail.Text);
+                return this.StatusCode(res.Error.Status, res.Error.Detail.Text);
             }
-            return Ok(res.Data);
+            return this.Ok(res.Data);
         }
     }
 

@@ -32,13 +32,13 @@
 
             if (res == null)
             {
-                return BadRequest(); // Here is one return type
+                return this.BadRequest(); // Here is one return type
             }
             if (res.Error?.ApiError != null)
             {
-                return StatusCode((int)res.Error.HttpStatus, res.Error.ApiError);
+                return this.StatusCode((int)res.Error.HttpStatus, res.Error.ApiError);
             }
-            return Ok(res.Portfolio.Cable);
+            return this.Ok(res.Portfolio.Cable);
         }
 
         [HttpGet("[action]")] ///legacy/serviceaddresses/{processIdGuid}
@@ -56,7 +56,7 @@
                     Id = processId,
                     Data = new OperationData()
                     {
-                        Authorization = Request.Headers["Authorization"]
+                        Authorization = this.Request.Headers["Authorization"]
                     },
                     model = model
                 }
@@ -64,7 +64,7 @@
 
             Response<IServicesAddressResponse> addrResponse = await request.GetResponse<IServicesAddressResponse>();
 
-            return Ok(new {
+            return this.Ok(new {
                 serviceAddresses = addrResponse.Message.ServiceAddresses
             });
         }
@@ -74,7 +74,7 @@
         {
             return await EasyWrapper<LegacyResult>.RunAutoAsync<LegacyResult, OperationContext>(async () =>
             {
-                OperationContext oc = OperationContext.CreateInstanceFromHttp(HttpContext, c =>
+                OperationContext oc = OperationContext.CreateInstanceFromHttp(this.HttpContext, c =>
                 {
                     c.Model = new AvailabilityGetRequest(addressId)
                     {
@@ -93,7 +93,7 @@
             {
                 var data = await this.GetBodyAsync();
 
-                OperationContext oc = OperationContext.CreateInstanceFromHttp(HttpContext, c =>
+                OperationContext oc = OperationContext.CreateInstanceFromHttp(this.HttpContext, c =>
                 {
                     c.Model = new AvailabilityPutRequest(addressId)
                     {
@@ -111,7 +111,7 @@
         {
             return await EasyWrapper<MarketablityResponseRaw>.RunAutoAsync<MarketablityResponseRaw, object>(async () =>
             {
-                return await (this.cableService).GetMarketability(context.Unwrap(HttpContext));
+                return await (this.cableService).GetMarketability(context.Unwrap(this.HttpContext));
             },
             null, null);
         }
@@ -121,7 +121,7 @@
         {
             return await EasyWrapper<OrderStateResponseRaw>.RunAutoAsync<OrderStateResponseRaw, object>(async () =>
             {
-                return await (this.cableService).GetOrderState(context.Unwrap(HttpContext));
+                return await (this.cableService).GetOrderState(context.Unwrap(this.HttpContext));
             },
             null, null);
         }

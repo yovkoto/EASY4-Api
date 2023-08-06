@@ -18,7 +18,7 @@
 
         public async Task Run()
         {
-            await bus.Publish(new LogWebRequest()
+            await this.bus.Publish(new LogWebRequest()
             {
                 Container = "ConsoleTester",
                 Changed = DateTime.Now,
@@ -115,7 +115,7 @@
                 Username = "None",
                 Text = "test from ConsoleTester"
             };
-            await bus.Publish(journal);
+            await this.bus.Publish(journal);
         }
     }
 }

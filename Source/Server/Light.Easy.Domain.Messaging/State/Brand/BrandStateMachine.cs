@@ -17,7 +17,7 @@
 
         public BrandStateMachine()
         {
-            InstanceState(x => x.CurrentState, Sended, Pended, Completed);
+            this.InstanceState(x => x.CurrentState, this.Sended, this.Pended, this.Completed);
 
             // Event(() => this.RequestSended, x => x.CorrelateById(m => m.Message.BrandRequestId));
 

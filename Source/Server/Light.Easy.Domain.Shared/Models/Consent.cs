@@ -43,7 +43,7 @@
         {
             get
             {
-                return double.Parse(string.IsNullOrEmpty(Version) ? "-999" : Version);
+                return double.Parse(string.IsNullOrEmpty(this.Version) ? "-999" : this.Version);
             }
         }
 
@@ -128,7 +128,7 @@
         {
             get
             {
-                return DateTime.ParseExact(ChangeDate, Defaults.DefaultDateFormatIso, CultureInfo.InvariantCulture);
+                return DateTime.ParseExact(this.ChangeDate, Defaults.DefaultDateFormatIso, CultureInfo.InvariantCulture);
             }
         }
 

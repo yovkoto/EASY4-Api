@@ -15,7 +15,7 @@
     {
         public SecurityAttribute(string rule, ESecurityType type) : base(typeof(SecurityFilter))
         {
-            Arguments = new object[] { new SecurityRuleIp() { Key = rule } };
+            this.Arguments = new object[] { new SecurityRuleIp() { Key = rule } };
         }
     }
 
@@ -43,7 +43,7 @@
 
         private void AuthorizeIp(AuthorizationFilterContext context)
         {
-            var ip = GetIPAddress(context.HttpContext).Normalize();
+            var ip = this.GetIPAddress(context.HttpContext).Normalize();
 
             var rule = ContainerContext.Current.Configuration.Security != null && ContainerContext.Current.Configuration.Security.IpRules != null
                 ? ContainerContext.Current.Configuration.Security.IpRules.Where(x => x.Key.ToLower() == this.iprule.Key.ToLower()).FirstOrDefault()
@@ -77,7 +77,7 @@
                     }
                 })
             {
-                StatusCode = (int)statusCode;
+                this.StatusCode = (int)statusCode;
             }
         }
     }

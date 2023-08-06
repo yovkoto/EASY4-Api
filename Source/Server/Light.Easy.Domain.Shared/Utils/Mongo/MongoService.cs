@@ -19,7 +19,7 @@
 
             try
             {
-                var collection = ConfigMongo<MongoLogEntity>(connectionString, collectionName);
+                var collection = this.ConfigMongo<MongoLogEntity>(connectionString, collectionName);
 
                 if (collection == null)
                 {
@@ -82,7 +82,7 @@
         public async Task<List<JObject>> GetAccountPropertiesMongoByVoid(string connectionString, string collectionName, string voId, bool fullObject)
         {
             List<JObject> resultList = new List<JObject>();
-            List<JObject> modifiedRecords = await GetOnlyModifiedRecordsFromMongo(connectionString, collectionName, fullObject);
+            List<JObject> modifiedRecords = await this.GetOnlyModifiedRecordsFromMongo(connectionString, collectionName, fullObject);
 
             if (modifiedRecords != null)
             {
@@ -100,7 +100,7 @@
 
         public async Task<List<JObject>> GetOnlyModifiedRecordsFromMongo(string connectionString, string collectionName, bool fullObject)
         {
-            var collection = ConfigMongo<MongoLogEntity>(connectionString, collectionName);
+            var collection = this.ConfigMongo<MongoLogEntity>(connectionString, collectionName);
 
             if (collection == null)
             {
@@ -120,7 +120,7 @@
 
                     if (previousRecord != null)
                     {
-                        JObject result = CompareJObjectProperties(previousRecord, currentRecord, fullObject);
+                        JObject result = this.CompareJObjectProperties(previousRecord, currentRecord, fullObject);
 
                         if (result != null)
                         {
@@ -175,7 +175,7 @@
             // that we will save in mongo only modified columns for the certain object, so when we fetch it from mongo and when we cast it to
             // AccountProprtiesDTO we will also have everything that is inside of the class and then it will be hard to say which columns were changed by the user
             // with JObject we will return only the modified ones
-            var collection = ConfigMongo<MongoLogEntity>(connectionString, collectionName);
+            var collection = this.ConfigMongo<MongoLogEntity>(connectionString, collectionName);
 
             if (collection == null)
             {
@@ -286,7 +286,7 @@
 
             try
             {
-                IMongoCollection<MongoLogEntity> collection = ConfigMongo<MongoLogEntity>(connectionString, entity)
+                IMongoCollection<MongoLogEntity> collection = this.ConfigMongo<MongoLogEntity>(connectionString, entity)
                     ?? throw new EasyException(ErrorCodes.Mongo.CollectionNotFound, "Collection was not found");
 
                 var filter = await collection.Find(Builders<MongoLogEntity>.Filter.Empty).ToListAsync();
@@ -320,7 +320,7 @@
 
             try
             {
-                IMongoCollection<T> collection = ConfigMongo<T>(connectionString, typeof(T).Name)
+                IMongoCollection<T> collection = this.ConfigMongo<T>(connectionString, typeof(T).Name)
                     ?? throw new EasyException(ErrorCodes.Mongo.CollectionNotFound, "Collection was not found");
 
                 return await collection.Find(Builders<T>.Filter.Empty).ToListAsync();

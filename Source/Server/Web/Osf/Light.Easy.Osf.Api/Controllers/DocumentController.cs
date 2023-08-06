@@ -88,14 +88,14 @@
                 return new FileStreamResult(mem, responseDld.Message.ContentType);
             }
 
-            return NotFound();
+            return this.NotFound();
         }
 
         [HttpPost("[action]")]
         public async Task<ActionResult<ConfirmSummaryResponseModel>> Confirm(OperationContextTyped<ConfirmSummaryRequestModel> req)
         {
 
-            var csEntity = await contractSummaryRepository.GetByKey(req.model.ContractSummaryId);
+            var csEntity = await this.contractSummaryRepository.GetByKey(req.model.ContractSummaryId);
 
             if (csEntity == null)
             {
@@ -173,13 +173,13 @@
 
             csEntity.ArchivedContractSummaryId = ligResp.ContractId;
 
-            return Ok(this.mapper.Map<ConfirmSummaryResponseModel>(csEntity));
+            return this.Ok(this.mapper.Map<ConfirmSummaryResponseModel>(csEntity));
         }
 
         [HttpPost("[action]")]
         public async Task<IActionResult> Process(OperationContextTyped<CsProcess> context, Guid processId)
         {
-            var res = (await this.contractSummaryService.Prepare(context.Unwrap(HttpContext)) as ContractSummaryModel);
+            var res = (await this.contractSummaryService.Prepare(context.Unwrap(this.HttpContext)) as ContractSummaryModel);
 
             LigDataModel output;
 
@@ -208,7 +208,7 @@
                 ProcessId = context.GetModel().Id
             };
 
-            return Ok(response);
+            return this.Ok(response);
         }
     }
 }

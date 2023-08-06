@@ -16,8 +16,8 @@
 
         public GetSupportTypesBookingConsumerDefinition()
         {
-            EndpointName = "get-support-types-booking";
-            ConcurrentMessageLimit = ThreadsCount;
+            this.EndpointName = "get-support-types-booking";
+            this.ConcurrentMessageLimit = ThreadsCount;
         }
 
         protected override void ConfigureConsumer(IReceiveEndpointConfigurator endpointConfigurator, IConsumerConfigurator<GetSupportTypesBookingConsumer> consumerConfigurator)

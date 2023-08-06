@@ -34,11 +34,11 @@
 
                 if (i.Children != null && i.Children.Count > 0)
                 {
-                    var ii = HasItem(id, i.Children);
+                    var ii = this.HasItem(id, i.Children);
 
                     if (ii != null)
                     {
-                        return HasItem(id, ii.Children);
+                        return this.HasItem(id, ii.Children);
                     }
                 }
             }
@@ -169,7 +169,7 @@
 
         public IEnumerable<TreeK<T>> AddChildren(params T[] values)
         {
-            return values.Select(AddChild).ToArray();
+            return values.Select(this.AddChild).ToArray();
         }
 
         public bool RemoveChild(TreeK<T> node)

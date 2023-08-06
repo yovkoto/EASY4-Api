@@ -37,10 +37,10 @@
                 Headers = headers,
                 Data = data,
                 ReturnStream = typeof(T) == typeof(Stream),
-            }, client);
+            }, this.client);
 
 
-            var response = Process<T>(res, this.httpContextAccessor);
+            var response = this.Process<T>(res, this.httpContextAccessor);
 
             return response;
         }

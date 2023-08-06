@@ -33,9 +33,9 @@
             var res = await this.service.GetCustomersInstalledBase(model, PathSeparator + GetInstalledBase.ToLower());
             if (res.Error != null)
             {
-                return StatusCode(res.Error.Status, res.Error.Detail.Text);
+                return this.StatusCode(res.Error.Status, res.Error.Detail.Text);
             }
-            return Ok(res.Data);
+            return this.Ok(res.Data);
         }
 
         [HttpGet(GetSearchInstalledBase)] // /search/installedbase
@@ -45,9 +45,9 @@
             var res = await this.service.GetCustomerInstalledBaseSearch(model, PathSeparator + GetSearchInstalledBase.ToLower());
             if (res.Error != null)
             {
-                return StatusCode(res.Error.Status, res.Error.Detail.Text);
+                return this.StatusCode(res.Error.Status, res.Error.Detail.Text);
             }
-            return Ok(res.Data);
+            return this.Ok(res.Data);
         }
 
         [HttpGet(GetSearchLegacyMobileInstalledBase)] // legacy/mobile/search/installedbase
@@ -57,9 +57,9 @@
             var res = await this.service.GetCustomerInstalledBaseSearch(model, PathSeparator + GetSearchLegacyMobileInstalledBase.ToLower());
             if (res.Error != null)
             {
-                return StatusCode(res.Error.Status, res.Error.Detail.Text);
+                return this.StatusCode(res.Error.Status, res.Error.Detail.Text);
             }
-            return Ok(res.Data);
+            return this.Ok(res.Data);
         }
     }
 }

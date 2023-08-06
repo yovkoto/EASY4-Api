@@ -34,7 +34,7 @@
 
             if (transactions == null)
             {
-                return BadRequest();
+                return this.BadRequest();
             }
 
             this.logger.LogInformation("ConfirmContract recieved transaction: " + System.Text.Json.JsonSerializer.Serialize(transactions));
@@ -68,9 +68,9 @@
 
                 logWebRequest.Ended = DateTime.Now;
 
-                await bus.Publish(logWebRequest);
+                await this.bus.Publish(logWebRequest);
             }
-            return Ok();
+            return this.Ok();
         }
 
         [HttpPost("[action]")]
@@ -80,7 +80,7 @@
 
             if (transaction == null)
             {
-                return BadRequest();
+                return this.BadRequest();
             }
 
             this.logger.LogInformation("ConfirmContractHistory recieved transaction: " + System.Text.Json.JsonSerializer.Serialize(transaction));
@@ -111,8 +111,8 @@
 
             logWebRequest.Ended = DateTime.Now;
 
-            await bus.Publish(logWebRequest);
-            return Ok();
+            await this.bus.Publish(logWebRequest);
+            return this.Ok();
         }
     }
 }

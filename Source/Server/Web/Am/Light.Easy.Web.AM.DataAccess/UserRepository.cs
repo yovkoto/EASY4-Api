@@ -269,12 +269,12 @@
             {
                 var sort = model.Sort.First();
 
-                IOrderedQueryable<LinqUserFilterModelExtended> final = GetOrderedQuery(sql, sort, true);
+                IOrderedQueryable<LinqUserFilterModelExtended> final = this.GetOrderedQuery(sql, sort, true);
 
                 for (int i = 1; i < model.Sort.Count(); i++)
                 {
                     sort = model.Sort.ElementAt(i);
-                    final = GetOrderedQuery(final, sort);
+                    final = this.GetOrderedQuery(final, sort);
                 }
 
                 await final

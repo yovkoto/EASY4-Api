@@ -75,12 +75,12 @@
 
                 var sort = model.Sort.First();
 
-                IOrderedQueryable<Product> final = GetOrderedQuery(query, sort, true);
+                IOrderedQueryable<Product> final = this.GetOrderedQuery(query, sort, true);
 
                 for (int i = 1; i < model.Sort.Count(); i++)
                 {
                     sort = model.Sort.ElementAt(i);
-                    final = GetOrderedQuery(final, sort);
+                    final = this.GetOrderedQuery(final, sort);
                 }
 
                 await final

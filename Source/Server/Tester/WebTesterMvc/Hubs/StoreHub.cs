@@ -25,15 +25,15 @@
 
             if (res.StatusCode == System.Net.HttpStatusCode.OK)
             {
-                await Clients.All.SendAsync("ReceiveMessage", "Process started for:" + message);
+                await this.Clients.All.SendAsync("ReceiveMessage", "Process started for:" + message);
             }
             else
-                await Clients.All.SendAsync("ReceiveMessage", "Err:" + res.Raw);
+                await this.Clients.All.SendAsync("ReceiveMessage", "Err:" + res.Raw);
         }
 
         public async Task DeliverMessage(string type, string message)
         {
-            await Clients.All.SendAsync(type, message);
+            await this.Clients.All.SendAsync(type, message);
         }
     }
 }

@@ -69,9 +69,9 @@
                 req.Url += this.GenerateQueryParameters(model);
             }
 
-            var res = await NetHelper.RunClientAsync(req, client);
+            var res = await NetHelper.RunClientAsync(req, this.client);
 
-            var response = Process<T>(res, this.httpContextAccessor);
+            var response = this.Process<T>(res, this.httpContextAccessor);
 
             // for low in database WeblogRequst table
             var log = new LogWebRequest();

@@ -64,7 +64,7 @@
                 }
             };
 
-            var portfolio = await cableService.GetPortfolioAsync(op);
+            var portfolio = await this.cableService.GetPortfolioAsync(op);
 
             op.Model = new Address()
             {
@@ -74,7 +74,7 @@
                 City = "Saarbrücken"
             };
 
-            var address = cableService.GetAddress(op);
+            var address = this.cableService.GetAddress(op);
 
             (op.Model as ProcessDTO).Orders[0] = new OrderDTO()
             {

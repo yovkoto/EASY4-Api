@@ -28,9 +28,9 @@
             var res = await this.service.GetBundleEligibility(headerModel, bodyModel, PathSeparator + GetBundleEligibilityUrl.ToLower());
             if (res.Error != null)
             {
-                return StatusCode(res.Error.Status, res.Error.Detail.Text);
+                return this.StatusCode(res.Error.Status, res.Error.Detail.Text);
             }
-            return Ok(res.Data);
+            return this.Ok(res.Data);
         }
 
         [HttpPost(GetBundleEligibilityGigakombiUrl)] // /bundle/eligibility/gigakombi
@@ -39,9 +39,9 @@
             var res = await this.service.GetBundleEligibility(headerModel, bodyModel, PathSeparator + GetBundleEligibilityGigakombiUrl.ToLower());
             if (res.Error != null)
             {
-                return StatusCode(res.Error.Status, res.Error.Detail.Text);
+                return this.StatusCode(res.Error.Status, res.Error.Detail.Text);
             }
-            return Ok(res.Data);
+            return this.Ok(res.Data);
         }
 
         [HttpPost(GetBundleEligibilityGigakombiTvUrl)] // /bundle/eligibility/gigakombitv
@@ -50,9 +50,9 @@
             var res = await this.service.GetBundleEligibility(headerModel, bodyModel, PathSeparator + GetBundleEligibilityGigakombiTvUrl.ToLower());
             if (res.Error != null)
             {
-                return StatusCode(res.Error.Status, res.Error.Detail.Text);
+                return this.StatusCode(res.Error.Status, res.Error.Detail.Text);
             }
-            return Ok(res.Data);
+            return this.Ok(res.Data);
         }
 
         [HttpPost(GetBundleEligibilityGigaCubeUrl)] // /bundle/eligibility/gigacube
@@ -61,9 +61,9 @@
             var res = await this.service.GetBundleEligibility(headerModel, bodyModel, PathSeparator + GetBundleEligibilityGigaCubeUrl.ToLower());
             if (res.Error != null)
             {
-                return StatusCode(res.Error.Status, res.Error.Detail.Text);
+                return this.StatusCode(res.Error.Status, res.Error.Detail.Text);
             }
-            return Ok(res.Data);
+            return this.Ok(res.Data);
         }
 
         [HttpPost]

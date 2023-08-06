@@ -52,7 +52,7 @@
         {
             get
             {
-                if (string.IsNullOrEmpty(TerminationDate))
+                if (string.IsNullOrEmpty(this.TerminationDate))
                 {
                     return null;
                 }
@@ -60,7 +60,7 @@
                 {
                     DateTime d;
 
-                    if (DateTime.TryParse(TerminationDate, out d))
+                    if (DateTime.TryParse(this.TerminationDate, out d))
                     {
                         return d;
                     }
@@ -75,7 +75,7 @@
         {
             get
             {
-                if (string.IsNullOrEmpty(ContractStartDate))
+                if (string.IsNullOrEmpty(this.ContractStartDate))
                 {
                     return null;
                 }
@@ -83,7 +83,7 @@
                 {
                     DateTime d;
 
-                    if (DateTime.TryParse(ContractStartDate, out d))
+                    if (DateTime.TryParse(this.ContractStartDate, out d))
                     {
                         return d;
                     }
@@ -98,7 +98,7 @@
         {
             get
             {
-                return DateTime.Parse(ContractStartDate);
+                return DateTime.Parse(this.ContractStartDate);
             }
         }
     }

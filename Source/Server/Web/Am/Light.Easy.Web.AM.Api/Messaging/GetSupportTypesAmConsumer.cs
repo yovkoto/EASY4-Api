@@ -19,8 +19,8 @@
 
         public GetSupportTypesAmConsumerDefinition()
         {
-            EndpointName = "get-support-types-am";
-            ConcurrentMessageLimit = ThreadsCount;
+            this.EndpointName = "get-support-types-am";
+            this.ConcurrentMessageLimit = ThreadsCount;
         }
 
         protected override void ConfigureConsumer(IReceiveEndpointConfigurator endpointConfigurator, IConsumerConfigurator<GetSupportTypesAmConsumer> consumerConfigurator)

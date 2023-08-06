@@ -34,7 +34,7 @@
         {
             return await EasyWrapper<ProcessDTO>.RunAuto<ProcessDTO, OperationContextTyped<CustomerLogin>>(() =>
             {
-                context.Principal = EasyPrincipal.FromContext(HttpContext);
+                context.Principal = EasyPrincipal.FromContext(this.HttpContext);
 
                 this.logger.LogInformation($"login for: {context.model.Username}");
 
@@ -50,7 +50,7 @@
         {
             return await EasyWrapper<Easy.Domain.Data.DTO.PaymentDTO>.RunAuto<Easy.Domain.Data.DTO.PaymentDTO, OperationContextTyped<CustomerUpdatePayment>>(() =>
             {
-                context.Principal = EasyPrincipal.FromContext(HttpContext);
+                context.Principal = EasyPrincipal.FromContext(this.HttpContext);
 
                 return ((OteloBrandService)this.brandService)
                     .UpdatePayment(context.Unwrap()).GetAwaiter().GetResult();
@@ -65,7 +65,7 @@
         {
             return await EasyWrapper<PhoneDTO>.RunAuto<PhoneDTO, OperationContextTyped<CustomerUpdatePhone>>(() =>
             {
-                context.Principal = EasyPrincipal.FromContext(HttpContext);
+                context.Principal = EasyPrincipal.FromContext(this.HttpContext);
 
                 return ((OteloBrandService)this.brandService)
                     .UpdatePhone(context.Unwrap()).GetAwaiter().GetResult();
@@ -80,7 +80,7 @@
         {
             return await EasyWrapper<OrderDTO>.RunAuto<OrderDTO, OperationContextTyped<OrderInitiateDTO>>(() =>
             {
-                context.Principal = EasyPrincipal.FromContext(HttpContext);
+                context.Principal = EasyPrincipal.FromContext(this.HttpContext);
 
                 return ((OteloBrandService)this.brandService)
                     .InitiateAsync(context.Unwrap()).GetAwaiter().GetResult();
@@ -95,7 +95,7 @@
         {
             return await EasyWrapper<ContractDTO>.RunAuto<ContractDTO, OperationContextTyped<OrderConfirmDTO>>(() =>
             {
-                context.Principal = EasyPrincipal.FromContext(HttpContext);
+                context.Principal = EasyPrincipal.FromContext(this.HttpContext);
 
                 return ((OteloBrandService)this.brandService)
                     .ConfirmAsync(context.Unwrap()).GetAwaiter().GetResult();
@@ -110,7 +110,7 @@
         {
             return await EasyWrapper<OrderDTO>.RunAuto<OrderDTO, OperationContextTyped<OrderInitiateDTO>>(() =>
             {
-                context.Principal = EasyPrincipal.FromContext(HttpContext);
+                context.Principal = EasyPrincipal.FromContext(this.HttpContext);
 
                 return ((OteloBrandService)this.brandService)
                     .InitiateAsync(context.Unwrap()).GetAwaiter().GetResult();
@@ -125,7 +125,7 @@
         {
             return await EasyWrapper<ContractDTO>.RunAuto<ContractDTO, OperationContextTyped<OrderConfirmDTO>>(() =>
             {
-                context.Principal = EasyPrincipal.FromContext(HttpContext);
+                context.Principal = EasyPrincipal.FromContext(this.HttpContext);
 
                 return ((OteloBrandService)this.brandService)
                     .ConfirmAsync(context.Unwrap()).GetAwaiter().GetResult();
@@ -139,7 +139,7 @@
         {
             return await EasyWrapper<ContractDismissalDTO>.RunAuto<ContractDismissalDTO, OperationContextTyped<ContractDismissalDTO>>(() =>
             {
-                context.Principal = EasyPrincipal.FromContext(HttpContext);
+                context.Principal = EasyPrincipal.FromContext(this.HttpContext);
 
                 return ((OteloBrandService)this.brandService)
                     .CancellationBnt(context.Unwrap()).GetAwaiter().GetResult();
@@ -154,7 +154,7 @@
         {
             return await EasyWrapper<ConsentsModel>.RunAuto<ConsentsModel, object>(() =>
             {
-                return ((OteloBrandService)this.brandService).GetConsents(OperationContext.CreateInstanceFromHttp(HttpContext));
+                return ((OteloBrandService)this.brandService).GetConsents(OperationContext.CreateInstanceFromHttp(this.HttpContext));
             },
             null, null);
         }
@@ -167,7 +167,7 @@
             return await EasyWrapper<EmptyDTO>.RunAuto<EmptyDTO, OperationContextTyped<CustomerConsentsUpdate>>(() =>
             {
                 return ((OteloBrandService)this.brandService)
-                    .UpdateConsents(context.UnwrapTypedClient(HttpContext, msisdn)).GetAwaiter().GetResult();
+                    .UpdateConsents(context.UnwrapTypedClient(this.HttpContext, msisdn)).GetAwaiter().GetResult();
             },
             context,
             null);
@@ -178,9 +178,9 @@
             string msisdn)
             => await EasyWrapper<EmptyDTO>.RunAuto<EmptyDTO, OperationContextTyped<TopupSingleCreate>>(() =>
             {
-                context.Principal = EasyPrincipal.FromContext(HttpContext);
+                context.Principal = EasyPrincipal.FromContext(this.HttpContext);
                 return ((OteloBrandService)this.brandService)
-                    .CreateTopupSingle(context.UnwrapTypedClient(HttpContext, msisdn)).GetAwaiter().GetResult();
+                    .CreateTopupSingle(context.UnwrapTypedClient(this.HttpContext, msisdn)).GetAwaiter().GetResult();
             },
             context,
             null);
@@ -190,9 +190,9 @@
             string msisdn)
             => await EasyWrapper<EmptyDTO>.RunAuto<EmptyDTO, OperationContextTyped<TopupAutoUpdate>>(() =>
             {
-                context.Principal = EasyPrincipal.FromContext(HttpContext);
+                context.Principal = EasyPrincipal.FromContext(this.HttpContext);
                 return ((OteloBrandService)this.brandService)
-                    .UpdateTopupAuto(context.UnwrapTypedClient(HttpContext, msisdn)).GetAwaiter().GetResult();
+                    .UpdateTopupAuto(context.UnwrapTypedClient(this.HttpContext, msisdn)).GetAwaiter().GetResult();
             },
             context,
             null);
@@ -202,9 +202,9 @@
             string msisdn)
             => await EasyWrapper<EmptyDTO>.RunAuto<EmptyDTO, OperationContext>(() =>
             {
-                context.Principal = EasyPrincipal.FromContext(HttpContext);
+                context.Principal = EasyPrincipal.FromContext(this.HttpContext);
                 return ((OteloBrandService)this.brandService)
-                    .DeleteTopupAuto(context.UnwrapClient(HttpContext, msisdn)).GetAwaiter().GetResult();
+                    .DeleteTopupAuto(context.UnwrapClient(this.HttpContext, msisdn)).GetAwaiter().GetResult();
             },
             context,
             null);
@@ -216,7 +216,7 @@
             return await EasyWrapper<EmailConfirmation>.RunAuto<EmailConfirmation, OperationContextTyped<EmailConfirmation>>(() =>
             {
                 return ((OteloBrandService)this.brandService)
-                    .EmailValidation(context.UnwrapTypedClient(HttpContext, msisdn)).GetAwaiter().GetResult();
+                    .EmailValidation(context.UnwrapTypedClient(this.HttpContext, msisdn)).GetAwaiter().GetResult();
             },
             context,
             null);
@@ -228,7 +228,7 @@
             return await EasyWrapper<MnpStatusSummary>.RunAuto<MnpStatusSummary, object>(() =>
             {
                 var res = ((OteloBrandService)this.brandService)
-                    .CheckMnpStatus(OperationContext.CreateInstanceFromHttp(HttpContext), msisdn).GetAwaiter().GetResult();
+                    .CheckMnpStatus(OperationContext.CreateInstanceFromHttp(this.HttpContext), msisdn).GetAwaiter().GetResult();
 
                 return res;
             },

@@ -169,7 +169,7 @@
 
                        if (jwtHandler.CanReadToken(token) && !string.IsNullOrEmpty(jwtTokenRaw.Issuer))
                        {
-                           if (jwtTokenRaw.Issuer == configuration.GetValue<string>("Easy:Auth:OpenIdConnect:DiscoveryDocument"))
+                           if (jwtTokenRaw.Issuer == this.configuration.GetValue<string>("Easy:Auth:OpenIdConnect:DiscoveryDocument"))
                            {
                                return "SSO";
                            }
@@ -211,7 +211,7 @@
             // services.AddAuthorization(options => options.AddPolicy("AllowedIpsPolicy", policy => policy.Requirements.Add(new ClientIpRequirement()))); // TODO IP AUTH
             var globalControllers = Assembly.GetAssembly(typeof(ContainerController));
             services
-            .AddCors(options => options.AddPolicy(name: MyAllowSpecificOrigins,
+            .AddCors(options => options.AddPolicy(name: this.MyAllowSpecificOrigins,
                               builder =>
                               {
                                   builder.AllowAnyMethod()
@@ -465,7 +465,7 @@
 
             app.UseRouting();
 
-            app.UseCors(MyAllowSpecificOrigins);
+            app.UseCors(this.MyAllowSpecificOrigins);
 
             app.UseAuthentication(); // 1 order is important
             app.UseAuthorization();  // 2 order is important
@@ -530,7 +530,7 @@
     {
         public OurContractResolver() : base()
         {
-            NamingStrategy = new OurNamingStrategy();
+            this.NamingStrategy = new OurNamingStrategy();
         }
     }
 

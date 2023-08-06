@@ -28,18 +28,18 @@
 
         public BrandRequestListenerStateMachine()
         {
-            InstanceState(x => x.CurrentState, Created, Listening);
+            this.InstanceState(x => x.CurrentState, this.Created, this.Listening);
 
-            Event(() => this.Notify, x => x.CorrelateById(m => m.Message.ListenerId));
+            this.Event(() => this.Notify, x => x.CorrelateById(m => m.Message.ListenerId));
 
-            Event(() => this.RequestSended, x => x.CorrelateById(m => m.Message.BrandRequestListenerId));
+            this.Event(() => this.RequestSended, x => x.CorrelateById(m => m.Message.BrandRequestListenerId));
 
-            Event(() => this.RequestExpired, x => x.CorrelateById(m => m.Message.BrandRequestListenerId));
+            this.Event(() => this.RequestExpired, x => x.CorrelateById(m => m.Message.BrandRequestListenerId));
 
-            Event(() => this.ResponseReceived, x => x.CorrelateById(m => m.Message.BrandRequestListenerId));
+            this.Event(() => this.ResponseReceived, x => x.CorrelateById(m => m.Message.BrandRequestListenerId));
 
-            Initially(
-                When(this.Notify)
+            this.Initially(
+                this.When(this.Notify)
                     .Then(x =>
                     {
                         x.Instance.CorrelationId = x.Data.ListenerId;
@@ -48,8 +48,8 @@
                     })
                     .TransitionTo(this.Listening));
 
-            During(this.Listening,
-                When(this.RequestSended)
+            this.During(this.Listening,
+                this.When(this.RequestSended)
                     .If(c => c.Instance.CorrelationId == c.Data.BrandRequestListenerId,
                         c => c
                         .PublishAsync(context =>
@@ -66,13 +66,13 @@
                             });
                         })),
 
-                When(this.RequestExpired)
+                this.When(this.RequestExpired)
                     .Then(x =>
                     {
                         x.Instance.BrandResponses.Add((Id: x.Data.BrandRequestId, Brand: default));
                     }),
 
-                When(this.ResponseReceived)
+                this.When(this.ResponseReceived)
                     .If(c => !c.Instance.BrandResponses.Select(x => x.Id).Contains(c.Data.BrandRequestId) &&
                              c.Instance.ScheduleRequests.Select(x => x.RequestId).Contains(c.Data.BrandRequestId),
                         c => c
@@ -87,14 +87,14 @@
                             x.Instance.BrandResponses.Add((Id: x.Data.BrandRequestId, x.Data.Brand));
                         })));
 
-            DuringAny(
-                When(this.RequestExpired)
+            this.DuringAny(
+                this.When(this.RequestExpired)
                     .CheckForFinalize(),
 
-                When(this.ResponseReceived)
+                this.When(this.ResponseReceived)
                     .CheckForFinalize());
 
-            SetCompletedWhenFinalized();
+            this.SetCompletedWhenFinalized();
         }
     }
 

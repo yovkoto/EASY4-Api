@@ -51,7 +51,7 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
                 WebhookURL = new
                 {
                     // AfterVideo = "https://enajrpzow231.x.pipedream.net/callback/AfterVideo?orderId=[OrderId]&ref=[Ref]",
-                    OnFinal = options.OnFinalUrl, // "https://enajrpzow231.x.pipedream.net/callback/OnFinal?orderId=[OrderId]&ref=[Ref]"
+                    OnFinal = this.options.OnFinalUrl, // "https://enajrpzow231.x.pipedream.net/callback/OnFinal?orderId=[OrderId]&ref=[Ref]"
                     // OnError = "https://enajrpzow231.x.pipedream.net/callback/OnError?orderId=[OrderId]&ref=[Ref]",
                     // OnVideoError = "https://enajrpzow231.x.pipedream.net/callback/OnVideoError?orderId=[OrderId]&ref=[Ref]",
                     // OnStatusChange = "https://enajrpzow231.x.pipedream.net/callback/OnStatusChange?orderId=[OrderId]&ref=[Ref]"
@@ -74,9 +74,9 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
                 }
             };
 
-            if (!httpClient.DefaultRequestHeaders.Contains("Authorization"))
+            if (!this.httpClient.DefaultRequestHeaders.Contains("Authorization"))
             {
-                httpClient.DefaultRequestHeaders.TryAddWithoutValidation("Authorization", this.options.AuthAttribute);
+                this.httpClient.DefaultRequestHeaders.TryAddWithoutValidation("Authorization", this.options.AuthAttribute);
             }
 
             var content = new StringContent(System.Text.Json.JsonSerializer.Serialize(modelToSend), Encoding.UTF8, "application/json");
@@ -106,9 +106,9 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
 
         public async Task<string> DownloadSignedBase64Pdf(string externalOrderId)
         {
-            if (!httpClient.DefaultRequestHeaders.Contains("Authorization"))
+            if (!this.httpClient.DefaultRequestHeaders.Contains("Authorization"))
             {
-                httpClient.DefaultRequestHeaders.TryAddWithoutValidation("Authorization", this.options.AuthAttribute);
+                this.httpClient.DefaultRequestHeaders.TryAddWithoutValidation("Authorization", this.options.AuthAttribute);
             }
 
             HttpResponseMessage response = await this.httpClient.GetAsync($"{this.options.ExternalSignerUrl}/getESignPDF/{externalOrderId}");

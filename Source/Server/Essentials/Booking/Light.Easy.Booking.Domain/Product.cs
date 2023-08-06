@@ -38,7 +38,7 @@
 
             var t = new Tree(this.ProductId)
             {
-                Children = Order.BrandId == BrandKeys.Cable || Order.BrandId == BrandKeys.Unity ? h.Children : new List<Tree>() { h }
+                Children = this.Order.BrandId == BrandKeys.Cable || this.Order.BrandId == BrandKeys.Unity ? h.Children : new List<Tree>() { h }
             };
 
             return t;
@@ -53,7 +53,7 @@
             if (childs.Count > 0)
             {
                 foreach(var c in childs)
-                    t.Children.Add(GetOptionTree(c));
+                    t.Children.Add(this.GetOptionTree(c));
             }
 
             return t;

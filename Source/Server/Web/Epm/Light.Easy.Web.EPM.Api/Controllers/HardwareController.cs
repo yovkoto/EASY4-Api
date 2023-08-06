@@ -27,7 +27,7 @@
         public async Task<IActionResult> List()
         {
             var data = (await base.Get()).Select(x => MappingProfile.MapperInstance.Map<HardwareDTO>(x)).ToList();
-            return Ok(data);
+            return this.Ok(data);
         }
 
         [HttpPost]
@@ -37,7 +37,7 @@
 
             hardware = await this.hardwareService.Add(hardware);
 
-            return StatusCode(StatusCodes.Status201Created, hardware.Id);
+            return this.StatusCode(StatusCodes.Status201Created, hardware.Id);
         }
 
         [HttpPut]
@@ -45,7 +45,7 @@
         {
             await this.hardwareService.Update(MappingProfile.MapperInstance.Map<Hardware>(model));
 
-            return Ok();
+            return this.Ok();
         }
 
         [HttpDelete("{id}")]
@@ -53,10 +53,10 @@
         {
             await this.hardwareService.RemoveByKey(id);
 
-            return Ok();
+            return this.Ok();
         }
 
         [HttpGet("[action]/{id}")]
-        public async Task<IActionResult> Cached(string id) => Ok(await this.hardwareService.GetCached(id));
+        public async Task<IActionResult> Cached(string id) => this.Ok(await this.hardwareService.GetCached(id));
     }
 }

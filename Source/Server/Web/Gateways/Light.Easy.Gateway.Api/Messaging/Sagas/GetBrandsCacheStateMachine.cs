@@ -24,12 +24,12 @@
     {
         public GetBrandsCacheStateMachine()
         {
-            InstanceState(x => x.CurrentState, PendingResponses, ResponsesRecieved);
-            Event(() => GetBrandsCacheRequest, x => x.CorrelateById(c => c.Message.CorrelationId).SelectId(c => NewId.NextGuid()));
-            Event(() => GetBrandsCacheResponse);
+            this.InstanceState(x => x.CurrentState, this.PendingResponses, this.ResponsesRecieved);
+            this.Event(() => this.GetBrandsCacheRequest, x => x.CorrelateById(c => c.Message.CorrelationId).SelectId(c => NewId.NextGuid()));
+            this.Event(() => this.GetBrandsCacheResponse);
 
-            Initially(
-            When(GetBrandsCacheRequest).Then(x =>
+            this.Initially(
+            this.When(this.GetBrandsCacheRequest).Then(x =>
             {
                 x.Instance.GetBrandsCacheResponse = new Domain.Support.Messages.GetBrandsCacheResponse();
             })
@@ -91,10 +91,10 @@
                 // }
 
             })
-            .TransitionTo(PendingResponses));
+            .TransitionTo(this.PendingResponses));
 
-            During(PendingResponses,
-                When(GetBrandsCacheResponse)
+            this.During(this.PendingResponses,
+                this.When(this.GetBrandsCacheResponse)
                 .Then(x =>
                 {
 
@@ -113,10 +113,10 @@
                 })
                .If(x => (
                // place here a rule such as if all brands.filtered =true
-               true), v => v.TransitionTo(ResponsesRecieved)));
+               true), v => v.TransitionTo(this.ResponsesRecieved)));
 
-            During(ResponsesRecieved,
-                When(ResponsesRecieved.Enter).Then(async x =>
+            this.During(this.ResponsesRecieved,
+                this.When(this.ResponsesRecieved.Enter).Then(async x =>
                 {
                     // check this endpoint carefully
                     var endpoint = await x.GetSendEndpoint(x.Instance.ResponseAddress);
@@ -126,7 +126,7 @@
                 })
                 .Finalize());
 
-            SetCompletedWhenFinalized();
+            this.SetCompletedWhenFinalized();
         }
         public State PendingResponses { get; private set; }
         public State ResponsesRecieved { get; private set; }

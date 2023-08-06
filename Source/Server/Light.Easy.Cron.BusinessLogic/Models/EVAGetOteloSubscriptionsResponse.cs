@@ -67,19 +67,19 @@
             get
             {
                 return string.Format("salutation: {0}; firstname: {1}; surname: {2}",
-                    (contact_salutation ?? "{null}"),
-                    (contact_forename ?? "{null}"),
-                    (contact_lastname ?? "{null}"));
+                    (this.contact_salutation ?? "{null}"),
+                    (this.contact_forename ?? "{null}"),
+                    (this.contact_lastname ?? "{null}"));
             }
         }
 
         public override string ToString()
         {
             return string.Format("void: {0}; contact: {1}; cell: {2}; mail: {3}",
-                (vodafoneId ?? "{null}"),
-                (FullName ?? "{null}"),
-                (cell ?? "{null}"),
-                (mail ?? "{null}"));
+                (this.vodafoneId ?? "{null}"),
+                (this.FullName ?? "{null}"),
+                (this.cell ?? "{null}"),
+                (this.mail ?? "{null}"));
         }
     }
 }

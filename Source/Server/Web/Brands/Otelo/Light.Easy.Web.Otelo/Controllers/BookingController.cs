@@ -36,7 +36,7 @@
         {
             await ((OteloBrandService)this.brandService).Test(null);
 
-            return Ok();
+            return this.Ok();
         }
 
         [HttpPost("[action]")]
@@ -44,7 +44,7 @@
         {
             return await EasyWrapper<OrderDTO>.RunAutoAsync<OrderDTO, OperationContextTyped<OrderInitiateDTO>>(async() =>
             {
-                context.Principal = EasyPrincipal.FromContext(HttpContext);
+                context.Principal = EasyPrincipal.FromContext(this.HttpContext);
 
                 this.logger.LogInformation($"booking by : {context.Principal.Identity.Name}");
 
@@ -59,7 +59,7 @@
         {
             return await EasyWrapper<PreactiveCard>.RunAutoAsync<PreactiveCard, OperationContextTyped<ActivationCheck>>(async () =>
             {
-                context.Principal = EasyPrincipal.FromContext(HttpContext);
+                context.Principal = EasyPrincipal.FromContext(this.HttpContext);
 
                 this.logger.LogInformation($"check by: {context.Principal.Identity.Name}");
 
@@ -75,7 +75,7 @@
         {
             return await EasyWrapper<ContractDTO>.RunAutoAsync<ContractDTO, OperationContextTyped<OrderConfirmDTO>>(async () =>
             {
-                context.Principal = EasyPrincipal.FromContext(HttpContext);
+                context.Principal = EasyPrincipal.FromContext(this.HttpContext);
 
                 this.logger.LogInformation($"confirm by: {context.Principal.Identity.Name}");
 

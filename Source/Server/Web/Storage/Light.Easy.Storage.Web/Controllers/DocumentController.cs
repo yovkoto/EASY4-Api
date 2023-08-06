@@ -33,7 +33,7 @@
             {
                 this.logger.LogInformation($"document: {id}");
 
-                var principal = EasyPrincipal.FromContext(HttpContext);
+                var principal = EasyPrincipal.FromContext(this.HttpContext);
 
                 var doc = await this.documentRepository.GetByName(id);
 

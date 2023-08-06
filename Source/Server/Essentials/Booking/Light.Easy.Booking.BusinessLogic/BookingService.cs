@@ -65,7 +65,7 @@
             this.paymentRepository = paymentRepository;
             this.configuration = configuration;
 
-            this.cmSupportCache = cmSupportCache;
+            this.cmSupportCache = this.cmSupportCache;
             this.mapper = mapper;
             this.bookingDbContext = bookingDbContext;
         }
@@ -153,7 +153,7 @@
             // if ("Products".Split(';').Contains(prop))
             //    return false;
             System.Diagnostics.Trace.WriteLine("work:" + o.GetType());
-            bookingDbContext.Modify(o);
+            this.bookingDbContext.Modify(o);
 
             return true;
         }
@@ -177,7 +177,7 @@
                             if (i == null)
                                 continue;
 
-                            if (Work(property.Name, i))
+                            if (this.Work(property.Name, i))
                                 this.PrepareProcessWithChilds(i);
                         }
                     // System.Diagnostics.Trace.WriteLine("prop" + property.Name);
@@ -189,7 +189,7 @@
                     // is not marked as parent to prevent nested calls
                     if (i != null && AttributeHelper.GetAttribute<ParentAttribute>(property) == null)
                     {
-                        if (Work(property.Name, i))
+                        if (this.Work(property.Name, i))
                             this.PrepareProcessWithChilds(i);
                     }
                 }
@@ -251,7 +251,7 @@
                         }
                     }
                     System.Diagnostics.Trace.WriteLine("cur:" + property.Name);
-                    PrepareDifferences(forRemoval, vs, vt);
+                    this.PrepareDifferences(forRemoval, vs, vt);
                 }
             }
         }
@@ -447,7 +447,7 @@
 
         public async Task<OrderDTO> GetOrderAsync(Guid id)
         {
-            var o = await orderRepository.Query()
+            var o = await this.orderRepository.Query()
                 .Where(x => x.Id == id)
                 .Include(x => x.Contract)
                 .Include(x => x.Config)
@@ -456,7 +456,7 @@
 
             var oo = MappingProfile.MapperInstance.Map<OrderDTO>(o);
 
-            var c = await contractRepository.Query()
+            var c = await this.contractRepository.Query()
                 .Where(x => x.OrderId == id)
                 .FirstOrDefaultAsync();
 
@@ -576,11 +576,11 @@
 
             if (o == null)
             {
-                return MappingProfile.MapperInstance.Map<OrderDTO>(this.orderRepository.Add(mapper.Map<Order>(order)));
+                return MappingProfile.MapperInstance.Map<OrderDTO>(this.orderRepository.Add(this.mapper.Map<Order>(order)));
             }
             else
             {
-                return MappingProfile.MapperInstance.Map<OrderDTO>(mapper.Map<Order>(order));
+                return MappingProfile.MapperInstance.Map<OrderDTO>(this.mapper.Map<Order>(order));
             }
         }
 

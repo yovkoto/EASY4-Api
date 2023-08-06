@@ -44,7 +44,7 @@
         {
             foreach (var c in this.Conditions)
             {
-                var next = GetActions(c);
+                var next = this.GetActions(c);
 
                 if (next != null && next is List<OsfPropertyMap>)
                 {
@@ -88,21 +88,21 @@
             }
             else
             {
-                if(CheckCondition(condition))
+                if(this.CheckCondition(condition))
                 {
                     if (condition.TruePart != null)
                     {
-                        return GetActions(condition.TruePart);
+                        return this.GetActions(condition.TruePart);
                     }
                 }
             }
 
-            return GetActions(condition.FalsePart);
+            return this.GetActions(condition.FalsePart);
         }
 
         bool CheckCondition(Condition condition)
         {
-            var result = CheckConditionSimple(condition);
+            var result = this.CheckConditionSimple(condition);
 
             // has linked conditions
             if (condition.Links != null)
@@ -146,7 +146,7 @@
             {
                 foreach (var s in sa)
                 {
-                    var p = order.Selection.HasItem(s);
+                    var p = this.order.Selection.HasItem(s);
 
                     // product is in order so condition=true
                     if (p != null)
@@ -170,7 +170,7 @@
             }
             else if (condition.Main.ContractSummaryType == EOsfContractSummaryType.ConditionOrderTag)
             {
-                if (order.Tags != null && order.Tags.ContainsAny(sa.ToList()))
+                if (this.order.Tags != null && this.order.Tags.ContainsAny(sa.ToList()))
                 {
                     return true;
                 }

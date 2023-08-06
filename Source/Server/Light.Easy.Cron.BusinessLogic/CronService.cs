@@ -39,7 +39,7 @@
         {
             this.brandApiService = brandApiService;
             this.bus = bus;
-            _dealerCache = dealerCache;
+            this._dealerCache = dealerCache;
         }
 
 
@@ -49,7 +49,7 @@
             this.processId = Guid.NewGuid();
             this.logData = new List<LogData>();
 
-            FetchDealersEVA();
+            this.FetchDealersEVA();
 
             if (this.evaData != null)
             {
@@ -373,6 +373,6 @@
             return newUser;
         }
 
-        public void ResetDealers() => _dealerCache.ResetDealersCache();
+        public void ResetDealers() => this._dealerCache.ResetDealersCache();
     }
 }

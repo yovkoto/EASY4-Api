@@ -25,9 +25,9 @@
         {
             return await EasyWrapper<AvailabilityResponseRaw>.RunAutoAsync<AvailabilityResponseRaw, object>(async () =>
             {
-                await ((TivanoBrandService)this.brandService).GetAvailabilityAsync(context.Unwrap(HttpContext));
+                await ((TivanoBrandService)this.brandService).GetAvailabilityAsync(context.Unwrap(this.HttpContext));
 
-                var res = await ((TivanoBrandService)this.brandService).GetAvailabilityAsync(context.Unwrap(HttpContext));
+                var res = await ((TivanoBrandService)this.brandService).GetAvailabilityAsync(context.Unwrap(this.HttpContext));
                 return res;
             },
            null, null);

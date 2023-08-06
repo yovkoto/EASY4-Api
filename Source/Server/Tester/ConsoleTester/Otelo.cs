@@ -101,7 +101,7 @@
                 Market = Light.Easy.Domain.Common.Enums.EMarket.PUC
             };
 
-            var p = await brandOtelo.ValidateAddressAsync(context);
+            var p = await this.brandOtelo.ValidateAddressAsync(context);
         }
 
         public async Task RunTest()
@@ -124,7 +124,7 @@
 
             (context.Model as ProcessDTO).Orders[0].Id = Guid.NewGuid();
 
-            var p = await brandOtelo.Test(context);
+            var p = await this.brandOtelo.Test(context);
             // var o = await this.bookingService.AddDocumentToOrderAsync(new AddDocumentToOrder()
             // {
             //    orderId = Guid.Parse("D9120051-3154-80B2-FDC0-4CE36D4F6C39"),
@@ -156,15 +156,15 @@
 
             (context.Model as ProcessDTO).Orders[0].Id = Guid.NewGuid();
 
-            var p = await brandOtelo.Test(context);
+            var p = await this.brandOtelo.Test(context);
 
             (context.Model as ProcessDTO).Customer.Firstname = "stevo";
 
-            p = await brandOtelo.Test(context);
+            p = await this.brandOtelo.Test(context);
 
             (context.Model as ProcessDTO).Orders[0].Selection.Children[0].Children[0].Children.Add(new Tree("1111"));
 
-            p = await brandOtelo.Test(context);
+            p = await this.brandOtelo.Test(context);
         }
 
         public async Task RunCancelation()
@@ -193,7 +193,7 @@
                 DismissalDate = "2021-04-08"
             };
 
-            var resc1 = brandOtelo.CancellationBnt(context);
+            var resc1 = this.brandOtelo.CancellationBnt(context);
 
             context.Model = new ContractTerminateDTO()
             {
@@ -202,7 +202,7 @@
                 Comment = "Cancellation TW/VVL"
             };
 
-            var resc2 = brandOtelo.CancellationVvlTw(context);
+            var resc2 = this.brandOtelo.CancellationVvlTw(context);
 
             await Task.CompletedTask;
         }
@@ -237,7 +237,7 @@
                 Msisdn = DemoOrder.ContractExistingPostpaid.Msisdn
             }};
 
-            var resAct = brandOtelo.ActivationIntiate(context);
+            var resAct = this.brandOtelo.ActivationIntiate(context);
 
             context.Model = new Light.Easy.Web.Otelo.Domain.Model.Document.Document()
             {
@@ -249,7 +249,7 @@
                 }
             };
 
-            var resDoc = brandOtelo.Document(context);
+            var resDoc = this.brandOtelo.Document(context);
             System.IO.File.WriteAllBytes(@"f:\otelo.cs." + resAct.Data.ProcessId + ".pdf", Convert.FromBase64String(resDoc.Data.Content));
 
             context.Model = new OrderConfirm()
@@ -267,7 +267,7 @@
                 }
             };
 
-            var resConf = brandOtelo.ActivationConfirm(context);
+            var resConf = this.brandOtelo.ActivationConfirm(context);
 
             await Task.CompletedTask;
         }
@@ -298,7 +298,7 @@
                 Msisdn = DemoOrder.ContractExistingPostpaidVVL.Msisdn
             } };
 
-            var resAct = brandOtelo.ActivationIntiate(context);
+            var resAct = this.brandOtelo.ActivationIntiate(context);
 
             context.Model = new Light.Easy.Web.Otelo.Domain.Model.Document.Document()
             {
@@ -310,7 +310,7 @@
                 }
             };
 
-            var resDoc = brandOtelo.Document(context);
+            var resDoc = this.brandOtelo.Document(context);
             System.IO.File.WriteAllBytes(@"f:\otelo.cs." + resAct.Data.ProcessId + ".pdf", Convert.FromBase64String(resDoc.Data.Content));
 
             context.Model = new OrderConfirm()
@@ -322,7 +322,7 @@
                 ContractSummaryConfirmed = false
             };
 
-            var resConf = brandOtelo.ActivationConfirm(context);
+            var resConf = this.brandOtelo.ActivationConfirm(context);
 
             await Task.CompletedTask;
         }
@@ -353,7 +353,7 @@
                 Msisdn = DemoOrder.OteloLoginPostpaidVVL.Username
             }};
 
-            var resAct = brandOtelo.ActivationIntiate(context);
+            var resAct = this.brandOtelo.ActivationIntiate(context);
 
             context.Model = new Light.Easy.Web.Otelo.Domain.Model.Document.Document()
             {
@@ -365,7 +365,7 @@
                 }
             };
 
-            var resDoc = brandOtelo.Document(context);
+            var resDoc = this.brandOtelo.Document(context);
             System.IO.File.WriteAllBytes(@"f:\otelo.cs." + resAct.Data.ProcessId + ".pdf", Convert.FromBase64String(resDoc.Data.Content));
 
             context.Model = new OrderConfirm()
@@ -383,7 +383,7 @@
                 }
             };
 
-            var resConf = brandOtelo.ActivationConfirm(context);
+            var resConf = this.brandOtelo.ActivationConfirm(context);
 
             await Task.CompletedTask;
         }
@@ -421,11 +421,11 @@
                 }
             };
 
-            var p = await brandOtelo.Sync(context);
+            var p = await this.brandOtelo.Sync(context);
 
             context.Model = p.Orders[0];
 
-            var resAct = await brandOtelo.InitiateAsync(context);
+            var resAct = await this.brandOtelo.InitiateAsync(context);
 
             /*
             var resAct = brandOtelo.ActivationIntiate(context);
@@ -481,7 +481,7 @@
                 }
             };
 
-            var customer = await brandOtelo.GetCustomerAsync(context);
+            var customer = await this.brandOtelo.GetCustomerAsync(context);
 
             await Task.CompletedTask;
         }
@@ -502,7 +502,7 @@
             apiCalls.Add("promotions", System.IO.File.ReadAllText(dir + "\\data\\otelo\\ec.puc.promotions.json"));
             apiCalls.Add("payment", System.IO.File.ReadAllText(dir + "\\data\\otelo\\ec.puc.payment.json"));
 
-            await brandOtelo.Test(apiCalls);
+            await this.brandOtelo.Test(apiCalls);
         }
     }
 }

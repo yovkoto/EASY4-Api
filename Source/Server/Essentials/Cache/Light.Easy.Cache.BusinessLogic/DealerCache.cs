@@ -21,19 +21,19 @@
         public string Key { get { return $"cache:dealers:".GlobalClean(); } }
         public DealerCache(ICache cache)
         {
-            _cache = cache;
+            this._cache = cache;
         }
 
         public async Task<List<Dealer>> CacheDealers()
         {
-            if (_cache.GetObject<List<Dealer>>(Key) != null)
+            if (this._cache.GetObject<List<Dealer>>(this.Key) != null)
             {
-                List<Dealer> cachedValue = _cache.GetObject<List<Dealer>>(Key);
+                List<Dealer> cachedValue = this._cache.GetObject<List<Dealer>>(this.Key);
                 return cachedValue;
             }
 
-            List<Dealer> fetchedDealers = FetchDealersFromDataSource();
-            await _cache.SetObjectAsync(Key, fetchedDealers);
+            List<Dealer> fetchedDealers = this.FetchDealersFromDataSource();
+            await this._cache.SetObjectAsync(this.Key, fetchedDealers);
             return fetchedDealers;
         }
 
@@ -62,17 +62,17 @@
 
         public Dealer GetDealer(string id)
         {
-            var dealers = CacheDealers();
+            var dealers = this.CacheDealers();
             Dealer dealer = dealers.Result.Where(d => d.Id == id).FirstOrDefault();
             return dealer;
         }
 
         public async void ResetDealersCache()
         {
-            if (_cache.GetObject<List<Dealer>>(Key) != null)
-                await _cache.RemoveAsync(Key);
-            List<Dealer> fetchedDealers = FetchDealersFromDataSource();
-            await _cache.SetObjectAsync(Key, fetchedDealers);
+            if (this._cache.GetObject<List<Dealer>>(this.Key) != null)
+                await this._cache.RemoveAsync(this.Key);
+            List<Dealer> fetchedDealers = this.FetchDealersFromDataSource();
+            await this._cache.SetObjectAsync(this.Key, fetchedDealers);
         }
     }
 }

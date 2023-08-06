@@ -22,7 +22,7 @@
 
         public GetLoginDataConsumerDefinition()
         {
-            EndpointName = "get-login-data-dsl";
+            this.EndpointName = "get-login-data-dsl";
         }
 
         protected override void ConfigureConsumer(IReceiveEndpointConfigurator endpointConfigurator, IConsumerConfigurator<LoginDataConsumer> consumerConfigurator)

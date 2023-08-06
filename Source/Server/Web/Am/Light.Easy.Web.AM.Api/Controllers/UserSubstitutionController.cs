@@ -34,7 +34,7 @@
         {
             return await EasyWrapper<object>.RunAutoAsync<object, object>(async () =>
             {
-                return await this.userSubstitutionService.Filter(EasyPrincipal.FromContext(HttpContext), model);
+                return await this.userSubstitutionService.Filter(EasyPrincipal.FromContext(this.HttpContext), model);
             },
             null, null);
         }

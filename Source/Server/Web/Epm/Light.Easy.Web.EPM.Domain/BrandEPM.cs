@@ -54,7 +54,7 @@
                     ActionId = b.ActionId
                 }).ToList();
 
-            this.OptionGroups = brand.OptionGroups.GroupBy(x => x.Id)
+            this.OptionGroups = this.brand.OptionGroups.GroupBy(x => x.Id)
                 .Select(b => new OptionGroupEPM()
                 {
                     Brand = b.Min(x => x.Brand?.Key),
@@ -67,7 +67,7 @@
                     Options = b.Min(x => x.OptionOptionGroups?.Select(o => o.Option.Key)).ToList()
                 }).ToList();
 
-            this.Products = brand.Products
+            this.Products = this.brand.Products
                 .GroupBy(x => new
                 {
                     productId = x.Id,

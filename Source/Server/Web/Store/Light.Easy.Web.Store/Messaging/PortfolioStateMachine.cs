@@ -35,25 +35,25 @@
 
         public PortfolioStateMachine()
         {
-            InstanceState(x => x.CurrentState, this.Idle, this.Created, this.Listening);
+            this.InstanceState(x => x.CurrentState, this.Idle, this.Created, this.Listening);
 
-            Event(() => this.Initialize, x => x.CorrelateById(m => m.Message.ListenerId));
+            this.Event(() => this.Initialize, x => x.CorrelateById(m => m.Message.ListenerId));
 
-            Event(() => this.RequestSended, x => x.CorrelateById(m => m.Message.ListenerId));
+            this.Event(() => this.RequestSended, x => x.CorrelateById(m => m.Message.ListenerId));
 
-            Event(() => this.RequestAccepted, x => x.CorrelateById(m => m.Message.ListenerId));
+            this.Event(() => this.RequestAccepted, x => x.CorrelateById(m => m.Message.ListenerId));
 
-            Event(() => this.RequestExpired, x => x.CorrelateById(m => m.Message.ListenerId));
+            this.Event(() => this.RequestExpired, x => x.CorrelateById(m => m.Message.ListenerId));
 
-            Event(() => this.ResponseReceived, x => x.CorrelateById(m => m.Message.ListenerId));
+            this.Event(() => this.ResponseReceived, x => x.CorrelateById(m => m.Message.ListenerId));
 
-            Schedule(() => this.ProcessExpired, x => x.ExpirationTokenId, x =>
+            this.Schedule(() => this.ProcessExpired, x => x.ExpirationTokenId, x =>
             {
                 x.Delay = TimeSpan.FromMilliseconds(Domain.Messaging.Defaults.TimeoutSaga);
             });
 
-            Initially(
-                When(this.Initialize)
+            this.Initially(
+                this.When(this.Initialize)
                     .Then(x =>
                     {
                         x.Instance.CorrelationId = x.Data.ListenerId;
@@ -67,15 +67,15 @@
                         }))
                     .TransitionTo(this.Idle));
 
-            During(this.Idle,
-                When(this.RequestSended)
+            this.During(this.Idle,
+                this.When(this.RequestSended)
                 .Then(x =>
                 {
                 })
                 .TransitionTo(this.Listening));
 
-            During(this.Listening,
-                When(this.RequestAccepted)
+            this.During(this.Listening,
+                this.When(this.RequestAccepted)
                     .Then(x =>
                     {
                         x.Instance.ApplyState(new BrandDTO() { Id = x.Data.RequestId, State = Domain.Common.Enums.ERequestState.running });
@@ -84,22 +84,22 @@
                 //    .Then(x=>{
                 //        x.Instance.Finish();
                 //    }).Finalize(),
-                When(this.ResponseReceived)
+                this.When(this.ResponseReceived)
                     .Then(x =>
                     {
                         x.Instance.ApplyState(x.Data.Portfolio);
                     })
                     .If(x => x.Instance.Complete, y => y.Finalize()));
 
-            DuringAny(
-                When(this.RequestExpired)
+            this.DuringAny(
+                this.When(this.RequestExpired)
                      .Then(x =>
                      {
                          x.Instance.Finish();
                      })
                      .Finalize());
 
-            Finally(x => x.PublishAsync(y => y.Init<IPortfolioDelivery>(new
+            this.Finally(x => x.PublishAsync(y => y.Init<IPortfolioDelivery>(new
             {
                 Result = y.Instance.GetResult()
             })));
@@ -123,7 +123,7 @@
             //    //         Result = x.Instance
             //    //     }))
             //    );
-            SetCompletedWhenFinalized();
+            this.SetCompletedWhenFinalized();
         }
     }
 }

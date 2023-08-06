@@ -58,7 +58,7 @@
         [Route("{brand}")]
         public async Task<IActionResult> GetSingle(string brand)
         {
-            logger.LogInformation("epm get:" + brand);
+            this.logger.LogInformation("epm get:" + brand);
             return await EasyWrapper<BrandDTO>.RunAuto<BrandDTO, object>(() =>
             {
                 return this.brandService
@@ -130,7 +130,7 @@
             var brand = MappingProfile.MapperInstance.Map<Brand>(model);
             brand = await this.brandService.Add(brand);
 
-            return StatusCode(StatusCodes.Status201Created, brand.Id);
+            return this.StatusCode(StatusCodes.Status201Created, brand.Id);
         }
 
 
@@ -139,7 +139,7 @@
         {
             await this.brandService.Update(MappingProfile.MapperInstance.Map<Brand>(model));
 
-            return Ok();
+            return this.Ok();
         }
 
         [HttpDelete("id")]
@@ -147,7 +147,7 @@
         {
             await this.brandService.RemoveByKey(id);
 
-            return Ok();
+            return this.Ok();
         }
 
         [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
@@ -155,8 +155,8 @@
         public async Task<IActionResult> Export()
         {
             var p = await this.brandService.Export();
-            return Ok(Newtonsoft.Json.JsonConvert.SerializeObject(p));
-            return Ok(p);
+            return this.Ok(Newtonsoft.Json.JsonConvert.SerializeObject(p));
+            return this.Ok(p);
         }
     }
 }

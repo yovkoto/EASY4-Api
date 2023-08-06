@@ -20,13 +20,13 @@
     {
         public GetSupportTypesStateMachine()
         {
-            InstanceState(x => x.CurrentState, PendingResponses, ResponsesRecieved);
+            this.InstanceState(x => x.CurrentState, this.PendingResponses, this.ResponsesRecieved);
 
-            Event(() => GetTypesRequest, x => x.CorrelateById(c => c.Message.CorrelationId).SelectId(c => NewId.NextGuid()));
-            Event(() => GetTypesResponse);
+            this.Event(() => this.GetTypesRequest, x => x.CorrelateById(c => c.Message.CorrelationId).SelectId(c => NewId.NextGuid()));
+            this.Event(() => this.GetTypesResponse);
 
-            Initially(
-             When(GetTypesRequest).Then(x =>
+            this.Initially(
+             this.When(this.GetTypesRequest).Then(x =>
              {
                  x.Instance.GetTypesResponse = new Domain.Support.Messages.GetTypesResponse();
                  var test = x.Data;
@@ -76,10 +76,10 @@
                  }
 
              })
-             .TransitionTo(PendingResponses));
+             .TransitionTo(this.PendingResponses));
 
-            During(PendingResponses,
-                When(GetTypesResponse)
+            this.During(this.PendingResponses,
+                this.When(this.GetTypesResponse)
                 .Then(x =>
                 {
                     foreach (var prop in x.Data.ResponseTypeFromService.GetType().GetProperties())
@@ -103,10 +103,10 @@
                && x.Instance.GetTypesResponse.SalutationType != null
                && x.Instance.GetTypesResponse.UserPositionType != null
                && x.Instance.GetTypesResponse.UserStatusType != null
-               && x.Instance.GetTypesResponse.UserType != null), v => v.TransitionTo(ResponsesRecieved)));
+               && x.Instance.GetTypesResponse.UserType != null), v => v.TransitionTo(this.ResponsesRecieved)));
 
-            During(ResponsesRecieved,
-                When(ResponsesRecieved.Enter).Then(async x =>
+            this.During(this.ResponsesRecieved,
+                this.When(this.ResponsesRecieved.Enter).Then(async x =>
                 {
                     var endpoint = await x.GetSendEndpoint(x.Instance.ResponseAddress);
                     await endpoint.Send<GetTypesResponse>(
@@ -115,7 +115,7 @@
                 })
                 .Finalize());
 
-            SetCompletedWhenFinalized();
+            this.SetCompletedWhenFinalized();
         }
         public State PendingResponses { get; private set; }
         public State ResponsesRecieved { get; private set; }

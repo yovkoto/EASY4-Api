@@ -271,7 +271,7 @@ namespace Light.Easy.Osf.Api.Controllers
                 Status = res.StatusCode.ToString()
             });
 
-            return Ok(result);
+            return this.Ok(result);
         }
 
 
@@ -353,7 +353,7 @@ namespace Light.Easy.Osf.Api.Controllers
                 Status = res.StatusCode.ToString()
             });
 
-            return Ok(result);
+            return this.Ok(result);
         }
 
         // [HttpGet("[action]")]

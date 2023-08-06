@@ -17,7 +17,7 @@
 
         public BaseChromeWebDriverTest()
         {
-            WebDriverWait = new WebDriverWait(WebDriver, TimeSpan.FromSeconds(15));
+            this.WebDriverWait = new WebDriverWait(this.WebDriver, TimeSpan.FromSeconds(15));
         }
 
         protected IWebDriver WebDriver { get; } = Program.ServicesProvider.GetRequiredService<IWebDriver>();

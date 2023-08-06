@@ -35,7 +35,7 @@
         public async Task<IActionResult> LogWebRequest(LogWebRequest request)
         {
             await this.logWebRequestService.Add(request);
-            return Ok();
+            return this.Ok();
         }
 
         [HttpPost("[action]")]
@@ -44,7 +44,7 @@
         {
             await this.bus.Publish(request);
 
-            return Ok();
+            return this.Ok();
         }
 
         [HttpPost("journal/[action]")]

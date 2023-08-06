@@ -69,14 +69,14 @@
             {
                 List<BookableTariff> res = new List<BookableTariff>();
 
-                if (TariffsVVL != null)
-                    res.AddRange(TariffsVVL);
-                if (TariffsVVLTW != null)
-                    res.AddRange(TariffsVVLTW);
-                if (TariffsTW != null)
-                    res.AddRange(TariffsTW);
-                if (TariffsSR != null)
-                    res.AddRange(TariffsSR);
+                if (this.TariffsVVL != null)
+                    res.AddRange(this.TariffsVVL);
+                if (this.TariffsVVLTW != null)
+                    res.AddRange(this.TariffsVVLTW);
+                if (this.TariffsTW != null)
+                    res.AddRange(this.TariffsTW);
+                if (this.TariffsSR != null)
+                    res.AddRange(this.TariffsSR);
 
                 return res;
             }

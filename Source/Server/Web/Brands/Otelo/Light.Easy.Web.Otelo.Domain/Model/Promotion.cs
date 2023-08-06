@@ -89,17 +89,17 @@ namespace Light.Easy.Web.Otelo.Domain.Model
             if (this.Bookable != null)
             {
                 this.Bookable.ForEach(x => x.PromotionType = EPromotionType.bookable);
-                res.AddRange(Bookable);
+                res.AddRange(this.Bookable);
             }
             if (this.Inclusive != null)
             {
                 this.Inclusive.ForEach(x => x.PromotionType = EPromotionType.inclusive);
-                res.AddRange(Inclusive);
+                res.AddRange(this.Inclusive);
             }
             if (this.Implicito != null)
             {
                 this.Implicito.ForEach(x => x.PromotionType = EPromotionType.implicito);
-                res.AddRange(Implicito);
+                res.AddRange(this.Implicito);
             }
 
             return res;
@@ -107,10 +107,10 @@ namespace Light.Easy.Web.Otelo.Domain.Model
 
         public object GetData()
         {
-            if (RemovedBySegmentCheck != null)
+            if (this.RemovedBySegmentCheck != null)
             {
                 var resVoucherCode = new List<string>();
-                resVoucherCode = RemovedBySegmentCheck;
+                resVoucherCode = this.RemovedBySegmentCheck;
                 return resVoucherCode;
             }
 

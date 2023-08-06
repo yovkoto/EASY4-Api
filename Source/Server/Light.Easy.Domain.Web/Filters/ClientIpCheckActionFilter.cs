@@ -17,7 +17,7 @@
 
         public ClientIpCheckActionFilter(IpSafeList safeList, ILogger<ClientIpCheckActionFilter> logger)
         {
-            ipAddresses = safeList.IpAddresses.Split(';', StringSplitOptions.RemoveEmptyEntries).Select(IPAddress.Parse).ToList();
+            this.ipAddresses = safeList.IpAddresses.Split(';', StringSplitOptions.RemoveEmptyEntries).Select(IPAddress.Parse).ToList();
             this.logger = logger;
         }
 
@@ -34,9 +34,9 @@
                 remoteIp = remoteIp.MapToIPv4();
             }
 
-            if (!ipAddresses.Contains(remoteIp))
+            if (!this.ipAddresses.Contains(remoteIp))
             {
-                logger.LogWarning($"Forbidden Request from IP: {remoteIp}");
+                this.logger.LogWarning($"Forbidden Request from IP: {remoteIp}");
                 context.Result = new StatusCodeResult(StatusCodes.Status403Forbidden);
                 return;
             }
