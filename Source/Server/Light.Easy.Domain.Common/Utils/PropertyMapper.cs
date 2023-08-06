@@ -57,6 +57,5 @@
         public object Id { get; set; }
 
         public Dictionary<string, object> Properties { get; set; }
-
     }
 }

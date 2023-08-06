@@ -158,7 +158,6 @@
                 {
                     subscriberNumber = brand == BrandKeys.Vodafone ? result.Msisdn : null,
                     phoneNumber = brand == BrandKeys.Vodafone ? null : result.Msisdn,
-
                 };
 
                 var endPoint = brand == BrandKeys.Vodafone ? "/search/legacy/mobile" : "/search";

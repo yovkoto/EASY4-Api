@@ -430,7 +430,6 @@
                     else if (x.ToList()[0].BrandId == BrandKeys.Cable && x.ToList()[0].ActivationType == EActivationType.actDefault)
                     { // for now in this case where we do crosseling  kabel multibasekt case will not be possible cuz we will limit the GK UI
                       // maybe in the future kabel multibcase should have the kip product as a third separated element
-
                     }
                     else if (x.ToList()[0].BrandId == BrandKeys.Vodafone && x.ToList()[0].ActivationType == EActivationType.actDefault)
                     {
@@ -2129,7 +2128,6 @@
 
                     // 2022-03-28 sm allways osfkey
                     i.TechType = osfKey;
-
                 }
                 else if (item is IOsfOption && isService)
                 {
@@ -2330,7 +2328,6 @@
                 item.PriceInfo = new PriceInfoType()
                 {
                     Type = EPriceType.Monthly,
-
                 };
 
             if (item.Prices == null)

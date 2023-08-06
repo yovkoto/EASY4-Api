@@ -107,7 +107,6 @@
         public IEnumerable<ProductPrice> productPrice { get; set; }
 
         public IEnumerable<Characteristic> characteristic { get; set; }
-
     }
 
     public class OfferContainerResponse

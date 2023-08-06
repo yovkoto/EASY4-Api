@@ -19,7 +19,6 @@
         public List<RankedResult> RankedResults { get; set; }
 
         public GetNBAResponseModelError GetNBAResponseModelError { get; set; }
-
     }
 
     public class RankedResult
@@ -55,7 +54,6 @@
         public int CommissionPoints { get; set; }
 
         public string ChannelRemarks { get; set; }
-
     }
 
     public class OriginAccount
@@ -65,7 +63,6 @@
         public string SubscriptionID { get; set; }
 
         public string SI { get; set; }
-
     }
 
     public class Package

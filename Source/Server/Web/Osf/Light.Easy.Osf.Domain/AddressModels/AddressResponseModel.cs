@@ -13,7 +13,5 @@
         }
 
         public List<City> cities { get; set; }
-
     }
-
 }

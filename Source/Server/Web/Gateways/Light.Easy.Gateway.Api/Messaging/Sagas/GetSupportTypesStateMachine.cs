@@ -74,7 +74,6 @@
                          x.Instance.CorrelationId
                      });
                  }
-
              })
              .TransitionTo(this.PendingResponses));
 

@@ -31,6 +31,5 @@
         public int? BusinesscaseId { get; set; }
 
         public int? ActivationTypeId { get; set; }
-
     }
 }

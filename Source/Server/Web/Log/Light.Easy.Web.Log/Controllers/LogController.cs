@@ -68,7 +68,6 @@
             {
                 var journalTypes = await this.journalService.GetJournalTypes();
                 return new EasyList<int>(journalTypes);
-
             }, null, null);
         }
     }

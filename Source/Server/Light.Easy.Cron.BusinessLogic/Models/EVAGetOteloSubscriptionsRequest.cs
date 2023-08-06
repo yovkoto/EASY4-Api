@@ -12,7 +12,6 @@
             this.Method = System.Net.Http.HttpMethod.Get;
             this.noBrandRelatedRequest = true;
             this.Headers = new Dictionary<string, string>();
-
         }
     }
 }

@@ -73,7 +73,6 @@
             {
                 Task.Delay(2000).Wait();
             }
-
         }
 
         private static void BulkTest()

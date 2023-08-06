@@ -76,5 +76,4 @@
 
         public PhoneNumber identificationPhoneNumber { get; set; }
     }
-
 }

@@ -157,7 +157,6 @@
                         payment = new PaymentDTO()
                         {
                             Iban = "DE02700100800030876808",
-
                         }
                     },
                     // Delivery = new OrderDelivery()

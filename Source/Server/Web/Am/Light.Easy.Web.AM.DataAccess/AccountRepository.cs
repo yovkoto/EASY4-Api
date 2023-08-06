@@ -274,7 +274,6 @@
                 .ForEach(x => result.Data.Add(x));
 
             return result;
-
         }
     }
 }

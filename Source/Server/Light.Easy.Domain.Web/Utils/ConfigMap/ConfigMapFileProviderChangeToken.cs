@@ -95,7 +95,6 @@
             this.hasChanged = newHasChangesValue;
 
             this.lastChecksum = newCheckSum;
-
         }
 
         private void NotifyChanges()

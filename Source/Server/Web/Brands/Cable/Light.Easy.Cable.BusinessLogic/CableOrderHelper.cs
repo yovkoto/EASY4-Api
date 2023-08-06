@@ -457,7 +457,6 @@
                 {
                     e.Type = el.GetelementType();
                     e.Properties = el.Properties;
-
                 }
 
                 if (e.Elements != null)

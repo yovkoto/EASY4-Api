@@ -245,10 +245,8 @@
                             }
                             writer.WriteEndObject();
                         }
-
                     }
                     writer.WriteEndObject();
-
                 }
 
                 if (tree.children.Count != 0)

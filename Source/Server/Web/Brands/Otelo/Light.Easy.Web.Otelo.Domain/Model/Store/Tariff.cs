@@ -126,7 +126,6 @@
             get
             {
                 return this.Conditions == null ? false : this.Conditions.Where(x => x.RequiresContractRenewal).Count() > 0;
-
             }
         }
 
@@ -136,7 +135,6 @@
             get
             {
                 return this.Conditions == null ? false : this.Conditions.Where(x => !x.RequiresContractRenewal).Count() > 0;
-
             }
         }
 
@@ -146,7 +144,6 @@
             get
             {
                 return this.Conditions == null ? false : this.Conditions.Where(x => x.IncludesHardware).Count() > 0;
-
             }
         }
 

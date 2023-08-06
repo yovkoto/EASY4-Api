@@ -239,7 +239,6 @@
                             ItemsElementName = new LigReference.ItemsChoiceType[] { LigReference.ItemsChoiceType.Anrede, LigReference.ItemsChoiceType.Vorname, LigReference.ItemsChoiceType.Nachname },
                             Items = new string[] { process.Customer.Salutation == Easy.Domain.Common.Enums.ESalutation.male ? "Herr" : "Frau", process.Customer.Firstname, process.Customer.Surname },
                             Ort = process.Customer.Address.City
-
                         },
                     },
                 },
@@ -451,7 +450,6 @@
                         this.logger.LogError(JsonConvert.SerializeObject(res));
                     }
                 }
-
             }
             catch (Exception ex)
             {
@@ -786,7 +784,6 @@
             {
                 await this.contractSummaryRepository.Update(csEntity);
             }
-
         }
 
         public Tuple<LigReference.ItemsChoiceType[], string[]> GetReceiverItems(CustomerDTO customer)

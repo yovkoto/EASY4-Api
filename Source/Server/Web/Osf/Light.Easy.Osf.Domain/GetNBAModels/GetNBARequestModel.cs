@@ -42,7 +42,6 @@
         public string ContainerName { get; set; }
         public string Channel { get; set; }
         public string Direction { get; set; }
-
     }
 
     public class NBAAccount

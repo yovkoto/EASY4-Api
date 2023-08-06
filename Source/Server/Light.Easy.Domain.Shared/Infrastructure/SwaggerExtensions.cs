@@ -158,7 +158,6 @@
                     c.OAuthUsePkce();
                     c.OAuth2RedirectUrl(config.GetValue<string>("Easy:Auth:OpenIdConnect:RedirectUrl"));
                 });
-
             }
         }
 

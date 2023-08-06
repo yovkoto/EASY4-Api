@@ -20,7 +20,6 @@
                 name: "LogicalLink",
                 schema: "epm",
                 table: "OsfPropertyMap");
-
         }
     }
 }

@@ -522,5 +522,4 @@ namespace Light.Easy.Osf.Domain.PCat
         [JsonProperty("expiration_date")]
         public DateTimeOffset ExpirationDate { get; set; }
     }
-
 }

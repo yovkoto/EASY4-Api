@@ -433,7 +433,6 @@ namespace Light.Easy.Osf.Api.Controllers
         public string CorrelationId { get; set; }
 
         public string Data { get; set; }
-
     }
 
     public class CheckResult

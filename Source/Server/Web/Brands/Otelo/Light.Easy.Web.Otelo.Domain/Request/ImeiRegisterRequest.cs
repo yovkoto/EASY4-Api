@@ -26,5 +26,4 @@
             public List<ImeiRegister> ImeiRegistrations { get; set; }
         }
     }
-
 }

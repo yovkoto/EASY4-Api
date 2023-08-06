@@ -352,7 +352,6 @@
                 "KD_Cable_Products" => AttributeSet.KdCableProducts,
                 _ => throw new Exception("Cannot unmarshal type AttributeSet"),
             };
-
         }
 
         public override void WriteJson(JsonWriter writer, object untypedValue, JsonSerializer serializer)

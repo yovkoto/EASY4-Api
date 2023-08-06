@@ -197,6 +197,5 @@
             public string package_type_id { get; set; }
             public List<Promotion> promotions { get; set; }
         }
-
     }
 }

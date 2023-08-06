@@ -17,6 +17,5 @@
             var endpoint = await this.bus.GetSendEndpoint(new System.Uri(url));
             await endpoint.Send(obj);
         }
-
     }
 }

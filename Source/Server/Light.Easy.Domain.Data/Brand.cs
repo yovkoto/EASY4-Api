@@ -20,6 +20,5 @@
         public List<OptionExclude> Excludes { get; set; }
 
         public List<OptionGroup> OptionGroups { get; set; }
-
     }
 }

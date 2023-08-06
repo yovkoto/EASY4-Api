@@ -23,6 +23,5 @@
 
             this.Model = model;
         }
-
     }
 }

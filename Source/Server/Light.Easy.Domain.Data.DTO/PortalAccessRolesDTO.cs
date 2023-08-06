@@ -10,6 +10,5 @@
         public int PortalAccessRuleId { get; set; }
 
         public Guid RoleId { get; set; }
-
     }
 }

@@ -7,6 +7,5 @@
     public interface IOsfCustomerService
     {
         Task<CustomerResultModel> Load(string brand, OperationContext context);
-
     }
 }

@@ -119,10 +119,8 @@ namespace Light.Easy.Domain.Shared.Models.Selections
                             }
                             writer.WriteEndObject();
                         }
-
                     }
                     writer.WriteEndObject();
-
                 }
 
                 if (tree.children.Count != 0)

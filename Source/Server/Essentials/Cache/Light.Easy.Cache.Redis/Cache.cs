@@ -50,7 +50,6 @@ namespace Light.Easy.Cache.Redis
             else
             {
                 await this.cache.AddAsync(key, item);
-
             }
         }
 
@@ -63,7 +62,6 @@ namespace Light.Easy.Cache.Redis
             else
             {
                 return await this.cache.AddAsync(key, item);
-
             }
         }
 

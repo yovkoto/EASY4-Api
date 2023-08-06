@@ -25,6 +25,5 @@
             => await this.httpHelperService.MakeRequest<InstalledBaseResponseModel>(model, this.settings.InstalledBase, sharedUrl);
         public async Task<ApiResponse> GetCustomerInstalledBaseSearch(InstalledBaseSearchRequestModel model, string sharedUrl)
           => await this.httpHelperService.MakeRequest<InstalledBaseResponseModel>(model, this.settings.InstalledBase, sharedUrl);
-
     }
 }

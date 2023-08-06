@@ -10,7 +10,6 @@
 
         public int PropertyId { get; set; }
         public int ProductId { get; set; }
-
     }
 
     // public class PropertyTreeAttribute : Attribute

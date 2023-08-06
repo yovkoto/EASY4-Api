@@ -8,7 +8,6 @@
     {
         public Customer customer { get; set; }
         public List<ProductInventory> productInventory { get; set; }
-
     }
 
     // Root myDeserializedClass = JsonConvert.DeserializeObject<Root>(myJsonResponse);

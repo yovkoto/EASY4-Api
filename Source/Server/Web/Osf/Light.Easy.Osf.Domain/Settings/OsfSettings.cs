@@ -31,6 +31,5 @@
             $"InstalledBase: {this.InstalledBase?.Url}\n" +
             $"CustomerSearch: {this.CustomerSearch?.Url}\n" +
             $"GetNBA:{this.GetNBA?.Url}";
-
         }
 }

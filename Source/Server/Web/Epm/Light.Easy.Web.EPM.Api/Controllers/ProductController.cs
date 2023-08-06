@@ -126,7 +126,6 @@
 
                 var prodFamilyDTOs = MappingProfile.MapperInstance.Map<IEnumerable<ProductFamily>, IEnumerable<ProductFamilyDTO>>(prodFamily);
                 return new EasyList<ProductFamilyDTO>(prodFamilyDTOs);
-
             }, null, null);
         }
 

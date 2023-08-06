@@ -292,7 +292,6 @@
                 public static string CollectionNotFound = "10x0000002-404";
                 public static string EntityNotFound = "10x0000003-404";
             }
-
         }
 
         public static class Mvc
