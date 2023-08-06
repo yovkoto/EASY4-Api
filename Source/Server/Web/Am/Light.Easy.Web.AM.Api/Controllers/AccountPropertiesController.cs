@@ -46,7 +46,7 @@
                     Properties = new System.Collections.Generic.Dictionary<string, object>()
                     {
                         { "TanAuthExCustomer" , value != null && value == "1" ? true : false},
-                        { "TanAuthDateSet" , value != null && value == "1" ? (DateTime?) DateTime.Now : null}
+                        { "TanAuthDateSet" , value != null && value == "1" ? (DateTime?)DateTime.Now : null}
                     }
                 };
 

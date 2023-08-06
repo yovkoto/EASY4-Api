@@ -91,7 +91,7 @@
 
                 ((IContainsError)wrap.data).Context = new OperationContext()
                 {
-                    Id = ((OperationContext)(object) model).Id
+                    Id = ((OperationContext)(object)model).Id
                 };
             }
 
@@ -165,7 +165,7 @@
         {
             var e = this.data as IContainsError;
 
-            return new ContentResult(){
+            return new ContentResult() {
                 Content = JsonConvert.SerializeObject(this.data),
                 ContentType = Constants.HttpContentType.ApplicationJson,
                 StatusCode = (int)(e.Error == null ? HttpStatusCode.OK : HttpStatusCode.InternalServerError)
@@ -245,7 +245,7 @@
                 {
                     Content = output == null ? "" : (isLegacy ? output.ToString() : JsonConvert.SerializeObject(output)),
                     ContentType = Constants.HttpContentType.ApplicationJson,
-                    StatusCode = (int)(data == null || e.Error == null ? (int) customStatus : e.Error.GetHttpStatus())
+                    StatusCode = (int)(data == null || e.Error == null ? (int)customStatus : e.Error.GetHttpStatus())
                 };
             }
         }

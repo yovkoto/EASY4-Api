@@ -134,8 +134,7 @@
                 var productsCmMapper = MappingProfile.MapperInstance.Map<IEnumerable<GetCmSupport>>(productsCm);
 
                 return new EasyList<GetCmSupport>(productsCmMapper);
-            }, null, null
-            );
+            }, null, null);
         }
 
         [HttpGet("[action]")]

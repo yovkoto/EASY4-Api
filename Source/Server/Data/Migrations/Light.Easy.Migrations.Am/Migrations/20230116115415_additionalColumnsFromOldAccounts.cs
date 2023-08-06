@@ -12,8 +12,7 @@ namespace Light.Easy.Migrations.Am.Migrations
                schema: "am",
                table: "AccountProperties",
                type: "datetime2",
-               nullable: true
-               );
+               nullable: true);
 
             migrationBuilder.AddColumn<bool>(
                name: "KabelOrderState",
@@ -60,8 +59,7 @@ namespace Light.Easy.Migrations.Am.Migrations
              schema: "am",
              table: "AccountProperties",
              type: "int",
-             nullable: true
-             );
+             nullable: true);
         }
 
         protected override void Down(MigrationBuilder migrationBuilder)

@@ -16,8 +16,8 @@
 
             this.SuccessCodes = new List<int>()
             {
-                (int) HttpStatusCode.OK,
-                (int) HttpStatusCode.NoContent
+                (int)HttpStatusCode.OK,
+                (int)HttpStatusCode.NoContent
             };
 
             p.TariffIdentifier = int.Parse(ContainerContext.Current.Configuration.GetProperty(Constants.ConfigurationProperties.DefaultTariff));

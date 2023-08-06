@@ -9,8 +9,7 @@ namespace Light.Easy.Migrations.Am.Migrations
             migrationBuilder.DropPrimaryKey(
             name: "PK_UserAccountFilter",
             schema: "am",
-            table: "UserAccountFilter"
-            );
+            table: "UserAccountFilter");
 
             // migrationBuilder.AlterColumn<string>(
             //   name: "FilterValue",
@@ -32,8 +31,7 @@ namespace Light.Easy.Migrations.Am.Migrations
             migrationBuilder.DropPrimaryKey(
             name: "PK_CompositePrimaryKey",
             schema: "am",
-            table: "UserAccountFilter"
-            );
+            table: "UserAccountFilter");
 
             migrationBuilder.AddPrimaryKey(
             name: "PK_UserAccountFilter",

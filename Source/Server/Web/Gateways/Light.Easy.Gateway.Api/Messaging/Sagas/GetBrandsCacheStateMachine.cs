@@ -113,8 +113,7 @@
                 }) 
                .If(x => (
                // place here a rule such as if all brands.filtered =true
-               true
-               ), v => v.TransitionTo(ResponsesRecieved)));
+               true), v => v.TransitionTo(ResponsesRecieved)));
 
             During(ResponsesRecieved,
                 When(ResponsesRecieved.Enter).Then(async x =>

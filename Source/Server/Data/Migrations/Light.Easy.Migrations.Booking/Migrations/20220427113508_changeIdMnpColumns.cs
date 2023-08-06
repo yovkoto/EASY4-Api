@@ -30,8 +30,7 @@ namespace Light.Easy.Migrations.Booking.Migrations
                    name: "PK_Mnp",
                    table: "Mnp",
                    column: "Id",
-                   schema: "booking"
-                );
+                   schema: "booking");
             // migrationBuilder.AddColumn<int>(
             //    name: "BusinessCaseId",
             //    schema: "booking",
@@ -84,15 +83,14 @@ namespace Light.Easy.Migrations.Booking.Migrations
               schema: "booking",
               table: "Mnp",
               type: "int",
-              nullable: false
-              ).Annotation("SqlServer:Identity", "1, 1");
+              nullable: false)
+              .Annotation("SqlServer:Identity", "1, 1");
 
             migrationBuilder.AddPrimaryKey(
                   name: "PK_Mnp",
                   table: "Mnp",
                   column: "Id",
-                  schema: "booking"
-               );
+                  schema: "booking");
             // migrationBuilder.DropColumn(
             //    name: "BusinessCaseId",
             //    schema: "booking",

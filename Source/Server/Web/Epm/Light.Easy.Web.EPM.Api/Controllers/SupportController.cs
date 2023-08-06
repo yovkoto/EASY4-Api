@@ -44,8 +44,7 @@
             return await EasyWrapper<GetCmSupport>.RunAutoAsync<GetCmSupport, object>(async () =>
             {
                 return await this.productService.GetCmExport();
-            }, null, null
-            );
+            }, null, null);
         }
     }
 }

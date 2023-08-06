@@ -61,7 +61,7 @@ namespace Light.Easy.ContractSummary.Domain
 
         public string GetCustomerId()
         {
-            if (this.Customer.Contracts != null && this.Customer.Contracts.Count() > 0 )
+            if (this.Customer.Contracts != null && this.Customer.Contracts.Count() > 0)
             {
                 return this.Customer.Contracts[0].ContractId;
             }

@@ -28,12 +28,12 @@
             List<SqlParameter> par = new List<SqlParameter>()
             {
                 new SqlParameter("@user", SqlDbType.VarChar) { Value = principal.Identity.Name },
-                new SqlParameter("@needle", SqlDbType.VarChar) { Value = string.IsNullOrEmpty(model.Needle) ? (object) DBNull.Value : model.Needle },
+                new SqlParameter("@needle", SqlDbType.VarChar) { Value = string.IsNullOrEmpty(model.Needle) ? (object)DBNull.Value : model.Needle },
                 new SqlParameter("@status", SqlDbType.Int) { Value = model.StatusId },
                 new SqlParameter("@start", SqlDbType.Int) { Value = model.Paging.Start },
                 new SqlParameter("@pageSize", SqlDbType.Int) { Value = model.Paging.PageSize },
-                new SqlParameter("@sort", SqlDbType.VarChar) { Value = string.IsNullOrEmpty(sort) ? (object) DBNull.Value : sort },
-                new SqlParameter("@region", SqlDbType.VarChar) { Value = string.IsNullOrEmpty(model.RegionId) ? (object) DBNull.Value : model.RegionId },
+                new SqlParameter("@sort", SqlDbType.VarChar) { Value = string.IsNullOrEmpty(sort) ? (object)DBNull.Value : sort },
+                new SqlParameter("@region", SqlDbType.VarChar) { Value = string.IsNullOrEmpty(model.RegionId) ? (object)DBNull.Value : model.RegionId },
                 new SqlParameter("@all", SqlDbType.Int) { Direction = ParameterDirection.Output }
             };
 

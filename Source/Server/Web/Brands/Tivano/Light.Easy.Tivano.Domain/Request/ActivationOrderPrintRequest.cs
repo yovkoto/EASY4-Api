@@ -33,8 +33,8 @@
 
             this.SuccessCodes = new List<int>()
             {
-                (int) HttpStatusCode.OK,
-                (int) HttpStatusCode.NotAcceptable
+                (int)HttpStatusCode.OK,
+                (int)HttpStatusCode.NotAcceptable
                 // check in docu for more codes
             };
         }

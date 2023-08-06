@@ -8,10 +8,10 @@
 #if DEBUG
         public static Dictionary<int, TimeSpan> Penalties = new Dictionary<int, TimeSpan>
         {
-            {4, TimeSpan.FromSeconds(4)},
-            {5, TimeSpan.FromSeconds(5)},
-            {6, TimeSpan.FromSeconds(6)},
-            {7, TimeSpan.FromSeconds(7)},
+            {4, TimeSpan.FromSeconds(4) },
+            {5, TimeSpan.FromSeconds(5) },
+            {6, TimeSpan.FromSeconds(6) },
+            {7, TimeSpan.FromSeconds(7) },
         };
 #else
         public static Dictionary<int, TimeSpan> Penalties = new Dictionary<int, TimeSpan>

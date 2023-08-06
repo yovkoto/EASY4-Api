@@ -53,7 +53,7 @@
             {
                 new SqlParameter("@user", SqlDbType.VarChar) { Value = principal.Identity.Name },
                 new SqlParameter("@needle", SqlDbType.VarChar) { Value = model.Needle },
-                new SqlParameter("@status", SqlDbType.VarChar) { Value = string.IsNullOrEmpty(model.StatusId)? (object)DBNull.Value : model.StatusId},
+                new SqlParameter("@status", SqlDbType.VarChar) { Value = string.IsNullOrEmpty(model.StatusId) ? (object)DBNull.Value : model.StatusId},
                 new SqlParameter("@region", SqlDbType.VarChar) { Value = model.Regions != null ? string.Join(Defaults.DefaultListSeparator, model.Regions) : (object)DBNull.Value },
                 new SqlParameter("@start", SqlDbType.Int) { Value = model.Paging.Start },
                 new SqlParameter("@pageSize", SqlDbType.Int) { Value = model.Paging.PageSize },
@@ -80,8 +80,8 @@
             List<SqlParameter> par = new List<SqlParameter>()
             {
                 new SqlParameter("@user", SqlDbType.VarChar) { Value = principal.Identity.Name },
-                new SqlParameter("@sort", SqlDbType.VarChar) { Value = string.IsNullOrEmpty(sort) ? (object) DBNull.Value : sort},
-                new SqlParameter("@query", SqlDbType.VarChar) { Value = string.IsNullOrEmpty(query) ? (object) DBNull.Value : query},
+                new SqlParameter("@sort", SqlDbType.VarChar) { Value = string.IsNullOrEmpty(sort) ? (object)DBNull.Value : sort},
+                new SqlParameter("@query", SqlDbType.VarChar) { Value = string.IsNullOrEmpty(query) ? (object)DBNull.Value : query},
                 new SqlParameter("@start", SqlDbType.Int) { Value = model.Paging.Start },
                 new SqlParameter("@pageSize", SqlDbType.Int) { Value = model.Paging.PageSize },
                 new SqlParameter("@all", SqlDbType.Int) { Direction = ParameterDirection.Output }

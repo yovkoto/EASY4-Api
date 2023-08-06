@@ -16,9 +16,9 @@
 
             this.SuccessCodes = new List<int>()
             {
-                (int) HttpStatusCode.OK,
-                (int) HttpStatusCode.NoContent,
-                (int) HttpStatusCode.UnprocessableEntity
+                (int)HttpStatusCode.OK,
+                (int)HttpStatusCode.NoContent,
+                (int)HttpStatusCode.UnprocessableEntity
             };
 
             // we assume if the firstname is empty it is a pure validate address

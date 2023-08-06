@@ -39,7 +39,7 @@
 
         public ProductOrderContext ShallowCopy()
         {
-            return (ProductOrderContext) this.MemberwiseClone();
+            return (ProductOrderContext)this.MemberwiseClone();
         }
     }
 }

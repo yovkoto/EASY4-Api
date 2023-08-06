@@ -70,7 +70,7 @@
         [NotMapped]
         public EPriceType PriceType
         {
-            get { return (EPriceType) (this.PriceTypeId.HasValue ? this.PriceTypeId.Value : 0); }
+            get { return (EPriceType)(this.PriceTypeId.HasValue ? this.PriceTypeId.Value : 0); }
             set { this.PriceTypeId = (int)value; }
         }
 

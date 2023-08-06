@@ -33,8 +33,8 @@ namespace ConsoleTester
                         }
                     },
                     Options = new List<OptionDTO>() { 
-                        new OptionDTO(){ Id = "aaa" },
-                        new OptionDTO(){ Id = "bbb" },
+                        new OptionDTO() { Id = "aaa" },
+                        new OptionDTO() { Id = "bbb" },
                     }
                 };
             }

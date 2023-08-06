@@ -45,8 +45,7 @@
                                 context.Data.RequestId,
                                 context.Data.RequestListenerId
                             }))
-                    .TransitionTo(this.Scheduling)
-                );
+                    .TransitionTo(this.Scheduling));
 
             During(this.Scheduling,
                 When(this.RequestExpired)

@@ -156,8 +156,7 @@ namespace Light.Easy.Osf.BusinessLogic
                 if (
                         (model.IsCrossSelling && o.Id == Guid.Empty && this.NeedsInstalled(o))
                         ||
-                        (o.Id != Guid.Empty && this.NeedsInstalled(o))
-                    )
+                        (o.Id != Guid.Empty && this.NeedsInstalled(o)))
                 {
                     if(!this.settings.CanSkipOsf || (this.settings.CanSkipOsf && this.customerData.ProductInventory != null))
                         this.AppendFromInstalled(ref product, this.customerData);
@@ -192,8 +191,7 @@ namespace Light.Easy.Osf.BusinessLogic
                 if(
                     o.Id != Guid.Empty
                     ||
-                    (o.Id == Guid.Empty && model.IsCrossSelling)
-                )
+                    (o.Id == Guid.Empty && model.IsCrossSelling))
                     result.Add(new KeyValuePair<Guid, ProductDTO>(o.Id, product));
             }
 

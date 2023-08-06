@@ -24,7 +24,7 @@
             this.Method = HttpMethod.Patch;
             this.Model = context.Model as CustomerConsents;
             this.AuthRequired = true;
-            this.SuccessCodes = new List<int> { (int )HttpStatusCode.NoContent };
+            this.SuccessCodes = new List<int> { (int)HttpStatusCode.NoContent };
         }
     }
 }

@@ -65,8 +65,7 @@
                             ListenerId = context.Instance.CorrelationId,
                             ExpirationTokenId = context.Instance.CorrelationId
                         }))
-                    .TransitionTo(this.Idle)
-                );
+                    .TransitionTo(this.Idle));
 
             During(this.Idle,
                 When(this.RequestSended)
@@ -90,8 +89,7 @@
                     {
                         x.Instance.ApplyState(x.Data.Portfolio);
                     })
-                    .If(x => x.Instance.Complete, y => y.Finalize())
-                );
+                    .If(x => x.Instance.Complete, y => y.Finalize()));
 
             DuringAny(
                 When(this.RequestExpired)
@@ -99,8 +97,7 @@
                      {
                          x.Instance.Finish();
                      })
-                     .Finalize()
-            );
+                     .Finalize());
 
             Finally(x => x.PublishAsync(y => y.Init<IPortfolioDelivery>(new
             {

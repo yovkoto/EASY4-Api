@@ -77,7 +77,7 @@
                     }
                 })
             {
-                StatusCode = (int) statusCode;
+                StatusCode = (int)statusCode;
             }
         }
     }

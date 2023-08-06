@@ -43,8 +43,7 @@
             object data,
             Easy.Domain.Common.Enums.ECashType tokeType,
             bool appendQueryParametersFromModel = true,
-            JsonSerializerSettings serializerSettings = null
-            )
+            JsonSerializerSettings serializerSettings = null)
         {
             var uid = $"{this.uid}:{tokeType}";
             var token = await this.service.FindSession(uid);

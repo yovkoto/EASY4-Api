@@ -103,8 +103,7 @@
                && x.Instance.GetTypesResponse.SalutationType != null
                && x.Instance.GetTypesResponse.UserPositionType != null
                && x.Instance.GetTypesResponse.UserStatusType != null
-               && x.Instance.GetTypesResponse.UserType != null
-               ), v => v.TransitionTo(ResponsesRecieved)));
+               && x.Instance.GetTypesResponse.UserType != null), v => v.TransitionTo(ResponsesRecieved)));
 
             During(ResponsesRecieved,
                 When(ResponsesRecieved.Enter).Then(async x =>

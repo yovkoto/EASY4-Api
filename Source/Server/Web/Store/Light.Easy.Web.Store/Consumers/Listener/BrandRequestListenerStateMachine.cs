@@ -46,8 +46,7 @@
                         x.Instance.BrandResponses = new List<(Guid Id, BrandDTO Brand)>();
                         x.Instance.ScheduleRequests = new List<(Guid requestId, Guid? ExpirationTokenId)>();
                     })
-                    .TransitionTo(this.Listening)
-                );
+                    .TransitionTo(this.Listening));
 
             During(this.Listening,
                 When(this.RequestSended)
@@ -65,8 +64,7 @@
                                 context.Data.BrandRequestId,
                                 context.Data.BrandRequestListenerId
                             });
-                        })
-                        ),
+                        })),
 
                 When(this.RequestExpired)
                     .Then(x =>
@@ -87,16 +85,14 @@
                         .Then(x =>
                         {
                             x.Instance.BrandResponses.Add((Id: x.Data.BrandRequestId, x.Data.Brand));
-                        }))
-                );
+                        })));
 
             DuringAny(
                 When(this.RequestExpired)
                     .CheckForFinalize(),
 
                 When(this.ResponseReceived)
-                    .CheckForFinalize()
-                );
+                    .CheckForFinalize());
 
             SetCompletedWhenFinalized();
         }

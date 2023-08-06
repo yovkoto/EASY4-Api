@@ -508,7 +508,7 @@
                 case BrandKeys.Vodafone:
                     return (new csMobilePostPaid()).Create(null);
                 case BrandKeys.Cable:
-                    return (new CableContractType()).Create((c)=> {
+                    return (new CableContractType()).Create((c) => {
                         ((CableContractType)c).LegalPartnerId = LigService.GetCableLegalPartner(order);
                     });
                 default:
@@ -968,7 +968,7 @@
             var listP = new List<ProductDTO>();
             listP.Add(parent);
 
-            if (brand == BrandKeys.Vodafone)// for hardware and product together in osfPropertyMaps
+            if (brand == BrandKeys.Vodafone) // for hardware and product together in osfPropertyMaps
             {
                 var keyPH = parent.OsfKey + parent.Hardware.First().OsfKey;
                 listP.First().OsfKey = keyPH;
@@ -1490,7 +1490,7 @@
                         {
                             UpMax = Math.Round(source.BandwidthUpMax, 2),
                             DownMax = Math.Round(source.BandwidthDownMax, 2),
-                            Unit = (BandwidthUnitType) Enum.Parse(typeof(BandwidthUnitType), source.BandwidthUnit),
+                            Unit = (BandwidthUnitType)Enum.Parse(typeof(BandwidthUnitType), source.BandwidthUnit),
                             ThrottleUpMax = Math.Round(source.ThrottleUpMax, 2), // source.BandwidthUpMax,
                             ThrottleDownMax = Math.Round(source.ThrottleDownMax, 2),
                             ThrottleUnit = (BandwidthUnitType)Enum.Parse(typeof(BandwidthUnitType), source.ThrottleUnit)

@@ -25,7 +25,7 @@
         public override string ToString()
         {
             return string.Format("{0}{1}{2}{3}{4}{5}{6}",
-                ((int) this.Type),
+                ((int)this.Type),
                 Tel.Separator,
                 string.IsNullOrEmpty(this.Country) ? "" : this.Country,
                 Tel.Separator,
@@ -46,7 +46,7 @@
 
             return new Tel()
             {
-                Type = (ETelType) int.Parse(sa[0]),
+                Type = (ETelType)int.Parse(sa[0]),
                 Country = string.IsNullOrEmpty(sa[1]) ? null : sa[1],
                 Prefix = string.IsNullOrEmpty(sa[2]) ? null : sa[2],
                 Number = string.IsNullOrEmpty(sa[3]) ? null : sa[3]
