@@ -12,7 +12,8 @@ namespace Light.Easy.Migrations.Booking.Migrations
                 schema: "booking",
                 table: "OrderConfig");
 
-            migrationBuilder.DropColumn(table: "OrderConfig",
+            migrationBuilder.DropColumn(
+                table: "OrderConfig",
                 name: "Id",
                 schema: "booking");
 

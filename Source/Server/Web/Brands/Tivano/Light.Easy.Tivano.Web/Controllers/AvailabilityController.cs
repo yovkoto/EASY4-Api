@@ -23,7 +23,8 @@
         [HttpPost("[action]")]
         public async Task<IActionResult> GetAvailability(OperationContextTyped<Easy.Domain.Shared.Models.Address> context)
         {
-            return await EasyWrapper<AvailabilityResponseRaw>.RunAutoAsync<AvailabilityResponseRaw, object>(async () =>
+            return await EasyWrapper<AvailabilityResponseRaw>.RunAutoAsync<AvailabilityResponseRaw, object>(
+                async () =>
             {
                 await ((TivanoBrandService)this.brandService).GetAvailabilityAsync(context.Unwrap(this.HttpContext));
 

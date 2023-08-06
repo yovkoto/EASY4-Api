@@ -118,7 +118,8 @@
             this.ErrorCode = code;
         }
 
-        public EasyException(System.Net.HttpStatusCode httpStatus,
+        public EasyException(
+            System.Net.HttpStatusCode httpStatus,
             string code,
             string message) : this(code, message)
         {

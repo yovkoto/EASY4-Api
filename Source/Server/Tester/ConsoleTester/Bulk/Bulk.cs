@@ -166,7 +166,8 @@ namespace Bibeto.Sql.Bulk
 
         public string Allias { get; private set; }
 
-        public DbTable(string name,
+        public DbTable(
+            string name,
             string schema,
             string allias = null)
         {

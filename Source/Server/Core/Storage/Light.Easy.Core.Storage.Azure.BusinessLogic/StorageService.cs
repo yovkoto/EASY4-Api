@@ -90,7 +90,8 @@
             return new BaseBlobResponse(mem.ToArray(), res.Value.ContentType);
         }
 
-        public async Task<bool> Save(string blobName,
+        public async Task<bool> Save(
+            string blobName,
             string containerName, byte[] bytes,
             string contentType = "image/jpeg",
             IDictionary<string, string> tags = null)

@@ -18,7 +18,8 @@
         BrandDTO epmPortfolio;
         CustomerDTO customer;
 
-        public OrderRequest(OperationContext operation,
+        public OrderRequest(
+            OperationContext operation,
             BrandDTO epmPortfolio,
             CustomerDTO customer) : base(operation)
         {
@@ -224,7 +225,8 @@
             return order;
         }
 
-        void ApplySelection(OrderDTO order,
+        void ApplySelection(
+            OrderDTO order,
             Model.Store.Product target,
             Tree tree)
         {

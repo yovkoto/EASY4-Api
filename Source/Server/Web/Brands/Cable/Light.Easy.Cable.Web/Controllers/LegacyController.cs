@@ -72,7 +72,8 @@
         [HttpGet("availability/{addressId}")]
         public async Task<IActionResult> Availability(string addressId) // [FromBody] string value)
         {
-            return await EasyWrapper<LegacyResult>.RunAutoAsync<LegacyResult, OperationContext>(async () =>
+            return await EasyWrapper<LegacyResult>.RunAutoAsync<LegacyResult, OperationContext>(
+                async () =>
             {
                 OperationContext oc = OperationContext.CreateInstanceFromHttp(this.HttpContext, c =>
                 {
@@ -89,7 +90,8 @@
         [HttpPut("availability/{addressId}")]
         public async Task<IActionResult> AvailabilityPut(string addressId) // [FromBody] string value)
         {
-            return await EasyWrapper<LegacyResult>.RunAutoAsync<LegacyResult, OperationContext>(async () =>
+            return await EasyWrapper<LegacyResult>.RunAutoAsync<LegacyResult, OperationContext>(
+                async () =>
             {
                 var data = await this.GetBodyAsync();
 
@@ -109,7 +111,8 @@
         [HttpPost("[action]")] ///legacy/marketability
         public async Task<IActionResult> Marketability(OperationContextTyped<MarketabilityRequestContext> context)
         {
-            return await EasyWrapper<MarketablityResponseRaw>.RunAutoAsync<MarketablityResponseRaw, object>(async () =>
+            return await EasyWrapper<MarketablityResponseRaw>.RunAutoAsync<MarketablityResponseRaw, object>(
+                async () =>
             {
                 return await (this.cableService).GetMarketability(context.Unwrap(this.HttpContext));
             },
@@ -119,7 +122,8 @@
         [HttpPost("[action]")]
         public async Task<IActionResult> GetOrderState(OperationContextTyped<OrderStateModel> context)
         {
-            return await EasyWrapper<OrderStateResponseRaw>.RunAutoAsync<OrderStateResponseRaw, object>(async () =>
+            return await EasyWrapper<OrderStateResponseRaw>.RunAutoAsync<OrderStateResponseRaw, object>(
+                async () =>
             {
                 return await (this.cableService).GetOrderState(context.Unwrap(this.HttpContext));
             },

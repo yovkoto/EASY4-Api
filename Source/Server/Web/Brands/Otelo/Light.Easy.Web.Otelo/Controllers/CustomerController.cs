@@ -32,7 +32,8 @@
         [HttpPost("[action]")]
         public async Task<IActionResult> Login(OperationContextTyped<CustomerLogin> context)
         {
-            return await EasyWrapper<ProcessDTO>.RunAuto<ProcessDTO, OperationContextTyped<CustomerLogin>>(() =>
+            return await EasyWrapper<ProcessDTO>.RunAuto<ProcessDTO, OperationContextTyped<CustomerLogin>>(
+                () =>
             {
                 context.Principal = EasyPrincipal.FromContext(this.HttpContext);
 
@@ -45,10 +46,12 @@
         }
 
         [HttpPut("{msisdn}/[action]")]
-        public async Task<IActionResult> Payment(OperationContextTyped<CustomerUpdatePayment> context,
+        public async Task<IActionResult> Payment(
+            OperationContextTyped<CustomerUpdatePayment> context,
             string msisdn)
         {
-            return await EasyWrapper<Easy.Domain.Data.DTO.PaymentDTO>.RunAuto<Easy.Domain.Data.DTO.PaymentDTO, OperationContextTyped<CustomerUpdatePayment>>(() =>
+            return await EasyWrapper<Easy.Domain.Data.DTO.PaymentDTO>.RunAuto<Easy.Domain.Data.DTO.PaymentDTO, OperationContextTyped<CustomerUpdatePayment>>(
+                () =>
             {
                 context.Principal = EasyPrincipal.FromContext(this.HttpContext);
 
@@ -60,10 +63,12 @@
         }
 
         [HttpPut("{msisdn}/[action]")]
-        public async Task<IActionResult> Phone(OperationContextTyped<CustomerUpdatePhone> context,
+        public async Task<IActionResult> Phone(
+            OperationContextTyped<CustomerUpdatePhone> context,
             string msisdn)
         {
-            return await EasyWrapper<PhoneDTO>.RunAuto<PhoneDTO, OperationContextTyped<CustomerUpdatePhone>>(() =>
+            return await EasyWrapper<PhoneDTO>.RunAuto<PhoneDTO, OperationContextTyped<CustomerUpdatePhone>>(
+                () =>
             {
                 context.Principal = EasyPrincipal.FromContext(this.HttpContext);
 
@@ -75,10 +80,12 @@
         }
 
         [HttpPost("{msisdn}/options")]
-        public async Task<IActionResult> Options(OperationContextTyped<OrderInitiateDTO> context,
+        public async Task<IActionResult> Options(
+            OperationContextTyped<OrderInitiateDTO> context,
             string msisdn)
         {
-            return await EasyWrapper<OrderDTO>.RunAuto<OrderDTO, OperationContextTyped<OrderInitiateDTO>>(() =>
+            return await EasyWrapper<OrderDTO>.RunAuto<OrderDTO, OperationContextTyped<OrderInitiateDTO>>(
+                () =>
             {
                 context.Principal = EasyPrincipal.FromContext(this.HttpContext);
 
@@ -90,10 +97,12 @@
         }
 
         [HttpPut("{msisdn}/options")]
-        public async Task<IActionResult> OptionsConfirm(OperationContextTyped<OrderConfirmDTO> context,
+        public async Task<IActionResult> OptionsConfirm(
+            OperationContextTyped<OrderConfirmDTO> context,
             string msisdn)
         {
-            return await EasyWrapper<ContractDTO>.RunAuto<ContractDTO, OperationContextTyped<OrderConfirmDTO>>(() =>
+            return await EasyWrapper<ContractDTO>.RunAuto<ContractDTO, OperationContextTyped<OrderConfirmDTO>>(
+                () =>
             {
                 context.Principal = EasyPrincipal.FromContext(this.HttpContext);
 
@@ -105,10 +114,12 @@
         }
 
         [HttpPost("{msisdn}/[action]")]
-        public async Task<IActionResult> Tariff(OperationContextTyped<OrderInitiateDTO> context,
+        public async Task<IActionResult> Tariff(
+            OperationContextTyped<OrderInitiateDTO> context,
             string msisdn)
         {
-            return await EasyWrapper<OrderDTO>.RunAuto<OrderDTO, OperationContextTyped<OrderInitiateDTO>>(() =>
+            return await EasyWrapper<OrderDTO>.RunAuto<OrderDTO, OperationContextTyped<OrderInitiateDTO>>(
+                () =>
             {
                 context.Principal = EasyPrincipal.FromContext(this.HttpContext);
 
@@ -120,10 +131,12 @@
         }
 
         [HttpPut("{msisdn}/tariff/confirm")]
-        public async Task<IActionResult> TariffConfirm(OperationContextTyped<OrderConfirmDTO> context,
+        public async Task<IActionResult> TariffConfirm(
+            OperationContextTyped<OrderConfirmDTO> context,
             string msisdn)
         {
-            return await EasyWrapper<ContractDTO>.RunAuto<ContractDTO, OperationContextTyped<OrderConfirmDTO>>(() =>
+            return await EasyWrapper<ContractDTO>.RunAuto<ContractDTO, OperationContextTyped<OrderConfirmDTO>>(
+                () =>
             {
                 context.Principal = EasyPrincipal.FromContext(this.HttpContext);
 
@@ -137,7 +150,8 @@
         [HttpPut("[action]")]
         public async Task<IActionResult> Cancellation(OperationContextTyped<ContractDismissalDTO> context)
         {
-            return await EasyWrapper<ContractDismissalDTO>.RunAuto<ContractDismissalDTO, OperationContextTyped<ContractDismissalDTO>>(() =>
+            return await EasyWrapper<ContractDismissalDTO>.RunAuto<ContractDismissalDTO, OperationContextTyped<ContractDismissalDTO>>(
+                () =>
             {
                 context.Principal = EasyPrincipal.FromContext(this.HttpContext);
 
@@ -152,7 +166,8 @@
         [Route("consents")]
         public async Task<IActionResult> GetConsents(string market)
         {
-            return await EasyWrapper<ConsentsModel>.RunAuto<ConsentsModel, object>(() =>
+            return await EasyWrapper<ConsentsModel>.RunAuto<ConsentsModel, object>(
+                () =>
             {
                 return ((OteloBrandService)this.brandService).GetConsents(OperationContext.CreateInstanceFromHttp(this.HttpContext));
             },
@@ -161,10 +176,12 @@
 
         [HttpPatch]
         [Route("{msisdn}/consents")]
-        public async Task<IActionResult> PatchConsents(OperationContextTyped<CustomerConsentsUpdate> context,
+        public async Task<IActionResult> PatchConsents(
+            OperationContextTyped<CustomerConsentsUpdate> context,
             string msisdn)
         {
-            return await EasyWrapper<EmptyDTO>.RunAuto<EmptyDTO, OperationContextTyped<CustomerConsentsUpdate>>(() =>
+            return await EasyWrapper<EmptyDTO>.RunAuto<EmptyDTO, OperationContextTyped<CustomerConsentsUpdate>>(
+                () =>
             {
                 return ((OteloBrandService)this.brandService)
                     .UpdateConsents(context.UnwrapTypedClient(this.HttpContext, msisdn)).GetAwaiter().GetResult();
@@ -174,9 +191,11 @@
         }
 
         [HttpPost("{msisdn}/topup/single")]
-        public async Task<IActionResult> CreateSingle(OperationContextTyped<TopupSingleCreate> context,
+        public async Task<IActionResult> CreateSingle(
+            OperationContextTyped<TopupSingleCreate> context,
             string msisdn)
-            => await EasyWrapper<EmptyDTO>.RunAuto<EmptyDTO, OperationContextTyped<TopupSingleCreate>>(() =>
+            => await EasyWrapper<EmptyDTO>.RunAuto<EmptyDTO, OperationContextTyped<TopupSingleCreate>>(
+                () =>
             {
                 context.Principal = EasyPrincipal.FromContext(this.HttpContext);
                 return ((OteloBrandService)this.brandService)
@@ -186,9 +205,11 @@
             null);
 
         [HttpPut("{msisdn}/topup/auto")]
-        public async Task<IActionResult> UpdateAuto(OperationContextTyped<TopupAutoUpdate> context,
+        public async Task<IActionResult> UpdateAuto(
+            OperationContextTyped<TopupAutoUpdate> context,
             string msisdn)
-            => await EasyWrapper<EmptyDTO>.RunAuto<EmptyDTO, OperationContextTyped<TopupAutoUpdate>>(() =>
+            => await EasyWrapper<EmptyDTO>.RunAuto<EmptyDTO, OperationContextTyped<TopupAutoUpdate>>(
+                () =>
             {
                 context.Principal = EasyPrincipal.FromContext(this.HttpContext);
                 return ((OteloBrandService)this.brandService)
@@ -198,9 +219,11 @@
             null);
 
         [HttpDelete("{msisdn}/topup/auto")]
-        public async Task<IActionResult> DeleteAuto(OperationContext context,
+        public async Task<IActionResult> DeleteAuto(
+            OperationContext context,
             string msisdn)
-            => await EasyWrapper<EmptyDTO>.RunAuto<EmptyDTO, OperationContext>(() =>
+            => await EasyWrapper<EmptyDTO>.RunAuto<EmptyDTO, OperationContext>(
+                () =>
             {
                 context.Principal = EasyPrincipal.FromContext(this.HttpContext);
                 return ((OteloBrandService)this.brandService)
@@ -210,10 +233,12 @@
             null);
 
         [HttpPost("{msisdn}/[action]")]
-        public async Task<IActionResult> EmailValidation(OperationContextTyped<EmailConfirmation> context,
+        public async Task<IActionResult> EmailValidation(
+            OperationContextTyped<EmailConfirmation> context,
             string msisdn)
         {
-            return await EasyWrapper<EmailConfirmation>.RunAuto<EmailConfirmation, OperationContextTyped<EmailConfirmation>>(() =>
+            return await EasyWrapper<EmailConfirmation>.RunAuto<EmailConfirmation, OperationContextTyped<EmailConfirmation>>(
+                () =>
             {
                 return ((OteloBrandService)this.brandService)
                     .EmailValidation(context.UnwrapTypedClient(this.HttpContext, msisdn)).GetAwaiter().GetResult();
@@ -225,7 +250,8 @@
         [HttpGet("{msisdn}/mnp-check")]
         public async Task<IActionResult> CheckMnpStatus(string msisdn)
         {
-            return await EasyWrapper<MnpStatusSummary>.RunAuto<MnpStatusSummary, object>(() =>
+            return await EasyWrapper<MnpStatusSummary>.RunAuto<MnpStatusSummary, object>(
+                () =>
             {
                 var res = ((OteloBrandService)this.brandService)
                     .CheckMnpStatus(OperationContext.CreateInstanceFromHttp(this.HttpContext), msisdn).GetAwaiter().GetResult();

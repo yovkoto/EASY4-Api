@@ -11,7 +11,8 @@
 
     public static class CsvMapper
     {
-        public static void MapCsv<T>(this T target,
+        public static void MapCsv<T>(
+            this T target,
             int offset,
             int max,
             IList<string> data)
@@ -43,7 +44,8 @@
                     {
                         string sValue = value == null ? null : value.ToString().Trim();
 
-                        p.SetValue(target,
+                        p.SetValue(
+                            target,
                             value == null ? null : Convert.ChangeType(sValue, p.PropertyType),
                             null);
                     }
@@ -56,7 +58,8 @@
 
     public class CsvHelper
     {
-        public static object GetValue(IList<string> data,
+        public static object GetValue(
+            IList<string> data,
             int index,
             PropertyInfo prop,
             CsvMapAttribute attrib)

@@ -15,7 +15,8 @@
         private readonly ILogger logger;
 
 
-        public OrdersConsumer(ICableService cableService,
+        public OrdersConsumer(
+            ICableService cableService,
             IBookingService bookingService,
             ILogger<OrdersConsumer> logger)
         {

@@ -61,7 +61,8 @@
                   x.Instance.ResponseAddress = payload.ResponseAddress;
               }).TransitionTo(this.WaitForSigning));
 
-            this.During(this.WaitForSigning,
+            this.During(
+                this.WaitForSigning,
                 this.When(this.SignStartResponseEvent)
                 .Schedule(this.SignCompletionTimeout, context => context.Init<IExpiredSign>(new { CorrelationId = context.CorrelationId }))
                 .ThenAsync(async x =>
@@ -75,7 +76,8 @@
                 .Publish<SignState, ISignCallbackMessage, DownloadSignedPdfRequest>(x => new DownloadSignedPdfRequest() { CorrelationId = x.Instance.CorrelationId, ExternalOderId = x.Instance.ExternalOrderId })
                 .TransitionTo(this.Signed));
 
-            this.During(this.Signed,
+            this.During(
+                this.Signed,
                 this.When(this.DownloadSignedPdfResponseEvent)
                 .ThenAsync(async x =>
                 {

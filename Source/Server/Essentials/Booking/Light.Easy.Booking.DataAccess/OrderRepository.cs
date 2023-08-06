@@ -16,7 +16,8 @@
 
         protected override DbContext GetDbContext() => this.dbContext;
 
-        public async Task<Order> AddDocument(Guid orderId,
+        public async Task<Order> AddDocument(
+            Guid orderId,
             string username,
             Easy.Domain.Shared.Models.Document document)
         {

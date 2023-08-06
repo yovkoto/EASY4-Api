@@ -79,7 +79,8 @@
             };
         }
 
-        public static async Task<BusToken> Start(IBus bus,
+        public static async Task<BusToken> Start(
+            IBus bus,
             EasyMicroserviceOperation operation)
         {
             var p = new PortfolioBusRequest();
@@ -89,7 +90,8 @@
                 ListenerId = p.CorrelationId
             });
 
-            await bus.Publish<IPortfolioRequest>(new
+            await bus.Publish<IPortfolioRequest>(
+                new
             {
                 ListenerId = p.CorrelationId
             }, x =>

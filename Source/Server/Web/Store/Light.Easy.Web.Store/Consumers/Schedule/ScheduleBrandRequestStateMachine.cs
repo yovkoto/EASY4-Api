@@ -38,7 +38,8 @@
                         x.Instance.RequestId = x.Data.RequestId;
                         x.Instance.RequestListenerId = x.Data.RequestListenerId;
                     })
-                    .Schedule(this.BrandRequestExpired,
+                    .Schedule(
+                        this.BrandRequestExpired,
                             context => context.Init<IRequestExpired>(new
                             {
                                 ScheduleId = context.Instance.CorrelationId,
@@ -47,7 +48,8 @@
                             }))
                     .TransitionTo(this.Scheduling));
 
-            this.During(this.Scheduling,
+            this.During(
+                this.Scheduling,
                 this.When(this.RequestExpired)
                     .PublishAsync(x => x.Init<IExipireRequestInListener>(new
                     {

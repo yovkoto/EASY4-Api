@@ -47,7 +47,8 @@
         [HttpGet("{id}")]
         public async Task<IActionResult> CheckRms(string id)
         {
-            return await EasyWrapper<AccountRmsResponse>.RunAutoAsync<AccountRmsResponse, object>(async () =>
+            return await EasyWrapper<AccountRmsResponse>.RunAutoAsync<AccountRmsResponse, object>(
+                async () =>
             {
                 return await this.accountService.CheckRms(id);
             },
@@ -58,7 +59,8 @@
         [AuthorizeRoles(Roles.E3User, Roles.PortalAdministrator)]
         public async Task<IActionResult> Get(string @void, [FromQuery] string options = null)
         {
-            return await EasyWrapper<AccountDTO>.RunAutoAsync<AccountDTO, object>(async () =>
+            return await EasyWrapper<AccountDTO>.RunAutoAsync<AccountDTO, object>(
+                async () =>
             {
                 this.logger.LogInformation($"Try get account: {@void}");
 
@@ -96,7 +98,8 @@
         [AuthorizeRoles(Roles.UserManager, Roles.ShopManager, Roles.PortalAdministrator, Roles.Positions.Vb, Roles.Positions.Vl, Roles.Positions.Nl, Roles.Positions.Bo, Roles.Positions.Hl)]
         public async Task<IActionResult> GetUsers(string @void)
         {
-            return await EasyWrapper<EasyList<UserDTO>>.RunAutoAsync<EasyList<UserDTO>, object>(async () =>
+            return await EasyWrapper<EasyList<UserDTO>>.RunAutoAsync<EasyList<UserDTO>, object>(
+                async () =>
             {
                 var easyUser = EasyPrincipal.FromContext(this.HttpContext);
 
@@ -111,7 +114,8 @@
         [HttpPost]
         public async Task<IActionResult> Add([FromBody] AccountDTO model)
         {
-            return await EasyWrapper<AccountDTO>.RunAutoAsync<AccountDTO, object>(async () =>
+            return await EasyWrapper<AccountDTO>.RunAutoAsync<AccountDTO, object>(
+                async () =>
             {
                 if (!this.userService.IsAllowedToAddAccounts(EasyPrincipal.FromClaims(this.User)))
                 {
@@ -162,7 +166,8 @@
         [HttpGet("{id}")]
         public async Task<IActionResult> Dealer(string id)
         {
-            return await EasyWrapper<DealerDTO>.RunAutoAsync<DealerDTO, object>(async () =>
+            return await EasyWrapper<DealerDTO>.RunAutoAsync<DealerDTO, object>(
+                async () =>
             {
                 return (await this.accountService.GetDealer(id));
             },
@@ -173,7 +178,8 @@
         [AuthorizeRoles(Roles.PortalAdministrator, Roles.Positions.Vb, Roles.Positions.Vl, Roles.Positions.Hl)]
         public async Task<IActionResult> Am(string id)
         {
-            return await EasyWrapper<AccountDTO>.RunAutoAsync<AccountDTO, object>(async () =>
+            return await EasyWrapper<AccountDTO>.RunAutoAsync<AccountDTO, object>(
+                async () =>
             {
                 return await this.accountService.GetByKey(id);
             },
@@ -184,7 +190,8 @@
         [AuthorizeRoles(Roles.E3User, Roles.PortalAdministrator, Roles.Positions.Vb, Roles.Positions.Vl, Roles.Positions.Bo, Roles.Positions.Hl)]
         public async Task<IActionResult> Filter(AccountFilterCriteria model)
         {
-            return await EasyWrapper<object>.RunAutoAsync<object, object>(async () =>
+            return await EasyWrapper<object>.RunAutoAsync<object, object>(
+                async () =>
             {
                 return await this.accountService.Filter(this.User, model);
             },
@@ -195,7 +202,8 @@
         [AuthorizeRoles(Roles.E3User, Roles.PortalAdministrator, Roles.Positions.Vb, Roles.Positions.Vl, Roles.Positions.Bo, Roles.Positions.Hl)]
         public async Task<IActionResult> FilterV2(AccountFilterCriteria model)
         {
-            return await EasyWrapper<LinqFilterResponse>.RunAutoAsync<LinqFilterResponse, object>(async () =>
+            return await EasyWrapper<LinqFilterResponse>.RunAutoAsync<LinqFilterResponse, object>(
+                async () =>
             {
                 return await this.accountService.LinqFilter(this.User, model);
             },
@@ -205,7 +213,8 @@
         [HttpGet("~/[controller]/[action]")]
         public async Task<IActionResult> Query(AccountQueryCriteria model)
         {
-            return await EasyWrapper<object>.RunAutoAsync<object, object>(async () =>
+            return await EasyWrapper<object>.RunAutoAsync<object, object>(
+                async () =>
             {
                 model = new AccountQueryCriteria()
                 {
@@ -228,7 +237,8 @@
         [Route("~/[controller]/{void}/status/{status}")]
         public async Task<IActionResult> Status(string @void, string status)
         {
-            return await EasyWrapper<AccountStatusDTO>.RunAutoAsync<AccountStatusDTO, object>(async () =>
+            return await EasyWrapper<AccountStatusDTO>.RunAutoAsync<AccountStatusDTO, object>(
+                async () =>
             {
                 return await this.accountService.PatchStatus(@void, status);
             },
@@ -240,7 +250,8 @@
         [Route("~/[controller]/{void}/properties")]
         public async Task<IActionResult> GetProperties(string @void)
         {
-            return await EasyWrapper<AccountPropertiesDTO>.RunAutoAsync<AccountPropertiesDTO, object>(async () =>
+            return await EasyWrapper<AccountPropertiesDTO>.RunAutoAsync<AccountPropertiesDTO, object>(
+                async () =>
             {
                 return await this.accountService.GetProperties(@void);
             },
@@ -252,7 +263,8 @@
         [Route("~/[controller]/{void}/apply")]
         public async Task<IActionResult> Apply(string @void, [FromBody] PropertyMapperModel model)
         {
-            return await EasyWrapper<AccountDTO>.RunAutoAsync<AccountDTO, object>(async () =>
+            return await EasyWrapper<AccountDTO>.RunAutoAsync<AccountDTO, object>(
+                async () =>
             {
                 model.Id = @void;
                 return await this.accountService.ApplyProperties(model);
@@ -265,7 +277,8 @@
         [Route("~/[controller]/{void}/properties")]
         public async Task<IActionResult> PatchProperties(string @void, [FromBody] AccountPropertiesDTO model)
         {
-            return await EasyWrapper<AccountPropertiesDTO>.RunAutoAsync<AccountPropertiesDTO, object>(async () =>
+            return await EasyWrapper<AccountPropertiesDTO>.RunAutoAsync<AccountPropertiesDTO, object>(
+                async () =>
             {
                 if (model.Id == null)
                     model.Id = @void;
@@ -282,7 +295,8 @@
         [Route("~/[controller]/{void}/epos")]
         public async Task<IActionResult> PatchEpos(string @void, [FromBody] AccountEposDTO model)
         {
-            return await EasyWrapper<AccountEposDTO>.RunAutoAsync<AccountEposDTO, object>(async () =>
+            return await EasyWrapper<AccountEposDTO>.RunAutoAsync<AccountEposDTO, object>(
+                async () =>
             {
                 if (model.Id == null)
                     model.Id = @void;
@@ -296,7 +310,8 @@
         [Route("~/[controller]/{void}/epos")]
         public async Task<IActionResult> PutEpos(string @void, [FromBody] AccountEposDTO model)
         {
-            return await EasyWrapper<AccountEposDTO>.RunAutoAsync<AccountEposDTO, object>(async () =>
+            return await EasyWrapper<AccountEposDTO>.RunAutoAsync<AccountEposDTO, object>(
+                async () =>
             {
                 if (model.Id == null)
                     model.Id = @void;
@@ -310,7 +325,8 @@
         [Route("~/[controller]/{void}/properties")]
         public async Task<IActionResult> PutProperties(string @void, [FromBody] AccountPropertiesDTO model)
         {
-            return await EasyWrapper<AccountPropertiesDTO>.RunAutoAsync<AccountPropertiesDTO, object>(async () =>
+            return await EasyWrapper<AccountPropertiesDTO>.RunAutoAsync<AccountPropertiesDTO, object>(
+                async () =>
             {
                 if (model.Id == null)
                     model.Id = @void;

@@ -40,7 +40,8 @@
         public void CreateMappings(IProfileExpression configuration)
             => configuration
                     .CreateMap<Option, OptionDTO>()
-                    .ForMember(x => x.excludes,
+                    .ForMember(
+                        x => x.excludes,
                                 y => y.MapFrom(z => z.ExcludesOptions.Select(x => x.Exclude.Key)));
     }
 }

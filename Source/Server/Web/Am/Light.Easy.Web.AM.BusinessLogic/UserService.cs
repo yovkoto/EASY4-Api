@@ -41,7 +41,8 @@
         private readonly IBus bus;
         private readonly ILogger<UserService> logger;
 
-        public UserService(IUserRepository userRepository,
+        public UserService(
+            IUserRepository userRepository,
             IAccountService accountService,
             ISessionService sessionService,
             IRoleRepository roleRepository,
@@ -164,7 +165,8 @@
             return MappingProfile.MapperInstance.Map<UserDTO>(a);
         }
 
-        public async Task<UserLoginDTO> ChangePassword(UserChangePasswordRequest model,
+        public async Task<UserLoginDTO> ChangePassword(
+            UserChangePasswordRequest model,
             User entity = null,
             bool detailsNeeded = true)
         {
@@ -701,7 +703,8 @@
             return MappingProfile.MapperInstance.Map<User, UserStatusDTO>(user);
         }
 
-        public async Task ActivateSendMail(User user,
+        public async Task ActivateSendMail(
+            User user,
             EUserStatus status,
             Action<User> apply = null)
         {

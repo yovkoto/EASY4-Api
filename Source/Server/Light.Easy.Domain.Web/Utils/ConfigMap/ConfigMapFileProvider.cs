@@ -56,7 +56,8 @@
 
         public IChangeToken Watch(string filter)
         {
-            var watcher = this.watchers.AddOrUpdate(filter,
+            var watcher = this.watchers.AddOrUpdate(
+                filter,
                 addValueFactory: (f) =>
                 {
                     return new ConfigMapFileProviderChangeToken(this.RootPath, filter);

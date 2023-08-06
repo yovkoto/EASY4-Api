@@ -236,7 +236,8 @@ namespace Light.Easy.Domain.Common.Extensions
 
                     try
                     {
-                        p.SetValue(source,
+                        p.SetValue(
+                            source,
                             value == null ? null : Convert.ChangeType(sValue, p.PropertyType),
                             null);
                     }
@@ -260,7 +261,8 @@ namespace Light.Easy.Domain.Common.Extensions
                     {
                         value = value.Trim();
 
-                        p.SetValue(source,
+                        p.SetValue(
+                            source,
                             value == null ? null : Convert.ChangeType(value, p.PropertyType),
                             null);
                     }

@@ -22,7 +22,8 @@
         private readonly ILogWebRequestRepository logWebRequestService;
         private readonly ILogJournalService journalService;
 
-        public LogController(IBus bus,
+        public LogController(
+            IBus bus,
             ILogWebRequestRepository logWebRequestService,
             ILogJournalService logJournalService)
         {
@@ -51,7 +52,8 @@
         [AuthorizeRoles(Roles.PortalAdministrator)]
         public async Task<IActionResult> Filter(JournalFilterCriteria model)
         {
-            return await EasyWrapper<LinqFilterResponse>.RunAutoAsync<LinqFilterResponse, object>(async () =>
+            return await EasyWrapper<LinqFilterResponse>.RunAutoAsync<LinqFilterResponse, object>(
+                async () =>
             {
                 return await this.journalService.LinqFilter(model);
             },
@@ -61,7 +63,8 @@
         [HttpGet("[action]")]
         public async Task<IActionResult> GetTypes()
         {
-            return await EasyWrapper<EasyList<int>>.RunAutoAsync<EasyList<int>, object>(async () =>
+            return await EasyWrapper<EasyList<int>>.RunAutoAsync<EasyList<int>, object>(
+                async () =>
             {
                 var journalTypes = await this.journalService.GetJournalTypes();
                 return new EasyList<int>(journalTypes);

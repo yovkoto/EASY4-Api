@@ -39,7 +39,8 @@ namespace Light.Easy.Osf.BusinessLogic
         private readonly IDealerCache dealerCache;
 
 
-        public OsfCustomerService(ILogger<OsfCustomerService> logger,
+        public OsfCustomerService(
+            ILogger<OsfCustomerService> logger,
             IHttpHelperService httpHelperService,
             IOptionsMonitor<OsfSettings> settings, IDealerCache dealerCache)
         {
@@ -79,7 +80,8 @@ namespace Light.Easy.Osf.BusinessLogic
             return res;
         }
 
-        private async Task<CustomerResultModel> LoadCustomer(string brand,
+        private async Task<CustomerResultModel> LoadCustomer(
+            string brand,
             CustomerDTO model)
         {
             CustomerResultModel result = new CustomerResultModel()
@@ -139,7 +141,8 @@ namespace Light.Easy.Osf.BusinessLogic
             return result;
         }
 
-        private async Task<ApiResponse> LoadCustomerAuto(string brand,
+        private async Task<ApiResponse> LoadCustomerAuto(
+            string brand,
             CustomerDTO model)
         {
             try

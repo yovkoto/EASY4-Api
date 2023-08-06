@@ -16,7 +16,8 @@
         private readonly ILogger<PortfolioRequestConsumer> logger;
         private readonly IBrandContainerService brandService;
 
-        public PortfolioRequestConsumer(IBus bus,
+        public PortfolioRequestConsumer(
+            IBus bus,
             IStoreWebService storeWebService,
             IBrandContainerService brandService,
             ILogger<PortfolioRequestConsumer> logger)

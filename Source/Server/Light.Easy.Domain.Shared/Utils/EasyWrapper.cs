@@ -42,7 +42,8 @@
             return rapi;
         }
 
-        public static async Task<TResult> RunAsync<TResult, TModel>(Func<TResult> runnable,
+        public static async Task<TResult> RunAsync<TResult, TModel>(
+            Func<TResult> runnable,
             TModel model)
             where TResult : new()
             where TModel : class

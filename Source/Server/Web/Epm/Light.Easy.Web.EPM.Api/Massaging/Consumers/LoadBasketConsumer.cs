@@ -18,7 +18,8 @@
         private readonly IHardwareService hardwareService;
         private readonly IOptionService optionService;
 
-        public LoadBasketConsumer(IProductService productService,
+        public LoadBasketConsumer(
+            IProductService productService,
             IHardwareService hardwareService,
             IOptionService optionService,
             ILogger<LoadBasketConsumer> logger)
@@ -100,7 +101,8 @@
             }
         }
 
-        async Task MapChild(ProductDTO target,
+        async Task MapChild(
+            ProductDTO target,
             CsTree current,
             bool isHardware,
             bool skipHardware)

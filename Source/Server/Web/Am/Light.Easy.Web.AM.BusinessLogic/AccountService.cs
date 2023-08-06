@@ -26,7 +26,8 @@
         private readonly IAccountEposRepository eposRepository;
         private readonly AmDbContext dbContext;
 
-        public AccountService(IAccountRepository mainRepository,
+        public AccountService(
+            IAccountRepository mainRepository,
             IAccountPropertiesRepository propertiesRepository,
             IAccountEposRepository eposRepository,
             AmDbContext dbContext)

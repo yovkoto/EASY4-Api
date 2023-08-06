@@ -20,7 +20,8 @@
 
         protected ContainerCache containerCache;
 
-        public BrandService(IBrandRepository mainRepository,
+        public BrandService(
+            IBrandRepository mainRepository,
             EpmDbContext dbContext,
             ICache cache)
         {

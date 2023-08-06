@@ -24,7 +24,8 @@
         IBrandContainerService brandService;
         private readonly ILogger<BookingController> logger;
 
-        public BookingController(IBrandContainerService brandService,
+        public BookingController(
+            IBrandContainerService brandService,
             ILogger<BookingController> logger)
         {
             this.brandService = brandService;
@@ -42,7 +43,8 @@
         [HttpPost("[action]")]
         public async Task<IActionResult> Initiate(OperationContextTyped<OrderInitiateDTO> context)
         {
-            return await EasyWrapper<OrderDTO>.RunAutoAsync<OrderDTO, OperationContextTyped<OrderInitiateDTO>>(async() =>
+            return await EasyWrapper<OrderDTO>.RunAutoAsync<OrderDTO, OperationContextTyped<OrderInitiateDTO>>(
+                async() =>
             {
                 context.Principal = EasyPrincipal.FromContext(this.HttpContext);
 
@@ -57,7 +59,8 @@
         [HttpPost("[action]")]
         public async Task<IActionResult> Check(OperationContextTyped<ActivationCheck> context)
         {
-            return await EasyWrapper<PreactiveCard>.RunAutoAsync<PreactiveCard, OperationContextTyped<ActivationCheck>>(async () =>
+            return await EasyWrapper<PreactiveCard>.RunAutoAsync<PreactiveCard, OperationContextTyped<ActivationCheck>>(
+                async () =>
             {
                 context.Principal = EasyPrincipal.FromContext(this.HttpContext);
 
@@ -73,7 +76,8 @@
         [HttpPost("[action]")]
         public async Task<IActionResult> Confirm(OperationContextTyped<OrderConfirmDTO> context)
         {
-            return await EasyWrapper<ContractDTO>.RunAutoAsync<ContractDTO, OperationContextTyped<OrderConfirmDTO>>(async () =>
+            return await EasyWrapper<ContractDTO>.RunAutoAsync<ContractDTO, OperationContextTyped<OrderConfirmDTO>>(
+                async () =>
             {
                 context.Principal = EasyPrincipal.FromContext(this.HttpContext);
 

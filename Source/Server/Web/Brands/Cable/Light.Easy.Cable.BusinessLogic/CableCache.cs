@@ -19,7 +19,8 @@
         private readonly IBrandApiService brandApiService;
         private readonly ICache cache;
 
-        public CableCache(IBrandApiService brandApiService,
+        public CableCache(
+            IBrandApiService brandApiService,
             ICache cache)
         {
             this.brandApiService = brandApiService;

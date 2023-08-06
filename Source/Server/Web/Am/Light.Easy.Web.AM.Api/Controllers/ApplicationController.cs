@@ -18,7 +18,8 @@
         private readonly IAccessTokenService accessTokenService;
         private readonly IAccessIpService accessIpService;
 
-        public ApplicationController(ILogger<ApplicationController> logger,
+        public ApplicationController(
+            ILogger<ApplicationController> logger,
             IAccessTokenService accessTokenService,
             IAccessIpService accessIpService)
         {
@@ -30,7 +31,8 @@
         [HttpPost("accesstoken/[action]")]
         public async Task<IActionResult> Add([FromBody] AccessTokenDTO model)
         {
-            return await EasyWrapper<AccessTokenDTO>.RunAutoAsync<AccessTokenDTO, object>(async () =>
+            return await EasyWrapper<AccessTokenDTO>.RunAutoAsync<AccessTokenDTO, object>(
+                async () =>
             {
                 return await this.accessTokenService.Add(model);
             },
@@ -40,7 +42,8 @@
         [HttpGet("accesstoken/get/{id}")]
         public async Task<IActionResult> GetAccessToken(int id)
         {
-            return await EasyWrapper<AccessTokenDTO>.RunAutoAsync<AccessTokenDTO, object>(async () =>
+            return await EasyWrapper<AccessTokenDTO>.RunAutoAsync<AccessTokenDTO, object>(
+                async () =>
             {
                 return await this.accessTokenService.GetByKey(id);
             },
@@ -50,7 +53,8 @@
         [HttpGet("accesstoken/get")]
         public async Task<IActionResult> GetAccessTokens()
         {
-            return await EasyWrapper<EasyList<AccessTokenDTO>>.RunAutoAsync<EasyList<AccessTokenDTO>, object>(async () =>
+            return await EasyWrapper<EasyList<AccessTokenDTO>>.RunAutoAsync<EasyList<AccessTokenDTO>, object>(
+                async () =>
             {
                 var tokens = await this.accessTokenService.Get();
                 return new EasyList<AccessTokenDTO>(tokens);
@@ -61,7 +65,8 @@
         [HttpPut("accesstoken/[action]")]
         public async Task<IActionResult> Update([FromBody] AccessTokenDTO model)
         {
-            return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(async () =>
+            return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(
+                async () =>
             {
                 await this.accessTokenService.Update(model);
                 return new VoidResponseDTO();
@@ -72,7 +77,8 @@
         [HttpDelete("accesstoken/delete/{id}")]
         public async Task<IActionResult> DeleteAccessToken(int id)
         {
-            return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(async () =>
+            return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(
+                async () =>
             {
                 await this.accessTokenService.RemoveByKey(id);
                 return new VoidResponseDTO();
@@ -84,7 +90,8 @@
         [HttpPost("accessip/[action]")]
         public async Task<IActionResult> Add([FromBody] AccessIpDTO model)
         {
-            return await EasyWrapper<AccessIpDTO>.RunAutoAsync<AccessIpDTO, object>(async () =>
+            return await EasyWrapper<AccessIpDTO>.RunAutoAsync<AccessIpDTO, object>(
+                async () =>
             {
                 return await this.accessIpService.Add(model);
             },
@@ -94,7 +101,8 @@
         [HttpGet("accessip/get/{id}")]
         public async Task<IActionResult> GetAccessIp(int id)
         {
-            return await EasyWrapper<AccessIpDTO>.RunAutoAsync<AccessIpDTO, object>(async () =>
+            return await EasyWrapper<AccessIpDTO>.RunAutoAsync<AccessIpDTO, object>(
+                async () =>
             {
                 return await this.accessIpService.GetByKey(id);
             },
@@ -104,7 +112,8 @@
         [HttpGet("accessip/get")]
         public async Task<IActionResult> GetAccessIps()
         {
-            return await EasyWrapper<EasyList<AccessIpDTO>>.RunAutoAsync<EasyList<AccessIpDTO>, object>(async () =>
+            return await EasyWrapper<EasyList<AccessIpDTO>>.RunAutoAsync<EasyList<AccessIpDTO>, object>(
+                async () =>
             {
                 var tokens = await this.accessIpService.Get();
                 return new EasyList<AccessIpDTO>(tokens);
@@ -115,7 +124,8 @@
         [HttpPut("accessip/[action]")]
         public async Task<IActionResult> Update([FromBody] AccessIpDTO model)
         {
-            return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(async () =>
+            return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(
+                async () =>
             {
                 await this.accessIpService.Update(model);
                 return new VoidResponseDTO();

@@ -21,7 +21,8 @@
         private readonly IUserService userService;
         private readonly IAccountService accountService;
 
-        public LegacyController(ILogger<LegacyController> logger,
+        public LegacyController(
+            ILogger<LegacyController> logger,
             IUserService userService,
             IAccountService accountService)
         {
@@ -33,7 +34,8 @@
         [HttpGet]
         public async Task<IActionResult> Support()
         {
-            return await EasyWrapper<LegacySupportModel>.RunAutoAsync<LegacySupportModel, object>(async () =>
+            return await EasyWrapper<LegacySupportModel>.RunAutoAsync<LegacySupportModel, object>(
+                async () =>
             {
                 LegacySupportModel res = new LegacySupportModel();
 
@@ -65,7 +67,8 @@
         [HttpGet]
         public async Task<IActionResult> Structures()
         {
-            return await EasyWrapper<LegacySupportModel>.RunAutoAsync<LegacySupportModel, object>(async () =>
+            return await EasyWrapper<LegacySupportModel>.RunAutoAsync<LegacySupportModel, object>(
+                async () =>
             {
                 LegacySupportModel res = new LegacySupportModel();
 

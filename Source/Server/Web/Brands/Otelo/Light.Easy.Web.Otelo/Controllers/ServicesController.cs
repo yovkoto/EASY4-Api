@@ -18,7 +18,8 @@
         IBrandContainerService brandService;
         private readonly ILogger<CustomerController> logger;
 
-        public ServicesController(IBrandContainerService brandService,
+        public ServicesController(
+            IBrandContainerService brandService,
             ILogger<CustomerController> logger)
         {
             this.brandService = brandService;
@@ -28,7 +29,8 @@
         [HttpPost("[action]")]
         public async Task<IActionResult> ValidateAddress(OperationContextTyped<Domain.Model.Validation.Address> context)
         {
-            return await EasyWrapper<Domain.Model.Validation.Address>.RunAutoAsync<Domain.Model.Validation.Address, object>(async () =>
+            return await EasyWrapper<Domain.Model.Validation.Address>.RunAutoAsync<Domain.Model.Validation.Address, object>(
+                async () =>
             {
                 return await ((OteloBrandService)this.brandService).ValidateAddressAsync(context.Unwrap(this.HttpContext));
             },
@@ -38,7 +40,8 @@
         [HttpPost("[action]")]
         public async Task<IActionResult> ValidatePayment(OperationContextTyped<Domain.Model.Validation.Payment> context)
         {
-            return await EasyWrapper<Domain.Model.Validation.Payment>.RunAutoAsync<Domain.Model.Validation.Payment, object>(async () =>
+            return await EasyWrapper<Domain.Model.Validation.Payment>.RunAutoAsync<Domain.Model.Validation.Payment, object>(
+                async () =>
             {
                 return await ((OteloBrandService)this.brandService).ValidatePaymentAsync(context.Unwrap(this.HttpContext));
             },
@@ -49,7 +52,8 @@
         [Route("mnp-providers")]
         public async Task<IActionResult> MnpProviders()
         {
-            return await EasyWrapper<MnpProviderDTO>.RunAuto<MnpProviderDTO, object>(() =>
+            return await EasyWrapper<MnpProviderDTO>.RunAuto<MnpProviderDTO, object>(
+                () =>
             {
                 OperationContext oc = OperationContext.CreateInstanceFromHttp(this.HttpContext, c =>
                 {

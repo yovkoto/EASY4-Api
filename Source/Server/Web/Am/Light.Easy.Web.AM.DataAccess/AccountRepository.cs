@@ -110,11 +110,13 @@
             IQueryable<LinqAccountFilterModel> tResult;
 
             var tByAdmin = dbContext.Account
-                .Join(dbContext.UserAccountFilter,
+                .Join(
+                    dbContext.UserAccountFilter,
                     acc => 4,
                     f => f.AccountFilterTypeId,
                     (acc, f) => new { Account = acc, F = f })
-                .Join(dbContext.User,
+                .Join(
+                    dbContext.User,
                     res => res.F.UserId,
                     u => u.Id,
                     (res, u) => new { Account = res.Account, F = res.F, User = u })
@@ -123,15 +125,18 @@
 
 
             var tByControllerId = dbContext.Account
-                .Join(dbContext.UserAccountFilter,
+                .Join(
+                    dbContext.UserAccountFilter,
                     acc => acc.ControllerId,
                     f => f.FilterValue,
                     (acc, f) => new { Account = acc, Filter = f })
-                .Join(dbContext.User,
+                .Join(
+                    dbContext.User,
                     res => res.Filter.UserId,
                     u => u.Id,
                     (res, u) => new { Account = res.Account, Filter = res.Filter, User = u })
-                .GroupJoin(tByAdmin,
+                .GroupJoin(
+                    tByAdmin,
                     res => res.Account.Id,
                     t => t.Id,
                     (res, t) => new { Res = res, TObjs = t })
@@ -148,15 +153,18 @@
 
 
             var tByRegion = dbContext.Account
-                .Join(dbContext.UserAccountFilter,
+                .Join(
+                    dbContext.UserAccountFilter,
                     acc => acc.RegionId,
                     f => f.FilterValue,
                     (acc, f) => new { Account = acc, Filter = f })
-                .Join(dbContext.User,
+                .Join(
+                    dbContext.User,
                     res => res.Filter.UserId,
                     u => u.Id,
                     (res, u) => new { Account = res.Account, Filter = res.Filter, User = u })
-                .GroupJoin(tResult,
+                .GroupJoin(
+                    tResult,
                     res => res.Account.Id,
                     t => t.Id,
                     (res, t) => new { Res = res, TObjs = t })
@@ -173,15 +181,18 @@
 
 
             var tBySubtitution = dbContext.Account
-                .Join(dbContext.UserAccountFilter,
+                .Join(
+                    dbContext.UserAccountFilter,
                     acc => acc.ControllerId,
                     f => f.FilterValue,
                     (acc, f) => new { Account = acc, Filter = f })
-                .Join(dbContext.User,
+                .Join(
+                    dbContext.User,
                     res => res.Filter.UserId,
                     u => u.Id,
                     (res, u) => new { Account = res.Account, Filter = res.Filter, User = u })
-                .Join(dbContext.UserSubstitution,
+                .Join(
+                    dbContext.UserSubstitution,
                     res => res.User.Id,
                     us => us.TargetId,
                     (res, us) => new { Account = res.Account, Filter = res.Filter, Substitution = us })
@@ -195,26 +206,31 @@
 
 
             tResult = dbContext.Account
-                .Join(tResult,
+                .Join(
+                    tResult,
                     acc => acc.Id,
                     t => t.Id,
                     (acc, t) => new { Account = acc, T = t })
-                .Join(dbContext.AccountStatusType,
+                .Join(
+                    dbContext.AccountStatusType,
                     res => res.Account.StatusCode,
                     ast => ast.Id,
                     (res, ast) => res)
-                .Join(dbContext.AccountRegionType,
+                .Join(
+                    dbContext.AccountRegionType,
                     res => res.Account.RegionId,
                     art => art.Id,
                     (res, art) => res)
-                .GroupJoin(dbContext.Account,
+                .GroupJoin(
+                    dbContext.Account,
                     res => res.Account.ParentId,
                     a2 => a2.Id,
                     (res, a2s) => new { Account = res.Account, A2s = a2s })
                 .SelectMany(
                     res => res.A2s.DefaultIfEmpty(),
                     (res, a2) => new { Account = res.Account, A2 = a2 })
-                .GroupJoin(dbContext.Account,
+                .GroupJoin(
+                    dbContext.Account,
                     res => res.A2.ParentId,
                     a1 => a1.Id,
                     (res, a1s) => new { Account = res.Account, A1s = a1s, A2 = res.A2 })
@@ -255,7 +271,8 @@
                 .ToListAsync();
 
             final
-                .Join(vhView,
+                .Join(
+                    vhView,
                     res => res.Id,
                     h => h.Id,
                     (res, h) => new LinqAccountFilterModel { Id = res.Id, VoidL1 = h.VoidL1, VoidL2 = h.VoidL2 })

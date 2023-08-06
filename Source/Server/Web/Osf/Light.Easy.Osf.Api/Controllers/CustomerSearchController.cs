@@ -22,7 +22,8 @@
         private readonly ICustomerSearchService service;
         private readonly IOsfCustomerService osfCustomerService;
 
-        public CustomerSearchController(ICustomerSearchService service,
+        public CustomerSearchController(
+            ICustomerSearchService service,
             IOsfCustomerService osfCustomerService)
         {
             this.service = service;

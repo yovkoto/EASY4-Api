@@ -67,7 +67,8 @@
                 sessionHeaders = this.settings.Session.Headers;
             }
 
-            var res = await NetHelper.RunClientAsync(new NetRequest
+            var res = await NetHelper.RunClientAsync(
+                new NetRequest
             {
                 Method = HttpMethod.Post,
                 Url = sessionUrl,

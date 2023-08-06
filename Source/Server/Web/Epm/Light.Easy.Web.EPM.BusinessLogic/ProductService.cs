@@ -23,7 +23,8 @@
         private readonly IConfiguration configuration;
         private readonly EpmDbContext dbContext;
 
-        public ProductService(EpmDbContext dbContext,
+        public ProductService(
+            EpmDbContext dbContext,
             IProductRepository mainRepository,
             IConfiguration configuration)
         {

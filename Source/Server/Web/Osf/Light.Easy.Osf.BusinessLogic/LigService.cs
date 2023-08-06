@@ -92,7 +92,8 @@
             return res.customerReactionStatusResponse.requestId;
         }
 
-        public async Task<LigDataModel> SendDocumentMobile(cs cs,
+        public async Task<LigDataModel> SendDocumentMobile(
+            cs cs,
             OperationContextTyped<CsProcess> context)
         {
             CsProcess process = context.model as CsProcess;
@@ -328,7 +329,8 @@
                 throw new EasyException(ErrorCodes.Container.Osf.OsfUnsupportedDocument);
             }
 
-            return await this.SendRequestToLig(data.communicationConfiguration,
+            return await this.SendRequestToLig(
+                data.communicationConfiguration,
                 data.communicationOrder,
                 data.cs,
                 null);
@@ -651,7 +653,8 @@
             return result;
         }
 
-        public async Task<LigDataModel> SendRequestToLig(KommunikationsKonfiguration kommunikationsKonfiguration,
+        public async Task<LigDataModel> SendRequestToLig(
+            KommunikationsKonfiguration kommunikationsKonfiguration,
             KommunikationsAuftrag kommunikationsAuftrag,
             cs cs,
             OperationContextTyped<CsProcess> context,
@@ -847,7 +850,8 @@
     {
         bool inConfirmation;
 
-        public void Apply(KommunikationsAuftrag ka,
+        public void Apply(
+            KommunikationsAuftrag ka,
             cs cs,
             CsProcess process,
             ConfirmSummaryRequestModel confirm = null)
@@ -860,7 +864,8 @@
                 this.ApplyOrderNumber(cs, process, confirm);
         }
 
-        void ApplyCustomerNumber(KommunikationsAuftrag kommunikationsAuftrag,
+        void ApplyCustomerNumber(
+            KommunikationsAuftrag kommunikationsAuftrag,
             CsProcess process,
             ConfirmSummaryRequestModel confirm = null)
         {
@@ -923,7 +928,8 @@
             return type.ToString();
         }
 
-        void ApplyOrderNumber(cs cs,
+        void ApplyOrderNumber(
+            cs cs,
             CsProcess process = null,
             ConfirmSummaryRequestModel confirm = null)
         {

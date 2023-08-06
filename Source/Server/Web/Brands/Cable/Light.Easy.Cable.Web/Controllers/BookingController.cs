@@ -29,7 +29,8 @@
         private readonly ILogger logger;
         private readonly IBus bus;
 
-        public BookingController(IBrandContainerService brandService,
+        public BookingController(
+            IBrandContainerService brandService,
             ILogger<BookingController> logger, IBus bus)
         {
             this.brandService = brandService;
@@ -40,7 +41,8 @@
         [HttpPost("[action]")]
         public async Task<IActionResult> Initiate([FromBody] OperationContextTyped<OrderInitiateDTO> context)
         {
-            return await EasyWrapper<OrderDTO>.RunAutoAsync<OrderDTO, OperationContextTyped<OrderInitiateDTO>>(async () =>
+            return await EasyWrapper<OrderDTO>.RunAutoAsync<OrderDTO, OperationContextTyped<OrderInitiateDTO>>(
+                async () =>
             {
                 context.Principal = EasyPrincipal.FromContext(this.HttpContext);
 
@@ -55,7 +57,8 @@
         [HttpPost("[action]")]
         public async Task<IActionResult> Confirm(OperationContextTyped<OrderConfirmDTO> context)
         {
-            return await EasyWrapper<ContractDTO>.RunAutoAsync<ContractDTO, OperationContextTyped<OrderConfirmDTO>>(async () =>
+            return await EasyWrapper<ContractDTO>.RunAutoAsync<ContractDTO, OperationContextTyped<OrderConfirmDTO>>(
+                async () =>
             {
                 context.Principal = EasyPrincipal.FromContext(this.HttpContext);
 
@@ -70,7 +73,8 @@
         [HttpPost("[action]")]
         public async Task<IActionResult> Request(OperationContextTyped<OrderInitiateDTO> context)
         {
-            return await EasyWrapper<ContainsErrorResponse>.RunAutoAsync<ContainsErrorResponse, OperationContextTyped<OrderInitiateDTO>>(async () =>
+            return await EasyWrapper<ContainsErrorResponse>.RunAutoAsync<ContainsErrorResponse, OperationContextTyped<OrderInitiateDTO>>(
+                async () =>
             {
                 context.Principal = EasyPrincipal.FromContext(this.HttpContext);
 

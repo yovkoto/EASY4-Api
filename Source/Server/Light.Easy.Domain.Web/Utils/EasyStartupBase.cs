@@ -72,7 +72,8 @@
         protected IConfiguration configuration;
         private readonly IWebHostEnvironment env;
 
-        public EasyStartupBase(IConfiguration configuration,
+        public EasyStartupBase(
+            IConfiguration configuration,
             IWebHostEnvironment env)
         {
             this.configuration = configuration;
@@ -211,7 +212,8 @@
             // services.AddAuthorization(options => options.AddPolicy("AllowedIpsPolicy", policy => policy.Requirements.Add(new ClientIpRequirement()))); // TODO IP AUTH
             var globalControllers = Assembly.GetAssembly(typeof(ContainerController));
             services
-            .AddCors(options => options.AddPolicy(name: this.MyAllowSpecificOrigins,
+            .AddCors(options => options.AddPolicy(
+                name: this.MyAllowSpecificOrigins,
                               builder =>
                               {
                                   builder.AllowAnyMethod()

@@ -20,7 +20,8 @@
         private readonly IUserService userService;
         private readonly IApplicationTypeRepository typeRepository;
 
-        public AccessService(IAccessTokenService tokenService,
+        public AccessService(
+            IAccessTokenService tokenService,
             IAccessIpService ipService,
             IAccountService accountService,
             IUserService userService,

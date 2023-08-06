@@ -19,7 +19,8 @@
         // private readonly AppConfig config;
         private readonly ILogger logger;
 
-        public ExceptionMiddleware(RequestDelegate next,
+        public ExceptionMiddleware(
+            RequestDelegate next,
             ILogger<ExceptionMiddleware> logger)
         {
             this.logger = logger;
@@ -42,7 +43,8 @@
             }
         }
 
-        private async Task HandleExceptionAsync(HttpContext context,
+        private async Task HandleExceptionAsync(
+            HttpContext context,
             Exception exception)
         {
             // this.logger.LogError(exception, "middleware"); // not needed additonal error message logging withouth any information?

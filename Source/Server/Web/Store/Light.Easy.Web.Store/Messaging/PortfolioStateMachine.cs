@@ -59,7 +59,8 @@
                         x.Instance.CorrelationId = x.Data.ListenerId;
                         x.Instance.ExpirationTokenId = x.Data.ListenerId;
                     })
-                    .Schedule(this.ProcessExpired,
+                    .Schedule(
+                        this.ProcessExpired,
                         context => context.Init<IPortfolioRequestExpired>(new
                         {
                             ListenerId = context.Instance.CorrelationId,
@@ -67,14 +68,16 @@
                         }))
                     .TransitionTo(this.Idle));
 
-            this.During(this.Idle,
+            this.During(
+                this.Idle,
                 this.When(this.RequestSended)
                 .Then(x =>
                 {
                 })
                 .TransitionTo(this.Listening));
 
-            this.During(this.Listening,
+            this.During(
+                this.Listening,
                 this.When(this.RequestAccepted)
                     .Then(x =>
                     {

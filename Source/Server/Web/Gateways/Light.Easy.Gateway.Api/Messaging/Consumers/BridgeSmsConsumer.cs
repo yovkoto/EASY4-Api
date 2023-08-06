@@ -17,7 +17,8 @@
         private readonly ILogger<BridgeSmsConsumer> logger;
         private readonly IBridgeService bridgeService;
         private readonly IBus bus;
-        public BridgeSmsConsumer(ILogger<BridgeSmsConsumer> logger,
+        public BridgeSmsConsumer(
+            ILogger<BridgeSmsConsumer> logger,
             IBridgeService bridgeService,
             IBus bus)
         {

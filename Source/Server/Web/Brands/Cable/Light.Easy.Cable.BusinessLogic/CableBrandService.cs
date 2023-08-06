@@ -39,7 +39,8 @@
         private readonly JournalBusService journalService;
         private readonly CableCache brandCache;
 
-        public CableBrandService(IBrandApiService brandApiService,
+        public CableBrandService(
+            IBrandApiService brandApiService,
             IStoreWebService storeWebService,
             IBus bus,
             IBookingService bookingService,
@@ -134,7 +135,8 @@
 
         public Task<ProcessDTO> GetCustomerAsync(OperationContext context) => throw new NotSupportedException(); // We dont have get customer for cable
 
-        public Task PublishJournalAsync(Guid contextId,
+        public Task PublishJournalAsync(
+            Guid contextId,
           EasyPrincipal principal,
           ERequestState status,
           EJournalType type,
@@ -146,7 +148,8 @@
             });
         }
 
-        private void PublishJournal(Guid contextId,
+        private void PublishJournal(
+            Guid contextId,
             EasyPrincipal principal,
             ERequestState status,
             EJournalType type,
@@ -209,7 +212,8 @@
             {
                 this.logger.LogError($"Problem with init Order:{context.Id}{ex.Message}/{ex}");
 
-                await this.PublishJournalAsync(context.Id,
+                await this.PublishJournalAsync(
+                    context.Id,
                     context.Principal,
                     ERequestState.failed,
                     EJournalType.exception,
@@ -278,7 +282,8 @@
             {
                 this.logger.LogError($"Problem with init Order:{context.Id}{ex.Message}/{ex}");
 
-                await this.PublishJournalAsync(context.Id,
+                await this.PublishJournalAsync(
+                    context.Id,
                     context.Principal,
                     ERequestState.failed,
                     EJournalType.exception,
@@ -332,7 +337,8 @@
             }
         }
 
-        async Task SaveDocuments(OrderDTO target,
+        async Task SaveDocuments(
+            OrderDTO target,
             EasyPrincipal principal,
             OrderDocuments documents)
         {
@@ -372,7 +378,8 @@
             }
         }
 
-        private void ValidateProcess(ProcessDTO process,
+        private void ValidateProcess(
+            ProcessDTO process,
             EasyPrincipal user)
         {
             process.Created = DateTime.Now;

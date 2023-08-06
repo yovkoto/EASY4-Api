@@ -17,7 +17,8 @@
         private readonly IBookingService bookingService;
         private readonly ILogger logger;
         private readonly ICmSupportCache cmSupportCache;
-        public BookingController(IBookingService bookingService,
+        public BookingController(
+            IBookingService bookingService,
             ILogger<BookingController> logger,
             ICmSupportCache cmSupportCache)
         {

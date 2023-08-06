@@ -29,7 +29,8 @@
         private readonly IUserService userService;
         private readonly IUserTanService userTanService;
 
-        public ProfileController(ILogger<UserController> logger,
+        public ProfileController(
+            ILogger<UserController> logger,
             IUserService userService,
             IUserTanService userTanService) : base()
         {
@@ -42,7 +43,8 @@
         [Route("~/[controller]/{username}/[action]")]
         public async Task<IActionResult> ChangePassword(string username, [FromBody] UserChangePasswordRequest model)
         {
-            return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
+            return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(
+                async () =>
             {
                 this.CheckAuth(username);
 
@@ -61,7 +63,8 @@
         [Route("~/[controller]/{username}")]
         public async Task<IActionResult> Get(string username)
         {
-            return await EasyWrapper<UserRequestResponse>.RunAutoAsync<UserRequestResponse, object>(async () =>
+            return await EasyWrapper<UserRequestResponse>.RunAutoAsync<UserRequestResponse, object>(
+                async () =>
             {
                 this.logger.LogInformation($"Getting information for user with id: {username}");
 
@@ -84,7 +87,8 @@
         [Route("~/[controller]/{username}/[action]")]
         public async Task<IActionResult> Update(string username, [FromBody] ProfilePatchDTO model)
         {
-            return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
+            return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(
+                async () =>
             {
                 var b = await this.GetBodyAsync();
 

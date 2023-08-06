@@ -58,7 +58,8 @@
             if (res == null)
             {
                 // throw different error 404 makes no sense
-                throw new EasyException(System.Net.HttpStatusCode.NotFound,
+                throw new EasyException(
+                    System.Net.HttpStatusCode.NotFound,
                                        Constants.ErrorCodes.Database.NotFound,
                                        "No export brands json in redis");
             }

@@ -35,7 +35,8 @@
         private readonly IUserService userService;
         private readonly IUserTanService userTanService;
 
-        public UserController(ILogger<UserController> logger,
+        public UserController(
+            ILogger<UserController> logger,
             IUserService userService,
             IUserTanService userTanService) : base()
         {
@@ -157,7 +158,8 @@
         [AuthorizeRoles(Roles.PortalAdministrator, Roles.Positions.Vb, Roles.Positions.Vl, Roles.Positions.Hl, Roles.Positions.Bo)]
         public async Task<IActionResult> Am(string id)
         {
-            return await EasyWrapper<UserLoginDTO>.RunAutoAsync<UserLoginDTO, object>(async () =>
+            return await EasyWrapper<UserLoginDTO>.RunAutoAsync<UserLoginDTO, object>(
+                async () =>
             {
                 this.logger.LogInformation($"Getting information for user with id: {id}");
                 Guid userId = Guid.Empty;
@@ -184,7 +186,8 @@
         [Route("~/[controller]/{username}/apply")]
         public async Task<IActionResult> Apply(string username, [FromBody] PropertyMapperModel model)
         {
-            return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
+            return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(
+                async () =>
             {
                 model.Id = username;
                 return await this.userService.ApplyProperties(model);
@@ -196,7 +199,8 @@
         [HttpPost]
         public async Task<IActionResult> ChangeStatus([FromBody] UserChangeStatusRequest model)
         {
-            return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
+            return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(
+                async () =>
             {
                 var userDto = await this.userService.ChangeStatus(model);
                 this.logger.LogInformation($"User: {model.Username} successfully changed their status to a new one with id: {model.StatusId}");
@@ -210,7 +214,8 @@
         [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
         public async Task<IActionResult> CreateTan([FromBody] TanDTO model)
         {
-            return await EasyWrapper<TanDTO>.RunAutoAsync<TanDTO, object>(async () =>
+            return await EasyWrapper<TanDTO>.RunAutoAsync<TanDTO, object>(
+                async () =>
             {
                 var tanDto = await this.userTanService.CreateTan(model);
 
@@ -232,7 +237,8 @@
                 _void = currentUser.VoId;
             }
 
-            return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(async () =>
+            return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(
+                async () =>
             {
                 this.logger.LogInformation($"Attempting to deactivate user: {model.Username}");
                 await this.userService.DeactivateUser(model, _void);
@@ -255,7 +261,8 @@
         [AuthorizeRoles(Roles.PortalAdministrator, Roles.ShopManager, Roles.UserManager)]
         public async Task<IActionResult> Delete(string username)
         {
-            return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(async () =>
+            return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(
+                async () =>
             {
                 if (Guid.TryParse(username, out Guid userId))
                 {
@@ -280,7 +287,8 @@
         [AuthorizeRoles(Roles.PortalAdministrator, Roles.Positions.Vb, Roles.Positions.Vl, Roles.Positions.Bo, Roles.Positions.Hl)]
         public async Task<IActionResult> Filter(UserFilterCriteria model)
         {
-            return await EasyWrapper<object>.RunAutoAsync<object, object>(async () =>
+            return await EasyWrapper<object>.RunAutoAsync<object, object>(
+                async () =>
             {
                 return await this.userService.Filter(this.User, model);
             },
@@ -291,7 +299,8 @@
         [AuthorizeRoles(Roles.E3User, Roles.PortalAdministrator, Roles.Positions.Vb, Roles.Positions.Vl, Roles.Positions.Bo, Roles.Positions.Hl)]
         public async Task<IActionResult> FilterV2(UserFilterCriteria model)
         {
-            return await EasyWrapper<LinqFilterResponse>.RunAutoAsync<LinqFilterResponse, object>(async () =>
+            return await EasyWrapper<LinqFilterResponse>.RunAutoAsync<LinqFilterResponse, object>(
+                async () =>
             {
                 return await this.userService.LinqFilter(this.User, model);
             },
@@ -302,7 +311,8 @@
         [AuthorizeRoles(Roles.PortalAdministrator, Roles.UserManager, Roles.ShopManager)]
         public async Task<IActionResult> Get(string id)
         {
-            return await EasyWrapper<UserRequestResponse>.RunAutoAsync<UserRequestResponse, object>(async () =>
+            return await EasyWrapper<UserRequestResponse>.RunAutoAsync<UserRequestResponse, object>(
+                async () =>
             {
                 this.logger.LogInformation($"Getting information for user with id: {id}");
                 Guid userId = Guid.Empty;
@@ -327,7 +337,8 @@
         [HttpGet("{type}")]
         public async Task<IActionResult> GetByType(int type)
         {
-            return await EasyWrapper<object>.RunAutoAsync<object, object>(async () =>
+            return await EasyWrapper<object>.RunAutoAsync<object, object>(
+                async () =>
             {
                 return await this.userService.GetByType(type);
             },
@@ -340,7 +351,8 @@
         [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
         public async Task<IActionResult> GetTargets(Guid sessionId, string needle)
         {
-            return await EasyWrapper<EasyList<UserDTO>>.RunAutoAsync<EasyList<UserDTO>, object>(async () =>
+            return await EasyWrapper<EasyList<UserDTO>>.RunAutoAsync<EasyList<UserDTO>, object>(
+                async () =>
             {
                 var users = await this.userService.GetTargets(sessionId, needle);
                 return new EasyList<UserDTO>(users);
@@ -353,7 +365,8 @@
         [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
         public async Task<IActionResult> Login([FromBody] UserLoginRequest model)
         {
-            return await EasyWrapper<UserLoginDTO>.RunAutoAsync<UserLoginDTO, object>(async () =>
+            return await EasyWrapper<UserLoginDTO>.RunAutoAsync<UserLoginDTO, object>(
+                async () =>
             {
                 var loginDto = await this.userService.Login(model);
                 this.logger.LogInformation($"User: {model.Username} logged in successfully");
@@ -383,7 +396,8 @@
         [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
         public async Task<IActionResult> LoginAs(string voidx, [FromBody] SuperUserLoginRequest model)
         {
-            return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
+            return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(
+                async () =>
             {
                 var userDto = await this.userService.LoginAs(model.SessionId, voidx, model.Void);
                 return userDto;
@@ -396,7 +410,8 @@
         [Route("~/[controller]/{username}/[action]")]
         public async Task<IActionResult> Password(string username, [FromBody] UserPatchDTO model)
         {
-            return await EasyWrapper<UserLoginDTO>.RunAutoAsync<UserLoginDTO, object>(async () =>
+            return await EasyWrapper<UserLoginDTO>.RunAutoAsync<UserLoginDTO, object>(
+                async () =>
             {
                 model.Username = username;
                 this.logger.LogInformation($"Attempting to update password for user: {model.Username}");
@@ -421,7 +436,8 @@
                 ? this.userService.ChangePassword(model)
                 : this.userService.ChangeOwnPassword(model);
 
-            return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
+            return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(
+                async () =>
             {
                 var userDto = await task;
 
@@ -443,7 +459,8 @@
         [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
         public async Task<IActionResult> PatchPassword([FromBody] UserChangePasswordRequest model)
         {
-            return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
+            return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(
+                async () =>
             {
                 this.logger.LogInformation($"Try patch password for: {model.Username}");
 
@@ -461,7 +478,8 @@
         [AuthorizeRoles(Roles.PortalAdministrator, Roles.Positions.Vb, Roles.Positions.Hl, Roles.Positions.Bo)]
         public async Task<IActionResult> Reset(string username, [FromBody] UserResetDTO model)
         {
-            return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
+            return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(
+                async () =>
             {
                 if (model == null)
                     model = new UserResetDTO();
@@ -520,7 +538,8 @@
         [Route("~/[controller]/{username}/[action]")]
         public async Task<IActionResult> Update([FromBody] UserPatchDTO model)
         {
-            return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
+            return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(
+                async () =>
             {
                 this.logger.LogInformation($"Attempting to update user: {model.Username}");
                 var u = await this.userService.Patch(model);
@@ -545,7 +564,8 @@
         [Route("~/[controller]/{username}/roles")]
         public async Task<IActionResult> PatchRoles(string username, [FromBody] IEnumerable<string> roles)
         {
-            return await EasyWrapper<UserLoginDTO>.RunAutoAsync<UserLoginDTO, object>(async () =>
+            return await EasyWrapper<UserLoginDTO>.RunAutoAsync<UserLoginDTO, object>(
+                async () =>
             {
                 this.logger.LogInformation($"Attempting to patch roles: {username} = {string.Join(Defaults.DefaultListSeparator, roles)}");
 
@@ -570,7 +590,8 @@
         [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
         public async Task<IActionResult> ValidateTan([FromBody] TanDTO model)
         {
-            return await EasyWrapper<TanDTO>.RunAutoAsync<TanDTO, object>(async () =>
+            return await EasyWrapper<TanDTO>.RunAutoAsync<TanDTO, object>(
+                async () =>
             {
                 this.logger.LogInformation($"Validating tan for user: {model.Username}");
 

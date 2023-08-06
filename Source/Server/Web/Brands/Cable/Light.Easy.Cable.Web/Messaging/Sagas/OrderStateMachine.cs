@@ -122,7 +122,8 @@
                .TransitionTo(this.SendOrderDocuments.Pending));
 
 
-            this.During(this.SendOrderDocuments.Pending,
+            this.During(
+                this.SendOrderDocuments.Pending,
                 this.When(this.SendOrderDocuments.Completed)
                 .ThenAsync(async context =>
                 {
@@ -135,7 +136,8 @@
                         orm.FileName = context.Data.Items[i].FileName;
                         respList.Add(orm);
                     }
-                    await endpoint.Send<IOrderStartResponseMessage>(new
+                    await endpoint.Send<IOrderStartResponseMessage>(
+                        new
                     {
                         Items = respList.ToArray()
                     }, r => r.RequestId = context.Instance.RequestId);
@@ -146,7 +148,8 @@
                 .ThenAsync(async context =>
                 {
                     var endpoint = await context.GetSendEndpoint(context.Instance.ResponseAddress);
-                    await endpoint.Send<IOrderStartResponseMessage>(new
+                    await endpoint.Send<IOrderStartResponseMessage>(
+                        new
                     {
                         Error = context.Data.Exceptions.FirstOrDefault()?.Message
                     }, r => r.RequestId = context.Instance.RequestId);
@@ -185,12 +188,14 @@
                 }))
                 .TransitionTo(this.SendOrders.Pending));
 
-            this.During(this.SendOrders.Pending,
+            this.During(
+                this.SendOrders.Pending,
                 this.When(this.SendOrders.Completed)
                 .ThenAsync(async context =>
                 {
                     var endpoint = await context.GetSendEndpoint(context.Instance.ResponseAddress);
-                    await endpoint.Send<IOrdersResponseMessage>(new
+                    await endpoint.Send<IOrdersResponseMessage>(
+                        new
                     {
                         OrdersIds = context.Data.OrdersIds
                     }, r => r.RequestId = context.Instance.RequestId);
@@ -199,7 +204,8 @@
                 .ThenAsync(async context =>
                 {
                     var endpoint = await context.GetSendEndpoint(context.Instance.ResponseAddress);
-                    await endpoint.Send<IOrdersResponseMessage>(new
+                    await endpoint.Send<IOrdersResponseMessage>(
+                        new
                     {
                         Error = context.Data.Exceptions.FirstOrDefault()?.Message
                     }, r => r.RequestId = context.Instance.RequestId);

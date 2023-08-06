@@ -38,7 +38,8 @@
         [Route("~/account/{id}/properties/tanauth/{value}")]
         public async Task<IActionResult> TanAuth(string id, string value)
         {
-            return await EasyWrapper<AccountPropertiesDTO>.RunAutoAsync<AccountPropertiesDTO, object>(async () =>
+            return await EasyWrapper<AccountPropertiesDTO>.RunAutoAsync<AccountPropertiesDTO, object>(
+                async () =>
             {
                 var m = new PropertyMapperModel()
                 {

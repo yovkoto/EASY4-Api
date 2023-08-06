@@ -16,7 +16,8 @@
 
         public EpmCacheDTO Data { get; private set; }
 
-        public ContainerCache(IBrandService brandService,
+        public ContainerCache(
+            IBrandService brandService,
             ICache cache)
         {
             this.brandService = brandService;

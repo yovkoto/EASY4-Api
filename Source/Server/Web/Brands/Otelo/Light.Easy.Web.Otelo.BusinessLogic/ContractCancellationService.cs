@@ -49,7 +49,8 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             return api.Data;
         }
 
-        public ContractDismissalDTO DismissContract(OperationContext operation,
+        public ContractDismissalDTO DismissContract(
+            OperationContext operation,
             AuthToken token)
         {
             var api = this.brandApiService
@@ -59,7 +60,8 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             return api.Data;
         }
 
-        public ContractTerminateDTO TerminateContract(OperationContext operation,
+        public ContractTerminateDTO TerminateContract(
+            OperationContext operation,
             AuthToken token)
         {
             var api = this.brandApiService

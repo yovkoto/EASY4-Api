@@ -93,7 +93,8 @@
             })
             .TransitionTo(this.PendingResponses));
 
-            this.During(this.PendingResponses,
+            this.During(
+                this.PendingResponses,
                 this.When(this.GetBrandsCacheResponse)
                 .Then(x =>
                 {
@@ -111,11 +112,13 @@
                         // }
                     }
                 })
-               .If(x => (
+               .If(
+                   x => (
                // place here a rule such as if all brands.filtered =true
                true), v => v.TransitionTo(this.ResponsesRecieved)));
 
-            this.During(this.ResponsesRecieved,
+            this.During(
+                this.ResponsesRecieved,
                 this.When(this.ResponsesRecieved.Enter).Then(async x =>
                 {
                     // check this endpoint carefully

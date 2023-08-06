@@ -25,7 +25,8 @@
         private readonly IBus bus;
         private readonly ILogger<BridgeController> logger;
 
-        public BridgeController(IBridgeService bridgeService,
+        public BridgeController(
+            IBridgeService bridgeService,
             IBus bus,
             ILogger<BridgeController> logger)
         {

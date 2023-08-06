@@ -37,13 +37,15 @@
         public async Task<IActionResult> GetById(int id)
         {
 
-            return await EasyWrapper<PropertyTypeDTO>.RunAutoAsync<PropertyTypeDTO, string>(async () =>
+            return await EasyWrapper<PropertyTypeDTO>.RunAutoAsync<PropertyTypeDTO, string>(
+                async () =>
             {
                 var prop = await this.propertyService.GetByKey(id);
 
                 if (prop == null)
                 {
-                    throw new EasyException(System.Net.HttpStatusCode.NotFound,
+                    throw new EasyException(
+                        System.Net.HttpStatusCode.NotFound,
                         Constants.ErrorCodes.Database.NotFound,
                         $"property {id} not found");
                 }
@@ -57,14 +59,16 @@
         [HttpPost]
         public async Task<IActionResult> CreatePropertyValueForProduct(PropertyDTO model)
         {
-            return await EasyWrapper<PropertyDTO>.RunAutoAsync<PropertyDTO, string>(async () =>
+            return await EasyWrapper<PropertyDTO>.RunAutoAsync<PropertyDTO, string>(
+                async () =>
             {
                 var newValue = MappingProfile.MapperInstance.Map<ProductProperty>(model);
                 newValue = await this.propertyService.Add(newValue);
 
                 if (model == null)
                 {
-                    throw new EasyException(System.Net.HttpStatusCode.NotFound,
+                    throw new EasyException(
+                        System.Net.HttpStatusCode.NotFound,
                         Constants.ErrorCodes.Database.NotFound,
                         $"value {model.Id} not found");
                 }
@@ -77,13 +81,15 @@
         [HttpGet("{productId}/{propertyId}")]
         public async Task<IActionResult> GetProductValue(int productId, int propertyId)
         {
-            return await EasyWrapper<PropertyDTO>.RunAutoAsync<PropertyDTO, string>(async () =>
+            return await EasyWrapper<PropertyDTO>.RunAutoAsync<PropertyDTO, string>(
+                async () =>
             {
                 var prop = await this.propertyService.GetProductPropertyValue(productId, propertyId);
 
                 if (prop == null)
                 {
-                    throw new EasyException(System.Net.HttpStatusCode.NotFound,
+                    throw new EasyException(
+                        System.Net.HttpStatusCode.NotFound,
                         Constants.ErrorCodes.Database.NotFound,
                         $"value {productId}, {propertyId} not found");
                 }
@@ -97,7 +103,8 @@
         [HttpPut]
         public async Task<IActionResult> Update(PropertyDTO dto)
         {
-            return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(async () =>
+            return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(
+                async () =>
             {
                 await this.propertyService.UpdatePropertyValue(dto);
                 return new VoidResponseDTO();

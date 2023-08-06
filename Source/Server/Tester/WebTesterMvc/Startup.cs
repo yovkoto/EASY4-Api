@@ -24,7 +24,8 @@ namespace WebTesterMvc
 
             services.AddSignalR();
 
-            services.AddCors(options => options.AddPolicy("CorsPolicy",
+            services.AddCors(options => options.AddPolicy(
+                "CorsPolicy",
                 builder =>
                 {
                     builder.AllowAnyHeader()

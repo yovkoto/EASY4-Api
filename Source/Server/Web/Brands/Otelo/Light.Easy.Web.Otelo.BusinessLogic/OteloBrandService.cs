@@ -43,7 +43,8 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
         private readonly ILogger<OteloBrandService> logger;
 
-        public OteloBrandService(IBrandApiService brandApiService,
+        public OteloBrandService(
+            IBrandApiService brandApiService,
             IStoreWebService storeWebService,
             ICache cache,
             IBookingService bookingService,
@@ -67,61 +68,71 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
         public async Task<Easy.Domain.Data.DTO.PaymentDTO> UpdatePayment(OperationContext context)
         {
-            return await this.customerService.RunWithAuthLocal<Easy.Domain.Data.DTO.PaymentDTO>(context,
+            return await this.customerService.RunWithAuthLocal<Easy.Domain.Data.DTO.PaymentDTO>(
+                context,
                 this.customerService.UpdatePayment);
         }
 
         public async Task<PhoneDTO> UpdatePhone(OperationContext context)
         {
-            return await this.customerService.RunWithAuthLocal<PhoneDTO>(context,
+            return await this.customerService.RunWithAuthLocal<PhoneDTO>(
+                context,
                 this.customerService.UpdatePhone);
         }
 
         public async Task<PhoneDTO> ChangeOptions(OperationContext context)
         {
-            return await this.customerService.RunWithAuthLocal<PhoneDTO>(context,
+            return await this.customerService.RunWithAuthLocal<PhoneDTO>(
+                context,
                 this.customerService.UpdatePhone);
         }
 
         public async Task<ContractDismissalDTO> CancellationBnt(OperationContext context)
         {
-            return await this.customerService.RunWithAuthLocal<ContractDismissalDTO>(context,
+            return await this.customerService.RunWithAuthLocal<ContractDismissalDTO>(
+                context,
                 this.customerService.ContractDismiss);
         }
 
         public async Task<ContractTerminateDTO> CancellationVvlTw(OperationContext context)
         {
-            return await this.customerService.RunWithAuthLocal<ContractTerminateDTO>(context,
+            return await this.customerService.RunWithAuthLocal<ContractTerminateDTO>(
+                context,
                 this.customerService.ContractTerminate);
         }
 
         public async Task<EmailConfirmation> EmailValidation(OperationContext context)
         {
-            return await this.customerService.RunWithAuthDirect<EmailConfirmation>(context,
+            return await this.customerService.RunWithAuthDirect<EmailConfirmation>(
+                context,
                 this.customerService.EmailValidation);
         }
 
         public async Task<EmptyDTO> UpdateConsents(OperationContext context)
         {
-            return await this.customerService.RunWithAuthDirect<EmptyDTO>(context,
+            return await this.customerService.RunWithAuthDirect<EmptyDTO>(
+                context,
                 this.customerService.UpdateConsents);
         }
 
         public async Task<EmptyDTO> CreateTopupSingle(OperationContext context)
         {
-            return await this.customerService.RunWithAuthDirect<EmptyDTO>(context,
+            return await this.customerService.RunWithAuthDirect<EmptyDTO>(
+                context,
                 this.customerService.CreateTopupSingle);
         }
 
         public async Task<EmptyDTO> UpdateTopupAuto(OperationContext context)
         {
-            return await this.customerService.RunWithAuthDirect<EmptyDTO>(context,
+            return await this.customerService.RunWithAuthDirect<EmptyDTO>(
+                context,
                 this.customerService.UpdateTopupAuto);
         }
 
         public async Task<EmptyDTO> DeleteTopupAuto(OperationContext context)
         {
-            return await this.customerService.RunWithAuthDirect<EmptyDTO>(context,
+            return await this.customerService.RunWithAuthDirect<EmptyDTO>(
+                context,
                 this.customerService.DeleteTopupAuto);
         }
 
@@ -139,19 +150,22 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
         public async Task<TerminateContractGet> TerminateContractGet(OperationContext context)
         {
-            return await this.legacyService.RunWithAuthDirect<TerminateContractGet>(context,
+            return await this.legacyService.RunWithAuthDirect<TerminateContractGet>(
+                context,
                this.legacyService.TerminateContractGet);
         }
 
         public async Task<RevokeRenewContract> RevokeRenewContract(OperationContext context)
         {
-            return await this.legacyService.RunWithAuthDirect<RevokeRenewContract>(context,
+            return await this.legacyService.RunWithAuthDirect<RevokeRenewContract>(
+                context,
                this.legacyService.RevokeRenewContract);
         }
 
         public async Task<CancelChangeTariff> CancelChangeTariff(OperationContext context)
         {
-            return await this.legacyService.RunWithAuthDirect<CancelChangeTariff>(context,
+            return await this.legacyService.RunWithAuthDirect<CancelChangeTariff>(
+                context,
                 this.legacyService.CancelChangeTariff);
         }
 
@@ -212,7 +226,8 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
         public async Task<BrandDTO> GetPortfolioAsync(OperationContext context)
         {
-            DealerCache pc = new DealerCache(this.brandApiService,
+            DealerCache pc = new DealerCache(
+                this.brandApiService,
                 this.storeWebService,
                 this.cache);
 
@@ -405,7 +420,8 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             return currentOrder;
         }
 
-        private void ValidateProcess(ProcessDTO process,
+        private void ValidateProcess(
+            ProcessDTO process,
             EasyPrincipal user)
         {
             process.Created = DateTime.Now;

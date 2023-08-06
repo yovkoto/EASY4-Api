@@ -56,7 +56,8 @@
 
             if (props == null)
             {
-                throw new EasyException(System.Net.HttpStatusCode.NotFound,
+                throw new EasyException(
+                    System.Net.HttpStatusCode.NotFound,
                         Constants.ErrorCodes.Database.NotFound,
                         "portal access rules not found");
             }
@@ -146,7 +147,8 @@
 
                 if (prop == null)
                 {
-                    throw new EasyException(System.Net.HttpStatusCode.NotFound,
+                    throw new EasyException(
+                        System.Net.HttpStatusCode.NotFound,
                         Constants.ErrorCodes.Database.NotFound,
                         $"Portal rule with {id} not found");
                 }

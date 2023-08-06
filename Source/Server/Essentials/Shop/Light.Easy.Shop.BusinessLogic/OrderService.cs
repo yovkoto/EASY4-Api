@@ -21,7 +21,8 @@
         private readonly IOrderRepository mainRepository;
         private readonly IOrderProductRepository orderProductRepository;
         private readonly IProductService productService;
-        public OrderService(IOrderRepository mainRepository,
+        public OrderService(
+            IOrderRepository mainRepository,
             IOrderProductRepository orderProductRepository,
             IProductService productService,
             ShopDbContext dbContext)

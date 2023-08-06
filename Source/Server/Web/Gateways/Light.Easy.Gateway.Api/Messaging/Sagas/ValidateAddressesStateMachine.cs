@@ -133,7 +133,8 @@
                   }
               }).TransitionTo(this.PendingResponses));
 
-            this.During(this.PendingResponses,
+            this.During(
+                this.PendingResponses,
                 this.When(this.ValidateAddressResponse)
                 .Then(x =>
                 {
@@ -141,11 +142,13 @@
                 })
                 .If(x => x.Instance.AddressesCount == x.Instance.AddressResponses.Count, v => v.TransitionTo(this.ResponsesRecieved)));
 
-            this.During(this.ResponsesRecieved,
+            this.During(
+                this.ResponsesRecieved,
                 this.When(this.ResponsesRecieved.Enter).Then(async x =>
                 {
                     var endpoint = await x.GetSendEndpoint(x.Instance.ResponseAddress);
-                    await endpoint.Send<ValidateAddressesResponse>(new
+                    await endpoint.Send<ValidateAddressesResponse>(
+                        new
                     {
                         Addresses = x.Instance.AddressResponses.Values
                     }, r => r.RequestId = x.Instance.RequestId);

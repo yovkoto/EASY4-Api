@@ -25,7 +25,8 @@
         // in minutes
         public static readonly int TanLifetime = 15;
 
-        public UserTanService(IUserTanRepository userRepository,
+        public UserTanService(
+            IUserTanRepository userRepository,
             IUserService userService,
             IBus bus)
         {

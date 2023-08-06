@@ -11,11 +11,13 @@ namespace Light.Easy.Migrations.Booking.Migrations
             //    name: "Mnp",
             //    schema: "booking");
 
-            migrationBuilder.DropPrimaryKey(table: "OrderConfig",
+            migrationBuilder.DropPrimaryKey(
+                table: "OrderConfig",
                 name: "PK_OrderConfig",
                 schema: "booking");
 
-            migrationBuilder.DropColumn(table: "OrderConfig",
+            migrationBuilder.DropColumn(
+                table: "OrderConfig",
                 name: "Id",
                 schema: "booking");
 
@@ -44,7 +46,8 @@ namespace Light.Easy.Migrations.Booking.Migrations
                 nullable: false,
                 defaultValueSql: "newid()");
 
-            migrationBuilder.AddPrimaryKey(name: "PK_OrderConfig",
+            migrationBuilder.AddPrimaryKey(
+                name: "PK_OrderConfig",
                 schema: "booking",
                 table: "OrderConfig",
                 column: "Id");
@@ -164,11 +167,13 @@ namespace Light.Easy.Migrations.Booking.Migrations
 
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropPrimaryKey(table: "OrderConfig",
+            migrationBuilder.DropPrimaryKey(
+                table: "OrderConfig",
                 name: "PK_OrderConfig",
                 schema: "booking");
 
-            migrationBuilder.DropColumn(table: "OrderConfig",
+            migrationBuilder.DropColumn(
+                table: "OrderConfig",
                 name: "Id",
                 schema: "booking");
 
@@ -179,7 +184,8 @@ namespace Light.Easy.Migrations.Booking.Migrations
                 type: "uniqueidentifier",
                 nullable: false);
 
-            migrationBuilder.AddPrimaryKey(name: "PK_OrderConfig",
+            migrationBuilder.AddPrimaryKey(
+                name: "PK_OrderConfig",
                 schema: "booking",
                 table: "OrderConfig",
                 column: "Id");

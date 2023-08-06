@@ -16,7 +16,8 @@
         readonly IStoreWebService storeWebService;
         readonly IBrandApiService brandApiService;
 
-        public PortfolioService(IStoreWebService storeWebService,
+        public PortfolioService(
+            IStoreWebService storeWebService,
             IBrandApiService brandApiService)
         {
             this.storeWebService = storeWebService;

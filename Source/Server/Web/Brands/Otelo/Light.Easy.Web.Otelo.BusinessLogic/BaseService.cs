@@ -75,7 +75,8 @@
         /// <param name="context"></param>
         /// <param name="runnable"></param>
         /// <returns></returns>
-        public async Task<T> RunWithAuthLocal<T>(OperationContext context,
+        public async Task<T> RunWithAuthLocal<T>(
+            OperationContext context,
             Func<OperationContext, AuthToken, T> runnable)
         {
             // load the process for this customer
@@ -101,7 +102,8 @@
         /// <param name="context" see></param>
         /// <param name="runnable"></param>
         /// <returns></returns>
-        public async Task<T> RunWithAuthDirect<T>(OperationContext context,
+        public async Task<T> RunWithAuthDirect<T>(
+            OperationContext context,
             Func<OperationContext, AuthToken, T> runnable)
         {
             if (context.ClientContext == null)
@@ -116,7 +118,8 @@
             return runnable.Invoke(context, token);
         }
 
-        public Task PublishJournalAsync(OperationContext context,
+        public Task PublishJournalAsync(
+            OperationContext context,
             ERequestState status,
             EJournalType type,
             string text)
@@ -127,7 +130,8 @@
             });
         }
 
-        public void PublishJournal(OperationContext context,
+        public void PublishJournal(
+            OperationContext context,
             ERequestState status,
             EJournalType type,
             string text) {

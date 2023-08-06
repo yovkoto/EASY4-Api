@@ -45,7 +45,8 @@
         private readonly ICmSupportCache cmSupportCache;
         private readonly BookingDbContext bookingDbContext;
 
-        public BookingService(IBookingRepository bookingReposiotry,
+        public BookingService(
+            IBookingRepository bookingReposiotry,
             IOrderRepository orderReposiotry,
             IMapper mapper,
             IConfiguration configuration,
@@ -507,7 +508,8 @@
             return MappingProfile.MapperInstance.Map<OrderDTO>(o);
         }
 
-        public async Task<ContractDTO> AddContractToOrderAsync(OrderDTO order,
+        public async Task<ContractDTO> AddContractToOrderAsync(
+            OrderDTO order,
             Action<Contract> apply)
         {
             var o = await this.orderRepository.GetByKey(order.Id);

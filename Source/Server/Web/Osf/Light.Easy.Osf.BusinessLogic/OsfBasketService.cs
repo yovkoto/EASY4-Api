@@ -35,7 +35,8 @@ namespace Light.Easy.Osf.BusinessLogic
 
         OsfSettings settings;
 
-        public OsfBasketService(IBus bus,
+        public OsfBasketService(
+            IBus bus,
             IOsfCustomerService customerService,
             IPCatService pcatService,
             ICache cache,
@@ -420,7 +421,8 @@ namespace Light.Easy.Osf.BusinessLogic
             return false;
         }
 
-        void AppendFromInstalled(ref ProductDTO product,
+        void AppendFromInstalled(
+            ref ProductDTO product,
             CustomerResultModel crm)
         {
             var current = crm.BrandId == BrandKeys.Dsl ? crm.GetCurrentProductDSL() : crm.GetCurrentProduct();
@@ -481,7 +483,8 @@ namespace Light.Easy.Osf.BusinessLogic
             }
         }
 
-        void AppendFromEpos(ref ProductDTO product,
+        void AppendFromEpos(
+            ref ProductDTO product,
             CsProcess process)
         {
             try

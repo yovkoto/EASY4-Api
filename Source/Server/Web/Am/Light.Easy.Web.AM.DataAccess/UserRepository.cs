@@ -170,15 +170,18 @@
             if (typeId != (int)EUserType.dealer)
             {
                 sql = dbContext.User
-                    .Join(dbContext.UserStatusType,
+                    .Join(
+                        dbContext.UserStatusType,
                         user => user.StatusId,
                         status => status.Id,
                         (user, status) => new { User = user })
-                    .Join(dbContext.UserPositionType,
+                    .Join(
+                        dbContext.UserPositionType,
                         res => res.User.PositionId,
                         pos => pos.Id,
                         (res, pos) => new { User = res.User })
-                    .GroupJoin(dbContext.Account,
+                    .GroupJoin(
+                        dbContext.Account,
                         res => res.User.Void,
                         acc => acc.Id,
                         (res, accs) => new { Id = res.User.Id, Void = res.User.Void, StatusId = res.User.StatusId, TypeId = res.User.TypeId, Username = res.User.Username, accs = accs })
@@ -202,15 +205,18 @@
 
                     // vf
                     var toRemove = sql
-                        .GroupJoin(f,
+                        .GroupJoin(
+                            f,
                             res => res.Void,
                             acc => acc.Id,
                             (res, accs) => new { t = res, accs = accs })
                         .SelectMany(
                             res => res.accs.DefaultIfEmpty(),
                             (res, acc) => new { t = res.t, f = acc })
-                        .GroupJoin(dbContext.UserAccountFilter
-                            .Join(dbContext.User,
+                        .GroupJoin(
+                            dbContext.UserAccountFilter
+                            .Join(
+                                dbContext.User,
                                 accF => accF.UserId,
                                 u => u.Id,
                                 (accF, u) => new { Username = u.Username, UserId = u.Id, FilterTypeId = accF.AccountFilterTypeId })

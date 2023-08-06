@@ -14,7 +14,8 @@
         private readonly IBridgeService bridgeService;
         private readonly IBus bus;
 
-        public BridgeEmailConsumer(ILogger<BridgeEmailConsumer> logger,
+        public BridgeEmailConsumer(
+            ILogger<BridgeEmailConsumer> logger,
             IBridgeService bridgeService,
             IBus bus)
         {

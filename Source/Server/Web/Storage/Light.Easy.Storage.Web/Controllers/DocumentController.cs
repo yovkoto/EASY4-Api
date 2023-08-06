@@ -17,7 +17,8 @@
         private readonly ILogger<DocumentController> logger;
         private readonly IStorageService storageService;
 
-        public DocumentController(IDocumentRepository documentRepository,
+        public DocumentController(
+            IDocumentRepository documentRepository,
             IStorageService storageSerevice,
             ILogger<DocumentController> logger)
         {
@@ -29,7 +30,8 @@
         [HttpGet("{id}")]
         public async Task<IActionResult> Index(string id)
         {
-            return await EasyWrapper<DocumentActionResultDTO>.RunAutoAsync<DocumentActionResultDTO, OperationContext>(async () =>
+            return await EasyWrapper<DocumentActionResultDTO>.RunAutoAsync<DocumentActionResultDTO, OperationContext>(
+                async () =>
             {
                 this.logger.LogInformation($"document: {id}");
 

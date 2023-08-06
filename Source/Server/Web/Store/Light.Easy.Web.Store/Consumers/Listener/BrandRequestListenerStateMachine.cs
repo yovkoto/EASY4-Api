@@ -48,9 +48,11 @@
                     })
                     .TransitionTo(this.Listening));
 
-            this.During(this.Listening,
+            this.During(
+                this.Listening,
                 this.When(this.RequestSended)
-                    .If(c => c.Instance.CorrelationId == c.Data.BrandRequestListenerId,
+                    .If(
+                        c => c.Instance.CorrelationId == c.Data.BrandRequestListenerId,
                         c => c
                         .PublishAsync(context =>
                         {
@@ -73,7 +75,8 @@
                     }),
 
                 this.When(this.ResponseReceived)
-                    .If(c => !c.Instance.BrandResponses.Select(x => x.Id).Contains(c.Data.BrandRequestId) &&
+                    .If(
+                        c => !c.Instance.BrandResponses.Select(x => x.Id).Contains(c.Data.BrandRequestId) &&
                              c.Instance.ScheduleRequests.Select(x => x.RequestId).Contains(c.Data.BrandRequestId),
                         c => c
                         .PublishAsync(context => context.Init<IEndScheduleRequest>(new
@@ -102,7 +105,8 @@
     {
         public static EventActivityBinder<BrandRequestListener, TData> CheckForFinalize<TData>(this EventActivityBinder<BrandRequestListener, TData> binder)
             where TData : class, IBrand
-            => binder.If(condition =>
+            => binder.If(
+                condition =>
                 {
                     return condition.Instance.BrandResponses.Count == 3;
                 },

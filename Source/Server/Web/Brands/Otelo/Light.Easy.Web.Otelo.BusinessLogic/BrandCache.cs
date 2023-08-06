@@ -20,7 +20,8 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
         private readonly IBrandApiService brandApiService;
         private readonly ICache cache;
 
-        public BrandCache(IBrandApiService brandApiService,
+        public BrandCache(
+            IBrandApiService brandApiService,
             ICache cache)
         {
             this.brandApiService = brandApiService;

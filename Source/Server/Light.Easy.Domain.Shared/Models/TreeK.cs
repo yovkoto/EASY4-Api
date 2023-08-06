@@ -77,7 +77,8 @@
             }
         }
 
-        public static void GetAllPaths(List<string> paths,
+        public static void GetAllPaths(
+            List<string> paths,
             string path,
             List<Tree> current,
             int level)

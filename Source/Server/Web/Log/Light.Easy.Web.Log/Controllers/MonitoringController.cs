@@ -36,7 +36,8 @@
         [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
         public async Task<IActionResult> Log(MonitoringModel model)
         {
-            return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(async () =>
+            return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(
+                async () =>
             {
                 await this.monitoringService.Log(model);
                 await this.hubContext.Clients.All.MonitoringEntityLogged(model);
@@ -48,7 +49,8 @@
         [AuthorizeRoles(Roles.PortalAdministrator)]
         public async Task<IActionResult> Logs(MonitoringLogsFilterCriteria model)
         {
-            return await EasyWrapper<FilterResponse>.RunAutoAsync<FilterResponse, object>(async () =>
+            return await EasyWrapper<FilterResponse>.RunAutoAsync<FilterResponse, object>(
+                async () =>
             {
                 return await this.monitoringService.GetLogs(model);
             },

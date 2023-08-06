@@ -165,7 +165,8 @@
                 .Contains(x.Id))
                 .ToList();
 
-            var ligResp = await (this.ligService as LigService).SendRequestToLig(res.communicationConfiguration,
+            var ligResp = await (this.ligService as LigService).SendRequestToLig(
+                res.communicationConfiguration,
                 res.communicationOrder,
                 res.cs,
                 process,

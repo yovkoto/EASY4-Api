@@ -21,7 +21,8 @@
         private readonly ILogger<UserSubstitutionController> logger;
         private readonly IUserSubstitutionService userSubstitutionService;
 
-        public UserSubstitutionController(ILogger<UserSubstitutionController> logger,
+        public UserSubstitutionController(
+            ILogger<UserSubstitutionController> logger,
             IUserSubstitutionService userSubstitutionService) : base()
         {
             this.logger = logger;
@@ -32,7 +33,8 @@
         [AuthorizeRoles(Roles.PortalAdministrator, Roles.Positions.Vb, Roles.Positions.Vl)]
         public async Task<IActionResult> Filter(UserSubFilterCriteria model)
         {
-            return await EasyWrapper<object>.RunAutoAsync<object, object>(async () =>
+            return await EasyWrapper<object>.RunAutoAsync<object, object>(
+                async () =>
             {
                 return await this.userSubstitutionService.Filter(EasyPrincipal.FromContext(this.HttpContext), model);
             },
@@ -42,7 +44,8 @@
         [HttpPost]
         public async Task<IActionResult> Add([FromBody] UserSubstitutionDTO model)
         {
-            return await EasyWrapper<UserSubstitutionDTO>.RunAutoAsync<UserSubstitutionDTO, object>(async () =>
+            return await EasyWrapper<UserSubstitutionDTO>.RunAutoAsync<UserSubstitutionDTO, object>(
+                async () =>
             {
                 return await this.userSubstitutionService.Add(model);
             },
@@ -52,7 +55,8 @@
         [HttpPut]
         public async Task<IActionResult> Update([FromBody] UserSubstitutionDTO model)
         {
-            return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(async () =>
+            return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(
+                async () =>
             {
                 await this.userSubstitutionService.Update(model);
                 return new VoidResponseDTO();
@@ -63,7 +67,8 @@
         [HttpDelete("{id}")]
         public async Task<IActionResult> Remove(Guid id)
         {
-            return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(async () =>
+            return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(
+                async () =>
             {
                 await this.userSubstitutionService.RemoveByKey(id);
                 return new VoidResponseDTO();

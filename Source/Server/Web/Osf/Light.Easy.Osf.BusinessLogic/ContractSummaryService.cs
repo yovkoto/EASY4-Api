@@ -58,7 +58,8 @@
         private readonly IBus bus;
         private readonly IOsfBasketService basketService;
 
-        public ContractSummaryService(IPCatService pcatService,
+        public ContractSummaryService(
+            IPCatService pcatService,
             ICache cache,
             ILigService ligService,
             ILogger<ContractSummaryService> logger,
@@ -206,7 +207,8 @@
                     if (p != null && p.CategoryId == (int)EProductCategory.Tv && key.StartsWith("C"))
                     {
                         if (key.Length >= 7)
-                            o.Selection.Children[0].OsfKey = string.Format("{0}:{1}",
+                            o.Selection.Children[0].OsfKey = string.Format(
+                                "{0}:{1}",
                                 key.Substring(1, 3),
                                 key.Substring(4));
                         else
@@ -650,7 +652,8 @@
             string test = sb.ToString();
         }
 
-        async Task<IOsfHardware> TryAddHardware(int indexProduct,
+        async Task<IOsfHardware> TryAddHardware(
+            int indexProduct,
             IOsfContainer container,
             CsOrder order,
             ProductDTO product,
@@ -725,7 +728,8 @@
         /// <param name="csOrder"></param>
         /// <param name="csProduct"></param>
         /// <returns></returns>
-        async Task ApplyMaps(ProductDTO product,
+        async Task ApplyMaps(
+            ProductDTO product,
             CsOrder order,
             IOsfContainer container,
             IOsfOrder csOrder,
@@ -796,7 +800,8 @@
             return true;
         }
 
-        async Task ApplyMap(OsfPropertyMap m,
+        async Task ApplyMap(
+            OsfPropertyMap m,
             ProductDTO product,
             CsOrder order,
             IOsfContainer container,
@@ -897,7 +902,8 @@
         /// <param name="target">Temp array of maps</param>
         /// <param name="selection">OsfKeys to be checked</param>
         /// <returns></returns>
-        List<OsfPropertyMap> FilterMaps(List<OsfPropertyMap> target,
+        List<OsfPropertyMap> FilterMaps(
+            List<OsfPropertyMap> target,
             List<string> selection)
         {
             bool main = false;
@@ -1057,7 +1063,8 @@
         /// <param name="type"></param>
         /// <param name="product"></param>
         /// <param name="options"></param>
-        private void ApplySelection(EOsfContainerType type,
+        private void ApplySelection(
+            EOsfContainerType type,
             ProductDTO product,
             IEnumerable<OptionDTO> options) {
             if (type != EOsfContainerType.Cable)
@@ -1164,7 +1171,8 @@
                 this.ApplySlidingPrices(source.PriceInfo, source.Prices);
         }
 
-        private async Task AddOptionToTarget(IOsfContainer container,
+        private async Task AddOptionToTarget(
+            IOsfContainer container,
             IOsfOrder order,
             IOsfProduct product,
             OsfPropertyMap map)
@@ -1205,7 +1213,8 @@
             }
         }
 
-        private async Task AddConditionalOption(IOsfContainer container,
+        private async Task AddConditionalOption(
+            IOsfContainer container,
             IOsfOrder order,
             IOsfProduct product,
             OsfPropertyMap map)
@@ -1422,7 +1431,8 @@
             price.AddSliding(startMonth + 1, null, prev);
         }
 
-        private void ApplyShift(IOsfOrder order,
+        private void ApplyShift(
+            IOsfOrder order,
             string productKey,
             OsfPropertyMap map)
         {
@@ -1443,7 +1453,8 @@
             }
         }
 
-        private void ApplyPrice(IOsfOrder order,
+        private void ApplyPrice(
+            IOsfOrder order,
             string productKey,
             OsfPropertyMap map)
         {
@@ -1469,7 +1480,8 @@
             this.result.DebugInformation.Add($"Apply price change from {map.SourceId} to {map.TargetId} = {source.Maf}");
         }
 
-        private void ApplyBandwidth(IOsfContainer container,
+        private void ApplyBandwidth(
+            IOsfContainer container,
             IOsfOrder order,
             string productKey,
             OsfPropertyMap map)
@@ -1591,13 +1603,15 @@
             }
         }
 
-        public void AddHardwareOption(IOsfContainer container,
+        public void AddHardwareOption(
+            IOsfContainer container,
             IOsfOrder order,
             string productKey,
             OsfPropertyMap map) {
         }
 
-        private void ApplyDiscount(IOsfContainer container,
+        private void ApplyDiscount(
+            IOsfContainer container,
             IOsfOrder order,
             string productKey,
             OsfPropertyMap map,
@@ -1742,14 +1756,16 @@
         bool isPercent;
         bool isSliding;
 
-        public DiscountMapper(ContractSummaryModel model,
+        public DiscountMapper(
+            ContractSummaryModel model,
             EOsfContainerType type)
         {
             this.model = model;
             this.type = type;
         }
 
-        void Prepare(Domain.PCat.Product target,
+        void Prepare(
+            Domain.PCat.Product target,
             Domain.PCat.Product source,
             OsfPropertyMap map)
         {
@@ -1759,7 +1775,8 @@
             if (!string.IsNullOrEmpty(source.SlidingCalculator))
             {
                 if (!source.SlidingCalculator.ToString().IsNumeric())
-                    throw new EasyException(ErrorCodes.Container.Osf.OsfPcatValue,
+                    throw new EasyException(
+                        ErrorCodes.Container.Osf.OsfPcatValue,
                         string.Format("SlidingCalculator not nummeric:=>{0}", source.SlidingCalculator.ToString()));
 
                 this.period = int.Parse(source.SlidingCalculator);
@@ -1788,14 +1805,16 @@
                 this.isPercent = true;
 
                 if (!source.MafDiscountPercent.ToString().IsNumeric())
-                    throw new EasyException(ErrorCodes.Container.Osf.OsfPcatValue,
+                    throw new EasyException(
+                        ErrorCodes.Container.Osf.OsfPcatValue,
                         string.Format("MafDiscountPercent not nummeric:=>{0}", source.MafDiscountPercent.ToString()));
 
                 this.value = decimal.Parse(source.MafDiscountPercent);
             }
         }
 
-        public void Apply(OsfPropertyMap map,
+        public void Apply(
+            OsfPropertyMap map,
             IOsfOrder order,
             IOsfWithPrice receiver,
             Domain.PCat.Product target,
@@ -2228,7 +2247,8 @@
 
     public class PriceMapper
     {
-        public void Apply(Domain.PCat.Product pcat,
+        public void Apply(
+            Domain.PCat.Product pcat,
             object item)
         {
             if (item is IOsfOption)

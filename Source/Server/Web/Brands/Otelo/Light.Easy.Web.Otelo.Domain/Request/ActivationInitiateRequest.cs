@@ -9,7 +9,8 @@
 
     public class ActivationInitiateRequest : OrderRequest
     {
-        public ActivationInitiateRequest(OperationContext context,
+        public ActivationInitiateRequest(
+            OperationContext context,
             BrandDTO epmPortfolio,
             CustomerDTO customer) : base(context, epmPortfolio, customer)
         {

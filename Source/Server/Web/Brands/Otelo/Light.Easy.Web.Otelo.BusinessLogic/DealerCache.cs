@@ -119,7 +119,8 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             this.cache.SetObjectAsync(this, Easy.Domain.Common.Defaults.DefaultCacheLifetime).GetAwaiter().GetResult();
         }
 
-        void AddTariffsToBookable(EMarket market,
+        void AddTariffsToBookable(
+            EMarket market,
             List<ProductDTO> target,
             IEnumerable<BookableTariff> tariffs)
         {
@@ -155,7 +156,8 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             return brand;
         }
 
-        void PrepareNewCustomerProducts(BrandDTO brand,
+        void PrepareNewCustomerProducts(
+            BrandDTO brand,
             List<ProductDTO> tariffs)
         {
             foreach (var t in tariffs)
@@ -401,7 +403,8 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             await this.cache.GetAndRemoveObjectAsync<ContractDTO>(this.GetKeyCustomer(msisdn));
         }
 
-        public async Task<ContractDTO> GetPortfolioForCustomer(ContractDTO contract,
+        public async Task<ContractDTO> GetPortfolioForCustomer(
+            ContractDTO contract,
             List<Promotion> promotions)
         {
             ContractDTO c = await this.cache.GetObjectAsync<ContractDTO>(this.GetKeyCustomer(contract.Msisdn));

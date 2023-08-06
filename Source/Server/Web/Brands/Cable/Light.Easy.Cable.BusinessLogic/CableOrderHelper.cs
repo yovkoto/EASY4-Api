@@ -39,7 +39,8 @@
             }
         }
 
-        public static void ApplyVendor(OrderBase order,
+        public static void ApplyVendor(
+            OrderBase order,
             EasyPrincipal principal,
             bool isUnityMedia)
         {
@@ -65,7 +66,8 @@
             };
         }
 
-        public static OrderBase Prepare(ProcessDTO process,
+        public static OrderBase Prepare(
+            ProcessDTO process,
             EasyPrincipal principal)
         {
             var orderBase = new OrderBase()
@@ -172,7 +174,8 @@
             };
         }
 
-        public static void PrepareOrderSelectionPortfolio(OrderBase order,
+        public static void PrepareOrderSelectionPortfolio(
+            OrderBase order,
             ProcessDTO process,
             AvailabilityResponse availability,
             ApiPortfolio portfolio)
@@ -201,7 +204,8 @@
             ApplyElements(order, process, availability, portfolio);
         }
 
-        public static AvailabilityResponse SyncAvailability(ProcessDTO process,
+        public static AvailabilityResponse SyncAvailability(
+            ProcessDTO process,
             ICableService cableService,
             ApiPortfolio portfolio)
         {
@@ -268,7 +272,8 @@
             return answerAvailability;
         }
 
-        public static void ApplyElements(OrderBase order,
+        public static void ApplyElements(
+            OrderBase order,
             ProcessDTO process,
             AvailabilityResponse availability,
             ApiPortfolio portfolio)
@@ -343,7 +348,8 @@
             }
         }
 
-        static void ApplySelection(List<Light.Easy.Cable.Domain.Model.OrderBase.Element> target,
+        static void ApplySelection(
+            List<Light.Easy.Cable.Domain.Model.OrderBase.Element> target,
             Tree model,
             List<string> path)
         {
@@ -373,7 +379,8 @@
             }
         }
 
-        static void SelectElement(List<Light.Easy.Cable.Domain.Model.OrderBase.Portfolio> options,
+        static void SelectElement(
+            List<Light.Easy.Cable.Domain.Model.OrderBase.Portfolio> options,
             Domain.Model.Element productAvailability,
             List<string> path)
         {

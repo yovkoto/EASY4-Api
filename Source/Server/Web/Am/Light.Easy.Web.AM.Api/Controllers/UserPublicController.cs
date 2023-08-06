@@ -22,7 +22,8 @@
         private readonly IUserService userService;
         private readonly IUserTanService userTanService;
 
-        public UserPublicController(ILogger<UserController> logger,
+        public UserPublicController(
+            ILogger<UserController> logger,
             IUserService userService,
             IUserTanService userTanService) : base()
         {
@@ -43,7 +44,8 @@
         [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
         public async Task<IActionResult> Status(string username, int status)
         {
-            return await EasyWrapper<UserStatusDTO>.RunAutoAsync<UserStatusDTO, object>(async () =>
+            return await EasyWrapper<UserStatusDTO>.RunAutoAsync<UserStatusDTO, object>(
+                async () =>
             {
                 this.logger.LogInformation($"Attempting to set status: {username} = {status}");
 

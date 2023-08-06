@@ -29,7 +29,8 @@
         readonly ICache cache;
         readonly IBrandApiService brandApiService;
 
-        public AuthTokenRepository(IBrandApiService brandApiService,
+        public AuthTokenRepository(
+            IBrandApiService brandApiService,
             ICache cache)
         {
             this.brandApiService = brandApiService;

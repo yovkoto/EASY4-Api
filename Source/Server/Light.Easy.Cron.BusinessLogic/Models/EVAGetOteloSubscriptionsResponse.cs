@@ -66,7 +66,8 @@
         {
             get
             {
-                return string.Format("salutation: {0}; firstname: {1}; surname: {2}",
+                return string.Format(
+                    "salutation: {0}; firstname: {1}; surname: {2}",
                     (this.contact_salutation ?? "{null}"),
                     (this.contact_forename ?? "{null}"),
                     (this.contact_lastname ?? "{null}"));
@@ -75,7 +76,8 @@
 
         public override string ToString()
         {
-            return string.Format("void: {0}; contact: {1}; cell: {2}; mail: {3}",
+            return string.Format(
+                "void: {0}; contact: {1}; cell: {2}; mail: {3}",
                 (this.vodafoneId ?? "{null}"),
                 (this.FullName ?? "{null}"),
                 (this.cell ?? "{null}"),

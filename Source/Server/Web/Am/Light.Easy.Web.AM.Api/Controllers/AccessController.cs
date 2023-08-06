@@ -34,7 +34,8 @@
         {
             var currentUser = EasyPrincipal.FromContext(this.HttpContext);
 
-            return await EasyWrapper<EasyList<AccountFitLevel>>.RunAutoAsync<EasyList<AccountFitLevel>, object>(async () =>
+            return await EasyWrapper<EasyList<AccountFitLevel>>.RunAutoAsync<EasyList<AccountFitLevel>, object>(
+                async () =>
             {
                 var tokenExists = this.HttpContext.Request.Headers.TryGetValue("Token", out var accessToken);
 

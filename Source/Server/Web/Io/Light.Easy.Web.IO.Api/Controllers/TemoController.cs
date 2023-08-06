@@ -29,7 +29,8 @@
         private readonly ITemoService temoService;
         private readonly IBus bus;
 
-        public TemoController(ILogger<TemoController> logger,
+        public TemoController(
+            ILogger<TemoController> logger,
             ITemoService temoService,
             IBus bus) : base()
         {
