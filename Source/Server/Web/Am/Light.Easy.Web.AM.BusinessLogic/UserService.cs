@@ -469,13 +469,19 @@
         {
             var u = await this.GetByUsername(username);
 
-            // set some necesserry fields 
-            u.Changed = DateTime.Now;
-            u.Password = Defaults.DefaultPassword;
-            u.Status = EUserStatus.resetPassword;
+            if (u.Status != EUserStatus.inactive && u.Status != EUserStatus.blockedPw && u.Status != EUserStatus.blockedManual && u.Status != EUserStatus.blockedFraud)
+            {
+                // set some necesserry fields
+                u.Changed = DateTime.Now;
+                u.Password = Defaults.DefaultPassword;
+                u.Status = EUserStatus.resetPassword;
 
-            await this.mainRepository.Update(u);
-
+                await this.mainRepository.Update(u);
+            }
+            else
+            {
+                throw new EasyException(ErrorCodes.Container.Am.UserStatusError);
+            }
             // 2023-03-06 sm disabeld, first TAN
             //await this.ActivateSendMail(u, EUserStatus.resetPassword);
 
