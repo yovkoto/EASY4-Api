@@ -116,7 +116,9 @@
                 if (postDelete.Count > 0)
                 {
                     foreach (var o in postDelete)
+                    {
                         this.bookingDbContext.Remove(o);
+                    }
 
                     await this.bookingDbContext.SaveChangesAsync();
                 }
@@ -135,14 +137,18 @@
             var order = await this.orderRepository.Query().Where(x => x.Id == orderId).FirstOrDefaultAsync();
 
             if (order == null)
+            {
                 throw new EasyException(ErrorCodes.Booking.OrderNotExist);
+            }
 
             var process = await this.GetProcess(order.ProcessId);
 
             var res = MappingProfile.MapperInstance.Map<ProcessDTO>(process);
 
             foreach (var o in res.Orders)
+            {
                 o.Selection = process.Orders.Where(x => x.Id == o.Id).First().GetTree();
+            }
 
             res.ProcessOrder = order.Id;
 
@@ -162,7 +168,9 @@
         public void PrepareProcessWithChilds(object source)
         {
             if (source == null)
+            {
                 return;
+            }
 
             PropertyInfo[] properties = source.GetType().GetProperties();
 
@@ -176,10 +184,14 @@
                         foreach (var i in v)
                         {
                             if (i == null)
+                            {
                                 continue;
+                            }
 
                             if (this.Work(property.Name, i))
+                            {
                                 this.PrepareProcessWithChilds(i);
+                            }
                         }
                     // System.Diagnostics.Trace.WriteLine("prop" + property.Name);
                 }
@@ -191,7 +203,9 @@
                     if (i != null && AttributeHelper.GetAttribute<ParentAttribute>(property) == null)
                     {
                         if (this.Work(property.Name, i))
+                        {
                             this.PrepareProcessWithChilds(i);
+                        }
                     }
                 }
             }
@@ -200,7 +214,9 @@
         public void PrepareDifferences(List<object> forRemoval, object source, object target)
         {
             if (source == null || target == null)
+            {
                 return;
+            }
 
             PropertyInfo[] properties = target.GetType().GetProperties();
 
@@ -208,7 +224,9 @@
             {
                 // is a parent reference from EF so skip it
                 if (AttributeHelper.GetAttribute<ParentAttribute>(property) != null)
+                {
                     continue;
+                }
 
                 if (typeof(IEnumerable<IDirty>).IsAssignableFrom(property.PropertyType))
                 {
@@ -219,13 +237,17 @@
                         foreach (var i in vs)
                         {
                             if (i == null)
+                            {
                                 continue;
+                            }
 
                             var j = vt.Where(x => x.GetId().ToString() == i.GetId().ToString()).FirstOrDefault();
 
                             // has to be in the list
                             if (j != null)
+                            {
                                 this.PrepareDifferences(forRemoval, i, j);
+                            }
                         }
                 }
                 else if (typeof(IDirty).IsAssignableFrom(property.PropertyType))
@@ -273,7 +295,9 @@
         private List<object> ApplySelection(List<object> forRemoval, ProcessDTO source, Process target)
         {
             if (source.BusinessCase == Easy.Domain.Common.Enums.EBusinessCase.login || source.BusinessCase == Easy.Domain.Common.Enums.EBusinessCase.bookService)
+            {
                 return null;
+            }
 
             void addOptions(Product target, List<Easy.Domain.Shared.Models.Tree> source, string parent = null)
             {
@@ -303,7 +327,9 @@
 
                 // dont touch allready booked
                 if (!oo.CanUpdate)
+                {
                     continue;
+                }
 
                 // remove products whcih are no more part of the order
                 if (oo.Products != null && oo.Products.Count > 0)
@@ -325,7 +351,9 @@
                 foreach (var product in order.Selection.Children)
                 {
                     if (oo.Products == null)
+                    {
                         oo.Products = new List<Product>();
+                    }
 
                     var targetProduct = oo.Products.Where(x => x.ProductId == product.Id).FirstOrDefault();
 
@@ -354,7 +382,9 @@
                                 var stillOrdered = product.Children[0].Children.Where(x => x.Id == p.OptionId).FirstOrDefault();
 
                                 if (stillOrdered == null)
+                                {
                                     targetProduct.Options.Remove(p);
+                                }
                             }
                     }
 
@@ -434,10 +464,14 @@
                 foreach (var o in p.Orders)
                 {
                     if (o.MnpCustomerId.HasValue)
+                    {
                         o.MnpCustomer = await this.customerRepository.Query().Where(x => x.Id == o.MnpCustomerId.Value).FirstOrDefaultAsync();
+                    }
 
                     if (o.AccessOwnerId.HasValue)
+                    {
                         o.AccessOwner = await this.customerRepository.Query().Where(x => x.Id == o.AccessOwnerId.Value).FirstOrDefaultAsync();
+                    }
                 }
             }
 
@@ -523,9 +557,13 @@
             apply.Invoke(c);
 
             if (o.Contract == null)
+            {
                 await this.contractRepository.Add(c);
+            }
             else
+            {
                 await this.contractRepository.Update(c);
+            }
 
             return MappingProfile.MapperInstance.Map<ContractDTO>(c);
         }

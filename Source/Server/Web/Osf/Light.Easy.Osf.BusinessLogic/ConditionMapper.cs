@@ -67,10 +67,14 @@
         object GetActions(Condition condition)
         {
             if (condition == null || condition.Main == null)
+            {
                 return null;
+            }
 
             if (string.IsNullOrEmpty(condition.Main.SourceId) && condition.Main.ContractSummaryType != EOsfContractSummaryType.ConditionGroup)
+            {
                 throw new EasyException(ErrorCodes.Container.Osf.OsfConditionalMapMissingSource);
+            }
 
             System.Diagnostics.Trace.WriteLine("Condition path: " + (condition.Main != null ? condition.Main.Id.ToString() : "{null}"));
 
@@ -113,10 +117,14 @@
 
                     // link type is OR so first true is master
                     if (l.Main.LogicalLinkType == ELogicalLinkType.Or && temp)
+                    {
                         return true;
+                    }
                     // link type is AND so first false is master
                     else if (l.Main.LogicalLinkType == ELogicalLinkType.And && !temp)
+                    {
                         return false;
+                    }
                 }
             }
 
@@ -226,13 +234,19 @@
             target.Add(x.Main.Id);
 
             if (x.TruePart != null)
+            {
                 this.GetIds(target, x.TruePart);
+            }
 
             if (x.FalsePart != null)
+            {
                 this.GetIds(target, x.FalsePart);
+            }
 
             if (x.Children != null)
+            {
                 target.AddRange(x.Children.Select(x => x.Id).ToList());
+            }
         }
     }
 

@@ -10,7 +10,9 @@
         public static void ApplyPropertyModel<T>(this T target, PropertyMapperModel data) where T : class
         {
             if (target == null)
+            {
                 return;
+            }
 
             Type targetType = target.GetType();
 

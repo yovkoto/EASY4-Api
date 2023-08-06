@@ -37,7 +37,10 @@
 
         public async Task Process(ProcessDTO process)
         {
-            if (process == null || process.Orders == null) return;
+            if (process == null || process.Orders == null)
+            {
+                return;
+            }
 
             foreach (var o in process.Orders)
             {
@@ -47,7 +50,10 @@
                     {
                         var ids = Tree.GetIdsWithOsf(o.Selection);
 
-                        if (ids == null) continue;
+                        if (ids == null)
+                        {
+                            continue;
+                        }
 
                         foreach (var s in ids)
                         {

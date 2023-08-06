@@ -60,13 +60,21 @@
                     string s = this.name.ToLower();
 
                     if (s == "mobile")
+                    {
                         return EAccountType.Mobile;
+                    }
                     else if (s == "fixed")
+                    {
                         return EAccountType.Fixed;
+                    }
                     else if (s == "cable")
+                    {
                         return EAccountType.Cable;
+                    }
                     else
+                    {
                         return EAccountType.Undefined;
+                    }
                 }
 
                 return EAccountType.Undefined;

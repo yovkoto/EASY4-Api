@@ -29,10 +29,14 @@
 
                 // will skip the id field in the first implementation
                 if (idx < offset)
+                {
                     continue;
+                }
 
                 if (current >= max)
+                {
                     return;
+                }
 
                 var attr = AttributeHelper.GetAttribute<CsvMapAttribute>(p);
 
@@ -87,7 +91,9 @@
                 DateTime d;
 
                 if (DateTime.TryParseExact(s, attrib.Format, CultureInfo.InvariantCulture, DateTimeStyles.None, out d))
+                {
                     return d;
+                }
             }
 
             return null;
@@ -120,7 +126,9 @@
             foreach (var s in row)
             {
                 if (!string.IsNullOrEmpty(s))
+                {
                     return true;
+                }
             }
 
             return false;

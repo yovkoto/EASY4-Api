@@ -21,7 +21,9 @@
         public CsOrder GetParent()
         {
             if (this.Orders != null)
+            {
                 return this.Orders.Where(x => x.Id == Guid.Empty).FirstOrDefault();
+            }
 
             return null;
         }
@@ -89,7 +91,9 @@
                         var nex = this.Orders.Where(x => x.Id != Guid.Empty).First();
 
                         if (org.Selection.ProductAndHardware == nex.Selection.ProductAndHardware)
+                        {
                             return true;
+                        }
                     }
                 }
                 catch (Exception)
@@ -128,12 +132,16 @@
         public CsTree HasItem(string id, List<CsTree> items = null)
         {
             if (items == null)
+            {
                 items = new List<CsTree>() { this };
+            }
 
             foreach (var i in items)
             {
                 if (i.Id == id)
+                {
                     return i;
+                }
 
                 if (i.Children != null && i.Children.Count > 0)
                 {
@@ -155,9 +163,13 @@
             get
             {
                 if (this.Children != null)
+                {
                     return string.Format("{0}{1}", this.Children[0].Id, this.Children[0].Children[0].Id);
+                }
                 else
+                {
                     return null;
+                }
             }
         }
     }

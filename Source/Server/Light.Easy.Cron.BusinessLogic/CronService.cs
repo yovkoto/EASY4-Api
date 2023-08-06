@@ -278,7 +278,9 @@
                     string cl = "ok";
 
                     if (l.steps.ContainsValue((int)EStepStatus.failed))
+                    {
                         cl = "error";
+                    }
 
                     table += @"<tr class=""" + cl + @""">
                             <td width = 40 %>" + l.dealer + @"</td>

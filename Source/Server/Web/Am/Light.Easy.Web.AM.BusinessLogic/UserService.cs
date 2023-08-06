@@ -64,10 +64,14 @@
             var userEntity = MappingProfile.MapperInstance.Map<User>(model);
 
             if (!model.PasswordPreserve.HasValue || !model.PasswordPreserve.Value)
+            {
                 userEntity.Password = PasswordManager.GenerateHash();
+            }
 
             if (userEntity.PositionId == (int)EUserPosition.undefined)
+            {
                 userEntity.PositionId = (int)EUserPosition.na;
+            }
 
             if (model.TypeId == (int)EUserType.vodafone)
             {
@@ -78,24 +82,32 @@
 
                 // vf needs manager id
                 if (!model.ManagerId.HasValue)
+                {
                     throw new EasyException(ErrorCodes.Container.Am.ManagerNotSet);
+                }
             }
             else if (model.TypeId == (int)EUserType.dealer)
             {
                 // void should be valid - e.g. numeric 8
                 if (!VodafoneUsername.IsValidVoid(model.Void))
+                {
                     throw new EasyException(ErrorCodes.Container.Am.VoidNotValid);
+                }
 
                 // void should be present
                 if (!(await this.accountService.Exists(model.Void)))
+                {
                     throw new EasyException(ErrorCodes.Container.Am.VoidDoesNotExists);
+                }
 
                 userEntity.Username = await this.GetNextUsername(model.Void);
             }
 
             // default status
             if (userEntity.Status == EUserStatus.undefined)
+            {
                 userEntity.Status = EUserStatus.@new;
+            }
 
             if (model.TypeId == (int)EUserType.vodafone || model.TypeId == (int)EUserType.admin)
             {
@@ -118,7 +130,9 @@
             await this.membershipRepository.AddRolesToUser(user.Id, model.Roles);
 
             if (model.AutoActivate == true)
+            {
                 await this.ActivateSendMail(user.Username, EUserStatus.@new);
+            }
 
             return MappingProfile.MapperInstance.Map<UserDTO>(user);
         }
@@ -445,10 +459,14 @@
             var toadd = roles.Where(x => !u.Memberships.Select(x => x.Role.Name).Contains(x)).ToList();
 
             foreach (var r in toremove)
+            {
                 await this.UnassignFromRole(u, r);
+            }
 
             foreach (var r in toadd)
+            {
                 await this.AssignToRole(u, r);
+            }
         }
 
         public async Task<UserStatusDTO> PatchStatus(string username, int statusId)
@@ -501,8 +519,9 @@
             }
 
             if (model.Details == null)
+            {
                 throw new Exception(ErrorCodes.Container.Am.DetailsMissing);
-
+            }
 
             if (user.Status == Easy.Domain.Common.Enums.EUserStatus.blockedPw)
             {
@@ -529,7 +548,9 @@
             }
 
             if (user.Memberships == null || user.Memberships.Count() == 0)
+            {
                 throw new Exception(ErrorCodes.Container.Am.NoRolesAssigned);
+            }
 
             if (user.PwChangedDate.HasValue)
             {
@@ -585,7 +606,9 @@
             else if (user.PwTryCounter >= 8)
             {
                 if (user.Status == EUserStatus.blockedPw)
+                {
                     return;
+                }
 
                 user.Status = EUserStatus.blockedPw;
             }

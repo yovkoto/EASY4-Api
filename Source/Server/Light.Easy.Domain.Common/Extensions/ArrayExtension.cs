@@ -22,7 +22,9 @@
         public static void Append<T>(ref T[] target, T item)
         {
             if (target == null)
+            {
                 target = new T[0];
+            }
 
             Array.Resize(ref target, target.Length + 1);
 

@@ -333,7 +333,9 @@
         static void Reset(List<PortfolioProduct> products)
         {
             foreach (var p in products)
+            {
                 ResetElements(p.elements);
+            }
         }
 
         static void ResetElements(List<Light.Easy.Cable.Domain.Model.OrderBase.Element> elements)
@@ -359,7 +361,9 @@
                 var np = new List<string>();
 
                 if (path != null)
+                {
                     np = path.Clone();
+                }
 
                 np.Add(e.Metaname);
 
@@ -415,7 +419,9 @@
 
                 // wegen rufnummerneuvergab in TV - solve it somehow smarter
                 if (o == null)
+                {
                     continue;
+                }
 
                 if (element != null)
                 {

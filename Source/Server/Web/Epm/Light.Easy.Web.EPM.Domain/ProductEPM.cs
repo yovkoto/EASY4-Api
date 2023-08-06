@@ -87,22 +87,32 @@
                     var cc = maps.Where(x => x.ParentId == c.Id).ToList();
 
                     if (cc.Count == 0) // no chidren anymore so add as dummy
+                    {
                         next.Add(c.Name, null);
+                    }
 
                     this.Apply(ref next, c, maps, values);
 
                     if (cc.Count > 0) // has children so add it as object
+                    {
                         target.Add(c.Name, next);
+                    }
                     else // take it from the current object
+                    {
                         target.Add(next.First().Key, next.First().Value);
+                    }
                 }
             }
             else
             {
                 if (target.ContainsKey(current.Name))
+                {
                     target[current.Name] = value == null ? null : value.Value;
+                }
                 else
+                {
                     target.Add(current.Name, value == null ? null : value.Value);
+                }
             }
         }
     }
@@ -134,11 +144,17 @@
                 PropertyTreeAttribute attr = null;
 
                 if(target.GetType() == typeof(ProductEPM))
+                {
                     attr = AttributeHelper.GetPropertyAttribute<ProductEPM, PropertyTreeAttribute>(p.Name);
+                }
                 else if (target.GetType() == typeof(OptionEPM))
+                {
                     attr = AttributeHelper.GetPropertyAttribute<OptionEPM, PropertyTreeAttribute>(p.Name);
+                }
                 else if (target.GetType() == typeof(HardwareEPM))
+                {
                     attr = AttributeHelper.GetPropertyAttribute<HardwareEPM, PropertyTreeAttribute>(p.Name);
+                }
 
                 p.SetValue(target, Auto(target as IWithDynamicProperties, attr.Path));
             }
@@ -151,7 +167,9 @@
             var dyn = PropertyTreeJson.FindType(item.PropertyTypes, item.PropertyTypes, path); // item.PropertyTypes.Where(x => x.Name.ToLower() == path.ToLower()).FirstOrDefault();
 
             if (dyn == null)
+            {
                 return null;
+            }
 
             var d = new ExpandoObject() as IDictionary<string, object>;
 
@@ -194,7 +212,9 @@
                     var cc = maps.Where(x => x.ParentId == c.Id).ToList();
 
                     if (cc.Count == 0) // no chidren anymore so add as dummy
+                    {
                         next.Add(c.Name, null);
+                    }
 
                     System.Diagnostics.Trace.WriteLine("add " + c.Name + " by " + c.Id + "->" + current.Id);
 
@@ -206,7 +226,9 @@
                     {
                         // only if present
                         if(next.Count > 0 &&  next.First().Value != null)
+                        {
                             target.Add(next.First().Key, next.First().Value);
+                        }
                     }
                 }
             }
@@ -216,9 +238,13 @@
                 {
                     // remove the item so thers no empty null objects in json
                     if (value == null)
+                    {
                         target.Remove(current.Name);
+                    }
                     else
+                    {
                         target[current.Name] = value.Value;
+                    }
                 }
                 else
                     target.Add(current.Name, value == null ? null : value.Value);

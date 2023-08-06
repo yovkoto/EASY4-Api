@@ -105,7 +105,9 @@
                 var easyUser = EasyPrincipal.FromContext(this.HttpContext);
 
                 if (@void != easyUser.VoId && easyUser.InAnyRole(new string[] { Roles.UserManager, Roles.ShopManager }))
+                {
                     throw new EasyException(ErrorCodes.Security.VoidAccessError);
+                }
 
                 return new EasyList<UserDTO>(await this.userService.GetByVoid(@void));
             },
@@ -134,7 +136,9 @@
                 async () =>
                 {
                     if (!this.userService.IsAllowedToAddAccounts(EasyPrincipal.FromClaims(this.User)))
+                    {
                         throw new EasyException(ErrorCodes.Container.Am.AddAccountForbidden);
+                    }
 
                     return new EasyList<AccountDTO>(await this.accountService.AddRange(models));
                 },
@@ -283,7 +287,9 @@
                 async () =>
             {
                 if (model.Id == null)
+                {
                     model.Id = @void;
+                }
 
                 model.ChangedByUsername = this.User.Identity.Name;
 
@@ -301,7 +307,10 @@
                 async () =>
             {
                 if (model.Id == null)
+                {
                     model.Id = @void;
+                }
+
                 return await this.accountService.PatchEpos(model);
             },
             null, null);
@@ -316,7 +325,10 @@
                 async () =>
             {
                 if (model.Id == null)
+                {
                     model.Id = @void;
+                }
+
                 return await this.accountService.PutEpos(model);
             },
             null, null);
@@ -331,7 +343,10 @@
                 async () =>
             {
                 if (model.Id == null)
+                {
                     model.Id = @void;
+                }
+
                 return await this.accountService.PutProperties(@void, model);
             },
             null, null);

@@ -70,13 +70,24 @@
                 List<BookableTariff> res = new List<BookableTariff>();
 
                 if (this.TariffsVVL != null)
+                {
                     res.AddRange(this.TariffsVVL);
+                }
+
                 if (this.TariffsVVLTW != null)
+                {
                     res.AddRange(this.TariffsVVLTW);
+                }
+
                 if (this.TariffsTW != null)
+                {
                     res.AddRange(this.TariffsTW);
+                }
+
                 if (this.TariffsSR != null)
+                {
                     res.AddRange(this.TariffsSR);
+                }
 
                 return res;
             }

@@ -58,7 +58,9 @@
         public bool HasActivationType(EActivationType type)
         {
             if (this.Orders != null)
+            {
                 return this.Orders.Where(x => x.ActivationType == type).Count() > 0;
+            }
 
             return false;
         }
@@ -66,7 +68,9 @@
         public bool HasOneBusinesscase(EBusinessCase singleCase)
         {
             if (this.Orders == null || this.Orders.Count == 0)
+            {
                 return false;
+            }
 
             return this.Orders.Count == 1 && this.Orders.Where(x => x.BusinessCase == singleCase).Count() == 1;
         }

@@ -38,12 +38,16 @@
         public static Tel GetTel(string input)
         {
             if (string.IsNullOrEmpty(input))
+            {
                 return null;
+            }
 
             string[] sa = input.Split(Tel.Separator);
 
             if (sa.Length != 4)
+            {
                 throw new EasyException(ErrorCodes.Internal.InvalidTel);
+            }
 
             return new Tel()
             {

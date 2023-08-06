@@ -84,7 +84,9 @@
                 if (this.Contract != null)
                 {
                     if (this.Contract.Created.HasValue)
+                    {
                         return false;
+                    }
                 }
 
                 return true;
@@ -96,7 +98,9 @@
             Tree t = new Tree();
 
             foreach (var p in this.Products)
+            {
                 t.Children.Add(p.GetTree());
+            }
 
             return t;
         }

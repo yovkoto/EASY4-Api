@@ -106,7 +106,9 @@
                 try
                 {
                     if (tags != null)
+                    {
                         await cl.SetTagsAsync(tags);
+                    }
                 }
                 finally { }
 

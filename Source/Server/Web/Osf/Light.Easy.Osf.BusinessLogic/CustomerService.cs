@@ -67,7 +67,9 @@
             if (!this.settings.CanSkipOsf || (this.settings.CanSkipOsf && !string.IsNullOrEmpty(res.CustomerId)))
             {
                 if (string.IsNullOrEmpty(res.CustomerId))
+                {
                     throw new EasyException(ErrorCodes.Container.Osf.OsfCustomerSearchNotFound);
+                }
 
                 await this.LoadProducts(brand, res);
 

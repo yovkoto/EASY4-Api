@@ -119,7 +119,9 @@
         private void CheckAuth(string username)
         {
             if (this.User.Identity.Name != username)
+            {
                 throw new EasyException(ErrorCodes.Security.SelfAccessError);
+            }
         }
     }
 }

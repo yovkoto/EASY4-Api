@@ -51,7 +51,9 @@
             if (request.AuthRequired)
             {
                 if (authorization == null)
+                {
                     throw new EasyException(ErrorCodes.Customer.CustomerTokenNotProvided);
+                }
 
                 this.AppendSecurity(request, authorization);
             }
@@ -62,7 +64,9 @@
         protected void AppendSecurity(IApiRequest request, AuthToken authorization)
         {
             if (request.Headers == null)
+            {
                 request.Headers = new System.Collections.Generic.Dictionary<string, string>();
+            }
 
             request.Headers.Add(Constants.Security.Authorization, "Bearer " + authorization.Token.AccessToken);
         }
@@ -107,7 +111,9 @@
             Func<OperationContext, AuthToken, T> runnable)
         {
             if (context.ClientContext == null)
+            {
                 throw new EasyException(ErrorCodes.Internal.AuthorizationNoContext);
+            }
 
             // get token
             var token = await this.tokenRepository.Get(context.Clone(new CustomerLogin()

@@ -43,7 +43,9 @@
                 for (int i = 0; i < this.Values.Length; i++)
                 {
                     if (this.Values[i] == 0)
+                    {
                         return i;
+                    }
                 }
 
             return 0;
@@ -62,10 +64,14 @@
             foreach (var a in all)
             {
                 if (a == null)
+                {
                     throw new ArgumentException("PriceArray item can not be empty");
+                }
 
                 if (a.Period != size)
+                {
                     throw new Exception("period of pricearray does not match");
+                }
 
                 for (int i = 0; i < a.Period; i++)
                 {

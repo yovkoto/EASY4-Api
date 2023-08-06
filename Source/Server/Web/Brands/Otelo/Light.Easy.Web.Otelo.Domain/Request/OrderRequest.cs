@@ -41,13 +41,19 @@
 
             if (data.ActivationType == Easy.Domain.Common.Enums.EActivationType.actDefault
                 || data.ActivationType == Easy.Domain.Common.Enums.EActivationType.portDefault)
+            {
                 market = this.GetMarket(data.Selection.Children[0].Id);
+            }
             else
+            {
                 market = this.customer.Market;
+            }
 
             // 2021-11-08 sm default EVN is NO
             if (data.Customer.Evn.EvnType == EEvnType.undefined)
+            {
                 data.Customer.Evn.EvnType = EEvnType.noEvn;
+            }
 
             var order = new Order()
             {
@@ -128,7 +134,9 @@
                         2021-11-19 sm for belatedPorting maybe the customer will wish a new number, if not remains the same
                      */
                     if (!string.IsNullOrEmpty(data.Config.First().PortingNumber))
+                    {
                         order.Mnp.Msisdn = data.Config.First().PortingNumber;
+                    }
                 }
 
                 if (data.DifferentCustomer == true)
@@ -203,7 +211,9 @@
                     // CustomFormater: {"middlewareResult":{"CurrentMethod":null,"Error":null,"result":null,"message":"{\r\n  \"type\": \"http://www.w3.org/Protocols/rfc2616/rfc2616-sec10.html\",\r\n  \"status\": 400,\r\n  \"title\": \"Bad Request\",\r\n  \"detail\": {\r\n    \"code\": \"1000\",\r\n    \"title\": \"Erroneous Request\",\r\n    \"text\": \"deferred_identification: Deferred identification has to be set for Market PUA\"\r\n  }\r\n}","html":null,"XToken":null,"StatusCode":0,"ErrorType":0,"Status":0},"Document":{"document":null,"transparency_document":null,"token":null,"mref":null,"pdf_link":null,"pdf":null,"Error":{"type":"http://www.w3.org/Protocols/rfc2616/rfc2616-sec10.html","title":"Bad Request","status":400,"detail":{"code":"1000","title":"Erroneous Request","text":"deferred_identification: Deferred identification has to be set for Market PUA","corrected_address":null},"ErrorCode":1000,"ESource":0,"validation_messages":null},"HasError":true},"Links":null,"apiUrl":null,"method":null,"Error":{"type":"http://www.w3.org/Protocols/rfc2616/rfc2616-sec10.html","title":"Bad Request","status":400,"detail":{"code":"1000","title":"Erroneous Request","text":"deferred_identification: Deferred identification has to be set for Market PUA","corrected_address":null},"ErrorCode":1000,"ESource":0,"validation_messages":null},"MiddlewareErrorCode":1000,"MiddlewareError":"Middleware: Erroneous Request (1000)","MiddlewareErrorWithDefault":"Middleware: Erroneous Request (1000)","Corrected":false}
                     // CustomFormater: { "middlewareResult":{ "CurrentMethod":null,"Error":null,"result":null,"message":"{\r\n  \"type\": \"http://www.w3.org/Protocols/rfc2616/rfc2616-sec10.html\",\r\n  \"status\": 400,\r\n  \"title\": \"Bad Request\",\r\n  \"detail\": {\r\n    \"code\": \"1000\",\r\n    \"title\": \"Erroneous Request\",\r\n    \"text\": \"identification: one  of identification, deferred_identification or retailer_identification must be provided, 2 given\"\r\n  }\r\n}","html":null,"XToken":null,"StatusCode":0,"ErrorType":0,"Status":0},"Document":{ "document":null,"transparency_document":null,"token":null,"mref":null,"pdf_link":null,"pdf":null,"Error":{ "type":"http://www.w3.org/Protocols/rfc2616/rfc2616-sec10.html","title":"Bad Request","status":400,"detail":{ "code":"1000","title":"Erroneous Request","text":"identification: one  of identification, deferred_identification or retailer_identification must be provided, 2 given","corrected_address":null},"ErrorCode":1000,"ESource":0,"validation_messages":null},"HasError":true},"Links":null,"apiUrl":null,"method":null,"Error":{ "type":"http://www.w3.org/Protocols/rfc2616/rfc2616-sec10.html","title":"Bad Request","status":400,"detail":{ "code":"1000","title":"Erroneous Request","text":"identification: one  of identification, deferred_identification or retailer_identification must be provided, 2 given","corrected_address":null},"ErrorCode":1000,"ESource":0,"validation_messages":null},"MiddlewareErrorCode":1000,"MiddlewareError":"Middleware: Erroneous Request (1000)","MiddlewareErrorWithDefault":"Middleware: Erroneous Request (1000)","Corrected":false}
                     if (data.ActivationType == EActivationType.portDefault)
+                    {
                         order.Identification = null;
+                    }
 
                     order.DeferredIdentification = new Model.Customer.Identification()
                     {
@@ -262,12 +272,16 @@
                 var epm = this.epmPortfolio.Options.Where(x => x.Id == o.Id).FirstOrDefault();
 
                 if (epm == null)
+                {
                     throw new EasyException(ErrorCodes.Booking.OptionMissingEpm);
+                }
 
                 if (epm.Type == EServiceType.promotion || epm.Type == EServiceType.oteloVoucher)
                 {
                     if (target.Promotions == null)
+                    {
                         target.Promotions = new System.Collections.Generic.List<Model.Promotion>();
+                    }
 
                     target.Promotions.Add(new Model.Promotion()
                     {
@@ -277,7 +291,9 @@
                 else
                 {
                     if (target.Options == null)
+                    {
                         target.Options = new System.Collections.Generic.List<Model.Store.TariffOption>();
+                    }
 
                     target.Options.Add(new Model.Store.TariffOption()
                     {
@@ -294,7 +310,9 @@
                 .First();
 
             if (prod.CreditDebitType == ECreditDebitType.undefined)
+            {
                 throw new EasyException(ErrorCodes.Container.Epm.InvalidCreditDebitType);
+            }
 
             return prod.CreditDebitType == ECreditDebitType.postpaid ?
                     EMarket.PUC : EMarket.PUA;

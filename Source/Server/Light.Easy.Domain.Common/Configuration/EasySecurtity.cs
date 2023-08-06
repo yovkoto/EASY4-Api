@@ -54,7 +54,9 @@
         bool ValidateSingle(string ip)
         {
             if (this.Ip != null && this.Ip.Contains(ip))
+            {
                 return true;
+            }
 
             foreach (var s in this.Ip)
                 if (s.Contains("-"))
@@ -62,7 +64,9 @@
                     var sa = s.Split('-');
 
                     if (SecurityRuleIp.ValidateRange(ip, sa[0], sa[1]))
+                    {
                         return true;
+                    }
                 }
 
             return false;

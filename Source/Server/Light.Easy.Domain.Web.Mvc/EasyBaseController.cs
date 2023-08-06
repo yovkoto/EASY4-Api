@@ -35,14 +35,18 @@
         protected string GetFileContent(IFormFile file)
         {
             if (file == null)
+            {
                 throw new EasyException(ErrorCodes.User.InvalidFile);
+            }
 
             var result = new StringBuilder();
 
             using (var reader = new StreamReader(file.OpenReadStream()))
             {
                 while (reader.Peek() >= 0)
+                {
                     result.AppendLine(reader.ReadLine());
+                }
             }
 
             return result.ToString();

@@ -117,7 +117,9 @@
                 var res = new List<string>();
 
                 if (this.Sim != null)
+                {
                     res.Add(string.Format("SIM{0}", this.Sim.Count));
+                }
 
                 return res;
             }
@@ -129,7 +131,9 @@
             {
                 if(this.Selection != null)
                     foreach (var c in this.Selection.Children)
+                    {
                         yield return c.Id;
+                    }
             }
         }
 

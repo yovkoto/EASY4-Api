@@ -55,7 +55,9 @@
                         ((sender, certificate, chain, sslPolicyErrors) => true);
 
                 if (net.Method == null)
+                {
                     net.Method = System.Net.Http.HttpMethod.Post;
+                }
 
                 request.Method = net.Method.ToString(); // HttpMethod.Post.ToString();
 
@@ -77,7 +79,9 @@
                 }
 
                 if (net.Cookies != null)
+                {
                     request.CookieContainer = net.Cookies; // .Add(net.Cookies);
+                }
 
                 if (net.Method != HttpMethod.Get)
                 {
@@ -147,7 +151,9 @@
             {
                 if (response != null)
                     foreach (var k in response.Headers.AllKeys)
+                    {
                         res.Headers.Add(k, response.Headers[k]);
+                    }
             }
             catch(Exception e)
             {
@@ -252,11 +258,17 @@
                 var s = values[i].Trim('/');
 
                 if (i == values.Length - 1)
+                {
                     sb.Append("/" + s);
+                }
                 else if (i == 0)
+                {
                     sb.Append(s);
+                }
                 else
+                {
                     sb.Append("/" + s);
+                }
             }
 
             return sb.ToString();
@@ -292,7 +304,9 @@
         public string GetHeaders()
         {
             if (this.Headers == null)
+            {
                 return null;
+            }
 
             return string.Join(Defaults.DefaultListSeparator, this.Headers.Select(x => $"{x.Key}={x.Value}").ToList());
         }

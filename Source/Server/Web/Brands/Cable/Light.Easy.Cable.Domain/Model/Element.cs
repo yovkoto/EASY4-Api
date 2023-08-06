@@ -91,9 +91,14 @@
                 string tm = this.SheetTm;
 
                 if (tm == EElementType.Devices.ToString())
+                {
                     return EElementType.Devices;
+                }
+
                 if (tm == EElementType.Optionen.ToString())
+                {
                     return EElementType.Optionen;
+                }
 
                 return EElementType.undefined;
             }

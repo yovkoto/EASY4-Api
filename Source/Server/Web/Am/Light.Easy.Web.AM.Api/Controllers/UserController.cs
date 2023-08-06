@@ -168,9 +168,13 @@
                 UserLoginDTO res = null;
 
                 if (Guid.TryParse(id, out userId))
+                {
                     res = MappingProfile.MapperInstance.Map<UserLoginDTO>((await this.userService.GetByKey(id)));
+                }
                 else
+                {
                     res = MappingProfile.MapperInstance.Map<UserLoginDTO>((await this.userService.GetByUsername(id)));
+                }
 
                 if (res.TypeId == (int)EUserType.dealer)
                 {
@@ -483,7 +487,9 @@
                 async () =>
             {
                 if (model == null)
+                {
                     model = new UserResetDTO();
+                }
 
                 model.Username = username;
 
@@ -523,9 +529,14 @@
                 var m = MappingProfile.MapperInstance.Map<UserDTO>(model);
 
                 if (m.Id == Guid.Empty)
+                {
                     m = await this.userService.Add(m);
+                }
                 else
+                {
                     await this.userService.Update(m);
+                }
+
                 this.logger.LogInformation($"Successfully updated user: {model.Username}");
 
                 return m;
@@ -609,7 +620,9 @@
                 if (tan.TypeId == (int)EUserStatus.active)
                 {
                     if(model.SessionId.HasValue)
+                    {
                         await this.userService.LoginComplete(model.SessionId.Value);
+                    }
                 }
 
                 return tan;

@@ -99,7 +99,9 @@
                             this.PrepareRequest(new CustomerBookedProductsRequest(operation), token));
 
                     if (booked == null)
+                    {
                         throw new EasyException(ErrorCodes.Customer.CustomerBooked);
+                    }
 
                     contract.BookedProduct = MappingProfile.MapperInstance
                         .Map(booked.Data.BookedTariff, new ProductDTO());
@@ -124,7 +126,9 @@
                             this.PrepareRequest(new CustomerBookableProductsRequest(operation), token));
 
                     if (bookable == null)
+                    {
                         throw new EasyException(ErrorCodes.Customer.CustomerBookable);
+                    }
 
                     contract.BookableProducts =
                         bookable.Data.Tariffs
@@ -211,7 +215,9 @@
                             this.PrepareRequest(new CustomerEmailStatusRequest(operation), token));
 
                     if (emailStatus.Ok)
+                    {
                         res.Customer.EmailStatus = emailStatus.Data.Statuss.ToString();
+                    }
 
                     // store it to DB
                     await this.bookingService.Auto(res);
@@ -439,7 +445,9 @@
 
                 var payment = (Domain.Model.Customer.Payment)JsonConvert.DeserializeObject<Domain.Model.Customer.Payment>(data["payment"]);
                 if (payment != null)
+                {
                     res.Customer.Payment = payment.ToDTO();
+                }
 
                 var consumption = JsonConvert.DeserializeObject<Domain.Model.Customer.BookableProducts>(data["consumption"]);
 
@@ -453,7 +461,9 @@
 
                 var consents = JsonConvert.DeserializeObject<ConsentsModel>(data["consents"]);
                 if (consents.Error == null)
+                {
                     MappingProfile.MapperInstance.Map(consents, res.Customer.Consents);
+                }
 
                 var gdpr = JsonConvert.DeserializeObject<Domain.Model.Customer.BookableProducts>(data["gdpr"]);
 

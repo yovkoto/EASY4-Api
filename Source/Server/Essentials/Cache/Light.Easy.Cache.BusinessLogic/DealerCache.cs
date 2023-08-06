@@ -54,7 +54,9 @@
             });
 
             if (res.StatusCode != HttpStatusCode.OK)
+            {
                 return new List<Dealer>();
+            }
 
             List<Dealer>? fetchedDealers = JsonConvert.DeserializeObject<List<Dealer>>(res.Raw);
             return fetchedDealers!;
@@ -70,7 +72,10 @@
         public async void ResetDealersCache()
         {
             if (this._cache.GetObject<List<Dealer>>(this.Key) != null)
+            {
                 await this._cache.RemoveAsync(this.Key);
+            }
+
             List<Dealer> fetchedDealers = this.FetchDealersFromDataSource();
             await this._cache.SetObjectAsync(this.Key, fetchedDealers);
         }

@@ -30,7 +30,9 @@
         public string GetHeaders()
         {
             if (this.Headers == null)
+            {
                 return null;
+            }
 
             return string.Join(Defaults.DefaultListSeparator, this.Headers.Select(x => $"{x.Key}={x.Value}").ToList());
         }

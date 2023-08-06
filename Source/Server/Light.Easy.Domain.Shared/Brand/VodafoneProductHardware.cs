@@ -23,7 +23,9 @@
         public static VodafoneProductHardware Parse(string input)
         {
             if (string.IsNullOrEmpty(input) || input.Length < 3)
+            {
                 throw new ArgumentNullException();
+            }
 
             var p = new VodafoneProductHardware();
 

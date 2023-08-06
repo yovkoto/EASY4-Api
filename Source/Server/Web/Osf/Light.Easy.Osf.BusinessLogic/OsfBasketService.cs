@@ -95,7 +95,9 @@
         public IHasOsfKey SearchCustomer(string needle)
         {
             if (this.customerData == null || this.customerData.Products == null)
+            {
                 throw new EasyException(ErrorCodes.Container.Osf.OsfSearchInEmptyInventory);
+            }
 
             foreach (var p in this.customerData.Products)
             {
@@ -138,7 +140,9 @@
             {
                 // dont touch parent if otelo
                 if (o.Id == Guid.Empty && o.BrandId == BrandKeys.Otelo)
+                {
                     continue;
+                }
 
                 // 2022-03-10 sm, sp = remove epos services https://lightds.atlassian.net/jira/software/projects/EO/boards/31?selectedIssue=EO-1154
                 // if (o.Id != Guid.Empty && this.NeedsParent(o))
@@ -149,7 +153,9 @@
 
                 // for parent only - unable to load from epm so get it from installed
                 if (o.Id == Guid.Empty && product == null)
+                {
                     product = await this.GetBookedFromInstalled(this.customerData);
+                }
 
                 // append services from installed
                 // - cross selling -> add to parent
@@ -160,7 +166,9 @@
                         (o.Id != Guid.Empty && this.NeedsInstalled(o)))
                 {
                     if(!this.settings.CanSkipOsf || (this.settings.CanSkipOsf && this.customerData.ProductInventory != null))
+                    {
                         this.AppendFromInstalled(ref product, this.customerData);
+                    }
                 }
 
                 // 2023-02-09 sm => append services from epos https://lightds.atlassian.net/jira/software/projects/EO/boards/31?selectedIssue=EO-2321
@@ -177,7 +185,9 @@
                 // }
 
                 if (product == null)
+                {
                     throw new EasyException(ErrorCodes.Container.Osf.OsfBasketProductNull);
+                }
 
                 // v.g. 20230721 if on depl day the HW logic for sogo and GK fails we can make isVVLThere = null and in the filter method nothing new will be done
                 var isVVLThere = model.Orders.Where(x => x.ActivationType == EActivationType.updateContract && x.BrandId == BrandKeys.Vodafone).FirstOrDefault();
@@ -186,14 +196,18 @@
 
                 // after all remove services which are makret as toremove in UI
                 if (o.Id != Guid.Empty && o.ServicesRemoveList != null && o.ServicesRemoveList.Where(x=>!string.IsNullOrEmpty(x)).ToList().Count > 0)
+                {
                     await this.RemoveServices(product, o);
+                }
 
                 // an order goes to CS if is not parent and if crossselling
-                if(
+                if (
                     o.Id != Guid.Empty
                     ||
                     (o.Id == Guid.Empty && model.IsCrossSelling))
+                {
                     result.Add(new KeyValuePair<Guid, ProductDTO>(o.Id, product));
+                }
             }
 
             return result;
@@ -253,7 +267,9 @@
         {
             // 2022-02-14 sm no need for these brands
             if (order.BrandId == BrandKeys.Cable || order.BrandId == BrandKeys.Unity)
+            {
                 return;
+            }
 
             // new dummy with tariff etc
             CsOrder dummy = new CsOrder();
@@ -384,13 +400,18 @@
 
         void MapServices(ProductDTO product, CustomerResultModel crm)
         {
-            if (crm == null || crm.ProductInventory == null) return;
+            if (crm == null || crm.ProductInventory == null)
+            {
+                return;
+            }
 
             var current = crm.BrandId == BrandKeys.Dsl ? crm.GetCurrentProductDSL() : crm.GetCurrentProduct();
 
             // 2022-11-30 sm https://lightds.atlassian.net/jira/software/projects/EO/boards/31?selectedIssue=EO-2121
             if (current == null)
+            {
                 return;
+            }
 
             var suitable = current.products.Where(x => x.productOffering != null && x.productOffering.contractSummaryVisibility).ToList();
 
@@ -412,7 +433,9 @@
         {
             if (order.ActivationType == EActivationType.bookService
                 || order.ActivationType == EActivationType.updateContract || order.ActivationType == EActivationType.multiSimBooking || order.ActivationType == EActivationType.vvlMitVfHardware)
+            {
                 return true;
+            }
 
             return false;
         }
@@ -421,7 +444,9 @@
         {
             if (order.ActivationType == EActivationType.bookService
                 || order.ActivationType == EActivationType.updateContract)
+            {
                 return true;
+            }
 
             return false;
         }
@@ -434,7 +459,9 @@
 
             // 2022-11-30 sm https://lightds.atlassian.net/jira/software/projects/EO/boards/31?selectedIssue=EO-2121
             if (current == null)
+            {
                 return;
+            }
 
             var bookedProduct = current.products
                 .Where(x => x.ProductCategory == Domain.InstalledBaseModels.EOsfProductCategory.Tariff)
@@ -442,7 +469,9 @@
                 .FirstOrDefault();
 
             if (bookedProduct == null)
+            {
                 throw new Exception(ErrorCodes.Container.Osf.OsfInstalledbaseNoProduct);
+            }
 
             var booked = current.products
                 .Where(x => x.ProductCategory == Domain.InstalledBaseModels.EOsfProductCategory.Option || x.ProductCategory == Domain.InstalledBaseModels.EOsfProductCategory.Discount)
@@ -460,12 +489,16 @@
                 string productId = product.Id;
 
                 if (!product.HasOption(b.productOffering.id.StartsWith("K") ? b.productOffering.id.Substring(1) : b.productOffering.id) && !product.HasOptionOsf(b.productOffering.id))
+                {
                     first = true;
+                }
 
                 if (first)
                 {
                     if (this.ValidateWithEpm(b))
+                    {
                         second = true;
+                    }
 
                     // 2022-06-27 sm + sp = gigakmbi gutschrift rabat check disabled hardcoded
                     // https://lightds.atlassian.net/jira/software/projects/EO/boards/31?selectedIssue=EO-1562 , https://lightds.atlassian.net/jira/software/projects/EO/boards/31?selectedIssue=EO-1563
@@ -479,12 +512,16 @@
                             thelist.Where(x => x.ProductKey == productId && x.OptionKey == b.id).Count() == 0
                             ||
                             thelist.Where(x => x.ProductKey == productId && x.OptionKey == this.NormalizeVodafoneKey(b.productSerialNumber)).Count() == 0)
+                        {
                             third = false;
+                        }
                     }
                 }
 
                 if(first && second && third)
+                {
                     product.Options.Add(new OptionDTO() { Id = b.productOffering.id, OsfKey = b.productOffering.id });
+                }
             }
         }
 
@@ -501,7 +538,9 @@
                     foreach (var o in p.Selection.Children[0].Children[0].Children)
                     {
                         if (!product.Options.Select(x => x.Id).Contains(o.Id))
+                        {
                             product.Options.Add(new OptionDTO() { Id = o.Id  });
+                        }
                     }
                 }
             }
@@ -524,22 +563,34 @@
         bool ValidateWithEpm(Domain.InstalledBaseModels.Product product)
         {
             if (this.containerCache.Options.Select(x => x.Id).Contains(product.id))
+            {
                 return true;
+            }
 
             if (this.containerCache.Options.Select(x => x.OsfKey).Contains(product.id))
+            {
                 return true;
+            }
 
             if (this.containerCache.Options.Select(x => x.OsfKey).Contains("K" + product.id))
+            {
                 return true;
+            }
 
             if (product.productOffering != null && this.containerCache.Options.Select(x => x.OsfKey).Contains(product.productOffering.id))
+            {
                 return true;
+            }
 
             if (this.containerCache.Maps.Where(x => x.SourceId ==  product.id || x.TargetId == product.id).Count() > 0)
+            {
                 return true;
+            }
 
             if (this.containerCache.Maps.Where(x => x.SourceId == "K" + product.id || x.TargetId == "K" + product.id).Count() > 0)
+            {
                 return true;
+            }
 
             return false;
         }
@@ -625,7 +676,9 @@
             {
                 // 2022-02-14 sm rufnummerneuvergabe without osfkey
                 if (string.IsNullOrEmpty(c.OsfKey))
+                {
                     continue;
+                }
 
                 var pc = await this.pcatService.GetProductAsync(c.OsfKey);
 
@@ -637,9 +690,13 @@
                     // 2022-02-15 sm -> PCAT not reliable, wlan_vodafone_station_gratis delivered als Option
                     // if (pc.PackageSubtypeId.ToLower() == "hardware")
                     if(hw.Contains(c.Id))
+                    {
                         product.Hardware.Add(new HardwareDTO() { Id = c.Id, OsfKey = c.OsfKey });
+                    }
                     else
+                    {
                         product.Options.Add(new OptionDTO() { Id = c.Id, OsfKey = c.OsfKey });
+                    }
 
                     if (c.Children != null && c.Children.Count > 0)
                     {

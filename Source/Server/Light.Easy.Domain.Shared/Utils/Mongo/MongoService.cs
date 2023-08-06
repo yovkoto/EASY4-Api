@@ -297,7 +297,9 @@
                     string entityRecordId = (string)jsonObject["Id"];
 
                     if (entityRecordid == id || entityRecordId == id)
+                    {
                         data.Add(entityRecord);
+                    }
 
                     result.Data = data;
                 }

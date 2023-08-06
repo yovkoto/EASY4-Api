@@ -362,9 +362,13 @@ namespace Light.Easy.Osf.Domain.PCat
         public string GetFeatures(EOsfContainerType container)
         {
             if (container == EOsfContainerType.Cable)
+            {
                 return this.Characteristics;
+            }
             else
+            {
                 return this.SummaryText;
+            }
         }
     }
 

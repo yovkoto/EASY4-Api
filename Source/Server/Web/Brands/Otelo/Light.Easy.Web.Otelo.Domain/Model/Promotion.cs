@@ -46,13 +46,23 @@ namespace Light.Easy.Web.Otelo.Domain.Model
             get
             {
                 if (this.Context == EPromotionContext.changeTarif)
+                {
                     return EBusinessCase.tw;
+                }
                 else if (this.Context == EPromotionContext.renewContract)
+                {
                     return EBusinessCase.vvl;
+                }
+
                 if (this.Context == EPromotionContext.renewContractAndChangeTarif)
+                {
                     return EBusinessCase.vvltw;
+                }
+
                 if (this.Context == EPromotionContext.registerMember)
+                {
                     return EBusinessCase.bnt;
+                }
 
                 return EBusinessCase.undefined;
             }

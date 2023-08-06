@@ -16,7 +16,9 @@
         public static FeeDTO Create(int? value)
         {
             if (value.HasValue)
+            {
                 return new FeeDTO(value.Value);
+            }
 
             return null;
         }
@@ -26,7 +28,9 @@
             var f = FeeDTO.Create(value);
 
             if (f != null)
+            {
                 f.Type = type;
+            }
 
             return f;
         }

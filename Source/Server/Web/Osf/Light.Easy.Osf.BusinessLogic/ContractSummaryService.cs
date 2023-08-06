@@ -121,7 +121,9 @@
 
                 // parent orders will be removed in some cases so if not found in basket then dont process it
                 if (temp.Value == null)
+                {
                     continue;
+                }
 
                 var container = this.InitializeContainer(order);
 
@@ -213,7 +215,9 @@
                                 key.Substring(1, 3),
                                 key.Substring(4));
                         else
+                        {
                             o.Selection.Children[0].OsfKey = key.Substring(1);
+                        }
                     }
                 }
             }
@@ -631,7 +635,9 @@
             }
 
             if(csHardware != null)
+            {
                 csOrder.AddHardware(csHardware);
+            }
 
             await this.ApplyMaps(product, order, container, csOrder, csProduct);
 
@@ -709,7 +715,9 @@
                 }
 
                 if (csProduct.MinimumRuntime == null)
+                {
                     throw new EasyException(ErrorCodes.Container.Osf.OsfMinRunitimeMissingInPCAT);
+                }
 
                 await csHardware.ApplyPcat(indexProduct, csOrder, product.Hardware[0], this.pcatService, csProduct.MinimumRuntime.Runtime, null, false, null);
             }
@@ -825,7 +833,9 @@
                 else if (m.ContractSummaryType == EOsfContractSummaryType.RemoveAnyItem)
                 {
                     if(m.SourceId != null)
+                    {
                         csOrder.Remove(m.SourceId.Split(Defaults.DefaultListSeparator[0]));
+                    }
                 }
                 else if (m.ContractSummaryType == EOsfContractSummaryType.ConditionalOption)
                 {
@@ -848,7 +858,9 @@
                         || order.ActivationType == EActivationType.partnerCard
                         || order.ActivationType == EActivationType.partnerCardPortation
                         || order.ActivationType == EActivationType.multiSimBooking)
+                    {
                         this.ApplyFee(container.GetContainerType(), order, csOrder, csProduct.Key, m);
+                    }
                 }
                 else if (m.ContractSummaryType == EOsfContractSummaryType.Discount
                     || m.ContractSummaryType == EOsfContractSummaryType.DiscountAsOption
@@ -1071,7 +1083,9 @@
             IEnumerable<OptionDTO> options)
             {
             if (type != EOsfContainerType.Cable)
+            {
                 return;
+            }
 
             if (options != null && options.Count() > 0)
             {
@@ -1170,9 +1184,13 @@
         private void CalculateObject(IOsfOrder order, IOsfWithPrice source)
         {
             if(source is IOsfTariff && source is IOsfProduct)
+            {
                 this.ApplySlidingPrices(source.PriceInfo, source.PricesOriginal);
+            }
             else
+            {
                 this.ApplySlidingPrices(source.PriceInfo, source.Prices);
+            }
         }
 
         private async Task AddOptionToTarget(
@@ -1197,7 +1215,9 @@
             // 2022-04-01 sm check if source already in basket, since some of the services come from IB
             var inBasketSource = order.Find(product.Key, map.SourceId);
             if (inBasketSource != null)
+            {
                 return;
+            }
 
             var csOption = this.InitializeOption(container);
 
@@ -1228,7 +1248,9 @@
             var target = map.TargetId == null ? null : this.pcatService.GetProductAsync(map.TargetId).Result;
 
             if (source == null)
+            {
                 throw new EasyException(ErrorCodes.Container.Osf.OsfSourceNotFoundInPCAT, "Missing:" + map.SourceId);
+            }
 
             // var f = order.GetFees();
 
@@ -1249,13 +1271,17 @@
                 inBasket = map.TargetId.IndexOf("!") > 0 ? order.Find(product.Key, map.TargetId) : order.Find(product.Key, target.Sku);
 
                 if (inBasket != null)
+                {
                     return;
+                }
             }
 
             // 2022-04-01 sm check if source already in basket, since some of the services come from IB
             var inBasketSource = order.Find(product.Key, map.SourceId);
             if (inBasketSource != null)
+            {
                 return;
+            }
 
             var csOption = this.InitializeOption(container);
 
@@ -1317,7 +1343,9 @@
             {
                 pa.Add(p.Prices);
                 if (p.PriceInfo != null && p.PriceInfo.OneTimeTotalIncTax.HasValue && p.PriceInfo.OneTimeTotalIncTax == 0)
+                {
                     p.PriceInfo.OneTimeTotalIncTax = null;
+                }
 
                 var options = p.GetOptions();
 
@@ -1327,12 +1355,16 @@
                         pa.Add(o.Prices);
 
                         if (o.PriceInfo != null && o.PriceInfo.OneTimeTotalIncTax.HasValue && o.PriceInfo.OneTimeTotalIncTax == 0)
+                        {
                             o.PriceInfo.OneTimeTotalIncTax = null;
+                        }
 
                         // 2021-12-05 sm if the sum of all months equals 0 then remove them
                         // 2021-12-08 sm but if not explicity set to monthly
                         if (o.Prices != null && o.Prices.TotalForPeriod == 0 && o.PriceInfo.Type != EPriceType.Monthly)
+                        {
                             o.PriceInfo.SlidingPrice = null;
+                        }
 
                         // 2021-12-06 sm
                         if (o.PriceInfo != null && o.PriceInfo.OneTimeTotalIncTax == null && o.PriceInfo.SlidingPrice == null)
@@ -1349,7 +1381,9 @@
                         pa.Add(h.Prices);
 
                         if (h.PriceInfo != null && h.PriceInfo.OneTimeTotalIncTax.HasValue && h.PriceInfo.OneTimeTotalIncTax == 0)
+                        {
                             h.PriceInfo.OneTimeTotalIncTax = null;
+                        }
                     }
             }
 
@@ -1393,7 +1427,9 @@
 
                 if (hw != null)
                     foreach (var h in hw)
+                    {
                         res += h.PriceInfo.OneTimeTotalIncTax.HasValue ? h.PriceInfo.OneTimeTotalIncTax.Value : 0;
+                    }
             }
 
             return res;
@@ -1413,7 +1449,9 @@
 
             // prices is calculated over virtual discounts-options so dont touch it
             if (price.SkipFurtherPriceing)
+            {
                 return;
+            }
 
             decimal prev = decimal.MinValue;
             decimal cur = 0;
@@ -1688,7 +1726,9 @@
             if (target != null)
             {
                 if(sourcePcat != null)
+                {
                     (new DiscountMapper(this.result, container.GetContainerType())).Apply(map, order, target, targetPcat, sourcePcat);
+                }
             }
 
             this.result.DebugInformation.Add($"Apply discount change from {map.SourceId} to {map.TargetId}");
@@ -1703,7 +1743,9 @@
             ProductDTO product)
         {
             if (product.Options == null || product.Options.Count == 0)
+            {
                 return;
+            }
 
             var all = cache.Maps.Where(x => x.ContractSummaryType == EOsfContractSummaryType.ExistingCustomerGigaKombi).ToList();
 
@@ -1741,7 +1783,9 @@
                     {
                         // remove it
                         if(!order.InCurrent)
+                        {
                             product.Options = product.Options.Where(x => !x.OsfKey.StartsWith(m.SourceId)).ToList();
+                        }
                     }
                 }
             }
@@ -1775,7 +1819,9 @@
             OsfPropertyMap map)
         {
             if (source == null)
+            {
                 return;
+            }
 
             if (!string.IsNullOrEmpty(source.SlidingCalculator))
             {
@@ -1794,16 +1840,22 @@
             }
 
             if (this.period == 0)
+            {
                 this.period = target.InitialPeriod;
+            }
 
             if (string.IsNullOrEmpty(source.MafDiscountPercent) && source.MafDiscountPercent != "0")
             {
                 // 2022-11-29 sm,tg DSL WOWI goody as discount
                 if (map.ContractSummaryType == EOsfContractSummaryType.GoodyAsDiscount)
+                {
                     this.value = source.MafDiscount;
+                }
                 else
+                {
                     // 2021-12 vf allways positive
                     this.value = Math.Abs(source.MafDiscount);
+                }
             }
             else
             {
@@ -1909,9 +1961,14 @@
                 {
                     // 2022-11-29 sm,tg DSL WOWI goody as discount
                     if(map.ContractSummaryType == EOsfContractSummaryType.GoodyAsDiscount)
+                    {
                         priceInfo.SlidingPrice[0].MonthlyPriceIncTax = priceInfo.SlidingPrice[0].MonthlyPriceIncTax;
+                    }
                     else
+                    {
                         priceInfo.SlidingPrice[0].MonthlyPriceIncTax = -Math.Abs(priceInfo.SlidingPrice[0].MonthlyPriceIncTax);
+                    }
+
                     priceInfo.SlidingPrice[0].EndMonth = this.period.ToString();
                     priceInfo.SkipFurtherPriceing = true;
                 }
@@ -2281,7 +2338,9 @@
                 };
 
             if (item.Prices == null)
+            {
                 item.Prices = new PriceArray(period);
+            }
         }
 
         void ApplyOption(IOsfOption option, Domain.PCat.Product pcat)

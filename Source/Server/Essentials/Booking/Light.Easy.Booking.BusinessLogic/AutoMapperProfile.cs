@@ -61,9 +61,13 @@
             Customer PreserveCustomer(PersonAddressTel s, Customer c)
             {
                 if (s == null)
+                {
                     return c;
+                }
                 else
+                {
                     return MappingProfile.MapperInstance.Map<Customer>(s);
+                }
             }
 
             this.CreateMap<OrderInstallation, InstallationSite>();

@@ -109,7 +109,9 @@
                 else
                 {
                     if (this.TargetId == "1")
+                    {
                         return true;
+                    }
                 }
 
                 return false;

@@ -142,7 +142,9 @@
         {
             var localRegisteredCallbacks = this.registeredCallbacks;
             if (localRegisteredCallbacks == null)
+            {
                 throw new ObjectDisposedException(nameof(this.registeredCallbacks));
+            }
 
             var cbRegistration = new CallbackRegistration(callback, state, (cb) => localRegisteredCallbacks.Remove(cb));
             localRegisteredCallbacks.Add(cbRegistration);

@@ -25,7 +25,9 @@
                 foreach (var a in all)
                 {
                     if (!CsvHelper.IsRowValid(a))
+                    {
                         continue;
+                    }
 
                     var entity = new UctDialer();
 

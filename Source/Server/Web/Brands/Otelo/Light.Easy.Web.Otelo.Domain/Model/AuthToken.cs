@@ -50,7 +50,9 @@
                 var res = this.brandApiService.Run<AuthTokenResponse, TokenData>(this.GetRequest(context));
 
                 if (!res.Ok)
+                {
                     throw new EasyException(ErrorCodes.Customer.AuthTokenFailed, res.Data.Error);
+                }
 
                 token = new AuthToken()
                 {
@@ -62,7 +64,9 @@
             else
             {
                 if (token.ValidTo < DateTime.Now)
+                {
                     throw new EasyException(ErrorCodes.Customer.AtuhTokenExpired);
+                }
 
                 token.LastUsage = DateTime.Now;
             }

@@ -28,7 +28,9 @@
             foreach (string needle in needles)
             {
                 if (haystack.Contains(needle))
+                {
                     return true;
+                }
             }
 
             return false;
@@ -55,7 +57,9 @@
         public static bool IsNumeric(this object value)
         {
             if (value == null)
+            {
                 return false;
+            }
 
             double d = 0;
 
@@ -71,7 +75,9 @@
         public static bool IsDate(this object value)
         {
             if (value == null)
+            {
                 return false;
+            }
 
             DateTime d = new DateTime();
 
@@ -129,7 +135,10 @@
         public static bool IsList(this object o)
         {
             if (o == null)
+            {
                 return false;
+            }
+
             return o is IList &&
                    o.GetType().IsGenericType &&
                    o.GetType().GetGenericTypeDefinition().IsAssignableFrom(typeof(List<>));
@@ -138,7 +147,10 @@
         public static bool IsDictionary(this object o)
         {
             if (o == null)
+            {
                 return false;
+            }
+
             return o is IDictionary &&
                    o.GetType().IsGenericType &&
                    o.GetType().GetGenericTypeDefinition().IsAssignableFrom(typeof(Dictionary<,>));
@@ -230,7 +242,9 @@
                     var value = p.GetValue(source, null);
 
                     if (value == null)
+                    {
                         continue;
+                    }
 
                     string sValue = value == null ? null : value.ToString().Trim();
 
@@ -255,7 +269,9 @@
                     var value = p.GetValue(source, null);
 
                     if (value == null)
+                    {
                         continue;
+                    }
 
                     try
                     {
@@ -298,7 +314,9 @@
                         || p.PropertyType == typeof(Int64)
                         || p.PropertyType == typeof(bool)
                         || p.PropertyType == typeof(DateTime))
+                    {
                         res.Add(p.Name, value == null ? null : value.ToString());
+                    }
                 }
                 catch (Exception ex)
                 {

@@ -69,7 +69,9 @@
                 try
                 {
                     if (a == typeof(MappingProfile))
+                    {
                         continue;
+                    }
 
                     config.AddProfile(a);
                 }

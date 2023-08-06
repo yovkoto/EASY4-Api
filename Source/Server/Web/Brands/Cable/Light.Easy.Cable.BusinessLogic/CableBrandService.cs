@@ -343,7 +343,9 @@
             OrderDocuments documents)
         {
             if (target.Documents == null)
+            {
                 target.Documents = new System.Collections.Generic.List<DocumentDTO>();
+            }
 
             foreach (var file in documents.Cable)
             {

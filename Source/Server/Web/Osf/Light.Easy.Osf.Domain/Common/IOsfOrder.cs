@@ -164,11 +164,17 @@
         public static string GetBrandId(string productLine)
         {
             if (productLine == MobilePostpaid || productLine == MobilePrepaid)
+            {
                 return BrandKeys.Vodafone;
+            }
             else if (productLine == KabelKIP || productLine == KabelTV || productLine == KabelIndep)
+            {
                 return BrandKeys.Cable;
+            }
             else
+            {
                 return BrandKeys.Dsl;
+            }
         }
     }
 

@@ -863,7 +863,9 @@
             this.ApplyCustomerNumber(ka, process, confirm);
 
             if (this.inConfirmation)
+            {
                 this.ApplyOrderNumber(cs, process, confirm);
+            }
         }
 
         void ApplyCustomerNumber(
@@ -941,11 +943,15 @@
 
                 // parent orders can be not present in the confirmation
                 if (confirmation == null && o.Id != Guid.Empty)
+                {
                     throw new EasyException(ErrorCodes.Container.Osf.OsfContractSummaryConfirmationMissing);
+                }
 
                 // parent orders no confirm
                 if (confirmation == null && o.Id == Guid.Empty)
+                {
                     continue;
+                }
 
                 var container = cs.GetContainer(o.BrandId);
 

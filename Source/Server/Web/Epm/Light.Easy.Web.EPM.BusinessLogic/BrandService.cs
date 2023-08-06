@@ -119,7 +119,9 @@
                     .ToList();
 
                 if(b.Hardware == null)
+                {
                     b.Hardware = this.mainRepository.GetHardware(b.Id);
+                }
 
                 if (b != null)
                 {

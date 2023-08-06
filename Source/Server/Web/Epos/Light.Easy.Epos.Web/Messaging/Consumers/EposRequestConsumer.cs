@@ -172,11 +172,15 @@
 
                     string respId = resp.GetResponseIdFromDocument();
                     if (respId != null)
+                    {
                         respIds.Add(respId);
+                    }
                 }
 
                 if (respIds.Count > 0)
+                {
                     await this.eposClientService.AckResponses(respIds);
+                }
             }
         }
     }

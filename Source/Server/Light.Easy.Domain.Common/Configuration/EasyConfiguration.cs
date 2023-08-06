@@ -53,7 +53,10 @@
 
         public EasyContainer GetContainer(string key = null)
         {
-            if (string.IsNullOrEmpty(key)) key = this.AppKey;
+            if (string.IsNullOrEmpty(key))
+            {
+                key = this.AppKey;
+            }
 
             return this.Global.Containers.Where(x => x.Key == key).FirstOrDefault();
         }

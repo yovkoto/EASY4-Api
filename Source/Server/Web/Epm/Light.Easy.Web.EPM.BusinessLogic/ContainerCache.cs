@@ -53,7 +53,9 @@
                 this.Data = await this.cache.GetObjectAsync<EpmCacheDTO>(this.Key);
 
                 if (this.Data == null)
+                {
                     this.Data = new EpmCacheDTO();
+                }
             }
 
             apply?.Invoke(this.Data);

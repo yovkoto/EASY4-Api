@@ -33,13 +33,17 @@
         public SecurityFilter(object data)
         {
             if (data.GetType() == typeof(SecurityRuleIp))
+            {
                 this.iprule = data as SecurityRuleIp;
+            }
         }
 
         public void OnAuthorization(AuthorizationFilterContext context)
         {
             if (this.iprule != null)
+            {
                 this.AuthorizeIp(context);
+            }
         }
 
         private void AuthorizeIp(AuthorizationFilterContext context)

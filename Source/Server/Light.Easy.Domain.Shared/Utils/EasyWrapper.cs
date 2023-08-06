@@ -88,9 +88,9 @@
             if (model != null)
             {
                 if (wrap.data == null)
+                {
                     wrap.data = new T();
-
-                ((IContainsError)wrap.data).Context = new OperationContext()
+                } ((IContainsError)wrap.data).Context = new OperationContext()
                 {
                     Id = ((OperationContext)(object)model).Id
                 };
@@ -99,9 +99,9 @@
             if (e != null)
             {
                 if (wrap.data == null)
+                {
                     wrap.data = new T();
-
-                ((IContainsError)wrap.data).AppendError(e);
+                } ((IContainsError)wrap.data).AppendError(e);
             }
 
             return wrap.data;
@@ -137,9 +137,13 @@
                 ContainerContext.Current.Logger.Error((Exception)ex, ex.Message);
 
                 if (ex.InnerException != null && ex.InnerException.GetType() == typeof(EasyException))
+                {
                     e = (EasyException)ex.InnerException;
+                }
                 else
+                {
                     e = new EasyException(ex);
+                }
             }
 
             if (e != null)

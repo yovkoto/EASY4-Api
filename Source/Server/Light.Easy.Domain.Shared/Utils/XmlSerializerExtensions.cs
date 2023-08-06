@@ -19,9 +19,13 @@
             StringWriter textWriter = new StringWriter();
 
             if (ns != null)
+            {
                 xmlSerializer.Serialize(textWriter, Model, ns);
+            }
             else
+            {
                 xmlSerializer.Serialize(textWriter, Model);
+            }
 
             return Normalize(textWriter.ToString());
         }

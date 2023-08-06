@@ -66,7 +66,9 @@
 
                     if (c.Children != null)
                         foreach (var cc in c.Children)
+                        {
                             await this.MapChild(p, cc, true, false);
+                        }
 
                     products.Add(p);
                 }
@@ -75,14 +77,18 @@
                 foreach (var p in products)
                 {
                     if (p.Options == null)
+                    {
                         continue;
+                    }
 
                     List<OptionDTO> options = new List<OptionDTO>();
 
                     foreach (var o in p.Options)
                     {
                         if (!options.Select(x => x.Id).Contains(o.Id))
+                        {
                             options.Add(o);
+                        }
                     }
 
                     p.Options = options;
@@ -133,7 +139,9 @@
 
             if (current.Children != null)
                 foreach (var c in current.Children)
+                {
                     await this.MapChild(target, c, false, hardware != null);
+                }
         }
 
         /*

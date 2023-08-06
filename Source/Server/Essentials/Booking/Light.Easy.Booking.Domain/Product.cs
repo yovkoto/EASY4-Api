@@ -53,7 +53,9 @@
             if (childs.Count > 0)
             {
                 foreach(var c in childs)
+                {
                     t.Children.Add(this.GetOptionTree(c));
+                }
             }
 
             return t;

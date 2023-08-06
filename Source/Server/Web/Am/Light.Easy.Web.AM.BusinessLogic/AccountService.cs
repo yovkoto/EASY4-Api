@@ -260,7 +260,9 @@
             var a = await this.mainRepository.GetProperties(model.Id.ToString());
 
             if (a == null)
+            {
                 throw new EasyException(ErrorCodes.Container.Am.AccountDetailsNotFound);
+            }
 
             a.ApplyPropertyModel(model);
 

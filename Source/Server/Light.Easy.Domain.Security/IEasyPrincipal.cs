@@ -38,7 +38,9 @@
         public static string GetToken(object input)
         {
             if (input == null)
+            {
                 throw new ArgumentNullException();
+            }
 
             var principal = input as EasyPrincipal;
 
@@ -63,7 +65,9 @@
         public static EasyPrincipal ForDemo(string username = null, List<string> roles = null)
         {
             if (username == null)
+            {
                 username = "99999999-004";
+            }
 
             return new EasyPrincipal()
             {
@@ -110,7 +114,9 @@
         {
             foreach (var r in roles)
                 if (this.IsInRole(r))
+                {
                     return true;
+                }
 
             return false;
         }
@@ -131,7 +137,9 @@
         {
             var user = principal as EasyPrincipal;
             if (user != null && user.Claims != null)
+            {
                 return $"{principal.Identity.Name} {string.Join(Defaults.DefaultListSeparator, user.Claims.Where(x=>x.Type == ClaimTypes.Role).Select(x => x.Value))}";
+            }
 
             return Defaults.NULL;
         }
@@ -187,7 +195,9 @@
             res.Add(new Claim(ClaimTypes.Name, this.identity.Name));
 
             foreach (var c in this.Claims)
+            {
                 res.Add(c);
+            }
             // foreach (var r in this.Roles)
             //    res.Add(new Claim(ClaimTypes.Role, r));
 

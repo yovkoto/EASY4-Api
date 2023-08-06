@@ -66,7 +66,9 @@
             get
             {
                 if (this.Hardware == null)
+                {
                     return new List<string>();
+                }
 
                 return this.Hardware.Select(x => x.Id).ToList();
             }
@@ -121,11 +123,15 @@
                 res.Add(this.OsfKey);
 
                 if (this.Hardware != null)
+                {
                     res.AddRange(this.Hardware.Select(x => x.OsfKey).ToList());
+                }
             }
 
             if(this.Options != null)
+            {
                 res.AddRange(this.Options.Select(x => x.OsfKey).ToList());
+            }
 
             return res;
         }

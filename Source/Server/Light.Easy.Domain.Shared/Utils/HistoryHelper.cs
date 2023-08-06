@@ -17,7 +17,9 @@
         public static EasyList<EntityModel<T>> CompareRecords(EasyList<MongoLogEntity> collection)
         {
             if (collection.Data.Count() == 0)
+            {
                 throw new EasyException(ErrorCodes.Internal.UnknownError);
+            }
 
             EasyList<EntityModel<T>> filteredData = new EasyList<EntityModel<T>>();
             List<EntityModel<T>> parsedEntityDataList = new List<EntityModel<T>>();
@@ -28,7 +30,9 @@
                 string entityDataJson = mongoLogEntity.EntityData;
 
                 if (string.IsNullOrEmpty(entityDataJson))
+                {
                     throw new Exception(ErrorCodes.Internal.EntityNotFound);
+                }
 
                 Dictionary<string, object> entityData = JsonConvert.DeserializeObject<Dictionary<string, object>>(entityDataJson);
                 parsedEntityDataList.Add(new EntityModel<T>()
@@ -77,7 +81,9 @@
                     item2.EntityData.TryGetValue(propertyName, out object value2))
                 {
                     if (!Equals(value1, value2))
+                    {
                         changedFields[propertyName] = value2;
+                    }
                 }
             }
 

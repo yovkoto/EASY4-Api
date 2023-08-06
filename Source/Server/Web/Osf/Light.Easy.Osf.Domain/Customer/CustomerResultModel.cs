@@ -56,7 +56,9 @@
 
             // 2022-11-21 sm https://lightds.atlassian.net/jira/software/projects/EO/boards/31?selectedIssue=EO-2104
             if (pi == null)
+            {
                 return;
+            }
 
             ProductDTO product = null;
 
@@ -125,7 +127,9 @@
             }
 
             if(product != null)
+            {
                 this.Products.Add(product);
+            }
         }
 
         public ProductInventory GetCurrentProduct()
