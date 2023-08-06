@@ -18,6 +18,7 @@
     public class OrderStateBase
     {
         public int id { get; set; }
+
         /// <summary>
         /// OK -> The order was processed successfully.
         ///ACTIVE -> The order is still being processed.
@@ -32,6 +33,7 @@
         public string customerFirstName { get; set; }
         public string customerLastName { get; set; }
         public string crm { get; set; }
+
         /// <summary>
         /// N/A ->Order is under review.
         /// Bereit für Selbstinstallation  Order processed; as soon as the customer has installed and connected, the order is active.

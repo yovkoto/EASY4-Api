@@ -17,14 +17,17 @@
         /// result is being pushed to bus
         /// </summary>
         Bus = 1,
+
         /// <summary>
         /// A callback url has to be deliverd so the service cann push the response to it
         /// </summary>
         Callback = 2,
+
         /// <summary>
         /// Direct delivery, should be the default
         /// </summary>
         Return = 4,
+
         /// <summary>
         /// Result will be dleivered directly over the Hub to UI
         /// </summary>

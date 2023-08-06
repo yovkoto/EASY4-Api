@@ -9,6 +9,7 @@
         Warning = 1,
         Error = 2,
         Info = 4,
+
         /// <summary>
         /// will be set if the text contains a json object
         /// </summary>

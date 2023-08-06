@@ -14,14 +14,17 @@
         /// Altvertrag bereits gekündigt
         /// </summary>
         AlreadyCanceled = 11,
+
         /// <summary>
         /// Kündigungsdatum wird nachgereicht
         /// </summary>
         HandInLater = 12,
+
         /// <summary>
         /// Letztmögliches Kündigungsdatum
         /// </summary>
         NoTerm = 13,
+
         /// <summary>
         /// Altvertrag ist kein Laufzeitvertrag
         /// </summary>

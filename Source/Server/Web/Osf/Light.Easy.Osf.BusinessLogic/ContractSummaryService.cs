@@ -2358,30 +2358,37 @@
     public enum EContractSummaryCustomerType
     {
         NULL,
+
         /// <summary>
         /// Festnetz-Kundennummer/DSL
         /// </summary>
         CCB,
+
         /// <summary>
         /// KIAS-Kundennummer/VF Mobile
         /// </summary>
         BAN,
+
         /// <summary>
         /// Vodafone Kabel Deutschland Kunden
         /// </summary>
         VKD,
+
         /// <summary>
         /// Mehrere Kundennummern folgen in MultiKundennummern
         /// </summary>
         MULTI,
+
         /// <summary>
         /// UnityMedia-Kunden Baden-Württemberg
         /// </summary>
         UnityBW,
+
         /// <summary>
         /// UnityMedia-Kunden Hessen
         /// </summary>
         UnityHE,
+
         /// <summary>
         /// UnityMedia-Kunden Nordrhein-Westfalen
         /// </summary>
@@ -2394,34 +2401,42 @@
         /// UnityMedia für Privatkunden
         /// </summary>
         UMC,
+
         /// <summary>
         /// UnityMedia für Geschäftskunden
         /// </summary>
         UMB,
+
         /// <summary>
         /// VKD-Kundensegment für Privatkunden
         /// </summary>
         KDR,
+
         /// <summary>
         /// VKD-Kundensegment für Geschäftskunden
         /// </summary>
         KDB,
+
         /// <summary>
         /// KIAS-Kundensegment für Privatkunden (mit 1260_InfoMail_CCC eingeführt).
         /// </summary>
         MFR,
+
         /// <summary>
         /// Vodafone-Privatkunden (Massenmarkt)
         /// </summary>
         VE,
+
         /// <summary>
         /// pivate customer (RDF_Kundenklasse Values mail)
         /// </summary>
         OSFC,
+
         /// <summary>
         /// soho customers (RDF_Kundenklasse Values mail)
         /// </summary>
         OSFS,
+
         /// <summary>
         /// Business customers (RDF_Kundenklasse Values mail)
         /// </summary>
@@ -2431,14 +2446,17 @@
     public class CableBusinessUnitId
     {
         public const string VKD = "VKD";
+
         /// <summary>
         /// UnityHE
         /// </summary>
         public const string UMEHSN = "UME-HSN";
+
         /// <summary>
         /// UnityBW
         /// </summary>
         public const string UMEKBW = "UME-KBW";
+
         /// <summary>
         ///  UnityNW
         /// </summary>

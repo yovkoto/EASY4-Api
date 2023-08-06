@@ -12,11 +12,13 @@
 
         public string serviceCategory { get; set; }
         // public string metaname { get; set; }
+
         /// <summary>
         /// will hold information for osfkey
         /// </summary>
         public string productCode { get; set; }
         public bool available { get; set; }
+
         /// <summary>
         /// will hold information if the product is a kabel product or an unity product
         /// </summary>
