@@ -118,7 +118,9 @@
 
             // combine product and ahrdware
             if (combineHardware && this.Hardware != null)
+            {
                 res.AddRange(this.Hardware.Select(x => this.OsfKey + x.OsfKey).ToList());
+            }
             else
             {
                 res.Add(this.OsfKey);

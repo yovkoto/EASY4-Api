@@ -32,7 +32,9 @@
                 context.Model = EmailBridge.CreateInstance((Email)context.Model);
             }
             else
+            {
                 throw new EasyException(ErrorCodes.Container.Gateway.InvalidBridgeType);
+            }
 
             this.Model = context.Model;
             this.Operation = context;

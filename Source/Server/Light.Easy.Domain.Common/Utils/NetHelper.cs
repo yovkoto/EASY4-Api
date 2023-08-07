@@ -137,7 +137,9 @@
                     res.Raw = new StreamReader(response.GetResponseStream()).ReadToEnd();
                 }
                 else
+                {
                     res.Raw = wex.Message;
+                }
             }
             catch (Exception ex)
             {

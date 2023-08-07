@@ -8,8 +8,9 @@
         public static string ToGermanMsisdn(string value)
         {
             if (value == null)
+            {
                 throw new ArgumentNullException("MSISDN should not be null");
-
+            }
             else
             {
                 Regex rgx = new Regex("[^0-9]");

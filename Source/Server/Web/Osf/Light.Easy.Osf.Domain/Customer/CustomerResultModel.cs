@@ -115,7 +115,9 @@
             foreach (var o in current.products)
             {
                 if (o.ProductCategory == EOsfProductCategory.Tariff || o.ProductCategory == EOsfProductCategory.Hardware)
+                {
                     continue;
+                }
                 else
                 {
                     if(o.ProductCategory == EOsfProductCategory.Option)

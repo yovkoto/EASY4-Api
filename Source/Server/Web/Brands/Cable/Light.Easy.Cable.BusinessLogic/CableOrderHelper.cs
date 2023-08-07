@@ -562,7 +562,9 @@
                     };
 
                     if (proc.Current.PortingNumberType == EPortingNumberType.later)
+                    {
                         selection.NumberPorting.CancelContractWithoutPorting.carrierIdentification.vodafone = cid;
+                    }
                     else
                     {
                         cid.identificationPhoneNumber = new PhoneNumber()
@@ -587,7 +589,9 @@
                     };
 
                     if (proc.Current.PortingNumberType == EPortingNumberType.later)
+                    {
                         selection.NumberPorting.CancelContractWithoutPorting.carrierIdentification.other = cid;
+                    }
                     else
                     {
                         cid.identificationPhoneNumber = new PhoneNumber()

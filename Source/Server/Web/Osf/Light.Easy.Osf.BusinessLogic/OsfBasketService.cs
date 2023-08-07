@@ -686,7 +686,9 @@
                 var pc = await this.pcatService.GetProductAsync(c.OsfKey);
 
                 if (pc == null)
+                {
                     throw new EasyException(ErrorCodes.Container.Osf.OsfPcatNoProduct);
+                }
                 else
                 {
                     // todo: move to some enum - strings are stupid

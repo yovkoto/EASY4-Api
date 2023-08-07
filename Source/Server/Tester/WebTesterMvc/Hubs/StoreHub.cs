@@ -30,7 +30,9 @@
                 await this.Clients.All.SendAsync("ReceiveMessage", "Process started for:" + message);
             }
             else
+            {
                 await this.Clients.All.SendAsync("ReceiveMessage", "Err:" + res.Raw);
+            }
         }
 
         public async Task DeliverMessage(string type, string message)

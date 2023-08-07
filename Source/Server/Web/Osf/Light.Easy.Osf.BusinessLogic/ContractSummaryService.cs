@@ -2025,7 +2025,9 @@
             string osfKey = null;
 
             if (osf.GetType() == typeof(string))
+            {
                 osfKey = osf.ToString();
+            }
             else
             {
                 var osfObject = osf as IHasOsfKey;
@@ -2035,7 +2037,9 @@
                     throw new EasyException(ErrorCodes.Container.Osf.OsfKeyMissing, string.Format("Item {0}", osfObject.Id));
                 }
                 else
+                {
                     osfKey = osfObject.OsfKey;
+                }
             }
 
             var pcat = await pcatService.GetProductAsync(osfKey);
@@ -2244,7 +2248,9 @@
                             ContractSummaryExtensions.AddMapOverwritePrice(pcat, p as IOsfProduct, ip as IOsfWithPrice);
                         }
                         else
+                        {
                             new PriceMapper().Apply(pcat, item);
+                        }
                     }
                 }
             }

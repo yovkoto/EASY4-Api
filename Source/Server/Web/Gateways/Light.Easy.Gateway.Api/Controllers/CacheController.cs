@@ -60,7 +60,9 @@ namespace Light.Easy.Gateway.Api.Controllers
                 }
             }
             else
+            {
                 await this.cache.RemoveAsync(id);
+            }
 
             return this.NoContent();
         }

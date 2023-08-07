@@ -184,7 +184,9 @@
             var first = props.Where(x => x.Name.ToLower() == sa[0].ToLower()).FirstOrDefault();
 
             if (sa.Count == 1)
+            {
                 return first;
+            }
             else
             {
                 var next = all.Where(x => x.ParentId == first.Id).ToList();
@@ -220,7 +222,9 @@
                     Apply(ref next, c, maps, values);
 
                     if (cc.Count > 0) // has children so add it as object
+                    {
                         target.Add(c.Name, next);
+                    }
                     else // take it from the current object
                     {
                         // only if present
@@ -246,7 +250,9 @@
                     }
                 }
                 else
+                {
                     target.Add(current.Name, value == null ? null : value.Value);
+                }
 
                 // if(value != null && value.Value != null && !target.ContainsKey(current.Name))
                 //    target.Add(current.Name, value.Value);
