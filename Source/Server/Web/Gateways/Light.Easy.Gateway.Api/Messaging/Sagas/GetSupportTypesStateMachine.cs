@@ -99,7 +99,7 @@
 
                    // .If(x => x.Instance.GetTypesResponse.GetType().GetProperties().All(p => p.GetValue(x.Instance.GetTypesResponse) != null), v => v.TransitionTo(ResponsesRecieved)));
                .If(
-                   x => 
+                   x =>
                x.Instance.GetTypesResponse.AccountBookingPackageType != null
                && x.Instance.GetTypesResponse.AccountFilterType != null
                && x.Instance.GetTypesResponse.AccountRegionType != null
