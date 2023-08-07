@@ -143,17 +143,26 @@
                         {
                             byteArrayOutputStream.Close();
                         }
-                        catch { throw; }
+                        catch
+                        {
+                            throw;
+                        }
                         try
                         {
                             gZIPInputStream.Close();
                         }
-                        catch { throw; }
+                        catch
+                        {
+                            throw;
+                        }
                         try
                         {
                             byteArrayInputStream.Close();
                         }
-                        catch { throw; }
+                        catch
+                        {
+                            throw;
+                        }
                     }
                 }
             }

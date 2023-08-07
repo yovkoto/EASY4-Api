@@ -75,7 +75,9 @@
 
                     config.AddProfile(a);
                 }
-                catch { }
+                catch
+                {
+                }
             }
         }
 

@@ -198,7 +198,9 @@
                 {
                     return (EOsfProductCategory)Enum.Parse(typeof(EOsfProductCategory), this.category);
                 }
-                catch { }
+                catch
+                {
+                }
 
                 return EOsfProductCategory.undefined;
             }

@@ -336,7 +336,9 @@
 
                 return nr;
             }
-            catch { }
+            catch
+            {
+            }
 
             return null;
         }

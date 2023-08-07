@@ -113,7 +113,9 @@
 
                 ContainerContext.Current.LogJournal(item);
             }
-            catch { }
+            catch
+            {
+            }
         }
     }
 

@@ -542,7 +542,9 @@
                     }
                 }
             }
-            finally { }
+            finally
+            {
+            }
         }
 
         string NormalizeVodafoneKey(string key)

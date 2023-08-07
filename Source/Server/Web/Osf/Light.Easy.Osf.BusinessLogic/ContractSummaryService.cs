@@ -2144,7 +2144,9 @@
                                 PeriodType = (RuntimeTypePeriodType)Enum.Parse(typeof(RuntimeTypePeriodType), pcat.CancellationPeriodCableUnit)
                             };
                         }
-                        catch { }
+                        catch
+                        {
+                        }
 
                         // for cable we add sliding prices fomr other source
                         ContractSummaryExtensions.AddMapOverwritePrice(pcat, i, i as IOsfWithPrice);

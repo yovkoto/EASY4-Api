@@ -22,7 +22,9 @@
                     LogContext.PushProperty("X-Forwarded-For", val);
                 }
             }
-            catch { }
+            catch
+            {
+            }
 
             return this._next(context);
         }

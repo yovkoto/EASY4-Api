@@ -42,7 +42,9 @@
                     });
                 }
             }
-            finally { }
+            finally
+            {
+            }
 
             return blobs;
         }
@@ -74,7 +76,9 @@
                     });
                 }
             }
-            finally { }
+            finally
+            {
+            }
 
             return blobs;
         }
@@ -110,7 +114,9 @@
                         await cl.SetTagsAsync(tags);
                     }
                 }
-                finally { }
+                finally
+                {
+                }
 
                 this.logger.LogInformation($"Saved blob: {blobName} in container: {containerName} with size: {bytes.Length} and contentType: {contentType}");
 
