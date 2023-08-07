@@ -88,7 +88,7 @@
                                     Birthday = process.Customer.Birthday?.ToString(Defaults.DefaultDateFormatIso),
                                     PhoneNumbers = new OrderBase.PhoneNumbers()
                                     {
-                                        CallBackTime = process.Current.DeliverySite.CallbackTime == String.Empty || process.Current.DeliverySite.CallbackTime == "0:0" ? "No Time for Call" : process.Current.DeliverySite.CallbackTime
+                                        CallBackTime = process.Current.DeliverySite.CallbackTime == string.Empty || process.Current.DeliverySite.CallbackTime == "0:0" ? "No Time for Call" : process.Current.DeliverySite.CallbackTime
                                     }
                                 },
                                 Billing = new OrderBase.Billing()

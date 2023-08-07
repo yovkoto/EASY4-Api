@@ -229,7 +229,7 @@
             }
             catch (Exception runtimeException)
             {
-                Console.WriteLine("internalError", new Object[] { paramArrayOfbyte1[paramInt1] + string.Empty, DECODABET[paramArrayOfbyte1[paramInt1]] + string.Empty, paramArrayOfbyte1[paramInt1 + 1] + string.Empty, DECODABET[paramArrayOfbyte1[paramInt1 + 1]] + string.Empty, paramArrayOfbyte1[paramInt1 + 2] + string.Empty, DECODABET[paramArrayOfbyte1[paramInt1 + 2]] + string.Empty, paramArrayOfbyte1[paramInt1 + 3] + string.Empty, DECODABET[paramArrayOfbyte1[paramInt1 + 3]] + string.Empty }, runtimeException);
+                Console.WriteLine("internalError", new object[] { paramArrayOfbyte1[paramInt1] + string.Empty, DECODABET[paramArrayOfbyte1[paramInt1]] + string.Empty, paramArrayOfbyte1[paramInt1 + 1] + string.Empty, DECODABET[paramArrayOfbyte1[paramInt1 + 1]] + string.Empty, paramArrayOfbyte1[paramInt1 + 2] + string.Empty, DECODABET[paramArrayOfbyte1[paramInt1 + 2]] + string.Empty, paramArrayOfbyte1[paramInt1 + 3] + string.Empty, DECODABET[paramArrayOfbyte1[paramInt1 + 3]] + string.Empty }, runtimeException);
                 return -1;
             }
         }

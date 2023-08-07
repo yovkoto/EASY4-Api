@@ -264,7 +264,7 @@
 
                 if (res.Ok)
                 {
-                    if (!String.IsNullOrEmpty(res.Data.orders.cable.id))
+                    if (!string.IsNullOrEmpty(res.Data.orders.cable.id))
                     {
                         result = await this.bookingService.AddContractToOrderAsync(process.Current, (c) =>
                         {

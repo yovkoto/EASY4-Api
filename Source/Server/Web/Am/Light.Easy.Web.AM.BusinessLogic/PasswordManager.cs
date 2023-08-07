@@ -61,7 +61,7 @@
                 split = copy;
             }
 
-            int iterations = Int32.Parse(split[ITERATION_INDEX]);
+            int iterations = int.Parse(split[ITERATION_INDEX]);
             byte[] salt = Convert.FromBase64String(split[SALT_INDEX]);
             byte[] hash = Convert.FromBase64String(split[PBKDF2_INDEX]);
 

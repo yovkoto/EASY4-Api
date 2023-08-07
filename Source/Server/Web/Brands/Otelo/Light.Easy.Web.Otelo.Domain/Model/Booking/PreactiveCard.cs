@@ -12,7 +12,7 @@
     public class PreactiveCard : BaseModelContext<string>, IContainsError
     {
         [JsonProperty("contract_id")]
-        public Int64 ContractId { get; set; }
+        public long ContractId { get; set; }
 
         [JsonConverter(typeof(StringEnumConverter))]
         public EMarket Market { get; set; }

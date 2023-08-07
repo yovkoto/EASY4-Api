@@ -312,8 +312,8 @@
 
                     if (p.PropertyType == typeof(string)
                         || p.PropertyType == typeof(int)
-                        || p.PropertyType == typeof(Int32)
-                        || p.PropertyType == typeof(Int64)
+                        || p.PropertyType == typeof(int)
+                        || p.PropertyType == typeof(long)
                         || p.PropertyType == typeof(bool)
                         || p.PropertyType == typeof(DateTime))
                     {

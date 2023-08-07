@@ -281,9 +281,9 @@
     public class RectAndText
     {
         public Rectangle Rect;
-        public String Text;
+        public string Text;
 
-        public RectAndText(Rectangle rect, String text)
+        public RectAndText(Rectangle rect, string text)
         {
             this.Rect = rect;
             this.Text = text;
@@ -296,12 +296,12 @@
         public List<RectAndText> myPoints = new List<RectAndText>();
 
         // The string that we're searching for
-        public String TextToSearchFor { get; set; }
+        public string TextToSearchFor { get; set; }
 
         // How to compare strings
         public System.Globalization.CompareOptions CompareOptions { get; set; }
 
-        public MyLocationTextExtractionStrategy(String textToSearchFor, System.Globalization.CompareOptions compareOptions = System.Globalization.CompareOptions.None)
+        public MyLocationTextExtractionStrategy(string textToSearchFor, System.Globalization.CompareOptions compareOptions = System.Globalization.CompareOptions.None)
         {
             this.TextToSearchFor = textToSearchFor;
             this.CompareOptions = compareOptions;

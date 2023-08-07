@@ -26,7 +26,7 @@
         {
             this.logger.LogInformation($"LoadBasket MessageId: {context.MessageId}");
             List<ProductDTO> products = new List<ProductDTO>();
-            var keyNotFound = String.Empty;
+            var keyNotFound = string.Empty;
             try
             {
                 await context.RespondAsync<IAccountCheckRmsResponse>(new

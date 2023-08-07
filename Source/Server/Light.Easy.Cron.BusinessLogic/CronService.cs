@@ -182,7 +182,7 @@
                 if (easy3ProvisResponse.Data.Properties == null)
                 {
                     easy3ProvisResponse.Data.Properties = new AccountPropertiesDTO();
-                    if (String.IsNullOrEmpty(item.otelo))
+                    if (string.IsNullOrEmpty(item.otelo))
                     {
                         easy3ProvisResponse.Data.Properties.BookOtelo = false;
                     }

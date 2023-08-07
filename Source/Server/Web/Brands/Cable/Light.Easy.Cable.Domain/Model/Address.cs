@@ -27,7 +27,7 @@
                 Street = this.Street,
                 HouseNumber = this.Nr,
                 HouseNumberExtra = string.IsNullOrEmpty(this.Nre) ? null : this.Nre,
-                District = String.IsNullOrEmpty(this.District) ? Defaults.NA : this.District
+                District = string.IsNullOrEmpty(this.District) ? Defaults.NA : this.District
             };
         }
 

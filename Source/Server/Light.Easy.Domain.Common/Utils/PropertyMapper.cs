@@ -24,7 +24,7 @@
 
                 if (p != null)
                 {
-                    if (p.PropertyType == typeof(Int32) || p.PropertyType == typeof(string))
+                    if (p.PropertyType == typeof(int) || p.PropertyType == typeof(string))
                     {
                         string sValue = d.Value == null ? null : d.Value.ToString().Trim();
 
@@ -40,7 +40,7 @@
                             d.Value == null ? null : d.Value,
                             null);
                     }
-                    else if (p.PropertyType == typeof(System.Boolean))
+                    else if (p.PropertyType == typeof(bool))
                     {
                         p.SetValue(
                             target,

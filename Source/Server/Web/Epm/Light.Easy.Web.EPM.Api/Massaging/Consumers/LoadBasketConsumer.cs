@@ -35,7 +35,7 @@
             var selection = context.Message.Context.Selection;
             this.logger.LogInformation($"LoadBasket MessageId: {context.MessageId}");
             List<ProductDTO> products = new List<ProductDTO>();
-            var keyNotFound = String.Empty;
+            var keyNotFound = string.Empty;
             try
             {
                 foreach (var c in selection.Children)
