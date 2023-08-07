@@ -72,7 +72,7 @@
             OperationContext context = new OperationContext()
             {
                 Id = Guid.NewGuid(),
-                Principal = user,
+                Principal = this.user,
 
                 // Model = DemoData.DemoOrder.Add, //bnt, bntPort, postpaidBnt,
                 Data = new OperationData()
@@ -112,7 +112,7 @@
             OperationContext context = new OperationContext()
             {
                 Id = Guid.NewGuid(),
-                Principal = user,
+                Principal = this.user,
                 Model = DemoData.DemoOrder.OteloBntProcess, // bnt, bntPort, postpaidBnt,
                 Data = new OperationData()
                 {
@@ -145,7 +145,7 @@
             OperationContext context = new OperationContext()
             {
                 Id = Guid.NewGuid(),
-                Principal = user,
+                Principal = this.user,
                 Model = DemoData.DemoOrder.OteloBntProcess, // bnt, bntPort, postpaidBnt,
                 Data = new OperationData()
                 {
@@ -176,7 +176,7 @@
             OperationContext context = new OperationContext()
             {
                 Id = Guid.Parse("372DD82A-9A66-45FA-B276-BD9F9951309E"),
-                Principal = user,
+                Principal = this.user,
                 Data = new OperationData()
                 {
                     ClientIp = "83.169.48.67",
@@ -216,7 +216,7 @@
             OperationContext context = new OperationContext()
             {
                 Id = Guid.NewGuid(),
-                Principal = user,
+                Principal = this.user,
                 Data = new OperationData()
                 {
                     ClientIp = "83.169.48.67",
@@ -283,7 +283,7 @@
             OperationContext context = new OperationContext()
             {
                 Id = Guid.NewGuid(),
-                Principal = user,
+                Principal = this.user,
                 Data = new OperationData()
                 {
                     ClientIp = "83.169.48.67",
@@ -341,7 +341,7 @@
             OperationContext context = new OperationContext()
             {
                 Id = Guid.NewGuid(),
-                Principal = user,
+                Principal = this.user,
                 Data = new OperationData()
                 {
                     ClientIp = "83.169.48.67",
@@ -405,7 +405,7 @@
             OperationContext context = new OperationContext()
             {
                 Id = Guid.NewGuid(),
-                Principal = user,
+                Principal = this.user,
                 Data = new OperationData()
                 {
                     ClientIp = "83.169.48.67",
@@ -420,7 +420,7 @@
             context = new OperationContext()
             {
                 Id = Guid.NewGuid(),
-                Principal = user,
+                Principal = this.user,
                 Model = DemoData.DemoOrder.OteloBntProcess, // bnt, bntPort, postpaidBnt,
                 Data = new OperationData()
                 {
@@ -480,7 +480,7 @@
             OperationContext context = new OperationContext()
             {
                 Id = Guid.NewGuid(),
-                Principal = user,
+                Principal = this.user,
                 Model = login,
                 Data = new OperationData()
                 {
