@@ -46,7 +46,8 @@
             IOptionRepository optionRepository,
             IOrderConfigRepository mnpRepository,
             IPaymentRepository paymentRepository,
-            BookingDbContext bookingDbContext)
+            BookingDbContext bookingDbContext,
+            ICmSupportCache cmSupportCache)
         {
             this.bookingReposiotry = bookingReposiotry;
             this.orderRepository = orderReposiotry;
@@ -57,7 +58,7 @@
             this.paymentRepository = paymentRepository;
             this.configuration = configuration;
 
-            this.cmSupportCache = this.cmSupportCache;
+            this.cmSupportCache = cmSupportCache;
             this.mapper = mapper;
             this.bookingDbContext = bookingDbContext;
         }
