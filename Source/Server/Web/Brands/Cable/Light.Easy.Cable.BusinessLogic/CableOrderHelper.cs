@@ -173,8 +173,7 @@
                      Salutation = process.Customer.Salutation == ESalutation.male ? Constants.SalutationDe.Mr : Constants.SalutationDe.Mrs,
                      FirstName = process.Customer.Firstname,
                      LastName = process.Customer.Surname
-                 }
-                ,
+                 },
                 PostalAddress = process.Current.DeliveryType == EActionAddressType.differentAddress ? Domain.Model.Address.FromBase(process.Current.DeliverySite.Address) : Domain.Model.Address.FromBase(process.Customer.Address)
             };
         }

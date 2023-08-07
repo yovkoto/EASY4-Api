@@ -65,8 +65,8 @@
                 Data = System.Text.Encoding.ASCII.GetBytes(data),
                 Tags = new Dictionary<string, string>()
                 {
-                        { Light.Easy.Core.Storage.Azure.Domain.Constants.BlobTags.Name , "csv-uctdialer" },
-                        { Light.Easy.Core.Storage.Azure.Domain.Constants.BlobTags.Date , DateTime.Now.ToString(Defaults.DefaultDateTimeFormatIso) }
+                        { Light.Easy.Core.Storage.Azure.Domain.Constants.BlobTags.Name, "csv-uctdialer" },
+                        { Light.Easy.Core.Storage.Azure.Domain.Constants.BlobTags.Date, DateTime.Now.ToString(Defaults.DefaultDateTimeFormatIso) }
                 }
             });
 

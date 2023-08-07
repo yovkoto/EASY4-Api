@@ -84,7 +84,7 @@
 
         Task<IEnumerable<UserDTO>> GetTargets(Guid sessionId, string needle = "");
 
-        Task<UserFilterResponse> Filter(IPrincipal principal,UserFilterCriteria model);
+        Task<UserFilterResponse> Filter(IPrincipal principal, UserFilterCriteria model);
 
         Task<IEnumerable<ListBase<int>>> GetPositions();
 

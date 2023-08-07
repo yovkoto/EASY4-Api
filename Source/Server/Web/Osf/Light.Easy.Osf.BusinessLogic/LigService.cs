@@ -128,10 +128,10 @@
                         {
                             Kundennummer = "000000000",
                             KundennummerArt = "BAN",
-                            Kundenklasse = nameof(EKundenklasse.MFR),// KIAS-Kundensegment für Privatkunden (mit 1260_InfoMail_CCC eingeführt). correct
+                            Kundenklasse = nameof(EKundenklasse.MFR), // KIAS-Kundensegment für Privatkunden (mit 1260_InfoMail_CCC eingeführt). correct
                             EmailAddress = process.Customer.Email, // check if it is possible to remove it in general
                             Sprache = DispatchInfoTypeReceiverSprache.ger,
-                            Ort = process.Customer.Address.City,// probably this should be the delivery address!!!!! used to be DUMMY BASED ON DOCU
+                            Ort = process.Customer.Address.City, // probably this should be the delivery address!!!!! used to be DUMMY BASED ON DOCU
                             ItemsElementName = this.GetReceiverItems(process.Customer).Item1,
                             Items = this.GetReceiverItems(process.Customer).Item2
                         },
@@ -393,9 +393,9 @@
                     Data = docBytes,
                     Tags = new Dictionary<string, string>()
                     {
-                        { Light.Easy.Core.Storage.Azure.Domain.Constants.BlobTags.Name , docName },
-                        { Light.Easy.Core.Storage.Azure.Domain.Constants.BlobTags.Date , DateTime.Now.ToString(Defaults.DefaultDateTimeFormatIso) },
-                        { Light.Easy.Core.Storage.Azure.Domain.Constants.BlobTags.Id , contractSummaryId },
+                        { Light.Easy.Core.Storage.Azure.Domain.Constants.BlobTags.Name, docName },
+                        { Light.Easy.Core.Storage.Azure.Domain.Constants.BlobTags.Date, DateTime.Now.ToString(Defaults.DefaultDateTimeFormatIso) },
+                        { Light.Easy.Core.Storage.Azure.Domain.Constants.BlobTags.Id, contractSummaryId },
                     }
                 });
 

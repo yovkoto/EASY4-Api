@@ -128,8 +128,8 @@
                     // check this endpoint carefully
                     var endpoint = await x.GetSendEndpoint(x.Instance.ResponseAddress);
                     await endpoint.Send<GetBrandsCacheResponse>(
-                     x.Instance.GetBrandsCacheResponse
-                    , r => r.RequestId = x.Instance.RequestId);
+                     x.Instance.GetBrandsCacheResponse,
+                    r => r.RequestId = x.Instance.RequestId);
                 })
                 .Finalize());
 

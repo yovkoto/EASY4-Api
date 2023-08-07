@@ -118,8 +118,8 @@
                 {
                     var endpoint = await x.GetSendEndpoint(x.Instance.ResponseAddress);
                     await endpoint.Send<GetTypesResponse>(
-                     x.Instance.GetTypesResponse
-                    , r => r.RequestId = x.Instance.RequestId);
+                     x.Instance.GetTypesResponse,
+                    r => r.RequestId = x.Instance.RequestId);
                 })
                 .Finalize());
 

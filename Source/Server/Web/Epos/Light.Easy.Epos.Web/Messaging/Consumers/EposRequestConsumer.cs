@@ -185,7 +185,7 @@
 
     public class EposRequestConsumer : EposRequestConsumerBase, IConsumer<IEposRequestMessage>
     {
-        public EposRequestConsumer(IEposClientService eposClientService, ICache cache, IRedisDatabase cacheInternalDb, ILogger<EposRequestConsumer> logger,IBus bus)
+        public EposRequestConsumer(IEposClientService eposClientService, ICache cache, IRedisDatabase cacheInternalDb, ILogger<EposRequestConsumer> logger, IBus bus)
             : base(eposClientService, cache, cacheInternalDb, logger, bus)
         {
         }

@@ -33,7 +33,7 @@
                 var tariff = new CableContractTypeTariff()
                 {
                     Name = prodVal.Name,
-                    TechType = "Dummy",// TODO
+                    TechType = "Dummy", // TODO
                     CancellationPeriod = new RuntimeType() // TODO
                     {
                         Amount = "3",

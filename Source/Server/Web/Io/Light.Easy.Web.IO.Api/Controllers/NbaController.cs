@@ -37,8 +37,8 @@
                 Data = System.Text.Encoding.UTF8.GetBytes(model.Data),
                 Tags = new Dictionary<string, string>()
                 {
-                        { Light.Easy.Core.Storage.Azure.Domain.Constants.BlobTags.Name , "io-nba" },
-                        { Light.Easy.Core.Storage.Azure.Domain.Constants.BlobTags.Date , DateTime.Now.ToString(Defaults.DefaultDateTimeFormatIso) }
+                        { Light.Easy.Core.Storage.Azure.Domain.Constants.BlobTags.Name, "io-nba" },
+                        { Light.Easy.Core.Storage.Azure.Domain.Constants.BlobTags.Date, DateTime.Now.ToString(Defaults.DefaultDateTimeFormatIso) }
                 }
             });
             var response = await request.GetResponse<IBlobFileUploadResponse<string>>();

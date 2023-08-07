@@ -13,7 +13,7 @@
                 brands = BrandKeys.All,
                 address = new Light.Easy.Web.Otelo.Domain.Model.Base.Address()
                 {
-                    Street = "Vogelsanger Str.",Nr = "126",Zip = "50823",City = "Köln"
+                    Street = "Vogelsanger Str.", Nr = "126", Zip = "50823", City = "Köln"
                 }
             },
             new DemoAddress()

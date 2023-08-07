@@ -248,7 +248,7 @@
             data.MasterData.DispatchInfo.Receiver.Kundenklasse = "KDR"; // KAD ist kein CommonLayout zugeordnet. v.g.
         }
 
-        async Task<ProductInventory> LoadCustomerFromCustomerSearchAndInstallBase(CustomerDTO customer, Guid mainOperationId,string brandKey = null)
+        async Task<ProductInventory> LoadCustomerFromCustomerSearchAndInstallBase(CustomerDTO customer, Guid mainOperationId, string brandKey = null)
         {
             try
             {

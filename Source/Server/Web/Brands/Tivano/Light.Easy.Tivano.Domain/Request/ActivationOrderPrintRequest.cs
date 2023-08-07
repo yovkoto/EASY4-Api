@@ -12,7 +12,7 @@
 
     public class ActivationOrderPrintRequest : ApiRequest
     {
-        public ActivationOrderPrintRequest(OperationContext context,ProcessDTO process)
+        public ActivationOrderPrintRequest(OperationContext context, ProcessDTO process)
         {
             this.Method = System.Net.Http.HttpMethod.Put;
             var m = process;

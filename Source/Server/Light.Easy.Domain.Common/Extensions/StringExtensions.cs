@@ -125,8 +125,8 @@
 
             return type.GetProperty(propertyName) != null;
         }
-
-        public static Dictionary<string,object> ToDictionary(this object o)
+        
+        public static Dictionary<string, object> ToDictionary(this object o)
         {
             return o.GetType()
                  .GetProperties(BindingFlags.Instance | BindingFlags.Public)
