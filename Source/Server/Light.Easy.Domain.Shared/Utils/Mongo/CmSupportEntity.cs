@@ -8,7 +8,9 @@
 
     public class CmSupportEntity : IContainsError
     {
-        [BsonId, BsonElement("_id"), BsonRepresentation(BsonType.ObjectId)]
+        [BsonId]
+        [BsonElement("_id")]
+        [BsonRepresentation(BsonType.ObjectId)]
         public string Id { get; set; }
 
         [BsonElement("_brand")]
