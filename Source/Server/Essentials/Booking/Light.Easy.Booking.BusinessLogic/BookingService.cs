@@ -121,7 +121,7 @@
 
         public async Task TrackSupport(ProcessDTO process)
         {
-            this.cmSupportCache.Process(process);
+            await this.cmSupportCache.Process(process);
         }
 
         public async Task<ProcessDTO> Initiate(Guid orderId)
