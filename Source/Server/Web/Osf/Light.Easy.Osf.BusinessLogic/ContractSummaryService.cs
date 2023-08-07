@@ -922,12 +922,9 @@
             List<OsfPropertyMap> target,
             List<string> selection)
         {
-            bool main = false;
-
             if (target == null)
             {
                 target = new List<OsfPropertyMap>();
-                main = true;
             }
 
             foreach (var cur in selection)
@@ -1463,8 +1460,8 @@
             }
 
             decimal prev = decimal.MinValue;
-            decimal cur = 0;
-            int startMonth = 0, endMonth = 0;
+            decimal cur;
+            int startMonth = 0;
 
             for (int i = 0; i < items.Values.Length; i++)
             {

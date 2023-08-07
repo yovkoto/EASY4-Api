@@ -49,11 +49,12 @@
             .ThenAsync(async x =>
             {
                 ISendEndpoint endpointVF = null;
-                ISendEndpoint endpointKabel = null;
-                ISendEndpoint endpointOtelo = null;
-                ISendEndpoint endpointDSL = null;
 
+                // ISendEndpoint endpointKabel = null;
+                // ISendEndpoint endpointOtelo = null;
+                // ISendEndpoint endpointDSL = null;
                 endpointVF = await x.GetSendEndpoint(new Uri("queue:get-brand-cache-vf"));
+
                 // endpointKabel = await x.GetSendEndpoint(new Uri("queue:get-brand-cache-kabel"));
                 // endpointOtelo = await x.GetSendEndpoint(new Uri("queue:get-brand-cache-otelo"));
                 // endpointDSL = await x.GetSendEndpoint(new Uri("queue:get-brand-cache-dsl"));
