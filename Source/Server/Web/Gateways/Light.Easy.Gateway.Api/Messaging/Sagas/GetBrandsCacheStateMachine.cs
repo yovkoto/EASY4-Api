@@ -129,7 +129,7 @@
                     var endpoint = await x.GetSendEndpoint(x.Instance.ResponseAddress);
                     await endpoint.Send<GetBrandsCacheResponse>(
                      x.Instance.GetBrandsCacheResponse,
-                    r => r.RequestId = x.Instance.RequestId);
+                     r => r.RequestId = x.Instance.RequestId);
                 })
                 .Finalize());
 
