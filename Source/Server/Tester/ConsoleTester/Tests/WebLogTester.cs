@@ -90,7 +90,6 @@
                     operatingSystemVersion = "Microsoft Windows NT 10.0.19042.0"
                 }
             };
-            ;
 
             var data = System.Text.Json.JsonSerializer.Serialize(massTranWrappedMsg);
 

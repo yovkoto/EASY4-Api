@@ -60,7 +60,6 @@
             {
                 res.AddColumn(new DbColumn(property));
             }
-            ;
 
             return res;
         }

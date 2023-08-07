@@ -200,7 +200,7 @@
             if (go)
             {
                 result.StatusCode = System.Net.HttpStatusCode.OK;
-                result.Raw = "{\"orders\":{\"cable\":{\"id\":\"171627281\"}}}"; ;
+                result.Raw = "{\"orders\":{\"cable\":{\"id\":\"171627281\"}}}";
             }
 
             try

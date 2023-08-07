@@ -9,5 +9,4 @@
         creditcard = 2,
         cash = 4
     }
-;
 }

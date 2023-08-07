@@ -263,7 +263,6 @@
         Mobile,
         Prepaid
     }
-;
 
     public enum AttributeSet
     {
@@ -274,13 +273,11 @@
         MobilePrepaidTariff,
         MobileVoiceDataTariff
     }
-;
 
     public enum Channel
     {
         Retail
     }
-;
 
     public enum ExtraHandleIndicator
     {
@@ -288,7 +285,6 @@
         His,
         Pbl
     }
-;
 
     public enum InitCnlNoticePrd
     {
@@ -296,7 +292,6 @@
         M,
         W
     }
-;
 
     public enum LifecycleStatus
     {
@@ -304,7 +299,6 @@
         Legacy,
         Live
     }
-;
 
     public enum PackageSubtypeId
     {
@@ -316,7 +310,6 @@
         Option,
         Tariff
     }
-;
 
     public enum ProductFamilyId
     {
@@ -327,7 +320,6 @@
         VoiceData,
         Zuhause
     }
-;
 
     public enum RedplusRole
     {
@@ -335,14 +327,12 @@
         None,
         Owner
     }
-;
 
     public enum Status
     {
         Disabled,
         Enabled
     }
-;
 
     public partial struct PackageTypeId
     {

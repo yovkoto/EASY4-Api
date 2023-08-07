@@ -240,19 +240,16 @@
         FnPromotion,
         FnSalesPackage
     }
-;
 
     public enum Channel
     {
         Retail
     }
-;
 
     public enum DiscountPeriod
     {
         Month
     }
-;
 
     public enum LifecycleStatus
     {
@@ -260,7 +257,6 @@
         Legacy,
         Live
     }
-;
 
     public enum PackageSubtypeId
     {
@@ -272,7 +268,6 @@
         Option,
         Tariff
     }
-;
 
     public enum PackageTypeId
     {
@@ -280,7 +275,6 @@
         Fibre,
         Lte
     }
-;
 
     public enum ProductFamilyId
     {
@@ -315,13 +309,11 @@
         FnFamily8,
         FnFamily9
     }
-;
 
     public enum Status
     {
         Enabled
     }
-;
 
     public partial struct ProductType
     {

@@ -35,6 +35,5 @@
 
             public Light.Easy.Web.Otelo.Domain.Model.Base.Address address { get; set; }
         }
-;
     }
 }

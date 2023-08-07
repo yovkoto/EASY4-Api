@@ -214,26 +214,22 @@
     {
         Cable
     }
-;
 
     public enum AttributeSet
     {
         CheckoutOption,
         KdCableProducts
     }
-;
 
     public enum Channel
     {
         Retail
     }
-;
 
     public enum LifecycleStatus
     {
         Live
     }
-;
 
     public enum PackageSubtypeId
     {
@@ -245,7 +241,6 @@
         Option,
         Tariff
     }
-;
 
     public enum PackageTypeId
     {
@@ -253,7 +248,6 @@
         CableInternetPhone,
         CableTv
     }
-;
 
     public enum PriceSliding
     {
@@ -269,31 +263,26 @@
         The39,
         The6
     }
-;
 
     public enum RelationOptions
     {
         RnrabwvfTovdlTotbyTovdsRnrwmRnrw1TotbnRnrabwToevsToevn
     }
-;
 
     public enum RelationPreselectedOptions
     {
         Rnrn
     }
-;
 
     public enum Status
     {
         Enabled
     }
-;
 
     public enum VatEnum
     {
         TaxableGoods
     }
-;
 
     public partial struct VatUnion
     {

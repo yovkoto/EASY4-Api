@@ -14,5 +14,4 @@
         knownOwner = 1,
         unknownOWner = 2
     }
-;
 }

@@ -30,7 +30,6 @@
         now,
         future
     }
-;
 
     public enum EIncentiveCreditType
     {
