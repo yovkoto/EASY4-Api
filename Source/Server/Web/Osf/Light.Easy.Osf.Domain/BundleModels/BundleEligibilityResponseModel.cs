@@ -14,6 +14,7 @@
     public class BundleDetail
     {
         public string bundleType { get; set; }
+
         public IEnumerable<int> offerContainerIds { get; set; }
     }
 

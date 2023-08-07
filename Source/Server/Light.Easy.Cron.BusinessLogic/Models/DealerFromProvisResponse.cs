@@ -11,9 +11,13 @@
     public class DealerFromProvisResponse : Base, IApiResponse<AccountDTO>
     {
         public AccountDTO Data { get; set; }
+
         public ApiError Error { get; set; }
+
         public bool Ok { get; set; }
+
         public NetResult Result { get; set; }
+
         public Dictionary<string, string> Headers { get; set; }
 
         public string GetHeaders()

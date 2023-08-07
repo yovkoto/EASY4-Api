@@ -45,6 +45,7 @@
 
                 return new DateTime(1900, 1, 1);
             }
+
             set
             {
                 if (value.IsDate())

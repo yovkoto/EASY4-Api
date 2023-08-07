@@ -12,6 +12,7 @@
     public class OrderBase
     {
         public Order order { get; set; }
+
         public MarketingPermissions marketingPermissions { get; set; }
 
         // Root myDeserializedClass = JsonConvert.DeserializeObject<Root>(myJsonResponse);
@@ -79,13 +80,16 @@
         public class AccountHolder
         {
             public Name Name { get; set; }
+
             public Address Address { get; set; }
+
             public string Email { get; set; }
         }
 
         public class Payment
         {
             public string Iban { get; set; }
+
             public string MandateType { get; set; }
         }
 
@@ -139,9 +143,13 @@
         public class PropertyItem
         {
             public string name { get; set; }
+
             public string displayName { get; set; }
+
             public string value { get; set; }
+
             public string displayValue { get; set; }
+
             public string type { get; set; }
         }
 
@@ -208,6 +216,7 @@
             public Dictionary<string, PortfolioProperty> Properties
             {
                 get { return this._properties; }
+
                 set
                 {
                     this._properties = value;
@@ -279,15 +288,25 @@
         public class Portfolio
         {
             public object Type { get; set; }
+
             public string Metaname { get; set; }
+
             public string Selected { get; set; }
+
             public bool Available { get; set; }
+
             public object Excludes { get; set; }
+
             public bool IsAllowedByPreconditions { get; set; }
+
             public object ProductCode { get; set; }
+
             public List<Price> Prices { get; set; }
+
             public List<Element> Elements { get; set; }
+
             public Properties Properties { get; set; }
+
             public string Name { get; set; }
         }
 
@@ -327,6 +346,7 @@
         public class Cable
         {
             public VendorIdentification vendorIdentification { get; set; }
+
             public Private Private { get; set; }
         }
 
@@ -351,6 +371,7 @@
         public class Agreements
         {
             public bool ReadAgb { get; set; }
+
             public ContractSummary ContractSummary { get; set; }
         }
 

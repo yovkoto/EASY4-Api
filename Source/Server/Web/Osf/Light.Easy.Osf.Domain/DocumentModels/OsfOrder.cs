@@ -23,6 +23,7 @@
             {
                 return this.discountField;
             }
+
             set
             {
                 this.discountField = value;
@@ -37,6 +38,7 @@
             {
                 return this.hardwareField;
             }
+
             set
             {
                 this.hardwareField = value;
@@ -51,6 +53,7 @@
             {
                 return this.feesField;
             }
+
             set
             {
                 this.feesField = value;
@@ -154,11 +157,13 @@
     public class OsfDiscount : IOsfDiscount
     {
         public string Name { get; set; }
+
         public string Key { get; set; }
 
         public string[] Feature { get; set; }
 
         public PriceInfoType PriceInfo { get; set; }
+
         public PriceArray Prices { get; set; }
 
         [XmlIgnore]

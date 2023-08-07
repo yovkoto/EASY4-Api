@@ -48,7 +48,9 @@
     public class Account
     {
         public string id { get; set; }
+
         public string name { get; set; }
+
         public string accountType { get; set; }
 
         public EAccountType Type
@@ -93,6 +95,7 @@
     public class PaymentMethod
     {
         public string id { get; set; }
+
         public string name { get; set; }
     }
 }

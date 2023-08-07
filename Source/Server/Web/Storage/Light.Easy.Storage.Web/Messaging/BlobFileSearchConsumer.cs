@@ -6,6 +6,7 @@
     using Light.Easy.Core.Storage.Azure.BusinessLogic.Abstractions;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using MassTransit;
+
     public class BlobFileSearchConsumer : IConsumer<IBlobSearchRequest>
     {
         private readonly IStorageService storageService;

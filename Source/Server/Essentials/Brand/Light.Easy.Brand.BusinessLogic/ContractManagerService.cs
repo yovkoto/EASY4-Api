@@ -7,6 +7,7 @@
     public class ContractManagerService : IContractManager
     {
         private readonly IBus bus;
+
         public ContractManagerService(IBus bus)
         {
             this.bus = bus;

@@ -221,6 +221,7 @@
         }
 
         public State Initiated { get; private set; }
+
         // public State Confirmed { get; private set; }
         public Event<IOrderStartRequestMessage> OrderStartRequest { get; private set; }
 

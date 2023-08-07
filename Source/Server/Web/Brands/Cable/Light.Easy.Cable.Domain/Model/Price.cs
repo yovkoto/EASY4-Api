@@ -12,6 +12,7 @@
     public class Price
     {
         public double amount { get; set; }
+
         public string billingFrequency { get; set; }
 
         public int? periodStart { get; set; }

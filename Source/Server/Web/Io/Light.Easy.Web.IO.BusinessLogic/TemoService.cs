@@ -11,6 +11,7 @@
     public class TemoService : ITemoService
     {
         private readonly IoDbContext context;
+
         public TemoService(IoDbContext context)
         {
             this.context = context;

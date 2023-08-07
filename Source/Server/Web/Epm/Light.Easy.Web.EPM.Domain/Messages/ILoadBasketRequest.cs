@@ -6,6 +6,7 @@
     public interface ILoadBasketRequest
     {
         Guid CorrelationId { get; set; }
+
         CsOrder Context { get; set; }
     }
 }

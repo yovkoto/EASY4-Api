@@ -74,6 +74,7 @@
     public class UserSimpleDTO
     {
         public Guid Id { get; set; }
+
         public string Username { get; set; }
 
         public string Firstname { get; set; }
@@ -140,7 +141,9 @@
 
         [Required]
         public string Mobile { get; set; }
+
         public string PositionText { get; set; }
+
         public int PositionId { get; set; }
 
         public DateTime? PwChangedDate { get; set; }
@@ -195,19 +198,31 @@
     public class UserRequestResponse : BaseModelSessionContext<Guid>, IContainsError
     {
         public string Firstname { get; set; }
+
         public string Surname { get; set; }
+
         public string Username { get; set; }
+
         public string Email { get; set; }
+
         public string Mobile { get; set; }
+
         public DateTime? BirthDate { get; set; }
+
         public string Void { get; set; }
+
         // public string PortalStatus { get; set; }
         public int SalutationId { get; set; }
+
         public int StatusId { get; set; }
+
         // public int PositionId { get; set; }
         public short? NewsletterId { get; set; }
+
         public int TypeId { get; set; }
+
         public bool? AutoActivate { get; set; }
+
         public IEnumerable<RoleRequest> Roles { get; set; }
     }
 

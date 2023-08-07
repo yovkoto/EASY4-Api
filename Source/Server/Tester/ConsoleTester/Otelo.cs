@@ -23,6 +23,7 @@
         private readonly IBookingService bookingService;
         private readonly OteloBrandService brandOtelo;
         private readonly IBus bus;
+
         public OteloTester(IBus bus, IMapper mapper, IBookingService bookingService, ICache cache, ILogger<OteloBrandService> logger)
             : base("otelo", mapper)
         {

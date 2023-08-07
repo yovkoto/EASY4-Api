@@ -11,12 +11,19 @@
     public class BrandEPM : BaseEpmModel
     {
         private Brand brand;
+
         public bool Filtered { get; set; }
+
         public List<ProductEPM> Products { get; set; }
+
         public List<OptionEPM> Options { get; set; }
+
         public List<HardwareEPM> Hardware { get; set; }
+
         public List<OptionRuleEPM> OptionRules { get; set; }
+
         public List<OptionGroupEPM> OptionGroups { get; set; }
+
         public List<OptionActionEPM> OptionActions { get; set; }
 
         [JsonIgnore]

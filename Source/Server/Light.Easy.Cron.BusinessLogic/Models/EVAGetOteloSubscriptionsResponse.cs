@@ -12,9 +12,13 @@
     public class EVAGetOteloSubscriptionsResponse : Base, IApiResponse<DataRaw>
     {
         public DataRaw Data { get; set; }
+
         public ApiError Error { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
+
         public bool Ok { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
+
         public NetResult Result { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
+
         public Dictionary<string, string> Headers { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
 
         public string GetHeaders()

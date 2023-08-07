@@ -45,7 +45,9 @@
         }
 
         public Task<IEnumerable<TanDTO>> AddRange(IEnumerable<TanDTO> entities) => throw new NotImplementedException();
+
         public void Clear() => throw new NotImplementedException();
+
         public async Task<TanDTO> CreateTan(TanDTO model)
         {
             User u;
@@ -89,9 +91,13 @@
             MappingProfile.MapperInstance.Map<IEnumerable<UserTan>, IEnumerable<TanDTO>>(await this.mainRepository.Get());
 
         public Task<TanDTO> GetByKey(params object[] keyValues) => throw new NotImplementedException();
+
         public Task Remove(TanDTO entity) => throw new NotImplementedException();
+
         public Task RemoveByKey(params object[] keyValues) => throw new NotImplementedException();
+
         public Task Update(TanDTO entity) => throw new NotImplementedException();
+
         public async Task<TanDTO> ValidateTan(TanDTO model)
         {
             var u = await this.userService.GetByUsername(model.Username);

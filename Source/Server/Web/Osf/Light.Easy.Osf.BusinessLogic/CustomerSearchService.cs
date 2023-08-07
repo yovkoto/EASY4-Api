@@ -23,12 +23,16 @@
 
         public async Task<ApiResponse> GetCustomers(CustomerRequestModel model, string sharedUrl)
             => await this.httpHelperService.MakeRequest<CustomerResponseModel>(model, this.settings.CustomerSearch, sharedUrl);
+
         public async Task<ApiResponse> GetCustomerLegacy(CustomerLegacyRequestModel model, string sharedUrl)
            => await this.httpHelperService.MakeRequest<CustomerLegacyResponseModel>(model, this.settings.CustomerSearch, sharedUrl);
+
         public async Task<ApiResponse> GetCustomerLegacyMobile(CustomerLegacyMobileRequestModel model, string sharedUrl)
             => await this.httpHelperService.MakeRequest<CustomerLegacyResponseModel>(model, this.settings.CustomerSearch, sharedUrl);
+
         public async Task<ApiResponse> GetCustomerLegacyFixed(CustomerLegacyFixedRequestModel model, string sharedUrl)
             => await this.httpHelperService.MakeRequest<CustomerLegacyResponseModel>(model, this.settings.CustomerSearch, sharedUrl);
+
         public async Task<ApiResponse> GetCustomerLegacyCable(CustomerLegacyCableRequestModel model, string sharedUrl)
         => await this.httpHelperService.MakeRequest<CustomerLegacyResponseModel>(model, this.settings.CustomerSearch, sharedUrl);
     }

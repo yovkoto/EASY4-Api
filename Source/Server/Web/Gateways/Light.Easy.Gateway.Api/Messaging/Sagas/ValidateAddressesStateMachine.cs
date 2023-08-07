@@ -22,6 +22,7 @@
     public sealed class ValidateAddressesStateSagaDefinition : SagaDefinition<ValidateAddressesState>
     {
         private const int ConcurrencyLimit = 20; // this can go up, depending upon the database capacity
+
         public ValidateAddressesStateSagaDefinition()
         {
         }
@@ -38,7 +39,9 @@
     public class ValidateAddressesState : SagaStateMachineInstance, ISagaVersion
     {
         public int Version { get; set; }
+
         public Guid CorrelationId { get; set; }
+
         public int CurrentState { get; set; }
 
         public Uri ResponseAddress { get; set; }
@@ -48,6 +51,7 @@
         public Guid? ExpireTokenId { get; set; }
 
         public int AddressesCount { get; set; }
+
         public SortedList<string, AddressResponse> AddressResponses { get; set; }
     }
 
@@ -163,9 +167,11 @@
         }
 
         public State PendingResponses { get; private set; }
+
         public State ResponsesRecieved { get; private set; }
 
         public Event<ValidateAddressesRequest> ValidateAddressesRequest { get; private set; }
+
         public Event<IValidateAddressResponse> ValidateAddressResponse { get; private set; }
 
         public Schedule<ValidateAddressesState, IExpiredValidate> ValidateTimeout { get; private set; }

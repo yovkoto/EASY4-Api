@@ -362,6 +362,7 @@
                 .ToListAsync());
 
         public async Task<IEnumerable<AccountFitStructure>> GetStructure(string id) => await this.mainRepository.GetStructure(id);
+
         public async Task<IEnumerable<AccountDTO>> GetByControllerId(string controllerId)
         {
             var accounts = await this.mainRepository

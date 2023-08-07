@@ -332,6 +332,7 @@
     public class NetResult
     {
         public DateTime Started { get; set; } = DateTime.UtcNow;
+
         public DateTime Ended { get; set; }
 
         public NetRequest Request { get; set; }
@@ -347,6 +348,7 @@
         public WebExceptionStatus Status { get; set; }
 
         public Dictionary<string, string> Headers { get; set; } = new Dictionary<string, string>();
+
         public Stream Stream { get; internal set; }
     }
 }

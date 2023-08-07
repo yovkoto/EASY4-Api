@@ -3,8 +3,11 @@
     public class ForwardedBusMessage
     {
         public string Id { get; set; }
+
         public string QueueName { get; set; }
+
         public string ForwardedMessage { get; set; }
+
         public string QueueType { get; set; }
     }
 }

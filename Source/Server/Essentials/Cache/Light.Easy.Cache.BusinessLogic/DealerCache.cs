@@ -18,7 +18,9 @@
     public class DealerCache : IDealerCache
     {
         private readonly ICache _cache;
+
         public string Key { get { return $"cache:dealers:".GlobalClean(); } }
+
         public DealerCache(ICache cache)
         {
             this._cache = cache;

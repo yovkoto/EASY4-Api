@@ -73,7 +73,9 @@
     public class Sort
     {
         public string Column { get; set; }
+
         public ESortDirection Direction { get; set; }
+
         public override string ToString()
         {
             return $"{this.Column} {this.Direction.ToString()}";

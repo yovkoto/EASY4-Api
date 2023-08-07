@@ -1,6 +1,7 @@
 ﻿using System.Runtime.CompilerServices;
 
 [assembly: InternalsVisibleTo("Light.Easy.DigitalSigner.Api")]
+
 namespace Light.Easy.DigitalSigner.BusinessLogic
 {
     using System;
@@ -21,6 +22,7 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
     {
         private readonly DigitalSignerSettings options;
         private readonly HttpClient httpClient;
+
         public SignerService(IOptions<DigitalSignerSettings> options)
         {
             this.options = options.Value;

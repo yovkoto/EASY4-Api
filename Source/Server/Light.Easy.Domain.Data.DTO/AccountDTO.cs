@@ -96,7 +96,9 @@
         /// Both Sf fieldsa are used for the mapping to an AccountBookingPackage
         /// </summary>
         public string SfForm { get; set; }
+
         public string SfType { get; set; }
+
         public string KamName { get; set; }
 
         public string VbName { get; set; }
@@ -193,7 +195,9 @@
         /// 2022-01-17 vg -> after a contract activation if true we will give the delaer the possibility to write a remark on the contract
         /// </summary>
         public bool FreeTextCMallowed { get; set; }
+
         public string Comment { get; set; }
+
         public string ChangedByUsername { get; set; }
     }
 

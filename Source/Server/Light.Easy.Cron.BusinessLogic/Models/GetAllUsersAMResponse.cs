@@ -11,9 +11,13 @@
     public class GetAllUsersAMResponse : Base, IApiResponse<List<UserDTO>>
     {
         public List<UserDTO> Data { get; set; }
+
         public ApiError Error { get; set; }
+
         public bool Ok { get; set; }
+
         public NetResult Result { get; set; }
+
         public Dictionary<string, string> Headers { get; set; }
 
         public string GetHeaders()

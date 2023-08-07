@@ -50,6 +50,7 @@
         }
 
         public string[] ClientIds { get; private set; }
+
         public string[] RoleNames { get; set; }
     }
 }

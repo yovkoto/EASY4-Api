@@ -10,6 +10,7 @@
     public interface IBridgeService : IContainerService
     {
         Task<BlockingCollection<BridgeSmsResponseModel>> SendAsyncParallel(OperationContext context);
+
         List<BridgeSmsResponseModel> Send(OperationContext context);
     }
 }

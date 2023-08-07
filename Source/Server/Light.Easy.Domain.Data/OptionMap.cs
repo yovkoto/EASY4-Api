@@ -23,12 +23,14 @@
         public int BusinessCaseId { get; set; }
 
         public int ActivationTypeId { get; set; }
+
         public EBusinessCase BusinessCase
         {
             get
             {
                 return (EBusinessCase)this.BusinessCaseId;
             }
+
             set
             {
                 this.BusinessCaseId = (int)value;
@@ -41,6 +43,7 @@
             {
                 return (EActivationType)this.ActivationTypeId;
             }
+
             set
             {
                 this.ActivationTypeId = (int)value;

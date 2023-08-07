@@ -53,7 +53,9 @@
         }
 
         public bool Corrected { get; set; }
+
         public string ErrorText { get; set; }
+
         public List<Address> Childs { get; set; }
     }
 

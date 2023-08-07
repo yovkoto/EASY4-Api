@@ -9,6 +9,7 @@
         public string Value { get; set; }
 
         public int PropertyId { get; set; }
+
         public int ProductId { get; set; }
     }
 

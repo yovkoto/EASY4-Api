@@ -5,6 +5,7 @@
     public interface IOrderStartResponseMessage
     {
         OrderStartResponseMessage[] Items { get; set; }
+
         string Error { get; }
     }
 

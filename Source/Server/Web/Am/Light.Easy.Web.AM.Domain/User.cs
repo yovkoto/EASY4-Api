@@ -34,9 +34,11 @@
         public string Mobile { get; set; }
 
         public int StatusId { get; set; }
+
         public virtual UserStatusType StatusType { get; set; }
 
         public int SalutationId { get; set; }
+
         public virtual SalutationType Salutation { get; set; }
 
         /// <summary>
@@ -51,7 +53,9 @@
         public Guid? ManagerId { get; set; }
 
         public int PositionId { get; set; }
+
         public virtual UserPositionType Position { get; set; }
+
         // public virtual AccountFilterType AccountFilterType { get; set; }
         public DateTime? LastLoginDate { get; set; }
 

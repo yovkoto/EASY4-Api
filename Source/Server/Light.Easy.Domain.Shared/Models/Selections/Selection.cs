@@ -146,14 +146,18 @@ namespace Light.Easy.Domain.Shared.Models.Selections
     public class SelectionPrice
     {
         public decimal SinglePrice { get; set; }
+
         public PricePerMonth PricePerMonth { get; set; }
+
         public List<PricePerMonth> TotalPrices { get; set; }
     }
 
     public class PricePerMonth
     {
         public decimal Price { get; set; }
+
         public int Start { get; set; }
+
         public int End { get; set; }
     }
 
@@ -161,9 +165,13 @@ namespace Light.Easy.Domain.Shared.Models.Selections
     public class PhoneInfo
     {
         public string SubKey { get; set; }
+
         public List<string> Services { get; set; }
+
         public string PhoneName { get; set; }
+
         public string id { get; set; }
+
         public PhonePrice PriceUI { get; set; }
     }
 
@@ -171,9 +179,11 @@ namespace Light.Easy.Domain.Shared.Models.Selections
     public class PhonePrice
     {
         public string MwSt { get; set; } = "1900";
+
         public string Nettopreis { get; set; }
 
         public string NetoPrice { get; set; }
+
         public string VATpercent { get; set; }
     }
 }

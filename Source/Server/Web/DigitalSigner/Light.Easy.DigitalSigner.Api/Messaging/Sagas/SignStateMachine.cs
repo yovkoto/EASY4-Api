@@ -17,13 +17,21 @@
     public class SignState : SagaStateMachineInstance, ISagaVersion
     {
         public int Version { get; set; }
+
         public Guid CorrelationId { get; set; }
+
         public string OrderId { get; set; }
+
         public int CurrentState { get; set; }
+
         public string CallbackPostUrl { get; set; }
+
         public Uri ResponseAddress { get; set; }
+
         public Guid? RequestId { get; set; }
+
         public Guid? ExpireTokenId { get; set; }
+
         public string ExternalOrderId { get; internal set; }
     }
 
@@ -100,11 +108,15 @@
         }
 
         public State WaitForSigning { get; private set; }
+
         public State Signed { get; private set; }
 
         public Event<SignStartRequestMessage> SignStartRequestEvent { get; private set; }
+
         public Event<SignStartResponse> SignStartResponseEvent { get; private set; }
+
         public Event<ISignCallbackMessage> SignCallbackEvent { get; private set; }
+
         public Event<DownloadSignedPdfResponse> DownloadSignedPdfResponseEvent { get; private set; }
 
         public Schedule<SignState, IExpiredSign> SignCompletionTimeout { get; private set; }

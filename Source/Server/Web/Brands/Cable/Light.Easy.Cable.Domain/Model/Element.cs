@@ -31,16 +31,23 @@
         public string type { get; set; }
 
         public string metaname { get; set; }
+
         public string selected { get; set; }
+
         public bool available { get; set; }
 
         public List<string> excludes { get; set; }
 
         public bool isAllowedByPreconditions { get; set; }
+
         public string productId { get; set; }
+
         public bool? mandatory { get; set; }
+
         public List<Light.Easy.Cable.Domain.Model.OrderBase.Price> prices { get; set; }
+
         public List<Light.Easy.Cable.Domain.Model.OrderBase.Element> elements { get; set; }
+
         public string businessUnitId { get; set; }
 
         public string productCode { get; set; } // osfkey
@@ -52,6 +59,7 @@
         public Dictionary<string, PortfolioProperty> properties
         {
             get { return this._properties; }
+
             set
             {
                 this._properties = value;

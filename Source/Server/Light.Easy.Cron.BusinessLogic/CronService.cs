@@ -230,6 +230,7 @@
         private class LogData
         {
             public string dealer { get; set; }
+
             public Dictionary<string, int> steps { get; set; }
         }
 

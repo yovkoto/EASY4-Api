@@ -58,6 +58,7 @@
     public class EndOfTermMode
     {
         public string endDate { get; set; }
+
         public string endTerm { get; set; } = "NoTerm"; // "NoTerm" oder "AlreadyCanceled" oder "HandInLater"
     }
 

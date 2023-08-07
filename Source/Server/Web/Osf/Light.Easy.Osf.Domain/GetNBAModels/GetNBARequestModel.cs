@@ -38,15 +38,20 @@
 
         [JsonProperty("VOID")]
         public string VOID { get; set; }
+
         public string SCClassification { get; set; }
+
         public string ContainerName { get; set; }
+
         public string Channel { get; set; }
+
         public string Direction { get; set; }
     }
 
     public class NBAAccount
     {
         public string AccountID { get; set; }
+
         public string SI { get; set; }
     }
 }

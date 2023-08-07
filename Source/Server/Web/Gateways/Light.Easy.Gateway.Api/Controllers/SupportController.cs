@@ -21,6 +21,7 @@
         private readonly IBus bus;
         private readonly ICache cache;
         public string key = ContainerContext.Current.Configuration.AppKey + ":" + "supportTypes";
+
         public SupportController(IBus bus, ICache cache)
         {
             this.bus = bus;

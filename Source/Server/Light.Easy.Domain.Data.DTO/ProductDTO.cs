@@ -12,7 +12,9 @@
     public class ProductDTO : Base.BaseModelBooking<string>, IMapFrom<Product>, IContainsError, IHasOsfKey
     {
         public string OsfKey { get; set; }
+
         public string Key { get; set; }
+
         public EBusinessCase BusinessCases { get; set; }
 
         public ECreditDebitType CreditDebitType { get; set; }

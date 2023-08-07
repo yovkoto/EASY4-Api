@@ -24,24 +24,43 @@
         public override string ConnectionStringMongoDb => this.connectionStringMongoDb;
 
         public DbSet<Brand> Brand { get; set; }
+
         public DbSet<Hardware> Hardware { get; set; }
+
         public DbSet<Option> Option { get; set; }
+
         public DbSet<OptionExclude> OptionExcluse { get; set; }
+
         public DbSet<OptionAction> OptionAction { get; set; }
+
         public DbSet<OptionRule> OptionRule { get; set; }
+
         public DbSet<OptionMap> OptionMap { get; set; }
+
         public DbSet<OsfPropertyMap> OsfPropertyMaps { get; set; }
+
         public DbSet<ProductProperty> ProductProperty { get; set; }
+
         public DbSet<OptionProperty> OptionProperty { get; set; }
+
         public DbSet<HardwareProperty> HardwareProperty { get; set; }
+
         public DbSet<PropertyType> PropertyType { get; set; }
+
         public DbSet<Product> Products { get; set; }
+
         public DbSet<ProductFamily> ProductFamily { get; set; }
+
         public DbSet<OptionFamily> OptionFamily { get; set; }
+
         public DbSet<ProductCategory> ProductCategory { get; set; }
+
         public DbSet<ProductHardware> ProductHardware { get; set; }
+
         public DbSet<OptionGroup> OptionGroup { get; set; }
+
         public DbSet<OptionOptionGroup> OptionOptionGroup { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.ApplyConfigurationsFromAssembly(typeof(EpmDbContext).Assembly);

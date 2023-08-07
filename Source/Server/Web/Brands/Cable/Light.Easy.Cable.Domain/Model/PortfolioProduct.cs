@@ -17,12 +17,14 @@
         /// will hold information for osfkey
         /// </summary>
         public string productCode { get; set; }
+
         public bool available { get; set; }
 
         /// <summary>
         /// will hold information if the product is a kabel product or an unity product
         /// </summary>
         public string businessUnitId { get; set; }
+
         public bool approved { get; set; }
 
         public List<Light.Easy.Cable.Domain.Model.OrderBase.Price> prices { get; set; }

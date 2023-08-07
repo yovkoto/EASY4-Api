@@ -317,6 +317,7 @@
         public PackageTypeId[] StringArray;
 
         public static implicit operator ProductType(PackageTypeId Enum) => new ProductType { Enum = Enum };
+
         public static implicit operator ProductType(PackageTypeId[] StringArray) => new ProductType { StringArray = StringArray };
     }
 

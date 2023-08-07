@@ -7,6 +7,7 @@
     public interface ISignerService
     {
         public Task<SignStartResponse> SendSignRequest(SignStartRequestMessage signStartRequest);
+
         public Task<string> DownloadSignedBase64Pdf(string orderId);
     }
 }

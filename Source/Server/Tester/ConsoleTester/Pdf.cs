@@ -282,6 +282,7 @@
     {
         public Rectangle Rect;
         public String Text;
+
         public RectAndText(Rectangle rect, String text)
         {
             this.Rect = rect;

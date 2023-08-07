@@ -2,6 +2,7 @@
 {
     using Light.Easy.Brand.BusinessLogic;
     using Light.Easy.Domain.Security;
+
     public class BridgeBaseRequst
     {
         public class BridgeBaseRequest : ApiRequest

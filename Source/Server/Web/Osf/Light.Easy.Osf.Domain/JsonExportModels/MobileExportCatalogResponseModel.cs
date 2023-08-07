@@ -346,6 +346,7 @@
         public Stack[] StringArray;
 
         public static implicit operator PackageTypeId(Stack Enum) => new PackageTypeId { Enum = Enum };
+
         public static implicit operator PackageTypeId(Stack[] StringArray) => new PackageTypeId { StringArray = StringArray };
     }
 

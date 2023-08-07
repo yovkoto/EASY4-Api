@@ -30,7 +30,9 @@
         public class DemoAddress
         {
             public string key { get; set; }
+
             public List<string> brands { get; set; }
+
             public Light.Easy.Web.Otelo.Domain.Model.Base.Address address { get; set; }
         }
 ;

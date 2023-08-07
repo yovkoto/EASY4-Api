@@ -625,7 +625,9 @@
         }
 
         public IEnumerable<ActivationType> GetActivationTypes() => this.bookingDbContext.ActivationType.ToList();
+
         public IEnumerable<BusinessCase> GetBysinessCaseTypes() => this.bookingDbContext.BusinessCase.ToList();
+
         public IEnumerable<PortationType> GetPortationTypes() => this.bookingDbContext.PortationType.ToList();
     }
 }

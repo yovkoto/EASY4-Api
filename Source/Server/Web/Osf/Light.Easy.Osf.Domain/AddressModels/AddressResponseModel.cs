@@ -8,7 +8,9 @@
         public class City
         {
             public int id { get; set; }
+
             public string zip { get; set; }
+
             public string city { get; set; }
         }
 

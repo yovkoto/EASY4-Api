@@ -35,6 +35,7 @@
         const string AckRequest = @"<?xml version=""1.0"" encoding=""UTF-8""?>
 <Auftraege xmlns:xsi=""http://www.w3.org/2001/XMLSchema-instance"" xsi:noNamespaceSchemaLocation=""DEU_ANTWORTBESTAETIGUNG_001_2004.xsd"">
 </Auftraege>";
+
         const int HttpTimeoutSecs = 4;
 
         private readonly EposSettings settings;

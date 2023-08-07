@@ -271,6 +271,7 @@
         public long? Integer;
 
         public static implicit operator VatUnion(VatEnum Enum) => new VatUnion { Enum = Enum };
+
         public static implicit operator VatUnion(long Integer) => new VatUnion { Integer = Integer };
     }
 

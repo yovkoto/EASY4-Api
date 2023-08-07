@@ -51,7 +51,9 @@
         }
 
         public string Recipient { get { return this.Target; } set { this.Target = value; } }
+
         public string Subject { get; set; }
+
         public string Template { get; set; }
     }
 

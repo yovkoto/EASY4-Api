@@ -362,15 +362,23 @@
         public static class Containers
         {
             public static string Store => "store";
+
             public static string Booking => "booking";
+
             public static string EPM => "epm";
+
             public static string AM => "am";
+
             public static string OSF => "osf";
+
             public static string Gateway => "gateway";
+
             public static string Log => "log";
+
             public static string TesterMvc => "testerMvc";
 
             public static string Cable => "cable";
+
             public static string Easy3 => "easy3";
         }
 

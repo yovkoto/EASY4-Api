@@ -9,10 +9,15 @@
     public class GetSupportTypesState : SagaStateMachineInstance, ISagaVersion
     {
         public int Version { get; set; }
+
         public Guid CorrelationId { get; set; }
+
         public int CurrentState { get; set; }
+
         public Guid? RequestId { get; set; }
+
         public Uri ResponseAddress { get; set; }
+
         public Domain.Support.Messages.GetTypesResponse GetTypesResponse { get; set; }
     }
 
@@ -121,8 +126,11 @@
         }
 
         public State PendingResponses { get; private set; }
+
         public State ResponsesRecieved { get; private set; }
+
         public Event<GetTypesRequest> GetTypesRequest { get; private set; }
+
         public Event<Domain.Support.Messages.IGetSupportTypesResponse> GetTypesResponse { get; private set; }
     }
 }

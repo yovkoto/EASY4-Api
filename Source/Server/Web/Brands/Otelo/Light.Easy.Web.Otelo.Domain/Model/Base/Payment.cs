@@ -25,6 +25,7 @@
         public EOteloPaymentType Type { get; set; }
 
         public string Iban { get; set; }
+
         public string Owner { get; set; }
     }
 }

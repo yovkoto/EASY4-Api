@@ -6,6 +6,7 @@
     public class ProductCategory : BaseEntityName<int>
     {
         public int? Sort { get; set; }
+
         public ICollection<Product> Products { get; set; }
     }
 }

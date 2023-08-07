@@ -28,8 +28,11 @@
         }
 
         public async Task<PropertyType> Add(PropertyType entity) => await this.mainRepository.Add(entity);
+
         public Task<IEnumerable<PropertyType>> AddRange(IEnumerable<PropertyType> entities) => throw new NotImplementedException();
+
         public void Clear() => throw new NotImplementedException();
+
         public async Task<IEnumerable<PropertyType>> Get() => await this.mainRepository.Get();
 
         public async Task<ProductProperty> GetProductPropertyValue(int productId, int propertyId)
@@ -48,6 +51,7 @@
                 .FirstOrDefaultAsync();
 
         public async Task Remove(PropertyType entity) => await this.mainRepository.Remove(entity);
+
         public async Task RemoveByKey(params object[] keyValues)
         {
             var existingProp = await this.mainRepository.GetByKey(keyValues);

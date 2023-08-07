@@ -21,7 +21,9 @@
         public bool CanSkipOsf { get { return this.SkipOsf.HasValue ? this.SkipOsf.Value : false; } }
 
         public string SI { get; set; }
+
         public string SCCassification { get; set; }
+
         public string ContainerName { get; set; }
 
         public APIsSettings GetNBA { get; set; }
