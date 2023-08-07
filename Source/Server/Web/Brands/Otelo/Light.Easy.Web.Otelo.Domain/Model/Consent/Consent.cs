@@ -48,7 +48,7 @@
         public List<GdprEntry> Entries { get; set; }
     }
 
-    [Serializable()]
+    [Serializable]
     public class GdprEntry
     {
         public string Name { get; set; }

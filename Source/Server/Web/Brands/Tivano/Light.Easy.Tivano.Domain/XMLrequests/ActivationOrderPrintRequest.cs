@@ -7,7 +7,7 @@
     using Light.Easy.Domain.Security;
     using Light.Easy.Models.DTO.Booking;
 
-    [Serializable()]
+    [Serializable]
     [XmlRoot(ElementName = "order")]
     public class ActivationOrderPrintRequestXML
     {
@@ -91,7 +91,7 @@
         }
     }
 
-    [Serializable()]
+    [Serializable]
     public class Product
     {
         [XmlElement("id")]
@@ -101,7 +101,7 @@
         public List<Option> option { get; set; }
     }
 
-    [Serializable()]
+    [Serializable]
     public class Option
     {
         [XmlElement("id")]
