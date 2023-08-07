@@ -204,7 +204,7 @@
                     //v.g. check if the second pdf check will not kill otelo
                     if (result.StatusCode != System.Net.HttpStatusCode.NoContent)
                     {
-                        if (result.Response == null || (result.Response != null && result.Response.ContentType == HttpContentType.ApplicationPdfUTF))
+                        if (result.Response == null || (result.Response != null && result.Response.ContentType != HttpContentType.ApplicationPdfUTF))
                         {
                             response = JsonConvert.DeserializeObject<T>(result.Raw);
                         }

@@ -12,6 +12,7 @@
     using System.Net.Http.Headers;
     using System.Text;
     using System.Threading.Tasks;
+    using static Light.Easy.Domain.Common.Constants;
 
     public class NetHelper
     {
@@ -108,16 +109,38 @@
 
                 response = (HttpWebResponse)request.GetResponse();
 
-                using (StreamReader sr =
-                    new StreamReader(response.GetResponseStream()))
+
+                //----------------------
+                if (response.ContentType == HttpContentType.ApplicationPdfUTF)
                 {
-                    res.Raw = sr.ReadToEnd();
+                    using (Stream responseStream = response.GetResponseStream())
+                    {
+                        // Read the response content as a byte array
+                        using (MemoryStream memoryStream = new MemoryStream())
+                        {
+                            responseStream.CopyTo(memoryStream);
+                            byte[] pdfData = memoryStream.ToArray();
 
-                    res.Response = response;
-                    res.StatusCode = response.StatusCode;
-
-                    sr.Close();
+                            res.ResponseAsBytes = pdfData;
+                            res.Raw = JsonConvert.SerializeObject(new { });
+                            res.StatusCode = response.StatusCode;
+                            res.Response = response;
+                        }
+                    }
                 }
+                else
+                {
+                    using (StreamReader sr =
+                                  new StreamReader(response.GetResponseStream()))
+                    {
+                        res.Raw = sr.ReadToEnd();
+
+                        res.Response = response;
+                        res.StatusCode = response.StatusCode;
+
+                        sr.Close();
+                    }
+                };
             }
             catch (WebException wex)
             {
@@ -319,6 +342,8 @@
         public NetRequest Request { get; set; }
 
         public string Raw { get; set; }
+
+        public byte[] ResponseAsBytes { get; set; }
 
         public HttpWebResponse Response { get; set; }
 

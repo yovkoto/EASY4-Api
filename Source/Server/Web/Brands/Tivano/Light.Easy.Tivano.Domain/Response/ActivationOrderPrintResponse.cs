@@ -22,7 +22,7 @@
             }else if (this.Result.StatusCode == System.Net.HttpStatusCode.OK)
             {
                 this.Data = new ActivationOrderPrintResponseRaw();
-                this.Data.Pdf = this.Result.Raw;
+                this.Data.Pdf = this.Result.ResponseAsBytes;
             }
         }
     }
@@ -33,7 +33,7 @@
         public OrderStatus OrderStatus { get; set; }
         public EasyException Error { get; set; }
         public object Context { get; set; }
-        public string Pdf { get; set; }
+        public byte[] Pdf { get; set; }
         public string PdfName { get; set; }
         public void AppendError(EasyException error) => this.Error = error;
         public object GetData() => throw new NotImplementedException();
