@@ -105,7 +105,7 @@
 
                 return userDto;
             },
-            null, null);
+                null, null);
         }
 
         [HttpPost]
@@ -182,7 +182,7 @@
 
                 return res;
             },
-            null, null);
+                null, null);
         }
 
         [HttpPatch]
@@ -196,7 +196,7 @@
                 model.Id = username;
                 return await this.userService.ApplyProperties(model);
             },
-            null, null);
+                null, null);
         }
 
         [HttpPost]
@@ -209,7 +209,7 @@
                 this.logger.LogInformation($"User: {model.Username} successfully changed their status to a new one with id: {model.StatusId}");
                 return userDto;
             },
-            null, null);
+                null, null);
         }
 
         [HttpPost]
@@ -225,7 +225,7 @@
                 this.logger.LogInformation($"Tan for user: {model.Username} created successfully");
                 return tanDto;
             },
-            null, null);
+                null, null);
         }
 
         [HttpPost]
@@ -296,7 +296,7 @@
             {
                 return await this.userService.Filter(this.User, model);
             },
-            null, null);
+                null, null);
         }
 
         [HttpPost("~/[controller]/v2/filter")]
@@ -308,7 +308,7 @@
             {
                 return await this.userService.LinqFilter(this.User, model);
             },
-            null, null);
+                null, null);
         }
 
         [HttpGet("{id}")]
@@ -326,7 +326,7 @@
                 result.RoleDTOs = await this.userService.GetUsersSelectableRoles(result);
                 return MappingProfile.MapperInstance.Map<UserRequestResponse>(result);
             },
-            null, null);
+                null, null);
         }
 
         [HttpGet]
@@ -346,7 +346,7 @@
             {
                 return await this.userService.GetByType(type);
             },
-            null, null);
+                null, null);
         }
 
         [HttpGet]
@@ -361,7 +361,7 @@
                 var users = await this.userService.GetTargets(sessionId, needle);
                 return new EasyList<UserDTO>(users);
             },
-            null, null);
+                null, null);
         }
 
         [HttpPost]
@@ -376,7 +376,7 @@
                 this.logger.LogInformation($"User: {model.Username} logged in successfully");
                 return loginDto;
             },
-            null, null);
+                null, null);
         }
 
         [AllowAnonymous]
@@ -390,7 +390,7 @@
 
                 await this.userService.Logout(sessionId);
 
-            return this.NoContent();
+                return this.NoContent();
             // },
             // null, null);
         }
@@ -406,7 +406,7 @@
                 var userDto = await this.userService.LoginAs(model.SessionId, voidx, model.Void);
                 return userDto;
             },
-            null, null);
+                null, null);
         }
 
         [HttpPatch]
@@ -450,7 +450,7 @@
 
                 return userDto;
             },
-            null, null);
+                null, null);
         }
 
         /// <summary>
@@ -475,7 +475,7 @@
 
                 return userDto;
             },
-            null, null);
+                null, null);
         }
 
         [HttpPost]
@@ -497,7 +497,7 @@
 
                 return null;
             },
-            null, null);
+                null, null);
         }
 
         [HttpPost]
@@ -541,7 +541,7 @@
 
                 return m;
             },
-            null, null);
+                null, null);
         }
 
         // 2023-03-30 sm - used in BO.userlist.edit
@@ -627,7 +627,7 @@
 
                 return tan;
             },
-            null, null);
+                null, null);
         }
     }
 }

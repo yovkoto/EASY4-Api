@@ -50,8 +50,8 @@
 
                 return await this.brandService.InitiateAsync(context.Unwrap());
             },
-            context,
-            null);
+                context,
+                null);
         }
 
         [HttpPost("[action]")]
@@ -66,8 +66,8 @@
 
                 return await this.brandService.ConfirmAsync(context.Unwrap());
             },
-            context,
-            null);
+                context,
+                null);
         }
 
         [HttpPost("[action]")]
@@ -82,8 +82,8 @@
 
                 return await ((CableBrandService)this.brandService).GetRequest(context.Unwrap());
             },
-            context,
-            null);
+                context,
+                null);
         }
     }
 }

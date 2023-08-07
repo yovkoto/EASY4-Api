@@ -394,7 +394,7 @@
                                     new OptionDTO() { Id = "home" }
                                 }
                             }
-                        }
+                }
             },
             BookableProducts = new List<ProductDTO>()
             {
@@ -414,7 +414,7 @@
                                 }
                             }
                         },
-                        new ProductDTO()
+                         new ProductDTO()
                         {
                             Id = "32",
                             Hardware = new List<HardwareDTO>()
@@ -430,7 +430,7 @@
                                 }
                             }
                         },
-                    }
+            }
         };
 
         public static ProcessDTO OteloBntProcess => new ProcessDTO()

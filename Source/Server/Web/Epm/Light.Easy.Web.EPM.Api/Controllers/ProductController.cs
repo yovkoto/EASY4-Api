@@ -68,8 +68,8 @@
 
                 return MappingProfile.MapperInstance.Map<ProductDTO>(product);
             },
-            null,
-            null);
+                null,
+                null);
         }
 
         [HttpPost]
@@ -112,7 +112,7 @@
             {
                 return await this.productService.LinqFilter(model);
             },
-            null, null);
+                null, null);
         }
 
         [HttpGet("[action]")]

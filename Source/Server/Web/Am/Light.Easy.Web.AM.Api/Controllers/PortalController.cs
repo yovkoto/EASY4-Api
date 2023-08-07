@@ -58,8 +58,8 @@
             {
                 throw new EasyException(
                     System.Net.HttpStatusCode.NotFound,
-                        Constants.ErrorCodes.Database.NotFound,
-                        "portal access rules not found");
+                    Constants.ErrorCodes.Database.NotFound,
+                    "portal access rules not found");
             }
 
             return props.Select(prop => MappingProfile.MapperInstance.Map<PortalAccessRulesDTO>(prop)).ToList();

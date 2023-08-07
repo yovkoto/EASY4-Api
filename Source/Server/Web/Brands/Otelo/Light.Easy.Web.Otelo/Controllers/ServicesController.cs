@@ -34,7 +34,7 @@
             {
                 return await ((OteloBrandService)this.brandService).ValidateAddressAsync(context.Unwrap(this.HttpContext));
             },
-            null, null);
+                null, null);
         }
 
         [HttpPost("[action]")]
@@ -45,7 +45,7 @@
             {
                 return await ((OteloBrandService)this.brandService).ValidatePaymentAsync(context.Unwrap(this.HttpContext));
             },
-            null, null);
+                null, null);
         }
 
         [HttpGet]
@@ -61,7 +61,7 @@
 
                 return ((OteloBrandService)this.brandService).GetMnpProvidersAsync(oc).GetAwaiter().GetResult();
             },
-            null, null);
+                null, null);
         }
     }
 }

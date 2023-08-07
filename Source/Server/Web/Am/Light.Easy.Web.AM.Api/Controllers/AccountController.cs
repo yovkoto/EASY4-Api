@@ -53,7 +53,7 @@
             {
                 return await this.accountService.CheckRms(id);
             },
-            null, null);
+                null, null);
         }
 
         [HttpGet("~/[controller]/{void}")]
@@ -77,7 +77,7 @@
 
                 return a;
             },
-            null, null);
+                null, null);
         }
 
         [HttpGet]
@@ -127,7 +127,7 @@
 
                 return await this.accountService.Add(model);
             },
-            null, null);
+                null, null);
         }
 
         [HttpPost]
@@ -177,7 +177,7 @@
             {
                 return await this.accountService.GetDealer(id);
             },
-            null, null);
+                null, null);
         }
 
         [HttpGet("{id}")]
@@ -189,7 +189,7 @@
             {
                 return await this.accountService.GetByKey(id);
             },
-            null, null);
+                null, null);
         }
 
         [HttpPost]
@@ -201,7 +201,7 @@
             {
                 return await this.accountService.Filter(this.User, model);
             },
-            null, null);
+                null, null);
         }
 
         [HttpPost("~/[controller]/v2/filter")]
@@ -213,7 +213,7 @@
             {
                 return await this.accountService.LinqFilter(this.User, model);
             },
-            null, null);
+                null, null);
         }
 
         [HttpGet("~/[controller]/[action]")]
@@ -236,7 +236,7 @@
 
                 return await this.accountService.Query(this.User, model);
             },
-            null, null);
+                null, null);
         }
 
         [HttpPatch]
@@ -249,7 +249,7 @@
             {
                 return await this.accountService.PatchStatus(@void, status);
             },
-            null, null);
+                null, null);
         }
 
         [HttpGet]
@@ -262,7 +262,7 @@
             {
                 return await this.accountService.GetProperties(@void);
             },
-            null, null);
+                null, null);
         }
 
         [HttpPatch]
@@ -276,7 +276,7 @@
                 model.Id = @void;
                 return await this.accountService.ApplyProperties(model);
             },
-            null, null);
+                null, null);
         }
 
         [HttpPatch]
@@ -296,7 +296,7 @@
 
                 return await this.accountService.PatchProperties(@void, model);
             },
-            null, null);
+                null, null);
         }
 
         [HttpPatch]
@@ -314,7 +314,7 @@
 
                 return await this.accountService.PatchEpos(model);
             },
-            null, null);
+                null, null);
         }
 
         [HttpPut]
@@ -332,7 +332,7 @@
 
                 return await this.accountService.PutEpos(model);
             },
-            null, null);
+                null, null);
         }
 
         [HttpPut]
@@ -350,7 +350,7 @@
 
                 return await this.accountService.PutProperties(@void, model);
             },
-            null, null);
+                null, null);
         }
 
         [HttpGet]

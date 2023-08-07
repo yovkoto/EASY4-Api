@@ -30,7 +30,7 @@
                 var res = await ((TivanoBrandService)this.brandService).GetAvailabilityAsync(context.Unwrap(this.HttpContext));
                 return res;
             },
-           null, null);
+                null, null);
         }
     }
 }

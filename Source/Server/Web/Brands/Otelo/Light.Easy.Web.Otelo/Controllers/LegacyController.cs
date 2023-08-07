@@ -39,8 +39,8 @@
                 return ((OteloBrandService)this.brandService)
                     .ImeiRegister(context.Unwrap()).GetAwaiter().GetResult();
             },
-            context,
-            null);
+                context,
+                null);
         }
 
         [HttpGet("cancellation/contract/{msisdn}")]
@@ -54,8 +54,8 @@
                 return ((OteloBrandService)this.brandService)
                     .TerminateContractGet(context.Unwrap()).GetAwaiter().GetResult();
             },
-            context,
-            null);
+                context,
+                null);
         }
 
         [HttpGet("cancellation/renew/{msisdn}")]
@@ -69,8 +69,8 @@
                 return ((OteloBrandService)this.brandService)
                     .RevokeRenewContract(context.Unwrap()).GetAwaiter().GetResult();
             },
-            context,
-            null);
+                context,
+                null);
         }
 
         [HttpGet("cancellation/tariff/{msisdn}")]
@@ -84,8 +84,8 @@
                 return ((OteloBrandService)this.brandService)
                     .CancelChangeTariff(context.Unwrap()).GetAwaiter().GetResult();
             },
-            context,
-            null);
+                context,
+                null);
         }
 
         [HttpPut("cancellation/contract/{msisdn}")]
@@ -99,8 +99,8 @@
                 return ((OteloBrandService)this.brandService)
                     .TerminateContractPut(context.Unwrap()).GetAwaiter().GetResult();
             },
-            context,
-            null);
+                context,
+                null);
         }
 
         [HttpPut("cancellation/renew/{msisdn}")]
@@ -114,8 +114,8 @@
                 return ((OteloBrandService)this.brandService)
                     .RevokeRenewContractPut(context.Unwrap()).GetAwaiter().GetResult();
             },
-            context,
-            null);
+                context,
+                null);
         }
 
         [HttpPut("cancellation/tariff/{msisdn}")]
@@ -129,8 +129,8 @@
                 return ((OteloBrandService)this.brandService)
                     .CancelChangeTariffPut(context.Unwrap()).GetAwaiter().GetResult();
             },
-            context,
-            null);
+                context,
+                null);
         }
     }
 }

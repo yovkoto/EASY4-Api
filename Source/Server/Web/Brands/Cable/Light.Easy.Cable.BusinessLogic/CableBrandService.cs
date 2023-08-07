@@ -137,10 +137,10 @@
 
         public Task PublishJournalAsync(
             Guid contextId,
-          EasyPrincipal principal,
-          ERequestState status,
-          EJournalType type,
-          string text)
+            EasyPrincipal principal,
+            ERequestState status,
+            EJournalType type,
+            string text)
         {
             return Task.Run(() =>
             {

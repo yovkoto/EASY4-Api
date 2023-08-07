@@ -69,7 +69,7 @@
                     .GetResult()
                     .ToDTO();
             },
-            null, null);
+                null, null);
             // return this.Ok((await this.brandService.GetByKey(brand)).ToDTO());
         }
 
@@ -99,7 +99,7 @@
 
                 return MappingProfile.MapperInstance.Map<ProductDTO>(p);
             },
-            null, null);
+                null, null);
         }
 
         [HttpGet("{brand}/getProductById/{productId}")]
@@ -128,7 +128,7 @@
 
                 return MappingProfile.MapperInstance.Map<ProductDTO>(p);
             },
-            null, null);
+                null, null);
         }
 
         [HttpPost]

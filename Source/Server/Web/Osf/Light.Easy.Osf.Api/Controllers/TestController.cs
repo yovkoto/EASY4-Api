@@ -259,7 +259,7 @@ namespace Light.Easy.Osf.Api.Controllers
                 {
                     { "Authorization", $"Bearer {a.Token.Token}" },
                     { "x-api-key", api.ApiKey }
-                    },
+                },
                 Data = postObj
             });
 

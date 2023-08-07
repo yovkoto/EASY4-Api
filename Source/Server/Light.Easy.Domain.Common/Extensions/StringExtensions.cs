@@ -42,7 +42,7 @@
             {
                 target = "0" + target;
             }
-;
+            ;
 
             return target;
         }
@@ -288,7 +288,7 @@
                         System.Diagnostics.Trace.WriteLine(ex);
                     }
                 }
-;
+                ;
             }
 
             System.Diagnostics.Trace.WriteLine("Trim end: " + DateTime.Now.ToString());

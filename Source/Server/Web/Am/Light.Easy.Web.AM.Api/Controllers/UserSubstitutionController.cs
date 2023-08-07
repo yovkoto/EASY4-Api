@@ -39,7 +39,7 @@
             {
                 return await this.userSubstitutionService.Filter(EasyPrincipal.FromContext(this.HttpContext), model);
             },
-            null, null);
+                null, null);
         }
 
         [HttpPost]
@@ -50,7 +50,7 @@
             {
                 return await this.userSubstitutionService.Add(model);
             },
-            null, null);
+                null, null);
         }
 
         [HttpPut]
@@ -62,7 +62,7 @@
                 await this.userSubstitutionService.Update(model);
                 return new VoidResponseDTO();
             },
-            null, null);
+                null, null);
         }
 
         [HttpDelete("{id}")]
@@ -74,7 +74,7 @@
                 await this.userSubstitutionService.RemoveByKey(id);
                 return new VoidResponseDTO();
             },
-            null, null);
+                null, null);
         }
     }
 }

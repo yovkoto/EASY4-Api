@@ -81,7 +81,7 @@
                         new TreeK<Light.Easy.Domain.Shared.Models.Selections.Selection>(
                             new Light.Easy.Domain.Shared.Models.Selections.Selection
                         { Id = "root", Name = "root" },
-                                new TreeK<Light.Easy.Domain.Shared.Models.Selections.Selection>(
+                            new TreeK<Light.Easy.Domain.Shared.Models.Selections.Selection>(
                                     new Light.Easy.Domain.Shared.Models.Selections.Selection
                                 { Id = "04G", Name = "Red Internet & Phone 100 Cableeee" },
                                     new TreeK<Light.Easy.Domain.Shared.Models.Selections.Selection>(

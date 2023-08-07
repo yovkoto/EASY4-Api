@@ -61,8 +61,8 @@
                 // throw different error 404 makes no sense
                 throw new EasyException(
                     System.Net.HttpStatusCode.NotFound,
-                                       Constants.ErrorCodes.Database.NotFound,
-                                       "No export brands json in redis");
+                    Constants.ErrorCodes.Database.NotFound,
+                    "No export brands json in redis");
             }
 
             var client = this.bus.CreateRequestClient<GetBrandsCacheRequest>();

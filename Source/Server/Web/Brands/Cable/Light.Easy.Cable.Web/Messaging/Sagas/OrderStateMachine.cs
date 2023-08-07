@@ -141,7 +141,7 @@
                 })
                  // .TransitionTo(Initiated)
                  .Finalize(),
-            this.When(this.SendOrderDocuments.Faulted)
+                this.When(this.SendOrderDocuments.Faulted)
                 .ThenAsync(async context =>
                 {
                     var endpoint = await context.GetSendEndpoint(context.Instance.ResponseAddress);

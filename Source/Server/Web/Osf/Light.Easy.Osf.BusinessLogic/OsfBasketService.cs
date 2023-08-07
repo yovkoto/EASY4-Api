@@ -345,9 +345,9 @@
                     {
                         foundInSubServiceEPM = true;
                     }
-;
+                    ;
                 }
-;
+                ;
 
                 if (pcat != null && epm)
                 {
@@ -362,7 +362,7 @@
                     {
                         options.Add(o);
                     }
-;
+                    ;
                 }
                 else if (pcat != null && (o.OsfKey == "KVFAIO2MRK" || o.OsfKey == "KSOHOV15_1"))
                 {

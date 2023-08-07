@@ -214,7 +214,7 @@
             services
             .AddCors(options => options.AddPolicy(
                 name: this.MyAllowSpecificOrigins,
-                              builder =>
+                builder =>
                               {
                                   builder.AllowAnyMethod()
                                   .AllowAnyHeader()

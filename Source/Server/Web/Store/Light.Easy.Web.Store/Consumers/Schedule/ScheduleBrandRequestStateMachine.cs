@@ -40,7 +40,7 @@
                     })
                     .Schedule(
                         this.BrandRequestExpired,
-                            context => context.Init<IRequestExpired>(new
+                        context => context.Init<IRequestExpired>(new
                             {
                                 ScheduleId = context.Instance.CorrelationId,
                                 context.Data.RequestId,

@@ -48,7 +48,7 @@
         public string[] MessageType { get; set; } = new string[]
         {
                 "urn:message:MassTransit.Tests:ValueMessage"
-            };
+        };
 
         public object Message { get; set; }
     }

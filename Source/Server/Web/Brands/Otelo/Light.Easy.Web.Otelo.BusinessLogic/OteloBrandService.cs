@@ -153,14 +153,14 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
         {
             return await this.legacyService.RunWithAuthDirect<TerminateContractGet>(
                 context,
-               this.legacyService.TerminateContractGet);
+                this.legacyService.TerminateContractGet);
         }
 
         public async Task<RevokeRenewContract> RevokeRenewContract(OperationContext context)
         {
             return await this.legacyService.RunWithAuthDirect<RevokeRenewContract>(
                 context,
-               this.legacyService.RevokeRenewContract);
+                this.legacyService.RevokeRenewContract);
         }
 
         public async Task<CancelChangeTariff> CancelChangeTariff(OperationContext context)

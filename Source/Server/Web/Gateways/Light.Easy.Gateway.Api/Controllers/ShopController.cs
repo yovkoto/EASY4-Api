@@ -44,7 +44,7 @@
                 var products = await this.productService.Get();
                 return new EasyList<Shop.Domain.DTO.ShopProductDTO>(products);
             },
-            null, null);
+                null, null);
         }
 
         [HttpGet("{id}")]
@@ -56,7 +56,7 @@
             {
                 return await this.orderService.GetByKey(id);
             },
-            null, null);
+                null, null);
         }
 
         [HttpGet("list")]
@@ -70,7 +70,7 @@
 
                 return new EasyList<ShopOrderDTO>(orders);
             },
-            null, null);
+                null, null);
         }
 
         [HttpGet("{_void}/list")]
@@ -83,7 +83,7 @@
                 var orders = await this.orderService.GetByVoid(_void);
                 return new EasyList<ShopOrderDTO>(orders);
             },
-            null, null);
+                null, null);
         }
 
         [HttpPost("add")]
@@ -95,7 +95,7 @@
             {
                 return await this.orderService.Add(model);
             },
-            null, null);
+                null, null);
         }
 
         [HttpPost("filter")]
@@ -107,7 +107,7 @@
             {
                 return await this.orderService.Filter(this.User, model);
             },
-            null, null);
+                null, null);
         }
 
         [HttpPatch("{id}/status")]
@@ -119,7 +119,7 @@
             {
                 return await this.orderService.ChangeOrderStatus(id, model);
             },
-            null, null);
+                null, null);
         }
     }
 }

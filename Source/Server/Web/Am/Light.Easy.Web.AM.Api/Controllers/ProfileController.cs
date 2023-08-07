@@ -57,7 +57,7 @@
 
                 return userDto;
             },
-            null, null);
+                null, null);
         }
 
         [HttpGet]
@@ -81,7 +81,7 @@
 
                 return MappingProfile.MapperInstance.Map<UserRequestResponse>(result);
             },
-            null, null);
+                null, null);
         }
 
         [HttpPatch]

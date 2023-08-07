@@ -67,7 +67,7 @@
                 {
                         { Light.Easy.Core.Storage.Azure.Domain.Constants.BlobTags.Name , "csv-uctdialer" },
                         { Light.Easy.Core.Storage.Azure.Domain.Constants.BlobTags.Date , DateTime.Now.ToString(Defaults.DefaultDateTimeFormatIso) }
-                    }
+                }
             });
 
             var response = await request.GetResponse<IBlobFileUploadResponse<string>>();

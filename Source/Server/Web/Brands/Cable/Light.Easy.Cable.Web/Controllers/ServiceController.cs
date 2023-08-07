@@ -25,7 +25,7 @@
             {
                 return this.brandCache.Data.ApiPortfolio;
             },
-            null, null);
+                null, null);
         }
 
         [HttpGet("[action]")]
@@ -36,7 +36,7 @@
             {
                 return this.brandCache.Data;
             },
-            null, null);
+                null, null);
         }
 
         [HttpGet("[action]")]
@@ -47,7 +47,7 @@
             {
                 return this.brandCache.Data.MnpProviders;
             },
-            null, null);
+                null, null);
         }
     }
 }

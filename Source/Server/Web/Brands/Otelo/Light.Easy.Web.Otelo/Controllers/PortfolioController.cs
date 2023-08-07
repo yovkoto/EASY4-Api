@@ -69,7 +69,7 @@
 
                 return ((OteloBrandService)this.brandService).GetPortfolioAsync(oc).GetAwaiter().GetResult();
             },
-            null, null);
+                null, null);
         }
 
         [HttpGet]
@@ -81,7 +81,7 @@
             {
                 return this.brandCache.Data.Consents;
             },
-            null, null);
+                null, null);
         }
 
         [HttpGet]
@@ -93,7 +93,7 @@
             {
                 return this.brandCache.Data;
             },
-            null, null);
+                null, null);
         }
 
         [HttpGet]
@@ -119,7 +119,7 @@
                     }
                 })).GetAwaiter().GetResult();
             },
-            null, null);
+                null, null);
         }
 
         [HttpGet]
@@ -134,7 +134,7 @@
                     .GetAwaiter()
                     .GetResult();
             },
-            null, null);
+                null, null);
         }
     }
 }

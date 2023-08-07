@@ -51,8 +51,8 @@
 
                 return MappingProfile.MapperInstance.Map<PropertyTypeDTO>(prop);
             },
-            null,
-            null);
+                null,
+                null);
         }
 
         [HttpPost]
@@ -74,8 +74,8 @@
 
                 return model;
             },
-            null,
-            null);
+                null,
+                null);
         }
 
         [HttpGet("{productId}/{propertyId}")]
@@ -96,8 +96,8 @@
 
                 return MappingProfile.MapperInstance.Map<PropertyDTO>(prop);
             },
-            null,
-            null);
+                null,
+                null);
         }
 
         [HttpPut]

@@ -41,8 +41,8 @@
 
                 return ((OteloBrandService)this.brandService).Login(context.Unwrap()).GetAwaiter().GetResult();
             },
-            context,
-            null);
+                context,
+                null);
         }
 
         [HttpPut("{msisdn}/[action]")]
@@ -58,8 +58,8 @@
                 return ((OteloBrandService)this.brandService)
                     .UpdatePayment(context.Unwrap()).GetAwaiter().GetResult();
             },
-            context,
-            null);
+                context,
+                null);
         }
 
         [HttpPut("{msisdn}/[action]")]
@@ -75,8 +75,8 @@
                 return ((OteloBrandService)this.brandService)
                     .UpdatePhone(context.Unwrap()).GetAwaiter().GetResult();
             },
-            context,
-            null);
+                context,
+                null);
         }
 
         [HttpPost("{msisdn}/options")]
@@ -92,8 +92,8 @@
                 return ((OteloBrandService)this.brandService)
                     .InitiateAsync(context.Unwrap()).GetAwaiter().GetResult();
             },
-            context,
-            null);
+                context,
+                null);
         }
 
         [HttpPut("{msisdn}/options")]
@@ -109,8 +109,8 @@
                 return ((OteloBrandService)this.brandService)
                     .ConfirmAsync(context.Unwrap()).GetAwaiter().GetResult();
             },
-            context,
-            null);
+                context,
+                null);
         }
 
         [HttpPost("{msisdn}/[action]")]
@@ -126,8 +126,8 @@
                 return ((OteloBrandService)this.brandService)
                     .InitiateAsync(context.Unwrap()).GetAwaiter().GetResult();
             },
-            context,
-            null);
+                context,
+                null);
         }
 
         [HttpPut("{msisdn}/tariff/confirm")]
@@ -143,8 +143,8 @@
                 return ((OteloBrandService)this.brandService)
                     .ConfirmAsync(context.Unwrap()).GetAwaiter().GetResult();
             },
-            context,
-            null);
+                context,
+                null);
         }
 
         [HttpPut("[action]")]
@@ -158,8 +158,8 @@
                 return ((OteloBrandService)this.brandService)
                     .CancellationBnt(context.Unwrap()).GetAwaiter().GetResult();
             },
-            context,
-            null);
+                context,
+                null);
         }
 
         [HttpGet]
@@ -171,7 +171,7 @@
             {
                 return ((OteloBrandService)this.brandService).GetConsents(OperationContext.CreateInstanceFromHttp(this.HttpContext));
             },
-            null, null);
+                null, null);
         }
 
         [HttpPatch]
@@ -186,8 +186,8 @@
                 return ((OteloBrandService)this.brandService)
                     .UpdateConsents(context.UnwrapTypedClient(this.HttpContext, msisdn)).GetAwaiter().GetResult();
             },
-            context,
-            null);
+                context,
+                null);
         }
 
         [HttpPost("{msisdn}/topup/single")]
@@ -201,8 +201,8 @@
                 return ((OteloBrandService)this.brandService)
                     .CreateTopupSingle(context.UnwrapTypedClient(this.HttpContext, msisdn)).GetAwaiter().GetResult();
             },
-            context,
-            null);
+                context,
+                null);
 
         [HttpPut("{msisdn}/topup/auto")]
         public async Task<IActionResult> UpdateAuto(
@@ -215,8 +215,8 @@
                 return ((OteloBrandService)this.brandService)
                     .UpdateTopupAuto(context.UnwrapTypedClient(this.HttpContext, msisdn)).GetAwaiter().GetResult();
             },
-            context,
-            null);
+                context,
+                null);
 
         [HttpDelete("{msisdn}/topup/auto")]
         public async Task<IActionResult> DeleteAuto(
@@ -229,8 +229,8 @@
                 return ((OteloBrandService)this.brandService)
                     .DeleteTopupAuto(context.UnwrapClient(this.HttpContext, msisdn)).GetAwaiter().GetResult();
             },
-            context,
-            null);
+                context,
+                null);
 
         [HttpPost("{msisdn}/[action]")]
         public async Task<IActionResult> EmailValidation(
@@ -243,8 +243,8 @@
                 return ((OteloBrandService)this.brandService)
                     .EmailValidation(context.UnwrapTypedClient(this.HttpContext, msisdn)).GetAwaiter().GetResult();
             },
-            context,
-            null);
+                context,
+                null);
         }
 
         [HttpGet("{msisdn}/mnp-check")]
@@ -258,8 +258,8 @@
 
                 return res;
             },
-            null,
-            null);
+                null,
+                null);
         }
     }
 }

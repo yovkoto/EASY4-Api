@@ -23,7 +23,7 @@
                     {
                         { Constants.Security.Token, EasyPrincipal.GetToken(EasyPrincipal.Test(message)) }
                     }
-                });
+            });
 
             if (res.StatusCode == System.Net.HttpStatusCode.OK)
             {

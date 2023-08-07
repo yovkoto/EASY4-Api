@@ -494,7 +494,7 @@
                                 }
                             }
                         }
-;
+                        ;
                     }
                 }
 
@@ -524,7 +524,7 @@
                 default:
                     throw new EasyException(ErrorCodes.Booking.InvalidLigType);
             }
-;
+            ;
         }
 
         /// <summary>

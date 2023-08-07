@@ -57,7 +57,7 @@
             {
                 return await this.journalService.LinqFilter(model);
             },
-            null, null);
+                null, null);
         }
 
         [HttpGet("[action]")]

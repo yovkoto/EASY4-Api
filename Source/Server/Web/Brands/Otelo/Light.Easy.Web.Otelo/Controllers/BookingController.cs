@@ -52,8 +52,8 @@
 
                 return await this.brandService.InitiateAsync(context.Unwrap());
             },
-            null,
-            null);
+                null,
+                null);
         }
 
         [HttpPost("[action]")]
@@ -68,8 +68,8 @@
 
                 return await ((OteloBrandService)this.brandService).ActivationCheck(context.Unwrap());
             },
-            context,
-            null);
+                context,
+                null);
         }
 
         [HttpPost("[action]")]
@@ -84,8 +84,8 @@
 
                 return await ((OteloBrandService)this.brandService).ConfirmAsync(context.Unwrap());
             },
-            context,
-            null);
+                context,
+                null);
         }
     }
 }

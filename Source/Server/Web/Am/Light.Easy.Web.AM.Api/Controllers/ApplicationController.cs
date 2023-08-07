@@ -36,7 +36,7 @@
             {
                 return await this.accessTokenService.Add(model);
             },
-            null, null);
+                null, null);
         }
 
         [HttpGet("accesstoken/get/{id}")]
@@ -47,7 +47,7 @@
             {
                 return await this.accessTokenService.GetByKey(id);
             },
-            null, null);
+                null, null);
         }
 
         [HttpGet("accesstoken/get")]
@@ -59,7 +59,7 @@
                 var tokens = await this.accessTokenService.Get();
                 return new EasyList<AccessTokenDTO>(tokens);
             },
-            null, null);
+                null, null);
         }
 
         [HttpPut("accesstoken/[action]")]
@@ -71,7 +71,7 @@
                 await this.accessTokenService.Update(model);
                 return new VoidResponseDTO();
             },
-            null, null);
+                null, null);
         }
 
         [HttpDelete("accesstoken/delete/{id}")]
@@ -83,7 +83,7 @@
                 await this.accessTokenService.RemoveByKey(id);
                 return new VoidResponseDTO();
             },
-            null, null);
+                null, null);
         }
 
         [HttpPost("accessip/[action]")]
@@ -94,7 +94,7 @@
             {
                 return await this.accessIpService.Add(model);
             },
-            null, null);
+                null, null);
         }
 
         [HttpGet("accessip/get/{id}")]
@@ -105,7 +105,7 @@
             {
                 return await this.accessIpService.GetByKey(id);
             },
-            null, null);
+                null, null);
         }
 
         [HttpGet("accessip/get")]
@@ -117,7 +117,7 @@
                 var tokens = await this.accessIpService.Get();
                 return new EasyList<AccessIpDTO>(tokens);
             },
-            null, null);
+                null, null);
         }
 
         [HttpPut("accessip/[action]")]
@@ -129,7 +129,7 @@
                 await this.accessIpService.Update(model);
                 return new VoidResponseDTO();
             },
-            null, null);
+                null, null);
         }
 
         [HttpDelete("accessip/delete/{id}")]
@@ -141,7 +141,7 @@
                 await this.accessIpService.RemoveByKey(id);
                 return new VoidResponseDTO();
             },
-            null, null);
+                null, null);
         }
     }
 }

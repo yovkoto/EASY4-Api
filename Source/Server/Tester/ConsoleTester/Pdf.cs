@@ -26,7 +26,7 @@
             }
 
                 // Parse page 1 of the document above
-                using (var r = new PdfReader(testFile))
+            using (var r = new PdfReader(testFile))
                 {
                     var ex = PdfTextExtractor.GetTextFromPage(r, 3, t);
 
@@ -39,14 +39,14 @@
                         PdfStamper stamper = new PdfStamper(r, mem);
                         Image image = Image.GetInstance("d:\\sex.jpg");
                         image.SetAbsolutePosition(p.Rect.Left, p.Rect.Bottom);
-                    image.ScaleAbsolute(200, 80);
+                        image.ScaleAbsolute(200, 80);
                         PdfContentByte over = stamper.GetOverContent(3);
                         over.AddImage(image);
                         stamper.Close();
 
                         var ba = mem.ToArray();
 
-                    System.IO.File.WriteAllBytes(dest, ba);
+                        System.IO.File.WriteAllBytes(dest, ba);
                     }
                 }
         }

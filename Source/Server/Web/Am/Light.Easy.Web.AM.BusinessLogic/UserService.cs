@@ -767,10 +767,10 @@
                                 { "Password", password },
                                 { "Link", Links.Prod }
                             },
-                                Template = status == EUserStatus.resetPassword ? TemplateNames.ResetPassword : TemplateNames.Welcome,
-                                Target = user.Email
-                            }
+                            Template = status == EUserStatus.resetPassword ? TemplateNames.ResetPassword : TemplateNames.Welcome,
+                            Target = user.Email
                         }
+                    }
                 });
 
                 // todo: sm-> validate response

@@ -30,22 +30,22 @@
 
                         p.SetValue(
                             target,
-                                d.Value == null ? null : Convert.ChangeType(sValue, p.PropertyType),
-                                null);
+                            d.Value == null ? null : Convert.ChangeType(sValue, p.PropertyType),
+                            null);
                     }
                     else if (p.PropertyType == typeof(System.DateTime) || p.PropertyType == typeof(DateTime?))
                     {
                         p.SetValue(
                             target,
-                                d.Value == null ? null : d.Value,
-                                null);
+                            d.Value == null ? null : d.Value,
+                            null);
                     }
                     else if (p.PropertyType == typeof(System.Boolean))
                     {
                         p.SetValue(
                             target,
-                                d.Value == null ? null : d.Value,
-                                null);
+                            d.Value == null ? null : d.Value,
+                            null);
                     }
                 }
             }

@@ -54,7 +54,7 @@
             {
                 return await this.monitoringService.GetLogs(model);
             },
-            null, null);
+                null, null);
         }
     }
 }

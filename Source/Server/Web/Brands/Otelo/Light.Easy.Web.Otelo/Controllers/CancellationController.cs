@@ -24,15 +24,15 @@
         [Route("{msisdn}/contract/termination")]
         public async Task<IActionResult> GetContractTermination(
             OperationContextTyped<object> context,
-                string msisdn)
+            string msisdn)
         {
             return await EasyWrapper<CustomerContractTerminationCancellation>.RunAutoAsync<CustomerContractTerminationCancellation, OperationContextTyped<object>>(
                 async () =>
             {
                 return await this.cancellationService.GetContractTermination(context.UnwrapTypedClient(this.HttpContext, msisdn), default);
             },
-            context,
-            null);
+                context,
+                null);
         }
 
         [HttpGet]
@@ -46,8 +46,8 @@
             {
                 return await this.cancellationService.GetContractDismissal(context.UnwrapTypedClient(this.HttpContext, msisdn), default);
             },
-            context,
-            null);
+                context,
+                null);
         }
 
         // [HttpPost(nameof(Termination))]

@@ -226,7 +226,7 @@
 
                 response = await client.PostAsync(url, content);// .ConfigureAwait(false);
             }
-;
+            ;
 
             if (response.IsSuccessStatusCode)
             {

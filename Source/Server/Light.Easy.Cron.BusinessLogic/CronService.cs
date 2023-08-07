@@ -339,7 +339,7 @@
                                            Target = "vf.support@lightds.de",
                                            Template = TemplateNames.Raw
                                         }
-                            }
+                        }
                     });
 
                     var response = await request.GetResponse<IBridgeResponse>();
