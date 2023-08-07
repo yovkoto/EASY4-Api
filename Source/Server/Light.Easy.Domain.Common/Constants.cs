@@ -62,6 +62,7 @@
                 public static string InvalidUsername = "0x0000007-500";
                 public static string NotImplemented = "0x0000008-400";
                 public static string InvalidTel = "0x0000009-500";
+                public static string ContainerApiNotConfigured = "0x0000010-500";
             }
 
             public static class User
@@ -312,6 +313,10 @@
             public const string User = "user";
 
             public const string No = "no";
+
+            public const string Error = "error";
+
+            public const string ErrorU = "Error";
         }
 
         public static class BrandKeys

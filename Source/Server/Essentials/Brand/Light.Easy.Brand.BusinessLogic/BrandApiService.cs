@@ -19,6 +19,8 @@
     using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
     using static Light.Easy.Domain.Common.Constants;
+    using Light.Easy.Domain.Common.Extensions;
+    using Light.Easy.Domain.Shared.Error;
 
     public class BrandApiService : IBrandApiService
     {
@@ -138,12 +140,16 @@
         private NetRequest PrepareRequest(IApiRequest request)
         {
             var brandApi = new EasyConnection();
+
             string url = "";
 
             if (!request.noBrandRelatedRequest)
             {
                 brandApi = ContainerContext.Current.Configuration
-                   .Local.Interfaces.Where(x => x.Id == InterfaceKeys.ApiBrand).First();
+                   .Local.Interfaces.Where(x => x.Id == InterfaceKeys.ApiBrand).FirstOrDefault();
+
+                if (brandApi == null)
+                    throw new EasyException(ErrorCodes.Internal.ContainerApiNotConfigured);
 
                 url = brandApi.Url;
             }
@@ -242,7 +248,7 @@
                 }
                 else
                 {
-                    //todo: handle smarter ... details is object or string
+                    // todo: handle smarter ... details is object or string
                     try
                     {
                         try
@@ -257,10 +263,10 @@
                             {
                                 Detail = new ApiErrorDetail
                                 {
-                                    Text = result.Raw
+                                    Text = result.Raw,
                                 },
-                                Inner = result.Request, // Put this when all the contollers shows onliy text of erro -this is good to put in save not to give back to client
-                                Status = Convert.ToInt32(result.StatusCode)
+                                Inner = result.Request,
+                                Status = Convert.ToInt32(result.StatusCode),
                             };
                         }
 
@@ -268,23 +274,34 @@
                         {
                             response.Data = new D();
 
-                            if (response.Error.Detail == null && !String.IsNullOrEmpty(result.Raw))
+                            Easy.Domain.Shared.Error.EasyException errorData = null;
+
+                            if (response.Error.Detail == null && !string.IsNullOrEmpty(result.Raw))
                             {
 
-                                ((IContainsError)response.Data)
-                                    .AppendError(new Easy.Domain.Shared.Error.EasyException(ErrorCodes.Internal.ApiError, result.Raw));
+                                errorData = new Easy.Domain.Shared.Error.EasyException(ErrorCodes.Internal.ApiError, result.Raw);
                             }
                             else
                             {
 
-                                ((IContainsError)response.Data)
-                                    .AppendError(new Easy.Domain.Shared.Error.EasyException(ErrorCodes.Internal.ApiError, response.Error));
+                                errorData = new Easy.Domain.Shared.Error.EasyException(ErrorCodes.Internal.ApiError, response.Error);
+                            }
+
+                            if (response.Data is IContainsError)
+                            {
+                                ((IContainsError)response.Data).AppendError(errorData);
+                            }
+                            else
+                            {
+                                var dyn = response.Data.ToDynamic();
+
+                                dyn.Error = errorData;
                             }
                         }
                     }
                     catch
                     {
-                        // no need to further processing is being stored 
+                        // no need to further processing is being stored.
                     }
                 }
             }

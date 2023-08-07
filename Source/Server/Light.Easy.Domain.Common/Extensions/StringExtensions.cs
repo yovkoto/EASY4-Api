@@ -99,6 +99,26 @@ namespace Light.Easy.Domain.Common.Extensions
             return obj;
         }
 
+        public static object GetProperty(this object objectToCheck, string propertyName)
+        {
+            if (objectToCheck == null)
+                return false;
+
+            var type = objectToCheck.GetType();
+
+            return type.GetProperty(propertyName).GetValue(objectToCheck, null);
+        }
+
+        public static bool HasProperty(this object objectToCheck, string propertyName)
+        {
+            if (objectToCheck == null)
+                return false;
+
+            var type = objectToCheck.GetType();
+
+            return type.GetProperty(propertyName) != null;
+        }
+
         public static Dictionary<string,object> ToDictionary(this object o)
         {
             return o.GetType()

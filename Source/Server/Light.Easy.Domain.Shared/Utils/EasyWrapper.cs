@@ -6,7 +6,9 @@
     using System.Threading.Tasks;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Context;
+    using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Common.Interfaces;
+    using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Interfaces;
@@ -145,7 +147,15 @@
                 {
                     wrap.data = new T();
                 }
-                ((IContainsError)wrap.data).AppendError(e);
+
+                if (wrap.data is IContainsError)
+                {
+                    ((IContainsError)wrap.data).AppendError(e);
+                }
+                else
+                {
+                    wrap.data = wrap.data.AppendProperty<T>(Constants.Properties.ErrorU, e.GetError());
+                }
             }
 
             return wrap.data;
@@ -171,7 +181,8 @@
 
             HttpStatusCode customStatus = HttpStatusCode.OK;
 
-            if (data == null || e.Error == null)
+            // 2023-08-07 sm => for reponses not implementing IContainsError
+            if (data == null || (e != null && e.Error == null))
             {
                 if (data == null)
                 {
@@ -199,7 +210,20 @@
             }
             else
             {
-                output = e.Error.GetError();
+                if (data is IContainsError)
+                    output = e.Error.GetError();
+                else
+                {
+                    if (data.HasProperty(Constants.Properties.ErrorU))
+                    {
+                        e = new ContainsError()
+                        {
+                            Error = EasyException.FromApi((ApiError) data.GetProperty(Constants.Properties.ErrorU))
+                        };
+                    }
+
+                    output = data;
+                }
             }
 
             if (isfile)
@@ -253,8 +277,6 @@
             string compatibility = null)
             where S : new()
         {
-            //var rapi = new S();
-
             var rapi = await EasyWrapper<S>.RunInnerAsync(runnable, model);
 
             completer?.Invoke(rapi);
