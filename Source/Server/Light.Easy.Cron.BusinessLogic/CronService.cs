@@ -349,7 +349,7 @@
                     throw new EasyException(ErrorCodes.Container.Am.EVAlogMailFailed, e);
                 }
             }
-            catch (Exception ex)
+            catch
             {
                 // LogWrapper(ELog4NetLevel.Error, ex);
             }

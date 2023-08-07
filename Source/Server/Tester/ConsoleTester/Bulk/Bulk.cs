@@ -114,7 +114,7 @@
                         res.Add(p.Name, value == null ? null : value.ToString());
                     }
                 }
-                catch (Exception ex)
+                catch
                 {
                 }
             }

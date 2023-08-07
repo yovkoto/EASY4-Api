@@ -126,7 +126,7 @@
 
                 return new FileStreamResult(mem, responseDld.Message.ContentType);
             }
-            catch (Exception e)
+            catch
             {
                 this.logger.LogError($"Failed to download: {id}");
             }
