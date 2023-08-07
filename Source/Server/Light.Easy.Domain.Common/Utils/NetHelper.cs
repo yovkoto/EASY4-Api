@@ -200,7 +200,7 @@
                 HttpContent content = null;
                 if (net.ContentType == null || net.ContentType == Constants.HttpContentType.ApplicationJson)
                 {
-                    var json = JsonConvert.SerializeObject(net.Data);
+                    var json = JsonConvert.SerializeObject(net.Data, net.SerializerSettings);
                     content = new StringContent(json, Encoding.UTF8, Constants.HttpContentType.ApplicationJson);
                 }
                 //for body can be raw, form-urlended, binary, form-data
@@ -285,6 +285,8 @@
         public NetCredentials Credentials { get; set; }
 
         public bool ReturnStream { get; set; }
+
+        public JsonSerializerSettings SerializerSettings { get; set; }
 
         public string GetHeaders()
         {

@@ -60,6 +60,11 @@
                 ReturnStream = typeof(T) == typeof(Stream),
             };
 
+            if (serializerSettings != null)
+            {
+                req.SerializerSettings = serializerSettings;
+            }
+
             if (appendQueryParametersFromModel)
             {
                 req.Url += this.GenerateQueryParameters(model);
