@@ -376,7 +376,7 @@ namespace Light.Easy.Osf.Domain.PCat
     {
         public override bool CanConvert(Type objectType)
         {
-            return (objectType == typeof(T[]));
+            return objectType == typeof(T[]);
         }
 
         public override object ReadJson(JsonReader reader, Type objectType, object existingValue, JsonSerializer serializer)

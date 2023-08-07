@@ -52,7 +52,7 @@
                 if (net.TrustSsl)
                 {
                     System.Net.ServicePointManager.ServerCertificateValidationCallback =
-                        ((sender, certificate, chain, sslPolicyErrors) => true);
+                        (sender, certificate, chain, sslPolicyErrors) => true;
                 }
 
                 if (net.Method == null)

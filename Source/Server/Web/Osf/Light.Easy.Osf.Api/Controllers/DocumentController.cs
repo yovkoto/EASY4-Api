@@ -178,7 +178,7 @@
         [HttpPost("[action]")]
         public async Task<IActionResult> Process(OperationContextTyped<CsProcess> context, Guid processId)
         {
-            var res = (await this.contractSummaryService.Prepare(context.Unwrap(this.HttpContext)) as ContractSummaryModel);
+            var res = await this.contractSummaryService.Prepare(context.Unwrap(this.HttpContext)) as ContractSummaryModel;
 
             LigDataModel output;
 

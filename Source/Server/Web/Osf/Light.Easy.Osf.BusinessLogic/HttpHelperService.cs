@@ -52,7 +52,7 @@
             settings.Headers[HttpHeaders.CorrelationId] = model.operationId.ToString();
             var req = new NetRequest
             {
-                Method = (data == null ? HttpMethod.Get : HttpMethod.Post),
+                Method = data == null ? HttpMethod.Get : HttpMethod.Post,
                 Url = settings.Url + sharedUrl,
                 Headers = settings.Headers,
                 Data = data,

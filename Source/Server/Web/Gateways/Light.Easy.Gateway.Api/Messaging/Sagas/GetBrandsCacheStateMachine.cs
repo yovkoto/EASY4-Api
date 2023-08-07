@@ -116,9 +116,9 @@
                     }
                 })
                .If(
-                   x => (
+                   x => 
                // place here a rule such as if all brands.filtered =true
-               true), v => v.TransitionTo(this.ResponsesRecieved)));
+               true, v => v.TransitionTo(this.ResponsesRecieved)));
 
             this.During(
                 this.ResponsesRecieved,

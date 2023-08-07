@@ -266,7 +266,7 @@
 
         public static bool isCompressedBase64File(string paramString)
         {
-            return (paramString != null && paramString.IndexOf("<file>") == 0 && paramString.IndexOf("</file>") > 0);
+            return paramString != null && paramString.IndexOf("<file>") == 0 && paramString.IndexOf("</file>") > 0;
         }
 
         #endregion

@@ -36,7 +36,7 @@ namespace Light.Easy.Web.Otelo.Domain.Model
         {
             get
             {
-                return string.Join(";", (this.CriteriaTariffIdentifiers ?? new List<string>()));
+                return string.Join(";", this.CriteriaTariffIdentifiers ?? new List<string>());
             }
         }
 

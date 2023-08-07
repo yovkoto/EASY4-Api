@@ -662,7 +662,7 @@
 
             Task<SendDocumentResponse1> task;
 
-            (new CustomerMapper()).Apply(kommunikationsAuftrag, cs, context.model, confirm);
+            new CustomerMapper().Apply(kommunikationsAuftrag, cs, context.model, confirm);
 
             var client = await this.InitClientAsync();
 

@@ -73,9 +73,9 @@
             {
                 return string.Format(
                     "salutation: {0}; firstname: {1}; surname: {2}",
-                    (this.contact_salutation ?? "{null}"),
-                    (this.contact_forename ?? "{null}"),
-                    (this.contact_lastname ?? "{null}"));
+                    this.contact_salutation ?? "{null}",
+                    this.contact_forename ?? "{null}",
+                    this.contact_lastname ?? "{null}");
             }
         }
 
@@ -83,10 +83,10 @@
         {
             return string.Format(
                 "void: {0}; contact: {1}; cell: {2}; mail: {3}",
-                (this.vodafoneId ?? "{null}"),
-                (this.FullName ?? "{null}"),
-                (this.cell ?? "{null}"),
-                (this.mail ?? "{null}"));
+                this.vodafoneId ?? "{null}",
+                this.FullName ?? "{null}",
+                this.cell ?? "{null}",
+                this.mail ?? "{null}");
         }
     }
 }

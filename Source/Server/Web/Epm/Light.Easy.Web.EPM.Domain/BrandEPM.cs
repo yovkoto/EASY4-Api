@@ -124,7 +124,7 @@
                             sl = h.Select(o => new
                             {
                                 id = o.options?.Key,
-                                m = (Convert.ToInt32(o.mandatority)),
+                                m = Convert.ToInt32(o.mandatority),
                             }).ToList()
                         }).ToList(),
                     PropertyTypes = this.PropertyTypes,

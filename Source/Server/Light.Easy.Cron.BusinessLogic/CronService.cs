@@ -69,7 +69,7 @@
                     string amURLGet = baseURL.Url + "account/" + item.vodafoneId;
                     var respAM = this.brandApiService.Run<DealerFromProvisResponse, AccountDTO>(this.PrepareRequest(new DealerFromProvisRequest(amURLGet, token, true)));
 
-                    if (respAM != null && respAM.Error == null && (respAM.Data != null && respAM.Data.Id != null)) // goto step AddShopManager
+                    if (respAM != null && respAM.Error == null && respAM.Data != null && respAM.Data.Id != null) // goto step AddShopManager
                     {
                         await this.AccountExistAddShopManager(item.vodafoneId, token, item, log.steps);
                     }

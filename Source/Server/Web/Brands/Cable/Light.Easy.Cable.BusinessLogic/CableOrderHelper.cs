@@ -481,7 +481,7 @@
 
             var cfg = order.Config.First();
 
-            if ((proc.Current.PortingNumberType == EPortingNumberType.later || (cfg.Provider == "DEU.VFDE" || cfg.Provider == "DEU.DTAG")) && unityProduct)
+            if ((proc.Current.PortingNumberType == EPortingNumberType.later || cfg.Provider == "DEU.VFDE" || cfg.Provider == "DEU.DTAG") && unityProduct)
             {
                 selection.NumberPorting = new NumberPorting()
                 {

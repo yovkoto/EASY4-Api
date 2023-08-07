@@ -33,7 +33,7 @@
             var res = await NetHelper.RunClientAsync(
                 new NetRequest
             {
-                Method = (data == null ? HttpMethod.Get : HttpMethod.Post),
+                Method = data == null ? HttpMethod.Get : HttpMethod.Post,
                 Url = url,
                 Headers = headers,
                 Data = data,

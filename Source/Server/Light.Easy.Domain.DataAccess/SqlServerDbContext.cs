@@ -58,7 +58,7 @@
         {
             return this.ChangeTracker.Entries()
                                 .Where(t => t.State == EntityState.Added || t.State == EntityState.Modified || t.State == EntityState.Deleted)
-                                .Where(t => (t.Entity is ILogHistory || t.Entity is ILogModifiedOnly))
+                                .Where(t => t.Entity is ILogHistory || t.Entity is ILogModifiedOnly)
                                 .Select(t => new MongoLogEntityWrapper
                                 {
                                     EntityName = t.Entity.GetType().Name,

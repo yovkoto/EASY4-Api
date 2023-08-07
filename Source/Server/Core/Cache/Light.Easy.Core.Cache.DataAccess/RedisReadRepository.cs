@@ -19,7 +19,7 @@
 
             if (cache.HashLengthAsync(this.HashSetKey).Result > 0)
             {
-                objs = (cache.HashGetAllAsync<TEntity>(this.HashSetKey).Result)?.Values.AsQueryable();
+                objs = cache.HashGetAllAsync<TEntity>(this.HashSetKey).Result?.Values.AsQueryable();
             }
             else
             {

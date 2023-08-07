@@ -95,7 +95,7 @@
                 }
 
                 // void should be present
-                if (!(await this.accountService.Exists(model.Void)))
+                if (!await this.accountService.Exists(model.Void))
                 {
                     throw new EasyException(ErrorCodes.Container.Am.VoidDoesNotExists);
                 }

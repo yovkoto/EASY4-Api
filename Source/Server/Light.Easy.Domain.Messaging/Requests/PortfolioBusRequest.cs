@@ -58,7 +58,7 @@
         {
             this.Brands.Select(x => x.Value)
                 .ToList()
-                .ForEach(x => x.State = (x.State == Common.Enums.ERequestState.done | x.State == Common.Enums.ERequestState.failed ? x.State : Common.Enums.ERequestState.timeout));
+                .ForEach(x => x.State = x.State == Common.Enums.ERequestState.done | x.State == Common.Enums.ERequestState.failed ? x.State : Common.Enums.ERequestState.timeout);
         }
 
         /// <summary>

@@ -128,8 +128,8 @@
                     return false;
                 }
 
-                lowerBoundary &= (addressBytes[i] == this.lowerBytes[i]);
-                upperBoundary &= (addressBytes[i] == this.upperBytes[i]);
+                lowerBoundary &= addressBytes[i] == this.lowerBytes[i];
+                upperBoundary &= addressBytes[i] == this.upperBytes[i];
             }
 
             return true;

@@ -513,11 +513,11 @@
             switch (order.BrandId)
             {
                 case BrandKeys.Dsl:
-                    return (new csFixedNet()).Create(null);
+                    return new csFixedNet().Create(null);
                 case BrandKeys.Vodafone:
-                    return (new csMobilePostPaid()).Create(null);
+                    return new csMobilePostPaid().Create(null);
                 case BrandKeys.Cable:
-                    return (new CableContractType()).Create((c) =>
+                    return new CableContractType().Create((c) =>
                     {
                         ((CableContractType)c).LegalPartnerId = LigService.GetCableLegalPartner(order);
                     });
@@ -609,7 +609,7 @@
             // 2022-03-25 sm
             if (container.GetContainerType() == EOsfContainerType.Mobile && order.ActivationType == EActivationType.updateContract)
             {
-                (new OptionMapper()).Apply(order, this.containerCache, product);
+                new OptionMapper().Apply(order, this.containerCache, product);
                 // await this.ApplyOptionMapping(product);
             }
 
@@ -700,7 +700,7 @@
                 await csHardware.ApplyPcat(indexProduct, csOrder, "S" + hwKey, this.pcatService, csProduct.MinimumRuntime.Runtime, null, false, null);
 
                 csHardware.PriceInfo.Type = EPriceType.OneTime;
-                csHardware.PriceInfo.OneTimeTotalIncTax = (decimal.Parse(article.NetoPrice) * (decimal)1.19) / 100;
+                csHardware.PriceInfo.OneTimeTotalIncTax = decimal.Parse(article.NetoPrice) * (decimal)1.19 / 100;
                 csHardware.PriceInfo.SkipFurtherPriceing = true;
             }
             else if (container.GetContainerType() != EOsfContainerType.Mobile)
@@ -1008,8 +1008,8 @@
                          select new
                          {
                              maps = m,
-                             Pr = (result_p != null ? frecur(new List<OsfPropertyMap>() { m }) : null),
-                             OpTarget = (result_o != null ? frecur(new List<OsfPropertyMap>() { m }) : null),
+                             Pr = result_p != null ? frecur(new List<OsfPropertyMap>() { m }) : null,
+                             OpTarget = result_o != null ? frecur(new List<OsfPropertyMap>() { m }) : null,
                              OpSource = result_oo
                          })
                          .ToList();
@@ -1046,8 +1046,8 @@
                          select new
                          {
                              maps = m,
-                             Pr = (result_p != null ? frecur(new List<OsfPropertyMap>() { m }) : null),
-                             OpPrTarget = (result_o != null ? frecur(new List<OsfPropertyMap>() { m }) : null),
+                             Pr = result_p != null ? frecur(new List<OsfPropertyMap>() { m }) : null,
+                             OpPrTarget = result_o != null ? frecur(new List<OsfPropertyMap>() { m }) : null,
                              OpPrSource = result_oo,
                              Hw = result_h,
                          })
@@ -1676,8 +1676,8 @@
 
             var target = order.Find(productKey, map.TargetId);
 
-            if ((map.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelected
-                || map.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelectedLeaveAsOption))
+            if (map.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelected
+                || map.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelectedLeaveAsOption)
             {
                 string dyamaicKey = $"{map.SourceId}{map.TargetId}{productKey}";
 
@@ -1740,7 +1740,7 @@
             {
                 if(sourcePcat != null)
                 {
-                    (new DiscountMapper(this.result, container.GetContainerType())).Apply(map, order, target, targetPcat, sourcePcat);
+                    new DiscountMapper(this.result, container.GetContainerType()).Apply(map, order, target, targetPcat, sourcePcat);
                 }
             }
 
@@ -2237,7 +2237,7 @@
                             ContractSummaryExtensions.AddMapOverwritePrice(pcat, p as IOsfProduct, ip as IOsfWithPrice);
                         }
                         else
-                            (new PriceMapper()).Apply(pcat, item);
+                            new PriceMapper().Apply(pcat, item);
                     }
                 }
             }

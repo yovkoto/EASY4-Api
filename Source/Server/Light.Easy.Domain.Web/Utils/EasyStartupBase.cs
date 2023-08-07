@@ -86,7 +86,7 @@
             services.AddSingleton(this.configuration);
 
             System.Net.ServicePointManager.ServerCertificateValidationCallback =
-                ((sender, certificate, chain, sslPolicyErrors) => true);
+                (sender, certificate, chain, sslPolicyErrors) => true;
 
             this.InitContainer(this.env);
 

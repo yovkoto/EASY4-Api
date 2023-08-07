@@ -82,7 +82,7 @@
             var responseObj = JsonConvert.DeserializeObject<ResponseCacheModel>(res.Raw);
 
             var timespan = TimeSpan.FromSeconds(responseObj.Expires);
-            var expInMinutes = (timespan.Hours * 60 + timespan.Minutes) - RangeInMinutesBeforeTokenExpiration;
+            var expInMinutes = timespan.Hours * 60 + timespan.Minutes - RangeInMinutesBeforeTokenExpiration;
             await this.cache.SetObjectAsync(id, responseObj, expInMinutes);
 
             return responseObj;

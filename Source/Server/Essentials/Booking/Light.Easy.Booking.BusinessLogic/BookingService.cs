@@ -270,7 +270,7 @@
                     }
                     else
                     {
-                        var vtd = (vt as IDirty);
+                        var vtd = vt as IDirty;
 
                         if (vtd != null && vtd.IsNew)
                         {

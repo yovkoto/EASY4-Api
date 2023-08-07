@@ -138,7 +138,7 @@
 
             if (item != null && item is ApiError)
             {
-                this.ApiError = (item as ApiError);
+                this.ApiError = item as ApiError;
             }
 
             if (item is Exception)

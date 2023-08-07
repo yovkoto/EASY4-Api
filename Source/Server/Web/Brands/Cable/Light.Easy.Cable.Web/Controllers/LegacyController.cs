@@ -117,7 +117,7 @@
             return await EasyWrapper<MarketablityResponseRaw>.RunAutoAsync<MarketablityResponseRaw, object>(
                 async () =>
             {
-                return await (this.cableService).GetMarketability(context.Unwrap(this.HttpContext));
+                return await this.cableService.GetMarketability(context.Unwrap(this.HttpContext));
             },
             null, null);
         }
@@ -128,7 +128,7 @@
             return await EasyWrapper<OrderStateResponseRaw>.RunAutoAsync<OrderStateResponseRaw, object>(
                 async () =>
             {
-                return await (this.cableService).GetOrderState(context.Unwrap(this.HttpContext));
+                return await this.cableService.GetOrderState(context.Unwrap(this.HttpContext));
             },
             null, null);
         }

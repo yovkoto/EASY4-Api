@@ -26,7 +26,7 @@
         {
             return string.Format(
                 "{0}{1}{2}{3}{4}{5}{6}",
-                ((int)this.Type),
+                (int)this.Type,
                 Tel.Separator,
                 string.IsNullOrEmpty(this.Country) ? "" : this.Country,
                 Tel.Separator,

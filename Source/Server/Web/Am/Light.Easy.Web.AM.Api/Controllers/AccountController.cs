@@ -175,7 +175,7 @@
             return await EasyWrapper<DealerDTO>.RunAutoAsync<DealerDTO, object>(
                 async () =>
             {
-                return (await this.accountService.GetDealer(id));
+                return await this.accountService.GetDealer(id);
             },
             null, null);
         }

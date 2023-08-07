@@ -37,7 +37,7 @@
 
         static void Main(string[] args)
         {
-            (new Pdf()).Run();
+            new Pdf().Run();
 
             System.Diagnostics.Trace.WriteLine(EContractSummaryCustomerType.VKD.ToString());
 
@@ -106,7 +106,7 @@
                 db.Products.Add(p);
             }
 
-            var tab = (new BulkManager()).Run<Product>(db);
+            var tab = new BulkManager().Run<Product>(db);
 
             Console.WriteLine("Inserts " + tab.Inserts.Count);
             Console.WriteLine("Updates " + tab.Updates.Count);

@@ -103,7 +103,7 @@
                 },
                 Bill = new Model.Billing.Bill()
                 {
-                    Type = (EBillType)((int)data.Customer.Evn.EvnType),
+                    Type = (EBillType)(int)data.Customer.Evn.EvnType,
                     SubscriptionType = EBillSubscriptionType.MONTHLY
                 }
             };

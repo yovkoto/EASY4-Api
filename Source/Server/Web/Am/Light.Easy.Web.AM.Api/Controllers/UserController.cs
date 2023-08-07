@@ -168,11 +168,11 @@
 
                 if (Guid.TryParse(id, out userId))
                 {
-                    res = MappingProfile.MapperInstance.Map<UserLoginDTO>((await this.userService.GetByKey(id)));
+                    res = MappingProfile.MapperInstance.Map<UserLoginDTO>(await this.userService.GetByKey(id));
                 }
                 else
                 {
-                    res = MappingProfile.MapperInstance.Map<UserLoginDTO>((await this.userService.GetByUsername(id)));
+                    res = MappingProfile.MapperInstance.Map<UserLoginDTO>(await this.userService.GetByUsername(id));
                 }
 
                 if (res.TypeId == (int)EUserType.dealer)

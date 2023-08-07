@@ -204,27 +204,27 @@ namespace Light.Easy.Osf.Api.Controllers
 
                 dynamic obj = url switch
                 {
-                    ("search") => new CustomerRequestModel(),
-                    ("search/legacy") => new CustomerLegacyRequestModel(),
-                    ("search/legacy/mobile") => new CustomerLegacyMobileRequestModel(),
-                    ("search/legacy/fixed") => new CustomerLegacyFixedRequestModel(),
-                    ("search/legacy/cable") => new CustomerLegacyCableRequestModel(),
+                    "search" => new CustomerRequestModel(),
+                    "search/legacy" => new CustomerLegacyRequestModel(),
+                    "search/legacy/mobile" => new CustomerLegacyMobileRequestModel(),
+                    "search/legacy/fixed" => new CustomerLegacyFixedRequestModel(),
+                    "search/legacy/cable" => new CustomerLegacyCableRequestModel(),
 
-                    ("search/installedbase") => new InstalledBaseSearchRequestModel(),
-                    ("legacy/mobile/search/installedbase") => new InstalledBaseSearchRequestModel(),
-                    ("legacy/search/installedbase") => new InstalledBaseSearchRequestModel(),
-                    ("installedbase") => new InstalledBaseRequestModel(),
+                    "search/installedbase" => new InstalledBaseSearchRequestModel(),
+                    "legacy/mobile/search/installedbase" => new InstalledBaseSearchRequestModel(),
+                    "legacy/search/installedbase" => new InstalledBaseSearchRequestModel(),
+                    "installedbase" => new InstalledBaseRequestModel(),
 
-                    ("bundle/eligibility") => new InstalledBaseRequestModel(),
-                    ("bundle/eligibility/gigakombi") => new InstalledBaseRequestModel(),
-                    ("bundle/eligibility/gigakombitv") => new InstalledBaseRequestModel(),
-                    ("bundle/eligibility/gigacube") => new InstalledBaseRequestModel(),
+                    "bundle/eligibility" => new InstalledBaseRequestModel(),
+                    "bundle/eligibility/gigakombi" => new InstalledBaseRequestModel(),
+                    "bundle/eligibility/gigakombitv" => new InstalledBaseRequestModel(),
+                    "bundle/eligibility/gigacube" => new InstalledBaseRequestModel(),
 
-                    ("version") => new PcatExVersionRequestModel(),
-                    ("version/mobile") => new PcatExVersionRequestModel(),
-                    ("version/cable") => new PcatExVersionRequestModel(),
-                    ("version/fixed") => new PcatExVersionRequestModel(),
-                    ("catalog") => new PcatExCatalogResponseModel(),
+                    "version" => new PcatExVersionRequestModel(),
+                    "version/mobile" => new PcatExVersionRequestModel(),
+                    "version/cable" => new PcatExVersionRequestModel(),
+                    "version/fixed" => new PcatExVersionRequestModel(),
+                    "catalog" => new PcatExCatalogResponseModel(),
                     _ => throw new Exception($"Not expected direction value: {url}"),
                 };
 
@@ -240,13 +240,13 @@ namespace Light.Easy.Osf.Api.Controllers
 
             dynamic postObj = url switch
             {
-                ("bundle/eligibility") =>
+                "bundle/eligibility" =>
                     JsonConvert.DeserializeObject<BundleEligibilityRequestModel>(jsonPostModel),
-                ("bundle/eligibility/gigakombi") =>
+                "bundle/eligibility/gigakombi" =>
                     JsonConvert.DeserializeObject<BundleEligibilityRequestModel>(jsonPostModel),
-                ("bundle/eligibility/gigakombitv") =>
+                "bundle/eligibility/gigakombitv" =>
                 JsonConvert.DeserializeObject<BundleEligibilityRequestModel>(jsonPostModel),
-                ("bundle/eligibility/gigacube") =>
+                "bundle/eligibility/gigacube" =>
                 JsonConvert.DeserializeObject<BundleEligibilityRequestModel>(jsonPostModel),
                 _ => throw new Exception($"there is not such a body requestModel: {nameof(postModel)}")
             };
@@ -305,22 +305,22 @@ namespace Light.Easy.Osf.Api.Controllers
 
                 dynamic obj = url switch
                 {
-                    ("search") => new CustomerRequestModel(),
-                    ("search/legacy") => new CustomerLegacyRequestModel(),
-                    ("search/legacy/mobile") => new CustomerLegacyMobileRequestModel(),
-                    ("search/legacy/fixed") => new CustomerLegacyFixedRequestModel(),
-                    ("search/legacy/cable") => new CustomerLegacyCableRequestModel(),
+                    "search" => new CustomerRequestModel(),
+                    "search/legacy" => new CustomerLegacyRequestModel(),
+                    "search/legacy/mobile" => new CustomerLegacyMobileRequestModel(),
+                    "search/legacy/fixed" => new CustomerLegacyFixedRequestModel(),
+                    "search/legacy/cable" => new CustomerLegacyCableRequestModel(),
 
-                    ("search/installedbase") => new InstalledBaseSearchRequestModel(),
-                    ("legacy/mobile/search/installedbase") => new InstalledBaseSearchRequestModel(),
-                    ("legacy/search/installedbase") => new InstalledBaseSearchRequestModel(),
-                    ("installedbase") => new InstalledBaseRequestModel(),
+                    "search/installedbase" => new InstalledBaseSearchRequestModel(),
+                    "legacy/mobile/search/installedbase" => new InstalledBaseSearchRequestModel(),
+                    "legacy/search/installedbase" => new InstalledBaseSearchRequestModel(),
+                    "installedbase" => new InstalledBaseRequestModel(),
 
-                    ("version") => new PcatExVersionRequestModel(),
-                    ("version/mobile") => new PcatExVersionRequestModel(),
-                    ("version/cable") => new PcatExVersionRequestModel(),
-                    ("version/fixed") => new PcatExVersionRequestModel(),
-                    ("catalog") => new PcatExVersionRequestModel(),
+                    "version" => new PcatExVersionRequestModel(),
+                    "version/mobile" => new PcatExVersionRequestModel(),
+                    "version/cable" => new PcatExVersionRequestModel(),
+                    "version/fixed" => new PcatExVersionRequestModel(),
+                    "catalog" => new PcatExVersionRequestModel(),
                     _ => throw new Exception($"Not expected direction value: {url}"),
                 };
 
