@@ -59,6 +59,7 @@
             }
 
             foreach (var s in this.Ip)
+            {
                 if (s.Contains("-"))
                 {
                     var sa = s.Split('-');
@@ -68,6 +69,7 @@
                         return true;
                     }
                 }
+            }
 
             return false;
         }

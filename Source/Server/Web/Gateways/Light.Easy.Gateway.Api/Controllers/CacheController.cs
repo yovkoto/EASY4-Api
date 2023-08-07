@@ -53,10 +53,12 @@ namespace Light.Easy.Gateway.Api.Controllers
                 var all = await this.cache.GetKeys("*");
                 id = id.Substring(1);
                 foreach (var a in all)
-                    if(a.StartsWith(id))
+                {
+                    if (a.StartsWith(id))
                     {
                         await this.cache.RemoveAsync(a);
                     }
+                }
             }
             else
                 await this.cache.RemoveAsync(id);

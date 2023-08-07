@@ -210,10 +210,12 @@
                     if (p != null && p.CategoryId == (int)EProductCategory.Tv && key.StartsWith("C"))
                     {
                         if (key.Length >= 7)
+                        {
                             o.Selection.Children[0].OsfKey = string.Format(
                                 "{0}:{1}",
                                 key.Substring(1, 3),
                                 key.Substring(4));
+                        }
                         else
                         {
                             o.Selection.Children[0].OsfKey = key.Substring(1);
@@ -1347,6 +1349,7 @@
                 var options = p.GetOptions();
 
                 if(options != null)
+                {
                     foreach (var o in options)
                     {
                         pa.Add(o.Prices);
@@ -1369,11 +1372,13 @@
                             o.PriceInfo.OneTimeTotalIncTax = 0;
                         }
                     }
+                }
 
                 var hw = target.GetHardware();
 
                 if (hw != null)
-                    foreach(var h in hw)
+                {
+                    foreach (var h in hw)
                     {
                         pa.Add(h.Prices);
 
@@ -1382,6 +1387,7 @@
                             h.PriceInfo.OneTimeTotalIncTax = null;
                         }
                     }
+                }
             }
 
             return pa;
@@ -1407,26 +1413,32 @@
                 var options = p.GetOptions();
 
                 if (options != null)
+                {
                     foreach (var o in options)
                     {
                         res += o.PriceInfo.OneTimeTotalIncTax.HasValue ? o.PriceInfo.OneTimeTotalIncTax.Value : 0;
                     }
+                }
 
                 var discounts = target.GetDiscounts();
 
                 if (discounts != null)
+                {
                     foreach (var d in discounts)
                     {
                         res += d.PriceInfo.OneTimeTotalIncTax.HasValue ? d.PriceInfo.OneTimeTotalIncTax.Value : 0;
                     }
+                }
 
                 var hw = target.GetHardware();
 
                 if (hw != null)
+                {
                     foreach (var h in hw)
                     {
                         res += h.PriceInfo.OneTimeTotalIncTax.HasValue ? h.PriceInfo.OneTimeTotalIncTax.Value : 0;
                     }
+                }
             }
 
             return res;
@@ -1486,9 +1498,11 @@
             var shifting = source.Prices.GetMonthShifting();
 
             if (shifting > 0)
-            for (int i = 0; i < shifting; i++)
+            {
+                for (int i = 0; i < shifting; i++)
             {
                 target.Prices.Values[i] = 0;
+            }
             }
         }
 
@@ -1698,10 +1712,12 @@
                             option.Prices = new PriceArray(prod[0].MinimumRuntime.Runtime);
 
                             if (pcat.SlidingCalculator.IsNumeric())
+                            {
                                 for (int i = 0; i < int.Parse(pcat.SlidingCalculator); i++)
                                 {
                                     option.Prices.Values[i] = ((decimal)epm.MonthlyFee.Price) / 100;
                                 }
+                            }
 
                             option.PriceInfo = new PriceInfoType()
                             {
@@ -1823,9 +1839,11 @@
             if (!string.IsNullOrEmpty(source.SlidingCalculator))
             {
                 if (!source.SlidingCalculator.ToString().IsNumeric())
+                {
                     throw new EasyException(
                         ErrorCodes.Container.Osf.OsfPcatValue,
                         string.Format("SlidingCalculator not nummeric:=>{0}", source.SlidingCalculator.ToString()));
+                }
 
                 this.period = int.Parse(source.SlidingCalculator);
 
@@ -1859,9 +1877,11 @@
                 this.isPercent = true;
 
                 if (!source.MafDiscountPercent.ToString().IsNumeric())
+                {
                     throw new EasyException(
                         ErrorCodes.Container.Osf.OsfPcatValue,
                         string.Format("MafDiscountPercent not nummeric:=>{0}", source.MafDiscountPercent.ToString()));
+                }
 
                 this.value = decimal.Parse(source.MafDiscountPercent);
             }
@@ -2317,19 +2337,23 @@
         void InitOnetime(IOsfWithPrice item)
         {
             if (item.PriceInfo == null)
+            {
                 item.PriceInfo = new PriceInfoType()
                 {
                     Type = EPriceType.OneTime
                 };
+            }
         }
 
         void InitMonthly(IOsfWithPrice item, int period)
         {
             if (item.PriceInfo == null)
+            {
                 item.PriceInfo = new PriceInfoType()
                 {
                     Type = EPriceType.Monthly,
                 };
+            }
 
             if (item.Prices == null)
             {

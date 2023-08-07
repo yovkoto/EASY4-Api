@@ -109,12 +109,14 @@
         public Penalty GetPenalty()
         {
             if(PasswordPenalties.Penalties.ContainsKey(this.PwTryCounter))
+            {
                 return new Penalty()
                 {
                     Counter = this.PwTryCounter,
                     Duration = this.PwTryBlocked,
                     BlockedTo = this.PwTryBlockedTime ?? DateTime.MaxValue
                 };
+            }
 
             return null;
         }

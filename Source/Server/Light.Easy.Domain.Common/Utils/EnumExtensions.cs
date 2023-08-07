@@ -9,10 +9,12 @@
             where T : System.Enum
         {
             foreach (var e in Enum.GetValues(typeof(T)))
+            {
                 if (data.HasFlag((T)e))
                 {
                     yield return (T)e;
                 }
+            }
         }
 
         public static IEnumerable<T> All<T>(this T data)

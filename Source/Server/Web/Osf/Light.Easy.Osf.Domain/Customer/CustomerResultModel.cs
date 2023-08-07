@@ -97,6 +97,7 @@
                     .ToList();
 
                 if(hw != null)
+                {
                     foreach (var h in hw)
                     {
                         product.Hardware.Add(new HardwareDTO()
@@ -106,6 +107,7 @@
                             Name = h.name,
                         });
                     }
+                }
             }
 
             product.Msisdn = MsisdnHelper.ToGermanMsisdn(current.id);
@@ -117,12 +119,14 @@
                 else
                 {
                     if(o.ProductCategory == EOsfProductCategory.Option)
+                    {
                         product.Options.Add(new OptionDTO()
                         {
                             Id = o.id,
                             OsfKey = o.productOffering != null ? o.productOffering.id : o.id,
                             Name = o.name,
                         });
+                    }
                 }
             }
 

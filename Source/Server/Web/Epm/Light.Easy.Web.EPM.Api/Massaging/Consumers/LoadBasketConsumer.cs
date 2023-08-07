@@ -65,10 +65,12 @@
                     p.BusinessUnitId = c.BusinessUnitId;
 
                     if (c.Children != null)
+                    {
                         foreach (var cc in c.Children)
                         {
                             await this.MapChild(p, cc, true, false);
                         }
+                    }
 
                     products.Add(p);
                 }
@@ -138,10 +140,12 @@
             }
 
             if (current.Children != null)
+            {
                 foreach (var c in current.Children)
                 {
                     await this.MapChild(target, c, false, hardware != null);
                 }
+            }
         }
 
         /*

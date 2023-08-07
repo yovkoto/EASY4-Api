@@ -23,10 +23,12 @@
             {
                 decimal res = 0;
                 if (this.Values != null)
+                {
                     foreach (var v in this.Values)
                     {
                         res += v;
                     }
+                }
 
                 return res;
             }
@@ -40,6 +42,7 @@
         public int GetMonthShifting()
         {
             if(this.Values != null)
+            {
                 for (int i = 0; i < this.Values.Length; i++)
                 {
                     if (this.Values[i] == 0)
@@ -47,6 +50,7 @@
                         return i;
                     }
                 }
+            }
 
             return 0;
         }

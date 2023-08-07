@@ -257,11 +257,13 @@
                 target.Id = int.Parse(tree.Children[0].Id);
 
                 if (tree.Children[0].Children[0].Id != HardwareClasses.SIMONLY)
+                {
                     target.HardwareInfo = new Model.Store.Hardware()
                     {
                         HardwareClassName = tree.Children[0].Children[0].Id,
                         Imei = order.Config.First().Imei
                     };
+                }
             }
 
             target.PromoCode = order.PromoCode != null ? order.PromoCode : null;

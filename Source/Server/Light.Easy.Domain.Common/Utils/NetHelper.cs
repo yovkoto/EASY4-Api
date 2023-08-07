@@ -50,8 +50,10 @@
                 HttpWebRequest request = (HttpWebRequest)WebRequest.Create(net.Url);
 
                 if (net.TrustSsl)
+                {
                     System.Net.ServicePointManager.ServerCertificateValidationCallback =
                         ((sender, certificate, chain, sslPolicyErrors) => true);
+                }
 
                 if (net.Method == null)
                 {
@@ -148,10 +150,12 @@
             try
             {
                 if (response != null)
+                {
                     foreach (var k in response.Headers.AllKeys)
                     {
                         res.Headers.Add(k, response.Headers[k]);
                     }
+                }
             }
             catch(Exception e)
             {

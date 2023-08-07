@@ -125,11 +125,15 @@
         public IOsfWithPrice FindHardware(string key)
         {
             if (this.hardwareField != null)
+            {
                 foreach (var i in this.hardwareField)
+                {
                     if (i.Key == key)
                     {
                         return i;
                     }
+                }
+            }
 
             return null;
         }

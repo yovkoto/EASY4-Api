@@ -140,19 +140,23 @@
         public static void ApplyDeliveryInfo(OrderBase order, ProcessDTO process)
         {
             if (process.Current.DeliverySite.Tel.Type == ETelType.mobile)
+            {
                 order.order.Cable.Private.Customer.Person.PhoneNumbers.MobilePhoneNumber =
                     new MobilePhoneNumber()
                     {
                         AreaCode = process.Current.DeliverySite.Tel.Prefix.CheckLeadingZero(),
                         Extension = process.Current.DeliverySite.Tel.Number
                     };
+            }
             else
+            {
                 order.order.Cable.Private.Customer.Person.PhoneNumbers.PrivatePhoneNumber =
                     new MobilePhoneNumber()
                     {
                         AreaCode = process.Current.DeliverySite.Tel.Prefix.CheckLeadingZero(),
                         Extension = process.Current.DeliverySite.Tel.Number
                     };
+            }
 
             order.order.Cable.Private.Customer.Delivery.DeliveryAddress = new OrderBase.DeliveryAddress()
             {

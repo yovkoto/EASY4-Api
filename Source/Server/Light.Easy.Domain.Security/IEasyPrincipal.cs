@@ -112,10 +112,12 @@
         public bool InAnyRole(string[] roles)
         {
             foreach (var r in roles)
+            {
                 if (this.IsInRole(r))
                 {
                     return true;
                 }
+            }
 
             return false;
         }

@@ -620,10 +620,12 @@
             var parent = process.Orders.Where(x => x.Id == Guid.Empty).First();
 
             foreach (var s in parent.Selection.Children[0].Children[0].Children)
+            {
                 if (!order.Selection.Children[0].Children[0].HasChild(s.Id))
                 {
                     order.Selection.Children[0].Children[0].Children.Add(new CsTree() { Id = s.Id });
                 }
+            }
         }
 
         async Task<ProductDTO> LoadOsfKeys(CsOrder order)

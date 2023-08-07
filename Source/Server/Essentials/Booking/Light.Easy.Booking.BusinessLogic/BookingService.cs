@@ -180,6 +180,7 @@
                     var v = property.GetValue(source) as IEnumerable<IDirty>;
 
                     if (v != null)
+                    {
                         foreach (var i in v)
                         {
                             if (i == null)
@@ -192,6 +193,7 @@
                                 this.PrepareProcessWithChilds(i);
                             }
                         }
+                    }
 
                     // System.Diagnostics.Trace.WriteLine("prop" + property.Name);
                 }
@@ -234,6 +236,7 @@
                     var vt = property.GetValue(target) as IEnumerable<IDirty>;
 
                     if (vs != null)
+                    {
                         foreach (var i in vs)
                         {
                             if (i == null)
@@ -249,6 +252,7 @@
                                 this.PrepareDifferences(forRemoval, i, j);
                             }
                         }
+                    }
                 }
                 else if (typeof(IDirty).IsAssignableFrom(property.PropertyType))
                 {
@@ -308,12 +312,14 @@
 
                     // not found so add
                     if (targetOption == null)
+                    {
                         target.Options.Add(new Option()
                         {
                             Dirty = Easy.Domain.Common.Enums.EDirty.inserted,
                             OptionId = option.Id,
                             ParentId = parent
                         });
+                    }
 
                     if (option.Children != null && option.Children.Count > 0)
                     {
@@ -334,6 +340,7 @@
 
                 // remove products whcih are no more part of the order
                 if (oo.Products != null && oo.Products.Count > 0)
+                {
                     for (int i = oo.Products.Count - 1; i >= 0; i--)
                     {
                         var p = oo.Products.ElementAt(i);
@@ -348,6 +355,7 @@
                             forRemoval.Add(p);
                         }
                     }
+                }
 
                 foreach (var product in order.Selection.Children)
                 {
@@ -376,6 +384,7 @@
                     {
                         // remove options whcih are no more part of the order
                         if (targetProduct.Options != null && targetProduct.Options.Count > 0)
+                        {
                             for (int i = targetProduct.Options.Count - 1; i >= 0; i--)
                             {
                                 var p = targetProduct.Options.ElementAt(i);
@@ -387,6 +396,7 @@
                                     targetProduct.Options.Remove(p);
                                 }
                             }
+                        }
                     }
 
                     // for cable all eements are childs of the main product, otherwiese product->hardware->options

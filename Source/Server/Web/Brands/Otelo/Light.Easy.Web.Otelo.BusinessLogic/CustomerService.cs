@@ -420,6 +420,7 @@
                 res.Customer.Contracts[0].BookedProduct.HardwareContracts = booked.HardwareContracts;
 
                 if (booked.BookedTariffoptions != null)
+                {
                     res
                         .Customer
                         .Contracts[0]
@@ -428,6 +429,7 @@
                             .BookedTariffoptions
                             .Select(x => MappingProfile.MapperInstance.Map<OptionDTO>(x))
                             .ToList();
+                }
 
                 var bookable = JsonConvert.DeserializeObject<Domain.Model.Customer.BookableProducts>(data["bookable"]);
 
