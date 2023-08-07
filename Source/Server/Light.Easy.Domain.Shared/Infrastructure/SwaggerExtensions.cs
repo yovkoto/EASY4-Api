@@ -68,7 +68,7 @@
                                 RefreshUrl = new Uri($"{disco}/simplesaml/module.php/oidc/token.php"),
                                 Scopes = new Dictionary<string, string>
                                 {
-                                {"vodafone", "Vodafone"}
+                                { "vodafone", "Vodafone"}
                                 },
                             },
                             Password = new OpenApiOAuthFlow()
@@ -78,8 +78,8 @@
                                 RefreshUrl = new Uri($"{disco}/simplesaml/module.php/oidc/token.php"),
                                 Scopes = new Dictionary<string, string>
                                 {
-                                {"openid", "Oidc standard"},
-                                {"vodafone", "Vodafone"}
+                                { "openid", "Oidc standard"},
+                                { "vodafone", "Vodafone"}
                                 },
                             }
                         }

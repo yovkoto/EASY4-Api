@@ -171,7 +171,7 @@
         public override string ToString()
         {
             StringBuilder sb = new StringBuilder();
-            sb.AppendLine($"ErrorCode: { this.ErrorCode}");
+            sb.AppendLine($"ErrorCode: {this.ErrorCode}");
             if (this.ApiError != null)
             {
                 sb.AppendLine($"ApiError: {this.ApiError}");

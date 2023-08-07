@@ -74,7 +74,7 @@
                     Url = NetPath.Combine(epm.Url, "osf/propertymap"),
                     Headers = new Dictionary<string, string>
                     {
-                        {Constants.HttpHeaders.Authorization, $"{AuthTypes.Bearer} {EasyPrincipal.GetSystem().GetToken()}"}
+                        { Constants.HttpHeaders.Authorization, $"{AuthTypes.Bearer} {EasyPrincipal.GetSystem().GetToken()}"}
                     },
                 });
 
@@ -89,7 +89,7 @@
                     Url = NetPath.Combine(epm.Url, "osf/optionmap"),
                     Headers = new Dictionary<string, string>
                     {
-                        {Constants.HttpHeaders.Authorization, $"{AuthTypes.Bearer} {EasyPrincipal.GetSystem().GetToken()}"}
+                        { Constants.HttpHeaders.Authorization, $"{AuthTypes.Bearer} {EasyPrincipal.GetSystem().GetToken()}"}
                     },
                 });
 
@@ -104,7 +104,7 @@
                     Url = NetPath.Combine(epm.Url, "hardware/list"),
                     Headers = new Dictionary<string, string>
                     {
-                        {Constants.HttpHeaders.Authorization, $"{AuthTypes.Bearer} {EasyPrincipal.GetSystem().GetToken()}"}
+                        { Constants.HttpHeaders.Authorization, $"{AuthTypes.Bearer} {EasyPrincipal.GetSystem().GetToken()}"}
                     },
                 });
 
@@ -119,7 +119,7 @@
                     Url = NetPath.Combine(epm.Url, "option/list"),
                     Headers = new Dictionary<string, string>
                     {
-                        {Constants.HttpHeaders.Authorization, $"{AuthTypes.Bearer} {EasyPrincipal.GetSystem().GetToken()}"}
+                        { Constants.HttpHeaders.Authorization, $"{AuthTypes.Bearer} {EasyPrincipal.GetSystem().GetToken()}"}
                     },
                 });
 
@@ -134,7 +134,7 @@
                     Url = NetPath.Combine(epm.Url, "product/list"),
                     Headers = new Dictionary<string, string>
                     {
-                        {Constants.HttpHeaders.Authorization, $"{AuthTypes.Bearer} {EasyPrincipal.GetSystem().GetToken()}"}
+                        { Constants.HttpHeaders.Authorization, $"{AuthTypes.Bearer} {EasyPrincipal.GetSystem().GetToken()}"}
                     },
                 });
 

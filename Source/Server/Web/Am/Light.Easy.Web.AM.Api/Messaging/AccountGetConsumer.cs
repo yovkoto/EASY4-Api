@@ -36,7 +36,7 @@
             }
             catch (Exception ex)
             {
-                this.logger.LogError($"Account get failed: { context.Message.CorrelationId}{ex.Message}/{ex}");
+                this.logger.LogError($"Account get failed: {context.Message.CorrelationId}{ex.Message}/{ex}");
                 throw;
             }
         }

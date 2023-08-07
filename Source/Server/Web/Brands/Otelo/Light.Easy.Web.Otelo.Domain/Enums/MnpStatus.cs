@@ -12,8 +12,8 @@
     {
         public static Dictionary<MnpStatus, string> MnpStatusMap = new Dictionary<MnpStatus, string>
         {
-            {MnpStatus.Final, "Final" },
-            {MnpStatus.Pending, "Pending" }
+            { MnpStatus.Final, "Final" },
+            { MnpStatus.Pending, "Pending" }
         };
     }
 }

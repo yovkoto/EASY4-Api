@@ -37,7 +37,7 @@
             }
             catch (Exception ex)
             {
-                this.logger.LogError($"Account check rms failed: { context.Message.CorrelationId}{ex.Message}/{ex}");
+                this.logger.LogError($"Account check rms failed: {context.Message.CorrelationId}{ex.Message}/{ex}");
                 throw;
             }
         }

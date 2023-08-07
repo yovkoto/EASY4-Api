@@ -34,7 +34,7 @@
             if (data == null)
             {
                 var client = this.bus.CreateRequestClient<GetTypesRequest>();
-                using var req = client.Create(new GetTypesRequest{ });
+                using var req = client.Create(new GetTypesRequest { });
 
                 var response = await req.GetResponse<GetTypesResponse>();
                 await this.cache.SetObjectAsync(this.key, response.Message);
