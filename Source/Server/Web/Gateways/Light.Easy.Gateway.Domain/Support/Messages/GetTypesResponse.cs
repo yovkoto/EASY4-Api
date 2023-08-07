@@ -19,7 +19,7 @@
 
         public IEnumerable<Easy.Domain.Shared.Models.ListBase<int>> BusinessCase { get; set; } // from bookingservice
 
-        //  public IEnumerable<Easy.Domain.Shared.Models.ListBase<int>> CsType { get; set; } //not for now
+        // public IEnumerable<Easy.Domain.Shared.Models.ListBase<int>> CsType { get; set; } //not for now
         //  public IEnumerable<Easy.Domain.Shared.Models.ListBase<int>> OrderStatusType { get; set; }
         public IEnumerable<Easy.Domain.Shared.Models.ListBase<int>> PortationType { get; set; } // from bookingservice
 
