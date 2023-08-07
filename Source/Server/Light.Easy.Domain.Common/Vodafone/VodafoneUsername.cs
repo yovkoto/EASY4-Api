@@ -15,7 +15,7 @@
 
         int iSuffix;
 
-        public readonly static string Separator = "-";
+        public static readonly string Separator = "-";
 
         public string Username => $"{this.Void}{Separator}{this.Suffix}";
 

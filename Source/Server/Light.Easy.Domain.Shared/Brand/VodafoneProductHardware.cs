@@ -4,7 +4,7 @@
 
     public class VodafoneProductHardware
     {
-        public readonly static string NoHardware = "OS";
+        public static readonly string NoHardware = "OS";
 
         public string Id { get; set; }
 
