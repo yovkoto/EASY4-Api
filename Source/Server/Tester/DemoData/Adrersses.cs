@@ -9,7 +9,7 @@
         {
             new DemoAddress()
             {
-                key="forall",
+                key = "forall",
                 brands = BrandKeys.All,
                 address = new Light.Easy.Web.Otelo.Domain.Model.Base.Address()
                 {
@@ -18,7 +18,7 @@
             },
             new DemoAddress()
             {
-                key="forall",
+                key = "forall",
                 brands = BrandKeys.All,
                 address = new Light.Easy.Web.Otelo.Domain.Model.Base.Address()
                 {

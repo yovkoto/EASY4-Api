@@ -22,7 +22,7 @@
                 Name = brand.Name,
                 Maps = new List<OptionMapDTO>(),
                 Products = brand.Products == null ? new List<ProductDTO>() : brand.Products.Select(x => MappingProfile.MapperInstance.Map<ProductDTO>(x)).ToList(),
-                Options = brand.Options == null ? new List<OptionDTO>() : brand.Options.Select(x=>MappingProfile.MapperInstance.Map<OptionDTO>(x)).ToList(),
+                Options = brand.Options == null ? new List<OptionDTO>() : brand.Options.Select(x => MappingProfile.MapperInstance.Map<OptionDTO>(x)).ToList(),
                 Hardware = brand.Hardware == null ? new List<HardwareDTO>() : brand.Hardware.Select(x => MappingProfile.MapperInstance.Map<HardwareDTO>(x)).ToList(),
             };
 

@@ -291,7 +291,7 @@
             Customer = CustomerBntInt,
             Selection = new Tree()
             {
-                Children= new List<Tree>()
+                Children = new List<Tree>()
                 {
                     new Tree("55")
                     {

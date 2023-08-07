@@ -209,7 +209,7 @@
             }
 
             container.Links = source.Where(x => x.IsCondition && x.Linked && x.ParentId.HasValue && x.ParentId.Value == container.Main.Id)
-                .Select(x=> new Condition() { Main = x })
+                .Select(x => new Condition() { Main = x })
                 .ToList();
 
             container.Children = source.Where(x => !x.IsCondition && x.ParentId.HasValue && x.ParentId.Value == container.Main.Id).ToList();

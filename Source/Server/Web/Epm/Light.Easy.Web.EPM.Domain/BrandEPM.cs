@@ -95,7 +95,7 @@
                     Name = x.Min(p => p.Name),
                     CatKey = x.Min(c => c.Category.Name),
                     SortFocus = x.Min(p => p.SortFocus),
-                    Sort = x.Min(p=>p.Sort),
+                    Sort = x.Min(p => p.Sort),
                     FamilyId = x.Min(f => f.FamilyId),
                     FamilySort = x.Min(f => f.Family.Sort),
                     FamilyName = x.Min(f => f.Family.Name),
@@ -144,7 +144,7 @@
                     Sort = x.Sort,
                     Type = (EOptionType)x.Type,
                     RetailChannelId = x.RetailChannelId,
-                    NotBookableWith = x.ExcludesOptions == null ? null : x.ExcludesOptions.Select(x=>x.Exclude.Key).ToList(),
+                    NotBookableWith = x.ExcludesOptions == null ? null : x.ExcludesOptions.Select(x => x.Exclude.Key).ToList(),
                     PropertyValues = this.Properties[typeof(OptionProperty)].Where(y => y.ParentId == x.Id).ToList()
                 })
                 .ToList();

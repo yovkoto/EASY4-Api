@@ -66,7 +66,7 @@
         {
             if (this.customerData.ProductInventory != null)
             {
-                var arr = actual ? this.customerData.ProductInventory.Where(x=> MsisdnHelper.ToGermanMsisdn(x.id) == MsisdnHelper.ToGermanMsisdn(this.customerData.Msisdn)).ToList()
+                var arr = actual ? this.customerData.ProductInventory.Where(x => MsisdnHelper.ToGermanMsisdn(x.id) == MsisdnHelper.ToGermanMsisdn(this.customerData.Msisdn)).ToList()
                     : this.customerData.ProductInventory;
 
                 foreach (var a in arr)
@@ -194,7 +194,7 @@
                 await this.Filter(product, o, model.Orders.Count == 2 ? isVVLThere : null);
 
                 // after all remove services which are makret as toremove in UI
-                if (o.Id != Guid.Empty && o.ServicesRemoveList != null && o.ServicesRemoveList.Where(x=>!string.IsNullOrEmpty(x)).ToList().Count > 0)
+                if (o.Id != Guid.Empty && o.ServicesRemoveList != null && o.ServicesRemoveList.Where(x => !string.IsNullOrEmpty(x)).ToList().Count > 0)
                 {
                     await this.RemoveServices(product, o);
                 }
@@ -219,7 +219,7 @@
                 Options = new List<OptionDTO>()
             };
 
-            var current = crm.BrandId == BrandKeys.Dsl? crm.GetCurrentProductDSL() : crm.GetCurrentProduct();
+            var current = crm.BrandId == BrandKeys.Dsl ? crm.GetCurrentProductDSL() : crm.GetCurrentProduct();
 
             var suitable = current.products.Where(x => x.productOffering != null && x.productOffering.contractSummaryVisibility).ToList();
 

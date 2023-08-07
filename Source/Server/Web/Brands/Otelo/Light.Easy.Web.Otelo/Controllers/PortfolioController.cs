@@ -110,7 +110,7 @@
                         c.Model = new Portfolio()
                         {
                             Market = (EMarket)Enum.Parse(typeof(EMarket), market),
-                            PromoCode = string.IsNullOrEmpty(promocode) ? null:promocode
+                            PromoCode = string.IsNullOrEmpty(promocode) ? null : promocode
                         };
                     }
                     catch (Exception ex)

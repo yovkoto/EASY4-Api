@@ -16,7 +16,7 @@
 
         public DbSet<ProductHardware> GetProductHardware() => this.GetDbContext().Set<ProductHardware>();
 
-        public List<Hardware> GetHardware(int brandId) => this.GetDbContext().Set<Hardware>().Where(x=>x.BrandId == brandId).ToList();
+        public List<Hardware> GetHardware(int brandId) => this.GetDbContext().Set<Hardware>().Where(x => x.BrandId == brandId).ToList();
 
         public DbSet<OptionMap> GetMaps() => this.GetDbContext().Set<OptionMap>();
 

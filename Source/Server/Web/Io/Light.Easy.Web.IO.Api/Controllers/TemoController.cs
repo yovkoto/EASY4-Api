@@ -103,7 +103,7 @@
 
             var res = await request.GetResponse<IBlobList>();
 
-            return this.Ok(res.Message.Data.Select(x=>x.Name).ToList());
+            return this.Ok(res.Message.Data.Select(x => x.Name).ToList());
         }
 
         [HttpGet]

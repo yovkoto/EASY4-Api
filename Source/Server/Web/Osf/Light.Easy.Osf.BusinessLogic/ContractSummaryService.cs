@@ -284,7 +284,7 @@
                     // the good things is customerid is always the same in this two vf contracts
                     Domain.CustomerSearchModels.Customer customerFromCustomerSearch = new Domain.CustomerSearchModels.Customer();
 
-                    if (brandKey!=null && brandKey == BrandKeys.Dsl)
+                    if (brandKey != null && brandKey == BrandKeys.Dsl)
                     {
                         customerFromCustomerSearch = respModel.customers.FirstOrDefault(x => x.account.ToList()[0].name == "Fixed");
 
