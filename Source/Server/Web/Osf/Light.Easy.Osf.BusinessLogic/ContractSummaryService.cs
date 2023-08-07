@@ -1945,7 +1945,7 @@
 
                     // 2022-11-29 sm,tg dsl wowi goody as discount
                     // 2022-05-12 sm -> communicate with SP & TG
-                    MonthlyPriceIncTax = source.PackageSubtypeId == OSFProductInventoryCategory.Goody ? Math.Abs(this.value) : - Math.Abs(this.value) // this.value //new: -Math.Abs(this.value)
+                    MonthlyPriceIncTax = source.PackageSubtypeId == OSFProductInventoryCategory.Goody ? Math.Abs(this.value) : -Math.Abs(this.value) // this.value //new: -Math.Abs(this.value)
                 };
 
                 priceInfo.AddSliding(sp);
