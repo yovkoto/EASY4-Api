@@ -95,7 +95,7 @@
     {
         public DateTime TimeStamp { get; set; }
 
-        public string? Username { get; set; }
+        public string Username { get; set; }
 
         public Dictionary<string, object> EntityData { get; set; }
     }
