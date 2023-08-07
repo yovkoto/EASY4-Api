@@ -46,7 +46,7 @@
         /// N/A ->Order is under review.
         /// Bereit für Selbstinstallation  Order processed; as soon as the customer has installed and connected, the order is active.
         ///  Bereit für Technikerinstallation  Order processed and contact details forwarded to sub-contractors for installation.
-        ///  BuV ->	“Order is conditional”:  The order is still on hold because the technical or contractual requirements are not yet in place.
+        ///  BuV -> “Order is conditional”:  The order is still on hold because the technical or contractual requirements are not yet in place.
         ///  VVM-> “Pre-marketing”: Order is still in the queue because technical or contractual requirements are not yet in place.
         /// </summary>
         public string processingState { get; set; } //
