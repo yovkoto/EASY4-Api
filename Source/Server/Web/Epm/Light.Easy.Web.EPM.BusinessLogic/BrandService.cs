@@ -119,7 +119,7 @@
                     .Include(x => x.Hardware)
                     .ToList();
 
-                if(b.Hardware == null)
+                if (b.Hardware == null)
                 {
                     b.Hardware = this.mainRepository.GetHardware(b.Id);
                 }

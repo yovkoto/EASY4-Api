@@ -63,7 +63,7 @@
 
         public string GetProperty(string key)
         {
-            if(this.Properties != null)
+            if (this.Properties != null)
             {
                 var kvp = this.Properties.FirstOrDefault(x => x.Key == key);
 

@@ -108,7 +108,7 @@
 
         public Penalty GetPenalty()
         {
-            if(PasswordPenalties.Penalties.ContainsKey(this.PwTryCounter))
+            if (PasswordPenalties.Penalties.ContainsKey(this.PwTryCounter))
             {
                 return new Penalty()
                 {

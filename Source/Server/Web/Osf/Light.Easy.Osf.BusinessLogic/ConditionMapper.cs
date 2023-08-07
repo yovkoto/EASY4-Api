@@ -92,7 +92,7 @@
             }
             else
             {
-                if(this.CheckCondition(condition))
+                if (this.CheckCondition(condition))
                 {
                     if (condition.TruePart != null)
                     {

@@ -41,7 +41,7 @@
         /// <returns></returns>
         public int GetMonthShifting()
         {
-            if(this.Values != null)
+            if (this.Values != null)
             {
                 for (int i = 0; i < this.Values.Length; i++)
                 {

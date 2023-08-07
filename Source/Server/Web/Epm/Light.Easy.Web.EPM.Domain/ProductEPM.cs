@@ -142,7 +142,7 @@
             {
                 PropertyTreeAttribute attr = null;
 
-                if(target.GetType() == typeof(ProductEPM))
+                if (target.GetType() == typeof(ProductEPM))
                 {
                     attr = AttributeHelper.GetPropertyAttribute<ProductEPM, PropertyTreeAttribute>(p.Name);
                 }
@@ -228,7 +228,7 @@
                     else // take it from the current object
                     {
                         // only if present
-                        if(next.Count > 0 &&  next.First().Value != null)
+                        if (next.Count > 0 &&  next.First().Value != null)
                         {
                             target.Add(next.First().Key, next.First().Value);
                         }

@@ -284,7 +284,7 @@
                     // the good things is customerid is always the same in this two vf contracts
                     Domain.CustomerSearchModels.Customer customerFromCustomerSearch = new Domain.CustomerSearchModels.Customer();
 
-                    if(brandKey!=null && brandKey == BrandKeys.Dsl)
+                    if (brandKey!=null && brandKey == BrandKeys.Dsl)
                     {
                         customerFromCustomerSearch = respModel.customers.FirstOrDefault(x => x.account.ToList()[0].name == "Fixed");
 
@@ -327,7 +327,7 @@
 
                             var productInventory = new ProductInventory();
 
-                            if(brandKey != null && brandKey == BrandKeys.Dsl)
+                            if (brandKey != null && brandKey == BrandKeys.Dsl)
                             {
                                 productInventory = respModel.productInventory.ToList().FirstOrDefault(x => x.productLineCategory == OSFBookedContractCategory.DSL);
                             }
@@ -641,7 +641,7 @@
                 }
             }
 
-            if(csHardware != null)
+            if (csHardware != null)
             {
                 csOrder.AddHardware(csHardware);
             }
@@ -839,7 +839,7 @@
                 }
                 else if (m.ContractSummaryType == EOsfContractSummaryType.RemoveAnyItem)
                 {
-                    if(m.SourceId != null)
+                    if (m.SourceId != null)
                     {
                         csOrder.Remove(m.SourceId.Split(Defaults.DefaultListSeparator[0]));
                     }
@@ -1187,7 +1187,7 @@
 
         private void CalculateObject(IOsfOrder order, IOsfWithPrice source)
         {
-            if(source is IOsfTariff && source is IOsfProduct)
+            if (source is IOsfTariff && source is IOsfProduct)
             {
                 this.ApplySlidingPrices(source.PriceInfo, source.PricesOriginal);
             }
@@ -1353,7 +1353,7 @@
 
                 var options = p.GetOptions();
 
-                if(options != null)
+                if (options != null)
                 {
                     foreach (var o in options)
                     {
@@ -1405,7 +1405,7 @@
             var fees = target.GetFees();
             if (fees != null)
             {
-                foreach(var f in fees)
+                foreach (var f in fees)
                 {
                     res += f.Price;
                 }
@@ -1743,7 +1743,7 @@
 
             if (target != null)
             {
-                if(sourcePcat != null)
+                if (sourcePcat != null)
                 {
                     new DiscountMapper(this.result, container.GetContainerType()).Apply(map, order, target, targetPcat, sourcePcat);
                 }
@@ -1800,7 +1800,7 @@
                     else
                     {
                         // remove it
-                        if(!order.InCurrent)
+                        if (!order.InCurrent)
                         {
                             product.Options = product.Options.Where(x => !x.OsfKey.StartsWith(m.SourceId)).ToList();
                         }
@@ -1984,7 +1984,7 @@
                 if (!this.isSliding && this.period != p.Prices.Period)
                 {
                     // 2022-11-29 sm,tg DSL WOWI goody as discount
-                    if(map.ContractSummaryType == EOsfContractSummaryType.GoodyAsDiscount)
+                    if (map.ContractSummaryType == EOsfContractSummaryType.GoodyAsDiscount)
                     {
                         priceInfo.SlidingPrice[0].MonthlyPriceIncTax = priceInfo.SlidingPrice[0].MonthlyPriceIncTax;
                     }
@@ -2285,7 +2285,7 @@
 
                 Func<int, int> getIndex = (check) =>
                 {
-                    for(int i = 0; i < months.Length; i++)
+                    for (int i = 0; i < months.Length; i++)
                     {
                         if (check < months[i] || months[i] == 0)
                         {

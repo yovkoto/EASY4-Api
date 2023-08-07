@@ -96,7 +96,7 @@
                     .Where(x => x.ProductCategory == EOsfProductCategory.Hardware)
                     .ToList();
 
-                if(hw != null)
+                if (hw != null)
                 {
                     foreach (var h in hw)
                     {
@@ -120,7 +120,7 @@
                 }
                 else
                 {
-                    if(o.ProductCategory == EOsfProductCategory.Option)
+                    if (o.ProductCategory == EOsfProductCategory.Option)
                     {
                         product.Options.Add(new OptionDTO()
                         {
@@ -132,7 +132,7 @@
                 }
             }
 
-            if(product != null)
+            if (product != null)
             {
                 this.Products.Add(product);
             }

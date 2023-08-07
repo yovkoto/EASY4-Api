@@ -103,7 +103,7 @@
         {
             List<List<string>> res = new List<List<string>>();
 
-            if(raw != null)
+            if (raw != null)
             {
                 var all = raw.Split(rowDelimiter);
 

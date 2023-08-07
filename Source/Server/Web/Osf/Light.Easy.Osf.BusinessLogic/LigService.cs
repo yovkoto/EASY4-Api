@@ -828,7 +828,7 @@
         public string GetCustomerTypeCS(CustomerDTO customer)
         {
             string custType;
-            if(customer.CustomerType == ECustomerType.business)
+            if (customer.CustomerType == ECustomerType.business)
             {
                 custType = nameof(EKundenklasse.OSFB);
             }

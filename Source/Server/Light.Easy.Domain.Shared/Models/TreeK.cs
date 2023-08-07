@@ -148,7 +148,7 @@
 
             void Add(Dictionary<string, string> target, Tree item)
             {
-                if(item.Id != Tree.Root)
+                if (item.Id != Tree.Root)
                 {
                     target.Add(item.Id, item.OsfKey);
                 }

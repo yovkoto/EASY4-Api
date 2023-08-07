@@ -129,7 +129,7 @@
         {
             get
             {
-                if(this.Selection != null)
+                if (this.Selection != null)
                 {
                     foreach (var c in this.Selection.Children)
                     {

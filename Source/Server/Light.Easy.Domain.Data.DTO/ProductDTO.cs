@@ -131,7 +131,7 @@
                 }
             }
 
-            if(this.Options != null)
+            if (this.Options != null)
             {
                 res.AddRange(this.Options.Select(x => x.OsfKey).ToList());
             }

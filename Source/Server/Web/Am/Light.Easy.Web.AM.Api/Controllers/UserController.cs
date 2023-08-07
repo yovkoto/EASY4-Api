@@ -621,7 +621,7 @@
 
                 if (tan.TypeId == (int)EUserStatus.active)
                 {
-                    if(model.SessionId.HasValue)
+                    if (model.SessionId.HasValue)
                     {
                         await this.userService.LoginComplete(model.SessionId.Value);
                     }

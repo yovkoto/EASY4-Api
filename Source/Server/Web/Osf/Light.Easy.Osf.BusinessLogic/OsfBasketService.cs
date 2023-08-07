@@ -165,7 +165,7 @@
                         ||
                         (o.Id != Guid.Empty && this.NeedsInstalled(o)))
                 {
-                    if(!this.settings.CanSkipOsf || (this.settings.CanSkipOsf && this.customerData.ProductInventory != null))
+                    if (!this.settings.CanSkipOsf || (this.settings.CanSkipOsf && this.customerData.ProductInventory != null))
                     {
                         this.AppendFromInstalled(ref product, this.customerData);
                     }
@@ -519,7 +519,7 @@
                     }
                 }
 
-                if(first && second && third)
+                if (first && second && third)
                 {
                     product.Options.Add(new OptionDTO() { Id = b.productOffering.id, OsfKey = b.productOffering.id });
                 }
@@ -694,7 +694,7 @@
                     // todo: move to some enum - strings are stupid
                     // 2022-02-15 sm -> PCAT not reliable, wlan_vodafone_station_gratis delivered als Option
                     // if (pc.PackageSubtypeId.ToLower() == "hardware")
-                    if(hw.Contains(c.Id))
+                    if (hw.Contains(c.Id))
                     {
                         product.Hardware.Add(new HardwareDTO() { Id = c.Id, OsfKey = c.OsfKey });
                     }

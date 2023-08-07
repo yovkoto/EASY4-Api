@@ -159,7 +159,7 @@
                     }
                 }
             }
-            catch(Exception e)
+            catch (Exception e)
             {
                 res.Headers.Add(Constants.HttpHeaders.ReadHeaderCrashed, e.Message);
             }
