@@ -276,7 +276,11 @@
     }
 ;
 
-    public enum Channel { Retail };
+    public enum Channel
+    {
+        Retail
+    }
+;
 
     public enum ExtraHandleIndicator
     {

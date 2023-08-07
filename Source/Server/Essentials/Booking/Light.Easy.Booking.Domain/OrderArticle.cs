@@ -7,7 +7,9 @@
     public class OrderArticle : BaseEntity<int>
     {
         public OrderArticle()
-            : base() { }
+            : base()
+        {
+        }
 
         public Guid OrderId { get; set; }
 

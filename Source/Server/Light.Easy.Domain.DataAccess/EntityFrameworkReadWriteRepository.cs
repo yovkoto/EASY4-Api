@@ -24,7 +24,9 @@
         /// <summary>
         /// Initializes a new instance of the <see cref="EntityFrameworkReadWriteRepository{TEntity, TContext}"/> class.
         /// </summary>
-        public EntityFrameworkReadWriteRepository() { }
+        public EntityFrameworkReadWriteRepository()
+        {
+        }
 
         /// <summary>
         /// Initializes a new instance of the <see cref="EntityFrameworkReadWriteRepository{TEntity, TContext}"/> class.

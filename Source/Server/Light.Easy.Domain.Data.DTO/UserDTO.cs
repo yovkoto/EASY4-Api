@@ -235,7 +235,10 @@
 
         public int Level { get; set; }
 
-        public string Key { get { return this.Void; } set { this.Void = value; } }
+        public string Key
+        {
+            get { return this.Void; } set { this.Void = value; }
+        }
 
         public string RmsId { get; set; }
 

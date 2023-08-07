@@ -7,7 +7,9 @@
     public class Process : BaseEntityCreatedChanged<Guid>
     {
         public Process()
-            : base() { }
+            : base()
+        {
+        }
 
         public virtual ICollection<Order> Orders { get; set; }
 

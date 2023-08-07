@@ -26,7 +26,9 @@
     public class AvailabilityPutRequest : LegacyRequest, ILegacy, ILegacyRequest
     {
         public AvailabilityPutRequest(string addressId)
-            : this(addressId, null) { }
+            : this(addressId, null)
+        {
+        }
 
         public AvailabilityPutRequest(string addressId, string model)
             : base(null)

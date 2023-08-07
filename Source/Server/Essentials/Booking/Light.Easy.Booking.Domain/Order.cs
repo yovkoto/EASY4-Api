@@ -10,7 +10,9 @@
     public class Order : BaseEntityCreatedChanged<Guid>
     {
         public Order()
-            : base() { }
+            : base()
+        {
+        }
 
         public DateTime? ActivationDate { get; set; }
 

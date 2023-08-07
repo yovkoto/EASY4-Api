@@ -9,10 +9,14 @@
         {
             public static string Channel => "Gw";
 
-            public BridgeBaseRequest() { }
+            public BridgeBaseRequest()
+            {
+            }
 
             public BridgeBaseRequest(OperationContext context)
-                : base(context) { }
+                : base(context)
+            {
+            }
         }
     }
 }

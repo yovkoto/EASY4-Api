@@ -153,9 +153,15 @@
             }
         }
 
-        public List<string> Updates { get { return this.updates; } }
+        public List<string> Updates
+        {
+            get { return this.updates; }
+        }
 
-        public List<string> Inserts { get { return this.inserts; } }
+        public List<string> Inserts
+        {
+            get { return this.inserts; }
+        }
 
         public List<DbColumn> Columns { get; private set; }
 
@@ -305,19 +311,40 @@
             this.property = property;
         }
 
-        public string FieldName { get { return this.property.Name; } }
+        public string FieldName
+        {
+            get { return this.property.Name; }
+        }
 
-        public Type FieldType { get { return this.property.ClrType; } }
+        public Type FieldType
+        {
+            get { return this.property.ClrType; }
+        }
 
-        public string Name { get { return this.property.GetColumnName(); } }
+        public string Name
+        {
+            get { return this.property.GetColumnName(); }
+        }
 
-        public bool IsPrimaryKey { get { return this.property.IsPrimaryKey(); } }
+        public bool IsPrimaryKey
+        {
+            get { return this.property.IsPrimaryKey(); }
+        }
 
-        public bool ValueGenerated { get { return this.property.ValueGenerated == Microsoft.EntityFrameworkCore.Metadata.ValueGenerated.OnAdd; } }
+        public bool ValueGenerated
+        {
+            get { return this.property.ValueGenerated == Microsoft.EntityFrameworkCore.Metadata.ValueGenerated.OnAdd; }
+        }
 
-        public string KeyForValue { get { return "{" + this.FieldName + "}"; } }
+        public string KeyForValue
+        {
+            get { return "{" + this.FieldName + "}"; }
+        }
 
-        public string KeyForName { get { return "[" + this.Name + "]"; } }
+        public string KeyForName
+        {
+            get { return "[" + this.Name + "]"; }
+        }
 
         public override string ToString()
         {

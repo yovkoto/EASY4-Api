@@ -17,7 +17,10 @@
             };
         }
 
-        public string Get() { return this.Data == null ? this.Data.Raw : null; }
+        public string Get()
+        {
+            return this.Data == null ? this.Data.Raw : null;
+        }
 
         // public string Raw
         // {

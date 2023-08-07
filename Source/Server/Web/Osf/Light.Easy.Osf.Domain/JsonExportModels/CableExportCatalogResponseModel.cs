@@ -210,7 +210,11 @@
         public string ReferenceDataBuild { get; set; }
     }
 
-    public enum Stack { Cable };
+    public enum Stack
+    {
+        Cable
+    }
+;
 
     public enum AttributeSet
     {
@@ -219,9 +223,17 @@
     }
 ;
 
-    public enum Channel { Retail };
+    public enum Channel
+    {
+        Retail
+    }
+;
 
-    public enum LifecycleStatus { Live };
+    public enum LifecycleStatus
+    {
+        Live
+    }
+;
 
     public enum PackageSubtypeId
     {
@@ -259,13 +271,29 @@
     }
 ;
 
-    public enum RelationOptions { RnrabwvfTovdlTotbyTovdsRnrwmRnrw1TotbnRnrabwToevsToevn };
+    public enum RelationOptions
+    {
+        RnrabwvfTovdlTotbyTovdsRnrwmRnrw1TotbnRnrabwToevsToevn
+    }
+;
 
-    public enum RelationPreselectedOptions { Rnrn };
+    public enum RelationPreselectedOptions
+    {
+        Rnrn
+    }
+;
 
-    public enum Status { Enabled };
+    public enum Status
+    {
+        Enabled
+    }
+;
 
-    public enum VatEnum { TaxableGoods };
+    public enum VatEnum
+    {
+        TaxableGoods
+    }
+;
 
     public partial struct VatUnion
     {

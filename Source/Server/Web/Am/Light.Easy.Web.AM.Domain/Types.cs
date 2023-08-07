@@ -4,7 +4,9 @@
     using Light.Easy.Domain.Data.Base;
     using Light.Easy.Web.AM.Domain;
 
-    public class AccountBookingPackageType : BaseEntityName<int> { }
+    public class AccountBookingPackageType : BaseEntityName<int>
+    {
+    }
 
     public class AccountStatusType : BaseEntityName<string>
     {
@@ -23,7 +25,9 @@
         public virtual ICollection<VodafoneController> VodafoneControllers { get; set; }
     }
 
-    public class TanType : BaseEntityName<int> { }
+    public class TanType : BaseEntityName<int>
+    {
+    }
 
     public class SalutationType : BaseEntityName<int>
     {

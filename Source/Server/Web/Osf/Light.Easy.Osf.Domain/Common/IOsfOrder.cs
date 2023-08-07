@@ -98,7 +98,9 @@
         string TechType { get; set; }
     }
 
-    public interface IOsfTariff { }
+    public interface IOsfTariff
+    {
+    }
 
     public interface IOsfProduct : IOsfItemWithFeature, IOsfWithPrice, IOsfTechType
     {

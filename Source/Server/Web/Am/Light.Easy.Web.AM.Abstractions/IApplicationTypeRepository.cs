@@ -3,5 +3,7 @@
     using Light.Easy.Domain.DataAccess.Abstractions;
     using Light.Easy.Web.Am.Domain;
 
-    public interface IApplicationTypeRepository : IReadWriteRepository<ApplicationType> { }
+    public interface IApplicationTypeRepository : IReadWriteRepository<ApplicationType>
+    {
+    }
 }

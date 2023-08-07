@@ -29,11 +29,17 @@
         public string District { get; set; }
 
         // [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
-        public string HouseNumberExtra { get { return this.Nre; } set { this.Nre = value; } }
+        public string HouseNumberExtra
+        {
+            get { return this.Nre; } set { this.Nre = value; }
+        }
 
         // TODO: in address validate for cable / papi we cannot map the response recieved from the external cable service
         [JsonProperty("house_number")]
-        public string HouseNumber { get { return this.Nr; } set { this.Nr = value; } }
+        public string HouseNumber
+        {
+            get { return this.Nr; } set { this.Nr = value; }
+        }
 
         public string Zipcode { get; set; }
 

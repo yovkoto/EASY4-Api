@@ -36,7 +36,10 @@
             this.Mobile = msisdn;
         }
 
-        public string Mobile { get { return this.Target; } set { this.Target = value; } }
+        public string Mobile
+        {
+            get { return this.Target; } set { this.Target = value; }
+        }
 
         // https://www.quora.com/Why-is-the-maximum-for-SMS-Sender-ID-only-11-characters
         [MaxLength(11)]
@@ -50,7 +53,10 @@
             this.Type = (int)Light.Easy.Domain.Common.Enums.EComType.EMail;
         }
 
-        public string Recipient { get { return this.Target; } set { this.Target = value; } }
+        public string Recipient
+        {
+            get { return this.Target; } set { this.Target = value; }
+        }
 
         public string Subject { get; set; }
 

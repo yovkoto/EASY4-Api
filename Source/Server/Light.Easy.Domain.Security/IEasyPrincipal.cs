@@ -18,7 +18,10 @@
     {
         EasyIdentity identity;
 
-        public new IIdentity Identity { get { return this.identity; } }
+        public new IIdentity Identity
+        {
+            get { return this.identity; }
+        }
 
         public new IEnumerable<Claim> Claims { get; private set; }
 

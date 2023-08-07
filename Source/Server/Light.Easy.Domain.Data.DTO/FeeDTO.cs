@@ -11,7 +11,9 @@
 
         public EFeeType Type { get; set; }
 
-        public FeeDTO() { }
+        public FeeDTO()
+        {
+        }
 
         public static FeeDTO Create(int? value)
         {

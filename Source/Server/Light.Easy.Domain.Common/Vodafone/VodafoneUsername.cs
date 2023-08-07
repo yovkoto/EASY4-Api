@@ -8,7 +8,10 @@
     {
         public string Void { get; set; }
 
-        public string Suffix { get { return this.iSuffix.ToString("D3"); } }
+        public string Suffix
+        {
+            get { return this.iSuffix.ToString("D3"); }
+        }
 
         int iSuffix;
 

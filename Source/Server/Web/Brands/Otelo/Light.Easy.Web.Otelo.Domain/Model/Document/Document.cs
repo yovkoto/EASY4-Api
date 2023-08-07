@@ -28,7 +28,9 @@
 
         public string processId { get; set; }
 
-        public Document() { }
+        public Document()
+        {
+        }
 
         public Document(OrderDTO order)
         {

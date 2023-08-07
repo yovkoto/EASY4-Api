@@ -549,6 +549,9 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             this.key = key;
         }
 
-        public string Key { get { return this.key; } }
+        public string Key
+        {
+            get { return this.key; }
+        }
     }
 }

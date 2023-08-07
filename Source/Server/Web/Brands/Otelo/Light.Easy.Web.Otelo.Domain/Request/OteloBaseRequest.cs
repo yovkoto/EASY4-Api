@@ -7,9 +7,13 @@
     {
         public static string Channel => "POS";
 
-        public OteloBaseRequest() { }
+        public OteloBaseRequest()
+        {
+        }
 
         public OteloBaseRequest(OperationContext context)
-            : base(context) { }
+            : base(context)
+        {
+        }
     }
 }

@@ -30,7 +30,10 @@
             return Normalize(textWriter.ToString());
         }
 
-        private static string Normalize(this string Data) { return Data.Replace("utf-16", "utf-8"); }
+        private static string Normalize(this string Data)
+        {
+            return Data.Replace("utf-16", "utf-8");
+        }
 
         public static T Deserialize<T>(this string Data)
             where T : new()

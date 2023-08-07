@@ -19,7 +19,10 @@
     {
         private readonly ICache _cache;
 
-        public string Key { get { return $"cache:dealers:".GlobalClean(); } }
+        public string Key
+        {
+            get { return $"cache:dealers:".GlobalClean(); }
+        }
 
         public DealerCache(ICache cache)
         {

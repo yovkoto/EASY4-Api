@@ -129,9 +129,15 @@
         }
 
         [NotMapped]
-        public EUserType Type { get { return (EUserType)this.TypeId; } set { this.TypeId = (int)value; } }
+        public EUserType Type
+        {
+            get { return (EUserType)this.TypeId; } set { this.TypeId = (int)value; }
+        }
 
         [NotMapped]
-        public EUserStatus Status { get { return (EUserStatus)this.StatusId; } set { this.StatusId = (int)value; } }
+        public EUserStatus Status
+        {
+            get { return (EUserStatus)this.StatusId; } set { this.StatusId = (int)value; }
+        }
     }
 }

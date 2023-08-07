@@ -28,7 +28,9 @@
 
         protected DealerCache dealerCache;
 
-        public BaseService() { }
+        public BaseService()
+        {
+        }
 
         public BaseService(
             IBrandApiService brandApiService,

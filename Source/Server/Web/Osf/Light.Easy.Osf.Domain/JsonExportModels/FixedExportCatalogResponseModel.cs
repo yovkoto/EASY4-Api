@@ -242,9 +242,17 @@
     }
 ;
 
-    public enum Channel { Retail };
+    public enum Channel
+    {
+        Retail
+    }
+;
 
-    public enum DiscountPeriod { Month };
+    public enum DiscountPeriod
+    {
+        Month
+    }
+;
 
     public enum LifecycleStatus
     {
@@ -309,7 +317,11 @@
     }
 ;
 
-    public enum Status { Enabled };
+    public enum Status
+    {
+        Enabled
+    }
+;
 
     public partial struct ProductType
     {

@@ -18,7 +18,10 @@
 
         public bool? SkipOsf { get; set; }
 
-        public bool CanSkipOsf { get { return this.SkipOsf.HasValue ? this.SkipOsf.Value : false; } }
+        public bool CanSkipOsf
+        {
+            get { return this.SkipOsf.HasValue ? this.SkipOsf.Value : false; }
+        }
 
         public string SI { get; set; }
 

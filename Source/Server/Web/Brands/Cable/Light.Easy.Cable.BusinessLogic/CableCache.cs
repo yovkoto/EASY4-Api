@@ -30,7 +30,10 @@
             this.Init().GetAwaiter().GetResult();
         }
 
-        public string Key { get { return $"{ContainerContext.Current.Configuration.AppKey}:".GlobalClean(); } }
+        public string Key
+        {
+            get { return $"{ContainerContext.Current.Configuration.AppKey}:".GlobalClean(); }
+        }
 
         public CableBrandCacheDTO Data
         {

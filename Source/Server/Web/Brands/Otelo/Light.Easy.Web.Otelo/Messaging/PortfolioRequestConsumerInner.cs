@@ -8,6 +8,8 @@
     public class PortfolioRequestConsumerInner : PortfolioRequestConsumer
     {
         public PortfolioRequestConsumerInner(IBus bus, IStoreWebService storeWebService, IBrandContainerService brandService, ILogger<PortfolioRequestConsumer> logger)
-            : base(bus, storeWebService, brandService, logger) { }
+            : base(bus, storeWebService, brandService, logger)
+        {
+        }
     }
 }
