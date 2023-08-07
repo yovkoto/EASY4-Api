@@ -453,13 +453,13 @@
                     var isBundleEligible = respModel.isBundleEligible;
                     if (isBundleEligible)
                     {
-                        var oCtariffsIds = respModel.offerContainer.Select(x => x.tariff);// from Bundel tarrifs ids
+                        var oCtariffsIds = respModel.offerContainer.Select(x => x.tariff); // from Bundel tarrifs ids
                         foreach (var t in oCtariffsIds)
                         {
-                            var cotract = contracts.Where(x => x.Any(y => y.OsfKey == t));// from our contracts osfKeys
+                            var cotract = contracts.Where(x => x.Any(y => y.OsfKey == t)); // from our contracts osfKeys
                             if (cotract.Count() > 0)
                             {
-                                var productOffer = respModel.offerContainer.Where(x => x.tariff == t);// take tariff object
+                                var productOffer = respModel.offerContainer.Where(x => x.tariff == t); // take tariff object
                                 var productOffering = productOffer.ToList()
                                     .Select(x =>
                                         x.productOffering

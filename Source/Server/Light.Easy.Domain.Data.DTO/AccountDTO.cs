@@ -213,7 +213,7 @@
 
         public EAccountLevel AccountLevel
         {
-            get { return (EAccountLevel)this.Level;}
+            get { return (EAccountLevel)this.Level; }
 
             set { this.Level = (int)value; }
         }

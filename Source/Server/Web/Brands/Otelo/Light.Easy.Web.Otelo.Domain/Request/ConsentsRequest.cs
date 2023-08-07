@@ -11,7 +11,7 @@
         public ConsentsRequest(OperationContext operation)
             : base(operation)
         {
-            this.Url = $"/consents/?channel={OteloBaseRequest.Channel}";// &retailerId={operation.principal.VoId}";
+            this.Url = $"/consents/?channel={OteloBaseRequest.Channel}"; // &retailerId={operation.principal.VoId}";
             this.Method = HttpMethod.Get;
         }
     }

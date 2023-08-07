@@ -27,7 +27,7 @@
             this.epmPortfolio = epmPortfolio;
             this.customer = customer;
 
-            this.Url = $"/product-order/initiate?channel={OteloBaseRequest.Channel}";// &retailerId={operation.principal.VoId}";
+            this.Url = $"/product-order/initiate?channel={OteloBaseRequest.Channel}"; // &retailerId={operation.principal.VoId}";
             this.Method = System.Net.Http.HttpMethod.Post;
 
             this.Model = this.PrepareModel();

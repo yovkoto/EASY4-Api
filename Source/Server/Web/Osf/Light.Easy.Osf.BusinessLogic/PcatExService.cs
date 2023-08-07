@@ -196,7 +196,7 @@
                 this.logger.LogError("cannot get pcat ver");
             }
 
-            return respVer;// api error return
+            return respVer; // api error return
         }
     }
 }

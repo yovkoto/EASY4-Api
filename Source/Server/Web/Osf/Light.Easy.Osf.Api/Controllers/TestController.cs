@@ -199,7 +199,7 @@ namespace Light.Easy.Osf.Api.Controllers
                 foreach (var f in fields)
                 {
                     var arr = f.Split(":");
-                    fd.Add(arr[0], arr[1]);// .ToLowerInvariant().Trim()
+                    fd.Add(arr[0], arr[1]); // .ToLowerInvariant().Trim()
                 }
 
                 dynamic obj = url switch
@@ -300,7 +300,7 @@ namespace Light.Easy.Osf.Api.Controllers
                 foreach (var f in fields)
                 {
                     var arr = f.Split(":");
-                    fd.Add(arr[0], arr[1]);// .ToLowerInvariant().Trim()
+                    fd.Add(arr[0], arr[1]); // .ToLowerInvariant().Trim()
                 }
 
                 dynamic obj = url switch
