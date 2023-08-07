@@ -17,7 +17,20 @@
 
         object Context { get; set; }
 
+        /// <summary>
+        /// Will add the given error object to the containing object.
+        /// </summary>
+        /// <param name="error">Object of type <see cref="EasyException"/>.</param>
         void AppendError(EasyException error);
+    }
+
+    public class ContainsError : IContainsError
+    {
+        public EasyException Error { get; set; }
+
+        public object Context { get; set; }
+
+        public void AppendError(EasyException error) => this.Error = error;
     }
 
     public interface IContainsSession
