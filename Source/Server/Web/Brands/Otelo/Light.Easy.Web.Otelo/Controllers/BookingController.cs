@@ -42,7 +42,7 @@
         public async Task<IActionResult> Initiate(OperationContextTyped<OrderInitiateDTO> context)
         {
             return await EasyWrapper<OrderDTO>.RunAutoAsync<OrderDTO, OperationContextTyped<OrderInitiateDTO>>(
-                async() =>
+                async () =>
             {
                 context.Principal = EasyPrincipal.FromContext(this.HttpContext);
 

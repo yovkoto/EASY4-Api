@@ -47,14 +47,14 @@
             List<OptionRule> or)
         {
             this.OptionRules = or
-                .Select(b => new OptionRuleEPM ()
+                .Select(b => new OptionRuleEPM()
                 {
                     OptionId = b.Option.Key,
                     TypeId = b.TypeId
                 }).ToList();
 
             this.OptionActions = oa
-                .Select(b => new OptionActionEPM ()
+                .Select(b => new OptionActionEPM()
                 {
                     TargetId = b.Target.Key,
                     ActionId = b.ActionId

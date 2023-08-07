@@ -172,7 +172,7 @@
                 this.Hardware = new List<Hardware>();
             }
 
-            this.Hardware.Add( new Hardware()
+            this.Hardware.Add(new Hardware()
             {
                 HardwareClass = HardwareClasses.SIMONLY,
                 HardwareClassName = HardwareClasses.SIMONLY
