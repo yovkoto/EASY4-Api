@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Domain.Shared.Models
 {
-
     // public class PaymentDTO
     // {
     //    public EPaymentType Type { get; set; }
