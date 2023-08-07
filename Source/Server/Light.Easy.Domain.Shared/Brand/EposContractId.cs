@@ -1,8 +1,6 @@
 ﻿namespace Light.Easy.Domain.Shared.Brand
 {
     using System;
-    using System.Collections.Generic;
-    using System.Text;
 
     public enum EEposRequestType
     {

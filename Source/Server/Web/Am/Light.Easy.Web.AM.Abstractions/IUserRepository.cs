@@ -7,7 +7,6 @@
     using Light.Easy.Domain.Shared.Models.Filter;
     using Light.Easy.Web.Am.Domain;
     using Light.Easy.Web.AM.Domain.Filter;
-    using Light.Easy.Web.AM.Domain.Models;
 
     public interface IUserRepository : IReadWriteRepository<User>
     {

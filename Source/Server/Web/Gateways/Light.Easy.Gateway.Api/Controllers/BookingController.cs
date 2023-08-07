@@ -8,7 +8,6 @@
     using Light.Easy.Models.DTO.Booking;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
-    using Newtonsoft.Json;
 
     [Route("[controller]")]
     [ApiController]

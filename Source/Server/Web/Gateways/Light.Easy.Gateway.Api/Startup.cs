@@ -4,7 +4,6 @@
     using Light.Easy.Booking.BusinessLogic;
     using Light.Easy.Booking.DataAccess;
     using Light.Easy.Booking.DataAccess.Abstractions;
-    using Light.Easy.Booking.Domain;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Brand.BusinessLogic;
     using Light.Easy.Bridge.Abstractions;

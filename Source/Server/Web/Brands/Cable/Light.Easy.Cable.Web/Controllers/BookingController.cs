@@ -1,13 +1,8 @@
 ﻿namespace Light.Easy.Cable.Web.Controllers
 {
-    using System;
-    using System.Collections.Generic;
     using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Cable.BusinessLogic;
-    using Light.Easy.Cable.BusinessLogic.Abstractions;
-    using Light.Easy.Cable.Domain.Model;
-    using Light.Easy.Cable.Web.Messaging.Messages;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Data.DTO;

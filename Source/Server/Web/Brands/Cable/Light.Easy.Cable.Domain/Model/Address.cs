@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Cable.Domain.Model
 {
-    using System;
     using System.Collections.Generic;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Interfaces;

@@ -1,19 +1,13 @@
 ﻿namespace Light.Easy.Booking.BusinessLogic
 {
-    using System.Collections;
-    using System.Collections.Generic;
-    using System.Collections.ObjectModel;
     using System.Linq;
     using System.Threading.Tasks;
     using Light.Easy.Booking.DataAccess.Abstractions;
-    using Light.Easy.Booking.Domain;
     using Light.Easy.Domain.Abstractions;
-    using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Models.DTO.Booking;
     using Microsoft.Extensions.Configuration;
-    using MongoDB.Driver;
     using static Light.Easy.Domain.Common.Constants;
 
     public class CmSupportCache : ICacheable, ICmSupportCache

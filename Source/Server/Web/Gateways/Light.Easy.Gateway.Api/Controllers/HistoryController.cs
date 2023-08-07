@@ -11,7 +11,6 @@
     using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Domain.Web.Attributes;
     using Light.Easy.Domain.Web.Mvc;
-    using Light.Easy.Web.Am.Domain;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Configuration;
     using Newtonsoft.Json.Linq;

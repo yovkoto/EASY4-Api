@@ -2,7 +2,6 @@
 {
     using System;
     using Light.Easy.Domain.Common.Enums;
-    using Light.Easy.Domain.Common.Interfaces;
 
     public class Person : IPerson
     {

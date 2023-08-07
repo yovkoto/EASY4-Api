@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Migrations.Am.Migrations
 {
-    using System;
     using Microsoft.EntityFrameworkCore.Migrations;
 
     public partial class applicationTypeSchema : Migration

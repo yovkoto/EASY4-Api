@@ -1,10 +1,6 @@
 ﻿namespace Light.Easy.Booking.Domain
 {
     using System;
-    using System.Collections.Generic;
-    using System.Text.Json.Serialization;
-    using Light.Easy.Domain.Common.Enums;
-    using Light.Easy.Domain.Data.Base;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Shared.Attributes;
 

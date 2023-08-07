@@ -2,8 +2,6 @@
 {
     using System;
     using System.Collections.Generic;
-    using System.Reflection;
-    using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Data.Base;
 
     public class Process : BaseEntityCreatedChanged<Guid>

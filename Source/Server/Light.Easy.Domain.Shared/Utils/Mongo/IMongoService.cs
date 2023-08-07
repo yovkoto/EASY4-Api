@@ -3,7 +3,6 @@
     using System.Collections.Generic;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Shared.Models;
-    using Microsoft.AspNetCore.Mvc;
     using Newtonsoft.Json.Linq;
 
     public interface IMongoService

@@ -1,8 +1,5 @@
 ﻿namespace Light.Easy.Booking.Domain
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Text;
     using Light.Easy.Domain.Data.Base;
     using Light.Easy.Domain.Shared.Attributes;
 

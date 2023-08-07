@@ -9,7 +9,6 @@
     using Light.Easy.Domain.Shared.Models.Filter;
     using Light.Easy.Web.AM.Abstractions;
     using Light.Easy.Web.Am.DataAccess;
-    using Light.Easy.Web.Am.Domain;
     using Light.Easy.Web.AM.Domain;
     using Light.Easy.Web.AM.Domain.Filter;
     using Microsoft.EntityFrameworkCore;

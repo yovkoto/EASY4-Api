@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Web.Otelo.Domain.Model.Booking
 {
-    using System;
     using System.Collections.Generic;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Interfaces;

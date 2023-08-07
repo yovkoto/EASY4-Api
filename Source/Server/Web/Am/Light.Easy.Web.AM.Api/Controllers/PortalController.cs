@@ -4,7 +4,6 @@
     using System.Linq;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Common;
-    using Light.Easy.Domain.Data;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Error;
@@ -14,10 +13,8 @@
     using Light.Easy.Domain.Web.Attributes;
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Web.AM.Abstractions;
-    using Light.Easy.Web.Am.Domain;
     using Light.Easy.Web.AM.Domain;
     using Light.Easy.Web.AM.Domain.Filter;
-    using Light.Easy.Web.Log.Domain.Filter;
     using MassTransit.Initializers;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;

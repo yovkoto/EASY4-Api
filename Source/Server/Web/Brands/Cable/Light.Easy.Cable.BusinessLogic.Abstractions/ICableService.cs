@@ -6,7 +6,6 @@
     using Light.Easy.Cable.Domain.Model;
     using Light.Easy.Cable.Domain.Response;
     using Light.Easy.Domain.Common.Enums;
-    using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
 
     public interface ICableService : IBrandContainerService

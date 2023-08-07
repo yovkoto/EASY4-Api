@@ -4,7 +4,6 @@ namespace Light.Easy.Gateway.Api.Controllers
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Web.Mvc;
-    using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
 
     [Route("[controller]")]

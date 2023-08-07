@@ -1,8 +1,5 @@
 ﻿namespace Light.Easy.Domain.Shared.Utils
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Text;
     using Newtonsoft.Json.Serialization;
 
     public class PreserveCaseNamingStrategy : NamingStrategy

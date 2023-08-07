@@ -2,7 +2,6 @@
 {
     using System;
     using System.Collections.Generic;
-    using System.Text;
     using Light.Easy.Web.EPM.Domain;
 
     public class GetBrandsCacheRequest

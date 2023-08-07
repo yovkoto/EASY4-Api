@@ -1,7 +1,6 @@
 ﻿namespace Light.Easy.Domain.Shared.Models
 {
     using Light.Easy.Domain.Common.Enums;
-    using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Shared.Error;
     using static Light.Easy.Domain.Common.Constants;
 

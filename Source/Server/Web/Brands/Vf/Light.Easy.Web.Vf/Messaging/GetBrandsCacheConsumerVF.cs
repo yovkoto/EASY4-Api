@@ -1,8 +1,6 @@
 ﻿namespace Light.Easy.Web.Vf.Messaging
 {
-    using System;
     using System.Collections.Generic;
-    using System.Linq;
     using System.Threading.Tasks;
     using GreenPipes;
     using Light.Easy.Domain.Common.Enums;
@@ -11,7 +9,6 @@
     using Light.Easy.Web.EPM.Domain;
     using MassTransit;
     using MassTransit.ConsumeConfigurators;
-    using Microsoft.Extensions.Logging;
 
     public class GetBrandsCacheConsumerVFDefinition : MassTransit.Definition.ConsumerDefinition<GetBrandsCacheConsumerVF>
     {

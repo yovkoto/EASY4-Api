@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Booking.BusinessLogic
 {
-    using System;
     using System.Collections.Generic;
     using System.Linq;
     using AutoMapper;
@@ -10,7 +9,6 @@
     using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Models.DTO.Booking;
-    using static Light.Easy.Domain.Common.Constants;
 
     public class OrderResolver : IValueResolver<ProcessDTO, Process, ICollection<Order>>
     {
