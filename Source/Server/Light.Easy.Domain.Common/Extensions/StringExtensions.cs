@@ -88,8 +88,8 @@
 
         public static string StripHTML(string inputString)
         {
-            return Regex.Replace
-              (inputString, HTML_TAG_PATTERN, string.Empty);
+            return Regex.Replace(
+              inputString, HTML_TAG_PATTERN, string.Empty);
         }
     }
 

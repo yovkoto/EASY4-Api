@@ -45,8 +45,8 @@
                 Id = process.Current.Id
             };
 
-            IApiResponse<ActivationOrderPrintResponseRaw> res = await this.brandApiService.RunAsync<ActivationOrderPrintResponse, ActivationOrderPrintResponseRaw>
-                (this.PrepareRequest(new ActivationOrderPrintRequest(context, process)));
+            IApiResponse<ActivationOrderPrintResponseRaw> res = await this.brandApiService.RunAsync<ActivationOrderPrintResponse, ActivationOrderPrintResponseRaw>(
+                this.PrepareRequest(new ActivationOrderPrintRequest(context, process)));
 
             OrderDTO orderDTO = new OrderDTO();
             ActivationOrderPrintResponseRaw resFinal = new ActivationOrderPrintResponseRaw();
