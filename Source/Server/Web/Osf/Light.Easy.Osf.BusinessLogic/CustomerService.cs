@@ -252,6 +252,7 @@
                 }
                 else
                 {
+                    model.TariffTips.GetNBAResponseModelError = new GetNBAResponseModelError();
                     model.TariffTips.GetNBAResponseModelError.Error = respNBA.Error.Detail.Text;
                     model.TariffTips.GetNBAResponseModelError.Code = respNBA.Error.Status;
                 }
