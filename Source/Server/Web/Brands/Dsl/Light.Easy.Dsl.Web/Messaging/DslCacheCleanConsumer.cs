@@ -13,7 +13,7 @@ namespace Light.Easy.Dsl.Web.Messaging
 
     public class DslCacheCleanConsumer : IConsumer<ICacheCleanRequest>
     {
-        private const string brandName = "Dsl";
+        private const string BrandName = "Dsl";
 
         private readonly ICache cache;
 
@@ -24,7 +24,7 @@ namespace Light.Easy.Dsl.Web.Messaging
 
         public async Task Consume(ConsumeContext<ICacheCleanRequest> context)
         {
-            await this.cache.Clear(brandName.GlobalCleanPattern());
+            await this.cache.Clear(BrandName.GlobalCleanPattern());
         }
     }
 

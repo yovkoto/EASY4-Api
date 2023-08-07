@@ -39,7 +39,7 @@
 
     internal class ContractSummaryService : IContractSummaryService
     {
-        const string easyPortal = "EASYPORTAL";
+        const string EasyPortal = "EASYPORTAL";
 
         private readonly ICache cache;
         private readonly IPCatService pcatService;
