@@ -40,4 +40,3 @@
         public string phoneNumber { get; set; }
     }
 }
-

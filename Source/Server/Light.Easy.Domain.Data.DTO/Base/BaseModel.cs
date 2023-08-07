@@ -78,4 +78,3 @@
         public string GetKey() => this.Id == null ? null : this.Id.ToString();
     }
 }
-
