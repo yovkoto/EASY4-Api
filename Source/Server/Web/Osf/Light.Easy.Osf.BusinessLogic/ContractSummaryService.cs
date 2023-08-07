@@ -151,6 +151,7 @@
             {
                 // no more as crosselling
                 process.IsCrossSelling = false;
+
                 // but
                 process.NeedsCustomerId = true;
 
@@ -414,6 +415,7 @@
                             postCode = customer.Address.Zip,
                             streetName = customer.Address.Street,
                             streetNr = customer.Address.Nr,
+
                             // locality = "Munchen", //???????? lets move it for now //its not working with this
                             // addressId = customer.Address.Id // lets move it for now //its not working with this
                         };
@@ -439,6 +441,7 @@
                 });
 
                 bodyModel.offerContainer = containers;
+
                 // var test  = JsonConvert.SerializeObject(bodyModel, new JsonSerializerSettings { Formatting = Newtonsoft.Json.Formatting.Indented });
                 // bodyModel = JsonConvert.DeserializeObject<BundleEligibilityRequestModel>(, new JsonSerializerSettings { Formatting = Newtonsoft.Json.Formatting.Indented });
                 var respBE = await this.httpHelperService.MakeRequest<Stream>(headerModel, this.settings.InstalledBase, endPoint, bodyModel);
@@ -610,6 +613,7 @@
             if (container.GetContainerType() == EOsfContainerType.Mobile && order.ActivationType == EActivationType.updateContract)
             {
                 new OptionMapper().Apply(order, this.containerCache, product);
+
                 // await this.ApplyOptionMapping(product);
             }
 
@@ -850,6 +854,7 @@
                 }
                 else if (m.ContractSummaryType == EOsfContractSummaryType.Fee
                     || m.ContractSummaryType == EOsfContractSummaryType.ConditionalFee)
+
                     // 2023-01-31 sm disabled
                     // || m.ContractSummaryType == EOsfContractSummaryType.FeeForcedOneNumber)
                 {
@@ -873,6 +878,7 @@
                 }
                 else if (m.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelected
                     || m.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelectedLeaveAsOption
+
                     // || m.ContractSummaryType == EOsfContractSummaryType.SmartTechIsBookedSkipDiscount
                     || m.ContractSummaryType == EOsfContractSummaryType.GoodyAsDiscount)
                 {
@@ -968,6 +974,7 @@
             frecur = (x) =>
             {
                 var mnp = new List<OsfPropertyMap>();
+
                 // x.ForEach(y => Console.WriteLine($"{y.TargetId}/{y.SourceId}"));
                 while (x.Count != 0)
                 {
@@ -1010,6 +1017,7 @@
                              OpSource = result_oo
                          })
                          .ToList();
+
                 // here logic for dynamic  /source+target option + product/hardware -> KKK*d/KMLOH5
                 var dynamicProduct = j.Where(x => x.OpSource != null && x.maps.TargetId.Contains(dynamickeys.Item2))
                 .Select(c =>
@@ -1936,6 +1944,7 @@
                 var sp = new SlidingPriceType()
                 {
                     StartingMonth = 1.ToString(),
+
                     // 2022-11-29 sm,tg dsl wowi goody as discount
                     // 2022-05-12 sm -> communicate with SP & TG
                     MonthlyPriceIncTax = source.PackageSubtypeId == OSFProductInventoryCategory.Goody ? Math.Abs(this.value) : - Math.Abs(this.value) // this.value //new: -Math.Abs(this.value)
@@ -1953,6 +1962,7 @@
 
             if (map.ContractSummaryType == EOsfContractSummaryType.DiscountAsDiscount
                 || map.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelected)
+
                 // 2023-01-31 sm disabled
                 // || map.ContractSummaryType == EOsfContractSummaryType.SmartTechIsBookedSkipDiscount)
             {
@@ -2285,6 +2295,7 @@
                     int j = getIndex(i);
 
                     target.Prices.Values[i] = prices[j];
+
                     // arr.Values[i] = prices[j];
                 }
             }

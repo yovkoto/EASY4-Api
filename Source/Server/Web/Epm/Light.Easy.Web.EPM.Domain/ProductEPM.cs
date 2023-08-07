@@ -247,6 +247,7 @@
                 }
                 else
                     target.Add(current.Name, value == null ? null : value.Value);
+
                 // if(value != null && value.Value != null && !target.ContainsKey(current.Name))
                 //    target.Add(current.Name, value.Value);
             }

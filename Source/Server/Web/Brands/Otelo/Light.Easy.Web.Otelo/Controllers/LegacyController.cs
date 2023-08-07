@@ -18,12 +18,14 @@
     public class LegacyController : Controller
     {
         IBrandContainerService brandService;
+
        // private readonly ILegacyService legacyService;
         private readonly ILogger<LegacyController> logger;
 
         public LegacyController(/*ILegacyService legacyService,*/ ILogger<LegacyController> logger, IBrandContainerService brandService)
         {
             this.brandService = brandService;
+
            // this.legacyService = legacyService;
             this.logger = logger;
         }

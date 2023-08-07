@@ -96,6 +96,7 @@
                         }
                     }
                 }) // until all properties in the model response are not filled do not transition to final step response
+
                    // .If(x => x.Instance.GetTypesResponse.GetType().GetProperties().All(p => p.GetValue(x.Instance.GetTypesResponse) != null), v => v.TransitionTo(ResponsesRecieved)));
                .If(
                    x => 

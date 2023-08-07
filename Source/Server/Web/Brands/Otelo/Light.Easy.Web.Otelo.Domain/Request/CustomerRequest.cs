@@ -182,8 +182,10 @@
         {
             CustomerLogin login = this.Operation.Model as CustomerLogin;
             this.AuthRequired = true;
+
             // if(context.type == Easy.Domain.Common.Enums.ERequestType.loadCustomerDocuments)
             this.Url = $"/customers/{login.Username}/documents?channel={OteloBaseRequest.Channel}";
+
             // else
             //    this.url = $"/customers/{doc.login.username}/documents/{doc.type.ToString()}/{doc.id}";
             this.Method = HttpMethod.Get;

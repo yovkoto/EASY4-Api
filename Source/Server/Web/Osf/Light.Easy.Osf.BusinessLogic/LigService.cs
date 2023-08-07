@@ -233,6 +233,7 @@
                             Kundennummer = "0000000000", // work on this easy3 after activation get the customernumber etc
                             KundennummerArt = LigService.AssignCorrectKundennummerArt(order),
                             Kundenklasse = order.Selection.Children[0].BusinessUnitId.Contains(Easy.Domain.Common.Constants.Brands.UnityMediaKey) ? nameof(EKundenklasse.UMC) : nameof(EKundenklasse.KDR),
+
                            // Kundenklasse = GetCustomerTypeCS(process.Customer),
                             Sprache = DispatchInfoTypeReceiverSprache.ger,
                             EmailAddress = process.Customer.Email,
@@ -265,6 +266,7 @@
                 auftraggeber = "EASYPORTAL",
                 externeId = "EP-" + process.Id.ToString(), // check in easy3, it can not be the orderid we have more than1
                 kostenTraeger = "EASYPORTAL"
+
                 // suppressionBestaetigeVersandEvent = false,
             };
 

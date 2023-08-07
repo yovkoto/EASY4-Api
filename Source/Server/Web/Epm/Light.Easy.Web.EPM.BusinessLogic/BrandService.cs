@@ -46,6 +46,7 @@
                   .Where(x => x.Key == keyValues[0].ToString())
                   .Include(x => x.Products).ThenInclude(x => x.Family)
                   .Include(x => x.Products).ThenInclude(x => x.Properties).ThenInclude(x => x.Property)
+
                   // .ThenInclude(z => z.productHardware)
                   // .ThenInclude(y => y.optionMaps)
                   .Include(x => x.Options)
@@ -179,6 +180,7 @@
         public IEnumerable<Brand> GetAllBrands()
         {
             var b = this.mainRepository.Query()
+
                 // .Where(x=>x.Key == BrandKeys.Vodafone)
                 // .Include(x => x.Hardware)
                .Include(x => x.Products).ThenInclude(x => x.Family)
@@ -234,17 +236,20 @@
             .Include(x => x.Family)
             .Include(x => x.ExcludesOptions)
                 .ThenInclude(x => x.Option)
+
             // .AsNoTracking()
             .ToList();
 
         public IEnumerable<OptionRule> GetOptionRulesForExport(List<int> ids)
             => this.dbContext.OptionRule.Where(x => ids.Contains(x.OptionId))
+
             // .Include(x => x.Option)
             // .AsNoTracking()
               .ToList();
 
         public IEnumerable<OptionAction> GetOptionsActionsForExport(List<int> ids)
             => this.dbContext.OptionAction.Where(x => ids.Contains(x.OptionId))
+
             // .Include(x => x.Target)
             // .AsNoTracking()
              .ToList();

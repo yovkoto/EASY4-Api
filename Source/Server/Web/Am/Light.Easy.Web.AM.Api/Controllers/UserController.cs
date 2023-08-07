@@ -287,6 +287,7 @@
         public async Task<IActionResult> Exists(string username) => this.Ok(await this.userService.Exists(username));
 
         [HttpPost]
+
         // [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
         [AuthorizeRoles(Roles.PortalAdministrator, Roles.Positions.Vb, Roles.Positions.Vl, Roles.Positions.Bo, Roles.Positions.Hl)]
         public async Task<IActionResult> Filter(UserFilterCriteria model)
@@ -391,6 +392,7 @@
                 await this.userService.Logout(sessionId);
 
                 return this.NoContent();
+
             // },
             // null, null);
         }

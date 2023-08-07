@@ -26,6 +26,7 @@
 
             // optionsBuilder.UseSqlServer(connectionString, b => b.MigrationsAssembly("Bgf.Data.Migrations"));
             var db = new LogDbContext(config);
+
             // db.SeedAdditonalDdlObjects();
             return db;
         }

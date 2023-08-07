@@ -11,6 +11,7 @@
         public string version { get; set; }
 
         public string serviceCategory { get; set; }
+
         // public string metaname { get; set; }
 
         /// <summary>

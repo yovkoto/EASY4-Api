@@ -72,6 +72,7 @@
         public PackageTypeId PackageTypeId { get; set; }
 
         [JsonProperty("package_subtype_id")]
+
         // [JsonConverter(typeof(PackageSubtypeIdConverter))]
         public string PackageSubtypeId { get; set; }
 
@@ -130,6 +131,7 @@
         public bool SimOnly { get; set; }
 
         [JsonProperty("channel")]
+
         // [JsonConverter(typeof(ChannelConverter))]
         public string Channel { get; set; }
 

@@ -16,6 +16,7 @@
     public class ExceptionMiddleware
     {
         private readonly RequestDelegate next;
+
         // private readonly AppConfig config;
         private readonly ILogger logger;
 
@@ -25,6 +26,7 @@
         {
             this.logger = logger;
             this.next = next;
+
             // this.config = config;
         }
 
@@ -105,6 +107,7 @@
                     Container = ContainerContext.Current.Configuration.AppKey,
                     Code = error.Detail.Code,
                     Text = ex.ToDetailedString(),
+
                     // Url = HttpContext
                 };
 

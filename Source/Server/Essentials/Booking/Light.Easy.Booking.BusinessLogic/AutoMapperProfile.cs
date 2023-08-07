@@ -132,6 +132,7 @@
                       Nr = src.Nr,
                       Street = src.Street,
                       AddressId = src.AddressId
+
                       // District = src.Nre
                   }))
               .ForMember(t => t.Tel, s => s.MapFrom(d => Tel.GetTel(d.Tel)));

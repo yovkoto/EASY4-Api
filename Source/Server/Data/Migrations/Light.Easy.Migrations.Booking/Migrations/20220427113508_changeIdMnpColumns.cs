@@ -30,6 +30,7 @@
                    table: "Mnp",
                    column: "Id",
                    schema: "booking");
+
             // migrationBuilder.AddColumn<int>(
             //    name: "BusinessCaseId",
             //    schema: "booking",
@@ -89,6 +90,7 @@
                   table: "Mnp",
                   column: "Id",
                   schema: "booking");
+
             // migrationBuilder.DropColumn(
             //    name: "BusinessCaseId",
             //    schema: "booking",

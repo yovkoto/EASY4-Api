@@ -135,6 +135,7 @@
                         src.Position.Name
                     }
                     : new List<string>(src.Memberships.Select(m => m.Role.Name).ToList())))
+
                 // .ForMember(d => d.RoleDTOs, opts => opts.MapFrom(src => src.Memberships.Select(m => m.Role)))
                 .ForMember(d => d.Password, o => o.Ignore())
                 .ForMember(d => d.StatusText, o => o.MapFrom(x => x.StatusType == null ? null : x.StatusType.Name))
@@ -181,6 +182,7 @@
                 .ForMember(d => d.Roles, o => o.MapFrom(src => src.RoleDTOs));
 
             this.CreateMap<UserDTO, User>();
+
             // .ForMember(dest => dest.Memberships, opts => opts.MapFrom(src => src.Roles));
             this.CreateMap<UserPatchDTO, User>()
                 .ForMember(d => d.Id, o => o.Ignore())
@@ -190,6 +192,7 @@
                 .ForMember(d => d.TypeId, o => o.Ignore())
                 .ForMember(d => d.Void, o => o.Ignore())
                 .ForMember(d => d.Memberships, o => o.Ignore());
+
             // 2023-01-24 sm status enabled for BO
             // .ForMember(d => d.StatusId, o => o.Ignore());
             this.CreateMap<User, UserPatchDTO>()

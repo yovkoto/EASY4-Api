@@ -54,6 +54,7 @@
             var resUserStat = await this.userService.GetStatuses();
             var resUserType = await this.userService.GetUserTypes();
             var resRoles = await this.userService.GetRoles(ERoleRight.visible);
+
             // }
             //  catch (Exception e)
             //  {

@@ -500,6 +500,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 }
                 */
                 System.Diagnostics.Trace.WriteLine("promo" + p.Id);
+
                 // if null then for all
                 var criteriaTariffs = p.CriteriaTariffIdentifiers ?? bookableProducts.Select(x => x.Id).ToList();
 

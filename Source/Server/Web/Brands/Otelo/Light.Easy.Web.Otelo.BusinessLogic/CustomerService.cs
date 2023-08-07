@@ -31,6 +31,7 @@
     {
         readonly IStoreWebService storeWebService;
         readonly IContractCancellationService contractCancellationService;
+
         // readonly DealerCache dealerCache;
         private readonly ILogger logger;
 
@@ -225,6 +226,7 @@
                 catch (Exception e)
                 {
                     this.logger.Error(e.Message);
+
                     // throw new EasyException(ErrorCodes.Database.InsertFailed, e);
                 }
             }

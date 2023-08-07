@@ -98,6 +98,7 @@
            .AddJwtBearer("SSO", options =>
             {
                 string authority = this.configuration.GetValue<string>("Easy:Auth:OpenIdConnect:DiscoveryDocument");
+
                 // string clientId = this.configuration.GetValue<string>("Easy:Auth:OpenIdConnect:ClientId");
                 string[] audiences = this.configuration.GetSection("Easy:Auth:OpenIdConnect:Audiences").Get<string[]>();
 
@@ -214,6 +215,7 @@
                 // options.SerializerSettings = JsonHelper.Default;
                 options.SerializerSettings.ReferenceLoopHandling = ReferenceLoopHandling.Ignore;
                 options.SerializerSettings.NullValueHandling = NullValueHandling.Ignore;
+
                 // 2022-02-15 sm reduce size of json
                 options.SerializerSettings.DefaultValueHandling = DefaultValueHandling.Ignore;
                 options.SerializerSettings.Formatting = Formatting.Indented;

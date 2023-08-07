@@ -361,6 +361,7 @@
         {
             UserDTO newUser = new UserDTO();
             newUser.Email = item.mail;
+
             // newUser.Email = "vladislavg@lightds.de";
             newUser.Firstname = item.contact_forename;
             newUser.Surname = item.contact_lastname;

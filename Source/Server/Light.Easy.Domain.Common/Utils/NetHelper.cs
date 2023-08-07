@@ -194,6 +194,7 @@
             }
 
             client.DefaultRequestHeaders.Add("User-Agent", "nethelper");
+
             // client.DefaultRequestHeaders.Add("x-correlation-id")
             client.DefaultRequestHeaders.Add("AllowAutoRedirect", net.FollowRedirect.ToString());
             client.DefaultRequestHeaders.Accept.Add(
@@ -329,6 +330,7 @@
                                            .GetBytes(this.Username + ":" + this.Password));
 
             return encoded;
+
             // httpWebRequest.Headers.Add("Authorization", "Basic " + encoded);
         }
     }

@@ -238,6 +238,7 @@
             IJavaScriptExecutor exec = (IJavaScriptExecutor)this.WebDriver;
             exec.ExecuteScript("window.scrollBy(0,300)");
             Thread.Sleep(1_000);
+
             // label.SendKeys(Keys.Down);
             Assert.That(label.Displayed, Is.True);
             label.Click();

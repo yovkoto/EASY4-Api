@@ -158,6 +158,7 @@
                             Iban = "DE02700100800030876808",
                         }
                     },
+
                     // Delivery = new OrderDelivery()
                     // {
                     //    DeliveryDate = new System.DateTime(2021, 2, 21),
@@ -181,6 +182,7 @@
                 SupportData = sum.order
             };
             var opJson = JsonConvert.SerializeObject(op);
+
             // var cs = cableService.ContractSummary(op);
         }
     }

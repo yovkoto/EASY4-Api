@@ -59,6 +59,7 @@
                     return new EposResponse<Stream>()
                     {
                         IsPdf = this.GetFirstHeaderValue(res.Headers, "isPdfResponse") == "true",
+
                         // IsOkey = GetFirstHeaderValue(res.Headers, "eposServerStatus") == "0",
                         EposServerStatus = int.Parse(this.GetFirstHeaderValue(res.Headers, "eposServerStatus")),
                         Xml = await res.Content.ReadAsStreamAsync()
@@ -111,6 +112,7 @@
                 rawXml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" + rawXml;
 
                 Stream stream = new MemoryStream(Encoding.UTF8.GetBytes(rawXml));
+
                 // Rewind the stream ready to read from it elsewhere
                 stream.Position = 0;
 

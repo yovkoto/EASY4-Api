@@ -22,6 +22,7 @@
         public async Task<IActionResult> Initiate([FromBody] OperationContextTyped<OrderInitiateDTO> context)
         {
             context.Principal = EasyPrincipal.FromContext(this.HttpContext);
+
             // this.logger.LogInformation($"booking by: {context.Principal.Identity.Name}");
             var response = await ((TivanoBrandService)this.brandService).InitiateAsync(context.Unwrap(this.HttpContext));
 

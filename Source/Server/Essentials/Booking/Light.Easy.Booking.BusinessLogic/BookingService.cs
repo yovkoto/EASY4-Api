@@ -71,6 +71,7 @@
             if (existing == null)
             {
                 var p = MappingProfile.MapperInstance.Map<Process>(process);
+
                 // var spd = MappingProfile.MapperInstance.Map<Process>(process);
                 this.ApplySelection(postDelete, process, p);
 
@@ -364,6 +365,7 @@
                         {
                             Dirty = Easy.Domain.Common.Enums.EDirty.inserted,
                             ProductId = product.Id,
+
                             // OrderId = oo.Id,
                             HardwareId = product.Children[0].Id,
                             Options = new List<Option>()
@@ -410,6 +412,7 @@
                     .ThenInclude(x => x.Documents)
                 .Include(x => x.Orders)
                     .ThenInclude(x => x.Contract)
+
                 // 2023-06-25 sm -> very very slow
                 // .Include(x => x.Orders)
                 //    .ThenInclude(x => x.MnpCustomer)
@@ -420,6 +423,7 @@
                 .Include(x => x.Orders)
                     .ThenInclude(x => x.Products)
                         .ThenInclude(x => x.Options)
+
                 // 2023-07-10 sm -> moved below
                 // .Include(x => x.Customer)
                 //    .ThenInclude(x => x.Contracts)

@@ -23,6 +23,7 @@
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
             var result = new List<ValidationResult>();
+
             // var model = new List<string> { this.osfCustomerId };
             // model.RemoveAll(x => string.IsNullOrEmpty(x));
             // if (model.Count == 0)

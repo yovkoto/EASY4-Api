@@ -60,6 +60,7 @@
                     }
 
                     p.Id = c.Id;
+
                     // preserve for cable
                     p.OsfKey = c.OsfKey == null ? epm.OsfKey : c.OsfKey;
                     p.BusinessUnitId = c.BusinessUnitId;

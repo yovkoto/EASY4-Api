@@ -35,6 +35,7 @@
         public override async Task Run()
         {
             await Task.CompletedTask;
+
             // this.Mass();
             // await this.RunValidate();
             // await this.RunTest();
@@ -72,6 +73,7 @@
             {
                 Id = Guid.NewGuid(),
                 Principal = user,
+
                 // Model = DemoData.DemoOrder.Add, //bnt, bntPort, postpaidBnt,
                 Data = new OperationData()
                 {
@@ -126,6 +128,7 @@
             (context.Model as ProcessDTO).Orders[0].Id = Guid.NewGuid();
 
             var p = await this.brandOtelo.Test(context);
+
             // var o = await this.bookingService.AddDocumentToOrderAsync(new AddDocumentToOrder()
             // {
             //    orderId = Guid.Parse("D9120051-3154-80B2-FDC0-4CE36D4F6C39"),
@@ -226,6 +229,7 @@
             };
 
             var o = DemoData.DemoOrder.OteloOrderBelated;
+
             // o.Config = DemoData.DemoOrder.BelatedMnp;
             context.Model = o;
 

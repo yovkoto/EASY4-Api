@@ -100,6 +100,7 @@
         }
 
         #region PdfExtraction
+
         // getted from the java code translated to C# 16.12.2021 KP
         public static byte[] decode(string paramString)
         {

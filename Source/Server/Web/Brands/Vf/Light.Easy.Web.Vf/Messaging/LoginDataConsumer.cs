@@ -64,6 +64,7 @@
             formContent.Add(xmlContent, "file", Path.GetFileName(xmlFilePath));
 
             HttpResponseMessage response = await httpClient.PostAsync("http://localhost:5012/epos", formContent);
+
            // Encoding.UTF8.GetString(bytes)
             if (!response.IsSuccessStatusCode)
             {

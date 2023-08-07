@@ -534,6 +534,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             OperationContext oc = someData as OperationContext;
             await Task.Run(() => this.PublishJournal(oc, ERequestState.done, EJournalType.login, "asdasd"));
             return null;
+
             // var oc = someData as OperationContext;
 
             // return await this.bookingService.Auto(oc.model as ProcessDTO);

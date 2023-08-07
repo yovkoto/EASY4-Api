@@ -81,6 +81,7 @@
         [Easy3]
         [JsonProperty("bookable_tariffoptions")]
         public List<TariffOption> BookableTariffoptions { get; set; }
+
         // public Dictionary<string, TariffOption> bookableTariffoptions { get; set; }
     }
 

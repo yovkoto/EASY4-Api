@@ -22,6 +22,7 @@
         private readonly IUserTanRepository mainRepository;
         private readonly IUserService userService;
         private readonly IBus bus;
+
         // in minutes
         public static readonly int TanLifetime = 15;
 
@@ -116,6 +117,7 @@
                 // {
                     await this.userService.SetPenalties(u);
                     throw EasyException.WithSupport(ErrorCodes.Container.Am.TanWrong, u.GetPenalty());
+
                 // }
                 // else
                 //    throw new EasyException(ErrorCodes.Container.Am.TanWrong);

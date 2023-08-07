@@ -41,6 +41,7 @@
             // try
             //  {
             var res = this.productService.GetPropertyTypes();
+
             // }
             //  catch (Exception e)
             //  {

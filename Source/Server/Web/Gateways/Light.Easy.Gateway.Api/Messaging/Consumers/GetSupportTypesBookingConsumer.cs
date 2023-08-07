@@ -44,6 +44,7 @@
             var resAct = this.bookingService.GetActivationTypes();
             var resBusiness = this.bookingService.GetBysinessCaseTypes();
             var resPort = this.bookingService.GetPortationTypes();
+
             // }
             //  catch (Exception e)
             //  {

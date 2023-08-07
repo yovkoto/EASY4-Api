@@ -116,6 +116,7 @@
                             if (orderId != null)
                             {
                                 ICache cache = scope.ServiceProvider.GetRequiredService<ICache>();
+
                                 // try extract creation date of input file
                                 DateTime? inputCreatedDate = await cache.GetAndRemoveObjectAsync<DateTime?>($"{orderId}_Created");
                                 string requestor = await cache.GetAndRemoveObjectAsync<string>($"{orderId}_Requestor");

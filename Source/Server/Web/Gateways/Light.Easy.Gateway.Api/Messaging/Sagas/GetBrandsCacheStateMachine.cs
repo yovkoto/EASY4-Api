@@ -111,11 +111,13 @@
                         }
 
                         x.Instance.GetBrandsCacheResponse.Brands.Add(x.Data.ResponseBrandsCacheFromService.Brand);
+
                         // }
                     }
                 })
                .If(
                    x => 
+
                // place here a rule such as if all brands.filtered =true
                true, v => v.TransitionTo(this.ResponsesRecieved)));
 

@@ -9,6 +9,7 @@
     using Microsoft.Extensions.Logging;
 
     [AllowAnonymous]
+
     // [ServiceFilter(typeof(ClientIpCheckActionFilter))] // TODO ALLOW ONLY THE NEEDED IPS HERE VIA APPSETTINGS.JSON
     [ApiController]
     [Route("/lig/eecc/omc")]

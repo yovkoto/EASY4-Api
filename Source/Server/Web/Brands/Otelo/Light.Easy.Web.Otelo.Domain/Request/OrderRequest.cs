@@ -71,6 +71,7 @@
                         Street = data.Customer.Address.Street,
                         Zip = data.Customer.Address.Zip,
                         City = data.Customer.Address.City
+
                         // Supplement = string.IsNullOrEmpty(data.Customer.Address.Nre) ? null : data.Customer.Address.Nre
                     }
                 },
@@ -201,6 +202,7 @@
                         ValidFrom = data.Customer.Identification.ValidFrom.Value.ToString(Defaults.DefaultDateFormatIso),
                         ValidTo = data.Customer.Identification.ValidTo.Value.ToString(Defaults.DefaultDateFormatIso),
                         IdentPerson = data.Customer.Identification.IdentPerson,
+
                         // Method = Domain.Model.Customer.EIdMethodType.store
                     };
                 }

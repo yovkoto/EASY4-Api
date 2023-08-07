@@ -139,6 +139,7 @@
                         Items = respList.ToArray()
                     }, r => r.RequestId = context.Instance.RequestId);
                 })
+
                  // .TransitionTo(Initiated)
                  .Finalize(),
                 this.When(this.SendOrderDocuments.Faulted)
