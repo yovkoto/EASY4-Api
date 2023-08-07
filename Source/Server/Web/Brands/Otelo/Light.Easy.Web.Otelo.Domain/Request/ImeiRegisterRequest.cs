@@ -12,7 +12,7 @@
             : base(context)
         {
             this.IsLegacy = true;
-            this.Url = (url == null ? "" : url) + "imei-later-registration";
+            this.Url = (url == null ? string.Empty : url) + "imei-later-registration";
             this.Method = HttpMethod.Post;
             this.Model = new ImeiRegistration()
             {

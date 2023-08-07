@@ -889,7 +889,7 @@
 
             if (requestUser.Type == EUserType.admin)
             {
-                users = await this.FilterTargetsByNeedle(needle ?? "");
+                users = await this.FilterTargetsByNeedle(needle ?? string.Empty);
             }
             else if (requestUser.Type == EUserType.dealer)
             {

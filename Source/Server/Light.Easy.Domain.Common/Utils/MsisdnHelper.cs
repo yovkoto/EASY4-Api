@@ -13,9 +13,9 @@
             else
             {
                 Regex rgx = new Regex("[^0-9]");
-                value = rgx.Replace(value, "");
+                value = rgx.Replace(value, string.Empty);
 
-                value = value.Replace(" ", "").Replace("\t", "").Replace("\n", "").Replace("\t", "");
+                value = value.Replace(" ", string.Empty).Replace("\t", string.Empty).Replace("\n", string.Empty).Replace("\t", string.Empty);
 
                 int first = 0;
 

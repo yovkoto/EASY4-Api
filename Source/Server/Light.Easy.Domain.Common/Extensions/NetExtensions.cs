@@ -15,7 +15,7 @@
 
             if (ip.StartsWith("::ffff:"))
             {
-                ip = ip.Replace("::ffff:", "");
+                ip = ip.Replace("::ffff:", string.Empty);
             }
 
             return ip;

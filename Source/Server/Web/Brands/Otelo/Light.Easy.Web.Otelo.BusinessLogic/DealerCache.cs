@@ -516,7 +516,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                         // todo: remove later --- tempfix
                         if (hardwareId.StartsWith("*"))
                         {
-                            hardwareId = "HW-I-V-" + h.Replace("*", "") + "-1";
+                            hardwareId = "HW-I-V-" + h.Replace("*", string.Empty) + "-1";
                         }
 
                         // find the product+hw from the bookable list

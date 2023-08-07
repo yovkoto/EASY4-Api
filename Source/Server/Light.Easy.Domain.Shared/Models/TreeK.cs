@@ -103,7 +103,7 @@
         {
             foreach (var ti in current)
             {
-                string curPath = path == null ? "" + ti.Id : path + "/" + ti.Id;
+                string curPath = path == null ? string.Empty + ti.Id : path + "/" + ti.Id;
 
                 // sole bether - implemented for cable
                 if (level < 1)

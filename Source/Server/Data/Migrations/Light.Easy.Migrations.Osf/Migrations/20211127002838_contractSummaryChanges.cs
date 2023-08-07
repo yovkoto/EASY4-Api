@@ -40,7 +40,7 @@
                 table: "ContractSummary",
                 type: "varchar(30)",
                 nullable: false,
-                defaultValue: "");
+                defaultValue: string.Empty);
 
             migrationBuilder.AddColumn<string>(
                 name: "FileName",
@@ -91,7 +91,7 @@
                 table: "ContractSummary",
                 type: "varchar(30)",
                 nullable: false,
-                defaultValue: "",
+                defaultValue: string.Empty,
                 oldClrType: typeof(string),
                 oldType: "varchar(30)",
                 oldNullable: true);
@@ -102,7 +102,7 @@
                 table: "ContractSummary",
                 type: "varchar(30)",
                 nullable: false,
-                defaultValue: "",
+                defaultValue: string.Empty,
                 oldClrType: typeof(string),
                 oldType: "varchar(30)",
                 oldNullable: true);

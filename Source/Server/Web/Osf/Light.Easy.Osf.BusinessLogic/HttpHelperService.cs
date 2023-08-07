@@ -92,7 +92,7 @@
                     StreamReader reader = new StreamReader(response.Data as Stream);
                     log.Response = reader.ReadToEnd();
                     // refill it
-                    response.Data = new MemoryStream(System.Text.Encoding.ASCII.GetBytes(log.Response ?? ""));
+                    response.Data = new MemoryStream(System.Text.Encoding.ASCII.GetBytes(log.Response ?? string.Empty));
                 }
             }
             else

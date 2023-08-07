@@ -149,7 +149,7 @@
         {
             if (!string.IsNullOrEmpty(input))
             {
-                input = input.Replace("Bearer ", "");
+                input = input.Replace("Bearer ", string.Empty);
             }
 
             var token = new JwtSecurityTokenHandler().ReadJwtToken(input);

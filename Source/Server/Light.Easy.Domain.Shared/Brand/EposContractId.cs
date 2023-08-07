@@ -28,6 +28,6 @@
         /// <param name="username">Username of the executing context</param>
         /// <param name="type">The type of the request <see cref="EEposRequestType"/></param>
         /// <returns>String ({761221175000}{99999999021}-{02})</returns>
-        public static string Generate(string username, EEposRequestType type) => $"{DateTime.Now.ToString("yyMMddHHmmss")}{username.Replace("-", "")}-{((int)type).ToString("D2")}";
+        public static string Generate(string username, EEposRequestType type) => $"{DateTime.Now.ToString("yyMMddHHmmss")}{username.Replace("-", string.Empty)}-{((int)type).ToString("D2")}";
     }
 }

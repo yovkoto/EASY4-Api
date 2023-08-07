@@ -271,7 +271,7 @@
                 };
 
                 var processedEndPoint = 0;
-                string osfCustomerId = "";
+                string osfCustomerId = string.Empty;
 
                 var endPoint = "/search";
                 var resp = await this.httpHelperService.MakeRequest<CustomerResponseModel>(modelCS, this.settings.CustomerSearch, endPoint);
@@ -688,7 +688,7 @@
                 }
 
                 var article = order.Articles.First();
-                var hwKey = "";
+                var hwKey = string.Empty;
 
                 for (int i = 0; i < 8 - article.Id.Length; i++)
                 {
@@ -2087,10 +2087,10 @@
                             // 2023-01-31 sm we take throttle https://lightds.atlassian.net/jira/software/projects/EO/boards/31?selectedIssue=EO-2256
                             UpMax = Math.Round(pcat.BandwidthUpMax, 2),
                             DownMax = Math.Round(pcat.BandwidthDownMax, 2),
-                            Unit = (BandwidthUnitType)Enum.Parse(typeof(BandwidthUnitType), pcat.BandwidthUnit.Replace("/", "")),
+                            Unit = (BandwidthUnitType)Enum.Parse(typeof(BandwidthUnitType), pcat.BandwidthUnit.Replace("/", string.Empty)),
                             ThrottleUpMax = Math.Round(pcat.ThrottleUpMax, 2),
                             ThrottleDownMax = Math.Round(pcat.ThrottleDownMax, 2),
-                            ThrottleUnit = (BandwidthUnitType)Enum.Parse(typeof(BandwidthUnitType), pcat.ThrottleUnit.Replace("/", ""))
+                            ThrottleUnit = (BandwidthUnitType)Enum.Parse(typeof(BandwidthUnitType), pcat.ThrottleUnit.Replace("/", string.Empty))
                         });
                     }
                     else if (container.GetContainerType() == EOsfContainerType.Fixed)

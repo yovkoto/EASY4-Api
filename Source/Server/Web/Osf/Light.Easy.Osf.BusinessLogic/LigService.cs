@@ -110,7 +110,7 @@
                 kommunikationDurchfuehren = true,
                 quellenId = "EASYPORTAL",
                 auftraggeber = "EASYPORTAL",
-                externeId = "EP-" + process.Id.ToString() + "",
+                externeId = "EP-" + process.Id.ToString() + string.Empty,
                 kostenTraeger = " EASYPORTAL",
                 suppressionBestaetigeVersandEvent = false, // this is ok
             };
@@ -161,7 +161,7 @@
                 kommunikationDurchfuehren = true,
                 quellenId = "EASYPORTAL",
                 auftraggeber = "EASYPORTAL",
-                externeId = "EP-" + process.Id.ToString() + "",
+                externeId = "EP-" + process.Id.ToString() + string.Empty,
                 kostenTraeger = " EASYPORTAL",
                 suppressionBestaetigeVersandEvent = false,
             };
@@ -359,7 +359,7 @@
                 string contractSummaryId = nav.SelectSingleNode(xPathPrefixOutput + "/*[local-name() = 'auftragId']", nsmgr).Value;
 
                 var errorCheck = nav.SelectSingleNode(xPathPrefixOutput + "/*[local-name() = 'errorText']", nsmgr);
-                string errorText = "";
+                string errorText = string.Empty;
 
                 if (errorCheck != null)
                 {
@@ -523,7 +523,7 @@
         // }
         public string AssignDummyCustomerNumber(OrderDTO order)
         {
-            var customerId = "";
+            var customerId = string.Empty;
 
             if (order.BrandId == BrandKeys.Vodafone)
             {

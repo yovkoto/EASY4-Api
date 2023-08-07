@@ -28,7 +28,7 @@
 
             var query = dbContext.LogJournals
             .Where(p => (model.Type == (int)EJournalType.undefined || p.Type == model.Type)
-                && (p.Text.Contains(model.Needle ?? "") || p.Code.Contains(model.Needle ?? "")))
+                && (p.Text.Contains(model.Needle ?? string.Empty) || p.Code.Contains(model.Needle ?? string.Empty)))
             .OrderBy(p => p.Id);
 
             var all = await query.CountAsync();

@@ -190,7 +190,7 @@
                         res => res.accs.DefaultIfEmpty(),
                         (res, acc) => new LinqUserFilterModelExtended { Id = res.Id, Void = res.Void, StatusId = res.StatusId, TypeId = res.TypeId, Username = res.Username, StatusCode = acc.StatusCode })
                     .Where(res =>
-                        res.Username.Contains(model.Needle ?? "")
+                        res.Username.Contains(model.Needle ?? string.Empty)
                         && (model.StatusId == default || res.StatusId == model.StatusId)
                         && (model.TypeId == default || res.TypeId == model.TypeId));
 

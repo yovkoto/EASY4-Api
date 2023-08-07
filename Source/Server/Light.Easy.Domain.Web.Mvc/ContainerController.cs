@@ -44,7 +44,7 @@
             "X-Scheme": "https",
             */
 
-            string yourIp = "";
+            string yourIp = string.Empty;
             if (!string.IsNullOrEmpty(this.Request.Headers["X-Forwarded-For"]))
             {
                 yourIp = this.Request.Headers["X-Forwarded-For"];

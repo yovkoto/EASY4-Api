@@ -16,11 +16,11 @@
         {
             this.Method = System.Net.Http.HttpMethod.Put;
             var m = process;
-            string xmlData = "";
+            string xmlData = string.Empty;
 
             var mappedOrderToXML = ActivationOrderPrintRequestXML.MapOrderToXML(m, context.Principal);
             XmlSerializerNamespaces ns = new XmlSerializerNamespaces();
-            ns.Add("", "");
+            ns.Add(string.Empty, string.Empty);
 
             xmlData = mappedOrderToXML.Serialize<ActivationOrderPrintRequestXML>(ns);
 

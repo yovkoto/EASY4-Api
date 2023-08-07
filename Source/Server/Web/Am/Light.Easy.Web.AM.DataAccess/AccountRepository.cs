@@ -231,7 +231,7 @@
                 .SelectMany(
                     res => res.A1s.DefaultIfEmpty(),
                     (res, a1) => new { Account = res.Account, A1 = a1, A2 = res.A2 })
-                .Where(res => res.Account.Id.Contains(model.Needle ?? "")
+                .Where(res => res.Account.Id.Contains(model.Needle ?? string.Empty)
                     && (string.IsNullOrWhiteSpace(model.StatusId) || model.StatusId == "0" || model.StatusId == res.Account.StatusCode)
                     && (string.IsNullOrWhiteSpace(model.RegionId) || model.RegionId == res.Account.RegionId))
                 .Select(res => new LinqAccountFilterModel { Id = res.Account.Id, VoidL1 = null, VoidL2 = null });

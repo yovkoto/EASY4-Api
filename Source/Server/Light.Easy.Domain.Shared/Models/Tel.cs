@@ -28,11 +28,11 @@
                 "{0}{1}{2}{3}{4}{5}{6}",
                 (int)this.Type,
                 Tel.Separator,
-                string.IsNullOrEmpty(this.Country) ? "" : this.Country,
+                string.IsNullOrEmpty(this.Country) ? string.Empty : this.Country,
                 Tel.Separator,
-                string.IsNullOrEmpty(this.Prefix) ? "" : this.Prefix,
+                string.IsNullOrEmpty(this.Prefix) ? string.Empty : this.Prefix,
                 Tel.Separator,
-                string.IsNullOrEmpty(this.Number) ? "" : this.Number);
+                string.IsNullOrEmpty(this.Number) ? string.Empty : this.Number);
         }
 
         public static Tel GetTel(string input)

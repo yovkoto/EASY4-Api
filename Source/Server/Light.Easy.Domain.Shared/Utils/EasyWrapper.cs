@@ -251,7 +251,7 @@
 
                 return new ContentResult()
                 {
-                    Content = output == null ? "" : (isLegacy ? output.ToString() : JsonConvert.SerializeObject(output)),
+                    Content = output == null ? string.Empty : (isLegacy ? output.ToString() : JsonConvert.SerializeObject(output)),
                     ContentType = Constants.HttpContentType.ApplicationJson,
                     StatusCode = (int)(data == null || e.Error == null ? (int)customStatus : e.Error.GetHttpStatus())
                 };

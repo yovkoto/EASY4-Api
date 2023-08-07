@@ -141,8 +141,7 @@
         private NetRequest PrepareRequest(IApiRequest request)
         {
             var brandApi = new EasyConnection();
-
-            string url = "";
+            string url = string.Empty;
 
             if (!request.noBrandRelatedRequest)
             {

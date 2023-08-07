@@ -67,7 +67,7 @@
                     Password = data.Customer.Password,
                     Address = new Model.Base.Address()
                     {
-                        Nr = data.Customer.Address.Nr + (!string.IsNullOrEmpty(data.Customer.Address.Nre) ? (" " + data.Customer.Address.Nre) : ""),
+                        Nr = data.Customer.Address.Nr + (!string.IsNullOrEmpty(data.Customer.Address.Nre) ? (" " + data.Customer.Address.Nre) : string.Empty),
                         Street = data.Customer.Address.Street,
                         Zip = data.Customer.Address.Zip,
                         City = data.Customer.Address.City

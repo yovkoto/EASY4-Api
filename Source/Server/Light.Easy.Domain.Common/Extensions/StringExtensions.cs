@@ -70,7 +70,7 @@
         public static string ToNummericString(this string value)
         {
             Regex rgx = new Regex("[^0-9]");
-            return rgx.Replace(value, "");
+            return rgx.Replace(value, string.Empty);
         }
 
         public static bool IsDate(this object value)

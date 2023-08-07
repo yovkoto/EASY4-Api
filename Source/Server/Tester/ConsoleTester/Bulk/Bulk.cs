@@ -321,7 +321,7 @@
 
         public override string ToString()
         {
-            return $"[${this.property.GetColumnName()}] ${this.property.GetColumnType()} ${(this.property.IsNullable ? "NULL" : "")}";
+            return $"[${this.property.GetColumnName()}] ${this.property.GetColumnType()} ${(this.property.IsNullable ? "NULL" : string.Empty)}";
         }
     }
 }

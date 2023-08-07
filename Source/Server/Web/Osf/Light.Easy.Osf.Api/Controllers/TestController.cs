@@ -418,7 +418,7 @@ namespace Light.Easy.Osf.Api.Controllers
         public EndPoints Endpoint { get; set; }
 
         // remote path e.g. search/legacy/mobile
-        public string Path { get; set; } = "";
+        public string Path { get; set; } = string.Empty;
 
         // prod, preprod, dev or test
         public Environments Env { get; set; }

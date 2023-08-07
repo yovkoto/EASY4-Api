@@ -138,7 +138,7 @@
             migrationBuilder.InsertData(table: "AccountRegionType", columns: new[] { "Id", "Name" }, values: new object[] { "Süd-West", "SW" }, schema: "type");
             migrationBuilder.InsertData(table: "AccountRegionType", columns: new[] { "Id", "Name" }, values: new object[] { "Süd", "S " }, schema: "type");
             migrationBuilder.InsertData(table: "AccountRegionType", columns: new[] { "Id", "Name" }, values: new object[] { "k.A.", "k.A." }, schema: "type");
-            migrationBuilder.InsertData(table: "AccountRegionType", columns: new[] { "Id", "Name" }, values: new object[] { "", "" }, schema: "type");
+            migrationBuilder.InsertData(table: "AccountRegionType", columns: new[] { "Id", "Name" }, values: new object[] { string.Empty, string.Empty }, schema: "type");
 
             migrationBuilder.Sql("UPDATE am.Account SET RegionId = '';");
 

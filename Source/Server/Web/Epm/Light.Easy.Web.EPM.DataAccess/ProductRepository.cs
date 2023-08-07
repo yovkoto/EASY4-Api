@@ -42,7 +42,7 @@
             EpmDbContext dbContext = this.dbContext as EpmDbContext;
 
             var query = dbContext.Products
-                .Where(p => p.Name.Contains(model.Needle ?? "")
+                .Where(p => p.Name.Contains(model.Needle ?? string.Empty)
                     && (model.BrandId == (int)EBrandType.undefined || p.BrandId == model.BrandId))
                 .Include(p => p.Brand)
                 .OrderBy(p => p.BrandId);

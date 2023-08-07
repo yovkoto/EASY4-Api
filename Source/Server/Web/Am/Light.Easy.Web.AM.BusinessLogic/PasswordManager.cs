@@ -45,7 +45,7 @@
 
             if (!string.IsNullOrEmpty("sha512:") && correctHash.StartsWith("sha512:"))
             {
-                correctHash = correctHash.Replace("sha512:", "");
+                correctHash = correctHash.Replace("sha512:", string.Empty);
                 hashAlgoName = "sha512";
             }
 

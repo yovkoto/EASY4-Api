@@ -23,7 +23,7 @@
         {
             string id = address.ToString();
             string content = await this.db.StringGetAsync(id);
-            var ms = content == null ? new MemoryStream(Encoding.UTF8.GetBytes("")) : new MemoryStream(Convert.FromBase64String(content));
+            var ms = content == null ? new MemoryStream(Encoding.UTF8.GetBytes(string.Empty)) : new MemoryStream(Convert.FromBase64String(content));
             ms.Seek(0, SeekOrigin.Begin);
             return ms;
         }

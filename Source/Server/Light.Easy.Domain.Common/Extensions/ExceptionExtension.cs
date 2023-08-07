@@ -6,7 +6,7 @@
     {
         public static string ToDetailedString(this Exception ex)
         {
-            string s = "";
+            string s = string.Empty;
 
             var e = ex;
 
