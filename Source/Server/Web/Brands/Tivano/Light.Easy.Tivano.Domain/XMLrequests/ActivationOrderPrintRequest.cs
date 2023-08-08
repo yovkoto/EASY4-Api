@@ -2,11 +2,13 @@
 {
     using System;
     using System.Collections.Generic;
+    using System.Linq;
     using System.Xml.Serialization;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Security;
     using Light.Easy.Models.DTO.Booking;
+    using Light.Easy.Osf.BusinessLogic;
 
     [Serializable()]
     [XmlRoot(ElementName = "order")]
@@ -39,7 +41,7 @@
         [XmlElement("agb-accepted")]
         public string AgbAccepted { get; set; }
 
-        public static ActivationOrderPrintRequestXML MapOrderToXML(ProcessDTO process, EasyPrincipal easyPrincipal)
+        public static ActivationOrderPrintRequestXML MapOrderToXML(ProcessDTO process, EasyPrincipal easyPrincipal, ContainerCache cache)
         {
             ActivationOrderPrintRequestXML activationOrderPrintRequest = new ActivationOrderPrintRequestXML();
 
@@ -47,30 +49,25 @@
             //activationOrderPrintRequest.CreditCheckAccepted = "no"; 
             //activationOrderPrintRequest.AgbAccepted = "yes"; 
             //activationOrderPrintRequest.OrderVoid = "97564551";  
-            activationOrderPrintRequest.Product = new Product();
-            activationOrderPrintRequest.Product.Id = process.Orders[0].Selection.Children[0].Id;
-            activationOrderPrintRequest.Product.option = new List<Option>();
-            activationOrderPrintRequest.Product.option.Add(new Option() { Value = "24", Id = "Mindestvertragslaufzeit" });
-            activationOrderPrintRequest.Product.option.Add(new Option() { Value = "FritzBox7590AXPromo", Id = "Hardware.Modem" });
-            activationOrderPrintRequest.Product.option.Add(new Option() { Value = "Standardanschluss", Id = "Phone.Anschluss" });
-            activationOrderPrintRequest.Product.option.Add(new Option() { Value = "MobileEuroFlat", Id = "Phone.Extra" });
-            activationOrderPrintRequest.Product.option.Add(new Option() { Value = "Online", Id = "Rechnungsversand" });
-            activationOrderPrintRequest.Product.option.Add(new Option() { Value = "Bankeinzug", Id = "Zahlungsart" });
-            activationOrderPrintRequest.Product.option.Add(new Option() { Value = "BE-FIB", Id = "Bereitstellung" });
-            activationOrderPrintRequest.Product.option.Add(new Option() { Value = "Installationspaket-FIB-01", Id = "Installationspaket" });
-            activationOrderPrintRequest.Product.option.Add(new Option() { Value = "SecureNet", Id = "Internet.Security" });
-            activationOrderPrintRequest.Product.StandartPhonebookData = new StandartPhonebookData() { AllowInverseSearch = "no" };
+            // activationOrderPrintRequest.Customer.Nationality = "Deutschland"; 
+            // activationOrderPrintRequest.Customer.CustomerType = "private"; 
+            //activationOrderPrintRequest.Marketing = new Marketing();
+            //activationOrderPrintRequest.Marketing.AllowDataUsage = "yes"; 
+            //activationOrderPrintRequest.Marketing.AllowContactPhone = "no"; 
+            //activationOrderPrintRequest.Marketing.AllowContactMail = "yes"; 
+
+            PrepareBookedProducts(activationOrderPrintRequest, cache, process);
+
+            activationOrderPrintRequest.Product.StandartPhonebookData = new StandartPhonebookData() { AllowInverseSearch = "no" }; //hardcoded
 
             activationOrderPrintRequest.Customer = new Customer();
-           // activationOrderPrintRequest.Customer.Nationality = "Deutschland"; 
-         //   activationOrderPrintRequest.Customer.CustomerType = "private"; 
             activationOrderPrintRequest.Customer.FirstName = process.Customer.Firstname;
             activationOrderPrintRequest.Customer.LastName = process.Customer.Surname;
             activationOrderPrintRequest.Customer.Salutation = process.Customer.Salutation == Easy.Domain.Common.Enums.ESalutation.male ? Defaults.Male : Defaults.Female;
             activationOrderPrintRequest.Customer.Email = process.Customer.Email;
             activationOrderPrintRequest.Customer.ContactPhone = new ContactPhone();
-            activationOrderPrintRequest.Customer.ContactPhone.AreaCode = "0173";
-            activationOrderPrintRequest.Customer.ContactPhone.Number = "8520029";
+            activationOrderPrintRequest.Customer.ContactPhone.AreaCode = "0173"; // from house object
+            activationOrderPrintRequest.Customer.ContactPhone.Number = "8520029"; // from house object
             activationOrderPrintRequest.Customer.Birthday = process.Customer.Birthday?.ToString(Defaults.DefaultDateFormatIso);
             activationOrderPrintRequest.Customer.Keyword = process.Customer.Password;
             activationOrderPrintRequest.Installation = new Installation();
@@ -83,18 +80,62 @@
             };
             activationOrderPrintRequest.Installation.LocationDetails = new LocationDetails() { BuildingType = "EFH", BuildingEntry = "VH", BuildingFloor = "K", BuildingFlat = "links", TaeLocation = "vorn oben" };
             activationOrderPrintRequest.Billing = new Billing();
-            activationOrderPrintRequest.Billing.BillingType = "online";
+            activationOrderPrintRequest.Billing.BillingType = "online"; // only 1 option radio in ui
             activationOrderPrintRequest.Billing.PaymentType = "direct-debit";
-            activationOrderPrintRequest.Billing.AccountingDetail = "short";
+            activationOrderPrintRequest.Billing.AccountingDetail = "short"; // Übersicht Mini only this option in the ui
             activationOrderPrintRequest.Billing.Iban = process.Customer.Payment.Iban;
-            activationOrderPrintRequest.Billing.BIC = "PBNKDEFFXXX";
-            activationOrderPrintRequest.AgbAccepted = "yes";
-            //activationOrderPrintRequest.Marketing = new Marketing();
-            //activationOrderPrintRequest.Marketing.AllowDataUsage = "yes"; 
-            //activationOrderPrintRequest.Marketing.AllowContactPhone = "no"; 
-            //activationOrderPrintRequest.Marketing.AllowContactMail = "yes"; 
-
+            //activationOrderPrintRequest.Billing.BIC = process.Customer.Payment. 
+            activationOrderPrintRequest.AgbAccepted = "yes"; // hardcoded
+         
             return activationOrderPrintRequest;
+        }
+    
+        public static void PrepareBookedProducts(ActivationOrderPrintRequestXML req, ContainerCache cache, ProcessDTO process)
+        {
+            req.Product = new Product();
+            req.Product.Id = process.Orders[0].Selection.Children[0].Id;
+            req.Product.option = new List<Option>();
+            req.Product.option.Add(new Option() { Value = process.Orders[0].Selection.Children[0].Children[0].Id, Id = "Hardware.Modem" });
+            process.Orders[0].Selection.Children[0].Children[0].Children.ForEach(x =>
+            {
+                var epmService = cache.Options.Where(s => s.Id == x.Id).FirstOrDefault();
+                if (epmService != null)
+                {
+                    req.Product.option.Add(new Option() { Value = x.Id, Id = epmService.Name });
+                }
+            });
+
+            var mandatoryServices = cache.OptionMaps.Where(m => m.ProductKey == req.Product.Id
+                                                                && m.HardwareKey == process.Orders[0].Selection.Children[0].Children[0].Id
+                                                                && m.Mandatory != null
+                                                                && m.Mandatory == true && m.ServiceType == EServiceType.inclusiveHidden).ToList();
+
+
+
+            if (mandatoryServices != null && mandatoryServices.Count > 0)
+            {
+                mandatoryServices.ForEach(ser =>
+                {
+                    var epmServiceMandatory = cache.Options.Where(s => s.Id == ser.OptionKey).FirstOrDefault();
+
+                    if (epmServiceMandatory != null)
+                    {
+                        req.Product.option.Add(new Option() { Value = ser.OptionKey, Id = epmServiceMandatory.Name });
+                    }
+                });
+            }
+
+            //activationOrderPrintRequest.Product.option.Add(new Option() { Value = "FritzBox7590AXPromo", Id = "Hardware.Modem" });
+            //activationOrderPrintRequest.Product.option.Add(new Option() { Value = "SecureNet", Id = "Internet.Security" });
+            //activationOrderPrintRequest.Product.option.Add(new Option() { Value = "MobileEuroFlat", Id = "Phone.Extra" });
+
+
+            //activationOrderPrintRequest.Product.option.Add(new Option() { Value = "24", Id = "Mindestvertragslaufzeit" });
+            //activationOrderPrintRequest.Product.option.Add(new Option() { Value = "Standardanschluss", Id = "Phone.Anschluss" });
+            //activationOrderPrintRequest.Product.option.Add(new Option() { Value = "Online", Id = "Rechnungsversand" });
+            //activationOrderPrintRequest.Product.option.Add(new Option() { Value = "Bankeinzug", Id = "Zahlungsart" });
+            //activationOrderPrintRequest.Product.option.Add(new Option() { Value = "BE-FIB", Id = "Bereitstellung" });
+            //activationOrderPrintRequest.Product.option.Add(new Option() { Value = "Installationspaket-FIB-01", Id = "Installationspaket" });
         }
     }
 

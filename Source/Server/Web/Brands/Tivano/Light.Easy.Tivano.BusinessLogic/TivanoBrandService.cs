@@ -4,9 +4,11 @@
     using System.Threading.Tasks;
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Brand.Abstractions;
+    using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Models.DTO.Booking;
+    using Light.Easy.Osf.BusinessLogic;
     using Light.Easy.Store.Web;
     using Light.Easy.Tivano.BusinessLogic.Abstractions;
     using Light.Easy.Tivano.Domain.Request;
@@ -19,13 +21,18 @@
         private readonly IStoreWebService storeWebService;
         private readonly ILogger logger;
         private readonly IBookingService bookingService;
+        private readonly ICache cache;
 
-        public TivanoBrandService(IBrandApiService brandApiService, IStoreWebService storeWebService, ILogger<TivanoBrandService> logger, IBookingService bookingService)
+        ContainerCache containerCache;
+
+        public TivanoBrandService(IBrandApiService brandApiService, IStoreWebService storeWebService, ILogger<TivanoBrandService> logger, IBookingService bookingService, ICache cache)
         {
             this.brandApiService = brandApiService;
             this.storeWebService = storeWebService;
             this.logger = logger;
+            this.cache = cache;
             this.bookingService = bookingService;
+            this.containerCache = new ContainerCache(this.cache);
         }
 
         public async Task<AvailabilityResponseRaw> GetAvailabilityAsync(OperationContext operation)
@@ -45,9 +52,8 @@
                 Id = process.Current.Id
             };
 
-
             IApiResponse<ActivationOrderPrintResponseRaw> res = await this.brandApiService.RunAsync<ActivationOrderPrintResponse, ActivationOrderPrintResponseRaw>
-                (this.PrepareRequest(new ActivationOrderPrintRequest(context, process)));
+                (this.PrepareRequest(new ActivationOrderPrintRequest(context, process, this.containerCache)));
 
             ActivationOrderPrintResponseRaw resFinal = new ActivationOrderPrintResponseRaw();
 
