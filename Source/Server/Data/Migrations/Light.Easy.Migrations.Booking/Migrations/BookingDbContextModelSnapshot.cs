@@ -507,8 +507,29 @@ namespace Light.Easy.Migrations.Booking.Migrations
                         .HasColumnType("int")
                         .UseIdentityColumn();
 
+                    b.Property<string>("ApartmentLocation")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("City")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Details")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EntranceLocation")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Floor")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("HomeLocation")
+                        .HasColumnType("int");
+
+                    b.Property<int>("HomePosition")
+                        .HasColumnType("int");
+
+                    b.Property<int>("HomeType")
+                        .HasColumnType("int");
 
                     b.Property<string>("Nr")
                         .HasColumnType("nvarchar(max)");

@@ -24,6 +24,20 @@
 
         public string Tel { get; set; }
 
+        public string ApartmentLocation { get; set; }
+
+        public string Details { get; set; }
+
+        public string EntranceLocation { get; set; }
+
+        public string Floor { get; set; }
+
+        public int HomeLocation { get; set; }
+
+        public int HomePosition { get; set; }
+
+        public int HomeType { get; set; }
+
         [Parent]
         public virtual Order Order { get; set; }
     }
