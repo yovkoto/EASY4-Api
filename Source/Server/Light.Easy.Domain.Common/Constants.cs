@@ -325,6 +325,7 @@
             public const string VodafoneBusiness = "vfb";
             public const string Otelo = "otelo";
             public const string Cable = "kabel";
+            public const string Tivano = "tivano";
             public const string Dsl = "dsl";
             public const string Unity = "unity";
             public const string Multi = "multi";
@@ -402,6 +403,7 @@
             public static string ApplicationFormUrlEncoded = "application/x-www-form-urlencoded";
 
             public static string ApplicationPdf = "application/pdf";
+            public static string ApplicationPdfUTF = "application/pdf; charset=UTF-8";
 
             public static string ApplicationXML = "application/xml";
 

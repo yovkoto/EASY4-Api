@@ -21,5 +21,9 @@
         public EBusinessCase BusinessCase { get; set; }
 
         public EActivationType ActivationType { get; set; }
+
+        public bool? Mandatory { get; set; }
+
+        public EServiceType ServiceType { get; set; }
     }
 }
