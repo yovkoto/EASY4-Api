@@ -39,6 +39,8 @@
 
         public static string DefaultUrlSeparator = "/";
 
+        public static string DefaultRangeSeparator = "-";
+
         public static int DefaultCacheLifetime = 30;
 
         /// <summary>
