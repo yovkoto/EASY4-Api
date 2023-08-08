@@ -10,7 +10,7 @@ namespace WebTester
     {
         public Startup(IConfiguration configuration)
         {
-            Configuration = configuration;
+            this.Configuration = configuration;
         }
 
         public IConfiguration Configuration { get; }
@@ -20,7 +20,7 @@ namespace WebTester
         {
             services.AddControllers();
 
-            //services
+            // services
             //    .AddMassTransit(mt =>
             //    {
             //        mt.AddBus(context => Bus.Factory.CreateUsingRabbitMq(rmq =>
@@ -33,7 +33,7 @@ namespace WebTester
             //        }));
             //    });
 
-            //services.AddSingleton<IHostedService, MassTransitConsoleHostedService>();
+            // services.AddSingleton<IHostedService, MassTransitConsoleHostedService>();
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.

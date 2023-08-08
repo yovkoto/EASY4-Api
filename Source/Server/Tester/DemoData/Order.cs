@@ -13,24 +13,25 @@
     {
         /*
             [09.03 17:25] Datskovskiy, Jan, Vodafone DE (External)
-            491740334073 Test123 
-            491740334074 Test123 
-            491740334079 Test123 
-            491740334081 wxo12345 
+            491740334073 Test123
+            491740334074 Test123
+            491740334079 Test123
+            491740334081 wxo12345
         */
 
         /*
             Otelo Postpaid
             491620041382-491620041399
             1111
- 
+
             Otelo Prepaid
             4915110000350-4915110000355
             491701234588-491701234599
             1111
          */
 
-        public static Address AddressMyCologne => new Address() {
+        public static Address AddressMyCologne => new Address()
+        {
             Street = "Vogelsanger Str.",
             Nr = "126",
             Zip = "50823",
@@ -73,15 +74,16 @@
             Type = Light.Easy.Domain.Common.Enums.ECustomerLoginType.password
         };
 
-        public static OrderConfigDTO BelatedMnp => new OrderConfigDTO() { 
-            //Customer = new PersonAddressTel() { 
+        public static OrderConfigDTO BelatedMnp => new OrderConfigDTO()
+        {
+            // Customer = new PersonAddressTel() {
             //    Firstname = "CNE",
             //    Surname = "Vodafone",
             //    Birthday = new DateTime(1980,12,21)
-            //},
-            //Provider = "D1",
-            //Network = "CELL_Cellway",
-            //PortingConsent = true
+            // },
+            // Provider = "D1",
+            // Network = "CELL_Cellway",
+            // PortingConsent = true
         };
 
         public static CustomerDTO CustomerExisting => new CustomerDTO()
@@ -113,7 +115,8 @@
             }
         };
 
-        public static ContractDTO ContractExistingPostpaid => new ContractDTO() { 
+        public static ContractDTO ContractExistingPostpaid => new ContractDTO()
+        {
             Msisdn = "491723120289"
         };
 
@@ -199,6 +202,7 @@
                            node1.AddChild(new Selection() { Id = "3030631" });
                        }
                    }
+
                    return root;
                }))()
         };
@@ -222,6 +226,7 @@
                            node1.AddChild(new Selection() { Id = "3030631" });
                        }
                    }
+
                    return root;
                }))()
         };
@@ -236,18 +241,22 @@
                {
                    var root = new TreeK<Selection>(new Selection() { Id = "root" });
                    root.AddChild(new Selection() { Id = "3031131" });
-                   //root.AddChild(new Selection() { id = "3030631" });
+
+                   // root.AddChild(new Selection() { id = "3030631" });
                    return root;
                }))()
         };
-        
+
         public static OrderDTO OteloOrderPrepaidBnt => new OrderDTO()
         {
-            Config = new List<OrderConfigDTO> { new OrderConfigDTO()
+            Config = new List<OrderConfigDTO>
+            {
+                new OrderConfigDTO()
             {
                 Msisdn = "4915110000367",
                 ActivationCode = "1111",
-            } },
+            }
+            },
             ActivationType = Light.Easy.Domain.Common.Enums.EActivationType.actDefault,
             ActivationDate = DateTime.Now,
             Created = DateTime.Now,
@@ -260,27 +269,38 @@
                    var node0 = root.AddChild(new Selection
                    { Id = "8" });
                }
+
                return root;
            }))()
         };
 
-        public static OrderDTO OteloOrderBnt => new OrderDTO() {
+        public static OrderDTO OteloOrderBnt => new OrderDTO()
+        {
             Id = Guid.NewGuid(),
-            Config = new List<OrderConfigDTO> { new OrderConfigDTO()
+            Config = new List<OrderConfigDTO>
             {
-                Msisdn = "491620041035", //"491620041382",
+                new OrderConfigDTO()
+            {
+                Msisdn = "491620041035", // "491620041382",
                 ActivationCode = "1111",
-            } },
+            }
+            },
             ActivationType = Light.Easy.Domain.Common.Enums.EActivationType.actDefault,
             ActivationDate = DateTime.Now,
             Created = DateTime.Now,
             Customer = CustomerBntInt,
-            Selection = new Tree() { 
-                Children= new List<Tree>() {
-                    new Tree("55") {
-                        Children = new List<Tree>() {
-                            new Tree(HardwareClasses.items[0].Id) {
-                                Children = new List<Tree>() {
+            Selection = new Tree()
+            {
+                Children = new List<Tree>()
+                {
+                    new Tree("55")
+                    {
+                        Children = new List<Tree>()
+                        {
+                            new Tree(HardwareClasses.items[0].Id)
+                            {
+                                Children = new List<Tree>()
+                                {
                                     new Tree("3031131")
                                 }
                             }
@@ -292,14 +312,18 @@
 
         public static OrderDTO OteloOrderBntMnp => new OrderDTO()
         {
-            Config = new List<OrderConfigDTO> { new OrderConfigDTO()
+            Config = new List<OrderConfigDTO>
+            {
+                new OrderConfigDTO()
             {
                 Provider = "ALPH_Alphatel",
                 Network = "O2",
-                //DifferentCustomer = false,
-                //Customer = CustomerBntInt,
+
+                // DifferentCustomer = false,
+                // Customer = CustomerBntInt,
                 Msisdn = "491775000488",
-            } },
+            }
+            },
             Customer = CustomerBntInt,
             ActivationType = Light.Easy.Domain.Common.Enums.EActivationType.portDefault,
             ActivationDate = DateTime.Now,
@@ -316,6 +340,7 @@
                                    { Id = HardwareClasses.items[0].Id, Name = "Sub " });
                                }
                            }
+
                            return root;
                        }))()
         };
@@ -346,6 +371,7 @@
                                    }
                                }
                            }
+
                            return root;
                        }))()
                 };
@@ -359,42 +385,54 @@
             BookedProduct = new ProductDTO()
             {
                 Id = "3",
-                Hardware = new List<HardwareDTO>() {
-                            new HardwareDTO() {
+                Hardware = new List<HardwareDTO>()
+                {
+                            new HardwareDTO()
+                            {
                                 Id = "SIM",
-                                Options = new List<OptionDTO>() {
+                                Options = new List<OptionDTO>()
+                                {
                                     new OptionDTO() { Id = "mutli" },
                                     new OptionDTO() { Id = "home" }
                                 }
                             }
-                        }
+                }
             },
-            BookableProducts = new List<ProductDTO>() {
-                         new ProductDTO() {
+            BookableProducts = new List<ProductDTO>()
+            {
+                         new ProductDTO()
+                        {
                             Id = "31",
-                            Hardware = new List<HardwareDTO>() {
-                                new HardwareDTO() {
+                            Hardware = new List<HardwareDTO>()
+                            {
+                                new HardwareDTO()
+                                {
                                     Id = "SIM",
-                                    Options = new List<OptionDTO>() {
+                                    Options = new List<OptionDTO>()
+                                    {
                                         new OptionDTO() { Id = "mutli" },
                                         new OptionDTO() { Id = "home" }
                                     }
                                 }
                             }
                         },
-                        new ProductDTO() {
+                         new ProductDTO()
+                        {
                             Id = "32",
-                            Hardware = new List<HardwareDTO>() {
-                                new HardwareDTO() {
+                            Hardware = new List<HardwareDTO>()
+                            {
+                                new HardwareDTO()
+                                {
                                     Id = "SIM",
-                                    Options = new List<OptionDTO>() {
+                                    Options = new List<OptionDTO>()
+                                    {
                                         new OptionDTO() { Id = "mutli" },
                                         new OptionDTO() { Id = "home" }
                                     }
                                 }
                             }
                         },
-                    }
+            }
         };
 
         public static ProcessDTO OteloBntProcess => new ProcessDTO()
@@ -402,9 +440,10 @@
             Id = Guid.NewGuid(),
             Orders = new List<OrderDTO>()
                     {
-                        DemoOrder.OteloOrderBnt, 
-                        //DemoOrder.OteloOrderBntMnp,
-                        //DemoOrder.OteloOrderPrepaidBnt,
+                        DemoOrder.OteloOrderBnt,
+
+                        // DemoOrder.OteloOrderBntMnp,
+                        // DemoOrder.OteloOrderPrepaidBnt,
                     },
             Creator = "9999999-004",
             Created = DateTime.Now,
@@ -441,7 +480,8 @@
                     Created = DateTime.Now,
                 };
 
-                p.Customer.Contracts = new List<ContractDTO>() {
+                p.Customer.Contracts = new List<ContractDTO>()
+                {
                     DemoOrder.OteloContract
                 };
 

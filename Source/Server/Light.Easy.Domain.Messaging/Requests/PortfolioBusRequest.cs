@@ -29,7 +29,8 @@
     {
         public Dictionary<string, BrandDTO> Brands { get; set; } = new Dictionary<string, BrandDTO>();
 
-        public PortfolioBusRequest() : base()
+        public PortfolioBusRequest()
+            : base()
         {
             this.CorrelationId = Guid.NewGuid();
 
@@ -57,7 +58,7 @@
         {
             this.Brands.Select(x => x.Value)
                 .ToList()
-                .ForEach(x => x.State = (x.State == Common.Enums.ERequestState.done | x.State == Common.Enums.ERequestState.failed ? x.State : Common.Enums.ERequestState.timeout));
+                .ForEach(x => x.State = x.State == Common.Enums.ERequestState.done | x.State == Common.Enums.ERequestState.failed ? x.State : Common.Enums.ERequestState.timeout);
         }
 
         /// <summary>
@@ -79,7 +80,8 @@
             };
         }
 
-        public static async Task<BusToken> Start(IBus bus,
+        public static async Task<BusToken> Start(
+            IBus bus,
             EasyMicroserviceOperation operation)
         {
             var p = new PortfolioBusRequest();
@@ -89,7 +91,8 @@
                 ListenerId = p.CorrelationId
             });
 
-            await bus.Publish<IPortfolioRequest>(new
+            await bus.Publish<IPortfolioRequest>(
+                new
             {
                 ListenerId = p.CorrelationId
             }, x =>

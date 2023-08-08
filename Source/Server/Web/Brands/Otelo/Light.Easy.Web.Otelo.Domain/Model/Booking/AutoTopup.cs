@@ -2,7 +2,11 @@
 {
     public enum EAutotopupType
     {
-        TWICE_PER_MONTH, ONCE_PER_MONTH, EVERY_TWO_MONTHS, DAY_OF_MONTH, ACCOUNT_BALANCE
+        TWICE_PER_MONTH,
+        ONCE_PER_MONTH,
+        EVERY_TWO_MONTHS,
+        DAY_OF_MONTH,
+        ACCOUNT_BALANCE
     }
 
     public class AutoTopup

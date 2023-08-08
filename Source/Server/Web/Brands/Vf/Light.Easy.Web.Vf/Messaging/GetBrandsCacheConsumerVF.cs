@@ -1,5 +1,7 @@
 ﻿namespace Light.Easy.Web.Vf.Messaging
 {
+    using System.Collections.Generic;
+    using System.Threading.Tasks;
     using GreenPipes;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Gateway.Domain.Support.Messages;
@@ -7,12 +9,6 @@
     using Light.Easy.Web.EPM.Domain;
     using MassTransit;
     using MassTransit.ConsumeConfigurators;
-    using Microsoft.Extensions.Logging;
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Threading.Tasks;
-
 
     public class GetBrandsCacheConsumerVFDefinition : MassTransit.Definition.ConsumerDefinition<GetBrandsCacheConsumerVF>
     {
@@ -22,8 +18,8 @@
 
         public GetBrandsCacheConsumerVFDefinition()
         {
-            EndpointName = "get-brand-cache-vf";
-            ConcurrentMessageLimit = ThreadsCount;
+            this.EndpointName = "get-brand-cache-vf";
+            this.ConcurrentMessageLimit = ThreadsCount;
         }
 
         protected override void ConfigureConsumer(IReceiveEndpointConfigurator endpointConfigurator, IConsumerConfigurator<GetBrandsCacheConsumerVF> consumerConfigurator)
@@ -44,13 +40,12 @@
 
         public async Task Consume(ConsumeContext<GetBrandsCacheRequest> context)
         {
-            // this is probably not correct in general most probably 
-            //the request from MS to saga as a type should not be the same like from saga to the coresponding MS
+            // this is probably not correct in general most probably
+            // the request from MS to saga as a type should not be the same like from saga to the coresponding MS
             if (context.Message.Brand == null)
             {
                 return;
             }
-
 
             var dataFromExportBrands = context.Message.Brand;
             var amResult = this.storeWebService.GetAccountFullInfo(context.Message.VoId);

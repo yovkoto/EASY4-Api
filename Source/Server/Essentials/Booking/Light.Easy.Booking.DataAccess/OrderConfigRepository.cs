@@ -12,6 +12,5 @@
         public OrderConfigRepository(BookingDbContext dbContext) => this.dbContext = dbContext;
 
         protected override DbContext GetDbContext() => this.dbContext;
-
     }
 }

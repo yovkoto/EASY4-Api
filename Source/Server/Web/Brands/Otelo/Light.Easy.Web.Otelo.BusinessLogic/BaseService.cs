@@ -28,7 +28,9 @@
 
         protected DealerCache dealerCache;
 
-        public BaseService() { }
+        public BaseService()
+        {
+        }
 
         public BaseService(
             IBrandApiService brandApiService,
@@ -51,7 +53,9 @@
             if (request.AuthRequired)
             {
                 if (authorization == null)
+                {
                     throw new EasyException(ErrorCodes.Customer.CustomerTokenNotProvided);
+                }
 
                 this.AppendSecurity(request, authorization);
             }
@@ -62,26 +66,29 @@
         protected void AppendSecurity(IApiRequest request, AuthToken authorization)
         {
             if (request.Headers == null)
+            {
                 request.Headers = new System.Collections.Generic.Dictionary<string, string>();
+            }
 
             request.Headers.Add(Constants.Security.Authorization, "Bearer " + authorization.Token.AccessToken);
         }
 
         /// <summary>
-        /// Will execute an api request with the context of the logged in user. 
+        /// Will execute an api request with the context of the logged in user.
         /// The operationContext.id represents the id of the internal loggin process
         /// </summary>
         /// <typeparam name="T"></typeparam>
         /// <param name="context"></param>
         /// <param name="runnable"></param>
         /// <returns></returns>
-        public async Task<T> RunWithAuthLocal<T>(OperationContext context,
+        public async Task<T> RunWithAuthLocal<T>(
+            OperationContext context,
             Func<OperationContext, AuthToken, T> runnable)
         {
-            //load the process for this customer
+            // load the process for this customer
             var process = await this.bookingService.GetProcessForExistingCustomerAsync(context.Id);
 
-            //get token
+            // get token
             var token = await this.tokenRepository.Get(context.Clone(process.GetLogin()));
 
             // append the client-context to context so it is accessible in further operations
@@ -90,7 +97,7 @@
                 ClientId = process.Customer.Contracts[0].Msisdn
             };
 
-            //run the function with auth
+            // run the function with auth
             return runnable.Invoke(context, token);
         }
 
@@ -101,22 +108,27 @@
         /// <param name="context" see></param>
         /// <param name="runnable"></param>
         /// <returns></returns>
-        public async Task<T> RunWithAuthDirect<T>(OperationContext context,
+        public async Task<T> RunWithAuthDirect<T>(
+            OperationContext context,
             Func<OperationContext, AuthToken, T> runnable)
         {
             if (context.ClientContext == null)
+            {
                 throw new EasyException(ErrorCodes.Internal.AuthorizationNoContext);
+            }
 
-            //get token
-            var token = await this.tokenRepository.Get(context.Clone(new CustomerLogin() { 
+            // get token
+            var token = await this.tokenRepository.Get(context.Clone(new CustomerLogin()
+            {
                 Username = context.ClientContext.ClientId
             }));
 
-            //run the function with auth
+            // run the function with auth
             return runnable.Invoke(context, token);
         }
 
-        public Task PublishJournalAsync(OperationContext context,
+        public Task PublishJournalAsync(
+            OperationContext context,
             ERequestState status,
             EJournalType type,
             string text)
@@ -127,11 +139,12 @@
             });
         }
 
-        public void PublishJournal(OperationContext context,
+        public void PublishJournal(
+            OperationContext context,
             ERequestState status,
             EJournalType type,
-            string text) {
-
+            string text)
+            {
             this.journalService.Publish(context.Principal, new Easy.Domain.Shared.Messaging.JournalBusRequest()
             {
                 Username = context.Principal.Username,

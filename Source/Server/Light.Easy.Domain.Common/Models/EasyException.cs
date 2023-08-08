@@ -30,7 +30,7 @@
             {
                 var res = new ApiError()
                 {
-                    Status = (int)(HttpStatus == System.Net.HttpStatusCode.Continue ? System.Net.HttpStatusCode.InternalServerError : HttpStatus),
+                    Status = (int)(this.HttpStatus == System.Net.HttpStatusCode.Continue ? System.Net.HttpStatusCode.InternalServerError : this.HttpStatus),
                     Title = this.Message,
                     Detail = new ApiErrorDetail()
                     {
@@ -52,7 +52,7 @@
         {
             if (this.ApiError == null)
             {
-                this.ApiError = GetError();
+                this.ApiError = this.GetError();
             }
 
             if (this.ApiError != null)
@@ -99,7 +99,8 @@
             e.ApiError = new ApiError()
             {
                 Status = e.GetStatusCodeFromException(),
-                Detail = new ApiErrorDetail() { 
+                Detail = new ApiErrorDetail()
+                {
                     Code = code,
                     Support = support
                 }
@@ -113,27 +114,31 @@
             this.ErrorCode = code;
         }
 
-        public EasyException(string code, string message) : base(message)
+        public EasyException(string code, string message)
+            : base(message)
         {
             this.ErrorCode = code;
         }
 
-        public EasyException(System.Net.HttpStatusCode httpStatus,
+        public EasyException(
+            System.Net.HttpStatusCode httpStatus,
             string code,
-            string message) : this(code, message)
+            string message)
+            : this(code, message)
         {
             this.HttpStatus = httpStatus;
 
             this.ErrorCode = code;
         }
 
-        public EasyException(string code, object item) : this(code)
+        public EasyException(string code, object item)
+            : this(code)
         {
             this.Item = item;
 
             if (item != null && item is ApiError)
             {
-                this.ApiError = (item as ApiError);
+                this.ApiError = item as ApiError;
             }
 
             if (item is Exception)
@@ -142,7 +147,8 @@
             }
         }
 
-        public EasyException(string code, EasyException exception) : this(code)
+        public EasyException(string code, EasyException exception)
+            : this(code)
         {
             this.InnerException = exception;
             this.ApiError = exception.ApiError;
@@ -165,11 +171,12 @@
         public override string ToString()
         {
             StringBuilder sb = new StringBuilder();
-            sb.AppendLine($"ErrorCode: { this.ErrorCode}");
+            sb.AppendLine($"ErrorCode: {this.ErrorCode}");
             if (this.ApiError != null)
             {
                 sb.AppendLine($"ApiError: {this.ApiError}");
             }
+
             sb.AppendLine(base.ToString());
 
             return sb.ToString();

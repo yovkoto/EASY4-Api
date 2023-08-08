@@ -1,7 +1,7 @@
-﻿using Microsoft.EntityFrameworkCore.Migrations;
-
-namespace Light.Easy.Migrations.Epm.Migrations
+﻿namespace Light.Easy.Migrations.Epm.Migrations
 {
+    using Microsoft.EntityFrameworkCore.Migrations;
+
     public partial class productCategory : Migration
     {
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -78,12 +78,12 @@ namespace Light.Easy.Migrations.Epm.Migrations
           insert into [dbo].[__EFMigrationsHistory]([MigrationId],[ProductVersion]) values('20220404141249_productCategory', '5.0.1');
 
           CREATE TABLE [epm].[ProductCategory](
-	        [Id] [int] IDENTITY(1,1) NOT NULL,
-	        [Sort] [int] NULL,
-	        [Name] [nvarchar](max) NULL,
-         CONSTRAINT [PK_ProductCategory] PRIMARY KEY CLUSTERED 
+            [Id] [int] IDENTITY(1,1) NOT NULL,
+            [Sort] [int] NULL,
+            [Name] [nvarchar](max) NULL,
+         CONSTRAINT [PK_ProductCategory] PRIMARY KEY CLUSTERED
         (
-	        [Id] ASC
+            [Id] ASC
         )WITH (STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
         ) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
         GO
@@ -91,8 +91,8 @@ namespace Light.Easy.Migrations.Epm.Migrations
 
         alter table product add constraint fk_product_productCategory foreign key references epm.ProductCategory(id);
 
-        update p set 
-	        p.categoryId = pp.cat_id
+        update p set
+            p.categoryId = pp.cat_id
         from easy4prod.easy4_prodt.epm.product as p
         from easy4int.easy4_test.epm.product as p
         inner join otelo_Raw..epm_act_product pp on pp.l_key = p.[key]

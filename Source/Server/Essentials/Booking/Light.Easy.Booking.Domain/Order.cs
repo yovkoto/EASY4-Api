@@ -1,16 +1,18 @@
 ﻿namespace Light.Easy.Booking.Domain
 {
-    using Light.Easy.Domain.Common.Enums;
-    using Light.Easy.Domain.Common.Interfaces;
-    using Light.Easy.Domain.Data.Base;
-    using Light.Easy.Domain.Shared.Models;
     using System;
     using System.Collections.Generic;
     using System.ComponentModel.DataAnnotations.Schema;
+    using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Data.Base;
+    using Light.Easy.Domain.Shared.Models;
 
     public class Order : BaseEntityCreatedChanged<Guid>
     {
-        public Order() : base() { }
+        public Order()
+            : base()
+        {
+        }
 
         public DateTime? ActivationDate { get; set; }
 
@@ -33,7 +35,7 @@
         public int? PortationTypeId { get; set; }
 
         /// <summary>
-        /// used for cabel - single, multiple, later 
+        /// used for cabel - single, multiple, later
         /// </summary>
         public int? PortationNumberTypeId { get; set; }
 
@@ -83,7 +85,9 @@
                 if (this.Contract != null)
                 {
                     if (this.Contract.Created.HasValue)
+                    {
                         return false;
+                    }
                 }
 
                 return true;
@@ -95,7 +99,9 @@
             Tree t = new Tree();
 
             foreach (var p in this.Products)
+            {
                 t.Children.Add(p.GetTree());
+            }
 
             return t;
         }

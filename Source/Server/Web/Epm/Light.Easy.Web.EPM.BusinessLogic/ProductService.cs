@@ -1,13 +1,11 @@
 ﻿namespace Light.Easy.EPM.BusinessLogic
 {
     using System;
-    using System.Collections;
     using System.Collections.Generic;
     using System.Linq;
     using System.Threading.Tasks;
     using DataAccess.Abstractions;
     using Light.Easy.Domain.Data;
-    using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Models.Filter;
     using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Web.EPM.DataAccess;
@@ -23,7 +21,8 @@
         private readonly IConfiguration configuration;
         private readonly EpmDbContext dbContext;
 
-        public ProductService(EpmDbContext dbContext,
+        public ProductService(
+            EpmDbContext dbContext,
             IProductRepository mainRepository,
             IConfiguration configuration)
         {
@@ -99,7 +98,6 @@
 
             await this.mainRepository.Update(entity);
         }
-
 
         public async Task<GetCmSupport> GetCmExport()
         {

@@ -1,15 +1,10 @@
 ﻿namespace Light.Easy.Web.AM.DataAccess
 {
-    using System.Collections.Generic;
-    using System.Threading.Tasks;
     using Light.Easy.Domain.DataAccess;
     using Light.Easy.Web.AM.Abstractions;
     using Light.Easy.Web.Am.DataAccess;
-    using Light.Easy.Web.Am.Domain;
     using Light.Easy.Web.AM.Domain;
     using Microsoft.EntityFrameworkCore;
-    using System;
-    using System.Linq;
 
     public class PortalAccessRoleRepository : EntityFrameworkReadWriteRepository<PortalAccessRoles, DbContext>, IPortalAccessRoleRepository
     {

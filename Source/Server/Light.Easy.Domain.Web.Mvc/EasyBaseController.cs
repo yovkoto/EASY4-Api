@@ -17,11 +17,10 @@
 
         public const string Id = "{id}";
 
-        //protected EasyPrincipal EasyUser { get; set; }
-
+        // protected EasyPrincipal EasyUser { get; set; }
         public EasyBaseController()
         {
-            //this.EasyUser = EasyPrincipal.FromContext(HttpContext);
+            // this.EasyUser = EasyPrincipal.FromContext(HttpContext);
         }
 
         protected async Task<string> GetBodyAsync()
@@ -35,14 +34,18 @@
         protected string GetFileContent(IFormFile file)
         {
             if (file == null)
+            {
                 throw new EasyException(ErrorCodes.User.InvalidFile);
+            }
 
             var result = new StringBuilder();
 
             using (var reader = new StreamReader(file.OpenReadStream()))
             {
                 while (reader.Peek() >= 0)
+                {
                     result.AppendLine(reader.ReadLine());
+                }
             }
 
             return result.ToString();

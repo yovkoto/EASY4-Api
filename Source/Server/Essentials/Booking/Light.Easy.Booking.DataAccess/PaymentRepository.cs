@@ -8,7 +8,9 @@
     public class PaymentRepository : EntityFrameworkReadWriteRepository<Payment, DbContext>, IPaymentRepository
     {
         private readonly DbContext dbContext;
+
         public PaymentRepository(BookingDbContext dbContext) => this.dbContext = dbContext;
+
         protected override DbContext GetDbContext() => this.dbContext;
     }
 }

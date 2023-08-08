@@ -1,10 +1,9 @@
-﻿using Light.Easy.Domain.DataAccess.Abstractions;
-using Light.Easy.Web.Am.Domain;
-
-namespace Light.Easy.Web.Am.Abstractions
+﻿namespace Light.Easy.Web.Am.Abstractions
 {
+    using Light.Easy.Domain.DataAccess.Abstractions;
+    using Light.Easy.Web.Am.Domain;
+
     public interface IUserSubstitutionRepository : IReadWriteRepository<UserSubstitution>
     {
-
     }
 }

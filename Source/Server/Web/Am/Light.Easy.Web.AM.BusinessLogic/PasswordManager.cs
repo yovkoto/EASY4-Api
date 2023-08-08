@@ -45,7 +45,7 @@
 
             if (!string.IsNullOrEmpty("sha512:") && correctHash.StartsWith("sha512:"))
             {
-                correctHash = correctHash.Replace("sha512:", "");
+                correctHash = correctHash.Replace("sha512:", string.Empty);
                 hashAlgoName = "sha512";
             }
 
@@ -61,7 +61,7 @@
                 split = copy;
             }
 
-            int iterations = Int32.Parse(split[ITERATION_INDEX]);
+            int iterations = int.Parse(split[ITERATION_INDEX]);
             byte[] salt = Convert.FromBase64String(split[SALT_INDEX]);
             byte[] hash = Convert.FromBase64String(split[PBKDF2_INDEX]);
 
@@ -81,7 +81,10 @@
         {
             uint diff = (uint)a.Length ^ (uint)b.Length;
             for (int i = 0; i < a.Length && i < b.Length; i++)
+            {
                 diff |= (uint)(a[i] ^ b[i]);
+            }
+
             return diff == 0;
         }
 

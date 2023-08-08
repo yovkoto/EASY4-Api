@@ -8,7 +8,8 @@
 
     public class ValidateAddressRequest : OteloBaseRequest
     {
-        public ValidateAddressRequest(OperationContext context) : base(context)
+        public ValidateAddressRequest(OperationContext context)
+            : base(context)
         {
             this.Url = $"/address/validate?channel={OteloBaseRequest.Channel}";
             this.Method = System.Net.Http.HttpMethod.Post;
@@ -16,9 +17,9 @@
 
             this.SuccessCodes = new List<int>()
             {
-                (int) HttpStatusCode.OK,
-                (int) HttpStatusCode.NoContent,
-                (int) HttpStatusCode.UnprocessableEntity
+                (int)HttpStatusCode.OK,
+                (int)HttpStatusCode.NoContent,
+                (int)HttpStatusCode.UnprocessableEntity
             };
 
             // we assume if the firstname is empty it is a pure validate address

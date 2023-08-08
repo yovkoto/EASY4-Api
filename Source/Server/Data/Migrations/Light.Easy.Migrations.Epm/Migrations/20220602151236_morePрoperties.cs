@@ -1,16 +1,15 @@
-﻿using Microsoft.EntityFrameworkCore.Migrations;
-
-namespace Light.Easy.Migrations.Epm.Migrations
+﻿namespace Light.Easy.Migrations.Epm.Migrations
 {
+    using Microsoft.EntityFrameworkCore.Migrations;
+
     public partial class morePрoperties : Migration
     {
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            //migrationBuilder.RenameTable(
+            // migrationBuilder.RenameTable(
             //    name: "OptionOptionGroup",
             //    newName: "OptionOptionGroup",
             //    newSchema: "epm");
-
             migrationBuilder.CreateTable(
                 name: "HardwareProperty",
                 schema: "epm",

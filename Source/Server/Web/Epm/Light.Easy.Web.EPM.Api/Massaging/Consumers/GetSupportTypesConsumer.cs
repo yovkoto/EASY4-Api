@@ -16,8 +16,8 @@
 
         public GetSupportTypesConsumerrDefinition()
         {
-            EndpointName = "get-support-types-epm";
-            ConcurrentMessageLimit = ThreadsCount;
+            this.EndpointName = "get-support-types-epm";
+            this.ConcurrentMessageLimit = ThreadsCount;
         }
 
         protected override void ConfigureConsumer(IReceiveEndpointConfigurator endpointConfigurator, IConsumerConfigurator<GetSupportTypesConsumer> consumerConfigurator)
@@ -38,15 +38,15 @@
 
         public async Task Consume(ConsumeContext<GetTypesRequest> context)
         {
-            //  try
+            // try
             //  {
             var res = this.productService.GetPropertyTypes();
+
             // }
             //  catch (Exception e)
             //  {
             //   throw new EasyException(ErrorCodes.Container.Epm.GetTypesFailed);
             // }
-
             await context.RespondAsync<IGetSupportTypesResponse>(new
             {
                 context.Message.CorrelationId,

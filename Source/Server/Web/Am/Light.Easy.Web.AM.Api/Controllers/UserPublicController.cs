@@ -22,9 +22,11 @@
         private readonly IUserService userService;
         private readonly IUserTanService userTanService;
 
-        public UserPublicController(ILogger<UserController> logger,
+        public UserPublicController(
+            ILogger<UserController> logger,
             IUserService userService,
-            IUserTanService userTanService) : base()
+            IUserTanService userTanService)
+            : base()
         {
             this.logger = logger;
             this.userService = userService;
@@ -32,7 +34,7 @@
         }
 
         /// <summary>
-        /// Will change the status of an user. 
+        /// Will change the status of an user.
         /// 2023-03.23 sm -> used in e3 FraudManager to block the user. Should be disabled after transfer of the FraudManager to E4
         /// </summary>
         /// <param name="username"></param>
@@ -43,7 +45,8 @@
         [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
         public async Task<IActionResult> Status(string username, int status)
         {
-            return await EasyWrapper<UserStatusDTO>.RunAutoAsync<UserStatusDTO, object>(async () =>
+            return await EasyWrapper<UserStatusDTO>.RunAutoAsync<UserStatusDTO, object>(
+                async () =>
             {
                 this.logger.LogInformation($"Attempting to set status: {username} = {status}");
 
@@ -53,7 +56,7 @@
 
                 return u;
             },
-            null, null);
+                null, null);
         }
 
         [HttpGet]
@@ -61,7 +64,7 @@
         [Authorize(Roles = Roles.PortalAdministrator)]
         public IActionResult GetHash(string pw)
         {
-            return Ok(new { password = pw, hash = PasswordManager.CreateHash(pw) });
+            return this.Ok(new { password = pw, hash = PasswordManager.CreateHash(pw) });
         }
     }
 }

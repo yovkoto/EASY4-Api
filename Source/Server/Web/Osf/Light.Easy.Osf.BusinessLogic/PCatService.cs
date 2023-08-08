@@ -26,16 +26,16 @@
         }
 
         public async Task<CableExportCatalogResponseModel> GetCable()
-            => await this.GetModel<CableExportCatalogResponseModel>(nameof(GetCable)[PrefixLength..]);
+            => await this.GetModel<CableExportCatalogResponseModel>(nameof(this.GetCable)[PrefixLength..]);
 
         public async Task<FixedExportCatalogResponseModel> GetFixed()
-            => await this.GetModel<FixedExportCatalogResponseModel>(nameof(GetFixed)[PrefixLength..]);
+            => await this.GetModel<FixedExportCatalogResponseModel>(nameof(this.GetFixed)[PrefixLength..]);
 
         public async Task<MobileExportCatalogResponseModel> GetMobile()
-            => await this.GetModel<MobileExportCatalogResponseModel>(nameof(GetMobile)[PrefixLength..]);
+            => await this.GetModel<MobileExportCatalogResponseModel>(nameof(this.GetMobile)[PrefixLength..]);
 
         public async Task<AllExportCatalogResponseModel> GetAll()
-            => await this.GetModel<AllExportCatalogResponseModel>(nameof(GetAll)[PrefixLength..]);
+            => await this.GetModel<AllExportCatalogResponseModel>(nameof(this.GetAll)[PrefixLength..]);
 
         public async Task<Domain.PCat.Product> GetProductAsync(string sku)
         {
@@ -78,8 +78,10 @@
 
     public static class PCatExtension
     {
-        public static string ApplyVirtual(this string value) {
+        public static string ApplyVirtual(this string value)
+        {
             string temp = value;
+
             // 2021-12-07 sm logic for virtual services
             if (temp != null && temp.IndexOf("!") > 0)
             {

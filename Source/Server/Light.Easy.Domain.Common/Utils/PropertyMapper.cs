@@ -2,15 +2,17 @@
 {
     using System;
     using System.Collections.Generic;
-    using System.Reflection;
     using System.Linq;
+    using System.Reflection;
 
     public static class PropertyMapper
     {
         public static void ApplyPropertyModel<T>(this T target, PropertyMapperModel data) where T : class
         {
             if (target == null)
+            {
                 return;
+            }
 
             Type targetType = target.GetType();
 
@@ -22,25 +24,28 @@
 
                 if (p != null)
                 {
-                    if (p.PropertyType == typeof(Int32) || p.PropertyType == typeof(string))
+                    if (p.PropertyType == typeof(int) || p.PropertyType == typeof(string))
                     {
                         string sValue = d.Value == null ? null : d.Value.ToString().Trim();
 
-                        p.SetValue(target,
-                                d.Value == null ? null : Convert.ChangeType(sValue, p.PropertyType),
-                                null);
+                        p.SetValue(
+                            target,
+                            d.Value == null ? null : Convert.ChangeType(sValue, p.PropertyType),
+                            null);
                     }
                     else if (p.PropertyType == typeof(System.DateTime) || p.PropertyType == typeof(DateTime?))
                     {
-                        p.SetValue(target,
-                                d.Value == null ? null : d.Value,
-                                null);
+                        p.SetValue(
+                            target,
+                            d.Value == null ? null : d.Value,
+                            null);
                     }
-                    else if (p.PropertyType == typeof(System.Boolean))
+                    else if (p.PropertyType == typeof(bool))
                     {
-                        p.SetValue(target,
-                                d.Value == null ? null : d.Value,
-                                null);
+                        p.SetValue(
+                            target,
+                            d.Value == null ? null : d.Value,
+                            null);
                     }
                 }
             }
@@ -52,6 +57,5 @@
         public object Id { get; set; }
 
         public Dictionary<string, object> Properties { get; set; }
-
     }
 }

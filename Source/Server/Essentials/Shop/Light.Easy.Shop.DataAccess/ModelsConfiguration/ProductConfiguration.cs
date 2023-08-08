@@ -1,9 +1,9 @@
 ﻿namespace Light.Easy.Booking.DataAccess.ModelsConfiguration
 {
+    using Light.Easy.Shop.DataAccess;
+    using Light.Easy.Shop.Domain;
     using Microsoft.EntityFrameworkCore;
     using Microsoft.EntityFrameworkCore.Metadata.Builders;
-    using Light.Easy.Shop.Domain;
-    using Light.Easy.Shop.DataAccess;
 
     public class ProductConfiguration : IEntityTypeConfiguration<Product>
     {

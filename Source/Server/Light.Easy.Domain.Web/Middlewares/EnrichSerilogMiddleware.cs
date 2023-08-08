@@ -8,7 +8,7 @@
     {
         private readonly RequestDelegate _next;
 
-        public EnrichSerilogMiddleware(RequestDelegate next) => _next = next;
+        public EnrichSerilogMiddleware(RequestDelegate next) => this._next = next;
 
         public Task Invoke(HttpContext context)
         {
@@ -22,9 +22,11 @@
                     LogContext.PushProperty("X-Forwarded-For", val);
                 }
             }
-            catch { }
+            catch
+            {
+            }
 
-            return _next(context);
+            return this._next(context);
         }
     }
 }

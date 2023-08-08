@@ -1,13 +1,10 @@
-﻿using Light.Easy.Domain.Common.Enums;
-using Light.Easy.Domain.Shared.Models;
-
-namespace Light.Easy.Domain.Data.DTO
+﻿namespace Light.Easy.Domain.Data.DTO
 {
-    using Light.Easy.Domain.Data.Base;
-    using Light.Easy.Models.DTO.Booking;
-    using Newtonsoft.Json;
     using System;
     using System.ComponentModel.DataAnnotations.Schema;
+    using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Data.Base;
+    using Light.Easy.Domain.Shared.Models;
 
     public class OrderConfigDTO : BaseEntity<int>
     {
@@ -22,7 +19,7 @@ namespace Light.Easy.Domain.Data.DTO
         public Guid OrderId { get; set; }
 
         /// <summary>
-        /// configuration type 
+        /// configuration type
         /// </summary>
         public int? TypeId { get; set; }
 

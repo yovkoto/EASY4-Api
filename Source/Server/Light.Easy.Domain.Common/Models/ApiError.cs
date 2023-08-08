@@ -19,6 +19,7 @@
         string Title { get; set; }
 
         ApiErrorDetail Detail { get; set; }
+
         IEnumerable<string> ValidationErrors { get; set; }
     }
 

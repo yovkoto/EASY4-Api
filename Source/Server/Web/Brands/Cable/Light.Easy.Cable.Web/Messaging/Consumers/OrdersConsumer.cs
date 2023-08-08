@@ -14,8 +14,8 @@
         private readonly ICableService cableService;
         private readonly ILogger logger;
 
-
-        public OrdersConsumer(ICableService cableService,
+        public OrdersConsumer(
+            ICableService cableService,
             IBookingService bookingService,
             ILogger<OrdersConsumer> logger)
         {
@@ -23,6 +23,7 @@
             this.bookingService = bookingService;
             this.logger = logger;
         }
+
         public async Task Consume(ConsumeContext<IOrdersRequest> context)
         {
             var contextPrincipal = EasyPrincipal.FromToken(context.Message.OperationContext.Data.Authorization);
@@ -95,4 +96,3 @@
         }
     }
 }
-

@@ -1,8 +1,8 @@
-﻿using System;
-using Microsoft.EntityFrameworkCore.Migrations;
-
-namespace Light.Easy.Migrations.Log.Migrations
+﻿namespace Light.Easy.Migrations.Log.Migrations
 {
+    using System;
+    using Microsoft.EntityFrameworkCore.Migrations;
+
     public partial class LogJournalCreateDate : Migration
     {
         protected override void Up(MigrationBuilder migrationBuilder)

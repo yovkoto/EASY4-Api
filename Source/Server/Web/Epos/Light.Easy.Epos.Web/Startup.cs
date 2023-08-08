@@ -11,7 +11,8 @@ namespace Light.Easy.Epos.Web
 
     public class Startup : EasyStartupBase
     {
-        public Startup(IConfiguration configuration, IWebHostEnvironment env) : base(configuration, env)
+        public Startup(IConfiguration configuration, IWebHostEnvironment env)
+            : base(configuration, env)
         {
         }
 
@@ -24,7 +25,6 @@ namespace Light.Easy.Epos.Web
             services.AddScoped<IEposClientService, EposClientService>();
 
             services.AddHostedService<Messaging.Consumers.EposCheckHostedService>();
-
         }
 
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)

@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Domain.Shared.Models
 {
-    using Light.Easy.Domain.Shared.Interfaces;
     using System.Collections.Generic;
 
     public class LoginData

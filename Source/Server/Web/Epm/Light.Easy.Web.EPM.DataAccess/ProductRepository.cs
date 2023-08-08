@@ -19,7 +19,8 @@
         private readonly DbContext dbContext;
         private readonly ICache cache;
 
-        public ProductRepository(EpmDbContext dbContext, ICache cache) : base()
+        public ProductRepository(EpmDbContext dbContext, ICache cache)
+            : base()
         {
             this.dbContext = dbContext;
             this.cache = cache;
@@ -41,7 +42,7 @@
             EpmDbContext dbContext = this.dbContext as EpmDbContext;
 
             var query = dbContext.Products
-                .Where(p => p.Name.Contains(model.Needle ?? "")
+                .Where(p => p.Name.Contains(model.Needle ?? string.Empty)
                     && (model.BrandId == (int)EBrandType.undefined || p.BrandId == model.BrandId))
                 .Include(p => p.Brand)
                 .OrderBy(p => p.BrandId);
@@ -72,15 +73,14 @@
             else
             {
                 // Sorting
-
                 var sort = model.Sort.First();
 
-                IOrderedQueryable<Product> final = GetOrderedQuery(query, sort, true);
+                IOrderedQueryable<Product> final = this.GetOrderedQuery(query, sort, true);
 
                 for (int i = 1; i < model.Sort.Count(); i++)
                 {
                     sort = model.Sort.ElementAt(i);
-                    final = GetOrderedQuery(final, sort);
+                    final = this.GetOrderedQuery(final, sort);
                 }
 
                 await final
@@ -88,10 +88,9 @@
                     .Take(model.Paging.PageSize)
                     .ForEachAsync(x => result.Data.Add(MappingProfile.MapperInstance.Map<LinqProductFilterModel>(x)));
             }
+
             return result;
         }
-
-
 
         private IOrderedQueryable<Product> GetOrderedQuery(IQueryable<Product> query, Sort sort, bool mainSort = false)
         {
@@ -111,6 +110,7 @@
                             ? orderedQuery.ThenByDescending(x => x.BrandId)
                             : orderedQuery.ThenBy(x => x.BrandId);
                     }
+
                 default:
                     if (mainSort)
                     {

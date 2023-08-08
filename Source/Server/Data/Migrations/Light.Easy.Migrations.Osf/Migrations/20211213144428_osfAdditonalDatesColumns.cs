@@ -1,8 +1,8 @@
-﻿using System;
-using Microsoft.EntityFrameworkCore.Migrations;
-
-namespace Light.Easy.Migrations.Osf.Migrations
+﻿namespace Light.Easy.Migrations.Osf.Migrations
 {
+    using System;
+    using Microsoft.EntityFrameworkCore.Migrations;
+
     public partial class osfAdditonalDatesColumns : Migration
     {
         protected override void Up(MigrationBuilder migrationBuilder)

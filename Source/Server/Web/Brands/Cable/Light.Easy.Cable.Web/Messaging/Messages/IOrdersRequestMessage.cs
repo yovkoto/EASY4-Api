@@ -12,5 +12,4 @@
 
         string Error { get; set; }
     }
-
 }

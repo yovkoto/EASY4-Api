@@ -20,6 +20,9 @@
         public DateTime ValidUntil { get; set; }
 
         [NotMapped]
-        public EUserStatus Type { set { this.TypeId = (int) value; } get { return (EUserStatus)this.TypeId; } }
+        public EUserStatus Type
+        {
+            set { this.TypeId = (int)value; } get { return (EUserStatus)this.TypeId; }
+        }
     }
 }

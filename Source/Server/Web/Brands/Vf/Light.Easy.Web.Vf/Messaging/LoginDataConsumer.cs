@@ -20,7 +20,7 @@
 
         public GetLoginDataConsumerDefinition()
         {
-            EndpointName = "get-login-data-vf";
+            this.EndpointName = "get-login-data-vf";
         }
 
         protected override void ConfigureConsumer(IReceiveEndpointConfigurator endpointConfigurator, IConsumerConfigurator<LoginDataConsumer> consumerConfigurator)
@@ -43,7 +43,9 @@
         public async Task Consume(ConsumeContext<LoginData> context)
         {
             if (context.Message.Brand != "VF")
+            {
                 return;
+            }
 
             context.Message.ReactionStack.Push(new Reaction() { Type = "Bus", Target = "VF" });
 
@@ -62,11 +64,16 @@
             formContent.Add(xmlContent, "file", Path.GetFileName(xmlFilePath));
 
             HttpResponseMessage response = await httpClient.PostAsync("http://localhost:5012/epos", formContent);
-           //Encoding.UTF8.GetString(bytes)
+
+           // Encoding.UTF8.GetString(bytes)
             if (!response.IsSuccessStatusCode)
+            {
                 throw new EasyException(ErrorCodes.Parser.GeneralParserError);
+            }
             else
+            {
                 await this.cache.SetObjectAsync("LoginData", context.Message);
+            }
         }
     }
 }

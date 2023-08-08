@@ -1,10 +1,10 @@
 ﻿namespace Light.Easy.Domain.Data
 {
+    using System;
+    using System.Collections.Generic;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.Base;
     using Newtonsoft.Json;
-    using System;
-    using System.Collections.Generic;
 
     public class Product : BaseEntityNameKeyActive<int>
     {
@@ -12,8 +12,7 @@
 
         public int BrandId { get; set; }
 
-        //public int businessCases { get; set; }
-
+        // public int businessCases { get; set; }
         public int CreditDebitType { get; set; }
 
         public int FamilyId { get; set; }
@@ -36,8 +35,7 @@
         /// <summary>
         /// demo filed for bulk operations
         /// </summary>
-        //public string Demo { get; set; }
-
+        // public string Demo { get; set; }
         public DateTime Changed { get; set; }
 
         public ICollection<ProductHardware> ProductHardware { get; set; }
@@ -45,7 +43,8 @@
         public ICollection<ProductProperty> Properties { get; set; }
 
         [JsonIgnore]
-        public ECreditDebitType CreditDebit {
+        public ECreditDebitType CreditDebit
+        {
             get { return (ECreditDebitType)this.CreditDebitType; }
             set { this.CreditDebitType = (int)value; }
         }

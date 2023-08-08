@@ -24,7 +24,8 @@
         private readonly IBridgeApiService apiService;
         private readonly IBus bus;
 
-        public BridgeService(ILogger<BridgeService> logger,
+        public BridgeService(
+            ILogger<BridgeService> logger,
             IBus bus,
             IBridgeApiService apiService)
         {
@@ -39,7 +40,7 @@
 
             var bridges = context.Model as Bridges;
 
-            // 2022-04-04 sm multiple evtl. in the future 
+            // 2022-04-04 sm multiple evtl. in the future
             if (bridges.Messages.Count > 1)
             {
                 throw new EasyException(ErrorCodes.Container.Gateway.SingleSmsAllowed);
@@ -58,8 +59,7 @@
 
                 if (!response.Ok || (response.Result != null && response.Result.Raw != null && response.Result.Raw.IndexOf("\"error\"") > 0))
                 {
-                    //rm.Error = true;
-
+                    // rm.Error = true;
                     if (response.Error != null)
                     {
                         rm.Text = response.Error.Detail.Text;
@@ -80,10 +80,10 @@
                     var smses = response.Result.Request.Data as BridgeBase;
                     var message = MappingProfile.MapperInstance.Map<SendMessageLogEntity>(smses);
                     this.bus.Publish<ISendMessageLog>(message);
-                    logger.LogInformation(message.MessageType.ToString() + " send.");
+                    this.logger.LogInformation(message.MessageType.ToString() + " send.");
 
-                    //rm.Error = false;
-                    //rm.Text = response.Result.Raw;
+                    // rm.Error = false;
+                    // rm.Text = response.Result.Raw;
                     rm.Status = (int)HttpStatusCode.OK;
                     rm.Recipient = (response.Result.Request.Data as BridgeBase)?.Target;
                     lstresp.Add(rm);
@@ -104,10 +104,9 @@
                 requests.Add(this.PrepareRequest(new BridgeRequest(cnt)));
             });
 
-
             var bag = await this.apiService.RunParallelAsync<BridgeResponse, BridgeResponseModel>(requests);
             IApiResponse<BridgeResponseModel> response;
-            var lstresp = new BlockingCollection<BridgeSmsResponseModel>();// use BC to add data in a singele list/collection
+            var lstresp = new BlockingCollection<BridgeSmsResponseModel>(); // use BC to add data in a singele list/collection
             while (!bag.IsEmpty)
             {
                 if (bag.TryTake(out response))
@@ -127,7 +126,7 @@
                         var smses = response.Result.Request.Data as Sms;
                         var message = MappingProfile.MapperInstance.Map<SendMessageLogEntity>(smses);
                         await this.bus.Publish<ISendMessageLog>(message);
-                        logger.LogInformation(message.MessageType.ToString() + " send.");
+                        this.logger.LogInformation(message.MessageType.ToString() + " send.");
 
                         rm.Error = false;
                         rm.Text = response.Result.Raw;

@@ -39,7 +39,8 @@
             }
         }
 
-        public static void ApplyVendor(OrderBase order, 
+        public static void ApplyVendor(
+            OrderBase order,
             EasyPrincipal principal,
             bool isUnityMedia)
         {
@@ -65,7 +66,8 @@
             };
         }
 
-        public static OrderBase Prepare(ProcessDTO process,
+        public static OrderBase Prepare(
+            ProcessDTO process,
             EasyPrincipal principal)
         {
             var orderBase = new OrderBase()
@@ -86,7 +88,7 @@
                                     Birthday = process.Customer.Birthday?.ToString(Defaults.DefaultDateFormatIso),
                                     PhoneNumbers = new OrderBase.PhoneNumbers()
                                     {
-                                        CallBackTime = process.Current.DeliverySite.CallbackTime == String.Empty || process.Current.DeliverySite.CallbackTime == "0:0" ? "No Time for Call" : process.Current.DeliverySite.CallbackTime
+                                        CallBackTime = process.Current.DeliverySite.CallbackTime == string.Empty || process.Current.DeliverySite.CallbackTime == "0:0" ? "No Time for Call" : process.Current.DeliverySite.CallbackTime
                                     }
                                 },
                                 Billing = new OrderBase.Billing()
@@ -138,19 +140,23 @@
         public static void ApplyDeliveryInfo(OrderBase order, ProcessDTO process)
         {
             if (process.Current.DeliverySite.Tel.Type == ETelType.mobile)
+            {
                 order.order.Cable.Private.Customer.Person.PhoneNumbers.MobilePhoneNumber =
                     new MobilePhoneNumber()
                     {
                         AreaCode = process.Current.DeliverySite.Tel.Prefix.CheckLeadingZero(),
                         Extension = process.Current.DeliverySite.Tel.Number
                     };
+            }
             else
+            {
                 order.order.Cable.Private.Customer.Person.PhoneNumbers.PrivatePhoneNumber =
                     new MobilePhoneNumber()
                     {
                         AreaCode = process.Current.DeliverySite.Tel.Prefix.CheckLeadingZero(),
                         Extension = process.Current.DeliverySite.Tel.Number
                     };
+            }
 
             order.order.Cable.Private.Customer.Delivery.DeliveryAddress = new OrderBase.DeliveryAddress()
             {
@@ -160,19 +166,20 @@
                     Salutation = process.Current.DeliverySite.Person.Salutation == ESalutation.male ? Constants.SalutationDe.Mr : Constants.SalutationDe.Mrs,
                     FirstName = process.Current.DeliverySite.Person.Firstname,
                     LastName = process.Current.DeliverySite.Person.Surname
-                } :
+                }
+                :
                  new Name()
                  {
                      Salutation = process.Customer.Salutation == ESalutation.male ? Constants.SalutationDe.Mr : Constants.SalutationDe.Mrs,
                      FirstName = process.Customer.Firstname,
                      LastName = process.Customer.Surname
-                 }
-                ,
+                 },
                 PostalAddress = process.Current.DeliveryType == EActionAddressType.differentAddress ? Domain.Model.Address.FromBase(process.Current.DeliverySite.Address) : Domain.Model.Address.FromBase(process.Customer.Address)
             };
         }
 
-        public static void PrepareOrderSelectionPortfolio(OrderBase order,
+        public static void PrepareOrderSelectionPortfolio(
+            OrderBase order,
             ProcessDTO process,
             AvailabilityResponse availability,
             ApiPortfolio portfolio)
@@ -201,7 +208,8 @@
             ApplyElements(order, process, availability, portfolio);
         }
 
-        public static AvailabilityResponse SyncAvailability(ProcessDTO process, 
+        public static AvailabilityResponse SyncAvailability(
+            ProcessDTO process,
             ICableService cableService,
             ApiPortfolio portfolio)
         {
@@ -240,7 +248,7 @@
 
             var res = cableService.PutAvailability(oc);
 
-            //do try catch throw error etc
+            // do try catch throw error etc
             if (res != null && res.Raw != null)
             {
                 var availabilityPutResponse = JsonConvert.DeserializeObject<AvailabilityPutResponse>(res.Raw);
@@ -265,11 +273,13 @@
                     ApplyTypes(portfolioProduct, x.elements);
                 });
             }
+
             return answerAvailability;
         }
 
-        public static void ApplyElements(OrderBase order,
-            ProcessDTO process, 
+        public static void ApplyElements(
+            OrderBase order,
+            ProcessDTO process,
             AvailabilityResponse availability,
             ApiPortfolio portfolio)
         {
@@ -327,7 +337,9 @@
         static void Reset(List<PortfolioProduct> products)
         {
             foreach (var p in products)
+            {
                 ResetElements(p.elements);
+            }
         }
 
         static void ResetElements(List<Light.Easy.Cable.Domain.Model.OrderBase.Element> elements)
@@ -343,7 +355,8 @@
             }
         }
 
-        static void ApplySelection(List<Light.Easy.Cable.Domain.Model.OrderBase.Element> target,
+        static void ApplySelection(
+            List<Light.Easy.Cable.Domain.Model.OrderBase.Element> target,
             Tree model,
             List<string> path)
         {
@@ -352,7 +365,9 @@
                 var np = new List<string>();
 
                 if (path != null)
+                {
                     np = path.Clone();
+                }
 
                 np.Add(e.Metaname);
 
@@ -373,11 +388,11 @@
             }
         }
 
-        static void SelectElement(List<Light.Easy.Cable.Domain.Model.OrderBase.Portfolio> options,
+        static void SelectElement(
+            List<Light.Easy.Cable.Domain.Model.OrderBase.Portfolio> options,
             Domain.Model.Element productAvailability,
             List<string> path)
         {
-
             var el = productAvailability.elements;
             Light.Easy.Cable.Domain.Model.OrderBase.Element element = null;
 
@@ -398,7 +413,7 @@
                 }
             }
 
-            //the first is the selected product itself
+            // the first is the selected product itself
             var op = options.Where(x => x.Metaname == productAvailability.productId).First().Elements;
 
             for (int i = 0; i < path.Count; i++)
@@ -407,7 +422,9 @@
 
                 // wegen rufnummerneuvergab in TV - solve it somehow smarter
                 if (o == null)
+                {
                     continue;
+                }
 
                 if (element != null)
                 {
@@ -444,7 +461,6 @@
                 {
                     e.Type = el.GetelementType();
                     e.Properties = el.Properties;
-
                 }
 
                 if (e.Elements != null)
@@ -453,7 +469,6 @@
                 }
             }
         }
-
 
         static void ApplyPortation(
             ProcessDTO proc,
@@ -465,7 +480,7 @@
 
             var cfg = order.Config.First();
 
-            if ((proc.Current.PortingNumberType == EPortingNumberType.later || (cfg.Provider == "DEU.VFDE" || cfg.Provider == "DEU.DTAG")) && unityProduct)
+            if ((proc.Current.PortingNumberType == EPortingNumberType.later || cfg.Provider == "DEU.VFDE" || cfg.Provider == "DEU.DTAG") && unityProduct)
             {
                 selection.NumberPorting = new NumberPorting()
                 {
@@ -546,7 +561,9 @@
                     };
 
                     if (proc.Current.PortingNumberType == EPortingNumberType.later)
+                    {
                         selection.NumberPorting.CancelContractWithoutPorting.carrierIdentification.vodafone = cid;
+                    }
                     else
                     {
                         cid.identificationPhoneNumber = new PhoneNumber()
@@ -571,7 +588,9 @@
                     };
 
                     if (proc.Current.PortingNumberType == EPortingNumberType.later)
+                    {
                         selection.NumberPorting.CancelContractWithoutPorting.carrierIdentification.other = cid;
+                    }
                     else
                     {
                         cid.identificationPhoneNumber = new PhoneNumber()

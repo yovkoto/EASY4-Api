@@ -27,12 +27,11 @@
 
         public async Task<MonitoringLogsFilterResponse> GetLogs(MonitoringLogsFilterCriteria model)
         {
-
             var entities = this.monitoringRepository
                 .Query()
                 .AsNoTracking()
-                .Where(x => x.Container.Contains(model.Needle ?? "") || x.Text.Contains(model.Needle ?? "") ||
-                            x.Username.Contains(model.Needle ?? "") || x.Code.Contains(model.Needle ?? ""));
+                .Where(x => x.Container.Contains(model.Needle ?? string.Empty) || x.Text.Contains(model.Needle ?? string.Empty) ||
+                            x.Username.Contains(model.Needle ?? string.Empty) || x.Code.Contains(model.Needle ?? string.Empty));
 
             var allCount = entities.Count();
 

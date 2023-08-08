@@ -1,7 +1,7 @@
-﻿using Microsoft.EntityFrameworkCore.Migrations;
-
-namespace Light.Easy.Migrations.Am.Migrations
+﻿namespace Light.Easy.Migrations.Am.Migrations
 {
+    using Microsoft.EntityFrameworkCore.Migrations;
+
     public partial class authEXTcustomer : Migration
     {
         protected override void Up(MigrationBuilder migrationBuilder)

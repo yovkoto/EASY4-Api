@@ -8,7 +8,6 @@
     using Light.Easy.Models.DTO.Booking;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
-    using Newtonsoft.Json;
 
     [Route("[controller]")]
     [ApiController]
@@ -17,7 +16,9 @@
         private readonly IBookingService bookingService;
         private readonly ILogger logger;
         private readonly ICmSupportCache cmSupportCache;
-        public BookingController(IBookingService bookingService, 
+
+        public BookingController(
+            IBookingService bookingService,
             ILogger<BookingController> logger,
             ICmSupportCache cmSupportCache)
         {

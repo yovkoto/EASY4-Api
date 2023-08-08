@@ -1,8 +1,8 @@
-﻿using System;
-using Microsoft.EntityFrameworkCore.Migrations;
-
-namespace Light.Easy.Migrations.Booking.Migrations
+﻿namespace Light.Easy.Migrations.Booking.Migrations
 {
+    using System;
+    using Microsoft.EntityFrameworkCore.Migrations;
+
     public partial class addDocumentTable : Migration
     {
         protected override void Up(MigrationBuilder migrationBuilder)

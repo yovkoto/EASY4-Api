@@ -16,5 +16,4 @@
         [JsonProperty("single_payment_fee")]
         public int SingleFee { get; set; }
     }
-
 }

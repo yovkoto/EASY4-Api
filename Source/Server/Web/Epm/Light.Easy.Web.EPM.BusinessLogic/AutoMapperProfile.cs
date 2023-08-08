@@ -1,12 +1,12 @@
 ﻿namespace Light.Easy.Web.EPM.BusinessLogic
 {
+    using System.Linq;
     using AutoMapper;
     using Light.Easy.Domain.Data;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Web.EPM.Domain;
     using Light.Easy.Web.EPM.Domain.Filter;
-    using System.Linq;
 
     public class AutoMapperProfile : Profile
     {
@@ -18,9 +18,9 @@
 
             this.CreateMap<Product, ProductDTO>()
                 .ForMember(t => t.Id, s => s.MapFrom(d => d.Key));
-            //.ForMember(t => t.CategoryId, s => s.MapFrom(d => d.CategoryId))
-            //.ForPath(t => t.Config.Family, s => s.MapFrom(d => d.Family));
 
+            // .ForMember(t => t.CategoryId, s => s.MapFrom(d => d.CategoryId))
+            // .ForPath(t => t.Config.Family, s => s.MapFrom(d => d.Family));
             this.CreateMap<Option, OptionDTO>()
                 .ForMember(t => t.Id, s => s.MapFrom(d => d.Key));
 
@@ -50,7 +50,6 @@
             this.CreateMap<int, FeeDTO>()
                 .ForMember(t => t.Price, s => s.MapFrom(d => d));
 
-
             this.CreateMap<BrandDTO, Brand>();
             this.CreateMap<PropertyDTO, ProductProperty>()
                 .ForMember(t => t.ProductId, x => x.MapFrom(d => d.ProductId))
@@ -65,15 +64,15 @@
 
             this.CreateMap<OsfPropertyMapDTO, OsfPropertyMap>();
 
-
             this.CreateMap<Product, ProductEPM>()
                 .ForMember(t => t.Id, s => s.MapFrom(d => d.Key));
 
             this.CreateMap<Product, LinqProductFilterModel>()
                 .ForMember(t => t.Id, s => s.MapFrom(d => d.Key))
                 .ForMember(t => t.BrandName, s => s.MapFrom(d => d.Brand.Name));
-            //.ForMember(t => t.CategoryId, s => s.MapFrom(d => d.CategoryId))
-            //.ForPath(t => t.Config.Family, s => s.MapFrom(d => d.Family));
+
+            // .ForMember(t => t.CategoryId, s => s.MapFrom(d => d.CategoryId))
+            // .ForPath(t => t.Config.Family, s => s.MapFrom(d => d.Family));
         }
     }
 }
