@@ -9,6 +9,7 @@
     using Light.Easy.Booking.DataAccess;
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Booking.Domain;
+    using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Data.DTO;
@@ -16,6 +17,7 @@
     using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Attributes;
     using Light.Easy.Domain.Shared.Error;
+    using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Models.DTO.Booking;
     using Microsoft.EntityFrameworkCore;
     using Microsoft.Extensions.Configuration;
@@ -35,6 +37,8 @@
         private readonly IConfiguration configuration;
         private readonly ICmSupportCache cmSupportCache;
         private readonly BookingDbContext bookingDbContext;
+        private readonly ICache cache;
+        private readonly IMongoService mongoService;
 
         public BookingService(
             IBookingRepository bookingReposiotry,
@@ -47,7 +51,8 @@
             IOrderConfigRepository mnpRepository,
             IPaymentRepository paymentRepository,
             BookingDbContext bookingDbContext,
-            ICmSupportCache cmSupportCache)
+            IMongoService mongoService,
+            ICache cache)
         {
             this.bookingReposiotry = bookingReposiotry;
             this.orderRepository = orderReposiotry;
@@ -57,8 +62,10 @@
             this.orderConfigRepository = mnpRepository;
             this.paymentRepository = paymentRepository;
             this.configuration = configuration;
+            this.cache = cache;
+            this.mongoService = mongoService;
 
-            this.cmSupportCache = cmSupportCache;
+            this.cmSupportCache = CmSupportCache.CreateInstance(this.cache, this.mongoService, this.configuration);
             this.mapper = mapper;
             this.bookingDbContext = bookingDbContext;
         }
