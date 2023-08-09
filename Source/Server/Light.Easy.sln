@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
-VisualStudioVersion = 17.0.32014.148
+VisualStudioVersion = 17.6.33829.357
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Domain.Shared", "Light.Easy.Domain.Shared\Light.Easy.Domain.Shared.csproj", "{2C8886F0-8487-42C3-BE05-C57DB4E87B2B}"
 EndProject
@@ -336,6 +336,10 @@ EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Cache.BusinessLogic", "Essentials\Cache\Light.Easy.Cache.BusinessLogic\Light.Easy.Cache.BusinessLogic.csproj", "{F7C8540A-025C-4112-8FB4-0669456C62DE}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Web.Vf.Domain", "Web\Brands\Vf\Light.Easy.Web.Vf.Domain\Light.Easy.Web.Vf.Domain.csproj", "{C7F8854B-17CE-4A48-80E4-E0A415F7B623}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "SharedBrands", "SharedBrands", "{073A6D39-2831-4D13-BB12-52B81707F7E5}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Web.SharedBrands.Domain", "Web\Brands\SharedBrands\Light.Easy.Web.SharedBrands.Domain\Light.Easy.Web.SharedBrands.Domain.csproj", "{6E66C448-F989-47B4-AEA5-1C6CD1B7C931}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -827,6 +831,10 @@ Global
 		{C7F8854B-17CE-4A48-80E4-E0A415F7B623}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{C7F8854B-17CE-4A48-80E4-E0A415F7B623}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{C7F8854B-17CE-4A48-80E4-E0A415F7B623}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6E66C448-F989-47B4-AEA5-1C6CD1B7C931}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6E66C448-F989-47B4-AEA5-1C6CD1B7C931}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6E66C448-F989-47B4-AEA5-1C6CD1B7C931}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6E66C448-F989-47B4-AEA5-1C6CD1B7C931}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -968,6 +976,8 @@ Global
 		{A582F9A3-13ED-4028-A2CA-7A406179336A} = {BB2BD171-F7D7-4D81-9425-3753EDDE5857}
 		{F7C8540A-025C-4112-8FB4-0669456C62DE} = {BB2BD171-F7D7-4D81-9425-3753EDDE5857}
 		{C7F8854B-17CE-4A48-80E4-E0A415F7B623} = {67C0F31D-6749-468C-9C03-B961E1D3E405}
+		{073A6D39-2831-4D13-BB12-52B81707F7E5} = {397270C4-2E5E-4276-80F2-EC799435F570}
+		{6E66C448-F989-47B4-AEA5-1C6CD1B7C931} = {073A6D39-2831-4D13-BB12-52B81707F7E5}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {1AACD4C0-D7B5-4C40-B69A-DD08D2171772}

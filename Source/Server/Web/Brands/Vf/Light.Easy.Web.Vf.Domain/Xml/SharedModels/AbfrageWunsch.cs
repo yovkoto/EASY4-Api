@@ -1,8 +1,8 @@
-﻿namespace Light.Easy.Web.Vf.Domain.Xml
+﻿using Light.Easy.Web.Vf.Domain.Xml.Subhandy;
+
+namespace Light.Easy.Web.Vf.Domain.Xml.SharedModels
 {
     using System;
-    using System.Collections.Generic;
-    using System.Text;
 
     [Serializable()]
     public class AbfrageWunsch

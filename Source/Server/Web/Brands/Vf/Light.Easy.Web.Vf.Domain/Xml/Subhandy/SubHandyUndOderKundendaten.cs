@@ -1,8 +1,7 @@
-﻿namespace Light.Easy.Web.Vf.Domain.Xml
+﻿namespace Light.Easy.Web.Vf.Domain.Xml.Subhandy
 {
+    using Light.Easy.Web.Vf.Domain.Xml.SharedModels;
     using System;
-    using System.Collections.Generic;
-    using System.Text;
     using System.Xml.Serialization;
 
     [Serializable()]

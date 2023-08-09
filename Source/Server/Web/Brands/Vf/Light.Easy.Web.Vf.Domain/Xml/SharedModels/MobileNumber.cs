@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Web.Vf.Domain.Xml
+﻿namespace Light.Easy.Web.Vf.Domain.Xml.SharedModels
 {
     using System;
     using System.Collections.Generic;
@@ -57,7 +57,7 @@
 
                 var ndc = string.Empty;
                 var msisdn = string.Empty;
-                var prefixes = preserveLeadingZero ? MobileNumber.Prefixes : MobileNumber.Prefixes.Select(p => p.TrimStart('0'));
+                var prefixes = preserveLeadingZero ? Prefixes : Prefixes.Select(p => p.TrimStart('0'));
 
                 foreach (var prefix in prefixes)
                 {

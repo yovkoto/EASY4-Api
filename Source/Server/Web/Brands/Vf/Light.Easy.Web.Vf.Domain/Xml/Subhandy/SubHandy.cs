@@ -1,28 +1,26 @@
-﻿namespace Light.Easy.Web.Vf.Domain.Xml
+﻿namespace Light.Easy.Web.Vf.Domain.Xml.Subhandy
 {
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Models;
     using System;
-    using System.Collections.Generic;
-    using System.Text;
     using System.Xml.Serialization;
+    using Light.Easy.Web.SharedBrands.Domain.Interfaces;
+    using Light.Easy.Web.Vf.Domain.Xml.SharedModels;
 
     /// <summary>
     /// Response has to be mapped to the "SubHandyAnswer" from e3.
     /// </summary>
     [Serializable()]
     [XmlRoot(ElementName = "Auftraege")]
-    //[ApiXmlNamespace(namespaces = "xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\";xsi:noNamespaceSchemaLocation=\"DEU_ASYNC_SUBHANDY_KUNDENDATEN_REQ_2022_002.xsd\"")]
-    public class SubHandy
+    [ApiXmlNamespace(Namespaces = "xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\";xsi:noNamespaceSchemaLocation=\"DEU_ASYNC_SUBHANDY_KUNDENDATEN_REQ_2022_002.xsd\"")]
+    public class SubHandy : ILogCompatible
     {
-        public string GetContractRequestId()
-        {
-            return this.SubHandyUndOderKundendaten.AuftragsId;
-        }
-
         public SubHandyUndOderKundendaten SubHandyUndOderKundendaten { get; set; }
 
-        public static SubHandy FromModel(EasyPrincipal principal,
+        public string GetContractRequestId() => this.SubHandyUndOderKundendaten.AuftragsId;
+
+        public static SubHandy FromModel(
+            EasyPrincipal principal,
             CustomerLogin model)
         {
             return new SubHandy()
