@@ -335,6 +335,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Cache.Domain", "
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Cache.BusinessLogic", "Essentials\Cache\Light.Easy.Cache.BusinessLogic\Light.Easy.Cache.BusinessLogic.csproj", "{F7C8540A-025C-4112-8FB4-0669456C62DE}"
 EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Tests.Am", "Tests\Light.Easy.Tests.Am\Light.Easy.Tests.Am.csproj", "{C6EF4D5D-0BCD-40A4-9C43-10B3DB7D09EC}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -821,6 +823,10 @@ Global
 		{F7C8540A-025C-4112-8FB4-0669456C62DE}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{F7C8540A-025C-4112-8FB4-0669456C62DE}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{F7C8540A-025C-4112-8FB4-0669456C62DE}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C6EF4D5D-0BCD-40A4-9C43-10B3DB7D09EC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C6EF4D5D-0BCD-40A4-9C43-10B3DB7D09EC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C6EF4D5D-0BCD-40A4-9C43-10B3DB7D09EC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C6EF4D5D-0BCD-40A4-9C43-10B3DB7D09EC}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -961,6 +967,7 @@ Global
 		{8F1BFF7E-8AA9-48E1-A01B-6C58FEEA9AA1} = {0C5D3293-6859-4337-A1CA-AD07F97248F1}
 		{A582F9A3-13ED-4028-A2CA-7A406179336A} = {BB2BD171-F7D7-4D81-9425-3753EDDE5857}
 		{F7C8540A-025C-4112-8FB4-0669456C62DE} = {BB2BD171-F7D7-4D81-9425-3753EDDE5857}
+		{C6EF4D5D-0BCD-40A4-9C43-10B3DB7D09EC} = {2865E50C-24AA-4858-9BE5-285BAEF72E0B}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {1AACD4C0-D7B5-4C40-B69A-DD08D2171772}

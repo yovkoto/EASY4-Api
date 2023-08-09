@@ -36,11 +36,14 @@
         {
             this.httpContext = httpContext;
 
-            EasyPrincipal pc = EasyPrincipal.FromContext(this.httpContext.HttpContext);
-
-            if (pc != null)
+            if (this.httpContext != null && this.httpContext.HttpContext != null)
             {
-                this.username = pc.Username;
+                EasyPrincipal pc = EasyPrincipal.FromContext(this.httpContext.HttpContext);
+
+                if (pc != null)
+                {
+                    this.username = pc.Username;
+                }
             }
         }
 
