@@ -29,6 +29,11 @@
             this.Init().Wait();
         }
 
+        public static CmSupportCache CreateInstance(ICache cache, IMongoService service, IConfiguration configuration)
+        {
+            return new CmSupportCache(cache, service, configuration);
+        }
+
         public async Task Process(ProcessDTO process)
         {
             if (process == null || process.Orders == null)

@@ -69,11 +69,7 @@
                 .AddScoped<IContractManager, ContractManagerService>()
                 .AddScoped<IOrderConfigRepository, OrderConfigRepository>()
                 .AddScoped<IPaymentRepository, PaymentRepository>()
-#if DEBUG
                 .AddScoped<IBookingService, BookingService>()
-#else
-                .AddScoped<IBookingService, BookingService>()
-#endif
                 .AddScoped<IBridgeApiService, BridgeApiService>()
                 .AddScoped<IBrandApiService, BrandApiService>()
                 .AddScoped<IBridgeService, BridgeService>()
@@ -82,11 +78,9 @@
                 .AddScoped<IProductRepository, ProductRepository>()
                 .AddScoped<IOrderProductRepository, OrderProductRepository>()
                 .AddScoped<IContractManager, ContractManagerService>()
-                .AddScoped<ICmSupportCache, CmSupportCache>()
                 .AddScoped<ICache, Cache>()
                 .AddScoped<Shop.Abstractions.IOrderRepository, Shop.DataAccess.OrderRepository>()
-                .AddSingleton<IAuthorizationHandler, SmsSenderAuthorizationHandler>()
-                .AddSingleton<IMongoService, MongoService>();
+                .AddSingleton<IAuthorizationHandler, SmsSenderAuthorizationHandler>();
 
             services.AddSignalR();
 

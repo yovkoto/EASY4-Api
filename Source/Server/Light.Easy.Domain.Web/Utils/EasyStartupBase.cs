@@ -14,6 +14,7 @@
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Shared.Models.Auth;
+    using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Domain.Web.Extensions;
     using Light.Easy.Domain.Web.Filters;
     using Light.Easy.Domain.Web.Middleware;
@@ -72,6 +73,7 @@
             this.InitContainer(this.env);
 
             var ipSafeListConfig = this.configuration.GetSection("Easy:Auth:IpSafeList").Get<IpSafeList>();
+
             if (ipSafeListConfig != null)
             {
                 services.AddSingleton(this.configuration.GetSection("Easy:Auth:IpSafeList").Get<IpSafeList>());
@@ -80,6 +82,8 @@
             }
 
             this.AddCache(services);
+
+            this.AddSupport(services);
 
             services.AddAutoMapper(profileAssemblyMarkerTypes);
 
@@ -318,6 +322,12 @@
             });
 
             services.AddScoped<ICache, Cache>();
+        }
+
+        private void AddSupport(IServiceCollection services)
+        {
+            services
+                .AddSingleton<IMongoService, MongoService>();
         }
 
         private IBusControl ConfigureBus(IServiceCollection services, IBusRegistrationContext context)
