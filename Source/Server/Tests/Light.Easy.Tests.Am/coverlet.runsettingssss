@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RunSettings>
+  <RunConfiguration>
+    <!-- Specify the desired coverage format -->
+    <DataCollectionRunSettings>
+      <DataCollectors>
+        <DataCollector friendlyName="XPlat Code Coverage">
+          <Configuration>
+            <!-- Specify the desired coverage format, e.g., cobertura -->
+            <CodeCoverage>
+              <Cobertura />
+            </CodeCoverage>
+          </Configuration>
+        </DataCollector>
+      </DataCollectors>
+    </DataCollectionRunSettings>
+  </RunConfiguration>
+</RunSettings>

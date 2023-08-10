@@ -12,6 +12,10 @@
         private readonly string connectionString;
         private readonly string connectionStringMongoDb;
 
+        public AmDbContext()
+        {
+        }
+
         public AmDbContext(IConfiguration configuration)
         {
             this.connectionString = configuration.GetConnectionString(typeof(AmDbContext).Name);

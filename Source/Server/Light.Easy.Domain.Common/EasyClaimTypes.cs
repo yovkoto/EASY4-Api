@@ -33,21 +33,10 @@
             public static string Vpkn = $"{Dealer.Base}/vpkn";
 
             public static string UnitySalesId = $"{Dealer.Base}/unitySalesId";
+
+            public static string Firstname = $"{Dealer.Base}/firstname";
+
+            public static string Surname = $"{Dealer.Base}/surname";
         }
     }
-
-    // public static class EasyClaimTypes
-    // {
-    //    public static string Base = "vf-easy";
-
-    // public static class RetailerClaims {
-    //        public static string Base = $"{EasyClaimTypes.Base}/retailer";
-
-    // public static string RetailerVoId = $"{RetailerClaims.Base}/voId";
-
-    // public static string RetailerVpkn = $"{RetailerClaims.Base}/vpkn";
-
-    // public static string RetailerName = $"{RetailerClaims.Base}/retailerName";
-    //    }
-    // }
 }

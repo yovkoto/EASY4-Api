@@ -12,13 +12,7 @@
 
         public bool IsH { get; set; }
 
-        public string Both
-        {
-            get
-            {
-                return string.Format("{0}{1}", this.Id, this.Hardware);
-            }
-        }
+        public string Both => string.Format("{0}{1}", this.Id, this.Hardware);
 
         public static VodafoneProductHardware Parse(string input)
         {

@@ -112,6 +112,13 @@
             };
         }
 
+        public string GetEmployeeNameForEpos()
+        {
+            var s = $"{this.Firstname.Trim()} {this.Surname.Trim()}".Trim();
+
+            return s.Length > 20 ? s.Substring(0, 20) : s;
+        }
+
         public bool InAnyRole(string[] roles)
         {
             foreach (var r in roles)
@@ -237,6 +244,22 @@
             get
             {
                 return this.GetClaimValue(EasyClaimTypes.Dealer.RetailerName);
+            }
+        }
+
+        public string Firstname
+        {
+            get
+            {
+                return this.GetClaimValue(EasyClaimTypes.Dealer.Firstname);
+            }
+        }
+
+        public string Surname
+        {
+            get
+            {
+                return this.GetClaimValue(EasyClaimTypes.Dealer.Surname);
             }
         }
 
