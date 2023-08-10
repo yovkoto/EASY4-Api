@@ -5,8 +5,14 @@
     public enum EEposRequestType
     {
         undefined = 0,
-        print = 1,
-        activate = 2,
+        /// <summary>
+        /// BNT - new customer
+        /// </summary>
+        printBnt = 1,
+        activateBnt = 2,
+        /// <summary>
+        /// VVL - contract prolongation, TW - change tariff, for VF - the same 
+        /// </summary>
         printVvl = 3,
         activateVvl = 4,
         printOption = 5,

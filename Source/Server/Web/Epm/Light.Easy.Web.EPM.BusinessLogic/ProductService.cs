@@ -14,6 +14,7 @@
     using Microsoft.EntityFrameworkCore;
     using Microsoft.Extensions.Configuration;
     using MongoDB.Driver;
+    using static Light.Easy.Domain.Common.Constants;
 
     public class ProductService : IProductService
     {
@@ -101,15 +102,27 @@
 
         public async Task<GetCmSupport> GetCmExport()
         {
-            var oteloProducts = await this.dbContext.Products
-                .Where(x => x.BrandId == 2)
+            var oteloProducts = await this.dbContext.ProductHardware
+                .Include(x => x.Product)
+                    .ThenInclude(x => x.Brand)
+                .Include(x => x.Hardware)
+                .Where(x => x.Product.Brand.Key == BrandKeys.Otelo)
                 .Select(x => new OteloCmSupport
                 {
-                    ProductKey = x.Key,
-                    HardwareKey = x.ProductHardware.Where(p => p.ProductId == x.Id).FirstOrDefault().Hardware.Key,
-                    CmKey = x.ProductHardware.Where(p => p.ProductId == x.Id).FirstOrDefault().CmKey
+                    ProductKey = x.Product.Key,
+                    HardwareKey = x.Hardware.Key,
+                    CmKey = x.CmKey
                 })
                 .ToListAsync();
+            //await this.dbContext.Products
+            //    .Where(x => x.BrandId == 2)
+            //    .Select(x => new OteloCmSupport
+            //    {
+            //        ProductKey = x.Key,
+            //        HardwareKey = x.ProductHardware.Where(p => p.ProductId == x.Id).FirstOrDefault().Hardware.Key,
+            //        CmKey = x.ProductHardware.Where(p => p.ProductId == x.Id).FirstOrDefault().CmKey
+            //    })
+            //    .ToListAsync();
 
             var vfHardwares = await this.dbContext.Hardware
                 .Where(x => x.BrandId == 1)
@@ -184,7 +197,9 @@
                 Brand = x.Brand,
                 ProductKey = x.Key,
                 OsfKey = x.OsfKey,
-            }).ToList();
+            })
+            .Where(x=>!string.IsNullOrEmpty(x.OsfKey))
+            .Distinct().ToList();
 
             var getCmSupport = new GetCmSupport
             {

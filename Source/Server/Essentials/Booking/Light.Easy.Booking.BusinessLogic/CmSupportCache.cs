@@ -93,13 +93,13 @@
 
             if (fromCache == null)
             {
-                await this.cache.HashSetAsync(this.Key, item.Key, item);
+                await this.cache.HashSetAsync(this.Key, item.HashKey, item);
 
                 await this.mongoService.SaveEntity<CmSupportEntity>(this.mongoConnectionString, item);
             }
             else if (fromCache.OsfKey != item.OsfKey)
             {
-                await this.cache.HashSetAsync(this.Key, item.Key, item);
+                await this.cache.HashSetAsync(this.Key, item.HashKey, item);
 
                 await this.mongoService.SaveEntity(this.mongoConnectionString, item);
             }
