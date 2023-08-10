@@ -75,13 +75,33 @@
         public static bool IsDate(this object value)
         {
             if (value == null)
-            {
                 return false;
-            }
 
             DateTime d = new DateTime();
 
             return DateTime.TryParse(value.ToString(), out d);
+        }
+
+        public static string FromGerman(this object s)
+        {
+            try
+            {
+                var ss = s.ToString();
+                var sa = ss.Split('.');
+
+                return sa[2] + "-" + sa[1] + "-" + sa[0];
+            }
+            catch { }
+
+            return s == null ? "" : s.ToString();
+        }
+
+        public static string PreventLength(this string s, int len)
+        {
+            if (s != null && s.Length > len)
+                s = s.Substring(0, len);
+
+            return s;
         }
 
         const string HTML_TAG_PATTERN = "<.*?>";

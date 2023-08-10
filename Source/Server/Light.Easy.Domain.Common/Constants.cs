@@ -70,6 +70,11 @@
                 public static string InvalidFile = "17x0000008-400";
             }
 
+            public static class App
+            {
+                public const string CustomerProductMissing = "Ex200019";
+            }
+
             public static class Brand
             {
                 public static string RetailerIdMissing = "1x0000001";
