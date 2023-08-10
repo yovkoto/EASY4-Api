@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Web.Vf.Domain.Xml.SharedModels
 {
     using Light.Easy.Domain.Common.Extensions;
+    using Light.Easy.Web.Vf.Domain.Xml.SharedModels.Constants;
     using Newtonsoft.Json;
     using System;
 

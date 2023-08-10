@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Web.Vf.Domain.Xml.SharedModels
+﻿namespace Light.Easy.Web.Vf.Domain.Xml.SharedModels.Constants
 {
     public enum EActivationRequestStatus
     {
