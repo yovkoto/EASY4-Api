@@ -18,6 +18,9 @@
 # User-specific files (MonoDevelop/Xamarin Studio)
 *.userprefs
 
+# SonarQube-specific files (MonoDevelop/Xamarin Studio)
+*.sonarqube
+
 .env
 
 # Mono auto generated files
