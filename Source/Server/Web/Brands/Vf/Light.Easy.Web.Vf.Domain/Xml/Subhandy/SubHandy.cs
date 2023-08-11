@@ -4,8 +4,8 @@
     using Light.Easy.Domain.Shared.Models;
     using System;
     using System.Xml.Serialization;
-    using Light.Easy.Web.SharedBrands.Domain.Interfaces;
     using Light.Easy.Web.Vf.Domain.Xml.SharedModels;
+    using Light.Easy.Web.Vf.Domain.Xml.SharedModels.Constants;
 
     /// <summary>
     /// Response has to be mapped to the "SubHandyAnswer" from e3.

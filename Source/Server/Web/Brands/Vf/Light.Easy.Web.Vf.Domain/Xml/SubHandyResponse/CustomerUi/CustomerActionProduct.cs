@@ -15,6 +15,6 @@
 
         public string id { get; set; }
 
-        public List<ActivationProductSubJson> subs { get; set; }
+        //public List<ActivationProductSubJson> subs { get; set; }
     }
 }

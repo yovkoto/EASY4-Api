@@ -10,9 +10,8 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\..\..\Light.Easy.Domain.Common\Light.Easy.Domain.Common.csproj" />
     <ProjectReference Include="..\..\..\..\Light.Easy.Domain.Shared\Light.Easy.Domain.Shared.csproj" />
-    <ProjectReference Include="..\..\SharedBrands\Light.Easy.Web.SharedBrands.Domain\Light.Easy.Web.SharedBrands.Domain.csproj" />
-    <ProjectReference Include="..\Light.Easy.Web.Vf.BusinessLogic\Light.Easy.Web.Vf.BusinessLogic.csproj" />
   </ItemGroup>
 
 </Project>

@@ -1,7 +1,6 @@
 ﻿namespace Light.Easy.Web.Vf.Domain.Xml.SharedModels.Iban
 {
     using IbanNet;
-    using Light.Easy.Web.Vf.Domain.Xml.SharedModels.Constants;
     using System.Collections.Generic;
     using System.ComponentModel.DataAnnotations;
 

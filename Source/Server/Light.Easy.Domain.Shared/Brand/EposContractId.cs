@@ -4,24 +4,28 @@
 
     public enum EEposRequestType
     {
-        undefined = 0,
+        Undefined = 0,
         /// <summary>
         /// BNT - new customer
         /// </summary>
-        printBnt = 1,
-        activateBnt = 2,
+        PrintBnt = 1,
+        ActivateBnt = 2,
         /// <summary>
         /// VVL - contract prolongation, TW - change tariff, for VF - the same 
         /// </summary>
-        printVvl = 3,
-        activateVvl = 4,
-        printOption = 5,
-        activateOption = 6,
-        login = 7,
+        PrintVvl = 3,
+        ActivateVvl = 4,
+        PrintOption = 5,
+        ActivateOption = 6,
+        Login = 7,
 
-        dslPrint = 50,
-        dslActivate = 51,
-        dslLogin = 57
+        DslPrint = 50,
+        DslActivate = 51,
+        DslLogin = 57,
+
+        VfPrint = 60,
+        VfActivate = 61,
+        VfLogin = 67,
     }
 
     public class EposContractId
@@ -33,5 +37,18 @@
         /// <param name="type">The type of the request <see cref="EEposRequestType"/></param>
         /// <returns>String ({761221175000}{99999999021}-{02})</returns>
         public static string Generate(string username, EEposRequestType type) => $"{DateTime.Now.ToString("yyMMddHHmmss")}{username.Replace("-", string.Empty)}-{((int)type).ToString("D2")}";
+
+        public static EEposRequestType TakeEposRequestTypeCase(string AuftragsId)
+        {
+            string[] parts = AuftragsId.Split('-');
+            string lastPart = parts[parts.Length - 1];
+            if (int.TryParse(lastPart, out int eposValue))
+            {
+                EEposRequestType requestType = (EEposRequestType)eposValue;
+                return requestType;
+            }
+            else
+                return EEposRequestType.Undefined;
+        }
     }
 }

@@ -54,7 +54,7 @@
 
         public Consumption consumption { get; set; }
 
-        public List<ActivationSim> simCards { get; set; }
+        //public List<ActivationSim> simCards { get; set; }
 
         public CancellationModel cancel { get; set; }
 

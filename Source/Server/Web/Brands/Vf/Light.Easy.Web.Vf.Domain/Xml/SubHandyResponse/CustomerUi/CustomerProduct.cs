@@ -19,7 +19,7 @@
 
         public string sub { get; set; }
 
-        public List<ActivationProductSubJson> subs { get; set; }
+        //public List<ActivationProductSubJson> subs { get; set; }
 
         public List<int> processes { get; set; }
 

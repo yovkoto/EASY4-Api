@@ -4,18 +4,19 @@
     using System.Collections.Generic;
     using System.Linq;
     using System.Xml.Serialization;
-    using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Utils;
-    using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Web.Vf.Domain.Xml.SharedModels;
-    using Light.Easy.Web.Vf.Domain.Xml.SharedModels.Constants;
     using Light.Easy.Web.Vf.Domain.Xml.SubHandyResponse.CustomerUi;
     using Light.Easy.Web.Vf.Domain.Xml.SubHandyResponse.CustomerUi.Constants;
-    using Microsoft.EntityFrameworkCore;
-    using Newtonsoft.Json;
-    using static Light.Easy.Domain.Common.Constants;
 
-    [Serializable()]
+    [Serializable]
+    [XmlRoot("Antworten")]
+    public class SubHandyVf
+    {
+        [XmlElement("SubHandyUndOderKundendaten")]
+        public SubHandyResponse SubHandy { get; set; }
+    }
+
     public class SubHandyResponse
     {
         [XmlElement(ElementName = "AuftragsId")]
@@ -70,33 +71,24 @@
 
         public string masteredInAO { get; set; }
 
-        public AnswerInfo GetInfo() => new AnswerInfo()
-        {
-            status = EActivationRequestStatus.done,
-            ContractId = this.ContractId,
-            CustomerId = this.Kundendaten.Kundennummer,
-            CustomerPassword = this.Kennwort,
-            MobileNumber = this.mobileNumber.ToString(),
-            Info = JsonConvert.SerializeObject(CustomerUi.CustomerUi.FromVodafone(this, (c) =>
-            {
-                c.contract.msisdn = this.mobileNumber.ToString();
-            }))
-        };
-
         public List<string> GetBookedServices()
         {
             if (this.Dienste == null || this.Dienste.DiensteList == null || this.Dienste.DiensteList.Dienste == null)
                 return new List<string>();
-
             return this.Dienste.DiensteList.Dienste.Select(x => x.Code).ToList();
         }
 
-        public CustomerProduct GetBookedProduct() => new CustomerProduct()
+        public CustomerProduct GetBookedProduct()
         {
-            id = this.Vertragsdaten.Tarifoption,
-            name = this.Vertragsdaten.AktuellerTarif,
-            services = this.GetBookedServices()
-        };
+            CustomerProduct cp = new CustomerProduct()
+            {
+                id = this.Vertragsdaten.Tarifoption,
+                name = this.Vertragsdaten.AktuellerTarif,
+                services = this.GetBookedServices()
+            };
+
+            return cp;
+        }
 
         private void CombineProdSubKeysIfNeeded(List<CustomerProduct> data, List<VodafoneProductSub> subs)
         {
@@ -106,10 +98,12 @@
             {
                 if (p.shouldCombineKeys != null && p.shouldCombineKeys == true)
                 {
-                    int index = data.FindIndex(x => x.id == p.id);
+                    var index = data.FindIndex(x => x.id == p.id);
 
                     if (index > -1)
+                    {
                         data[index].id = p.both;
+                    }
                 }
             }
         }
@@ -158,24 +152,6 @@
             }
 
             return cs;
-        }
-
-        public List<CustomerAction> GetActions(Contract contract)
-        {
-            List<CustomerAction> res = new List<CustomerAction>();
-
-            return res = this.Statuses.Select(x => new CustomerAction()
-            {
-                type = x.EligibilityType == ECustomerActionType.ART.ToString() ? ECustomerActionType.ART : ECustomerActionType.STD,
-                name = x.EligibilityName,
-                at = EActivationType.updateContract,
-                bc = EBusinessCase.vvl, //vf is allways VVL
-                active = x.EligibilityDate.HasValue ? x.EligibilityDate.Value.Date <= DateTime.Now.Date : false,
-                possibleFrom = x.EligibilityDate.HasValue ? x.EligibilityDate.Value : new DateTime(1900, 1, 1),
-                purchase = x.EligibilityStatus.Rot_ErwerbNichtMoeglich != null ? ECustomerActionPurchase.rot :
-                    x.EligibilityStatus.Gelb_ErwerbMoeglichMitTarifwechsel != null ? ECustomerActionPurchase.gelb :
-                    x.EligibilityStatus.ErwerbMitAddedRuntimeMoeglich != null ? ECustomerActionPurchase.addedRuntime : ECustomerActionPurchase.gruen
-            }).ToList();
         }
     }
 }

@@ -9,7 +9,7 @@
     [Serializable]
     public class DoCustomerModel
     {
-        public ActivationCustomer data { get; set; }
+        //public ActivationCustomer data { get; set; }
 
         public CancellationModel cancel { get; set; }
 
@@ -27,7 +27,7 @@
 
         public int withAvailability { get; set; }
 
-        public ActivationConsent bew { get; set; }
+        //public ActivationConsent bew { get; set; }
 
         public bool? bookBusinessSohoCustomers { get; set; }
         public int FraudCounter { get; set; }
