@@ -68,8 +68,11 @@
                 }
             }
 
-            this.CreateMap<OrderInstallation, InstallationSite>();
-            this.CreateMap<InstallationSite, OrderInstallation>();
+            this.CreateMap<OrderInstallation, InstallationSite>()
+                         .ForMember(t => t.Id, s => s.Ignore());
+
+            this.CreateMap<InstallationSite, OrderInstallation>()
+                         .ForMember(t => t.Tel, s => s.MapFrom(d => d.Tel != null ? Tel.GetTel(d.Tel) : null));
 
             this.CreateMap<EvnDTO, Evn>()
                 .ForMember(t => t.CustomerId, s => s.Ignore());

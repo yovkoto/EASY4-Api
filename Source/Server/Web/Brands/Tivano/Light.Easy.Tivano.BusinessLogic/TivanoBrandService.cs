@@ -47,37 +47,22 @@
             OrderInitiateDTO model = context.Model as OrderInitiateDTO;
             var process = await this.bookingService.Initiate(model.OrderId);
 
-            OrderDTO result = new OrderDTO()
-            {
-                Id = process.Current.Id
-            };
-
-            OrderDTO orderDTO = new OrderDTO();
-
-
             IApiResponse<ActivationOrderPrintResponseRaw> res = await this.brandApiService.RunAsync<ActivationOrderPrintResponse, ActivationOrderPrintResponseRaw>
                 (this.PrepareRequest(new ActivationOrderPrintRequest(context, process, this.containerCache)));
-
 
             ActivationOrderPrintResponseRaw resFinal = new ActivationOrderPrintResponseRaw();
 
             if (res.Data != null && res.Data.OrderStatus != null && !String.IsNullOrEmpty(res.Data.OrderStatus.ExternalId))
             {
-                IApiResponse<ActivationOrderPrintResponseRaw> resPDF = await this.brandApiService.RunAsync<ActivationOrderPrintResponse, ActivationOrderPrintResponseRaw>
-               (this.PrepareRequest(new ActivationOrderGetDocument(context, process, res.Data.OrderStatus.ExternalId)));
+                IApiResponse<ActivationOrderPrintResponseRaw> resPDF = await this.brandApiService.RunAsync<ActivationOrderPrintResponse, ActivationOrderPrintResponseRaw>(
+                    this.PrepareRequest(new ActivationOrderGetDocument(context, process, res.Data.OrderStatus.ExternalId)));
 
-                if(resPDF.Data != null && resPDF.Data.Pdf.Length > 0)
+                if (resPDF.Data != null && resPDF.Data.Pdf.Length > 0)
                 {
-
-                var model2 = context.Model as ProcessDTO;
-                orderDTO = model2.Orders[0];
-
-
                     resPDF.Data.PdfName = "tivano_auftrag_" + DateTime.Now.ToString() + ".pdf";
                     resFinal.Pdf = resPDF.Data.Pdf;
                     resFinal.PdfName = resPDF.Data.PdfName;
                 }
-
             }
             else if (res.Data.Error != null && res.Data.Error.Item != null)
             {
@@ -96,6 +81,10 @@
 
         Task<OrderDTO> IBrandContainerService.InitiateAsync(OperationContext context) => throw new NotImplementedException();
 
-        public Task<ContractDTO> ConfirmAsync(OperationContext context) => throw new NotImplementedException();
+        public Task<ContractDTO> ConfirmAsync(OperationContext context)
+        {
+            OrderConfirmDTO model = context.Model as OrderConfirmDTO;
+
+        }
     }
 }

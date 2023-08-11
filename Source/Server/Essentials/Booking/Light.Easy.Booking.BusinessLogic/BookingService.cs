@@ -141,7 +141,7 @@
             }
 
             var process = await this.GetProcess(order.ProcessId);
-
+          
             var res = MappingProfile.MapperInstance.Map<ProcessDTO>(process);
 
             foreach (var o in res.Orders)
@@ -429,6 +429,8 @@
                 .Include(x => x.Orders)
                     .ThenInclude(x => x.DeliverySite)
                 .Include(x => x.Orders)
+                    .ThenInclude(x => x.InstallationSite)
+                .Include(x => x.Orders)
                     .ThenInclude(x => x.Products)
                         .ThenInclude(x => x.Options)
 
@@ -463,8 +465,8 @@
                 q.Include(x => x.Customer)
                     .ThenInclude(x => x.Contracts)
                         .ThenInclude(x => x.BookableProducts)
-                            .ThenInclude(x => x.Options)
-                                .Load();
+                            .ThenInclude(x => x.Options);
+                                //.Load();
 
                 q.Include(x => x.Customer)
                     .ThenInclude(x => x.Contracts)
