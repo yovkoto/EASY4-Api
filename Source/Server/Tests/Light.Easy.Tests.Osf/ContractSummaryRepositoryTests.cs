@@ -5,7 +5,7 @@
 
     public class ContractSummaryRepositoryTests : IClassFixture<DatabaseFixture>
     {
-        DatabaseFixture fixture;
+        private DatabaseFixture fixture;
 
         public ContractSummaryRepositoryTests(DatabaseFixture fixture)
         {
