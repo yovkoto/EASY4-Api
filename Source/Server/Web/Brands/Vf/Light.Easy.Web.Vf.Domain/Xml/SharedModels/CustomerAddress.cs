@@ -6,7 +6,6 @@
     using System.Collections.Generic;
     using System.ComponentModel.DataAnnotations;
     using System;
-    using Light.Easy.Web.Vf.Domain.Xml.SharedModels.Constants;
 
     [Serializable]
     public class CustomerAddress
@@ -22,7 +21,7 @@
         [MaxLength(40, ErrorMessageResourceName = "FieldLengthMaxErrMsgFormat", ErrorMessageResourceType = typeof(Validation))]
         public string city { get; set; }
         public string additional { get; set; }
-        public EHomeType homeType { get; set; }
+        public Constants.EHomeType homeType { get; set; }
 
         [MaxLength(50, ErrorMessageResourceName = "FieldLengthMaxErrMsgFormat", ErrorMessageResourceType = typeof(Validation))]
         public string details { get; set; }

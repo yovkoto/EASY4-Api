@@ -110,18 +110,14 @@
             if (!response.IsSuccessStatusCode)
                 throw new EasyException(ErrorCodes.Parser.GeneralParserError);
             else
+            {
                 await this.cache.SetObjectAsync("LoginData", context.Message);
+                await GetSubHandyUndOderKundendaten(context);
+            }
         }
 
-        public async Task Consume(ConsumeContext<LoginData> context)
+        private async Task GetSubHandyUndOderKundendaten(ConsumeContext<LoginData> context)
         {
-            if (context.Message.Brand != "VF" || context.Message.EPOSRequestType != (int)EEposRequestType.VfLogin)
-                return;
-
-            context.Message.ReactionStack.Push(new Reaction() { Type = "Bus", Target = "VF" });
-
-            await GetSyncRetrieveGroupInformationAsync(context);
-
             Domain.Xml.Subhandy.SubHandyUndOderKundendaten subHandyUndOderKundendaten = new Domain.Xml.Subhandy.SubHandyUndOderKundendaten
             {
                 AuftragsId = EposContractId.Generate(context.Message.Void, EEposRequestType.VfLogin),
@@ -187,6 +183,16 @@
                 throw new EasyException(ErrorCodes.Parser.GeneralParserError);
             else
                 await this.cache.SetObjectAsync("LoginData", context.Message);
+        }
+
+        public async Task Consume(ConsumeContext<LoginData> context)
+        {
+            if (context.Message.Brand != "VF" || context.Message.EPOSRequestType != (int)EEposRequestType.VfLogin)
+                return;
+
+            context.Message.ReactionStack.Push(new Reaction() { Type = "Bus", Target = "VF" });
+
+            await GetSyncRetrieveGroupInformationAsync(context);
         }
     }
 }
