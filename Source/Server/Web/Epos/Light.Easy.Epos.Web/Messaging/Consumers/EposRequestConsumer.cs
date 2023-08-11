@@ -2,7 +2,9 @@
 {
     using System;
     using System.Collections.Generic;
+    using System.Data.SqlTypes;
     using System.IO;
+    using System.Text;
     using System.Threading.Tasks;
     using System.Xml.Linq;
     using Domain.Xml.Extensions;
@@ -198,14 +200,12 @@
 
     public class EposOutputConsumer : EposRequestConsumerBase, IConsumer<IEposOutputMessage>
     {
-        private readonly ILogger<EposOutputConsumer> logger;
         private readonly ICache cache;
         private readonly IBus bus;
 
         public EposOutputConsumer(IEposClientService eposClientService, ICache cache, IRedisDatabase cacheInternalDb, ILogger<EposOutputConsumer> logger, IBus bus)
             : base(eposClientService, cache, cacheInternalDb, logger, bus)
         {
-            this.logger = logger;
             this.cache = cache;
             this.bus = bus;
         }
