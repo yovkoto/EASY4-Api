@@ -34,5 +34,21 @@
 
             return this.Ok(response);
         }
+
+        [HttpPost("[action]")]
+        public async Task<IActionResult> Confirm(OperationContextTyped<OrderConfirmDTO> context)
+        {
+            context.Principal = EasyPrincipal.FromContext(this.HttpContext);
+
+            // this.logger.LogInformation($"booking by: {context.Principal.Identity.Name}");
+            var response = await ((TivanoBrandService)this.brandService).ConfirmAsync(context.Unwrap(this.HttpContext));
+
+            if (response.Error != null)
+            {
+                return this.StatusCode(int.Parse(response.Error.ErrorCode), response.Error.Item);
+            }
+
+            return this.Ok(response);
+        }
     }
 }

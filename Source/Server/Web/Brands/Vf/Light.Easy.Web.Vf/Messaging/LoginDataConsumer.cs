@@ -1,9 +1,13 @@
 ﻿namespace Light.Easy.Web.Vf.Messaging
 {
+    using System;
     using System.IO;
     using System.Net.Http;
     using System.Net.Http.Headers;
+    using System.Text;
     using System.Threading.Tasks;
+    using System.Xml;
+    using System.Xml.Serialization;
     using GreenPipes;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Security;
@@ -111,7 +115,7 @@
 
         public async Task Consume(ConsumeContext<LoginData> context)
         {
-            if (context.Message.Brand != "VF" || context.Message.EPOSRequestType != EEposRequestType.VfLogin)
+            if (context.Message.Brand != "VF" || context.Message.EPOSRequestType != (int)EEposRequestType.VfLogin)
                 return;
 
             context.Message.ReactionStack.Push(new Reaction() { Type = "Bus", Target = "VF" });
@@ -170,11 +174,12 @@
 
             using MultipartFormDataContent formContent = new MultipartFormDataContent();
 
-            using FileStream xmlStream = File.OpenRead(xmlFilePath);
+            byte[] xmlBytes = Encoding.UTF8.GetBytes(xml);
+            using MemoryStream xmlStream = new MemoryStream(xmlBytes);
             StreamContent xmlContent = new StreamContent(xmlStream);
-            xmlContent.Headers.ContentType = new MediaTypeHeaderValue("application/xml");
 
-            formContent.Add(xmlContent, "file", Path.GetFileName(xmlFilePath));
+            xmlContent.Headers.ContentType = new MediaTypeHeaderValue("application/xml");
+            formContent.Add(xmlContent, "file", $"{subHandyUndOderKundendaten.AuftragsId}.xml");
 
             HttpResponseMessage response = await httpClient.PostAsync("http://localhost:5012/epos", formContent);
 

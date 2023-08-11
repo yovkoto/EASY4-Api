@@ -37,5 +37,18 @@
         /// <param name="type">The type of the request <see cref="EEposRequestType"/></param>
         /// <returns>String ({761221175000}{99999999021}-{02})</returns>
         public static string Generate(string username, EEposRequestType type) => $"{DateTime.Now.ToString("yyMMddHHmmss")}{username.Replace("-", string.Empty)}-{((int)type).ToString("D2")}";
+
+        public static EEposRequestType TakeEposRequestTypeCase(string AuftragsId)
+        {
+            string[] parts = AuftragsId.Split('-');
+            string lastPart = parts[parts.Length - 1];
+            if (int.TryParse(lastPart, out int eposValue))
+            {
+                EEposRequestType requestType = (EEposRequestType)eposValue;
+                return requestType;
+            }
+            else
+                return EEposRequestType.Undefined;
+        }
     }
 }

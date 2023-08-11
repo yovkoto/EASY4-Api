@@ -41,5 +41,10 @@
         public virtual ICollection<BookableProduct> BookableProducts { get; set; }
 
         public virtual ContractCancellation ContractCancellation { get; set; }
+
+        /// <summary>
+        /// will hold information for Tivano unique contractId(different from usual ContractId column) that is later used in step activate
+        /// </summary>
+        public string ExternalId { get; set; }
     }
 }

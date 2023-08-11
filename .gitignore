@@ -21,6 +21,10 @@
 # SonarQube-specific files (MonoDevelop/Xamarin Studio)
 *.sonarqube
 
+# Coverage reports
+MergedCoverageReport/
+sonar.genericcoverage.xml
+
 .env
 
 # Mono auto generated files

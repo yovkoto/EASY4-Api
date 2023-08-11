@@ -20,6 +20,7 @@
 
     public class InstallationSite : BaseEntityAddress<int>
     {
+
         public Guid OrderId { get; set; }
 
         public string Tel { get; set; }
