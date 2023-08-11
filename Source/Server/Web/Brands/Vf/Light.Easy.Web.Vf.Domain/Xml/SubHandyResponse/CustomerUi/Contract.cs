@@ -83,7 +83,7 @@
                 children = new List<TreeItem>()
             };
 
-            TreeItem? h = this.bookedProduct.sub == null ? null : new TreeItem()
+            TreeItem h = this.bookedProduct.sub == null ? null : new TreeItem()
             {
                 id = this.bookedProduct.sub,
                 children = new List<TreeItem>()
