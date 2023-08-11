@@ -13,10 +13,16 @@
 
     public class ActivationOrderActivateRequest : ApiRequest
     {
-        public ActivationOrderActivateRequest(OperationContext context, ProcessDTO process, ContainerCache cache, string externalId)
+        public ActivationOrderActivateRequest(OperationContext context, string externalId)
         {
             this.Method = System.Net.Http.HttpMethod.Post;
-            this.Model = new { };
+            var xmlData = string.Empty;
+            var request = Light.Easy.Tivano.Domain.XMLrequests.ActivationOrderActivateRequest.mapOrderToXML();
+            XmlSerializerNamespaces ns = new XmlSerializerNamespaces();
+            ns.Add(string.Empty, string.Empty);
+            xmlData = request.Serialize<Light.Easy.Tivano.Domain.XMLrequests.ActivationOrderActivateRequest>(ns);
+        
+            this.Model = xmlData;
             this.Headers.Add(HttpHeaders.ContentType, HttpContentType.ApplicationXML);
             this.Url = "orderstatus/97564551/" + externalId;
             this.Operation = context;

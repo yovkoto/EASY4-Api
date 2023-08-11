@@ -51,5 +51,7 @@
         public List<CustomerActivityDTO> Actions { get; set; }
 
         public TopupDTO Topup { get; set; }
+
+        public string ExternalId { get; set; }
     }
 }
