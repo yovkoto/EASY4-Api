@@ -23,6 +23,7 @@
 
 # Coverage reports
 MergedCoverageReport/
+sonar.genericcoverage.xml
 
 .env
 
