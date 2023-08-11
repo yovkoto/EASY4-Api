@@ -10,7 +10,10 @@
     using Light.Easy.Domain.Shared.Brand;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Models;
-    //using Light.Easy.Web.Vf.Domain.Xml.SubHandyUndOderKundendaten;
+    using Light.Easy.Web.Vf.Domain.Xml.SharedModels;
+    using Light.Easy.Web.Vf.Domain.Xml.Subhandy;
+    using Light.Easy.Web.Vf.Domain.Xml.SubHandyUndOderKundendaten;
+    using Light.Easy.Web.Vf.Domain.Xml.SyncRetrieveGroupInformation;
     using MassTransit;
     using MassTransit.ConsumeConfigurators;
     using static Light.Easy.Domain.Common.Constants;
@@ -42,6 +45,70 @@
             this.cache = cache;
         }
 
+        private async Task GetSyncRetrieveGroupInformationAsync(ConsumeContext<LoginData> context)
+        {
+            string contractId = EposContractId.Generate(context.Message.Void, EEposRequestType.VfLogin);
+            syncRetrieveGroupInformation syncRetrieveGroupInformation = new syncRetrieveGroupInformation
+            {
+                orderId = contractId,
+                voId = context.Message.Void,
+                CustomerInformation = new CustomerInformation
+                {
+                    SubscriberNumber = new MobileNumber
+                    {
+                        MSISDN = context.Message.MSISDN,
+                        NDC = context.Message.NDC,
+                    }
+                }
+            };
+
+            XmlSerializer serializer = new XmlSerializer(typeof(syncRetrieveGroupInformation));
+            string xml;
+            using (StringWriter stringWriter = new StringWriter())
+            {
+                XmlWriterSettings settings = new XmlWriterSettings
+                {
+                    Indent = true,
+                    OmitXmlDeclaration = true,
+                    Encoding = Encoding.UTF8
+                };
+                using (XmlWriter xmlWriter = XmlWriter.Create(stringWriter, settings))
+                {
+                    xmlWriter.WriteStartDocument();
+                    xmlWriter.WriteStartElement("requests");
+                    xmlWriter.WriteAttributeString("xmlns", "xsi", null, "http://www.w3.org/2001/XMLSchema-instance");
+                    xmlWriter.WriteAttributeString("xsi", "noNamespaceSchemaLocation", null, "ENG_SYNC_RETRIEVE_GROUP_INFO_REQ_2014_001.xsd");
+
+                    serializer.Serialize(xmlWriter, syncRetrieveGroupInformation);
+
+                    xmlWriter.WriteEndElement();
+                    xmlWriter.WriteEndDocument();
+                }
+
+                xml = stringWriter.ToString();
+            }
+
+            using HttpClient httpClient = new HttpClient();
+
+            httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", EasyPrincipal.GetToken(EasyPrincipal.GetSystem()));
+
+            using MultipartFormDataContent formContent = new MultipartFormDataContent();
+
+            byte[] xmlBytes = Encoding.UTF8.GetBytes(xml);
+            using MemoryStream xmlStream = new MemoryStream(xmlBytes);
+            StreamContent xmlContent = new StreamContent(xmlStream);
+
+            xmlContent.Headers.ContentType = new MediaTypeHeaderValue("application/xml");
+            formContent.Add(xmlContent, "file", $"{contractId}.xml");
+
+            HttpResponseMessage response = await httpClient.PostAsync("http://localhost:5012/epos", formContent);
+
+            if (!response.IsSuccessStatusCode)
+                throw new EasyException(ErrorCodes.Parser.GeneralParserError);
+            else
+                await this.cache.SetObjectAsync("LoginData", context.Message);
+        }
+
         public async Task Consume(ConsumeContext<LoginData> context)
         {
             if (context.Message.Brand != "VF" || context.Message.EPOSRequestType != EEposRequestType.VfLogin)
@@ -49,9 +116,53 @@
 
             context.Message.ReactionStack.Push(new Reaction() { Type = "Bus", Target = "VF" });
 
-            //SubHandyUndOderKundendaten subHandyUndOderKundendaten = new SubHandyUndOderKundendaten();
+            await GetSyncRetrieveGroupInformationAsync(context);
 
-            string xmlFilePath = "D:\\projects\\easy4\\Api\\Source\\Server\\Web\\Brands\\Dsl\\Light.Easy.Dsl.Web\\Messaging\\2023073116051899999999004_1048.xml";
+            Domain.Xml.Subhandy.SubHandyUndOderKundendaten subHandyUndOderKundendaten = new Domain.Xml.Subhandy.SubHandyUndOderKundendaten
+            {
+                AuftragsId = EposContractId.Generate(context.Message.Void, EEposRequestType.VfLogin),
+                VerkaeuferName = context.Message.Username,
+                mobileNumber = new MobileNumber
+                {
+                    MSISDN = context.Message.MSISDN,
+                    NDC = context.Message.NDC
+                },
+                VOId = context.Message.Void,
+                Kennwort = context.Message.Password,
+                AbfrageWunsch = new AbfrageWunsch
+                {
+                    Kundendaten = new Kundendaten(),
+                    PartnerkarteUndZusatzdaten = new PartnerkarteUndZusatzdaten(),
+                    Subhandydaten = new Subhandydaten(),
+                    Tarifliste = new Tarifliste(),
+                },
+            };
+
+            XmlSerializer serializer = new XmlSerializer(typeof(Domain.Xml.Subhandy.SubHandyUndOderKundendaten));
+            string xml;
+            using (StringWriter stringWriter = new StringWriter())
+            {
+                XmlWriterSettings settings = new XmlWriterSettings
+                {
+                    Indent = true,
+                    OmitXmlDeclaration = true,
+                    Encoding = Encoding.UTF8
+                };
+                using (XmlWriter xmlWriter = XmlWriter.Create(stringWriter, settings))
+                {
+                    xmlWriter.WriteStartDocument();
+                    xmlWriter.WriteStartElement("Auftraege");
+                    xmlWriter.WriteAttributeString("xmlns", "xsi", null, "http://www.w3.org/2001/XMLSchema-instance");
+                    xmlWriter.WriteAttributeString("xsi", "noNamespaceSchemaLocation", null, "DEU_ASYNC_SUBHANDY_KUNDENDATEN_REQ_2022_002.xsd");
+
+                    serializer.Serialize(xmlWriter, subHandyUndOderKundendaten);
+
+                    xmlWriter.WriteEndElement();
+                    xmlWriter.WriteEndDocument();
+                }
+
+                xml = stringWriter.ToString();
+            }
 
             using HttpClient httpClient = new HttpClient();
 
