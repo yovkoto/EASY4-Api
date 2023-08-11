@@ -83,8 +83,8 @@
 
         public Task<ContractDTO> ConfirmAsync(OperationContext context)
         {
-            OrderConfirmDTO model = context.Model as OrderConfirmDTO;
-
+            //OrderConfirmDTO model = context.Model as OrderConfirmDTO;
+            return null;
         }
     }
 }
