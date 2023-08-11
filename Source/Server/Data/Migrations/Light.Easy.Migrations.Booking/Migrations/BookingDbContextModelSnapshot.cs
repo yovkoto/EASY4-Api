@@ -190,6 +190,9 @@ namespace Light.Easy.Migrations.Booking.Migrations
                     b.Property<int?>("CustomerId")
                         .HasColumnType("int");
 
+                    b.Property<string>("ExternalId")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Msisdn")
                         .HasColumnType("nvarchar(max)");
 
