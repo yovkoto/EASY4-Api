@@ -7,8 +7,10 @@
     using GreenPipes;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Brand;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Models;
+    //using Light.Easy.Web.Vf.Domain.Xml.SubHandyUndOderKundendaten;
     using MassTransit;
     using MassTransit.ConsumeConfigurators;
     using static Light.Easy.Domain.Common.Constants;
@@ -42,12 +44,12 @@
 
         public async Task Consume(ConsumeContext<LoginData> context)
         {
-            if (context.Message.Brand != "VF")
-            {
+            if (context.Message.Brand != "VF" || context.Message.EPOSRequestType != EEposRequestType.VfLogin)
                 return;
-            }
 
             context.Message.ReactionStack.Push(new Reaction() { Type = "Bus", Target = "VF" });
+
+            //SubHandyUndOderKundendaten subHandyUndOderKundendaten = new SubHandyUndOderKundendaten();
 
             string xmlFilePath = "D:\\projects\\easy4\\Api\\Source\\Server\\Web\\Brands\\Dsl\\Light.Easy.Dsl.Web\\Messaging\\2023073116051899999999004_1048.xml";
 
@@ -65,15 +67,10 @@
 
             HttpResponseMessage response = await httpClient.PostAsync("http://localhost:5012/epos", formContent);
 
-           // Encoding.UTF8.GetString(bytes)
             if (!response.IsSuccessStatusCode)
-            {
                 throw new EasyException(ErrorCodes.Parser.GeneralParserError);
-            }
             else
-            {
                 await this.cache.SetObjectAsync("LoginData", context.Message);
-            }
         }
     }
 }
