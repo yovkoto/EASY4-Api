@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Web.Vf.Messaging
 {
-    using System;
     using System.IO;
     using System.Net.Http;
     using System.Net.Http.Headers;
@@ -16,7 +15,6 @@
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Web.Vf.Domain.Xml.SharedModels;
     using Light.Easy.Web.Vf.Domain.Xml.Subhandy;
-    using Light.Easy.Web.Vf.Domain.Xml.SubHandyUndOderKundendaten;
     using Light.Easy.Web.Vf.Domain.Xml.SyncRetrieveGroupInformation;
     using MassTransit;
     using MassTransit.ConsumeConfigurators;

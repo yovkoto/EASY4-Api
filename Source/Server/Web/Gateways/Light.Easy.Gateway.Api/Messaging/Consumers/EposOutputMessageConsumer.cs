@@ -9,7 +9,6 @@
     using Light.Easy.Web.Vf.Domain.Xml.SubHandyResponse;
     using MassTransit;
     using Microsoft.AspNetCore.SignalR;
-    using MongoDB.Bson;
     using Newtonsoft.Json;
 
     public class EposOutputMessageConsumer : IConsumer<EposOutputMessage>

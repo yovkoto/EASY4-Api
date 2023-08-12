@@ -2,7 +2,6 @@
 {
     using System;
     using System.Collections.Generic;
-    using System.Text;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Common.Models;

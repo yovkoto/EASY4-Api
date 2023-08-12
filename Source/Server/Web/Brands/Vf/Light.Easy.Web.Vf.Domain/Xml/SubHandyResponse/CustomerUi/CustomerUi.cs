@@ -2,8 +2,6 @@
 {
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Web.Vf.Domain.Xml.SharedModels;
-    using Light.Easy.Web.Vf.Domain.Xml.SharedModels.ActivationCustomer;
-    using Light.Easy.Web.Vf.Domain.Xml.SubHandyResponse;
     using Light.Easy.Web.Vf.Domain.Xml.SubHandyResponse.CustomerUi.Constants;
     using Newtonsoft.Json;
     using System;

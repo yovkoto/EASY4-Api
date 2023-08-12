@@ -2,8 +2,6 @@
 {
     using Light.Easy.Web.Vf.Domain.Xml.Subhandy;
     using System;
-    using System.Collections.Generic;
-    using System.Text;
     using System.Xml.Serialization;
 
     [Serializable]

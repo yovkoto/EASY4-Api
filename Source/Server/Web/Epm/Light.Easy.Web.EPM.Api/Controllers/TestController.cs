@@ -1,6 +1,7 @@
 ﻿#if DEBUG
 namespace Light.Easy.Web.EPM.Api.Controllers
 {
+    using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Brand.BusinessLogic;
     using Light.Easy.Domain.Common;
@@ -10,7 +11,6 @@ namespace Light.Easy.Web.EPM.Api.Controllers
     using Light.Easy.Models.DTO.Booking;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
-    using System.Threading.Tasks;
 
     [Route("[controller]")]
     [Authorize(Policy = Policies.Authenticated)]

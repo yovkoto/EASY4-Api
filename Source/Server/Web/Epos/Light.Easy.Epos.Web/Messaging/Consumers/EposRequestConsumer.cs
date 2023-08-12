@@ -2,18 +2,16 @@
 {
     using System;
     using System.Collections.Generic;
-    using System.Data.SqlTypes;
     using System.IO;
-    using System.Text;
     using System.Threading.Tasks;
     using System.Xml.Linq;
-    using Light.Easy.Epos.Domain.Xml.Extensions;
     using GreenPipes;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Epos.BusinessLogic.Abstractions;
     using Light.Easy.Epos.Domain.Messaging;
+    using Light.Easy.Epos.Domain.Xml.Extensions;
     using MassTransit;
     using MassTransit.ConsumeConfigurators;
     using Medallion.Threading.Redis;

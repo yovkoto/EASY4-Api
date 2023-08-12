@@ -9,9 +9,11 @@
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Common.Context;
+    using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Interfaces;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Web.Log.Domain;
@@ -19,8 +21,6 @@
     using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
     using static Light.Easy.Domain.Common.Constants;
-    using Light.Easy.Domain.Common.Extensions;
-    using Light.Easy.Domain.Shared.Error;
 
     public class BrandApiService : IBrandApiService
     {
@@ -207,7 +207,7 @@
             {
                 if (request.SuccessCodes.ToList().Contains((int)result.StatusCode))
                 {
-                    //v.g. check if the second pdf check will not kill otelo
+                    // v.g. check if the second pdf check will not kill otelo
                     if (result.StatusCode != System.Net.HttpStatusCode.NoContent)
                     {
                         if (result.Response == null || (result.Response != null && result.Response.ContentType != HttpContentType.ApplicationPdfUTF))

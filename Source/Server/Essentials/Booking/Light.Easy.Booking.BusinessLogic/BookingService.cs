@@ -466,7 +466,8 @@
                     .ThenInclude(x => x.Contracts)
                         .ThenInclude(x => x.BookableProducts)
                             .ThenInclude(x => x.Options);
-                                //.Load();
+
+                                // .Load();
 
                 q.Include(x => x.Customer)
                     .ThenInclude(x => x.Contracts)

@@ -1,9 +1,7 @@
 ﻿namespace Light.Easy.Web.Vf.Domain.Xml.SubHandyResponse.CustomerUi.SyncFixedNetGetCustomerData.CustomerInformation
 {
-    using Light.Easy.Domain.Common.Enums;
     using System.Xml.Serialization;
     using System;
-    using Light.Easy.Web.Vf.Domain.Xml.SharedModels.ActivationCustomer;
 
     [Serializable()]
     public class ContactMedium

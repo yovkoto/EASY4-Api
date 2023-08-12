@@ -11,7 +11,6 @@
     using Light.Easy.Cache.Redis;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Security;
-    using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Domain.Web;
     using Light.Easy.Domain.Web.AuthPolicies;
     using Light.Easy.Domain.Web.Extensions;

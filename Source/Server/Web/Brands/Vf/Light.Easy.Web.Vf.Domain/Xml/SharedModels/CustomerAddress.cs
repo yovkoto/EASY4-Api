@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Web.Vf.Domain.Xml.SharedModels
 {
-    using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Shared.Models;
     using Newtonsoft.Json;
     using System.Collections.Generic;

@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Web.Vf.Domain.Xml.SharedModels.ActivationCustomer
 {
-    using Light.Easy.Domain.Shared.Models;
     using System;
 
     [Serializable]

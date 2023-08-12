@@ -4,7 +4,6 @@
     using System.Linq;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Common;
-    using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Utils;

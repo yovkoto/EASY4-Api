@@ -1,10 +1,9 @@
 ﻿namespace Light.Easy.Domain.Common.Extensions
 {
-    using System;
     using System.Collections.Generic;
     using System.Dynamic;
-    using System.Reflection;
     using System.Linq;
+    using System.Reflection;
 
     public static class DynamicExtensions
     {
@@ -38,7 +37,7 @@
                     object value = obj[key];
 
                     prop.SetValue(res,
-                        value, //value == null ? null : Convert.ChangeType(sValue, p.PropertyType),
+                        value, // value == null ? null : Convert.ChangeType(sValue, p.PropertyType),
                         null);
                 }
             }

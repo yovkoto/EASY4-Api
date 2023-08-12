@@ -1,7 +1,5 @@
 ﻿namespace Light.Easy.Web.Vf.Domain.Xml.SharedModels.ActivationCustomer
 {
-    using Light.Easy.Domain.Common.Enums;
-    using System.ComponentModel.DataAnnotations;
     using System;
 
     [Serializable]

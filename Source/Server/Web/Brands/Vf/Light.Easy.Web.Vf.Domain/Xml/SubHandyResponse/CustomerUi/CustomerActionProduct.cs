@@ -1,7 +1,6 @@
 ﻿namespace Light.Easy.Web.Vf.Domain.Xml.SubHandyResponse.CustomerUi
 {
     using Light.Easy.Domain.Common.Enums;
-    using System.Collections.Generic;
     using System;
 
     [Serializable]

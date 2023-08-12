@@ -2,13 +2,10 @@
 {
     using System.Collections.Generic;
     using System.Net;
-    using System.Xml.Serialization;
     using Light.Easy.Brand.BusinessLogic;
     using Light.Easy.Domain.Security;
-    using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Osf.BusinessLogic;
-    using Light.Easy.Tivano.Domain.XMLrequests;
     using static Light.Easy.Domain.Common.Constants;
 
     public class ActivationOrderActivateRequest : ApiRequest
