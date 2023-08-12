@@ -16,7 +16,7 @@
         /// <summary>
         /// Gets whether validation is successful.
         /// </summary>
-        public bool IsValid => Result == IbanValidationResult.Valid;
+        public bool IsValid => this.Result == IbanValidationResult.Valid;
 
         /// <summary>
         /// Gets the validated IBAN.

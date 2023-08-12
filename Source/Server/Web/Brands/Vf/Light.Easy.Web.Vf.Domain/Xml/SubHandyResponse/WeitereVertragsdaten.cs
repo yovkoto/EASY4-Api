@@ -21,12 +21,12 @@
         public int Kartenanzahl { get; set; }
 
         [XmlIgnore]
-        public DateTime? VertragsbeginnnDate => string.IsNullOrEmpty(Vertragsbeginn) || !Vertragsbeginn.IsDate() ? null : (DateTime?)DateTime.Parse(Vertragsbeginn);
+        public DateTime? VertragsbeginnnDate => string.IsNullOrEmpty(this.Vertragsbeginn) || !this.Vertragsbeginn.IsDate() ? null : (DateTime?)DateTime.Parse(this.Vertragsbeginn);
 
         [XmlIgnore]
-        public DateTime? VertragsendeDate => string.IsNullOrEmpty(Vertragsende) || !Vertragsende.IsDate() ? null : (DateTime?)DateTime.Parse(Vertragsende);
+        public DateTime? VertragsendeDate => string.IsNullOrEmpty(this.Vertragsende) || !this.Vertragsende.IsDate() ? null : (DateTime?)DateTime.Parse(this.Vertragsende);
 
         [XmlIgnore]
-        public DateTime? AktivierungDate => string.IsNullOrEmpty(Aktivierung) || !Aktivierung.IsDate() ? null : (DateTime?)DateTime.Parse(Aktivierung);
+        public DateTime? AktivierungDate => string.IsNullOrEmpty(this.Aktivierung) || !this.Aktivierung.IsDate() ? null : (DateTime?)DateTime.Parse(this.Aktivierung);
     }
 }

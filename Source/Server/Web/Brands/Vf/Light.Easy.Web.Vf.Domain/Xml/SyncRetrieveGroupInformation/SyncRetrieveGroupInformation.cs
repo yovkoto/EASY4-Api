@@ -21,7 +21,7 @@
         public AnswerInfo GetInfo() => new AnswerInfo()
         {
             ContractId = orderId,
-            Info = JsonConvert.SerializeObject(sharingGroupInformationList)
+            Info = JsonConvert.SerializeObject(this.sharingGroupInformationList)
         };
     }
 }

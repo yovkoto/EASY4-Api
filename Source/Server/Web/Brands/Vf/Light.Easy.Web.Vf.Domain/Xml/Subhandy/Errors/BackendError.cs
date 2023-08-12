@@ -10,7 +10,7 @@
 
         public override string ToString()
         {
-            return string.Format("{0} ({1})", errorText, errorNumber);
+            return string.Format("{0} ({1})", this.errorText, this.errorNumber);
         }
     }
 }

@@ -11,7 +11,7 @@
 
         public override string ToString()
         {
-            return string.Format("{0} ({1})", Fehlertext, Fehlernummer);
+            return string.Format("{0} ({1})", this.Fehlertext, this.Fehlernummer);
         }
     }
 }

@@ -11,11 +11,11 @@
 
         public static int LengthEmployeeId { get { return 3; } }
 
-        public string VoId => _void;
+        public string VoId => this._void;
 
         public bool IsValid => !string.IsNullOrEmpty(this._void) && this._employeeId.HasValue;
 
-        public int EmployeeId { get { return _employeeId ?? 0; } }
+        public int EmployeeId { get { return this._employeeId ?? 0; } }
 
         public VodafoneId()
         {
@@ -38,7 +38,7 @@
 
         public override string ToString() => this._void.ToString() +
                 "-" +
-                (EmployeeId).ToString().PadLeft(VodafoneId.LengthEmployeeId, '0');
+                (this.EmployeeId).ToString().PadLeft(VodafoneId.LengthEmployeeId, '0');
 
         public static VodafoneId Parse(string Id)
         {

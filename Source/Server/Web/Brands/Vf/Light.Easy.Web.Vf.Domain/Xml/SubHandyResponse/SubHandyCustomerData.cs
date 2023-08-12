@@ -22,6 +22,6 @@
         public string MkEkIndikator { get; set; }
 
         [XmlIgnore]
-        public DateTime? Birthday => string.IsNullOrEmpty(Geburtsdatum) || !Geburtsdatum.IsDate() ? null : (DateTime?)DateTime.Parse(Geburtsdatum);
+        public DateTime? Birthday => string.IsNullOrEmpty(this.Geburtsdatum) || !this.Geburtsdatum.IsDate() ? null : (DateTime?)DateTime.Parse(this.Geburtsdatum);
     }
 }

@@ -26,15 +26,15 @@
 
         public ExpandoWrapper(object item)
         {
-            _item = item;
+            this._item = item;
 
             var itemType = item.GetType();
 
             foreach (var propertyInfo in itemType.GetProperties())
             {
-                _lookup.Add(propertyInfo.Name, propertyInfo);
+                this._lookup.Add(propertyInfo.Name, propertyInfo);
 
-                _ignoreCaseLookup.Add(propertyInfo.Name, propertyInfo);
+                this._ignoreCaseLookup.Add(propertyInfo.Name, propertyInfo);
             }
         }
 
@@ -46,16 +46,16 @@
 
             if (binder.IgnoreCase)
             {
-                _ignoreCaseLookup.TryGetValue(binder.Name, out lookup);
+                this._ignoreCaseLookup.TryGetValue(binder.Name, out lookup);
             }
             else
             {
-                _lookup.TryGetValue(binder.Name, out lookup);
+                this._lookup.TryGetValue(binder.Name, out lookup);
             }
 
             if (lookup != null)
             {
-                result = lookup.GetValue(_item);
+                result = lookup.GetValue(this._item);
                 return true;
             }
 
@@ -63,11 +63,11 @@
 
             if (binder.IgnoreCase)
             {
-                _ignoreCaseLookupExtra.TryGetValue(binder.Name, out box);
+                this._ignoreCaseLookupExtra.TryGetValue(binder.Name, out box);
             }
             else
             {
-                _lookupExtra.TryGetValue(binder.Name, out box);
+                this._lookupExtra.TryGetValue(binder.Name, out box);
             }
 
             if (box != null)
@@ -86,24 +86,24 @@
 
             if (binder.IgnoreCase)
             {
-                _ignoreCaseLookup.TryGetValue(binder.Name, out lookup);
+                this._ignoreCaseLookup.TryGetValue(binder.Name, out lookup);
             }
             else
             {
-                _lookup.TryGetValue(binder.Name, out lookup);
+                this._lookup.TryGetValue(binder.Name, out lookup);
             }
 
             if (lookup != null)
             {
-                lookup.SetValue(_item, value);
+                lookup.SetValue(this._item, value);
                 return true;
             }
 
             var box = new Box(value);
 
-            _ignoreCaseLookupExtra[binder.Name] = box;
+            this._ignoreCaseLookupExtra[binder.Name] = box;
 
-            _lookupExtra[binder.Name] = box;
+            this._lookupExtra[binder.Name] = box;
 
             return true;
         }

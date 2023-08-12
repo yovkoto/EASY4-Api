@@ -39,7 +39,7 @@
             get
             {
                 if (this.birthday.IsDate())
-                    return DateTime.Parse(birthday);
+                    return DateTime.Parse(this.birthday);
                 else
                 {
                     this.birthday = this.birthday.FromGerman();

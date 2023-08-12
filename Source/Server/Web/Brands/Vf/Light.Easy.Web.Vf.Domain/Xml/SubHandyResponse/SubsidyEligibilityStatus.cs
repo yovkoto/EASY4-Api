@@ -19,13 +19,13 @@
         [XmlIgnore]
         public DateTime? EligibilityDate
         {
-            get => string.IsNullOrEmpty(EligibilityNextSubsidyDate) || !EligibilityNextSubsidyDate.IsDate() ? null : (DateTime?)DateTime.Parse(EligibilityNextSubsidyDate);
+            get => string.IsNullOrEmpty(this.EligibilityNextSubsidyDate) || !this.EligibilityNextSubsidyDate.IsDate() ? null : (DateTime?)DateTime.Parse(this.EligibilityNextSubsidyDate);
         }
 
         [XmlIgnore]
         public DateTime? NEYInlifeSOCEndDateAsDate
         {
-            get => string.IsNullOrEmpty(NEYInlifeSOCEndDate) || !NEYInlifeSOCEndDate.IsDate() ? null : (DateTime?)DateTime.Parse(NEYInlifeSOCEndDate);
+            get => string.IsNullOrEmpty(this.NEYInlifeSOCEndDate) || !this.NEYInlifeSOCEndDate.IsDate() ? null : (DateTime?)DateTime.Parse(this.NEYInlifeSOCEndDate);
         }
     }
 }

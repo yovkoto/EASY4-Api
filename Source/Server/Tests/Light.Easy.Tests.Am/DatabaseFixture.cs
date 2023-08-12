@@ -11,7 +11,7 @@
     {
         public DatabaseFixture()
         {
-            ConfigureAutoMapper();
+            this.ConfigureAutoMapper();
 
             this.DbContext = new TestAmDbContext();
 

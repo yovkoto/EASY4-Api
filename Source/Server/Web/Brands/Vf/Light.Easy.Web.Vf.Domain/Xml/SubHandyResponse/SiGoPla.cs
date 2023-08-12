@@ -14,9 +14,9 @@
         public string ErrechneterStatus { get; set; }
 
         [XmlIgnore]
-        public DateTime? StatusbeginnDate => string.IsNullOrEmpty(Statusbeginn) || !Statusbeginn.IsDate() ? null : (DateTime?)DateTime.Parse(Statusbeginn);
+        public DateTime? StatusbeginnDate => string.IsNullOrEmpty(this.Statusbeginn) || !this.Statusbeginn.IsDate() ? null : (DateTime?)DateTime.Parse(this.Statusbeginn);
 
         [XmlIgnore]
-        public DateTime? StatusendeDate => string.IsNullOrEmpty(Statusende) || !Statusende.IsDate() ? null : (DateTime?)DateTime.Parse(Statusende);
+        public DateTime? StatusendeDate => string.IsNullOrEmpty(this.Statusende) || !this.Statusende.IsDate() ? null : (DateTime?)DateTime.Parse(this.Statusende);
     }
 }

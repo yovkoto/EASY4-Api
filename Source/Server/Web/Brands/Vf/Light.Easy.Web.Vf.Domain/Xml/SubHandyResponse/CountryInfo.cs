@@ -34,7 +34,7 @@
                 throw new ArgumentOutOfRangeException(nameof(name), "Invalid country code. must be exactly two characters long.");
             }
 
-            TwoLetterISORegionName = name.ToUpperInvariant();
+            this.TwoLetterISORegionName = name.ToUpperInvariant();
         }
 
         /// <summary>
@@ -86,7 +86,7 @@
         /// <inheritdoc />
         public override string ToString()
         {
-            return TwoLetterISORegionName;
+            return this.TwoLetterISORegionName;
         }
     }
 }

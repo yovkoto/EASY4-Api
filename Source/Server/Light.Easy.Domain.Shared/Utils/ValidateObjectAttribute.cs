@@ -28,7 +28,7 @@
     {
         private readonly List<ValidationResult> _results = new List<ValidationResult>();
 
-        public IEnumerable<ValidationResult> Results => _results;
+        public IEnumerable<ValidationResult> Results => this._results;
 
         public CompositeValidationResult(string errorMessage) : base(errorMessage) { }
 
@@ -36,6 +36,6 @@
 
         protected CompositeValidationResult(ValidationResult validationResult) : base(validationResult) { }
 
-        public void AddResult(ValidationResult validationResult) => _results.Add(validationResult);
+        public void AddResult(ValidationResult validationResult) => this._results.Add(validationResult);
     }
 }

@@ -112,7 +112,7 @@
             else
             {
                 await this.cache.SetObjectAsync("LoginData", context.Message);
-                await GetSubHandyUndOderKundendaten(context);
+                await this.GetSubHandyUndOderKundendaten(context);
             }
         }
 
@@ -192,7 +192,7 @@
 
             context.Message.ReactionStack.Push(new Reaction() { Type = "Bus", Target = "VF" });
 
-            await GetSyncRetrieveGroupInformationAsync(context);
+            await this.GetSyncRetrieveGroupInformationAsync(context);
         }
     }
 }

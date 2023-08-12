@@ -38,7 +38,7 @@
             if (validationContext.MemberName != null)
                 memberNames = new[] { validationContext.MemberName };
 
-            return new System.ComponentModel.DataAnnotations.ValidationResult(FormatErrorMessage(validationContext.DisplayName), memberNames);
+            return new System.ComponentModel.DataAnnotations.ValidationResult(this.FormatErrorMessage(validationContext.DisplayName), memberNames);
         }
 
         /// <summary>
