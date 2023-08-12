@@ -44,7 +44,9 @@
         public async Task<IActionResult> OnFinal(string orderId, string @ref)
         {
             this.logger.LogInformation($"Signer OnFinal: {orderId} {@ref}");
+
             await this.bus.Publish<ISignCallbackMessage>(new { Ref = @ref });
+
             return this.Ok();
         }
     }
