@@ -93,7 +93,7 @@
             }
             catch { }
 
-            return s == null ? "" : s.ToString();
+            return s == null ? string.Empty : s.ToString();
         }
 
         public static string PreventLength(this string s, int len)

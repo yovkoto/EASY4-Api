@@ -16,10 +16,10 @@
                         ProductUI,
                         new Dictionary<string, string>()
                         {
-                            { UIProperties.UIName, "" },
-                            { UIProperties.UITooltip, "" },
-                            { UIProperties.UIBlister, "" },
-                            { UIProperties.UIExtra, "" }
+                            { UIProperties.UIName, string.Empty },
+                            { UIProperties.UITooltip, string.Empty },
+                            { UIProperties.UIBlister, string.Empty },
+                            { UIProperties.UIExtra, string.Empty }
                         }
                     }
                 };

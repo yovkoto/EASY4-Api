@@ -47,7 +47,7 @@ namespace Light.Easy.Web.EPM.Api.Controllers
                     {
                         { Constants.Security.Authorization, "Bearer XXX" }
                     },
-                    Url = ""
+                    Url = string.Empty
                 });
             },
             null,
