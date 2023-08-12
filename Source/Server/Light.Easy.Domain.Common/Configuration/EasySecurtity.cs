@@ -108,7 +108,7 @@
                 {
                     var sb = s.Split(Defaults.DefaultRangeSeparator[0]);
 
-                    if(sb.Length > 0)
+                    if (sb.Length > 0)
                         res.Add(new SecurityRuleIp()
                         {
                             From = sb[0],

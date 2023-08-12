@@ -13,7 +13,7 @@
 
     public class OrderStateResponseRaw : BaseModelContext<string>, IContainsError
     {
-      public OrderStateBase orderstate { get; set; }
+        public OrderStateBase orderstate { get; set; }
     }
 
     public class OrderStateBase

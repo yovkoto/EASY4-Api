@@ -17,9 +17,9 @@
 
             var res = NetHelper.Run(new NetRequest()
             {
-                    Method = HttpMethod.Post,
-                    Url = NetPath.Combine(container.Url, "portfolio"),
-                    Headers = new Dictionary<string, string>()
+                Method = HttpMethod.Post,
+                Url = NetPath.Combine(container.Url, "portfolio"),
+                Headers = new Dictionary<string, string>()
                     {
                         { Constants.Security.Token, EasyPrincipal.GetToken(EasyPrincipal.Test(message)) }
                     }

@@ -38,7 +38,7 @@
     }
 
     public class ApiResponseWithError<T> : ApiResponse<T>
-    { 
+    {
         public new EasyException Error { get; set; }
     }
 }

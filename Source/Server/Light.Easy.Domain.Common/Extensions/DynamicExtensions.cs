@@ -48,13 +48,13 @@
         public static T AppendProperty<T>(this T obj, string name, object value)
             where T : new()
         {
-            var dyn = (dynamic) obj.ToDynamic<T>();
+            var dyn = (dynamic)obj.ToDynamic<T>();
 
             var dict = ((IDictionary<string, object>)dyn);
 
-            if(dict.ContainsKey(name))
+            if (dict.ContainsKey(name))
                 dict[name] = value;
-            else 
+            else
                 dict.Add(name, value);
 
             return dict.FromDynamic<T>();

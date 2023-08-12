@@ -34,7 +34,7 @@
             return null;
         }
 
-        public static Dictionary<string, Dictionary<string, string>> Parse(this string data) => 
+        public static Dictionary<string, Dictionary<string, string>> Parse(this string data) =>
             JsonConvert.DeserializeObject<Dictionary<string, Dictionary<string, string>>>(data);
     }
 

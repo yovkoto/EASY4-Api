@@ -199,7 +199,7 @@
                 ProductKey = x.Key,
                 OsfKey = x.OsfKey,
             })
-            .Where(x=>!string.IsNullOrEmpty(x.OsfKey))
+            .Where(x => !string.IsNullOrEmpty(x.OsfKey))
             .Distinct().ToList();
 
             var getCmSupport = new GetCmSupport

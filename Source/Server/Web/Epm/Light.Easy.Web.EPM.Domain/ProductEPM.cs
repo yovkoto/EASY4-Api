@@ -228,7 +228,7 @@
                     else // take it from the current object
                     {
                         // only if present
-                        if (next.Count > 0 &&  next.First().Value != null)
+                        if (next.Count > 0 && next.First().Value != null)
                         {
                             target.Add(next.First().Key, next.First().Value);
                         }

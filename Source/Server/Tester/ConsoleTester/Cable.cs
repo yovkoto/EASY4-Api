@@ -80,13 +80,13 @@
                 Selections =
                         new TreeK<Light.Easy.Domain.Shared.Models.Selections.Selection>(
                             new Light.Easy.Domain.Shared.Models.Selections.Selection
-                        { Id = "root", Name = "root" },
+                            { Id = "root", Name = "root" },
                             new TreeK<Light.Easy.Domain.Shared.Models.Selections.Selection>(
                                     new Light.Easy.Domain.Shared.Models.Selections.Selection
-                                { Id = "04G", Name = "Red Internet & Phone 100 Cableeee" },
+                                    { Id = "04G", Name = "Red Internet & Phone 100 Cableeee" },
                                     new TreeK<Light.Easy.Domain.Shared.Models.Selections.Selection>(
                                         new Light.Easy.Domain.Shared.Models.Selections.Selection
-                                    { Id = "H3B", Name = "HomeBox Fritz!Box 649000" },
+                                        { Id = "H3B", Name = "HomeBox Fritz!Box 649000" },
                                         new TreeK<Light.Easy.Domain.Shared.Models.Selections.Selection>(new Light.Easy.Domain.Shared.Models.Selections.Selection
                                         { Id = "DV2:BON", Name = "HD Premium Cable" }),
                                         new TreeK<Light.Easy.Domain.Shared.Models.Selections.Selection>(new Light.Easy.Domain.Shared.Models.Selections.Selection

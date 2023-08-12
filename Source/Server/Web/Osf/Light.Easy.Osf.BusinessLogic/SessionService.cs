@@ -70,13 +70,13 @@
 
             var res = await NetHelper.RunClientAsync(
                 new NetRequest
-            {
-                Method = HttpMethod.Post,
-                Url = sessionUrl,
-                Headers = sessionHeaders,
-                ContentType = Constants.HttpContentType.ApplicationFormUrlEncoded,
-                Data = this.settings.Session.Data,
-            }, this.client);
+                {
+                    Method = HttpMethod.Post,
+                    Url = sessionUrl,
+                    Headers = sessionHeaders,
+                    ContentType = Constants.HttpContentType.ApplicationFormUrlEncoded,
+                    Data = this.settings.Session.Data,
+                }, this.client);
 
             this.Process<ResponseCacheModel>(res, this.httpContextAccessor);
             var responseObj = JsonConvert.DeserializeObject<ResponseCacheModel>(res.Raw);

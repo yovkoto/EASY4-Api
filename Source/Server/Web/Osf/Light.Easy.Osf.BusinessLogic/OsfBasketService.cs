@@ -537,7 +537,7 @@
                     {
                         if (!product.Options.Select(x => x.Id).Contains(o.Id))
                         {
-                            product.Options.Add(new OptionDTO() { Id = o.Id  });
+                            product.Options.Add(new OptionDTO() { Id = o.Id });
                         }
                     }
                 }
@@ -582,7 +582,7 @@
                 return true;
             }
 
-            if (this.containerCache.Maps.Where(x => x.SourceId ==  product.id || x.TargetId == product.id).Count() > 0)
+            if (this.containerCache.Maps.Where(x => x.SourceId == product.id || x.TargetId == product.id).Count() > 0)
             {
                 return true;
             }

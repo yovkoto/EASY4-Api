@@ -33,13 +33,13 @@
             // headers[HttpHeaders.CorrelationId] = model.operationId.ToString();
             var res = await NetHelper.RunClientAsync(
                 new NetRequest
-            {
-                Method = data == null ? HttpMethod.Get : HttpMethod.Post,
-                Url = url,
-                Headers = headers,
-                Data = data,
-                ReturnStream = typeof(T) == typeof(Stream),
-            }, this.client);
+                {
+                    Method = data == null ? HttpMethod.Get : HttpMethod.Post,
+                    Url = url,
+                    Headers = headers,
+                    Data = data,
+                    ReturnStream = typeof(T) == typeof(Stream),
+                }, this.client);
 
             var response = this.Process<T>(res, this.httpContextAccessor);
 

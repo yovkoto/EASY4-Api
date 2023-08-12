@@ -18,7 +18,8 @@
                 var api = JsonConvert.DeserializeObject<ActivationOrderValidationError>(this.Result.Raw);
                 this.Data = new ActivationOrderPrintResponseRaw();
                 this.Data.AppendError(new Easy.Domain.Shared.Error.EasyException("406", api));
-            }else if (this.Result.StatusCode == System.Net.HttpStatusCode.OK)
+            }
+            else if (this.Result.StatusCode == System.Net.HttpStatusCode.OK)
             {
                 this.Data = new ActivationOrderPrintResponseRaw();
                 this.Data.Pdf = this.Result.ResponseAsBytes;

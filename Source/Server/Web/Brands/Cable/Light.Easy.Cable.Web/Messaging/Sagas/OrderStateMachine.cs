@@ -135,9 +135,9 @@
 
                     await endpoint.Send<IOrderStartResponseMessage>(
                         new
-                    {
-                        Items = respList.ToArray()
-                    }, r => r.RequestId = context.Instance.RequestId);
+                        {
+                            Items = respList.ToArray()
+                        }, r => r.RequestId = context.Instance.RequestId);
                 })
 
                  // .TransitionTo(Initiated)
@@ -148,9 +148,9 @@
                     var endpoint = await context.GetSendEndpoint(context.Instance.ResponseAddress);
                     await endpoint.Send<IOrderStartResponseMessage>(
                         new
-                    {
-                        Error = context.Data.Exceptions.FirstOrDefault()?.Message
-                    }, r => r.RequestId = context.Instance.RequestId);
+                        {
+                            Error = context.Data.Exceptions.FirstOrDefault()?.Message
+                        }, r => r.RequestId = context.Instance.RequestId);
                 })
                 .Finalize());
 
@@ -194,9 +194,9 @@
                     var endpoint = await context.GetSendEndpoint(context.Instance.ResponseAddress);
                     await endpoint.Send<IOrdersResponseMessage>(
                         new
-                    {
-                        OrdersIds = context.Data.OrdersIds
-                    }, r => r.RequestId = context.Instance.RequestId);
+                        {
+                            OrdersIds = context.Data.OrdersIds
+                        }, r => r.RequestId = context.Instance.RequestId);
                 }).Finalize(),
                 this.When(this.SendOrders.Faulted)
                 .ThenAsync(async context =>
@@ -204,9 +204,9 @@
                     var endpoint = await context.GetSendEndpoint(context.Instance.ResponseAddress);
                     await endpoint.Send<IOrdersResponseMessage>(
                         new
-                    {
-                        Error = context.Data.Exceptions.FirstOrDefault()?.Message
-                    }, r => r.RequestId = context.Instance.RequestId);
+                        {
+                            Error = context.Data.Exceptions.FirstOrDefault()?.Message
+                        }, r => r.RequestId = context.Instance.RequestId);
                 })
                 .Finalize());
 

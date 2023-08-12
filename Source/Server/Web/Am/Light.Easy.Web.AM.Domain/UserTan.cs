@@ -23,7 +23,7 @@
         public EUserStatus Type
         {
             get { return (EUserStatus)this.TypeId; }
-            set { this.TypeId = (int)value; } 
+            set { this.TypeId = (int)value; }
         }
     }
 }

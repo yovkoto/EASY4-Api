@@ -11,7 +11,7 @@
             ActivationCheck model = this.Operation.Model as ActivationCheck;
             this.Url = $"/preactive-card/{model.msisdn}/activation/check?channel={OteloBaseRequest.Channel}";
             this.Method = System.Net.Http.HttpMethod.Post;
-            this.Model = new ActivationCheckRemote() { Code = model.Code};
+            this.Model = new ActivationCheckRemote() { Code = model.Code };
         }
     }
 }

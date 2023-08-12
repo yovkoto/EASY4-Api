@@ -48,10 +48,10 @@
         /// <returns></returns>
         private static IIbanValidator GetValidator(IServiceProvider serviceProvider)
         {
-            IIbanValidator ibanValidator = (IIbanValidator)serviceProvider?.GetService(typeof(IIbanValidator)) ?? 
+            IIbanValidator ibanValidator = (IIbanValidator)serviceProvider?.GetService(typeof(IIbanValidator)) ??
                 Iban.Validator;
 
-            return ibanValidator ?? 
+            return ibanValidator ??
                 throw new InvalidOperationException(string.Format(Validation.IbanAttribute_ValidatorMissing, nameof(IIbanValidator)));
         }
     }

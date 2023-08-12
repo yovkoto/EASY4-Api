@@ -42,7 +42,8 @@ namespace Light.Easy.Web.EPM.Api.Controllers
             return await EasyWrapper<TestAccountDTO>.RunAutoAsync<ApiResponse<TestAccountDTO>, OperationContextTyped<OrderInitiateDTO>>(
                 async () =>
             {
-                return (ApiResponse<TestAccountDTO>) await this.brandApiService.RunAsync<ApiResponse<TestAccountDTO>, TestAccountDTO>(new ApiRequest() { 
+                return (ApiResponse<TestAccountDTO>)await this.brandApiService.RunAsync<ApiResponse<TestAccountDTO>, TestAccountDTO>(new ApiRequest()
+                {
                     Headers = new System.Collections.Generic.Dictionary<string, string>()
                     {
                         { Constants.Security.Authorization, "Bearer XXX" }

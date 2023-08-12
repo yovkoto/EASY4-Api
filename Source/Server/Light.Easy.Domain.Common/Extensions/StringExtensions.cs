@@ -144,7 +144,7 @@
 
             return type.GetProperty(propertyName) != null;
         }
-        
+
         public static Dictionary<string, object> ToDictionary(this object o)
         {
             return o.GetType()

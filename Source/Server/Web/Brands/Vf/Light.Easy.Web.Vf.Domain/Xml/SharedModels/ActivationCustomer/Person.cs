@@ -12,7 +12,7 @@
         public DateTime birthday { get; set; }
         public string title { get; set; }
 
-        public string fullName => 
+        public string fullName =>
             string.Format("{0} {1}", this.firstname, this.surname);
     }
 }

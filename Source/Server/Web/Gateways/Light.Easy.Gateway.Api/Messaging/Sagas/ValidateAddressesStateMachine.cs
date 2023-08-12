@@ -153,9 +153,9 @@
                     var endpoint = await x.GetSendEndpoint(x.Instance.ResponseAddress);
                     await endpoint.Send<ValidateAddressesResponse>(
                         new
-                    {
-                        Addresses = x.Instance.AddressResponses.Values
-                    }, r => r.RequestId = x.Instance.RequestId);
+                        {
+                            Addresses = x.Instance.AddressResponses.Values
+                        }, r => r.RequestId = x.Instance.RequestId);
                 })
                 .Finalize());
 

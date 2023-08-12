@@ -93,12 +93,12 @@
 
             await bus.Publish<IPortfolioRequest>(
                 new
-            {
-                ListenerId = p.CorrelationId
-            }, x =>
-            {
-                x.Headers.Set(Constants.Security.Token, EasyPrincipal.GetToken(operation.principal));
-            });
+                {
+                    ListenerId = p.CorrelationId
+                }, x =>
+                {
+                    x.Headers.Set(Constants.Security.Token, EasyPrincipal.GetToken(operation.principal));
+                });
 
             return new BusToken() { Id = p.CorrelationId };
         }

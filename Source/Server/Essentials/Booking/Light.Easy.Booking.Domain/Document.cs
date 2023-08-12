@@ -21,7 +21,8 @@
 
         public EDocumentType DocumentType
         {
-            get { return (EDocumentType)this.Type; } set { this.Type = (int)value; }
+            get { return (EDocumentType)this.Type; }
+            set { this.Type = (int)value; }
         }
     }
 }

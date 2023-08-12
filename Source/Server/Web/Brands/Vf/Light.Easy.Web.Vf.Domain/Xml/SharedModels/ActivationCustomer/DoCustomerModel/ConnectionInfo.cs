@@ -64,7 +64,7 @@
             this.PerformanceLog.Add(item.Key, item.Value);
         }
 
-        public void AddPerformanceLog(string key, string value) => 
+        public void AddPerformanceLog(string key, string value) =>
             this.AddPerformanceLog(new KeyValuePair<string, string>(key, value));
 
         public void AddPerformanceLogIfExists(string key, string value)

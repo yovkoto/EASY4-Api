@@ -226,7 +226,7 @@
                     {
                         e = new ContainsError()
                         {
-                            Error = EasyException.FromApi((ApiError) data.GetProperty(Constants.Properties.ErrorU))
+                            Error = EasyException.FromApi((ApiError)data.GetProperty(Constants.Properties.ErrorU))
                         };
                     }
 

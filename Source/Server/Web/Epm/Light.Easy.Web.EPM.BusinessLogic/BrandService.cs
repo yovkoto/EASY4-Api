@@ -181,8 +181,8 @@
         {
             var b = this.mainRepository.Query()
 
-                // .Where(x=>x.Key == BrandKeys.Vodafone)
-                // .Include(x => x.Hardware)
+               // .Where(x=>x.Key == BrandKeys.Vodafone)
+               // .Include(x => x.Hardware)
                .Include(x => x.Products).ThenInclude(x => x.Family)
                .Include(x => x.Products).ThenInclude(x => x.Category)
                .Include(x => x.Products)
@@ -243,15 +243,15 @@
         public IEnumerable<OptionRule> GetOptionRulesForExport(List<int> ids)
             => this.dbContext.OptionRule.Where(x => ids.Contains(x.OptionId))
 
-            // .Include(x => x.Option)
-            // .AsNoTracking()
+              // .Include(x => x.Option)
+              // .AsNoTracking()
               .ToList();
 
         public IEnumerable<OptionAction> GetOptionsActionsForExport(List<int> ids)
             => this.dbContext.OptionAction.Where(x => ids.Contains(x.OptionId))
 
-            // .Include(x => x.Target)
-            // .AsNoTracking()
+             // .Include(x => x.Target)
+             // .AsNoTracking()
              .ToList();
 
         public IEnumerable<PropertyType> GetPropertyTypes() => this.dbContext.PropertyType.ToList();

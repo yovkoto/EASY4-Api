@@ -144,7 +144,7 @@
             ERequestState status,
             EJournalType type,
             string text)
-            {
+        {
             this.journalService.Publish(context.Principal, new Easy.Domain.Shared.Messaging.JournalBusRequest()
             {
                 Username = context.Principal.Username,

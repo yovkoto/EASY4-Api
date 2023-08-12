@@ -237,7 +237,8 @@
 
         public string Key
         {
-            get { return this.Void; } set { this.Void = value; }
+            get { return this.Void; }
+            set { this.Void = value; }
         }
 
         public string RmsId { get; set; }

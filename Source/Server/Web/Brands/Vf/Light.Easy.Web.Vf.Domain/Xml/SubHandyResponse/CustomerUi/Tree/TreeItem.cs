@@ -18,8 +18,8 @@
         public string Category { get; set; }
 
         public TreeItem(string id)
-        { 
-            this.id = id; 
+        {
+            this.id = id;
         }
 
         public bool HasChild(string id)

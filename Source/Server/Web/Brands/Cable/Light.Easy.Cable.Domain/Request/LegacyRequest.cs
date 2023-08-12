@@ -18,7 +18,7 @@
     {
         public AvailabilityGetRequest(string addressId)
             : base(null)
-            {
+        {
             this.Url = $"availability/{addressId}";
         }
     }

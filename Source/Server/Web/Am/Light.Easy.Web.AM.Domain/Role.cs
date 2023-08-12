@@ -53,7 +53,8 @@
         [JsonIgnore]
         public ERoleRight Rights
         {
-            get { return (ERoleRight)this.RoleRights; } set { this.RoleRights = (int)value; }
+            get { return (ERoleRight)this.RoleRights; }
+            set { this.RoleRights = (int)value; }
         }
     }
 }

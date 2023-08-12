@@ -234,7 +234,7 @@
                             KundennummerArt = LigService.AssignCorrectKundennummerArt(order),
                             Kundenklasse = order.Selection.Children[0].BusinessUnitId.Contains(Easy.Domain.Common.Constants.Brands.UnityMediaKey) ? nameof(EKundenklasse.UMC) : nameof(EKundenklasse.KDR),
 
-                           // Kundenklasse = GetCustomerTypeCS(process.Customer),
+                            // Kundenklasse = GetCustomerTypeCS(process.Customer),
                             Sprache = DispatchInfoTypeReceiverSprache.ger,
                             EmailAddress = process.Customer.Email,
                             ItemsElementName = new LigReference.ItemsChoiceType[] { LigReference.ItemsChoiceType.Anrede, LigReference.ItemsChoiceType.Vorname, LigReference.ItemsChoiceType.Nachname },

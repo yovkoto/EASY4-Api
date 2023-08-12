@@ -387,11 +387,11 @@
         {
             // return await EasyWrapper<SessionDTO>.RunAutoAsync<SessionDTO, object>(async () =>
             // {
-                this.logger.LogInformation($"Logout: {sessionId} ");
+            this.logger.LogInformation($"Logout: {sessionId} ");
 
-                await this.userService.Logout(sessionId);
+            await this.userService.Logout(sessionId);
 
-                return this.NoContent();
+            return this.NoContent();
 
             // },
             // null, null);

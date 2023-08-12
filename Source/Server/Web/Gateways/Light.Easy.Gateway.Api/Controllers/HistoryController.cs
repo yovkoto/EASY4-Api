@@ -57,11 +57,11 @@
         [HttpGet("gateway/{entity}/{id}")]
         public async Task<IActionResult> GetAllMongoData(string entity, string id)
         {
-           return await EasyWrapper<EasyList<MongoLogEntity>>.RunAutoAsync<EasyList<MongoLogEntity>, object>(
-               async () =>
-           {
-               return await this.mongoService.GetEntities(this.mongoConnectionString, entity, id);
-           }, null, null);
+            return await EasyWrapper<EasyList<MongoLogEntity>>.RunAutoAsync<EasyList<MongoLogEntity>, object>(
+                async () =>
+            {
+                return await this.mongoService.GetEntities(this.mongoConnectionString, entity, id);
+            }, null, null);
         }
 
         [HttpGet("getaccountprops/{entity}/{voId}")]

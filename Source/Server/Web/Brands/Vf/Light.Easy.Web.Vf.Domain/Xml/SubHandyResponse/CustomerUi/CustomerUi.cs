@@ -130,7 +130,7 @@
                 c.contract.bookableServices.Add("V0987"); //v.g.  hardcoded because of -> https://lightds.atlassian.net/jira/software/projects/EPS/boards/17?selectedIssue=EPS-193
             else
                 if (ser.IndexOf("V0987") == -1)
-                    c.contract.bookableServices.Add("V0987");
+                c.contract.bookableServices.Add("V0987");
 
             if (
                 prod.voice_ProductOfferingOccurrence.fixedNetVoice_ProductBundle != null

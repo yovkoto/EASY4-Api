@@ -25,30 +25,30 @@
             {
             }
 
-                // Parse page 1 of the document above
+            // Parse page 1 of the document above
             using (var r = new PdfReader(testFile))
+            {
+                var ex = PdfTextExtractor.GetTextFromPage(r, 3, t);
+
+                // Loop through each chunk found
+                foreach (var p in t.myPoints)
                 {
-                    var ex = PdfTextExtractor.GetTextFromPage(r, 3, t);
+                    Console.WriteLine(string.Format("Found text {0} at {1}x{2}", p.Text, p.Rect.Left, p.Rect.Bottom));
 
-                    // Loop through each chunk found
-                    foreach (var p in t.myPoints)
-                    {
-                        Console.WriteLine(string.Format("Found text {0} at {1}x{2}", p.Text, p.Rect.Left, p.Rect.Bottom));
+                    var mem = new MemoryStream();
+                    PdfStamper stamper = new PdfStamper(r, mem);
+                    Image image = Image.GetInstance("d:\\sex.jpg");
+                    image.SetAbsolutePosition(p.Rect.Left, p.Rect.Bottom);
+                    image.ScaleAbsolute(200, 80);
+                    PdfContentByte over = stamper.GetOverContent(3);
+                    over.AddImage(image);
+                    stamper.Close();
 
-                        var mem = new MemoryStream();
-                        PdfStamper stamper = new PdfStamper(r, mem);
-                        Image image = Image.GetInstance("d:\\sex.jpg");
-                        image.SetAbsolutePosition(p.Rect.Left, p.Rect.Bottom);
-                        image.ScaleAbsolute(200, 80);
-                        PdfContentByte over = stamper.GetOverContent(3);
-                        over.AddImage(image);
-                        stamper.Close();
+                    var ba = mem.ToArray();
 
-                        var ba = mem.ToArray();
-
-                        System.IO.File.WriteAllBytes(dest, ba);
-                    }
+                    System.IO.File.WriteAllBytes(dest, ba);
                 }
+            }
         }
 
         // public void Runxx()

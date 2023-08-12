@@ -677,7 +677,7 @@
 
             if (container.GetContainerType() == EOsfContainerType.Cable && product.Hardware.Count == 0)
             {// v.g. 20230502 the case was tv-connect-kv9 this product has no HW in general and can be booked without it
-               return csHardware = null;
+                return csHardware = null;
             }
 
             if ((container.GetContainerType() == EOsfContainerType.Mobile
@@ -853,8 +853,8 @@
                 else if (m.ContractSummaryType == EOsfContractSummaryType.Fee
                     || m.ContractSummaryType == EOsfContractSummaryType.ConditionalFee)
 
-                    // 2023-01-31 sm disabled
-                    // || m.ContractSummaryType == EOsfContractSummaryType.FeeForcedOneNumber)
+                // 2023-01-31 sm disabled
+                // || m.ContractSummaryType == EOsfContractSummaryType.FeeForcedOneNumber)
                 {
                     // 2021-12-04 sm only for BNT
                     // 2021-12-09 sm added for partnerCard
@@ -912,7 +912,7 @@
             {
                 this.logger.LogError(e.ToDetailedString());
 
-                throw new EasyException(ErrorCodes.Container.Osf.OsfPropertyMapFailed, m.SourceId + "=>" + m.ContractSummaryType.ToString()  + "=>" + m.TargetId + "------>");
+                throw new EasyException(ErrorCodes.Container.Osf.OsfPropertyMapFailed, m.SourceId + "=>" + m.ContractSummaryType.ToString() + "=>" + m.TargetId + "------>");
             }
         }
 
@@ -1084,7 +1084,7 @@
             EOsfContainerType type,
             ProductDTO product,
             IEnumerable<OptionDTO> options)
-            {
+        {
             if (type != EOsfContainerType.Cable)
             {
                 return;
@@ -1503,9 +1503,9 @@
             if (shifting > 0)
             {
                 for (int i = 0; i < shifting; i++)
-            {
-                target.Prices.Values[i] = 0;
-            }
+                {
+                    target.Prices.Values[i] = 0;
+                }
             }
         }
 
@@ -1664,7 +1664,7 @@
             IOsfOrder order,
             string productKey,
             OsfPropertyMap map)
-            {
+        {
         }
 
         private void ApplyDiscount(
@@ -1786,7 +1786,7 @@
                     var o = options.First();
 
                     var applicable = cache.OptionMaps
-                        .Where(x => x.ProductKey == product.Id && x.HardwareKey == product.Hardware[0].Id && x.OptionOsfKey != null &&  x.OptionOsfKey.StartsWith(m.SourceId))
+                        .Where(x => x.ProductKey == product.Id && x.HardwareKey == product.Hardware[0].Id && x.OptionOsfKey != null && x.OptionOsfKey.StartsWith(m.SourceId))
                         .FirstOrDefault();
 
                     // found => so add the applicable id
@@ -1961,8 +1961,8 @@
             if (map.ContractSummaryType == EOsfContractSummaryType.DiscountAsDiscount
                 || map.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelected)
 
-                // 2023-01-31 sm disabled
-                // || map.ContractSummaryType == EOsfContractSummaryType.SmartTechIsBookedSkipDiscount)
+            // 2023-01-31 sm disabled
+            // || map.ContractSummaryType == EOsfContractSummaryType.SmartTechIsBookedSkipDiscount)
             {
                 order.AddDiscount(new OsfDiscount
                 {
