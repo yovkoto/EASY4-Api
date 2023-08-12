@@ -3,7 +3,7 @@
     using System;
     using System.Collections.Generic;
     using System.Threading.Tasks;
-    using DataAccess.Abstractions;
+    using Light.Easy.EPM.DataAccess.Abstractions;
     using Light.Easy.Domain.Data;
     using Microsoft.EntityFrameworkCore;
 

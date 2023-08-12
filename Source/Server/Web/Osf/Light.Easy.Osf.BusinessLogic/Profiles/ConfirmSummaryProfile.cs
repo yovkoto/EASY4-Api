@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Osf.BusinessLogic.Profiles
 {
     using AutoMapper;
-    using Domain.ContractSummaryModels;
+    using Light.Easy.Osf.Domain.ContractSummaryModels;
 
     // public class ContractSummaryCacheResolver : ITypeConverter<ConfirmSummaryRequestModel, ContractSummaryCache>
     // {

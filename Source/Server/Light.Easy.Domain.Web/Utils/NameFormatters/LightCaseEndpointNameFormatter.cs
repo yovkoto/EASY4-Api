@@ -2,10 +2,10 @@
 {
     using System;
     using System.Text;
-    using Courier;
-    using Metadata;
-    using Saga;
-    using Util;
+    using MassTransit.Courier;
+    using MassTransit.Metadata;
+    using MassTransit.Saga;
+    using MassTransit.Util;
 
     /// <summary>
     /// The default endpoint name formatter, which simply trims the words Consumer, Activity, and Saga

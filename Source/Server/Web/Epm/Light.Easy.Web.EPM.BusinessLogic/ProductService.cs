@@ -4,7 +4,7 @@
     using System.Collections.Generic;
     using System.Linq;
     using System.Threading.Tasks;
-    using DataAccess.Abstractions;
+    using Light.Easy.EPM.DataAccess.Abstractions;
     using Light.Easy.Domain.Data;
     using Light.Easy.Domain.Shared.Models.Filter;
     using Light.Easy.Domain.Shared.Utils.Mongo;

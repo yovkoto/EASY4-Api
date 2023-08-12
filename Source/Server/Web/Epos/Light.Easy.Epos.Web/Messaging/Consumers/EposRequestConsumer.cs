@@ -7,7 +7,7 @@
     using System.Text;
     using System.Threading.Tasks;
     using System.Xml.Linq;
-    using Domain.Xml.Extensions;
+    using Light.Easy.Epos.Domain.Xml.Extensions;
     using GreenPipes;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.Domain.Abstractions;
