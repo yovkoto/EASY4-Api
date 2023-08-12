@@ -21,7 +21,8 @@
             return name.ToLower();
         }
 
-        public string Saga<TSaga>() where TSaga : ISaga
+        public string Saga<TSaga>()
+            where TSaga : ISaga
         {
             const string saga = "Saga";
 

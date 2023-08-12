@@ -154,7 +154,9 @@
             return res;
         }
 
-        public async Task<IEnumerable<T>> GetTypes<T>() where T : class => await this.dbContext.Set<T>().ToListAsync();
+        public async Task<IEnumerable<T>> GetTypes<T>()
+            where T : class
+            => await this.dbContext.Set<T>().ToListAsync();
 
         public async Task<LinqFilterResponse> LinqFilter(IPrincipal principal, UserFilterCriteria model)
         {

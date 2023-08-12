@@ -7,7 +7,8 @@
 
     public static class DbContextExtensions
     {
-        public static IList<T> SqlQuery<T>(this DbContext context, string sql, params object[] parameters) where T : class
+        public static IList<T> SqlQuery<T>(this DbContext context, string sql, params object[] parameters)
+            where T : class
         {
             using (var dbcontext = new ContextForQueryType<T>(context.Database.GetDbConnection()))
             {
@@ -15,7 +16,8 @@
             }
         }
 
-        public static async Task<IList<T>> SqlQueryAsync<T>(this DbContext context, string sql, params object[] parameters) where T : class
+        public static async Task<IList<T>> SqlQueryAsync<T>(this DbContext context, string sql, params object[] parameters)
+            where T : class
         {
             using (var dbcontext = new ContextForQueryType<T>(context.Database.GetDbConnection()))
             {
@@ -23,7 +25,8 @@
             }
         }
 
-        private class ContextForQueryType<T> : DbContext where T : class
+        private class ContextForQueryType<T> : DbContext
+            where T : class
         {
             private readonly System.Data.Common.DbConnection connection;
 

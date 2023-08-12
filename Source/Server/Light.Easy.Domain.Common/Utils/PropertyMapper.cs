@@ -7,7 +7,8 @@
 
     public static class PropertyMapper
     {
-        public static void ApplyPropertyModel<T>(this T target, PropertyMapperModel data) where T : class
+        public static void ApplyPropertyModel<T>(this T target, PropertyMapperModel data)
+            where T : class
         {
             if (target == null)
             {

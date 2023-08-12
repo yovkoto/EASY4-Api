@@ -102,7 +102,8 @@
 
         Task<IEnumerable<ListBase<int>>> GetOrderStatuses();
 
-        Task<IEnumerable<T>> GetCast<T>() where T : class;
+        Task<IEnumerable<T>> GetCast<T>()
+            where T : class;
 
         Task RemoveByUsername(string username);
 

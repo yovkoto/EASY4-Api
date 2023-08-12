@@ -10,7 +10,8 @@
         public Guid ListenerId { get; set; }
     }
 
-    public class RequestConsumerAuto<TData> where TData : class
+    public class RequestConsumerAuto<TData>
+        where TData : class
     {
         public Guid ListenerId { get; set; }
 
