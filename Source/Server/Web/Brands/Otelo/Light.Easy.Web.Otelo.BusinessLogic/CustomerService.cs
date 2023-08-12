@@ -328,34 +328,34 @@
 
         public EmptyDTO UpdateConsents(OperationContext operation, AuthToken token)
         {
-            var consentsUpdate = base.brandApiService
-                .Run<ConsentsUnpdateResponse, EmptyDTO>(base.PrepareRequest(new ConsentsUpdateRequest(operation, operation.ClientContext.ClientId), token));
+            var consentsUpdate = this.brandApiService
+                .Run<ConsentsUnpdateResponse, EmptyDTO>(this.PrepareRequest(new ConsentsUpdateRequest(operation, operation.ClientContext.ClientId), token));
             return consentsUpdate.Data;
         }
 
         public EmptyDTO CreateTopupSingle(OperationContext operation, AuthToken token)
         {
-            var topUpUpdate = base.brandApiService
+            var topUpUpdate = this.brandApiService
                 .Run<TopupSingleCreateResponse, EmptyDTO>(
-                    base.PrepareRequest(new TopupSingleCreateRequest(operation), token));
+                    this.PrepareRequest(new TopupSingleCreateRequest(operation), token));
 
             return topUpUpdate.Data;
         }
 
         public EmptyDTO UpdateTopupAuto(OperationContext operation, AuthToken token)
         {
-            var topUpUpdate = base.brandApiService
+            var topUpUpdate = this.brandApiService
                 .Run<TopupAutoUpdateResponse, EmptyDTO>(
-                    base.PrepareRequest(new TopupAutoUpdateRequest(operation), token));
+                    this.PrepareRequest(new TopupAutoUpdateRequest(operation), token));
 
             return topUpUpdate.Data;
         }
 
         public EmptyDTO DeleteTopupAuto(OperationContext operation, AuthToken token)
         {
-            var topUpUpdate = base.brandApiService
+            var topUpUpdate = this.brandApiService
                 .Run<TopupAutoDeleteResponse, EmptyDTO>(
-                    base.PrepareRequest(new TopupAutoDeleteRequest(operation), token));
+                    this.PrepareRequest(new TopupAutoDeleteRequest(operation), token));
 
             return topUpUpdate.Data;
         }

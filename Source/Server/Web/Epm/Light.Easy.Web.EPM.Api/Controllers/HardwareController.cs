@@ -27,7 +27,7 @@
         [HttpGet("list")]
         public async Task<IActionResult> List()
         {
-            var data = (await base.Get()).Select(x => MappingProfile.MapperInstance.Map<HardwareDTO>(x)).ToList();
+            var data = (await this.Get()).Select(x => MappingProfile.MapperInstance.Map<HardwareDTO>(x)).ToList();
             return this.Ok(data);
         }
 

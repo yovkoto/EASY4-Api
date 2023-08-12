@@ -42,7 +42,7 @@
         [HttpGet("list")]
         public async Task<IActionResult> List()
         {
-            var r = await base.Get();
+            var r = await this.Get();
 
             // var t = r.Select(x => MappingProfile.MapperInstance.Map<ProductDTO>(x)).ToList();
             return this.Ok(r.Select(x => MappingProfile.MapperInstance.Map<ProductDTO>(x)).ToList());

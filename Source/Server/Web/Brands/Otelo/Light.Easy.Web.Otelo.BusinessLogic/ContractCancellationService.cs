@@ -34,18 +34,18 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
         public async Task<CustomerContractTerminationCancellation> GetContractTermination(OperationContext operation, AuthToken token)
         {
-            var api = await base.brandApiService
+            var api = await this.brandApiService
                 .RunAsync<CustomerContractTerminationCancellationResponse, CustomerContractTerminationCancellation>(
-                    base.PrepareRequest(new CustomerContractTerminationCancellationRequest(operation, operation.ClientContext.ClientId), token));
+                    this.PrepareRequest(new CustomerContractTerminationCancellationRequest(operation, operation.ClientContext.ClientId), token));
 
             return api.Data;
         }
 
         public async Task<CustomerContractDismissalCancellation> GetContractDismissal(OperationContext operation, AuthToken token)
         {
-            var api = await base.brandApiService
+            var api = await this.brandApiService
                 .RunAsync<CustomerContractDismissalCancellationResponse, CustomerContractDismissalCancellation>(
-                    base.PrepareRequest(new CustomerContractDismissalCancellationRequest(operation, operation.ClientContext.ClientId), token));
+                    this.PrepareRequest(new CustomerContractDismissalCancellationRequest(operation, operation.ClientContext.ClientId), token));
 
             return api.Data;
         }
