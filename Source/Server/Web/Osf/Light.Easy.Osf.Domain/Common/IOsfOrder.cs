@@ -76,7 +76,7 @@
 
         string Key { get; set; }
 
-        List<OsfPropertyMap> DynamicMaps { set; get; }
+        List<OsfPropertyMap> DynamicMaps { get; set; }
     }
 
     public interface IOsfItemWithFeature : IOsfItem

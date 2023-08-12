@@ -22,7 +22,8 @@
         [NotMapped]
         public EUserStatus Type
         {
-            set { this.TypeId = (int)value; } get { return (EUserStatus)this.TypeId; }
+            get { return (EUserStatus)this.TypeId; }
+            set { this.TypeId = (int)value; } 
         }
     }
 }

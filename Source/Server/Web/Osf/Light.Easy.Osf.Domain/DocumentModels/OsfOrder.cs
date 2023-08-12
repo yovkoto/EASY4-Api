@@ -174,7 +174,7 @@
         public PriceArray PricesOriginal { get; set; }
 
         [XmlIgnore]
-        public List<OsfPropertyMap> DynamicMaps { set; get; }
+        public List<OsfPropertyMap> DynamicMaps { get; set; }
 
         [XmlIgnore]
         public string TechType { get; set; }
