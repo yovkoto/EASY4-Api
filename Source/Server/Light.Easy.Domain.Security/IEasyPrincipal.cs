@@ -271,6 +271,14 @@
             }
         }
 
+        public string FnVoid
+        {
+            get
+            {
+                return this.GetClaimValue(EasyClaimTypes.Dealer.FnVoid);
+            }
+        }
+
         public string VPKN
         {
             get

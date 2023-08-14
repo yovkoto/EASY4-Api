@@ -3,6 +3,7 @@
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Shared.Error;
+    using Newtonsoft.Json;
     using System;
     using System.Collections.Generic;
     using System.Text;
@@ -21,6 +22,8 @@
 
     public class ActivationOrderActivateResponseRaw : IContainsError
     {
+        [JsonProperty("orderstatus")]
+        public OrderStatus OrderStatus { get; set; }
         public string ContractId { get; set; }
         public EasyException Error { get; set; }
         public string ExternalId { get; set; }
