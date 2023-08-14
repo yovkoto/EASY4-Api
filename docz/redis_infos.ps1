@@ -1,8 +1,8 @@
-# Notice before going any deeper u can use direct http / https to invoke the methods for
+# Notice: before going any deeper u can use direct http / https to invoke the methods for
 # Read / Delete of a redis key or a redis hashset (Dictionary) 
 # swagger / fiddler => via CacheController or CacheHashController (/Cache or /CacheHash)
 
-# Notice on INT we have swagger on Prod is not enabled.
+# Notice: on INT we have swagger on Prod is not enabled.
 
 k config use-context k8s-test # Redis is part of the kubernetes as a 1 instance app
 

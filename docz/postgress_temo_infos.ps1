@@ -1,5 +1,5 @@
-# Notice The postgress db is for Temo application not e4 application
-# Notice The db on INT is inside the k8s cluster in comparison to Prod 
+# Notice: The postgress db is for Temo application not e4 application
+# Notice: The db on INT is inside the k8s cluster in comparison to Prod 
 # where on Prod is Azure Dedicated Postgress service
 
 k config use-context k8s-test # Postgress is part of the kubernetes as a 1 instance app
