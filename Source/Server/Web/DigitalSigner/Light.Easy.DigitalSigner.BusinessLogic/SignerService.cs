@@ -10,6 +10,7 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
     using System.Net.Http;
     using System.Text;
     using System.Threading.Tasks;
+    using Light.Easy.Core.Storage.Azure.BusinessLogic.Abstractions;
     using Light.Easy.DigitalSigner.BusinessLogic.Abstractions;
     using Light.Easy.DigitalSigner.Domain.Dtos;
     using Light.Easy.DigitalSigner.Domain.Messages;
@@ -24,10 +25,15 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
     {
         private readonly DigitalSignerSettings options;
         private readonly HttpClient httpClient;
+        private readonly IStorageService storageService;
 
-        public SignerService(IOptions<DigitalSignerSettings> options)
+        public SignerService(
+            IOptions<DigitalSignerSettings> options,
+            IStorageService storageService)
         {
             this.options = options.Value;
+
+            this.storageService = storageService;
 
             this.httpClient = new HttpClient();
         }
@@ -114,7 +120,47 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
             }
         }
 
-        public async Task<Document> DownloadSignedBase64Pdf(string externalOrderId)
+        /// <summary>
+        /// Will downolad all necesserry files, assign them to the order and deliver them.
+        /// </summary>
+        /// <param name="externalOrderId">The Id of the order being signed.</param>
+        /// <returns> On success IEnumerable of <see cref="Document"/> otherwise exception.</returns>
+        public async Task<IEnumerable<Document>> Process(string externalOrderId)
+        {
+            var res = await this.Download(externalOrderId);
+
+            foreach (var file in res)
+            {
+                await this.storageService.Save(
+                    Core.Storage.Azure.Domain.Constants.BlobContainerNames.IdNow,
+                    file.Name,
+                    Convert.FromBase64String(file.Content),
+                    file.ContentType);
+            }
+
+            return res;
+        }
+
+        public async Task<bool> Archive(string externalOrderId)
+        {
+            return false;
+        }
+
+        private async Task<IEnumerable<Document>> Download(string externalOrderId)
+        {
+            List<Document> result = new List<Document>();
+
+            result.Add(await this.DownloadSignedBase64Pdf(externalOrderId));
+
+            result.AddRange(await this.DownloadImagesBase64(externalOrderId));
+
+            // append the order in front of the name to avoid mutliple files with the same name.
+            result.ForEach(x => x.Name = $"{externalOrderId}-{x.Name}");
+
+            return result;
+        }
+
+        private async Task<Document> DownloadSignedBase64Pdf(string externalOrderId)
         {
             if (!this.httpClient.DefaultRequestHeaders.Contains("Authorization"))
             {
@@ -148,7 +194,7 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
             }
         }
 
-        public async Task<IEnumerable<Document>> DownloadImagesBase64(string externalOrderId)
+        private async Task<IEnumerable<Document>> DownloadImagesBase64(string externalOrderId)
         {
             if (!this.httpClient.DefaultRequestHeaders.Contains("Authorization"))
             {

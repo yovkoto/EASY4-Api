@@ -352,17 +352,12 @@
             public const string UnityMediaKey = "UME";
         }
 
-        public static class BlobContainers
-        {
-            public static string Contracts = "contracts";
-        }
-
         public static class CatKeys
         {
             public const string Vodafone = "vf";
             public const string Otelo = "otelo";
-            public static string Tv = "tv";
-            public static string Internet = "fn";
+            public const string Tv = "tv";
+            public const string Internet = "fn";
         }
 
         public static class Containers

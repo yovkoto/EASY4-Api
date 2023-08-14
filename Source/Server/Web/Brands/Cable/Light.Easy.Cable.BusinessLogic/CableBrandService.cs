@@ -352,7 +352,7 @@
 
                 await this.bus.Publish<IBlobFileUploadRequest>(new
                 {
-                    ContainerName = BlobContainers.Contracts,
+                    ContainerName = Core.Storage.Azure.Domain.Constants.BlobContainerNames.Contracts,
                     BlobName = fileName,
                     ContentType = "application/pdf",
                     Data = Convert.FromBase64String(file.Data)

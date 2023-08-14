@@ -17,6 +17,8 @@
 
             public const string StaticFiles = "static";
             public const string IoNba = "io-nba";
+
+            public const string IdNow = "idnow";
         }
 
         public static class BlobTags

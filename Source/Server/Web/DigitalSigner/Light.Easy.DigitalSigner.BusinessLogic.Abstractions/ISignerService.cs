@@ -10,8 +10,8 @@
     {
         public Task<SignStartResponse> SendSignRequest(SignStartRequestMessage signStartRequest);
 
-        public Task<Document> DownloadSignedBase64Pdf(string orderId);
+        Task<IEnumerable<Document>> Process(string externalOrderId);
 
-        public Task<IEnumerable<Document>> DownloadImagesBase64(string orderId);
+        Task<bool> Archive(string externalOrderId);
     }
 }

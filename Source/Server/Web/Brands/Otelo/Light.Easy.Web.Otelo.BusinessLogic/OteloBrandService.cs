@@ -370,7 +370,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
             using RequestHandle<IBlobFileUploadRequest> request = client.Create(new
             {
-                ContainerName = BlobContainers.Contracts,
+                ContainerName = Core.Storage.Azure.Domain.Constants.BlobContainerNames.Contracts,
                 BlobName = resultDocument.Data.Name,
                 ContentType = "application/pdf",
                 Data = bytes
