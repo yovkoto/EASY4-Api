@@ -14,13 +14,13 @@
     public class EHomeTypeDefault
     {
         /// <summary>
-        /// Gets mehrfamilienhaus.
-        /// </summary>
-        public static string House { get; private set; } = "MFH";
-
-        /// <summary>
         /// Gets einfamilienhaus.
         /// </summary>
-        public static string Apartment { get; private set; } = "EFH";
+        public static string House { get; private set; } = "EFH";
+
+        /// <summary>
+        /// Gets mehrfamilienhaus.
+        /// </summary>
+        public static string Apartment { get; private set; } = "MFH";
     }
 }
