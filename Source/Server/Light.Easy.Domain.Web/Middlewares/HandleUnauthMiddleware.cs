@@ -7,13 +7,13 @@
 
     public class HandleUnauthMiddleware
     {
-        private readonly RequestDelegate _next;
+        private readonly RequestDelegate next;
 
-        public HandleUnauthMiddleware(RequestDelegate next) => this._next = next;
+        public HandleUnauthMiddleware(RequestDelegate next) => this.next = next;
 
         public async Task InvokeAsync(HttpContext context)
         {
-            await this._next(context);
+            await this.next(context);
             if (context.Response?.StatusCode == 401)
             {
                 throw new EasyException(ErrorCodes.Internal.AuthorizationTokenError);

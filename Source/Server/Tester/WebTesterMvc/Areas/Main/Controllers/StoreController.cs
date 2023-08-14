@@ -7,11 +7,11 @@
     [Area("Main")]
     public class StoreController : Controller
     {
-        private readonly IHubContext<StoreHub> _hubContext;
+        private readonly IHubContext<StoreHub> hubContext;
 
         public StoreController(IHubContext<StoreHub> hubContext)
         {
-            this._hubContext = hubContext;
+            this.hubContext = hubContext;
         }
 
         public IActionResult Index()

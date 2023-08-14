@@ -7,12 +7,12 @@
 
     public class ExpandoWrapper : DynamicObject
     {
-        private readonly object _item;
-        private readonly Dictionary<string, PropertyInfo> _lookup = new Dictionary<string, PropertyInfo>(StringComparer.InvariantCulture);
-        private readonly Dictionary<string, PropertyInfo> _ignoreCaseLookup = new Dictionary<string, PropertyInfo>(StringComparer.InvariantCultureIgnoreCase);
+        private readonly object item;
+        private readonly Dictionary<string, PropertyInfo> lookup = new Dictionary<string, PropertyInfo>(StringComparer.InvariantCulture);
+        private readonly Dictionary<string, PropertyInfo> ignoreCaseLookup = new Dictionary<string, PropertyInfo>(StringComparer.InvariantCultureIgnoreCase);
 
-        private readonly Dictionary<string, Box> _lookupExtra = new Dictionary<string, Box>(StringComparer.InvariantCulture);
-        private readonly Dictionary<string, Box> _ignoreCaseLookupExtra = new Dictionary<string, Box>(StringComparer.InvariantCultureIgnoreCase);
+        private readonly Dictionary<string, Box> lookupExtra = new Dictionary<string, Box>(StringComparer.InvariantCulture);
+        private readonly Dictionary<string, Box> ignoreCaseLookupExtra = new Dictionary<string, Box>(StringComparer.InvariantCultureIgnoreCase);
 
         private class Box
         {
@@ -26,15 +26,15 @@
 
         public ExpandoWrapper(object item)
         {
-            this._item = item;
+            this.item = item;
 
             var itemType = item.GetType();
 
             foreach (var propertyInfo in itemType.GetProperties())
             {
-                this._lookup.Add(propertyInfo.Name, propertyInfo);
+                this.lookup.Add(propertyInfo.Name, propertyInfo);
 
-                this._ignoreCaseLookup.Add(propertyInfo.Name, propertyInfo);
+                this.ignoreCaseLookup.Add(propertyInfo.Name, propertyInfo);
             }
         }
 
@@ -46,16 +46,16 @@
 
             if (binder.IgnoreCase)
             {
-                this._ignoreCaseLookup.TryGetValue(binder.Name, out lookup);
+                this.ignoreCaseLookup.TryGetValue(binder.Name, out lookup);
             }
             else
             {
-                this._lookup.TryGetValue(binder.Name, out lookup);
+                this.lookup.TryGetValue(binder.Name, out lookup);
             }
 
             if (lookup != null)
             {
-                result = lookup.GetValue(this._item);
+                result = lookup.GetValue(this.item);
                 return true;
             }
 
@@ -63,11 +63,11 @@
 
             if (binder.IgnoreCase)
             {
-                this._ignoreCaseLookupExtra.TryGetValue(binder.Name, out box);
+                this.ignoreCaseLookupExtra.TryGetValue(binder.Name, out box);
             }
             else
             {
-                this._lookupExtra.TryGetValue(binder.Name, out box);
+                this.lookupExtra.TryGetValue(binder.Name, out box);
             }
 
             if (box != null)
@@ -86,24 +86,24 @@
 
             if (binder.IgnoreCase)
             {
-                this._ignoreCaseLookup.TryGetValue(binder.Name, out lookup);
+                this.ignoreCaseLookup.TryGetValue(binder.Name, out lookup);
             }
             else
             {
-                this._lookup.TryGetValue(binder.Name, out lookup);
+                this.lookup.TryGetValue(binder.Name, out lookup);
             }
 
             if (lookup != null)
             {
-                lookup.SetValue(this._item, value);
+                lookup.SetValue(this.item, value);
                 return true;
             }
 
             var box = new Box(value);
 
-            this._ignoreCaseLookupExtra[binder.Name] = box;
+            this.ignoreCaseLookupExtra[binder.Name] = box;
 
-            this._lookupExtra[binder.Name] = box;
+            this.lookupExtra[binder.Name] = box;
 
             return true;
         }

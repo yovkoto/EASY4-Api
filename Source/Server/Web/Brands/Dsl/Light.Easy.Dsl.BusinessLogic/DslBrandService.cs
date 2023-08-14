@@ -8,16 +8,16 @@
 
     public class DslBrandService : BaseService, IBrandContainerService
     {
-        private readonly Abstractions.ICustomerService _customerService;
+        private readonly Abstractions.ICustomerService customerService;
 
         public DslBrandService(Abstractions.ICustomerService customerService)
         {
-            this._customerService = customerService;
+            this.customerService = customerService;
         }
 
         public async Task<ProcessDTO> Login(OperationContext context)
         {
-            return await this._customerService.LoginAsync(context);
+            return await this.customerService.LoginAsync(context);
         }
 
         public Task<ContractDTO> ConfirmAsync(OperationContext context) => throw new System.NotImplementedException();

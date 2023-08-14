@@ -6,9 +6,9 @@
 
     public class EnrichSerilogMiddleware
     {
-        private readonly RequestDelegate _next;
+        private readonly RequestDelegate next;
 
-        public EnrichSerilogMiddleware(RequestDelegate next) => this._next = next;
+        public EnrichSerilogMiddleware(RequestDelegate next) => this.next = next;
 
         public Task Invoke(HttpContext context)
         {
@@ -26,7 +26,7 @@
             {
             }
 
-            return this._next(context);
+            return this.next(context);
         }
     }
 }

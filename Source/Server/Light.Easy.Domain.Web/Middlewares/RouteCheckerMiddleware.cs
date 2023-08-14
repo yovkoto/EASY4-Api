@@ -7,16 +7,16 @@
 
     public class RouteCheckerMiddleware
     {
-        private readonly RequestDelegate _next;
+        private readonly RequestDelegate next;
 
-        public RouteCheckerMiddleware(RequestDelegate next) => this._next = next;
+        public RouteCheckerMiddleware(RequestDelegate next) => this.next = next;
 
         public async Task InvokeAsync(HttpContext context)
         {
             var endpoint = context.GetEndpoint();
             if (endpoint?.Metadata?.GetMetadata<IAllowAnonymous>() is object)
             {
-                await this._next(context);
+                await this.next(context);
                 return;
             }
 
@@ -38,7 +38,7 @@
 
                 if (isPermitted)
                 {
-                    await this._next(context);
+                    await this.next(context);
                     return;
                 }
             }

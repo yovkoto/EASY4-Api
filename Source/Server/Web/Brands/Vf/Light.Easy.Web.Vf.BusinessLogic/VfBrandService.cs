@@ -9,16 +9,16 @@
 
     public class VfBrandService : BaseService, IBrandContainerService
     {
-        private readonly Easy.Vf.BusinessLogic.Abstractions.ICustomerService _customerService;
+        private readonly Easy.Vf.BusinessLogic.Abstractions.ICustomerService customerService;
 
         public VfBrandService(Easy.Vf.BusinessLogic.Abstractions.ICustomerService customerService)
         {
-            this._customerService = customerService;
+            this.customerService = customerService;
         }
 
         public async Task<ProcessDTO> Login(OperationContext context)
         {
-            return await this._customerService.LoginAsync(context);
+            return await this.customerService.LoginAsync(context);
         }
 
         public Task<ContractDTO> ConfirmAsync(OperationContext context) => throw new NotImplementedException();

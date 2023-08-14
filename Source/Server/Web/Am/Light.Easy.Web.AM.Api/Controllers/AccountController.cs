@@ -30,7 +30,7 @@
         private readonly ILogger<AccountController> logger;
         private readonly IAccountService accountService;
         private readonly IUserService userService;
-        private readonly IDealerCache _dealerCache;
+        private readonly IDealerCache dealerCache;
 
         public AccountController(
             ILogger<AccountController> logger,
@@ -42,7 +42,7 @@
             this.logger = logger;
             this.accountService = accountService;
             this.userService = userService;
-            this._dealerCache = dealerCache;
+            this.dealerCache = dealerCache;
         }
 
         [HttpGet("{id}")]

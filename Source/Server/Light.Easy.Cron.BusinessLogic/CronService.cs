@@ -25,7 +25,7 @@
     public class CronService : BaseService, ICronService
     {
         private readonly IBrandApiService brandApiService;
-        private readonly IDealerCache _dealerCache;
+        private readonly IDealerCache dealerCache;
         private DataRaw evaData;
         private DateTime executionDate;
         private Guid processId;
@@ -39,7 +39,7 @@
         {
             this.brandApiService = brandApiService;
             this.bus = bus;
-            this._dealerCache = dealerCache;
+            this.dealerCache = dealerCache;
         }
 
         public async Task<object> StartEVAimport(string token)
@@ -383,6 +383,6 @@
             return newUser;
         }
 
-        public void ResetDealers() => this._dealerCache.ResetDealersCache();
+        public void ResetDealers() => this.dealerCache.ResetDealersCache();
     }
 }

@@ -15,10 +15,10 @@
     public class LightCaseEndpointNameFormatter :
         IEndpointNameFormatter
     {
-        static readonly char[] _removeChars = { '.', '+' };
+        static readonly char[] RemoveChars = { '.', '+' };
 
-        readonly bool _includeNamespace;
-        readonly string _prefix;
+        readonly bool includeNamespace;
+        readonly string prefix;
 
         /// <summary>
         /// Default endpoint formatter, which does not have a separator between words
@@ -26,7 +26,7 @@
         /// <param name="includeNamespace">If true, the namespace is included in the name</param>
         public LightCaseEndpointNameFormatter(bool includeNamespace)
         {
-            this._includeNamespace = includeNamespace;
+            this.includeNamespace = includeNamespace;
         }
 
         /// <summary>
@@ -36,13 +36,13 @@
         /// <param name="includeNamespace">If true, the namespace is included in the name</param>
         public LightCaseEndpointNameFormatter(string prefix, bool includeNamespace)
         {
-            this._prefix = prefix;
-            this._includeNamespace = includeNamespace;
+            this.prefix = prefix;
+            this.includeNamespace = includeNamespace;
         }
 
         protected LightCaseEndpointNameFormatter()
         {
-            this._includeNamespace = false;
+            this.includeNamespace = false;
         }
 
         public static IEndpointNameFormatter Instance { get; } = new LightCaseEndpointNameFormatter();
@@ -180,11 +180,11 @@
 
         string FormatName(Type type)
         {
-            var name = this._includeNamespace
-                ? string.Join(".", TypeMetadataCache.GetShortName(type).Split(_removeChars))
+            var name = this.includeNamespace
+                ? string.Join(".", TypeMetadataCache.GetShortName(type).Split(RemoveChars))
                 : type.Name;
 
-            return string.IsNullOrWhiteSpace(this._prefix) ? name : this._prefix + name;
+            return string.IsNullOrWhiteSpace(this.prefix) ? name : this.prefix + name;
         }
     }
 }

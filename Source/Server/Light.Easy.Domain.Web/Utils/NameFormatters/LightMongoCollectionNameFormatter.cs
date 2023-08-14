@@ -7,11 +7,11 @@
 
     public class LightMongoCollectionNameFormatter : ICollectionNameFormatter
     {
-        static readonly char[] _removeChars = { '.', '+' };
+        static readonly char[] RemoveChars = { '.', '+' };
 
         string FormatName(Type type)
         {
-            var name = string.Join(".", TypeMetadataCache.GetShortName(type).Split(_removeChars));
+            var name = string.Join(".", TypeMetadataCache.GetShortName(type).Split(RemoveChars));
 
             return name;
         }

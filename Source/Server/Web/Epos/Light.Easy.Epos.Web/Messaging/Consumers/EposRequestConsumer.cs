@@ -46,7 +46,7 @@
     {
         private readonly IEposClientService eposClientService;
         private protected ICache cache;
-        private readonly IBus _bus;
+        private readonly IBus bus;
         private readonly IRedisDatabase cacheInternalDb;
         private readonly ILogger logger;
 
@@ -56,7 +56,7 @@
             this.cache = cache;
             this.cacheInternalDb = cacheInternalDb;
             this.logger = logger;
-            this._bus = bus;
+            this.bus = bus;
         }
 
         public EposRequestConsumerBase(IEposClientService eposClientService, ICache cache, IRedisDatabase cacheInternalDb, ILogger<EposOutputConsumer> logger, IBus bus)
@@ -65,7 +65,7 @@
             this.cache = cache;
             this.cacheInternalDb = cacheInternalDb;
             this.logger = logger;
-            this._bus = bus;
+            this.bus = bus;
         }
 
         public virtual async Task Consume(ConsumeContext<IEposRequestBasicMessage> context)

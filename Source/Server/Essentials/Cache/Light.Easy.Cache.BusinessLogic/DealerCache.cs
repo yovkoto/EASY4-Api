@@ -17,7 +17,7 @@
 
     public class DealerCache : IDealerCache
     {
-        private readonly ICache _cache;
+        private readonly ICache cache;
 
         public string Key
         {
@@ -26,19 +26,19 @@
 
         public DealerCache(ICache cache)
         {
-            this._cache = cache;
+            this.cache = cache;
         }
 
         public async Task<List<Dealer>> CacheDealers()
         {
-            if (this._cache.GetObject<List<Dealer>>(this.Key) != null)
+            if (this.cache.GetObject<List<Dealer>>(this.Key) != null)
             {
-                List<Dealer> cachedValue = this._cache.GetObject<List<Dealer>>(this.Key);
+                List<Dealer> cachedValue = this.cache.GetObject<List<Dealer>>(this.Key);
                 return cachedValue;
             }
 
             List<Dealer> fetchedDealers = this.FetchDealersFromDataSource();
-            await this._cache.SetObjectAsync(this.Key, fetchedDealers);
+            await this.cache.SetObjectAsync(this.Key, fetchedDealers);
             return fetchedDealers;
         }
 
@@ -76,13 +76,13 @@
 
         public async void ResetDealersCache()
         {
-            if (this._cache.GetObject<List<Dealer>>(this.Key) != null)
+            if (this.cache.GetObject<List<Dealer>>(this.Key) != null)
             {
-                await this._cache.RemoveAsync(this.Key);
+                await this.cache.RemoveAsync(this.Key);
             }
 
             List<Dealer> fetchedDealers = this.FetchDealersFromDataSource();
-            await this._cache.SetObjectAsync(this.Key, fetchedDealers);
+            await this.cache.SetObjectAsync(this.Key, fetchedDealers);
         }
     }
 }
