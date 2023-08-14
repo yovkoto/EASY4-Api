@@ -120,7 +120,8 @@
                 }
                 else
                 {
-                    if (o.ProductCategory == EOsfProductCategory.Option)
+                    // 2023-08-14 sm => Discounts included (https://lightds.atlassian.net/browse/EO-3022)
+                    if (o.ProductCategory == EOsfProductCategory.Option || o.ProductCategory == EOsfProductCategory.Discount)
                     {
                         product.Options.Add(new OptionDTO()
                         {
