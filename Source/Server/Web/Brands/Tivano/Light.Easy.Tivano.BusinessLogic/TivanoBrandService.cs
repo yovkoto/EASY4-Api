@@ -133,14 +133,24 @@
             IApiResponse<ActivationOrderActivateResponseRaw> res = await this.brandApiService.RunAsync<ActivationOrderActivateResponse, ActivationOrderActivateResponseRaw>
                (this.PrepareRequest(new ActivationOrderActivateRequest(context, order.Contract.ExternalId)));
 
-            //for now we dont care about the response it is invalid on API side waiting for their fix and new logic
 
-            res.Data.ExternalId = order.Contract.ExternalId;
-            res.Data.ContractId = order.Contract.ContractId;
+            // in tivano the contracts is activate upon our easy step print actually
+            // in step activate it is basically the same response like step print sadly, or an error for cleared order
 
-            order.Contract = await this.bookingService.ConfirmContractAsync(order.Contract);
-            await this.PublishJournalAsync(context.Id, context.Principal, ERequestState.done, EJournalType.bookingConfirm, $"BNT {order.Contract.ContractId}");
+            if (res.Data != null && res.Data.OrderStatus != null && !String.IsNullOrEmpty(res.Data.OrderStatus.ExternalId))
+            {
+                res.Data.ExternalId = order.Contract.ExternalId;
+                res.Data.ContractId = order.Contract.ContractId;
 
+                order.Contract = await this.bookingService.ConfirmContractAsync(order.Contract);
+                await this.PublishJournalAsync(context.Id, context.Principal, ERequestState.done, EJournalType.bookingConfirm, $"BNT {order.Contract.ContractId}");
+            }
+            else if (res.Data.Error != null && res.Data.Error.Message != null)
+            {
+                await this.PublishJournalAsync(context.Id, context.Principal, ERequestState.failed, EJournalType.bookingConfirm, $"BNT {res.Data.Error.ToString()}");
+                throw new EasyException(ErrorCodes.Booking.ConfirmFailed, res.Data.Error.ToString());
+            }
+        
             return order.Contract;
         }
 

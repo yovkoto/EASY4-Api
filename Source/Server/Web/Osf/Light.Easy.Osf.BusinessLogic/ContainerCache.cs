@@ -48,7 +48,7 @@
         {
             var c = this.cache.GetObject<ContainerCache>(this.Key);
 
-            if (c == null || c.Maps == null || c.Hardware == null || c.Products == null || c.Options == null)
+            if (c == null || c.Maps == null || c.Hardware == null || c.Products == null || c.Options == null || c.OptionMaps == null)
             {
                 this.LoadData();
             }
