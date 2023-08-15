@@ -295,7 +295,7 @@
                     },
                     "CALLING_COSTS_GERMAN_MOBILE": {
                       "name": "CALLING_COSTS_GERMAN_MOBILE",
-                      "displayName": "Gespr�che ins deutsche Mobilfunknetz",
+                      "displayName": "Gespräche ins deutsche Mobilfunknetz",
                       "value": "0",
                       "displayValue": "0 ct/Min",
                       "type": "TEXT"
