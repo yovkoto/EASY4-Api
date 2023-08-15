@@ -84,7 +84,7 @@
             {
                 if (this.Contract != null)
                 {
-                    if (this.Contract.Created.HasValue)
+                    if (this.Contract.BookingDate.HasValue)
                     {
                         return false;
                     }
