@@ -16,7 +16,7 @@
     using Light.Easy.Store.Web;
     using MassTransit;
 
-    /*public class CustomerService : BaseService, ICustomerService
+    public class CustomerService : BaseService, Easy.Vf.BusinessLogic.Abstractions.ICustomerService
     {
         private readonly IStoreWebService storeWebService;
 
@@ -30,7 +30,7 @@
         {
             this.storeWebService = storeWebService;
 
-            this.dealerCache = new DealerCache(this.brandApiService, this.storeWebService, this.cache);
+            //this.dealerCache = new DealerCache(this.brandApiService, this.storeWebService, this.cache);
         }
 
         public Task<ProcessDTO> LoginAsync(OperationContext context) =>
@@ -38,7 +38,7 @@
 
         public async Task<ProcessDTO> GetCustomerAsync(OperationContext operation)
         {
-            ProcessDTO res = new ProcessDTO()
+            /*ProcessDTO res = new ProcessDTO()
             {
                 Id = operation.Id,
                 Creator = operation.Principal.Identity.Name,
@@ -200,9 +200,10 @@
 
             await this.PublishJournalAsync(operation, res.Error == null ? ERequestState.done : ERequestState.failed, EJournalType.login, login.Username);
 
-            return res;
+            return res;*/
+            return new ProcessDTO();
         }
 
         public Task<CustomerContractCancellationDTO> GetCustomerContractsAsync(OperationContext operation) => throw new NotImplementedException();
-    }*/
+    }
 }

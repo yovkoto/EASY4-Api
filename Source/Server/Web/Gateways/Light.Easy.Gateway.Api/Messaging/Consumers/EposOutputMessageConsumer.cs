@@ -7,9 +7,12 @@
     using System.Threading.Tasks;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Shared.Models;
+    using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Gateway.Api.Hubs;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Web.Vf.BusinessLogic;
+    using Light.Easy.Web.Vf.Domain.Xml.SubHandyResponse;
+    using Light.Easy.Web.Vf.Domain.Xml.SyncRetrieveGroupInformation;
     using MassTransit;
     using Microsoft.AspNetCore.SignalR;
 
@@ -42,12 +45,16 @@
                 if (this._messageBuffer.Count >= 2 && (DateTime.UtcNow - this._lastProcessedTime).TotalMilliseconds > 1000)
                 {
                     _ = this._messageBuffer[0].UpdatedLoginData;
-                    _ = this._messageBuffer[0].XML;
-                    _ = this._messageBuffer[1].XML;
 
-                    var processDTO = await this.customerService.GetCustomerAsync();
+                    string xmlsyncRetrieveGroupInformation = Encoding.UTF8.GetString(this._messageBuffer[0].XML);
+                    ResponseVfGroupGet syncRetrieveGroupInformationResponse = XmlSerializerExtensions.Deserialize<ResponseVfGroupGet>(xmlsyncRetrieveGroupInformation);
 
-                    //await this.cache.RemoveAsync("LoginData");
+                    string xmlVF = Encoding.UTF8.GetString(this._messageBuffer[1].XML);
+                    SubHandyVf vfReponse = XmlSerializerExtensions.Deserialize<SubHandyVf>(xmlVF);
+
+                    //var processDTO = await this.customerService.GetCustomerAsync();
+
+                    await this.cache.RemoveAsync("LoginData");
                     await this.portalHub.Clients.All.SendAsync("ReceiveCustomerLoginInformation", context.Message);
                     this._lastProcessedTime = DateTime.UtcNow;
                     this._messageBuffer.Clear();
