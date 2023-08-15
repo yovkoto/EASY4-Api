@@ -13,7 +13,12 @@
     using Newtonsoft.Json.Linq;
     using static Light.Easy.Domain.Common.Constants;
 
-    public class OrderDTO : BaseModelContext<Guid>, IContainsError
+    public class OrderDocumentsDTO : BaseModelContext<Guid>, IContainsError
+    {
+        public List<DocumentDTO> Documents { get; set; }
+    }
+
+    public class OrderDTO : OrderDocumentsDTO
     {
         public List<ArticleDTO> Articles { get; set; }
 
@@ -26,7 +31,7 @@
         public EBusinessCase BusinessCase { get; set; }
 
         /// <summary>
-        /// The brand of the booked product <see cref="BrandKeys"/>
+        /// The brand of the booked product <see cref="BrandKeys"/>.
         /// </summary>
         public string BrandId { get; set; }
 
@@ -85,8 +90,6 @@
         /// Mnp moved from customer to Order since one customer cann book more the one MNP at the same time
         /// </summary>
         public List<OrderConfigDTO> Config { get; set; }
-
-        public List<DocumentDTO> Documents { get; set; }
 
         /// <summary>
         /// Object will be used to deliver data models which come from E3

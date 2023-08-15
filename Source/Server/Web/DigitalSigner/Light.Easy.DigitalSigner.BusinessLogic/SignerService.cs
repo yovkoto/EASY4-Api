@@ -177,7 +177,8 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
 
                 if (responseJson.PDFs != null && responseJson.PDFs.Length > 0)
                 {
-                    return new Document() {
+                    return new Document()
+                    {
                         ContentType = Constants.HttpContentType.ApplicationPdf,
                         Name = responseJson.PDFs[0].Filename,
                         Content = responseJson.PDFs[0].Base64Data

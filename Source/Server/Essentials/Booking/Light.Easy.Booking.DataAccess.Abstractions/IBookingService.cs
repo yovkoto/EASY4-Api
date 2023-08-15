@@ -7,6 +7,7 @@
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Messaging.Abstractions;
+    using Light.Easy.Domain.Security;
     using Light.Easy.Models.DTO.Booking;
 
     /// <summary>
@@ -21,6 +22,8 @@
         Task<ProcessDTO> GetProcessForExistingCustomerAsync(Guid id);
 
         Task<ProcessDTO> GetProcessForNewCustomerAsync(Guid id);
+
+        Task<OrderDTO> AddDocumentsToOrderAsync(OperationContext context);
 
         Task<OrderDTO> AddDocumentToOrderAsync(IAddDocumentToOrder document);
 

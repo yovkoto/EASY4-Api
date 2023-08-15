@@ -9,6 +9,7 @@
     using Light.Easy.Booking.DataAccess;
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Booking.Domain;
+    using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Common.Utils;
@@ -19,10 +20,13 @@
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Models.DTO.Booking;
+    using MassTransit;
     using Microsoft.EntityFrameworkCore;
     using Microsoft.Extensions.Configuration;
     using MongoDB.Driver;
+    using Light.Easy.Domain.Common.Extensions;
     using static Light.Easy.Domain.Common.Constants;
+    using Light.Easy.Domain.Security;
 
     public class BookingService : IBookingService
     {
@@ -39,6 +43,7 @@
         private readonly BookingDbContext bookingDbContext;
         private readonly ICache cache;
         private readonly IMongoService mongoService;
+        private readonly IBus bus;
 
         public BookingService(
             IBookingRepository bookingReposiotry,
@@ -52,7 +57,8 @@
             IPaymentRepository paymentRepository,
             BookingDbContext bookingDbContext,
             IMongoService mongoService,
-            ICache cache)
+            ICache cache,
+            IBus bus)
         {
             this.bookingReposiotry = bookingReposiotry;
             this.orderRepository = orderReposiotry;
@@ -64,6 +70,7 @@
             this.configuration = configuration;
             this.cache = cache;
             this.mongoService = mongoService;
+            this.bus = bus;
 
             this.cmSupportCache = CmSupportCache.CreateInstance(this.cache, this.mongoService, this.configuration);
             this.mapper = mapper;
@@ -548,9 +555,29 @@
             return MappingProfile.MapperInstance.Map<ProcessDTO>(p);
         }
 
+        public async Task<OrderDTO> AddDocumentsToOrderAsync(OperationContext context)
+        {
+            var model = context.Model as OrderDocumentsDTO;
+
+            foreach (var d in model.Documents)
+            {
+                await this.bus.Publish<IBlobFileUploadRequest>(new
+                {
+                    ContainerName = Core.Storage.Azure.Domain.Constants.BlobContainerNames.Contracts,
+                    BlobName = d.Name,
+                    ContentType = d.ContentType,
+                    Data = d.Content
+                });
+            }
+
+            var o = await this.orderRepository.AddDocuments(model.Id, context.Principal.Username, model.Documents.Select(x=> new Easy.Domain.Shared.Models.Document()).ToList());
+
+            return MappingProfile.MapperInstance.Map<OrderDTO>(o);
+        }
+
         public async Task<OrderDTO> AddDocumentToOrderAsync(IAddDocumentToOrder model)
         {
-            var o = await this.orderRepository.AddDocument(model.orderId, model.username, model.document);
+            var o = await this.orderRepository.AddDocuments(model.orderId, model.username, model.document.SingleToList());
 
             return MappingProfile.MapperInstance.Map<OrderDTO>(o);
         }

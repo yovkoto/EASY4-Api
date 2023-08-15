@@ -55,5 +55,21 @@
                 context,
                 null);
         }
+
+        [HttpPost]
+        public async Task<IActionResult> AddDocuemnts([FromBody] OperationContextTyped<OrderDocumentsDTO> context)
+        {
+            return await EasyWrapper<OrderDTO>.RunAutoAsync<OrderDTO, OperationContextTyped<OrderDocumentsDTO>>(
+        async () =>
+        {
+            context.Principal = EasyPrincipal.FromContext(this.HttpContext);
+
+            this.logger.LogInformation($"synchronise booking by: {context.Principal.Identity.Name}");
+
+            return await this.bookingService.AddDocumentsToOrderAsync(context.Unwrap());
+        },
+        context,
+        null);
+        }
     }
 }
