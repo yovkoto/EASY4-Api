@@ -28,7 +28,7 @@
         [HttpPost("[action]")]
         public async Task<IActionResult> Login(OperationContextTyped<CustomerLogin> context)
         {
-            return await EasyWrapper<ProcessDTO>.RunAuto<ProcessDTO, OperationContextTyped<CustomerLogin>>(
+            return await EasyWrapper<ProcessDTO>.RunAuto(
                 () =>
             {
                 context.Principal = EasyPrincipal.FromContext(this.HttpContext);

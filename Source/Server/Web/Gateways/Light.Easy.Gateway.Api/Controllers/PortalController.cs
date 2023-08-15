@@ -30,7 +30,7 @@
 
             await this.bus.Publish(loginData, x =>
             {
-                x.Headers.Set(Constants.Security.Token, EasyPrincipal.GetToken(EasyPrincipal.ForDemo()));
+                x.Headers.Set(Constants.Security.Token, EasyPrincipal.GetToken(EasyPrincipal.GetSystem()));
             });
         }
     }

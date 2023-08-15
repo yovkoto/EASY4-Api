@@ -2,18 +2,17 @@
 {
     using System;
     using System.Collections.Generic;
-    using System.Data.SqlTypes;
     using System.IO;
-    using System.Text;
+    using System.Threading;
     using System.Threading.Tasks;
     using System.Xml.Linq;
-    using Domain.Xml.Extensions;
     using GreenPipes;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Epos.BusinessLogic.Abstractions;
     using Light.Easy.Epos.Domain.Messaging;
+    using Light.Easy.Epos.Domain.Xml.Extensions;
     using MassTransit;
     using MassTransit.ConsumeConfigurators;
     using Medallion.Threading.Redis;
@@ -202,6 +201,7 @@
     {
         private readonly ICache cache;
         private readonly IBus bus;
+        private readonly SemaphoreSlim _messageSemaphore = new SemaphoreSlim(1);
 
         public EposOutputConsumer(IEposClientService eposClientService, ICache cache, IRedisDatabase cacheInternalDb, ILogger<EposOutputConsumer> logger, IBus bus)
             : base(eposClientService, cache, cacheInternalDb, logger, bus)
@@ -212,16 +212,25 @@
 
         public async Task Consume(ConsumeContext<IEposOutputMessage> context)
         {
-            byte[] xml = await context.Message.Xml.Value;
-            var loginData = await this.cache.GetObjectAsync<LoginData>("LoginData");
-            Reaction reaction = new Reaction() { Type = "Parser", Target = "Bus" };
-            loginData.ReactionStack.Push(reaction);
+            await this._messageSemaphore.WaitAsync(); // Wait for semaphore to be available
 
-            await this.bus.Publish(new EposOutputMessage()
+            try
             {
-                UpdatedLoginData = loginData,
-                XML = xml,
-            });
+                byte[] xml = await context.Message.Xml.Value;
+                var loginData = await this.cache.GetObjectAsync<LoginData>("LoginData");
+                Reaction reaction = new Reaction() { Type = "Parser", Target = "Bus" };
+                loginData.ReactionStack.Push(reaction);
+
+                await this.bus.Publish(new EposOutputMessage()
+                {
+                    UpdatedLoginData = loginData,
+                    XML = xml,
+                });
+            }
+            finally
+            {
+                this._messageSemaphore.Release();
+            }
         }
     }
 }

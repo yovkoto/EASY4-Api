@@ -39,10 +39,7 @@
     {
         public virtual T model { get; set; }
 
-        public T GetModel()
-        {
-            return this.model as T;
-        }
+        public T GetModel() => this.model;
 
         public OperationContext Unwrap()
         {
@@ -53,7 +50,7 @@
                 o.Id = Guid.NewGuid();
             }
 
-            o.Model = this.model as T;
+            o.Model = this.model;
 
             return o;
         }

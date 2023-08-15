@@ -81,7 +81,7 @@
             await this.dealerCache.RemoveCustomer(login.Username);
 
             var customer = this.brandApiService
-                .Run<CustomerResponse, Domain.Model.Customer.Customer>(
+                .Run<CustomerResponse, Customer>(
                     this.PrepareRequest(new CustomerRequest(operation), token));
 
             if (customer.Error == null)
@@ -96,13 +96,8 @@
                         .Map(customer.Data.Contract, new ContractDTO());
 
                     var booked = this.brandApiService
-                        .Run<CustomerBookedProductsResponse, Domain.Model.Customer.BookedProduct>(
-                            this.PrepareRequest(new CustomerBookedProductsRequest(operation), token));
-
-                    if (booked == null)
-                    {
-                        throw new EasyException(ErrorCodes.Customer.CustomerBooked);
-                    }
+                        .Run<CustomerBookedProductsResponse, BookedProduct>(
+                            this.PrepareRequest(new CustomerBookedProductsRequest(operation), token)) ?? throw new EasyException(ErrorCodes.Customer.CustomerBooked);
 
                     contract.BookedProduct = MappingProfile.MapperInstance
                         .Map(booked.Data.BookedTariff, new ProductDTO());
@@ -123,13 +118,8 @@
                     }
 
                     var bookable = this.brandApiService
-                        .Run<CustomerBookableProductsResponse, Domain.Model.Customer.BookableProducts>(
-                            this.PrepareRequest(new CustomerBookableProductsRequest(operation), token));
-
-                    if (bookable == null)
-                    {
-                        throw new EasyException(ErrorCodes.Customer.CustomerBookable);
-                    }
+                        .Run<CustomerBookableProductsResponse, BookableProducts>(
+                            this.PrepareRequest(new CustomerBookableProductsRequest(operation), token)) ?? throw new EasyException(ErrorCodes.Customer.CustomerBookable);
 
                     contract.BookableProducts =
                         bookable.Data.Tariffs
@@ -161,7 +151,7 @@
                     }
 
                     var payment = this.brandApiService
-                        .Run<CustomerPaymentResponse, Domain.Model.Customer.Payment>(
+                        .Run<CustomerPaymentResponse, Payment>(
                             this.PrepareRequest(new CustomerPaymentRequest(operation), token));
 
                     if (payment.Ok)
@@ -170,7 +160,7 @@
                     }
 
                     var consumption = this.brandApiService
-                        .Run<CustomerConsumptionResponse, Domain.Model.Customer.Consumption>(
+                        .Run<CustomerConsumptionResponse, Consumption>(
                             this.PrepareRequest(new CustomerConsumptionRequest(operation), token));
 
                     if (consumption.Error == null)
@@ -198,17 +188,17 @@
                     }
 
                     var consents = this.brandApiService
-                        .Run<CustomerConsentsGetResponse, Domain.Model.Consent.CustomerConsentsModel>(
+                        .Run<CustomerConsentsGetResponse, CustomerConsentsModel>(
                             this.PrepareRequest(new CustomerConsentsRequest(operation, false), token));
 
                     if (consents.Error == null)
                     {
                         res.Customer.Consents =
-                            MappingProfile.MapperInstance.Map<CustomerConsentsModel, ConsentsDTO>(consents.Data, new ConsentsDTO());
+                            MappingProfile.MapperInstance.Map(consents.Data, new ConsentsDTO());
                     }
 
                     var gdpr = this.brandApiService
-                        .Run<CustomerGdprGetResponse, Domain.Model.Consent.Gdpr>(
+                        .Run<CustomerGdprGetResponse, Gdpr>(
                             this.PrepareRequest(new CustomerGdprRequest(operation, false), token));
 
                     var emailStatus = this.brandApiService

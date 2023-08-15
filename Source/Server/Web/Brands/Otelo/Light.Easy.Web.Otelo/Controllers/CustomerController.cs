@@ -32,7 +32,7 @@
         [HttpPost("[action]")]
         public async Task<IActionResult> Login(OperationContextTyped<CustomerLogin> context)
         {
-            return await EasyWrapper<ProcessDTO>.RunAuto<ProcessDTO, OperationContextTyped<CustomerLogin>>(
+            return await EasyWrapper<ProcessDTO>.RunAuto(
                 () =>
             {
                 context.Principal = EasyPrincipal.FromContext(this.HttpContext);
@@ -50,7 +50,7 @@
             OperationContextTyped<CustomerUpdatePayment> context,
             string msisdn)
         {
-            return await EasyWrapper<Easy.Domain.Data.DTO.PaymentDTO>.RunAuto<Easy.Domain.Data.DTO.PaymentDTO, OperationContextTyped<CustomerUpdatePayment>>(
+            return await EasyWrapper<PaymentDTO>.RunAuto(
                 () =>
             {
                 context.Principal = EasyPrincipal.FromContext(this.HttpContext);
@@ -67,7 +67,7 @@
             OperationContextTyped<CustomerUpdatePhone> context,
             string msisdn)
         {
-            return await EasyWrapper<PhoneDTO>.RunAuto<PhoneDTO, OperationContextTyped<CustomerUpdatePhone>>(
+            return await EasyWrapper<PhoneDTO>.RunAuto(
                 () =>
             {
                 context.Principal = EasyPrincipal.FromContext(this.HttpContext);
@@ -84,7 +84,7 @@
             OperationContextTyped<OrderInitiateDTO> context,
             string msisdn)
         {
-            return await EasyWrapper<OrderDTO>.RunAuto<OrderDTO, OperationContextTyped<OrderInitiateDTO>>(
+            return await EasyWrapper<OrderDTO>.RunAuto(
                 () =>
             {
                 context.Principal = EasyPrincipal.FromContext(this.HttpContext);

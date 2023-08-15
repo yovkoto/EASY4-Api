@@ -3,6 +3,15 @@
     using Light.Easy.Web.Vf.Domain.Xml.SharedModels;
     using Newtonsoft.Json;
     using System;
+    using System.Xml.Serialization;
+
+    [Serializable]
+    [XmlRoot("responses")]
+    public class ResponseVfGroupGet
+    {
+        [XmlElement("syncRetrieveGroupInformation")]
+        public syncRetrieveGroupInformation data { get; set; }
+    }
 
     [Serializable]
     public class syncRetrieveGroupInformation

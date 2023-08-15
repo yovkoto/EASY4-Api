@@ -67,9 +67,9 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             return await this.customerService.LoginAsync(context);
         }
 
-        public async Task<Easy.Domain.Data.DTO.PaymentDTO> UpdatePayment(OperationContext context)
+        public async Task<PaymentDTO> UpdatePayment(OperationContext context)
         {
-            return await this.customerService.RunWithAuthLocal<Easy.Domain.Data.DTO.PaymentDTO>(
+            return await this.customerService.RunWithAuthLocal(
                 context,
                 this.customerService.UpdatePayment);
         }

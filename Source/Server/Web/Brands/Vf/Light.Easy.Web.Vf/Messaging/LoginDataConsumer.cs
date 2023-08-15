@@ -49,7 +49,7 @@
             this.cache = cache;
         }
 
-        private async Task GetSyncRetrieveGroupInformationAsync(ConsumeContext<LoginData> context)
+        private async Task GetSyncRetrieveGroupInformation(ConsumeContext<LoginData> context)
         {
             string contractId = EposContractId.Generate(context.Message.Void, EEposRequestType.VfLogin);
             syncRetrieveGroupInformation syncRetrieveGroupInformation = new syncRetrieveGroupInformation
@@ -110,10 +110,7 @@
             if (!response.IsSuccessStatusCode)
                 throw new EasyException(ErrorCodes.Parser.GeneralParserError);
             else
-            {
-                await this.cache.SetObjectAsync("LoginData", context.Message);
-                await GetSubHandyUndOderKundendaten(context);
-            }
+                await this.GetSubHandyUndOderKundendaten(context);
         }
 
         private async Task GetSubHandyUndOderKundendaten(ConsumeContext<LoginData> context)
@@ -121,7 +118,7 @@
             Domain.Xml.Subhandy.SubHandyUndOderKundendaten subHandyUndOderKundendaten = new Domain.Xml.Subhandy.SubHandyUndOderKundendaten
             {
                 AuftragsId = EposContractId.Generate(context.Message.Void, EEposRequestType.VfLogin),
-                VerkaeuferName = context.Message.Username,
+                VerkaeuferName = context.Message.MSISDN,
                 mobileNumber = new MobileNumber
                 {
                     MSISDN = context.Message.MSISDN,
@@ -192,7 +189,7 @@
 
             context.Message.ReactionStack.Push(new Reaction() { Type = "Bus", Target = "VF" });
 
-            await GetSyncRetrieveGroupInformationAsync(context);
+            await this.GetSyncRetrieveGroupInformation(context);
         }
     }
 }

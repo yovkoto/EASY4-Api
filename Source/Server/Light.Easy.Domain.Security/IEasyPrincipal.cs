@@ -18,25 +18,13 @@
     {
         EasyIdentity identity;
 
-        public new IIdentity Identity
-        {
-            get { return this.identity; }
-        }
+        public new IIdentity Identity => this.identity;
 
         public new IEnumerable<Claim> Claims { get; private set; }
 
-        public string Username
-        {
-            get
-            {
-                return this.identity != null ? this.identity.Name : null;
-            }
-        }
+        public string Username => this.identity?.Name;
 
-        public string GetToken()
-        {
-            return EasyPrincipal.GetToken(this);
-        }
+        public string GetToken() => GetToken(this);
 
         public static string GetToken(object input)
         {
@@ -49,7 +37,7 @@
 
             var tokenHandler = new JwtSecurityTokenHandler();
 
-            var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(Constants.Security.JwtKey));
+            var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(Security.JwtKey));
 
             var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256Signature);
 
@@ -146,8 +134,7 @@
 
         public static string ToString(IPrincipal principal)
         {
-            var user = principal as EasyPrincipal;
-            if (user != null && user.Claims != null)
+            if (principal is EasyPrincipal user && user.Claims != null)
             {
                 return $"{principal.Identity.Name} {string.Join(Defaults.DefaultListSeparator, user.Claims.Where(x => x.Type == ClaimTypes.Role).Select(x => x.Value))}";
             }
@@ -165,10 +152,7 @@
             var token = new JwtSecurityTokenHandler().ReadJwtToken(input);
 
             var nameClaim = token.Claims.FirstOrDefault(x => x.Type == ClaimsIdentity.DefaultNameClaimType);
-            if (nameClaim == null)
-            {
-                nameClaim = token.Claims.FirstOrDefault(x => x.Type == "unique_name");
-            }
+            nameClaim ??= token.Claims.FirstOrDefault(x => x.Type == "unique_name");
 
             EasyPrincipal p = new EasyPrincipal()
             {
