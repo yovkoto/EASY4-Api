@@ -18,6 +18,9 @@
     using static Light.Easy.Domain.Common.Constants;
 
     public class BaseService
+    { }
+
+       /* public class BaseService
     {
         protected readonly IBookingService bookingService;
         protected readonly IBrandApiService brandApiService;
@@ -150,5 +153,5 @@
                 Text = text
             });
         }
-    }
+    }*/
 }
