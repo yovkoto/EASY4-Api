@@ -566,7 +566,7 @@
                     ContainerName = Core.Storage.Azure.Domain.Constants.BlobContainerNames.Contracts,
                     BlobName = d.Name,
                     ContentType = d.ContentType,
-                    Data = d.Content, 
+                    Data = d.Content
                 });
             }
 

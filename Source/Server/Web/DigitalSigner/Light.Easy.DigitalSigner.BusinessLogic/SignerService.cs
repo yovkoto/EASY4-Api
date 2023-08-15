@@ -13,6 +13,7 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Brand.BusinessLogic;
     using Light.Easy.Core.Storage.Azure.BusinessLogic.Abstractions;
+    using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.DigitalSigner.BusinessLogic.Abstractions;
     using Light.Easy.DigitalSigner.Domain.Dtos;
     using Light.Easy.DigitalSigner.Domain.Messages;
@@ -24,6 +25,7 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Models.DTO.Booking;
+    using MassTransit;
     using Microsoft.Extensions.Options;
     using static Light.Easy.Domain.Common.Constants;
 
@@ -31,17 +33,17 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
     {
         private readonly DigitalSignerSettings options;
         private readonly HttpClient httpClient;
-        private readonly IStorageService storageService;
+        private readonly IBus bus;
         private readonly IBrandApiService apiService;
 
         public SignerService(
             IOptions<DigitalSignerSettings> options,
-            IStorageService storageService,
+            IBus bus,
             IBrandApiService apiService)
         {
             this.options = options.Value;
 
-            this.storageService = storageService;
+            this.bus = bus;
 
             this.apiService = apiService;
 
@@ -141,16 +143,33 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
 
             foreach (var file in res)
             {
-                await this.storageService.Save(
-                    Core.Storage.Azure.Domain.Constants.BlobContainerNames.IdNow,
-                    file.Name,
-                    Convert.FromBase64String(file.Content),
-                    file.ContentType,
-                    new Dictionary<string, string>()
-                    {
+                var client = this.bus.CreateRequestClient<IBlobFileUploadRequest>();
+
+                using var request = client.Create(new
+                {
+                    ContainerName = Core.Storage.Azure.Domain.Constants.BlobContainerNames.IdNow,
+                    BlobName = file.Name,
+                    ContentType = HttpContentType.ApplicationCsv,
+                    Data = Convert.FromBase64String(file.Content),
+                    Tags = new Dictionary<string, string>()
+                {
                         { Light.Easy.Core.Storage.Azure.Domain.Constants.BlobTags.Name, externalOrderId },
                         { Light.Easy.Core.Storage.Azure.Domain.Constants.BlobTags.Date, DateTime.Now.ToString(Defaults.DefaultDateTimeFormatIso) }
-                    });
+                }
+                });
+
+                var response = await request.GetResponse<IBlobFileUploadResponse<string>>();
+
+                //await this.storageService.Save(
+                //    Core.Storage.Azure.Domain.Constants.BlobContainerNames.IdNow,
+                //    file.Name,
+                //    Convert.FromBase64String(file.Content),
+                //    file.ContentType,
+                //    new Dictionary<string, string>()
+                //    {
+                //        { Light.Easy.Core.Storage.Azure.Domain.Constants.BlobTags.Name, externalOrderId },
+                //        { Light.Easy.Core.Storage.Azure.Domain.Constants.BlobTags.Date, DateTime.Now.ToString(Defaults.DefaultDateTimeFormatIso) }
+                //    });
             }
 
             var url = NetPath.Combine(ContainerContext.Current.GetContainer(Light.Easy.Domain.Common.Constants.Containers.Gateway).Url, "booking/adddocuemnts");
