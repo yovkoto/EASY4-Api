@@ -4,7 +4,9 @@
     using System.Collections.Generic;
     using System.Text;
     using System.Xml.Serialization;
+    using Light.Easy.Domain.Common.Extensions;
 
+    [Serializable]
     public class ConfirmSessionParam
     {
         [XmlElement("key")]
@@ -14,6 +16,27 @@
         public string Value { get; set; }
     }
 
+    public enum EConfirmParamKey
+    {
+        ORDER_ID,
+        BAN,
+        NDC_MSISDN,
+        ARCNUMBER
+    }
+
+    public enum EConfirmDocumentStatus
+    {
+        EASYPORTAL_PAD_SIGNED
+    }
+
+    public enum EConfirmDocumentIdentifier
+    {
+        UNDEFINED,
+        EPOS_PORTING,
+        EPOS_FN_ACTIVATION
+    }
+
+    [Serializable]
     public class ConfirmSessionDocument
     {
         [XmlElement("identifier")]
@@ -22,11 +45,26 @@
         [XmlElement("status")]
         public string Status { get; set; }
 
+        [XmlIgnore]
+        public EConfirmDocumentIdentifier DocumentIdentifier
+        {
+            get { return this.Identifier.ToEnum<EConfirmDocumentIdentifier>(EConfirmDocumentIdentifier.UNDEFINED); }
+            set { this.Identifier = value.ToString(); }
+        }
+
+        [XmlIgnore]
+        public EConfirmDocumentStatus DocumentStatus
+        {
+            get { return this.Status.ToEnum<EConfirmDocumentStatus>(EConfirmDocumentStatus.EASYPORTAL_PAD_SIGNED); }
+            set { this.Status = value.ToString(); }
+        }
+
         [XmlArray("pageNames")]
         [XmlArrayItem("pageName")]
         public List<string> PageNames { get; set; }
     }
 
+    [Serializable]
     public class ConfirmSession
     {
         [XmlElement("sessionId")]
