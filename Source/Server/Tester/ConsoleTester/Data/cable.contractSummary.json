@@ -428,7 +428,7 @@
                     "NAME_TM": {
                       "name": "NAME_TM",
                       "displayName": "Name",
-                      "value": "Gutschrift f�r Versand- und Transportkostenpauschale",
+                      "value": "Gutschrift für Versand- und Transportkosten Pauschale",
                       "displayValue": "",
                       "type": "TEXT"
                     },
@@ -440,7 +440,7 @@
                       "type": "TEXT"
                     }
                   },
-                  "name": "Gutschrift f�r Versand- und Transportkostenpauschale"
+                  "name": "Gutschrift für Versand- und Transportkosten Pauschale"
                 },
                 {
                   "type": "Devices",
