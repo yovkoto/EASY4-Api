@@ -67,6 +67,6 @@
 
         public bool IsLegacy { get; set; } = false;
 
-        public bool noBrandRelatedRequest { get; set; } = false;
+        public bool NoBrandRelatedRequest { get; set; } = false;
     }
 }

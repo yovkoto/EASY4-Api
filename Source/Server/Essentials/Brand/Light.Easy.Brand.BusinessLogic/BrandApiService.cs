@@ -143,7 +143,7 @@
             var brandApi = new EasyConnection();
             string url = string.Empty;
 
-            if (!request.noBrandRelatedRequest)
+            if (!request.NoBrandRelatedRequest)
             {
                 brandApi = ContainerContext.Current.Configuration
                    .Local.Interfaces.Where(x => x.Id == InterfaceKeys.ApiBrand).FirstOrDefault();
@@ -172,7 +172,7 @@
                 }
             };
 
-            if (request.noBrandRelatedRequest)
+            if (request.NoBrandRelatedRequest)
             {
                 nr.Url = request.Url;
             }

@@ -1,13 +1,14 @@
 ﻿namespace Light.Easy.Booking.Domain
 {
     using System;
+    using System.ComponentModel.DataAnnotations.Schema;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Data.Base;
     using Light.Easy.Domain.Shared.Attributes;
     using Newtonsoft.Json;
 
-    public class Document : BaseEntityCreated<Guid>, IAccessVoid
+    public class Document : BaseEntityCreated<Guid>, IAccessVoid, IHasJsonStrings
     {
         public string Username { get; set; }
 
@@ -19,12 +20,21 @@
 
         public string Location { get; set; }
 
+        [NotMapped]
+        [Easy.Domain.Common.Interfaces.JsonObject(Target = nameof(Location))]
+        public DocumentLocation LocationObject { get; set; }
+
         [Parent]
         public virtual Order Order { get; set; }
 
         public EDocumentType DocumentType
         {
             get { return (EDocumentType)this.Type; } set { this.Type = (int)value; }
+        }
+
+        public void Prepare()
+        { 
+            
         }
     }
 

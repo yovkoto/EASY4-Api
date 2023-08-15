@@ -10,14 +10,20 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
     using System.Net.Http;
     using System.Text;
     using System.Threading.Tasks;
+    using Light.Easy.Brand.Abstractions;
+    using Light.Easy.Brand.BusinessLogic;
     using Light.Easy.Core.Storage.Azure.BusinessLogic.Abstractions;
     using Light.Easy.DigitalSigner.BusinessLogic.Abstractions;
     using Light.Easy.DigitalSigner.Domain.Dtos;
     using Light.Easy.DigitalSigner.Domain.Messages;
     using Light.Easy.DigitalSigner.Domain.Settings;
     using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Context;
+    using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Models;
+    using Light.Easy.Domain.Shared.Utils;
+    using Light.Easy.Models.DTO.Booking;
     using Microsoft.Extensions.Options;
     using static Light.Easy.Domain.Common.Constants;
 
@@ -26,14 +32,18 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
         private readonly DigitalSignerSettings options;
         private readonly HttpClient httpClient;
         private readonly IStorageService storageService;
+        private readonly IBrandApiService apiService;
 
         public SignerService(
             IOptions<DigitalSignerSettings> options,
-            IStorageService storageService)
+            IStorageService storageService,
+            IBrandApiService apiService)
         {
             this.options = options.Value;
 
             this.storageService = storageService;
+
+            this.apiService = apiService;
 
             this.httpClient = new HttpClient();
         }
@@ -135,8 +145,33 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
                     Core.Storage.Azure.Domain.Constants.BlobContainerNames.IdNow,
                     file.Name,
                     Convert.FromBase64String(file.Content),
-                    file.ContentType);
+                    file.ContentType,
+                    new Dictionary<string, string>()
+                    {
+                        { Light.Easy.Core.Storage.Azure.Domain.Constants.BlobTags.Name, externalOrderId },
+                        { Light.Easy.Core.Storage.Azure.Domain.Constants.BlobTags.Date, DateTime.Now.ToString(Defaults.DefaultDateTimeFormatIso) }
+                    });
             }
+
+            var url = NetPath.Combine(ContainerContext.Current.GetContainer(Light.Easy.Domain.Common.Constants.Containers.Gateway).Url, "booking/adddocuemnts");
+
+            this.apiService.Run<ApiResponse<OrderDTO>, OrderDTO>(new ApiRequest()
+            {
+                Url = url,
+                Method = HttpMethod.Post,
+                NoBrandRelatedRequest = true,
+                Model = new OperationContext()
+                {
+                    Id = Guid.Parse(externalOrderId),
+                    Model = res.Select(x => new Document()
+                    {
+                        Name = x.Name,
+                        Type = x.Type,
+                        Content = x.Content,
+                        ContentType = x.ContentType,
+                    }).ToList()
+                }
+            });
 
             return res;
         }

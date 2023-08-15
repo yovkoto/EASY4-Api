@@ -25,6 +25,7 @@
         {
             public const string Name = "name";
             public const string Date = "date";
+            public const string Parent = "parent";
             public const string Id = "id";
         }
     }

@@ -35,6 +35,18 @@
             this.Configuration = config;
         }
 
+        public EasyContainer GetContainer(string key)
+        {
+            var cont = this.Configuration.Global.Containers.Where(x => x.Key == key).FirstOrDefault();
+
+            if (cont == null)
+            {
+                throw new EasyException(ErrorCodes.Internal.ContainerApiNotConfigured, $"Missing: {key}");
+            }
+
+            return cont;
+        }
+
         public void LogJournal(object data)
         {
             var log = this.Configuration.Global.Containers.Where(x => x.Key == Containers.Log).FirstOrDefault();
