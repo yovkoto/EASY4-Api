@@ -17,6 +17,7 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
     using Light.Easy.DigitalSigner.BusinessLogic.Abstractions;
     using Light.Easy.DigitalSigner.Domain.Dtos;
     using Light.Easy.DigitalSigner.Domain.Messages;
+    using Light.Easy.DigitalSigner.Domain.Model;
     using Light.Easy.DigitalSigner.Domain.Settings;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Context;
@@ -159,17 +160,6 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
                 });
 
                 var response = await request.GetResponse<IBlobFileUploadResponse<string>>();
-
-                //await this.storageService.Save(
-                //    Core.Storage.Azure.Domain.Constants.BlobContainerNames.IdNow,
-                //    file.Name,
-                //    Convert.FromBase64String(file.Content),
-                //    file.ContentType,
-                //    new Dictionary<string, string>()
-                //    {
-                //        { Light.Easy.Core.Storage.Azure.Domain.Constants.BlobTags.Name, externalOrderId },
-                //        { Light.Easy.Core.Storage.Azure.Domain.Constants.BlobTags.Date, DateTime.Now.ToString(Defaults.DefaultDateTimeFormatIso) }
-                //    });
             }
 
             var url = NetPath.Combine(ContainerContext.Current.GetContainer(Light.Easy.Domain.Common.Constants.Containers.Gateway).Url, "booking/adddocuemnts");
@@ -193,6 +183,11 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
             });
 
             return res;
+        }
+
+        public async Task<Archive> GetArchive(string externalOrderId)
+        {
+            return false;
         }
 
         public async Task<bool> Archive(string externalOrderId)

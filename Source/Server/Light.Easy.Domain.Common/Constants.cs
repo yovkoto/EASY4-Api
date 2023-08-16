@@ -252,6 +252,7 @@
                 public static string InvalidLigType = "5x0000005-400";
                 public static string InvalidOrderType = "5x0000006-400";
                 public static string OrderNotExist = "5x0000007-404";
+                public static string ProcessNotExist = "5x0000008-404";
             }
 
             public static class Storage

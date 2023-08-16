@@ -291,6 +291,258 @@
             }
         }
 
+        public async Task<OrderDTO> GetOrderAsync(Guid id)
+        {
+            var o = await this.orderRepository.Query()
+                .Where(x => x.Id == id)
+                .Include(x => x.Contract)
+                .Include(x => x.Config)
+                .AsNoTracking()
+                .FirstOrDefaultAsync();
+
+            var oo = MappingProfile.MapperInstance.Map<OrderDTO>(o);
+
+            var c = await this.contractRepository.Query()
+                .Where(x => x.OrderId == id)
+                .FirstOrDefaultAsync();
+
+            if (c != null)
+            {
+                oo.Contract = MappingProfile.MapperInstance.Map<ContractDTO>(c);
+            }
+
+            return oo;
+        }
+
+        public async Task<ProcessDTO> GetProcessAsync(Guid id)
+        {
+            var p = await this.GetProcess(id);
+
+            if (p != null)
+            {
+                return MappingProfile.MapperInstance.Map<ProcessDTO>(p);
+            }
+
+            throw new EasyException(ErrorCodes.Booking.ProcessNotExist);
+        }
+
+        public async Task<ProcessDTO> GetProcessForExistingCustomerAsync(Guid id)
+        {
+            var p = await this.bookingReposiotry.Query()
+                .Where(x => x.Id == id)
+                .Include(x => x.Customer)
+                    .ThenInclude(x => x.Contracts)
+                        .ThenInclude(x => x.BookableProducts)
+                            .ThenInclude(x => x.Options)
+                .Include(x => x.Customer)
+                    .ThenInclude(x => x.Contracts)
+                        .ThenInclude(x => x.BookedProduct)
+                            .ThenInclude(x => x.Options)
+                .FirstOrDefaultAsync();
+
+            return MappingProfile.MapperInstance.Map<ProcessDTO>(p);
+        }
+
+        public async Task<OrderDTO> AddDocumentsToOrderAsync(OperationContext context)
+        {
+            var model = context.Model as OrderDocumentsDTO;
+
+            foreach (var d in model.Documents)
+            {
+                await this.bus.Publish<IBlobFileUploadRequest>(new
+                {
+                    ContainerName = Core.Storage.Azure.Domain.Constants.BlobContainerNames.Contracts,
+                    BlobName = d.Name,
+                    ContentType = d.ContentType,
+                    Data = d.Content
+                });
+            }
+
+            var o = await this.orderRepository.AddDocuments(model.Id, context.Principal.Username, model.Documents.Select(x => new Easy.Domain.Shared.Models.Document()).ToList());
+
+            return MappingProfile.MapperInstance.Map<OrderDTO>(o);
+        }
+
+        public async Task<OrderDTO> AddDocumentToOrderAsync(IAddDocumentToOrder model)
+        {
+            var o = await this.orderRepository.AddDocuments(model.orderId, model.username, model.document.SingleToList());
+
+            return MappingProfile.MapperInstance.Map<OrderDTO>(o);
+        }
+
+        public async Task<ContractDTO> AddContractToOrderAsync(
+            OrderDTO order,
+            Action<Contract> apply)
+        {
+            var o = await this.orderRepository.GetByKey(order.Id);
+
+            Contract c = o.Contract ?? new Contract()
+            {
+                Created = DateTime.Now,
+                OrderId = order.Id,
+            };
+
+            apply.Invoke(c);
+
+            if (o.Contract == null)
+            {
+                await this.contractRepository.Add(c);
+            }
+            else
+            {
+                await this.contractRepository.Update(c);
+            }
+
+            return MappingProfile.MapperInstance.Map<ContractDTO>(c);
+        }
+
+        public async Task<ContractDTO> ConfirmContractAsync(ContractDTO contract)
+        {
+            var c = await this.contractRepository.GetByKey(contract.Id);
+
+            MappingProfile.MapperInstance.Map<ContractDTO, Contract>(contract, c);
+
+            // this will mean the contract is final and activated/booked
+            c.BookingDate = DateTime.Now;
+
+            await this.contractRepository.Update(c);
+
+            return MappingProfile.MapperInstance.Map<ContractDTO>(c);
+        }
+
+        /// <summary>
+        /// Will add the given option to the contract.booked product
+        /// </summary>
+        /// <param name="contractId"></param>
+        /// <param name="option"></param>
+        /// <returns></returns>
+        public async Task<ContractDTO> ConfirmAddOptionAsync(int contractId, OptionDTO option)
+        {
+            var c = await this.contractRepository.GetByKey(contractId);
+
+            if (c.BookedProduct.Options == null)
+            {
+                c.BookedProduct.Options = new List<Option>();
+            }
+
+            var o = MappingProfile.MapperInstance.Map<Option>(option);
+            o.BookingDate = DateTime.Now;
+
+            await this.contractRepository.Update(c);
+
+            return MappingProfile.MapperInstance.Map<ContractDTO>(c);
+        }
+
+        public ContractDTO GetContract(int contractId)
+        {
+            return MappingProfile.MapperInstance.Map<ContractDTO>(this.contractRepository.GetByKey(contractId));
+        }
+
+        public async Task<OrderDTO> CreateOrUpdateOrderAsync(OrderDTO order)
+        {
+            var o = await this.orderRepository.GetByKey(order.Id);
+
+            if (o == null)
+            {
+                return MappingProfile.MapperInstance.Map<OrderDTO>(this.orderRepository.Add(this.mapper.Map<Order>(order)));
+            }
+            else
+            {
+                return MappingProfile.MapperInstance.Map<OrderDTO>(this.mapper.Map<Order>(order));
+            }
+        }
+
+        public IEnumerable<ActivationType> GetActivationTypes() => this.bookingDbContext.ActivationType.ToList();
+
+        public IEnumerable<BusinessCase> GetBysinessCaseTypes() => this.bookingDbContext.BusinessCase.ToList();
+
+        public IEnumerable<PortationType> GetPortationTypes() => this.bookingDbContext.PortationType.ToList();
+
+        private async Task<Process> GetProcess(Guid id)
+        {
+            var q = this.bookingReposiotry.Query()
+                .Where(x => x.Id == id)
+                .Include(x => x.Orders)
+                    .ThenInclude(x => x.Config)
+                .Include(x => x.Orders)
+                    .ThenInclude(x => x.Documents)
+                .Include(x => x.Orders)
+                    .ThenInclude(x => x.Contract)
+
+                // 2023-06-25 sm -> very very slow
+                // .Include(x => x.Orders)
+                //    .ThenInclude(x => x.MnpCustomer)
+                // .Include(x => x.Orders)
+                //    .ThenInclude(x => x.AccessOwner)
+                .Include(x => x.Orders)
+                    .ThenInclude(x => x.DeliverySite)
+                .Include(x => x.Orders)
+                    .ThenInclude(x => x.Products)
+                        .ThenInclude(x => x.Options)
+
+                // 2023-07-10 sm -> moved below
+                // .Include(x => x.Customer)
+                //    .ThenInclude(x => x.Contracts)
+                //        .ThenInclude(x => x.BookableProducts)
+                //            .ThenInclude(x => x.Options)
+                // .Include(x => x.Customer)
+                //    .ThenInclude(x => x.Contracts)
+                //        .ThenInclude(x => x.BookedProduct)
+                //            .ThenInclude(x => x.Options)
+                // .Include(x => x.Customer)
+                //    .ThenInclude(x => x.Payment)
+                .Include(x => x.Customer)
+                    .ThenInclude(x => x.Evn)
+                .Include(x => x.Customer)
+                    .ThenInclude(x => x.Identification)
+                .Include(x => x.Customer)
+                    .ThenInclude(x => x.Consent);
+
+            var sql = q.ToQueryString();
+
+            Process p = null;
+
+            if (q.Count() == 1)
+            {
+                q.Include(x => x.Customer)
+                    .ThenInclude(x => x.Payment)
+                        .Load();
+
+                q.Include(x => x.Customer)
+                    .ThenInclude(x => x.Contracts)
+                        .ThenInclude(x => x.BookableProducts)
+                            .ThenInclude(x => x.Options)
+                                .Load();
+
+                q.Include(x => x.Customer)
+                    .ThenInclude(x => x.Contracts)
+                        .ThenInclude(x => x.BookedProduct)
+                            .ThenInclude(x => x.Options)
+                                .Load();
+
+                p = await q.FirstOrDefaultAsync();
+
+                foreach (var o in p.Orders)
+                {
+                    if (o.MnpCustomerId.HasValue)
+                    {
+                        o.MnpCustomer = await this.customerRepository.Query().Where(x => x.Id == o.MnpCustomerId.Value).FirstOrDefaultAsync();
+                    }
+
+                    if (o.AccessOwnerId.HasValue)
+                    {
+                        o.AccessOwner = await this.customerRepository.Query().Where(x => x.Id == o.AccessOwnerId.Value).FirstOrDefaultAsync();
+                    }
+                }
+            }
+            else
+                return null;
+
+            this.bookingReposiotry.ClearChangeTracker();
+
+            return p;
+        }
+
         private void Preserve(ProcessDTO process, Process existing)
         {
             foreach (var o in existing.Orders)
@@ -416,258 +668,5 @@
 
             return forRemoval;
         }
-
-        private async Task<Process> GetProcess(Guid id)
-        {
-            var q = this.bookingReposiotry.Query()
-                .Where(x => x.Id == id)
-                .Include(x => x.Orders)
-                    .ThenInclude(x => x.Config)
-                .Include(x => x.Orders)
-                    .ThenInclude(x => x.Documents)
-                .Include(x => x.Orders)
-                    .ThenInclude(x => x.Contract)
-
-                // 2023-06-25 sm -> very very slow
-                // .Include(x => x.Orders)
-                //    .ThenInclude(x => x.MnpCustomer)
-                // .Include(x => x.Orders)
-                //    .ThenInclude(x => x.AccessOwner)
-                .Include(x => x.Orders)
-                    .ThenInclude(x => x.DeliverySite)
-                .Include(x => x.Orders)
-                    .ThenInclude(x => x.Products)
-                        .ThenInclude(x => x.Options)
-
-                // 2023-07-10 sm -> moved below
-                // .Include(x => x.Customer)
-                //    .ThenInclude(x => x.Contracts)
-                //        .ThenInclude(x => x.BookableProducts)
-                //            .ThenInclude(x => x.Options)
-                // .Include(x => x.Customer)
-                //    .ThenInclude(x => x.Contracts)
-                //        .ThenInclude(x => x.BookedProduct)
-                //            .ThenInclude(x => x.Options)
-                // .Include(x => x.Customer)
-                //    .ThenInclude(x => x.Payment)
-                .Include(x => x.Customer)
-                    .ThenInclude(x => x.Evn)
-                .Include(x => x.Customer)
-                    .ThenInclude(x => x.Identification)
-                .Include(x => x.Customer)
-                    .ThenInclude(x => x.Consent);
-
-            var sql = q.ToQueryString();
-
-            Process p = null;
-
-            if (q.Count() == 1)
-            {
-                q.Include(x => x.Customer)
-                    .ThenInclude(x => x.Payment)
-                        .Load();
-
-                q.Include(x => x.Customer)
-                    .ThenInclude(x => x.Contracts)
-                        .ThenInclude(x => x.BookableProducts)
-                            .ThenInclude(x => x.Options)
-                                .Load();
-
-                q.Include(x => x.Customer)
-                    .ThenInclude(x => x.Contracts)
-                        .ThenInclude(x => x.BookedProduct)
-                            .ThenInclude(x => x.Options)
-                                .Load();
-
-                p = await q.FirstOrDefaultAsync();
-
-                foreach (var o in p.Orders)
-                {
-                    if (o.MnpCustomerId.HasValue)
-                    {
-                        o.MnpCustomer = await this.customerRepository.Query().Where(x => x.Id == o.MnpCustomerId.Value).FirstOrDefaultAsync();
-                    }
-
-                    if (o.AccessOwnerId.HasValue)
-                    {
-                        o.AccessOwner = await this.customerRepository.Query().Where(x => x.Id == o.AccessOwnerId.Value).FirstOrDefaultAsync();
-                    }
-                }
-            }
-
-            this.bookingReposiotry.ClearChangeTracker();
-
-            return p;
-        }
-
-        public async Task<OrderDTO> GetOrderAsync(Guid id)
-        {
-            var o = await this.orderRepository.Query()
-                .Where(x => x.Id == id)
-                .Include(x => x.Contract)
-                .Include(x => x.Config)
-                .AsNoTracking()
-                .FirstOrDefaultAsync();
-
-            var oo = MappingProfile.MapperInstance.Map<OrderDTO>(o);
-
-            var c = await this.contractRepository.Query()
-                .Where(x => x.OrderId == id)
-                .FirstOrDefaultAsync();
-
-            if (c != null)
-            {
-                oo.Contract = MappingProfile.MapperInstance.Map<ContractDTO>(c);
-            }
-
-            return oo;
-        }
-
-        public async Task<ProcessDTO> GetProcessForExistingCustomerAsync(Guid id)
-        {
-            var p = await this.bookingReposiotry.Query()
-                .Where(x => x.Id == id)
-                .Include(x => x.Customer)
-                    .ThenInclude(x => x.Contracts)
-                        .ThenInclude(x => x.BookableProducts)
-                            .ThenInclude(x => x.Options)
-                .Include(x => x.Customer)
-                    .ThenInclude(x => x.Contracts)
-                        .ThenInclude(x => x.BookedProduct)
-                            .ThenInclude(x => x.Options)
-                .FirstOrDefaultAsync();
-
-            return MappingProfile.MapperInstance.Map<ProcessDTO>(p);
-        }
-
-        public async Task<ProcessDTO> GetProcessForNewCustomerAsync(Guid id)
-        {
-            var p = await this.bookingReposiotry.Query()
-                .Where(x => x.Id == id)
-                .Include(x => x.Customer)
-                    .ThenInclude(x => x.Payment)
-                .Include(x => x.Orders)
-                    .ThenInclude(x => x.Documents)
-                .Include(x => x.Orders)
-                    .ThenInclude(x => x.Steps)
-                .FirstOrDefaultAsync();
-
-            return MappingProfile.MapperInstance.Map<ProcessDTO>(p);
-        }
-
-        public async Task<OrderDTO> AddDocumentsToOrderAsync(OperationContext context)
-        {
-            var model = context.Model as OrderDocumentsDTO;
-
-            foreach (var d in model.Documents)
-            {
-                await this.bus.Publish<IBlobFileUploadRequest>(new
-                {
-                    ContainerName = Core.Storage.Azure.Domain.Constants.BlobContainerNames.Contracts,
-                    BlobName = d.Name,
-                    ContentType = d.ContentType,
-                    Data = d.Content
-                });
-            }
-
-            var o = await this.orderRepository.AddDocuments(model.Id, context.Principal.Username, model.Documents.Select(x => new Easy.Domain.Shared.Models.Document()).ToList());
-
-            return MappingProfile.MapperInstance.Map<OrderDTO>(o);
-        }
-
-        public async Task<OrderDTO> AddDocumentToOrderAsync(IAddDocumentToOrder model)
-        {
-            var o = await this.orderRepository.AddDocuments(model.orderId, model.username, model.document.SingleToList());
-
-            return MappingProfile.MapperInstance.Map<OrderDTO>(o);
-        }
-
-        public async Task<ContractDTO> AddContractToOrderAsync(
-            OrderDTO order,
-            Action<Contract> apply)
-        {
-            var o = await this.orderRepository.GetByKey(order.Id);
-
-            Contract c = o.Contract ?? new Contract()
-            {
-                Created = DateTime.Now,
-                OrderId = order.Id,
-            };
-
-            apply.Invoke(c);
-
-            if (o.Contract == null)
-            {
-                await this.contractRepository.Add(c);
-            }
-            else
-            {
-                await this.contractRepository.Update(c);
-            }
-
-            return MappingProfile.MapperInstance.Map<ContractDTO>(c);
-        }
-
-        public async Task<ContractDTO> ConfirmContractAsync(ContractDTO contract)
-        {
-            var c = await this.contractRepository.GetByKey(contract.Id);
-
-            MappingProfile.MapperInstance.Map<ContractDTO, Contract>(contract, c);
-
-            // this will mean the contract is final and activated/booked
-            c.BookingDate = DateTime.Now;
-
-            await this.contractRepository.Update(c);
-
-            return MappingProfile.MapperInstance.Map<ContractDTO>(c);
-        }
-
-        /// <summary>
-        /// Will add the given option to the contract.booked product
-        /// </summary>
-        /// <param name="contractId"></param>
-        /// <param name="option"></param>
-        /// <returns></returns>
-        public async Task<ContractDTO> ConfirmAddOptionAsync(int contractId, OptionDTO option)
-        {
-            var c = await this.contractRepository.GetByKey(contractId);
-
-            if (c.BookedProduct.Options == null)
-            {
-                c.BookedProduct.Options = new List<Option>();
-            }
-
-            var o = MappingProfile.MapperInstance.Map<Option>(option);
-            o.BookingDate = DateTime.Now;
-
-            await this.contractRepository.Update(c);
-
-            return MappingProfile.MapperInstance.Map<ContractDTO>(c);
-        }
-
-        public ContractDTO GetContract(int contractId)
-        {
-            return MappingProfile.MapperInstance.Map<ContractDTO>(this.contractRepository.GetByKey(contractId));
-        }
-
-        public async Task<OrderDTO> CreateOrUpdateOrderAsync(OrderDTO order)
-        {
-            var o = await this.orderRepository.GetByKey(order.Id);
-
-            if (o == null)
-            {
-                return MappingProfile.MapperInstance.Map<OrderDTO>(this.orderRepository.Add(this.mapper.Map<Order>(order)));
-            }
-            else
-            {
-                return MappingProfile.MapperInstance.Map<OrderDTO>(this.mapper.Map<Order>(order));
-            }
-        }
-
-        public IEnumerable<ActivationType> GetActivationTypes() => this.bookingDbContext.ActivationType.ToList();
-
-        public IEnumerable<BusinessCase> GetBysinessCaseTypes() => this.bookingDbContext.BusinessCase.ToList();
-
-        public IEnumerable<PortationType> GetPortationTypes() => this.bookingDbContext.PortationType.ToList();
     }
 }

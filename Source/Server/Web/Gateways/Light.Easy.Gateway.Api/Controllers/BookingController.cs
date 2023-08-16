@@ -1,9 +1,11 @@
 ﻿namespace Light.Easy.Gateway.Api.Controllers
 {
+    using System;
     using System.Threading.Tasks;
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Controllers;
+    using Light.Easy.Domain.Shared.Models.Base;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Models.DTO.Booking;
     using Microsoft.AspNetCore.Mvc;
@@ -38,6 +40,8 @@
                 context.Principal = EasyPrincipal.FromContext(this.HttpContext);
 
                 this.logger.LogInformation($"synchronise booking by: {context.Principal.Identity.Name}");
+
+                context.model.Creator = context.Principal.Username;
 
                 var res = await this.bookingService.Auto(context.model);
 
@@ -83,6 +87,22 @@
             this.logger.LogInformation($"Get order booking by: {context.Principal.Identity.Name} - {context.GetModel().Id}");
 
             return await this.bookingService.GetOrderAsync(context.GetModel().Id);
+        },
+        context,
+        null);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Process([FromBody] OperationContextTyped<BaseModel<Guid>> context)
+        {
+            return await EasyWrapper<ProcessDTO>.RunAutoAsync<ProcessDTO, OperationContextTyped<BaseModel<Guid>>>(
+        async () =>
+        {
+            context.Principal = EasyPrincipal.FromContext(this.HttpContext);
+
+            this.logger.LogInformation($"Get order booking by: {context.Principal.Identity.Name} - {context.GetModel().Id}");
+
+            return await this.bookingService.GetProcessAsync(context.GetModel().Id);
         },
         context,
         null);
