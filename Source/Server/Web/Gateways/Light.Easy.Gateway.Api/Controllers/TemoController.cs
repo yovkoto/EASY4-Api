@@ -67,7 +67,7 @@
                 AuthRequired = true,
                 SuccessCodes = new int[] { 200 },
                 Principal = principal,
-                noBrandRelatedRequest = true,
+                NoBrandRelatedRequest = true,
                 Model = new
                 {
                     Status = "VVL_EXECUTED"
