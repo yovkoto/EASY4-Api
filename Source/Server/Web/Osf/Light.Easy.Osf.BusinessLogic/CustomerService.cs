@@ -212,10 +212,10 @@
                 return model;
             }
 
-            if (ContainerContext.Current.Configuration.Mode == Easy.Domain.Common.Configuration.EMode.prod)
-            {
+           // if (ContainerContext.Current.Configuration.Mode == Easy.Domain.Common.Configuration.EMode.prod)
+           // {
                 channel = currentDealer.AccountTypeId == (int)EDealerType.Fachhanedler ? "FH_S_EASY" : "FH_O_EASY";
-            }
+           // }
 
             var modelNBA = new GetNBARequestModel
             {
@@ -233,6 +233,8 @@
                 Channel = channel,
                 Direction = "Inbound"
             };
+
+            var test = JsonConvert.SerializeObject(modelNBA);
 
             var serializerSettings = new JsonSerializerSettings
             {
