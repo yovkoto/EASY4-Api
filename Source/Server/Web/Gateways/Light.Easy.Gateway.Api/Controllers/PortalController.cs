@@ -7,7 +7,6 @@
     using MassTransit;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.AspNetCore.SignalR;
-    using Newtonsoft.Json;
 
     [ApiController]
     [Route("[controller]")]
@@ -26,7 +25,19 @@
         [Route("login")]
         public async Task Login(OperationContextTyped<LoginData> context)
         {
-            // context.Principal = EasyPrincipal.FromContext(this.HttpContext);
+            EasyPrincipal principal = EasyPrincipal.FromContext(this.HttpContext);
+            PrincipalDTO serializedPrincipal = new PrincipalDTO
+            {
+                Claims = principal.Claims,
+                Firstname = principal.Firstname,
+                RetailerName = principal.RetailerName,
+                Surname = principal.Surname,
+                UnitySalesId = principal.UnitySalesId,
+                VoId = principal.VoId,
+                Username = principal.Username,
+                VPKN = principal.VPKN,
+            };
+            context.PrincipalDTO = serializedPrincipal;
             await this.bus.Publish(context);
         }
     }
