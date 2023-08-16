@@ -23,6 +23,7 @@
 
 # Coverage reports
 MergedCoverageReport/
+SonarQubeCoverage/
 sonar.genericcoverage.xml
 
 .env
@@ -387,3 +388,4 @@ MigrationBackup/
 
 # End of https://www.toptal.com/developers/gitignore/api/csharp
 /Source/Server/Light.Easy.Domain.Shared/Light.Easy.Domain.Data.DTO
+
