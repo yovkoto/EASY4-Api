@@ -26,7 +26,7 @@
         [Route("login")]
         public async Task Login(OperationContextTyped<LoginData> context)
         {
-            //context.Principal = EasyPrincipal.FromContext(this.HttpContext);
+            // context.Principal = EasyPrincipal.FromContext(this.HttpContext);
             await this.bus.Publish(context);
         }
     }

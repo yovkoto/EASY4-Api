@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Domain.Shared.Models
 {
-    using Light.Easy.Domain.Shared.Brand;
     using System.Collections.Generic;
+    using Light.Easy.Domain.Shared.Brand;
 
     public class LoginData
     {

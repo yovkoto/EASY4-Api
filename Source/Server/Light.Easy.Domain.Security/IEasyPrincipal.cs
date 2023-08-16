@@ -4,6 +4,7 @@
     using System.Collections.Generic;
     using System.IdentityModel.Tokens.Jwt;
     using System.Linq;
+    using System.Runtime.Serialization;
     using System.Security.Claims;
     using System.Security.Principal;
     using System.Text;
@@ -13,6 +14,7 @@
     using Microsoft.AspNetCore.Http;
     using Microsoft.IdentityModel.Tokens;
     using static Light.Easy.Domain.Common.Constants;
+
     public class EasyPrincipal : ClaimsPrincipal, IPrincipal
     {
         EasyIdentity identity;
