@@ -16,6 +16,7 @@
     using Light.Easy.Web.Vf.Domain.Xml.SyncRetrieveGroupInformation;
     using MassTransit;
     using Microsoft.AspNetCore.SignalR;
+    using Newtonsoft.Json;
 
     public class EposOutputMessageConsumer : IConsumer<EposOutputMessage>
     {
@@ -50,17 +51,19 @@
                     string xmlVF = Encoding.UTF8.GetString(_messageBuffer[1].XML);
                     SubHandyVf vfReponse = XmlSerializerExtensions.Deserialize<SubHandyVf>(xmlVF);
 
-                    using HttpClient httpClient = new HttpClient();
-                    httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", EasyPrincipal.GetToken(EasyPrincipal.GetSystem()));
-                    using MultipartFormDataContent formContent = new MultipartFormDataContent
+                    using (HttpClient httpClient = new HttpClient())
                     {
-                        { new StringContent("vf"), "brand" }
-                    };
-                    //formContent.Add();
+                        httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", EasyPrincipal.GetToken(EasyPrincipal.GetSystem()));
+                        var customerLoginOperationContext = this.cache.GetObject<OperationContextTyped<LoginData>>("LoginData");
+                        string serializedContext = JsonConvert.SerializeObject(customerLoginOperationContext);
+                        StringContent content = new StringContent(serializedContext, Encoding.UTF8, "application/json");
 
-                    HttpResponseMessage response = await httpClient.PostAsync("http://localhost:5006/customer/load/vf", formContent);
+                        HttpResponseMessage response = await httpClient.PostAsync("http://localhost:5006/customer/load/vf", content);
+                        if (response.IsSuccessStatusCode)
+                        {
+                        }
+                    }
 
-                    // var processDTO = await this.customerService.GetCustomerAsync();
                     await this.cache.RemoveAsync("LoginData");
                     await this.portalHub.Clients.All.SendAsync("ReceiveCustomerLoginInformation", context.Message);
                     _lastProcessedTime = DateTime.UtcNow;

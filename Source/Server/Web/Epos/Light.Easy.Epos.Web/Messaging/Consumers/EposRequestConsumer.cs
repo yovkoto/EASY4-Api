@@ -9,6 +9,7 @@
     using GreenPipes;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Epos.BusinessLogic.Abstractions;
     using Light.Easy.Epos.Domain.Messaging;
@@ -217,11 +218,11 @@
             try
             {
                 byte[] xml = await context.Message.Xml.Value;
-                LoginData loginData = await this.cache.GetObjectAsync<LoginData>("LoginData");
+                OperationContextTyped<LoginData> loginData = await this.cache.GetObjectAsync<OperationContextTyped<LoginData>>("LoginData");
 
                 await this.bus.Publish(new EposOutputMessage()
                 {
-                    UpdatedLoginData = loginData,
+                    UpdatedLoginData = loginData.model,
                     XML = xml,
                 });
             }
