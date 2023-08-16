@@ -297,10 +297,14 @@
                 .Where(x => x.Id == id)
                 .Include(x => x.Contract)
                 .Include(x => x.Config)
+                .Include(x => x.Documents)
                 .AsNoTracking()
                 .FirstOrDefaultAsync();
 
             var oo = MappingProfile.MapperInstance.Map<OrderDTO>(o);
+
+            oo.Creator = await this.bookingDbContext.Process
+                .Where(x => x.Id == o.ProcessId).Select(x => x.Creator).FirstOrDefaultAsync();
 
             var c = await this.contractRepository.Query()
                 .Where(x => x.OrderId == id)

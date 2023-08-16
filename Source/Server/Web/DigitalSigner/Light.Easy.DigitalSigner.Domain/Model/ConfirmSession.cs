@@ -6,6 +6,9 @@
     using System.Xml.Serialization;
     using Light.Easy.Domain.Common.Extensions;
 
+    /// <summary>
+    /// This represents the Pares XML header file.
+    /// </summary>
     [Serializable]
     public class ConfirmSessionParam
     {
@@ -26,14 +29,17 @@
 
     public enum EConfirmDocumentStatus
     {
-        EASYPORTAL_PAD_SIGNED
+        EASYPORTAL_PAD_SIGNED,
+        NO_SIGNATURES
     }
 
     public enum EConfirmDocumentIdentifier
     {
         UNDEFINED,
         EPOS_PORTING,
-        EPOS_FN_ACTIVATION
+        EPOS_ACTIVATION,
+        EPOS_FN_ACTIVATION,
+        LEGI_SCAN
     }
 
     [Serializable]

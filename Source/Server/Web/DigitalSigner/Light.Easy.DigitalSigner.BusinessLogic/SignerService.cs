@@ -20,10 +20,15 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
     using Light.Easy.DigitalSigner.Domain.Model;
     using Light.Easy.DigitalSigner.Domain.Settings;
     using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Common.Context;
+    using Light.Easy.Domain.Common.Vodafone;
+    using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Brand;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Models;
+    using Light.Easy.Domain.Shared.Models.Base;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Models.DTO.Booking;
     using MassTransit;
@@ -37,6 +42,8 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
         private readonly IBus bus;
         private readonly IBrandApiService apiService;
 
+        private readonly EasyContainer gate;
+
         public SignerService(
             IOptions<DigitalSignerSettings> options,
             IBus bus,
@@ -49,6 +56,13 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
             this.apiService = apiService;
 
             this.httpClient = new HttpClient();
+
+            this.gate = ContainerContext.Current.GetContainer(Light.Easy.Domain.Common.Constants.Containers.Gateway);
+
+            if (this.gate == null)
+            {
+                throw new EasyException(ErrorCodes.Internal.ContainerApiNotConfigured);
+            }
         }
 
         public async Task<SignStartResponse> SendSignRequest(SignStartRequestMessage signStartRequest)
@@ -150,7 +164,7 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
                 {
                     ContainerName = Core.Storage.Azure.Domain.Constants.BlobContainerNames.IdNow,
                     BlobName = file.Name,
-                    ContentType = HttpContentType.ApplicationCsv,
+                    ContentType = file.ContentType,
                     Data = Convert.FromBase64String(file.Content),
                     Tags = new Dictionary<string, string>()
                 {
@@ -162,11 +176,9 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
                 var response = await request.GetResponse<IBlobFileUploadResponse<string>>();
             }
 
-            var url = NetPath.Combine(ContainerContext.Current.GetContainer(Light.Easy.Domain.Common.Constants.Containers.Gateway).Url, "booking/adddocuemnts");
-
             this.apiService.Run<ApiResponse<OrderDTO>, OrderDTO>(new ApiRequest()
             {
-                Url = url,
+                Url = NetPath.Combine(this.gate.Url, "booking/adddocuemnts"),
                 Method = HttpMethod.Post,
                 NoBrandRelatedRequest = true,
                 Model = new OperationContext()
@@ -187,12 +199,164 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
 
         public async Task<Archive> GetArchive(string externalOrderId)
         {
-            return false;
+            var order = this.apiService.Run<ApiResponse<OrderDTO>, OrderDTO>(new ApiRequest()
+            {
+                Url = NetPath.Combine(this.gate.Url, "booking/order"),
+                Method = HttpMethod.Post,
+                NoBrandRelatedRequest = true,
+                Model = new OperationContext()
+                {
+                    Id = Guid.NewGuid(),
+                    Model = new BaseModel<Guid>()
+                    {
+                        Id = Guid.Parse(externalOrderId)
+                    }
+                }
+            });
+
+            var docs = order.Data.GetActual()
+                .Where(x => x.Type == Easy.Domain.Common.Enums.EDocumentType.IdCardFront || x.Type == Easy.Domain.Common.Enums.EDocumentType.IdCardBack || x.Type == Easy.Domain.Common.Enums.EDocumentType.IdCardResidence || x.Type == Easy.Domain.Common.Enums.EDocumentType.SignedContract)
+                .ToList();
+
+            await this.Load(docs);
+
+            Archive result = new Archive(order.Data.Creator);
+
+            result.AddFile(new ArchiveFile()
+            {
+                IsHeader = true,
+                FileName = "HeaderFile.xml",
+                BinaryData = this.GetHeader(result, order.Data, docs).ToString()
+            });
+
+            foreach (var d in docs)
+            {
+                if (!this.CanAddFile(d))
+                    continue;
+
+                result.AddFile(new ArchiveFile() {
+                    IsHeader = false,
+                    FileName = d.Name,
+                    BinaryData = d.Content
+                });
+            }
+
+            return result;
         }
 
         public async Task<bool> Archive(string externalOrderId)
         {
             return false;
+        }
+
+        private ConfirmHeader GetHeader(
+            Archive archive,
+            OrderDTO order,
+            List<DocumentDTO> documents)
+        {
+            var ch = new ConfirmHeader();
+
+            ch.Session = new ConfirmSession()
+            {
+                SessionId = archive.SessionId,
+                SessionDate = archive.Timestamp.ToString(Defaults.ParesSessionDate),
+                Params = new List<ConfirmSessionParam>()
+                {
+                    new ConfirmSessionParam() { Key = EConfirmParamKey.ORDER_ID.ToString(), Value = EposContractId.GetOrderId(order.Created, order.Creator) },
+                },
+                Documents = new List<ConfirmSessionDocument>()
+            };
+
+            if (order.BrandId == BrandKeys.Vodafone)
+            {
+                ch.Session.Params.Add(new ConfirmSessionParam() { Key = EConfirmParamKey.BAN.ToString(), Value = "123456789000" });
+
+                foreach (var c in order.Config)
+                {
+                    var mo = MobileNumber.Parse(c.Msisdn);
+
+                    ch.Session.Params.Add(new ConfirmSessionParam() { Key = EConfirmParamKey.NDC_MSISDN.ToString(), Value = $"{mo.NDC}_{mo.MSISDN}" });
+                }
+            }
+            else if (order.BrandId == BrandKeys.Dsl)
+            {
+                ch.Session.Params.Add(new ConfirmSessionParam() { Key = EConfirmParamKey.ORDER_ID.ToString(), Value = order.Contract.ContractId });
+            }
+            else
+                throw new EasyException(ErrorCodes.Container.DigitalSign.BrandNotImplemented);
+
+            foreach (var d in documents)
+            {
+                var dd = new ConfirmSessionDocument()
+                {
+                    PageNames = new List<string>()
+                    {
+                        d.Name
+                    }
+                };
+
+                if (d.Type == Easy.Domain.Common.Enums.EDocumentType.IdCardFront || d.Type == Easy.Domain.Common.Enums.EDocumentType.IdCardBack || d.Type == Easy.Domain.Common.Enums.EDocumentType.IdCardResidence)
+                {
+                    dd.Identifier = EConfirmDocumentIdentifier.LEGI_SCAN.ToString();
+                    dd.Status = EConfirmDocumentStatus.NO_SIGNATURES.ToString();
+                }
+                else
+                {
+                    dd.Status = EConfirmDocumentStatus.EASYPORTAL_PAD_SIGNED.ToString();
+
+                    if (order.BrandId == BrandKeys.Vodafone)
+                    {
+                        if (order.ActivationType == Easy.Domain.Common.Enums.EActivationType.portDefault)
+                        {
+                            dd.Identifier = EConfirmDocumentIdentifier.EPOS_PORTING.ToString();
+                        }
+                        else if (order.ActivationType == Easy.Domain.Common.Enums.EActivationType.actDefault)
+                        {
+                            dd.Identifier = EConfirmDocumentIdentifier.EPOS_ACTIVATION.ToString();
+                        }
+                    }
+                    else if (order.BrandId == BrandKeys.Dsl)
+                    {
+                        dd.Identifier = EConfirmDocumentIdentifier.EPOS_FN_ACTIVATION.ToString();
+                    }
+                }
+
+                ch.Session.Documents.Add(dd);
+            }
+
+            return ch;
+        }
+
+        private bool CanAddFile(DocumentDTO document)
+        {
+            switch (document.Type)
+            {
+                case Easy.Domain.Common.Enums.EDocumentType.IdCardFront:
+                case Easy.Domain.Common.Enums.EDocumentType.IdCardBack:
+                case Easy.Domain.Common.Enums.EDocumentType.IdCardResidence:
+                case Easy.Domain.Common.Enums.EDocumentType.SignedContract:
+                    return true;
+                default:
+                    return false;
+            }
+        }
+
+        private async Task Load(List<DocumentDTO> documents)
+        {
+            foreach (var file in documents)
+            {
+                var client = this.bus.CreateRequestClient<IBlobFileDownloadRequest>();
+
+                using var request = client.Create(new
+                {
+                    ContainerName = Core.Storage.Azure.Domain.Constants.BlobContainerNames.IdNow,
+                    BlobName = file.Name
+                });
+
+                var response = await request.GetResponse<IBlobFileDownloadResponse>();
+
+                file.Content = Convert.ToBase64String(await response.Message.Data.Value);
+            }
         }
 
         private async Task<IEnumerable<Document>> Download(string externalOrderId)
