@@ -449,6 +449,18 @@ spec:
                 name: checkmk-monitoring
                 port: 
                   number: 8080
+
+      - host: easy4-dsl.tradelight.net
+        http:
+          paths:
+          - path: /(.*)
+            pathType: Prefix
+            backend:
+              service:
+                name: easy4-dsl
+                port: 
+                  name: web
+
       # - host: easy4-maps.tradelight.net
       #   http:
       #     paths:
@@ -482,4 +494,5 @@ spec:
             # - easy4-maps.tradelight.net
             - easy4-tivano.tradelight.net
             - checkmk-monitoring.tradelight.net
+            - easy4-dsl.tradelight.net
           secretName: easy4-cert
