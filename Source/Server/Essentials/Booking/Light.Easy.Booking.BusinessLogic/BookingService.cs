@@ -357,18 +357,10 @@
         {
             var model = context.Model as OrderDocumentsDTO;
 
-            foreach (var d in model.Documents)
-            {
-                await this.bus.Publish<IBlobFileUploadRequest>(new
-                {
-                    ContainerName = Core.Storage.Azure.Domain.Constants.BlobContainerNames.Contracts,
-                    BlobName = d.Name,
-                    ContentType = d.ContentType,
-                    Data = d.Content
-                });
-            }
-
-            var o = await this.orderRepository.AddDocuments(model.Id, context.Principal.Username, model.Documents.Select(x => new Easy.Domain.Shared.Models.Document()).ToList());
+            var o = await this.orderRepository.AddDocuments(
+                model.Id,
+                context.Principal.Username,
+                model.Documents.Select(x => MappingProfile.MapperInstance.Map<Easy.Domain.Shared.Models.Document>(x)).ToList());
 
             return MappingProfile.MapperInstance.Map<OrderDTO>(o);
         }

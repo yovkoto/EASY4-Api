@@ -106,6 +106,12 @@
 
             var response = this.Process<T, D>(nr, request);
 
+            // create dummy
+            if (request.Operation == null)
+            {
+                request.Operation = new OperationContext();
+            }
+
             // todo: wrap smarter
             log.Url = nr.Request.Url;
             log.OperationId = request.Operation.Id;

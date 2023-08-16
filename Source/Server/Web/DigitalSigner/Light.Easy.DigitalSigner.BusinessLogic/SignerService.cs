@@ -109,7 +109,7 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
                     new
                     {
                         Data = await signStartRequest.Pdf.Value,
-                        Filename = "test.pdf",
+                        Filename = $"{signStartRequest.OrderId}-contract.pdf",
                         Stamping = new [] { tags.Select(x => new { Tag = x }).ToArray() }
                     }
                 }
@@ -176,21 +176,26 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
                 var response = await request.GetResponse<IBlobFileUploadResponse<string>>();
             }
 
-            this.apiService.Run<ApiResponse<OrderDTO>, OrderDTO>(new ApiRequest()
+            var orderRes = this.apiService.Run<ApiResponse<OrderDTO>, OrderDTO>(new ApiRequest()
             {
-                Url = NetPath.Combine(this.gate.Url, "booking/adddocuemnts"),
+                Url = NetPath.Combine(this.gate.Url, "booking/AddDocuments"),
                 Method = HttpMethod.Post,
                 NoBrandRelatedRequest = true,
+                Headers = EasyPrincipal.GetAuthorization(EasyPrincipal.GetSystem()),
                 Model = new OperationContext()
                 {
                     Id = Guid.Parse(externalOrderId),
-                    Model = res.Select(x => new Document()
+                    Model = new OrderDocumentsDTO()
                     {
-                        Name = x.Name,
-                        Type = x.Type,
-                        Content = x.Content,
-                        ContentType = x.ContentType,
-                    }).ToList()
+                        Id = Guid.Parse(externalOrderId),
+                        Documents = res.Select(x => new DocumentDTO()
+                        {
+                            Name = x.Name,
+                            Type = x.Type,
+                            Content = x.Content,
+                            ContentType = x.ContentType,
+                        }).ToList()
+                    }
                 }
             });
 
@@ -201,9 +206,10 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
         {
             var order = this.apiService.Run<ApiResponse<OrderDTO>, OrderDTO>(new ApiRequest()
             {
-                Url = NetPath.Combine(this.gate.Url, "booking/order"),
-                Method = HttpMethod.Post,
+                Url = NetPath.Combine(this.gate.Url, "booking/order/" + externalOrderId),
+                Method = HttpMethod.Get,
                 NoBrandRelatedRequest = true,
+                Headers = EasyPrincipal.GetAuthorization(EasyPrincipal.GetSystem()),
                 Model = new OperationContext()
                 {
                     Id = Guid.NewGuid(),
@@ -244,9 +250,19 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
             return result;
         }
 
-        public async Task<bool> Archive(string externalOrderId)
+        public async Task<object> Archive(string externalOrderId)
         {
-            return false;
+            var model = await this.GetArchive(externalOrderId);
+
+            var archive = this.apiService.Run<ApiResponse<OrderDTO>, OrderDTO>(new ApiRequest()
+            {
+                Url = NetPath.Combine(this.options.ArchiveUrl),
+                Method = HttpMethod.Post,
+                NoBrandRelatedRequest = true,
+                Model = model
+            });
+
+            return archive;
         }
 
         private ConfirmHeader GetHeader(
@@ -368,7 +384,11 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
             result.AddRange(await this.DownloadImagesBase64(externalOrderId));
 
             // append the order in front of the name to avoid mutliple files with the same name.
-            result.ForEach(x => x.Name = $"{externalOrderId}-{x.Name}");
+            // the contract file already contains the orderid.
+            result
+                .Where(x => x.Type != Easy.Domain.Common.Enums.EDocumentType.SignedContract)
+                .ToList()
+                .ForEach(x => x.Name = $"{externalOrderId}-{x.Name}");
 
             return result;
         }
@@ -393,6 +413,7 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
                     return new Document()
                     {
                         ContentType = Constants.HttpContentType.ApplicationPdf,
+                        Type = Easy.Domain.Common.Enums.EDocumentType.SignedContract,
                         Name = responseJson.PDFs[0].Filename,
                         Content = responseJson.PDFs[0].Base64Data
                     };

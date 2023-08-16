@@ -8,13 +8,13 @@
     using Light.Easy.Domain.Shared.Controllers;
     using Light.Easy.Domain.Shared.Models.Base;
     using Light.Easy.Domain.Shared.Utils;
+    using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Models.DTO.Booking;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
 
     [Route("[controller]")]
-    [ApiController]
-    public class BookingController : ApiController
+    public class BookingController : EasyBaseController
     {
         private readonly IBookingService bookingService;
         private readonly ILogger logger;
@@ -62,7 +62,8 @@
         }
 
         [HttpPost]
-        public async Task<IActionResult> AddDocuemnts([FromBody] OperationContextTyped<OrderDocumentsDTO> context)
+        [Route("[action]")]
+        public async Task<IActionResult> AddDocuments([FromBody] OperationContextTyped<OrderDocumentsDTO> context)
         {
             return await EasyWrapper<OrderDTO>.RunAutoAsync<OrderDTO, OperationContextTyped<OrderDocumentsDTO>>(
         async () =>
@@ -95,18 +96,17 @@
         }
 
         [HttpGet]
-        public async Task<IActionResult> Order([FromBody] OperationContextTyped<OrderDocumentsDTO> context)
+        [Route("[action]/{id}")]
+        public async Task<IActionResult> Order(Guid id)
         {
-            return await EasyWrapper<OrderDTO>.RunAutoAsync<OrderDTO, OperationContextTyped<OrderDocumentsDTO>>(
+            return await EasyWrapper<OrderDTO>.RunAutoAsync<OrderDTO, object>(
         async () =>
         {
-            context.Principal = EasyPrincipal.FromContext(this.HttpContext);
+            this.logger.LogInformation($"Get order booking by: {id}");
 
-            this.logger.LogInformation($"Get order booking by: {context.Principal.Identity.Name} - {context.GetModel().Id}");
-
-            return await this.bookingService.GetOrderAsync(context.GetModel().Id);
+            return await this.bookingService.GetOrderAsync(id);
         },
-        context,
+        null,
         null);
         }
 

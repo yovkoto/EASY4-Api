@@ -19,7 +19,7 @@
 
             if (this.Filename.ToLower().IndexOf("idback") > 0)
                 type = EDocumentType.IdCardBack;
-            else if (this.Filename.ToLower().IndexOf("idback") > 0)
+            else if (this.Filename.ToLower().IndexOf("idfront") > 0)
                 type = EDocumentType.IdCardFront;
 
             return new Document()

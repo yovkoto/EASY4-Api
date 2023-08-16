@@ -31,6 +31,8 @@
 
             public const string Authorization = "Authorization";
 
+            public const string Bearer = "Bearer";
+
             public static string XChecksum = "X-Checksum";
 
             public static string Token = "Authorization";

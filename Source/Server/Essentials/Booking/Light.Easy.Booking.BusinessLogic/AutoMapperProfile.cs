@@ -240,7 +240,10 @@
 
             this.CreateMap<Contract, ContractDTO>();
 
-            this.CreateMap<Domain.Document, DocumentDTO>();
+            this.CreateMap<Domain.Document, DocumentDTO>()
+                .ReverseMap();
+
+            this.CreateMap<DocumentDTO, Easy.Domain.Shared.Models.Document>();
 
             this.CreateMap<Product, ProductDTO>();
 

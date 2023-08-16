@@ -6,7 +6,9 @@
     using Light.Easy.Domain.Shared.Error;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
+    using Light.Easy.Domain.Web.Extensions;
     using static Light.Easy.Domain.Common.Constants;
+    using Light.Easy.Domain.Web.Mvc.Extensions;
 
     [ApiController]
     [Route("[controller]")]
@@ -17,10 +19,8 @@
 
         public const string Id = "{id}";
 
-        // protected EasyPrincipal EasyUser { get; set; }
         public EasyBaseController()
         {
-            // this.EasyUser = EasyPrincipal.FromContext(HttpContext);
         }
 
         protected async Task<string> GetBodyAsync()
@@ -29,6 +29,11 @@
             {
                 return await reader.ReadToEndAsync();
             }
+        }
+
+        protected async Task<byte[]> GetFileContentAsByteArray(IFormFile file)
+        {
+            return await file.GetBytesAsync();
         }
 
         protected string GetFileContent(IFormFile file)
