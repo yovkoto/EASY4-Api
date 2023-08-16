@@ -41,12 +41,10 @@
 
     public class LoginDataConsumer : IConsumer<OperationContextTyped<LoginData>>
     {
-        private readonly IBrandContainerService brandService;
         private readonly ICache cache;
 
-        public LoginDataConsumer(IBrandContainerService brandService, ICache cache)
+        public LoginDataConsumer(ICache cache)
         {
-            this.brandService = brandService;
             this.cache = cache;
         }
 

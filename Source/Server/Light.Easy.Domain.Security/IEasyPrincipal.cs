@@ -21,7 +21,7 @@
 
         public new IIdentity Identity => this.identity;
 
-        public new IEnumerable<Claim> Claims { get; private set; }
+        public new IEnumerable<Claim> Claims { get; set; }
 
         public string Username => this.identity?.Name;
 

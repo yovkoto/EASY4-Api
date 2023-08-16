@@ -2,10 +2,13 @@
 {
     using System;
     using System.Collections.Generic;
+    using System.Net.Http;
+    using System.Net.Http.Headers;
     using System.Text;
     using System.Threading;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Gateway.Api.Hubs;
@@ -46,6 +49,16 @@
 
                     string xmlVF = Encoding.UTF8.GetString(_messageBuffer[1].XML);
                     SubHandyVf vfReponse = XmlSerializerExtensions.Deserialize<SubHandyVf>(xmlVF);
+
+                    using HttpClient httpClient = new HttpClient();
+                    httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", EasyPrincipal.GetToken(EasyPrincipal.GetSystem()));
+                    using MultipartFormDataContent formContent = new MultipartFormDataContent
+                    {
+                        { new StringContent("vf"), "brand" }
+                    };
+                    //formContent.Add();
+
+                    HttpResponseMessage response = await httpClient.PostAsync("http://localhost:5006/customer/load/vf", formContent);
 
                     // var processDTO = await this.customerService.GetCustomerAsync();
                     await this.cache.RemoveAsync("LoginData");
