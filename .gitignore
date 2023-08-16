@@ -24,6 +24,7 @@
 # Coverage reports
 MergedCoverageReport/
 SonarQubeCoverage/
+coveragereport/
 sonar.genericcoverage.xml
 
 .env
