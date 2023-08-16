@@ -62,7 +62,7 @@
             var process = await this.bookingService.Initiate(model.OrderId);
             var order = process.Orders.Where(x => x.BrandId == BrandKeys.Tivano).FirstOrDefault();
             ActivationOrderPrintResponseRaw resFinal = new ActivationOrderPrintResponseRaw();
-
+            //new Table in E4 introduced: OrderHistory - will take care of the good old orderHistory2
             try
             {
                 IApiResponse<ActivationOrderPrintResponseRaw> res = await this.brandApiService.RunAsync<ActivationOrderPrintResponse, ActivationOrderPrintResponseRaw>

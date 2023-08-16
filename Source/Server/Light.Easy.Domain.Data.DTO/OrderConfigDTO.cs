@@ -46,5 +46,8 @@
 
         [NotMapped]
         public Tel RequiredCallNumber { get; set; }
+
+        [NotMapped]
+        public Person Customer { get; set; }
     }
 }

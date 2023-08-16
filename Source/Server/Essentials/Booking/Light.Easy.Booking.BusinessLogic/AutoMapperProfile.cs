@@ -122,7 +122,12 @@
                 .ForMember(t => t.PortingNumberType, s => s.MapFrom(d => d.PortationNumberTypeId.HasValue ? (EPortingNumberType?)d.PortationNumberTypeId.Value : null))
                 .ForMember(t => t.PortingType, s => s.MapFrom(d => d.PortationTypeId.HasValue ? (EPortingType?)d.PortationTypeId.Value : null));
 
-            this.CreateMap<OrderConfigDTO, OrderConfig>();
+            this.CreateMap<OrderConfigDTO, OrderConfig>()
+                .ForMember(t => t.Firstname, s => s.MapFrom(d => (d.Customer != null ? d.Customer.Firstname : null)))
+                .ForMember(t => t.Surname, s => s.MapFrom(d => (d.Customer != null ? d.Customer.Surname : null)))
+                .ForMember(t => t.Birthday, s => s.MapFrom(d => (d.Customer != null ? d.Customer.Birthday : null)));
+
+
 
             this.CreateMap<Customer, CustomerDTO>()
               .ForMember(
@@ -220,7 +225,16 @@
 
             this.CreateMap<Option, OptionDTO>();
 
-            this.CreateMap<OrderConfig, OrderConfigDTO>();
+            this.CreateMap<OrderConfig, OrderConfigDTO>()
+                   .ForMember(
+                  dest => dest.Customer,
+                  opt => opt.MapFrom(
+                  src => new Person
+                  {
+                      Firstname = src.Firstname,
+                      Surname = src.Surname,
+                      Birthday = src.Birthday
+                  }));
             /*
                 .AfterMap((s, d) =>
                 {
