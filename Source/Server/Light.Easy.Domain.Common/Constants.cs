@@ -427,6 +427,8 @@
             public static string CorrelationId = "x-correlation-id";
 
             public static string ContentType = "Content-Type";
+
+            public static string Accept = "Accept";
         }
 
         public static class AuthTypes
