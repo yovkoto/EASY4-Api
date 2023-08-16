@@ -8,6 +8,7 @@
     using System.Xml;
     using System.Xml.Serialization;
     using GreenPipes;
+    using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Brand;
@@ -40,21 +41,23 @@
 
     public class LoginDataConsumer : IConsumer<OperationContextTyped<LoginData>>
     {
+        private readonly IBrandContainerService brandService;
         private readonly ICache cache;
 
-        public LoginDataConsumer(ICache cache)
+        public LoginDataConsumer(IBrandContainerService brandService, ICache cache)
         {
+            this.brandService = brandService;
             this.cache = cache;
         }
 
         private async Task GetSyncRetrieveGroupInformation(ConsumeContext<OperationContextTyped<LoginData>> context)
         {
             LoginData customer = context.Message.model;
-            string contractId = EposContractId.Generate("99999999", EEposRequestType.VfLogin);
+            string contractId = EposContractId.Generate(context.Message.PrincipalDTO.VoId, EEposRequestType.VfLogin);
             syncRetrieveGroupInformation syncRetrieveGroupInformation = new syncRetrieveGroupInformation
             {
                 orderId = contractId,
-                voId = "99999999",
+                voId = context.Message.PrincipalDTO.VoId,
                 CustomerInformation = new CustomerInformation
                 {
                     SubscriberNumber = new MobileNumber
@@ -117,14 +120,14 @@
             LoginData customer = context.Message.model;
             SubHandyUndOderKundendaten subHandyUndOderKundendaten = new SubHandyUndOderKundendaten
             {
-                AuftragsId = EposContractId.Generate("99999999", EEposRequestType.VfLogin),
+                AuftragsId = EposContractId.Generate(context.Message.PrincipalDTO.VoId, EEposRequestType.VfLogin),
                 VerkaeuferName = customer.MSISDN,
                 mobileNumber = new MobileNumber
                 {
                     MSISDN = customer.MSISDN,
                     NDC = customer.NDC
                 },
-                VOId = "99999999",
+                VOId = context.Message.PrincipalDTO.VoId,
                 Kennwort = customer.Password,
                 AbfrageWunsch = new AbfrageWunsch
                 {

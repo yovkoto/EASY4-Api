@@ -28,7 +28,7 @@
             EasyPrincipal principal = EasyPrincipal.FromContext(this.HttpContext);
             PrincipalDTO serializedPrincipal = new PrincipalDTO
             {
-                Claims = principal.Claims,
+                //Claims = principal.Claims,
                 Firstname = principal.Firstname,
                 RetailerName = principal.RetailerName,
                 Surname = principal.Surname,
@@ -36,6 +36,7 @@
                 VoId = principal.VoId,
                 Username = principal.Username,
                 VPKN = principal.VPKN,
+                IsDealer = principal.IsDealer,
             };
             context.PrincipalDTO = serializedPrincipal;
             await this.bus.Publish(context);

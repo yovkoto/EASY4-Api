@@ -1,60 +1,37 @@
 ﻿namespace Light.Easy.Domain.Security
 {
     using System.Collections.Generic;
-    using System.Linq;
     using System.Runtime.Serialization;
     using System.Security.Claims;
-    using Light.Easy.Domain.Common;
-    using Light.Easy.Domain.Common.Enums;
-    using Light.Easy.Domain.Common.Extensions;
 
     [DataContract]
     public class PrincipalDTO
     {
-        public EasyIdentity identity { get; set; }
+        [DataMember]
+        public IEnumerable<Claim> Claims { get; set; } = new List<Claim>();
 
-        public IEnumerable<Claim> Claims { get; set; }
+        [DataMember]
+        public string Username { get; set; } = string.Empty;
 
-        public string? Username { get; set; }
-
+        [DataMember]
         public string RetailerName { get; set; }
 
-        public string Firstname { get; set; }
+        [DataMember]
+        public string Firstname { get; set; } = string.Empty;
 
-        public string Surname { get; set; }
+        [DataMember]
+        public string Surname { get; set; } = string.Empty;
 
+        [DataMember]
         public string VoId { get; set; }
 
+        [DataMember]
         public string VPKN { get; set; }
 
-        public string UnitySalesId { get; set; }
+        [DataMember]
+        public string UnitySalesId { get; set; } = string.Empty;
 
-        public bool IsDealer
-        {
-            get
-            {
-                var c = this.Claims.Where(x => x.Type == EasyClaimTypes.Profile.STS.UserType).FirstOrDefault();
-
-                if (c != null && c.Value != null && c.Value.IsNumeric())
-                {
-                    var i = int.Parse(c.Value);
-                    return i == (int)EUserType.dealer;
-                }
-
-                return false;
-            }
-        }
-
-        string? GetClaimValue(string key)
-        {
-            if (this.Claims != null)
-            {
-                var c = this.Claims.Where(c => c.Type == key).FirstOrDefault();
-
-                return c?.Value;
-            }
-
-            return null;
-        }
+        [DataMember]
+        public bool IsDealer { get; set; }
     }
 }

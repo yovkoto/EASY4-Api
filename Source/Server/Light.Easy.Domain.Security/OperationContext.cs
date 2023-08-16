@@ -89,7 +89,7 @@
         public EasyPrincipal Principal { get; set; }
 
         public PrincipalDTO PrincipalDTO { get; set; }
-        
+
         public OperationReaction Reaction { get; set; }
 
         public ClientContext ClientContext { get; set; }
