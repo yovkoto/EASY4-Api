@@ -461,6 +461,17 @@ spec:
                 port: 
                   name: web
 
+      - host: easy4-vf.tradelight.net
+        http:
+          paths:
+          - path: /(.*)
+            pathType: Prefix
+            backend:
+              service:
+                name: easy4-vf
+                port: 
+                  name: web
+
       # - host: easy4-maps.tradelight.net
       #   http:
       #     paths:
@@ -495,4 +506,5 @@ spec:
             - easy4-tivano.tradelight.net
             - checkmk-monitoring.tradelight.net
             - easy4-dsl.tradelight.net
+            - easy4-vf.tradelight.net
           secretName: easy4-cert
