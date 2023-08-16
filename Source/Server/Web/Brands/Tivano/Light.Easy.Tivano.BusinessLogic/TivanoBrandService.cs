@@ -23,6 +23,7 @@
     using Light.Easy.Tivano.Domain.Response;
     using MassTransit;
     using Microsoft.Extensions.Logging;
+    using static Light.Easy.Core.Storage.Azure.Domain.Constants;
     using static Light.Easy.Domain.Common.Constants;
 
     public class TivanoBrandService : BaseService, ITivanoService
@@ -168,7 +169,7 @@
 
             await this.bus.Publish<IBlobFileUploadRequest>(new
             {
-                ContainerName = BlobContainers.Contracts,
+                ContainerName = BlobContainerNames.Contracts,
                 BlobName = fileName,
                 ContentType = "application/pdf",
                 Data = res.Pdf
