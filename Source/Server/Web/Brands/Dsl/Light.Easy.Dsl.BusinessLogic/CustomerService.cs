@@ -10,9 +10,10 @@
         public Task<ProcessDTO> LoginAsync(OperationContext context) =>
             this.GetCustomerAsync(context);
 
-        public async Task<ProcessDTO> GetCustomerAsync(OperationContext operation)
+        public Task<ProcessDTO> GetCustomerAsync(OperationContext operation)
         {
-            return new ProcessDTO();
+            // TODO: implement it
+            return Task.FromResult(new ProcessDTO());
         }
     }
 }
