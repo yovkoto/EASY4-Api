@@ -39,7 +39,7 @@
 
                 var doc = await this.documentRepository.GetByName(id);
 
-                var result = await this.storageService.GetByName(id, Constants.BlobContainers.Contracts);
+                var result = await this.storageService.GetByName(id, Core.Storage.Azure.Domain.Constants.BlobContainerNames.Contracts);
 
                 DocumentActionResultDTO res = new DocumentActionResultDTO()
                 {

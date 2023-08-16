@@ -44,16 +44,14 @@
         [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
         public async Task<IActionResult> Import([FromForm] IFormFile file)
         {
-            var content = this.GetFileContent(file);
-
-            await this.temoService.ImportUctDialer(content);
+            var content = await this.GetFileContentAsByteArray(file);
 
             await this.Upload(content, file.FileName);
 
             return this.Ok();
         }
 
-        public async Task<string> Upload(string data, string name)
+        public async Task<string> Upload(byte[] data, string name)
         {
             var client = this.bus.CreateRequestClient<IBlobFileUploadRequest>();
 
@@ -62,7 +60,7 @@
                 ContainerName = Core.Storage.Azure.Domain.Constants.BlobContainerNames.CsvTemoUctDialer,
                 BlobName = name,
                 ContentType = HttpContentType.ApplicationCsv,
-                Data = System.Text.Encoding.ASCII.GetBytes(data),
+                Data = data,
                 Tags = new Dictionary<string, string>()
                 {
                         { Light.Easy.Core.Storage.Azure.Domain.Constants.BlobTags.Name, "csv-uctdialer" },
