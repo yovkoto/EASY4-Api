@@ -64,9 +64,25 @@
         {
             context.Principal = EasyPrincipal.FromContext(this.HttpContext);
 
-            this.logger.LogInformation($"synchronise booking by: {context.Principal.Identity.Name}");
+            this.logger.LogInformation($"AddDocuemnts by: {context.Principal.Identity.Name}");
 
             return await this.bookingService.AddDocumentsToOrderAsync(context.Unwrap());
+        },
+        context,
+        null);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Order([FromBody] OperationContextTyped<OrderDocumentsDTO> context)
+        {
+            return await EasyWrapper<OrderDTO>.RunAutoAsync<OrderDTO, OperationContextTyped<OrderDocumentsDTO>>(
+        async () =>
+        {
+            context.Principal = EasyPrincipal.FromContext(this.HttpContext);
+
+            this.logger.LogInformation($"Get order booking by: {context.Principal.Identity.Name} - {context.GetModel().Id}");
+
+            return await this.bookingService.GetOrderAsync(context.GetModel().Id);
         },
         context,
         null);

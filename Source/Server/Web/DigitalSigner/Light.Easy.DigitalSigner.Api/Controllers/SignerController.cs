@@ -63,6 +63,20 @@
         }
 
         [HttpGet]
+        [Route("~/[controller]/archive/{id}")]
+        public async Task<IActionResult> Archive(string id)
+        {
+            return this.Ok(await this.signerService.GetArchive(id));
+        }
+
+        [HttpPut]
+        [Route("~/[controller]/archive/{id}")]
+        public async Task<IActionResult> ArchivePut(string id)
+        {
+            return this.Ok(await this.signerService.Archive(id));
+        }
+
+        [HttpGet]
         [Route("~/[controller]/[action]/{id}")]
         public async Task<IActionResult> Test(string id)
         {

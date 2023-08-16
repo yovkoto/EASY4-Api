@@ -4,6 +4,7 @@
     using System.Threading.Tasks;
     using Light.Easy.DigitalSigner.Domain.Dtos;
     using Light.Easy.DigitalSigner.Domain.Messages;
+    using Light.Easy.DigitalSigner.Domain.Model;
     using Light.Easy.Domain.Shared.Models;
 
     public interface ISignerService
@@ -13,5 +14,7 @@
         Task<IEnumerable<Document>> Process(string externalOrderId);
 
         Task<bool> Archive(string externalOrderId);
+
+        Task<Archive> GetArchive(string externalOrderId);
     }
 }
