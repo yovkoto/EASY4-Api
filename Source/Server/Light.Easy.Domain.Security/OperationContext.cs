@@ -34,6 +34,7 @@
         Hub = 8
     }
 
+    [Serializable]
     public class OperationContextTyped<T> : OperationContext
         where T : class, new()
     {

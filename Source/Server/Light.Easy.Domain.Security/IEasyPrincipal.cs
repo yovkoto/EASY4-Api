@@ -13,7 +13,6 @@
     using Microsoft.AspNetCore.Http;
     using Microsoft.IdentityModel.Tokens;
     using static Light.Easy.Domain.Common.Constants;
-
     public class EasyPrincipal : ClaimsPrincipal, IPrincipal
     {
         EasyIdentity identity;
@@ -223,53 +222,17 @@
             return ep;
         }
 
-        public string RetailerName
-        {
-            get
-            {
-                return this.GetClaimValue(EasyClaimTypes.Dealer.RetailerName);
-            }
-        }
+        public string RetailerName => this.GetClaimValue(EasyClaimTypes.Dealer.RetailerName);
 
-        public string Firstname
-        {
-            get
-            {
-                return this.GetClaimValue(EasyClaimTypes.Dealer.Firstname);
-            }
-        }
+        public string Firstname => this.GetClaimValue(EasyClaimTypes.Dealer.Firstname);
 
-        public string Surname
-        {
-            get
-            {
-                return this.GetClaimValue(EasyClaimTypes.Dealer.Surname);
-            }
-        }
+        public string Surname => this.GetClaimValue(EasyClaimTypes.Dealer.Surname);
 
-        public string VoId
-        {
-            get
-            {
-                return this.GetClaimValue(EasyClaimTypes.Dealer.Void);
-            }
-        }
+        public string VoId => this.GetClaimValue(EasyClaimTypes.Dealer.Void);
 
-        public string VPKN
-        {
-            get
-            {
-                return this.GetClaimValue(EasyClaimTypes.Dealer.Vpkn);
-            }
-        }
+        public string VPKN => this.GetClaimValue(EasyClaimTypes.Dealer.Vpkn);
 
-        public string UnitySalesId
-        {
-            get
-            {
-                return this.GetClaimValue(EasyClaimTypes.Dealer.UnitySalesId);
-            }
-        }
+        public string UnitySalesId => this.GetClaimValue(EasyClaimTypes.Dealer.UnitySalesId);
 
         public bool IsDealer
         {
@@ -291,7 +254,6 @@
 
     public class EasyIdentity : IIdentity
     {
-        // [JsonIgnore]
         public string AuthenticationType { get; set; }
 
         public bool IsAuthenticated { get; set; }

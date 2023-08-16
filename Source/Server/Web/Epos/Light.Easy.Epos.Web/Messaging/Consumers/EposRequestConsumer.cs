@@ -217,9 +217,7 @@
             try
             {
                 byte[] xml = await context.Message.Xml.Value;
-                var loginData = await this.cache.GetObjectAsync<LoginData>("LoginData");
-                Reaction reaction = new Reaction() { Type = "Parser", Target = "Bus" };
-                loginData.ReactionStack.Push(reaction);
+                LoginData loginData = await this.cache.GetObjectAsync<LoginData>("LoginData");
 
                 await this.bus.Publish(new EposOutputMessage()
                 {

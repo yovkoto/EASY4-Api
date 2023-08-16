@@ -19,7 +19,7 @@
         private readonly IHubContext<PortalHub> portalHub;
         private readonly ICache cache;
 
-        private readonly static SemaphoreSlim _messageSemaphore = new SemaphoreSlim(1);
+        private static readonly SemaphoreSlim _messageSemaphore = new SemaphoreSlim(1);
         private static List<EposOutputMessage> _messageBuffer = new List<EposOutputMessage>();
         private static DateTime _lastProcessedTime = DateTime.MinValue;
 
@@ -47,8 +47,7 @@
                     string xmlVF = Encoding.UTF8.GetString(_messageBuffer[1].XML);
                     SubHandyVf vfReponse = XmlSerializerExtensions.Deserialize<SubHandyVf>(xmlVF);
 
-                    //var processDTO = await this.customerService.GetCustomerAsync();
-
+                    // var processDTO = await this.customerService.GetCustomerAsync();
                     await this.cache.RemoveAsync("LoginData");
                     await this.portalHub.Clients.All.SendAsync("ReceiveCustomerLoginInformation", context.Message);
                     _lastProcessedTime = DateTime.UtcNow;

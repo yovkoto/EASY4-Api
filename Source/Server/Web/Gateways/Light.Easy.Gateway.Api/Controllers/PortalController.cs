@@ -1,13 +1,13 @@
 ﻿namespace Light.Easy.Gateway.Api.Controllers
 {
     using System.Threading.Tasks;
-    using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Gateway.Api.Hubs;
     using MassTransit;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.AspNetCore.SignalR;
+    using Newtonsoft.Json;
 
     [ApiController]
     [Route("[controller]")]
@@ -24,14 +24,10 @@
 
         [HttpPost]
         [Route("login")]
-        public async Task Login([FromBody] LoginData loginData)
+        public async Task Login(OperationContextTyped<LoginData> context)
         {
-            loginData.ReactionStack.Push(new Reaction() { Type = "Bus", Target = "Gateway" });
-
-            await this.bus.Publish(loginData, x =>
-            {
-                x.Headers.Set(Constants.Security.Token, EasyPrincipal.GetToken(EasyPrincipal.GetSystem()));
-            });
+            //context.Principal = EasyPrincipal.FromContext(this.HttpContext);
+            await this.bus.Publish(context);
         }
     }
 }

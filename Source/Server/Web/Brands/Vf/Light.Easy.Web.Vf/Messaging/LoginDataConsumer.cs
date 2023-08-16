@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Web.Vf.Messaging
 {
-    using System;
     using System.IO;
     using System.Net.Http;
     using System.Net.Http.Headers;
@@ -16,7 +15,6 @@
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Web.Vf.Domain.Xml.SharedModels;
     using Light.Easy.Web.Vf.Domain.Xml.Subhandy;
-    using Light.Easy.Web.Vf.Domain.Xml.SubHandyUndOderKundendaten;
     using Light.Easy.Web.Vf.Domain.Xml.SyncRetrieveGroupInformation;
     using MassTransit;
     using MassTransit.ConsumeConfigurators;
@@ -40,7 +38,7 @@
         }
     }
 
-    public class LoginDataConsumer : IConsumer<LoginData>
+    public class LoginDataConsumer : IConsumer<OperationContextTyped<LoginData>>
     {
         private readonly ICache cache;
 
@@ -49,19 +47,20 @@
             this.cache = cache;
         }
 
-        private async Task GetSyncRetrieveGroupInformation(ConsumeContext<LoginData> context)
+        private async Task GetSyncRetrieveGroupInformation(ConsumeContext<OperationContextTyped<LoginData>> context)
         {
-            string contractId = EposContractId.Generate(context.Message.Void, EEposRequestType.VfLogin);
+            LoginData customer = context.Message.model;
+            string contractId = EposContractId.Generate("99999999", EEposRequestType.VfLogin);
             syncRetrieveGroupInformation syncRetrieveGroupInformation = new syncRetrieveGroupInformation
             {
                 orderId = contractId,
-                voId = context.Message.Void,
+                voId = "99999999",
                 CustomerInformation = new CustomerInformation
                 {
                     SubscriberNumber = new MobileNumber
                     {
-                        MSISDN = context.Message.MSISDN,
-                        NDC = context.Message.NDC,
+                        MSISDN = customer.MSISDN,
+                        NDC = customer.NDC,
                     }
                 }
             };
@@ -113,19 +112,20 @@
                 await this.GetSubHandyUndOderKundendaten(context);
         }
 
-        private async Task GetSubHandyUndOderKundendaten(ConsumeContext<LoginData> context)
+        private async Task GetSubHandyUndOderKundendaten(ConsumeContext<OperationContextTyped<LoginData>> context)
         {
-            Domain.Xml.Subhandy.SubHandyUndOderKundendaten subHandyUndOderKundendaten = new Domain.Xml.Subhandy.SubHandyUndOderKundendaten
+            LoginData customer = context.Message.model;
+            SubHandyUndOderKundendaten subHandyUndOderKundendaten = new SubHandyUndOderKundendaten
             {
-                AuftragsId = EposContractId.Generate(context.Message.Void, EEposRequestType.VfLogin),
-                VerkaeuferName = context.Message.MSISDN,
+                AuftragsId = EposContractId.Generate("99999999", EEposRequestType.VfLogin),
+                VerkaeuferName = customer.MSISDN,
                 mobileNumber = new MobileNumber
                 {
-                    MSISDN = context.Message.MSISDN,
-                    NDC = context.Message.NDC
+                    MSISDN = customer.MSISDN,
+                    NDC = customer.NDC
                 },
-                VOId = context.Message.Void,
-                Kennwort = context.Message.Password,
+                VOId = "99999999",
+                Kennwort = customer.Password,
                 AbfrageWunsch = new AbfrageWunsch
                 {
                     Kundendaten = new Kundendaten(),
@@ -135,7 +135,7 @@
                 },
             };
 
-            XmlSerializer serializer = new XmlSerializer(typeof(Domain.Xml.Subhandy.SubHandyUndOderKundendaten));
+            XmlSerializer serializer = new XmlSerializer(typeof(SubHandyUndOderKundendaten));
             string xml;
             using (StringWriter stringWriter = new StringWriter())
             {
@@ -182,12 +182,11 @@
                 await this.cache.SetObjectAsync("LoginData", context.Message);
         }
 
-        public async Task Consume(ConsumeContext<LoginData> context)
+        public async Task Consume(ConsumeContext<OperationContextTyped<LoginData>> context)
         {
-            if (context.Message.Brand != "VF" || context.Message.EPOSRequestType != (int)EEposRequestType.VfLogin)
+            LoginData customer = context.Message.model;
+            if (customer.Brand != "VF" || customer.EPOSRequestType != EEposRequestType.VfLogin)
                 return;
-
-            context.Message.ReactionStack.Push(new Reaction() { Type = "Bus", Target = "VF" });
 
             await this.GetSyncRetrieveGroupInformation(context);
         }

@@ -34,7 +34,6 @@
 
         // readonly DealerCache dealerCache;
         private readonly ILogger logger;
-
         readonly ICustomerRepository customerRepository;
 
         public CustomerService(
@@ -377,7 +376,7 @@
             return api.Data;
         }
 
-        public ProcessDTO Test(object input)
+        public async Task<ProcessDTO> Test(object input)
         {
             ProcessDTO res = new ProcessDTO()
             {
@@ -392,11 +391,11 @@
             {
                 this.dealerCache.Init(EasyPrincipal.ForDemo()).GetAwaiter().GetResult();
 
-                var c = JsonConvert.DeserializeObject<Domain.Model.Customer.Customer>(data["customer"]);
+                var c = JsonConvert.DeserializeObject<Customer>(data["customer"]);
 
                 MappingProfile.MapperInstance.Map(c, res.Customer);
 
-                res.Customer.Contracts = new List<Light.Easy.Domain.Data.DTO.ContractDTO>()
+                res.Customer.Contracts = new List<ContractDTO>()
                 {
                     new ContractDTO()
                     {
@@ -406,7 +405,7 @@
 
                 MappingProfile.MapperInstance.Map(c.Contract, res.Customer.Contracts[0]);
 
-                var booked = JsonConvert.DeserializeObject<Domain.Model.Customer.BookedProduct>(data["booked"]);
+                var booked = JsonConvert.DeserializeObject<BookedProduct>(data["booked"]);
 
                 res.Customer.Contracts[0].BookedProduct = MappingProfile.MapperInstance.Map(booked.BookedTariff, new ProductDTO());
                 res.Customer.Contracts[0].BookedProduct.HardwareContracts = booked.HardwareContracts;
@@ -423,12 +422,12 @@
                             .ToList();
                 }
 
-                var bookable = JsonConvert.DeserializeObject<Domain.Model.Customer.BookableProducts>(data["bookable"]);
+                var bookable = JsonConvert.DeserializeObject<BookableProducts>(data["bookable"]);
 
                 res
                     .Customer
                     .Contracts[0]
-                    .BookableProducts = ((List<Domain.Model.Store.BookableTariff>)bookable.Tariffs)
+                    .BookableProducts = bookable.Tariffs
                         .Select(x => MappingProfile.MapperInstance.Map<ProductDTO>(x))
                         .ToList();
 
@@ -437,13 +436,13 @@
                 this.dealerCache
                     .GetPortfolioForCustomer(res.Customer.Contracts[0], prom).GetAwaiter().GetResult();
 
-                var payment = (Domain.Model.Customer.Payment)JsonConvert.DeserializeObject<Domain.Model.Customer.Payment>(data["payment"]);
+                var payment = JsonConvert.DeserializeObject<Payment>(data["payment"]);
                 if (payment != null)
                 {
                     res.Customer.Payment = payment.ToDTO();
                 }
 
-                var consumption = JsonConvert.DeserializeObject<Domain.Model.Customer.BookableProducts>(data["consumption"]);
+                var consumption = JsonConvert.DeserializeObject<BookableProducts>(data["consumption"]);
 
                 var documents = JsonConvert.DeserializeObject<Domain.Model.Document.DocumentList>(data["documents"]);
                 if (documents.Error == null)
@@ -459,7 +458,7 @@
                     MappingProfile.MapperInstance.Map(consents, res.Customer.Consents);
                 }
 
-                var gdpr = JsonConvert.DeserializeObject<Domain.Model.Customer.BookableProducts>(data["gdpr"]);
+                var gdpr = JsonConvert.DeserializeObject<BookableProducts>(data["gdpr"]);
 
                 // store it to DB
                 var p = this.bookingService.Auto(res);
