@@ -36,6 +36,7 @@
         private readonly ICustomerRepository customerRepository;
         private readonly IOptionRepository optionRepository;
         private readonly IOrderConfigRepository orderConfigRepository;
+        private readonly IOrderHistoryRepository orderHistoryRepository;
         private readonly IPaymentRepository paymentRepository;
         private readonly IMapper mapper;
         private readonly IConfiguration configuration;
@@ -53,7 +54,8 @@
             IContractRepository contractRepository,
             ICustomerRepository customerRepository,
             IOptionRepository optionRepository,
-            IOrderConfigRepository mnpRepository,
+            IOrderConfigRepository orderConfigRepository,
+            IOrderHistoryRepository orderHistoryRepository,
             IPaymentRepository paymentRepository,
             BookingDbContext bookingDbContext,
             IMongoService mongoService,
@@ -65,7 +67,8 @@
             this.contractRepository = contractRepository;
             this.customerRepository = customerRepository;
             this.optionRepository = optionRepository;
-            this.orderConfigRepository = mnpRepository;
+            this.orderConfigRepository = orderConfigRepository;
+            this.orderHistoryRepository = orderHistoryRepository;
             this.paymentRepository = paymentRepository;
             this.configuration = configuration;
             this.cache = cache;
@@ -290,6 +293,9 @@
                 }
             }
         }
+
+        public async Task<OrderHistoryDTO> AddOrderHistory(OrderHistoryDTO orderHistory) =>
+            MappingProfile.MapperInstance.Map<OrderHistoryDTO>(await this.orderHistoryRepository.Add(MappingProfile.MapperInstance.Map<OrderHistory>(orderHistory)));
 
         public async Task<OrderDTO> GetOrderAsync(Guid id)
         {

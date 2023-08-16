@@ -3,6 +3,7 @@
     using System;
     using System.Threading.Tasks;
     using Light.Easy.Booking.DataAccess.Abstractions;
+    using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Controllers;
     using Light.Easy.Domain.Shared.Models.Base;
@@ -71,6 +72,23 @@
             this.logger.LogInformation($"AddDocuemnts by: {context.Principal.Identity.Name}");
 
             return await this.bookingService.AddDocumentsToOrderAsync(context.Unwrap());
+        },
+        context,
+        null);
+        }
+
+        [HttpPut]
+        [Route("~/[controller]/[action]/history")]
+        public async Task<IActionResult> Order([FromBody] OperationContextTyped<OrderHistoryDTO> context)
+        {
+            return await EasyWrapper<OrderHistoryDTO>.RunAutoAsync<OrderHistoryDTO, OperationContextTyped<OrderHistoryDTO>>(
+        async () =>
+        {
+            context.Principal = EasyPrincipal.FromContext(this.HttpContext);
+
+            this.logger.LogInformation($"Add hsitory: {context.Principal.Identity.Name} - {context.GetModel().OrderId} = {context.GetModel().Type}");
+
+            return await this.bookingService.AddOrderHistory(context.GetModel());
         },
         context,
         null);

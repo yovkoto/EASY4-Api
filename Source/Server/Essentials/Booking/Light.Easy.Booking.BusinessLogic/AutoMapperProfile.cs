@@ -7,8 +7,11 @@
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Services.Mapping;
+    using Light.Easy.Domain.Shared.Brand;
+    using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Models.DTO.Booking;
+    using static Light.Easy.Domain.Common.Constants;
 
     public class OrderResolver : IValueResolver<ProcessDTO, Process, ICollection<Order>>
     {
@@ -46,6 +49,36 @@
             else
             {
                 res = MappingProfile.MapperInstance.Map<List<Order>>(source.Orders);
+            }
+
+            // ensure each one has Key
+            foreach (var o in res)
+            {
+                if (string.IsNullOrEmpty(o.Key))
+                {
+                    int i = 0;
+
+                    while (i < 100)
+                    {
+                        var key = EposContractId.GetOrderId(System.DateTime.Now, destination.Creator, 0);
+
+                        // key not present in the order list
+                        if (!res.Select(x => x.Key).ToList().Contains(key))
+                        {
+                            o.Key = key;
+
+                            // exit the while
+                            break;
+                        }
+
+                        i++;
+                    }
+
+                    if (string.IsNullOrEmpty(o.Key))
+                    {
+                        throw new EasyException(ErrorCodes.Booking.OrderKeyIndexError);
+                    }
+                }
             }
 
             return (ICollection<Order>)res;
@@ -218,6 +251,8 @@
             this.CreateMap<Option, OptionDTO>();
 
             this.CreateMap<OrderConfig, OrderConfigDTO>();
+
+            this.CreateMap<OrderHistory, OrderHistoryDTO>().ReverseMap();
             /*
                 .AfterMap((s, d) =>
                 {

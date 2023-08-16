@@ -66,6 +66,8 @@
 
         public virtual ICollection<OrderConfig> Config { get; set; }
 
+        public virtual ICollection<OrderHistory> History { get; set; }
+
         public virtual ICollection<OrderArticle> Articles { get; set; }
 
         public virtual ICollection<Document> Documents { get; set; }

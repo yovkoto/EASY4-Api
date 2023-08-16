@@ -16,6 +16,8 @@
 
         public const string EposOrderDate = "yyMMddHHmmss";
 
+        public const string EposOrderDateIndexed = "yyMMddHHmm{0}";
+
         /// <summary>
         /// yyyy-MM-ddTHH:mm:ss
         /// </summary>
