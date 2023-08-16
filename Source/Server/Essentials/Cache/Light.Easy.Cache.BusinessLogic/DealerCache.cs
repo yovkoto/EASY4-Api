@@ -31,15 +31,15 @@
 
         public async Task<List<Dealer>> CacheDealers()
         {
-            if (this.cache.GetObject<List<Dealer>>(this.Key) != null)
+            var cachedValue = this.cache.GetObject<List<Dealer>>(this.Key);
+
+            if (cachedValue == null || cachedValue.Count == 0)
             {
-                List<Dealer> cachedValue = this.cache.GetObject<List<Dealer>>(this.Key);
-                return cachedValue;
+                cachedValue = this.FetchDealersFromDataSource();
+                await this.cache.SetObjectAsync(this.Key, cachedValue);
             }
 
-            List<Dealer> fetchedDealers = this.FetchDealersFromDataSource();
-            await this.cache.SetObjectAsync(this.Key, fetchedDealers);
-            return fetchedDealers;
+            return cachedValue;
         }
 
         public List<Dealer> FetchDealersFromDataSource()
