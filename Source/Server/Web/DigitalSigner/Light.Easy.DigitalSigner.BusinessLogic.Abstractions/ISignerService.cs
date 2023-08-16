@@ -13,7 +13,7 @@
 
         Task<IEnumerable<Document>> Process(string externalOrderId);
 
-        Task<bool> Archive(string externalOrderId);
+        Task<object> Archive(string externalOrderId);
 
         Task<Archive> GetArchive(string externalOrderId);
     }

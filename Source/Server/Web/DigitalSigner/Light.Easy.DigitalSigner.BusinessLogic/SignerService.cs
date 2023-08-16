@@ -256,11 +256,32 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
 
             var archive = this.apiService.Run<ApiResponse<OrderDTO>, OrderDTO>(new ApiRequest()
             {
-                Url = NetPath.Combine(this.options.ArchiveUrl),
+                Url = this.options.ArchiveUrl,
                 Method = HttpMethod.Post,
                 NoBrandRelatedRequest = true,
                 Model = model
             });
+
+            if (archive.Ok)
+            {
+                this.apiService.Run<ApiResponse<OrderDTO>, OrderDTO>(new ApiRequest()
+                {
+                    Url = NetPath.Combine(this.gate.Url, "booking/order/history/" + externalOrderId),
+                    Method = HttpMethod.Put,
+                    NoBrandRelatedRequest = true,
+                    Headers = EasyPrincipal.GetAuthorization(EasyPrincipal.GetSystem()),
+                    Model = new OperationContext()
+                    {
+                        Id = Guid.NewGuid(),
+                        Model = new OrderHistoryDTO()
+                        {
+                            OrderId = Guid.Parse(externalOrderId),
+                            Type = EOrderHistoryType.Archive,
+                            Changed = DateTime.Now
+                        }
+                    }
+                });
+            }
 
             return archive;
         }
