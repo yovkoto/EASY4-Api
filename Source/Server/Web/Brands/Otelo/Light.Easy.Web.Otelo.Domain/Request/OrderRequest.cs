@@ -121,12 +121,12 @@
                     Network = cfg.Network,
                     Provider = cfg.Provider,
                     PortingConsent = cfg.PortingConsent ?? false,
-                    Firstname = data.ActivationType == Easy.Domain.Common.Enums.EActivationType.belatedPorting ? data.MnpCustomer.Firstname : data.Customer.Firstname,
-                    Surname = data.ActivationType == Easy.Domain.Common.Enums.EActivationType.belatedPorting ? data.MnpCustomer.Surname : data.Customer.Surname,
+                    Firstname = data.ActivationType == Easy.Domain.Common.Enums.EActivationType.belatedPorting ? data.MnpCustomer.Firstname : (cfg.Customer != null && cfg.Customer.Firstname != null ? cfg.Customer.Firstname : data.Customer.Firstname),
+                    Surname = data.ActivationType == Easy.Domain.Common.Enums.EActivationType.belatedPorting ? data.MnpCustomer.Surname : (cfg.Customer != null && cfg.Customer.Surname != null ? cfg.Customer.Surname : data.Customer.Surname),
                     BirthDate =
                     data.ActivationType == Easy.Domain.Common.Enums.EActivationType.belatedPorting
                     ? data.MnpCustomer.Birthday.Value.ToString(Defaults.DefaultDateFormatIso)
-                    : data.Customer.Birthday.Value.ToString(Defaults.DefaultDateFormatIso)
+                    : cfg.Customer != null && cfg.Customer.Birthday.HasValue ? cfg.Customer.Birthday.Value.ToString(Defaults.DefaultDateFormatIso) : data.Customer.Birthday.Value.ToString(Defaults.DefaultDateFormatIso)
                 };
 
                 if (data.ActivationType == Easy.Domain.Common.Enums.EActivationType.belatedPorting)
