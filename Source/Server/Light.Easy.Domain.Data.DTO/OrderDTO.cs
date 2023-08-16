@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Models.DTO.Booking
 {
     using System;
+    using System.Linq;
     using System.Collections.Generic;
     using System.ComponentModel.DataAnnotations.Schema;
     using Light.Easy.Domain.Common.Enums;
@@ -13,11 +14,39 @@
     using Newtonsoft.Json.Linq;
     using static Light.Easy.Domain.Common.Constants;
 
-    public class OrderDTO : BaseModelContext<Guid>, IContainsError
+    public class OrderDocumentsDTO : BaseModelContext<Guid>, IContainsError
+    {
+        public List<DocumentDTO> Documents { get; set; }
+
+        /// <summary>
+        /// Will deliver the newst document by type. 
+        /// </summary>
+        /// <returns>List<see cref="DocumentDTO"/>.</returns>
+        public List<DocumentDTO> GetActual()
+        {
+            if (this.Documents == null)
+            {
+                return null;
+            }
+
+            return this.Documents
+                .GroupBy(x => x.Type)
+                .ToDictionary(x => x.Key, x => x.OrderByDescending(y => y.Created).First())
+                .Select(x => x.Value)
+                .ToList();
+        }
+    }
+
+    public class OrderDTO : OrderDocumentsDTO
     {
         public List<ArticleDTO> Articles { get; set; }
 
         public Guid AvailabilityId { get; set; }
+
+        /// <summary>
+        /// New because of original Creator is being ignored in json.
+        /// </summary>
+        public new string Creator { get; set; }
 
         public string ActivityId { get; set; }
 
@@ -26,14 +55,16 @@
         public EBusinessCase BusinessCase { get; set; }
 
         /// <summary>
-        /// The brand of the booked product <see cref="BrandKeys"/>
+        /// The brand of the booked product <see cref="BrandKeys"/>.
         /// </summary>
         public string BrandId { get; set; }
+
+        public string Key { get; set; }
 
         public string ProcessContext { get; set; }
 
         /// <summary>
-        /// The category of the booked product <see cref="CatKeys"/>
+        /// The category of the booked product <see cref="CatKeys"/>.
         /// </summary>
         public string CatId { get; set; }
 
@@ -82,14 +113,12 @@
         public List<SimCardDTO> Sim { get; set; }
 
         /// <summary>
-        /// Mnp moved from customer to Order since one customer cann book more the one MNP at the same time
+        /// Mnp moved from customer to Order since one customer cann book more the one MNP at the same time.
         /// </summary>
         public List<OrderConfigDTO> Config { get; set; }
 
-        public List<DocumentDTO> Documents { get; set; }
-
         /// <summary>
-        /// Object will be used to deliver data models which come from E3
+        /// Object will be used to deliver data models which come from E3.
         /// </summary>
         public object SupportData { get; set; }
 

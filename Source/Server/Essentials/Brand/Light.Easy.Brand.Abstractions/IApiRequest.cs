@@ -36,6 +36,6 @@
 
         bool IsLegacy { get; set; }
 
-        bool noBrandRelatedRequest { get; set; }
+        bool NoBrandRelatedRequest { get; set; }
     }
 }

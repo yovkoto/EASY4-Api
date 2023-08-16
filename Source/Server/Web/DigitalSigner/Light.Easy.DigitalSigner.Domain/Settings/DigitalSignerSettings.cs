@@ -7,5 +7,7 @@
         public string OnFinalUrl { get; set; }
 
         public string AuthAttribute { get; set; }
+
+        public string ArchiveUrl { get; set; }
     }
 }

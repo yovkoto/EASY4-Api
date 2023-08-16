@@ -30,12 +30,12 @@
         public string ActivityId { get; set; }
 
         /// <summary>
-        /// asap, contractEnd etc
+        /// asap, contractEnd etc.
         /// </summary>
         public int? PortationTypeId { get; set; }
 
         /// <summary>
-        /// used for cabel - single, multiple, later
+        /// used for cabel - single, multiple, later.
         /// </summary>
         public int? PortationNumberTypeId { get; set; }
 
@@ -44,6 +44,11 @@
         public int? AccessOwnerId { get; set; }
 
         public int DeliveryTypeId { get; set; }
+
+        /// <summary>
+        /// Represents the <see cref="EposContractId"/>.
+        /// </summary>
+        public string Key { get; set; }
 
         public virtual Customer MnpCustomer { get; set; }
 
@@ -60,6 +65,8 @@
         public virtual ICollection<Step> Steps { get; set; }
 
         public virtual ICollection<OrderConfig> Config { get; set; }
+
+        public virtual ICollection<OrderHistory> History { get; set; }
 
         public virtual ICollection<OrderArticle> Articles { get; set; }
 

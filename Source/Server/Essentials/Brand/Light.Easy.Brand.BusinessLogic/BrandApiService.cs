@@ -106,6 +106,12 @@
 
             var response = this.Process<T, D>(nr, request);
 
+            // create dummy
+            if (request.Operation == null)
+            {
+                request.Operation = new OperationContext();
+            }
+
             // todo: wrap smarter
             log.Url = nr.Request.Url;
             log.OperationId = request.Operation.Id;
@@ -143,7 +149,7 @@
             var brandApi = new EasyConnection();
             string url = string.Empty;
 
-            if (!request.noBrandRelatedRequest)
+            if (!request.NoBrandRelatedRequest)
             {
                 brandApi = ContainerContext.Current.Configuration
                    .Local.Interfaces.Where(x => x.Id == InterfaceKeys.ApiBrand).FirstOrDefault();
@@ -172,7 +178,7 @@
                 }
             };
 
-            if (request.noBrandRelatedRequest)
+            if (request.NoBrandRelatedRequest)
             {
                 nr.Url = request.Url;
             }

@@ -17,12 +17,15 @@
 
             public const string StaticFiles = "static";
             public const string IoNba = "io-nba";
+
+            public const string IdNow = "idnow";
         }
 
         public static class BlobTags
         {
             public const string Name = "name";
             public const string Date = "date";
+            public const string Parent = "parent";
             public const string Id = "id";
         }
     }

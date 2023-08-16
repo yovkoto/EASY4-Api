@@ -1,5 +1,7 @@
 namespace Light.Easy.DigitalSigner.Api
 {
+    using Light.Easy.Brand.Abstractions;
+    using Light.Easy.Brand.BusinessLogic;
     using Light.Easy.DigitalSigner.Api.Messaging.Sagas;
     using Light.Easy.DigitalSigner.BusinessLogic;
     using Light.Easy.DigitalSigner.BusinessLogic.Abstractions;
@@ -27,6 +29,7 @@ namespace Light.Easy.DigitalSigner.Api
             services
                 .AddSingleton<BsonClassMap<SignState>, SignStateClassMap>()
                 .AddScoped<IQrCodeGeneratorService, QrCodeGeneratorService>()
+                .AddScoped<IBrandApiService, BrandApiService>()
                 .AddScoped<ISignerService, SignerService>();
         }
 

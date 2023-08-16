@@ -38,6 +38,13 @@
             return EasyPrincipal.GetToken(this);
         }
 
+        public static string GetAuthorizationToken(EasyPrincipal me) => $"{Constants.AuthTypes.Bearer} {me.GetToken()}";
+
+        public static Dictionary<string, string> GetAuthorization(EasyPrincipal me) => new Dictionary<string, string>()
+        {
+            { Constants.Security.Authorization, EasyPrincipal.GetAuthorizationToken(me) }
+        };
+
         public static string GetToken(object input)
         {
             if (input == null)

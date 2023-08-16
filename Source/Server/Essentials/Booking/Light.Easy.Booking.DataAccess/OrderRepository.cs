@@ -15,12 +15,10 @@
         public OrderRepository(BookingDbContext dbContext)
             : base() => this.dbContext = dbContext;
 
-        protected override DbContext GetDbContext() => this.dbContext;
-
-        public async Task<Order> AddDocument(
+        public async Task<Order> AddDocuments(
             Guid orderId,
             string username,
-            Easy.Domain.Shared.Models.Document document)
+            IList<Easy.Domain.Shared.Models.Document> documents)
         {
             var order = await this.Query()
                     .Include(x => x.Documents)
@@ -34,19 +32,24 @@
                     order.Documents = new List<Document>();
                 }
 
-                order.Documents.Add(new Document()
+                foreach (var d in documents)
                 {
-                    Username = username,
-                    Created = DateTime.Now,
-                    DocumentType = document.Type,
-                    ContentType = document.ContentType,
-                    Name = document.Name
-                });
+                    order.Documents.Add(new Document()
+                    {
+                        Username = username,
+                        Created = DateTime.Now,
+                        DocumentType = d.Type,
+                        ContentType = d.ContentType,
+                        Name = d.Name
+                    });
+                }
 
                 await this.GetDbContext().SaveChangesAsync();
             }
 
             return order;
         }
+
+        protected override DbContext GetDbContext() => this.dbContext;
     }
 }

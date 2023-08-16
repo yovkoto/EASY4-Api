@@ -31,6 +31,8 @@
 
             public const string Authorization = "Authorization";
 
+            public const string Bearer = "Bearer";
+
             public static string XChecksum = "X-Checksum";
 
             public static string Token = "Authorization";
@@ -133,6 +135,7 @@
                 public static class DigitalSign
                 {
                     public static string MissingTags = "7x1600001-500";
+                    public static string BrandNotImplemented = "7x1600002-500";
                 }
 
                 public static class Tivano
@@ -253,6 +256,8 @@
                 public static string InvalidLigType = "5x0000005-400";
                 public static string InvalidOrderType = "5x0000006-400";
                 public static string OrderNotExist = "5x0000007-404";
+                public static string ProcessNotExist = "5x0000008-404";
+                public static string OrderKeyIndexError = "5x0000009-500";
             }
 
             public static class Storage
@@ -353,17 +358,12 @@
             public const string UnityMediaKey = "UME";
         }
 
-        public static class BlobContainers
-        {
-            public static string Contracts = "contracts";
-        }
-
         public static class CatKeys
         {
             public const string Vodafone = "vf";
             public const string Otelo = "otelo";
-            public static string Tv = "tv";
-            public static string Internet = "fn";
+            public const string Tv = "tv";
+            public const string Internet = "fn";
         }
 
         public static class Containers
@@ -414,6 +414,8 @@
             public static string ApplicationXML = "application/xml";
 
             public static string ApplicationCsv = "application/csv";
+
+            public static string ImageJpeg = "image/jpeg";
         }
 
         public static class HttpHeaders

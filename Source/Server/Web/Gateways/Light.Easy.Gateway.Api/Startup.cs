@@ -67,6 +67,7 @@
                 .AddScoped<ICustomerRepository, CustomerRepository>()
                 .AddScoped<IContractManager, ContractManagerService>()
                 .AddScoped<IOrderConfigRepository, OrderConfigRepository>()
+                .AddScoped<IOrderHistoryRepository, OrderHistoryRepository>()
                 .AddScoped<IPaymentRepository, PaymentRepository>()
                 .AddScoped<IBookingService, BookingService>()
                 .AddScoped<IBridgeApiService, BridgeApiService>()
