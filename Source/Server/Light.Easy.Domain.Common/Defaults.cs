@@ -34,6 +34,8 @@
 
         public static string NA = "na";
 
+        public const string EncodingGerman = "ISO-8859-1";
+
         /// <summary>
         /// ;
         /// </summary>
@@ -52,7 +54,7 @@
         public static int DefaultCacheLifetime = 30;
 
         /// <summary>
-        /// Lifetime of existing customer object inminutes
+        /// Lifetime of existing customer object inminutes.
         /// </summary>
         public static int CustomerCacheLifetime = 60;
 

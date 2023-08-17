@@ -38,10 +38,10 @@ namespace Light.Easy.Tivano.Web
             services.AddScoped<IBookingService, BookingService>();
             services.AddScoped<IBookingRepository, BookingRepository>();
             services.AddScoped<IOrderRepository, OrderRepository>();
+            services.AddScoped<IOrderHistoryRepository, OrderHistoryRepository>();
             services.AddScoped<IContractRepository, ContractRepository>();
             services.AddScoped<IOptionRepository, OptionRepository>();
             services.AddScoped<ICustomerRepository, CustomerRepository>();
-            services.AddScoped<IBookingRepository, BookingRepository>();
             services.AddScoped<IOrderRepository, OrderRepository>();
             services.AddScoped<IOrderConfigRepository, OrderConfigRepository>();
             services.AddScoped<IPaymentRepository, PaymentRepository>()
