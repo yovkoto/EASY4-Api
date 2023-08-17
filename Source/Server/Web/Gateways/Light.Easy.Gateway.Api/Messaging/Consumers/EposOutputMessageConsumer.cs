@@ -2,13 +2,12 @@
 {
     using System;
     using System.Collections.Generic;
-    using System.Net.Http;
-    using System.Net.Http.Headers;
     using System.Text;
     using System.Threading;
     using System.Threading.Tasks;
+    using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Domain.Abstractions;
-    using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Gateway.Api.Hubs;
@@ -17,21 +16,22 @@
     using Light.Easy.Web.Vf.Domain.Xml.SyncRetrieveGroupInformation;
     using MassTransit;
     using Microsoft.AspNetCore.SignalR;
-    using Newtonsoft.Json;
 
     public class EposOutputMessageConsumer : IConsumer<EposOutputMessage>
     {
         private readonly IHubContext<PortalHub> portalHub;
         private readonly ICache cache;
+        private readonly IBookingService bookingService;
 
         private static readonly SemaphoreSlim _messageSemaphore = new SemaphoreSlim(1);
         private static List<EposOutputMessage> _messageBuffer = new List<EposOutputMessage>();
         private static DateTime _lastProcessedTime = DateTime.MinValue;
 
-        public EposOutputMessageConsumer(IHubContext<PortalHub> portalHub, ICache cache)
+        public EposOutputMessageConsumer(IHubContext<PortalHub> portalHub, ICache cache, IBookingService bookingService)
         {
             this.portalHub = portalHub;
             this.cache = cache;
+            this.bookingService = bookingService;
         }
 
         public async Task Consume(ConsumeContext<EposOutputMessage> context)
@@ -52,8 +52,11 @@
                     string xmlVF = Encoding.UTF8.GetString(_messageBuffer[1].XML);
                     SubHandyVf vfReponse = XmlSerializerExtensions.Deserialize<SubHandyVf>(xmlVF);
 
+                    ProcessDTO process = this.MapToProcessDTO(syncRetrieveGroupInformationResponse, vfReponse, customerLogin);
+                    await this.bookingService.Auto(process);
+
                     await this.cache.RemoveAsync("LoginData");
-                    await this.portalHub.Clients.All.SendAsync("ReceiveCustomerLoginInformation", context.Message);
+                    await this.portalHub.Clients.All.SendAsync("ReceiveCustomerLoginInformation", process);
                     _lastProcessedTime = DateTime.UtcNow;
                     _messageBuffer.Clear();
                 }
@@ -70,5 +73,19 @@
                 _messageSemaphore.Release(); // Release the semaphore
             }
         }
+
+        private ProcessDTO MapToProcessDTO(ResponseVfGroupGet responseVfGroup, SubHandyVf subHandy, CustomerLogin login) => new ProcessDTO
+        {
+            Id = Guid.NewGuid(),
+            OperationId = Guid.NewGuid(),
+            BusinessCase = EBusinessCase.login,
+            Changed = DateTime.UtcNow,
+            Customer = new CustomerDTO
+            {
+                Firstname = subHandy.SubHandy.Kundendaten.Kundenadresse.Vorname,
+                Surname = subHandy.SubHandy.Kundendaten.Kundenadresse.Name,
+                Login = login,
+            },
+        };
     }
 }

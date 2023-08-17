@@ -102,7 +102,7 @@
             {
                 var newone = MappingProfile.MapperInstance.Map<ProcessDTO, Process>(process);
 
-                existing = MappingProfile.MapperInstance.Map<ProcessDTO, Process>(process, existing);
+                existing = MappingProfile.MapperInstance.Map(process, existing);
 
                 this.PrepareDifferences(postDelete, newone, existing);
 
