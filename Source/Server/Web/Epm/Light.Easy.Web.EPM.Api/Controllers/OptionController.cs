@@ -21,7 +21,8 @@
         private readonly ILogger<OptionController> logger;
         private readonly IOptionService optionService;
 
-        public OptionController(IOptionService optionService, ILogger<OptionController> logger) : base(optionService)
+        public OptionController(IOptionService optionService, ILogger<OptionController> logger)
+            : base(optionService)
         {
             this.logger = logger;
             this.optionService = optionService;
@@ -37,7 +38,7 @@
             var option = MappingProfile.MapperInstance.Map<Option>(model);
             option = await this.optionService.Add(option);
 
-            return StatusCode(StatusCodes.Status201Created, option.Id);
+            return this.StatusCode(StatusCodes.Status201Created, option.Id);
         }
 
         [HttpPut]
@@ -45,7 +46,7 @@
         {
             await this.optionService.Update(MappingProfile.MapperInstance.Map<Option>(model));
 
-            return Ok();
+            return this.Ok();
         }
 
         [HttpDelete("{id}")]
@@ -53,10 +54,10 @@
         {
             await this.optionService.RemoveByKey(id);
 
-            return Ok();
+            return this.Ok();
         }
 
         [HttpGet("[action]/{id}")]
-        public async Task<IActionResult> Cached(string id) => Ok(await this.optionService.GetCached(id));
+        public async Task<IActionResult> Cached(string id) => this.Ok(await this.optionService.GetCached(id));
     }
 }

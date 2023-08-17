@@ -1,7 +1,5 @@
 ﻿namespace Light.Easy.Web.Am.DataAccess
 {
-    using System;
-    using Light.Easy.Domain.Common;
     using Light.Easy.Domain.DataAccess;
     using Light.Easy.Web.Am.Domain;
     using Light.Easy.Web.AM.Domain;
@@ -13,6 +11,10 @@
         public static string DefaultSchema = "am";
         private readonly string connectionString;
         private readonly string connectionStringMongoDb;
+
+        public AmDbContext()
+        {
+        }
 
         public AmDbContext(IConfiguration configuration)
         {

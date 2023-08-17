@@ -21,6 +21,7 @@
                     $" {nameof(this.id)}," +
                     $" {nameof(this.phoneNumber)}"));
             }
+
             return result;
         }
 
@@ -39,4 +40,3 @@
         public string phoneNumber { get; set; }
     }
 }
-

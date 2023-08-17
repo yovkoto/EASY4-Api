@@ -37,34 +37,35 @@
                 throw new System.ArgumentException("Invalid root path", nameof(rootPath));
             }
 
-            RootPath = rootPath;
-            watchers = new ConcurrentDictionary<string, ConfigMapFileProviderChangeToken>();
+            this.RootPath = rootPath;
+            this.watchers = new ConcurrentDictionary<string, ConfigMapFileProviderChangeToken>();
         }
 
         public string RootPath { get; }
 
         public IDirectoryContents GetDirectoryContents(string subpath)
         {
-            return new PhysicalDirectoryContents(Path.Combine(RootPath, subpath));
+            return new PhysicalDirectoryContents(Path.Combine(this.RootPath, subpath));
         }
 
         public IFileInfo GetFileInfo(string subpath)
         {
-            var fi = new FileInfo(Path.Combine(RootPath, subpath));
+            var fi = new FileInfo(Path.Combine(this.RootPath, subpath));
             return new PhysicalFileInfo(fi);
         }
 
         public IChangeToken Watch(string filter)
         {
-            var watcher = watchers.AddOrUpdate(filter,
+            var watcher = this.watchers.AddOrUpdate(
+                filter,
                 addValueFactory: (f) =>
                 {
-                    return new ConfigMapFileProviderChangeToken(RootPath, filter);
+                    return new ConfigMapFileProviderChangeToken(this.RootPath, filter);
                 },
                 updateValueFactory: (f, e) =>
                 {
                     e.Dispose();
-                    return new ConfigMapFileProviderChangeToken(RootPath, filter);
+                    return new ConfigMapFileProviderChangeToken(this.RootPath, filter);
                 });
 
             watcher.EnsureStarted();

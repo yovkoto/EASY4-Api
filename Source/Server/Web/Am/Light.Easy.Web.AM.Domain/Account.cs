@@ -1,11 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using Light.Easy.Domain.Common.Interfaces;
-using Light.Easy.Domain.Data.Base;
-using Light.Easy.Domain.Shared.Interfaces;
-
-namespace Light.Easy.Web.Am.Domain
+﻿namespace Light.Easy.Web.Am.Domain
 {
+    using System;
+    using System.Collections.Generic;
+    using Light.Easy.Domain.Common.Interfaces;
+    using Light.Easy.Domain.Data.Base;
+    using Light.Easy.Domain.Shared.Interfaces;
+
     public class Account : BaseEntityAddressChangedByCreated<string>, ILogHistory, IEntityAuto
     {
         public int Level { get; set; }

@@ -6,7 +6,8 @@
     using Light.Easy.Domain.Shared.Error;
 
     public class ContainsErrorResponse : ContainsErrorBase
-    { }
+    {
+    }
 
     public abstract class ContainsErrorBase : IContainsError
     {
@@ -29,7 +30,8 @@
             if (this is IContainsError)
             {
                 this.Error = error;
-                //((IContainsError)this).AppendError(error);
+
+                // ((IContainsError)this).AppendError(error);
             }
             else
             {

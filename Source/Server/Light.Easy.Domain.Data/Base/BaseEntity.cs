@@ -62,7 +62,6 @@
         public DateTime? Changed { get; set; } = DateTime.Now;
     }
 
-
     public class BaseEntityName<T> : BaseEntity<T>
     {
         public string Name { get; set; }
@@ -140,7 +139,7 @@
         public string Surname { get; set; }
 
         /// <summary>
-        /// used for cable 
+        /// used for cable
         /// </summary>
         public string AddressId { get; set; }
 

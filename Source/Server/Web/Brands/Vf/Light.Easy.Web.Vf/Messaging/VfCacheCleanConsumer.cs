@@ -13,7 +13,7 @@ namespace Light.Easy.Web.Vf.Messaging
 
     public class VfCacheCleanConsumer : IConsumer<ICacheCleanRequest>
     {
-        private const string brandName = "Vf";
+        private const string BrandName = "Vf";
 
         private readonly ICache cache;
 
@@ -24,7 +24,7 @@ namespace Light.Easy.Web.Vf.Messaging
 
         public async Task Consume(ConsumeContext<ICacheCleanRequest> context)
         {
-            await this.cache.Clear(brandName.GlobalCleanPattern());
+            await this.cache.Clear(BrandName.GlobalCleanPattern());
         }
     }
 

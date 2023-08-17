@@ -2,14 +2,12 @@
 {
     using Newtonsoft.Json;
 
-
-    //public class ToupAuto : TopupAutoDTO
-    //{
+    // public class ToupAuto : TopupAutoDTO
+    // {
     //    [JsonProperty("")]
     //    [JsonConverter(typeof(StringEnumConverter))]
     //    public EToupupAutoType type { get; set; }
-    //}
-
+    // }
     public class TopupAutoUpdate
     {
         [JsonProperty("amount")]

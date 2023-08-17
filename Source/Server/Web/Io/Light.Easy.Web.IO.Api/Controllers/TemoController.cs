@@ -29,9 +29,11 @@
         private readonly ITemoService temoService;
         private readonly IBus bus;
 
-        public TemoController(ILogger<TemoController> logger,
+        public TemoController(
+            ILogger<TemoController> logger,
             ITemoService temoService,
-            IBus bus) : base()
+            IBus bus)
+            : base()
         {
             this.logger = logger;
             this.temoService = temoService;
@@ -42,16 +44,14 @@
         [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
         public async Task<IActionResult> Import([FromForm] IFormFile file)
         {
-            var content = this.GetFileContent(file);
-
-            await temoService.ImportUctDialer(content);
+            var content = await this.GetFileContentAsByteArray(file);
 
             await this.Upload(content, file.FileName);
 
-            return Ok();
+            return this.Ok();
         }
 
-        public async Task<string> Upload(string data, string name)
+        public async Task<string> Upload(byte[] data, string name)
         {
             var client = this.bus.CreateRequestClient<IBlobFileUploadRequest>();
 
@@ -60,11 +60,12 @@
                 ContainerName = Core.Storage.Azure.Domain.Constants.BlobContainerNames.CsvTemoUctDialer,
                 BlobName = name,
                 ContentType = HttpContentType.ApplicationCsv,
-                Data = System.Text.Encoding.ASCII.GetBytes(data),
-                Tags = new Dictionary<string, string>() {
-                        { Light.Easy.Core.Storage.Azure.Domain.Constants.BlobTags.Name , "csv-uctdialer" },
-                        { Light.Easy.Core.Storage.Azure.Domain.Constants.BlobTags.Date , DateTime.Now.ToString(Defaults.DefaultDateTimeFormatIso) }
-                    }
+                Data = data,
+                Tags = new Dictionary<string, string>()
+                {
+                        { Light.Easy.Core.Storage.Azure.Domain.Constants.BlobTags.Name, "csv-uctdialer" },
+                        { Light.Easy.Core.Storage.Azure.Domain.Constants.BlobTags.Date, DateTime.Now.ToString(Defaults.DefaultDateTimeFormatIso) }
+                }
             });
 
             var response = await request.GetResponse<IBlobFileUploadResponse<string>>();
@@ -80,7 +81,7 @@
         [Authorize(Policy = Policies.SmsSender)]
 #endif
         [AuthorizeRoles(Roles.PortalAdministrator, Roles.Temo.Dealer, Roles.E3User)]
-        public async Task<IActionResult> UctDialer(string id) => Ok(await temoService.Find(id));
+        public async Task<IActionResult> UctDialer(string id) => this.Ok(await this.temoService.Find(id));
 
         [HttpGet]
         [Route("~/[controller]/uctdialer/list")]
@@ -100,7 +101,7 @@
 
             var res = await request.GetResponse<IBlobList>();
 
-            return Ok(res.Message.Data.Select(x=>x.Name).ToList());
+            return this.Ok(res.Message.Data.Select(x => x.Name).ToList());
         }
 
         [HttpGet]
@@ -123,12 +124,12 @@
 
                 return new FileStreamResult(mem, responseDld.Message.ContentType);
             }
-            catch (Exception e)
+            catch
             {
                 this.logger.LogError($"Failed to download: {id}");
             }
 
-            return NotFound();
+            return this.NotFound();
         }
     }
 }

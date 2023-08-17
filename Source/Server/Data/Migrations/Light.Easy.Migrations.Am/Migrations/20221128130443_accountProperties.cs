@@ -1,8 +1,8 @@
-﻿using System;
-using Microsoft.EntityFrameworkCore.Migrations;
-
-namespace Light.Easy.Migrations.Am.Migrations
+﻿namespace Light.Easy.Migrations.Am.Migrations
 {
+    using System;
+    using Microsoft.EntityFrameworkCore.Migrations;
+
     public partial class accountProperties : Migration
     {
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -138,7 +138,7 @@ namespace Light.Easy.Migrations.Am.Migrations
             migrationBuilder.InsertData(table: "AccountRegionType", columns: new[] { "Id", "Name" }, values: new object[] { "Süd-West", "SW" }, schema: "type");
             migrationBuilder.InsertData(table: "AccountRegionType", columns: new[] { "Id", "Name" }, values: new object[] { "Süd", "S " }, schema: "type");
             migrationBuilder.InsertData(table: "AccountRegionType", columns: new[] { "Id", "Name" }, values: new object[] { "k.A.", "k.A." }, schema: "type");
-            migrationBuilder.InsertData(table: "AccountRegionType", columns: new[] { "Id", "Name" }, values: new object[] { "", "" }, schema: "type");
+            migrationBuilder.InsertData(table: "AccountRegionType", columns: new[] { "Id", "Name" }, values: new object[] { string.Empty, string.Empty }, schema: "type");
 
             migrationBuilder.Sql("UPDATE am.Account SET RegionId = '';");
 

@@ -8,10 +8,11 @@
 
     public class ImeiRegisterRequest : OteloBaseRequest
     {
-        public ImeiRegisterRequest(OperationContext context, string url = null) : base(context)
+        public ImeiRegisterRequest(OperationContext context, string url = null)
+            : base(context)
         {
             this.IsLegacy = true;
-            this.Url = (url == null ? "" : url) + "imei-later-registration";
+            this.Url = (url == null ? string.Empty : url) + "imei-later-registration";
             this.Method = HttpMethod.Post;
             this.Model = new ImeiRegistration()
             {
@@ -20,10 +21,9 @@
         }
 
         public class ImeiRegistration
-        { 
+        {
             [JsonProperty("imei_registrations")]
             public List<ImeiRegister> ImeiRegistrations { get; set; }
         }
     }
-
 }

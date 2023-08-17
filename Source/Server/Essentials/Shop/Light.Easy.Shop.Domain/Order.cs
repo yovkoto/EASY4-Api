@@ -23,7 +23,10 @@
         public int ProductsCount => this.Products == null ? 0 : this.Products.Count;
 
         [NotMapped]
-        public DateTime OrderDate { get { return this.Created; } }
+        public DateTime OrderDate
+        {
+            get { return this.Created; }
+        }
 
         [MaxLength(16)]
         public string VoidDelivery { get; set; }
@@ -31,7 +34,6 @@
         public OrderStatusType StatusType { get; set; }
 
         public ICollection<OrderProduct> Products { get; set; }
-
 
         public string Zip { get; set; }
 

@@ -14,7 +14,8 @@
         private readonly IBridgeService bridgeService;
         private readonly IBus bus;
 
-        public BridgeEmailConsumer(ILogger<BridgeEmailConsumer> logger,
+        public BridgeEmailConsumer(
+            ILogger<BridgeEmailConsumer> logger,
             IBridgeService bridgeService,
             IBus bus)
         {
@@ -27,7 +28,7 @@
         {
             OperationContextTyped<Bridges> oc = new OperationContextTyped<Bridges>()
             {
-                //Principal = EasyPrincipal.FromToken(context.Message.Context.Data.Authorization),
+                // Principal = EasyPrincipal.FromToken(context.Message.Context.Data.Authorization),
                 Model = new Bridges()
                 {
                     Messages = new System.Collections.Generic.List<object>() { context.Message.Model.First() }

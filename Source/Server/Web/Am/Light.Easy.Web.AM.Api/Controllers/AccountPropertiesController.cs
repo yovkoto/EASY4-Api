@@ -26,7 +26,8 @@
         public AccountPropertiesController(
             ILogger<AccountController> logger,
             IAccountService accountService,
-            IUserService userService) : base()
+            IUserService userService)
+            : base()
         {
             this.logger = logger;
             this.accountService = accountService;
@@ -38,21 +39,22 @@
         [Route("~/account/{id}/properties/tanauth/{value}")]
         public async Task<IActionResult> TanAuth(string id, string value)
         {
-            return await EasyWrapper<AccountPropertiesDTO>.RunAutoAsync<AccountPropertiesDTO, object>(async () =>
+            return await EasyWrapper<AccountPropertiesDTO>.RunAutoAsync<AccountPropertiesDTO, object>(
+                async () =>
             {
                 var m = new PropertyMapperModel()
                 {
                     Id = id,
                     Properties = new System.Collections.Generic.Dictionary<string, object>()
                     {
-                        { "TanAuthExCustomer" , value != null && value == "1" ? true : false},
-                        { "TanAuthDateSet" , value != null && value == "1" ? (DateTime?) DateTime.Now : null}
+                        { "TanAuthExCustomer", value != null && value == "1" ? true : false},
+                        { "TanAuthDateSet", value != null && value == "1" ? (DateTime?)DateTime.Now : null}
                     }
                 };
 
                 return await this.accountService.ApplyPropertiesProperties(m);
             },
-            null, null);
+                null, null);
         }
     }
 }

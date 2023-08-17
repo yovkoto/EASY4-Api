@@ -9,7 +9,6 @@
             var model = context.Model as MarketabilityRequestContext;
             this.Operation = context;
             this.Url = $"/marketability/{model.AddressId}";
-
         }
     }
 

@@ -7,7 +7,6 @@
     public interface IEposRequestBasicMessage
     {
         // Guid CorrelationId { get; set; }
-
         public string FileName { get; set; }
 
         public string Requestor { get; set; }

@@ -4,7 +4,6 @@
     using Light.Easy.Booking.BusinessLogic;
     using Light.Easy.Booking.DataAccess;
     using Light.Easy.Booking.DataAccess.Abstractions;
-    using Light.Easy.Booking.Domain;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Brand.BusinessLogic;
     using Light.Easy.Bridge.Abstractions;
@@ -12,7 +11,6 @@
     using Light.Easy.Cache.Redis;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Security;
-    using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Domain.Web;
     using Light.Easy.Domain.Web.AuthPolicies;
     using Light.Easy.Domain.Web.Extensions;
@@ -30,8 +28,10 @@
 
     public class Startup : EasyStartupBase
     {
-        public Startup(IConfiguration configuration,
-            IWebHostEnvironment env) : base(configuration, env)
+        public Startup(
+            IConfiguration configuration,
+            IWebHostEnvironment env)
+            : base(configuration, env)
         {
         }
 
@@ -43,7 +43,7 @@
 
             app.UseEndpoints(endpoints =>
             {
-                endpoints.MapHub<MainHub>("/hubs/chat");
+                endpoints.MapHub<PortalHub>("/hubs/portal");
             });
 
             app.UseEndpoints(builder =>
@@ -67,12 +67,9 @@
                 .AddScoped<ICustomerRepository, CustomerRepository>()
                 .AddScoped<IContractManager, ContractManagerService>()
                 .AddScoped<IOrderConfigRepository, OrderConfigRepository>()
+                .AddScoped<IOrderHistoryRepository, OrderHistoryRepository>()
                 .AddScoped<IPaymentRepository, PaymentRepository>()
-#if DEBUG
                 .AddScoped<IBookingService, BookingService>()
-#else 
-                .AddScoped<IBookingService, BookingService>()
-#endif
                 .AddScoped<IBridgeApiService, BridgeApiService>()
                 .AddScoped<IBrandApiService, BrandApiService>()
                 .AddScoped<IBridgeService, BridgeService>()
@@ -81,23 +78,24 @@
                 .AddScoped<IProductRepository, ProductRepository>()
                 .AddScoped<IOrderProductRepository, OrderProductRepository>()
                 .AddScoped<IContractManager, ContractManagerService>()
-                .AddScoped<ICmSupportCache, CmSupportCache>()
                 .AddScoped<ICache, Cache>()
+                .AddScoped<ICmSupportCache, CmSupportCache>()
                 .AddScoped<Shop.Abstractions.IOrderRepository, Shop.DataAccess.OrderRepository>()
-                .AddSingleton<IAuthorizationHandler, SmsSenderAuthorizationHandler>()
-                .AddSingleton<IMongoService, MongoService>();
+                .AddSingleton<IAuthorizationHandler, SmsSenderAuthorizationHandler>();
 
             services.AddSignalR();
 
             services.AddCors(options =>
             {
-                options.AddPolicy("AllowAllOrigins",
+                options.AddPolicy(
+                    "AllowAllOrigins",
                     builder =>
                     {
-                        builder.AllowAnyHeader()
-                        .AllowAnyMethod()
-                        .SetIsOriginAllowed((host) => true)
-                        .AllowCredentials();
+                        builder
+                            .AllowAnyHeader()
+                            .AllowAnyMethod()
+                            .SetIsOriginAllowed((host) => true)
+                            .AllowCredentials();
                     });
             });
 

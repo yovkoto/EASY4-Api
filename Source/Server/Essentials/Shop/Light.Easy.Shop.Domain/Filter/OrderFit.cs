@@ -3,6 +3,7 @@
     public class OrderFit
     {
         public int Id { get; set; }
+
         public string Void { get; set; }
 
         public int ProductsCount { get; set; }

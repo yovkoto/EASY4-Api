@@ -9,9 +9,11 @@
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Common.Context;
+    using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Interfaces;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Web.Log.Domain;
@@ -98,11 +100,19 @@
             }
 
             if (this.logger != null)
+            {
                 this.logger.LogInformation("net: " + netRequest.Url);
+            }
 
             var response = this.Process<T, D>(nr, request);
 
-            //todo: wrap smarter
+            // create dummy
+            if (request.Operation == null)
+            {
+                request.Operation = new OperationContext();
+            }
+
+            // todo: wrap smarter
             log.Url = nr.Request.Url;
             log.OperationId = request.Operation.Id;
             log.ParentId = request.Operation.ParentId;
@@ -125,12 +135,11 @@
             {
                 if (request.Operation.Principal != null)
                 {
-                    x.Headers.Set(Constants.Security.Token, EasyPrincipal.GetToken(request.Operation.Principal));
+                    x.Headers.Set(Security.Token, EasyPrincipal.GetToken(request.Operation.Principal));
                 }
             }).Wait();
 
             response.Result = nr;
-
 
             return response;
         }
@@ -138,12 +147,15 @@
         private NetRequest PrepareRequest(IApiRequest request)
         {
             var brandApi = new EasyConnection();
-            string url = "";
+            string url = string.Empty;
 
-            if (!request.noBrandRelatedRequest)
+            if (!request.NoBrandRelatedRequest)
             {
                 brandApi = ContainerContext.Current.Configuration
-                   .Local.Interfaces.Where(x => x.Id == InterfaceKeys.ApiBrand).First();
+                   .Local.Interfaces.Where(x => x.Id == InterfaceKeys.ApiBrand).FirstOrDefault();
+
+                if (brandApi == null)
+                    throw new EasyException(ErrorCodes.Internal.ContainerApiNotConfigured);
 
                 url = brandApi.Url;
             }
@@ -166,7 +178,7 @@
                 }
             };
 
-            if (request.noBrandRelatedRequest)
+            if (request.NoBrandRelatedRequest)
             {
                 nr.Url = request.Url;
             }
@@ -194,16 +206,20 @@
             if (go)
             {
                 result.StatusCode = System.Net.HttpStatusCode.OK;
-                result.Raw = "{\"orders\":{\"cable\":{\"id\":\"171627281\"}}}"; ;
+                result.Raw = "{\"orders\":{\"cable\":{\"id\":\"171627281\"}}}";
             }
 
             try
             {
                 if (request.SuccessCodes.ToList().Contains((int)result.StatusCode))
                 {
+                    // v.g. check if the second pdf check will not kill otelo
                     if (result.StatusCode != System.Net.HttpStatusCode.NoContent)
                     {
-                        response = JsonConvert.DeserializeObject<T>(result.Raw);
+                        if (result.Response == null || (result.Response != null && result.Response.ContentType != HttpContentType.ApplicationPdfUTF))
+                        {
+                            response = JsonConvert.DeserializeObject<T>(result.Raw);
+                        }
                     }
 
                     response.Ok = true;
@@ -215,8 +231,8 @@
                         (response as ILegacyResponse).Set(result.Raw);
                     }
                     else
-                    { 
-                        //todo : solve smarter
+                    {
+                        // todo : solve smarter
                         if (response.Data == null)
                         {
                             // ins some cases the response for a api is not the same and is being worked in ApplyAfter
@@ -224,7 +240,8 @@
                             {
                                 response.Data = JsonConvert.DeserializeObject<D>(result.Raw);
                             }
-                            catch (Exception ex) {
+                            catch (Exception ex)
+                            {
                                 System.Diagnostics.Trace.WriteLine(ex);
                             }
                         }
@@ -242,7 +259,7 @@
                 }
                 else
                 {
-                    //todo: handle smarter ... details is object or string
+                    // todo: handle smarter ... details is object or string
                     try
                     {
                         try
@@ -257,10 +274,10 @@
                             {
                                 Detail = new ApiErrorDetail
                                 {
-                                    Text = result.Raw
+                                    Text = result.Raw,
                                 },
-                                Inner = result.Request, // Put this when all the contollers shows onliy text of erro -this is good to put in save not to give back to client
-                                Status = Convert.ToInt32(result.StatusCode)
+                                Inner = result.Request,
+                                Status = Convert.ToInt32(result.StatusCode),
                             };
                         }
 
@@ -268,23 +285,34 @@
                         {
                             response.Data = new D();
 
-                            if (response.Error.Detail == null && !String.IsNullOrEmpty(result.Raw))
+                            Easy.Domain.Shared.Error.EasyException errorData = null;
+
+                            if (response.Error.Detail == null && !string.IsNullOrEmpty(result.Raw))
                             {
 
-                                ((IContainsError)response.Data)
-                                    .AppendError(new Easy.Domain.Shared.Error.EasyException(ErrorCodes.Internal.ApiError, result.Raw));
+                                errorData = new Easy.Domain.Shared.Error.EasyException(ErrorCodes.Internal.ApiError, result.Raw);
                             }
                             else
                             {
 
-                                ((IContainsError)response.Data)
-                                    .AppendError(new Easy.Domain.Shared.Error.EasyException(ErrorCodes.Internal.ApiError, response.Error));
+                                errorData = new Easy.Domain.Shared.Error.EasyException(ErrorCodes.Internal.ApiError, response.Error);
+                            }
+
+                            if (response.Data is IContainsError)
+                            {
+                                ((IContainsError)response.Data).AppendError(errorData);
+                            }
+                            else
+                            {
+                                var dyn = response.Data.ToDynamic();
+
+                                dyn.Error = errorData;
                             }
                         }
                     }
                     catch
                     {
-                        // no need to further processing is being stored 
+                        // no need to further processing is being stored.
                     }
                 }
             }
@@ -318,7 +346,9 @@
 
                 return nr;
             }
-            catch { }
+            catch
+            {
+            }
 
             return null;
         }

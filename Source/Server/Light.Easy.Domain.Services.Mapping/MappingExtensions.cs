@@ -19,6 +19,5 @@ namespace Light.Easy.Domain.Services.Mapping
 
                 _ => MappingProfile.MapperInstance.Map(source, destination)
             };
-
     }
 }

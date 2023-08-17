@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Domain.Data
 {
-    using Light.Easy.Domain.Data.Base;
     using System.Collections.Generic;
+    using Light.Easy.Domain.Data.Base;
 
     public class Option : BaseEntityNameKeyActive<int>
     {
@@ -37,8 +37,7 @@
 
         public virtual ICollection<OptionGroup> OptionGroups { get; set; }
 
-        //public virtual ICollection<OptionOptionGroup> OptionOptionGroups { get; set; }
-
+        // public virtual ICollection<OptionOptionGroup> OptionOptionGroups { get; set; }
         public IEnumerable<string> Excludes { get; set; }
 
         public ICollection<OptionProperty> Properties { get; set; }

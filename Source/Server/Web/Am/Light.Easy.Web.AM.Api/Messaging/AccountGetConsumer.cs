@@ -11,7 +11,9 @@
     {
         private readonly ILogger logger;
         private readonly IAccountService accountService;
-        public AccountGetConsumer(IAccountService accountService,
+
+        public AccountGetConsumer(
+            IAccountService accountService,
             ILogger<AccountCheckRmsConsumer> logger)
         {
             this.logger = logger;
@@ -34,7 +36,7 @@
             }
             catch (Exception ex)
             {
-                this.logger.LogError($"Account get failed: { context.Message.CorrelationId}{ex.Message}/{ex}");
+                this.logger.LogError($"Account get failed: {context.Message.CorrelationId}{ex.Message}/{ex}");
                 throw;
             }
         }

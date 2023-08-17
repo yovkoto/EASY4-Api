@@ -4,11 +4,13 @@
     using System.Collections.Generic;
     using System.Linq;
     using System.Threading.Tasks;
+    using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Web.EPM.Abstractions;
     using Light.Easy.Web.EPM.DataAccess;
     using Microsoft.EntityFrameworkCore;
+    using static Light.Easy.Domain.Common.Constants;
 
     public class OsfService : IOsfService
     {
@@ -41,7 +43,7 @@
                 .Join(this.dbContext.Products, x => x.PH.ProductId, p => p.Id, (x, p) => new { M = x.M, O = x.O, PH = x.PH, P = p })
                 .Join(this.dbContext.Hardware, x => x.PH.HardwareId, h => h.Id, (x, h) => new { M = x.M, O = x.O, PH = x.PH, P = x.P, H = h })
                 .Join(this.dbContext.Brand, x => x.P.BrandId, b => b.Id, (x, b) => new { M = x.M, O = x.O, PH = x.PH, P = x.P, H = x.H, B = b })
-                .Where(x => x.B.Key == "vf")
+                .Where(x => x.B.Key == BrandKeys.Vodafone || x.B.Key == BrandKeys.Tivano)
                 .Select(x => new ProductHardwareOption()
                 {
                     Brand = x.B.Key,
@@ -52,7 +54,9 @@
                     OptionKey = x.O.Key,
                     OptionOsfKey = x.O.OsfKey,
                     BusinessCase = x.M.BusinessCase,
-                    ActivationType = x.M.ActivationType
+                    ActivationType = x.M.ActivationType,
+                    Mandatory = x.M.Mandatory,
+                    ServiceType = (EServiceType)x.O.Type,
                 }).ToList();
         }
 

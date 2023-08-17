@@ -5,8 +5,18 @@
     /// </summary>
     public enum EDocumentType
     {
-        bill = 1, evn = 2, dunning = 3, contract = 4, contractsummary = 5,
+        undefined = 0,
+        bill = 1,
+        evn = 2,
+        dunning = 3,
+        contract = 4,
+        contractsummary = 5,
 
-        boniCheck = 6
+        boniCheck = 6,
+
+        SignedContract = 10,
+        IdCardFront = 11,
+        IdCardBack = 12,
+        IdCardResidence = 13
     }
 }

@@ -39,7 +39,8 @@
         private readonly JournalBusService journalService;
         private readonly CableCache brandCache;
 
-        public CableBrandService(IBrandApiService brandApiService,
+        public CableBrandService(
+            IBrandApiService brandApiService,
             IStoreWebService storeWebService,
             IBus bus,
             IBookingService bookingService,
@@ -134,11 +135,12 @@
 
         public Task<ProcessDTO> GetCustomerAsync(OperationContext context) => throw new NotSupportedException(); // We dont have get customer for cable
 
-        public Task PublishJournalAsync(Guid contextId,
-          EasyPrincipal principal,
-          ERequestState status,
-          EJournalType type,
-          string text)
+        public Task PublishJournalAsync(
+            Guid contextId,
+            EasyPrincipal principal,
+            ERequestState status,
+            EJournalType type,
+            string text)
         {
             return Task.Run(() =>
             {
@@ -146,13 +148,13 @@
             });
         }
 
-        private void PublishJournal(Guid contextId,
+        private void PublishJournal(
+            Guid contextId,
             EasyPrincipal principal,
             ERequestState status,
             EJournalType type,
             string text)
         {
-
             this.journalService.Publish(principal, new Easy.Domain.Shared.Messaging.JournalBusRequest()
             {
                 Username = principal.Username,
@@ -167,7 +169,7 @@
         public async Task<OrderStateResponseRaw> GetOrderState(OperationContext context)
         {
             var state = this.brandApiService.Run<OrderStateResponse, OrderStateResponseRaw>(this.PrepareRequest(new OrderStateRequest(context)));
-     
+
             return await Task.FromResult(state.Data);
         }
 
@@ -209,7 +211,8 @@
             {
                 this.logger.LogError($"Problem with init Order:{context.Id}{ex.Message}/{ex}");
 
-                await this.PublishJournalAsync(context.Id,
+                await this.PublishJournalAsync(
+                    context.Id,
                     context.Principal,
                     ERequestState.failed,
                     EJournalType.exception,
@@ -261,7 +264,7 @@
 
                 if (res.Ok)
                 {
-                    if (!String.IsNullOrEmpty(res.Data.orders.cable.id))
+                    if (!string.IsNullOrEmpty(res.Data.orders.cable.id))
                     {
                         result = await this.bookingService.AddContractToOrderAsync(process.Current, (c) =>
                         {
@@ -278,7 +281,8 @@
             {
                 this.logger.LogError($"Problem with init Order:{context.Id}{ex.Message}/{ex}");
 
-                await this.PublishJournalAsync(context.Id,
+                await this.PublishJournalAsync(
+                    context.Id,
                     context.Principal,
                     ERequestState.failed,
                     EJournalType.exception,
@@ -332,20 +336,23 @@
             }
         }
 
-        async Task SaveDocuments(OrderDTO target,
+        async Task SaveDocuments(
+            OrderDTO target,
             EasyPrincipal principal,
             OrderDocuments documents)
         {
             if (target.Documents == null)
+            {
                 target.Documents = new System.Collections.Generic.List<DocumentDTO>();
+            }
 
             foreach (var file in documents.Cable)
             {
                 string fileName = $"{DateTime.Now.ToString(Defaults.UniqueDateTime)}_{file.Filename}";
 
-                await bus.Publish<IBlobFileUploadRequest>(new
+                await this.bus.Publish<IBlobFileUploadRequest>(new
                 {
-                    ContainerName = BlobContainers.Contracts,
+                    ContainerName = Core.Storage.Azure.Domain.Constants.BlobContainerNames.Contracts,
                     BlobName = fileName,
                     ContentType = "application/pdf",
                     Data = Convert.FromBase64String(file.Data)
@@ -372,7 +379,8 @@
             }
         }
 
-        private void ValidateProcess(ProcessDTO process,
+        private void ValidateProcess(
+            ProcessDTO process,
             EasyPrincipal user)
         {
             process.Created = DateTime.Now;

@@ -1,8 +1,8 @@
 ﻿namespace Light.Easy.Cable.BusinessLogic.Profiles
 {
     using AutoMapper;
-    using Light.Easy.Domain.Messaging.Responses;
     using Light.Easy.Cable.Domain.Model;
+    using Light.Easy.Domain.Messaging.Responses;
 
     public class AvailabilityProfile : Profile
     {

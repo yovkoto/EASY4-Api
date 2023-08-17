@@ -19,8 +19,8 @@
 
         public GetSupportTypesAmConsumerDefinition()
         {
-            EndpointName = "get-support-types-am";
-            ConcurrentMessageLimit = ThreadsCount;
+            this.EndpointName = "get-support-types-am";
+            this.ConcurrentMessageLimit = ThreadsCount;
         }
 
         protected override void ConfigureConsumer(IReceiveEndpointConfigurator endpointConfigurator, IConsumerConfigurator<GetSupportTypesAmConsumer> consumerConfigurator)
@@ -44,7 +44,7 @@
 
         public async Task Consume(ConsumeContext<GetTypesRequest> context)
         {
-            //  try
+            // try
             //  {
             var resBokPackage = this.accountService.GetAccountBookingPackageTypes();
             var resFilter = this.accountService.GetAccountFilterTypes();
@@ -54,12 +54,12 @@
             var resUserStat = await this.userService.GetStatuses();
             var resUserType = await this.userService.GetUserTypes();
             var resRoles = await this.userService.GetRoles(ERoleRight.visible);
+
             // }
             //  catch (Exception e)
             //  {
             //   throw new EasyException(ErrorCodes.Container.Epm.GetTypesFailed);
             // }
-
             await context.RespondAsync<IGetSupportTypesResponse>(new
             {
                 context.Message.CorrelationId,

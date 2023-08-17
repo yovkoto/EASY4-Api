@@ -1,12 +1,12 @@
-﻿using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Light.Easy.Domain.Data.DTO;
-using Light.Easy.Web.EPM.DataAccess;
-using Microsoft.Extensions.Configuration;
-
-namespace ConsoleTester
+﻿namespace ConsoleTester
 {
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Threading.Tasks;
+    using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Web.EPM.DataAccess;
+    using Microsoft.Extensions.Configuration;
+
     public class CsTester
     {
         IConfiguration config;
@@ -32,17 +32,18 @@ namespace ConsoleTester
                             Id = "H05"
                         }
                     },
-                    Options = new List<OptionDTO>() { 
-                        new OptionDTO(){ Id = "aaa" },
-                        new OptionDTO(){ Id = "bbb" },
+                    Options = new List<OptionDTO>()
+                    {
+                        new OptionDTO() { Id = "aaa" },
+                        new OptionDTO() { Id = "bbb" },
                     }
                 };
             }
         }
 
-        //public List<OsfPropertyMap> FilterMaps(ProductDTO product, List<OsfPropertyMap> maps)
-        //{ 
-            
-        //}
+        // public List<OsfPropertyMap> FilterMaps(ProductDTO product, List<OsfPropertyMap> maps)
+        // {
+
+        // }
     }
 }

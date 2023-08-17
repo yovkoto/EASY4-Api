@@ -14,10 +14,18 @@
 
         public const string ShittyIso8601 = "yyyyMMddTHHmmss";
 
+        public const string EposOrderDate = "yyMMddHHmmss";
+
+        public const string EposOrderDateIndexed = "yyMMddHHmm{0}";
+
         /// <summary>
         /// yyyy-MM-ddTHH:mm:ss
         /// </summary>
         public static string DefaultDateTimeFormatIso = "yyyy-MM-ddTHH:mm:ss";
+
+        public static string ParesArchiveTimestamp = "yyyy-MM-ddTHHmmss";
+
+        public static string ParesSessionDate = "dd.MM.yyyy HH:mm:ss";
 
         /// <summary>
         /// yyyyMMddHHmmss
@@ -25,6 +33,8 @@
         public static string UniqueDateTime = "yyyyMMddHHmmss";
 
         public static string NA = "na";
+
+        public const string EncodingGerman = "ISO-8859-1";
 
         /// <summary>
         /// ;
@@ -39,10 +49,12 @@
 
         public static string DefaultUrlSeparator = "/";
 
+        public static string DefaultRangeSeparator = "-";
+
         public static int DefaultCacheLifetime = 30;
 
         /// <summary>
-        /// Lifetime of existing customer object inminutes
+        /// Lifetime of existing customer object inminutes.
         /// </summary>
         public static int CustomerCacheLifetime = 60;
 

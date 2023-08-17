@@ -43,12 +43,13 @@
             }
 
             IConfiguration configuration = configBuilder.Build();
-            //TestOptions opts = new TestOptions();
-            //configuration.GetSection(nameof(TestOptions)).Bind(opts);
 
+            // TestOptions opts = new TestOptions();
+            // configuration.GetSection(nameof(TestOptions)).Bind(opts);
             services.Configure<TestOptions>(options => configuration.GetSection(nameof(TestOptions)).Bind(options));
 
             ChromeOptions options = new ChromeOptions();
+
             // options.AddArgument("--no-sandbox");
             // options.AddArgument("--headless"); //!!!should be enabled for Jenkins
             // options.AddArgument("--disable-dev-shm-usage"); //!!!should be enabled for Jenkins

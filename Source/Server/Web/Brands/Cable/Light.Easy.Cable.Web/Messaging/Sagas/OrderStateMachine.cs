@@ -16,11 +16,10 @@
 
     public class OrderState : SagaStateMachineInstance, ISagaVersion
     {
-
         public OrderState()
         {
-            //this.Pdfs = new List<byte[]>();
-            //this.PdfFileNames = new List<string>();
+            // this.Pdfs = new List<byte[]>();
+            // this.PdfFileNames = new List<string>();
         }
 
         public int CurrentState { get; set; }
@@ -33,10 +32,9 @@
 
         public OperationContextTyped<ProcessDTO> OperationContext { get; internal set; }
 
-        //public List<byte[]> Pdfs { get; set; }
+        // public List<byte[]> Pdfs { get; set; }
 
-        //public List<string> PdfFileNames { get; set; }
-
+        // public List<string> PdfFileNames { get; set; }
         public int Version { get; set; }
 
         public Uri ResponseAddress { get; set; }
@@ -45,7 +43,6 @@
 
         public OrderResponse OrdersIds { get; set; }
     }
-
 
     public class OrderStateMachine : MassTransitStateMachine<OrderState>
     {
@@ -57,9 +54,9 @@
             this.logger = logger;
             this.mapper = mapper;
 
-            InstanceState(x => x.CurrentState);
+            this.InstanceState(x => x.CurrentState);
 
-            Event(() => OrderStartRequest, e =>
+            this.Event(() => this.OrderStartRequest, e =>
             {
                 e.CorrelateById(context => context.Message.CorrelationId);
 
@@ -69,7 +66,7 @@
                 });
             });
 
-            Event(() => OrdersStartRequest, e =>
+            this.Event(() => this.OrdersStartRequest, e =>
             {
                 e.CorrelateById(context => context.Message.CorrelationId);
 
@@ -79,20 +76,20 @@
                 });
             });
 
-            Event(() => Expired, x => x.CorrelateById(context => context.Message.CorrelationId));
+            this.Event(() => this.Expired, x => x.CorrelateById(context => context.Message.CorrelationId));
 
-            Schedule(() => ProcessExpired, x => x.ExpirationTokenId, x =>
+            this.Schedule(() => this.ProcessExpired, x => x.ExpirationTokenId, x =>
             {
                 x.Delay = TimeSpan.FromSeconds(Domain.Constants.OrderTimeoutRequestSecs);
             });
 
-            Request(() => SendOrderDocuments);
+            this.Request(() => this.SendOrderDocuments);
 
-            Request(() => SendOrders);
+            this.Request(() => this.SendOrders);
 
-            Initially(
-               When(OrderStartRequest)
-                .Schedule(ProcessExpired, context => context.Init<IExpired>(new { context.Instance.CorrelationId, context.Instance.ExpirationTokenId }))
+            this.Initially(
+               this.When(this.OrderStartRequest)
+                .Schedule(this.ProcessExpired, context => context.Init<IExpired>(new { context.Instance.CorrelationId, context.Instance.ExpirationTokenId }))
                 .Then(x => // save the auth token for using when we need the user
                 {
                     x.Instance.AuthToken = x.Data.OperationContext.Data.Authorization;
@@ -114,16 +111,16 @@
                    context.Instance.RequestId = payload.RequestId;
                    context.Instance.ResponseAddress = payload.ResponseAddress;
                })
-               .Request(SendOrderDocuments, x => x.Init<ISendOrderDocumentsRequest>(new
+               .Request(this.SendOrderDocuments, x => x.Init<ISendOrderDocumentsRequest>(new
                {
                    x.Instance.CorrelationId,
                    Context = x.Data.OperationContext
                }))
-               .TransitionTo(SendOrderDocuments.Pending));
+               .TransitionTo(this.SendOrderDocuments.Pending));
 
-
-            During(SendOrderDocuments.Pending,
-                When(SendOrderDocuments.Completed)
+            this.During(
+                this.SendOrderDocuments.Pending,
+                this.When(this.SendOrderDocuments.Completed)
                 .ThenAsync(async context =>
                 {
                     var endpoint = await context.GetSendEndpoint(context.Instance.ResponseAddress);
@@ -135,28 +132,32 @@
                         orm.FileName = context.Data.Items[i].FileName;
                         respList.Add(orm);
                     }
-                    await endpoint.Send<IOrderStartResponseMessage>(new
-                    {
-                        Items = respList.ToArray()
-                    }, r => r.RequestId = context.Instance.RequestId);
+
+                    await endpoint.Send<IOrderStartResponseMessage>(
+                        new
+                        {
+                            Items = respList.ToArray()
+                        }, r => r.RequestId = context.Instance.RequestId);
                 })
-                 //.TransitionTo(Initiated)
+
+                 // .TransitionTo(Initiated)
                  .Finalize(),
-            When(SendOrderDocuments.Faulted)
+                this.When(this.SendOrderDocuments.Faulted)
                 .ThenAsync(async context =>
                 {
                     var endpoint = await context.GetSendEndpoint(context.Instance.ResponseAddress);
-                    await endpoint.Send<IOrderStartResponseMessage>(new
-                    {
-                        Error = context.Data.Exceptions.FirstOrDefault()?.Message
-                    }, r => r.RequestId = context.Instance.RequestId);
+                    await endpoint.Send<IOrderStartResponseMessage>(
+                        new
+                        {
+                            Error = context.Data.Exceptions.FirstOrDefault()?.Message
+                        }, r => r.RequestId = context.Instance.RequestId);
                 })
                 .Finalize());
 
-            //During(Initiated,
-            Initially(
-                When(OrdersStartRequest)
-                .Schedule(ProcessExpired, context => context.Init<IExpired>(new { context.Instance.CorrelationId, context.Instance.ExpirationTokenId }))
+            // During(Initiated,
+            this.Initially(
+                this.When(this.OrdersStartRequest)
+                .Schedule(this.ProcessExpired, context => context.Init<IExpired>(new { context.Instance.CorrelationId, context.Instance.ExpirationTokenId }))
                 .Then(x => // save the auth token for using when we need the user
                 {
                     x.Instance.AuthToken = x.Data.OperationContext.Data.Authorization;
@@ -178,48 +179,51 @@
                     context.Instance.RequestId = payload.RequestId;
                     context.Instance.ResponseAddress = payload.ResponseAddress;
                 })
-                .Request(SendOrders, x => x.Init<IOrdersRequest>(new
+                .Request(this.SendOrders, x => x.Init<IOrdersRequest>(new
                 {
                     CorrelationId = x.Instance.CorrelationId,
                     OperationContext = x.Data.OperationContext
                 }))
-                .TransitionTo(SendOrders.Pending));
+                .TransitionTo(this.SendOrders.Pending));
 
-            During(SendOrders.Pending,
-                When(SendOrders.Completed)
+            this.During(
+                this.SendOrders.Pending,
+                this.When(this.SendOrders.Completed)
                 .ThenAsync(async context =>
                 {
                     var endpoint = await context.GetSendEndpoint(context.Instance.ResponseAddress);
-                    await endpoint.Send<IOrdersResponseMessage>(new
-                    {
-                        OrdersIds = context.Data.OrdersIds
-                    }, r => r.RequestId = context.Instance.RequestId);
+                    await endpoint.Send<IOrdersResponseMessage>(
+                        new
+                        {
+                            OrdersIds = context.Data.OrdersIds
+                        }, r => r.RequestId = context.Instance.RequestId);
                 }).Finalize(),
-                When(SendOrders.Faulted)
+                this.When(this.SendOrders.Faulted)
                 .ThenAsync(async context =>
                 {
                     var endpoint = await context.GetSendEndpoint(context.Instance.ResponseAddress);
-                    await endpoint.Send<IOrdersResponseMessage>(new
-                    {
-                        Error = context.Data.Exceptions.FirstOrDefault()?.Message
-                    }, r => r.RequestId = context.Instance.RequestId);
+                    await endpoint.Send<IOrdersResponseMessage>(
+                        new
+                        {
+                            Error = context.Data.Exceptions.FirstOrDefault()?.Message
+                        }, r => r.RequestId = context.Instance.RequestId);
                 })
                 .Finalize());
 
-
-            DuringAny(
-              When(Expired)
+            this.DuringAny(
+              this.When(this.Expired)
                    .Then(x =>
                    {
                        logger.LogWarning("timeout cable order!!!!!" + x.Data.CorrelationId);
                    })
                    .Finalize());
 
-            SetCompletedWhenFinalized();
+            this.SetCompletedWhenFinalized();
         }
 
         public State Initiated { get; private set; }
-        //public State Confirmed { get; private set; }
+
+        // public State Confirmed { get; private set; }
         public Event<IOrderStartRequestMessage> OrderStartRequest { get; private set; }
 
         public Event<IExpired> Expired { get; private set; }

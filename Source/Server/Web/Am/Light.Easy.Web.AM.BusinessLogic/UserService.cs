@@ -41,7 +41,8 @@
         private readonly IBus bus;
         private readonly ILogger<UserService> logger;
 
-        public UserService(IUserRepository userRepository,
+        public UserService(
+            IUserRepository userRepository,
             IAccountService accountService,
             ISessionService sessionService,
             IRoleRepository roleRepository,
@@ -63,38 +64,50 @@
             var userEntity = MappingProfile.MapperInstance.Map<User>(model);
 
             if (!model.PasswordPreserve.HasValue || !model.PasswordPreserve.Value)
+            {
                 userEntity.Password = PasswordManager.GenerateHash();
+            }
 
             if (userEntity.PositionId == (int)EUserPosition.undefined)
+            {
                 userEntity.PositionId = (int)EUserPosition.na;
+            }
 
             if (model.TypeId == (int)EUserType.vodafone)
             {
-                // vf needs a controller id 
-                //v.g. 20230511 we have decided we will allow null ui and be
-                //if (string.IsNullOrEmpty(model.ControllerId))
+                // vf needs a controller id
+                // v.g. 20230511 we have decided we will allow null ui and be
+                // if (string.IsNullOrEmpty(model.ControllerId))
                 //    throw new EasyException(ErrorCodes.Container.Am.ControllerIdMissing);
 
                 // vf needs manager id
                 if (!model.ManagerId.HasValue)
+                {
                     throw new EasyException(ErrorCodes.Container.Am.ManagerNotSet);
+                }
             }
             else if (model.TypeId == (int)EUserType.dealer)
             {
                 // void should be valid - e.g. numeric 8
                 if (!VodafoneUsername.IsValidVoid(model.Void))
+                {
                     throw new EasyException(ErrorCodes.Container.Am.VoidNotValid);
+                }
 
                 // void should be present
-                if (!(await this.accountService.Exists(model.Void)))
+                if (!await this.accountService.Exists(model.Void))
+                {
                     throw new EasyException(ErrorCodes.Container.Am.VoidDoesNotExists);
+                }
 
                 userEntity.Username = await this.GetNextUsername(model.Void);
             }
 
             // default status
             if (userEntity.Status == EUserStatus.undefined)
+            {
                 userEntity.Status = EUserStatus.@new;
+            }
 
             if (model.TypeId == (int)EUserType.vodafone || model.TypeId == (int)EUserType.admin)
             {
@@ -104,20 +117,21 @@
                 }
             }
 
-            //v.g. skipped since 20230418
-            //if (model.Roles == null || model.Roles.Count() == 0)
-            //{
+            // v.g. skipped since 20230418
+            // if (model.Roles == null || model.Roles.Count() == 0)
+            // {
             //    // 2023-04-10 sm => vf user can have position only
             //    if(model.TypeId != (int)EUserType.vodafone)
             //        throw new EasyException(ErrorCodes.Container.Am.RolesNotSet);
-            //}
-
+            // }
             var user = await this.mainRepository.Add(userEntity);
 
             await this.membershipRepository.AddRolesToUser(user.Id, model.Roles);
 
             if (model.AutoActivate == true)
+            {
                 await this.ActivateSendMail(user.Username, EUserStatus.@new);
+            }
 
             return MappingProfile.MapperInstance.Map<UserDTO>(user);
         }
@@ -164,7 +178,8 @@
             return MappingProfile.MapperInstance.Map<UserDTO>(a);
         }
 
-        public async Task<UserLoginDTO> ChangePassword(UserChangePasswordRequest model,
+        public async Task<UserLoginDTO> ChangePassword(
+            UserChangePasswordRequest model,
             User entity = null,
             bool detailsNeeded = true)
         {
@@ -199,7 +214,7 @@
             {
                 if (!PasswordManager.ValidatePassword(model.Password, entity.Password))
                 {
-                    logger.LogInformation("Model: " + JsonConvert.SerializeObject(model));
+                    this.logger.LogInformation("Model: " + JsonConvert.SerializeObject(model));
                     throw new EasyException(ErrorCodes.Container.Am.OldPasswordMissmatch);
                 }
 
@@ -397,7 +412,6 @@
 
             if (string.IsNullOrEmpty(model.Password))
             {
-
             }
 
             await this.mainRepository.Update(u);
@@ -443,10 +457,14 @@
             var toadd = roles.Where(x => !u.Memberships.Select(x => x.Role.Name).Contains(x)).ToList();
 
             foreach (var r in toremove)
+            {
                 await this.UnassignFromRole(u, r);
+            }
 
             foreach (var r in toadd)
+            {
                 await this.AssignToRole(u, r);
+            }
         }
 
         public async Task<UserStatusDTO> PatchStatus(string username, int statusId)
@@ -469,20 +487,26 @@
         {
             var u = await this.GetByUsername(username);
 
-            // set some necesserry fields 
-            u.Changed = DateTime.Now;
-            u.Password = Defaults.DefaultPassword;
-            u.Status = EUserStatus.resetPassword;
+            if (u.Status != EUserStatus.inactive && u.Status != EUserStatus.blockedPw && u.Status != EUserStatus.blockedManual && u.Status != EUserStatus.blockedFraud)
+            {
+                // set some necesserry fields
+                u.Changed = DateTime.Now;
+                u.Password = Defaults.DefaultPassword;
+                u.Status = EUserStatus.resetPassword;
 
-            await this.mainRepository.Update(u);
+                await this.mainRepository.Update(u);
+            }
+            else
+            {
+                throw new EasyException(ErrorCodes.Container.Am.UserStatusError);
+            }
 
             // 2023-03-06 sm disabeld, first TAN
-            //await this.ActivateSendMail(u, EUserStatus.resetPassword);
-
+            // await this.ActivateSendMail(u, EUserStatus.resetPassword);
             return MappingProfile.MapperInstance.Map<User, UserResetPasswordDTO>(u);
         }
 
-        //Todo: sm -> operationContext
+        // Todo: sm -> operationContext
         public async Task<UserLoginDTO> Login(UserLoginRequest model)
         {
             var user = await this.GetByUsername(model.Username);
@@ -493,8 +517,9 @@
             }
 
             if (model.Details == null)
+            {
                 throw new Exception(ErrorCodes.Container.Am.DetailsMissing);
-
+            }
 
             if (user.Status == Easy.Domain.Common.Enums.EUserStatus.blockedPw)
             {
@@ -521,7 +546,9 @@
             }
 
             if (user.Memberships == null || user.Memberships.Count() == 0)
+            {
                 throw new Exception(ErrorCodes.Container.Am.NoRolesAssigned);
+            }
 
             if (user.PwChangedDate.HasValue)
             {
@@ -577,7 +604,9 @@
             else if (user.PwTryCounter >= 8)
             {
                 if (user.Status == EUserStatus.blockedPw)
+                {
                     return;
+                }
 
                 user.Status = EUserStatus.blockedPw;
             }
@@ -695,7 +724,8 @@
             return MappingProfile.MapperInstance.Map<User, UserStatusDTO>(user);
         }
 
-        public async Task ActivateSendMail(User user,
+        public async Task ActivateSendMail(
+            User user,
             EUserStatus status,
             Action<User> apply = null)
         {
@@ -737,13 +767,13 @@
                                 { "Password", password },
                                 { "Link", Links.Prod }
                             },
-                                Template = status == EUserStatus.resetPassword ? TemplateNames.ResetPassword : TemplateNames.Welcome,
-                                Target = user.Email
-                            }
+                            Template = status == EUserStatus.resetPassword ? TemplateNames.ResetPassword : TemplateNames.Welcome,
+                            Target = user.Email
                         }
+                    }
                 });
 
-                //todo: sm-> validate response
+                // todo: sm-> validate response
                 var response = await request.GetResponse<IBridgeResponse>();
             }
             catch (Exception e)
@@ -762,12 +792,14 @@
                 {
                     u.Email = model.Email;
                 }
+
                 if (!string.IsNullOrEmpty(model.Mobile))
                 {
                     u.Mobile = model.Mobile;
                 }
             });
         }
+
         /*
             await this.GetByUsername(model.Username)
                 .ContinueWith(x => this.ActivateSendMail(x.Result, status, (u) => {
@@ -857,7 +889,7 @@
 
             if (requestUser.Type == EUserType.admin)
             {
-                users = await this.FilterTargetsByNeedle(needle ?? "");
+                users = await this.FilterTargetsByNeedle(needle ?? string.Empty);
             }
             else if (requestUser.Type == EUserType.dealer)
             {
@@ -924,7 +956,7 @@
                 .Select(x => MappingProfile.MapperInstance.Map<User, UserDTO>(x))
                 .ToList();
 
-            // append status code for acount 
+            // append status code for acount
             model.Users.ForEach(x =>
             {
                 x.Mobile = MsisdnHelper.ToGermanMsisdn(x.Mobile);
@@ -978,7 +1010,9 @@
 
         public async Task<IEnumerable<ListBase<int>>> GetOrderStatuses() => (await this.mainRepository.GetTypes<OrderStatusType>()).Select(x => x.ToListBase()).ToList();
 
-        public async Task<IEnumerable<T>> GetCast<T>() where T : class => MappingProfile.MapperInstance.Map<IEnumerable<User>, IEnumerable<T>>(await this.mainRepository.Get());
+        public async Task<IEnumerable<T>> GetCast<T>()
+            where T : class
+            => MappingProfile.MapperInstance.Map<IEnumerable<User>, IEnumerable<T>>(await this.mainRepository.Get());
 
         public async Task<Guid> GetIdByUsername(string username)
         {
@@ -997,6 +1031,11 @@
         public async Task<LinqFilterResponse> LinqFilter(IPrincipal principal, UserFilterCriteria model)
         {
             return await this.mainRepository.LinqFilter(principal, model);
+        }
+
+        public async Task ApplyGdpr()
+        {
+            await this.mainRepository.ApplyGdpr();
         }
     }
 }

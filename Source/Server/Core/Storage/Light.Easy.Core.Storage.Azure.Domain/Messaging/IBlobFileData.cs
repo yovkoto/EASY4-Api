@@ -15,7 +15,7 @@
     }
 
     public interface IBlobList
-    { 
+    {
         IEnumerable<IBlobFileData> Data { get; }
     }
 }

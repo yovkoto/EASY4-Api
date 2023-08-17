@@ -1,18 +1,21 @@
 ﻿namespace Light.Easy.Domain.Common.Vodafone
 {
+    using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Shared.Error;
     using static Light.Easy.Domain.Common.Constants;
-    using Light.Easy.Domain.Common.Extensions;
 
     public class VodafoneUsername
     {
         public string Void { get; set; }
 
-        public string Suffix { get { return iSuffix.ToString("D3"); } }
+        public string Suffix
+        {
+            get { return this.iSuffix.ToString("D3"); }
+        }
 
         int iSuffix;
 
-        public readonly static string Separator = "-";
+        public static readonly string Separator = "-";
 
         public string Username => $"{this.Void}{Separator}{this.Suffix}";
 
@@ -21,7 +24,9 @@
             var sa = input.Split('-');
 
             if (sa == null)
+            {
                 throw new EasyException(ErrorCodes.Internal.InvalidUsername);
+            }
 
             return new VodafoneUsername()
             {
@@ -32,11 +37,20 @@
 
         public static bool IsValidVoid(string input)
         {
-            if (string.IsNullOrEmpty(input)) return false;
+            if (string.IsNullOrEmpty(input))
+            {
+                return false;
+            }
 
-            if (input.Length != 8) return false;
+            if (input.Length != 8)
+            {
+                return false;
+            }
 
-            if (!input.IsNumeric()) return false;
+            if (!input.IsNumeric())
+            {
+                return false;
+            }
 
             return true;
         }

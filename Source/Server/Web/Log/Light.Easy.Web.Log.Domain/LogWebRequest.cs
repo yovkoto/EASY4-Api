@@ -1,9 +1,8 @@
-﻿
-using System;
-using Light.Easy.Domain.Shared.Interfaces;
-
-namespace Light.Easy.Web.Log.Domain
+﻿namespace Light.Easy.Web.Log.Domain
 {
+    using System;
+    using Light.Easy.Domain.Shared.Interfaces;
+
     public class LogWebRequest : LogEntityBase, ILimitedSizedObject<LogWebRequest>
     {
         public LogWebRequest()

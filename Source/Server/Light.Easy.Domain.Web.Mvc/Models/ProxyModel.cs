@@ -23,10 +23,14 @@
             };
 
             if (nr.Method != System.Net.Http.HttpMethod.Get)
+            {
                 nr.Data = JObject.Parse(this.Data);
+            }
 
             foreach (var h in httpContext.Request.Headers)
+            {
                 nr.Headers.Add(h.Key, h.Value);
+            }
 
             return nr;
         }

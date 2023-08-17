@@ -23,7 +23,8 @@
         private readonly IAccessService accessService;
 
         public AccessController(
-            ILogger<AccessController> logger, IAccessService accessService) : base()
+            ILogger<AccessController> logger, IAccessService accessService)
+            : base()
         {
             this.logger = logger;
             this.accessService = accessService;
@@ -32,18 +33,19 @@
         [HttpGet("{applicationKey}")]
         public async Task<IActionResult> Check(string applicationKey)
         {
-            var currentUser = EasyPrincipal.FromContext(HttpContext);
+            var currentUser = EasyPrincipal.FromContext(this.HttpContext);
 
-            return await EasyWrapper<EasyList<AccountFitLevel>>.RunAutoAsync<EasyList<AccountFitLevel>, object>(async () =>
+            return await EasyWrapper<EasyList<AccountFitLevel>>.RunAutoAsync<EasyList<AccountFitLevel>, object>(
+                async () =>
             {
-                var tokenExists = HttpContext.Request.Headers.TryGetValue("Token", out var accessToken);
+                var tokenExists = this.HttpContext.Request.Headers.TryGetValue("Token", out var accessToken);
 
                 if (!tokenExists)
                 {
                     throw new EasyException(ErrorCodes.Container.Am.AccessTokenNotFound, "Access token was not provided in the request");
                 }
 
-                var connectionIp = HttpContext.Connection.RemoteIpAddress;
+                var connectionIp = this.HttpContext.Connection.RemoteIpAddress;
 
                 if (connectionIp == null)
                 {
@@ -53,7 +55,7 @@
                 var accounts = await this.accessService.GetAccounts(currentUser, accessToken.First(), applicationKey, connectionIp.MapToIPv4().ToString());
                 return new EasyList<AccountFitLevel>(accounts);
             },
-            null, null);
+                null, null);
         }
     }
 }

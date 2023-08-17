@@ -1,9 +1,9 @@
 ﻿namespace Light.Easy.Booking.DataAccess.ModelsConfiguration
 {
+    using Light.Easy.Domain.Data.Base;
     using Microsoft.EntityFrameworkCore;
     using Microsoft.EntityFrameworkCore.Metadata.Builders;
     using static Light.Easy.Shop.Domain.Types;
-    using Light.Easy.Domain.Data.Base;
 
     public class OrderStatusTypeConfiguration : IEntityTypeConfiguration<OrderStatusType>
     {

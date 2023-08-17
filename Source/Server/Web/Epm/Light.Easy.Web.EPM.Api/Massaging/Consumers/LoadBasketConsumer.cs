@@ -18,7 +18,8 @@
         private readonly IHardwareService hardwareService;
         private readonly IOptionService optionService;
 
-        public LoadBasketConsumer(IProductService productService,
+        public LoadBasketConsumer(
+            IProductService productService,
             IHardwareService hardwareService,
             IOptionService optionService,
             ILogger<LoadBasketConsumer> logger)
@@ -34,7 +35,7 @@
             var selection = context.Message.Context.Selection;
             this.logger.LogInformation($"LoadBasket MessageId: {context.MessageId}");
             List<ProductDTO> products = new List<ProductDTO>();
-            var keyNotFound = String.Empty;
+            var keyNotFound = string.Empty;
             try
             {
                 foreach (var c in selection.Children)
@@ -59,29 +60,38 @@
                     }
 
                     p.Id = c.Id;
+
                     // preserve for cable
                     p.OsfKey = c.OsfKey == null ? epm.OsfKey : c.OsfKey;
                     p.BusinessUnitId = c.BusinessUnitId;
 
                     if (c.Children != null)
+                    {
                         foreach (var cc in c.Children)
+                        {
                             await this.MapChild(p, cc, true, false);
+                        }
+                    }
 
                     products.Add(p);
                 }
 
-                // Todo: 2021-12-05 sm easy3 bugs -> some options are delivered more than once (mandatory, inclusve, optional) so filter them 
+                // Todo: 2021-12-05 sm easy3 bugs -> some options are delivered more than once (mandatory, inclusve, optional) so filter them
                 foreach (var p in products)
                 {
                     if (p.Options == null)
+                    {
                         continue;
+                    }
 
                     List<OptionDTO> options = new List<OptionDTO>();
 
                     foreach (var o in p.Options)
                     {
                         if (!options.Select(x => x.Id).Contains(o.Id))
+                        {
                             options.Add(o);
+                        }
                     }
 
                     p.Options = options;
@@ -100,7 +110,8 @@
             }
         }
 
-        async Task MapChild(ProductDTO target, 
+        async Task MapChild(
+            ProductDTO target,
             CsTree current,
             bool isHardware,
             bool skipHardware)
@@ -130,8 +141,12 @@
             }
 
             if (current.Children != null)
+            {
                 foreach (var c in current.Children)
+                {
                     await this.MapChild(target, c, false, hardware != null);
+                }
+            }
         }
 
         /*
@@ -390,7 +405,7 @@
                     throw new EasyException(ErrorCodes.Container.Epm.EpmKeyMissing, $"Missing { keyNotFound }");
                 }
 
-                // Todo: 2021-12-05 sm easy3 bugs -> some options are delivered more than once (mandatory, inclusve, optional) so filter them 
+                // Todo: 2021-12-05 sm easy3 bugs -> some options are delivered more than once (mandatory, inclusve, optional) so filter them
                 foreach (var p in products)
                 {
                     if (p.Options == null)

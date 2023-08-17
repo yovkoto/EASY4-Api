@@ -15,21 +15,20 @@
 
         public MongoLogResolver()
         {
-            this.ignoredProperties = GetIgnoredProperties();
+            this.ignoredProperties = this.GetIgnoredProperties();
         }
 
         protected override JsonProperty CreateProperty(MemberInfo member, MemberSerialization memberSerialization)
         {
             var prop = base.CreateProperty(member, memberSerialization);
 
-            if (prop == null || !ShouldSerialize(member.DeclaringType, prop))
+            if (prop == null || !this.ShouldSerialize(member.DeclaringType, prop))
             {
                 prop.ShouldSerialize = obj => false;
             }
 
             return prop;
         }
-
 
         private bool ShouldSerialize(Type type, JsonProperty prop)
         {
@@ -43,7 +42,7 @@
                         .Any(i => i.IsGenericType
                             && i.GetGenericTypeDefinition().GetInterface(nameof(IEnumerable)) != null);
 
-            var isIgnored = ignoredProperties.Contains(prop.PropertyName);
+            var isIgnored = this.ignoredProperties.Contains(prop.PropertyName);
 
             return !(isVirtual || isCollection || isIgnored);
         }

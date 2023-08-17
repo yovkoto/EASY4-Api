@@ -5,6 +5,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\..\Light.Easy.Domain.Shared\Light.Easy.Domain.Shared.csproj" />
     <ProjectReference Include="..\Light.Easy.DigitalSigner.Domain\Light.Easy.DigitalSigner.Domain.csproj" />
   </ItemGroup>
 

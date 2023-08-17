@@ -2,6 +2,5 @@
 {
     public class DslSettings
     {
-        public string WorkFolderPath { get; set; }
     }
 }

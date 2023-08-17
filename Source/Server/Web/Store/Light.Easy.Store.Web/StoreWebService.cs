@@ -18,7 +18,8 @@
             var res = NetHelper.Run(new NetRequest()
             {
                 Url = NetPath.Combine(container.Url, "brand/" + brand),
-                Headers = new Dictionary<string, string>() {
+                Headers = new Dictionary<string, string>()
+                {
                     { Constants.Security.Authorization, "Bearer " + EasyPrincipal.GetToken(EasyPrincipal.GetSystem()) }
                 }
             });
@@ -33,7 +34,7 @@
 
         public AccountDTO GetAccountFullInfo(string voId)
         {
-            //var container = ContainerContext.Current.Configuration.Global.Containers.Find(x => x.Key == Constants.Containers.AM);
+            // var container = ContainerContext.Current.Configuration.Global.Containers.Find(x => x.Key == Constants.Containers.AM);
             var container = "http://localhost:5009";
 
             var res = NetHelper.Run(new NetRequest()

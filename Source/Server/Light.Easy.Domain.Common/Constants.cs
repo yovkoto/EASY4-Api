@@ -31,6 +31,8 @@
 
             public const string Authorization = "Authorization";
 
+            public const string Bearer = "Bearer";
+
             public static string XChecksum = "X-Checksum";
 
             public static string Token = "Authorization";
@@ -62,6 +64,7 @@
                 public static string InvalidUsername = "0x0000007-500";
                 public static string NotImplemented = "0x0000008-400";
                 public static string InvalidTel = "0x0000009-500";
+                public static string ContainerApiNotConfigured = "0x0000010-500";
             }
 
             public static class User
@@ -69,11 +72,21 @@
                 public static string InvalidFile = "17x0000008-400";
             }
 
+            public static class App
+            {
+                public const string CustomerProductMissing = "Ex200019";
+            }
+
             public static class Brand
             {
                 public static string RetailerIdMissing = "1x0000001";
 
                 public static string EpmProductsMissing = "1x0000100";
+            }
+
+            public static class Parser
+            {
+                public static string GeneralParserError = "1x7369142y";
             }
 
             public static class Container
@@ -122,6 +135,7 @@
                 public static class DigitalSign
                 {
                     public static string MissingTags = "7x1600001-500";
+                    public static string BrandNotImplemented = "7x1600002-500";
                 }
 
                 public static class Tivano
@@ -136,6 +150,7 @@
                 public static class Cable
                 {
                     public static string CableValidateAddressFailed = "7x0400003-400";
+
                     ///<summary>
                     ///in the old easy3 system is -> "Ex100010";
                     /// </summary>
@@ -236,10 +251,13 @@
                 public static string InitiateFailed = "5x0000001";
                 public static string DocumentFailed = "5x0000002";
                 public static string DocumentOrder = "5x0000003";
+                public static string ConfirmFailed = "5x0000004";
                 public static string OptionMissingEpm = "5x0000004-400";
                 public static string InvalidLigType = "5x0000005-400";
                 public static string InvalidOrderType = "5x0000006-400";
                 public static string OrderNotExist = "5x0000007-404";
+                public static string ProcessNotExist = "5x0000008-404";
+                public static string OrderKeyIndexError = "5x0000009-500";
             }
 
             public static class Storage
@@ -286,7 +304,6 @@
                 public static string CollectionNotFound = "10x0000002-404";
                 public static string EntityNotFound = "10x0000003-404";
             }
-
         }
 
         public static class Mvc
@@ -307,6 +324,10 @@
             public const string User = "user";
 
             public const string No = "no";
+
+            public const string Error = "error";
+
+            public const string ErrorU = "Error";
         }
 
         public static class BrandKeys
@@ -315,6 +336,7 @@
             public const string VodafoneBusiness = "vfb";
             public const string Otelo = "otelo";
             public const string Cable = "kabel";
+            public const string Tivano = "tivano";
             public const string Dsl = "dsl";
             public const string Unity = "unity";
             public const string Multi = "multi";
@@ -336,31 +358,34 @@
             public const string UnityMediaKey = "UME";
         }
 
-        public static class BlobContainers
-        {
-            public static string Contracts = "contracts";
-        }
-
         public static class CatKeys
         {
             public const string Vodafone = "vf";
             public const string Otelo = "otelo";
-            public static string Tv = "tv";
-            public static string Internet = "fn";
+            public const string Tv = "tv";
+            public const string Internet = "fn";
         }
 
         public static class Containers
         {
             public static string Store => "store";
+
             public static string Booking => "booking";
+
             public static string EPM => "epm";
+
             public static string AM => "am";
+
             public static string OSF => "osf";
+
             public static string Gateway => "gateway";
+
             public static string Log => "log";
+
             public static string TesterMvc => "testerMvc";
 
             public static string Cable => "cable";
+
             public static string Easy3 => "easy3";
         }
 
@@ -384,10 +409,13 @@
             public static string ApplicationFormUrlEncoded = "application/x-www-form-urlencoded";
 
             public static string ApplicationPdf = "application/pdf";
+            public static string ApplicationPdfUTF = "application/pdf; charset=UTF-8";
 
             public static string ApplicationXML = "application/xml";
 
             public static string ApplicationCsv = "application/csv";
+
+            public static string ImageJpeg = "image/jpeg";
         }
 
         public static class HttpHeaders
@@ -401,6 +429,8 @@
             public static string CorrelationId = "x-correlation-id";
 
             public static string ContentType = "Content-Type";
+
+            public static string Accept = "Accept";
         }
 
         public static class AuthTypes

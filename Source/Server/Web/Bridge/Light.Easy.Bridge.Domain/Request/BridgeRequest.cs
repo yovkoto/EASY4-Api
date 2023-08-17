@@ -32,13 +32,16 @@
                 context.Model = EmailBridge.CreateInstance((Email)context.Model);
             }
             else
+            {
                 throw new EasyException(ErrorCodes.Container.Gateway.InvalidBridgeType);
+            }
 
             this.Model = context.Model;
             this.Operation = context;
             this.Method = HttpMethod.Post;
             this.Url = brandApi.Url;
-            this.Credentials = string.IsNullOrEmpty(brandApi.Username) ? null : new NetCredentials() { 
+            this.Credentials = string.IsNullOrEmpty(brandApi.Username) ? null : new NetCredentials()
+            {
                 Username = brandApi.Username,
                 Password = brandApi.Password
             };

@@ -1,6 +1,8 @@
 namespace Light.Easy.Web.EPM.Api
 {
     using System.Reflection;
+    using Light.Easy.Brand.Abstractions;
+    using Light.Easy.Brand.BusinessLogic;
     using Light.Easy.Domain.Data.DTO.Base;
     using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Domain.Web;
@@ -17,7 +19,8 @@ namespace Light.Easy.Web.EPM.Api
 
     public class Startup : EasyStartupBase
     {
-        public Startup(IConfiguration configuration, IWebHostEnvironment env) : base(configuration, env)
+        public Startup(IConfiguration configuration, IWebHostEnvironment env)
+            : base(configuration, env)
         {
         }
 
@@ -46,7 +49,9 @@ namespace Light.Easy.Web.EPM.Api
                 .AddScoped<IMongoService, MongoService>()
                 .AddScoped<IBrandRepository, BrandRepository>()
                 .AddScoped<IPropertyRepository, PropertyRepository>()
-                .AddScoped<IProductPropertyRepository, ProductPropertyRepository>();
+                .AddScoped<IProductPropertyRepository, ProductPropertyRepository>()
+                .AddScoped<IBrandApiService, BrandApiService>();
+            ;
         }
     }
 }

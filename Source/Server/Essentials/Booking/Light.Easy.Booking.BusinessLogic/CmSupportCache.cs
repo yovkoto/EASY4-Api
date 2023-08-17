@@ -1,20 +1,14 @@
 ﻿namespace Light.Easy.Booking.BusinessLogic
 {
-    using Light.Easy.Booking.Domain;
-    using System.Collections;
-    using System.Collections.Generic;
-    using System.Collections.ObjectModel;
-    using System.Threading.Tasks;
     using System.Linq;
-    using Light.Easy.Domain.Abstractions;
-    using Light.Easy.Domain.Services.Mapping;
-    using Light.Easy.Domain.Shared.Utils.Mongo;
-    using Microsoft.Extensions.Configuration;
-    using MongoDB.Driver;
+    using System.Threading.Tasks;
     using Light.Easy.Booking.DataAccess.Abstractions;
-    using Light.Easy.Models.DTO.Booking;
-    using static Light.Easy.Domain.Common.Constants;
+    using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Shared.Models;
+    using Light.Easy.Domain.Shared.Utils.Mongo;
+    using Light.Easy.Models.DTO.Booking;
+    using Microsoft.Extensions.Configuration;
+    using static Light.Easy.Domain.Common.Constants;
 
     public class CmSupportCache : ICacheable, ICmSupportCache
     {
@@ -35,9 +29,17 @@
             this.Init().Wait();
         }
 
+        public static CmSupportCache CreateInstance(ICache cache, IMongoService service, IConfiguration configuration)
+        {
+            return new CmSupportCache(cache, service, configuration);
+        }
+
         public async Task Process(ProcessDTO process)
         {
-            if (process == null || process.Orders == null) return;
+            if (process == null || process.Orders == null)
+            {
+                return;
+            }
 
             foreach (var o in process.Orders)
             {
@@ -47,11 +49,15 @@
                     {
                         var ids = Tree.GetIdsWithOsf(o.Selection);
 
-                        if (ids == null) continue;
+                        if (ids == null)
+                        {
+                            continue;
+                        }
 
                         foreach (var s in ids)
                         {
-                            await this.Check(new CmSupportEntity() { 
+                            await this.Check(new CmSupportEntity()
+                            {
                                 Key = s.Key,
                                 Brand = o.BrandId,
                                 OsfKey = s.Value
@@ -87,13 +93,13 @@
 
             if (fromCache == null)
             {
-                await this.cache.HashSetAsync(this.Key, item.Key, item);
+                await this.cache.HashSetAsync(this.Key, item.HashKey, item);
 
                 await this.mongoService.SaveEntity<CmSupportEntity>(this.mongoConnectionString, item);
             }
             else if (fromCache.OsfKey != item.OsfKey)
             {
-                await this.cache.HashSetAsync(this.Key, item.Key, item);
+                await this.cache.HashSetAsync(this.Key, item.HashKey, item);
 
                 await this.mongoService.SaveEntity(this.mongoConnectionString, item);
             }

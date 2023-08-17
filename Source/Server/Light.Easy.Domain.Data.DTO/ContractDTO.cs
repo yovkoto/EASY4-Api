@@ -1,15 +1,15 @@
 ﻿namespace Light.Easy.Domain.Data.DTO
 {
+    using System;
+    using System.Collections.Generic;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Data.DTO.Base;
     using Newtonsoft.Json;
-    using System;
-    using System.Collections.Generic;
 
     public class ContractDTO : BaseModelContext<int>, IContainsError
     {
         /// <summary>
-        /// new property so its not scipped 
+        /// new property so its not scipped
         /// </summary>
         [JsonProperty("created")]
         public new DateTime Created { get; set; }
@@ -51,5 +51,7 @@
         public List<CustomerActivityDTO> Actions { get; set; }
 
         public TopupDTO Topup { get; set; }
+
+        public string ExternalId { get; set; }
     }
 }

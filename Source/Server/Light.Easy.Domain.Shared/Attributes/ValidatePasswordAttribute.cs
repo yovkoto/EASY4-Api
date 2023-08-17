@@ -18,6 +18,7 @@
             {
                 return false;
             }
+
             var policy = PasswordPolicies.GetPolicy(this.Policy);
             return policy.PasswordIsValid(value.ToString(), out this.Error);
         }

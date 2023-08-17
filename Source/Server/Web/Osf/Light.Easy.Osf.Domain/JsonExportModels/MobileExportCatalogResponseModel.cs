@@ -258,25 +258,81 @@
         public long ReferenceDataBuild { get; set; }
     }
 
-    public enum Stack { Mobile, Prepaid };
+    public enum Stack
+    {
+        Mobile,
+        Prepaid
+    }
 
-    public enum AttributeSet { MobileAdditionalService, MobileDataTariff, MobileDevice, MobileFootnote, MobilePrepaidTariff, MobileVoiceDataTariff };
+    public enum AttributeSet
+    {
+        MobileAdditionalService,
+        MobileDataTariff,
+        MobileDevice,
+        MobileFootnote,
+        MobilePrepaidTariff,
+        MobileVoiceDataTariff
+    }
 
-    public enum Channel { Retail };
+    public enum Channel
+    {
+        Retail
+    }
 
-    public enum ExtraHandleIndicator { Evn, His, Pbl };
+    public enum ExtraHandleIndicator
+    {
+        Evn,
+        His,
+        Pbl
+    }
 
-    public enum InitCnlNoticePrd { D, M, W };
+    public enum InitCnlNoticePrd
+    {
+        D,
+        M,
+        W
+    }
 
-    public enum LifecycleStatus { Future, Legacy, Live };
+    public enum LifecycleStatus
+    {
+        Future,
+        Legacy,
+        Live
+    }
 
-    public enum PackageSubtypeId { Configurablecheckoutoptions, Device, Discount, Fee, Footnote, Option, Tariff };
+    public enum PackageSubtypeId
+    {
+        Configurablecheckoutoptions,
+        Device,
+        Discount,
+        Fee,
+        Footnote,
+        Option,
+        Tariff
+    }
 
-    public enum ProductFamilyId { Data, Footnote, Gigacube, Hardware, VoiceData, Zuhause };
+    public enum ProductFamilyId
+    {
+        Data,
+        Footnote,
+        Gigacube,
+        Hardware,
+        VoiceData,
+        Zuhause
+    }
 
-    public enum RedplusRole { Member, None, Owner };
+    public enum RedplusRole
+    {
+        Member,
+        None,
+        Owner
+    }
 
-    public enum Status { Disabled, Enabled };
+    public enum Status
+    {
+        Disabled,
+        Enabled
+    }
 
     public partial struct PackageTypeId
     {
@@ -284,6 +340,7 @@
         public Stack[] StringArray;
 
         public static implicit operator PackageTypeId(Stack Enum) => new PackageTypeId { Enum = Enum };
+
         public static implicit operator PackageTypeId(Stack[] StringArray) => new PackageTypeId { StringArray = StringArray };
     }
 
@@ -317,7 +374,11 @@
 
         public override object ReadJson(JsonReader reader, Type t, object existingValue, JsonSerializer serializer)
         {
-            if (reader.TokenType == JsonToken.Null) return null;
+            if (reader.TokenType == JsonToken.Null)
+            {
+                return null;
+            }
+
             var value = serializer.Deserialize<string>(reader);
             return value switch
             {
@@ -334,6 +395,7 @@
                 serializer.Serialize(writer, null);
                 return;
             }
+
             var value = (Stack)untypedValue;
             switch (value)
             {
@@ -344,6 +406,7 @@
                     serializer.Serialize(writer, "Prepaid");
                     return;
             }
+
             throw new Exception("Cannot marshal type Stack");
         }
 
@@ -356,7 +419,11 @@
 
         public override object ReadJson(JsonReader reader, Type t, object existingValue, JsonSerializer serializer)
         {
-            if (reader.TokenType == JsonToken.Null) return null;
+            if (reader.TokenType == JsonToken.Null)
+            {
+                return null;
+            }
+
             var value = serializer.Deserialize<string>(reader);
             return value switch
             {
@@ -377,6 +444,7 @@
                 serializer.Serialize(writer, null);
                 return;
             }
+
             var value = (AttributeSet)untypedValue;
             switch (value)
             {
@@ -399,6 +467,7 @@
                     serializer.Serialize(writer, "Mobile_Voice_Data_Tariff");
                     return;
             }
+
             throw new Exception("Cannot marshal type AttributeSet");
         }
 
@@ -411,12 +480,17 @@
 
         public override object ReadJson(JsonReader reader, Type t, object existingValue, JsonSerializer serializer)
         {
-            if (reader.TokenType == JsonToken.Null) return null;
+            if (reader.TokenType == JsonToken.Null)
+            {
+                return null;
+            }
+
             var value = serializer.Deserialize<string>(reader);
             if (value == "retail")
             {
                 return Channel.Retail;
             }
+
             throw new Exception("Cannot unmarshal type Channel");
         }
 
@@ -427,12 +501,14 @@
                 serializer.Serialize(writer, null);
                 return;
             }
+
             var value = (Channel)untypedValue;
             if (value == Channel.Retail)
             {
                 serializer.Serialize(writer, "retail");
                 return;
             }
+
             throw new Exception("Cannot marshal type Channel");
         }
 
@@ -445,7 +521,11 @@
 
         public override object ReadJson(JsonReader reader, Type t, object existingValue, JsonSerializer serializer)
         {
-            if (reader.TokenType == JsonToken.Null) return null;
+            if (reader.TokenType == JsonToken.Null)
+            {
+                return null;
+            }
+
             var value = serializer.Deserialize<string>(reader);
             return value switch
             {
@@ -463,6 +543,7 @@
                 serializer.Serialize(writer, null);
                 return;
             }
+
             var value = (ExtraHandleIndicator)untypedValue;
             switch (value)
             {
@@ -476,6 +557,7 @@
                     serializer.Serialize(writer, "pbl");
                     return;
             }
+
             throw new Exception("Cannot marshal type ExtraHandleIndicator");
         }
 
@@ -488,7 +570,11 @@
 
         public override object ReadJson(JsonReader reader, Type t, object existingValue, JsonSerializer serializer)
         {
-            if (reader.TokenType == JsonToken.Null) return null;
+            if (reader.TokenType == JsonToken.Null)
+            {
+                return null;
+            }
+
             var value = serializer.Deserialize<string>(reader);
             return value switch
             {
@@ -506,6 +592,7 @@
                 serializer.Serialize(writer, null);
                 return;
             }
+
             var value = (InitCnlNoticePrd)untypedValue;
             switch (value)
             {
@@ -519,6 +606,7 @@
                     serializer.Serialize(writer, "W");
                     return;
             }
+
             throw new Exception("Cannot marshal type InitCnlNoticePrd");
         }
 
@@ -531,7 +619,11 @@
 
         public override object ReadJson(JsonReader reader, Type t, object existingValue, JsonSerializer serializer)
         {
-            if (reader.TokenType == JsonToken.Null) return null;
+            if (reader.TokenType == JsonToken.Null)
+            {
+                return null;
+            }
+
             var value = serializer.Deserialize<string>(reader);
             return value switch
             {
@@ -549,6 +641,7 @@
                 serializer.Serialize(writer, null);
                 return;
             }
+
             var value = (LifecycleStatus)untypedValue;
             switch (value)
             {
@@ -562,6 +655,7 @@
                     serializer.Serialize(writer, "live");
                     return;
             }
+
             throw new Exception("Cannot marshal type LifecycleStatus");
         }
 
@@ -574,13 +668,18 @@
 
         public override object ReadJson(JsonReader reader, Type t, object existingValue, JsonSerializer serializer)
         {
-            if (reader.TokenType == JsonToken.Null) return null;
+            if (reader.TokenType == JsonToken.Null)
+            {
+                return null;
+            }
+
             var value = serializer.Deserialize<string>(reader);
             long l;
-            if (Int64.TryParse(value, out l))
+            if (long.TryParse(value, out l))
             {
                 return l;
             }
+
             throw new Exception("Cannot unmarshal type long");
         }
 
@@ -591,6 +690,7 @@
                 serializer.Serialize(writer, null);
                 return;
             }
+
             var value = (long)untypedValue;
             serializer.Serialize(writer, value.ToString());
             return;
@@ -605,7 +705,11 @@
 
         public override object ReadJson(JsonReader reader, Type t, object existingValue, JsonSerializer serializer)
         {
-            if (reader.TokenType == JsonToken.Null) return null;
+            if (reader.TokenType == JsonToken.Null)
+            {
+                return null;
+            }
+
             var value = serializer.Deserialize<string>(reader);
             return value switch
             {
@@ -627,6 +731,7 @@
                 serializer.Serialize(writer, null);
                 return;
             }
+
             var value = (PackageSubtypeId)untypedValue;
             switch (value)
             {
@@ -652,6 +757,7 @@
                     serializer.Serialize(writer, "configurablecheckoutoptions");
                     return;
             }
+
             throw new Exception("Cannot marshal type PackageSubtypeId");
         }
 
@@ -676,11 +782,13 @@
                         case "Prepaid":
                             return new PackageTypeId { Enum = Stack.Prepaid };
                     }
+
                     break;
                 case JsonToken.StartArray:
                     var arrayValue = serializer.Deserialize<Stack[]>(reader);
                     return new PackageTypeId { StringArray = arrayValue };
             }
+
             throw new Exception("Cannot unmarshal type PackageTypeId");
         }
 
@@ -699,11 +807,13 @@
                         return;
                 }
             }
+
             if (value.StringArray != null)
             {
                 serializer.Serialize(writer, value.StringArray);
                 return;
             }
+
             throw new Exception("Cannot marshal type PackageTypeId");
         }
 
@@ -716,7 +826,11 @@
 
         public override object ReadJson(JsonReader reader, Type t, object existingValue, JsonSerializer serializer)
         {
-            if (reader.TokenType == JsonToken.Null) return null;
+            if (reader.TokenType == JsonToken.Null)
+            {
+                return null;
+            }
+
             var value = serializer.Deserialize<string>(reader);
             return value switch
             {
@@ -737,6 +851,7 @@
                 serializer.Serialize(writer, null);
                 return;
             }
+
             var value = (ProductFamilyId)untypedValue;
             switch (value)
             {
@@ -759,6 +874,7 @@
                     serializer.Serialize(writer, "ZUHAUSE");
                     return;
             }
+
             throw new Exception("Cannot marshal type ProductFamilyId");
         }
 
@@ -771,7 +887,11 @@
 
         public override object ReadJson(JsonReader reader, Type t, object existingValue, JsonSerializer serializer)
         {
-            if (reader.TokenType == JsonToken.Null) return null;
+            if (reader.TokenType == JsonToken.Null)
+            {
+                return null;
+            }
+
             var value = serializer.Deserialize<string>(reader);
             return value switch
             {
@@ -789,6 +909,7 @@
                 serializer.Serialize(writer, null);
                 return;
             }
+
             var value = (RedplusRole)untypedValue;
             switch (value)
             {
@@ -802,6 +923,7 @@
                     serializer.Serialize(writer, "owner");
                     return;
             }
+
             throw new Exception("Cannot marshal type RedplusRole");
         }
 
@@ -814,7 +936,11 @@
 
         public override object ReadJson(JsonReader reader, Type t, object existingValue, JsonSerializer serializer)
         {
-            if (reader.TokenType == JsonToken.Null) return null;
+            if (reader.TokenType == JsonToken.Null)
+            {
+                return null;
+            }
+
             var value = serializer.Deserialize<string>(reader);
             return value switch
             {
@@ -831,6 +957,7 @@
                 serializer.Serialize(writer, null);
                 return;
             }
+
             var value = (Status)untypedValue;
             switch (value)
             {
@@ -841,6 +968,7 @@
                     serializer.Serialize(writer, "Enabled");
                     return;
             }
+
             throw new Exception("Cannot marshal type Status");
         }
 

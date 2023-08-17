@@ -23,6 +23,5 @@
 
             builder.Ignore(x => x.ActivationType);
         }
-
     }
 }

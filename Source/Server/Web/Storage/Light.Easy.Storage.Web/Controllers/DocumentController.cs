@@ -17,7 +17,8 @@
         private readonly ILogger<DocumentController> logger;
         private readonly IStorageService storageService;
 
-        public DocumentController(IDocumentRepository documentRepository,
+        public DocumentController(
+            IDocumentRepository documentRepository,
             IStorageService storageSerevice,
             ILogger<DocumentController> logger)
         {
@@ -29,15 +30,16 @@
         [HttpGet("{id}")]
         public async Task<IActionResult> Index(string id)
         {
-            return await EasyWrapper<DocumentActionResultDTO>.RunAutoAsync<DocumentActionResultDTO, OperationContext>(async () =>
+            return await EasyWrapper<DocumentActionResultDTO>.RunAutoAsync<DocumentActionResultDTO, OperationContext>(
+                async () =>
             {
                 this.logger.LogInformation($"document: {id}");
 
-                var principal = EasyPrincipal.FromContext(HttpContext);
+                var principal = EasyPrincipal.FromContext(this.HttpContext);
 
                 var doc = await this.documentRepository.GetByName(id);
 
-                var result = await this.storageService.GetByName(id, Constants.BlobContainers.Contracts);
+                var result = await this.storageService.GetByName(id, Core.Storage.Azure.Domain.Constants.BlobContainerNames.Contracts);
 
                 DocumentActionResultDTO res = new DocumentActionResultDTO()
                 {
@@ -48,8 +50,8 @@
 
                 return res;
             },
-            null,
-            null);
+                null,
+                null);
         }
     }
 }

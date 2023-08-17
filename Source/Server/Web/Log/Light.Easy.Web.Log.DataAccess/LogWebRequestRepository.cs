@@ -6,7 +6,9 @@
 
     public class LogWebRequestRepository : ILogWebRequestRepository
     {
-        public LogWebRequestRepository() { }
+        public LogWebRequestRepository()
+        {
+        }
 
         public Task<LogWebRequest> Add(LogWebRequest entity) => throw new System.NotImplementedException(); // TODO
     }

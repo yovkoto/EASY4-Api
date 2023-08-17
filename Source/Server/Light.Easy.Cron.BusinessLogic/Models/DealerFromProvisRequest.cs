@@ -10,7 +10,7 @@
             this.AuthRequired = false;
             this.Url = url;
             this.Method = System.Net.Http.HttpMethod.Get;
-            this.noBrandRelatedRequest = true;
+            this.NoBrandRelatedRequest = true;
             this.Operation = new Domain.Security.OperationContext();
             if (tokenNeeded)
             {

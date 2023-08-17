@@ -7,8 +7,11 @@
     using static Light.Easy.Domain.Common.Constants;
 
     public enum EOsfContainerType
-    { 
-        undefined, Fixed, Cable, Mobile 
+    {
+        undefined,
+        Fixed,
+        Cable,
+        Mobile
     }
 
     public interface IOsfContainer
@@ -50,7 +53,7 @@
     }
 
     public interface IOsfFee
-    { 
+    {
         string Name { get; set; }
 
         decimal Price { get; set; }
@@ -60,7 +63,7 @@
 
     public interface IOsfHardware : IOsfItem, IOsfWithPrice, IOsfTechType
     {
-       // string ItemNo { get; set; }
+        // string ItemNo { get; set; }
     }
 
     public interface IOsfOption : IOsfItemWithFeature, IOsfWithPrice, IOsfTechType
@@ -73,7 +76,7 @@
 
         string Key { get; set; }
 
-        List<OsfPropertyMap> DynamicMaps { set; get; }
+        List<OsfPropertyMap> DynamicMaps { get; set; }
     }
 
     public interface IOsfItemWithFeature : IOsfItem
@@ -95,7 +98,9 @@
         string TechType { get; set; }
     }
 
-    public interface IOsfTariff { }
+    public interface IOsfTariff
+    {
+    }
 
     public interface IOsfProduct : IOsfItemWithFeature, IOsfWithPrice, IOsfTechType
     {
@@ -161,11 +166,17 @@
         public static string GetBrandId(string productLine)
         {
             if (productLine == MobilePostpaid || productLine == MobilePrepaid)
+            {
                 return BrandKeys.Vodafone;
+            }
             else if (productLine == KabelKIP || productLine == KabelTV || productLine == KabelIndep)
+            {
                 return BrandKeys.Cable;
+            }
             else
+            {
                 return BrandKeys.Dsl;
+            }
         }
     }
 
@@ -185,7 +196,6 @@
     }
 
     public interface IOsfDiscount : IOsfItem, IOsfWithPrice
-    { 
-        
+    {
     }
 }

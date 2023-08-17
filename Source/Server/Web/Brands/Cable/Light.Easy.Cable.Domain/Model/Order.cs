@@ -1,20 +1,21 @@
-﻿using System.Collections.Generic;
-using System.Linq;
-using Light.Easy.Domain.Common;
-using Light.Easy.Domain.Common.Enums;
-using Light.Easy.Domain.Shared.Models;
-using Light.Easy.Domain.Shared.Utils;
-using Newtonsoft.Json;
-using static Light.Easy.Domain.Common.Constants;
-
-namespace Light.Easy.Cable.Domain.Model
+﻿namespace Light.Easy.Cable.Domain.Model
 {
+    using System.Collections.Generic;
+    using System.Linq;
+    using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Shared.Models;
+    using Light.Easy.Domain.Shared.Utils;
+    using Newtonsoft.Json;
+    using static Light.Easy.Domain.Common.Constants;
+
     public class OrderBase
     {
         public Order order { get; set; }
+
         public MarketingPermissions marketingPermissions { get; set; }
 
-        // Root myDeserializedClass = JsonConvert.DeserializeObject<Root>(myJsonResponse); 
+        // Root myDeserializedClass = JsonConvert.DeserializeObject<Root>(myJsonResponse);
         public class VendorIdentification
         {
             public string VendorVpkn { get; set; }
@@ -79,13 +80,16 @@ namespace Light.Easy.Cable.Domain.Model
         public class AccountHolder
         {
             public Name Name { get; set; }
+
             public Address Address { get; set; }
+
             public string Email { get; set; }
         }
 
         public class Payment
         {
             public string Iban { get; set; }
+
             public string MandateType { get; set; }
         }
 
@@ -129,7 +133,6 @@ namespace Light.Easy.Cable.Domain.Model
 
             public string BillingFrequency { get; set; }
 
-
             [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
             public int PeriodStart { get; set; } = 0;
 
@@ -140,9 +143,13 @@ namespace Light.Easy.Cable.Domain.Model
         public class PropertyItem
         {
             public string name { get; set; }
+
             public string displayName { get; set; }
+
             public string value { get; set; }
+
             public string displayValue { get; set; }
+
             public string type { get; set; }
         }
 
@@ -209,12 +216,14 @@ namespace Light.Easy.Cable.Domain.Model
             public Dictionary<string, PortfolioProperty> Properties
             {
                 get { return this._properties; }
+
                 set
                 {
                     this._properties = value;
-                    this.Type = GetelementType();
+                    this.Type = this.GetelementType();
                 }
             }
+
             public PortfolioProperty GetProperty(string key)
             {
                 var p = this.Properties.Where(x => x.Key == key).FirstOrDefault();
@@ -248,9 +257,14 @@ namespace Light.Easy.Cable.Domain.Model
                     string tm = this.SheetTm;
 
                     if (tm == EElementType.Devices.ToString())
+                    {
                         return EElementType.Devices;
+                    }
+
                     if (tm == EElementType.Optionen.ToString())
+                    {
                         return EElementType.Optionen;
+                    }
 
                     return EElementType.undefined;
                 }
@@ -274,15 +288,25 @@ namespace Light.Easy.Cable.Domain.Model
         public class Portfolio
         {
             public object Type { get; set; }
+
             public string Metaname { get; set; }
+
             public string Selected { get; set; }
+
             public bool Available { get; set; }
+
             public object Excludes { get; set; }
+
             public bool IsAllowedByPreconditions { get; set; }
+
             public object ProductCode { get; set; }
+
             public List<Price> Prices { get; set; }
+
             public List<Element> Elements { get; set; }
+
             public Properties Properties { get; set; }
+
             public string Name { get; set; }
         }
 
@@ -315,7 +339,6 @@ namespace Light.Easy.Cable.Domain.Model
             [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
             public CancelCarrierContract CancelCarrierContract { get; set; }
 
-
             [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
             public PortingSubscriber Subscriber { get; set; }
         }
@@ -323,6 +346,7 @@ namespace Light.Easy.Cable.Domain.Model
         public class Cable
         {
             public VendorIdentification vendorIdentification { get; set; }
+
             public Private Private { get; set; }
         }
 
@@ -347,9 +371,9 @@ namespace Light.Easy.Cable.Domain.Model
         public class Agreements
         {
             public bool ReadAgb { get; set; }
+
             public ContractSummary ContractSummary { get; set; }
         }
-
 
         public class Order
         {
@@ -371,7 +395,6 @@ namespace Light.Easy.Cable.Domain.Model
         }
     }
 
-
     public class Document
     {
         public string Filename { get; set; }
@@ -389,5 +412,3 @@ namespace Light.Easy.Cable.Domain.Model
         public List<Document> Cable { get; set; }
     }
 }
-
-

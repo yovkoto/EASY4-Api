@@ -23,7 +23,8 @@
     {
         private readonly DbContext dbContext;
 
-        public AccountRepository(AmDbContext dbContext, IHttpContextAccessor httpContext) : base(httpContext)
+        public AccountRepository(AmDbContext dbContext, IHttpContextAccessor httpContext)
+            : base(httpContext)
         {
             this.dbContext = dbContext;
         }
@@ -53,7 +54,7 @@
             {
                 new SqlParameter("@user", SqlDbType.VarChar) { Value = principal.Identity.Name },
                 new SqlParameter("@needle", SqlDbType.VarChar) { Value = model.Needle },
-                new SqlParameter("@status", SqlDbType.VarChar) { Value = string.IsNullOrEmpty(model.StatusId)? (object)DBNull.Value : model.StatusId},
+                new SqlParameter("@status", SqlDbType.VarChar) { Value = string.IsNullOrEmpty(model.StatusId) ? (object)DBNull.Value : model.StatusId},
                 new SqlParameter("@region", SqlDbType.VarChar) { Value = model.Regions != null ? string.Join(Defaults.DefaultListSeparator, model.Regions) : (object)DBNull.Value },
                 new SqlParameter("@start", SqlDbType.Int) { Value = model.Paging.Start },
                 new SqlParameter("@pageSize", SqlDbType.Int) { Value = model.Paging.PageSize },
@@ -80,8 +81,8 @@
             List<SqlParameter> par = new List<SqlParameter>()
             {
                 new SqlParameter("@user", SqlDbType.VarChar) { Value = principal.Identity.Name },
-                new SqlParameter("@sort", SqlDbType.VarChar) { Value = string.IsNullOrEmpty(sort) ? (object) DBNull.Value : sort},
-                new SqlParameter("@query", SqlDbType.VarChar) { Value = string.IsNullOrEmpty(query) ? (object) DBNull.Value : query},
+                new SqlParameter("@sort", SqlDbType.VarChar) { Value = string.IsNullOrEmpty(sort) ? (object)DBNull.Value : sort},
+                new SqlParameter("@query", SqlDbType.VarChar) { Value = string.IsNullOrEmpty(query) ? (object)DBNull.Value : query},
                 new SqlParameter("@start", SqlDbType.Int) { Value = model.Paging.Start },
                 new SqlParameter("@pageSize", SqlDbType.Int) { Value = model.Paging.PageSize },
                 new SqlParameter("@all", SqlDbType.Int) { Direction = ParameterDirection.Output }
@@ -110,28 +111,32 @@
             IQueryable<LinqAccountFilterModel> tResult;
 
             var tByAdmin = dbContext.Account
-                .Join(dbContext.UserAccountFilter,
+                .Join(
+                    dbContext.UserAccountFilter,
                     acc => 4,
                     f => f.AccountFilterTypeId,
                     (acc, f) => new { Account = acc, F = f })
-                .Join(dbContext.User,
+                .Join(
+                    dbContext.User,
                     res => res.F.UserId,
                     u => u.Id,
                     (res, u) => new { Account = res.Account, F = res.F, User = u })
                 .Where(res => res.F.AccountFilterTypeId == 4 && res.User.Username == principal.Identity.Name)
                 .Select(res => new LinqAccountFilterModel { Id = res.Account.Id, VoidL1 = null, VoidL2 = null });
 
-
             var tByControllerId = dbContext.Account
-                .Join(dbContext.UserAccountFilter,
+                .Join(
+                    dbContext.UserAccountFilter,
                     acc => acc.ControllerId,
                     f => f.FilterValue,
                     (acc, f) => new { Account = acc, Filter = f })
-                .Join(dbContext.User,
+                .Join(
+                    dbContext.User,
                     res => res.Filter.UserId,
                     u => u.Id,
                     (res, u) => new { Account = res.Account, Filter = res.Filter, User = u })
-                .GroupJoin(tByAdmin,
+                .GroupJoin(
+                    tByAdmin,
                     res => res.Account.Id,
                     t => t.Id,
                     (res, t) => new { Res = res, TObjs = t })
@@ -143,20 +148,21 @@
                     && res.User.Username == principal.Identity.Name)
                 .Select(res => new LinqAccountFilterModel { Id = res.Account.Id, VoidL1 = null, VoidL2 = null });
 
-
             tResult = tByAdmin.Concat(tByControllerId);
 
-
             var tByRegion = dbContext.Account
-                .Join(dbContext.UserAccountFilter,
+                .Join(
+                    dbContext.UserAccountFilter,
                     acc => acc.RegionId,
                     f => f.FilterValue,
                     (acc, f) => new { Account = acc, Filter = f })
-                .Join(dbContext.User,
+                .Join(
+                    dbContext.User,
                     res => res.Filter.UserId,
                     u => u.Id,
                     (res, u) => new { Account = res.Account, Filter = res.Filter, User = u })
-                .GroupJoin(tResult,
+                .GroupJoin(
+                    tResult,
                     res => res.Account.Id,
                     t => t.Id,
                     (res, t) => new { Res = res, TObjs = t })
@@ -168,20 +174,21 @@
                     && res.User.Username == principal.Identity.Name)
                 .Select(res => new LinqAccountFilterModel { Id = res.Account.Id, VoidL1 = null, VoidL2 = null });
 
-
             tResult = tResult.Concat(tByRegion);
 
-
             var tBySubtitution = dbContext.Account
-                .Join(dbContext.UserAccountFilter,
+                .Join(
+                    dbContext.UserAccountFilter,
                     acc => acc.ControllerId,
                     f => f.FilterValue,
                     (acc, f) => new { Account = acc, Filter = f })
-                .Join(dbContext.User,
+                .Join(
+                    dbContext.User,
                     res => res.Filter.UserId,
                     u => u.Id,
                     (res, u) => new { Account = res.Account, Filter = res.Filter, User = u })
-                .Join(dbContext.UserSubstitution,
+                .Join(
+                    dbContext.UserSubstitution,
                     res => res.User.Id,
                     us => us.TargetId,
                     (res, us) => new { Account = res.Account, Filter = res.Filter, Substitution = us })
@@ -190,38 +197,41 @@
                     && DateTime.Now <= res.Substitution.To)
                 .Select(res => new LinqAccountFilterModel { Id = res.Account.Id, VoidL1 = null, VoidL2 = null });
 
-
             tResult = tResult.Concat(tBySubtitution);
 
-
             tResult = dbContext.Account
-                .Join(tResult,
+                .Join(
+                    tResult,
                     acc => acc.Id,
                     t => t.Id,
                     (acc, t) => new { Account = acc, T = t })
-                .Join(dbContext.AccountStatusType,
+                .Join(
+                    dbContext.AccountStatusType,
                     res => res.Account.StatusCode,
                     ast => ast.Id,
                     (res, ast) => res)
-                .Join(dbContext.AccountRegionType,
+                .Join(
+                    dbContext.AccountRegionType,
                     res => res.Account.RegionId,
                     art => art.Id,
                     (res, art) => res)
-                .GroupJoin(dbContext.Account,
+                .GroupJoin(
+                    dbContext.Account,
                     res => res.Account.ParentId,
                     a2 => a2.Id,
                     (res, a2s) => new { Account = res.Account, A2s = a2s })
                 .SelectMany(
                     res => res.A2s.DefaultIfEmpty(),
                     (res, a2) => new { Account = res.Account, A2 = a2 })
-                .GroupJoin(dbContext.Account,
+                .GroupJoin(
+                    dbContext.Account,
                     res => res.A2.ParentId,
                     a1 => a1.Id,
                     (res, a1s) => new { Account = res.Account, A1s = a1s, A2 = res.A2 })
                 .SelectMany(
                     res => res.A1s.DefaultIfEmpty(),
                     (res, a1) => new { Account = res.Account, A1 = a1, A2 = res.A2 })
-                .Where(res => res.Account.Id.Contains(model.Needle ?? "")
+                .Where(res => res.Account.Id.Contains(model.Needle ?? string.Empty)
                     && (string.IsNullOrWhiteSpace(model.StatusId) || model.StatusId == "0" || model.StatusId == res.Account.StatusCode)
                     && (string.IsNullOrWhiteSpace(model.RegionId) || model.RegionId == res.Account.RegionId))
                 .Select(res => new LinqAccountFilterModel { Id = res.Account.Id, VoidL1 = null, VoidL2 = null });
@@ -255,7 +265,8 @@
                 .ToListAsync();
 
             final
-                .Join(vhView,
+                .Join(
+                    vhView,
                     res => res.Id,
                     h => h.Id,
                     (res, h) => new LinqAccountFilterModel { Id = res.Id, VoidL1 = h.VoidL1, VoidL2 = h.VoidL2 })
@@ -263,7 +274,6 @@
                 .ForEach(x => result.Data.Add(x));
 
             return result;
-
         }
     }
 }

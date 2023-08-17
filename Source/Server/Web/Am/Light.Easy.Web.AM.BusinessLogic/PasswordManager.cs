@@ -43,9 +43,9 @@
         {
             string hashAlgoName = "sha1";
 
-            if (!string.IsNullOrEmpty("sha512:") && correctHash.StartsWith("sha512:"))
+            if (correctHash.StartsWith("sha512:"))
             {
-                correctHash = correctHash.Replace("sha512:", "");
+                correctHash = correctHash.Replace("sha512:", string.Empty);
                 hashAlgoName = "sha512";
             }
 
@@ -61,13 +61,21 @@
                 split = copy;
             }
 
-            int iterations = Int32.Parse(split[ITERATION_INDEX]);
+            int iterations = int.Parse(split[ITERATION_INDEX]);
             byte[] salt = Convert.FromBase64String(split[SALT_INDEX]);
             byte[] hash = Convert.FromBase64String(split[PBKDF2_INDEX]);
 
             byte[] testHash = PBKDF2(password, salt, iterations, hash.Length, hashAlgoName);
             return SlowEquals(hash, testHash);
         }
+
+        public static string GeneratePassword() =>
+    KeyGenerator.GetUniqueKey(1, "ABCDEFGHIJKLMNOPQRSTUVWXYZ")
+                               + KeyGenerator.GetUniqueKey(1, "0123456789")
+                               + KeyGenerator.GetUniqueKey(1, ".-_")
+                               + KeyGenerator.GetUniqueKey(8, "abcdefghijklmnopqrstuvwxyz0123456789");
+
+        public static string GenerateHash() => CreateHash(GeneratePassword());
 
         /// <summary>
         /// Compares two byte arrays in length-constant time. This comparison
@@ -81,7 +89,10 @@
         {
             uint diff = (uint)a.Length ^ (uint)b.Length;
             for (int i = 0; i < a.Length && i < b.Length; i++)
+            {
                 diff |= (uint)(a[i] ^ b[i]);
+            }
+
             return diff == 0;
         }
 
@@ -99,13 +110,5 @@
             Rfc2898DeriveBytes pbkdf2 = new Rfc2898DeriveBytes(password, salt, iterations, new HashAlgorithmName(algoNormalized));
             return pbkdf2.GetBytes(outputBytes);
         }
-
-        public static string GeneratePassword() =>
-            KeyGenerator.GetUniqueKey(1, "ABCDEFGHIJKLMNOPQRSTUVWXYZ")
-                                       + KeyGenerator.GetUniqueKey(1, "0123456789")
-                                       + KeyGenerator.GetUniqueKey(1, ".-_")
-                                       + KeyGenerator.GetUniqueKey(8, "abcdefghijklmnopqrstuvwxyz0123456789");
-
-        public static string GenerateHash() => CreateHash(GeneratePassword());
     }
 }

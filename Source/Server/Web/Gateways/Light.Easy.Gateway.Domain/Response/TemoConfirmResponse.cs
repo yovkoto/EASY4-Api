@@ -1,0 +1,32 @@
+﻿namespace Light.Easy.Gateway.Domain.Response
+{
+    using System.Collections.Generic;
+    using System.Linq;
+    using Light.Easy.Brand.Abstractions;
+    using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Models;
+    using Light.Easy.Domain.Shared.Utils;
+
+    public class TemoConfirmResponse : IApiResponse<TemoConfirmRoot>
+    {
+        TemoConfirmRoot IApiResponse<TemoConfirmRoot>.Data { get; set; }
+
+        public ApiError Error { get; set; }
+
+        public bool Ok { get; set; }
+
+        public NetResult Result { get; set; }
+
+        public Dictionary<string, string> Headers { get; set; }
+
+        public string GetHeaders()
+        {
+            if (this.Headers == null)
+            {
+                return null;
+            }
+
+            return string.Join(Defaults.DefaultListSeparator, this.Headers.Select(x => $"{x.Key}={x.Value}").ToList());
+        }
+    }
+}

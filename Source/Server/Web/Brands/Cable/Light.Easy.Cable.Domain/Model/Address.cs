@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Cable.Domain.Model
 {
-    using System;
     using System.Collections.Generic;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Interfaces;
@@ -11,7 +10,8 @@
     {
         public string Region { get; set; }
 
-        //[JsonProperty("house_number")]
+        // [JsonProperty("house_number")]
+
         /// <summary>
         /// Overrides the base.Housenumber for cable, because the default HouseNumber serializes to json like house_number
         /// </summary>
@@ -26,7 +26,7 @@
                 Street = this.Street,
                 HouseNumber = this.Nr,
                 HouseNumberExtra = string.IsNullOrEmpty(this.Nre) ? null : this.Nre,
-                District = String.IsNullOrEmpty(this.District) ? Defaults.NA : this.District
+                District = string.IsNullOrEmpty(this.District) ? Defaults.NA : this.District
             };
         }
 

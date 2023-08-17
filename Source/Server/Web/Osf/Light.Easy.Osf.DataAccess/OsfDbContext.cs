@@ -11,6 +11,10 @@
         private readonly string connectionString;
         private readonly string connectionStringMongoDb;
 
+        public OsfDbContext()
+        {
+        }
+
         public OsfDbContext(IConfiguration configuration)
         {
             this.connectionString = configuration.GetConnectionString(typeof(OsfDbContext).Name);

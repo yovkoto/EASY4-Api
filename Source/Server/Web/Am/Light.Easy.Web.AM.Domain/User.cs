@@ -34,14 +34,15 @@
         public string Mobile { get; set; }
 
         public int StatusId { get; set; }
+
         public virtual UserStatusType StatusType { get; set; }
 
         public int SalutationId { get; set; }
+
         public virtual SalutationType Salutation { get; set; }
 
-
         /// <summary>
-        /// 
+        ///
         /// </summary>
         public int TypeId { get; set; }
 
@@ -52,9 +53,10 @@
         public Guid? ManagerId { get; set; }
 
         public int PositionId { get; set; }
-        public virtual UserPositionType Position { get; set; }
-        //public virtual AccountFilterType AccountFilterType { get; set; }
 
+        public virtual UserPositionType Position { get; set; }
+
+        // public virtual AccountFilterType AccountFilterType { get; set; }
         public DateTime? LastLoginDate { get; set; }
 
         public DateTime? PwChangedDate { get; set; }
@@ -106,13 +108,15 @@
 
         public Penalty GetPenalty()
         {
-            if(PasswordPenalties.Penalties.ContainsKey(this.PwTryCounter))
+            if (PasswordPenalties.Penalties.ContainsKey(this.PwTryCounter))
+            {
                 return new Penalty()
                 {
                     Counter = this.PwTryCounter,
                     Duration = this.PwTryBlocked,
                     BlockedTo = this.PwTryBlockedTime ?? DateTime.MaxValue
                 };
+            }
 
             return null;
         }
@@ -125,9 +129,17 @@
         }
 
         [NotMapped]
-        public EUserType Type { get { return (EUserType)this.TypeId; } set { this.TypeId = (int)value; } }
+        public EUserType Type
+        {
+            get { return (EUserType)this.TypeId; }
+            set { this.TypeId = (int)value; }
+        }
 
         [NotMapped]
-        public EUserStatus Status { get { return (EUserStatus)this.StatusId; } set { this.StatusId = (int)value; } }
+        public EUserStatus Status
+        {
+            get { return (EUserStatus)this.StatusId; }
+            set { this.StatusId = (int)value; }
+        }
     }
 }

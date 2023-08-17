@@ -54,6 +54,14 @@ spec:
   type: ExternalName
   externalName: kibana-logging.easy4-log.svc.cluster.local
 ---
+kind: Service
+apiVersion: v1
+metadata:
+  name: checkmk-monitoring
+spec:
+  type: ExternalName
+  externalName: myrelease-checkmk-cluster-collector.checkmk-monitoring.svc.cluster.local
+---
   apiVersion: networking.k8s.io/v1
   kind: Ingress
   metadata:
@@ -138,7 +146,7 @@ spec:
         if ($remote_addr = 89.1.219.9) { # Fredrik Home
           set $allowed_ip 1;
         }
-        if ($remote_addr = 109.43.243.31) { # Aymen Home*
+        if ($remote_addr = 95.223.107.21) { # Aymen Home*
           set $allowed_ip 1;
         }
         if ($remote_addr = 95.222.116.43) { # Nils Home
@@ -275,7 +283,7 @@ spec:
               service:
                 name: kibana-logging
                 port: 
-                  number: 5601
+                  number: 5601  
 
       - host: easy4-sso.tradelight.net
         http:
@@ -343,16 +351,16 @@ spec:
                 port:
                   name: web
                   
-      # - host: easy4-tivano.tradelight.net
-      #   http:
-      #     paths:
-      #     - path: /(.*)
-      #       pathType: Prefix
-      #       backend:
-      #         service:
-      #           name: easy4-tivano
-      #           port:
-      #             name: web
+      - host: easy4-tivano.tradelight.net
+        http:
+          paths:
+          - path: /(.*)
+            pathType: Prefix
+            backend:
+              service:
+                name: easy4-tivano
+                port:
+                  name: web
 
       - host: easy4-cable.tradelight.net
         http:
@@ -430,6 +438,39 @@ spec:
                   name: bo3-service
                   port:
                     name: web
+                    
+      - host: checkmk-monitoring.tradelight.net
+        http:
+          paths:
+          - path: /(.*)
+            pathType: Prefix
+            backend:
+              service:
+                name: checkmk-monitoring
+                port: 
+                  number: 8080
+
+      - host: easy4-dsl.tradelight.net
+        http:
+          paths:
+          - path: /(.*)
+            pathType: Prefix
+            backend:
+              service:
+                name: easy4-dsl
+                port: 
+                  name: web
+
+      - host: easy4-vf.tradelight.net
+        http:
+          paths:
+          - path: /(.*)
+            pathType: Prefix
+            backend:
+              service:
+                name: easy4-vf
+                port: 
+                  name: web
 
       # - host: easy4-maps.tradelight.net
       #   http:
@@ -462,5 +503,8 @@ spec:
             - easy4-sign.tradelight.net
             - bo3.tradelight.net
             # - easy4-maps.tradelight.net
-            # - easy4-tivano.tradelight.net
+            - easy4-tivano.tradelight.net
+            - checkmk-monitoring.tradelight.net
+            - easy4-dsl.tradelight.net
+            - easy4-vf.tradelight.net
           secretName: easy4-cert

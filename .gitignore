@@ -18,6 +18,15 @@
 # User-specific files (MonoDevelop/Xamarin Studio)
 *.userprefs
 
+# SonarQube-specific files (MonoDevelop/Xamarin Studio)
+*.sonarqube
+
+# Coverage reports
+MergedCoverageReport/
+SonarQubeCoverage/
+coveragereport/
+sonar.genericcoverage.xml
+
 .env
 
 # Mono auto generated files
@@ -380,3 +389,4 @@ MigrationBackup/
 
 # End of https://www.toptal.com/developers/gitignore/api/csharp
 /Source/Server/Light.Easy.Domain.Shared/Light.Easy.Domain.Data.DTO
+

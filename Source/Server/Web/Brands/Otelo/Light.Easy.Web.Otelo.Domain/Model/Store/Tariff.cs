@@ -10,7 +10,12 @@
 
     public enum EFlat
     {
-        none, otelo, community, festnetz, otelo_festnetz, all
+        none,
+        otelo,
+        community,
+        festnetz,
+        otelo_festnetz,
+        all
     }
 
     /*
@@ -22,7 +27,11 @@
      */
     public enum EBookedTariffStatus
     {
-        IDL, IPL, CDL, TER, SUS
+        IDL,
+        IPL,
+        CDL,
+        TER,
+        SUS
     }
 
     public class Tariff : Store.Product
@@ -55,14 +64,16 @@
         public List<string> Availability { get; set; }
 
         [Easy3]
-        public bool Mnp {
-            get {
+        public bool Mnp
+        {
+            get
+            {
                 if (this.AvailabilityRestrictions != null)
                 {
                     return this.AvailabilityRestrictions.mnp != EAvailabilityMnp.NO_MNP;
                 }
 
-                //todo : maybe wrong check with nils!
+                // todo : maybe wrong check with nils!
                 return true;
             }
         }
@@ -70,7 +81,8 @@
         [Easy3]
         [JsonProperty("bookable_tariffoptions")]
         public List<TariffOption> BookableTariffoptions { get; set; }
-        //public Dictionary<string, TariffOption> bookableTariffoptions { get; set; }
+
+        // public Dictionary<string, TariffOption> bookableTariffoptions { get; set; }
     }
 
     public class BookedTariff : Tariff
@@ -115,7 +127,6 @@
             get
             {
                 return this.Conditions == null ? false : this.Conditions.Where(x => x.RequiresContractRenewal).Count() > 0;
-
             }
         }
 
@@ -125,7 +136,6 @@
             get
             {
                 return this.Conditions == null ? false : this.Conditions.Where(x => !x.RequiresContractRenewal).Count() > 0;
-
             }
         }
 
@@ -135,11 +145,11 @@
             get
             {
                 return this.Conditions == null ? false : this.Conditions.Where(x => x.IncludesHardware).Count() > 0;
-
             }
         }
 
-        public BookableConditionDTO GetConditionFor(EBusinessCase bc, bool hardware) {
+        public BookableConditionDTO GetConditionFor(EBusinessCase bc, bool hardware)
+        {
             if (this.Conditions == null)
             {
                 return null;
@@ -162,7 +172,8 @@
                 this.Hardware = new List<Hardware>();
             }
 
-            this.Hardware.Add( new Hardware() { 
+            this.Hardware.Add(new Hardware()
+            {
                 HardwareClass = HardwareClasses.SIMONLY,
                 HardwareClassName = HardwareClasses.SIMONLY
             });
@@ -187,8 +198,7 @@
                 }
              */
 
-
-            if (Conditions == null)
+            if (this.Conditions == null)
             {
                 return false;
             }
@@ -199,18 +209,21 @@
             }
             else if (bc == EBusinessCase.tw)
             {
-                return Conditions.Where(x => !x.RequiresContractRenewal && x.IncludesHardware).Count() > 0;
+                return this.Conditions.Where(x => !x.RequiresContractRenewal && x.IncludesHardware).Count() > 0;
             }
             else
             {
-                return Conditions.Where(x => x.RequiresContractRenewal && x.IncludesHardware).Count() > 0;
+                return this.Conditions.Where(x => x.RequiresContractRenewal && x.IncludesHardware).Count() > 0;
             }
         }
     }
 
     public enum EAvailabilityMnp
     {
-        undefined, NO_MNP, MNP, MNP_RESTRICTED_PROVIDER
+        undefined,
+        NO_MNP,
+        MNP,
+        MNP_RESTRICTED_PROVIDER
     }
 
     public class AvailabilityRestrictions

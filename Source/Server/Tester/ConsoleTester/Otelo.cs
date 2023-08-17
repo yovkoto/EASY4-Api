@@ -23,7 +23,9 @@
         private readonly IBookingService bookingService;
         private readonly OteloBrandService brandOtelo;
         private readonly IBus bus;
-        public OteloTester(IBus bus, IMapper mapper, IBookingService bookingService, ICache cache, ILogger<OteloBrandService> logger) : base("otelo", mapper)
+
+        public OteloTester(IBus bus, IMapper mapper, IBookingService bookingService, ICache cache, ILogger<OteloBrandService> logger)
+            : base("otelo", mapper)
         {
             this.bookingService = bookingService;
             this.bus = bus;
@@ -33,45 +35,46 @@
         public override async Task Run()
         {
             await Task.CompletedTask;
-            //this.Mass();
-            //await this.RunValidate();
-            //await this.RunTest();
-            //await this.RunMapper();
-            //await this.RunBelated();
-            //await this.RunTariffChange();
-            //await this.RunCancelation();
-            //await this.RunTariffOption();
-            //this.RunEC();
-            //await this.RunBNT();
-            //await this.RunLogin(DemoData.DemoOrder.OteloLoginPrepaid);
+
+            // this.Mass();
+            // await this.RunValidate();
+            // await this.RunTest();
+            // await this.RunMapper();
+            // await this.RunBelated();
+            // await this.RunTariffChange();
+            // await this.RunCancelation();
+            // await this.RunTariffOption();
+            // this.RunEC();
+            // await this.RunBNT();
+            // await this.RunLogin(DemoData.DemoOrder.OteloLoginPrepaid);
         }
 
-        //private void Mass()
-        //{
+        // private void Mass()
+        // {
         //    try
         //    {
         //        string s = "{\"changed\":\"2021-04-30T09:16:10.985Z\",\"started\":\"2021-04-30T09:16:10.985Z\",\"ended\":\"2021-04-30T09:16:10.985Z\",\"parentId\":\"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\"container\":\"string\",\"username\":\"string\",\"request\":\"string\",\"response\":\"string\",\"requestHeaders\":\"string\",\"responseHeaders\":\"string\",\"httpCode\":0,\"method\":\"string\",\"detailCode\":\"string\",\"url\":\"string\"}";
 
-        //        string cnn = "Endpoint=sb://easy4-test.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=9jyhQ+E5NjHDtvRCq9/w/49j1velWs+hb4armb4gKO4=";
+        // string cnn = "Endpoint=sb://easy4-test.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=9jyhQ+E5NjHDtvRCq9/w/49j1velWs+hb4armb4gKO4=";
 
-        //        string que = "light.easy.web.log.messaging.logwebrequestconsumer";
+        // string que = "light.easy.web.log.messaging.logwebrequestconsumer";
 
-        //        this.bus.Send(s);
+        // this.bus.Send(s);
         //        this.bus.Publish(s, new );
         //    }
         //    catch (Exception e)
         //    {
 
-        //    }
-        //}
-
+        // }
+        // }
         public async Task RunValidate()
         {
             OperationContext context = new OperationContext()
             {
                 Id = Guid.NewGuid(),
-                Principal = user,
-                //Model = DemoData.DemoOrder.Add, //bnt, bntPort, postpaidBnt,
+                Principal = this.user,
+
+                // Model = DemoData.DemoOrder.Add, //bnt, bntPort, postpaidBnt,
                 Data = new OperationData()
                 {
                     ClientIp = "83.169.48.67",
@@ -101,7 +104,7 @@
                 Market = Light.Easy.Domain.Common.Enums.EMarket.PUC
             };
 
-            var p = await brandOtelo.ValidateAddressAsync(context);
+            var p = await this.brandOtelo.ValidateAddressAsync(context);
         }
 
         public async Task RunTest()
@@ -109,8 +112,8 @@
             OperationContext context = new OperationContext()
             {
                 Id = Guid.NewGuid(),
-                Principal = user,
-                Model = DemoData.DemoOrder.OteloBntProcess, //bnt, bntPort, postpaidBnt,
+                Principal = this.user,
+                Model = DemoData.DemoOrder.OteloBntProcess, // bnt, bntPort, postpaidBnt,
                 Data = new OperationData()
                 {
                     ClientIp = "83.169.48.67",
@@ -124,16 +127,17 @@
 
             (context.Model as ProcessDTO).Orders[0].Id = Guid.NewGuid();
 
-            var p = await brandOtelo.Test(context);
-            //var o = await this.bookingService.AddDocumentToOrderAsync(new AddDocumentToOrder()
-            //{
+            var p = await this.brandOtelo.Test(context);
+
+            // var o = await this.bookingService.AddDocumentToOrderAsync(new AddDocumentToOrder()
+            // {
             //    orderId = Guid.Parse("D9120051-3154-80B2-FDC0-4CE36D4F6C39"),
             //    username = "smm",
             //    document = new Document()
             //    {
             //        name = "test.pdf"
             //    }
-            //});
+            // });
         }
 
         public async Task RunMapper()
@@ -141,8 +145,8 @@
             OperationContext context = new OperationContext()
             {
                 Id = Guid.NewGuid(),
-                Principal = user,
-                Model = DemoData.DemoOrder.OteloBntProcess, //bnt, bntPort, postpaidBnt,
+                Principal = this.user,
+                Model = DemoData.DemoOrder.OteloBntProcess, // bnt, bntPort, postpaidBnt,
                 Data = new OperationData()
                 {
                     ClientIp = "83.169.48.67",
@@ -156,15 +160,15 @@
 
             (context.Model as ProcessDTO).Orders[0].Id = Guid.NewGuid();
 
-            var p = await brandOtelo.Test(context);
+            var p = await this.brandOtelo.Test(context);
 
             (context.Model as ProcessDTO).Customer.Firstname = "stevo";
 
-            p = await brandOtelo.Test(context);
+            p = await this.brandOtelo.Test(context);
 
             (context.Model as ProcessDTO).Orders[0].Selection.Children[0].Children[0].Children.Add(new Tree("1111"));
 
-            p = await brandOtelo.Test(context);
+            p = await this.brandOtelo.Test(context);
         }
 
         public async Task RunCancelation()
@@ -172,7 +176,7 @@
             OperationContext context = new OperationContext()
             {
                 Id = Guid.Parse("372DD82A-9A66-45FA-B276-BD9F9951309E"),
-                Principal = user,
+                Principal = this.user,
                 Data = new OperationData()
                 {
                     ClientIp = "83.169.48.67",
@@ -186,23 +190,23 @@
 
             context.Model = new ContractDismissalDTO()
             {
-                //@void = user.VoId,
+                // @void = user.VoId,
                 ContractId = "2721028",
                 Reason = "WZA",
                 Comment = "Test cancellation",
                 DismissalDate = "2021-04-08"
             };
 
-            var resc1 = brandOtelo.CancellationBnt(context);
+            var resc1 = this.brandOtelo.CancellationBnt(context);
 
             context.Model = new ContractTerminateDTO()
             {
-                VoId = "10001020", //user.VoId,
+                VoId = "10001020", // user.VoId,
                 Reason = "WZA",
                 Comment = "Cancellation TW/VVL"
             };
 
-            var resc2 = brandOtelo.CancellationVvlTw(context);
+            var resc2 = this.brandOtelo.CancellationVvlTw(context);
 
             await Task.CompletedTask;
         }
@@ -212,7 +216,7 @@
             OperationContext context = new OperationContext()
             {
                 Id = Guid.NewGuid(),
-                Principal = user,
+                Principal = this.user,
                 Data = new OperationData()
                 {
                     ClientIp = "83.169.48.67",
@@ -225,23 +229,25 @@
             };
 
             var o = DemoData.DemoOrder.OteloOrderBelated;
-            //o.Config = DemoData.DemoOrder.BelatedMnp;
 
+            // o.Config = DemoData.DemoOrder.BelatedMnp;
             context.Model = o;
 
             ((OrderDTO)context.Model).Customer = DemoData.DemoOrder.CustomerExisting;
 
-            ((OrderDTO)context.Model).Config = new List<OrderConfigDTO>() {
+            ((OrderDTO)context.Model).Config = new List<OrderConfigDTO>()
+            {
                 new OrderConfigDTO()
             {
                 Msisdn = DemoOrder.ContractExistingPostpaid.Msisdn
-            }};
+            }
+            };
 
-            var resAct = brandOtelo.ActivationIntiate(context);
+            var resAct = this.brandOtelo.ActivationIntiate(context);
 
             context.Model = new Light.Easy.Web.Otelo.Domain.Model.Document.Document()
             {
-                orderType = EOrderType.belatedMnp, //EOrderType.preactive,
+                orderType = EOrderType.belatedMnp, // EOrderType.preactive,
                 processId = resAct.Data.ProcessId,
                 login = new CustomerLogin()
                 {
@@ -249,12 +255,12 @@
                 }
             };
 
-            var resDoc = brandOtelo.Document(context);
+            var resDoc = this.brandOtelo.Document(context);
             System.IO.File.WriteAllBytes(@"f:\otelo.cs." + resAct.Data.ProcessId + ".pdf", Convert.FromBase64String(resDoc.Data.Content));
 
             context.Model = new OrderConfirm()
             {
-                ActivationType = Light.Easy.Domain.Common.Enums.EActivationType.portDefault, //EOrderType.preactive,
+                ActivationType = Light.Easy.Domain.Common.Enums.EActivationType.portDefault, // EOrderType.preactive,
                 ProcessId = resAct.Data.ProcessId,
                 Msisdn = DemoOrder.OteloBntProcess.Orders[0].Config[0].Msisdn,
 
@@ -267,7 +273,7 @@
                 }
             };
 
-            var resConf = brandOtelo.ActivationConfirm(context);
+            var resConf = this.brandOtelo.ActivationConfirm(context);
 
             await Task.CompletedTask;
         }
@@ -277,7 +283,7 @@
             OperationContext context = new OperationContext()
             {
                 Id = Guid.NewGuid(),
-                Principal = user,
+                Principal = this.user,
                 Data = new OperationData()
                 {
                     ClientIp = "83.169.48.67",
@@ -293,16 +299,19 @@
 
             ((OrderDTO)context.Model).Customer = DemoData.DemoOrder.CustomerExisting;
 
-            ((OrderDTO)context.Model).Config = new List<OrderConfigDTO>() { new OrderConfigDTO()
+            ((OrderDTO)context.Model).Config = new List<OrderConfigDTO>()
+            {
+                new OrderConfigDTO()
             {
                 Msisdn = DemoOrder.ContractExistingPostpaidVVL.Msisdn
-            } };
+            }
+            };
 
-            var resAct = brandOtelo.ActivationIntiate(context);
+            var resAct = this.brandOtelo.ActivationIntiate(context);
 
             context.Model = new Light.Easy.Web.Otelo.Domain.Model.Document.Document()
             {
-                orderType = EOrderType.updateContract, //EOrderType.preactive,
+                orderType = EOrderType.updateContract, // EOrderType.preactive,
                 processId = resAct.Data.ProcessId,
                 login = new CustomerLogin()
                 {
@@ -310,19 +319,19 @@
                 }
             };
 
-            var resDoc = brandOtelo.Document(context);
+            var resDoc = this.brandOtelo.Document(context);
             System.IO.File.WriteAllBytes(@"f:\otelo.cs." + resAct.Data.ProcessId + ".pdf", Convert.FromBase64String(resDoc.Data.Content));
 
             context.Model = new OrderConfirm()
             {
-                ActivationType = Light.Easy.Domain.Common.Enums.EActivationType.updateContract, //EOrderType.preactive,
+                ActivationType = Light.Easy.Domain.Common.Enums.EActivationType.updateContract, // EOrderType.preactive,
                 ProcessId = resAct.Data.ProcessId,
                 Msisdn = DemoOrder.ContractExistingPostpaidVVL.Msisdn,
 
                 ContractSummaryConfirmed = false
             };
 
-            var resConf = brandOtelo.ActivationConfirm(context);
+            var resConf = this.brandOtelo.ActivationConfirm(context);
 
             await Task.CompletedTask;
         }
@@ -332,7 +341,7 @@
             OperationContext context = new OperationContext()
             {
                 Id = Guid.NewGuid(),
-                Principal = user,
+                Principal = this.user,
                 Data = new OperationData()
                 {
                     ClientIp = "83.169.48.67",
@@ -348,16 +357,19 @@
 
             ((OrderDTO)context.Model).Customer = DemoData.DemoOrder.CustomerExisting;
 
-            ((OrderDTO)context.Model).Config = new List<OrderConfigDTO>() { new OrderConfigDTO()
+            ((OrderDTO)context.Model).Config = new List<OrderConfigDTO>()
+            {
+                new OrderConfigDTO()
             {
                 Msisdn = DemoOrder.OteloLoginPostpaidVVL.Username
-            }};
+            }
+            };
 
-            var resAct = brandOtelo.ActivationIntiate(context);
+            var resAct = this.brandOtelo.ActivationIntiate(context);
 
             context.Model = new Light.Easy.Web.Otelo.Domain.Model.Document.Document()
             {
-                orderType = EOrderType.service, //EOrderType.updateContract, //EOrderType.preactive,
+                orderType = EOrderType.service, // EOrderType.updateContract, //EOrderType.preactive,
                 processId = resAct.Data.ProcessId,
                 login = new CustomerLogin()
                 {
@@ -365,7 +377,7 @@
                 }
             };
 
-            var resDoc = brandOtelo.Document(context);
+            var resDoc = this.brandOtelo.Document(context);
             System.IO.File.WriteAllBytes(@"f:\otelo.cs." + resAct.Data.ProcessId + ".pdf", Convert.FromBase64String(resDoc.Data.Content));
 
             context.Model = new OrderConfirm()
@@ -383,7 +395,7 @@
                 }
             };
 
-            var resConf = brandOtelo.ActivationConfirm(context);
+            var resConf = this.brandOtelo.ActivationConfirm(context);
 
             await Task.CompletedTask;
         }
@@ -393,7 +405,7 @@
             OperationContext context = new OperationContext()
             {
                 Id = Guid.NewGuid(),
-                Principal = user,
+                Principal = this.user,
                 Data = new OperationData()
                 {
                     ClientIp = "83.169.48.67",
@@ -408,8 +420,8 @@
             context = new OperationContext()
             {
                 Id = Guid.NewGuid(),
-                Principal = user,
-                Model = DemoData.DemoOrder.OteloBntProcess, //bnt, bntPort, postpaidBnt,
+                Principal = this.user,
+                Model = DemoData.DemoOrder.OteloBntProcess, // bnt, bntPort, postpaidBnt,
                 Data = new OperationData()
                 {
                     ClientIp = "83.169.48.67",
@@ -421,11 +433,11 @@
                 }
             };
 
-            var p = await brandOtelo.Sync(context);
+            var p = await this.brandOtelo.Sync(context);
 
             context.Model = p.Orders[0];
 
-            var resAct = await brandOtelo.InitiateAsync(context);
+            var resAct = await this.brandOtelo.InitiateAsync(context);
 
             /*
             var resAct = brandOtelo.ActivationIntiate(context);
@@ -468,7 +480,7 @@
             OperationContext context = new OperationContext()
             {
                 Id = Guid.NewGuid(),
-                Principal = user,
+                Principal = this.user,
                 Model = login,
                 Data = new OperationData()
                 {
@@ -481,7 +493,7 @@
                 }
             };
 
-            var customer = await brandOtelo.GetCustomerAsync(context);
+            var customer = await this.brandOtelo.GetCustomerAsync(context);
 
             await Task.CompletedTask;
         }
@@ -502,7 +514,7 @@
             apiCalls.Add("promotions", System.IO.File.ReadAllText(dir + "\\data\\otelo\\ec.puc.promotions.json"));
             apiCalls.Add("payment", System.IO.File.ReadAllText(dir + "\\data\\otelo\\ec.puc.payment.json"));
 
-            await brandOtelo.Test(apiCalls);
+            await this.brandOtelo.Test(apiCalls);
         }
     }
 }

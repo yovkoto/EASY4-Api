@@ -6,7 +6,6 @@
     using Light.Easy.Cable.Domain.Model;
     using Light.Easy.Cable.Domain.Response;
     using Light.Easy.Domain.Common.Enums;
-    using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
 
     public interface ICableService : IBrandContainerService
@@ -27,7 +26,8 @@
 
         IApiResponse<OrderResponse> GetDocuments(OperationContext context);
 
-        Task PublishJournalAsync(Guid contextId,
+        Task PublishJournalAsync(
+            Guid contextId,
             EasyPrincipal principal,
             ERequestState status,
             EJournalType type,

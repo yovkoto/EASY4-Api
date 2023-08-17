@@ -1,9 +1,9 @@
-﻿using Light.Easy.Domain.Data;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Metadata.Builders;
-
-namespace Light.Easy.Web.EPM.DataAccess.ModelsConfiguration
+﻿namespace Light.Easy.Web.EPM.DataAccess.ModelsConfiguration
 {
+    using Light.Easy.Domain.Data;
+    using Microsoft.EntityFrameworkCore;
+    using Microsoft.EntityFrameworkCore.Metadata.Builders;
+
     public class ProductFamilyConfiguration : IEntityTypeConfiguration<ProductFamily>
     {
         public void Configure(EntityTypeBuilder<ProductFamily> builder)

@@ -2,10 +2,6 @@
 {
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Data.DTO.Base;
-    using Light.Easy.Domain.Shared.Error;
-    using System;
-    using System.Collections.Generic;
-    using System.Text;
 
     public class ControllerDTO : BaseModelContext<string>, IContainsError
     {

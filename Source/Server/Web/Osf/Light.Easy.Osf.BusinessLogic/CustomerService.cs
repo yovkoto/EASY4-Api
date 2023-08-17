@@ -1,36 +1,30 @@
-﻿using System;
-using System.IO;
-using System.Linq;
-using System.Threading.Tasks;
-using Light.Easy.Domain.Common.Utils;
-using Light.Easy.Domain.Security;
-using Light.Easy.Domain.Shared.Error;
-using Light.Easy.Domain.Shared.Utils;
-using Light.Easy.Models.DTO.Booking;
-using Light.Easy.Osf.BusinessLogic.Abstractions;
-using Light.Easy.Osf.Domain.Common.Interfaces;
-using Light.Easy.Osf.Domain.Customer;
-using Light.Easy.Osf.Domain.CustomerSearchModels;
-using Light.Easy.Osf.Domain.getNBAModels;
-using Light.Easy.Osf.Domain.InstalledBaseModels;
-using Light.Easy.Osf.Domain.Settings;
-using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Serialization;
-using System;
-using System.IO;
-using System.Linq;
-using System.Threading.Tasks;
-using static Light.Easy.Domain.Common.Constants;
-using static Light.Easy.Osf.Domain.getNBAModels.GetNBARequestModel;
-using Light.Easy.Domain.Common.Extensions;
-using Light.Easy.Cache.BusinessLogic;
-using Light.Easy.Domain.Common.Enums;
-using Light.Easy.Domain.Common.Context;
-
-namespace Light.Easy.Osf.BusinessLogic
+﻿namespace Light.Easy.Osf.BusinessLogic
 {
+    using System;
+    using System.IO;
+    using System.Linq;
+    using System.Threading.Tasks;
+    using Light.Easy.Cache.BusinessLogic;
+    using Light.Easy.Domain.Common.Context;
+    using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Common.Utils;
+    using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Error;
+    using Light.Easy.Domain.Shared.Utils;
+    using Light.Easy.Models.DTO.Booking;
+    using Light.Easy.Osf.BusinessLogic.Abstractions;
+    using Light.Easy.Osf.Domain.Common.Interfaces;
+    using Light.Easy.Osf.Domain.Customer;
+    using Light.Easy.Osf.Domain.CustomerSearchModels;
+    using Light.Easy.Osf.Domain.getNBAModels;
+    using Light.Easy.Osf.Domain.InstalledBaseModels;
+    using Light.Easy.Osf.Domain.Settings;
+    using Microsoft.Extensions.Logging;
+    using Microsoft.Extensions.Options;
+    using Newtonsoft.Json;
+    using Newtonsoft.Json.Serialization;
+    using static Light.Easy.Domain.Common.Constants;
+
     public class OsfCustomerService : IOsfCustomerService
     {
         private readonly IHttpHelperService httpHelperService;
@@ -38,8 +32,8 @@ namespace Light.Easy.Osf.BusinessLogic
         private readonly OsfSettings settings;
         private readonly IDealerCache dealerCache;
 
-
-        public OsfCustomerService(ILogger<OsfCustomerService> logger,
+        public OsfCustomerService(
+            ILogger<OsfCustomerService> logger,
             IHttpHelperService httpHelperService,
             IOptionsMonitor<OsfSettings> settings, IDealerCache dealerCache)
         {
@@ -52,12 +46,12 @@ namespace Light.Easy.Osf.BusinessLogic
         public async Task<CustomerResultModel> Load(string brand, OperationContext context)
         {
 #if DEBUG
-            //string f = "f:\\cs.json";
-            //if (File.Exists(f))
-            //{
+            // string f = "f:\\cs.json";
+            // if (File.Exists(f))
+            // {
             //    return JsonConvert.DeserializeObject<CustomerResultModel>(File.ReadAllText(f));
-            //}
-#endif 
+            // }
+#endif
             var customer = context.Model as CustomerDTO;
 
             CustomerResultModel res = await this.LoadCustomer(brand, customer);
@@ -66,7 +60,9 @@ namespace Light.Easy.Osf.BusinessLogic
             if (!this.settings.CanSkipOsf || (this.settings.CanSkipOsf && !string.IsNullOrEmpty(res.CustomerId)))
             {
                 if (string.IsNullOrEmpty(res.CustomerId))
+                {
                     throw new EasyException(ErrorCodes.Container.Osf.OsfCustomerSearchNotFound);
+                }
 
                 await this.LoadProducts(brand, res);
 
@@ -79,7 +75,8 @@ namespace Light.Easy.Osf.BusinessLogic
             return res;
         }
 
-        private async Task<CustomerResultModel> LoadCustomer(string brand,
+        private async Task<CustomerResultModel> LoadCustomer(
+            string brand,
             CustomerDTO model)
         {
             CustomerResultModel result = new CustomerResultModel()
@@ -103,12 +100,12 @@ namespace Light.Easy.Osf.BusinessLogic
 
                 if (brand == BrandKeys.Dsl)
                 {
-                    //v.g. 20220517 information for the future -> https://lightds.atlassian.net/browse/EO-1460
+                    // v.g. 20220517 information for the future -> https://lightds.atlassian.net/browse/EO-1460
                     // the case was dsl login + crosseling TV
-                    //mistake number 1 -> we take the msisdn from the booked contract and use it as a search criteria in cust search, we should take the login fn number
+                    // mistake number 1 -> we take the msisdn from the booked contract and use it as a search criteria in cust search, we should take the login fn number
                     // mistake number 2 -> presumambly in this case the response is 5 fn contracts and since we are taking the first fn we use the wrong one for INTSB
                     // we can use the cutsomerid from subhandy(epos) to filter the correct  contract
-                    //ultimately we have decided to totally limit parent adding (easy3) in dsl login when we are doing crosseling with tv, for now .....
+                    // ultimately we have decided to totally limit parent adding (easy3) in dsl login when we are doing crosseling with tv, for now .....
                     customerFromCustomerSearch = respModel.customers.FirstOrDefault(x => x.account.ToList()[0].Type == EAccountType.Fixed);
                     result.CustomerId = customerFromCustomerSearch.id;
                 }
@@ -139,7 +136,8 @@ namespace Light.Easy.Osf.BusinessLogic
             return result;
         }
 
-        private async Task<ApiResponse> LoadCustomerAuto(string brand,
+        private async Task<ApiResponse> LoadCustomerAuto(
+            string brand,
             CustomerDTO model)
         {
             try
@@ -154,12 +152,11 @@ namespace Light.Easy.Osf.BusinessLogic
                 {
                     subscriberNumber = brand == BrandKeys.Vodafone ? result.Msisdn : null,
                     phoneNumber = brand == BrandKeys.Vodafone ? null : result.Msisdn,
-
                 };
 
                 var endPoint = brand == BrandKeys.Vodafone ? "/search/legacy/mobile" : "/search";
 
-                var resp = await this.httpHelperService.MakeRequest<CustomerResponseModel>(modelCS, settings.CustomerSearch, endPoint);
+                var resp = await this.httpHelperService.MakeRequest<CustomerResponseModel>(modelCS, this.settings.CustomerSearch, endPoint);
 
                 // 2022-08-02 try again over /search
                 if (!resp.Ok && brand == BrandKeys.Vodafone)
@@ -178,7 +175,7 @@ namespace Light.Easy.Osf.BusinessLogic
 
                     endPoint = "/search";
 
-                    resp = await this.httpHelperService.MakeRequest<CustomerResponseModel>(modelCS, settings.CustomerSearch, endPoint);
+                    resp = await this.httpHelperService.MakeRequest<CustomerResponseModel>(modelCS, this.settings.CustomerSearch, endPoint);
                 }
 
                 return resp;
@@ -215,10 +212,10 @@ namespace Light.Easy.Osf.BusinessLogic
                 return model;
             }
 
-            if (ContainerContext.Current.Configuration.Mode == Easy.Domain.Common.Configuration.EMode.prod)
-            {
+           // if (ContainerContext.Current.Configuration.Mode == Easy.Domain.Common.Configuration.EMode.prod)
+           // {
                 channel = currentDealer.AccountTypeId == (int)EDealerType.Fachhanedler ? "FH_S_EASY" : "FH_O_EASY";
-            }
+           // }
 
             var modelNBA = new GetNBARequestModel
             {
@@ -231,11 +228,13 @@ namespace Light.Easy.Osf.BusinessLogic
             },
                 },
                 VOID = currentDealer.Id,
-                SCClassification = settings.SCCassification,
-                ContainerName = settings.ContainerName,
+                SCClassification = this.settings.SCCassification,
+                ContainerName = this.settings.ContainerName,
                 Channel = channel,
                 Direction = "Inbound"
             };
+
+            var test = JsonConvert.SerializeObject(modelNBA);
 
             var serializerSettings = new JsonSerializerSettings
             {
@@ -247,7 +246,7 @@ namespace Light.Easy.Osf.BusinessLogic
 
             try
             {
-                var respNBA = await this.httpHelperService.MakeRequest<GetNBAResponseModel>(modelNBA, settings.GetNBA, endPoint, modelNBA, default(Easy.Domain.Common.Enums.ECashType), false, serializerSettings);
+                var respNBA = await this.httpHelperService.MakeRequest<GetNBAResponseModel>(modelNBA, this.settings.GetNBA, endPoint, modelNBA, default(Easy.Domain.Common.Enums.ECashType), false, serializerSettings);
 
                 if (respNBA.Ok)
                 {
@@ -255,9 +254,11 @@ namespace Light.Easy.Osf.BusinessLogic
                 }
                 else
                 {
+                    model.TariffTips.GetNBAResponseModelError = new GetNBAResponseModelError();
                     model.TariffTips.GetNBAResponseModelError.Error = respNBA.Error.Detail.Text;
                     model.TariffTips.GetNBAResponseModelError.Code = respNBA.Error.Status;
                 }
+
                 return model;
             }
             catch (Exception e)
@@ -278,7 +279,7 @@ namespace Light.Easy.Osf.BusinessLogic
             };
             try
             {
-                var respIB = await this.httpHelperService.MakeRequest<Stream>(modelIB, settings.InstalledBase, endPoint);
+                var respIB = await this.httpHelperService.MakeRequest<Stream>(modelIB, this.settings.InstalledBase, endPoint);
 
                 if (respIB.Ok)
                 {

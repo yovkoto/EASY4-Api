@@ -11,6 +11,7 @@
     public class TemoService : ITemoService
     {
         private readonly IoDbContext context;
+
         public TemoService(IoDbContext context)
         {
             this.context = context;
@@ -25,7 +26,9 @@
                 foreach (var a in all)
                 {
                     if (!CsvHelper.IsRowValid(a))
+                    {
                         continue;
+                    }
 
                     var entity = new UctDialer();
 
@@ -42,6 +45,7 @@
             {
                 System.Diagnostics.Trace.WriteLine(e);
             }
+
             return "ok";
         }
 

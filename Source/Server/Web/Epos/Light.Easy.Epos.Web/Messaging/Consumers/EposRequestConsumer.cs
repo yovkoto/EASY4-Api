@@ -5,12 +5,13 @@
     using System.IO;
     using System.Threading.Tasks;
     using System.Xml.Linq;
-    using Domain.Xml.Extensions;
     using GreenPipes;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Epos.BusinessLogic.Abstractions;
     using Light.Easy.Epos.Domain.Messaging;
+    using Light.Easy.Epos.Domain.Xml.Extensions;
     using MassTransit;
     using MassTransit.ConsumeConfigurators;
     using Medallion.Threading.Redis;
@@ -26,11 +27,11 @@
         public EposOutputMessageConsumerDefinition()
         {
             // override the default endpoint name, for whatever reason
-            EndpointName = $"epos-request-{Environment.MachineName}";
+            this.EndpointName = $"epos-request-{Environment.MachineName}";
 
             // limit the number of messages consumed concurrently
             // this applies to the consumer only, not the endpoint; needs to be > 0
-            ConcurrentMessageLimit = ThreadsCount;
+            this.ConcurrentMessageLimit = ThreadsCount;
         }
 
         protected override void ConfigureConsumer(IReceiveEndpointConfigurator endpointConfigurator, IConsumerConfigurator<EposRequestConsumer> consumerConfigurator)
@@ -45,31 +46,41 @@
     {
         private readonly IEposClientService eposClientService;
         private protected ICache cache;
+        private readonly IBus bus;
         private readonly IRedisDatabase cacheInternalDb;
         private readonly ILogger logger;
 
-        public EposRequestConsumerBase(IEposClientService eposClientService, ICache cache, IRedisDatabase cacheInternalDb, ILogger<EposRequestConsumer> logger)
+        public EposRequestConsumerBase(IEposClientService eposClientService, ICache cache, IRedisDatabase cacheInternalDb, ILogger<EposRequestConsumer> logger, IBus bus)
         {
             this.eposClientService = eposClientService;
             this.cache = cache;
             this.cacheInternalDb = cacheInternalDb;
             this.logger = logger;
+            this.bus = bus;
         }
 
+        public EposRequestConsumerBase(IEposClientService eposClientService, ICache cache, IRedisDatabase cacheInternalDb, ILogger<EposOutputConsumer> logger, IBus bus)
+        {
+            this.eposClientService = eposClientService;
+            this.cache = cache;
+            this.cacheInternalDb = cacheInternalDb;
+            this.logger = logger;
+            this.bus = bus;
+        }
 
         public virtual async Task Consume(ConsumeContext<IEposRequestBasicMessage> context)
         {
             using MemoryStream stream = new MemoryStream();
             await (await context.Message.Xml.Value).CopyToAsync(stream);
             stream.Seek(0, SeekOrigin.Begin);
-            var inputDoc = XDocument.Load(stream);
+            XDocument inputDoc = XDocument.Load(stream);
             string orderId = inputDoc.GetOrderIdFromDocument();
             this.logger.LogDebug("Make request to epos: {OrderId} {FileName} {Xml}", orderId, context.Message.FileName, inputDoc.ToString());
 
             if (!string.IsNullOrEmpty(orderId))
             {
-                await cache.SetObjectAsync($"{orderId}_Created", context.Message.InputCreated, 60);
-                await cache.SetObjectAsync($"{orderId}_Requestor", context.Message.Requestor, 60);
+                await this.cache.SetObjectAsync($"{orderId}_Created", context.Message.InputCreated, 60);
+                await this.cache.SetObjectAsync($"{orderId}_Requestor", context.Message.Requestor, 60);
             }
 
             await context.Publish<IBlobFileUploadRequest>(new
@@ -77,7 +88,7 @@
                 ContainerName = Core.Storage.Azure.Domain.Constants.BlobContainerNames.EposInput,
                 BlobName = context.Message.FileName,
                 ContentType = "application/xml",
-                Data = stream.ToArray()
+                Data = stream.ToArray(),
             });
 
             var res = await this.eposClientService.MakeRequest(stream);
@@ -103,7 +114,7 @@
                                 ContainerName = Core.Storage.Azure.Domain.Constants.BlobContainerNames.EposDones,
                                 BlobName = $"docs/{orderId}.pdf",
                                 ContentType = "application/pdf",
-                                Data = pdfBytes
+                                Data = pdfBytes,
                             });
                         }
 
@@ -126,7 +137,7 @@
                                 fileName = $"{now:yyyy-MM-dd-hh-mm-ss}-ResponseRequest.xml.combined.{i + j++}";
                             }
 
-                            var myDistributedLock = new RedisDistributedLock(fileName, cacheInternalDb.Database);
+                            var myDistributedLock = new RedisDistributedLock(fileName, this.cacheInternalDb.Database);
                             distributedLockHandle = await myDistributedLock.TryAcquireAsync();
                         }
                         while (distributedLockHandle == null);
@@ -144,17 +155,17 @@
                             FileName = fileName,
                             Xml = bytes,
                             OutputRecieved = DateTime.Now,
-                            context.Message.InputCreated
+                            context.Message.InputCreated,
                         });
 
                         //// save to blob based on if is pdf or if it has error or just its output file etc
-                        //await context.Publish<IBlobFileUploadRequest>(new
-                        //{
+                        // await context.Publish<IBlobFileUploadRequest>(new
+                        // {
                         //    ContainerName = hasError ? Core.Storage.Azure.Domain.Constants.BlobContainerNames.EposError : Core.Storage.Azure.Domain.Constants.BlobContainerNames.EposOutput,
                         //    BlobName = fileName,
                         //    ContentType = "application/xml",
                         //    Data = bytes
-                        //});
+                        // });
                     }
 
                     string respId = resp.GetResponseIdFromDocument();
@@ -174,13 +185,41 @@
 
     public class EposRequestConsumer : EposRequestConsumerBase, IConsumer<IEposRequestMessage>
     {
-        public EposRequestConsumer(IEposClientService eposClientService, ICache cache, IRedisDatabase cacheInternalDb, ILogger<EposRequestConsumer> logger) : base(eposClientService, cache, cacheInternalDb, logger)
+        public EposRequestConsumer(IEposClientService eposClientService, ICache cache, IRedisDatabase cacheInternalDb, ILogger<EposRequestConsumer> logger, IBus bus)
+            : base(eposClientService, cache, cacheInternalDb, logger, bus)
         {
         }
 
         public async Task Consume(ConsumeContext<IEposRequestMessage> context)
         {
             await base.Consume(context);
+        }
+    }
+
+    public class EposOutputConsumer : EposRequestConsumerBase, IConsumer<IEposOutputMessage>
+    {
+        private readonly ICache cache;
+        private readonly IBus bus;
+
+        public EposOutputConsumer(IEposClientService eposClientService, ICache cache, IRedisDatabase cacheInternalDb, ILogger<EposOutputConsumer> logger, IBus bus)
+            : base(eposClientService, cache, cacheInternalDb, logger, bus)
+        {
+            this.cache = cache;
+            this.bus = bus;
+        }
+
+        public async Task Consume(ConsumeContext<IEposOutputMessage> context)
+        {
+            byte[] xml = await context.Message.Xml.Value;
+            var loginData = await this.cache.GetObjectAsync<LoginData>("LoginData");
+            Reaction reaction = new Reaction() { Type = "Parser", Target = "Bus" };
+            loginData.ReactionStack.Push(reaction);
+
+            await this.bus.Publish(new EposOutputMessage()
+            {
+                UpdatedLoginData = loginData,
+                XML = xml,
+            });
         }
     }
 }

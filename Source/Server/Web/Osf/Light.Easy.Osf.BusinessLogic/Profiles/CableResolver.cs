@@ -6,8 +6,8 @@
     using Light.Easy.Domain.Shared.Models.Selections;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Osf.Domain.DocumentModels;
-    using PriceInfoType = Domain.DocumentModels.PriceInfoType;
-    using SlidingPriceType = Domain.DocumentModels.SlidingPriceType;
+    using PriceInfoType = Light.Easy.Osf.Domain.DocumentModels.PriceInfoType;
+    using SlidingPriceType = Light.Easy.Osf.Domain.DocumentModels.SlidingPriceType;
 
     public class CableResolver : IValueResolver<OrderDTO, cs, CableContractType[]>
     {
@@ -33,7 +33,7 @@
                 var tariff = new CableContractTypeTariff()
                 {
                     Name = prodVal.Name,
-                    TechType = "Dummy",// TODO
+                    TechType = "Dummy", // TODO
                     CancellationPeriod = new RuntimeType() // TODO
                     {
                         Amount = "3",

@@ -1,9 +1,15 @@
 ﻿namespace Light.Easy.DigitalSigner.Api.Controllers
 {
+    using System;
+    using System.Collections.Generic;
     using System.Threading.Tasks;
+    using Light.Easy.DigitalSigner.BusinessLogic.Abstractions;
     using Light.Easy.DigitalSigner.Domain.Dtos;
     using Light.Easy.DigitalSigner.Domain.Messages;
     using Light.Easy.DigitalSigner.Domain.Settings;
+    using Light.Easy.Domain.Shared.Models;
+    using Light.Easy.Domain.Shared.Utils;
+    using Light.Easy.Models.DTO.Booking;
     using MassTransit;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
@@ -17,12 +23,18 @@
         private readonly DigitalSignerSettings settings;
         private readonly IBus bus;
         private readonly ILogger<SignerController> logger;
+        private readonly ISignerService signerService;
 
-        public SignerController(IOptions<DigitalSignerSettings> settings, IBus bus, ILogger<SignerController> logger)
+        public SignerController(
+            IOptions<DigitalSignerSettings> settings,
+            IBus bus, 
+            ILogger<SignerController> logger,
+            ISignerService signerService)
         {
             this.settings = settings.Value;
             this.bus = bus;
             this.logger = logger;
+            this.signerService = signerService;
         }
 
         [HttpPost("[action]")]
@@ -44,8 +56,31 @@
         public async Task<IActionResult> OnFinal(string orderId, string @ref)
         {
             this.logger.LogInformation($"Signer OnFinal: {orderId} {@ref}");
+
             await this.bus.Publish<ISignCallbackMessage>(new { Ref = @ref });
+
             return this.Ok();
+        }
+
+        [HttpGet]
+        [Route("~/[controller]/archive/{id}")]
+        public async Task<IActionResult> Archive(string id)
+        {
+            return this.Ok(await this.signerService.GetArchive(id));
+        }
+
+        [HttpPut]
+        [Route("~/[controller]/archive/{id}")]
+        public async Task<IActionResult> ArchivePut(string id)
+        {
+            return this.Ok(await this.signerService.Archive(id));
+        }
+
+        [HttpGet]
+        [Route("~/[controller]/[action]/{id}")]
+        public async Task<IActionResult> Test(string id)
+        {
+            return this.Ok(await this.signerService.Process(id));
         }
     }
 }

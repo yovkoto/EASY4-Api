@@ -13,4 +13,8 @@
     <PackageReference Include="SharpZipLib" Version="1.3.3" />
   </ItemGroup>
   
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Light.Easy.Domain.Shared\Light.Easy.Domain.Shared.csproj" />
+  </ItemGroup>
+  
 </Project>
