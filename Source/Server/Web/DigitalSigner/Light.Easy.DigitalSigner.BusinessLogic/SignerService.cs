@@ -416,9 +416,9 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
 
         private async Task<Document> DownloadSignedBase64Pdf(string externalOrderId)
         {
-            if (!this.httpClient.DefaultRequestHeaders.Contains("Authorization"))
+            if (!this.httpClient.DefaultRequestHeaders.Contains(Constants.Security.Authorization))
             {
-                this.httpClient.DefaultRequestHeaders.TryAddWithoutValidation("Authorization", this.options.AuthAttribute);
+                this.httpClient.DefaultRequestHeaders.TryAddWithoutValidation(Constants.Security.Authorization, this.options.AuthAttribute);
             }
 
             HttpResponseMessage response = await this.httpClient.GetAsync($"{this.options.ExternalSignerUrl}/getESignPDF/{externalOrderId}");
@@ -452,9 +452,9 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
 
         private async Task<IEnumerable<Document>> DownloadImagesBase64(string externalOrderId)
         {
-            if (!this.httpClient.DefaultRequestHeaders.Contains("Authorization"))
+            if (!this.httpClient.DefaultRequestHeaders.Contains(Constants.Security.Authorization))
             {
-                this.httpClient.DefaultRequestHeaders.TryAddWithoutValidation("Authorization", this.options.AuthAttribute);
+                this.httpClient.DefaultRequestHeaders.TryAddWithoutValidation(Constants.Security.Authorization, this.options.AuthAttribute);
             }
 
             HttpResponseMessage response = await this.httpClient.GetAsync($"{this.options.ExternalSignerUrl}/getImages/{externalOrderId}");
