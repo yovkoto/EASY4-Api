@@ -14,6 +14,7 @@
     using Light.Easy.Epos.BusinessLogic.Abstractions;
     using Light.Easy.Epos.Domain.Messaging;
     using Light.Easy.Epos.Domain.Xml.Extensions;
+    using Light.Easy.Models.DTO.Booking;
     using MassTransit;
     using MassTransit.ConsumeConfigurators;
     using Medallion.Threading.Redis;
@@ -218,11 +219,12 @@
             try
             {
                 byte[] xml = await context.Message.Xml.Value;
-                OperationContextTyped<LoginData> loginData = await this.cache.GetObjectAsync<OperationContextTyped<LoginData>>("LoginData");
-
+                OperationContextTyped<CustomerDTO> loginData = await this.cache.GetObjectAsync<OperationContextTyped<CustomerDTO>>("LoginData");
+                loginData.Unwrap();
+                CustomerDTO customer = (CustomerDTO)loginData.Model;
                 await this.bus.Publish(new EposOutputMessage()
                 {
-                    UpdatedLoginData = loginData.model,
+                    UpdatedLoginData = customer.Login,
                     XML = xml,
                 });
             }

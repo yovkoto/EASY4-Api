@@ -4,6 +4,7 @@
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Gateway.Api.Hubs;
+    using Light.Easy.Models.DTO.Booking;
     using MassTransit;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.AspNetCore.SignalR;
@@ -23,7 +24,7 @@
 
         [HttpPost]
         [Route("login")]
-        public async Task Login(OperationContextTyped<LoginData> context)
+        public async Task Login(OperationContextTyped<CustomerDTO> context)
         {
             EasyPrincipal principal = EasyPrincipal.FromContext(this.HttpContext);
             PrincipalDTO serializedPrincipal = new PrincipalDTO
@@ -39,6 +40,7 @@
                 IsDealer = principal.IsDealer,
             };
             context.PrincipalDTO = serializedPrincipal;
+            context.Unwrap();
             await this.bus.Publish(context);
         }
     }

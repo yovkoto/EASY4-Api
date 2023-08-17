@@ -12,6 +12,7 @@
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Gateway.Api.Hubs;
+    using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Web.Vf.Domain.Xml.SubHandyResponse;
     using Light.Easy.Web.Vf.Domain.Xml.SyncRetrieveGroupInformation;
     using MassTransit;
@@ -43,7 +44,7 @@
 
                 if (_messageBuffer.Count >= 2 && (DateTime.UtcNow - _lastProcessedTime).TotalMilliseconds > 1000)
                 {
-                    //_ = this._messageBuffer[0].UpdatedLoginData;
+                    CustomerLogin customerLogin = _messageBuffer[0].UpdatedLoginData;
 
                     string xmlsyncRetrieveGroupInformation = Encoding.UTF8.GetString(_messageBuffer[0].XML);
                     ResponseVfGroupGet syncRetrieveGroupInformationResponse = XmlSerializerExtensions.Deserialize<ResponseVfGroupGet>(xmlsyncRetrieveGroupInformation);
@@ -51,27 +52,21 @@
                     string xmlVF = Encoding.UTF8.GetString(_messageBuffer[1].XML);
                     SubHandyVf vfReponse = XmlSerializerExtensions.Deserialize<SubHandyVf>(xmlVF);
 
-                    using (HttpClient httpClient = new HttpClient())
-                    {
-                        httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", EasyPrincipal.GetToken(EasyPrincipal.GetSystem()));
-                        var customerLoginOperationContext = this.cache.GetObject<OperationContextTyped<LoginData>>("LoginData");
-                        string serializedContext = JsonConvert.SerializeObject(customerLoginOperationContext);
-                        StringContent content = new StringContent(serializedContext, Encoding.UTF8, "application/json");
-
-                        HttpResponseMessage response = await httpClient.PostAsync("http://localhost:5006/customer/load/vf", content);
-                        if (response.IsSuccessStatusCode)
-                        {
-                        }
-                    }
-
                     await this.cache.RemoveAsync("LoginData");
                     await this.portalHub.Clients.All.SendAsync("ReceiveCustomerLoginInformation", context.Message);
                     _lastProcessedTime = DateTime.UtcNow;
                     _messageBuffer.Clear();
                 }
             }
+            catch (Exception)
+            {
+                _messageBuffer.Clear();
+            }
             finally
             {
+                if (_messageBuffer.Count >= 2)
+                    _messageBuffer.Clear();
+
                 _messageSemaphore.Release(); // Release the semaphore
             }
         }
