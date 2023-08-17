@@ -39,10 +39,7 @@
     {
         public virtual T model { get; set; }
 
-        public T GetModel()
-        {
-            return this.model as T;
-        }
+        public T GetModel() => this.model;
 
         public OperationContext Unwrap()
         {
@@ -53,7 +50,7 @@
                 o.Id = Guid.NewGuid();
             }
 
-            o.Model = this.model as T;
+            o.Model = this.model;
 
             return o;
         }
@@ -90,6 +87,8 @@
         public OperationData Data { get; set; }
 
         public EasyPrincipal Principal { get; set; }
+
+        public PrincipalDTO PrincipalDTO { get; set; }
 
         public OperationReaction Reaction { get; set; }
 

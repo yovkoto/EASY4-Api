@@ -1,10 +1,10 @@
 ﻿namespace Light.Easy.Gateway.Api.Controllers
 {
     using System.Threading.Tasks;
-    using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Gateway.Api.Hubs;
+    using Light.Easy.Models.DTO.Booking;
     using MassTransit;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.AspNetCore.SignalR;
@@ -24,14 +24,24 @@
 
         [HttpPost]
         [Route("login")]
-        public async Task Login([FromBody] LoginData loginData)
+        public async Task Login(OperationContextTyped<CustomerDTO> context)
         {
-            loginData.ReactionStack.Push(new Reaction() { Type = "Bus", Target = "Gateway" });
-
-            await this.bus.Publish(loginData, x =>
+            EasyPrincipal principal = EasyPrincipal.FromContext(this.HttpContext);
+            PrincipalDTO serializedPrincipal = new PrincipalDTO
             {
-                x.Headers.Set(Constants.Security.Token, EasyPrincipal.GetToken(EasyPrincipal.ForDemo()));
-            });
+                //Claims = principal.Claims,
+                Firstname = principal.Firstname,
+                RetailerName = principal.RetailerName,
+                Surname = principal.Surname,
+                UnitySalesId = principal.UnitySalesId,
+                VoId = principal.VoId,
+                Username = principal.Username,
+                VPKN = principal.VPKN,
+                IsDealer = principal.IsDealer,
+            };
+            context.PrincipalDTO = serializedPrincipal;
+            context.Unwrap();
+            await this.bus.Publish(context);
         }
     }
 }

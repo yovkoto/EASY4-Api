@@ -8,7 +8,7 @@
     using Newtonsoft.Json;
     using Newtonsoft.Json.Converters;
 
-    public class Customer : Base.Person
+    public class Customer : Person
     {
         [JsonProperty("contact_number")]
         public string ContactNumber { get; set; }
@@ -16,7 +16,7 @@
         [JsonProperty("customer_id")]
         public string CustomerId { get; set; }
 
-        public Base.Address Address { get; set; }
+        public Address Address { get; set; }
 
         public string Email { get; set; }
 

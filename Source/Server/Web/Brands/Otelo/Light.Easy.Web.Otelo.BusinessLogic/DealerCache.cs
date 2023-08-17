@@ -92,11 +92,11 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 Principal = this.principal
             };
 
-            context.Model = new Portfolio() { Market = Easy.Domain.Common.Enums.EMarket.PUC };
+            context.Model = new Portfolio() { Market = EMarket.PUC };
             var prodRemotePUC = this.brandApiService.Run<BookableProductsResponse, BookableProducts>(new BookableProductsRequest(context));
             var promPUC = this.brandApiService.Run<PromotionsResponse, List>(new PromotionsRequest(context));
 
-            context.Model = new Portfolio() { Market = Easy.Domain.Common.Enums.EMarket.PUA };
+            context.Model = new Portfolio() { Market = EMarket.PUA };
             var prodRemotePUA = this.brandApiService.Run<BookableProductsResponse, BookableProducts>(new BookableProductsRequest(context));
 
             this.tariffs = new List<ProductDTO>();

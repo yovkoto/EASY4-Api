@@ -2,6 +2,7 @@
 {
     using System;
     using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Shared.Brand;
 
     public class CustomerLogin
     {
@@ -14,9 +15,12 @@
 
         public DateTime? Birthday { get; set; }
 
-        // [JsonConverter(typeof(StringEnumConverter))]
         public ECustomerLoginType Type { get; set; }
 
         public string CustomerId { get; set; }
+
+        public string BrandType { get; set; } = string.Empty;
+
+        public EEposRequestType EposRequestType { get; set; }
     }
 }

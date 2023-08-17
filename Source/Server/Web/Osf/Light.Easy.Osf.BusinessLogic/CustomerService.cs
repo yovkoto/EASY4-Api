@@ -221,11 +221,11 @@
             {
                 Accounts = new NBAAccount[]
                 {
-            new NBAAccount
-            {
-                AccountID = model.CustomerId.Substring(3),
-                SI = "MobileBAN",
-            },
+                    new NBAAccount
+                    {
+                        AccountID = model.CustomerId.Substring(3),
+                        SI = "MobileBAN",
+                    },
                 },
                 VOID = currentDealer.Id,
                 SCClassification = this.settings.SCCassification,

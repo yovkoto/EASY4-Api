@@ -66,7 +66,7 @@
 
         public DbSet<Contract> Contract { get; set; }
 
-        public DbSet<Booking.Domain.Option> Options { get; set; }
+        public DbSet<Option> Options { get; set; }
 
         public DbSet<ContractCancellation> ContractCancellation { get; set; }
 
