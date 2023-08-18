@@ -38,7 +38,7 @@
 
                 foreach (var o in destMember)
                 {
-                    var oo = source.Orders.Where(x => x.Id == x.Id).FirstOrDefault();
+                    var oo = source.Orders.Where(x => x.Id == o.Id).FirstOrDefault();
 
                     if (oo == null && o.CanUpdate)
                     {
