@@ -8,6 +8,7 @@
     <ProjectReference Include="..\..\..\Essentials\ContractSummary\Light.Easy.ContractSummary.Domain\Light.Easy.ContractSummary.Domain.csproj" />
     <ProjectReference Include="..\..\..\Light.Easy.Domain.Data.DTO\Light.Easy.Domain.Data.DTO.csproj" />
     <ProjectReference Include="..\..\..\Light.Easy.Domain.Data\Light.Easy.Domain.Data.csproj" />
+    <ProjectReference Include="..\..\Brands\Vf\Light.Easy.Web.Vf.Domain\Light.Easy.Web.Vf.Domain.csproj" />
   </ItemGroup>
 
   <ItemGroup>

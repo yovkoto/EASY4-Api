@@ -336,6 +336,7 @@
             public const string VodafoneBusiness = "vfb";
             public const string Otelo = "otelo";
             public const string Cable = "kabel";
+            public const string Cable2 = "cable";
             public const string Tivano = "tivano";
             public const string Dsl = "dsl";
             public const string Unity = "unity";
