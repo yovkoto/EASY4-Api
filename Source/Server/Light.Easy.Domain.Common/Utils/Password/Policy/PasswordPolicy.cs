@@ -82,7 +82,7 @@
                 error |= EPasswordPolicyError.TooLong;
             }
 
-            if (this.RegEx != null && this.RegEx != string.Empty && !Regex.IsMatch(password, this.RegEx))
+            if (this.RegEx != null && this.RegEx != string.Empty && !Regex.IsMatch(password, this.RegEx, RegexOptions.None, TimeSpan.FromSeconds(10)))
             {
                 error |= EPasswordPolicyError.RegexFailed;
             }

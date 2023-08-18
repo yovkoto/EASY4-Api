@@ -9,14 +9,11 @@
     public class StoreController : WebStoreController
     {
         [HttpGet("[action]")]
-        public async Task<IActionResult> Portfolio()
-        {
-            return await EasyWrapper<BrandDTO>.RunAuto<BrandDTO, object>(
+        public async Task<IActionResult> Portfolio() => await EasyWrapper<BrandDTO>.RunAuto<BrandDTO, object>(
                 () =>
             {
                 return this.RequestPortfolio();
             },
                 null, null);
-        }
     }
 }

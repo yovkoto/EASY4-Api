@@ -17,16 +17,13 @@
 
         public BrandDTO Prepare(IPrincipal principal)
         {
-            var brandResponse = this.storeWebService.GetBrandPortfolio(ContainerContext.Current.Configuration.AppKey);
+            BrandDTO brandResponse = this.storeWebService.GetBrandPortfolio(ContainerContext.Current.Configuration.AppKey);
 
             this.Apply(brandResponse);
 
             return brandResponse;
         }
 
-        public BrandDTO Apply(BrandDTO portfolio)
-        {
-            return portfolio;
-        }
+        public BrandDTO Apply(BrandDTO portfolio) => portfolio;
     }
 }

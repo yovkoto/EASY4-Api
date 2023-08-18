@@ -43,9 +43,7 @@
         public async Task Consume(ConsumeContext<LoginData> context)
         {
             if (context.Message.Brand != "DSL")
-            {
                 return;
-            }
 
             context.Message.ReactionStack.Push(new Reaction() { Type = "Bus", Target = "DSL" });
 
@@ -66,13 +64,9 @@
             HttpResponseMessage response = await httpClient.PostAsync("http://localhost:5012/epos", formContent);
 
             if (!response.IsSuccessStatusCode)
-            {
                 throw new EasyException(ErrorCodes.Parser.GeneralParserError);
-            }
             else
-            {
                 await this.cache.SetObjectAsync("LoginData", context.Message);
-            }
         }
     }
 }

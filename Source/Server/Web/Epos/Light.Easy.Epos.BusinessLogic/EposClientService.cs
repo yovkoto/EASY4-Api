@@ -127,7 +127,12 @@
             handler.ServerCertificateCustomValidationCallback =
                 (httpRequestMessage, cert, cetChain, policyErrors) =>
                 {
-                    return true;
+                    if (httpRequestMessage.RequestUri.DnsSafeHost == "139.7.254.5")
+                    {
+                        return true;
+                    }
+
+                    return policyErrors == System.Net.Security.SslPolicyErrors.None;
                 };
 
             using HttpClient httpClient = new HttpClient(handler);
