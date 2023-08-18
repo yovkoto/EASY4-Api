@@ -109,7 +109,7 @@
         public static string StripHTML(string inputString)
         {
             return Regex.Replace(
-              inputString, HTML_TAG_PATTERN, string.Empty);
+              inputString, HTML_TAG_PATTERN, string.Empty, RegexOptions.None, TimeSpan.FromSeconds(10));
         }
     }
 
