@@ -189,20 +189,6 @@
                     .Any(x => x != null);
         }
 
-        public static T DeepClone<T>(this T obj)
-        {
-            T objResult;
-            using (MemoryStream ms = new MemoryStream())
-            {
-                BinaryFormatter bf = new BinaryFormatter();
-                bf.Serialize(ms, obj);
-                ms.Position = 0;
-                objResult = (T)bf.Deserialize(ms);
-            }
-
-            return objResult;
-        }
-
         public static T CloneJson<T>(this T obj)
         {
             string data = JsonConvert.SerializeObject(obj);
