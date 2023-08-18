@@ -6,6 +6,7 @@ namespace Light.Trustlight.Web.Log
     using Light.Easy.Web.Log.BusinessLogic;
     using Light.Easy.Web.Log.BusinessLogic.Profiles;
     using Light.Easy.Web.Log.DataAccess;
+    using Light.Easy.Web.Log.Domain.ElasticSearch;
     using Light.Easy.Web.Log.Hubs;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
@@ -40,7 +41,8 @@ namespace Light.Trustlight.Web.Log
                 .AddScoped<IBusMessageRepository, BusMessageRepository>()
                 .AddScoped<ISendMessageLogRepository, SendMessageLogRepository>()
                 .AddScoped<IMonitoringRepository, MonitoringRepository>()
-                .AddScoped<IMonitoringService, MonitoringService>();
+                .AddScoped<IMonitoringService, MonitoringService>()
+                .AddScoped<IElasticsearch, ElasticsearchService>();
 
             services.AddSignalR();
 

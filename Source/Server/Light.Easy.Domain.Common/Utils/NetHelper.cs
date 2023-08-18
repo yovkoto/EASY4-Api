@@ -53,13 +53,13 @@
 
                 if (net.TrustSsl)
                 {
-                    System.Net.ServicePointManager.ServerCertificateValidationCallback =
+                    ServicePointManager.ServerCertificateValidationCallback =
                         (sender, certificate, chain, sslPolicyErrors) => true;
                 }
 
                 if (net.Method == null)
                 {
-                    net.Method = System.Net.Http.HttpMethod.Post;
+                    net.Method = HttpMethod.Post;
                 }
 
                 request.Method = net.Method.ToString(); // HttpMethod.Post.ToString();
@@ -68,9 +68,9 @@
 
                 request.AllowAutoRedirect = net.FollowRedirect;
 
-                request.Accept = Constants.HttpContentType.ApplicationJson;
+                request.Accept = HttpContentType.ApplicationJson;
 
-                request.ContentType = net.ContentType ?? Constants.HttpContentType.ApplicationFormUrlEncoded;
+                request.ContentType = net.ContentType ?? HttpContentType.ApplicationFormUrlEncoded;
 
                 AppendHeaders(request, net);
 
