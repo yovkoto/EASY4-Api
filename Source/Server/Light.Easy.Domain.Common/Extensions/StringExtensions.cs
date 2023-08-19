@@ -109,7 +109,7 @@
         public static string StripHTML(string inputString)
         {
             return Regex.Replace(
-              inputString, HTML_TAG_PATTERN, string.Empty);
+              inputString, HTML_TAG_PATTERN, string.Empty, RegexOptions.None, TimeSpan.FromSeconds(10));
         }
     }
 
@@ -187,20 +187,6 @@
                     .GetProperties()
                     .Select(x => x.GetValue(o))
                     .Any(x => x != null);
-        }
-
-        public static T DeepClone<T>(this T obj)
-        {
-            T objResult;
-            using (MemoryStream ms = new MemoryStream())
-            {
-                BinaryFormatter bf = new BinaryFormatter();
-                bf.Serialize(ms, obj);
-                ms.Position = 0;
-                objResult = (T)bf.Deserialize(ms);
-            }
-
-            return objResult;
         }
 
         public static T CloneJson<T>(this T obj)

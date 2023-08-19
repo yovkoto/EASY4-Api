@@ -68,5 +68,15 @@
         public int CustomerTypeId { get; set; }
 
         public override int GetHashCode() => this.Id;
+
+        public override bool Equals(object obj)
+        {
+            if (obj is Product product)
+            {
+                return this.Id == product.Id;
+            }
+
+            return false;
+        }
     }
 }

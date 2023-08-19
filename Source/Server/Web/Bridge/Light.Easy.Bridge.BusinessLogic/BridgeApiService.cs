@@ -45,7 +45,7 @@
 
         public async Task<ConcurrentBag<IApiResponse<D>>> RunParallelAsync<T, D>(List<IApiRequest> request)
             where T : IApiResponse<D>, new()
-            where D : new()
+            where D : class, new()
         {
             ConcurrentBag<IApiResponse<D>> resultCollection = new ConcurrentBag<IApiResponse<D>>();
             var options = new ParallelOptions { MaxDegreeOfParallelism = 5 };
@@ -62,7 +62,7 @@
 
         public IApiResponse<D> Run<T, D>(IApiRequest request)
             where T : IApiResponse<D>, new()
-            where D : new()
+            where D : class, new()
         {
             var log = new LogWebRequest();
 
@@ -123,7 +123,7 @@
 
         private IApiResponse<D> Process<T, D>(NetResult result, IApiRequest request)
             where T : IApiResponse<D>, new()
-            where D : new()
+            where D : class, new()
         {
             var response = new T();
             try

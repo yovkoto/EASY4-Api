@@ -10,49 +10,14 @@
 
     public sealed class ConfigMapFileProviderChangeToken : IChangeToken, IDisposable
     {
-        class CallbackRegistration : IDisposable
-        {
-            Action<object> callback;
-            object state;
-            Action<CallbackRegistration> unregister;
-
-            public CallbackRegistration(Action<object> callback, object state, Action<CallbackRegistration> unregister)
-            {
-                this.callback = callback;
-                this.state = state;
-                this.unregister = unregister;
-            }
-
-            public void Notify()
-            {
-                var localState = this.state;
-                var localCallback = this.callback;
-                if (localCallback != null)
-                {
-                    localCallback.Invoke(localState);
-                }
-            }
-
-            public void Dispose()
-            {
-                var localUnregister = Interlocked.Exchange(ref this.unregister, null);
-                if (localUnregister != null)
-                {
-                    localUnregister(this);
-                    this.callback = null;
-                    this.state = null;
-                }
-            }
-        }
-
-        List<CallbackRegistration> registeredCallbacks;
         private readonly string rootPath;
-        private string filter;
         private readonly int detectChangeIntervalMs;
+        private readonly object timerLock = new object();
+        private List<CallbackRegistration> registeredCallbacks;
+        private string filter;
         private Timer timer;
         private bool hasChanged;
         private string lastChecksum;
-        object timerLock = new object();
 
         public ConfigMapFileProviderChangeToken(string rootPath, string filter, int detectChangeIntervalMs = 30_000)
         {
@@ -60,6 +25,40 @@
             this.rootPath = rootPath;
             this.filter = filter;
             this.detectChangeIntervalMs = detectChangeIntervalMs;
+        }
+
+        public bool HasChanged => this.hasChanged;
+
+        public bool ActiveChangeCallbacks => true;
+
+        public IDisposable RegisterChangeCallback(Action<object> callback, object state)
+        {
+            var localRegisteredCallbacks = this.registeredCallbacks;
+            if (localRegisteredCallbacks == null)
+            {
+                throw new ObjectDisposedException(nameof(this.registeredCallbacks));
+            }
+
+            var cbRegistration = new CallbackRegistration(callback, state, (cb) => localRegisteredCallbacks.Remove(cb));
+            localRegisteredCallbacks.Add(cbRegistration);
+
+            return cbRegistration;
+        }
+
+        public void Dispose()
+        {
+            Interlocked.Exchange(ref this.registeredCallbacks, null);
+
+            Timer localTimer = null;
+            lock (this.timerLock)
+            {
+                localTimer = Interlocked.Exchange(ref this.timer, null);
+            }
+
+            if (localTimer != null)
+            {
+                localTimer.Dispose();
+            }
         }
 
         internal void EnsureStarted()
@@ -110,7 +109,7 @@
             }
         }
 
-        string GetFileChecksum(string filename)
+        private string GetFileChecksum(string filename)
         {
             try
             {
@@ -130,38 +129,39 @@
                 return null;
             }
         }
+    }
 
-        public bool HasChanged => this.hasChanged;
+    internal class CallbackRegistration : IDisposable
+    {
+        private Action<object> callback;
+        private object state;
+        private Action<CallbackRegistration> unregister;
 
-        public bool ActiveChangeCallbacks => true;
-
-        public IDisposable RegisterChangeCallback(Action<object> callback, object state)
+        public CallbackRegistration(Action<object> callback, object state, Action<CallbackRegistration> unregister)
         {
-            var localRegisteredCallbacks = this.registeredCallbacks;
-            if (localRegisteredCallbacks == null)
+            this.callback = callback;
+            this.state = state;
+            this.unregister = unregister;
+        }
+
+        public void Notify()
+        {
+            var localState = this.state;
+            var localCallback = this.callback;
+            if (localCallback != null)
             {
-                throw new ObjectDisposedException(nameof(this.registeredCallbacks));
+                localCallback.Invoke(localState);
             }
-
-            var cbRegistration = new CallbackRegistration(callback, state, (cb) => localRegisteredCallbacks.Remove(cb));
-            localRegisteredCallbacks.Add(cbRegistration);
-
-            return cbRegistration;
         }
 
         public void Dispose()
         {
-            Interlocked.Exchange(ref this.registeredCallbacks, null);
-
-            Timer localTimer = null;
-            lock (this.timerLock)
+            var localUnregister = Interlocked.Exchange(ref this.unregister, null);
+            if (localUnregister != null)
             {
-                localTimer = Interlocked.Exchange(ref this.timer, null);
-            }
-
-            if (localTimer != null)
-            {
-                localTimer.Dispose();
+                localUnregister(this);
+                this.callback = null;
+                this.state = null;
             }
         }
     }

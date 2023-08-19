@@ -60,20 +60,20 @@
         {
             return await EasyWrapper<PropertyDTO>.RunAutoAsync<PropertyDTO, string>(
                 async () =>
-            {
-                var newValue = MappingProfile.MapperInstance.Map<ProductProperty>(model);
-                newValue = await this.propertyService.Add(newValue);
-
-                if (model == null)
                 {
-                    throw new EasyException(
-                        System.Net.HttpStatusCode.NotFound,
-                        Constants.ErrorCodes.Database.NotFound,
-                        $"value {model.Id} not found");
-                }
+                    var newValue = MappingProfile.MapperInstance.Map<ProductProperty>(model);
+                    newValue = await this.propertyService.Add(newValue);
 
-                return model;
-            },
+                    if (model == null)
+                    {
+                        throw new EasyException(
+                            System.Net.HttpStatusCode.NotFound,
+                            Constants.ErrorCodes.Database.NotFound,
+                            $"Model is null");
+                    }
+
+                    return model;
+                },
                 null,
                 null);
         }

@@ -138,6 +138,20 @@
 
             [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
             public int PeriodEnd { get; set; } = 0;
+
+            [JsonIgnore]
+            public EPriceType Type
+            {
+                get
+                {
+                    if (BillingFrequency == EPriceType.MONTHLY.ToString())
+                        return EPriceType.MONTHLY;
+                    if (BillingFrequency == EPriceType.ONCE.ToString())
+                        return EPriceType.ONCE;
+
+                    return EPriceType.undefined;
+                }
+            }
         }
 
         public class PropertyItem
