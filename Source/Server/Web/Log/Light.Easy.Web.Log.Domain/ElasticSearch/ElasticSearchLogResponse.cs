@@ -4,6 +4,13 @@
     using System.Collections.Generic;
     using Newtonsoft.Json;
 
+    public class RangePeriod 
+    {
+        public DateTime StartDate { get; set; } 
+
+        public DateTime EndDate { get; set; }
+    }
+
     [Serializable]
     public class ElasticSearchLogResponse
     {
