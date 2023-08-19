@@ -12,6 +12,7 @@ namespace Light.Trustlight.Web.Log
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
+    using Nest;
 
     public class Startup : EasyStartupBase
     {
@@ -34,6 +35,8 @@ namespace Light.Trustlight.Web.Log
         {
             this.ConfigureServicesBase(services, profileAssemblyMarkerTypes: typeof(LogProfile));
 
+            const string INDEX_NAME = "logstash-*";
+
             services
                 .AddSqlServerDb<LogDbContext, LogDbContext>()
                 .AddScoped<ILogWebRequestRepository, LogWebRequestRepository>()
@@ -42,7 +45,14 @@ namespace Light.Trustlight.Web.Log
                 .AddScoped<ISendMessageLogRepository, SendMessageLogRepository>()
                 .AddScoped<IMonitoringRepository, MonitoringRepository>()
                 .AddScoped<IMonitoringService, MonitoringService>()
-                .AddScoped<IElasticsearch, ElasticsearchService>();
+                .AddSingleton<IElasticClient>(sp =>
+                {
+                    var settings = new ConnectionSettings(new System.Uri("https://localhost:9200/"))
+                        .DefaultIndex(INDEX_NAME)
+                        .ServerCertificateValidationCallback((sender, certificate, chain, sslPolicyErrors) => true)
+                        .BasicAuthentication("elastic", "!!As23456");
+                    return new ElasticClient(settings);
+                });
 
             services.AddSignalR();
 
