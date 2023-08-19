@@ -118,6 +118,9 @@ spec:
           set $allowed_ip 1;
         }
 
+        if ($remote_addr = 78.128.28.128) { # Dimitark Kyuchukov
+          set $allowed_ip 1;
+        }
         if ($remote_addr = 149.172.211.64) { # Zohreh Malekiyan
           set $allowed_ip 1;
         }
