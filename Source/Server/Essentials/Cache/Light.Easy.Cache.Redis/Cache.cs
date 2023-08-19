@@ -68,11 +68,16 @@ namespace Light.Easy.Cache.Redis
         public override async Task SetObjectAsync(ICacheable item, int minutesExpiration = 0)
             => await this.SetObjectAsync(item.Key, item, minutesExpiration);
 
+        public bool IsDefault<T>(T value)
+        {
+            return EqualityComparer<T>.Default.Equals(value, default(T));
+        }
+
         public override async Task<T> GetAndRemoveObjectAsync<T>(string key)
         {
             var data = await this.GetObjectAsync<T>(key);
 
-            if (data != null)
+            if (!this.IsDefault(data))
             {
                 await this.RemoveAsync(key);
             }

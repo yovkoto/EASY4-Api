@@ -397,11 +397,14 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
                 // for easy3 we have to deliver the document as base64
                 DocumentDTO doc = currentOrder.Documents.Where(x => x.Name == resultDocument.Data.Name).FirstOrDefault();
-                doc.Content = resultDocument.Data.Content;
-                currentOrder.Documents = new System.Collections.Generic.List<DocumentDTO>()
+                if (doc != null)
                 {
-                    doc
-                };
+                    doc.Content = resultDocument.Data.Content;
+                    currentOrder.Documents = new System.Collections.Generic.List<DocumentDTO>()
+                    {
+                        doc
+                    };
+                }
             }
             catch (Exception e)
             {

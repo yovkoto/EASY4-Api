@@ -45,5 +45,15 @@
         public int RetailChannelId { get; set; }
 
         public override int GetHashCode() => this.Id;
+
+        public override bool Equals(object obj)
+        {
+            if (obj is Option opt)
+            {
+                return this.Id == opt.Id;
+            }
+
+            return false;
+        }
     }
 }

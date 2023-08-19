@@ -407,12 +407,12 @@
                 // ContractSummaryCache csEntity = await this.cache.GetObjectAsync<ContractSummaryCache>(new ContractSummaryCache(contractSummaryId).Key);
                 var csEntity = await this.contractSummaryRepository.GetByKey(contractSummaryId);
 
-                OperationContextTyped<CsProcess> context = JsonConvert.DeserializeObject<OperationContextTyped<CsProcess>>(csEntity.Context);
-
                 if (csEntity == null)
                 {
                     throw new EasyException(ErrorCodes.Container.Osf.OsfCacheProblem);
                 }
+
+                OperationContextTyped<CsProcess> context = JsonConvert.DeserializeObject<OperationContextTyped<CsProcess>>(csEntity.Context);
 
                 var op = new Easy.Domain.Security.OperationContext()
                 {
@@ -952,7 +952,10 @@
 
                 var container = cs.GetContainer(o.BrandId);
 
-                container.OrderNumber = confirmation.OrderNumber;
+                if (container != null && confirmation != null)
+                {
+                    container.OrderNumber = confirmation.OrderNumber;
+                }
             }
         }
     }

@@ -61,15 +61,16 @@
         {
             OrderInitiateDTO model = context.Model as OrderInitiateDTO;
             var process = await this.bookingService.Initiate(model.OrderId);
-            var order = process.Orders.Where(x => x.BrandId == BrandKeys.Tivano).FirstOrDefault();
             ActivationOrderPrintResponseRaw resFinal = new ActivationOrderPrintResponseRaw();
-            //new Table in E4 introduced: OrderHistory - will take care of the good old orderHistory2
+
+            // new Table in E4 introduced: OrderHistory - will take care of the good old orderHistory2
             try
             {
-                IApiResponse<ActivationOrderPrintResponseRaw> res = await this.brandApiService.RunAsync<ActivationOrderPrintResponse, ActivationOrderPrintResponseRaw>
-                    (this.PrepareRequest(new ActivationOrderPrintRequest(context, process, this.containerCache)));
+                var order = process.Orders.Where(x => x.BrandId == BrandKeys.Tivano).First();
+                IApiResponse<ActivationOrderPrintResponseRaw> res = await this.brandApiService.RunAsync<ActivationOrderPrintResponse, ActivationOrderPrintResponseRaw>(
+                    this.PrepareRequest(new ActivationOrderPrintRequest(context, process, this.containerCache)));
 
-                if (res.Data != null && res.Data.OrderStatus != null && !String.IsNullOrEmpty(res.Data.OrderStatus.ExternalId))
+                if (res.Data != null && res.Data.OrderStatus != null && !string.IsNullOrEmpty(res.Data.OrderStatus.ExternalId))
                 {
                     IApiResponse<ActivationOrderPrintResponseRaw> resPDF = await this.brandApiService.RunAsync<ActivationOrderPrintResponse, ActivationOrderPrintResponseRaw>(
                         this.PrepareRequest(new ActivationOrderGetDocument(context, process, res.Data.OrderStatus.ExternalId)));
@@ -82,11 +83,11 @@
 
                         await this.SaveDocuments(order, context.Principal, resPDF.Data);
 
-                        await this.bookingService.AddContractToOrderAsync(order, (Action<Booking.Domain.Contract>)((c) =>
+                        await this.bookingService.AddContractToOrderAsync(order, (c) =>
                         {
                             c.ContractId = res.Data.OrderStatus.Barcode;
                             c.ExternalId = res.Data.OrderStatus.ExternalId;
-                        }));
+                        });
 
                         await this.PublishJournalAsync(context.Id, context.Principal, ERequestState.done, EJournalType.bookingPrint, $"{order.ActivationType}/{res.Data.OrderStatus.ExternalId}");
                     }

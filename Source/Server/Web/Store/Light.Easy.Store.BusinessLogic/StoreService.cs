@@ -17,7 +17,7 @@
 
         public Task<OperationResponse> InitProcess(ProcessDTO process)
         {
-            return null;
+            throw new System.NotImplementedException();
         }
     }
 }

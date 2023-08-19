@@ -199,7 +199,7 @@
         }
     }
 
-    public class EposOutputConsumer : EposRequestConsumerBase, IConsumer<IEposOutputMessage>
+    public class EposOutputConsumer : EposRequestConsumerBase, IConsumer<IEposOutputMessage>, IDisposable
     {
         private readonly ICache cache;
         private readonly IBus bus;
@@ -231,6 +231,14 @@
             finally
             {
                 this._messageSemaphore.Release();
+            }
+        }
+
+        public void Dispose()
+        {
+            if (this._messageSemaphore != null)
+            {
+                this._messageSemaphore.Dispose();
             }
         }
     }

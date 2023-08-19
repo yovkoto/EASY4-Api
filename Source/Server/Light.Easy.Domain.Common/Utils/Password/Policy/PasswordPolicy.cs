@@ -42,6 +42,7 @@
             if (password == null || password.Length == 0)
             {
                 error |= EPasswordPolicyError.IsEmpty;
+                return false;
             }
 
             if (password.Count(char.IsUpper) < this.MinUpper)

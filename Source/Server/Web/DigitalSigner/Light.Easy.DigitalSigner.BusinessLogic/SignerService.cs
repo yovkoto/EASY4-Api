@@ -12,7 +12,6 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
     using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Brand.BusinessLogic;
-    using Light.Easy.Core.Storage.Azure.BusinessLogic.Abstractions;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.DigitalSigner.BusinessLogic.Abstractions;
     using Light.Easy.DigitalSigner.Domain.Dtos;
@@ -35,7 +34,7 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
     using Microsoft.Extensions.Options;
     using static Light.Easy.Domain.Common.Constants;
 
-    internal class SignerService : ISignerService
+    internal class SignerService : ISignerService, IDisposable
     {
         private readonly DigitalSignerSettings options;
         private readonly HttpClient httpClient;
@@ -110,7 +109,7 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
                     {
                         Data = await signStartRequest.Pdf.Value,
                         Filename = $"{signStartRequest.OrderId}-contract.pdf",
-                        Stamping = new [] { tags.Select(x => new { Tag = x }).ToArray() }
+                        Stamping = new[] { tags.Select(x => new { Tag = x }).ToArray() }
                     }
                 }
             };
@@ -238,9 +237,12 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
             foreach (var d in docs)
             {
                 if (!this.CanAddFile(d))
+                {
                     continue;
+                }
 
-                result.AddFile(new ArchiveFile() {
+                result.AddFile(new ArchiveFile()
+                {
                     IsHeader = false,
                     FileName = d.Name,
                     BinaryData = d.Content
@@ -286,6 +288,14 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
             return archive;
         }
 
+        public void Dispose()
+        {
+            if (this.httpClient != null)
+            {
+                this.httpClient.Dispose();
+            }
+        }
+
         private ConfirmHeader GetHeader(
             Archive archive,
             OrderDTO order,
@@ -320,7 +330,9 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
                 ch.Session.Params.Add(new ConfirmSessionParam() { Key = EConfirmParamKey.ORDER_ID.ToString(), Value = order.Contract.ContractId });
             }
             else
+            {
                 throw new EasyException(ErrorCodes.Container.DigitalSign.BrandNotImplemented);
+            }
 
             foreach (var d in documents)
             {

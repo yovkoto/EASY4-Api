@@ -123,7 +123,7 @@
                 target.Hardware.Add(new HardwareDTO()
                 {
                     Id = current.Id,
-                    OsfKey = current.OsfKey != null ? current.OsfKey : hardware == null ? null : hardware.OsfKey
+                    OsfKey = current != null && current.OsfKey != null ? current.OsfKey : hardware.OsfKey
                 });
             }
             else

@@ -188,7 +188,10 @@
                     attr = AttributeHelper.GetPropertyAttribute<HardwareEPM, PropertyTreeAttribute>(p.Name);
                 }
 
-                p.SetValue(target, Auto(target as IWithDynamicProperties, attr.Path));
+                if (attr != null)
+                {
+                    p.SetValue(target, Auto(target as IWithDynamicProperties, attr.Path));
+                }
             }
 
             return target;

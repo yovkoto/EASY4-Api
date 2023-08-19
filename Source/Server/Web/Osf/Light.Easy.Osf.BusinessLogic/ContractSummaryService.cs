@@ -288,7 +288,7 @@
                     {
                         customerFromCustomerSearch = respModel.customers.FirstOrDefault(x => x.account.ToList()[0].name == "Fixed");
 
-                        if (string.IsNullOrEmpty(customer.CustomerId))
+                        if (string.IsNullOrEmpty(customer.CustomerId) && customerFromCustomerSearch != null)
                         {
                             customer.CustomerId = customerFromCustomerSearch.id.ToNummericString();
                         }
@@ -476,7 +476,7 @@
                                             OsfKey = x.id,
                                         }).ToList();
 
-                                    if (options.Count() > 0)
+                                    if (curentCotract != null && options.Count() > 0)
                                     {
                                         curentCotract.Options.AddRange(options);
                                     }
@@ -490,7 +490,7 @@
                                            OsfKey = x.id,
                                        }).ToList();
 
-                                    if (hardware.Count() > 0)
+                                    if (curentCotract != null && curentCotract.Hardware != null && hardware.Count() > 0)
                                     {
                                         curentCotract.Hardware.AddRange(hardware);
                                     }
@@ -585,7 +585,7 @@
 
             if (container.GetContainerType() == EOsfContainerType.Mobile)
             {
-                if (container.GetContainerType() == EOsfContainerType.Mobile && order.ActivationType == Easy.Domain.Common.Enums.EActivationType.bookService)
+                if (order.ActivationType == EActivationType.bookService)
                 {
                     await csProduct.ApplyPcat(indexProduct, csOrder, productKey, this.pcatService, 0, order, false, container);
                 }
@@ -650,7 +650,7 @@
 
             this.ApplyOrderTotals(csOrder);
 
-            if (order.ActivationType == EActivationType.vvlMitVfHardware)
+            if (csHardware != null && csHardware.PriceInfo != null && order.ActivationType == EActivationType.vvlMitVfHardware)
             {
                 csHardware.PriceInfo.SlidingPrice = null;
             }
@@ -1212,7 +1212,14 @@
             }
 
             // 2021-12-13 sm if virtual then use the virtualId to find
-            inBasket = map.TargetId != null && map.TargetId.IndexOf("!") > 0 ? order.Find(product.Key, map.TargetId) : order.Find(product.Key, target.Sku);
+            if (map.TargetId != null && map.TargetId.IndexOf("!") > 0)
+            {
+                inBasket = order.Find(product.Key, map.TargetId);
+            }
+            else if (target != null)
+            {
+                inBasket = order.Find(product.Key, target.Sku);
+            }
 
             // 2022-04-01 sm check if source already in basket, since some of the services come from IB
             var inBasketSource = order.Find(product.Key, map.SourceId);
@@ -1611,6 +1618,7 @@
             var source = this.pcatService.GetProductAsync(map.SourceId).Result;
 
             // 2023-01-31 sm FeeForcedOneNumber removed
+            /*
             if (false && type == EOsfContainerType.Mobile) // && map.ContractSummaryType == EOsfContractSummaryType.FeeForcedOneNumber)
             {
                 if (map.TargetId != null && map.TargetId.Split(Defaults.DefaultListSeparator[0]).Select(x => int.Parse(x)).ToList().Contains((int)order.ActivationType))
@@ -1630,25 +1638,24 @@
                     };
                 }
             }
-            else
+            */
+
+            var target = osfOrder.Find(productKey, map.TargetId);
+
+            // 2023-01-31 sm conditional fee -> so add it to the tariff itself
+            if (target == null && map.ContractSummaryType == EOsfContractSummaryType.ConditionalFee)
             {
-                var target = osfOrder.Find(productKey, map.TargetId);
+                target = osfOrder.Find(productKey, productKey);
+            }
 
-                // 2023-01-31 sm conditional fee -> so add it to the tariff itself
-                if (target == null && map.ContractSummaryType == EOsfContractSummaryType.ConditionalFee)
+            if (target != null)
+            {
+                fee = new OsfFee()
                 {
-                    target = osfOrder.Find(productKey, productKey);
-                }
-
-                if (target != null)
-                {
-                    fee = new OsfFee()
-                    {
-                        TechType = source.Sku,
-                        Name = source.Name,
-                        Price = source.Price
-                    };
-                }
+                    TechType = source.Sku,
+                    Name = source.Name,
+                    Price = source.Price
+                };
             }
 
             if (fee != null)
@@ -1714,7 +1721,7 @@
                             option.TechType = dyamaicKey;
                             option.Prices = new PriceArray(prod[0].MinimumRuntime.Runtime);
 
-                            if (pcat.SlidingCalculator.IsNumeric())
+                            if (pcat.SlidingCalculator.IsNumeric() && epm != null)
                             {
                                 for (int i = 0; i < int.Parse(pcat.SlidingCalculator); i++)
                                 {
@@ -1984,7 +1991,8 @@
                     // 2022-11-29 sm,tg DSL WOWI goody as discount
                     if (map.ContractSummaryType == EOsfContractSummaryType.GoodyAsDiscount)
                     {
-                        priceInfo.SlidingPrice[0].MonthlyPriceIncTax = priceInfo.SlidingPrice[0].MonthlyPriceIncTax;
+                        // TODO: here is self assigning so not needed ?
+                        // priceInfo.SlidingPrice[0].MonthlyPriceIncTax = priceInfo.SlidingPrice[0].MonthlyPriceIncTax;
                     }
                     else
                     {
