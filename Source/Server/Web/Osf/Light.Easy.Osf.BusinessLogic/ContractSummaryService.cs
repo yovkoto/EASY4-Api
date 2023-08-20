@@ -569,7 +569,7 @@
                 _ => throw new EasyException(ErrorCodes.Internal.UnknownError)
             };
 
-        async Task Process(IOsfContainer container, CsOrder order)
+        private async Task Process(IOsfContainer container, CsOrder order)
         {
             var indexProduct = -1;
 
@@ -581,10 +581,11 @@
 
             var csProduct = this.InitializeProduct(container);
 
-            var productKey = container.GetContainerType() != EOsfContainerType.Mobile ? product.OsfKey : product.OsfKey + product.Hardware[0].OsfKey;
+            string productKey = string.Empty;
 
             if (container.GetContainerType() == EOsfContainerType.Mobile)
             {
+                productKey = product.OsfKey + product.Hardware[0].OsfKey;
                 if (order.ActivationType == EActivationType.bookService)
                 {
                     await csProduct.ApplyPcat(indexProduct, csOrder, productKey, this.pcatService, 0, order, false, container);
@@ -598,6 +599,7 @@
             }
             else
             {
+                productKey = product.OsfKey;
                 await csProduct.ApplyPcat(indexProduct, csOrder, product, this.pcatService, 0, order, false, container);
             }
 
