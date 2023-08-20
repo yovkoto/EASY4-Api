@@ -1,7 +1,6 @@
 ﻿namespace Light.Easy.Web.Log.Controllers
 {
     using System.Collections.Generic;
-    using System.Linq;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Web.Log.Domain.ElasticSearch;

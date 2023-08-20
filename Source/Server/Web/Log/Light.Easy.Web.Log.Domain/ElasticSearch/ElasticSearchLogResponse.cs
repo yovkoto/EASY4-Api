@@ -4,11 +4,20 @@
     using System.Collections.Generic;
     using Newtonsoft.Json;
 
-    public class RangePeriod 
+    public class RangePeriod
     {
-        public DateTime StartDate { get; set; } 
+        public DateTime StartDate { get; set; }
 
         public DateTime EndDate { get; set; }
+    }
+
+    public class ElasticsearchSettings
+    {
+        public string Uri { get; set; }
+
+        public string Username { get; set; }
+
+        public string Password { get; set; }
     }
 
     [Serializable]

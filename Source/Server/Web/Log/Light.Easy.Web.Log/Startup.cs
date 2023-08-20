@@ -1,5 +1,9 @@
 namespace Light.Trustlight.Web.Log
 {
+    using System;
+    using System.Linq;
+    using Light.Easy.Domain.Common.Configuration;
+    using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Web;
     using Light.Easy.Domain.Web.Extensions;
     using Light.Easy.Web.Log.Abstractions;
@@ -13,6 +17,7 @@ namespace Light.Trustlight.Web.Log
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
     using Nest;
+    using static Light.Easy.Domain.Common.Constants;
 
     public class Startup : EasyStartupBase
     {
@@ -35,8 +40,6 @@ namespace Light.Trustlight.Web.Log
         {
             this.ConfigureServicesBase(services, profileAssemblyMarkerTypes: typeof(LogProfile));
 
-            const string INDEX_NAME = "logstash-*";
-
             services
                 .AddSqlServerDb<LogDbContext, LogDbContext>()
                 .AddScoped<ILogWebRequestRepository, LogWebRequestRepository>()
@@ -47,10 +50,13 @@ namespace Light.Trustlight.Web.Log
                 .AddScoped<IMonitoringService, MonitoringService>()
                 .AddSingleton<IElasticClient>(sp =>
                 {
-                    var settings = new ConnectionSettings(new System.Uri("https://localhost:9200/"))
-                        .DefaultIndex(INDEX_NAME)
+                    IConfiguration configuration = sp.GetRequiredService<IConfiguration>();
+                    ElasticsearchSettings elasticsearchSettings = configuration.GetSection("Elasticsearch").Get<ElasticsearchSettings>();
+
+                    ConnectionSettings settings = new ConnectionSettings(new Uri(elasticsearchSettings.Uri))
+                        .DefaultIndex(KibanaIndexPatterns.Logstatsh)
                         .ServerCertificateValidationCallback((sender, certificate, chain, sslPolicyErrors) => true)
-                        .BasicAuthentication("elastic", "!!As23456");
+                        .BasicAuthentication(elasticsearchSettings.Username, elasticsearchSettings.Password);
                     return new ElasticClient(settings);
                 });
 

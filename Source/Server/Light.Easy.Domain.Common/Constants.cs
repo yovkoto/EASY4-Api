@@ -341,16 +341,10 @@
             public const string Unity = "unity";
             public const string Multi = "multi";
 
-            public static List<string> All
+            public static List<string> All => new List<string>()
             {
-                get
-                {
-                    return new List<string>()
-                    {
-                        BrandKeys.Vodafone, BrandKeys.Otelo, BrandKeys.Cable, BrandKeys.Dsl, BrandKeys.Unity
-                    };
-                }
-            }
+                Vodafone, Otelo, Cable, Dsl, Unity
+            };
         }
 
         public static class Brands
@@ -364,6 +358,15 @@
             public const string Otelo = "otelo";
             public const string Tv = "tv";
             public const string Internet = "fn";
+        }
+
+        public static class KibanaIndexPatterns
+        {
+            public static string Logstatsh = "logstash-*";
+
+            public static string Logs = "logs-*";
+
+            public static string Metrics = "metrics-*";
         }
 
         public static class Containers
