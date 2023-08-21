@@ -43,6 +43,7 @@
             services.AddScoped<IOptionRepository, OptionRepository>();
             services.AddScoped<IContractRepository, ContractRepository>();
             services.AddScoped<ICustomerRepository, CustomerRepository>();
+            services.AddScoped<IOrderHistoryRepository, OrderHistoryRepository>();
         }
     }
 }

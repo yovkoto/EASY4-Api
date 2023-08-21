@@ -366,12 +366,23 @@
         {
             operation.Model = new CustomerLogin()
             {
-                Username = operation.ClientContext.ClientId
+                Username = operation.ClientContext.ClientId,
             };
 
             var api = this.brandApiService
                 .Run<CustomerEmailSendResponse, EmailConfirmation>(
                     this.PrepareRequest(new CustomerEmailSendRequest(operation), token));
+
+            return api.Data;
+        }
+
+        public UpdateEmail UpdateEmail(
+            OperationContext operation,
+            AuthToken token)
+        {
+            var api = this.brandApiService
+                .Run<CustomerUpdateEmailResponse, UpdateEmail>(
+                    this.PrepareRequest(new UpdateEmailRequest(operation), token));
 
             return api.Data;
         }
