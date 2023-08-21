@@ -376,6 +376,17 @@
             return api.Data;
         }
 
+        public UpdateEmail UpdateEmail(
+            OperationContext operation,
+            AuthToken token)
+        {
+            var api = this.brandApiService
+                .Run<CustomerUpdateEmailResponse, UpdateEmail>(
+                    this.PrepareRequest(new UpdateEmailRequest(operation), token));
+
+            return api.Data;
+        }
+
         public async Task<ProcessDTO> Test(object input)
         {
             ProcessDTO res = new ProcessDTO()

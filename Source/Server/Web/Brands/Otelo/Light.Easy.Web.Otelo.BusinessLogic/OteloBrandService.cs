@@ -109,6 +109,13 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 this.customerService.EmailValidation);
         }
 
+        public async Task<UpdateEmail> UpdateEmail(OperationContext context)
+        {
+            return await this.customerService.RunWithAuthDirect<UpdateEmail>(
+                context,
+                this.customerService.UpdateEmail);
+        }
+
         public async Task<EmptyDTO> UpdateConsents(OperationContext context)
         {
             return await this.customerService.RunWithAuthDirect<EmptyDTO>(

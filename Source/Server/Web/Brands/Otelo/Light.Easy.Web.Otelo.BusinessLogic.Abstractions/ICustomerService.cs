@@ -26,6 +26,8 @@ namespace Light.Easy.Web.Otelo.BusinessLogic.Abstractions
 
         EmailConfirmation EmailValidation(OperationContext operation, AuthToken token);
 
+        UpdateEmail UpdateEmail(OperationContext operation, AuthToken token);
+
         ContractDismissalDTO ContractDismiss(OperationContext operation, AuthToken token);
 
         ContractTerminateDTO ContractTerminate(OperationContext operation, AuthToken token);

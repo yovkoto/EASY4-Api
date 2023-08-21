@@ -6,6 +6,7 @@
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Web.Otelo.Domain.Model.Booking;
+    using Light.Easy.Web.Otelo.Domain.Model.Customer;
     using Light.Easy.Web.Otelo.Domain.Model.Mnp;
 
     public class CustomerRequest : OteloBaseRequest
@@ -100,6 +101,23 @@
             this.Url = $"/customers/{login.Username}/email-validation/send?channel={OteloBaseRequest.Channel}";
             this.Method = System.Net.Http.HttpMethod.Post;
             this.AuthRequired = true;
+        }
+    }
+
+    public class UpdateEmailRequest : OteloBaseRequest
+    {
+        /// <summary>
+        /// Will trigger Email Update
+        /// </summary>
+        /// <param name="context"></param>
+        public UpdateEmailRequest(OperationContext context)
+            : base(context)
+        {
+            this.Url = $"/customers/{context.ClientContext.ClientId}/email?channel={OteloBaseRequest.Channel}";
+            this.Method = System.Net.Http.HttpMethod.Put;
+            this.AuthRequired = true;
+            this.Model = this.Operation.Model as UpdateEmail;
+            this.SuccessCodes = new int[] { 200, 204 };
         }
     }
 

@@ -250,6 +250,19 @@
                 null);
         }
 
+        [HttpPut("email/update")]
+        public async Task<IActionResult> UpdateEmail(OperationContextTyped<UpdateEmail> context)
+        {
+            return await EasyWrapper<EmailConfirmation>.RunAuto<UpdateEmail, OperationContextTyped<UpdateEmail>>(
+                () =>
+                {
+                    return ((OteloBrandService)this.brandService)
+                        .UpdateEmail(context.UnwrapTypedClient(HttpContext, context.ClientContext.ClientId)).GetAwaiter().GetResult();
+                },
+                context,
+                null);
+        }
+
         [HttpGet("{msisdn}/mnp-check")]
         public async Task<IActionResult> CheckMnpStatus(string msisdn)
         {
