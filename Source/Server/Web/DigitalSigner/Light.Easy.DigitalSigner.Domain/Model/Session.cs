@@ -36,9 +36,48 @@
     public enum EConfirmDocumentIdentifier
     {
         UNDEFINED,
-        EPOS_PORTING,
+        /// <summary>
+        /// mob options
+        /// </summary>
+        EPOS_CUSTOMER_DATA,
+        /// <summary>
+        /// mob act
+        /// Red+ BNT
+        /// BNT mit Vodafone Hardware
+        /// </summary>
         EPOS_ACTIVATION,
+        /// <summary>
+        /// mob port
+        /// Red+ Portierung
+        /// Belated Porting
+        /// </summary>
+        EPOS_PORTING,
+        /// <summary>
+        /// mob dc change
+        /// Red+ DC-Wechsel
+        /// </summary>
+        EPOS_DC_TRANSITION,
+        /// <summary>
+        /// mob vvl
+        /// VVL mit Vodafone Hardware
+        /// </summary>
+        EPOS_PROLONGATION,
+        /// <summary>
+        /// mob prepaid act
+        /// </summary>
+        EPOS_CALLYA_REG,
+        /// <summary>
+        /// mob prepaid port
+        /// </summary>
+        EPOS_CALLYA_PORTING,
+        /// <summary>
+        /// dsl act
+        /// </summary>
         EPOS_FN_ACTIVATION,
+        /// <summary>
+        /// dsl port
+        /// </summary>
+        EPOS_FN_TRANSITION,
         LEGI_SCAN
     }
 

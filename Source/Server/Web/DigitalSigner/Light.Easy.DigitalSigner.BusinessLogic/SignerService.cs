@@ -226,11 +226,11 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
 
             await this.Load(docs);
 
-            Archive result = new Archive(order.Data.Creator);
+            Archive result = new Archive(order.Data);
 
             result.AddFile(new ArchiveFile()
             {
-                IsHeader = true,
+                IsHeader = true.ToString().ToLower(),
                 FileName = "HeaderFile.xml",
                 BinaryData = this.GetHeader(result, order.Data, docs).ToString()
             });
@@ -240,8 +240,9 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
                 if (!this.CanAddFile(d))
                     continue;
 
-                result.AddFile(new ArchiveFile() {
-                    IsHeader = false,
+                result.AddFile(new ArchiveFile()
+                {
+                    IsHeader = false.ToString().ToLower(),
                     FileName = d.Name,
                     BinaryData = d.Content
                 });
