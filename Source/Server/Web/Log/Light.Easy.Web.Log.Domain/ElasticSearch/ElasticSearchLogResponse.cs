@@ -20,7 +20,7 @@
         public string Password { get; set; }
     }
 
-    [Serializable]
+    /*[Serializable]
     public class ElasticSearchLogResponse
     {
         [JsonProperty("@timestamp")]
@@ -100,5 +100,5 @@
         public string ParentId { get; set; }
 
         public string Username { get; set; }
-    }
+    }*/
 }

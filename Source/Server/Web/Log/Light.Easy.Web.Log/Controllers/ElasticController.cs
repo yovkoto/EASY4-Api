@@ -36,7 +36,7 @@
         }
 
         [AllowAnonymous]
-        [HttpPost("range/date")]
+        [HttpPost("date/range")]
         public async Task<IEnumerable<object>> GetDateRange([FromBody] RangePeriod rangePeriod, int size = 10)
         {
             var response = await this.elasticClient.SearchAsync<object>(s => s
