@@ -17,6 +17,7 @@
     {
         [JsonIgnore]
         public IList<UserFit> TempSet { get; set; }
+
         public List<UserDTO> Users { get; set; }
     }
 

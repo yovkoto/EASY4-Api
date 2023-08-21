@@ -22,7 +22,8 @@
         private readonly IBus bus;
         private readonly ILogger<BridgeApiService> logger;
 
-        public BridgeApiService(IBus bus, 
+        public BridgeApiService(
+            IBus bus,
             ILogger<BridgeApiService> logger)
         {
             if (bus == null)
@@ -69,11 +70,13 @@
 
             var nr = NetHelper.Run(netRequest);
             if (this.logger != null)
+            {
                 this.logger.LogInformation("net: " + netRequest.Url);
+            }
 
             var response = this.Process<T, D>(nr, request);
 
-            //todo: wrap smarter
+            // todo: wrap smarter
             log.Url = nr.Request.Url;
             log.OperationId = request.Operation.Id;
             log.ParentId = request.Operation.ParentId;
@@ -91,16 +94,16 @@
             {
                 log.DetailCode = response.Error.Detail.Code;
             }
+
             // TODO code from Svetla not working here cause we may have a case where we are not a user (We dont haave a name)
             // its like when we provide client_credentials and we are just an application that try to access the Bridge/Sms
-            //this.bus.Publish<LogWebRequest>(log, x =>
-            //{
+            // this.bus.Publish<LogWebRequest>(log, x =>
+            // {
             //    if (request.Operation.Principal != null)
             //    {
             //        x.Headers.Set(Constants.Security.Token, EasyPrincipal.GetToken(request.Operation.Principal));
             //    }
-            //});
-
+            // });
             return response;
         }
 
@@ -132,10 +135,9 @@
                 }
                 else
                 {
-                    //todo: handle smarter ... details is object or string
+                    // todo: handle smarter ... details is object or string
                     try
                     {
-
                         response.Error = new ApiError()
                         {
                             Detail = new ApiErrorDetail
@@ -156,7 +158,7 @@
                     }
                     catch
                     {
-                        // no need to further processing is being stored 
+                        // no need to further processing is being stored
                     }
                 }
             }

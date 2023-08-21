@@ -1,8 +1,8 @@
 ﻿namespace Light.Easy.Domain.Data.DTO
 {
-    using Light.Easy.Domain.Common.Enums;
     using System;
     using System.Collections.Generic;
+    using Light.Easy.Domain.Common.Enums;
 
     public class CustomerActivityDTO : CustomerNba
     {
@@ -21,45 +21,44 @@
         public List<ProductDTO> Products { get; set; }
     }
 
-    //public class CustomerActionProduct
-    //{
+    // public class CustomerActionProduct
+    // {
     //    public EBusinessCase bc { get; set; }
 
-    //    public ECreditDebitType creditDebitType { get; set; }
+    // public ECreditDebitType creditDebitType { get; set; }
 
-    //    public bool hashw { get; set; }
+    // public bool hashw { get; set; }
 
+    // public string id { get; set; }
+
+    // public List<ActivationProductSubJson> subs { get; set; }
+    // }
+
+    // public class ActivationProductSubJson
+    // {
     //    public string id { get; set; }
 
-    //    public List<ActivationProductSubJson> subs { get; set; }
-    //}
-
-    //public class ActivationProductSubJson
-    //{
-    //    public string id { get; set; }
-
-    //    [JsonProperty(PropertyName = "b")]
+    // [JsonProperty(PropertyName = "b")]
     //    public EBusinessCase businessCase { get; set; }
 
-    //    [JsonProperty(PropertyName = "u")]
+    // [JsonProperty(PropertyName = "u")]
     //    public int ultracard { get; set; }
 
-    //    [JsonProperty(PropertyName = "sl")]
+    // [JsonProperty(PropertyName = "sl")]
     //    public List<ActivationProductSubServiceJson> services { get; set; }
-    //}
+    // }
 
-    //public class ActivationProductSubServiceJson
-    //{
+    // public class ActivationProductSubServiceJson
+    // {
     //    [JsonProperty(PropertyName = "id")]
     //    public string service_id { get; set; }
 
-    //    [JsonProperty(PropertyName = "m", NullValueHandling = NullValueHandling.Ignore)]
+    // [JsonProperty(PropertyName = "m", NullValueHandling = NullValueHandling.Ignore)]
     //    public int? mandatory { get; set; }
 
-    //    [JsonProperty(PropertyName = "f", NullValueHandling = NullValueHandling.Ignore)]
+    // [JsonProperty(PropertyName = "f", NullValueHandling = NullValueHandling.Ignore)]
     //    public FeeDTO fee { get; set; }
-    //}
-
+    // }
     public class CustomerNba
     {
         public int nbaId { get; set; }
@@ -68,7 +67,7 @@
 
         public string sub { get; set; }
 
-        //activation type
+        // activation type
         public int at { get; set; }
 
         public List<string> services { get; set; }
@@ -90,10 +89,12 @@
     public enum ECustomerActionType
     {
         undefined = 0,
+
         /// <summary>
         /// Vorzeitige VVL/TW
         /// </summary>
         ART = 1,
+
         /// <summary>
         /// Normale VVL/TW
         /// </summary>

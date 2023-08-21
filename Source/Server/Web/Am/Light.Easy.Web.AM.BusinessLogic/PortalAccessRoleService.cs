@@ -18,11 +18,17 @@
         public async Task<PortalAccessRoles> Add(PortalAccessRoles entity) => await this.mainRepository.Add(entity);
 
         public Task<IEnumerable<PortalAccessRoles>> AddRange(IEnumerable<PortalAccessRoles> entities) => throw new NotImplementedException();
+
         public void Clear() => throw new NotImplementedException();
+
         public async Task<IEnumerable<PortalAccessRoles>> Get() => await this.mainRepository.Get();
+
         public Task<PortalAccessRoles> GetByKey(params object[] keyValues) => throw new NotImplementedException();
+
         public Task Remove(PortalAccessRoles entity) => throw new NotImplementedException();
+
         public Task RemoveByKey(params object[] keyValues) => throw new NotImplementedException();
+
         public Task Update(PortalAccessRoles entity) => throw new NotImplementedException();
     }
 }

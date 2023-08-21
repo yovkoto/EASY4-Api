@@ -21,7 +21,7 @@
 
         public TesterBase(string key, IMapper mapper)
         {
-            path = System.IO.Path.GetDirectoryName(Assembly.GetEntryAssembly().Location);
+            this.path = System.IO.Path.GetDirectoryName(Assembly.GetEntryAssembly().Location);
 
             this.mapper = mapper;
 
@@ -61,9 +61,11 @@
                         clientSecret = "87BZfmQ4YBvNKBvN"
 
                 */
-                Interfaces = new List<Light.Easy.Domain.Common.Configuration.EasyConnection>() {
+                Interfaces = new List<Light.Easy.Domain.Common.Configuration.EasyConnection>()
+                {
                         key == BrandKeys.Otelo ?
-                        new Light.Easy.Domain.Common.Configuration.EasyConnection() {
+                        new Light.Easy.Domain.Common.Configuration.EasyConnection()
+                        {
                             Id = InterfaceKeys.ApiBrand,
                             Url = "https://83.169.48.67:8000/oteloproxy/test/api/brands/otelo/",
                             Username = "otelo-easy",
@@ -72,19 +74,21 @@
                             ClientSecret = "sxUtTU6NvUbTFzSS"
                         }
                         :
-                        new Light.Easy.Domain.Common.Configuration.EasyConnection() {
+                        new Light.Easy.Domain.Common.Configuration.EasyConnection()
+                        {
                             Id = InterfaceKeys.ApiBrand,
                             Url = "https://83.169.48.67:8000/cableproxy/test",
                             Username = "PM019501",
                             Password = "e7e2b4ce429709e58036f3702ac63264906b69ec"
                         }
-                    }
+                }
             };
 
             var res = NetHelper.Run(new NetRequest()
             {
                 Url = NetPath.Combine("http://localhost:5005", "configuration/containers/test"),
-                Headers = new Dictionary<string, string>() {
+                Headers = new Dictionary<string, string>()
+                {
                     { Security.Authorization, JwtBearerDefaults.AuthenticationScheme + " " + EasyPrincipal.GetToken(EasyPrincipal.GetSystem()) }
                 }
             });
@@ -99,7 +103,6 @@
             // mapperConfig.AddProfile(typeof(AutoMapperProfile));
             // mapperConfig.AddProfile(typeof(Light.Easy.Web.Otelo.BusinessLogic.AutoMapperProfile));
             // MappingProfile.MapperInstance = new Mapper(new MapperConfiguration(mapperConfig));
-
             var c = new Light.Easy.Web.Otelo.Domain.Model.Customer.Customer()
             {
                 Firstname = "stevo"
@@ -109,18 +112,17 @@
 
             mapper.Map(c, cc);
 
-            //BookingRepository br = new BookingRepository(bookingContext);
-            //OrderRepository or = new OrderRepository(bookingContext);
+            // BookingRepository br = new BookingRepository(bookingContext);
+            // OrderRepository or = new OrderRepository(bookingContext);
 
-            //this.bookingService = new BookingService(br, or, MappingProfile.MapperInstance);
+            // this.bookingService = new BookingService(br, or, MappingProfile.MapperInstance);
 
-            //services.Configure<BlobStorageSettings>(this.configuration.GetSection(nameof(BlobStorageSettings)));
-            //services.AddTransient<IStorageService, StorageService>();
+            // services.Configure<BlobStorageSettings>(this.configuration.GetSection(nameof(BlobStorageSettings)));
+            // services.AddTransient<IStorageService, StorageService>();
 
-            //this.storage = (IStorageService) Program.host.Services.GetRequiredService(typeof(IStorageService));
-            //.BuildServiceProvider().GetService<IStorageService>();
-            //this.storage = (IStorageService) services[services.Count - 1];
-
+            // this.storage = (IStorageService) Program.host.Services.GetRequiredService(typeof(IStorageService));
+            // .BuildServiceProvider().GetService<IStorageService>();
+            // this.storage = (IStorageService) services[services.Count - 1];
             this.user = EasyPrincipal.ForDemo();
         }
 

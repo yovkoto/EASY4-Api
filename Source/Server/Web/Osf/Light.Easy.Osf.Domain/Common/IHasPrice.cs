@@ -10,7 +10,7 @@
 
         public int Period { get; private set; }
 
-        public PriceArray(int contractPeriod, decimal value = 0) 
+        public PriceArray(int contractPeriod, decimal value = 0)
         {
             this.Period = contractPeriod;
 
@@ -23,10 +23,12 @@
             {
                 decimal res = 0;
                 if (this.Values != null)
+                {
                     foreach (var v in this.Values)
                     {
                         res += v;
                     }
+                }
 
                 return res;
             }
@@ -39,12 +41,16 @@
         /// <returns></returns>
         public int GetMonthShifting()
         {
-            if(this.Values != null)
+            if (this.Values != null)
+            {
                 for (int i = 0; i < this.Values.Length; i++)
                 {
                     if (this.Values[i] == 0)
+                    {
                         return i;
+                    }
                 }
+            }
 
             return 0;
         }
@@ -62,10 +68,14 @@
             foreach (var a in all)
             {
                 if (a == null)
+                {
                     throw new ArgumentException("PriceArray item can not be empty");
+                }
 
                 if (a.Period != size)
+                {
                     throw new Exception("period of pricearray does not match");
+                }
 
                 for (int i = 0; i < a.Period; i++)
                 {

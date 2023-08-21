@@ -7,8 +7,8 @@
     {
         public ValidateAddressesStateClassMap()
         {
-            AutoMap();
-            MapIdProperty(x => x.CorrelationId).SetSerializer(new GuidSerializer(MongoDB.Bson.GuidRepresentation.CSharpLegacy));
+            this.AutoMap();
+            this.MapIdProperty(x => x.CorrelationId).SetSerializer(new GuidSerializer(MongoDB.Bson.GuidRepresentation.CSharpLegacy));
         }
     }
 }

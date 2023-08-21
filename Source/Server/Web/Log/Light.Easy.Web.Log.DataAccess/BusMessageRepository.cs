@@ -8,7 +8,8 @@
     {
         private readonly LogDbContext dbContext;
 
-        public BusMessageRepository(LogDbContext dbContext) : base() => this.dbContext = dbContext;
+        public BusMessageRepository(LogDbContext dbContext)
+            : base() => this.dbContext = dbContext;
 
         protected override LogDbContext GetDbContext() => this.dbContext;
     }

@@ -15,7 +15,7 @@
 
         public override string ToString()
         {
-            return $"{TokenType} {Token}";
+            return $"{this.TokenType} {this.Token}";
         }
     }
 }

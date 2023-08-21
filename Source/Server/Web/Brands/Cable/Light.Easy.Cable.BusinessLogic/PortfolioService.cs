@@ -2,13 +2,13 @@
 {
     using System.Security.Principal;
     using Light.Easy.Brand.Abstractions;
-    using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Common.Context;
+    using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Store.Web;
 
     public class PortfolioService : IPortfolioService
     {
-        //not used
+        // not used
         readonly IStoreWebService storeWebService;
 
         public PortfolioService(IStoreWebService storeWebService)

@@ -38,7 +38,8 @@
                         }
                     };
                     c.AddSecurityDefinition("Oidc", oidcScheme);
-                    c.AddSecurityRequirement(new OpenApiSecurityRequirement {
+                    c.AddSecurityRequirement(new OpenApiSecurityRequirement
+                    {
                 {
                     new OpenApiSecurityScheme
                     {
@@ -67,7 +68,7 @@
                                 RefreshUrl = new Uri($"{disco}/simplesaml/module.php/oidc/token.php"),
                                 Scopes = new Dictionary<string, string>
                                 {
-                                {"vodafone", "Vodafone"}
+                                { "vodafone", "Vodafone"}
                                 },
                             },
                             Password = new OpenApiOAuthFlow()
@@ -77,14 +78,15 @@
                                 RefreshUrl = new Uri($"{disco}/simplesaml/module.php/oidc/token.php"),
                                 Scopes = new Dictionary<string, string>
                                 {
-                                {"openid", "Oidc standard"},
-                                {"vodafone", "Vodafone"}
+                                { "openid", "Oidc standard"},
+                                { "vodafone", "Vodafone"}
                                 },
                             }
                         }
                     };
                     c.AddSecurityDefinition("OAuth2", schemeOauth);
-                    c.AddSecurityRequirement(new OpenApiSecurityRequirement {
+                    c.AddSecurityRequirement(new OpenApiSecurityRequirement
+                    {
                 {
                     new OpenApiSecurityScheme
                     {
@@ -156,7 +158,6 @@
                     c.OAuthUsePkce();
                     c.OAuth2RedirectUrl(config.GetValue<string>("Easy:Auth:OpenIdConnect:RedirectUrl"));
                 });
-
             }
         }
 

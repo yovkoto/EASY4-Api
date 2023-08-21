@@ -1,7 +1,7 @@
-﻿using Microsoft.EntityFrameworkCore.Migrations;
-
-namespace Light.Easy.Migrations.Booking.Migrations
+﻿namespace Light.Easy.Migrations.Booking.Migrations
 {
+    using Microsoft.EntityFrameworkCore.Migrations;
+
     public partial class customerAddressId : Migration
     {
         protected override void Up(MigrationBuilder migrationBuilder)

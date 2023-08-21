@@ -12,11 +12,13 @@
     {
         private readonly DbContext dbContext;
 
-        public OrderRepository(BookingDbContext dbContext) : base() => this.dbContext = dbContext;
+        public OrderRepository(BookingDbContext dbContext)
+            : base() => this.dbContext = dbContext;
 
         protected override DbContext GetDbContext() => this.dbContext;
 
-        public async Task<Order> AddDocument(Guid orderId,
+        public async Task<Order> AddDocument(
+            Guid orderId,
             string username,
             Easy.Domain.Shared.Models.Document document)
         {

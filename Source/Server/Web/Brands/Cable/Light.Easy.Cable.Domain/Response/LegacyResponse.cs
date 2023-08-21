@@ -11,15 +11,19 @@
 
         public void Set(string data)
         {
-            this.Data = new LegacyResult() { 
+            this.Data = new LegacyResult()
+            {
                 Raw = data
             };
         }
 
-        public string Get() { return this.Data == null ? this.Data.Raw : null; }
+        public string Get()
+        {
+            return this.Data == null ? this.Data.Raw : null;
+        }
 
-        //public string Raw
-        //{
+        // public string Raw
+        // {
         //    get
         //    {
         //        return this.Data != null ? this.Data.Raw : null;
@@ -34,7 +38,7 @@
         //        else
         //            this.Data.Raw = value;
         //    }
-        //}
+        // }
     }
 
     public class LegacyResult : BaseModelContext<string>, IContainsError, ILegacyData

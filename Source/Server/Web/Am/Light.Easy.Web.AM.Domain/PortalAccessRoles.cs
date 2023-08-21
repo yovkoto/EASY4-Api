@@ -1,9 +1,9 @@
 ﻿namespace Light.Easy.Web.AM.Domain
 {
-    using Light.Easy.Domain.Data.Base;
-    using Light.Easy.Web.Am.Domain;
     using System;
     using System.ComponentModel.DataAnnotations.Schema;
+    using Light.Easy.Domain.Data.Base;
+    using Light.Easy.Web.Am.Domain;
 
     public class PortalAccessRoles : BaseEntity<int>
     {

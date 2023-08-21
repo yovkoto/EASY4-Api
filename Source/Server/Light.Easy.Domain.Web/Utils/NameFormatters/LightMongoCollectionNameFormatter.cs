@@ -7,11 +7,11 @@
 
     public class LightMongoCollectionNameFormatter : ICollectionNameFormatter
     {
-        static readonly char[] _removeChars = { '.', '+' };
+        static readonly char[] RemoveChars = { '.', '+' };
 
         string FormatName(Type type)
         {
-            var name = string.Join(".", TypeMetadataCache.GetShortName(type).Split(_removeChars));
+            var name = string.Join(".", TypeMetadataCache.GetShortName(type).Split(RemoveChars));
 
             return name;
         }
@@ -21,19 +21,19 @@
             return name.ToLower();
         }
 
-        public string Saga<TSaga>() where TSaga : ISaga
+        public string Saga<TSaga>()
+            where TSaga : ISaga
         {
-
             const string saga = "Saga";
 
-            var sagaName = FormatName(typeof(TSaga));
+            var sagaName = this.FormatName(typeof(TSaga));
 
             if (sagaName.EndsWith(saga, StringComparison.InvariantCultureIgnoreCase))
             {
                 sagaName = sagaName.Substring(0, sagaName.Length - saga.Length);
             }
 
-            return SanitizeName(sagaName);
+            return this.SanitizeName(sagaName);
         }
     }
 }

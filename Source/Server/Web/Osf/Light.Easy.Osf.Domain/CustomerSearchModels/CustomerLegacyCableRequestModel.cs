@@ -21,8 +21,10 @@
                     $"- {nameof(this.id)}," +
                     $"{nameof(this.deviceId)}"));
             }
+
             return result;
         }
+
         public string id { get; set; }
 
         [BindNever]

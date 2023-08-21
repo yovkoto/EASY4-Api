@@ -5,6 +5,7 @@
     public class OrderFilterCriteria : FilterCriteriaPagination
     {
         public int StatusId { get; set; }
+
         public string RegionId { get; set; }
     }
 }

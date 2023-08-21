@@ -1,7 +1,7 @@
-﻿using Microsoft.EntityFrameworkCore.Migrations;
-
-namespace Light.Easy.Migrations.Epm.Migrations
+﻿namespace Light.Easy.Migrations.Epm.Migrations
 {
+    using Microsoft.EntityFrameworkCore.Migrations;
+
     public partial class addAgeValidationColumns : Migration
     {
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -13,14 +13,13 @@ namespace Light.Easy.Migrations.Epm.Migrations
                 type: "nvarchar(max)",
                 nullable: true);
 
-            //migrationBuilder.AddColumn<int>(
+            // migrationBuilder.AddColumn<int>(
             //    name: "ActivationTypeId",
             //    schema: "epm",
             //    table: "Product",
             //    type: "int",
             //    nullable: false,
             //    defaultValue: 0);
-
             migrationBuilder.AddColumn<string>(
                 name: "AgeValidation",
                 schema: "epm",
@@ -28,7 +27,7 @@ namespace Light.Easy.Migrations.Epm.Migrations
                 type: "varchar(40)",
                 nullable: true);
 
-            //migrationBuilder.AddColumn<int>(
+            // migrationBuilder.AddColumn<int>(
             //    name: "CustomerTypeId",
             //    schema: "epm",
             //    table: "Product",
@@ -36,7 +35,7 @@ namespace Light.Easy.Migrations.Epm.Migrations
             //    nullable: false,
             //    defaultValue: 0);
 
-            //migrationBuilder.RenameColumn(
+            // migrationBuilder.RenameColumn(
             //    name: "MonthlyFee",
             //    schema: "epm",
             //    table: "Product",
@@ -50,22 +49,21 @@ namespace Light.Easy.Migrations.Epm.Migrations
                 schema: "epm",
                 table: "ProductCategory");
 
-            //migrationBuilder.DropColumn(
+            // migrationBuilder.DropColumn(
             //    name: "ActivationTypeId",
             //    schema: "epm",
             //    table: "Product");
-
             migrationBuilder.DropColumn(
                 name: "AgeValidation",
                 schema: "epm",
                 table: "Product");
 
-            //migrationBuilder.DropColumn(
+            // migrationBuilder.DropColumn(
             //    name: "CustomerTypeId",
             //    schema: "epm",
             //    table: "Product");
 
-            //migrationBuilder.DropColumn(
+            // migrationBuilder.DropColumn(
             //    name: "MonthlyFee",
             //    schema: "epm",
             //    table: "Product");

@@ -6,6 +6,7 @@
     public class CancelChangeTariffResponse : OteloBaseResponse, IApiResponse<CancelChangeTariff>, ICancelable
     {
         public new CancelChangeTariff Data { get; set; }
+
         public bool Cancelable { get; set; }
     }
 }

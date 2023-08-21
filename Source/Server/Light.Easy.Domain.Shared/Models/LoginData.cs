@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Domain.Shared.Models
 {
-    using Light.Easy.Domain.Shared.Interfaces;
     using System.Collections.Generic;
 
     public class LoginData
@@ -11,7 +10,15 @@
 
         public string Password { get; set; }
 
+        public string Void { get; set; }
+
         public string Brand { get; set; }
+
+        public string MSISDN { get; set; }
+
+        public string NDC { get; set; }
+
+        public int EPOSRequestType { get; set; }
 
         public Stack<Reaction> ReactionStack { get; set; }
     }

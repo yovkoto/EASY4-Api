@@ -11,7 +11,8 @@
 
     public static class XDocumentExtensions
     {
-        static sbyte[] DECODABET = new sbyte[] {
+        static sbyte[] DECODABET = new sbyte[]
+        {
                 -9, -9, -9, -9, -9, -9, -9, -9, -9, -5,
                 -5, -9, -9, -5, -9, -9, -9, -9, -9, -9,
                 -9, -9, -9, -9, -9, -9, -9, -9, -9, -9,
@@ -24,7 +25,8 @@
                 25, -9, -9, -9, -9, -9, -9, 26, 27, 28,
                 29, 30, 31, 32, 33, 34, 35, 36, 37, 38,
                 39, 40, 41, 42, 43, 44, 45, 46, 47, 48,
-                49, 50, 51, -9, -9, -9, -9 };
+                49, 50, 51, -9, -9, -9, -9
+        };
 
         public static string GetResponseIdFromDocument(this XDocument doc)
         {
@@ -98,6 +100,7 @@
         }
 
         #region PdfExtraction
+
         // getted from the java code translated to C# 16.12.2021 KP
         public static byte[] decode(string paramString)
         {
@@ -140,20 +143,30 @@
                         {
                             byteArrayOutputStream.Close();
                         }
-                        catch { throw; }
+                        catch
+                        {
+                            throw;
+                        }
                         try
                         {
                             gZIPInputStream.Close();
                         }
-                        catch { throw; }
+                        catch
+                        {
+                            throw;
+                        }
                         try
                         {
                             byteArrayInputStream.Close();
                         }
-                        catch { throw; }
+                        catch
+                        {
+                            throw;
+                        }
                     }
                 }
             }
+
             return arrayOfByte;
         }
 
@@ -189,10 +202,11 @@
                 }
                 else
                 {
-                    Console.WriteLine("badInput", k + "", paramArrayOfbyte[k] + "");
+                    Console.WriteLine("badInput", k + string.Empty, paramArrayOfbyte[k] + string.Empty);
                     return null;
                 }
             }
+
             byte[] arrayOfByte3 = new byte[j];
             Array.Copy(arrayOfByte1, 0, arrayOfByte3, 0, j);
             return arrayOfByte3;
@@ -206,6 +220,7 @@
                 paramArrayOfbyte2[paramInt2] = (sbyte)(i >> 16);
                 return 1;
             }
+
             if (paramArrayOfbyte1[paramInt1 + 3] == 61)
             {
                 int i = (DECODABET[paramArrayOfbyte1[paramInt1]] & 0xFF) << 18 | (DECODABET[paramArrayOfbyte1[paramInt1 + 1]] & 0xFF) << 12 | (DECODABET[paramArrayOfbyte1[paramInt1 + 2]] & 0xFF) << 6;
@@ -213,6 +228,7 @@
                 paramArrayOfbyte2[paramInt2 + 1] = (sbyte)(i >> 8);
                 return 2;
             }
+
             try
             {
                 int i = (DECODABET[paramArrayOfbyte1[paramInt1]] & 0xFF) << 18 | (DECODABET[paramArrayOfbyte1[paramInt1 + 1]] & 0xFF) << 12 | (DECODABET[paramArrayOfbyte1[paramInt1 + 2]] & 0xFF) << 6 | DECODABET[paramArrayOfbyte1[paramInt1 + 3]] & 0xFF;
@@ -223,7 +239,7 @@
             }
             catch (Exception runtimeException)
             {
-                Console.WriteLine("internalError", new Object[] { paramArrayOfbyte1[paramInt1] + "", DECODABET[paramArrayOfbyte1[paramInt1]] + "", paramArrayOfbyte1[paramInt1 + 1] + "", DECODABET[paramArrayOfbyte1[paramInt1 + 1]] + "", paramArrayOfbyte1[paramInt1 + 2] + "", DECODABET[paramArrayOfbyte1[paramInt1 + 2]] + "", paramArrayOfbyte1[paramInt1 + 3] + "", DECODABET[paramArrayOfbyte1[paramInt1 + 3]] + "" }, runtimeException);
+                Console.WriteLine("internalError", new object[] { paramArrayOfbyte1[paramInt1] + string.Empty, DECODABET[paramArrayOfbyte1[paramInt1]] + string.Empty, paramArrayOfbyte1[paramInt1 + 1] + string.Empty, DECODABET[paramArrayOfbyte1[paramInt1 + 1]] + string.Empty, paramArrayOfbyte1[paramInt1 + 2] + string.Empty, DECODABET[paramArrayOfbyte1[paramInt1 + 2]] + string.Empty, paramArrayOfbyte1[paramInt1 + 3] + string.Empty, DECODABET[paramArrayOfbyte1[paramInt1 + 3]] + string.Empty }, runtimeException);
                 return -1;
             }
         }
@@ -249,6 +265,7 @@
 
                     return sb.ToString();
                 }
+
                 return paramString;
             }
             catch (Exception exception)
@@ -259,7 +276,7 @@
 
         public static bool isCompressedBase64File(string paramString)
         {
-            return (paramString != null && paramString.IndexOf("<file>") == 0 && paramString.IndexOf("</file>") > 0);
+            return paramString != null && paramString.IndexOf("<file>") == 0 && paramString.IndexOf("</file>") > 0;
         }
 
         #endregion

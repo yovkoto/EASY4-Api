@@ -13,9 +13,10 @@
 
     public class SecurityAttribute : TypeFilterAttribute
     {
-        public SecurityAttribute(string rule, ESecurityType type) : base(typeof(SecurityFilter))
+        public SecurityAttribute(string rule, ESecurityType type)
+            : base(typeof(SecurityFilter))
         {
-            Arguments = new object[] { new SecurityRuleIp() { Key = rule } };
+            this.Arguments = new object[] { new SecurityRuleIp() { Key = rule } };
         }
     }
 
@@ -32,26 +33,30 @@
         public SecurityFilter(object data)
         {
             if (data.GetType() == typeof(SecurityRuleIp))
+            {
                 this.iprule = data as SecurityRuleIp;
+            }
         }
 
         public void OnAuthorization(AuthorizationFilterContext context)
         {
             if (this.iprule != null)
+            {
                 this.AuthorizeIp(context);
+            }
         }
 
         private void AuthorizeIp(AuthorizationFilterContext context)
         {
-            var ip = GetIPAddress(context.HttpContext).Normalize();
+            var ip = this.GetIPAddress(context.HttpContext).Normalize();
 
-            var rule = ContainerContext.Current.Configuration.Security != null && ContainerContext.Current.Configuration.Security.IpRules != null 
+            var rule = ContainerContext.Current.Configuration.Security != null && ContainerContext.Current.Configuration.Security.IpRules != null
                 ? ContainerContext.Current.Configuration.Security.IpRules.Where(x => x.Key.ToLower() == this.iprule.Key.ToLower()).FirstOrDefault()
                 : null;
 
             if (rule == null || !rule.Validate(ip))
             {
-                context.Result = new CustomUnauthorizedResult("Access denied for " + ip, System.Net.HttpStatusCode.Forbidden); //new ForbidResult();
+                context.Result = new CustomUnauthorizedResult("Access denied for " + ip, System.Net.HttpStatusCode.Forbidden); // new ForbidResult();
             }
         }
 
@@ -72,12 +77,13 @@
                 {
                     Status = (int)statusCode,
                     Title = message,
-                    Detail = new Common.Models.ApiErrorDetail() { 
+                    Detail = new Common.Models.ApiErrorDetail()
+                    {
                         Code = ErrorCodes.Security.IpRulesValidation
                     }
                 })
             {
-                StatusCode = (int) statusCode;
+                this.StatusCode = (int)statusCode;
             }
         }
     }

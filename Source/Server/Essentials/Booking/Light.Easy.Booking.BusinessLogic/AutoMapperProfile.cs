@@ -1,5 +1,7 @@
 ﻿namespace Light.Easy.Booking.BusinessLogic
 {
+    using System.Collections.Generic;
+    using System.Linq;
     using AutoMapper;
     using Light.Easy.Booking.Domain;
     using Light.Easy.Domain.Common.Enums;
@@ -7,10 +9,6 @@
     using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Models.DTO.Booking;
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using static Light.Easy.Domain.Common.Constants;
 
     public class OrderResolver : IValueResolver<ProcessDTO, Process, ICollection<Order>>
     {
@@ -61,13 +59,20 @@
             Customer PreserveCustomer(PersonAddressTel s, Customer c)
             {
                 if (s == null)
+                {
                     return c;
-                else 
+                }
+                else
+                {
                     return MappingProfile.MapperInstance.Map<Customer>(s);
+                }
             }
 
-            this.CreateMap<OrderInstallation, InstallationSite>();
-            this.CreateMap<InstallationSite, OrderInstallation>();
+            this.CreateMap<OrderInstallation, InstallationSite>()
+                         .ForMember(t => t.Id, s => s.Ignore());
+
+            this.CreateMap<InstallationSite, OrderInstallation>()
+                         .ForMember(t => t.Tel, s => s.MapFrom(d => d.Tel != null ? Tel.GetTel(d.Tel) : null));
 
             this.CreateMap<EvnDTO, Evn>()
                 .ForMember(t => t.CustomerId, s => s.Ignore());
@@ -117,7 +122,6 @@
                 .ForMember(t => t.PortingNumberType, s => s.MapFrom(d => d.PortationNumberTypeId.HasValue ? (EPortingNumberType?)d.PortationNumberTypeId.Value : null))
                 .ForMember(t => t.PortingType, s => s.MapFrom(d => d.PortationTypeId.HasValue ? (EPortingType?)d.PortationTypeId.Value : null));
 
-
             this.CreateMap<OrderConfigDTO, OrderConfig>();
 
             this.CreateMap<Customer, CustomerDTO>()
@@ -131,6 +135,7 @@
                       Nr = src.Nr,
                       Street = src.Street,
                       AddressId = src.AddressId
+
                       // District = src.Nre
                   }))
               .ForMember(t => t.Tel, s => s.MapFrom(d => Tel.GetTel(d.Tel)));

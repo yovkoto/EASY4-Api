@@ -17,7 +17,10 @@
 
     public class ContainerCache : ICacheable
     {
-        public string Key { get { return $"{ContainerContext.Current.Configuration.AppKey.GlobalClean()}"; } }
+        public string Key
+        {
+            get { return $"{ContainerContext.Current.Configuration.AppKey.GlobalClean()}"; }
+        }
 
         public List<OsfPropertyMap> Maps { get; set; }
 
@@ -45,7 +48,7 @@
         {
             var c = this.cache.GetObject<ContainerCache>(this.Key);
 
-            if (c == null || c.Maps == null || c.Hardware == null || c.Products == null || c.Options == null)
+            if (c == null || c.Maps == null || c.Hardware == null || c.Products == null || c.Options == null || c.OptionMaps == null)
             {
                 this.LoadData();
             }
@@ -71,7 +74,7 @@
                     Url = NetPath.Combine(epm.Url, "osf/propertymap"),
                     Headers = new Dictionary<string, string>
                     {
-                        {Constants.HttpHeaders.Authorization, $"{AuthTypes.Bearer} {EasyPrincipal.GetSystem().GetToken()}"}
+                        { Constants.HttpHeaders.Authorization, $"{AuthTypes.Bearer} {EasyPrincipal.GetSystem().GetToken()}"}
                     },
                 });
 
@@ -86,7 +89,7 @@
                     Url = NetPath.Combine(epm.Url, "osf/optionmap"),
                     Headers = new Dictionary<string, string>
                     {
-                        {Constants.HttpHeaders.Authorization, $"{AuthTypes.Bearer} {EasyPrincipal.GetSystem().GetToken()}"}
+                        { Constants.HttpHeaders.Authorization, $"{AuthTypes.Bearer} {EasyPrincipal.GetSystem().GetToken()}"}
                     },
                 });
 
@@ -101,7 +104,7 @@
                     Url = NetPath.Combine(epm.Url, "hardware/list"),
                     Headers = new Dictionary<string, string>
                     {
-                        {Constants.HttpHeaders.Authorization, $"{AuthTypes.Bearer} {EasyPrincipal.GetSystem().GetToken()}"}
+                        { Constants.HttpHeaders.Authorization, $"{AuthTypes.Bearer} {EasyPrincipal.GetSystem().GetToken()}"}
                     },
                 });
 
@@ -116,7 +119,7 @@
                     Url = NetPath.Combine(epm.Url, "option/list"),
                     Headers = new Dictionary<string, string>
                     {
-                        {Constants.HttpHeaders.Authorization, $"{AuthTypes.Bearer} {EasyPrincipal.GetSystem().GetToken()}"}
+                        { Constants.HttpHeaders.Authorization, $"{AuthTypes.Bearer} {EasyPrincipal.GetSystem().GetToken()}"}
                     },
                 });
 
@@ -131,7 +134,7 @@
                     Url = NetPath.Combine(epm.Url, "product/list"),
                     Headers = new Dictionary<string, string>
                     {
-                        {Constants.HttpHeaders.Authorization, $"{AuthTypes.Bearer} {EasyPrincipal.GetSystem().GetToken()}"}
+                        { Constants.HttpHeaders.Authorization, $"{AuthTypes.Bearer} {EasyPrincipal.GetSystem().GetToken()}"}
                     },
                 });
 

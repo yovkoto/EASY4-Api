@@ -1,10 +1,10 @@
 ﻿namespace Light.Easy.Booking.DataAccess
 {
     using Light.Easy.Booking.Domain;
-    using Microsoft.Extensions.Configuration;
-    using Microsoft.EntityFrameworkCore;
-    using Light.Easy.Domain.DataAccess;
     using Light.Easy.Domain.Common.Interfaces;
+    using Light.Easy.Domain.DataAccess;
+    using Microsoft.EntityFrameworkCore;
+    using Microsoft.Extensions.Configuration;
 
     public class BookingDbContext : SqlServerDbContext
     {
@@ -88,7 +88,9 @@
             System.Diagnostics.Trace.WriteLine($"Modify: {entity.GetType().Name} / {targetState}");
 
             if (e.Dirty != Easy.Domain.Common.Enums.EDirty.undefined)
+            {
                 return;
+            }
 
             this.Attach(entity).State = targetState;
         }

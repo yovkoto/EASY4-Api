@@ -36,5 +36,4 @@
             serializer.Serialize(writer, value);
         }
     }
-
 }

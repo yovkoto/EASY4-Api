@@ -2,7 +2,7 @@
 {
     using Microsoft.EntityFrameworkCore;
     using Microsoft.EntityFrameworkCore.Metadata.Builders;
-    using Process = Domain.Process;
+    using Process = Light.Easy.Booking.Domain.Process;
 
     public class ProcessConfiguration : IEntityTypeConfiguration<Process>
     {

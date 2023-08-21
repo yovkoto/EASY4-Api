@@ -1,9 +1,7 @@
 ﻿namespace Light.Easy.Booking.DataAccess.Abstractions
 {
-    using Light.Easy.Domain.Shared.Utils.Mongo;
-    using Light.Easy.Models.DTO.Booking;
-    using System.Collections.Generic;
     using System.Threading.Tasks;
+    using Light.Easy.Models.DTO.Booking;
 
     public interface ICmSupportCache
     {

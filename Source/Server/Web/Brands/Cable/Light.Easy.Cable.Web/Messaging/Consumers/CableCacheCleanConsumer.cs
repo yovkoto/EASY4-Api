@@ -13,7 +13,7 @@ namespace Light.Easy.Cable.Web.Messaging.Consumers
 
     public class CableCacheCleanConsumer : IConsumer<ICacheCleanRequest>
     {
-        private const string brandName = "Cable";
+        private const string BrandName = "Cable";
 
         private readonly ICache cache;
 
@@ -24,7 +24,7 @@ namespace Light.Easy.Cable.Web.Messaging.Consumers
 
         public async Task Consume(ConsumeContext<ICacheCleanRequest> context)
         {
-            await this.cache.Clear(brandName.GlobalCleanPattern());
+            await this.cache.Clear(BrandName.GlobalCleanPattern());
         }
     }
 

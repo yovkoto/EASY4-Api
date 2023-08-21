@@ -13,7 +13,6 @@
     {
         public EasyList()
         {
-
         }
 
         public EasyList(IEnumerable<T> data)

@@ -2,7 +2,6 @@
 {
     using System;
     using System.Collections.Generic;
-    using System.Linq;
     using System.Reflection;
     using System.Threading.Tasks;
     using Light.Easy.Domain.DataAccess.Abstractions;
@@ -25,7 +24,9 @@
         /// <summary>
         /// Initializes a new instance of the <see cref="EntityFrameworkReadWriteRepository{TEntity, TContext}"/> class.
         /// </summary>
-        public EntityFrameworkReadWriteRepository() { }
+        public EntityFrameworkReadWriteRepository()
+        {
+        }
 
         /// <summary>
         /// Initializes a new instance of the <see cref="EntityFrameworkReadWriteRepository{TEntity, TContext}"/> class.
@@ -35,11 +36,14 @@
         {
             this.httpContext = httpContext;
 
-            EasyPrincipal pc = EasyPrincipal.FromContext(this.httpContext.HttpContext);
-
-            if (pc != null)
+            if (this.httpContext != null && this.httpContext.HttpContext != null)
             {
-                this.username = pc.Username;
+                EasyPrincipal pc = EasyPrincipal.FromContext(this.httpContext.HttpContext);
+
+                if (pc != null)
+                {
+                    this.username = pc.Username;
+                }
             }
         }
 

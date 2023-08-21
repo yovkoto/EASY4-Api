@@ -1,7 +1,7 @@
-﻿using Microsoft.EntityFrameworkCore.Migrations;
-
-namespace Light.Easy.Migrations.Booking.Migrations
+﻿namespace Light.Easy.Migrations.Booking.Migrations
 {
+    using Microsoft.EntityFrameworkCore.Migrations;
+
     public partial class addTypeTables : Migration
     {
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -51,17 +51,17 @@ namespace Light.Easy.Migrations.Booking.Migrations
                     table.PrimaryKey("PK_PortationType", x => x.Id);
                 });
 
-            migrationBuilder.InsertData(table: "ActivationType", columns: new[] { "Id", "Name" }, values: new object[] { 1, "activation default"}, schema: "type");
-            migrationBuilder.InsertData(table: "ActivationType", columns: new[] { "Id", "Name"}, values: new object[] { 2, "portation default"}, schema: "type");
+            migrationBuilder.InsertData(table: "ActivationType", columns: new[] { "Id", "Name" }, values: new object[] { 1, "activation default" }, schema: "type");
+            migrationBuilder.InsertData(table: "ActivationType", columns: new[] { "Id", "Name" }, values: new object[] { 2, "portation default" }, schema: "type");
 
-            migrationBuilder.InsertData(table: "BusinessCase", columns: new[] { "Id", "Name" }, values: new object[] { 1, "bnt"}, schema: "type");
+            migrationBuilder.InsertData(table: "BusinessCase", columns: new[] { "Id", "Name" }, values: new object[] { 1, "bnt" }, schema: "type");
             migrationBuilder.InsertData(table: "BusinessCase", columns: new[] { "Id", "Name" }, values: new object[] { 2, "vvl" }, schema: "type");
-            migrationBuilder.InsertData(table: "BusinessCase", columns: new[] { "Id", "Name" }, values: new object[] { 3, "tw"}, schema: "type");
+            migrationBuilder.InsertData(table: "BusinessCase", columns: new[] { "Id", "Name" }, values: new object[] { 3, "tw" }, schema: "type");
 
-            migrationBuilder.InsertData(table: "PortationType", columns: new[] { "Id", "Name" }, values: new object[] { 1, "asap"}, schema: "type");
-            migrationBuilder.InsertData(table: "PortationType", columns: new[] { "Id", "Name" }, values: new object[] { 2, "contract end"}, schema: "type");
-            migrationBuilder.InsertData(table: "PortationType", columns: new[] { "Id", "Name" }, values: new object[] { 3, "custom"}, schema: "type");
-            migrationBuilder.InsertData(table: "PortationType", columns: new[] { "Id", "Name" }, values: new object[] { 4, "date"}, schema: "type");
+            migrationBuilder.InsertData(table: "PortationType", columns: new[] { "Id", "Name" }, values: new object[] { 1, "asap" }, schema: "type");
+            migrationBuilder.InsertData(table: "PortationType", columns: new[] { "Id", "Name" }, values: new object[] { 2, "contract end" }, schema: "type");
+            migrationBuilder.InsertData(table: "PortationType", columns: new[] { "Id", "Name" }, values: new object[] { 3, "custom" }, schema: "type");
+            migrationBuilder.InsertData(table: "PortationType", columns: new[] { "Id", "Name" }, values: new object[] { 4, "date" }, schema: "type");
         }
 
         protected override void Down(MigrationBuilder migrationBuilder)

@@ -8,7 +8,8 @@
     {
         public EMarket market { get; set; }
 
-        public BookableProductsRequest(OperationContext context) : base(context)
+        public BookableProductsRequest(OperationContext context)
+            : base(context)
         {
             var portfolio = context.Model as Portfolio;
             this.market = portfolio.Market;

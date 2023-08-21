@@ -6,6 +6,7 @@
     public class OrderProduct : BaseEntity<int>
     {
         public int OrderId { get; set; }
+
         public int ProductId { get; set; }
 
         public double Amount { get; set; }

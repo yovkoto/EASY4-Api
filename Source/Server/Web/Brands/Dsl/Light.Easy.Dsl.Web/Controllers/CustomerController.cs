@@ -16,13 +16,13 @@
     [Authorize(Policy = Policies.Authenticated)]
     public class CustomerController : Controller
     {
-        private readonly IBrandContainerService _brandService;
-        private readonly ILogger<CustomerController> _logger;
+        private readonly IBrandContainerService brandService;
+        private readonly ILogger<CustomerController> logger;
 
         public CustomerController(IBrandContainerService brandService, ILogger<CustomerController> logger)
         {
-            _logger = logger;
-            _brandService = brandService;
+            this.logger = logger;
+            this.brandService = brandService;
         }
 
         [HttpPost("[action]")]
@@ -31,11 +31,11 @@
             return await EasyWrapper<ProcessDTO>.RunAuto(
                 () =>
                 {
-                    context.Principal = EasyPrincipal.FromContext(HttpContext);
+                    context.Principal = EasyPrincipal.FromContext(this.HttpContext);
 
-                    _logger.LogInformation($"login for: {context.model.Username}");
+                    this.logger.LogInformation($"login for: {context.model.Username}");
 
-                    return ((DslBrandService)_brandService).Login(context.Unwrap()).GetAwaiter().GetResult();
+                    return ((DslBrandService)this.brandService).Login(context.Unwrap()).GetAwaiter().GetResult();
                 },
                 context,
                 null);

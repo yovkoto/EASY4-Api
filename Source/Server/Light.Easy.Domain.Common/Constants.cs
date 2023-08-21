@@ -62,11 +62,17 @@
                 public static string InvalidUsername = "0x0000007-500";
                 public static string NotImplemented = "0x0000008-400";
                 public static string InvalidTel = "0x0000009-500";
+                public static string ContainerApiNotConfigured = "0x0000010-500";
             }
 
             public static class User
             {
                 public static string InvalidFile = "17x0000008-400";
+            }
+
+            public static class App
+            {
+                public const string CustomerProductMissing = "Ex200019";
             }
 
             public static class Brand
@@ -141,6 +147,7 @@
                 public static class Cable
                 {
                     public static string CableValidateAddressFailed = "7x0400003-400";
+
                     ///<summary>
                     ///in the old easy3 system is -> "Ex100010";
                     /// </summary>
@@ -241,6 +248,7 @@
                 public static string InitiateFailed = "5x0000001";
                 public static string DocumentFailed = "5x0000002";
                 public static string DocumentOrder = "5x0000003";
+                public static string ConfirmFailed = "5x0000004";
                 public static string OptionMissingEpm = "5x0000004-400";
                 public static string InvalidLigType = "5x0000005-400";
                 public static string InvalidOrderType = "5x0000006-400";
@@ -291,7 +299,6 @@
                 public static string CollectionNotFound = "10x0000002-404";
                 public static string EntityNotFound = "10x0000003-404";
             }
-
         }
 
         public static class Mvc
@@ -312,6 +319,10 @@
             public const string User = "user";
 
             public const string No = "no";
+
+            public const string Error = "error";
+
+            public const string ErrorU = "Error";
         }
 
         public static class BrandKeys
@@ -320,6 +331,7 @@
             public const string VodafoneBusiness = "vfb";
             public const string Otelo = "otelo";
             public const string Cable = "kabel";
+            public const string Tivano = "tivano";
             public const string Dsl = "dsl";
             public const string Unity = "unity";
             public const string Multi = "multi";
@@ -357,15 +369,23 @@
         public static class Containers
         {
             public static string Store => "store";
+
             public static string Booking => "booking";
+
             public static string EPM => "epm";
+
             public static string AM => "am";
+
             public static string OSF => "osf";
+
             public static string Gateway => "gateway";
+
             public static string Log => "log";
+
             public static string TesterMvc => "testerMvc";
 
             public static string Cable => "cable";
+
             public static string Easy3 => "easy3";
         }
 
@@ -389,6 +409,7 @@
             public static string ApplicationFormUrlEncoded = "application/x-www-form-urlencoded";
 
             public static string ApplicationPdf = "application/pdf";
+            public static string ApplicationPdfUTF = "application/pdf; charset=UTF-8";
 
             public static string ApplicationXML = "application/xml";
 

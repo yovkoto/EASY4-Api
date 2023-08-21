@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Domain.Data
 {
-    using Light.Easy.Domain.Data.Base;
     using System.Collections.Generic;
+    using Light.Easy.Domain.Data.Base;
 
     public class Brand : BaseEntityNameKey<int>
     {
@@ -20,6 +20,5 @@
         public List<OptionExclude> Excludes { get; set; }
 
         public List<OptionGroup> OptionGroups { get; set; }
-
     }
 }

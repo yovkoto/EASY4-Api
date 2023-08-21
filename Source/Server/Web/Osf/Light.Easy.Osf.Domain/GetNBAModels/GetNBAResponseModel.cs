@@ -1,16 +1,13 @@
 ﻿namespace Light.Easy.Osf.Domain.getNBAModels
 {
-    using Light.Easy.Domain.Common.Models;
     using System.Collections.Generic;
 
     public class GetNBAResponseModelError
     {
-
         public string Error { get; set; }
 
         public int Code { get; set; }
     }
-
 
     public class GetNBAResponseModel
     {
@@ -21,7 +18,6 @@
         public List<RankedResult> RankedResults { get; set; }
 
         public GetNBAResponseModelError GetNBAResponseModelError { get; set; }
-
     }
 
     public class RankedResult
@@ -57,8 +53,6 @@
         public int CommissionPoints { get; set; }
 
         public string ChannelRemarks { get; set; }
-
-
     }
 
     public class OriginAccount
@@ -68,7 +62,6 @@
         public string SubscriptionID { get; set; }
 
         public string SI { get; set; }
-
     }
 
     public class Package
@@ -81,6 +74,7 @@
     public class Account
     {
         public string AccountID { get; set; }
+
         public string SI { get; set; }
     }
 }

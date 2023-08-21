@@ -1,8 +1,6 @@
 ﻿namespace Light.Easy.Dsl.Web.Messaging
 {
-    using System;
     using System.IO;
-    using System.Linq;
     using System.Net.Http;
     using System.Net.Http.Headers;
     using System.Threading.Tasks;
@@ -22,7 +20,7 @@
 
         public GetLoginDataConsumerDefinition()
         {
-            EndpointName = "get-login-data-dsl";
+            this.EndpointName = "get-login-data-dsl";
         }
 
         protected override void ConfigureConsumer(IReceiveEndpointConfigurator endpointConfigurator, IConsumerConfigurator<LoginDataConsumer> consumerConfigurator)
@@ -45,7 +43,9 @@
         public async Task Consume(ConsumeContext<LoginData> context)
         {
             if (context.Message.Brand != "DSL")
+            {
                 return;
+            }
 
             context.Message.ReactionStack.Push(new Reaction() { Type = "Bus", Target = "DSL" });
 
@@ -66,9 +66,13 @@
             HttpResponseMessage response = await httpClient.PostAsync("http://localhost:5012/epos", formContent);
 
             if (!response.IsSuccessStatusCode)
+            {
                 throw new EasyException(ErrorCodes.Parser.GeneralParserError);
+            }
             else
+            {
                 await this.cache.SetObjectAsync("LoginData", context.Message);
+            }
         }
     }
 }

@@ -9,7 +9,8 @@
     {
         private readonly DbContext dbContext;
 
-        public BookingRepository(BookingDbContext dbContext) : base() => this.dbContext = dbContext;
+        public BookingRepository(BookingDbContext dbContext)
+            : base() => this.dbContext = dbContext;
 
         protected override DbContext GetDbContext() => this.dbContext;
 
@@ -20,8 +21,8 @@
 
         public void Test()
         {
-            //this.dbContext.ChangeTracker.LazyLoadingEnabled = false;
-            //this.dbContext.ChangeTracker.Clear();
+            // this.dbContext.ChangeTracker.LazyLoadingEnabled = false;
+            // this.dbContext.ChangeTracker.Clear();
         }
     }
 }

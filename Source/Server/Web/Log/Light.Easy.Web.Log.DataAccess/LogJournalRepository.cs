@@ -17,7 +17,8 @@
     {
         private readonly LogDbContext dbContext;
 
-        public LogJournalRepository(LogDbContext dbContext) : base() => this.dbContext = dbContext;
+        public LogJournalRepository(LogDbContext dbContext)
+            : base() => this.dbContext = dbContext;
 
         protected override LogDbContext GetDbContext() => this.dbContext;
 
@@ -27,9 +28,8 @@
 
             var query = dbContext.LogJournals
             .Where(p => (model.Type == (int)EJournalType.undefined || p.Type == model.Type)
-                && (p.Text.Contains(model.Needle ?? "") || p.Code.Contains(model.Needle ?? "")))
+                && (p.Text.Contains(model.Needle ?? string.Empty) || p.Code.Contains(model.Needle ?? string.Empty)))
             .OrderBy(p => p.Id);
-
 
             var all = await query.CountAsync();
 
@@ -58,12 +58,12 @@
                 // Sorting
                 var sort = model.Sort.First();
 
-                IOrderedQueryable<LogJournal> final = GetOrderedQuery(query, sort, true);
+                IOrderedQueryable<LogJournal> final = this.GetOrderedQuery(query, sort, true);
 
                 for (int i = 1; i < model.Sort.Count(); i++)
                 {
                     sort = model.Sort.ElementAt(i);
-                    final = GetOrderedQuery(final, sort);
+                    final = this.GetOrderedQuery(final, sort);
                 }
 
                 await final
@@ -71,9 +71,9 @@
                     .Take(model.Paging.PageSize)
                     .ForEachAsync(x => result.Data.Add(MappingProfile.MapperInstance.Map<LinqJournalFilterModel>(x)));
             }
+
             return result;
         }
-
 
         private IOrderedQueryable<LogJournal> GetOrderedQuery(IQueryable<LogJournal> query, Sort sort, bool mainSort = false)
         {
@@ -93,6 +93,7 @@
                             ? orderedQuery.ThenByDescending(x => x.Text)
                             : orderedQuery.ThenBy(x => x.Text);
                     }
+
                 case "code":
                     if (mainSort)
                     {
@@ -107,6 +108,7 @@
                             ? orderedQuery.ThenByDescending(x => x.Code)
                             : orderedQuery.ThenBy(x => x.Code);
                     }
+
                 case "status":
                     if (mainSort)
                     {
@@ -121,6 +123,7 @@
                             ? orderedQuery.ThenByDescending(x => x.Status)
                             : orderedQuery.ThenBy(x => x.Status);
                     }
+
                 default:
                     if (mainSort)
                     {
@@ -137,6 +140,7 @@
                     }
             }
         }
+
         public async Task<IEnumerable<int>> GetJournalTypes()
         {
             LogDbContext dbContext = this.dbContext as LogDbContext;

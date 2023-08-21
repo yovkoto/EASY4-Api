@@ -17,7 +17,8 @@
     {
         private readonly DbContext dbContext;
 
-        public UserTanRepository(AmDbContext dbContext) : base() => this.dbContext = dbContext;
+        public UserTanRepository(AmDbContext dbContext)
+            : base() => this.dbContext = dbContext;
 
         protected override DbContext GetDbContext() => this.dbContext;
 
@@ -29,7 +30,8 @@
                 .Join(c.User, t => t.UserId, u => u.Id, (t, u) => new { T = t, U = u })
                 .Where(x => x.U.Username == tan.Username) // && x.T.Used == null) // && x.T.TypeId == tan.TypeId)
                 .Select(x => x.T)
-                //.Include(x => x.User)
+
+                // .Include(x => x.User)
                 .OrderByDescending(x => x.Created)
                 .FirstOrDefaultAsync();
 
@@ -48,7 +50,8 @@
                 t.Used = true;
 
                 await this.Update(t);
-                //await this.dbContext.SaveChangesAsync();
+
+                // await this.dbContext.SaveChangesAsync();
             }
 
             return t;

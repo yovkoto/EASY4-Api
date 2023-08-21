@@ -58,7 +58,7 @@
         {
             return this.ChangeTracker.Entries()
                                 .Where(t => t.State == EntityState.Added || t.State == EntityState.Modified || t.State == EntityState.Deleted)
-                                .Where(t => (t.Entity is ILogHistory || t.Entity is ILogModifiedOnly))
+                                .Where(t => t.Entity is ILogHistory || t.Entity is ILogModifiedOnly)
                                 .Select(t => new MongoLogEntityWrapper
                                 {
                                     EntityName = t.Entity.GetType().Name,
@@ -69,7 +69,7 @@
                                         Username = (t.Entity is IEntityChangedBy) ? (t.Entity as IEntityChangedBy).ChangedBy : null,
                                         State = t.State.ToString(),
                                         Type = t.Entity.GetType().ToString(),
-                                        EntityData = JsonConvert.SerializeObject(t.Entity is ILogModifiedOnly ? this.CloneEntityWithModifiedProperties(t.Entity, t.OriginalValues, t.CurrentValues) : t.Entity, jsonSettings),
+                                        EntityData = JsonConvert.SerializeObject(t.Entity is ILogModifiedOnly ? this.CloneEntityWithModifiedProperties(t.Entity, t.OriginalValues, t.CurrentValues) : t.Entity, this.jsonSettings),
                                     },
                                 })
                                 .ToArray();

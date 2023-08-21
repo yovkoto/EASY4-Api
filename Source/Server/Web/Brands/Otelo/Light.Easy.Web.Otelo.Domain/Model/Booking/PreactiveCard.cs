@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Web.Otelo.Domain.Model.Booking
 {
-    using System;
     using System.Collections.Generic;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Interfaces;
@@ -12,7 +11,7 @@
     public class PreactiveCard : BaseModelContext<string>, IContainsError
     {
         [JsonProperty("contract_id")]
-        public Int64 ContractId { get; set; }
+        public long ContractId { get; set; }
 
         [JsonConverter(typeof(StringEnumConverter))]
         public EMarket Market { get; set; }

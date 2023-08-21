@@ -1,9 +1,9 @@
 ﻿namespace Light.Easy.Domain.Common.Configuration
 {
     using System.Collections.Generic;
+    using System.Linq;
     using System.Net;
     using System.Net.Sockets;
-    using System.Linq;
 
     public class ContainerSecurtity
     {
@@ -39,11 +39,29 @@
 
         public bool Validate(string ip)
         {
-            if (Type == EIpRuleType.single)
+            // parse the rules to list of objects
+            var all = this.Parse(this);
+
+            // iteratr trough all of them
+            foreach (var a in all)
+            {
+                var b = a.ValidateInner(ip);
+
+                // if one of them is valid then return true
+                if (b)
+                    return true;
+            }
+
+            return false;
+        }
+
+        public bool ValidateInner(string ip)
+        {
+            if (this.Type == EIpRuleType.single)
             {
                 return this.ValidateSingle(ip);
             }
-            else if (Type == EIpRuleType.range)
+            else if (this.Type == EIpRuleType.range)
             {
                 return this.ValidateRange(ip);
             }
@@ -51,19 +69,86 @@
             return false;
         }
 
+        private List<SecurityRuleIp> Parse(SecurityRuleIp rule)
+        {
+            if (rule.Ip == null)
+            {
+                if (!string.IsNullOrEmpty(rule.From) && !string.IsNullOrEmpty(rule.To))
+                {
+                    return new List<SecurityRuleIp>()
+                    {
+                        new SecurityRuleIp() { Type = EIpRuleType.range, From = rule.From, To = rule.To }
+                    };
+                }
+                else if (!string.IsNullOrEmpty(rule.From) && string.IsNullOrEmpty(rule.To))
+                {
+                    return new List<SecurityRuleIp>()
+                    {
+                        new SecurityRuleIp() { Type = EIpRuleType.single, From = rule.From, Ip = new List<string>() { rule.From } }
+                    };
+                }
+                else
+                {
+                    return new List<SecurityRuleIp>();
+                }
+            }
+
+            return this.Parse(string.Join(Defaults.DefaultListSeparator, this.Ip));
+        }
+
+        private List<SecurityRuleIp> Parse(string input)
+        {
+            List<SecurityRuleIp> res = new List<SecurityRuleIp>();
+
+            var sa = input.Split(Defaults.DefaultListSeparator[0]);
+
+            foreach (var s in sa)
+            {
+                if (s.Contains(Defaults.DefaultRangeSeparator))
+                {
+                    var sb = s.Split(Defaults.DefaultRangeSeparator[0]);
+
+                    if (sb.Length > 0)
+                        res.Add(new SecurityRuleIp()
+                        {
+                            From = sb[0],
+                            To = sb[1],
+                            Type = EIpRuleType.range
+                        });
+                }
+                else
+                {
+                    res.Add(new SecurityRuleIp()
+                    {
+                        From = s,
+                        Type = EIpRuleType.single,
+                        Ip = new List<string>() { s }
+                    });
+                }
+            }
+
+            return res;
+        }
+
         bool ValidateSingle(string ip)
         {
             if (this.Ip != null && this.Ip.Contains(ip))
+            {
                 return true;
+            }
 
             foreach (var s in this.Ip)
+            {
                 if (s.Contains("-"))
                 {
                     var sa = s.Split('-');
 
                     if (SecurityRuleIp.ValidateRange(ip, sa[0], sa[1]))
+                    {
                         return true;
+                    }
                 }
+            }
 
             return false;
         }
@@ -97,7 +182,6 @@
         public IPAddressRange(IPAddress lowerInclusive, IPAddress upperInclusive)
         {
             // Assert that lower.AddressFamily == upper.AddressFamily
-
             this.addressFamily = lowerInclusive.AddressFamily;
             this.lowerBytes = lowerInclusive.GetAddressBytes();
             this.upperBytes = upperInclusive.GetAddressBytes();
@@ -105,7 +189,7 @@
 
         public bool IsInRange(IPAddress address)
         {
-            if (address.AddressFamily != addressFamily)
+            if (address.AddressFamily != this.addressFamily)
             {
                 return false;
             }
@@ -117,14 +201,14 @@
             for (int i = 0; i < this.lowerBytes.Length &&
                 (lowerBoundary || upperBoundary); i++)
             {
-                if ((lowerBoundary && addressBytes[i] < lowerBytes[i]) ||
-                    (upperBoundary && addressBytes[i] > upperBytes[i]))
+                if ((lowerBoundary && addressBytes[i] < this.lowerBytes[i]) ||
+                    (upperBoundary && addressBytes[i] > this.upperBytes[i]))
                 {
                     return false;
                 }
 
-                lowerBoundary &= (addressBytes[i] == lowerBytes[i]);
-                upperBoundary &= (addressBytes[i] == upperBytes[i]);
+                lowerBoundary &= addressBytes[i] == this.lowerBytes[i];
+                upperBoundary &= addressBytes[i] == this.upperBytes[i];
             }
 
             return true;
@@ -150,9 +234,11 @@
     {
         public string Username { get; set; }
     }
+
     public enum EIpRuleType
     {
         single = 0,
-        range = 1
+        range = 1,
+        auto = 2
     }
 }

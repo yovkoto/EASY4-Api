@@ -7,23 +7,23 @@
     [Area("Main")]
     public class StoreController : Controller
     {
-        private readonly IHubContext<StoreHub> _hubContext;
+        private readonly IHubContext<StoreHub> hubContext;
 
         public StoreController(IHubContext<StoreHub> hubContext)
         {
-            _hubContext = hubContext;
+            this.hubContext = hubContext;
         }
 
         public IActionResult Index()
         {
-            return View();
+            return this.View();
         }
 
-        //[HttpPost]
-        //public IActionResult PublishPortfolio() {
+        // [HttpPost]
+        // public IActionResult PublishPortfolio() {
         //    this._hubContext.Clients.All.SendAsync("ReceivePortfolio",
         //        JsonConvert.SerializeObject());
         //    return Ok();
-        //}
+        // }
     }
 }

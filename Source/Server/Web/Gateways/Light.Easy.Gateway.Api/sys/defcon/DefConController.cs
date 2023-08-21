@@ -61,7 +61,8 @@
         [AuthorizeRoles(Roles.PortalAdministrator)]
         public async Task<IActionResult> Edit(DefCon model)
         {
-            return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(async () =>
+            return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(
+                async () =>
             {
                 var client = this.bus.CreateRequestClient<IBlobFileUploadRequest>();
 
