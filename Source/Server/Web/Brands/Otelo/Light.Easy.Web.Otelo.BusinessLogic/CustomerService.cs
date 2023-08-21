@@ -366,7 +366,7 @@
         {
             operation.Model = new CustomerLogin()
             {
-                Username = operation.ClientContext.ClientId
+                Username = operation.ClientContext.ClientId,
             };
 
             var api = this.brandApiService
