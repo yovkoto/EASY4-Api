@@ -522,19 +522,19 @@
 
                 config.Initialized = true;
 
-                ContainerContext.Current.Configuration.Mode = Common.Configuration.EMode.dev;
+                ContainerContext.Current.Configuration.Mode = EMode.dev;
 
                 if (env.IsProduction())
                 {
-                    ContainerContext.Current.Configuration.Mode = Common.Configuration.EMode.prod;
+                    ContainerContext.Current.Configuration.Mode = EMode.prod;
                 }
                 else if (env.IsStaging())
                 {
-                    ContainerContext.Current.Configuration.Mode = Common.Configuration.EMode.staging;
+                    ContainerContext.Current.Configuration.Mode = EMode.staging;
                 }
                 else if (env.IsEnvironment("Test"))
                 {
-                    ContainerContext.Current.Configuration.Mode = Common.Configuration.EMode.staging;
+                    ContainerContext.Current.Configuration.Mode = EMode.staging;
                 }
             }
         }

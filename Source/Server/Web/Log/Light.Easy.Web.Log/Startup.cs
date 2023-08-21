@@ -1,16 +1,23 @@
 namespace Light.Trustlight.Web.Log
 {
+    using System;
+    using System.Linq;
+    using Light.Easy.Domain.Common.Configuration;
+    using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Web;
     using Light.Easy.Domain.Web.Extensions;
     using Light.Easy.Web.Log.Abstractions;
     using Light.Easy.Web.Log.BusinessLogic;
     using Light.Easy.Web.Log.BusinessLogic.Profiles;
     using Light.Easy.Web.Log.DataAccess;
+    using Light.Easy.Web.Log.Domain.ElasticSearch;
     using Light.Easy.Web.Log.Hubs;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
+    using Nest;
+    using static Light.Easy.Domain.Common.Constants;
 
     public class Startup : EasyStartupBase
     {
@@ -40,7 +47,17 @@ namespace Light.Trustlight.Web.Log
                 .AddScoped<IBusMessageRepository, BusMessageRepository>()
                 .AddScoped<ISendMessageLogRepository, SendMessageLogRepository>()
                 .AddScoped<IMonitoringRepository, MonitoringRepository>()
-                .AddScoped<IMonitoringService, MonitoringService>();
+                .AddScoped<IMonitoringService, MonitoringService>()
+                .AddSingleton<IElasticClient>(sp =>
+                {
+                    ElasticsearchSettings elasticsearchSettings = this.configuration.GetSection("Elasticsearch").Get<ElasticsearchSettings>();
+
+                    ConnectionSettings settings = new ConnectionSettings(new Uri(elasticsearchSettings.Uri))
+                        .DefaultIndex(KibanaIndexPatterns.Logstatsh)
+                        .ServerCertificateValidationCallback((sender, certificate, chain, sslPolicyErrors) => true)
+                        .BasicAuthentication(elasticsearchSettings.Username, elasticsearchSettings.Password);
+                    return new ElasticClient(settings);
+                });
 
             services.AddSignalR();
 
