@@ -16,6 +16,7 @@
     using Light.Easy.Domain.Web.Extensions;
     using Light.Easy.Gateway.Api.Hubs;
     using Light.Easy.Gateway.Api.Messaging.Sagas;
+    using Light.Easy.Gateway.Domain.ElasticSearch;
     using Light.Easy.Shop.Abstractions;
     using Light.Easy.Shop.BusinessLogic;
     using Light.Easy.Shop.DataAccess;
