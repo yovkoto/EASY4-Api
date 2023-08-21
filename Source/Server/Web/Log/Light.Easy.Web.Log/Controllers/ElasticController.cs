@@ -6,6 +6,7 @@
     using Light.Easy.Web.Log.Domain.ElasticSearch;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
+    using Microsoft.Extensions.Configuration;
     using Nest;
     using static Light.Easy.Domain.Common.Constants;
 
@@ -28,6 +29,7 @@
                 .Size(size)
                 .Query(q =>
                     q.Match(m => m.Query(processId))));
+
             if (!response.IsValid)
                 throw new EasyException(ErrorCodes.Internal.ApiError);
 
@@ -62,8 +64,7 @@
                 .Size(size)
                 .Query(q =>
                     q.Bool(b => b
-                        .Must(
-                            m =>
+                        .Must(m =>
                             m.DateRange(d => d
                                 .Field("@timestamp")
                                 .GreaterThanOrEquals(rangePeriod.StartDate)

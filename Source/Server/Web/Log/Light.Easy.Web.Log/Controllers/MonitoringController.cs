@@ -23,7 +23,6 @@
     public class MonitoringController : EasyBaseController
     {
         private readonly IHubContext<MonitoringHub, IMonitoringHub> hubContext;
-
         private readonly IMonitoringService monitoringService;
 
         public MonitoringController(IHubContext<MonitoringHub, IMonitoringHub> hubContext, IMonitoringService monitoringService)

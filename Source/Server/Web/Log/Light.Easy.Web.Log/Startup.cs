@@ -50,8 +50,7 @@ namespace Light.Trustlight.Web.Log
                 .AddScoped<IMonitoringService, MonitoringService>()
                 .AddSingleton<IElasticClient>(sp =>
                 {
-                    IConfiguration configuration = sp.GetRequiredService<IConfiguration>();
-                    ElasticsearchSettings elasticsearchSettings = configuration.GetSection("Elasticsearch").Get<ElasticsearchSettings>();
+                    ElasticsearchSettings elasticsearchSettings = this.configuration.GetSection("Elasticsearch").Get<ElasticsearchSettings>();
 
                     ConnectionSettings settings = new ConnectionSettings(new Uri(elasticsearchSettings.Uri))
                         .DefaultIndex(KibanaIndexPatterns.Logstatsh)
