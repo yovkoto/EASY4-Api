@@ -53,9 +53,9 @@
 
                 token = new AuthToken()
                 {
-                    Token = res.Data, 
+                    Token = res.Data,
                     LastUsage = DateTime.Now,
-                    ValidFrom = DateTime.Now
+                    ValidFrom = DateTime.Now,
                 };
             }
             else

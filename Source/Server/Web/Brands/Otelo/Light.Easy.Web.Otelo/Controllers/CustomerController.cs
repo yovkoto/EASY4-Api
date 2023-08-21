@@ -20,12 +20,17 @@
     [Authorize(Policy = Policies.Authenticated)]
     public class CustomerController : EasyBaseController
     {
-        IBrandContainerService brandService;
         private readonly ILogger<CustomerController> logger;
+        private readonly Light.Easy.Web.Otelo.BusinessLogic.Abstractions.ICustomerService customerService;
+        private IBrandContainerService brandService;
 
-        public CustomerController(IBrandContainerService brandService, ILogger<CustomerController> logger)
+        public CustomerController(
+            IBrandContainerService brandService,
+            Light.Easy.Web.Otelo.BusinessLogic.Abstractions.ICustomerService customerService,
+            ILogger<CustomerController> logger)
         {
             this.brandService = brandService;
+            this.customerService = customerService;
             this.logger = logger;
         }
 
@@ -209,14 +214,13 @@
             context,
             null);
 
-        [HttpPost("{msisdn}/[action]")]
-        public async Task<IActionResult> EmailValidation(OperationContextTyped<EmailConfirmation> context,
-            string msisdn)
+        [HttpPost("[action]")]
+        public async Task<IActionResult> EmailValidation(OperationContextTyped<EmailConfirmation> context)
         {
             return await EasyWrapper<EmailConfirmation>.RunAuto<EmailConfirmation, OperationContextTyped<EmailConfirmation>>(() =>
             {
                 return ((OteloBrandService)this.brandService)
-                    .EmailValidation(context.UnwrapTypedClient(HttpContext, msisdn)).GetAwaiter().GetResult();
+                    .EmailValidation(context.UnwrapTypedClient(HttpContext, context.ClientContext.ClientId)).GetAwaiter().GetResult();
             },
             context,
             null);
