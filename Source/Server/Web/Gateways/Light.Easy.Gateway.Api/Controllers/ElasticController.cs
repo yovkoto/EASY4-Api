@@ -3,12 +3,11 @@
     using System.Collections.Generic;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Shared.Error;
-    using Light.Easy.Web.Log.Domain.ElasticSearch;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
-    using Microsoft.Extensions.Configuration;
     using Nest;
     using static Light.Easy.Domain.Common.Constants;
+    using static Light.Easy.Gateway.Domain.ElasticSearch.ElasticsearchLogResponse;
 
     [ApiController]
     [Route("[controller]")]
