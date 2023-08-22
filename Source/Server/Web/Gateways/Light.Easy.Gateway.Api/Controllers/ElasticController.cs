@@ -2,12 +2,9 @@
 {
     using System.Collections.Generic;
     using System.Threading.Tasks;
-    using Light.Easy.Domain.Shared.Error;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Nest;
-    using static Light.Easy.Domain.Common.Constants;
-    using static Light.Easy.Gateway.Domain.ElasticSearch.ElasticsearchLogResponse;
 
     [ApiController]
     [Route("[controller]")]
@@ -21,62 +18,38 @@
         }
 
         [AllowAnonymous]
-        [HttpGet("get/{processId}")]
-        public async Task<IEnumerable<object>> Get(string processId, int size = 10)
+        [HttpGet("gets/{operationId}")]
+        public async Task<IEnumerable<object>> GetRenderedMessage(
+            string operationId,
+            string level = "",
+            int size = 10)
         {
-            var response = await this.elasticClient.SearchAsync<object>(s => s
+            var searchDescriptor = new SearchDescriptor<object>()
                 .Size(size)
-                .Query(q =>
-                    q.Match(m => m.Query(processId))));
-
-            if (!response.IsValid)
-                throw new EasyException(ErrorCodes.Internal.ApiError);
-
-            IReadOnlyCollection<object> docs = response.Documents;
-            return docs;
-        }
-
-        [AllowAnonymous]
-        [HttpPost("date/range")]
-        public async Task<IEnumerable<object>> GetDateRange([FromBody] RangePeriod rangePeriod, int size = 10)
-        {
-            var response = await this.elasticClient.SearchAsync<object>(s => s
-                .Size(size)
-                .Query(q =>
-                    q.DateRange(d => d
-                        .Field("@timestamp")
-                        .GreaterThanOrEquals(rangePeriod.StartDate)
-                        .LessThanOrEquals(rangePeriod.EndDate))));
-
-            if (!response.IsValid)
-                throw new EasyException(ErrorCodes.Internal.ApiError);
-
-            IReadOnlyCollection<object> docs = response.Documents;
-            return docs;
-        }
-
-        [AllowAnonymous]
-        [HttpPost("getlogs/{processId}")]
-        public async Task<IEnumerable<object>> GetLogs([FromBody] RangePeriod rangePeriod, int processId, int size = 10)
-        {
-            var response = await this.elasticClient.SearchAsync<object>(s => s
-                .Size(size)
-                .Query(q =>
-                    q.Bool(b => b
-                        .Must(m =>
-                            m.DateRange(d => d
-                                .Field("@timestamp")
-                                .GreaterThanOrEquals(rangePeriod.StartDate)
-                                .LessThanOrEquals(rangePeriod.EndDate)) &&
-                            m.Term(t => t
+                .Sort(sort => sort.Descending("@timestamp"))
+                .Query(q => q
+                    .Bool(b => b
+                        .Should(
+                            sh => sh
+                            .Match(m => m
                                 .Field("RenderedMessageJson.Response.process_id")
-                                .Value(processId))))));
+                                .Query(operationId)),
+                            sh => sh
+                            .Match(m => m
+                                .Field("RenderedMessageJson.operationId")
+                                .Query(operationId)))));
 
-            if (!response.IsValid)
-                throw new EasyException(ErrorCodes.Internal.ApiError);
+            if (!string.IsNullOrEmpty(level))
+            {
+                searchDescriptor.PostFilter(pf => pf
+                    .Term(t => t
+                        .Field("e.Level.keyword")
+                        .Value(level)));
+            }
 
-            IReadOnlyCollection<object> docs = response.Documents;
-            return docs;
+            var searchResponse = await this.elasticClient.SearchAsync<object>(searchDescriptor);
+
+            return searchResponse.Documents;
         }
     }
 }
