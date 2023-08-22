@@ -431,6 +431,8 @@
             public static string ContentType = "Content-Type";
 
             public static string Accept = "Accept";
+
+            public static string UserAgent = "User-Agent";
         }
 
         public static class AuthTypes
@@ -483,6 +485,8 @@
         public static class General
         {
             public static string NA = "k.A.";
+
+            public static string EasyPortal = "EasyPortal";
         }
     }
 }

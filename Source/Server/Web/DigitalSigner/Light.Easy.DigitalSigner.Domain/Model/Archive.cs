@@ -14,7 +14,7 @@
 
         public Archive()
         {
-            this.SessionFiles = new List<ArchiveFile>();
+            this.SesssionFiles = new List<ArchiveFile>();
 
             this.Timestamp = DateTime.Now;
         }
@@ -49,16 +49,17 @@
 
         public string SessionId { get; set; }
 
+
         public string InterfaceVersion { get; set; } = "1.0";
 
-        [JsonProperty("LOB")]
+        [JsonProperty(PropertyName = "LOB")]
         public string Lob { get; set; }
 
-        public IList<ArchiveFile> SessionFiles { get; set; }
+        public IList<ArchiveFile> SesssionFiles { get; set; }
 
-        public void AddFile(ArchiveFile file) => this.SessionFiles.Add(file);
+        public void AddFile(ArchiveFile file) => this.SesssionFiles.Add(file);
 
-        private string GetSessionId(string username) => $"{this.Timestamp.ToString(Defaults.ParesArchiveTimestamp)}_{username}_EASYPORTAL";
+        private string GetSessionId(string username) => $"{this.Timestamp.ToString(Defaults.ParesArchiveTimestamp)}_{username}_{Constants.General.EasyPortal.ToUpper()}";
     }
 
     public class ArchiveFile

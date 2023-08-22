@@ -260,7 +260,12 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
                 Url = this.options.ArchiveUrl,
                 Method = HttpMethod.Post,
                 NoBrandRelatedRequest = true,
-                Model = model
+                Model = model,
+                Headers = new Dictionary<string, string>()
+                {
+                    { Constants.HttpHeaders.UserAgent, Constants.General.EasyPortal },
+                    { Constants.HttpHeaders.ContentType, Constants.HttpContentType.ApplicationJson }
+                }
             });
 
             if (archive.Ok)
