@@ -362,7 +362,7 @@
                         options.Add(o);
                     }
                 }
-                else if (pcat != null && (o.OsfKey == "KVFAIO2MRK" || o.OsfKey == "KSOHOV15_1"))
+                else if (pcat != null && (o.OsfKey == "KVFAIO2MRK" || o.OsfKey == "KSOHOV15_1") && vvlOrder != null)
                 {
                     // v.g. 20230719 explanation why they are hardcoded in case SM is angry
                     // in general the upper limit to the book services from INSTB is based on the 2699
