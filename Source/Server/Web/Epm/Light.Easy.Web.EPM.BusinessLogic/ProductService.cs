@@ -115,6 +115,17 @@
                 })
                 .ToListAsync();
 
+            var oteloOptions = await this.dbContext.Option
+                .Where(x => x.Brand.Key == BrandKeys.Otelo && x.OsfKey != null)
+                .Select(x => new OteloCmSupport
+                {
+                    ProductKey = x.Key,
+                    CmKey = x.OsfKey
+                })
+                .ToListAsync();
+
+            var otelo = oteloProducts.Concat(oteloOptions).ToList();
+
             // await this.dbContext.Products
             //    .Where(x => x.BrandId == 2)
             //    .Select(x => new OteloCmSupport
@@ -204,7 +215,7 @@
 
             var getCmSupport = new GetCmSupport
             {
-                Otelo = oteloProducts,
+                Otelo = otelo,
                 Vf = vf,
                 Dsl = dsl,
                 Cable = cableProducts,
