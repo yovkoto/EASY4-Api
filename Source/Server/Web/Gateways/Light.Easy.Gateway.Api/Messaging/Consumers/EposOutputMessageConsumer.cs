@@ -48,7 +48,6 @@
                 {
                     OperationContextTyped<CustomerDTO> operationContextTyped = JsonConvert.DeserializeObject<OperationContextTyped<CustomerDTO>>(messageBuffer[0].UpdatedLoginData);
                     operationContextTyped.Unwrap();
-                    CustomerDTO customerDTO = operationContextTyped.Model as CustomerDTO;
 
                     string xmlsyncRetrieveGroupInformation = Encoding.UTF8.GetString(messageBuffer[0].XML);
                     ResponseVfGroupGet syncRetrieveGroupInformationResponse = XmlSerializerExtensions.Deserialize<ResponseVfGroupGet>(xmlsyncRetrieveGroupInformation);
@@ -56,7 +55,7 @@
                     string xmlVF = Encoding.UTF8.GetString(messageBuffer[1].XML);
                     SubHandyVf vfReponse = XmlSerializerExtensions.Deserialize<SubHandyVf>(xmlVF);
 
-                    ProcessDTO process = this.MapToProcessDTO(syncRetrieveGroupInformationResponse, vfReponse, customerDTO.Login);
+                    ProcessDTO process = this.MapToProcessDTO(syncRetrieveGroupInformationResponse, vfReponse, operationContextTyped);
                     await this.bookingService.Auto(process);
 
                     await this.cache.RemoveAsync("LoginData");
@@ -78,29 +77,27 @@
             }
         }
 
-        private ProcessDTO MapToProcessDTO(ResponseVfGroupGet responseVfGroup, SubHandyVf subHandy, CustomerLogin login) => new ProcessDTO
+        private ProcessDTO MapToProcessDTO(ResponseVfGroupGet responseVfGroup, SubHandyVf subHandy, OperationContext operationContext)
         {
-            Id = Guid.NewGuid(),
-            OperationId = Guid.NewGuid(),
-            BusinessCase = EBusinessCase.login,
-            Changed = DateTime.UtcNow,
-            Created = DateTime.UtcNow,
-            Customer = new CustomerDTO
-            {
-                Firstname = subHandy.SubHandy.Kundendaten.Kundenadresse.Vorname,
-                Surname = subHandy.SubHandy.Kundendaten.Kundenadresse.Name,
-                Login = login,
-                Email = subHandy.SubHandy.Kundendaten.Kundenadresse.EmailAdresse,
-                Password = subHandy.SubHandy.Kennwort,
-                CustomerId = subHandy.SubHandy.Kundendaten.Kundennummer,
-                Market = EMarket.PUC,
-            },
-            Orders = this.GetOrders(),
-        };
+            CustomerDTO customerDTO = operationContext.Model as CustomerDTO;
 
-        private List<OrderDTO> GetOrders()
-        {
-            return new List<OrderDTO>();
+            return new ProcessDTO
+            {
+                Id = operationContext.Id,
+                Creator = operationContext.PrincipalDTO.IdentityName,
+                Created = DateTime.Now,
+                BusinessCase = EBusinessCase.login,
+                Customer = new CustomerDTO
+                {
+                    Firstname = subHandy.SubHandy.Kundendaten.Kundenadresse.Vorname,
+                    Surname = subHandy.SubHandy.Kundendaten.Kundenadresse.Name,
+                    Login = customerDTO.Login,
+                    Email = subHandy.SubHandy.Kundendaten.Kundenadresse.EmailAdresse,
+                    Password = subHandy.SubHandy.Kennwort,
+                    CustomerId = subHandy.SubHandy.Kundendaten.Kundennummer,
+                    Market = EMarket.PUC,
+                }
+            };
         }
     }
 }

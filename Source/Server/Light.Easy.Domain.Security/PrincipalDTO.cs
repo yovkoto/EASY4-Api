@@ -1,15 +1,10 @@
 ﻿namespace Light.Easy.Domain.Security
 {
-    using System.Collections.Generic;
     using System.Runtime.Serialization;
-    using System.Security.Claims;
 
     [DataContract]
     public class PrincipalDTO
     {
-        [DataMember]
-        public IEnumerable<Claim> Claims { get; set; } = new List<Claim>();
-
         [DataMember]
         public string Username { get; set; } = string.Empty;
 
@@ -33,5 +28,8 @@
 
         [DataMember]
         public bool IsDealer { get; set; }
+
+        [DataMember]
+        public string IdentityName { get; set; } = string.Empty;
     }
 }
