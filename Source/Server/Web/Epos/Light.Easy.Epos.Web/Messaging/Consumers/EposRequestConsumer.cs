@@ -19,6 +19,7 @@
     using MassTransit.ConsumeConfigurators;
     using Medallion.Threading.Redis;
     using Microsoft.Extensions.Logging;
+    using Newtonsoft.Json;
     using StackExchange.Redis.Extensions.Core.Abstractions;
 
     public class EposOutputMessageConsumerDefinition : MassTransit.Definition.ConsumerDefinition<EposRequestConsumer>
@@ -219,12 +220,11 @@
             try
             {
                 byte[] xml = await context.Message.Xml.Value;
-                OperationContextTyped<CustomerDTO> loginData = await this.cache.GetObjectAsync<OperationContextTyped<CustomerDTO>>("LoginData");
-                loginData.Unwrap();
-                CustomerDTO customer = (CustomerDTO)loginData.Model;
+                OperationContextTyped<CustomerDTO> customerData = await this.cache.GetObjectAsync<OperationContextTyped<CustomerDTO>>("LoginData");
+                string serializedDTOData = JsonConvert.SerializeObject(customerData);
                 await this.bus.Publish(new EposOutputMessage()
                 {
-                    UpdatedLoginData = customer.Login,
+                    UpdatedLoginData = serializedDTOData,
                     XML = xml,
                 });
             }
