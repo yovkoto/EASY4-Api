@@ -80,12 +80,23 @@
             OperationId = Guid.NewGuid(),
             BusinessCase = EBusinessCase.login,
             Changed = DateTime.UtcNow,
+            Created = DateTime.UtcNow,
             Customer = new CustomerDTO
             {
                 Firstname = subHandy.SubHandy.Kundendaten.Kundenadresse.Vorname,
                 Surname = subHandy.SubHandy.Kundendaten.Kundenadresse.Name,
                 Login = login,
+                Email = subHandy.SubHandy.Kundendaten.Kundenadresse.EmailAdresse,
+                Password = subHandy.SubHandy.Kennwort,
+                CustomerId = subHandy.SubHandy.Kundendaten.Kundennummer,
+                Market = EMarket.PUC,
             },
+            Orders = GetOrders(),
         };
+
+        private List<OrderDTO> GetOrders()
+        {
+            return new List<OrderDTO>();
+        }
     }
 }
