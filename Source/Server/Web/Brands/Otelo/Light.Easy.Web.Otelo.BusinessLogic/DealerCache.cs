@@ -49,18 +49,9 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             this.brandApiService = brandApiService;
         }
 
-        public string Key
-        {
-            get
-            {
-                return $"{ContainerContext.Current.Configuration.AppKey}:dealer#{this.principal.VoId}";
-            }
-        }
+        public string Key => $"{ContainerContext.Current.Configuration.AppKey}:dealer#{this.principal.VoId}";
 
-        private string GetKeyCustomer(string msisdn)
-        {
-            return $"{ContainerContext.Current.Configuration.AppKey}:dealer:customer#{this.principal.VoId}:{MsisdnHelper.ToGermanMsisdn(msisdn)}";
-        }
+        private string GetKeyCustomer(string msisdn) => $"{ContainerContext.Current.Configuration.AppKey}:dealer:customer#{this.principal.VoId}:{MsisdnHelper.ToGermanMsisdn(msisdn)}";
 
         public async Task Init(EasyPrincipal principal)
         {
@@ -156,7 +147,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             return brand;
         }
 
-        void PrepareNewCustomerProducts(
+        private void PrepareNewCustomerProducts(
             BrandDTO brand,
             List<ProductDTO> tariffs)
         {
@@ -168,10 +159,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 {
                     var hardware = t.Hardware;
 
-                    if (hardware == null)
-                    {
-                        hardware = new List<HardwareDTO>();
-                    }
+                    hardware ??= new List<HardwareDTO>();
 
                     // otelo postpaid BNT is allways with SIM, but its not being delivered so add it
                     if (epm.CreditDebitType == ECreditDebitType.postpaid
@@ -397,10 +385,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             return config;
         }
 
-        public async Task RemoveCustomer(string msisdn)
-        {
-            await this.cache.GetAndRemoveObjectAsync<ContractDTO>(this.GetKeyCustomer(msisdn));
-        }
+        public async Task RemoveCustomer(string msisdn) => await this.cache.GetAndRemoveObjectAsync<ContractDTO>(this.GetKeyCustomer(msisdn));
 
         public async Task<ContractDTO> GetPortfolioForCustomer(
             ContractDTO contract,
@@ -541,16 +526,12 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
     public class CustomerCache : ICacheable
     {
-        private readonly string key;
+        public string Key { get; }
 
         public CustomerCache(string key)
         {
-            this.key = key;
+            this.Key = key;
         }
 
-        public string Key
-        {
-            get { return this.key; }
-        }
     }
 }
