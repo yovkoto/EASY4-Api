@@ -12,8 +12,8 @@
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Epos.BusinessLogic.Abstractions;
+    using Light.Easy.Epos.BusinessLogic.Xml.Extensions;
     using Light.Easy.Epos.Domain.Messaging;
-    using Light.Easy.Epos.Domain.Xml.Extensions;
     using Light.Easy.Models.DTO.Booking;
     using MassTransit;
     using MassTransit.ConsumeConfigurators;

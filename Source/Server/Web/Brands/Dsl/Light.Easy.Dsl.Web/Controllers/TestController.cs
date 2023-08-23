@@ -1,0 +1,34 @@
+﻿#if DEBUG
+namespace Light.Easy.Dsl.Web.Controllers
+{
+    using System.Threading.Tasks;
+    using Light.Easy.Domain.Security;
+    using Light.Easy.Dsl.Domain.Dtos.Requests;
+    using Light.Easy.Dsl.Domain.Dtos.Responses;
+    using MassTransit;
+    using Microsoft.AspNetCore.Authorization;
+    using Microsoft.AspNetCore.Mvc;
+
+    [AllowAnonymous] // TODO Remove
+    [ApiController]
+    [Route("[controller]")]
+    // [Authorize(Policy = Policies.Authenticated)]
+    public class TestController : ControllerBase
+    {
+        private readonly IBus bus;
+
+        public TestController(IBus bus)
+        {
+            this.bus = bus;
+        }
+
+        [HttpGet("[action]")]
+        public async Task<IActionResult> CustomerLogin(OperationContextTyped<LoginCustomerRequestDto> context)
+        {
+            var requestClient = this.bus.CreateRequestClient<LoginCustomerRequestDto>();
+            var response = await requestClient.GetResponse<LoginCustomerResponseDto>(context.model);
+            return this.Ok(response.Message);
+        }
+    }
+}
+#endif

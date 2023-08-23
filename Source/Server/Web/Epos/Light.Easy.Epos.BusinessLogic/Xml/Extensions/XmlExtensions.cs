@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Epos.Domain.Xml.Extensions
+﻿namespace Light.Easy.Epos.BusinessLogic.Xml.Extensions
 {
     using System;
     using System.Collections.Generic;
