@@ -104,7 +104,7 @@
             {
                 var easyUser = EasyPrincipal.FromContext(this.HttpContext);
 
-                if (@void != easyUser.VoId && easyUser.InAnyRole(new string[] { Roles.UserManager, Roles.ShopManager }))
+                if (@void != easyUser.VoId && easyUser.InAnyRole(Roles.UserManager, Roles.ShopManager))
                 {
                     throw new EasyException(ErrorCodes.Security.VoidAccessError);
                 }

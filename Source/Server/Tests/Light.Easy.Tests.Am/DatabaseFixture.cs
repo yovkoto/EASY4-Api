@@ -22,6 +22,7 @@
                 {
                     Id = Guid.Parse("1fde4b21-6cd4-4151-a16c-eb8e9903f1ce"),
                     Username = "John Doe",
+                    Salutation = new SalutationType() { Name = "Herr" },
                     Position = new UserPositionType() { Name = "Dev", Id = 1 },
                     Memberships = new List<Membership> { new Membership { Role = new Role() { Id = Guid.NewGuid(), Name = "Admin" } } }
                 },
