@@ -199,6 +199,11 @@
         public string Comment { get; set; }
 
         public string ChangedByUsername { get; set; }
+
+        /// <summary>
+        /// if on we will login a customer without a password for now only in vf
+        /// </summary>
+        public bool CustomerLoginNoPass { get; set; }
     }
 
     public class AccountAddressDTO : AccountBaseDTO

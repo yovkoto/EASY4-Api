@@ -26,7 +26,7 @@
         public List<EasyException> errors { get; private set; }
 
         public void AddError(EasyException error) =>
-            (this.errors ?? (this.errors = new List<EasyException>())).Add(error);
+            (this.errors ??= new List<EasyException>()).Add(error);
 
         public void ResetErrors() => this.errors = new List<EasyException>();
 
@@ -37,12 +37,8 @@
 
         public EasyContainer GetContainer(string key)
         {
-            var cont = this.Configuration.Global.Containers.Where(x => x.Key == key).FirstOrDefault();
-
-            if (cont == null)
-            {
-                throw new EasyException(ErrorCodes.Internal.ContainerApiNotConfigured, $"Missing: {key}");
-            }
+            var cont = this.Configuration.Global.Containers.Where(x => x.Key == key).FirstOrDefault()
+                ?? throw new EasyException(ErrorCodes.Internal.ContainerApiNotConfigured, $"Missing: {key}");
 
             return cont;
         }

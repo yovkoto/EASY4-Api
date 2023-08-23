@@ -92,7 +92,7 @@
                 return result;
             }
 
-            if (resp.Ok)
+            if (resp != null && resp.Ok)
             {
                 CustomerResponseModel respModel = JsonConvert.DeserializeObject<CustomerResponseModel>(resp.Data.ToString());
 
@@ -107,28 +107,28 @@
                     // we can use the cutsomerid from subhandy(epos) to filter the correct  contract
                     // ultimately we have decided to totally limit parent adding (easy3) in dsl login when we are doing crosseling with tv, for now .....
                     customerFromCustomerSearch = respModel.customers.FirstOrDefault(x => x.account.ToList()[0].Type == EAccountType.Fixed);
-                    result.CustomerId = customerFromCustomerSearch.id;
                 }
                 else if (brand == BrandKeys.Cable || brand == BrandKeys.Unity)
                 {
                     customerFromCustomerSearch = respModel.customers.FirstOrDefault(x => x.account.ToList()[0].Type == EAccountType.Cable);
-
-                    result.CustomerId = customerFromCustomerSearch.id;
                 }
                 else
                 {
                     customerFromCustomerSearch = respModel.customers.FirstOrDefault(x => x.account.ToList()[0].Type == EAccountType.Mobile);
-
-                    result.CustomerId = customerFromCustomerSearch.id;
                 }
 
-                if (customerFromCustomerSearch != null && customerFromCustomerSearch.contactMedium != null)
+                if (customerFromCustomerSearch != null)
                 {
-                    var addressFromCustomerSearch = customerFromCustomerSearch.contactMedium.FirstOrDefault(x => x.mediumType == "Address");
+                    result.CustomerId = customerFromCustomerSearch.id;
 
-                    if (addressFromCustomerSearch != null)
+                    if (customerFromCustomerSearch.contactMedium != null)
                     {
-                        result.AddressId = addressFromCustomerSearch.characteristic.ToList().Select(x => x.id).First();
+                        var addressFromCustomerSearch = customerFromCustomerSearch.contactMedium.FirstOrDefault(x => x.mediumType == "Address");
+
+                        if (addressFromCustomerSearch != null)
+                        {
+                            result.AddressId = addressFromCustomerSearch.characteristic.ToList().Select(x => x.id).First();
+                        }
                     }
                 }
             }
@@ -221,11 +221,11 @@
             {
                 Accounts = new NBAAccount[]
                 {
-            new NBAAccount
-            {
-                AccountID = model.CustomerId.Substring(3),
-                SI = "MobileBAN",
-            },
+                    new NBAAccount
+                    {
+                        AccountID = model.CustomerId.Substring(3),
+                        SI = "MobileBAN",
+                    },
                 },
                 VOID = currentDealer.Id,
                 SCClassification = this.settings.SCCassification,

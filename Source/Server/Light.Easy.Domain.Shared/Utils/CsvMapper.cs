@@ -46,11 +46,11 @@
 
                     if (value != null)
                     {
-                        string sValue = value == null ? null : value.ToString().Trim();
+                        string sValue = value.ToString().Trim();
 
                         p.SetValue(
                             target,
-                            value == null ? null : Convert.ChangeType(sValue, p.PropertyType),
+                            Convert.ChangeType(sValue, p.PropertyType),
                             null);
                     }
 
@@ -86,7 +86,7 @@
         {
             var s = attrib != null && attrib.Trunkate > 0 ? value.Substring(0, attrib.Trunkate) : value;
 
-            if (s != null)
+            if (s != null && attrib != null)
             {
                 DateTime d;
 

@@ -137,7 +137,10 @@
                 };
             }
 
-            addrResp.Brand = ContainerContext.Current.Configuration.AppKey;
+            if (addrResp != null)
+            {
+                addrResp.Brand = ContainerContext.Current.Configuration.AppKey;
+            }
 
             await context.RespondAsync<IValidateAddressResponse>(new
             {

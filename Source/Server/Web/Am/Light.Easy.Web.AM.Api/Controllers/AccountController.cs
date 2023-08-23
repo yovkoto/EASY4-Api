@@ -222,7 +222,7 @@
             return await EasyWrapper<object>.RunAutoAsync<object, object>(
                 async () =>
             {
-                model = new AccountQueryCriteria()
+                var m = new AccountQueryCriteria()
                 {
                     Paging = new Pagination() { Start = 0, PageSize = int.MaxValue },
                     Query = new List<Query>()
@@ -234,7 +234,7 @@
                     }
                 };
 
-                return await this.accountService.Query(this.User, model);
+                return await this.accountService.Query(this.User, m);
             },
                 null, null);
         }

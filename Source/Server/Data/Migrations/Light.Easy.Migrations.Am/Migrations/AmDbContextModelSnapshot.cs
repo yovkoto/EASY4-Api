@@ -412,6 +412,9 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.Property<string>("Creator")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<bool>("CustomerLoginNoPass")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("DigitalSignAllowed")
                         .HasColumnType("bit");
 

@@ -3,15 +3,18 @@
     using System;
     using System.Collections.Generic;
     using System.IO;
+    using System.Threading;
     using System.Threading.Tasks;
     using System.Xml.Linq;
     using GreenPipes;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Epos.BusinessLogic.Abstractions;
     using Light.Easy.Epos.Domain.Messaging;
     using Light.Easy.Epos.Domain.Xml.Extensions;
+    using Light.Easy.Models.DTO.Booking;
     using MassTransit;
     using MassTransit.ConsumeConfigurators;
     using Medallion.Threading.Redis;
@@ -46,7 +49,7 @@
     {
         private readonly IEposClientService eposClientService;
         private protected ICache cache;
-        private readonly IBus bus;
+        private readonly IBus _bus;
         private readonly IRedisDatabase cacheInternalDb;
         private readonly ILogger logger;
 
@@ -56,7 +59,7 @@
             this.cache = cache;
             this.cacheInternalDb = cacheInternalDb;
             this.logger = logger;
-            this.bus = bus;
+            this._bus = bus;
         }
 
         public EposRequestConsumerBase(IEposClientService eposClientService, ICache cache, IRedisDatabase cacheInternalDb, ILogger<EposOutputConsumer> logger, IBus bus)
@@ -65,7 +68,7 @@
             this.cache = cache;
             this.cacheInternalDb = cacheInternalDb;
             this.logger = logger;
-            this.bus = bus;
+            this._bus = bus;
         }
 
         public virtual async Task Consume(ConsumeContext<IEposRequestBasicMessage> context)
@@ -196,10 +199,11 @@
         }
     }
 
-    public class EposOutputConsumer : EposRequestConsumerBase, IConsumer<IEposOutputMessage>
+    public class EposOutputConsumer : EposRequestConsumerBase, IConsumer<IEposOutputMessage>, IDisposable
     {
         private readonly ICache cache;
         private readonly IBus bus;
+        private readonly SemaphoreSlim _messageSemaphore = new SemaphoreSlim(1);
 
         public EposOutputConsumer(IEposClientService eposClientService, ICache cache, IRedisDatabase cacheInternalDb, ILogger<EposOutputConsumer> logger, IBus bus)
             : base(eposClientService, cache, cacheInternalDb, logger, bus)
@@ -210,16 +214,32 @@
 
         public async Task Consume(ConsumeContext<IEposOutputMessage> context)
         {
-            byte[] xml = await context.Message.Xml.Value;
-            var loginData = await this.cache.GetObjectAsync<LoginData>("LoginData");
-            Reaction reaction = new Reaction() { Type = "Parser", Target = "Bus" };
-            loginData.ReactionStack.Push(reaction);
+            await this._messageSemaphore.WaitAsync(); // Wait for semaphore to be available
 
-            await this.bus.Publish(new EposOutputMessage()
+            try
             {
-                UpdatedLoginData = loginData,
-                XML = xml,
-            });
+                byte[] xml = await context.Message.Xml.Value;
+                OperationContextTyped<CustomerDTO> loginData = await this.cache.GetObjectAsync<OperationContextTyped<CustomerDTO>>("LoginData");
+                loginData.Unwrap();
+                CustomerDTO customer = (CustomerDTO)loginData.Model;
+                await this.bus.Publish(new EposOutputMessage()
+                {
+                    UpdatedLoginData = customer.Login,
+                    XML = xml,
+                });
+            }
+            finally
+            {
+                this._messageSemaphore.Release();
+            }
+        }
+
+        public void Dispose()
+        {
+            if (this._messageSemaphore != null)
+            {
+                this._messageSemaphore.Dispose();
+            }
         }
     }
 }

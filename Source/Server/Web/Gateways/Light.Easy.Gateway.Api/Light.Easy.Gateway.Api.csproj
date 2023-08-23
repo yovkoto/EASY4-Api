@@ -6,6 +6,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+      <PackageReference Include="NEST" Version="7.13.0" />
       <PackageReference Include="StyleCop.Analyzers" Version="1.1.118">
         <PrivateAssets>all</PrivateAssets>
         <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
@@ -27,6 +28,7 @@
     <ProjectReference Include="..\..\..\Light.Easy.Domain.Web\Light.Easy.Domain.Web.csproj" />
     <ProjectReference Include="..\..\Am\Light.Easy.Web.AM.Domain\Light.Easy.Web.AM.Domain.csproj" />
     <ProjectReference Include="..\..\Brands\Otelo\Light.Easy.Web.Otelo.BusinessLogic\Light.Easy.Web.Otelo.BusinessLogic.csproj" />
+    <ProjectReference Include="..\..\Brands\Vf\Light.Easy.Web.Vf.BusinessLogic\Light.Easy.Web.Vf.BusinessLogic.csproj" />
     <ProjectReference Include="..\..\Brands\Vf\Light.Easy.Web.Vf.Domain\Light.Easy.Web.Vf.Domain.csproj" />
     <ProjectReference Include="..\..\Bridge\Light.Easy.Bridge.Abstractions\Light.Easy.Bridge.Abstractions.csproj" />
     <ProjectReference Include="..\..\Bridge\Light.Easy.Bridge.BusinessLogic\Light.Easy.Bridge.BusinessLogic.csproj" />

@@ -45,7 +45,7 @@
         public static ActivationOrderPrintRequestXML MapOrderToXML(ProcessDTO process, EasyPrincipal easyPrincipal, ContainerCache cache)
         {
             ActivationOrderPrintRequestXML activationOrderPrintRequest = new ActivationOrderPrintRequestXML();
-            var order = process.Orders.Where(x => x.BrandId == BrandKeys.Tivano).FirstOrDefault();
+            var order = process.Orders.Where(x => x.BrandId == BrandKeys.Tivano).First();
 
             // activationOrderPrintRequest.AcceptEmailContactInfo = "yes";
             // activationOrderPrintRequest.CreditCheckAccepted = "no";

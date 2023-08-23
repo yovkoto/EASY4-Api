@@ -39,10 +39,7 @@
     {
         public virtual T model { get; set; }
 
-        public T GetModel()
-        {
-            return this.model as T;
-        }
+        public T GetModel() => this.model;
 
         public OperationContext Unwrap()
         {
@@ -53,7 +50,7 @@
                 o.Id = Guid.NewGuid();
             }
 
-            o.Model = this.model as T;
+            o.Model = this.model;
 
             return o;
         }
@@ -65,13 +62,16 @@
             return o;
         }
 
+        // gp: added client password and login type if present in order to be able to authenticate user in front of magma if no cache is stored
         public OperationContext UnwrapTypedClient(HttpContext http, string msisdn)
         {
             var o = this.Unwrap();
             o.Principal = EasyPrincipal.FromContext(http);
             o.ClientContext = new ClientContext()
             {
-                ClientId = msisdn
+                ClientId = msisdn,
+                ClientPass = this.ClientContext.ClientPass,
+                LoginType = this.ClientContext.LoginType,
             };
             return o;
         }
@@ -90,6 +90,8 @@
         public OperationData Data { get; set; }
 
         public EasyPrincipal Principal { get; set; }
+
+        public PrincipalDTO PrincipalDTO { get; set; }
 
         public OperationReaction Reaction { get; set; }
 
@@ -165,9 +167,14 @@
         }
     }
 
+    // gp: added client password and login type if present in order to be able to authenticate user in front of magma if no cache is stored
     public class ClientContext
     {
         public string ClientId { get; set; }
+
+        public string ClientPass { get; set; }
+
+        public ECustomerLoginType LoginType { get; set; }
     }
 
     public class OperationData

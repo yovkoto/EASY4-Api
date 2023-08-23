@@ -22,7 +22,7 @@
         {
             var prop = base.CreateProperty(member, memberSerialization);
 
-            if (prop == null || !this.ShouldSerialize(member.DeclaringType, prop))
+            if (prop != null && !this.ShouldSerialize(member.DeclaringType, prop))
             {
                 prop.ShouldSerialize = obj => false;
             }

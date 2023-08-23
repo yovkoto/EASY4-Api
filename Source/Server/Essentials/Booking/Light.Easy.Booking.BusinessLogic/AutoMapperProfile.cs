@@ -172,7 +172,8 @@
                       Zip = src.Zip,
                       Nr = src.Nr,
                       Street = src.Street,
-                      AddressId = src.AddressId
+                      AddressId = src.AddressId,
+                      Nre = src.Nre
 
                       // District = src.Nre
                   }))
@@ -232,6 +233,7 @@
                .ForMember(dest => dest.Nr, opt => opt.MapFrom(src => src.Address != null ? src.Address.Nr : null))
                .ForMember(dest => dest.Zip, opt => opt.MapFrom(src => src.Address != null ? src.Address.Zip : null))
                .ForMember(dest => dest.Street, opt => opt.MapFrom(src => src.Address != null ? src.Address.Street : null))
+                .ForMember(dest => dest.Nre, opt => opt.MapFrom(src => src.Address != null ? src.Address.Nre : null))
                .ForMember(dest => dest.AddressId, opt => opt.MapFrom(src => src.Address != null ? src.Address.AddressId : null));
 
             this.CreateMap<PersonAddressTel, Customer>()

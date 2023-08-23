@@ -91,6 +91,7 @@
                 {
                     wrap.data = new T();
                 }
+
                 ((IContainsError)wrap.data).Context = new OperationContext()
                 {
                     Id = ((OperationContext)(object)model).Id
@@ -124,19 +125,19 @@
             }
             catch (Microsoft.EntityFrameworkCore.DbUpdateException dbe)
             {
-                ContainerContext.Current.Logger.Error((Exception)dbe, dbe.Message);
+                ContainerContext.Current.Logger.Error(dbe, dbe.Message);
 
                 e = new EasyException(dbe, ErrorCodes.Internal.DatabaseError);
             }
             catch (EasyException aex)
             {
-                ContainerContext.Current.Logger.Error((Exception)aex, aex.Message);
+                ContainerContext.Current.Logger.Error(aex, aex.Message);
 
                 e = aex;
             }
             catch (Exception ex)
             {
-                ContainerContext.Current.Logger.Error((Exception)ex, ex.Message);
+                ContainerContext.Current.Logger.Error(ex, ex.Message);
 
                 if (ex.InnerException != null && ex.InnerException.GetType() == typeof(EasyException))
                 {
@@ -161,7 +162,7 @@
                 }
                 else
                 {
-                    wrap.data = wrap.data.AppendProperty<T>(Constants.Properties.ErrorU, e.GetError());
+                    wrap.data = wrap.data.AppendProperty<T>(Properties.ErrorU, e.GetError());
                 }
             }
 
@@ -175,7 +176,7 @@
             return new ContentResult()
             {
                 Content = JsonConvert.SerializeObject(this.data),
-                ContentType = Constants.HttpContentType.ApplicationJson,
+                ContentType = HttpContentType.ApplicationJson,
                 StatusCode = (int)(e.Error == null ? HttpStatusCode.OK : HttpStatusCode.InternalServerError)
             };
         }
@@ -218,15 +219,17 @@
             }
             else
             {
-                if (data is IContainsError)
+                if (data is IContainsError && e != null)
+                {
                     output = e.Error.GetError();
+                }
                 else
                 {
-                    if (data.HasProperty(Constants.Properties.ErrorU))
+                    if (data.HasProperty(Properties.ErrorU))
                     {
                         e = new ContainsError()
                         {
-                            Error = EasyException.FromApi((ApiError)data.GetProperty(Constants.Properties.ErrorU))
+                            Error = EasyException.FromApi((ApiError)data.GetProperty(Properties.ErrorU))
                         };
                     }
 
@@ -252,8 +255,8 @@
                 return new ContentResult()
                 {
                     Content = output == null ? string.Empty : (isLegacy ? output.ToString() : JsonConvert.SerializeObject(output)),
-                    ContentType = Constants.HttpContentType.ApplicationJson,
-                    StatusCode = (int)(data == null || e.Error == null ? (int)customStatus : e.Error.GetHttpStatus())
+                    ContentType = HttpContentType.ApplicationJson,
+                    StatusCode = data == null || e == null || e.Error == null ? (int)customStatus : e.Error.GetHttpStatus()
                 };
             }
         }

@@ -9,10 +9,11 @@
     using Light.Easy.Domain.Shared.Utils;
 
     /// <summary>
-    /// This class is used to manage the responses from remote apis
+    /// This class is used to manage the responses from remote apis.
     /// </summary>
-    /// <typeparam name="T"></typeparam>
+    /// <typeparam name="T">A type.</typeparam>
     public class ApiResponse<T> : IApiResponse<T>
+        where T : class, new()
     {
         public T Data { get; set; }
 
@@ -38,6 +39,7 @@
     }
 
     public class ApiResponseWithError<T> : ApiResponse<T>
+        where T : class, new()
     {
         public new EasyException Error { get; set; }
     }

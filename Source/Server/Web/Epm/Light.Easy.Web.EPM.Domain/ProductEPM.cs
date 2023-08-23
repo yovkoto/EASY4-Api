@@ -8,6 +8,7 @@
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Data;
+    using Light.Easy.Web.Vf.Domain.Xml.SharedModels;
     using Newtonsoft.Json;
 
     public class ProductEPM : BaseEpmFeeFamilyModel, IWithDynamicProperties
@@ -129,6 +130,38 @@
         public string Path { get; set; }
     }
 
+    /// <summary>
+    /// used for export brands prep config
+    /// </summary>
+    public class ActivationProductSubJson 
+    {
+        public string Id { get; set; }
+
+        [JsonProperty(PropertyName = "b")]
+        public EBusinessCase BusinessCase { get; set; }
+
+        [JsonProperty(PropertyName = "u")]
+        public int Ultracard { get; set; }
+
+        [JsonProperty(PropertyName = "sl")]
+        public List<ActivationProductSubServiceJson> Services { get; set; }
+    }
+
+    public class ActivationProductSubServiceJson
+    {
+        [JsonProperty(PropertyName = "id")]
+        public string Service_id { get; set; }
+
+        [JsonProperty(PropertyName = "m", NullValueHandling = NullValueHandling.Ignore)]
+        public int? Mandatory { get; set; }
+
+        [JsonProperty(PropertyName = "f", NullValueHandling = NullValueHandling.Ignore)]
+        public Fee Fee { get; set; }
+
+        [JsonProperty(PropertyName = "act")]
+        public int ActivationType { get; set; }
+    }
+
     public class PropertyTreeJson
     {
         public static object Apply(object target)
@@ -155,7 +188,10 @@
                     attr = AttributeHelper.GetPropertyAttribute<HardwareEPM, PropertyTreeAttribute>(p.Name);
                 }
 
-                p.SetValue(target, Auto(target as IWithDynamicProperties, attr.Path));
+                if (attr != null)
+                {
+                    p.SetValue(target, Auto(target as IWithDynamicProperties, attr.Path));
+                }
             }
 
             return target;

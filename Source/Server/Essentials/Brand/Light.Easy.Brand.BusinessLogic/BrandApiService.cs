@@ -48,7 +48,7 @@
 
         public async Task<ConcurrentBag<IApiResponse<D>>> RunParallelAsync<T, D>(List<IApiRequest> request)
             where T : IApiResponse<D>, new()
-            where D : new()
+            where D : class, new()
         {
             ConcurrentBag<IApiResponse<D>> resultCollection = new ConcurrentBag<IApiResponse<D>>();
             var options = new ParallelOptions { MaxDegreeOfParallelism = 5 };
@@ -65,7 +65,7 @@
 
         public async Task<IApiResponse<D>> RunAsync<T, D>(IApiRequest request)
             where T : IApiResponse<D>, new()
-            where D : new()
+            where D : class, new()
         {
             var t = await Task.Run(() =>
             {
@@ -77,7 +77,7 @@
 
         public IApiResponse<D> Run<T, D>(IApiRequest request)
             where T : IApiResponse<D>, new()
-            where D : new()
+            where D : class, new()
         {
             var log = new LogWebRequest();
             var netRequest = this.PrepareRequest(request);
@@ -197,18 +197,12 @@
 
         private IApiResponse<D> Process<T, D>(NetResult result, IApiRequest request)
             where T : IApiResponse<D>, new()
-            where D : new()
+            where D : class, new()
         {
             var response = new T();
 
-            bool go = false;
-
-            if (go)
-            {
-                result.StatusCode = System.Net.HttpStatusCode.OK;
-                result.Raw = "{\"orders\":{\"cable\":{\"id\":\"171627281\"}}}";
-            }
-
+            // result.StatusCode = System.Net.HttpStatusCode.OK;
+            // result.Raw = "{\"orders\":{\"cable\":{\"id\":\"171627281\"}}}";
             try
             {
                 if (request.SuccessCodes.ToList().Contains((int)result.StatusCode))
@@ -328,7 +322,7 @@
 
         private NetResult Mock<T, D>(IApiRequest request)
             where T : IApiResponse<D>, new()
-            where D : new()
+            where D : class, new()
         {
             try
             {

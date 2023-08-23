@@ -5,6 +5,7 @@
     using Light.Easy.Domain.Shared.Utils;
 
     public interface IApiResponse<T>
+        where T : class, new()
     {
         T Data { get; set; }
 

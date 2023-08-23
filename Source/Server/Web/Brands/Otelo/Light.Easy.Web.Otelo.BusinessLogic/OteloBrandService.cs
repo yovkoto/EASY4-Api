@@ -67,9 +67,9 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             return await this.customerService.LoginAsync(context);
         }
 
-        public async Task<Easy.Domain.Data.DTO.PaymentDTO> UpdatePayment(OperationContext context)
+        public async Task<PaymentDTO> UpdatePayment(OperationContext context)
         {
-            return await this.customerService.RunWithAuthLocal<Easy.Domain.Data.DTO.PaymentDTO>(
+            return await this.customerService.RunWithAuthLocal(
                 context,
                 this.customerService.UpdatePayment);
         }
@@ -107,6 +107,13 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             return await this.customerService.RunWithAuthDirect<EmailConfirmation>(
                 context,
                 this.customerService.EmailValidation);
+        }
+
+        public async Task<UpdateEmail> UpdateEmail(OperationContext context)
+        {
+            return await this.customerService.RunWithAuthDirect<UpdateEmail>(
+                context,
+                this.customerService.UpdateEmail);
         }
 
         public async Task<EmptyDTO> UpdateConsents(OperationContext context)
@@ -397,11 +404,14 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
                 // for easy3 we have to deliver the document as base64
                 DocumentDTO doc = currentOrder.Documents.Where(x => x.Name == resultDocument.Data.Name).FirstOrDefault();
-                doc.Content = resultDocument.Data.Content;
-                currentOrder.Documents = new System.Collections.Generic.List<DocumentDTO>()
+                if (doc != null)
                 {
-                    doc
-                };
+                    doc.Content = resultDocument.Data.Content;
+                    currentOrder.Documents = new System.Collections.Generic.List<DocumentDTO>()
+                    {
+                        doc
+                    };
+                }
             }
             catch (Exception e)
             {
