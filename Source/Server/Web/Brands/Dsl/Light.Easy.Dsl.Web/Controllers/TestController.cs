@@ -22,11 +22,11 @@ namespace Light.Easy.Dsl.Web.Controllers
             this.bus = bus;
         }
 
-        [HttpGet("[action]")]
-        public async Task<IActionResult> CustomerLogin(OperationContextTyped<LoginCustomerRequestDto> context)
+        [HttpPost("[action]")]
+        public async Task<IActionResult> CustomerLogin(OperationContextTyped<LoginCustomerRequestDto> request)
         {
-            var requestClient = this.bus.CreateRequestClient<LoginCustomerRequestDto>();
-            var response = await requestClient.GetResponse<LoginCustomerResponseDto>(context.model);
+            var requestClient = this.bus.CreateRequestClient<OperationContextTyped<LoginCustomerRequestDto>>();
+            var response = await requestClient.GetResponse<LoginCustomerRequestDto>(request);
             return this.Ok(response.Message);
         }
     }

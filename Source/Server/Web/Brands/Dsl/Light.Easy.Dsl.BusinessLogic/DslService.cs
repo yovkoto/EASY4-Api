@@ -58,7 +58,5 @@ namespace Light.Easy.Dsl.BusinessLogic
 
             throw new NotImplementedException(); // TODO:
         }
-
-       
     }
 }
