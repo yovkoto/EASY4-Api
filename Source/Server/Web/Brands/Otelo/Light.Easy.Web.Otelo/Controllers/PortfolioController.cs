@@ -43,17 +43,17 @@
             return await EasyWrapper<BookableProducts>.RunAutoAsync<BookableProducts, OperationContext>(
                 async () =>
             {
-                OperationContext oc = OperationContext.CreateInstanceFromHttp(this.HttpContext, c =>
-                {
-                    c.Model = new Portfolio()
-                    {
-                        Market = Enum.Parse<EMarket>(market)
-                    };
-                });
+                //OperationContext oc = OperationContext.CreateInstanceFromHttp(this.HttpContext, c =>
+                //{
+                //    c.Model = new Portfolio()
+                //    {
+                //        Market = Enum.Parse<EMarket>(market)
+                //    };
+                //});
 
-                var res = await ((OteloBrandService)this.brandService).GetBookableProductsAsync(oc);
+                //var res = await ((OteloBrandService)this.brandService).GetBookableProductsAsync(oc);
 
-                return res;
+                return Enum.Parse<EMarket>(market) == EMarket.PUC ? this.brandCache.Data.TarifsPUC : this.brandCache.Data.TarifsPUA;
             }, null);
         }
 
