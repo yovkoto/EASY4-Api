@@ -58,12 +58,12 @@
             {
                 ISendEndpoint endpointVF = null;
                 ISendEndpoint endpointKabel = null;
-                // ISendEndpoint endpointOtelo = null;
+                ISendEndpoint endpointOtelo = null;
                 // ISendEndpoint endpointDSL = null;
 
                 endpointVF = await x.GetSendEndpoint(new Uri("queue:get-brand-cache-vf"));
                 endpointKabel = await x.GetSendEndpoint(new Uri("queue:get-brand-cache-cable"));
-                // endpointOtelo = await x.GetSendEndpoint(new Uri("queue:get-brand-cache-otelo"));
+                endpointOtelo = await x.GetSendEndpoint(new Uri("queue:get-brand-cache-otelo"));
                 // endpointDSL = await x.GetSendEndpoint(new Uri("queue:get-brand-cache-dsl"));
                 if (endpointVF != null)
                 {
@@ -72,6 +72,7 @@
                         CorrelationId = x.Instance.CorrelationId,
                         Brand = x.Data.Brands.Where(x => x.Id == BrandKeys.Vodafone).FirstOrDefault(),
                         Void = x.Data.VoId,
+                        Token = x.Data.Token
                     })
                     ;
                 }
@@ -83,17 +84,21 @@
                         CorrelationId = x.Instance.CorrelationId,
                         Brand = x.Data.Brands.Where(x => x.Id == BrandKeys.Cable2).FirstOrDefault(),
                         Void = x.Data.VoId,
+                        Token = x.Data.Token
                     })
                     ;
                 }
 
-                // if (endpointOtelo != null)
-                // {
-                //    await endpointOtelo.Send<GetBrandsCacheRequest>(new
-                //    {
-                //        x.Instance.CorrelationId
-                //    });
-                // }
+                if (endpointOtelo != null)
+                {
+                    await endpointOtelo.Send<GetBrandsCacheRequest>(new
+                    {
+                        CorrelationId = x.Instance.CorrelationId,
+                        Brand = x.Data.Brands.Where(x => x.Id == BrandKeys.Otelo).FirstOrDefault(),
+                        Void = x.Data.VoId,
+                        Token = x.Data.Token
+                    });
+                }
 
                 // if (endpointDSL != null)
                 // {
@@ -126,7 +131,7 @@
                 })
                .If(
                    x =>
-               (this.response.Select(b => b.Filtered).Count() == 2), v => v.TransitionTo(this.ResponsesRecieved)));
+               (this.response.Select(b => b.Filtered).Count() == 3), v => v.TransitionTo(this.ResponsesRecieved)));
 
             this.During(
                 this.ResponsesRecieved,

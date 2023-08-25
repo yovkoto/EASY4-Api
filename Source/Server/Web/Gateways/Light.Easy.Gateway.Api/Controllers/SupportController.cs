@@ -11,6 +11,7 @@
     using MassTransit;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
+    using static Light.Easy.Domain.Common.Constants;
 
     [ApiController]
     [Route("[controller]")]
@@ -68,6 +69,7 @@
             using var req = client.Create(new GetBrandsCacheRequest
             {
                 Brands = res.Brands,
+                Token = this.HttpContext.Request.Headers[Security.Token].ToString(),
                 VoId = user.VoId, // check if not dealer maybe then just return the raw api_brands from radis, e.g. sm or MBVB will not have additional brands filters
             });
 

@@ -2,6 +2,7 @@
 {
     using System;
     using System.Collections.Generic;
+    using Light.Easy.Domain.Security;
     using Light.Easy.Web.EPM.Domain;
 
     public class GetBrandsCacheRequest
@@ -15,5 +16,8 @@
         public BrandEPM Brand { get; set; }
 
         public string VoId { get; set; }
+
+        //public EasyPrincipal Principal { get; set; }
+        public string Token { get; set; }
     }
 }
