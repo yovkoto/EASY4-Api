@@ -745,7 +745,12 @@
 
             if (!kommunikationsKonfiguration.archiv) // we create lig request so arhive is false
             {
-                string voId = context.Principal.Username.Length > 8 ? context.Principal.Username.Substring(0, 8) : context.Principal.Username;
+                string voId = "";
+                if (context.Principal.Username != null)
+                    voId = context.Principal.Username.Length > 8 ? context.Principal.Username.Substring(0, 8) : context.Principal.Username;
+                else
+                    voId = context.Principal.VoId;
+
                 context.Principal = null;
                 Domain.Entities.ContractSummary csCache = new Domain.Entities.ContractSummary()
                 {

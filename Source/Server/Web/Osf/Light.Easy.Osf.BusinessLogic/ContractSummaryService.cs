@@ -518,6 +518,8 @@
                     return new csFixedNet().Create(null);
                 case BrandKeys.Vodafone:
                     return new csMobilePostPaid().Create(null);
+                case BrandKeys.Tivano:
+                    return new csFixedNet().Create(null);
                 case BrandKeys.Cable:
                     return new CableContractType().Create((c) =>
                     {
