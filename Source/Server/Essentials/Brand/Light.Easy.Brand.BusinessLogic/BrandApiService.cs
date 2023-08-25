@@ -20,6 +20,7 @@
     using MassTransit;
     using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
+    using Newtonsoft.Json.Linq;
     using static Light.Easy.Domain.Common.Constants;
 
     public class BrandApiService : IBrandApiService
@@ -232,7 +233,16 @@
                             // ins some cases the response for a api is not the same and is being worked in ApplyAfter
                             try
                             {
-                                response.Data = JsonConvert.DeserializeObject<D>(result.Raw);
+                                if (typeof(IDynamicFieldResponse).IsAssignableFrom(typeof(T)))
+                                {
+                                    var jsonParsed = JObject.Parse(result.Raw);
+                                    var actualData = jsonParsed.Properties().First().Value.ToString();
+                                    response.Data = JsonConvert.DeserializeObject<D>(actualData);
+                                }
+                                else
+                                {
+                                    response.Data = JsonConvert.DeserializeObject<D>(result.Raw);
+                                }
                             }
                             catch (Exception ex)
                             {
