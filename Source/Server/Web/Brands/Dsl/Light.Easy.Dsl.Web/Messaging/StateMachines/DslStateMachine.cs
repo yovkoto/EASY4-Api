@@ -5,6 +5,7 @@ namespace Light.Easy.Dsl.Web.Messaging.StateMachines
     using Automatonymous;
     using Light.Easy.Domain.Security;
     using Light.Easy.Dsl.Domain.Dtos.Requests;
+    using Light.Easy.Dsl.Domain.Dtos.Responses;
     using Light.Easy.Dsl.Web.Messaging.Activities;
     using MassTransit;
     using MassTransit.Saga;
@@ -20,6 +21,8 @@ namespace Light.Easy.Dsl.Web.Messaging.StateMachines
             this.InstanceState(x => x.CurrentState, this.Initialized, this.WaitForCustomerLogin);
 
             this.Event(() => this.LoginStartRequestEvent, x => x.CorrelateById(c => c.Message.Id).SelectId(c => c.Message.Id));
+            this.Event(() => this.LoginCustomerResponseEvent, x => x.CorrelateBy(c => c.OrderId, x => x.Message.OrderId));
+
             this.Schedule(() => this.DslExpirationSchedule, instance => instance.ExpirationId, cfg =>
             {
                 cfg.Delay = TimeSpan.FromMinutes(30); // TODO: Check the expiration delay
@@ -32,10 +35,23 @@ namespace Light.Easy.Dsl.Web.Messaging.StateMachines
                 .Activity(a => a.OfType<LoginCustomerActivity>())
                 .TransitionTo(this.Initialized));
 
-            this.During(this.Initialized, this.When(this.LoginStartRequestEvent)
-                .Unschedule(this.DslExpirationSchedule)
-                .Schedule(this.DslExpirationSchedule, context => context.Init<DslStateTimeoutExpired>(new { context.CorrelationId })) // Schedule it again
-                .Activity(a => a.OfType<LoginCustomerActivity>()).Finalize()); // TODO: rm the finalize its just for testing
+            this.During(
+                this.Initialized,
+                this.When(this.LoginStartRequestEvent)
+                    .Unschedule(this.DslExpirationSchedule)
+                    .Schedule(this.DslExpirationSchedule, context => context.Init<DslStateTimeoutExpired>(new { context.CorrelationId })) // Schedule it again
+                    .Activity(a => a.OfType<LoginCustomerActivity>()),
+                this.When(this.LoginCustomerResponseEvent)
+                    .Then(x =>
+                    {
+                        this.logger.LogInformation("Login Customer response recieved");
+                        x.Instance.CustomerLoginResponse = x.Data;
+                    })
+                    .ThenAsync(async x =>
+                    {
+                        var endpoint = await x.GetSendEndpoint(x.Instance.ResponseDslCustomerLoginAddress);
+                        await endpoint.Send<LoginCustomerResponseDto>(x.Data, r => r.RequestId = x.Instance.RequestDslCustomerLoginRequestId);
+                    }));
 
             this.DuringAny(
                 this.When(this.DslExpirationSchedule.Received)
@@ -54,6 +70,8 @@ namespace Light.Easy.Dsl.Web.Messaging.StateMachines
 
         public Event<OperationContextTyped<LoginCustomerRequestDto>> LoginStartRequestEvent { get; private set; }
 
+        public Event<LoginCustomerResponseDto> LoginCustomerResponseEvent { get; set; }
+
         public Schedule<DslState, DslStateTimeoutExpired> DslExpirationSchedule { get; private set; }
     }
 
@@ -68,6 +86,12 @@ namespace Light.Easy.Dsl.Web.Messaging.StateMachines
         public int CurrentState { get; set; }
 
         public string OrderId { get; set; }
+
+        public LoginCustomerResponseDto CustomerLoginResponse { get; internal set; }
+
+        public Guid? RequestDslCustomerLoginRequestId { get; internal set; }
+
+        public Uri ResponseDslCustomerLoginAddress { get; internal set; }
     }
 
     public class DslStateTimeoutExpired

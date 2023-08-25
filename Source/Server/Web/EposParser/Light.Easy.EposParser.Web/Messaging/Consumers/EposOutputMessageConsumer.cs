@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.EposParser.Web.Messaging.Consumers
 {
+    using System.Threading.Tasks;
     using Light.Easy.Epos.Domain.Messaging;
     using Light.Easy.EposParser.BusinessLogic.Abstractions;
     using Light.Easy.EposParser.Domain.Configuration;
@@ -9,20 +10,19 @@
     using MassTransit.ConsumeConfigurators;
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
-    using System.Threading.Tasks;
 
     public class EposOutputMessageConsumerDefinition : MassTransit.Definition.ConsumerDefinition<EposOutputMessageConsumer>
     {
         public EposOutputMessageConsumerDefinition(IOptionsMonitor<ParserSettings> options, ILogger<EposOutputMessageConsumerDefinition> logger)
         {
             // override the default endpoint name, for whatever reason
-            EndpointName = "epos-parser-queue";
+            this.EndpointName = "epos-parser-queue";
 
             logger.LogWarning("Workers:" + options.CurrentValue.Workers);
 
             // limit the number of messages consumed concurrently
             // this applies to the consumer only, not the endpoint; needs to be > 0
-            ConcurrentMessageLimit = options.CurrentValue.Workers;
+            this.ConcurrentMessageLimit = options.CurrentValue.Workers;
         }
 
         protected override void ConfigureConsumer(IReceiveEndpointConfigurator endpointConfigurator, IConsumerConfigurator<EposOutputMessageConsumer> consumerConfigurator) => base.ConfigureConsumer(endpointConfigurator, consumerConfigurator);

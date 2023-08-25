@@ -1,5 +1,7 @@
 ﻿namespace Light.Easy.Dsl.Web.Messaging.Activities
 {
+    using System;
+    using System.Threading.Tasks;
     using Automatonymous;
     using GreenPipes;
     using Light.Easy.Domain.Security;
@@ -7,8 +9,7 @@
     using Light.Easy.Dsl.BusinessLogic.Abstractions;
     using Light.Easy.Dsl.Domain.Dtos.Requests;
     using Light.Easy.Dsl.Web.Messaging.StateMachines;
-    using System;
-    using System.Threading.Tasks;
+    using MassTransit;
 
     public class LoginCustomerActivity : Activity<DslState, OperationContextTyped<LoginCustomerRequestDto>>
     {
@@ -25,9 +26,18 @@
 
         public async Task Execute(BehaviorContext<DslState, OperationContextTyped<LoginCustomerRequestDto>> context, Behavior<DslState, OperationContextTyped<LoginCustomerRequestDto>> next)
         {
+            if (!context.TryGetPayload(out SagaConsumeContext<DslState, OperationContextTyped<LoginCustomerRequestDto>> payload))
+            {
+                throw new Exception("Unable to retrieve required payload for callback data.");
+            }
+
+            context.Instance.RequestDslCustomerLoginRequestId = payload.RequestId;
+            context.Instance.ResponseDslCustomerLoginAddress = payload.ResponseAddress;
+
             context.Instance.OrderId = EposContractId.Generate(context.Data.model.Void, EEposRequestType.DslLogin);
 
             context.Data.model.OrderId = context.Instance.OrderId;
+
             var results = await this.dslService.LoginCustomer(context.Data.model);
 
             // Continue the saga pipeline after executing the activity
@@ -41,13 +51,5 @@
         }
 
         public void Probe(ProbeContext context) { }
-
-        //public async Task<ExecutionResult> Execute(ExecuteContext<OperationContextTyped<LoginCustomerRequestDto>> context)
-        //{
-        //    //var results = await this.dslService.LoginCustomer(context.Message.ActivityExceptions);
-
-        //    // Optionally, you can return the results, or just mark as completed.
-        //    return context.Completed();
-        //}
     }
 }

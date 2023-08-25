@@ -18,11 +18,11 @@
 
     public class EposClientService : IEposClientService
     {
-        const string Boundary = "----<!>--<!--<!--</?>";
-        const string BoundaryHeaderValue = "--<!>--<!--<!--</?>";
-        const int BufferSize = 2048;
-        const string ResponseRequestFileName = "ResponseRequest.xml";
-        const string ResponseRequest = @"<?xml version=""1.0"" encoding=""UTF-8""?>
+        private const string Boundary = "----<!>--<!--<!--</?>";
+        private const string BoundaryHeaderValue = "--<!>--<!--<!--</?>";
+        private const int BufferSize = 2048;
+        private const string ResponseRequestFileName = "ResponseRequest.xml";
+        private const string ResponseRequest = @"<?xml version=""1.0"" encoding=""UTF-8""?>
 <Abholen xmlns:xsi=""http://www.w3.org/2001/XMLSchema-instance"" xsi:noNamespaceSchemaLocation=""DEU_RESPONSE_REQUEST_2011_001.xsd"">
   <Antworten>
     <Auftragsbearbeitungsstatus>auch teilweise bearbeitete Aufträge</Auftragsbearbeitungsstatus>
@@ -31,12 +31,12 @@
   </Antworten>
 </Abholen>";
 
-        const string AckFileName = "AcknowledeXmlFile";
-        const string AckRequest = @"<?xml version=""1.0"" encoding=""UTF-8""?>
+        private const string AckFileName = "AcknowledeXmlFile";
+        private const string AckRequest = @"<?xml version=""1.0"" encoding=""UTF-8""?>
 <Auftraege xmlns:xsi=""http://www.w3.org/2001/XMLSchema-instance"" xsi:noNamespaceSchemaLocation=""DEU_ANTWORTBESTAETIGUNG_001_2004.xsd"">
 </Auftraege>";
 
-        const int HttpTimeoutSecs = 8;
+        private const int HttpTimeoutSecs = 10;
 
         private readonly EposSettings settings;
         private readonly ILogger<EposClientService> logger;

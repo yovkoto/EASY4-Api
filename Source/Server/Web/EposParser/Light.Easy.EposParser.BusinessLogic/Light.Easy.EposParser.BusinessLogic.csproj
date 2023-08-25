@@ -15,6 +15,7 @@
     <ProjectReference Include="..\..\..\Light.Easy.Domain.Shared\Light.Easy.Domain.Shared.csproj" />
     <ProjectReference Include="..\Light.Easy.EposParser.BusinessLogic.Abstractions\Light.Easy.EposParser.BusinessLogic.Abstractions.csproj" />
     <ProjectReference Include="..\..\Epos\Light.Easy.Epos.Domain\Light.Easy.Epos.Domain.csproj" />
+    <ProjectReference Include="..\..\Brands\Dsl\Light.Easy.Dsl.Domain\Light.Easy.Dsl.Domain.csproj" />
   </ItemGroup>
 
 </Project>
