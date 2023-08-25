@@ -551,7 +551,7 @@ services:
         - lightds.azurecr.io/easy4-eposparser:latest
         - lightds.azurecr.io/easy4-eposparser:${TAG}
       args:
-        - BuildPathSuffix=./Web/EposParser/Light.Easy.Web.EposParser.Web/bin/Release/netcoreapp3.1
+        - BuildPathSuffix=./Web/EposParser/Light.Easy.EposParser.Web/bin/Release/netcoreapp3.1
     networks:
       backend:
     ports:
