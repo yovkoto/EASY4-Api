@@ -332,17 +332,6 @@ spec:
                 port:
                   name: web
 
-      - host: easy4-eposparser.tradelight.net
-        http:
-          paths:
-          - path: /
-            pathType: Prefix
-            backend:
-              service:
-                name: easy4-eposParser
-                port:
-                  name: web
-
       - host: easy4-epm.tradelight.net
         http:
           paths:
@@ -507,7 +496,6 @@ spec:
             - osf.tradelight.net
             - easy4-gate.tradelight.net
             - easy4-epos.tradelight.net
-            - easy4-eposparser.tradelight.net
             - easy4-epm.tradelight.net
             - easy4-otelo.tradelight.net
             - easy4-cable.tradelight.net
