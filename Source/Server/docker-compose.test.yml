@@ -541,15 +541,15 @@ services:
       - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
       - Easy__Global__Cache__Connection__Url=${CACHE_URL}
 
-  easy4-eposParser:
-    container_name: easy4-eposParser
-    image: lightds.azurecr.io/easy4-eposParser:${TAG}
+  easy4-eposparser:
+    container_name: easy4-eposparser
+    image: lightds.azurecr.io/easy4-eposparser:${TAG}
     build:
       context: .
       dockerfile: ./Web/EposParser/Light.Easy.EposParser.Web/Dockerfile
       tags: 
-        - lightds.azurecr.io/easy4-eposParser:latest
-        - lightds.azurecr.io/easy4-eposParser:${TAG}
+        - lightds.azurecr.io/easy4-eposparser:latest
+        - lightds.azurecr.io/easy4-eposparser:${TAG}
       args:
         - BuildPathSuffix=./Web/EposParser/Light.Easy.Web.EposParser.Web/bin/Release/netcoreapp3.1
     networks:
