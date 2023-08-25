@@ -1,52 +1,77 @@
-﻿namespace Light.Easy.Dsl.Web.Messaging.StateMachines
+﻿
+namespace Light.Easy.Dsl.Web.Messaging.StateMachines
 {
     using System;
     using Automatonymous;
     using Light.Easy.Domain.Security;
-    using Light.Easy.Domain.Shared.Brand;
     using Light.Easy.Dsl.Domain.Dtos.Requests;
+    using Light.Easy.Dsl.Web.Messaging.Activities;
     using MassTransit;
     using MassTransit.Saga;
+    using Microsoft.Extensions.Logging;
 
     public class DslStateMachine : MassTransitStateMachine<DslState>
     {
-        public DslStateMachine()
+        private readonly ILogger<DslStateMachine> logger;
+
+        public DslStateMachine(ILogger<DslStateMachine> logger)
         {
-            this.InstanceState(x => x.CurrentState);
+            this.logger = logger;
+            this.InstanceState(x => x.CurrentState, this.Initialized, this.WaitForCustomerLogin);
+
             this.Event(() => this.LoginStartRequestEvent, x => x.CorrelateById(c => c.Message.Id).SelectId(c => c.Message.Id));
+            this.Schedule(() => this.DslExpirationSchedule, instance => instance.ExpirationId, cfg =>
+            {
+                cfg.Delay = TimeSpan.FromMinutes(30); // TODO: Check the expiration delay
+                cfg.Received = e => e.CorrelateById(c => c.Message.CorrelationId);
+            });
 
             this.Initially(
-                this.When(this.LoginStartRequestEvent).Then(x =>
-                {
-                    x.Instance.OrderId = EposContractId.Generate(x.Data.model.Void, EEposRequestType.DslLogin);
-                    x.Data.model.OrderId = x.Instance.OrderId;
+                this.When(this.LoginStartRequestEvent)
+                .Schedule(this.DslExpirationSchedule, context => context.Init<DslStateTimeoutExpired>(new { context.CorrelationId }))
+                .Activity(a => a.OfType<LoginCustomerActivity>())
+                .TransitionTo(this.Initialized));
 
-                    // x.Publish<LoginCustomerRequestDto>(x.Data.model);
-                    // x.Instance.CallbackPostUrl = x.Data.Callback;
-                    // if (!x.TryGetPayload(out SagaConsumeContext<SignState, SignStartRequestMessage> payload))
-                    // {
-                    //     throw new Exception("Unable to retrieve required payload for callback data.");
-                    // }
-                    // x.Instance.RequestId = payload.RequestId;
-                    // x.Instance.ResponseAddress = payload.ResponseAddress;
+            this.During(this.Initialized, this.When(this.LoginStartRequestEvent)
+                .Unschedule(this.DslExpirationSchedule)
+                .Schedule(this.DslExpirationSchedule, context => context.Init<DslStateTimeoutExpired>(new { context.CorrelationId })) // Schedule it again
+                .Activity(a => a.OfType<LoginCustomerActivity>()).Finalize()); // TODO: rm the finalize its just for testing
+
+            this.DuringAny(
+                this.When(this.DslExpirationSchedule.Received)
+                .Then(x =>
+                {
+                    this.logger.LogWarning("Dsl State expired.");
                 })
-                .PublishAsync(context => context.Init<LoginCustomerRequestDto>(context.Data.model))
-                .TransitionTo(this.WaitForCustomerLogin));
+                .Finalize());
+
+            this.SetCompletedWhenFinalized();
         }
+
+        public State Initialized { get; private set; }
 
         public State WaitForCustomerLogin { get; private set; }
 
         public Event<OperationContextTyped<LoginCustomerRequestDto>> LoginStartRequestEvent { get; private set; }
+
+        public Schedule<DslState, DslStateTimeoutExpired> DslExpirationSchedule { get; private set; }
     }
 
     public class DslState : SagaStateMachineInstance, ISagaVersion
     {
         public Guid CorrelationId { get; set; } // its the ProcessId
 
+        public Guid? ExpirationId { get; set; }
+
         public int Version { get; set; }
 
         public int CurrentState { get; set; }
 
         public string OrderId { get; set; }
+    }
+
+    public class DslStateTimeoutExpired
+    {
+        public Guid CorrelationId { get; set; }
     }
 }

@@ -123,7 +123,6 @@
         private async Task<HttpResponseMessage> MakeRequestInternal(Stream xmlStream, string fileName)
         {
             var handler = new HttpClientHandler();
-            handler.ClientCertificateOptions = ClientCertificateOption.Manual;
             handler.ServerCertificateCustomValidationCallback =
                 (httpRequestMessage, cert, cetChain, policyErrors) =>
                 {
@@ -175,7 +174,15 @@
 
             ms.Seek(0, SeekOrigin.Begin);
 
-            return await httpClient.SendAsync(request);
+            try
+            {
+                var resp = await httpClient.SendAsync(request);
+                return resp;
+            }
+            catch (Exception ex)
+            {
+                throw;
+            }
         }
 
         private async Task AddFormField(Stream networkStream, string paramName, string paramValue)

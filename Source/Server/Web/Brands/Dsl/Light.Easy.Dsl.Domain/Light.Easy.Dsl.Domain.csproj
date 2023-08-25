@@ -12,6 +12,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Folder Include="Xml\Requests\" />
     <Folder Include="Xml\Responses\" />
   </ItemGroup>
 

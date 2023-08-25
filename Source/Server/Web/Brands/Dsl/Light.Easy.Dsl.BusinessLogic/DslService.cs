@@ -6,57 +6,88 @@ namespace Light.Easy.Dsl.BusinessLogic
 {
     using System;
     using System.IO;
+    using System.Text;
     using System.Threading.Tasks;
     using System.Xml;
     using System.Xml.Serialization;
     using Light.Easy.Dsl.Domain.Dtos.Requests;
-    using Light.Easy.Dsl.Domain.Dtos.Responses;
-    using Light.Easy.Dsl.Domain.Xml.Requests;
     using Light.Easy.Epos.Domain.Messaging;
     using MassTransit;
+    using Microsoft.Extensions.Logging;
 
     internal class DslService : Abstractions.IDslService
     {
         private readonly IBus bus;
+        private readonly ILogger<DslService> logger;
 
-        public DslService(IBus bus)
+        public DslService(IBus bus, ILogger<DslService> logger)
         {
             this.bus = bus;
+            this.logger = logger;
         }
 
-        public static LoginCustomerXmlRequest ToModel(LoginCustomerRequestDto dto)
+        public static Stream ToXmlStream(LoginCustomerRequestDto dto)
         {
-            return new LoginCustomerXmlRequest()
+            var ms = new MemoryStream();
+            using (StreamWriter sw = new StreamWriter(ms, new UTF8Encoding(false), 1024, true)) // false ensures no BOM
+            using (XmlWriter writer = XmlWriter.Create(sw))
             {
-                BirthDate = dto.BirthDate,
-                AreaCode = dto.AreaCode,
-                LocalNumber = dto.LocalNumber,
-                OrderId = dto.OrderId,
-                Void = dto.Void
-            };
-        }
+                writer.WriteStartDocument();
 
-        public async Task<LoginCustomerResponseDto> LoginCustomer(LoginCustomerRequestDto request)
-        {
-            LoginCustomerXmlRequest req = ToModel(request);
+                writer.WriteStartElement("requests");
+                writer.WriteAttributeString("xmlns", "xsi", null, "http://www.w3.org/2001/XMLSchema-instance");
+                writer.WriteAttributeString("noNamespaceSchemaLocation", "http://www.w3.org/2001/XMLSchema-instance", "ENG_SYNC_FIXEDNET_CUSTDATA_REQ_2011_002.xsd");
 
-            XmlSerializer serializer = new XmlSerializer(typeof(LoginCustomerXmlRequest));
-            using (var ms = new MemoryStream())
-            {
-                using (XmlWriter writer = XmlWriter.Create(ms))
-                {
-                    serializer.Serialize(writer, req);
-                    await this.bus.Publish<IInitialEposRequestMessage>(new
-                    {
-                        FileName = req.OrderId,
-                        Requestor = "TODO", // TODO: the ip of the requestor
-                        Xml = ms,
-                        InputCreated = DateTime.Now,
-                    });
-                }
+                writer.WriteStartElement("syncFixedNetGetCustomerData");
+
+                writer.WriteElementString("orderId", dto.OrderId);
+
+                writer.WriteElementString("voId", dto.Void);
+
+                writer.WriteElementString("requestType", "CustomerAndProductData");
+
+                writer.WriteStartElement("fixedNetPhoneNumber");
+
+                writer.WriteElementString("areaCode", dto.AreaCode);
+
+                writer.WriteElementString("localNumber", dto.LocalNumber);
+
+                writer.WriteEndElement(); // fixedNetPhoneNumber
+
+                writer.WriteStartElement("privateCustomerData");
+
+                writer.WriteElementString("birthdate", dto.BirthDate.ToString("yyyy-MM-dd"));
+
+                writer.WriteEndElement(); // privateCustomerData
+
+                writer.WriteEndElement(); // syncFixedNetGetCustomerData
+
+                writer.WriteEndElement(); // requests
+
+                writer.WriteEndDocument();
+
+                writer.Flush();
             }
 
-            throw new NotImplementedException(); // TODO:
+            // Go to the start of the MemoryStream before reading it
+            ms.Seek(0, SeekOrigin.Begin);
+
+            return ms;
+        }
+
+        public async Task<bool> LoginCustomer(LoginCustomerRequestDto request)
+        {
+            var ms = ToXmlStream(request);
+
+            await this.bus.Publish<IInitialEposRequestMessage>(new
+            {
+                FileName = request.OrderId,
+                Requestor = "TODO", // TODO: the ip of the requestor
+                Xml = ms,
+                InputCreated = DateTime.Now,
+            });
+
+            return true;
         }
     }
 }

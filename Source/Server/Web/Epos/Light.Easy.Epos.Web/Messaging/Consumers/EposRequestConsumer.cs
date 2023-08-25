@@ -73,9 +73,8 @@
 
         public virtual async Task Consume(ConsumeContext<IEposRequestBasicMessage> context)
         {
-            using MemoryStream stream = new MemoryStream();
-            await (await context.Message.Xml.Value).CopyToAsync(stream);
-            stream.Seek(0, SeekOrigin.Begin);
+            using MemoryStream stream = await context.Message.Xml.Value as MemoryStream;
+
             XDocument inputDoc = XDocument.Load(stream);
             string orderId = inputDoc.GetOrderIdFromDocument();
             this.logger.LogDebug("Make request to epos: {OrderId} {FileName} {Xml}", orderId, context.Message.FileName, inputDoc.ToString());
@@ -220,11 +219,18 @@
             {
                 byte[] xml = await context.Message.Xml.Value;
                 OperationContextTyped<CustomerDTO> loginData = await this.cache.GetObjectAsync<OperationContextTyped<CustomerDTO>>("LoginData");
-                loginData.Unwrap();
-                CustomerDTO customer = (CustomerDTO)loginData.Model;
+
+                CustomerLogin customerLogin = null;
+                if (loginData != null)
+                {
+                    loginData.Unwrap();
+                    CustomerDTO customer = (CustomerDTO)loginData.Model;
+                    customerLogin = customer.Login;
+                }
+
                 await this.bus.Publish(new EposOutputMessage()
                 {
-                    UpdatedLoginData = customer.Login,
+                    UpdatedLoginData = customerLogin,
                     XML = xml,
                 });
             }
