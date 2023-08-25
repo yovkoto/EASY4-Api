@@ -341,13 +341,17 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Web.Vf.Domain", 
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Tests.Common", "Tests\Light.Easy.Tests.Common\Light.Easy.Tests.Common.csproj", "{A94E9DC3-01D1-4DBB-B382-CDE53C655BAA}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Tests.Dsl", "Tests\Light.Easy.Tests.Dsl\Light.Easy.Tests.Dsl.csproj", "{981325D9-AB00-4470-9CB0-89BB7A4262F5}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Tests.Dsl", "Tests\Light.Easy.Tests.Dsl\Light.Easy.Tests.Dsl.csproj", "{981325D9-AB00-4470-9CB0-89BB7A4262F5}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.EposParser.Web", "Web\EposParser\Light.Easy.EposParser.Web\Light.Easy.EposParser.Web.csproj", "{07BD5391-A001-4C8C-BF37-571EC3596405}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.EposParser.Web", "Web\EposParser\Light.Easy.EposParser.Web\Light.Easy.EposParser.Web.csproj", "{07BD5391-A001-4C8C-BF37-571EC3596405}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "EposParser", "EposParser", "{12F6ED54-23E3-4A39-A2B6-849922674650}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.EposParser.Domain", "Web\EposParser\Light.Easy.EposParser.Domain\Light.Easy.EposParser.Domain.csproj", "{9A21FED8-ECCF-4069-A79E-580E9F0188D8}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.EposParser.Domain", "Web\EposParser\Light.Easy.EposParser.Domain\Light.Easy.EposParser.Domain.csproj", "{9A21FED8-ECCF-4069-A79E-580E9F0188D8}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.EposParser.BusinessLogic", "Web\EposParser\Light.Easy.EposParser.BusinessLogic\Light.Easy.EposParser.BusinessLogic.csproj", "{9579D3D6-AB51-4819-931E-9D8455883864}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.EposParser.BusinessLogic.Abstractions", "Web\EposParser\Light.Easy.EposParser.BusinessLogic.Abstractions\Light.Easy.EposParser.BusinessLogic.Abstractions.csproj", "{D7095E07-7CF6-4D11-92F6-D8F5EAA3F4DE}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -859,6 +863,14 @@ Global
 		{9A21FED8-ECCF-4069-A79E-580E9F0188D8}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{9A21FED8-ECCF-4069-A79E-580E9F0188D8}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{9A21FED8-ECCF-4069-A79E-580E9F0188D8}.Release|Any CPU.Build.0 = Release|Any CPU
+		{9579D3D6-AB51-4819-931E-9D8455883864}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9579D3D6-AB51-4819-931E-9D8455883864}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9579D3D6-AB51-4819-931E-9D8455883864}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9579D3D6-AB51-4819-931E-9D8455883864}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D7095E07-7CF6-4D11-92F6-D8F5EAA3F4DE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D7095E07-7CF6-4D11-92F6-D8F5EAA3F4DE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D7095E07-7CF6-4D11-92F6-D8F5EAA3F4DE}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D7095E07-7CF6-4D11-92F6-D8F5EAA3F4DE}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -1006,6 +1018,8 @@ Global
 		{07BD5391-A001-4C8C-BF37-571EC3596405} = {12F6ED54-23E3-4A39-A2B6-849922674650}
 		{12F6ED54-23E3-4A39-A2B6-849922674650} = {348F8AD9-435C-45EB-9635-B992DACF32D6}
 		{9A21FED8-ECCF-4069-A79E-580E9F0188D8} = {12F6ED54-23E3-4A39-A2B6-849922674650}
+		{9579D3D6-AB51-4819-931E-9D8455883864} = {12F6ED54-23E3-4A39-A2B6-849922674650}
+		{D7095E07-7CF6-4D11-92F6-D8F5EAA3F4DE} = {12F6ED54-23E3-4A39-A2B6-849922674650}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {1AACD4C0-D7B5-4C40-B69A-DD08D2171772}

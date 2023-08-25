@@ -1,6 +1,8 @@
 namespace Light.Easy.EposParser.Web
 {
     using Light.Easy.Domain.Web;
+    using Light.Easy.EposParser.BusinessLogic;
+    using Light.Easy.EposParser.BusinessLogic.Abstractions;
     using Light.Easy.EposParser.Domain.Configuration;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
@@ -9,7 +11,8 @@ namespace Light.Easy.EposParser.Web
 
     public class Startup : EasyStartupBase
     {
-        public Startup(IConfiguration configuration, IWebHostEnvironment env) : base(configuration, env)
+        public Startup(IConfiguration configuration, IWebHostEnvironment env) 
+            : base(configuration, env)
         {
         }
 
@@ -23,6 +26,8 @@ namespace Light.Easy.EposParser.Web
             this.ConfigureServicesBase(services);
 
             services.Configure<ParserSettings>(this.configuration.GetSection(nameof(ParserSettings)));
+
+            services.AddScoped<IParserService, ParserService>();
         }
     }
 }

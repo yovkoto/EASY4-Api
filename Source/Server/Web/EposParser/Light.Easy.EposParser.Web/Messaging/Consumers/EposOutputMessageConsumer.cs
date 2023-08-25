@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.EposParser.Web.Messaging.Consumers
 {
     using Light.Easy.Epos.Domain.Messaging;
+    using Light.Easy.EposParser.BusinessLogic.Abstractions;
     using Light.Easy.EposParser.Domain.Configuration;
     //using Light.Trustlight.Api.Brand.Parser2.Configuration;
     //using Light.Trustlight.Api.Brand.Parser2.Interfaces;
@@ -29,30 +30,19 @@
 
     public class EposOutputMessageConsumer : IConsumer<IEposOutputMessage>
     {
-        //public static int ParserThreadId;
-
-        //private readonly IWrapperArchive archive;
         private readonly ILogger logger;
+        private readonly IParserService parserService;
 
-        public EposOutputMessageConsumer(ILogger<EposOutputMessageConsumer> logger) // IWrapperArchive archive,
+        public EposOutputMessageConsumer(ILogger<EposOutputMessageConsumer> logger, IParserService parserService)
         {
-            //this.archive = archive;
             this.logger = logger;
+            this.parserService = parserService;
         }
 
         public async Task Consume(ConsumeContext<IEposOutputMessage> context)
         {
-            //Interlocked.Increment(ref EposOutputMessageConsumer.ParserThreadId);
-
-            //Thread.CurrentThread.Name = "Worker" + EposOutputMessageConsumer.ParserThreadId;
-            this.logger.LogTrace($"Recieved EposOutputMessage: FileName: {context.Message.FileName}, Error: {context.Message.HasError}, IsPdf: {context.Message.IsPdf}, OrderId: {context.Message.OrderId}");
-
-            this.logger.LogTrace($"Xml: {System.Text.Encoding.UTF8.GetString(await context.Message.Xml.Value)}");
-            //archive.Run(context.Message);
-
-            //Interlocked.Decrement(ref Program.ParserThreadId);
-
-            //return Task.CompletedTask;
+            this.logger.LogInformation($"Recieved Xml for parsing: FileName: {context.Message.FileName}, Error: {context.Message.HasError}, IsPdf: {context.Message.IsPdf}, OrderId: {context.Message.OrderId}");
+            await this.parserService.Parse(context.Message);
         }
     }
 }

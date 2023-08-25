@@ -5,14 +5,16 @@
     <UserSecretsId>eposParser</UserSecretsId>
   </PropertyGroup>
 
-  <ItemGroup><!--<PackageReference Include="DistributedLock.Redis" Version="1.0.1" />-->
-  
-    <Folder Include="Controllers\" />
-  
-    <Folder Include="Messaging\Sagas\" />
+  <ItemGroup>
+    <PackageReference Include="StyleCop.Analyzers" Version="1.1.118">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Light.Easy.EposParser.BusinessLogic.Abstractions\Light.Easy.EposParser.BusinessLogic.Abstractions.csproj" />
+    <ProjectReference Include="..\Light.Easy.EposParser.BusinessLogic\Light.Easy.EposParser.BusinessLogic.csproj" />
     <ProjectReference Include="..\Light.Easy.EposParser.Domain\Light.Easy.EposParser.Domain.csproj" />
     <ProjectReference Include="..\..\..\Light.Easy.Domain.Web\Light.Easy.Domain.Web.csproj" />
   </ItemGroup>
