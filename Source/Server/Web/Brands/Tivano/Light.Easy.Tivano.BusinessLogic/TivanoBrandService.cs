@@ -152,7 +152,7 @@
                 await this.PublishJournalAsync(context.Id, context.Principal, ERequestState.failed, EJournalType.bookingConfirm, $"BNT {res.Data.Error.ToString()}");
                 throw new EasyException(ErrorCodes.Booking.ConfirmFailed, res.Data.Error.ToString());
             }
-        
+
             return order.Contract;
         }
 
@@ -161,10 +161,7 @@
            EasyPrincipal principal,
            ActivationOrderPrintResponseRaw res)
         {
-            if (target.Documents == null)
-            {
-                target.Documents = new System.Collections.Generic.List<DocumentDTO>();
-            }
+            target.Documents ??= new System.Collections.Generic.List<DocumentDTO>();
 
             string fileName = $"{DateTime.Now.ToString(Defaults.UniqueDateTime)}_{res.PdfName}";
 
@@ -195,6 +192,7 @@
                 Content = Convert.ToBase64String(res.Pdf)
             });
         }
+
         public Task PublishJournalAsync(
            Guid contextId,
            EasyPrincipal principal,

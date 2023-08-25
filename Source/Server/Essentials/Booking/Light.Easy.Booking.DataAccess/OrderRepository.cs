@@ -27,10 +27,7 @@
 
             if (order != null)
             {
-                if (order.Documents == null)
-                {
-                    order.Documents = new List<Document>();
-                }
+                order.Documents ??= new List<Document>();
 
                 foreach (var d in documents)
                 {

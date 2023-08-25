@@ -18,10 +18,7 @@
 
         protected void AppendSecurity(IApiRequest request)
         {
-            if (request.Headers == null)
-            {
-                request.Headers = new System.Collections.Generic.Dictionary<string, string>();
-            }
+            request.Headers ??= new System.Collections.Generic.Dictionary<string, string>();
 
             var brandApi = Easy.Domain.Common.Context.ContainerContext.Current.Configuration
                 .Local.Interfaces.Where(x => x.Id == InterfaceKeys.ApiBrand).First();
