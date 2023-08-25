@@ -34,7 +34,7 @@
 
         public string Key => $"{ContainerContext.Current.Configuration.AppKey}:auth#{this.principal.Identity.Name}:{MsisdnHelper.ToGermanMsisdn(this.customer.Username)}";
 
-        public AuthTokenRepository(ICache cache, IBrandApiService brandApiService)
+        public AuthTokenRepository(IBrandApiService brandApiService, ICache cache)
         {
             this.cache = cache;
             this.brandApiService = brandApiService;

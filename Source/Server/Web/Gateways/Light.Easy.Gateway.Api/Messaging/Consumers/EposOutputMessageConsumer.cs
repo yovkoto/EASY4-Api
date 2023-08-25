@@ -6,6 +6,7 @@
     using System.Threading;
     using System.Threading.Tasks;
     using Light.Easy.Booking.DataAccess.Abstractions;
+    using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Security;
@@ -24,16 +25,22 @@
         private readonly IHubContext<PortalHub> portalHub;
         private readonly ICache cache;
         private readonly IBookingService bookingService;
+        private readonly ICustomerService customerService;
 
         private static readonly SemaphoreSlim messageSemaphore = new SemaphoreSlim(1);
         private static readonly List<EposOutputMessage> messageBuffer = new List<EposOutputMessage>();
         private static DateTime lastProcessedTime = DateTime.MinValue;
 
-        public EposOutputMessageConsumer(IHubContext<PortalHub> portalHub, ICache cache, IBookingService bookingService)
+        public EposOutputMessageConsumer(
+            IHubContext<PortalHub> portalHub,
+            ICache cache,
+            ICustomerService customerService,
+            IBookingService bookingService)
         {
             this.portalHub = portalHub;
             this.cache = cache;
             this.bookingService = bookingService;
+            this.customerService = customerService;
         }
 
         public async Task Consume(ConsumeContext<EposOutputMessage> context)
@@ -56,6 +63,8 @@
                     SubHandyVf vfReponse = XmlSerializerExtensions.Deserialize<SubHandyVf>(xmlVF);
 
                     ProcessDTO process = this.MapToProcessDTO(syncRetrieveGroupInformationResponse, vfReponse, operationContextTyped);
+                    // maybe it will be better to create your own interface with accept the xmls and the context
+                    // await this.customerService.LoginAsync(operationContextTyped);
                     await this.bookingService.Auto(process);
 
                     await this.cache.RemoveAsync("LoginData");
@@ -96,8 +105,14 @@
                     Password = subHandy.SubHandy.Kennwort,
                     CustomerId = subHandy.SubHandy.Kundendaten.Kundennummer,
                     Market = EMarket.PUC,
-                }
+                },
+                Orders = this.GetOrders(),
             };
+        }
+
+        private List<OrderDTO> GetOrders()
+        {
+            return new List<OrderDTO>();
         }
     }
 }
