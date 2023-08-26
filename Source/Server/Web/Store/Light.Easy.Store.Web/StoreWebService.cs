@@ -13,7 +13,7 @@
     {
         public BrandDTO GetBrandPortfolio(string brand)
         {
-            var container = ContainerContext.Current.Configuration.GetContainer(Constants.Containers.EPM);
+            var container = ContainerContext.Current.Configuration.GetContainer(Constants.Containers.Epm);
 
             var res = NetHelper.Run(new NetRequest()
             {

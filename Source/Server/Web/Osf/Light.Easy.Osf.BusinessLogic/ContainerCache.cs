@@ -64,7 +64,7 @@
 
         void LoadData()
         {
-            var epm = ContainerContext.Current.Configuration.Global.Containers.Where(x => x.Key == Containers.EPM).FirstOrDefault();
+            var epm = ContainerContext.Current.Configuration.Global.Containers.Where(x => x.Key == Containers.Epm).FirstOrDefault();
 
             if (epm != null)
             {

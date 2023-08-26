@@ -14,7 +14,7 @@
         [HttpGet("[action]")]
         public BrandDTO RequestPortfolio()
         {
-            var container = ContainerContext.Current.Configuration.GetContainer(Containers.EPM);
+            var container = ContainerContext.Current.Configuration.GetContainer(Containers.Epm);
 
             var res = NetHelper.Run(new NetRequest() { Url = NetPath.Combine(container.Url, "brand/" + ContainerContext.Current.Configuration.AppKey) });
 

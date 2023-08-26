@@ -9,10 +9,12 @@ namespace Light.Easy.EposParser.BusinessLogic
     using System.Xml;
     using System.Xml.XPath;
     using Light.Easy.Domain.Shared.Brand;
+    using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Dsl.Domain.Dtos.Responses;
     using Light.Easy.Epos.Domain.Messaging;
     using MassTransit;
     using Microsoft.Extensions.Logging;
+    using static Light.Easy.Domain.Common.Constants;
 
     internal class ParserService : Abstractions.IParserService
     {
@@ -30,8 +32,7 @@ namespace Light.Easy.EposParser.BusinessLogic
             string orderId = eposOutputMessage.OrderId;
             this.logger.LogTrace($"Start parsing orderId: {orderId}");
 
-            int requestTypeStr = int.Parse(orderId.Split(new char[] { '-' }, System.StringSplitOptions.RemoveEmptyEntries)[1]);
-            EEposRequestType requestType = (EEposRequestType)requestTypeStr;
+            EEposRequestType requestType = EposContractId.GetEposRequestTypeCase(orderId);
             XmlDocument doc = new XmlDocument();
             using (var ms = new MemoryStream(await eposOutputMessage.Xml.Value))
             {
@@ -39,20 +40,41 @@ namespace Light.Easy.EposParser.BusinessLogic
                 XPathNavigator navigator = doc.CreateNavigator();
                 if (requestType == EEposRequestType.DslLogin)
                 {
-                    if (!eposOutputMessage.HasError)
-                    {
-                        var response = new LoginCustomerResponseDto();
-                        response.OrderId = orderId;
-                        response.Firstname = navigator.SelectSingleNode("/responses/syncFixedNetGetCustomerData/customerInformation/customerInformationData/customerAsIs/mainPrivateCustomer/individual/forename").Value;
-                        response.Surname = navigator.SelectSingleNode("/responses/syncFixedNetGetCustomerData/customerInformation/customerInformationData/customerAsIs/mainPrivateCustomer/individual/name").Value;
-
-                        await this.bus.Publish<LoginCustomerResponseDto>(response);
-                    }
-                    else
-                    {
-                        throw new System.NotImplementedException(); // TODO: error handling
-                    }
+                    await this.ParseDslCustomerLogin(navigator, eposOutputMessage);
                 }
+                else if (requestType == EEposRequestType.Undefined)
+                {
+                    throw new EasyException(ErrorCodes.Parser.EEposRequestTypeInvalid);
+                }
+            }
+        }
+
+        private async Task ParseDslCustomerLogin(XPathNavigator navigator, IEposOutputMessage eposOutputMessage)
+        {
+            var response = new LoginCustomerResponseDto();
+            response.OrderId = eposOutputMessage.OrderId;
+
+            if (!eposOutputMessage.HasError)
+            {
+                if (navigator.SelectSingleNode("/responses/syncFixedNetGetCustomerData/responseStatus/customerDataFound") != null)
+                {
+                    // TODO: describe all the needed fields.
+                    response.Firstname = navigator.SelectSingleNode("/responses/syncFixedNetGetCustomerData/customerInformation/customerInformationData/customerAsIs/mainPrivateCustomer/individual/forename").Value;
+                    response.Surname = navigator.SelectSingleNode("/responses/syncFixedNetGetCustomerData/customerInformation/customerInformationData/customerAsIs/mainPrivateCustomer/individual/name").Value;
+                }
+                else
+                {
+                    var error = navigator.SelectSingleNode("/responses/syncFixedNetGetCustomerData/responseStatus/backendHint/hintText");
+                    response.Error = error?.Value ?? navigator.SelectSingleNode("/responses/syncFixedNetGetCustomerData/responseStatus/error/errorNumber").Value;
+                    response.ErrorCode = ErrorCodes.Parser.DslCustomerNotFound;
+                }
+
+                await this.bus.Publish<LoginCustomerResponseDto>(response);
+            }
+            else
+            {
+                response.Error = "Dsl Customer Login failed.";
+                response.ErrorCode = ErrorCodes.Parser.DslCustomerNotFound;
             }
         }
     }

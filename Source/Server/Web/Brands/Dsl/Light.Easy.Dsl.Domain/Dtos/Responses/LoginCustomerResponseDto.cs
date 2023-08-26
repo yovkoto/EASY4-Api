@@ -2,9 +2,7 @@
 {
     public class LoginCustomerResponseDto : BaseResponse
     {
-        // TODO: implement
-        public string OrderId { get; set; }
-
+        // TODO: add all needed fields here
         public string Firstname { get; set; }
 
         public string Surname { get; set; }
