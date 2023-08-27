@@ -9,5 +9,7 @@
     public interface IEasyHelperService
     {
         Task<IApiResponse<OrderDTO>> AddDocumentsToOrderSysAsync(Guid orderId, List<DocumentDTO> documents);
+
+        Task<IApiResponse<OrderDTO>> GetOrder(Guid orderID);
     }
 }

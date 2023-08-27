@@ -9,10 +9,15 @@
     using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Domain.Data.DTO.Base;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Models.DTO.Booking;
 
+    /// <summary>
+    /// Author: sm.
+    /// Will introduc global functions that are used on multiple locations.
+    /// </summary>
     public class EasyHelperService : IEasyHelperService
     {
         private readonly IBrandApiService apiService;
@@ -25,6 +30,23 @@
 
             this.gate = ContainerContext.Current.GetContainer(Light.Easy.Domain.Common.Constants.Containers.Gateway);
         }
+
+        public async Task<IApiResponse<OrderDTO>> GetOrder(Guid orderID) =>
+            await this.apiService.RunAsync<ApiResponse<OrderDTO>, OrderDTO>(new ApiRequest()
+        {
+            Url = NetPath.Combine(this.gate.Url, "booking/order/" + orderID),
+            Method = HttpMethod.Get,
+            NoBrandRelatedRequest = true,
+            Headers = EasyPrincipal.GetAuthorization(EasyPrincipal.GetSystem()),
+            Model = new OperationContext()
+            {
+                Id = Guid.NewGuid(),
+                Model = new Light.Easy.Domain.Shared.Models.Base.BaseModel<Guid>()
+                {
+                    Id = orderID
+                }
+            }
+        });
 
         public async Task<IApiResponse<OrderDTO>> AddDocumentsToOrderSysAsync(
             Guid orderId,

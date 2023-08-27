@@ -30,7 +30,8 @@ namespace Light.Easy.DigitalSigner.Api
                 .AddSingleton<BsonClassMap<SignState>, SignStateClassMap>()
                 .AddScoped<IQrCodeGeneratorService, QrCodeGeneratorService>()
                 .AddScoped<IBrandApiService, BrandApiService>()
-                .AddScoped<ISignerService, SignerService>();
+                .AddScoped<ISignerService, SignerService>()
+                .AddScoped<IEasyHelperService, EasyHelperService>();
         }
 
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)

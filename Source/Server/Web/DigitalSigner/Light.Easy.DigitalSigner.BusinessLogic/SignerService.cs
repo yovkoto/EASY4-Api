@@ -41,19 +41,23 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
         private readonly HttpClient httpClient;
         private readonly IBus bus;
         private readonly IBrandApiService apiService;
+        private readonly IEasyHelperService easyService;
 
         private readonly EasyContainer gate;
 
         public SignerService(
             IOptions<DigitalSignerSettings> options,
             IBus bus,
-            IBrandApiService apiService)
+            IBrandApiService apiService,
+            IEasyHelperService easyService)
         {
             this.options = options.Value;
 
             this.bus = bus;
 
             this.apiService = apiService;
+
+            this.easyService = easyService;
 
             this.httpClient = new HttpClient();
 
@@ -178,49 +182,20 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
                 var response = await request.GetResponse<IBlobFileUploadResponse<string>>();
             }
 
-            var orderRes = this.apiService.Run<ApiResponse<OrderDTO>, OrderDTO>(new ApiRequest()
+            var orderRes = this.easyService.AddDocumentsToOrderSysAsync(Guid.Parse(externalOrderId), res.Select(x => new DocumentDTO()
             {
-                Url = NetPath.Combine(this.gate.Url, "booking/adddocuments"),
-                Method = HttpMethod.Post,
-                NoBrandRelatedRequest = true,
-                Headers = EasyPrincipal.GetAuthorization(EasyPrincipal.GetSystem()),
-                Model = new OperationContext()
-                {
-                    Id = Guid.Parse(externalOrderId),
-                    Model = new OrderDocumentsDTO()
-                    {
-                        Id = Guid.Parse(externalOrderId),
-                        Documents = res.Select(x => new DocumentDTO()
-                        {
-                            Name = x.Name,
-                            Type = x.Type,
-                            Content = x.Content,
-                            ContentType = x.ContentType,
-                        }).ToList()
-                    }
-                }
-            });
+                Name = x.Name,
+                Type = x.Type,
+                Content = x.Content,
+                ContentType = x.ContentType,
+            }).ToList());
 
             return res;
         }
 
         public async Task<Archive> GetArchive(string externalOrderId)
         {
-            var order = this.apiService.Run<ApiResponse<OrderDTO>, OrderDTO>(new ApiRequest()
-            {
-                Url = NetPath.Combine(this.gate.Url, "booking/order/" + externalOrderId),
-                Method = HttpMethod.Get,
-                NoBrandRelatedRequest = true,
-                Headers = EasyPrincipal.GetAuthorization(EasyPrincipal.GetSystem()),
-                Model = new OperationContext()
-                {
-                    Id = Guid.NewGuid(),
-                    Model = new BaseModel<Guid>()
-                    {
-                        Id = Guid.Parse(externalOrderId)
-                    }
-                }
-            });
+            var order = await this.easyService.GetOrder(Guid.Parse(externalOrderId));
 
             var docs = order.Data.GetActual()
                 .Where(x => x.Type == Easy.Domain.Common.Enums.EDocumentType.IdCardFront || x.Type == Easy.Domain.Common.Enums.EDocumentType.IdCardBack || x.Type == Easy.Domain.Common.Enums.EDocumentType.IdCardResidence || x.Type == Easy.Domain.Common.Enums.EDocumentType.IdSignedContract)
