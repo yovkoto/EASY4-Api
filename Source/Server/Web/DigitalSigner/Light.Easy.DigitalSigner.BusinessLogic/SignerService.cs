@@ -170,8 +170,8 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
                     Data = Convert.FromBase64String(file.Content),
                     Tags = new Dictionary<string, string>()
                 {
-                        { Light.Easy.Core.Storage.Azure.Domain.Constants.BlobTags.Name, externalOrderId },
-                        { Light.Easy.Core.Storage.Azure.Domain.Constants.BlobTags.Date, DateTime.Now.ToString(Defaults.DefaultDateTimeFormatIso) }
+                        { Core.Storage.Azure.Domain.Constants.BlobTags.Name, externalOrderId },
+                        { Core.Storage.Azure.Domain.Constants.BlobTags.Date, DateTime.Now.ToString(Defaults.DefaultDateTimeFormatIso) }
                 }
                 });
 
@@ -180,7 +180,7 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
 
             var orderRes = this.apiService.Run<ApiResponse<OrderDTO>, OrderDTO>(new ApiRequest()
             {
-                Url = NetPath.Combine(this.gate.Url, "booking/AddDocuments"),
+                Url = NetPath.Combine(this.gate.Url, "booking/adddocuments"),
                 Method = HttpMethod.Post,
                 NoBrandRelatedRequest = true,
                 Headers = EasyPrincipal.GetAuthorization(EasyPrincipal.GetSystem()),
@@ -223,7 +223,7 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
             });
 
             var docs = order.Data.GetActual()
-                .Where(x => x.Type == Easy.Domain.Common.Enums.EDocumentType.IdCardFront || x.Type == Easy.Domain.Common.Enums.EDocumentType.IdCardBack || x.Type == Easy.Domain.Common.Enums.EDocumentType.IdCardResidence || x.Type == Easy.Domain.Common.Enums.EDocumentType.SignedContract)
+                .Where(x => x.Type == Easy.Domain.Common.Enums.EDocumentType.IdCardFront || x.Type == Easy.Domain.Common.Enums.EDocumentType.IdCardBack || x.Type == Easy.Domain.Common.Enums.EDocumentType.IdCardResidence || x.Type == Easy.Domain.Common.Enums.EDocumentType.IdSignedContract)
                 .ToList();
 
             await this.Load(docs);
@@ -372,6 +372,11 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
             return ch;
         }
 
+        /// <summary>
+        /// Will check the type (IdNow) of the file being added.
+        /// </summary>
+        /// <param name="document">The Document object being added <see cref="DocumentDTO"/>.</param>
+        /// <returns>True if one of IDNOW types.</returns>
         private bool CanAddFile(DocumentDTO document)
         {
             switch (document.Type)
@@ -379,7 +384,7 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
                 case Easy.Domain.Common.Enums.EDocumentType.IdCardFront:
                 case Easy.Domain.Common.Enums.EDocumentType.IdCardBack:
                 case Easy.Domain.Common.Enums.EDocumentType.IdCardResidence:
-                case Easy.Domain.Common.Enums.EDocumentType.SignedContract:
+                case Easy.Domain.Common.Enums.EDocumentType.IdSignedContract:
                     return true;
                 default:
                     return false;
@@ -415,7 +420,7 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
             // append the order in front of the name to avoid mutliple files with the same name.
             // the contract file already contains the orderid.
             result
-                .Where(x => x.Type != Easy.Domain.Common.Enums.EDocumentType.SignedContract)
+                .Where(x => x.Type != Easy.Domain.Common.Enums.EDocumentType.IdSignedContract)
                 .ToList()
                 .ForEach(x => x.Name = $"{externalOrderId}-{x.Name}");
 
@@ -442,7 +447,7 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
                     return new Document()
                     {
                         ContentType = Constants.HttpContentType.ApplicationPdf,
-                        Type = Easy.Domain.Common.Enums.EDocumentType.SignedContract,
+                        Type = Easy.Domain.Common.Enums.EDocumentType.IdSignedContract,
                         Name = responseJson.PDFs[0].Filename,
                         Content = responseJson.PDFs[0].Base64Data
                     };

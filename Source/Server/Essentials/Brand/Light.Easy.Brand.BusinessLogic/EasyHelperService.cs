@@ -1,0 +1,49 @@
+﻿namespace Light.Easy.Brand.BusinessLogic
+{
+    using System;
+    using System.Collections.Generic;
+    using System.Net.Http;
+    using System.Text;
+    using System.Threading.Tasks;
+    using Light.Easy.Brand.Abstractions;
+    using Light.Easy.Domain.Common.Configuration;
+    using Light.Easy.Domain.Common.Context;
+    using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Utils;
+    using Light.Easy.Models.DTO.Booking;
+
+    public class EasyHelperService : IEasyHelperService
+    {
+        private readonly IBrandApiService apiService;
+
+        private readonly EasyContainer gate;
+
+        public EasyHelperService(IBrandApiService apiService)
+        {
+            this.apiService = apiService;
+
+            this.gate = ContainerContext.Current.GetContainer(Light.Easy.Domain.Common.Constants.Containers.Gateway);
+        }
+
+        public async Task<IApiResponse<OrderDTO>> AddDocumentsToOrderSysAsync(
+            Guid orderId,
+            List<DocumentDTO> documents) =>
+        await this.apiService.RunAsync<ApiResponse<OrderDTO>, OrderDTO>(new ApiRequest()
+        {
+            Url = NetPath.Combine(this.gate.Url, "booking/adddocuments"),
+            Method = HttpMethod.Post,
+            NoBrandRelatedRequest = true,
+            Headers = EasyPrincipal.GetAuthorization(EasyPrincipal.GetSystem()),
+            Model = new OperationContext()
+            {
+                Id = orderId,
+                Model = new OrderDocumentsDTO()
+                {
+                    Id = orderId,
+                    Documents = documents
+                }
+            }
+        });
+    }
+}

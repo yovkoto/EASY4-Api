@@ -26,6 +26,7 @@
             try
             {
                 var response = await this.signerService.SendSignRequest(context.Message);
+
                 await context.Publish(new SignStartResponse()
                 {
                     OrderId = context.Message.OrderId,
