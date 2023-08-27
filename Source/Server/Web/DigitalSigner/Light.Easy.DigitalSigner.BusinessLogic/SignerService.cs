@@ -74,6 +74,8 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
                 throw new EasyException(ErrorCodes.Container.DigitalSign.MissingTags);
             }
 
+            var pdfData = await signStartRequest.Pdf.Value;
+
             var modelToSend = new
             {
                 Ref = signStartRequest.OrderId,
@@ -108,9 +110,9 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
                 {
                     new
                     {
-                        Data = await signStartRequest.Pdf.Value,
+                        Data = pdfData,
                         Filename = $"{signStartRequest.OrderId}-contract.pdf",
-                        Stamping = new [] { tags.Select(x => new { Tag = x }).ToArray() }
+                        Stamping = new[] {tags.Select(x => new { Tag = x }).ToArray() }
                     }
                 }
             };

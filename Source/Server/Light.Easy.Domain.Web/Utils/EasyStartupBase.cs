@@ -309,7 +309,7 @@
 
         public void AddCache(IServiceCollection services)
         {
-            Log.Logger.Information($"Confiugure cache for: {ContainerContext.Current.Configuration.AppKey}");
+            Log.Logger.Information($"Configure cache for: {ContainerContext.Current.Configuration.AppKey}");
 
             services.AddStackExchangeRedisExtensions<NewtonsoftSerializer>((options) =>
             {
