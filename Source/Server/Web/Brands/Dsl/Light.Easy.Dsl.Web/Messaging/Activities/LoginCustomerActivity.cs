@@ -50,6 +50,8 @@
             return next.Faulted(context);
         }
 
-        public void Probe(ProbeContext context) { }
+        public void Probe(ProbeContext context)
+        {
+        }
     }
 }
