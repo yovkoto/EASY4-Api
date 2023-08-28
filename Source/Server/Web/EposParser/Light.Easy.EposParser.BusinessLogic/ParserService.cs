@@ -65,8 +65,20 @@ namespace Light.Easy.EposParser.BusinessLogic
                 else
                 {
                     var error = navigator.SelectSingleNode("/responses/syncFixedNetGetCustomerData/responseStatus/backendHint/hintText");
-                    response.Error = error?.Value ?? navigator.SelectSingleNode("/responses/syncFixedNetGetCustomerData/responseStatus/error/errorNumber").Value;
-                    response.ErrorCode = ErrorCodes.Parser.DslCustomerNotFound;
+                    if (error != null)
+                    {
+                        response.Error = error?.Value ?? navigator.SelectSingleNode("/responses/syncFixedNetGetCustomerData/responseStatus/error/errorNumber").Value;
+                        response.ErrorCode = ErrorCodes.Parser.DslCustomerNotFound;
+                    }
+                    else
+                    {
+                        error = navigator.SelectSingleNode("/responses/syncFixedNetGetCustomerData/responseStatus/validationError/atLeastOneOfTheFollowingErrorsMustBeCorrected/validation/number");
+                        if (error != null)
+                        {
+                            response.Error = error.Value;
+                            response.ErrorCode = ErrorCodes.Parser.DslCustomerNotFound;
+                        }
+                    }
                 }
 
                 await this.bus.Publish<LoginCustomerResponseDto>(response);
@@ -74,7 +86,8 @@ namespace Light.Easy.EposParser.BusinessLogic
             else
             {
                 response.Error = "Dsl Customer Login failed.";
-                response.ErrorCode = ErrorCodes.Parser.DslCustomerNotFound;
+                response.ErrorCode = ErrorCodes.Parser.GeneralParserError;
+                await this.bus.Publish<LoginCustomerResponseDto>(response);
             }
         }
     }
