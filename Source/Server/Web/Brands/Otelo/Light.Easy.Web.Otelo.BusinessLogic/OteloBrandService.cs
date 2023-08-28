@@ -418,11 +418,11 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 throw new EasyException(ErrorCodes.Booking.DocumentOrder, e);
             }
 
-            await this.bookingService.AddContractToOrderAsync(currentOrder, (Action<Booking.Domain.Contract>)((c) =>
+            await this.bookingService.AddContractToOrderAsync(currentOrder, (c) =>
             {
                 c.RemoteProcessId = resultInitiate.Data.ProcessId;
                 c.Msisdn = process.Current.Config.First().Msisdn;
-            }));
+            });
 
             currentOrder.Products = null;
 

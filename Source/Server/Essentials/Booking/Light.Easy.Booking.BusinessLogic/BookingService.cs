@@ -143,12 +143,8 @@
 
         public async Task<ProcessDTO> Initiate(Guid orderId)
         {
-            var order = await this.orderRepository.Query().Where(x => x.Id == orderId).FirstOrDefaultAsync();
-
-            if (order == null)
-            {
-                throw new EasyException(ErrorCodes.Booking.OrderNotExist);
-            }
+            var order = await this.orderRepository.Query().Where(x => x.Id == orderId).FirstOrDefaultAsync() 
+                ?? throw new EasyException(ErrorCodes.Booking.OrderNotExist);
 
             var process = await this.GetProcess(order.ProcessId);
 

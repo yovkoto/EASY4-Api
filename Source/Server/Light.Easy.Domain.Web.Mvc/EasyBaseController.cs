@@ -4,11 +4,10 @@
     using System.Text;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Shared.Error;
+    using Light.Easy.Domain.Web.Mvc.Extensions;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
-    using Light.Easy.Domain.Web.Extensions;
     using static Light.Easy.Domain.Common.Constants;
-    using Light.Easy.Domain.Web.Mvc.Extensions;
 
     [ApiController]
     [Route("[controller]")]
@@ -25,10 +24,8 @@
 
         protected async Task<string> GetBodyAsync()
         {
-            using (StreamReader reader = new StreamReader(this.Request.Body, Encoding.UTF8))
-            {
-                return await reader.ReadToEndAsync();
-            }
+            using StreamReader reader = new StreamReader(this.Request.Body, Encoding.UTF8);
+            return await reader.ReadToEndAsync();
         }
 
         protected async Task<byte[]> GetFileContentAsByteArray(IFormFile file)

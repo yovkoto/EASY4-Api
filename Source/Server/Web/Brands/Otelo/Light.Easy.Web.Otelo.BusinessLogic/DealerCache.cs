@@ -78,12 +78,12 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
         {
             this.epmPortfolio = this.storeWebService.GetBrandPortfolio(ContainerContext.Current.Configuration.AppKey);
 
-            OperationContext context = new OperationContext()
+            OperationContext context = new OperationContext
             {
-                Principal = this.principal
+                Principal = this.principal,
+                Model = new Portfolio() { Market = EMarket.PUC }
             };
 
-            context.Model = new Portfolio() { Market = EMarket.PUC };
             var prodRemotePUC = this.brandApiService.Run<BookableProductsResponse, BookableProducts>(new BookableProductsRequest(context));
             var promPUC = this.brandApiService.Run<PromotionsResponse, List>(new PromotionsRequest(context));
 
@@ -120,7 +120,6 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             foreach (var d in data)
             {
                 d.CreditDebitType = market == EMarket.PUC ? ECreditDebitType.postpaid : ECreditDebitType.prepaid;
-
                 var epm = this.epmPortfolio.Products.FirstOrDefault(y => y.Id == d.Id);
             }
 
@@ -260,15 +259,14 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             var bookable = contract.BookableProducts.Select(x => MappingProfile.MapperInstance.Map<BookableTariff>(x)).ToList();
             var booked = MappingProfile.MapperInstance.Map<BookedTariff>(contract.BookedProduct);
 
-            ContractConfiguration config = new ContractConfiguration()
+            ContractConfiguration config = new ContractConfiguration
             {
                 // compatibility so set VVLTarif to current Tariff
-                TargetVvlTariff = contract.BookedProduct.Id
+                TargetVvlTariff = contract.BookedProduct.Id,
+                TariffsVVL = new List<BookableTariff>(),
+                TariffsTW = new List<BookableTariff>(),
+                TariffsVVLTW = new List<BookableTariff>()
             };
-
-            config.TariffsVVL = new List<BookableTariff>();
-            config.TariffsTW = new List<BookableTariff>();
-            config.TariffsVVLTW = new List<BookableTariff>();
 
             if (bookable != null && bookable.Count() > 0)
             {
@@ -305,7 +303,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                         }
                     }
 
-                    if (!isCurrent && cTWwithHw != null || cTWnoHw != null)
+                    if ((!isCurrent && cTWwithHw != null) || cTWnoHw != null)
                     {
                         var bb = JsonConvert.DeserializeObject<BookableTariff>(JsonConvert.SerializeObject(b));
 

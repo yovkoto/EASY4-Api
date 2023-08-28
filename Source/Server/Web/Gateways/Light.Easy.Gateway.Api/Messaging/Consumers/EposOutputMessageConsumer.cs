@@ -107,14 +107,18 @@
                     CustomerId = subHandy.SubHandy.Kundendaten.Kundennummer,
                     Market = EMarket.PUC,
                     Salutation = subHandy.SubHandy.Kundendaten.Kundenadresse.Anrede == "Herr" ? ESalutation.male : ESalutation.female,
-                },
-                Orders = this.GetOrders(),
+                    Contracts = new List<Easy.Domain.Data.DTO.ContractDTO>
+                    {
+                        new Easy.Domain.Data.DTO.ContractDTO
+                        {
+                            Created = DateTime.Now,
+                            Msisdn = responseVfGroup.data.sharingGroupInformationList.groups[0].members[0].subscriberNumber.MSISDN,
+                            ContractId = subHandy.SubHandy.ContractId,
+                            //already have the single productdto need to create GetPortfolioAsync in VfBrandService
+                        }
+                    }
+                }
             };
-        }
-
-        private List<OrderDTO> GetOrders()
-        {
-            return new List<OrderDTO>();
         }
     }
 }

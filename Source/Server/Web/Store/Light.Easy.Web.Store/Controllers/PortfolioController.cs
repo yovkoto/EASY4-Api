@@ -25,7 +25,7 @@
             return this.Ok(r);
         }
 
-        async Task RequestPortfolio()
+        public async Task RequestPortfolio()
         {
             await this.publisher.Publish<IPortfolioRequest>(new
             {
