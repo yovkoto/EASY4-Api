@@ -22,19 +22,19 @@
 
     public class EposOutputMessageConsumer : IConsumer<EposOutputMessage>
     {
+        private static readonly SemaphoreSlim MessageSemaphore = new SemaphoreSlim(1);
+        private static readonly List<EposOutputMessage> MessageBuffer = new List<EposOutputMessage>();
+        private static DateTime lastProcessedTime = DateTime.MinValue;
+
         private readonly IHubContext<PortalHub> portalHub;
         private readonly ICache cache;
         private readonly IBookingService bookingService;
-        private readonly ICustomerService customerService;
-
-        private static readonly SemaphoreSlim messageSemaphore = new SemaphoreSlim(1);
-        private static readonly List<EposOutputMessage> messageBuffer = new List<EposOutputMessage>();
-        private static DateTime lastProcessedTime = DateTime.MinValue;
+        private readonly Vf.BusinessLogic.Abstractions.ICustomerService customerService;
 
         public EposOutputMessageConsumer(
             IHubContext<PortalHub> portalHub,
             ICache cache,
-            ICustomerService customerService,
+            Vf.BusinessLogic.Abstractions.ICustomerService customerService,
             IBookingService bookingService)
         {
             this.portalHub = portalHub;
@@ -45,24 +45,25 @@
 
         public async Task Consume(ConsumeContext<EposOutputMessage> context)
         {
-            await messageSemaphore.WaitAsync(); // Wait for semaphore to be available
+            await MessageSemaphore.WaitAsync(); // Wait for semaphore to be available
 
             try
             {
-                messageBuffer.Add(context.Message);
+                MessageBuffer.Add(context.Message);
 
-                if (messageBuffer.Count >= 2 && (DateTime.UtcNow - lastProcessedTime).TotalMilliseconds > 1000)
+                if (MessageBuffer.Count >= 2 && (DateTime.UtcNow - lastProcessedTime).TotalMilliseconds > 1000)
                 {
-                    OperationContextTyped<CustomerDTO> operationContextTyped = JsonConvert.DeserializeObject<OperationContextTyped<CustomerDTO>>(messageBuffer[0].UpdatedLoginData);
+                    OperationContextTyped<CustomerDTO> operationContextTyped = JsonConvert.DeserializeObject<OperationContextTyped<CustomerDTO>>(MessageBuffer[0].UpdatedLoginData);
                     operationContextTyped.Unwrap();
 
-                    string xmlsyncRetrieveGroupInformation = Encoding.UTF8.GetString(messageBuffer[0].XML);
+                    string xmlsyncRetrieveGroupInformation = Encoding.UTF8.GetString(MessageBuffer[0].XML);
                     ResponseVfGroupGet syncRetrieveGroupInformationResponse = XmlSerializerExtensions.Deserialize<ResponseVfGroupGet>(xmlsyncRetrieveGroupInformation);
 
-                    string xmlVF = Encoding.UTF8.GetString(messageBuffer[1].XML);
+                    string xmlVF = Encoding.UTF8.GetString(MessageBuffer[1].XML);
                     SubHandyVf vfReponse = XmlSerializerExtensions.Deserialize<SubHandyVf>(xmlVF);
 
                     ProcessDTO process = this.MapToProcessDTO(syncRetrieveGroupInformationResponse, vfReponse, operationContextTyped);
+
                     // maybe it will be better to create your own interface with accept the xmls and the context
                     // await this.customerService.LoginAsync(operationContextTyped);
                     await this.bookingService.Auto(process);
@@ -70,19 +71,19 @@
                     await this.cache.RemoveAsync("LoginData");
                     await this.portalHub.Clients.All.SendAsync("ReceiveCustomerLoginInformation", process);
                     lastProcessedTime = DateTime.UtcNow;
-                    messageBuffer.Clear();
+                    MessageBuffer.Clear();
                 }
             }
             catch (Exception)
             {
-                messageBuffer.Clear();
+                MessageBuffer.Clear();
             }
             finally
             {
-                if (messageBuffer.Count >= 2)
-                    messageBuffer.Clear();
+                if (MessageBuffer.Count >= 2)
+                    MessageBuffer.Clear();
 
-                messageSemaphore.Release(); // Release the semaphore
+                MessageSemaphore.Release(); // Release the semaphore
             }
         }
 
@@ -105,6 +106,7 @@
                     Password = subHandy.SubHandy.Kennwort,
                     CustomerId = subHandy.SubHandy.Kundendaten.Kundennummer,
                     Market = EMarket.PUC,
+                    Salutation = subHandy.SubHandy.Kundendaten.Kundenadresse.Anrede == "Herr" ? ESalutation.male : ESalutation.female,
                 },
                 Orders = this.GetOrders(),
             };

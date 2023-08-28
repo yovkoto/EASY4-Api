@@ -25,9 +25,10 @@
         {
             this.ConfigureServicesBase(services);
 
-            services.AddScoped<IPortfolioService, PortfolioService>();
-            services.AddScoped<IStoreWebService, StoreWebService>();
-            services.AddScoped<IBrandContainerService, VfBrandService>();
+            services
+                .AddScoped<IPortfolioService, PortfolioService>()
+                .AddScoped<IStoreWebService, StoreWebService>()
+                .AddScoped<IBrandContainerService, VfBrandService>();
         }
     }
 }

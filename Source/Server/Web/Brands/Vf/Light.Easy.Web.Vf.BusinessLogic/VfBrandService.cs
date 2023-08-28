@@ -9,14 +9,8 @@
 
     public class VfBrandService : IBrandContainerService
     {
-        private readonly ICustomerService customerService;
 
-        public VfBrandService(ICustomerService customerService)
-        {
-            this.customerService = customerService;
-        }
-
-        public async Task<ProcessDTO> Login(OperationContext context) => await this.customerService.LoginAsync(context);
+        public VfBrandService() { }
 
         public Task<ContractDTO> ConfirmAsync(OperationContext context) => throw new NotImplementedException();
 
