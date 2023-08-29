@@ -5,6 +5,7 @@ namespace Light.Easy.Dsl.Web.Controllers
     using Light.Easy.Domain.Security;
     using Light.Easy.Dsl.Domain.Dtos.Requests;
     using Light.Easy.Dsl.Domain.Dtos.Responses;
+    using Light.Easy.Models.DTO.Booking;
     using MassTransit;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
@@ -26,7 +27,7 @@ namespace Light.Easy.Dsl.Web.Controllers
         public async Task<IActionResult> CustomerLogin(OperationContextTyped<LoginCustomerRequestDto> request)
         {
             var requestClient = this.bus.CreateRequestClient<OperationContextTyped<LoginCustomerRequestDto>>();
-            var response = await requestClient.GetResponse<LoginCustomerResponseDto>(request, default, RequestTimeout.None);
+            var response = await requestClient.GetResponse<ProcessDTO>(request, default, RequestTimeout.None);
             return this.Ok(response.Message);
         }
     }

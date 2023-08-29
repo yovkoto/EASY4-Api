@@ -83,6 +83,7 @@
                 public const string EEposRequestTypeInvalid = "11x0000002";
                 public const string DslCustomerNotFound = "11x0000003";
                 public const string DslCustomerLoginFailed = "11x0000004";
+                public const string DslCustomerProductMissing = "11x0000005";
             }
 
             public static class Container

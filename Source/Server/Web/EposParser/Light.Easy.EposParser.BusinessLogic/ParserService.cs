@@ -4,15 +4,21 @@
 
 namespace Light.Easy.EposParser.BusinessLogic
 {
+    using System;
+    using System.Collections.Generic;
     using System.IO;
+    using System.Linq;
     using System.Threading.Tasks;
     using System.Xml;
     using System.Xml.Serialization;
     using System.Xml.XPath;
+    using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Shared.Brand;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Dsl.Domain.Dtos.Responses;
+    using Light.Easy.Dsl.Domain.Xml;
     using Light.Easy.Epos.Domain.Messaging;
+    using Light.Easy.Models.DTO.Booking;
     using MassTransit;
     using Microsoft.Extensions.Logging;
     using static Light.Easy.Domain.Common.Constants;
@@ -35,11 +41,6 @@ namespace Light.Easy.EposParser.BusinessLogic
 
             EEposRequestType requestType = EposContractId.GetEposRequestTypeCase(orderId);
 
-            // XmlDocument doc = new XmlDocument();
-            // using (var ms = new MemoryStream(await eposOutputMessage.Xml.Value))
-            // {
-            //    doc.Load(ms);
-            //    XPathNavigator navigator = doc.CreateNavigator();
             if (requestType == EEposRequestType.DslLogin)
             {
                 await this.ParseDslCustomerLogin(eposOutputMessage);
@@ -48,85 +49,262 @@ namespace Light.Easy.EposParser.BusinessLogic
             {
                 throw new EasyException(ErrorCodes.Parser.EEposRequestTypeInvalid);
             }
-
-            // }
         }
 
         private async Task ParseDslCustomerLogin(IEposOutputMessage eposOutputMessage)
         {
-            var response = new LoginCustomerResponseDto();
-            response.OrderId = eposOutputMessage.OrderId;
-            using (var ms = new MemoryStream(await eposOutputMessage.Xml.Value))
+            var response = new LoginCustomerResponseDto()
             {
-                XmlSerializer xmlSerializer = null;
-                if (!eposOutputMessage.HasError)
+                Process = new ProcessDTO(),
+                OrderId = eposOutputMessage.OrderId
+            };
+
+            try
+            {
+                using (var ms = new MemoryStream(await eposOutputMessage.Xml.Value))
                 {
-                    Dsl.Domain.Xml.CustomerLoginResponseEn responseObject = null;
+                    XmlSerializer xmlSerializer = null;
+                    if (!eposOutputMessage.HasError)
+                    {
+                        CustomerLoginResponseEn responseObject = null;
 
-                    try
-                    {
-                        xmlSerializer = new XmlSerializer(typeof(Dsl.Domain.Xml.CustomerLoginResponseEn));
-                        responseObject = (Dsl.Domain.Xml.CustomerLoginResponseEn)xmlSerializer.Deserialize(ms);
-                    }
-                    catch
-                    {
-                        this.logger.LogError("Cannot deserialize epos response");
-                        throw;
-                    }
+                        xmlSerializer = new XmlSerializer(typeof(CustomerLoginResponseEn));
+                        responseObject = (CustomerLoginResponseEn)xmlSerializer.Deserialize(ms);
 
-                    /*
-                     if (navigator.SelectSingleNode("/responses/syncFixedNetGetCustomerData/responseStatus/customerDataFound") != null)
-                    {
-                        // TODO: describe all the needed fields.
-                        response.Firstname = navigator.SelectSingleNode("/responses/syncFixedNetGetCustomerData/customerInformation/customerInformationData/customerAsIs/mainPrivateCustomer/individual/forename").Value;
-                        response.Surname = navigator.SelectSingleNode("/responses/syncFixedNetGetCustomerData/customerInformation/customerInformationData/customerAsIs/mainPrivateCustomer/individual/name").Value;
+                        if (responseObject.syncFixedNetGetCustomerData[0].responseStatus.customerDataFound != null)
+                        {
+                            SyncFixedNetGetCustomerData data = responseObject.syncFixedNetGetCustomerData[0];
+                            var pc = data.customerInformation.customerInformationData.customerAsIs.mainPrivateCustomer;
+
+                            var prod = data.customerInformation.productOfferingSubscription;
+
+                            if (prod == null)
+                            {
+                                if (data.responseStatus != null && data.responseStatus.backendHint != null && data.responseStatus.backendHint.hintText != null)
+                                {
+                                    throw new EasyException(ErrorCodes.Parser.DslCustomerLoginFailed, data.responseStatus.backendHint.hintText);
+                                }
+                                else
+                                {
+                                    throw new EasyException(ErrorCodes.Parser.DslCustomerProductMissing);
+                                }
+                            }
+
+                            var ser = new List<string>();
+
+                            // v.g. 26.01.2022 with lovely epos u never know if these elements will even exist
+                            if (prod != null && prod.voice_ProductOfferingOccurrence != null)
+                            {
+                                if (prod.voice_ProductOfferingOccurrence.fixedNetVoice_ProductBundle != null)
+                                {
+                                    if (prod.voice_ProductOfferingOccurrence.fixedNetVoice_ProductBundle.chargingOptions_Product != null)
+                                    {
+                                        if (prod.voice_ProductOfferingOccurrence.fixedNetVoice_ProductBundle.chargingOptions_Product.tariffOptions != null)
+                                        {
+                                            if (prod.voice_ProductOfferingOccurrence.fixedNetVoice_ProductBundle.chargingOptions_Product.tariffOptions.Count > 0)
+                                            {
+                                                ser = prod.voice_ProductOfferingOccurrence.fixedNetVoice_ProductBundle.chargingOptions_Product.tariffOptions.Select(serv => serv.code).ToList();
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
+                            var billing = data.customerInformation.customerInformationData.billingAccount.methodOfPayment;
+
+                            response.Process = new ProcessDTO()
+                            {
+                                Customer = new CustomerDTO()
+                                {
+                                    Salutation = pc.individual.salutation == "Herr" ? Domain.Common.Enums.ESalutation.male : Domain.Common.Enums.ESalutation.female,
+                                    Firstname = pc.individual.forename,
+                                    Surname = pc.individual.name,
+
+                                    // roleId = pc.individual.roleId,
+                                    // number = pc.contactMedium.fixedNetPhoneNumber == null ? null
+                                    // : new MobileNumber()
+                                    // {
+                                    //     NDC = pc.contactMedium.fixedNetPhoneNumber.areaCode,
+                                    //     MSISDN = pc.contactMedium.fixedNetPhoneNumber.localNumber
+                                    // },
+                                    Email = pc.contactMedium.emailAddress,
+                                    Birthday = DateTime.Parse(pc.individual.birthDate),
+                                    Password = data.customerInformation.customerInformationData.userPassword,
+                                    Payment = billing != null && billing.paymentMethod.ToLower() != "manual" ? new Domain.Data.DTO.PaymentDTO()
+                                    {
+                                        Iban = billing.bankAccount.IBAN,
+                                        Owner = billing.bankAccount.owner
+                                    }
+                                    : null,
+                                    Address = new Domain.Shared.Models.Address()
+                                    {
+                                        Street = pc.address.street,
+                                        Nr = pc.address.streetNumber,
+                                        City = pc.address.city,
+                                        Zip = pc.address.postalCode,
+                                        Nre = pc.address.citySuffixName ?? null
+                                    },
+                                    Contracts = new List<Domain.Data.DTO.ContractDTO>()
+                                    {
+                                        new Domain.Data.DTO.ContractDTO()
+                                        {
+                                            RemoteCustomerId = data.customerInformation.customerNumber,
+
+                                            // msisdn = pc.contactMedium.fixedNetPhoneNumber == null ? "" : pc.contactMedium.fixedNetPhoneNumber.ToString("-"),
+                                            // brandKey = BrandKeys.DSL,
+                                            ContractStartDate = DateTime.Parse(prod.contractStartDate),
+
+                                            // contractEnd = DateTime.Parse(prod.contractDurationEnd),
+                                            // contractFirstActivation = DateTime.Parse(prod.signDate),
+                                            BookedProduct = new Domain.Data.DTO.ProductDTO()
+                                            {
+                                                Id = prod.productOfferingCode,
+                                                Name = prod.productOfferingName,
+
+                                                // sub = prod.hardware_ProductOfferingOccurrence != null && prod.hardware_ProductOfferingOccurrence.Count > 0 ? prod.hardware_ProductOfferingOccurrence[0].hw_Product.hwCode : null, //multiple hardwares?
+                                                // services = ser,
+                                                // serialNumber = prod.serialNumber,
+                                                // minimumContractDuration = prod.minimumContractDuration,
+                                                // voice_ProductOfferingOccurrence = JsonConvert.SerializeObject(prod.voice_ProductOfferingOccurrence),
+                                                // internetFlat_ProductOfferingOccurrence = JsonConvert.SerializeObject(prod.internetFlat_ProductOfferingOccurrence),
+                                                // hardware_ProductOfferingOccurrence = JsonConvert.SerializeObject(prod.hardware_ProductOfferingOccurrence),
+                                                // security_ProductOfferingOccurrence = prod.security_ProductOfferingOccurrence != null ? JsonConvert.SerializeObject(prod.security_ProductOfferingOccurrence) : "",
+                                                // masteredInAO = prod.masteredInAO,
+                                                // lineType = data.lineType
+                                            },
+
+                                            // contactMediumNumber = pc.contactMedium != null && pc.contactMedium.mobilePhoneNumber != null ? new Web.Models.Order.MobilePhoneNumber()
+                                            // {
+                                            //     prefix = pc.contactMedium.mobilePhoneNumber.prefix,
+                                            //     localNumber = pc.contactMedium.mobilePhoneNumber.localNumber
+                                            // } : null,
+                                            // contactMediumFestnetzNumber = pc.contactMedium != null && pc.contactMedium.fixedNetPhoneNumber != null ? new Web.Models.Order.FixedNetPhoneNumber()
+                                            // {
+                                            //     areaCode = pc.contactMedium.fixedNetPhoneNumber.areaCode,
+                                            //     localNumber = pc.contactMedium.fixedNetPhoneNumber.localNumber
+                                            // } : null,
+                                            BookableProducts = new List<Domain.Data.DTO.ProductDTO>(),
+
+                                            // bookableServices = new List<string>(),
+                                            Actions = new List<Domain.Data.DTO.CustomerActivityDTO>() { },
+
+                                            // status = new CustomerStatus()
+                                            // {
+                                            //     billingAccountStatus = new Web.Models.Order.BillingAccountStatus()
+                                            //     {
+                                            //         accountNumber = data.customerInformation.customerInformationStatus.billingAccountStatus.accountNumber,
+                                            //         dunning = data.customerInformation.customerInformationStatus.billingAccountStatus.dunning,
+                                            //         dueDate = data.customerInformation.customerInformationStatus.billingAccountStatus.dueDate
+                                            //     },
+                                            //     customerType = new Web.Models.Order.CustomerType()
+                                            //     {
+                                            //         category = data.customerInformation.customerInformationStatus.customerType.category,
+                                            //         serviceProvider = data.customerInformation.customerInformationStatus.customerType.serviceProvider
+                                            //     }
+                                            // }
+                                        } // end ContractDTO
+                                    },  // end Contracts
+                                } // end CustomerDTO
+                            };
+
+                            // v.g. since products are based on  availability in tw case and based on booked product there is no point in asking the db for all dsl products  here
+                            // here so far we dont have an availability check dsl so do the whole logic in the ui
+                            // c.contract.bookableProducts = data.GetBookableProductsDSL();
+                            // it is hardcoded and not based on rule https://lightds.atlassian.net/browse/EPS-812
+                            Domain.Data.DTO.CustomerActivityDTO action = new Domain.Data.DTO.CustomerActivityDTO()
+                            {
+                                Type = Domain.Data.DTO.ECustomerActionType.undefined,
+                                Name = "Tarifwechsel",
+                                at = (int)EActivationType.updateContract,
+                                businessCase = EBusinessCase.tw,
+                                Active = true,
+                                PossibleFrom = new DateTime(1900, 1, 1),
+                                Purchase = Domain.Data.DTO.ECustomerActionPurchase.gelb
+                            };
+                            var c = response.Process.Customer;
+                            c.Contracts[0].Actions.Add(action);
+
+                            // if (ser.Count == 0)
+                            // {
+                            //     c.Contracts[0].bookableServices.Add("V0987"); //v.g.  hardcoded because of -> https://lightds.atlassian.net/jira/software/projects/EPS/boards/17?selectedIssue=EPS-193
+                            // }
+                            // else
+                            // {
+                            //     if (ser.IndexOf("V0987") == -1)
+                            //     {
+                            //         c.contract.bookableServices.Add("V0987");
+                            //     }
+                            // }
+                            // v.g. https://lightds.atlassian.net/browse/EO-1567
+                            // if (pc.contactMedium.fixedNetPhoneNumber != null)
+                            // {
+                            //     c.number = new MobileNumber()
+                            //     {
+                            //         NDC = pc.contactMedium.fixedNetPhoneNumber.areaCode,
+                            //         MSISDN = pc.contactMedium.fixedNetPhoneNumber.localNumber
+                            //     };
+                            // }
+                            // if (pc.contactMedium.mobilePhoneNumber != null)
+                            // {
+                            //     c.number = new MobileNumber()
+                            //     {
+                            //         NDC = pc.contactMedium.mobilePhoneNumber.prefix,
+                            //         MSISDN = pc.contactMedium.mobilePhoneNumber.localNumber
+                            //     };
+                            // }
+
+                            // if (
+                            // prod.voice_ProductOfferingOccurrence.fixedNetVoice_ProductBundle != null
+                            // && prod.voice_ProductOfferingOccurrence.fixedNetVoice_ProductBundle.fixedNetVoiceAccess_Product != null
+                            // && prod.voice_ProductOfferingOccurrence.fixedNetVoice_ProductBundle.fixedNetVoiceAccess_Product.accessNumber != null
+                            // && prod.voice_ProductOfferingOccurrence.fixedNetVoice_ProductBundle.fixedNetVoiceAccess_Product.accessNumber.Count > 0) //better safe than sorry...
+                            // {
+                            //     c.contract.contactMediumFestnetzNumber = new Web.Models.Order.FixedNetPhoneNumber()
+                            //     {
+                            //         areaCode = prod.voice_ProductOfferingOccurrence.fixedNetVoice_ProductBundle.fixedNetVoiceAccess_Product.accessNumber[0].areaCode,
+                            //         localNumber = prod.voice_ProductOfferingOccurrence.fixedNetVoice_ProductBundle.fixedNetVoiceAccess_Product.accessNumber[0].localNumber
+                            //     };
+                            //     c.number = new MobileNumber()
+                            //     {
+                            //         NDC = prod.voice_ProductOfferingOccurrence.fixedNetVoice_ProductBundle.fixedNetVoiceAccess_Product.accessNumber[0].areaCode,
+                            //         MSISDN = prod.voice_ProductOfferingOccurrence.fixedNetVoice_ProductBundle.fixedNetVoiceAccess_Product.accessNumber[0].localNumber
+                            //     };
+                            // }
+                            // c.Contracts[0].Msisdn = c.number == null ? Defaults.NA : c.number.ToString();
+                            // response.Firstname = responseObject.syncFixedNetGetCustomerData[0].customerInformation.customerInformationData.customerAsIs.mainPrivateCustomer.individual.forename;
+                            // response.Surname = responseObject.syncFixedNetGetCustomerData[0].customerInformation.customerInformationData.customerAsIs.mainPrivateCustomer.individual.name;
+                        }
+                        else if (responseObject.syncFixedNetGetCustomerData[0].responseStatus.backendHint != null)
+                        {
+                            throw new EasyException(ErrorCodes.Parser.DslCustomerLoginFailed, responseObject.syncFixedNetGetCustomerData[0].responseStatus.backendHint.hintText);
+                        }
+                        else if (responseObject.syncFixedNetGetCustomerData[0].responseStatus.error != null)
+                        {
+                            throw new EasyException(ErrorCodes.Parser.DslCustomerLoginFailed, responseObject.syncFixedNetGetCustomerData[0].responseStatus.error.errorNumber);
+                        }
+
+                        await this.bus.Publish(response);
                     }
                     else
                     {
-                        var error = navigator.SelectSingleNode("/responses/syncFixedNetGetCustomerData/responseStatus/backendHint/hintText");
-                        if (error != null)
-                        {
-                            response.Error = error?.Value ?? navigator.SelectSingleNode("/responses/syncFixedNetGetCustomerData/responseStatus/error/errorNumber").Value;
-                            response.ErrorCode = ErrorCodes.Parser.DslCustomerNotFound;
-                        }
-                        else
-                        {
-                            error = navigator.SelectSingleNode("/responses/syncFixedNetGetCustomerData/responseStatus/validationError/atLeastOneOfTheFollowingErrorsMustBeCorrected/validation/number");
-                            if (error != null)
-                            {
-                                response.Error = error.Value;
-                                response.ErrorCode = ErrorCodes.Parser.DslCustomerNotFound;
-                            }
-                        }
+                        xmlSerializer = new XmlSerializer(typeof(CustomerLoginErrorEnglishDSL));
+                        var responseObject = (CustomerLoginErrorEnglishDSL)xmlSerializer.Deserialize(ms);
+                        throw new EasyException(ErrorCodes.Parser.GeneralParserRequestError, responseObject.error.errorText);
                     }
-                     */
-                    if (responseObject.syncFixedNetGetCustomerData[0].responseStatus.customerDataFound != null)
-                    {
-                        response.Firstname = responseObject.syncFixedNetGetCustomerData[0].customerInformation.customerInformationData.customerAsIs.mainPrivateCustomer.individual.forename;
-                        response.Surname = responseObject.syncFixedNetGetCustomerData[0].customerInformation.customerInformationData.customerAsIs.mainPrivateCustomer.individual.name;
-                    }
-                    else if (responseObject.syncFixedNetGetCustomerData[0].responseStatus.backendHint != null)
-                    {
-                        response.ErrorCode = ErrorCodes.Parser.DslCustomerLoginFailed;
-                        response.Error = responseObject.syncFixedNetGetCustomerData[0].responseStatus.backendHint.hintText;
-                    }
-                    else if (responseObject.syncFixedNetGetCustomerData[0].responseStatus.error != null)
-                    {
-                        response.ErrorCode = ErrorCodes.Parser.DslCustomerLoginFailed;
-                        response.Error = responseObject.syncFixedNetGetCustomerData[0].responseStatus.error.errorNumber;
-                    }
-
-                    await this.bus.Publish<LoginCustomerResponseDto>(response);
-                }
-                else
-                {
-                    xmlSerializer = new XmlSerializer(typeof(Dsl.Domain.Xml.CustomerLoginErrorEnglishDSL));
-                    var responseObject = (Dsl.Domain.Xml.CustomerLoginErrorEnglishDSL)xmlSerializer.Deserialize(ms);
-                    response.Error = responseObject.error.errorText;
-                    response.ErrorCode = ErrorCodes.Parser.GeneralParserRequestError;
-                    await this.bus.Publish<LoginCustomerResponseDto>(response);
-                }
+                } // end using ms
             }
+            catch (EasyException ex)
+            {
+                response.Process.AppendError(ex);
+                this.logger.LogError(ex.ToString());
+            }
+            catch (Exception ex)
+            {
+                response.Process.AppendError(new EasyException(ErrorCodes.Parser.GeneralParserError, ex.ToString()));
+                this.logger.LogError(ex.ToString());
+            }
+
+            await this.bus.Publish(response);
         }
     }
 }

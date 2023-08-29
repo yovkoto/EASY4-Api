@@ -7,6 +7,7 @@ namespace Light.Easy.Dsl.Web.Messaging.StateMachines
     using Light.Easy.Dsl.Domain.Dtos.Requests;
     using Light.Easy.Dsl.Domain.Dtos.Responses;
     using Light.Easy.Dsl.Web.Messaging.Activities;
+    using Light.Easy.Models.DTO.Booking;
     using MassTransit;
     using MassTransit.Saga;
     using Microsoft.Extensions.Logging;
@@ -50,7 +51,7 @@ namespace Light.Easy.Dsl.Web.Messaging.StateMachines
                     .ThenAsync(async x =>
                     {
                         var endpoint = await x.GetSendEndpoint(x.Instance.ResponseDslCustomerLoginAddress);
-                        await endpoint.Send<LoginCustomerResponseDto>(x.Data, r => r.RequestId = x.Instance.RequestDslCustomerLoginRequestId);
+                        await endpoint.Send<ProcessDTO>(x.Data.Process, r => r.RequestId = x.Instance.RequestDslCustomerLoginRequestId);
                     }));
 
             this.DuringAny(
