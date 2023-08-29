@@ -4,6 +4,7 @@
     using System.Net;
     using System.Text;
     using Light.Easy.Domain.Common.Models;
+    using Newtonsoft.Json;
     using static Light.Easy.Domain.Common.Constants;
 
     public class EasyException : Exception
@@ -18,6 +19,7 @@
             this.ErrorCode = code;
         }
 
+        [JsonConstructor]
         public EasyException(string code, string message)
             : base(message)
         {
