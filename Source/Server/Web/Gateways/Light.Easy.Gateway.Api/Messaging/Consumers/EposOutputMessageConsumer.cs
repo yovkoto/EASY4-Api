@@ -2,13 +2,18 @@
 {
     using System;
     using System.Collections.Generic;
+    using System.Linq;
+    using System.Net.Http;
     using System.Text;
     using System.Threading;
     using System.Threading.Tasks;
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Common.Configuration;
+    using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Utils;
@@ -19,6 +24,7 @@
     using MassTransit;
     using Microsoft.AspNetCore.SignalR;
     using Newtonsoft.Json;
+    using static Light.Easy.Domain.Common.Constants;
 
     public class EposOutputMessageConsumer : IConsumer<EposOutputMessage>
     {
@@ -87,6 +93,7 @@
         private ProcessDTO MapToProcessDTO(ResponseVfGroupGet responseVfGroup, SubHandyVf subHandy, OperationContext operationContext)
         {
             CustomerDTO customerDTO = operationContext.Model as CustomerDTO;
+            BrandDTO brand = this.GetBrandInformation();
 
             return new ProcessDTO
             {
@@ -104,19 +111,37 @@
                     CustomerId = subHandy.SubHandy.Kundendaten.Kundennummer,
                     Market = EMarket.PUC,
                     Salutation = subHandy.SubHandy.Kundendaten.Kundenadresse.Anrede == "Herr" ? ESalutation.male : ESalutation.female,
-                    Contracts = new List<Easy.Domain.Data.DTO.ContractDTO>
+                    Contracts = new List<ContractDTO>
                     {
-                        new Easy.Domain.Data.DTO.ContractDTO
+                        new ContractDTO
                         {
                             Created = DateTime.Now,
                             Msisdn = responseVfGroup.data.sharingGroupInformationList.groups[0].members[0].subscriberNumber.MSISDN,
                             ContractId = subHandy.SubHandy.ContractId,
-
-                            // already have the single productdto need to create GetPortfolioAsync in VfBrandService 
+                            BookableProducts = brand.BookableProducts,
                         }
                     }
                 }
             };
+        }
+
+        private BrandDTO GetBrandInformation()
+        {
+            EasyContainer vfBase = ContainerContext.Current.Configuration.Global.Containers.Where(connection => connection.Key == Containers.Vodafone).First();
+            NetResult res = NetHelper.Run(new NetRequest()
+            {
+                Method = HttpMethod.Get,
+                Url = $"{vfBase.Url}/portfolio",
+                Headers = new Dictionary<string, string>
+                {
+                    {
+                        HttpHeaders.Authorization,
+                        $"{AuthTypes.Bearer} {EasyPrincipal.GetSystem().GetToken()}"
+                    }
+                },
+            });
+
+            return JsonConvert.DeserializeObject<BrandDTO>(res.Raw);
         }
     }
 }

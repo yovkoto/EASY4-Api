@@ -11,7 +11,7 @@
     using Light.Easy.Osf.BusinessLogic;
     using static Light.Easy.Domain.Common.Constants;
 
-    [Serializable()]
+    [Serializable]
     [XmlRoot(ElementName = "order")]
     public class ActivationOrderPrintRequestXML
     {

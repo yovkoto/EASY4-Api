@@ -97,7 +97,7 @@
                     ListenerId = p.CorrelationId
                 }, x =>
                 {
-                    x.Headers.Set(Constants.Security.Token, EasyPrincipal.GetToken(operation.principal));
+                    x.Headers.Set(Constants.Security.Token, "Bearer " + EasyPrincipal.GetToken(EasyPrincipal.GetSystem()));
                 });
 
             return new BusToken() { Id = p.CorrelationId };

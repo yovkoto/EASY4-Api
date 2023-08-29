@@ -30,12 +30,12 @@
 
     public class CableBrandService : ICableService
     {
-        readonly IBrandApiService brandApiService;
-        readonly IStoreWebService storeWebService;
-        readonly IBookingService bookingService;
+        private readonly IBrandApiService brandApiService;
+        private readonly IStoreWebService storeWebService;
+        private readonly IBookingService bookingService;
         private readonly IBus bus;
-        readonly ICache cache;
-        readonly ILogger<CableBrandService> logger;
+        private readonly ICache cache;
+        private readonly ILogger<CableBrandService> logger;
         private readonly JournalBusService journalService;
         private readonly CableCache brandCache;
 

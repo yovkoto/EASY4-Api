@@ -28,10 +28,7 @@
             return await reader.ReadToEndAsync();
         }
 
-        protected async Task<byte[]> GetFileContentAsByteArray(IFormFile file)
-        {
-            return await file.GetBytesAsync();
-        }
+        protected async Task<byte[]> GetFileContentAsByteArray(IFormFile file) => await file.GetBytesAsync();
 
         protected string GetFileContent(IFormFile file)
         {

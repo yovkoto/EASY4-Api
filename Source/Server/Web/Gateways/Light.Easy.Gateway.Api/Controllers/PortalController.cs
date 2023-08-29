@@ -21,8 +21,7 @@
             this.bus = bus;
         }
 
-        [HttpPost]
-        [Route("login")]
+        [HttpPost("login")]
         public async Task Login(OperationContextTyped<CustomerDTO> context)
         {
             //https://github.com/JamesNK/Newtonsoft.Json/issues/1713
