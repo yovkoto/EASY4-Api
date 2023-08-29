@@ -122,7 +122,7 @@
                 log.DetailCode = response.Error.Detail.Code;
             }
 
-            this.bus.Publish<LogWebRequest>(log.MeasureAndTruncateObject(), x =>
+            this.bus.Publish(log.MeasureAndTruncateObject(), x =>
             {
                 if (request.Operation.Principal != null)
                 {

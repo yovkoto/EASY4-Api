@@ -36,7 +36,7 @@
         [HttpPost("[action]")]
         public async Task<IActionResult> Initiate([FromBody] OperationContextTyped<OrderInitiateDTO> context)
         {
-            return await EasyWrapper<OrderDTO>.RunAutoAsync<OrderDTO, OperationContextTyped<OrderInitiateDTO>>(
+            return await EasyWrapper<OrderDTO>.RunAutoAsync(
                 async () =>
             {
                 context.Principal = EasyPrincipal.FromContext(this.HttpContext);
@@ -52,7 +52,7 @@
         [HttpPost("[action]")]
         public async Task<IActionResult> Confirm(OperationContextTyped<OrderConfirmDTO> context)
         {
-            return await EasyWrapper<ContractDTO>.RunAutoAsync<ContractDTO, OperationContextTyped<OrderConfirmDTO>>(
+            return await EasyWrapper<ContractDTO>.RunAutoAsync(
                 async () =>
             {
                 context.Principal = EasyPrincipal.FromContext(this.HttpContext);
@@ -68,7 +68,7 @@
         [HttpPost("[action]")]
         public async Task<IActionResult> Request(OperationContextTyped<OrderInitiateDTO> context)
         {
-            return await EasyWrapper<ContainsErrorResponse>.RunAutoAsync<ContainsErrorResponse, OperationContextTyped<OrderInitiateDTO>>(
+            return await EasyWrapper<ContainsErrorResponse>.RunAutoAsync(
                 async () =>
             {
                 context.Principal = EasyPrincipal.FromContext(this.HttpContext);

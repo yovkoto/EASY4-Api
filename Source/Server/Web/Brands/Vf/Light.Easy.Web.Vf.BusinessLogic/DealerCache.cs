@@ -56,7 +56,7 @@
 
             if (pc == null)
             {
-                //this.Refresh();
+                this.Refresh();
             }
             else
             {
@@ -68,6 +68,39 @@
                 await this.cache.UpdateExpiryAsync(this.Key);
             }
         }
+
+        void Refresh()
+        {
+            this.epmPortfolio = this.storeWebService.GetBrandPortfolio(ContainerContext.Current.Configuration.AppKey);
+
+            OperationContext context = new OperationContext
+            {
+                Principal = this.principal,
+                Model = new Portfolio() { Market = EMarket.PUC }
+            };
+
+            this.tariffs = new List<ProductDTO>();
+
+            //this.AddTariffsToBookable(EMarket.PUC, this.tariffs, prodRemotePUC.Data.Tariffs);
+
+            this.cache.SetObjectAsync(this, Easy.Domain.Common.Defaults.DefaultCacheLifetime).GetAwaiter().GetResult();
+        }
+
+        /*void AddTariffsToBookable(
+            EMarket market,
+            List<ProductDTO> target,
+            IEnumerable<BookableTariff> tariffs)
+        {
+            var data = tariffs.Select(x => MappingProfile.MapperInstance.Map<ProductDTO>(x)).ToList();
+
+            foreach (var d in data)
+            {
+                d.CreditDebitType = market == EMarket.PUC ? ECreditDebitType.postpaid : ECreditDebitType.prepaid;
+                var epm = this.epmPortfolio.Products.FirstOrDefault(y => y.Id == d.Id);
+            }
+
+            target.AddRange(data);
+        }*/
 
         /// <summary>
         /// will create a new brand object with all bookable options and tariff-hw

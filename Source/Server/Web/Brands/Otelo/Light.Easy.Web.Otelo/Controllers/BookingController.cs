@@ -19,7 +19,7 @@
     [Authorize(Policy = Policies.Authenticated)]
     public class BookingController : ApiController
     {
-        IBrandContainerService brandService;
+        private readonly IBrandContainerService brandService;
         private readonly ILogger<BookingController> logger;
 
         public BookingController(
@@ -57,7 +57,7 @@
         [HttpPost("[action]")]
         public async Task<IActionResult> Check(OperationContextTyped<ActivationCheck> context)
         {
-            return await EasyWrapper<PreactiveCard>.RunAutoAsync<PreactiveCard, OperationContextTyped<ActivationCheck>>(
+            return await EasyWrapper<PreactiveCard>.RunAutoAsync(
                 async () =>
             {
                 context.Principal = EasyPrincipal.FromContext(this.HttpContext);
@@ -73,7 +73,7 @@
         [HttpPost("[action]")]
         public async Task<IActionResult> Confirm(OperationContextTyped<OrderConfirmDTO> context)
         {
-            return await EasyWrapper<ContractDTO>.RunAutoAsync<ContractDTO, OperationContextTyped<OrderConfirmDTO>>(
+            return await EasyWrapper<ContractDTO>.RunAutoAsync(
                 async () =>
             {
                 context.Principal = EasyPrincipal.FromContext(this.HttpContext);

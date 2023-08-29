@@ -17,8 +17,10 @@
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Utils;
+    using Light.Easy.EPM.DataAccess.Abstractions;
     using Light.Easy.Gateway.Api.Hubs;
     using Light.Easy.Models.DTO.Booking;
+    using Light.Easy.Web.EPM.DataAccess;
     using Light.Easy.Web.Vf.Domain.Xml.SubHandyResponse;
     using Light.Easy.Web.Vf.Domain.Xml.SyncRetrieveGroupInformation;
     using MassTransit;
@@ -35,18 +37,15 @@
         private readonly IHubContext<PortalHub> portalHub;
         private readonly ICache cache;
         private readonly IBookingService bookingService;
-        private readonly Vf.BusinessLogic.Abstractions.ICustomerService customerService;
 
         public EposOutputMessageConsumer(
             IHubContext<PortalHub> portalHub,
             ICache cache,
-            Vf.BusinessLogic.Abstractions.ICustomerService customerService,
             IBookingService bookingService)
         {
             this.portalHub = portalHub;
             this.cache = cache;
             this.bookingService = bookingService;
-            this.customerService = customerService;
         }
 
         public async Task Consume(ConsumeContext<EposOutputMessage> context)
@@ -66,9 +65,9 @@
                     ResponseVfGroupGet syncRetrieveGroupInformationResponse = XmlSerializerExtensions.Deserialize<ResponseVfGroupGet>(xmlsyncRetrieveGroupInformation);
 
                     string xmlVF = Encoding.UTF8.GetString(MessageBuffer[1].XML);
-                    SubHandyVf vfReponse = XmlSerializerExtensions.Deserialize<SubHandyVf>(xmlVF);
+                    SubHandyVf vfResponse = XmlSerializerExtensions.Deserialize<SubHandyVf>(xmlVF);
 
-                    ProcessDTO process = this.MapToProcessDTO(syncRetrieveGroupInformationResponse, vfReponse, operationContextTyped);
+                    ProcessDTO process = this.MapToProcessDTO(syncRetrieveGroupInformationResponse, vfResponse, operationContextTyped);
                     await this.bookingService.Auto(process);
 
                     await this.cache.RemoveAsync("LoginData");
@@ -94,6 +93,13 @@
         {
             CustomerDTO customerDTO = operationContext.Model as CustomerDTO;
             BrandDTO brand = this.GetBrandInformation();
+            //here in brand i have Id which i need to compare to productSub.Id if something is found i take that product fill the hardware,options and other stuff in it
+            List<VodafoneProductSub> moeglicherTarifs = this.ParseTarifs(subHandy.SubHandy.Tarife);
+
+            string option = subHandy.SubHandy.Vertragsdaten.Tarifoption;
+            VodafoneProductSub productSub = VodafoneProductSub.Parse(option);
+
+            brand.BookableProducts = this.FilterBookableProducts(moeglicherTarifs, productSub.Id);
 
             return new ProcessDTO
             {
@@ -119,6 +125,7 @@
                             Msisdn = responseVfGroup.data.sharingGroupInformationList.groups[0].members[0].subscriberNumber.MSISDN,
                             ContractId = subHandy.SubHandy.ContractId,
                             BookableProducts = brand.BookableProducts,
+                            ContractStartDate = subHandy.SubHandy.weitereVertragsdaten.VertragsbeginnnDate.Value,
                         }
                     }
                 }
@@ -143,5 +150,15 @@
 
             return JsonConvert.DeserializeObject<BrandDTO>(res.Raw);
         }
+
+        private List<ProductDTO> FilterBookableProducts(List<VodafoneProductSub> moeglicherTarifs, string id)
+        {
+            List<VodafoneProductSub> filteredTarifs = moeglicherTarifs.Where(x => x.Id == id).ToList();
+            return new List<ProductDTO>();
+        }
+
+        private List<VodafoneProductSub> ParseTarifs(List<MoeglicherTarif> moeglicherTarifs) => moeglicherTarifs
+                .Select(tarif => VodafoneProductSub.Parse(tarif.Tarif))
+                .ToList();
     }
 }

@@ -12,11 +12,14 @@
 
     public class VfBrandService : IBrandContainerService
     {
-        private readonly IStoreWebService storeWebService;
         private readonly ICache cache;
+        private readonly IStoreWebService storeWebService;
+        private readonly IPortfolioService portfolioService;
+        private readonly IBrandApiService brandApiService;
 
         public VfBrandService(IStoreWebService storeWebService, ICache cache)
         {
+            //this.portfolioService = new PortfolioService(this.storeWebService, this.brandApiService);
             this.storeWebService = storeWebService;
             this.cache = cache;
         }
