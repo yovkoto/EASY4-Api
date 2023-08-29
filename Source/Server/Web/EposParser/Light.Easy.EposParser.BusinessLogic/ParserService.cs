@@ -56,74 +56,76 @@ namespace Light.Easy.EposParser.BusinessLogic
         {
             var response = new LoginCustomerResponseDto();
             response.OrderId = eposOutputMessage.OrderId;
-
-            if (!eposOutputMessage.HasError)
+            using (var ms = new MemoryStream(await eposOutputMessage.Xml.Value))
             {
-                Dsl.Domain.Xml.CustomerLoginResponseEn responseObject = null;
-
-                try
+                XmlSerializer xmlSerializer = null;
+                if (!eposOutputMessage.HasError)
                 {
-                    using (var ms = new MemoryStream(await eposOutputMessage.Xml.Value))
+                    Dsl.Domain.Xml.CustomerLoginResponseEn responseObject = null;
+
+                    try
                     {
-                        var xmlSerializer = new XmlSerializer(typeof(Dsl.Domain.Xml.CustomerLoginResponseEn));
+                        xmlSerializer = new XmlSerializer(typeof(Dsl.Domain.Xml.CustomerLoginResponseEn));
                         responseObject = (Dsl.Domain.Xml.CustomerLoginResponseEn)xmlSerializer.Deserialize(ms);
                     }
-                }
-                catch
-                {
-                    this.logger.LogError("Cannot deserialize epos response");
-                    throw;
-                }
-
-                /*
-                 if (navigator.SelectSingleNode("/responses/syncFixedNetGetCustomerData/responseStatus/customerDataFound") != null)
-                {
-                    // TODO: describe all the needed fields.
-                    response.Firstname = navigator.SelectSingleNode("/responses/syncFixedNetGetCustomerData/customerInformation/customerInformationData/customerAsIs/mainPrivateCustomer/individual/forename").Value;
-                    response.Surname = navigator.SelectSingleNode("/responses/syncFixedNetGetCustomerData/customerInformation/customerInformationData/customerAsIs/mainPrivateCustomer/individual/name").Value;
-                }
-                else
-                {
-                    var error = navigator.SelectSingleNode("/responses/syncFixedNetGetCustomerData/responseStatus/backendHint/hintText");
-                    if (error != null)
+                    catch
                     {
-                        response.Error = error?.Value ?? navigator.SelectSingleNode("/responses/syncFixedNetGetCustomerData/responseStatus/error/errorNumber").Value;
-                        response.ErrorCode = ErrorCodes.Parser.DslCustomerNotFound;
+                        this.logger.LogError("Cannot deserialize epos response");
+                        throw;
+                    }
+
+                    /*
+                     if (navigator.SelectSingleNode("/responses/syncFixedNetGetCustomerData/responseStatus/customerDataFound") != null)
+                    {
+                        // TODO: describe all the needed fields.
+                        response.Firstname = navigator.SelectSingleNode("/responses/syncFixedNetGetCustomerData/customerInformation/customerInformationData/customerAsIs/mainPrivateCustomer/individual/forename").Value;
+                        response.Surname = navigator.SelectSingleNode("/responses/syncFixedNetGetCustomerData/customerInformation/customerInformationData/customerAsIs/mainPrivateCustomer/individual/name").Value;
                     }
                     else
                     {
-                        error = navigator.SelectSingleNode("/responses/syncFixedNetGetCustomerData/responseStatus/validationError/atLeastOneOfTheFollowingErrorsMustBeCorrected/validation/number");
+                        var error = navigator.SelectSingleNode("/responses/syncFixedNetGetCustomerData/responseStatus/backendHint/hintText");
                         if (error != null)
                         {
-                            response.Error = error.Value;
+                            response.Error = error?.Value ?? navigator.SelectSingleNode("/responses/syncFixedNetGetCustomerData/responseStatus/error/errorNumber").Value;
                             response.ErrorCode = ErrorCodes.Parser.DslCustomerNotFound;
                         }
+                        else
+                        {
+                            error = navigator.SelectSingleNode("/responses/syncFixedNetGetCustomerData/responseStatus/validationError/atLeastOneOfTheFollowingErrorsMustBeCorrected/validation/number");
+                            if (error != null)
+                            {
+                                response.Error = error.Value;
+                                response.ErrorCode = ErrorCodes.Parser.DslCustomerNotFound;
+                            }
+                        }
                     }
-                }
-                 */
-                if (responseObject.syncFixedNetGetCustomerData[0].responseStatus.customerDataFound != null)
-                {
-                    response.Firstname = responseObject.syncFixedNetGetCustomerData[0].customerInformation.customerInformationData.customerAsIs.mainPrivateCustomer.individual.forename;
-                    response.Surname = responseObject.syncFixedNetGetCustomerData[0].customerInformation.customerInformationData.customerAsIs.mainPrivateCustomer.individual.name;
-                }
-                else if (responseObject.syncFixedNetGetCustomerData[0].responseStatus.backendHint != null)
-                {
-                    response.ErrorCode = ErrorCodes.Parser.DslCustomerLoginFailed;
-                    response.Error = responseObject.syncFixedNetGetCustomerData[0].responseStatus.backendHint.hintText;
-                }
-                else if (responseObject.syncFixedNetGetCustomerData[0].responseStatus.error != null)
-                {
-                    response.ErrorCode = ErrorCodes.Parser.DslCustomerLoginFailed;
-                    response.Error = responseObject.syncFixedNetGetCustomerData[0].responseStatus.error.errorNumber;
-                }
+                     */
+                    if (responseObject.syncFixedNetGetCustomerData[0].responseStatus.customerDataFound != null)
+                    {
+                        response.Firstname = responseObject.syncFixedNetGetCustomerData[0].customerInformation.customerInformationData.customerAsIs.mainPrivateCustomer.individual.forename;
+                        response.Surname = responseObject.syncFixedNetGetCustomerData[0].customerInformation.customerInformationData.customerAsIs.mainPrivateCustomer.individual.name;
+                    }
+                    else if (responseObject.syncFixedNetGetCustomerData[0].responseStatus.backendHint != null)
+                    {
+                        response.ErrorCode = ErrorCodes.Parser.DslCustomerLoginFailed;
+                        response.Error = responseObject.syncFixedNetGetCustomerData[0].responseStatus.backendHint.hintText;
+                    }
+                    else if (responseObject.syncFixedNetGetCustomerData[0].responseStatus.error != null)
+                    {
+                        response.ErrorCode = ErrorCodes.Parser.DslCustomerLoginFailed;
+                        response.Error = responseObject.syncFixedNetGetCustomerData[0].responseStatus.error.errorNumber;
+                    }
 
-                await this.bus.Publish<LoginCustomerResponseDto>(response);
-            }
-            else
-            {
-                response.Error = "Dsl Customer Login failed.";
-                response.ErrorCode = ErrorCodes.Parser.GeneralParserError;
-                await this.bus.Publish<LoginCustomerResponseDto>(response);
+                    await this.bus.Publish<LoginCustomerResponseDto>(response);
+                }
+                else
+                {
+                    xmlSerializer = new XmlSerializer(typeof(Dsl.Domain.Xml.CustomerLoginErrorEnglishDSL));
+                    var responseObject = (Dsl.Domain.Xml.CustomerLoginErrorEnglishDSL)xmlSerializer.Deserialize(ms);
+                    response.Error = responseObject.error.errorText;
+                    response.ErrorCode = ErrorCodes.Parser.GeneralParserRequestError;
+                    await this.bus.Publish<LoginCustomerResponseDto>(response);
+                }
             }
         }
     }

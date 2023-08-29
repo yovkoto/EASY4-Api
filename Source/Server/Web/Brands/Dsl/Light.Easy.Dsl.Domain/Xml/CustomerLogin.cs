@@ -258,7 +258,7 @@
 
         public object customerInformation { get; set; }
 
-        public string requestTypee { get; set; }
+        public string requestType { get; set; }
 
         public string customerNumber { get; set; }
 

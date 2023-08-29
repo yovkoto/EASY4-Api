@@ -78,7 +78,8 @@
 
             public static class Parser
             {
-                public const string GeneralParserError = "11x0000001";
+                public const string GeneralParserError = "11x0000000";
+                public const string GeneralParserRequestError = "11x0000001";
                 public const string EEposRequestTypeInvalid = "11x0000002";
                 public const string DslCustomerNotFound = "11x0000003";
                 public const string DslCustomerLoginFailed = "11x0000004";

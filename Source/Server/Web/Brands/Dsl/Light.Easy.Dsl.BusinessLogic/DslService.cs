@@ -33,7 +33,7 @@ namespace Light.Easy.Dsl.BusinessLogic
                 syncFixedNetGetCustomerData = new Domain.Xml.FixedNetGetCustomerData()
                 {
                     orderId = dto.OrderId,
-                    requestTypee = "CustomerAndProductData",
+                    requestType = "CustomerAndProductData",
                     voId = dto.Void,
                     privateCustomerData = new Domain.Xml.PrivateCustomerData()
                     {
