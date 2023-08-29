@@ -6,5 +6,11 @@
         {
             public const string DslSpeedUi = "Mit bis zu {0} Mbit/sek.";
         }
+
+        public static class XmlNamespaces
+        {
+            public const string DefaultXmlSchema = "http://www.w3.org/2001/XMLSchema-instance";
+            public const string CustomerLoginRequestType = "ENG_SYNC_FIXEDNET_CUSTDATA_REQ_2011_002.xsd";
+        }
     }
 }
