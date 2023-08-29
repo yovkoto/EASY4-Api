@@ -63,9 +63,6 @@
                     SubHandyVf vfReponse = XmlSerializerExtensions.Deserialize<SubHandyVf>(xmlVF);
 
                     ProcessDTO process = this.MapToProcessDTO(syncRetrieveGroupInformationResponse, vfReponse, operationContextTyped);
-
-                    // maybe it will be better to create your own interface with accept the xmls and the context
-                    // await this.customerService.LoginAsync(operationContextTyped);
                     await this.bookingService.Auto(process);
 
                     await this.cache.RemoveAsync("LoginData");
@@ -114,7 +111,8 @@
                             Created = DateTime.Now,
                             Msisdn = responseVfGroup.data.sharingGroupInformationList.groups[0].members[0].subscriberNumber.MSISDN,
                             ContractId = subHandy.SubHandy.ContractId,
-                            //already have the single productdto need to create GetPortfolioAsync in VfBrandService
+
+                            // already have the single productdto need to create GetPortfolioAsync in VfBrandService 
                         }
                     }
                 }

@@ -68,6 +68,118 @@
                 await this.cache.UpdateExpiryAsync(this.Key);
             }
         }
+
+        /// <summary>
+        /// will create a new brand object with all bookable options and tariff-hw
+        /// </summary>
+        /// <returns></returns>
+        public BrandDTO GetBrand()
+        {
+            BrandDTO brand = new BrandDTO()
+            {
+                Id = ContainerContext.Current.Configuration.AppKey,
+                Options = this.epmPortfolio.Options,
+                Hardware = this.epmPortfolio.Hardware,
+                Products = this.epmPortfolio.Products,
+                BookableProducts = new List<ProductDTO>()
+            };
+
+            this.PrepareNewCustomerProducts(brand, this.tariffs);
+
+            return brand;
+        }
+
+        private void PrepareNewCustomerProducts(
+            BrandDTO brand,
+            List<ProductDTO> tariffs)
+        {
+            foreach (var t in tariffs)
+            {
+                ProductDTO epm = this.epmPortfolio.Products.FirstOrDefault(x => x.Id == t.Id);
+
+                if (epm != null)
+                {
+                    var hardware = t.Hardware;
+
+                    hardware ??= new List<HardwareDTO>();
+
+                    // otelo postpaid BNT is allways with SIM, but its not being delivered so add it
+                    /*if (epm.CreditDebitType == ECreditDebitType.postpaid
+                        && epm.BusinessCases == EBusinessCase.bnt
+                        && epm.Hardware.Select(x => x.Id == HardwareClasses.SIMONLY) == null)
+                    {
+                        hardware.Add(new HardwareDTO()
+                        {
+                            Id = HardwareClasses.SIMONLY
+                        });
+                    }*/
+
+                    ProductDTO prod = null;
+
+                    if (t.CreditDebitType == ECreditDebitType.prepaid)
+                    {
+                        prod = new ProductDTO()
+                        {
+                            Id = t.Id,
+                            Bookable = true,
+                            CreditDebitType = t.CreditDebitType,
+                            BusinessCases = EBusinessCase.bnt,
+                            ActivationType = EActivationType.actDefault,
+                            ActivationFee = t.ActivationFee,
+                            MonthlyFee = t.MonthlyFee,
+                            Options = epm.Options,
+                            Hardware = new List<HardwareDTO>()
+                        };
+
+                        // is suitable for portation
+                        if (t.Mnp)
+                            prod.ActivationType |= EActivationType.portDefault;
+
+                        brand.Products.Add(prod);
+                        continue;
+                    }
+
+                    // iterate through hardware
+                    foreach (var h in hardware)
+                    {
+                        prod = brand.Products.Where(x => x.Id == t.Id && x.HardwareIds.Contains(h.Id)).FirstOrDefault();
+
+                        // product is not added, so create a new one
+                        if (prod == null)
+                        {
+                            prod = new ProductDTO()
+                            {
+                                Id = t.Id,
+                                Bookable = true,
+                                CreditDebitType = t.CreditDebitType,
+                                BusinessCases = EBusinessCase.bnt,
+                                ActivationType = EActivationType.actDefault,
+                                ActivationFee = t.ActivationFee,
+                                MonthlyFee = t.MonthlyFee,
+                                Hardware = new List<HardwareDTO>() { h }
+                            };
+
+                            // is suitable for portation
+                            if (t.Mnp)
+                                prod.ActivationType |= EActivationType.portDefault;
+
+                            brand.Products.Add(prod);
+                        }
+                        else
+                            prod.Hardware.Add(h);
+
+                        // not given for booking of any kind in epm so
+                        if (epm.BusinessCases == EBusinessCase.undefined)
+                            prod.Bookable = false;
+                        else
+                            // add optios for this prod-hw
+                            prod.Options = t.Options;
+
+                        brand.BookableProducts.Add(prod);
+                    }
+                }
+            }
+        }
     }
 
     public class CustomerCache : ICacheable
