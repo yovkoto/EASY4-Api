@@ -8,17 +8,116 @@
 
     public class EasyException : Exception
     {
+        // Default empty ctor for json deserialization.
+        public EasyException()
+        {
+        }
+
+        public EasyException(string code)
+        {
+            this.ErrorCode = code;
+        }
+
+        public EasyException(string code, string message)
+            : base(message)
+        {
+            this.ErrorCode = code;
+        }
+
+        public EasyException(
+            HttpStatusCode httpStatus,
+            string code,
+            string message)
+            : this(code, message)
+        {
+            this.HttpStatus = httpStatus;
+
+            this.ErrorCode = code;
+        }
+
+        public EasyException(string code, object item)
+            : this(code)
+        {
+            this.Item = item;
+
+            if (item != null && item is ApiError)
+            {
+                this.ApiError = item as ApiError;
+            }
+
+            if (item is Exception)
+            {
+                this.InnerException = item;
+            }
+        }
+
+        public EasyException(string code, EasyException exception)
+            : this(code)
+        {
+            this.InnerException = exception;
+            this.ApiError = exception.ApiError;
+        }
+
+        public EasyException(Exception err)
+        {
+            this.ErrorCode = ErrorCodes.Internal.UnknownError;
+
+            this.InnerException = err;
+        }
+
+        public EasyException(Exception err, string code)
+        {
+            this.ErrorCode = code;
+
+            this.InnerException = err;
+        }
+
         public object Item { get; set; }
 
         public object Info { get; set; }
 
         public string ErrorCode { get; set; }
 
-        public System.Net.HttpStatusCode HttpStatus { get; set; }
+        public override string Message => base.Message;
+
+        public HttpStatusCode HttpStatus { get; set; }
 
         public new object InnerException { get; set; }
 
         public IApiError ApiError { get; set; }
+
+        public static EasyException FromApi(ApiError apiError)
+        {
+            EasyException e = new EasyException(ErrorCodes.Internal.ApiError + apiError.Status)
+            {
+                ApiError = apiError
+            };
+
+            return e;
+        }
+
+        /// <summary>
+        /// Will create an exception object with the support information in the detail property.
+        /// </summary>
+        /// <param name="code">The code.</param>
+        /// <param name="support">Support.</param>
+        /// <returns>EasyException object.</returns>
+        public static EasyException WithSupport(string code, object support)
+        {
+            EasyException e = new EasyException(code);
+
+            e.ApiError = new ApiError()
+            {
+                Status = e.GetStatusCodeFromException(),
+                Detail = new ApiErrorDetail()
+                {
+                    Code = code,
+                    Support = support
+                }
+            };
+
+            return e;
+        }
 
         public IApiError GetError()
         {
@@ -61,97 +160,6 @@
             }
 
             return (int)HttpStatusCode.InternalServerError;
-        }
-
-        public EasyException(Exception err)
-        {
-            this.ErrorCode = ErrorCodes.Internal.UnknownError;
-
-            this.InnerException = err;
-        }
-
-        public EasyException(Exception err, string code)
-        {
-            this.ErrorCode = code;
-
-            this.InnerException = err;
-        }
-
-        public static EasyException FromApi(ApiError apiError)
-        {
-            EasyException e = new EasyException(ErrorCodes.Internal.ApiError + apiError.Status);
-
-            e.ApiError = apiError;
-
-            return e;
-        }
-
-        /// <summary>
-        /// Will create an exception object with the support information in the detail property
-        /// </summary>
-        /// <param name="code"></param>
-        /// <param name="support"></param>
-        /// <returns></returns>
-        public static EasyException WithSupport(string code, object support)
-        {
-            EasyException e = new EasyException(code);
-
-            e.ApiError = new ApiError()
-            {
-                Status = e.GetStatusCodeFromException(),
-                Detail = new ApiErrorDetail()
-                {
-                    Code = code,
-                    Support = support
-                }
-            };
-
-            return e;
-        }
-
-        public EasyException(string code)
-        {
-            this.ErrorCode = code;
-        }
-
-        public EasyException(string code, string message)
-            : base(message)
-        {
-            this.ErrorCode = code;
-        }
-
-        public EasyException(
-            System.Net.HttpStatusCode httpStatus,
-            string code,
-            string message)
-            : this(code, message)
-        {
-            this.HttpStatus = httpStatus;
-
-            this.ErrorCode = code;
-        }
-
-        public EasyException(string code, object item)
-            : this(code)
-        {
-            this.Item = item;
-
-            if (item != null && item is ApiError)
-            {
-                this.ApiError = item as ApiError;
-            }
-
-            if (item is Exception)
-            {
-                this.InnerException = item;
-            }
-        }
-
-        public EasyException(string code, EasyException exception)
-            : this(code)
-        {
-            this.InnerException = exception;
-            this.ApiError = exception.ApiError;
         }
 
         public int GetStatusCodeFromException()
