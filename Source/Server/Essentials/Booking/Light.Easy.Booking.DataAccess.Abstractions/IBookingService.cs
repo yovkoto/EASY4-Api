@@ -39,6 +39,8 @@
 
         Task<OrderDTO> CreateOrUpdateOrderAsync(OrderDTO order);
 
+        Task UpdateContract(UpdateContractRequestDTO contract);
+
         public IEnumerable<ActivationType> GetActivationTypes();
 
         public IEnumerable<BusinessCase> GetBysinessCaseTypes();

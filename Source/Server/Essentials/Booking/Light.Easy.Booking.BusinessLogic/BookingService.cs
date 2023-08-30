@@ -447,6 +447,42 @@
             }
         }
 
+        public async Task UpdateContract(UpdateContractRequestDTO contract)
+        {
+            if (string.IsNullOrWhiteSpace(contract.ContractId))
+            {
+                throw new EasyException(ErrorCodes.Booking.ContractIdNotProvided);
+            }
+
+            if (string.IsNullOrWhiteSpace(contract.Msisdn))
+            {
+                throw new EasyException(ErrorCodes.Booking.MsisdnNotProvided);
+            }
+
+            var contractEntity = await this.contractRepository
+                .Query()
+                .Include(c => c.Customer)
+                .FirstOrDefaultAsync(c => c.Id == contract.Id);
+
+            if (contractEntity == null)
+            {
+                throw new EasyException(ErrorCodes.Booking.ContractNotFound);
+            }
+
+            var customer = await this.customerRepository.GetByKey(contractEntity.Customer.Id);
+
+            if (customer == null)
+            {
+                throw new EasyException(ErrorCodes.Customer.CustomerNotFound);
+            }
+
+            var newContract = MappingProfile.MapperInstance.Map<Contract>(contract);
+            await this.contractRepository.Update(contractEntity, newContract, typeof(UpdateContractDTO));
+
+            customer.CustomerId = contract.CustomerId;
+            await this.customerRepository.Update(customer);
+        }
+
         public IEnumerable<ActivationType> GetActivationTypes() => this.bookingDbContext.ActivationType.ToList();
 
         public IEnumerable<BusinessCase> GetBysinessCaseTypes() => this.bookingDbContext.BusinessCase.ToList();
