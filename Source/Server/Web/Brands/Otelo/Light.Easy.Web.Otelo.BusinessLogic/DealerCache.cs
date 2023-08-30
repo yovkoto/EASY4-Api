@@ -358,30 +358,6 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 config.TariffsVVLTW.ForEach(x => x.BusinessCase = EBusinessCase.vvltw);
                 config.TariffsVVL.ForEach(x => x.BusinessCase = EBusinessCase.vvl);
                 config.TariffsTW.ForEach(x => x.BusinessCase = EBusinessCase.tw);
-
-                /*
-                config.TariffsVVL = bookable
-                    .Where(x => x.RequiresContractRenewal && x.IsCurrent)
-                    .ToList();
-
-                config.TariffsVVL.ForEach(x => x.BusinessCase = EBusinessCase.vvl);
-
-                config.RenewContractPossible = config.TariffsVVL.Count > 0;
-
-                config.TariffsVVLTW = bookable
-                    .Where(x => x.RequiresContractRenewal && !x.IsCurrent)
-                    .ToList();
-                config.TariffsVVLTW.ForEach(x => x.BusinessCase = EBusinessCase.vvltw);
-
-                config.RenewContractWithTariffChangePossible = config.TariffsVVLTW.Count > 0;
-
-                config.TariffsTW = bookable
-                    .Where(x => x.DoesNotRequiresContractRenewal && !x.IsCurrent)
-                    .ToList();
-                config.TariffsTW.ForEach(x => x.BusinessCase = EBusinessCase.tw);
-
-                config.TariffChangePossible = config.TariffsTW.Count > 0;
-                */
             }
 
             if (!booked.TariffChangePossible)

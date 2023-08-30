@@ -486,7 +486,7 @@
         {
             public static string NA = "k.A.";
 
-            public static string EasyPortal = "EasyPortal";
+            public static const string EasyPortal = "EasyPortal"; 
         }
     }
 }

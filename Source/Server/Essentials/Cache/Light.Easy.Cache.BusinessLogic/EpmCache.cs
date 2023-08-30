@@ -1,0 +1,84 @@
+﻿namespace Light.Easy.Cache.BusinessLogic
+{
+    using Light.Easy.Domain.Common.Configuration;
+    using Light.Easy.Domain.Common.Context;
+    using System;
+    using System.Collections.Generic;
+    using System.Text;
+    using System.Linq;
+    using System.Threading.Tasks;
+    using Light.Easy.Cache.Redis;
+    using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Shared.Utils;
+    using Light.Easy.Domain.Security;
+    using System.Net.Http;
+    using static Light.Easy.Domain.Common.Constants;
+    using System.Net;
+    using Light.Easy.Domain.Abstractions;
+    using Newtonsoft.Json;
+
+    public class EpmCache
+    {
+        private readonly ICache cache;
+
+        private EpmCacheDTO? data;
+
+        public EpmCache(ICache cache)
+        {
+            this.cache = cache;
+
+            this.Refresh();
+        }
+
+        public string Key
+        {
+            get { return $"cache:epm:".GlobalClean(); }
+        }
+
+        public EpmCacheDTO Load()
+        {
+            EpmCacheDTO data = new EpmCacheDTO();
+
+            EasyContainer epmBase = ContainerContext.Current.Configuration.Global.Containers.Where(connection => connection.Key == Constants.Containers.EPM).First();
+
+            NetResult res = NetHelper.Run(new NetRequest()
+            {
+                Method = HttpMethod.Get,
+                Url = $"{epmBase.Url}/brand/export",
+                Headers = new Dictionary<string, string>
+                {
+                    {
+                        HttpHeaders.Authorization,
+                        $"{AuthTypes.Bearer} {EasyPrincipal.GetSystem().GetToken()}"
+                    }
+                },
+            });
+
+            if (res.StatusCode != HttpStatusCode.OK)
+            {
+                data.BrandsRaw = res.Raw;
+            }
+
+            return data;
+        }
+
+        public IEnumerable<T> GetBrands<T>() => JsonConvert.DeserializeObject<IEnumerable<T>>(data.BrandsRaw);
+
+        private EpmCacheDTO Refresh()
+        {
+            var o = this.cache.GetObject<EpmCacheDTO>(this.Key);
+
+            if (o == null || o.BrandsRaw == null)
+            {
+                o = this.Load();
+            }
+
+            return o;
+        }
+    }
+
+    public class EpmCacheDTO
+    {
+        public string? BrandsRaw { get; set; }
+    }
+}

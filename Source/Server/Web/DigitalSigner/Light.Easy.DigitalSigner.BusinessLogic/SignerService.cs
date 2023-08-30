@@ -326,18 +326,47 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
 
                     if (order.BrandId == BrandKeys.Vodafone)
                     {
-                        if (order.ActivationType == Easy.Domain.Common.Enums.EActivationType.portDefault)
+                        switch (order.ActivationType)
                         {
-                            dd.Identifier = EConfirmDocumentIdentifier.EPOS_PORTING.ToString();
-                        }
-                        else if (order.ActivationType == Easy.Domain.Common.Enums.EActivationType.actDefault)
-                        {
-                            dd.Identifier = EConfirmDocumentIdentifier.EPOS_ACTIVATION.ToString();
+                            case Easy.Domain.Common.Enums.EActivationType.bookService:
+                                dd.Identifier = EConfirmDocumentIdentifier.EPOS_CUSTOMER_DATA.ToString();
+
+                                break;
+                            case Easy.Domain.Common.Enums.EActivationType.actDefault:
+
+                                dd.Identifier = EConfirmDocumentIdentifier.EPOS_ACTIVATION.ToString();
+
+                                break;
+                            case Easy.Domain.Common.Enums.EActivationType.portDefault:
+                            case Easy.Domain.Common.Enums.EActivationType.belatedPorting:
+                                dd.Identifier = EConfirmDocumentIdentifier.EPOS_PORTING.ToString();
+
+                                break;
+                            case Easy.Domain.Common.Enums.EActivationType.creditDebitChange:
+                            case Easy.Domain.Common.Enums.EActivationType.partnerCardPortation:
+                                dd.Identifier = EConfirmDocumentIdentifier.EPOS_DC_TRANSITION.ToString();
+
+                                break;
+                            case Easy.Domain.Common.Enums.EActivationType.updateContract:
+                            case Easy.Domain.Common.Enums.EActivationType.vvlMitVfHardware:
+                                dd.Identifier = EConfirmDocumentIdentifier.EPOS_PROLONGATION.ToString();
+
+                                break;
                         }
                     }
                     else if (order.BrandId == BrandKeys.Dsl)
                     {
-                        dd.Identifier = EConfirmDocumentIdentifier.EPOS_FN_ACTIVATION.ToString();
+                        switch (order.ActivationType)
+                        {
+                            case Easy.Domain.Common.Enums.EActivationType.actDefault:
+                                dd.Identifier = EConfirmDocumentIdentifier.EPOS_FN_ACTIVATION.ToString();
+
+                                break;
+                            case Easy.Domain.Common.Enums.EActivationType.portDefault:
+                                dd.Identifier = EConfirmDocumentIdentifier.EPOS_FN_TRANSITION.ToString();
+
+                                break;
+                        }
                     }
                 }
 
@@ -345,6 +374,54 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
             }
 
             return ch;
+        }
+
+        private void SetHeaderIdentifier(ConfirmSessionDocument dd, OrderDTO order)
+        {
+            if (order.BrandId == BrandKeys.Vodafone)
+            {
+                switch (order.ActivationType)
+                {
+                    case Easy.Domain.Common.Enums.EActivationType.bookService:
+                        dd.Identifier = EConfirmDocumentIdentifier.EPOS_CUSTOMER_DATA.ToString();
+
+                        break;
+                    case Easy.Domain.Common.Enums.EActivationType.actDefault:
+
+                        dd.Identifier = EConfirmDocumentIdentifier.EPOS_ACTIVATION.ToString();
+
+                        break;
+                    case Easy.Domain.Common.Enums.EActivationType.portDefault:
+                    case Easy.Domain.Common.Enums.EActivationType.belatedPorting:
+                        dd.Identifier = EConfirmDocumentIdentifier.EPOS_PORTING.ToString();
+
+                        break;
+                    case Easy.Domain.Common.Enums.EActivationType.creditDebitChange:
+                    case Easy.Domain.Common.Enums.EActivationType.partnerCardPortation:
+                        dd.Identifier = EConfirmDocumentIdentifier.EPOS_DC_TRANSITION.ToString();
+
+                        break;
+                    case Easy.Domain.Common.Enums.EActivationType.updateContract:
+                    case Easy.Domain.Common.Enums.EActivationType.vvlMitVfHardware:
+                        dd.Identifier = EConfirmDocumentIdentifier.EPOS_PROLONGATION.ToString();
+
+                        break;
+                }
+            }
+            else if (order.BrandId == BrandKeys.Dsl)
+            {
+                switch (order.ActivationType)
+                {
+                    case Easy.Domain.Common.Enums.EActivationType.actDefault:
+                        dd.Identifier = EConfirmDocumentIdentifier.EPOS_FN_ACTIVATION.ToString();
+
+                        break;
+                    case Easy.Domain.Common.Enums.EActivationType.portDefault:
+                        dd.Identifier = EConfirmDocumentIdentifier.EPOS_FN_TRANSITION.ToString();
+
+                        break;
+                }
+            }
         }
 
         /// <summary>
