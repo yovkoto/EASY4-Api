@@ -223,19 +223,11 @@
             try
             {
                 byte[] xml = await context.Message.Xml.Value;
-                OperationContextTyped<CustomerDTO> loginData = await this.cache.GetObjectAsync<OperationContextTyped<CustomerDTO>>("LoginData");
-
-                CustomerLogin customerLogin = null;
-                if (loginData != null)
-                {
-                    loginData.Unwrap();
-                    CustomerDTO customer = (CustomerDTO)loginData.Model;
-                    customerLogin = customer.Login;
-                }
-
+                OperationContextTyped<CustomerDTO> customerData = await this.cache.GetObjectAsync<OperationContextTyped<CustomerDTO>>("LoginData");
+                string serializedDTOData = JsonConvert.SerializeObject(customerData);
                 await this.bus.Publish(new EposOutputMessage()
                 {
-                    UpdatedLoginData = JsonConvert.SerializeObject(customerLogin),
+                    UpdatedLoginData = serializedDTOData,
                     XML = xml,
                 });
             }

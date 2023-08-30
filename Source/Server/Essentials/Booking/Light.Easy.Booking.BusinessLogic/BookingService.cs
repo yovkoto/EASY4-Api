@@ -275,9 +275,7 @@
                     }
                     else
                     {
-                        var vtd = vt as IDirty;
-
-                        if (vtd != null && vtd.IsNew)
+                        if (vt is IDirty vtd && vtd.IsNew)
                         {
                             vtd.Dirty = Easy.Domain.Common.Enums.EDirty.inserted;
                         }

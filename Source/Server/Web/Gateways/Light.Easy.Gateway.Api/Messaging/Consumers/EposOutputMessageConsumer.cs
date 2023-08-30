@@ -53,7 +53,7 @@
             {
                 MessageBuffer.Add(context.Message);
 
-                if (MessageBuffer.Count >= 2 && (DateTime.UtcNow - lastProcessedTime).TotalMilliseconds > 1000)
+                if (MessageBuffer.Count == 2 && (DateTime.UtcNow - lastProcessedTime).TotalMilliseconds > 1000)
                 {
                     OperationContextTyped<CustomerDTO> operationContextTyped = JsonConvert.DeserializeObject<OperationContextTyped<CustomerDTO>>(MessageBuffer[0].UpdatedLoginData);
                     operationContextTyped.Unwrap();
@@ -75,11 +75,11 @@
             }
             catch (Exception)
             {
-                MessageBuffer.Clear();
+                //MessageBuffer.Clear();
             }
             finally
             {
-                if (MessageBuffer.Count >= 2)
+                if (MessageBuffer.Count == 2)
                     MessageBuffer.Clear();
 
                 MessageSemaphore.Release(); // Release the semaphore
