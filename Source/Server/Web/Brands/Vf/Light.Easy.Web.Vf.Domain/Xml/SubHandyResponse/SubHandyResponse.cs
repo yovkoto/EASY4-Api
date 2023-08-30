@@ -96,13 +96,13 @@
 
             foreach (var p in subs)
             {
-                if (p.shouldCombineKeys != null && p.shouldCombineKeys == true)
+                if (p.ShouldCombineKeys != null && p.ShouldCombineKeys == true)
                 {
-                    var index = data.FindIndex(x => x.id == p.id);
+                    var index = data.FindIndex(x => x.id == p.Id);
 
                     if (index > -1)
                     {
-                        data[index].id = p.both;
+                        data[index].id = p.Both;
                     }
                 }
             }
@@ -116,13 +116,13 @@
             {
                 var pp = VodafoneProductSub.Parse(p.id);
 
-                var alls = subs.Where(x => x.id == pp.id && x.sub.StartsWith(pp.sub));
+                var alls = subs.Where(x => x.Id == pp.Id && x.Sub.StartsWith(pp.Sub));
 
                 foreach (var a in alls)
                 {
                     additional.Add(new CustomerProduct()
                     {
-                        id = string.Format("{0}{1}", pp.id, a.sub)
+                        id = string.Format("{0}{1}", pp.Id, a.Sub)
                     });
                 }
             }

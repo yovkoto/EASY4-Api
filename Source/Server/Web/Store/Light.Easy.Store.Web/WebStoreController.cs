@@ -19,9 +19,7 @@
             var res = NetHelper.Run(new NetRequest() { Url = NetPath.Combine(container.Url, "brand/" + ContainerContext.Current.Configuration.AppKey) });
 
             if (res.StatusCode == System.Net.HttpStatusCode.OK)
-            {
                 return JsonConvert.DeserializeObject<BrandDTO>(res.Raw);
-            }
 
             throw new EasyException(ErrorCodes.Internal.UnknownError);
         }

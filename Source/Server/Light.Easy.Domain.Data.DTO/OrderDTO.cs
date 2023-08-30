@@ -1,9 +1,9 @@
 ﻿namespace Light.Easy.Models.DTO.Booking
 {
     using System;
-    using System.Linq;
     using System.Collections.Generic;
     using System.ComponentModel.DataAnnotations.Schema;
+    using System.Linq;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Data.DTO;
@@ -25,9 +25,7 @@
         public List<DocumentDTO> GetActual()
         {
             if (this.Documents == null)
-            {
                 return null;
-            }
 
             return this.Documents
                 .GroupBy(x => x.Type)
@@ -206,7 +204,7 @@
 
             return tree;
 
-            void ReadChilds(TreeK<Selection> node, JObject jObject)
+            static void ReadChilds(TreeK<Selection> node, JObject jObject)
             {
                 JToken foreachableObj = jObject["children"];
                 if (foreachableObj is null)

@@ -9,7 +9,7 @@
     public class PortfolioService : IPortfolioService
     {
         // not used
-        readonly IStoreWebService storeWebService;
+        private readonly IStoreWebService storeWebService;
 
         public PortfolioService(IStoreWebService storeWebService)
         {
@@ -25,9 +25,6 @@
             return brandResponse;
         }
 
-        public BrandDTO Apply(BrandDTO portfolio)
-        {
-            return portfolio;
-        }
+        public BrandDTO Apply(BrandDTO portfolio) => portfolio;
     }
 }

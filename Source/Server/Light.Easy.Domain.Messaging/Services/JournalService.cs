@@ -17,7 +17,7 @@
 
         public void Publish(EasyPrincipal principal, JournalBusRequest journal)
         {
-            this.bus.Publish<JournalBusRequest>(journal, x =>
+            this.bus.Publish(journal, x =>
             {
                 x.Headers.Set(Constants.Security.Token, principal.GetToken());
             });

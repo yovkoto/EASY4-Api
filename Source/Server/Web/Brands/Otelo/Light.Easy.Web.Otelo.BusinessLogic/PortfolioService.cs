@@ -13,8 +13,8 @@
 
     public class PortfolioService : IPortfolioService
     {
-        readonly IStoreWebService storeWebService;
-        readonly IBrandApiService brandApiService;
+        private readonly IStoreWebService storeWebService;
+        private readonly IBrandApiService brandApiService;
 
         public PortfolioService(
             IStoreWebService storeWebService,
@@ -33,10 +33,7 @@
             return brandResponse;
         }
 
-        public BrandDTO Apply(BrandDTO portfolio)
-        {
-            return portfolio;
-        }
+        public BrandDTO Apply(BrandDTO portfolio) => portfolio;
 
         public BookableProducts GetBookableProducts(OperationContext context)
         {
@@ -44,12 +41,6 @@
             return api.Data;
         }
 
-        // public List<ProductDTO> GetBookableProductsTest(OperationContext context)
-        // {
-        //    var api = this.brandApiService.Run<BookableProductsResponse, BookableProducts>(new BookableProductsRequest(context));
-
-        // return ь;
-        // }
         public List GetPromotions(OperationContext context)
         {
             var api = this.brandApiService.Run<PromotionsResponse, List>(new PromotionsRequest(context));

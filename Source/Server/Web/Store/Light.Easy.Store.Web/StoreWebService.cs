@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Store.Web
 {
     using System.Collections.Generic;
+    using System.Net;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Data.DTO;
@@ -24,10 +25,8 @@
                 }
             });
 
-            if (res.StatusCode == System.Net.HttpStatusCode.OK)
-            {
+            if (res.StatusCode == HttpStatusCode.OK)
                 return JsonConvert.DeserializeObject<BrandDTO>(res.Raw);
-            }
 
             throw new EasyException(Constants.ErrorCodes.Internal.UnknownError);
         }
@@ -48,10 +47,8 @@
                 },
             });
 
-            if (res.StatusCode == System.Net.HttpStatusCode.OK)
-            {
+            if (res.StatusCode == HttpStatusCode.OK)
                 return JsonConvert.DeserializeObject<AccountDTO>(res.Raw);
-            }
 
             throw new EasyException(Constants.ErrorCodes.Internal.UnknownError);
         }

@@ -22,7 +22,7 @@
     [Authorize(Policy = Policies.Authenticated)]
     public class PortfolioController : EasyBaseController
     {
-        IBrandContainerService brandService;
+        private readonly IBrandContainerService brandService;
         private readonly ILogger<CustomerController> logger;
         private readonly BrandCache brandCache;
 
@@ -63,9 +63,7 @@
             return await EasyWrapper<BrandDTO>.RunAuto<BrandDTO, object>(
                 () =>
             {
-                OperationContext oc = OperationContext.CreateInstanceFromHttp(this.HttpContext, c =>
-                {
-                });
+                OperationContext oc = OperationContext.CreateInstanceFromHttp(this.HttpContext, c => { });
 
                 return ((OteloBrandService)this.brandService).GetPortfolioAsync(oc).GetAwaiter().GetResult();
             },

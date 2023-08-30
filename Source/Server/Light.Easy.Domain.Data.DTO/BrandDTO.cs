@@ -42,12 +42,6 @@
 
         // public List<OptionRuleDTO> OptionRules { get; set; }
         [JsonIgnore]
-        public string Key
-        {
-            get
-            {
-                return $"{this.Id}:portfolio";
-            }
-        }
+        public string Key => $"{this.Id}:portfolio";
     }
 }

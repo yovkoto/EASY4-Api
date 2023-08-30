@@ -34,13 +34,7 @@
     {
         public Portfolio Portfolio { get; set; }
 
-        public string Key
-        {
-            get
-            {
-                return $"{ContainerContext.Current.Configuration.AppKey}:portfolio";
-            }
-        }
+        public string Key => $"{ContainerContext.Current.Configuration.AppKey}:portfolio";
     }
 
     public class Portfolio
