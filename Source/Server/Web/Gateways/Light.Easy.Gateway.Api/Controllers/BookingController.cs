@@ -5,11 +5,13 @@
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
-    using Light.Easy.Domain.Shared.Controllers;
     using Light.Easy.Domain.Shared.Models.Base;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Web.Mvc;
+    using Light.Easy.Gateway.Domain.Messages;
     using Light.Easy.Models.DTO.Booking;
+    using MassTransit;
+    using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
 
@@ -19,16 +21,19 @@
         private readonly IBookingService bookingService;
         private readonly ILogger logger;
         private readonly ICmSupportCache cmSupportCache;
+        private readonly IBus bus;
 
         public BookingController(
             IBookingService bookingService,
             ILogger<BookingController> logger,
-            ICmSupportCache cmSupportCache)
+            ICmSupportCache cmSupportCache,
+            IBus bus)
         {
             this.bookingService = bookingService;
             this.logger = logger;
 
             this.cmSupportCache = cmSupportCache;
+            this.bus = bus;
         }
 
         [HttpPost]
@@ -89,7 +94,18 @@
 
             this.logger.LogInformation($"Add hsitory: {context.Principal.Identity.Name} - {context.GetModel().OrderId} = {context.GetModel().Type}");
 
-            return await this.bookingService.AddOrderHistory(context.GetModel());
+
+            var client = this.bus.CreateRequestClient<IOrderHistoryRequestResponse>();
+
+            using (var request = client.Create(new
+            {
+                OrderHistory = context.GetModel(),
+            }))
+            {
+                var response = await request.GetResponse<IOrderHistoryRequestResponse>();
+
+                return response.Message.OrderHistory;
+            }
         },
         context,
         null);

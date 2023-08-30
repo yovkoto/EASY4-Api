@@ -29,12 +29,11 @@
 
     public class CustomerService : BaseService, Abstractions.ICustomerService
     {
-        readonly IStoreWebService storeWebService;
-        readonly IContractCancellationService contractCancellationService;
-
-        // readonly DealerCache dealerCache;
+        private readonly IStoreWebService storeWebService;
+        private readonly IContractCancellationService contractCancellationService;
         private readonly ILogger logger;
-        readonly ICustomerRepository customerRepository;
+        private readonly ICustomerRepository customerRepository;
+        // readonly DealerCache dealerCache;
 
         public CustomerService(
             IContractCancellationService contractCancellationService,
@@ -43,7 +42,6 @@
             IStoreWebService storeWebService,
             IBookingService bookingService,
             ICache cache,
-            AuthTokenRepository tokenRepository,
             IBus bus,
             ILogger logger)
             : base(brandApiService, bookingService, cache, bus)

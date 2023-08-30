@@ -49,7 +49,7 @@
 
         // 2021-10-13 sm removed for bookService.contract
         [JsonIgnore]
-        public DateTime Created { get; set; } = DateTime.Now;
+        public virtual DateTime Created { get; set; } = DateTime.Now;
 
         [JsonIgnore]
         public DateTime? Changed { get; set; }

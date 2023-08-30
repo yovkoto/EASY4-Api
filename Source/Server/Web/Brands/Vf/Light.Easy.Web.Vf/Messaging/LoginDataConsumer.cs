@@ -49,6 +49,16 @@
             this.cache = cache;
         }
 
+        public async Task Consume(ConsumeContext<OperationContextTyped<CustomerDTO>> context)
+        {
+            CustomerDTO customer = context.Message.model;
+            if (customer.Login.BrandType != "vf" || customer.Login.EposRequestType != EEposRequestType.VfLogin)
+                return;
+
+            context.Message.Unwrap();
+            await this.GetSyncRetrieveGroupInformation(context);
+        }
+
         private async Task GetSyncRetrieveGroupInformation(ConsumeContext<OperationContextTyped<CustomerDTO>> context)
         {
             CustomerDTO customer = context.Message.model;
@@ -182,16 +192,6 @@
                 throw new EasyException(ErrorCodes.Parser.GeneralParserError);
             else
                 await this.cache.SetObjectAsync("LoginData", context.Message);
-        }
-
-        public async Task Consume(ConsumeContext<OperationContextTyped<CustomerDTO>> context)
-        {
-            CustomerDTO customer = context.Message.model;
-            if (customer.Login.BrandType != "vf" || customer.Login.EposRequestType != EEposRequestType.VfLogin)
-                return;
-
-            context.Message.Unwrap();
-            await this.GetSyncRetrieveGroupInformation(context);
         }
     }
 }

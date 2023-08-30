@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Gateway.Api.Controllers
 {
     using System.Threading.Tasks;
+    using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Gateway.Api.Hubs;
@@ -13,23 +14,20 @@
     [Route("[controller]")]
     public class PortalController : Controller
     {
-        private readonly IHubContext<PortalHub> portalHub;
         private readonly IBus bus;
 
-        public PortalController(IHubContext<PortalHub> portalHub, IBus bus)
+        public PortalController(IBus bus)
         {
-            this.portalHub = portalHub;
             this.bus = bus;
         }
 
-        [HttpPost]
-        [Route("login")]
+        [HttpPost("login")]
         public async Task Login(OperationContextTyped<CustomerDTO> context)
         {
+            //https://github.com/JamesNK/Newtonsoft.Json/issues/1713
             EasyPrincipal principal = EasyPrincipal.FromContext(this.HttpContext);
             PrincipalDTO serializedPrincipal = new PrincipalDTO
             {
-                //Claims = principal.Claims,
                 Firstname = principal.Firstname,
                 RetailerName = principal.RetailerName,
                 Surname = principal.Surname,
@@ -38,6 +36,7 @@
                 Username = principal.Username,
                 VPKN = principal.VPKN,
                 IsDealer = principal.IsDealer,
+                IdentityName = principal.Identity.Name
             };
             context.PrincipalDTO = serializedPrincipal;
             context.Unwrap();

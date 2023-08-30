@@ -61,10 +61,7 @@
                 p.Hardware = new List<ActivationProductSubJson>();
 
                 var prod = this.dealerCache.tariffs.Where(x => x.Id == p.Id).FirstOrDefault();
-                //1. most probably we dont need epm_Act_product_sub_service fopr otelo options at all 
-                //2. check from where do we make a service mandatory in ui we only rely on m , mandatory no servicetypeId
-                //3. gnereal idea is -> based on bookable-products we have HW info and tariffoptions so the idea is check if  we know any of these in the EPM
-                //4. Availability old shit, MNP old shit not used 
+            
             
             });
 

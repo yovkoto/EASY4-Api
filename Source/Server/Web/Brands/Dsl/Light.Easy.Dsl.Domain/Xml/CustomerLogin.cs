@@ -10,6 +10,14 @@
     // [ApiXmlNamespace(namespaces = "xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\";xsi:noNamespaceSchemaLocation=\"ENG_SYNC_FIXEDNET_CUSTDATA_REQ_2011_002.xsd\"")]
     public class CustomerLogin // : ILogCompatible
     {
+        public CustomerLogin()
+        {
+            this.NoNamespaceSchemaLocation = Constants.XmlNamespaces.CustomerLoginRequestType;
+        }
+
+        [XmlAttribute(AttributeName = "noNamespaceSchemaLocation", Namespace = Constants.XmlNamespaces.DefaultXmlSchema)]
+        public string NoNamespaceSchemaLocation { get; set; }
+
         public FixedNetGetCustomerData syncFixedNetGetCustomerData { get; set; }
 
         public string GetContractRequestId()

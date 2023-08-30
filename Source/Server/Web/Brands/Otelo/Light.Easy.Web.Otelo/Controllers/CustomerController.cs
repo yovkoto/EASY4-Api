@@ -21,12 +21,12 @@
     public class CustomerController : EasyBaseController
     {
         private readonly ILogger<CustomerController> logger;
-        private readonly Light.Easy.Web.Otelo.BusinessLogic.Abstractions.ICustomerService customerService;
-        private IBrandContainerService brandService;
+        private readonly BusinessLogic.Abstractions.ICustomerService customerService;
+        private readonly IBrandContainerService brandService;
 
         public CustomerController(
             IBrandContainerService brandService,
-            Light.Easy.Web.Otelo.BusinessLogic.Abstractions.ICustomerService customerService,
+            BusinessLogic.Abstractions.ICustomerService customerService,
             ILogger<CustomerController> logger)
         {
             this.brandService = brandService;

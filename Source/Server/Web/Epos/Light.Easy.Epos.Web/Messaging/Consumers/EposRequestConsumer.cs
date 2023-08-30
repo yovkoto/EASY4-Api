@@ -24,9 +24,9 @@
 
     public class EposOutputMessageConsumerDefinition : MassTransit.Definition.ConsumerDefinition<EposRequestConsumer>
     {
-        const int RetryCount = 3;
-        const int RetryInterval = 5_000;
-        const int ThreadsCount = 2;
+        public const int RetryCount = 3;
+        public const int RetryInterval = 5_000;
+        public const int ThreadsCount = 2;
 
         public EposOutputMessageConsumerDefinition()
         {
@@ -74,7 +74,11 @@
 
         public virtual async Task Consume(ConsumeContext<IEposRequestBasicMessage> context)
         {
-            using MemoryStream stream = await context.Message.Xml.Value as MemoryStream;
+            MemoryStream stream = await context.Message.Xml.Value as MemoryStream;
+            if (stream.Position != 0)
+            {
+                stream.Seek(0, SeekOrigin.Begin);
+            }
 
             XDocument inputDoc = XDocument.Load(stream);
             string orderId = inputDoc.GetOrderIdFromDocument();

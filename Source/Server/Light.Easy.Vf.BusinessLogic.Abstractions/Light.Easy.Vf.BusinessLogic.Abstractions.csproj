@@ -6,6 +6,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Essentials\Brand\Light.Easy.Brand.Abstractions\Light.Easy.Brand.Abstractions.csproj" />
+    <ProjectReference Include="..\Web\Brands\Vf\Light.Easy.Web.Vf.Domain\Light.Easy.Web.Vf.Domain.csproj" />
   </ItemGroup>
 
 </Project>

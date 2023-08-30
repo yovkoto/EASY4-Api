@@ -2,7 +2,7 @@
 {
     public class EposOutputMessage
     {
-        public CustomerLogin UpdatedLoginData { get; set; }
+        public string UpdatedLoginData { get; set; }
 
         public byte[] XML { get; set; }
     }

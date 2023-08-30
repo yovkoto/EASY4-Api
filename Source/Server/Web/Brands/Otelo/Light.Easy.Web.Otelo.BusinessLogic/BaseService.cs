@@ -5,7 +5,6 @@
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Abstractions;
-    using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Messaging.Abstractions;
@@ -65,12 +64,9 @@
 
         protected void AppendSecurity(IApiRequest request, AuthToken authorization)
         {
-            if (request.Headers == null)
-            {
-                request.Headers = new System.Collections.Generic.Dictionary<string, string>();
-            }
+            request.Headers ??= new System.Collections.Generic.Dictionary<string, string>();
 
-            request.Headers.Add(Constants.Security.Authorization, "Bearer " + authorization.Token.AccessToken);
+            request.Headers.Add(Security.Authorization, "Bearer " + authorization.Token.AccessToken);
         }
 
         /// <summary>
@@ -117,9 +113,10 @@
                 throw new EasyException(ErrorCodes.Internal.AuthorizationNoContext);
             }
 
-            //get token
+            // get token
             // gp: added client password and login type if present in order to be able to authenticate user in front of magma if no cache is stored
-            var token = await this.tokenRepository.Get(context.Clone(new CustomerLogin() {
+            var token = await this.tokenRepository.Get(context.Clone(new CustomerLogin() 
+            {
                 Username = context.ClientContext.ClientId,
                 Password = context.ClientContext.ClientPass,
                 Type = context.ClientContext.LoginType,

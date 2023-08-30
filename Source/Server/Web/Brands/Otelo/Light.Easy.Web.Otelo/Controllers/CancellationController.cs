@@ -26,7 +26,7 @@
             OperationContextTyped<object> context,
             string msisdn)
         {
-            return await EasyWrapper<CustomerContractTerminationCancellation>.RunAutoAsync<CustomerContractTerminationCancellation, OperationContextTyped<object>>(
+            return await EasyWrapper<CustomerContractTerminationCancellation>.RunAutoAsync(
                 async () =>
             {
                 return await this.cancellationService.GetContractTermination(context.UnwrapTypedClient(this.HttpContext, msisdn), default);
@@ -41,7 +41,7 @@
             OperationContextTyped<object> context,
             string msisdn)
         {
-            return await EasyWrapper<CustomerContractDismissalCancellation>.RunAutoAsync<CustomerContractDismissalCancellation, OperationContextTyped<object>>(
+            return await EasyWrapper<CustomerContractDismissalCancellation>.RunAutoAsync(
                 async () =>
             {
                 return await this.cancellationService.GetContractDismissal(context.UnwrapTypedClient(this.HttpContext, msisdn), default);

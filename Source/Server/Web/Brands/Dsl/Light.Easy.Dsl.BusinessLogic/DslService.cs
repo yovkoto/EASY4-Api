@@ -20,7 +20,7 @@ namespace Light.Easy.Dsl.BusinessLogic
         private readonly IBus bus;
         private readonly ILogger<DslService> logger;
 
-        public DslService(IBus bus, ILogger<DslService> logger)
+        public DslService(IBus bus, ILogger<DslService> logger )
         {
             this.bus = bus;
             this.logger = logger;
@@ -28,45 +28,54 @@ namespace Light.Easy.Dsl.BusinessLogic
 
         public static Stream ToXmlStream(LoginCustomerRequestDto dto)
         {
+            var req = new Domain.Xml.CustomerLogin()
+            {
+                syncFixedNetGetCustomerData = new Domain.Xml.FixedNetGetCustomerData()
+                {
+                    orderId = dto.OrderId,
+                    requestType = "CustomerAndProductData",
+                    voId = dto.Void,
+                    privateCustomerData = new Domain.Xml.PrivateCustomerData()
+                    {
+                        birthdate = dto.BirthDate.ToString("yyyy-MM-dd")
+                    },
+                    fixedNetPhoneNumber = new Domain.Xml.FixedNetPhoneNumber()
+                    {
+                        areaCode = dto.AreaCode,
+                        localNumber = dto.LocalNumber
+                    }
+                }
+            };
+
             var ms = new MemoryStream();
             using (StreamWriter sw = new StreamWriter(ms, new UTF8Encoding(false), 1024, true)) // false ensures no BOM
             using (XmlWriter writer = XmlWriter.Create(sw))
             {
-                writer.WriteStartDocument();
+                var serializerNamespaces = new XmlSerializerNamespaces();
+                serializerNamespaces.Add("xsi", "http://www.w3.org/2001/XMLSchema-instance");
 
-                writer.WriteStartElement("requests");
-                writer.WriteAttributeString("xmlns", "xsi", null, "http://www.w3.org/2001/XMLSchema-instance");
-                writer.WriteAttributeString("noNamespaceSchemaLocation", "http://www.w3.org/2001/XMLSchema-instance", "ENG_SYNC_FIXEDNET_CUSTDATA_REQ_2011_002.xsd");
-
-                writer.WriteStartElement("syncFixedNetGetCustomerData");
-
-                writer.WriteElementString("orderId", dto.OrderId);
-
-                writer.WriteElementString("voId", dto.Void);
-
-                writer.WriteElementString("requestType", "CustomerAndProductData");
-
-                writer.WriteStartElement("fixedNetPhoneNumber");
-
-                writer.WriteElementString("areaCode", dto.AreaCode);
-
-                writer.WriteElementString("localNumber", dto.LocalNumber);
-
-                writer.WriteEndElement(); // fixedNetPhoneNumber
-
-                writer.WriteStartElement("privateCustomerData");
-
-                writer.WriteElementString("birthdate", dto.BirthDate.ToString("yyyy-MM-dd"));
-
-                writer.WriteEndElement(); // privateCustomerData
-
-                writer.WriteEndElement(); // syncFixedNetGetCustomerData
-
-                writer.WriteEndElement(); // requests
-
-                writer.WriteEndDocument();
-
+                XmlSerializer xs = new XmlSerializer(req.GetType());
+                xs.Serialize(writer, req, serializerNamespaces);
                 writer.Flush();
+
+                // writer.WriteStartDocument();
+                // writer.WriteStartElement("requests");
+                // writer.WriteAttributeString("xmlns", "xsi", null, "http://www.w3.org/2001/XMLSchema-instance");
+                // writer.WriteAttributeString("noNamespaceSchemaLocation", "http://www.w3.org/2001/XMLSchema-instance", "ENG_SYNC_FIXEDNET_CUSTDATA_REQ_2011_002.xsd");
+                // writer.WriteStartElement("syncFixedNetGetCustomerData");
+                // writer.WriteElementString("orderId", dto.OrderId);
+                // writer.WriteElementString("voId", dto.Void);
+                // writer.WriteElementString("requestType", "CustomerAndProductData");
+                // writer.WriteStartElement("fixedNetPhoneNumber");
+                // writer.WriteElementString("areaCode", dto.AreaCode);
+                // writer.WriteElementString("localNumber", dto.LocalNumber);
+                // writer.WriteEndElement(); // fixedNetPhoneNumber
+                // writer.WriteStartElement("privateCustomerData");
+                // writer.WriteElementString("birthdate", dto.BirthDate.ToString("yyyy-MM-dd"));
+                // writer.WriteEndElement(); // privateCustomerData
+                // writer.WriteEndElement(); // syncFixedNetGetCustomerData
+                // writer.WriteEndElement(); // requests
+                // writer.WriteEndDocument();
             }
 
             // Go to the start of the MemoryStream before reading it
