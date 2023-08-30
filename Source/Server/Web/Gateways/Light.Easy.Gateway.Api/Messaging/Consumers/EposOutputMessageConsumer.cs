@@ -93,9 +93,10 @@
             List<VodafoneProductSub> moeglicherTarifs = this.ParseTarifs(subHandy.SubHandy.Tarife);
 
             VodafoneProductSub productSub = VodafoneProductSub.Parse(subHandy.SubHandy.Vertragsdaten.Tarifoption);
-
             List<string> filteredTarifsIds = moeglicherTarifs.Where(x => x.Id == productSub.Id).Select(x => x.Id).ToList();
+
             ProductDTO bookedProduct = brand.Products.Where(product => filteredTarifsIds.Contains(product.Id)).FirstOrDefault();
+            List<ProductDTO> bookableProducts = this.GetBookableProducts(moeglicherTarifs, brand.Products);
 
             return new ProcessDTO
             {
@@ -120,9 +121,10 @@
                             Created = DateTime.Now,
                             Msisdn = responseVfGroup.data.sharingGroupInformationList.groups[0].members[0].subscriberNumber.MSISDN,
                             ContractId = subHandy.SubHandy.ContractId,
-                            BookableProducts = brand.Products,
+                            BookableProducts = bookableProducts,
                             BookedProduct = bookedProduct,
                             ContractStartDate = subHandy.SubHandy.weitereVertragsdaten.VertragsbeginnnDate.Value,
+                            //BookableOptions = brand.Options,
                         }
                     }
                 }
@@ -146,6 +148,21 @@
             });
 
             return JsonConvert.DeserializeObject<BrandDTO>(res.Raw);
+        }
+
+        private List<ProductDTO> GetBookableProducts(List<VodafoneProductSub> moeglicherTarifs, List<ProductDTO> products)
+        {
+            List<ProductDTO> productsDTO = new List<ProductDTO>();
+
+            foreach (ProductDTO product in products)
+            {
+                if (moeglicherTarifs.Any(tarif => tarif.Id == product.Id))
+                {
+                    productsDTO.Add(product);
+                }
+            }
+
+            return productsDTO;
         }
 
         private List<VodafoneProductSub> ParseTarifs(List<MoeglicherTarif> moeglicherTarifs) => moeglicherTarifs
