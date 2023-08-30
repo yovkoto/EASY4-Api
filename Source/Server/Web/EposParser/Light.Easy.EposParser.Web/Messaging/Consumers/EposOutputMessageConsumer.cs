@@ -41,7 +41,6 @@
 
         public async Task Consume(ConsumeContext<IEposOutputMessage> context)
         {
-            this.logger.LogInformation($"Recieved Xml for parsing: FileName: {context.Message.FileName}, Error: {context.Message.HasError}, IsPdf: {context.Message.IsPdf}, OrderId: {context.Message.OrderId}");
             await this.parserService.Parse(context.Message);
         }
     }

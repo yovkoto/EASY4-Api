@@ -14,6 +14,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\Light.Easy.Domain.Common\Light.Easy.Domain.Common.csproj" />
+    <ProjectReference Include="..\..\..\Light.Easy.Domain.Data.DTO\Light.Easy.Domain.Data.DTO.csproj" />
     <ProjectReference Include="..\..\..\Light.Easy.Domain.Shared\Light.Easy.Domain.Shared.csproj" />
   </ItemGroup>
 </Project>

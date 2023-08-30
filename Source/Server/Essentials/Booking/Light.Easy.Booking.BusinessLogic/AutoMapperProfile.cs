@@ -150,7 +150,9 @@
                 .ForMember(t => t.MnpCustomer, s => s.MapFrom((s, d, c) => PreserveCustomer(s.MnpCustomer, d.MnpCustomer)))
                 .ForMember(t => t.AccessOwner, s => s.MapFrom((s, d, c) => PreserveCustomer(s.AccessOwner, d.AccessOwner)));
 
+            // 2023-08-30 sm => Selection added
             this.CreateMap<Order, OrderDTO>()
+                .ForMember(t => t.Selection, s => s.MapFrom(d => d.GetTree()))
                 .ForMember(t => t.DeliveryType, s => s.MapFrom(d => (EActionAddressType?)d.DeliveryTypeId))
                 .ForMember(t => t.PortingNumberType, s => s.MapFrom(d => d.PortationNumberTypeId.HasValue ? (EPortingNumberType?)d.PortationNumberTypeId.Value : null))
                 .ForMember(t => t.PortingType, s => s.MapFrom(d => d.PortationTypeId.HasValue ? (EPortingType?)d.PortationTypeId.Value : null));
@@ -159,8 +161,6 @@
                 .ForMember(t => t.Firstname, s => s.MapFrom(d => (d.Customer != null ? d.Customer.Firstname : null)))
                 .ForMember(t => t.Surname, s => s.MapFrom(d => (d.Customer != null ? d.Customer.Surname : null)))
                 .ForMember(t => t.Birthday, s => s.MapFrom(d => (d.Customer != null ? d.Customer.Birthday : null)));
-
-
 
             this.CreateMap<Customer, CustomerDTO>()
               .ForMember(
@@ -293,6 +293,8 @@
 
             this.CreateMap<HardwareContract, HardwareContractDTO>()
                 .ForMember(t => t.StatusKey, s => s.MapFrom(d => System.Enum.Parse(typeof(EHardwareContractStatus), d.StatusKey)));
+
+            this.CreateMap<UpdateContractRequestDTO, Contract>();
         }
     }
 }

@@ -13,7 +13,7 @@
         {
             var portfolio = context.Model as Portfolio;
             this.market = portfolio.Market;
-            this.Url = $"/bookable-products?channel={OteloBaseRequest.Channel}&market={this.market}&retailerId={context.Principal.VoId}";
+            this.Url = $"/bookable-products?channel={Channel}&market={this.market}&retailerId={context.Principal.VoId}";
             this.Method = System.Net.Http.HttpMethod.Get;
             this.AuthRequired = false;
         }

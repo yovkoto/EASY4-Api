@@ -11,7 +11,6 @@
     using Light.Easy.Gateway.Domain.Messages;
     using Light.Easy.Models.DTO.Booking;
     using MassTransit;
-    using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
 
@@ -139,6 +138,25 @@
             return await this.bookingService.GetProcessAsync(context.GetModel().Id);
         },
         context,
+        null);
+        }
+
+        [HttpPut]
+        [Route("[action]")]
+        public async Task<IActionResult> UpdateContract([FromBody] OperationContextTyped<UpdateContractRequestDTO> context)
+        {
+            return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(
+        async () =>
+        {
+            var model = context.GetModel();
+
+            this.logger.LogInformation($"Update Contract: {model.Id}");
+
+            await this.bookingService.UpdateContract(model);
+
+            return new VoidResponseDTO();
+        },
+        null,
         null);
         }
     }

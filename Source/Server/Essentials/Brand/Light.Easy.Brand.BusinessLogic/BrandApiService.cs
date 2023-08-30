@@ -95,23 +95,14 @@
                 }
             }
 
-            if (nr == null)
-            {
-                nr = NetHelper.Run(netRequest);
-            }
+            nr ??= NetHelper.Run(netRequest);
 
-            if (this.logger != null)
-            {
-                this.logger.LogInformation("net: " + netRequest.Url);
-            }
+            this.logger?.LogInformation("net: " + netRequest.Url);
 
             var response = this.Process<T, D>(nr, request);
 
             // create dummy
-            if (request.Operation == null)
-            {
-                request.Operation = new OperationContext();
-            }
+            request.Operation ??= new OperationContext();
 
             // todo: wrap smarter
             log.Url = nr.Request.Url;
@@ -132,7 +123,7 @@
                 log.DetailCode = response.Error.Detail.Code;
             }
 
-            this.bus.Publish<LogWebRequest>(log.MeasureAndTruncateObject(), x =>
+            this.bus.Publish(log.MeasureAndTruncateObject(), x =>
             {
                 if (request.Operation.Principal != null)
                 {

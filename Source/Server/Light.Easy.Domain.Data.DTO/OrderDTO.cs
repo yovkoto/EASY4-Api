@@ -1,9 +1,9 @@
 ﻿namespace Light.Easy.Models.DTO.Booking
 {
     using System;
-    using System.Linq;
     using System.Collections.Generic;
     using System.ComponentModel.DataAnnotations.Schema;
+    using System.Linq;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Data.DTO;
@@ -25,9 +25,7 @@
         public List<DocumentDTO> GetActual()
         {
             if (this.Documents == null)
-            {
                 return null;
-            }
 
             return this.Documents
                 .GroupBy(x => x.Type)
@@ -46,7 +44,7 @@
         /// <summary>
         /// New because of original Creator is being ignored in json.
         /// </summary>
-        public new string Creator { get; set; }
+        public override string Creator { get; set; }
 
         public string ActivityId { get; set; }
 
@@ -77,7 +75,7 @@
         /// - first element is allways root, and the children property contains the products
         /// - - every product has a hardware
         /// - - - followed by the services
-        /// One exception is Cable, hardware and services are both in level2
+        /// One exception is Cable, hardware and services are both in level2.
         /// </summary>
         public Tree Selection { get; set; }
 
@@ -123,7 +121,7 @@
         public object SupportData { get; set; }
 
         /// <summary>
-        /// dummy object for automapper
+        /// dummy object for automapper.
         /// </summary>
         public object Products { get; set; }
 
@@ -206,7 +204,7 @@
 
             return tree;
 
-            void ReadChilds(TreeK<Selection> node, JObject jObject)
+            static void ReadChilds(TreeK<Selection> node, JObject jObject)
             {
                 JToken foreachableObj = jObject["children"];
                 if (foreachableObj is null)

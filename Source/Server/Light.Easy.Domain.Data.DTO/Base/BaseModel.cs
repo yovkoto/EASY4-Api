@@ -45,7 +45,7 @@
         public string Name { get; set; }
 
         [JsonIgnore]
-        public string Creator { get; set; }
+        public virtual string Creator { get; set; }
 
         // 2021-10-13 sm removed for bookService.contract
         [JsonIgnore]

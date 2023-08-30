@@ -20,7 +20,7 @@ namespace Light.Easy.Dsl.BusinessLogic
         private readonly IBus bus;
         private readonly ILogger<DslService> logger;
 
-        public DslService(IBus bus, ILogger<DslService> logger )
+        public DslService(IBus bus, ILogger<DslService> logger)
         {
             this.bus = bus;
             this.logger = logger;

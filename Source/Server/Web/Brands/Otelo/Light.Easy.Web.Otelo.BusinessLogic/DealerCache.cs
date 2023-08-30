@@ -49,18 +49,9 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             this.brandApiService = brandApiService;
         }
 
-        public string Key
-        {
-            get
-            {
-                return $"{ContainerContext.Current.Configuration.AppKey}:dealer#{this.principal.VoId}";
-            }
-        }
+        public string Key => $"{ContainerContext.Current.Configuration.AppKey}:dealer#{this.principal.VoId}";
 
-        private string GetKeyCustomer(string msisdn)
-        {
-            return $"{ContainerContext.Current.Configuration.AppKey}:dealer:customer#{this.principal.VoId}:{MsisdnHelper.ToGermanMsisdn(msisdn)}";
-        }
+        private string GetKeyCustomer(string msisdn) => $"{ContainerContext.Current.Configuration.AppKey}:dealer:customer#{this.principal.VoId}:{MsisdnHelper.ToGermanMsisdn(msisdn)}";
 
         public async Task Init(EasyPrincipal principal)
         {
@@ -87,12 +78,12 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
         {
             this.epmPortfolio = this.storeWebService.GetBrandPortfolio(ContainerContext.Current.Configuration.AppKey);
 
-            OperationContext context = new OperationContext()
+            OperationContext context = new OperationContext
             {
-                Principal = this.principal
+                Principal = this.principal,
+                Model = new Portfolio() { Market = EMarket.PUC }
             };
 
-            context.Model = new Portfolio() { Market = EMarket.PUC };
             var prodRemotePUC = this.brandApiService.Run<BookableProductsResponse, BookableProducts>(new BookableProductsRequest(context));
             var promPUC = this.brandApiService.Run<PromotionsResponse, List>(new PromotionsRequest(context));
 
@@ -227,7 +218,6 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             foreach (var d in data)
             {
                 d.CreditDebitType = market == EMarket.PUC ? ECreditDebitType.postpaid : ECreditDebitType.prepaid;
-
                 var epm = this.epmPortfolio.Products.FirstOrDefault(y => y.Id == d.Id);
             }
 
@@ -411,7 +401,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             return brand;
         }
 
-        void PrepareNewCustomerProducts(
+        private void PrepareNewCustomerProducts(
             BrandDTO brand,
             List<ProductDTO> tariffs)
         {
@@ -423,10 +413,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 {
                     var hardware = t.Hardware;
 
-                    if (hardware == null)
-                    {
-                        hardware = new List<HardwareDTO>();
-                    }
+                    hardware ??= new List<HardwareDTO>();
 
                     // otelo postpaid BNT is allways with SIM, but its not being delivered so add it
                     if (epm.CreditDebitType == ECreditDebitType.postpaid
@@ -527,15 +514,14 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             var bookable = contract.BookableProducts.Select(x => MappingProfile.MapperInstance.Map<BookableTariff>(x)).ToList();
             var booked = MappingProfile.MapperInstance.Map<BookedTariff>(contract.BookedProduct);
 
-            ContractConfiguration config = new ContractConfiguration()
+            ContractConfiguration config = new ContractConfiguration
             {
                 // compatibility so set VVLTarif to current Tariff
-                TargetVvlTariff = contract.BookedProduct.Id
+                TargetVvlTariff = contract.BookedProduct.Id,
+                TariffsVVL = new List<BookableTariff>(),
+                TariffsTW = new List<BookableTariff>(),
+                TariffsVVLTW = new List<BookableTariff>()
             };
-
-            config.TariffsVVL = new List<BookableTariff>();
-            config.TariffsTW = new List<BookableTariff>();
-            config.TariffsVVLTW = new List<BookableTariff>();
 
             if (bookable != null && bookable.Count() > 0)
             {
@@ -572,7 +558,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                         }
                     }
 
-                    if (!isCurrent && cTWwithHw != null || cTWnoHw != null)
+                    if ((!isCurrent && cTWwithHw != null) || cTWnoHw != null)
                     {
                         var bb = JsonConvert.DeserializeObject<BookableTariff>(JsonConvert.SerializeObject(b));
 
@@ -613,30 +599,6 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 config.TariffsVVLTW.ForEach(x => x.BusinessCase = EBusinessCase.vvltw);
                 config.TariffsVVL.ForEach(x => x.BusinessCase = EBusinessCase.vvl);
                 config.TariffsTW.ForEach(x => x.BusinessCase = EBusinessCase.tw);
-
-                /*
-                config.TariffsVVL = bookable
-                    .Where(x => x.RequiresContractRenewal && x.IsCurrent)
-                    .ToList();
-
-                config.TariffsVVL.ForEach(x => x.BusinessCase = EBusinessCase.vvl);
-
-                config.RenewContractPossible = config.TariffsVVL.Count > 0;
-
-                config.TariffsVVLTW = bookable
-                    .Where(x => x.RequiresContractRenewal && !x.IsCurrent)
-                    .ToList();
-                config.TariffsVVLTW.ForEach(x => x.BusinessCase = EBusinessCase.vvltw);
-
-                config.RenewContractWithTariffChangePossible = config.TariffsVVLTW.Count > 0;
-
-                config.TariffsTW = bookable
-                    .Where(x => x.DoesNotRequiresContractRenewal && !x.IsCurrent)
-                    .ToList();
-                config.TariffsTW.ForEach(x => x.BusinessCase = EBusinessCase.tw);
-
-                config.TariffChangePossible = config.TariffsTW.Count > 0;
-                */
             }
 
             if (!booked.TariffChangePossible)
@@ -652,10 +614,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             return config;
         }
 
-        public async Task RemoveCustomer(string msisdn)
-        {
-            await this.cache.GetAndRemoveObjectAsync<ContractDTO>(this.GetKeyCustomer(msisdn));
-        }
+        public async Task RemoveCustomer(string msisdn) => await this.cache.GetAndRemoveObjectAsync<ContractDTO>(this.GetKeyCustomer(msisdn));
 
         public async Task<ContractDTO> GetPortfolioForCustomer(
             ContractDTO contract,
@@ -796,16 +755,12 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
     public class CustomerCache : ICacheable
     {
-        private readonly string key;
+        public string Key { get; }
 
         public CustomerCache(string key)
         {
-            this.key = key;
+            this.Key = key;
         }
 
-        public string Key
-        {
-            get { return this.key; }
-        }
     }
 }

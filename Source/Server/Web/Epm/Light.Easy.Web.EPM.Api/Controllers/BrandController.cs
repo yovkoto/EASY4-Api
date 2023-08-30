@@ -161,7 +161,7 @@
         public async Task<IActionResult> Export()
         {
             var p = await this.brandService.Export();
-            return this.Ok(Newtonsoft.Json.JsonConvert.SerializeObject(p));
+            //return this.Ok(Newtonsoft.Json.JsonConvert.SerializeObject(p));
             return this.Ok(p);
         }
     }

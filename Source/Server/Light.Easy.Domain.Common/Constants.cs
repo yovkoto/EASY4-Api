@@ -58,6 +58,11 @@
                 public const string NotImplemented = "0x0000008-400";
                 public const string InvalidTel = "0x0000009-500";
                 public const string ContainerApiNotConfigured = "0x0000010-500";
+
+                public static class Database
+                {
+                    public static string ManualUpdateAccountProps = "0x0100001";
+                }
             }
 
             public static class User
@@ -131,8 +136,10 @@
 
                 public static class DigitalSign
                 {
-                    public const string MissingTags = "7x1600001-500";
-                    public const string BrandNotImplemented = "7x1600002-500";
+                    public static string MissingTags = "7x1600001-500";
+                    public static string BrandNotImplemented = "7x1600002-500";
+                    public static string MissingCustomer = "7x1600003-500";
+                    public static string MissingContract = "7x1600004-500";
                 }
 
                 public static class Tivano
@@ -241,6 +248,7 @@
                 public const string CustomerBooked = "4x0000004-500";
                 public const string CustomerBookable = "4x0000005-500";
                 public const string PasswordEmpty = "4x0000006-400";
+                public const string CustomerNotFound = "4x0000007-404";
             }
 
             public static class Booking
@@ -255,6 +263,9 @@
                 public const string OrderNotExist = "5x0000007-404";
                 public const string ProcessNotExist = "5x0000008-404";
                 public const string OrderKeyIndexError = "5x0000009-500";
+                public const string ContractIdNotProvided = "5x0000010-400";
+                public const string MsisdnNotProvided = "5x0000011-400";
+                public const string ContractNotFound = "5x0000012-404";
             }
 
             public static class Storage
@@ -311,19 +322,12 @@
         public static class Properties
         {
             public const string Msisdn = "msisdn";
-
             public const string Username = "username";
-
             public const string Password = "password";
-
             public const string Void = "void";
-
             public const string User = "user";
-
             public const string No = "no";
-
             public const string Error = "error";
-
             public const string ErrorU = "Error";
         }
 
@@ -361,33 +365,23 @@
         public static class KibanaIndexPatterns
         {
             public const string Logstatsh = "logstash-*";
-
             public const string Logs = "logs-*";
-
             public const string Metrics = "metrics-*";
         }
 
         public static class Containers
         {
             public const string Store = "store";
-
             public const string Booking = "booking";
-
             public const string Epm = "epm";
-
             public const string Am = "am";
-
             public const string Osf = "osf";
-
-            public const string Gateway = "gateway";
-
-            public const string Log = "log";
-
             public const string TesterMvc = "testerMvc";
-
             public const string Cable = "cable";
-
             public const string Easy3 = "easy3";
+            public const string Gateway = "gateway";
+            public const string Log = "log";
+            public const string Vodafone = "vf";
         }
 
         public static class InterfaceKeys
@@ -406,16 +400,11 @@
         public static class HttpContentType
         {
             public const string ApplicationJson = "application/json";
-
             public const string ApplicationFormUrlEncoded = "application/x-www-form-urlencoded";
-
             public const string ApplicationPdf = "application/pdf";
             public const string ApplicationPdfUTF = "application/pdf; charset=UTF-8";
-
             public const string ApplicationXML = "application/xml";
-
             public const string ApplicationCsv = "application/csv";
-
             public const string ImageJpeg = "image/jpeg";
         }
 
@@ -427,6 +416,8 @@
             public const string CorrelationId = "x-correlation-id";
             public const string ContentType = "Content-Type";
             public const string Accept = "Accept";
+
+            public static string UserAgent = "User-Agent";
         }
 
         public static class AuthTypes
@@ -479,6 +470,8 @@
         public static class General
         {
             public static string NA = "k.A.";
+
+            public const string EasyPortal = "EasyPortal";
         }
     }
 }

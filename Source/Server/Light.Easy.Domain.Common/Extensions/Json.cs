@@ -2,6 +2,8 @@
 {
     using Newtonsoft.Json;
     using Newtonsoft.Json.Serialization;
+    using System.Reflection;
+    using System.Linq;
 
     public class JsonHelper
     {
@@ -14,7 +16,7 @@
                     ReferenceLoopHandling = ReferenceLoopHandling.Ignore,
                     NullValueHandling = NullValueHandling.Ignore,
                     Formatting = Formatting.Indented,
-                    ContractResolver = new CamelCasePropertyNamesContractResolver(),
+                    ContractResolver = new EasyCamelCaseResolver() //CamelCasePropertyNamesContractResolver(),
                 };
             }
         }
@@ -49,5 +51,38 @@
         public static string Serialize(object data, JsonSerializerSettings settings) => JsonConvert.SerializeObject(data, settings);
 
         public static JsonSerializerSettings GetDefault() => Default;
+    }
+
+    /// <summary>
+    /// added to preserve jsonproperty.
+    /// </summary>
+    public class EasyCamelCaseResolver : CamelCasePropertyNamesContractResolver
+    {
+        protected override JsonProperty CreateProperty(MemberInfo member,
+            MemberSerialization memberSerialization)
+        {
+            try
+            {
+                var res = base.CreateProperty(member, memberSerialization);
+
+                var attrs = member
+                    .GetCustomAttributes(typeof(JsonPropertyAttribute), true);
+
+                if (attrs.Any())
+                {
+                    var attr = (attrs[0] as JsonPropertyAttribute);
+                    if (res.PropertyName != null)
+                        res.PropertyName = attr.PropertyName;
+                }
+
+                return res;
+            }
+            catch (System.Exception ex)
+            {
+                System.Diagnostics.Trace.WriteLine(ex);
+
+                throw ex;
+            }
+        }
     }
 }

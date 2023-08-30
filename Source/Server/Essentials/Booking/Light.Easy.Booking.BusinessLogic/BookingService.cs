@@ -275,9 +275,7 @@
                     }
                     else
                     {
-                        var vtd = vt as IDirty;
-
-                        if (vtd != null && vtd.IsNew)
+                        if (vt is IDirty vtd && vtd.IsNew)
                         {
                             vtd.Dirty = Easy.Domain.Common.Enums.EDirty.inserted;
                         }
@@ -294,26 +292,42 @@
 
         public async Task<OrderDTO> GetOrderAsync(Guid id)
         {
+            // 2023-08-30 sm => join Contract/Customer added for DigitalSigner.Confirm.
+            // 2023-08-30 sm => join products etc.
             var o = await this.orderRepository.Query()
                 .Where(x => x.Id == id)
                 .Include(x => x.Contract)
+                    .ThenInclude(x => x.Customer)
+                .Include(x => x.Products)
+                    .ThenInclude(x => x.Options)
                 .Include(x => x.Config)
                 .Include(x => x.Documents)
+                .Include(x => x.History)
                 .AsNoTracking()
                 .FirstOrDefaultAsync();
+
+            if (o == null)
+            {
+                throw new EasyException(ErrorCodes.Booking.OrderNotExist);
+            }
 
             var oo = MappingProfile.MapperInstance.Map<OrderDTO>(o);
 
             oo.Creator = await this.bookingDbContext.Process
                 .Where(x => x.Id == o.ProcessId).Select(x => x.Creator).FirstOrDefaultAsync();
 
-            var c = await this.contractRepository.Query()
-                .Where(x => x.OrderId == id)
-                .FirstOrDefaultAsync();
-
-            if (c != null)
+            // 2023-08-30 sm => fix in navigation property above solves the problem with missing contract. As fallback leave the code.
+            if (o.Contract == null)
             {
-                oo.Contract = MappingProfile.MapperInstance.Map<ContractDTO>(c);
+                var c = await this.contractRepository
+                    .Query()
+                    .Where(x => x.OrderId == id)
+                    .FirstOrDefaultAsync();
+
+                if (c != null)
+                {
+                    oo.Contract = MappingProfile.MapperInstance.Map<ContractDTO>(c);
+                }
             }
 
             return oo;
@@ -447,6 +461,42 @@
             {
                 return MappingProfile.MapperInstance.Map<OrderDTO>(this.mapper.Map<Order>(order));
             }
+        }
+
+        public async Task UpdateContract(UpdateContractRequestDTO contract)
+        {
+            if (string.IsNullOrWhiteSpace(contract.ContractId))
+            {
+                throw new EasyException(ErrorCodes.Booking.ContractIdNotProvided);
+            }
+
+            if (string.IsNullOrWhiteSpace(contract.Msisdn))
+            {
+                throw new EasyException(ErrorCodes.Booking.MsisdnNotProvided);
+            }
+
+            var contractEntity = await this.contractRepository
+                .Query()
+                .Include(c => c.Customer)
+                .FirstOrDefaultAsync(c => c.Id == contract.Id);
+
+            if (contractEntity == null)
+            {
+                throw new EasyException(ErrorCodes.Booking.ContractNotFound);
+            }
+
+            var customer = await this.customerRepository.GetByKey(contractEntity.Customer.Id);
+
+            if (customer == null)
+            {
+                throw new EasyException(ErrorCodes.Customer.CustomerNotFound);
+            }
+
+            var newContract = MappingProfile.MapperInstance.Map<Contract>(contract);
+            await this.contractRepository.Update(contractEntity, newContract, typeof(UpdateContractDTO));
+
+            customer.CustomerId = contract.CustomerId;
+            await this.customerRepository.Update(customer);
         }
 
         public IEnumerable<ActivationType> GetActivationTypes() => this.bookingDbContext.ActivationType.ToList();

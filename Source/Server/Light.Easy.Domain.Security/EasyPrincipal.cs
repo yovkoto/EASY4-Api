@@ -48,61 +48,19 @@
         {
         }
 
-        public string RetailerName
-        {
-            get
-            {
-                return this.GetClaimValue(EasyClaimTypes.Dealer.RetailerName);
-            }
-        }
+        public string RetailerName => this.GetClaimValue(EasyClaimTypes.Dealer.RetailerName);
 
-        public string Firstname
-        {
-            get
-            {
-                return this.GetClaimValue(EasyClaimTypes.Dealer.Firstname);
-            }
-        }
+        public string Firstname => this.GetClaimValue(EasyClaimTypes.Dealer.Firstname);
 
-        public string Surname
-        {
-            get
-            {
-                return this.GetClaimValue(EasyClaimTypes.Dealer.Surname);
-            }
-        }
+        public string Surname => this.GetClaimValue(EasyClaimTypes.Dealer.Surname);
 
-        public string VoId
-        {
-            get
-            {
-                return this.GetClaimValue(EasyClaimTypes.Dealer.Void);
-            }
-        }
+        public string VoId => this.GetClaimValue(EasyClaimTypes.Dealer.Void);
 
-        public string FnVoid
-        {
-            get
-            {
-                return this.GetClaimValue(EasyClaimTypes.Dealer.FnVoid);
-            }
-        }
+        public string FnVoid => this.GetClaimValue(EasyClaimTypes.Dealer.FnVoid);
 
-        public string VPKN
-        {
-            get
-            {
-                return this.GetClaimValue(EasyClaimTypes.Dealer.Vpkn);
-            }
-        }
+        public string VPKN => this.GetClaimValue(EasyClaimTypes.Dealer.Vpkn);
 
-        public string UnitySalesId
-        {
-            get
-            {
-                return this.GetClaimValue(EasyClaimTypes.Dealer.UnitySalesId);
-            }
-        }
+        public string UnitySalesId => this.GetClaimValue(EasyClaimTypes.Dealer.UnitySalesId);
 
         public bool IsDealer
         {
@@ -121,25 +79,18 @@
             }
         }
 
-        public string Username
-        {
-            get
-            {
-                return this.Identity != null ? this.Identity.Name : null;
-            }
-        }
+        public string Username => this.Identity?.Name;
 
-        public static string GetAuthorizationToken(EasyPrincipal me) => $"{Constants.AuthTypes.Bearer} {me.GetToken()}";
+        public static string GetAuthorizationToken(EasyPrincipal me) => $"{AuthTypes.Bearer} {me.GetToken()}";
 
         public static Dictionary<string, string> GetAuthorization(EasyPrincipal me) => new Dictionary<string, string>()
         {
-            { Constants.Security.Authorization, EasyPrincipal.GetAuthorizationToken(me) }
+            { Security.Authorization, GetAuthorizationToken(me) }
         };
 
         public static string ToString(IPrincipal principal)
         {
-            var user = principal as EasyPrincipal;
-            if (user != null && user.Claims != null)
+            if (principal is EasyPrincipal user && user.Claims != null)
             {
                 return $"{principal.Identity.Name} {string.Join(Defaults.DefaultListSeparator, user.Claims.Where(x => x.Type == ClaimTypes.Role).Select(x => x.Value))}";
             }
@@ -157,10 +108,7 @@
             var token = new JwtSecurityTokenHandler().ReadJwtToken(input);
 
             var nameClaim = token.Claims.FirstOrDefault(x => x.Type == ClaimsIdentity.DefaultNameClaimType);
-            if (nameClaim == null)
-            {
-                nameClaim = token.Claims.FirstOrDefault(x => x.Type == "unique_name");
-            }
+            nameClaim ??= token.Claims.FirstOrDefault(x => x.Type == "unique_name");
 
             EasyPrincipal p = new EasyPrincipal(new EasyIdentity(token.Claims));
 
@@ -177,11 +125,7 @@
             return p;
         }
 
-        public static EasyPrincipal FromClaims(ClaimsPrincipal input)
-        {
-            var ep = new EasyPrincipal(input);
-            return ep;
-        }
+        public static EasyPrincipal FromClaims(ClaimsPrincipal input) => new EasyPrincipal(input);
 
         public static EasyPrincipal Test(string name)
         {
@@ -287,10 +231,7 @@
             return false;
         }
 
-        public string GetToken()
-        {
-            return EasyPrincipal.GetToken(this);
-        }
+        public string GetToken() => GetToken(this);
 
         public IEnumerable<Claim> GetClaims()
         {
@@ -304,7 +245,6 @@
 
             // foreach (var r in this.Roles)
             //    res.Add(new Claim(ClaimTypes.Role, r));
-
             return res;
         }
 
@@ -314,7 +254,7 @@
             {
                 var c = this.Claims.Where(c => c.Type == key).FirstOrDefault();
 
-                return c != null ? c.Value : null;
+                return c?.Value;
             }
 
             return null;

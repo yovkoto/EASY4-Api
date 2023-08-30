@@ -32,6 +32,8 @@
         Undefined = 0,
         Printed = 1,
         Booked = 2,
-        Archive = 3
+        Archive = 3,
+        PrintFailed = 4,
+        BookingFailed = 5
     }
 }

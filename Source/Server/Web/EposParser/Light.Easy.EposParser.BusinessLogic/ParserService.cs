@@ -36,8 +36,9 @@ namespace Light.Easy.EposParser.BusinessLogic
 
         public async Task Parse(IEposOutputMessage eposOutputMessage)
         {
+            this.logger.LogInformation($"Recieved Xml for parsing: FileName: {eposOutputMessage.FileName}, Error: {eposOutputMessage.HasError}, IsPdf: {eposOutputMessage.IsPdf}, OrderId: {eposOutputMessage.OrderId}");
+            
             string orderId = eposOutputMessage.OrderId;
-            this.logger.LogTrace($"Start parsing orderId: {orderId}");
 
             EEposRequestType requestType = EposContractId.GetEposRequestTypeCase(orderId);
 
@@ -116,7 +117,7 @@ namespace Light.Easy.EposParser.BusinessLogic
                             {
                                 Customer = new CustomerDTO()
                                 {
-                                    Salutation = pc.individual.salutation == "Herr" ? Domain.Common.Enums.ESalutation.male : Domain.Common.Enums.ESalutation.female,
+                                    Salutation = pc.individual.salutation == "Herr" ? ESalutation.male : ESalutation.female,
                                     Firstname = pc.individual.forename,
                                     Surname = pc.individual.name,
 
@@ -149,8 +150,8 @@ namespace Light.Easy.EposParser.BusinessLogic
                                         new Domain.Data.DTO.ContractDTO()
                                         {
                                             RemoteCustomerId = data.customerInformation.customerNumber,
+                                            Msisdn = pc.contactMedium.fixedNetPhoneNumber == null ? string.Empty : pc.contactMedium.fixedNetPhoneNumber.ToString("-"),
 
-                                            // msisdn = pc.contactMedium.fixedNetPhoneNumber == null ? "" : pc.contactMedium.fixedNetPhoneNumber.ToString("-"),
                                             // brandKey = BrandKeys.DSL,
                                             ContractStartDate = DateTime.Parse(prod.contractStartDate),
 
@@ -186,7 +187,24 @@ namespace Light.Easy.EposParser.BusinessLogic
                                             BookableProducts = new List<Domain.Data.DTO.ProductDTO>(),
 
                                             // bookableServices = new List<string>(),
-                                            Actions = new List<Domain.Data.DTO.CustomerActivityDTO>() { },
+
+                                            // v.g. since products are based on  availability in tw case and based on booked product there is no point in asking the db for all dsl products  here
+                                            // here so far we dont have an availability check dsl so do the whole logic in the ui
+                                            // c.contract.bookableProducts = data.GetBookableProductsDSL();
+                                            // it is hardcoded and not based on rule https://lightds.atlassian.net/browse/EPS-812
+                                            Actions = new List<Domain.Data.DTO.CustomerActivityDTO>()
+                                            {
+                                                new Domain.Data.DTO.CustomerActivityDTO()
+                                                {
+                                                    Type = Domain.Data.DTO.ECustomerActionType.undefined,
+                                                    Name = "Tarifwechsel",
+                                                    at = (int)EActivationType.updateContract,
+                                                    businessCase = EBusinessCase.tw,
+                                                    Active = true,
+                                                    PossibleFrom = new DateTime(1900, 1, 1),
+                                                    Purchase = Domain.Data.DTO.ECustomerActionPurchase.gelb
+                                                }
+                                            },
 
                                             // status = new CustomerStatus()
                                             // {
@@ -207,34 +225,18 @@ namespace Light.Easy.EposParser.BusinessLogic
                                 } // end CustomerDTO
                             };
 
-                            // v.g. since products are based on  availability in tw case and based on booked product there is no point in asking the db for all dsl products  here
-                            // here so far we dont have an availability check dsl so do the whole logic in the ui
-                            // c.contract.bookableProducts = data.GetBookableProductsDSL();
-                            // it is hardcoded and not based on rule https://lightds.atlassian.net/browse/EPS-812
-                            Domain.Data.DTO.CustomerActivityDTO action = new Domain.Data.DTO.CustomerActivityDTO()
-                            {
-                                Type = Domain.Data.DTO.ECustomerActionType.undefined,
-                                Name = "Tarifwechsel",
-                                at = (int)EActivationType.updateContract,
-                                businessCase = EBusinessCase.tw,
-                                Active = true,
-                                PossibleFrom = new DateTime(1900, 1, 1),
-                                Purchase = Domain.Data.DTO.ECustomerActionPurchase.gelb
-                            };
                             var c = response.Process.Customer;
-                            c.Contracts[0].Actions.Add(action);
 
-                            // if (ser.Count == 0)
-                            // {
-                            //     c.Contracts[0].bookableServices.Add("V0987"); //v.g.  hardcoded because of -> https://lightds.atlassian.net/jira/software/projects/EPS/boards/17?selectedIssue=EPS-193
-                            // }
-                            // else
-                            // {
-                            //     if (ser.IndexOf("V0987") == -1)
-                            //     {
-                            //         c.contract.bookableServices.Add("V0987");
-                            //     }
-                            // }
+                            if (ser.Count == 0 || ser.IndexOf("V0987") == -1)
+                            {
+                                // v.g. hardcoded because of -> https://lightds.atlassian.net/jira/software/projects/EPS/boards/17?selectedIssue=EPS-193
+                                c.Contracts[0].BookableOptions.Add(new Domain.Data.DTO.OptionDTO()
+                                {
+                                    Id = "V0987",
+                                    Type = EServiceType.option
+                                });
+                            }
+
                             // v.g. https://lightds.atlassian.net/browse/EO-1567
                             // if (pc.contactMedium.fixedNetPhoneNumber != null)
                             // {
@@ -271,8 +273,6 @@ namespace Light.Easy.EposParser.BusinessLogic
                             //     };
                             // }
                             // c.Contracts[0].Msisdn = c.number == null ? Defaults.NA : c.number.ToString();
-                            // response.Firstname = responseObject.syncFixedNetGetCustomerData[0].customerInformation.customerInformationData.customerAsIs.mainPrivateCustomer.individual.forename;
-                            // response.Surname = responseObject.syncFixedNetGetCustomerData[0].customerInformation.customerInformationData.customerAsIs.mainPrivateCustomer.individual.name;
                         }
                         else if (responseObject.syncFixedNetGetCustomerData[0].responseStatus.backendHint != null)
                         {
