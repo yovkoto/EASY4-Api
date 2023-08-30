@@ -11,10 +11,12 @@
     using Light.Easy.Booking.Domain;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Messaging.Abstractions;
+    using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Attributes;
     using Light.Easy.Domain.Shared.Error;
@@ -24,9 +26,7 @@
     using Microsoft.EntityFrameworkCore;
     using Microsoft.Extensions.Configuration;
     using MongoDB.Driver;
-    using Light.Easy.Domain.Common.Extensions;
     using static Light.Easy.Domain.Common.Constants;
-    using Light.Easy.Domain.Security;
 
     public class BookingService : IBookingService
     {
@@ -299,6 +299,7 @@
 
         public async Task<OrderDTO> GetOrderAsync(Guid id)
         {
+            // 2023-08-30 sm => join Contract/Customer added for DigitalSigner.Confirm.
             var o = await this.orderRepository.Query()
                 .Where(x => x.Id == id)
                 .Include(x => x.Contract)
@@ -319,13 +320,18 @@
             oo.Creator = await this.bookingDbContext.Process
                 .Where(x => x.Id == o.ProcessId).Select(x => x.Creator).FirstOrDefaultAsync();
 
-            var c = await this.contractRepository.Query()
-                .Where(x => x.OrderId == id)
-                .FirstOrDefaultAsync();
-
-            if (c != null)
+            // 2023-08-30 sm => fix in navigation property above solves the problem with missing contract. As fallback leave the code.
+            if (o.Contract == null)
             {
-                oo.Contract = MappingProfile.MapperInstance.Map<ContractDTO>(c);
+                var c = await this.contractRepository
+                    .Query()
+                    .Where(x => x.OrderId == id)
+                    .FirstOrDefaultAsync();
+
+                if (c != null)
+                {
+                    oo.Contract = MappingProfile.MapperInstance.Map<ContractDTO>(c);
+                }
             }
 
             return oo;
