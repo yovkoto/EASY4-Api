@@ -8,7 +8,6 @@
     using System.Threading;
     using System.Threading.Tasks;
     using Light.Easy.Booking.DataAccess.Abstractions;
-    using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Common.Context;
@@ -17,15 +16,12 @@
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Utils;
-    using Light.Easy.EPM.DataAccess.Abstractions;
     using Light.Easy.Gateway.Api.Hubs;
     using Light.Easy.Models.DTO.Booking;
-    using Light.Easy.Web.EPM.DataAccess;
     using Light.Easy.Web.Vf.Domain.Xml.SubHandyResponse;
     using Light.Easy.Web.Vf.Domain.Xml.SyncRetrieveGroupInformation;
     using MassTransit;
     using Microsoft.AspNetCore.SignalR;
-    using Nest;
     using Newtonsoft.Json;
     using static Light.Easy.Domain.Common.Constants;
 

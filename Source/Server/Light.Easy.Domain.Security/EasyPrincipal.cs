@@ -125,11 +125,7 @@
             return p;
         }
 
-        public static EasyPrincipal FromClaims(ClaimsPrincipal input)
-        {
-            var ep = new EasyPrincipal(input);
-            return ep;
-        }
+        public static EasyPrincipal FromClaims(ClaimsPrincipal input) => new EasyPrincipal(input);
 
         public static EasyPrincipal Test(string name)
         {
@@ -235,10 +231,7 @@
             return false;
         }
 
-        public string GetToken()
-        {
-            return EasyPrincipal.GetToken(this);
-        }
+        public string GetToken() => GetToken(this);
 
         public IEnumerable<Claim> GetClaims()
         {
@@ -252,7 +245,6 @@
 
             // foreach (var r in this.Roles)
             //    res.Add(new Claim(ClaimTypes.Role, r));
-
             return res;
         }
 

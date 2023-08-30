@@ -311,19 +311,12 @@
         public static class Properties
         {
             public const string Msisdn = "msisdn";
-
             public const string Username = "username";
-
             public const string Password = "password";
-
             public const string Void = "void";
-
             public const string User = "user";
-
             public const string No = "no";
-
             public const string Error = "error";
-
             public const string ErrorU = "Error";
         }
 
@@ -361,35 +354,23 @@
         public static class KibanaIndexPatterns
         {
             public const string Logstatsh = "logstash-*";
-
             public const string Logs = "logs-*";
-
             public const string Metrics = "metrics-*";
         }
 
         public static class Containers
         {
             public const string Store = "store";
-
             public const string Booking = "booking";
-
             public const string Epm = "epm";
-
             public const string Am = "am";
-
             public const string Osf = "osf";
-
             public const string TesterMvc = "testerMvc";
-
             public const string Cable = "cable";
-
             public const string Easy3 = "easy3";
-
-            public static string Gateway => "gateway";
-
-            public static string Log => "log";
-
-            public static string Vodafone => "vf";
+            public const string Gateway = "gateway";
+            public const string Log = "log";
+            public const string Vodafone = "vf";
         }
 
         public static class InterfaceKeys
@@ -408,16 +389,11 @@
         public static class HttpContentType
         {
             public const string ApplicationJson = "application/json";
-
             public const string ApplicationFormUrlEncoded = "application/x-www-form-urlencoded";
-
             public const string ApplicationPdf = "application/pdf";
             public const string ApplicationPdfUTF = "application/pdf; charset=UTF-8";
-
             public const string ApplicationXML = "application/xml";
-
             public const string ApplicationCsv = "application/csv";
-
             public const string ImageJpeg = "image/jpeg";
         }
 
