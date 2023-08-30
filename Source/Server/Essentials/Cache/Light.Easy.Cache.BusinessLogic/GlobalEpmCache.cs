@@ -17,13 +17,13 @@
     using Light.Easy.Domain.Abstractions;
     using Newtonsoft.Json;
 
-    public class EpmCache
+    public class GlobalEpmCache
     {
         private readonly ICache cache;
 
         private EpmCacheDTO? data;
 
-        public EpmCache(ICache cache)
+        public GlobalEpmCache(ICache cache)
         {
             this.cache = cache;
 

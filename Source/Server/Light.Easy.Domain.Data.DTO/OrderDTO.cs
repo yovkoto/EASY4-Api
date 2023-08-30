@@ -77,7 +77,7 @@
         /// - first element is allways root, and the children property contains the products
         /// - - every product has a hardware
         /// - - - followed by the services
-        /// One exception is Cable, hardware and services are both in level2
+        /// One exception is Cable, hardware and services are both in level2.
         /// </summary>
         public Tree Selection { get; set; }
 
@@ -123,7 +123,7 @@
         public object SupportData { get; set; }
 
         /// <summary>
-        /// dummy object for automapper
+        /// dummy object for automapper.
         /// </summary>
         public object Products { get; set; }
 

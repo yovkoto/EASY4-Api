@@ -65,6 +65,11 @@
                 public static string NotImplemented = "0x0000008-400";
                 public static string InvalidTel = "0x0000009-500";
                 public static string ContainerApiNotConfigured = "0x0000010-500";
+
+                public static class Database
+                {
+                    public static string ManualUpdateAccountProps = "0x0100001";
+                }
             }
 
             public static class User
@@ -486,7 +491,7 @@
         {
             public static string NA = "k.A.";
 
-            public static const string EasyPortal = "EasyPortal"; 
+            public const string EasyPortal = "EasyPortal";
         }
     }
 }

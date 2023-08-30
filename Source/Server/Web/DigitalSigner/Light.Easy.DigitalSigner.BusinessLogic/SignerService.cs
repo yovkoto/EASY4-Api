@@ -12,6 +12,7 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
     using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Brand.BusinessLogic;
+    using Light.Easy.Cache.BusinessLogic;
     using Light.Easy.Core.Storage.Azure.BusinessLogic.Abstractions;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.DigitalSigner.BusinessLogic.Abstractions;
@@ -19,9 +20,11 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
     using Light.Easy.DigitalSigner.Domain.Messages;
     using Light.Easy.DigitalSigner.Domain.Model;
     using Light.Easy.DigitalSigner.Domain.Settings;
+    using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Common.Context;
+    using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Vodafone;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
@@ -31,6 +34,7 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
     using Light.Easy.Domain.Shared.Models.Base;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Models.DTO.Booking;
+    using Light.Easy.Web.EPM.Domain;
     using MassTransit;
     using Microsoft.Extensions.Options;
     using static Light.Easy.Domain.Common.Constants;
@@ -42,14 +46,16 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
         private readonly IBus bus;
         private readonly IBrandApiService apiService;
         private readonly IEasyHelperService easyService;
-
+        private readonly ICache cache;
         private readonly EasyContainer gate;
+        private readonly GlobalEpmCache epmCache;
 
         public SignerService(
             IOptions<DigitalSignerSettings> options,
             IBus bus,
             IBrandApiService apiService,
-            IEasyHelperService easyService)
+            IEasyHelperService easyService,
+            ICache cache)
         {
             this.options = options.Value;
 
@@ -59,7 +65,11 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
 
             this.easyService = easyService;
 
+            this.cache = cache;
+
             this.httpClient = new HttpClient();
+
+            this.epmCache = new GlobalEpmCache(this.cache);
 
             this.gate = ContainerContext.Current.GetContainer(Light.Easy.Domain.Common.Constants.Containers.Gateway);
 
@@ -324,50 +334,7 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
                 {
                     dd.Status = EConfirmDocumentStatus.EASYPORTAL_PAD_SIGNED.ToString();
 
-                    if (order.BrandId == BrandKeys.Vodafone)
-                    {
-                        switch (order.ActivationType)
-                        {
-                            case Easy.Domain.Common.Enums.EActivationType.bookService:
-                                dd.Identifier = EConfirmDocumentIdentifier.EPOS_CUSTOMER_DATA.ToString();
-
-                                break;
-                            case Easy.Domain.Common.Enums.EActivationType.actDefault:
-
-                                dd.Identifier = EConfirmDocumentIdentifier.EPOS_ACTIVATION.ToString();
-
-                                break;
-                            case Easy.Domain.Common.Enums.EActivationType.portDefault:
-                            case Easy.Domain.Common.Enums.EActivationType.belatedPorting:
-                                dd.Identifier = EConfirmDocumentIdentifier.EPOS_PORTING.ToString();
-
-                                break;
-                            case Easy.Domain.Common.Enums.EActivationType.creditDebitChange:
-                            case Easy.Domain.Common.Enums.EActivationType.partnerCardPortation:
-                                dd.Identifier = EConfirmDocumentIdentifier.EPOS_DC_TRANSITION.ToString();
-
-                                break;
-                            case Easy.Domain.Common.Enums.EActivationType.updateContract:
-                            case Easy.Domain.Common.Enums.EActivationType.vvlMitVfHardware:
-                                dd.Identifier = EConfirmDocumentIdentifier.EPOS_PROLONGATION.ToString();
-
-                                break;
-                        }
-                    }
-                    else if (order.BrandId == BrandKeys.Dsl)
-                    {
-                        switch (order.ActivationType)
-                        {
-                            case Easy.Domain.Common.Enums.EActivationType.actDefault:
-                                dd.Identifier = EConfirmDocumentIdentifier.EPOS_FN_ACTIVATION.ToString();
-
-                                break;
-                            case Easy.Domain.Common.Enums.EActivationType.portDefault:
-                                dd.Identifier = EConfirmDocumentIdentifier.EPOS_FN_TRANSITION.ToString();
-
-                                break;
-                        }
-                    }
+                    this.SetHeaderIdentifier(dd, order);
                 }
 
                 ch.Session.Documents.Add(dd);
@@ -376,8 +343,16 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
             return ch;
         }
 
+        private ECreditDebitType GetDebitType(OrderDTO order) => this.epmCache.GetBrands<BrandEPM>().Where(x => x.Id == order.BrandId)
+                .FirstOrDefault()
+                .Products
+                .Where(x => x.Id == order.Selection.Children[0].Id)
+                .FirstOrDefault().CreditDebitType;
+
         private void SetHeaderIdentifier(ConfirmSessionDocument dd, OrderDTO order)
         {
+            var cr = this.GetDebitType(order);
+
             if (order.BrandId == BrandKeys.Vodafone)
             {
                 switch (order.ActivationType)
@@ -387,13 +362,18 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
 
                         break;
                     case Easy.Domain.Common.Enums.EActivationType.actDefault:
-
-                        dd.Identifier = EConfirmDocumentIdentifier.EPOS_ACTIVATION.ToString();
+                        if(cr == ECreditDebitType.prepaid)
+                            dd.Identifier = EConfirmDocumentIdentifier.EPOS_CALLYA_REG.ToString();
+                        else 
+                            dd.Identifier = EConfirmDocumentIdentifier.EPOS_ACTIVATION.ToString();
 
                         break;
                     case Easy.Domain.Common.Enums.EActivationType.portDefault:
                     case Easy.Domain.Common.Enums.EActivationType.belatedPorting:
-                        dd.Identifier = EConfirmDocumentIdentifier.EPOS_PORTING.ToString();
+                        if (cr == ECreditDebitType.prepaid)
+                            dd.Identifier = EConfirmDocumentIdentifier.EPOS_CALLYA_PORTING.ToString();
+                        else 
+                            dd.Identifier = EConfirmDocumentIdentifier.EPOS_PORTING.ToString();
 
                         break;
                     case Easy.Domain.Common.Enums.EActivationType.creditDebitChange:
