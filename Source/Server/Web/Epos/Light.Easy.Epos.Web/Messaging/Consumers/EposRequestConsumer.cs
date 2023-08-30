@@ -19,6 +19,7 @@
     using MassTransit.ConsumeConfigurators;
     using Medallion.Threading.Redis;
     using Microsoft.Extensions.Logging;
+    using Newtonsoft.Json;
     using StackExchange.Redis.Extensions.Core.Abstractions;
 
     public class EposOutputMessageConsumerDefinition : MassTransit.Definition.ConsumerDefinition<EposRequestConsumer>
@@ -230,7 +231,7 @@
 
                 await this.bus.Publish(new EposOutputMessage()
                 {
-                    UpdatedLoginData = JsonConvert.SerializeObject(customerLogin),
+                    UpdatedLoginData = customerLogin,
                     XML = xml,
                 });
             }
