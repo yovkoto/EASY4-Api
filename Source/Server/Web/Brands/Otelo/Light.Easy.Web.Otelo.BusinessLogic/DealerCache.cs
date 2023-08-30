@@ -155,7 +155,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                             Tooltip = new TooltipDTO() { Text = promo.Incentives.Count > 0 ? promo.Incentives[0].Description : string.Empty },
                             ActivationFee = epmPromo.ActivationFee,
                             Mandatory = mandatory,
-                            excludes = promo.NotBookableWith.Select(nb => nb?.ToString())
+                            Excludes = promo.NotBookableWith.Select(nb => nb?.ToString())
                         });
 
                     });
@@ -180,7 +180,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                                     Tooltip = new TooltipDTO() { Text = promo.Incentives.Count > 0 ? promo.Incentives[0].Description : string.Empty },
                                     ActivationFee = epmPromo.ActivationFee,
                                     Mandatory = mandatory,
-                                    excludes = promo.NotBookableWith.Select(nb => nb?.ToString())
+                                    Excludes = promo.NotBookableWith.Select(nb => nb?.ToString())
                                 });
                             }
                             else
@@ -197,7 +197,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                                         Tooltip = new TooltipDTO() { Text = promo.Incentives.Count > 0 ? promo.Incentives[0].Description : string.Empty },
                                         ActivationFee = epmPromo.ActivationFee,
                                         Mandatory = mandatory,
-                                        excludes = promo.NotBookableWith.Select(nb => nb?.ToString())
+                                        Excludes = promo.NotBookableWith.Select(nb => nb?.ToString())
                                     });
                                 }
                             }
@@ -377,7 +377,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 Name = option.Name,
                 Tooltip = new TooltipDTO() { Text = option.Tooltip },
                 MonthlyFee = new FeeDTO() { Price = (int)option.Price, Type = EFeeType.activation, Unit = "€" },
-                excludes = option.Excludes
+                Excludes = option.Excludes
             };
         }
 

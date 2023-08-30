@@ -45,7 +45,7 @@
 
         public List<Dealer> FetchDealersFromDataSource()
         {
-            EasyContainer amBase = ContainerContext.Current.Configuration.Global.Containers.Where(connection => connection.Key == Constants.Containers.AM).First();
+            EasyContainer amBase = ContainerContext.Current.Configuration.Global.Containers.Where(connection => connection.Key == Constants.Containers.Am).First();
 
             NetResult res = NetHelper.Run(new NetRequest()
             {

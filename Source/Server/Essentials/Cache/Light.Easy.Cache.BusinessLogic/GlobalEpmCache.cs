@@ -49,7 +49,7 @@
         {
             EpmCacheDTO data = new EpmCacheDTO();
 
-            EasyContainer epmBase = ContainerContext.Current.Configuration.Global.Containers.Where(connection => connection.Key == Constants.Containers.EPM).First();
+            EasyContainer epmBase = ContainerContext.Current.Configuration.Global.Containers.Where(connection => connection.Key == Constants.Containers.Epm).First();
 
             NetResult res = NetHelper.Run(new NetRequest()
             {
