@@ -379,37 +379,17 @@
 
             public const string Osf = "osf";
 
-            public const string Gateway = "gateway";
-
-            public const string Log = "log";
-
             public const string TesterMvc = "testerMvc";
 
             public const string Cable = "cable";
 
             public const string Easy3 = "easy3";
 
-            public static string Store => "store";
-
-            public static string Booking => "booking";
-
-            public static string EPM => "epm";
-
-            public static string AM => "am";
-
-            public static string OSF => "osf";
-
             public static string Gateway => "gateway";
 
             public static string Log => "log";
 
-            public static string TesterMvc => "testerMvc";
-
-            public static string Cable => "cable";
-
             public static string Vodafone => "vf";
-
-            public static string Easy3 => "easy3";
         }
 
         public static class InterfaceKeys
