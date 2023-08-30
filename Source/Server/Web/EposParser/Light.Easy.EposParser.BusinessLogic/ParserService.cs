@@ -115,18 +115,9 @@ namespace Light.Easy.EposParser.BusinessLogic
 
                             response.Process = new ProcessDTO()
                             {
-                                Orders = new List<OrderDTO>()
-                                {
-                                    new OrderDTO()
-                                    {
-                                        Contract = new Domain.Data.DTO.ContractDTO()
-                                        {
-                                        }
-                                    }
-                                },
                                 Customer = new CustomerDTO()
                                 {
-                                    Salutation = pc.individual.salutation == "Herr" ? Domain.Common.Enums.ESalutation.male : Domain.Common.Enums.ESalutation.female,
+                                    Salutation = pc.individual.salutation == "Herr" ? ESalutation.male : ESalutation.female,
                                     Firstname = pc.individual.forename,
                                     Surname = pc.individual.name,
 
