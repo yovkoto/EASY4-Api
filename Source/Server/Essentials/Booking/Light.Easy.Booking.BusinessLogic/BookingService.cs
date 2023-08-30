@@ -302,10 +302,17 @@
             var o = await this.orderRepository.Query()
                 .Where(x => x.Id == id)
                 .Include(x => x.Contract)
+                    .ThenInclude(x => x.Customer)
                 .Include(x => x.Config)
                 .Include(x => x.Documents)
+                .Include(x => x.History)
                 .AsNoTracking()
                 .FirstOrDefaultAsync();
+
+            if (o == null)
+            {
+                throw new EasyException(ErrorCodes.Booking.OrderNotExist);
+            }
 
             var oo = MappingProfile.MapperInstance.Map<OrderDTO>(o);
 

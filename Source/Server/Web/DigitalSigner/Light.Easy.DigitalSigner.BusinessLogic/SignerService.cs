@@ -289,7 +289,7 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
 
             if (order.BrandId == BrandKeys.Vodafone)
             {
-                ch.Session.Params.Add(new ConfirmSessionParam() { Key = EConfirmParamKey.BAN.ToString(), Value = "123456789000" });
+                ch.Session.Params.Add(new ConfirmSessionParam() { Key = EConfirmParamKey.BAN.ToString(), Value = order.Customer.CustomerId });
 
                 foreach (var c in order.Config)
                 {
@@ -397,7 +397,7 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
             result
                 .Where(x => x.Type != Easy.Domain.Common.Enums.EDocumentType.IdSignedContract)
                 .ToList()
-                .ForEach(x => x.Name = $"{externalOrderId}-{x.Name}");
+                .ForEach(x => x.Name = x.Name.StartsWith(externalOrderId) ? x.Name : $"{externalOrderId}-{x.Name}");
 
             return result;
         }

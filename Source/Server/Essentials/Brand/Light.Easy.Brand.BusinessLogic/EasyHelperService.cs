@@ -33,20 +33,20 @@
 
         public async Task<IApiResponse<OrderDTO>> GetOrder(Guid orderID) =>
             await this.apiService.RunAsync<ApiResponse<OrderDTO>, OrderDTO>(new ApiRequest()
-        {
-            Url = NetPath.Combine(this.gate.Url, "booking/order/" + orderID),
-            Method = HttpMethod.Get,
-            NoBrandRelatedRequest = true,
-            Headers = EasyPrincipal.GetAuthorization(EasyPrincipal.GetSystem()),
-            Model = new OperationContext()
             {
-                Id = Guid.NewGuid(),
-                Model = new Light.Easy.Domain.Shared.Models.Base.BaseModel<Guid>()
+                Url = NetPath.Combine(this.gate.Url, "booking/order/" + orderID),
+                Method = HttpMethod.Get,
+                NoBrandRelatedRequest = true,
+                Headers = EasyPrincipal.GetAuthorization(EasyPrincipal.GetSystem()),
+                Model = new OperationContext()
                 {
-                    Id = orderID
+                    Id = Guid.NewGuid(),
+                    Model = new Light.Easy.Domain.Shared.Models.Base.BaseModel<Guid>()
+                    {
+                        Id = orderID
+                    }
                 }
-            }
-        });
+            });
 
         public async Task<IApiResponse<OrderDTO>> AddDocumentsToOrderSysAsync(
             Guid orderId,

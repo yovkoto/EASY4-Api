@@ -73,8 +73,8 @@
         }
 
         [HttpPut]
-        [Route("~/[controller]/archive/{id}")]
-        public async Task<IActionResult> ArchivePut(string id)
+        [Route("~/[controller]/[action]/{id}")]
+        public async Task<IActionResult> Confirm(string id)
         {
             return this.Ok(await this.signerService.Archive(id));
         }
