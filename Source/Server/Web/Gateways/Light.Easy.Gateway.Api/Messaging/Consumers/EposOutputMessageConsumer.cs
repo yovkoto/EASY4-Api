@@ -95,7 +95,7 @@
             VodafoneProductSub productSub = VodafoneProductSub.Parse(subHandy.SubHandy.Vertragsdaten.Tarifoption);
 
             List<string> filteredTarifsIds = moeglicherTarifs.Where(x => x.Id == productSub.Id).Select(x => x.Id).ToList();
-            brand.BookableProducts = brand.Products.Where(product => filteredTarifsIds.Contains(product.Id)).ToList();
+            ProductDTO bookedProduct = brand.Products.Where(product => filteredTarifsIds.Contains(product.Id)).FirstOrDefault();
 
             return new ProcessDTO
             {
@@ -120,7 +120,8 @@
                             Created = DateTime.Now,
                             Msisdn = responseVfGroup.data.sharingGroupInformationList.groups[0].members[0].subscriberNumber.MSISDN,
                             ContractId = subHandy.SubHandy.ContractId,
-                            BookableProducts = brand.BookableProducts,
+                            BookableProducts = brand.Products,
+                            BookedProduct = bookedProduct,
                             ContractStartDate = subHandy.SubHandy.weitereVertragsdaten.VertragsbeginnnDate.Value,
                         }
                     }
