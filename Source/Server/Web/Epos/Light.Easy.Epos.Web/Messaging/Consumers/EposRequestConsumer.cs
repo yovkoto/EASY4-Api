@@ -230,7 +230,7 @@
 
                 await this.bus.Publish(new EposOutputMessage()
                 {
-                    UpdatedLoginData = customerLogin,
+                    UpdatedLoginData = JsonConvert.SerializeObject(customerLogin),
                     XML = xml,
                 });
             }
