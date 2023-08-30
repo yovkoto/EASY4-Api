@@ -12,10 +12,12 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
         public string GetQrCodeBase64(string externalOrderId)
         {
             QRCodeGenerator qrGenerator = new QRCodeGenerator();
+
             QRCodeData qrCodeData = qrGenerator.CreateQrCode(externalOrderId, QRCodeGenerator.ECCLevel.Q);
+
             Base64QRCode qrCode = new Base64QRCode(qrCodeData);
-            string qrCodeImageAsBase64 = qrCode.GetGraphic(20);
-            return qrCodeImageAsBase64;
+
+            return qrCode.GetGraphic(20);
         }
     }
 }

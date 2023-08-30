@@ -20,7 +20,7 @@
 
         public int BrandId { get; set; }
 
-        public IEnumerable<string> excludes { get; set; }
+        public IEnumerable<string> Excludes { get; set; }
 
         public EBusinessCase BusinessCase { get; set; }
 
@@ -43,7 +43,7 @@
             => configuration
                     .CreateMap<Option, OptionDTO>()
                     .ForMember(
-                        x => x.excludes,
+                        x => x.Excludes,
                         y => y.MapFrom(z => z.ExcludesOptions.Select(x => x.Exclude.Key)));
     }
 }

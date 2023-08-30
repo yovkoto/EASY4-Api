@@ -39,8 +39,6 @@
 
     internal class ContractSummaryService : IContractSummaryService
     {
-        const string EasyPortal = "EASYPORTAL";
-
         private readonly ICache cache;
         private readonly IPCatService pcatService;
         private readonly ILigService ligService;

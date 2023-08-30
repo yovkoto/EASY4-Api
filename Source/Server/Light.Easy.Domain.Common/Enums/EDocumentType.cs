@@ -14,9 +14,10 @@
 
         boniCheck = 6,
 
-        SignedContract = 10,
+        IdSignedContract = 10,
         IdCardFront = 11,
         IdCardBack = 12,
-        IdCardResidence = 13
+        IdCardResidence = 13,
+        IdQrCode = 14
     }
 }

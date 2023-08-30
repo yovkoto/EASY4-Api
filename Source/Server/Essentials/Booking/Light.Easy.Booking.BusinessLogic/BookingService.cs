@@ -292,26 +292,42 @@
 
         public async Task<OrderDTO> GetOrderAsync(Guid id)
         {
+            // 2023-08-30 sm => join Contract/Customer added for DigitalSigner.Confirm.
+            // 2023-08-30 sm => join products etc.
             var o = await this.orderRepository.Query()
                 .Where(x => x.Id == id)
                 .Include(x => x.Contract)
+                    .ThenInclude(x => x.Customer)
+                .Include(x => x.Products)
+                    .ThenInclude(x => x.Options)
                 .Include(x => x.Config)
                 .Include(x => x.Documents)
+                .Include(x => x.History)
                 .AsNoTracking()
                 .FirstOrDefaultAsync();
+
+            if (o == null)
+            {
+                throw new EasyException(ErrorCodes.Booking.OrderNotExist);
+            }
 
             var oo = MappingProfile.MapperInstance.Map<OrderDTO>(o);
 
             oo.Creator = await this.bookingDbContext.Process
                 .Where(x => x.Id == o.ProcessId).Select(x => x.Creator).FirstOrDefaultAsync();
 
-            var c = await this.contractRepository.Query()
-                .Where(x => x.OrderId == id)
-                .FirstOrDefaultAsync();
-
-            if (c != null)
+            // 2023-08-30 sm => fix in navigation property above solves the problem with missing contract. As fallback leave the code.
+            if (o.Contract == null)
             {
-                oo.Contract = MappingProfile.MapperInstance.Map<ContractDTO>(c);
+                var c = await this.contractRepository
+                    .Query()
+                    .Where(x => x.OrderId == id)
+                    .FirstOrDefaultAsync();
+
+                if (c != null)
+                {
+                    oo.Contract = MappingProfile.MapperInstance.Map<ContractDTO>(c);
+                }
             }
 
             return oo;

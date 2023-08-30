@@ -58,6 +58,11 @@
                 public const string NotImplemented = "0x0000008-400";
                 public const string InvalidTel = "0x0000009-500";
                 public const string ContainerApiNotConfigured = "0x0000010-500";
+
+                public static class Database
+                {
+                    public static string ManualUpdateAccountProps = "0x0100001";
+                }
             }
 
             public static class User
@@ -131,8 +136,10 @@
 
                 public static class DigitalSign
                 {
-                    public const string MissingTags = "7x1600001-500";
-                    public const string BrandNotImplemented = "7x1600002-500";
+                    public static string MissingTags = "7x1600001-500";
+                    public static string BrandNotImplemented = "7x1600002-500";
+                    public static string MissingCustomer = "7x1600003-500";
+                    public static string MissingContract = "7x1600004-500";
                 }
 
                 public static class Tivano
@@ -409,6 +416,8 @@
             public const string CorrelationId = "x-correlation-id";
             public const string ContentType = "Content-Type";
             public const string Accept = "Accept";
+
+            public static string UserAgent = "User-Agent";
         }
 
         public static class AuthTypes
@@ -461,6 +470,8 @@
         public static class General
         {
             public static string NA = "k.A.";
+
+            public const string EasyPortal = "EasyPortal";
         }
     }
 }

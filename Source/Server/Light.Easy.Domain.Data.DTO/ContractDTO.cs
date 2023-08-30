@@ -4,6 +4,7 @@
     using System.Collections.Generic;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Data.DTO.Base;
+    using Light.Easy.Models.DTO.Booking;
     using Newtonsoft.Json;
 
     public class ContractDTO : BaseModelContext<int>, IContainsError
@@ -53,5 +54,10 @@
         public TopupDTO Topup { get; set; }
 
         public string ExternalId { get; set; }
+
+        /// <summary>
+        /// 2023-08-30 sm => added for DigitalSigner.
+        /// </summary>
+        public CustomerDTO Customer { get; set; }
     }
 }
