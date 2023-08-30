@@ -344,7 +344,7 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
                 {
                     dd.Status = EConfirmDocumentStatus.EASYPORTAL_PAD_SIGNED.ToString();
 
-                    this.SetHeaderIdentifier(dd, order);
+                    this.SetHeaderIdentifier(dd, order).Wait();
                 }
 
                 ch.Session.Documents.Add(dd);
@@ -353,15 +353,16 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
             return ch;
         }
 
-        private ECreditDebitType GetDebitType(OrderDTO order) => this.epmCache.GetBrands<BrandEPM>().Where(x => x.Id == order.BrandId)
-                .FirstOrDefault()
-                .Products
-                .Where(x => x.Id == order.Selection.Children[0].Id)
-                .FirstOrDefault().CreditDebitType;
+        private async Task<ECreditDebitType> GetDebitType(OrderDTO order) => (await this.epmCache.GetBrands<BrandEPM>())
+            .Where(x => x.Id == order.BrandId)
+            .FirstOrDefault()
+            .Products
+            .Where(x => x.Id == order.Selection.Children[0].Id)
+            .FirstOrDefault().CreditDebitType;
 
-        private void SetHeaderIdentifier(ConfirmSessionDocument dd, OrderDTO order)
+        private async Task SetHeaderIdentifier(ConfirmSessionDocument dd, OrderDTO order)
         {
-            var cr = this.GetDebitType(order);
+            var cr = await this.GetDebitType(order);
 
             if (order.BrandId == BrandKeys.Vodafone)
             {

@@ -300,10 +300,13 @@
         public async Task<OrderDTO> GetOrderAsync(Guid id)
         {
             // 2023-08-30 sm => join Contract/Customer added for DigitalSigner.Confirm.
+            // 2023-08-30 sm => join products etc.
             var o = await this.orderRepository.Query()
                 .Where(x => x.Id == id)
                 .Include(x => x.Contract)
                     .ThenInclude(x => x.Customer)
+                .Include(x => x.Products)
+                    .ThenInclude(x => x.Options)
                 .Include(x => x.Config)
                 .Include(x => x.Documents)
                 .Include(x => x.History)

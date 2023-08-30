@@ -27,7 +27,7 @@
         {
             this.cache = cache;
 
-            this.Refresh();
+            this.Refresh().Wait();
         }
 
         public string Key
@@ -35,7 +35,17 @@
             get { return $"cache:epm:".GlobalClean(); }
         }
 
-        public EpmCacheDTO Load()
+        public async Task<IEnumerable<T>> GetBrands<T>()
+        {
+            if (this.data == null || string.IsNullOrEmpty(this.data.BrandsRaw))
+            {
+                this.data = await this.Refresh();
+            }
+
+            return JsonConvert.DeserializeObject<IEnumerable<T>>(this.data.BrandsRaw);
+        }
+
+        private EpmCacheDTO Load()
         {
             EpmCacheDTO data = new EpmCacheDTO();
 
@@ -54,7 +64,7 @@
                 },
             });
 
-            if (res.StatusCode != HttpStatusCode.OK)
+            if (res.StatusCode == HttpStatusCode.OK)
             {
                 data.BrandsRaw = res.Raw;
             }
@@ -62,15 +72,15 @@
             return data;
         }
 
-        public IEnumerable<T> GetBrands<T>() => JsonConvert.DeserializeObject<IEnumerable<T>>(data.BrandsRaw);
-
-        private EpmCacheDTO Refresh()
+        private async Task<EpmCacheDTO> Refresh()
         {
             var o = this.cache.GetObject<EpmCacheDTO>(this.Key);
 
             if (o == null || o.BrandsRaw == null)
             {
                 o = this.Load();
+
+                await this.cache.SetObjectAsync(this.Key, o);
             }
 
             return o;
