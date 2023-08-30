@@ -299,7 +299,12 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
 
             if (order.BrandId == BrandKeys.Vodafone)
             {
-                ch.Session.Params.Add(new ConfirmSessionParam() { Key = EConfirmParamKey.BAN.ToString(), Value = order.Customer.CustomerId });
+                if (order.Contract == null || order.Contract.Customer == null || string.IsNullOrEmpty(order.Contract.Customer.CustomerId))
+                {
+                    throw new EasyException(ErrorCodes.Container.DigitalSign.MissingCustomer);
+                }
+
+                ch.Session.Params.Add(new ConfirmSessionParam() { Key = EConfirmParamKey.BAN.ToString(), Value = order.Contract.Customer.CustomerId });
 
                 foreach (var c in order.Config)
                 {
@@ -310,6 +315,11 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
             }
             else if (order.BrandId == BrandKeys.Dsl)
             {
+                if (order.Contract == null || string.IsNullOrEmpty(order.Contract.ContractId))
+                {
+                    throw new EasyException(ErrorCodes.Container.DigitalSign.MissingContract);
+                }
+
                 ch.Session.Params.Add(new ConfirmSessionParam() { Key = EConfirmParamKey.ORDER_ID.ToString(), Value = order.Contract.ContractId });
             }
             else
