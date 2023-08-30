@@ -25,6 +25,7 @@
     using Light.Easy.Web.Vf.Domain.Xml.SyncRetrieveGroupInformation;
     using MassTransit;
     using Microsoft.AspNetCore.SignalR;
+    using Nest;
     using Newtonsoft.Json;
     using static Light.Easy.Domain.Common.Constants;
 
@@ -93,13 +94,12 @@
         {
             CustomerDTO customerDTO = operationContext.Model as CustomerDTO;
             BrandDTO brand = this.GetBrandInformation();
-            //here in brand i have Id which i need to compare to productSub.Id if something is found i take that product fill the hardware,options and other stuff in it
             List<VodafoneProductSub> moeglicherTarifs = this.ParseTarifs(subHandy.SubHandy.Tarife);
 
-            string option = subHandy.SubHandy.Vertragsdaten.Tarifoption;
-            VodafoneProductSub productSub = VodafoneProductSub.Parse(option);
+            VodafoneProductSub productSub = VodafoneProductSub.Parse(subHandy.SubHandy.Vertragsdaten.Tarifoption);
 
-            brand.BookableProducts = this.FilterBookableProducts(moeglicherTarifs, productSub.Id);
+            List<string> filteredTarifsIds = moeglicherTarifs.Where(x => x.Id == productSub.Id).Select(x => x.Id).ToList();
+            brand.BookableProducts = brand.Products.Where(product => filteredTarifsIds.Contains(product.Id)).ToList();
 
             return new ProcessDTO
             {
@@ -149,12 +149,6 @@
             });
 
             return JsonConvert.DeserializeObject<BrandDTO>(res.Raw);
-        }
-
-        private List<ProductDTO> FilterBookableProducts(List<VodafoneProductSub> moeglicherTarifs, string id)
-        {
-            List<VodafoneProductSub> filteredTarifs = moeglicherTarifs.Where(x => x.Id == id).ToList();
-            return new List<ProductDTO>();
         }
 
         private List<VodafoneProductSub> ParseTarifs(List<MoeglicherTarif> moeglicherTarifs) => moeglicherTarifs
