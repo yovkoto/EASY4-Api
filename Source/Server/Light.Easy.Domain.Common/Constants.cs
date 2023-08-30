@@ -241,6 +241,7 @@
                 public const string CustomerBooked = "4x0000004-500";
                 public const string CustomerBookable = "4x0000005-500";
                 public const string PasswordEmpty = "4x0000006-400";
+                public const string CustomerNotFound = "4x0000007-404";
             }
 
             public static class Booking
@@ -255,6 +256,9 @@
                 public const string OrderNotExist = "5x0000007-404";
                 public const string ProcessNotExist = "5x0000008-404";
                 public const string OrderKeyIndexError = "5x0000009-500";
+                public const string ContractIdNotProvided = "5x0000010-400";
+                public const string MsisdnNotProvided = "5x0000011-400";
+                public const string ContractNotFound = "5x0000012-404";
             }
 
             public static class Storage
