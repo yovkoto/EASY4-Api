@@ -52,7 +52,7 @@
         public async Task Consume(ConsumeContext<OperationContextTyped<CustomerDTO>> context)
         {
             CustomerDTO customer = context.Message.model;
-            if (customer.Login.BrandType != "vf" || customer.Login.EposRequestType != EEposRequestType.VfLogin)
+            if (customer.Login.BrandType != BrandKeys.Vodafone || customer.Login.EposRequestType != EEposRequestType.VfLogin)
                 return;
 
             context.Message.Unwrap();
