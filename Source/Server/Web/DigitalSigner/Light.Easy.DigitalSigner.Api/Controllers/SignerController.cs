@@ -47,7 +47,7 @@
 
             var client = this.bus.CreateRequestClient<SignStartRequestMessage>();
 
-            using (var req = client.Create(new { request.OrderId, request.Email, request.Gender, request.Firstname, request.Surname, request.Username, request.Pdf, request.Callback, request.Consent, request.Brand }))
+            using (var req = client.Create(new { request.OrderId, request.Email, request.Gender, request.Firstname, request.Surname, request.Username, request.Pdf, request.Callback, request.Consent, request.Brand }, timeout: RequestTimeout.None))
             {
                 var response = await req.GetResponse<SignStartResponse>();
                 return this.Ok(response.Message);
