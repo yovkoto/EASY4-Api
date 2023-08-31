@@ -22,7 +22,7 @@
 
         public async Task Consume(ConsumeContext<PortalOutput> context)
         {
-            if(context.Message.ProcessDTO != null)
+            if (context.Message.ProcessDTO != null)
                 await this.bookingService.Auto(context.Message.ProcessDTO);
 
             await this.portalHub.Clients.All.SendAsync("ReceiveCustomerLoginInformation", context.Message);
