@@ -37,6 +37,7 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
     using Light.Easy.Web.EPM.Domain;
     using MassTransit;
     using Microsoft.Extensions.Options;
+    using Newtonsoft.Json;
     using static Light.Easy.Domain.Common.Constants;
 
     internal class SignerService : ISignerService
@@ -247,7 +248,7 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
                 Url = this.options.ArchiveUrl,
                 Method = HttpMethod.Post,
                 NoBrandRelatedRequest = true,
-                Model = model,
+                Model = JsonConvert.SerializeObject(model, Easy.Domain.Common.Extensions.JsonHelper.DefaultPreserveJsonProps),
                 Headers = new Dictionary<string, string>()
                 {
                     { Constants.HttpHeaders.UserAgent, Constants.General.EasyPortal },

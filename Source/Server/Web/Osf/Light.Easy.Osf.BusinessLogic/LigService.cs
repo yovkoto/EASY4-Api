@@ -108,7 +108,7 @@
                 mandant = Mandant.MMC, // this is correct but it needs to be dynamic based on the if it is an existing customer or not
                 archiv = false,
                 kommunikationDurchfuehren = true,
-                quellenId = Constants.General.EasyPortal,
+                quellenId = Constants.General.EasyPortal.ToUpper(),
                 auftraggeber = "EASYPORTAL",
                 externeId = "EP-" + process.Id.ToString() + string.Empty,
                 kostenTraeger = " EASYPORTAL",

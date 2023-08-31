@@ -16,7 +16,21 @@
                     ReferenceLoopHandling = ReferenceLoopHandling.Ignore,
                     NullValueHandling = NullValueHandling.Ignore,
                     Formatting = Formatting.Indented,
-                    ContractResolver = new EasyCamelCaseResolver() //CamelCasePropertyNamesContractResolver(),
+                    ContractResolver = new CamelCasePropertyNamesContractResolver(),
+                };
+            }
+        }
+
+        public static JsonSerializerSettings DefaultPreserveJsonProps
+        {
+            get
+            {
+                return new JsonSerializerSettings()
+                {
+                    ReferenceLoopHandling = ReferenceLoopHandling.Ignore,
+                    NullValueHandling = NullValueHandling.Ignore,
+                    Formatting = Formatting.Indented,
+                    ContractResolver = new EasyCamelCaseResolver()
                 };
             }
         }
