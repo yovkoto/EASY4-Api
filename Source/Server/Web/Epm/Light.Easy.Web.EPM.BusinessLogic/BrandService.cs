@@ -53,19 +53,31 @@
                         .Include(x => x.Options)
                         .FirstAsync();
 
-                  // .ThenInclude(z => z.productHardware)
-                  // .ThenInclude(y => y.optionMaps)
-                  .Include(x => x.Options)
-                  .Include(x => x.Hardware)
-                  .FirstOrDefaultAsync();
+                ICollection<Hardware> hard = await this.mainRepository.Query()
+                    .Where(x => x.Key == keyValues[0].ToString())
+                    .Select(x => x.Hardware)
+                    .FirstOrDefaultAsync();
 
-            b.ProductHardware = this.mainRepository.GetProductHardware().ToList();
+                brand.Hardware = hard;
+            }
+            else
+            {
+                brand = await this.mainRepository.Query()
+                      .Where(x => x.Key == keyValues[0].ToString())
+                      .Include(x => x.Products).ThenInclude(x => x.Family)
+                      .Include(x => x.Products).ThenInclude(x => x.Properties).ThenInclude(x => x.Property)
+                      // .ThenInclude(z => z.productHardware)
+                      // .ThenInclude(y => y.optionMaps)
+                      .Include(x => x.Options)
+                      .Include(x => x.Hardware)
+                      .FirstOrDefaultAsync();
+            }
 
-            b.Maps = this.mainRepository.GetMaps().ToList();
+            brand.ProductHardware = this.mainRepository.GetProductHardware().ToList();
+            brand.Maps = this.mainRepository.GetMaps().ToList();
+            brand.Excludes = this.mainRepository.GetExcludes().ToList();
 
-            b.Excludes = this.mainRepository.GetExcludes().ToList();
-
-            return b;
+            return brand;
         }
 
         public async Task<Brand> All()
