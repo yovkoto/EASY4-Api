@@ -200,13 +200,15 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
                 var response = await request.GetResponse<IBlobFileUploadResponse<string>>();
             }
 
-            var orderRes = this.easyService.AddDocumentsToOrderSysAsync(Guid.Parse(externalOrderId), res.Select(x => new DocumentDTO()
+            var docs = res.Select(x => new DocumentDTO()
             {
                 Name = x.Name,
                 Type = x.Type,
                 Content = x.Content,
                 ContentType = x.ContentType,
-            }).ToList());
+            }).ToList();
+
+            var orderRes = this.easyService.AddDocumentsToOrderSysAsync(Guid.Parse(externalOrderId), docs);
 
             return res;
         }
@@ -471,7 +473,6 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
             // append the order in front of the name to avoid mutliple files with the same name.
             // the contract file already contains the orderid.
             result
-                .Where(x => x.Type != Easy.Domain.Common.Enums.EDocumentType.IdSignedContract)
                 .ToList()
                 .ForEach(x => x.Name = x.Name.StartsWith(externalOrderId) ? x.Name : $"{externalOrderId}-{x.Name}");
 
