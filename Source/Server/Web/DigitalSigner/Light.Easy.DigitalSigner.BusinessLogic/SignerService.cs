@@ -178,6 +178,8 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
         /// <returns> On success IEnumerable of <see cref="Document"/> otherwise exception.</returns>
         public async Task<IEnumerable<Document>> Process(string externalOrderId)
         {
+            this.logger.LogInformation($"Start processing {externalOrderId}");
+
             var res = await this.Download(externalOrderId);
 
             foreach (var file in res)
@@ -486,6 +488,8 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
                 this.httpClient.DefaultRequestHeaders.TryAddWithoutValidation(Constants.Security.Authorization, this.options.AuthAttribute);
             }
 
+            this.logger.LogInformation($"DownloadSignedBase64Pdf {externalOrderId}");
+
             HttpResponseMessage response = await this.httpClient.GetAsync($"{this.options.ExternalSignerUrl}/getESignPDF/{externalOrderId}");
 
             if (response.IsSuccessStatusCode)
@@ -521,6 +525,8 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
             {
                 this.httpClient.DefaultRequestHeaders.TryAddWithoutValidation(Constants.Security.Authorization, this.options.AuthAttribute);
             }
+
+            this.logger.LogInformation($"DownloadImagesBase64 {externalOrderId}");
 
             HttpResponseMessage response = await this.httpClient.GetAsync($"{this.options.ExternalSignerUrl}/getImages/{externalOrderId}");
 
