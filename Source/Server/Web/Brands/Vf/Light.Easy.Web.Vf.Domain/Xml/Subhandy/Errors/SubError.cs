@@ -1,78 +1,58 @@
 ﻿namespace Light.Easy.Web.Vf.Domain.Xml.Subhandy.Errors
 {
+    using System.Xml.Schema;
     using System.Xml.Serialization;
 
     [XmlRoot("Antworten")]
     public class AntwortenForSubError
     {
-        [XmlElement("SubHandyUndOderKundendaten")]
-        public SubHandyUndOderKundendaten SubHandyUndOderKundendaten { get; set; }
-    }
-
-    public class SubHandyUndOderKundendaten
-    {
-        [XmlElement("AuftragsId")]
-        public string AuftragsId { get; set; }
-
-        [XmlElement("Antwortstatus")]
-        public Antwortstatus Antwortstatus { get; set; }
-
-        [XmlElement("VOId")]
-        public string VOId { get; set; }
-
-        [XmlElement("VerkaeuferName")]
-        public string VerkaeuferName { get; set; }
-
-        [XmlElement("Produkttyp")]
-        public string Produkttyp { get; set; }
-
-        [XmlElement("VFRufnummer")]
-        public VFRufnummer VFRufnummer { get; set; }
-
-        [XmlElement("Kennwort")]
-        public string Kennwort { get; set; }
-
-        [XmlElement("AbfrageWunsch")]
-        public AbfrageWunsch AbfrageWunsch { get; set; }
-    }
-
-    public class Antwortstatus
-    {
-        [XmlElement("Fehler")]
         public Fehler Fehler { get; set; }
     }
 
     public class Fehler
     {
-        [XmlElement("Fehlernummer")]
-        public string Fehlernummer { get; set; }
-
-        [XmlElement("Fehlertext")]
         public string Fehlertext { get; set; }
+        public Auftraege Auftraege { get; set; }
+    }
+
+    public class Auftraege
+    {
+        [XmlAttribute("xsi", Namespace = XmlSchema.InstanceNamespace)]
+        public string xsi { get; set; } = "http://www.w3.org/2001/XMLSchema-instance";
+
+        [XmlAttribute("noNamespaceSchemaLocation")]
+        public string noNamespaceSchemaLocation { get; set; } = "DEU_ASYNC_SUBHANDY_KUNDENDATEN_REQ_2022_002.xsd";
+
+        public SubHandyUndOderKundendaten SubHandyUndOderKundendaten { get; set; }
+    }
+
+    public class SubHandyUndOderKundendaten
+    {
+        public string AuftragsId { get; set; }
+        public string VOId { get; set; }
+        public string VerkaeuferName { get; set; }
+        public string Produkttyp { get; set; }
+        public VFRufnummer VFRufnummer { get; set; }
+        public string Kennwort { get; set; }
+        public AbfrageWunsch AbfrageWunsch { get; set; }
     }
 
     public class VFRufnummer
     {
-        [XmlElement("NDC")]
         public string NDC { get; set; }
-
-        [XmlElement("MSISDN")]
         public string MSISDN { get; set; }
     }
 
     public class AbfrageWunsch
     {
-        [XmlElement("Kundendaten")]
-        public string Kundendaten { get; set; }
-
-        [XmlElement("Subhandydaten")]
-        public string Subhandydaten { get; set; }
-
-        [XmlElement("PartnerkarteUndZusatzdaten")]
-        public string PartnerkarteUndZusatzdaten { get; set; }
-
-        [XmlElement("Tarifliste")]
-        public string Tarifliste { get; set; }
+        public Kundendaten Kundendaten { get; set; }
+        public Subhandydaten Subhandydaten { get; set; }
+        public PartnerkarteUndZusatzdaten PartnerkarteUndZusatzdaten { get; set; }
+        public Tarifliste Tarifliste { get; set; }
     }
 
+    public class Kundendaten { }
+    public class Subhandydaten { }
+    public class PartnerkarteUndZusatzdaten { }
+    public class Tarifliste { }
 }

@@ -83,7 +83,7 @@
         [Route("~/[controller]/[action]/{id}")]
         public async Task<IActionResult> Test(string id)
         {
-            return this.Ok(await this.signerService.Process(id));
+            return this.Ok(await this.signerService.Process("manual", id));
         }
     }
 }
