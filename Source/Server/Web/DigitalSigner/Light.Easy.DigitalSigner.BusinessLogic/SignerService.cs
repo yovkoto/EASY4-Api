@@ -36,6 +36,7 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Web.EPM.Domain;
     using MassTransit;
+    using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
     using Newtonsoft.Json;
     using static Light.Easy.Domain.Common.Constants;
@@ -50,14 +51,18 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
         private readonly ICache cache;
         private readonly EasyContainer gate;
         private readonly GlobalEpmCache epmCache;
+        private readonly ILogger<SignerService> logger;
 
         public SignerService(
             IOptions<DigitalSignerSettings> options,
             IBus bus,
             IBrandApiService apiService,
             IEasyHelperService easyService,
-            ICache cache)
+            ICache cache,
+            ILogger<SignerService> logger)
         {
+            this.logger = logger;
+
             this.options = options.Value;
 
             this.bus = bus;
@@ -73,6 +78,8 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
             this.epmCache = new GlobalEpmCache(this.cache);
 
             this.gate = ContainerContext.Current.GetContainer(Light.Easy.Domain.Common.Constants.Containers.Gateway);
+
+            this.logger.LogInformation("Options: " + JsonConvert.SerializeObject(this.options));
 
             if (this.gate == null)
             {
