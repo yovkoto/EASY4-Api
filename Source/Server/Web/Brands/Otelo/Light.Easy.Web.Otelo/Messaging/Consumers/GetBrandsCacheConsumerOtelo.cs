@@ -3,6 +3,7 @@
     using GreenPipes;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Gateway.Domain.Support.Messages;
     using Light.Easy.Store.Web;
@@ -56,14 +57,14 @@
             var principal = EasyPrincipal.FromToken(context.Message.Token);
             await this.dealerCache.Init(principal);
 
-            context.Message.Brand.Products.ForEach(p =>
-            {
-                p.Hardware = new List<ActivationProductSubJson>();
+            //context.Message.Brand.Products.ForEach(p =>
+            //{
+            //    p.Hardware = new List<ActivationProductSubJson>();
 
-                var prod = this.dealerCache.tariffs.Where(x => x.Id == p.Id).FirstOrDefault();
+            //    var prod = this.dealerCache.tariffs.Where(x => x.Id == p.Id).FirstOrDefault();
             
             
-            });
+            //});
 
 
             var dataFromExportBrands = context.Message.Brand;
@@ -76,7 +77,7 @@
                 ResponseBrandsCacheFromService = new GetBrandsCacheResponse
                 {
                     Brand = dataFromExportBrands,
-                    Brands = new List<BrandEPM>(),
+                    Brands = new List<BrandDTO>(),
                 },
             });
         }

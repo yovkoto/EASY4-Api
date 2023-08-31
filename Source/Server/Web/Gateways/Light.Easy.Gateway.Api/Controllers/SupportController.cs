@@ -21,6 +21,7 @@
         private readonly IBus bus;
         private readonly ICache cache;
         public string key = ContainerContext.Current.Configuration.AppKey + ":" + "supportTypes";
+        public string PortfolioBrands = ContainerContext.Current.Configuration.AppKey + ":" + "brands";
 
         public SupportController(IBus bus, ICache cache)
         {
@@ -51,31 +52,20 @@
         [AllowAnonymous]
         public async Task<GetBrandsCacheResponse> GetBrandsCache()
         {
-            // most probably this needs to be done with a request to epm MS where a new endpoint for fetching this so at least the cache key will be dynamic
-            var res = await this.cache.GetObjectAsync<EpmCacheDTO>("epm::global");
+            //if we have the cache return it dont create it again
 
             var user = EasyPrincipal.FromContext(this.HttpContext);
-
-            if (res == null)
-            {
-                // throw different error 404 makes no sense
-                throw new EasyException(
-                    System.Net.HttpStatusCode.NotFound,
-                    Constants.ErrorCodes.Database.NotFound,
-                    "No export brands json in redis");
-            }
-
             var client = this.bus.CreateRequestClient<GetBrandsCacheRequest>();
+
             using var req = client.Create(new GetBrandsCacheRequest
             {
-                Brands = res.Brands,
                 Token = this.HttpContext.Request.Headers[Security.Token].ToString(),
-                VoId = user.VoId, // check if not dealer maybe then just return the raw api_brands from radis, e.g. sm or MBVB will not have additional brands filters
+                VoId = user.VoId, // check if not dealer 
             });
 
             var response = await req.GetResponse<GetBrandsCacheResponse>();
 
-            // await this.cache.SetObjectAsync(this.key, response.Message);
+            await this.cache.SetObjectAsync(this.PortfolioBrands, response.Message);
             return response.Message;
         }
     }

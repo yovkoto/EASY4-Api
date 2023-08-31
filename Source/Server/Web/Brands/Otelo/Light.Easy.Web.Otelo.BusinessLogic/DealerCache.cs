@@ -165,6 +165,9 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             {
                 promo.CriteriaTariffIdentifiers.ToList().ForEach(cti =>
                 {
+                    
+
+
                     var targetIndex = target.FindIndex(t => t.Id == cti);
                     if (targetIndex > -1 && target[targetIndex].Hardware != null)
                     {
@@ -231,7 +234,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             {
                 var epm = this.epmPortfolio.Products.FirstOrDefault(p => p.Id == tariff.Id.ToString());
 
-                if (epm == null )
+                if (epm == null)
                 {
                     continue;
                 }
@@ -242,11 +245,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 product.CreditDebitType = market == EMarket.PUC ? ECreditDebitType.postpaid : ECreditDebitType.prepaid;
                 product.BusinessCases = epm.BusinessCases;
 
-                if(tariff.Id == 6)
-                {
-                    var test = 1;
-                }
-
+               
                 // create simonly records
                 if (tariff.Hardware == null || tariff.Hardware.Count() == 0)
                 {
@@ -324,6 +323,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                             {
                                 foreach (var opt in tariff.Options)
                                 {
+
                                     var portfolioOption = this.epmPortfolio.Options.FirstOrDefault(po => po.Id == opt.Id);
 
                                     if (portfolioOption == null)
