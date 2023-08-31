@@ -178,6 +178,8 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
         /// <returns> On success IEnumerable of <see cref="Document"/> otherwise exception.</returns>
         public async Task<IEnumerable<Document>> Process(string externalOrderId)
         {
+            this.logger.LogInformation($"Start processing {externalOrderId}");
+
             var res = await this.Download(externalOrderId);
 
             foreach (var file in res)
@@ -200,13 +202,15 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
                 var response = await request.GetResponse<IBlobFileUploadResponse<string>>();
             }
 
-            var orderRes = this.easyService.AddDocumentsToOrderSysAsync(Guid.Parse(externalOrderId), res.Select(x => new DocumentDTO()
+            var docs = res.Select(x => new DocumentDTO()
             {
                 Name = x.Name,
                 Type = x.Type,
                 Content = x.Content,
                 ContentType = x.ContentType,
-            }).ToList());
+            }).ToList();
+
+            var orderRes = this.easyService.AddDocumentsToOrderSysAsync(Guid.Parse(externalOrderId), docs);
 
             return res;
         }
@@ -471,7 +475,6 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
             // append the order in front of the name to avoid mutliple files with the same name.
             // the contract file already contains the orderid.
             result
-                .Where(x => x.Type != Easy.Domain.Common.Enums.EDocumentType.IdSignedContract)
                 .ToList()
                 .ForEach(x => x.Name = x.Name.StartsWith(externalOrderId) ? x.Name : $"{externalOrderId}-{x.Name}");
 
@@ -484,6 +487,8 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
             {
                 this.httpClient.DefaultRequestHeaders.TryAddWithoutValidation(Constants.Security.Authorization, this.options.AuthAttribute);
             }
+
+            this.logger.LogInformation($"DownloadSignedBase64Pdf {externalOrderId}");
 
             HttpResponseMessage response = await this.httpClient.GetAsync($"{this.options.ExternalSignerUrl}/getESignPDF/{externalOrderId}");
 
@@ -520,6 +525,8 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
             {
                 this.httpClient.DefaultRequestHeaders.TryAddWithoutValidation(Constants.Security.Authorization, this.options.AuthAttribute);
             }
+
+            this.logger.LogInformation($"DownloadImagesBase64 {externalOrderId}");
 
             HttpResponseMessage response = await this.httpClient.GetAsync($"{this.options.ExternalSignerUrl}/getImages/{externalOrderId}");
 
