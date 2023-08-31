@@ -112,18 +112,17 @@ namespace Light.Easy.EposParser.BusinessLogic
             catch (Exception ex)
             {
                 this.logger.LogDebug($"Error deserializing the {ex.Message}");
-                MessageBuffer.Clear();
+                var firstErrorTry = VfParserHelper.TryParseError(Encoding.UTF8.GetString(MessageBuffer[0]));
+                var secondErrorTry = VfParserHelper.TryParseError(Encoding.UTF8.GetString(MessageBuffer[1]));
 
                 PortalOutput portalError = new PortalOutput();
-
-                var firstErrorTry = this.TryParseError(Encoding.UTF8.GetString(MessageBuffer[0]));
-                var secondErrorTry = this.TryParseError(Encoding.UTF8.GetString(MessageBuffer[1]));
 
                 if (firstErrorTry != null)
                     portalError.AntwortenForSubError = firstErrorTry;
                 else if (secondErrorTry != null)
                     portalError.AntwortenForSubError = secondErrorTry;
 
+                MessageBuffer.Clear();
                 await this.bus.Publish(portalError);
             }
             finally
@@ -176,27 +175,10 @@ namespace Light.Easy.EposParser.BusinessLogic
                         var ser = new List<string>();
 
                         // v.g. 26.01.2022 with lovely epos u never know if these elements will even exist
-                        if (prod != null && prod.voice_ProductOfferingOccurrence != null)
-                        {
-                            if (prod.voice_ProductOfferingOccurrence.fixedNetVoice_ProductBundle != null)
-                            {
-                                if (prod.voice_ProductOfferingOccurrence.fixedNetVoice_ProductBundle.chargingOptions_Product != null)
-                                {
-                                    if (prod.voice_ProductOfferingOccurrence.fixedNetVoice_ProductBundle.chargingOptions_Product.tariffOptions != null)
-                                    {
-                                        if (prod.voice_ProductOfferingOccurrence.fixedNetVoice_ProductBundle.chargingOptions_Product.tariffOptions.Count > 0)
-                                        {
-                                            ser = prod.voice_ProductOfferingOccurrence.fixedNetVoice_ProductBundle.chargingOptions_Product.tariffOptions.Select(serv => serv.code).ToList();
-                                        }
-                                    }
-                                }
-                            }
-                        }
-
-                        /*if (prod?.voice_ProductOfferingOccurrence?.fixedNetVoice_ProductBundle?.chargingOptions_Product?.tariffOptions?.Count > 0)
+                        if (prod?.voice_ProductOfferingOccurrence?.fixedNetVoice_ProductBundle?.chargingOptions_Product?.tariffOptions?.Count > 0)
                         {
                             ser = prod.voice_ProductOfferingOccurrence.fixedNetVoice_ProductBundle.chargingOptions_Product.tariffOptions.Select(serv => serv.code).ToList();
-                        }*/
+                        }
 
                         var billing = data.customerInformation.customerInformationData.billingAccount.methodOfPayment;
 
@@ -218,7 +200,7 @@ namespace Light.Easy.EposParser.BusinessLogic
                                 Email = pc.contactMedium.emailAddress,
                                 Birthday = DateTime.Parse(pc.individual.birthDate),
                                 Password = data.customerInformation.customerInformationData.userPassword,
-                                Payment = billing != null && billing.paymentMethod.ToLower() != "manual" ? new Domain.Data.DTO.PaymentDTO()
+                                Payment = billing != null && billing.paymentMethod.ToLower() != "manual" ? new PaymentDTO()
                                 {
                                     Iban = billing.bankAccount.IBAN,
                                     Owner = billing.bankAccount.owner
@@ -232,9 +214,9 @@ namespace Light.Easy.EposParser.BusinessLogic
                                     Zip = pc.address.postalCode,
                                     Nre = pc.address.citySuffixName ?? null
                                 },
-                                Contracts = new List<Domain.Data.DTO.ContractDTO>()
+                                Contracts = new List<ContractDTO>()
                                     {
-                                        new Domain.Data.DTO.ContractDTO()
+                                        new ContractDTO()
                                         {
                                             RemoteCustomerId = data.customerInformation.customerNumber,
                                             Msisdn = pc.contactMedium.fixedNetPhoneNumber == null ? string.Empty : pc.contactMedium.fixedNetPhoneNumber.ToString("-"),
@@ -244,7 +226,7 @@ namespace Light.Easy.EposParser.BusinessLogic
 
                                             // contractEnd = DateTime.Parse(prod.contractDurationEnd),
                                             // contractFirstActivation = DateTime.Parse(prod.signDate),
-                                            BookedProduct = new Domain.Data.DTO.ProductDTO()
+                                            BookedProduct = new ProductDTO()
                                             {
                                                 Id = prod.productOfferingCode,
                                                 Name = prod.productOfferingName,
@@ -271,7 +253,7 @@ namespace Light.Easy.EposParser.BusinessLogic
                                             //     areaCode = pc.contactMedium.fixedNetPhoneNumber.areaCode,
                                             //     localNumber = pc.contactMedium.fixedNetPhoneNumber.localNumber
                                             // } : null,
-                                            BookableProducts = new List<Domain.Data.DTO.ProductDTO>(),
+                                            BookableProducts = new List<ProductDTO>(),
 
                                             // bookableServices = new List<string>(),
 
@@ -279,17 +261,17 @@ namespace Light.Easy.EposParser.BusinessLogic
                                             // here so far we dont have an availability check dsl so do the whole logic in the ui
                                             // c.contract.bookableProducts = data.GetBookableProductsDSL();
                                             // it is hardcoded and not based on rule https://lightds.atlassian.net/browse/EPS-812
-                                            Actions = new List<Domain.Data.DTO.CustomerActivityDTO>()
+                                            Actions = new List<CustomerActivityDTO>()
                                             {
-                                                new Domain.Data.DTO.CustomerActivityDTO()
+                                                new CustomerActivityDTO()
                                                 {
-                                                    Type = Domain.Data.DTO.ECustomerActionType.undefined,
+                                                    Type = ECustomerActionType.undefined,
                                                     Name = "Tarifwechsel",
                                                     at = (int)EActivationType.updateContract,
                                                     businessCase = EBusinessCase.tw,
                                                     Active = true,
                                                     PossibleFrom = new DateTime(1900, 1, 1),
-                                                    Purchase = Domain.Data.DTO.ECustomerActionPurchase.gelb
+                                                    Purchase = ECustomerActionPurchase.gelb
                                                 }
                                             },
 
@@ -317,7 +299,7 @@ namespace Light.Easy.EposParser.BusinessLogic
                         if (ser.Count == 0 || ser.IndexOf("V0987") == -1)
                         {
                             // v.g. hardcoded because of -> https://lightds.atlassian.net/jira/software/projects/EPS/boards/17?selectedIssue=EPS-193
-                            c.Contracts[0].BookableOptions.Add(new Domain.Data.DTO.OptionDTO()
+                            c.Contracts[0].BookableOptions.Add(new OptionDTO()
                             {
                                 Id = "V0987",
                                 Type = EServiceType.option
@@ -378,7 +360,6 @@ namespace Light.Easy.EposParser.BusinessLogic
                     var responseObject = (CustomerLoginErrorEnglishDSL)xmlSerializer.Deserialize(ms);
                     throw new EasyException(ErrorCodes.Parser.GeneralParserRequestError, responseObject.error.errorText);
                 }
-                // end using ms
             }
             catch (EasyException ex)
             {
@@ -392,19 +373,6 @@ namespace Light.Easy.EposParser.BusinessLogic
             }
 
             await this.bus.Publish(response);
-        }
-
-        private AntwortenForSubError TryParseError(string errorMessage)
-        {
-            try
-            {
-                return XmlSerializerExtensions.Deserialize<AntwortenForSubError>(errorMessage);
-            }
-            catch (Exception innerEx)
-            {
-                this.logger.LogDebug($"Error parsing error message: {innerEx.Message}");
-                return null;
-            }
         }
     }
 }

@@ -11,6 +11,7 @@
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Models.DTO.Booking;
+    using Light.Easy.Web.Vf.Domain.Xml.Subhandy.Errors;
     using Light.Easy.Web.Vf.Domain.Xml.SubHandyResponse;
     using Light.Easy.Web.Vf.Domain.Xml.SyncRetrieveGroupInformation;
     using Newtonsoft.Json;
@@ -60,6 +61,18 @@
                     }
                 }
             };
+        }
+
+        public static AntwortenForSubError TryParseError(string errorMessage)
+        {
+            try
+            {
+                return XmlSerializerExtensions.Deserialize<AntwortenForSubError>(errorMessage);
+            }
+            catch (Exception)
+            {
+                return null;
+            }
         }
 
         private static BrandDTO GetBrandInformation()
