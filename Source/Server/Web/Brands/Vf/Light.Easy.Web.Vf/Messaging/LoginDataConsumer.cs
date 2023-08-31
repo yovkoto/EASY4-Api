@@ -8,12 +8,10 @@
     using System.Xml;
     using System.Xml.Serialization;
     using GreenPipes;
-    using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Brand;
     using Light.Easy.Domain.Shared.Error;
-    using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Web.Vf.Domain.Xml.SharedModels;
     using Light.Easy.Web.Vf.Domain.Xml.Subhandy;

@@ -28,6 +28,7 @@ namespace Light.Easy.EposParser.BusinessLogic
     using Light.Easy.Epos.Domain.Messaging;
     using Light.Easy.Gateway.Domain.PortalHub;
     using Light.Easy.Models.DTO.Booking;
+    using Light.Easy.Web.Vf.Domain.Xml.Subhandy.Errors;
     using Light.Easy.Web.Vf.Domain.Xml.SubHandyResponse;
     using Light.Easy.Web.Vf.Domain.Xml.SyncRetrieveGroupInformation;
     using MassTransit;
@@ -96,7 +97,7 @@ namespace Light.Easy.EposParser.BusinessLogic
                     string xmlVF = Encoding.UTF8.GetString(MessageBuffer[1]);
                     SubHandyVf vfResponse = XmlSerializerExtensions.Deserialize<SubHandyVf>(xmlVF);
 
-                    ProcessDTO process = this.MapToProcessDTO(syncRetrieveGroupInformationResponse, vfResponse, operationContextTyped);
+                    ProcessDTO process = VfParserHelper.MapToProcessDTO(syncRetrieveGroupInformationResponse, vfResponse, operationContextTyped);
 
                     await this.cache.RemoveAsync("LoginData");
                     lastProcessedTime = DateTime.UtcNow;
@@ -111,7 +112,21 @@ namespace Light.Easy.EposParser.BusinessLogic
             catch (Exception ex)
             {
                 this.logger.LogDebug($"Error deserializing the {ex.Message}");
+                string stringifyError = Encoding.UTF8.GetString(MessageBuffer[0]);
+                string stringifyErrorTwo = Encoding.UTF8.GetString(MessageBuffer[1]);
                 MessageBuffer.Clear();
+
+                PortalOutput portalError = new PortalOutput();
+
+                var firstErrorTry = this.TryParseError(stringifyError);
+                var secondErrorTry = this.TryParseError(stringifyErrorTwo);
+
+                if (firstErrorTry != null)
+                    portalError.AntwortenForSubError = firstErrorTry;
+                else if (secondErrorTry != null)
+                    portalError.AntwortenForSubError = secondErrorTry;
+
+                await this.bus.Publish(portalError);
             }
             finally
             {
@@ -381,86 +396,18 @@ namespace Light.Easy.EposParser.BusinessLogic
             await this.bus.Publish(response);
         }
 
-        private ProcessDTO MapToProcessDTO(ResponseVfGroupGet responseVfGroup, SubHandyVf subHandy, OperationContext operationContext)
+        private AntwortenForSubError TryParseError(string errorMessage)
         {
-            CustomerDTO customerDTO = operationContext.Model as CustomerDTO;
-            BrandDTO brand = this.GetBrandInformation();
-            List<VodafoneProductSub> moeglicherTarifs = this.ParseTarifs(subHandy.SubHandy.Tarife);
-
-            VodafoneProductSub productSub = VodafoneProductSub.Parse(subHandy.SubHandy.Vertragsdaten.Tarifoption);
-            List<string> filteredTarifsIds = moeglicherTarifs.Where(x => x.Id == productSub.Id).Select(x => x.Id).ToList();
-
-            ProductDTO bookedProduct = brand.Products.Where(product => filteredTarifsIds.Contains(product.Id)).FirstOrDefault();
-            List<ProductDTO> bookableProducts = this.GetBookableProducts(moeglicherTarifs, brand.Products);
-
-            return new ProcessDTO
+            try
             {
-                Id = operationContext.Id,
-                Creator = operationContext.PrincipalDTO.IdentityName,
-                Created = DateTime.Now,
-                BusinessCase = EBusinessCase.login,
-                Customer = new CustomerDTO
-                {
-                    Firstname = subHandy.SubHandy.Kundendaten.Kundenadresse.Vorname,
-                    Surname = subHandy.SubHandy.Kundendaten.Kundenadresse.Name,
-                    Login = customerDTO.Login,
-                    Email = subHandy.SubHandy.Kundendaten.Kundenadresse.EmailAdresse,
-                    Password = subHandy.SubHandy.Kennwort,
-                    CustomerId = subHandy.SubHandy.Kundendaten.Kundennummer,
-                    Market = EMarket.PUC,
-                    Salutation = subHandy.SubHandy.Kundendaten.Kundenadresse.Anrede == "Herr" ? ESalutation.male : ESalutation.female,
-                    Contracts = new List<ContractDTO>
-                    {
-                        new ContractDTO
-                        {
-                            Created = DateTime.Now,
-                            Msisdn = responseVfGroup.data.sharingGroupInformationList.groups[0].members[0].subscriberNumber.MSISDN,
-                            ContractId = subHandy.SubHandy.ContractId,
-                            BookableProducts = bookableProducts,
-                            BookedProduct = bookedProduct,
-                            ContractStartDate = subHandy.SubHandy.weitereVertragsdaten.VertragsbeginnnDate.Value,
-                        }
-                    }
-                }
-            };
-        }
-
-        private BrandDTO GetBrandInformation()
-        {
-            EasyContainer vfBase = ContainerContext.Current.Configuration.Global.Containers.Where(connection => connection.Key == Containers.Vodafone).First();
-            NetResult res = NetHelper.Run(new NetRequest()
-            {
-                Method = HttpMethod.Get,
-                Url = $"{vfBase.Url}/portfolio",
-                Headers = new Dictionary<string, string>
-                {
-                    {
-                        HttpHeaders.Authorization,
-                        $"{AuthTypes.Bearer} {EasyPrincipal.GetSystem().GetToken()}"
-                    }
-                },
-            });
-
-            return JsonConvert.DeserializeObject<BrandDTO>(res.Raw);
-        }
-
-        private List<ProductDTO> GetBookableProducts(List<VodafoneProductSub> moeglicherTarifs, List<ProductDTO> products)
-        {
-            List<ProductDTO> productsDTO = new List<ProductDTO>();
-
-            foreach (ProductDTO product in products)
-            {
-                if (moeglicherTarifs.Any(tarif => tarif.Id == product.Id))
-                {
-                    productsDTO.Add(product);
-                }
+                AntwortenForSubError parsedError = XmlSerializerExtensions.Deserialize<AntwortenForSubError>(errorMessage);
+                return parsedError;
             }
-
-            return productsDTO;
+            catch (Exception innerEx)
+            {
+                this.logger.LogDebug($"Error parsing error message: {innerEx.Message}");
+                return null;
+            }
         }
-
-        private List<VodafoneProductSub> ParseTarifs(List<MoeglicherTarif> moeglicherTarifs) => moeglicherTarifs
-                .Select(tarif => VodafoneProductSub.Parse(tarif.Tarif))
-                .ToList();
     }
 }
