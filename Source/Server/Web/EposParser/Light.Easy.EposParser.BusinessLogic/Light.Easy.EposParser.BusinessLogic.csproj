@@ -12,8 +12,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\..\Essentials\Booking\Light.Easy.Booking.DataAccess.Abstractions\Light.Easy.Booking.DataAccess.Abstractions.csproj" />
     <ProjectReference Include="..\..\..\Light.Easy.Domain.Data.DTO\Light.Easy.Domain.Data.DTO.csproj" />
     <ProjectReference Include="..\..\..\Light.Easy.Domain.Shared\Light.Easy.Domain.Shared.csproj" />
+    <ProjectReference Include="..\..\Brands\Vf\Light.Easy.Web.Vf.Domain\Light.Easy.Web.Vf.Domain.csproj" />
+    <ProjectReference Include="..\..\Gateways\Light.Easy.Gateway.Domain\Light.Easy.Gateway.Domain.csproj" />
     <ProjectReference Include="..\Light.Easy.EposParser.BusinessLogic.Abstractions\Light.Easy.EposParser.BusinessLogic.Abstractions.csproj" />
     <ProjectReference Include="..\..\Epos\Light.Easy.Epos.Domain\Light.Easy.Epos.Domain.csproj" />
     <ProjectReference Include="..\..\Brands\Dsl\Light.Easy.Dsl.Domain\Light.Easy.Dsl.Domain.csproj" />

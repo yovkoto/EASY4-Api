@@ -32,7 +32,9 @@
             catch (Exception ex)
             {
                 this.logger.LogError(ex.ToString());
+
                 await Task.Delay(2_000); // allow for the log to be send to logstash -> elastic -> kibana
+
                 throw;
             }
         }
