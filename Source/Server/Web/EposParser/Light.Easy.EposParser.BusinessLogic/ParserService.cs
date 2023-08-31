@@ -112,14 +112,12 @@ namespace Light.Easy.EposParser.BusinessLogic
             catch (Exception ex)
             {
                 this.logger.LogDebug($"Error deserializing the {ex.Message}");
-                string stringifyError = Encoding.UTF8.GetString(MessageBuffer[0]);
-                string stringifyErrorTwo = Encoding.UTF8.GetString(MessageBuffer[1]);
                 MessageBuffer.Clear();
 
                 PortalOutput portalError = new PortalOutput();
 
-                var firstErrorTry = this.TryParseError(stringifyError);
-                var secondErrorTry = this.TryParseError(stringifyErrorTwo);
+                var firstErrorTry = this.TryParseError(Encoding.UTF8.GetString(MessageBuffer[0]));
+                var secondErrorTry = this.TryParseError(Encoding.UTF8.GetString(MessageBuffer[1]));
 
                 if (firstErrorTry != null)
                     portalError.AntwortenForSubError = firstErrorTry;
@@ -400,8 +398,7 @@ namespace Light.Easy.EposParser.BusinessLogic
         {
             try
             {
-                AntwortenForSubError parsedError = XmlSerializerExtensions.Deserialize<AntwortenForSubError>(errorMessage);
-                return parsedError;
+                return XmlSerializerExtensions.Deserialize<AntwortenForSubError>(errorMessage);
             }
             catch (Exception innerEx)
             {
