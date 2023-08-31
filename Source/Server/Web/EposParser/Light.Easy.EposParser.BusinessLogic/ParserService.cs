@@ -8,15 +8,11 @@ namespace Light.Easy.EposParser.BusinessLogic
     using System.Collections.Generic;
     using System.IO;
     using System.Linq;
-    using System.Net.Http;
     using System.Text;
     using System.Threading;
     using System.Threading.Tasks;
     using System.Xml.Serialization;
-    using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Domain.Abstractions;
-    using Light.Easy.Domain.Common.Configuration;
-    using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
@@ -28,12 +24,10 @@ namespace Light.Easy.EposParser.BusinessLogic
     using Light.Easy.Epos.Domain.Messaging;
     using Light.Easy.Gateway.Domain.PortalHub;
     using Light.Easy.Models.DTO.Booking;
-    using Light.Easy.Web.Vf.Domain.Xml.Subhandy.Errors;
     using Light.Easy.Web.Vf.Domain.Xml.SubHandyResponse;
     using Light.Easy.Web.Vf.Domain.Xml.SyncRetrieveGroupInformation;
     using MassTransit;
     using Microsoft.Extensions.Logging;
-    using Newtonsoft.Json;
     using static Light.Easy.Domain.Common.Constants;
 
     internal class ParserService : Abstractions.IParserService
@@ -175,10 +169,28 @@ namespace Light.Easy.EposParser.BusinessLogic
                         var ser = new List<string>();
 
                         // v.g. 26.01.2022 with lovely epos u never know if these elements will even exist
-                        if (prod?.voice_ProductOfferingOccurrence?.fixedNetVoice_ProductBundle?.chargingOptions_Product?.tariffOptions?.Count > 0)
+                        if (prod != null && prod.voice_ProductOfferingOccurrence != null)
                         {
-                            ser = prod.voice_ProductOfferingOccurrence.fixedNetVoice_ProductBundle.chargingOptions_Product.tariffOptions.Select(serv => serv.code).ToList();
+                            if (prod.voice_ProductOfferingOccurrence.fixedNetVoice_ProductBundle != null)
+                            {
+                                if (prod.voice_ProductOfferingOccurrence.fixedNetVoice_ProductBundle.chargingOptions_Product != null)
+                                {
+                                    if (prod.voice_ProductOfferingOccurrence.fixedNetVoice_ProductBundle.chargingOptions_Product.tariffOptions != null)
+                                    {
+                                        if (prod.voice_ProductOfferingOccurrence.fixedNetVoice_ProductBundle.chargingOptions_Product.tariffOptions.Count > 0)
+                                        {
+                                            ser = prod.voice_ProductOfferingOccurrence.fixedNetVoice_ProductBundle.chargingOptions_Product.tariffOptions.Select(serv => serv.code).ToList();
+                                        }
+                                    }
+                                }
+                            }
                         }
+
+                        //you can use this it is te same as above 
+                        /* if (prod?.voice_ProductOfferingOccurrence?.fixedNetVoice_ProductBundle?.chargingOptions_Product?.tariffOptions?.Count > 0)
+                         {
+                             ser = prod.voice_ProductOfferingOccurrence.fixedNetVoice_ProductBundle.chargingOptions_Product.tariffOptions.Select(serv => serv.code).ToList();
+                         }*/
 
                         var billing = data.customerInformation.customerInformationData.billingAccount.methodOfPayment;
 
