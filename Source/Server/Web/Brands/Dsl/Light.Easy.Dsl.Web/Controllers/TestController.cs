@@ -23,11 +23,30 @@ namespace Light.Easy.Dsl.Web.Controllers
             this.bus = bus;
         }
 
-        [HttpPost("[action]")]
-        public async Task<IActionResult> CustomerLogin(OperationContextTyped<LoginCustomerRequestDto> request)
+        [HttpPost("login")]
+        public async Task<IActionResult> Login(OperationContextTyped<CustomerDTO> context)
         {
-            var requestClient = this.bus.CreateRequestClient<OperationContextTyped<LoginCustomerRequestDto>>();
-            var response = await requestClient.GetResponse<ProcessDTO>(request, default, RequestTimeout.None);
+            // https://github.com/JamesNK/Newtonsoft.Json/issues/1713
+            EasyPrincipal principal = EasyPrincipal.ForDemo("99999999-004");
+            PrincipalDTO serializedPrincipal = new PrincipalDTO
+            {
+                Firstname = principal.Firstname,
+                RetailerName = principal.RetailerName,
+                Surname = principal.Surname,
+                UnitySalesId = principal.UnitySalesId,
+                VoId = principal.VoId,
+                Username = principal.Username,
+                VPKN = principal.VPKN,
+                IsDealer = principal.IsDealer,
+                IdentityName = principal.Identity.Name
+            };
+            context.PrincipalDTO = serializedPrincipal;
+            context.Unwrap();
+
+            // await this.bus.Publish(context);
+
+            var requestClient = this.bus.CreateRequestClient<OperationContextTyped<CustomerDTO>>();
+            var response = await requestClient.GetResponse<ProcessDTO>(context, default, RequestTimeout.None);
             return this.Ok(response.Message);
         }
     }

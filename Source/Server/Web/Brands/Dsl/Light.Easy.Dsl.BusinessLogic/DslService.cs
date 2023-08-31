@@ -6,12 +6,15 @@ namespace Light.Easy.Dsl.BusinessLogic
 {
     using System;
     using System.IO;
+    using System.Linq;
     using System.Text;
     using System.Threading.Tasks;
     using System.Xml;
     using System.Xml.Serialization;
-    using Light.Easy.Dsl.Domain.Dtos.Requests;
+    using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Brand;
     using Light.Easy.Epos.Domain.Messaging;
+    using Light.Easy.Models.DTO.Booking;
     using MassTransit;
     using Microsoft.Extensions.Logging;
 
@@ -26,23 +29,24 @@ namespace Light.Easy.Dsl.BusinessLogic
             this.logger = logger;
         }
 
-        public static Stream ToXmlStream(LoginCustomerRequestDto dto)
+        public static Stream ToXmlStream(OperationContextTyped<CustomerDTO> dto, string orderId)
         {
+            var phoneParts = dto.model.Login.Username.Split(new char[] { '-' }, StringSplitOptions.RemoveEmptyEntries);
             var req = new Domain.Xml.CustomerLogin()
             {
                 syncFixedNetGetCustomerData = new Domain.Xml.FixedNetGetCustomerData()
                 {
-                    orderId = dto.OrderId,
+                    orderId = orderId,
                     requestType = "CustomerAndProductData",
-                    voId = dto.Void,
+                    voId = dto.PrincipalDTO.VoId,
                     privateCustomerData = new Domain.Xml.PrivateCustomerData()
                     {
-                        birthdate = dto.BirthDate.ToString("yyyy-MM-dd")
+                        birthdate = dto.model.Login.Birthday?.ToString("yyyy-MM-dd")
                     },
                     fixedNetPhoneNumber = new Domain.Xml.FixedNetPhoneNumber()
                     {
-                        areaCode = dto.AreaCode,
-                        localNumber = dto.LocalNumber
+                        areaCode = phoneParts[0],
+                        localNumber = string.Join(string.Empty, phoneParts.Skip(1))
                     }
                 }
             };
@@ -84,19 +88,20 @@ namespace Light.Easy.Dsl.BusinessLogic
             return ms;
         }
 
-        public async Task<bool> LoginCustomer(LoginCustomerRequestDto request)
+        public async Task<string> LoginCustomer(OperationContextTyped<CustomerDTO> request)
         {
-            var ms = ToXmlStream(request);
+            string orderId = EposContractId.Generate(request.PrincipalDTO.VoId, EEposRequestType.DslLogin);
+            var ms = ToXmlStream(request, orderId);
 
             await this.bus.Publish<IInitialEposRequestMessage>(new
             {
-                FileName = request.OrderId,
+                FileName = orderId,
                 Requestor = "TODO", // TODO: the ip of the requestor
                 Xml = ms,
                 InputCreated = DateTime.Now,
             });
 
-            return true;
+            return orderId;
         }
     }
 }

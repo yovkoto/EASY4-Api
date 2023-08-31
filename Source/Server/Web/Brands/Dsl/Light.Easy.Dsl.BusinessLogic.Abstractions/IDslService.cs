@@ -1,10 +1,11 @@
 ﻿namespace Light.Easy.Dsl.BusinessLogic.Abstractions
 {
     using System.Threading.Tasks;
-    using Light.Easy.Dsl.Domain.Dtos.Requests;
+    using Light.Easy.Domain.Security;
+    using Light.Easy.Models.DTO.Booking;
 
     public interface IDslService
     {
-        Task<bool> LoginCustomer(LoginCustomerRequestDto message);
+        Task<string> LoginCustomer(OperationContextTyped<CustomerDTO> message);
     }
 }
