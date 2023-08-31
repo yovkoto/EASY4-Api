@@ -1,14 +1,10 @@
 ﻿namespace Light.Easy.Gateway.Api.Controllers
 {
     using System.Threading.Tasks;
-    using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Security;
-    using Light.Easy.Domain.Shared.Models;
-    using Light.Easy.Gateway.Api.Hubs;
     using Light.Easy.Models.DTO.Booking;
     using MassTransit;
     using Microsoft.AspNetCore.Mvc;
-    using Microsoft.AspNetCore.SignalR;
 
     [ApiController]
     [Route("[controller]")]

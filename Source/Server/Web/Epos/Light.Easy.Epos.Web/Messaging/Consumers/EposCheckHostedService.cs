@@ -23,8 +23,8 @@
 
     public class EposCheckHostedService : IHostedService
     {
-        const int MaxRetryCounter = 2;
-        const int RetryTimeoutSecs = 2;
+        private const int MaxRetryCounter = 2;
+        private const int RetryTimeoutSecs = 2;
 
         private readonly ILogger logger;
         private readonly IServiceProvider services;

@@ -13,6 +13,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\..\Essentials\Booking\Light.Easy.Booking.BusinessLogic\Light.Easy.Booking.BusinessLogic.csproj" />
     <ProjectReference Include="..\Light.Easy.EposParser.BusinessLogic.Abstractions\Light.Easy.EposParser.BusinessLogic.Abstractions.csproj" />
     <ProjectReference Include="..\Light.Easy.EposParser.BusinessLogic\Light.Easy.EposParser.BusinessLogic.csproj" />
     <ProjectReference Include="..\Light.Easy.EposParser.Domain\Light.Easy.EposParser.Domain.csproj" />
