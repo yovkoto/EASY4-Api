@@ -176,11 +176,11 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
         /// </summary>
         /// <param name="externalOrderId">The Id of the order being signed.</param>
         /// <returns> On success IEnumerable of <see cref="Document"/> otherwise exception.</returns>
-        public async Task<IEnumerable<Document>> Process(string externalOrderId)
+        public async Task<IEnumerable<Document>> Process(string idnowOrderId, string externalOrderId)
         {
             this.logger.LogInformation($"Start processing {externalOrderId}");
 
-            var res = await this.Download(externalOrderId);
+            var res = await this.Download(idnowOrderId, externalOrderId);
 
             foreach (var file in res)
             {
@@ -464,13 +464,13 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
             }
         }
 
-        private async Task<IEnumerable<Document>> Download(string externalOrderId)
+        private async Task<IEnumerable<Document>> Download(string idnowOrderId, string externalOrderId)
         {
             List<Document> result = new List<Document>();
 
-            result.Add(await this.DownloadSignedBase64Pdf(externalOrderId));
+            result.Add(await this.DownloadSignedBase64Pdf(idnowOrderId));
 
-            result.AddRange(await this.DownloadImagesBase64(externalOrderId));
+            result.AddRange(await this.DownloadImagesBase64(idnowOrderId));
 
             // append the order in front of the name to avoid mutliple files with the same name.
             // the contract file already contains the orderid.
@@ -544,12 +544,12 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
                 }
                 else
                 {
-                    throw new EasyException(Constants.ErrorCodes.PdfSigner.DownloadCallPdfForSigningFailed);
+                    throw new EasyException(Constants.ErrorCodes.PdfSigner.DownloadCallImageForSigningFailed);
                 }
             }
             else
             {
-                throw new EasyException(Constants.ErrorCodes.PdfSigner.DownloadCallPdfForSigningFailed);
+                throw new EasyException(Constants.ErrorCodes.PdfSigner.DownloadCallImageForSigningFailed);
             }
         }
     }

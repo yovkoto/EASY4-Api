@@ -84,11 +84,12 @@
                     x.Instance.ExternalOrderId = x.Data.ExternalOrderId;
 
                     var endpoint = await x.GetSendEndpoint(x.Instance.ResponseAddress);
+
                     await endpoint.Send<SignStartResponse>(x.Data, r => r.RequestId = x.Instance.RequestId);
                 }),
                 this.When(this.SignCallbackEvent)
-                .Publish<SignState, ISignCallbackMessage, DownloadSignedPdfRequest>(x => new DownloadSignedPdfRequest() { CorrelationId = x.Instance.CorrelationId, ExternalOderId = x.Instance.ExternalOrderId })
-                .TransitionTo(this.Signed));
+                    .Publish<SignState, ISignCallbackMessage, DownloadSignedPdfRequest>(x => new DownloadSignedPdfRequest() { CorrelationId = x.Instance.CorrelationId, ExternalOderId = x.Instance.ExternalOrderId, Ref = x.Instance.OrderId })
+                    .TransitionTo(this.Signed));
 
             this.During(
                 this.Signed,
