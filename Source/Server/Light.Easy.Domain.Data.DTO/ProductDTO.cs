@@ -6,6 +6,7 @@
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Services.Mapping;
+    using Light.Easy.Domain.Shared.Models;
     using Newtonsoft.Json;
 
     [DebuggerDisplay("Product: {Id} inosf {OsfKey}")]
@@ -22,12 +23,17 @@
         public List<HardwareDTO> Hardware { get; set; }
 
         /// <summary>
+        ///  v.g. used in brand prep for the UI - pr-sub-ser compressed logic.
+        /// </summary>
+        public List<ActivationProductSubJson> Subs { get; set; }
+
+        /// <summary>
         /// used for custoemr activites
         /// </summary>
         public bool Hashw { get; set; }
 
         /// <summary>
-        /// Contains a list with hardware contracts for the customer after login
+        /// Contains a list with hardware contracts for the customer after login.
         /// </summary>
         public List<HardwareContractDTO> HardwareContracts { get; set; }
 

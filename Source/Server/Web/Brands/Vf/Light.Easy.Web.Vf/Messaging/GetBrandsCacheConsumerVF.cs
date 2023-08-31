@@ -1,9 +1,14 @@
 ﻿namespace Light.Easy.Web.Vf.Messaging
 {
     using System.Collections.Generic;
+    using System.Linq;
     using System.Threading.Tasks;
     using GreenPipes;
+    using Light.Easy.Cache.BusinessLogic;
+    using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Gateway.Domain.Support.Messages;
     using Light.Easy.Store.Web;
     using Light.Easy.Web.EPM.Domain;
@@ -32,59 +37,47 @@
     public class GetBrandsCacheConsumerVF : IConsumer<GetBrandsCacheRequest>
     {
         private readonly IStoreWebService storeWebService;
+        private readonly IDealerCache dealerCache;
 
-        public GetBrandsCacheConsumerVF(IStoreWebService storeWebService)
+        public GetBrandsCacheConsumerVF(IStoreWebService storeWebService, IDealerCache dealerCache)
         {
             this.storeWebService = storeWebService;
+            this.dealerCache = dealerCache;
         }
 
         public async Task Consume(ConsumeContext<GetBrandsCacheRequest> context)
         {
-            // this is probably not correct in general most probably
-            // the request from MS to saga as a type should not be the same like from saga to the coresponding MS
-            if (context.Message.Brand == null)
+            if (context.Message.VoId == null)
             {
                 return;
             }
 
-            var dataFromExportBrands = context.Message.Brand;
-            var amResult = this.storeWebService.GetAccountFullInfo(context.Message.VoId);
+            var brandEPM = this.storeWebService.GetBrandPortfolio(ContainerContext.Current.Configuration.AppKey);
+            var amResult = this.dealerCache.GetDealer(context.Message.VoId);
+
             if (amResult != null)
             {
                 int shopVoidType = amResult.AccountTypeId;
-                var filtered = new List<OptionEPM>();
+                var filtered = new List<OptionDTO>();
 
-                dataFromExportBrands.Options.ForEach(x =>
+                List<OptionDTO> filteredServices = brandEPM.Options.AsQueryable().ApplyFilter<OptionDTO, EDealerType>(new FilterConfig()
                 {
-                    if (x.RetailChannelId != (int)EServiceVisibilityByVoid.NoInfo)
-                    {
-                        if (shopVoidType == (int)EDealerType.Online)
-                        {
-                            if (x.RetailChannelId == (int)EServiceVisibilityByVoid.Online || x.RetailChannelId == (int)EServiceVisibilityByVoid.Both)
-                            {
-                                filtered.Add(x);
-                            }
-                        }
-                        else
-                        {
-                            if (x.RetailChannelId == (int)EServiceVisibilityByVoid.Offline || x.RetailChannelId == (int)EServiceVisibilityByVoid.Both)
-                            {
-                                filtered.Add(x);
-                            }
-                        }
-                    }
-                });
+                    DataField = "RetailChannelId",
+                    Expression = EFilterExpression.oneof,
+                    TargetValue = EnumHelper.GetChecked<EDealerType>((EDealerType)amResult.AccountTypeId).Select(x => x).ToList()
+                }).ToList();
 
-                dataFromExportBrands.Options = filtered;
-                dataFromExportBrands.Filtered = true;
+                brandEPM.Options = filtered;
+                brandEPM.Filtered = true;
+
                 await context.RespondAsync<IGetBrandsCacheResponse>(new
                 {
                     context.Message.CorrelationId,
                     RequestId = context.Message.CorrelationId,
                     ResponseBrandsCacheFromService = new GetBrandsCacheResponse
                     {
-                        Brand = dataFromExportBrands,
-                        Brands = new List<BrandEPM>(),
+                        Brand = brandEPM,
+                        Brands = new List<BrandDTO>(),
                     },
                 });
             }

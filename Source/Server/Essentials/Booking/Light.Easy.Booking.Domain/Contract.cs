@@ -46,6 +46,8 @@
 
         /// <summary>
         /// will hold information for Tivano unique contractId(different from usual ContractId column) that is later used in step activate
+        /// v.g. ->  tivano contract is activated in 1 step, after okay we receive this prop that we use to fetch the PDF with
+        /// the usual ContractId (ARC*****) structure has nothing to do with this property
         /// </summary>
         public string ExternalId { get; set; }
     }
