@@ -2,7 +2,6 @@
 {
     using System;
     using MassTransit;
-    using MassTransit.Topology;
 
     public interface IEposOutputMessage
     {

@@ -63,14 +63,14 @@
             this._bus = bus;
         }
 
-        public EposRequestConsumerBase(IEposClientService eposClientService, ICache cache, IRedisDatabase cacheInternalDb, ILogger<EposOutputConsumer> logger, IBus bus)
+        /*public EposRequestConsumerBase(IEposClientService eposClientService, ICache cache, IRedisDatabase cacheInternalDb, ILogger<EposOutputConsumer> logger, IBus bus)
         {
             this.eposClientService = eposClientService;
             this.cache = cache;
             this.cacheInternalDb = cacheInternalDb;
             this.logger = logger;
             this._bus = bus;
-        }
+        }*/
 
         public virtual async Task Consume(ConsumeContext<IEposRequestBasicMessage> context)
         {
@@ -203,11 +203,11 @@
         }
     }
 
-    public class EposOutputConsumer : EposRequestConsumerBase, IConsumer<IEposOutputMessage>, IDisposable
+    /*public class EposOutputConsumer : EposRequestConsumerBase, IConsumer<IEposOutputMessage>, IDisposable
     {
         private readonly ICache cache;
         private readonly IBus bus;
-        private readonly SemaphoreSlim _messageSemaphore = new SemaphoreSlim(1);
+        private readonly SemaphoreSlim messageSemaphore = new SemaphoreSlim(1);
 
         public EposOutputConsumer(IEposClientService eposClientService, ICache cache, IRedisDatabase cacheInternalDb, ILogger<EposOutputConsumer> logger, IBus bus)
             : base(eposClientService, cache, cacheInternalDb, logger, bus)
@@ -218,7 +218,7 @@
 
         public async Task Consume(ConsumeContext<IEposOutputMessage> context)
         {
-            await this._messageSemaphore.WaitAsync(); // Wait for semaphore to be available
+            await this.messageSemaphore.WaitAsync(); // Wait for semaphore to be available
 
             try
             {
@@ -233,16 +233,10 @@
             }
             finally
             {
-                this._messageSemaphore.Release();
+                this.messageSemaphore.Release();
             }
         }
 
-        public void Dispose()
-        {
-            if (this._messageSemaphore != null)
-            {
-                this._messageSemaphore.Dispose();
-            }
-        }
-    }
+        public void Dispose() => this.messageSemaphore?.Dispose();
+    }*/
 }

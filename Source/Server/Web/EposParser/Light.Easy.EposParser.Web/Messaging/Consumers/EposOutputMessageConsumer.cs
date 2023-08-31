@@ -4,8 +4,8 @@
     using Light.Easy.Epos.Domain.Messaging;
     using Light.Easy.EposParser.BusinessLogic.Abstractions;
     using Light.Easy.EposParser.Domain.Configuration;
-    //using Light.Trustlight.Api.Brand.Parser2.Configuration;
-    //using Light.Trustlight.Api.Brand.Parser2.Interfaces;
+    // using Light.Trustlight.Api.Brand.Parser2.Configuration;
+    // using Light.Trustlight.Api.Brand.Parser2.Interfaces;
     using MassTransit;
     using MassTransit.ConsumeConfigurators;
     using Microsoft.Extensions.Logging;
