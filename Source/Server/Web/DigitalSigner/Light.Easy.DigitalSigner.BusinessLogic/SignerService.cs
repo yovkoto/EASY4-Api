@@ -174,11 +174,12 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
         /// <summary>
         /// Will downolad all necesserry files, assign them to the order and deliver them.
         /// </summary>
+        /// <param name="idnowOrderId">Unique idnow orderid.</param>
         /// <param name="externalOrderId">The Id of the order being signed.</param>
         /// <returns> On success IEnumerable of <see cref="Document"/> otherwise exception.</returns>
         public async Task<IEnumerable<Document>> Process(string idnowOrderId, string externalOrderId)
         {
-            this.logger.LogInformation($"Start processing {externalOrderId}");
+            this.logger.LogInformation($"Start processing {idnowOrderId} {externalOrderId}");
 
             var res = await this.Download(idnowOrderId, externalOrderId);
 
