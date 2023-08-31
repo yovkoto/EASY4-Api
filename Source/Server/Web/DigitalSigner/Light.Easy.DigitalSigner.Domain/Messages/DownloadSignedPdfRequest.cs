@@ -6,6 +6,9 @@
     {
         public Guid CorrelationId { get; set; }
 
+        /// <summary>
+        /// Ref will contain the easy booking.Order.Id GUID.
+        /// </summary>
         public string Ref { get; set; }
 
         public string ExternalOderId { get; set; }
