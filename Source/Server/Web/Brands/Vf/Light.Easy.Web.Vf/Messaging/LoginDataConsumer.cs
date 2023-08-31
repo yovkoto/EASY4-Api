@@ -4,6 +4,7 @@
     using System.Net.Http;
     using System.Net.Http.Headers;
     using System.Text;
+    using System.Threading;
     using System.Threading.Tasks;
     using System.Xml;
     using System.Xml.Serialization;
@@ -54,6 +55,8 @@
                 return;
 
             context.Message.Unwrap();
+            // I am using sleep because the call is so fast that the subhandy have the same order id as groupinformation and I get error from the xml 
+            Thread.Sleep(1000);
             await this.GetSyncRetrieveGroupInformation(context);
         }
 
@@ -119,7 +122,11 @@
             if (!response.IsSuccessStatusCode)
                 throw new EasyException(ErrorCodes.Parser.GeneralParserError);
             else
+            {
+                // I am using sleep because the call is so fast that the subhandy have the same order id as groupinformation and I get error from the xml 
+                Thread.Sleep(1000);
                 await this.GetSubHandyUndOderKundendaten(context);
+            }
         }
 
         private async Task GetSubHandyUndOderKundendaten(ConsumeContext<OperationContextTyped<CustomerDTO>> context)
