@@ -1,8 +1,11 @@
 namespace Light.Easy.Dsl.Web
 {
+    using Light.Easy.Brand.Abstractions;
+    using Light.Easy.Brand.BusinessLogic;
     using Light.Easy.Domain.Web;
     using Light.Easy.Dsl.BusinessLogic;
     using Light.Easy.Dsl.BusinessLogic.Abstractions;
+    using Light.Easy.Store.Web;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
@@ -21,6 +24,8 @@ namespace Light.Easy.Dsl.Web
             this.ConfigureServicesBase(services);
 
             services.AddScoped<IDslService, DslService>();
+            services.AddScoped<IBrandApiService, BrandApiService>();
+            services.AddScoped<IStoreWebService, StoreWebService>();
         }
 
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
