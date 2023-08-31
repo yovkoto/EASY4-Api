@@ -23,7 +23,7 @@
         {
             try
             {
-                var docs = (await this.signerService.Process(context.Message.ExternalOderId)).ToList();
+                var docs = (await this.signerService.Process(context.Message.Ref)).ToList();
 
                 var pdf = docs.Where(x => x.Type == Easy.Domain.Common.Enums.EDocumentType.IdSignedContract).FirstOrDefault();
 
