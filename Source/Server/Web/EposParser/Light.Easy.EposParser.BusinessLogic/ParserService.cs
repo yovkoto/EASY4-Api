@@ -106,6 +106,8 @@ namespace Light.Easy.EposParser.BusinessLogic
             catch (Exception ex)
             {
                 this.logger.LogDebug($"Error deserializing the {ex.Message}");
+                MessageBuffer.RemoveAt(MessageBuffer.Count - 1);
+
                 var firstErrorTry = VfParserHelper.TryParseError(Encoding.UTF8.GetString(MessageBuffer[0]));
                 var secondErrorTry = VfParserHelper.TryParseError(Encoding.UTF8.GetString(MessageBuffer[1]));
 
@@ -116,7 +118,6 @@ namespace Light.Easy.EposParser.BusinessLogic
                 else if (secondErrorTry != null)
                     portalError.AntwortenForSubError = secondErrorTry;
 
-                MessageBuffer.Clear();
                 await this.bus.Publish(portalError);
             }
             finally

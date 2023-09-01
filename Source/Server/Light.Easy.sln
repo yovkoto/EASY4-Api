@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio Version 16
-VisualStudioVersion = 16.0.31205.134
+# Visual Studio Version 17
+VisualStudioVersion = 17.7.34018.315
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Domain.Shared", "Light.Easy.Domain.Shared\Light.Easy.Domain.Shared.csproj", "{2C8886F0-8487-42C3-BE05-C57DB4E87B2B}"
 EndProject
@@ -146,6 +146,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Scripts", "Scripts", "{2CCF
 		e4.booking.sql = e4.booking.sql
 		Data\Scripts\e4.transfer.Brand.sql = Data\Scripts\e4.transfer.Brand.sql
 		Data\Scripts\e4.transfer.Structures.sql = Data\Scripts\e4.transfer.Structures.sql
+		GetBrandByKey.sql = GetBrandByKey.sql
 		transferUserFilterAccount.sql = transferUserFilterAccount.sql
 		update_20220413063458.sql = update_20220413063458.sql
 		update_20220421112206.sql = update_20220421112206.sql
@@ -353,7 +354,7 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.EposParser.Busin
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.EposParser.BusinessLogic.Abstractions", "Web\EposParser\Light.Easy.EposParser.BusinessLogic.Abstractions\Light.Easy.EposParser.BusinessLogic.Abstractions.csproj", "{D7095E07-7CF6-4D11-92F6-D8F5EAA3F4DE}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Tests.EposParser", "Tests\Light.Easy.Tests.EposParser\Light.Easy.Tests.EposParser.csproj", "{69ECAB8D-CB83-44F7-9DA7-BF90CEA947D8}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Tests.EposParser", "Tests\Light.Easy.Tests.EposParser\Light.Easy.Tests.EposParser.csproj", "{69ECAB8D-CB83-44F7-9DA7-BF90CEA947D8}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

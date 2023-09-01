@@ -28,7 +28,8 @@
             services
                 .AddScoped<IPortfolioService, PortfolioService>()
                 .AddScoped<IStoreWebService, StoreWebService>()
-                .AddScoped<IBrandContainerService, VfBrandService>();
+                .AddScoped<IBrandContainerService, VfBrandService>()
+                .AddScoped<Cache.BusinessLogic.IDealerCache, Cache.BusinessLogic.DealerCache>();
         }
     }
 }

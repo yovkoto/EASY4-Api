@@ -2,15 +2,20 @@
 {
     using System;
     using System.Collections.Generic;
+    using System.Data;
     using System.Linq;
     using System.Threading.Tasks;
+    using Amazon.Auth.AccessControlPolicy;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Data;
+    using Light.Easy.Domain.DataAccess;
+    using Light.Easy.Domain.Shared.Models;
     using Light.Easy.EPM.DataAccess.Abstractions;
     using Light.Easy.Web.EPM.BusinessLogic;
     using Light.Easy.Web.EPM.DataAccess;
     using Light.Easy.Web.EPM.Domain;
     using Light.Easy.Web.Vf.Domain.Xml.SubHandyResponse.CustomerUi.Constants;
+    using Microsoft.Data.SqlClient;
     using Microsoft.EntityFrameworkCore;
 
     public class BrandService : IBrandService
@@ -50,9 +55,12 @@
                 brand = await this.mainRepository.Query().Where(x => x.Key == keyValues[0].ToString())
                         .Include(x => x.Products).ThenInclude(x => x.Family)
                         .Include(x => x.Products).ThenInclude(x => x.Properties).ThenInclude(x => x.Property)
-                        .Include(x => x.Options)
-                        .Include(x => x.Hardware)
                         .FirstAsync();
+
+                ICollection<Option> options = await this.mainRepository.Query()
+                    .Where(x => x.Key == keyValues[0].ToString())
+                    .Select(x => x.Options)
+                    .FirstOrDefaultAsync();
 
                 ICollection<Hardware> hard = await this.mainRepository.Query()
                     .Where(x => x.Key == keyValues[0].ToString())
@@ -60,6 +68,7 @@
                     .FirstOrDefaultAsync();
 
                 brand.Hardware = hard;
+                brand.Options = options;
             }
             else
             {
