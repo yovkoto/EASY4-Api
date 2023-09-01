@@ -6,7 +6,7 @@
     {
         public string Filename { get; set; }
 
-        [LogReduce]
+        [LogReduce(LogLenght = true)]
         public string Base64Data { get; set; }
     }
 }

@@ -14,11 +14,11 @@
 
     public class BrandService : IBrandService
     {
+        protected ContainerCache containerCache;
+
         private readonly IBrandRepository mainRepository;
         private readonly EpmDbContext dbContext;
         private readonly ICache cache;
-
-        protected ContainerCache containerCache;
 
         public BrandService(
             IBrandRepository mainRepository,
@@ -50,6 +50,7 @@
                         .Include(x => x.Products).ThenInclude(x => x.Family)
                         .Include(x => x.Products).ThenInclude(x => x.Properties).ThenInclude(x => x.Property)
                         .Include(x => x.Options)
+                        .Include(x => x.Hardware)
                         .FirstAsync();
 
                 ICollection<Hardware> hard = await this.mainRepository.Query()
