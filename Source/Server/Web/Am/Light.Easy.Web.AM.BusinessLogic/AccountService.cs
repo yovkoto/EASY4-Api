@@ -170,7 +170,7 @@
 
             var a = await this.GetByKey(id);
 
-            if (a != null)
+            if (a != null && !string.IsNullOrEmpty(a.RmsId))
             {
                 res.Voids = await this.mainRepository.Query()
                     .Where(x => x.RmsId == a.RmsId)
