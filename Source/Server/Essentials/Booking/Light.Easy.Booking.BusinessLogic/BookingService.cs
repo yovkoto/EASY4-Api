@@ -26,6 +26,10 @@
     using Microsoft.Extensions.Configuration;
     using MongoDB.Driver;
     using static Light.Easy.Domain.Common.Constants;
+    using Light.Easy.Domain.Shared.Models.Filter;
+    using Light.Easy.Booking.Domain.Filter;
+    using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Shared.Models;
 
     public class BookingService : IBookingService
     {
@@ -167,6 +171,90 @@
             this.bookingDbContext.Modify(o);
 
             return true;
+        }
+
+        public async Task<LinqFilterResponse> LinqFilter(ProcessFilterCriteria model)
+        {
+            var query = this.bookingDbContext.Process
+                .Where(x => x.Creator.Contains(model.Needle ?? string.Empty))
+                .OrderByDescending(x => x.Created)
+                .Select(x => new LinqProcessFilterModel
+                {
+                    Date = x.Created,
+                    Void = x.Creator,
+                    Orders = x.Orders.Select(order => MappingProfile.MapperInstance.Map<OrderBoDTO>(order)).ToList()
+                });
+
+            var all = await query.CountAsync();
+
+            model.Paging.All = all;
+
+            var result = new LinqFilterResponse
+            {
+                Data = new List<ILinqFilterResponseModel>(),
+                Paging = new Pagination { All = model.Paging.All, PageSize = model.Paging.PageSize, Start = model.Paging.Start }
+            };
+
+            if (model.Paging.Start == 0)
+            {
+                model.Paging.Start = 1;
+            }
+
+            if (model.Sort == null || !model.Sort.Any())
+            {
+                // No sorting
+                await query
+                    .Skip(model.Paging.Start - 1)
+                    .Take(model.Paging.PageSize)
+                    .OrderByDescending(x => x.Date)
+                    .ForEachAsync(processDto =>
+                    {
+                        var linqProcessFilterModel = MappingProfile.MapperInstance.Map<LinqProcessFilterModel>(processDto);
+                        result.Data.Add(linqProcessFilterModel);
+                    });
+            }
+            else
+            {
+                // Sorting
+                var sort = model.Sort.First();
+
+                IOrderedQueryable<LinqProcessFilterModel> final = this.GetOrderedQuery(query, sort, true);
+
+                for (int i = 1; i < model.Sort.Count(); i++)
+                {
+                    sort = model.Sort.ElementAt(i);
+                    final = this.GetOrderedQuery(final, sort);
+                }
+
+                await final
+                    .Skip(model.Paging.Start - 1)
+                    .Take(model.Paging.PageSize)
+                    .OrderBy(x => x.Date)
+                    .ForEachAsync(x => result.Data.Add(MappingProfile.MapperInstance.Map<LinqProcessFilterModel>(x)));
+            }
+
+            return result;
+        }
+
+        private IOrderedQueryable<LinqProcessFilterModel> GetOrderedQuery(IQueryable<LinqProcessFilterModel> query, Sort sort, bool mainSort = false)
+        {
+            switch (sort.Column.ToLower())
+            {
+                default:
+                    if (mainSort)
+                    {
+                        return sort.Direction == ESortDirection.desc
+                            ? query.OrderByDescending(x => x.Date)
+                            : query.OrderBy(x => x.Date);
+                    }
+                    else
+                    {
+                        var orderedQuery = query as IOrderedQueryable<LinqProcessFilterModel>;
+                        return sort.Direction == ESortDirection.desc
+                            ? orderedQuery.ThenByDescending(x => x.Date)
+                            : orderedQuery.ThenBy(x => x.Date);
+                    }
+            }
         }
 
         public void PrepareProcessWithChilds(object source)

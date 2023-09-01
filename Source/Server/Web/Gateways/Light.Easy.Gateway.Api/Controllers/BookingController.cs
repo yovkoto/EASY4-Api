@@ -3,10 +3,14 @@
     using System;
     using System.Threading.Tasks;
     using Light.Easy.Booking.DataAccess.Abstractions;
+    using Light.Easy.Booking.Domain.Filter;
+    using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Models.Base;
+    using Light.Easy.Domain.Shared.Models.Filter;
     using Light.Easy.Domain.Shared.Utils;
+    using Light.Easy.Domain.Web.Attributes;
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Gateway.Domain.Messages;
     using Light.Easy.Models.DTO.Booking;
@@ -146,18 +150,30 @@
         public async Task<IActionResult> UpdateContract([FromBody] OperationContextTyped<UpdateContractRequestDTO> context)
         {
             return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(
-        async () =>
+            async () =>
+            {
+                var model = context.GetModel();
+
+                this.logger.LogInformation($"Update Contract: {model.Id}");
+
+                await this.bookingService.UpdateContract(model);
+
+                return new VoidResponseDTO();
+            },
+            null,
+            null);
+        }
+
+        [HttpPost("process/[action]")]
+        [AuthorizeRoles(Roles.E3User, Roles.PortalAdministrator, Roles.Positions.Vb, Roles.Positions.Vl, Roles.Positions.Bo, Roles.Positions.Hl)]
+        public async Task<IActionResult> Filter(ProcessFilterCriteria model)
         {
-            var model = context.GetModel();
-
-            this.logger.LogInformation($"Update Contract: {model.Id}");
-
-            await this.bookingService.UpdateContract(model);
-
-            return new VoidResponseDTO();
-        },
-        null,
-        null);
+            return await EasyWrapper<LinqFilterResponse>.RunAutoAsync<LinqFilterResponse, object>(
+                async () =>
+                {
+                    return await this.bookingService.LinqFilter(model);
+                },
+                null, null);
         }
     }
 }

@@ -4,6 +4,7 @@
     using System.Linq;
     using AutoMapper;
     using Light.Easy.Booking.Domain;
+    using Light.Easy.Booking.Domain.Filter;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Services.Mapping;
@@ -128,6 +129,11 @@
                 .ForMember(t => t.Firstname, s => s.MapFrom(d => d.Person != null ? d.Person.Firstname : null))
                 .ForMember(t => t.Surname, s => s.MapFrom(d => d.Person != null ? d.Person.Surname : null))
                 .ForMember(t => t.SalutationId, s => s.MapFrom(d => d.Person != null ? d.Person.Salutation : 0));
+
+            this.CreateMap<Order, OrderBoDTO>()
+               .ForMember(t => t.ActivationType, s => s.MapFrom(x => x.ActivationType))
+               .ForMember(t => t.BrandId, s => s.MapFrom(x => x.BrandId))
+               .ForMember(t => t.BusinessCase, s => s.MapFrom(x => x.BusinessCase));
 
             this.CreateMap<DeliverySite, OrderDelivery>()
                 .ForMember(t => t.Tel, s => s.MapFrom(d => d.Tel != null ? Tel.GetTel(d.Tel) : null))
