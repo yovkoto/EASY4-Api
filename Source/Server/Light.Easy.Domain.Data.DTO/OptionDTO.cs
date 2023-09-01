@@ -3,6 +3,7 @@
     using System.Collections.Generic;
     using System.Diagnostics;
     using System.Linq;
+    using System.Text.Json.Serialization;
     using AutoMapper;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Interfaces;
@@ -27,6 +28,7 @@
         public IEnumerable<OptionDTO> Children { get; set; } = new List<OptionDTO>();
 
         public bool Mandatory { get; set; }
+        public int RetailChannelId { get; set; }
 
         public bool Available { get; set; }
 

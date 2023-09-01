@@ -3,8 +3,8 @@ namespace Light.Easy.Dsl.Web.Messaging.StateMachines
 {
     using System;
     using Automatonymous;
+    using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Security;
-    using Light.Easy.Dsl.Domain.Dtos.Requests;
     using Light.Easy.Dsl.Domain.Dtos.Responses;
     using Light.Easy.Dsl.Web.Messaging.Activities;
     using Light.Easy.Models.DTO.Booking;
@@ -32,26 +32,40 @@ namespace Light.Easy.Dsl.Web.Messaging.StateMachines
 
             this.Initially(
                 this.When(this.LoginStartRequestEvent)
-                .Schedule(this.DslExpirationSchedule, context => context.Init<DslStateTimeoutExpired>(new { context.CorrelationId }))
-                .Activity(a => a.OfType<LoginCustomerActivity>())
-                .TransitionTo(this.Initialized));
+                .IfElse(
+                    x => x.Data.model.Login.BrandType != Constants.BrandKeys.Dsl,
+                    x => x.Then(x =>
+                    {
+                        this.logger.LogWarning("x.Data.model.Login.BrandType is not dsl so we finalize");
+                    })
+                    .Finalize(),
+                    (x) => x.Schedule(this.DslExpirationSchedule, context => context.Init<DslStateTimeoutExpired>(new { context.CorrelationId }))
+                            .Activity(a => a.OfType<LoginCustomerActivity>())
+                            .TransitionTo(this.Initialized)));
 
             this.During(
                 this.Initialized,
-                this.When(this.LoginStartRequestEvent)
-                    .Unschedule(this.DslExpirationSchedule)
-                    .Schedule(this.DslExpirationSchedule, context => context.Init<DslStateTimeoutExpired>(new { context.CorrelationId })) // Schedule it again
-                    .Activity(a => a.OfType<LoginCustomerActivity>()),
+                this.When(this.LoginStartRequestEvent) // TODO: make it a shared code as we use the same when we initialize the saga instance
+                .IfElse(
+                    x => x.Data.model.Login.BrandType != Constants.BrandKeys.Dsl,
+                    x => x.Then(x =>
+                    {
+                        this.logger.LogWarning("x.Data.model.Login.BrandType is not dsl so we finalize");
+                    })
+                    .Finalize(),
+                    (x) => x.Schedule(this.DslExpirationSchedule, context => context.Init<DslStateTimeoutExpired>(new { context.CorrelationId }))
+                            .Activity(a => a.OfType<LoginCustomerActivity>())),
                 this.When(this.LoginCustomerResponseEvent)
-                    .Then(x =>
+                    .Then(async x =>
                     {
                         this.logger.LogInformation("Login Customer response recieved");
                         x.Instance.CustomerLoginResponse = x.Data;
-                    })
-                    .ThenAsync(async x =>
-                    {
-                        var endpoint = await x.GetSendEndpoint(x.Instance.ResponseDslCustomerLoginAddress);
-                        await endpoint.Send<ProcessDTO>(x.Data.Process, r => r.RequestId = x.Instance.RequestDslCustomerLoginRequestId);
+
+                        if (x.Instance.RequestDslCustomerLoginRequestId.HasValue)
+                        {
+                            var endpoint = await x.GetSendEndpoint(x.Instance.ResponseDslCustomerLoginAddress);
+                            await endpoint.Send<ProcessDTO>(x.Data.Process, r => r.RequestId = x.Instance.RequestDslCustomerLoginRequestId);
+                        }
                     }));
 
             this.DuringAny(
@@ -69,7 +83,7 @@ namespace Light.Easy.Dsl.Web.Messaging.StateMachines
 
         public State WaitForCustomerLogin { get; private set; }
 
-        public Event<OperationContextTyped<LoginCustomerRequestDto>> LoginStartRequestEvent { get; private set; }
+        public Event<OperationContextTyped<CustomerDTO>> LoginStartRequestEvent { get; private set; }
 
         public Event<LoginCustomerResponseDto> LoginCustomerResponseEvent { get; set; }
 

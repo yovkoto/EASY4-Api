@@ -4,6 +4,7 @@
     using System.Collections.Generic;
     using System.Linq;
     using Automatonymous;
+    using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Gateway.Domain.Support.Messages;
     using Light.Easy.Web.EPM.Domain;
     using MassTransit;
@@ -28,7 +29,7 @@
 
     public class GetBrandsCacheStateMachine : MassTransitStateMachine<GetBrandsCacheState>
     {
-        public List<BrandEPM> response { get; set; }
+        public List<BrandDTO> Response { get; set; }
 
         public GetBrandsCacheStateMachine()
         {
@@ -36,13 +37,13 @@
             this.Event(() => this.GetBrandsCacheRequest, x => x.CorrelateById(c => c.Message.CorrelationId).SelectId(c => NewId.NextGuid()));
             this.Event(() => this.GetBrandsCacheResponse);
 
-            this.response = new List<BrandEPM>();
+            this.Response = new List<BrandDTO>();
 
             this.Initially(
             this.When(this.GetBrandsCacheRequest).Then(x =>
             {
                 x.Instance.GetBrandsCacheResponse = new Domain.Support.Messages.GetBrandsCacheResponse();
-                x.Instance.GetBrandsCacheResponse.Brands = new List<BrandEPM>();
+                x.Instance.GetBrandsCacheResponse.Brands = new List<BrandDTO>();
             })
             .Then(x =>
             {
@@ -59,54 +60,52 @@
                 ISendEndpoint endpointVF = null;
                 ISendEndpoint endpointKabel = null;
                 ISendEndpoint endpointOtelo = null;
-                // ISendEndpoint endpointDSL = null;
+                ISendEndpoint endpointDSL = null;
 
                 endpointVF = await x.GetSendEndpoint(new Uri("queue:get-brand-cache-vf"));
-                endpointKabel = await x.GetSendEndpoint(new Uri("queue:get-brand-cache-cable"));
-                endpointOtelo = await x.GetSendEndpoint(new Uri("queue:get-brand-cache-otelo"));
-                // endpointDSL = await x.GetSendEndpoint(new Uri("queue:get-brand-cache-dsl"));
+                //endpointKabel = await x.GetSendEndpoint(new Uri("queue:get-brand-cache-cable"));
+                //endpointOtelo = await x.GetSendEndpoint(new Uri("queue:get-brand-cache-otelo"));
+                //endpointDSL = await x.GetSendEndpoint(new Uri("queue:get-brand-cache-dsl"));
+
                 if (endpointVF != null)
                 {
                     await endpointVF.Send<GetBrandsCacheRequest>(new
                     {
                         CorrelationId = x.Instance.CorrelationId,
-                        Brand = x.Data.Brands.Where(x => x.Id == BrandKeys.Vodafone).FirstOrDefault(),
                         Void = x.Data.VoId,
                         Token = x.Data.Token
                     })
                     ;
                 }
 
-                if (endpointKabel != null)
-                {
-                    await endpointKabel.Send<GetBrandsCacheRequest>(new
-                    {
-                        CorrelationId = x.Instance.CorrelationId,
-                        Brand = x.Data.Brands.Where(x => x.Id == BrandKeys.Cable2).FirstOrDefault(),
-                        Void = x.Data.VoId,
-                        Token = x.Data.Token
-                    })
-                    ;
-                }
+                //if (endpointKabel != null)
+                //{
+                //    await endpointKabel.Send<GetBrandsCacheRequest>(new
+                //    {
+                //        CorrelationId = x.Instance.CorrelationId,
+                //        Void = x.Data.VoId,
+                //        Token = x.Data.Token
+                //    })
+                //    ;
+                //}
 
-                if (endpointOtelo != null)
-                {
-                    await endpointOtelo.Send<GetBrandsCacheRequest>(new
-                    {
-                        CorrelationId = x.Instance.CorrelationId,
-                        Brand = x.Data.Brands.Where(x => x.Id == BrandKeys.Otelo).FirstOrDefault(),
-                        Void = x.Data.VoId,
-                        Token = x.Data.Token
-                    });
-                }
+                //if (endpointOtelo != null)
+                //{
+                //    await endpointOtelo.Send<GetBrandsCacheRequest>(new
+                //    {
+                //        CorrelationId = x.Instance.CorrelationId,
+                //        Void = x.Data.VoId,
+                //        Token = x.Data.Token
+                //    });
+                //}
 
-                // if (endpointDSL != null)
-                // {
+                //if (endpointDSL != null)
+                //{
                 //    await endpointDSL.Send<GetBrandsCacheRequest>(new
                 //    {
                 //        x.Instance.CorrelationId
                 //    });
-                // }
+                //}
             })
             .TransitionTo(this.PendingResponses));
 
@@ -117,27 +116,18 @@
                 {
                     if (x.Data.ResponseBrandsCacheFromService.Brand.Filtered)
                     {
-                        // var index = x.Instance.GetBrandsCacheResponse.Brands.FindIndex(b => b.Id == x.Data.ResponseBrandsCacheFromService.Brand.Id);
-                        // if (index > -1)
-                        // {
-                        //if (x.Instance.GetBrandsCacheResponse.Brands == null)
-                        //{
-                        //    x.Instance.GetBrandsCacheResponse.Brands = new List<BrandEPM>();
-                        //}
-                        //x.Instance.GetBrandsCacheResponse.Brands.Add(x.Data.ResponseBrandsCacheFromService.Brand);
-                        // }
-                        this.response.Add(x.Data.ResponseBrandsCacheFromService.Brand);
+                        this.Response.Add(x.Data.ResponseBrandsCacheFromService.Brand);
                     }
                 })
                .If(
                    x =>
-               (this.response.Select(b => b.Filtered).Count() == 3), v => v.TransitionTo(this.ResponsesRecieved)));
+               (this.Response.Select(b => b.Filtered).Count() == 3), v => v.TransitionTo(this.ResponsesRecieved)));
 
             this.During(
                 this.ResponsesRecieved,
                 this.When(this.ResponsesRecieved.Enter).Then(async x =>
                 {
-                    x.Instance.GetBrandsCacheResponse.Brands = this.response;
+                    x.Instance.GetBrandsCacheResponse.Brands = this.Response;
 
                     // check this endpoint carefully
                     var endpoint = await x.GetSendEndpoint(x.Instance.ResponseAddress);

@@ -4,10 +4,12 @@
     using System.Collections.Generic;
     using System.Threading.Tasks;
     using Light.Easy.Booking.Domain;
+    using Light.Easy.Booking.Domain.Filter;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Messaging.Abstractions;
     using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Models.Filter;
     using Light.Easy.Models.DTO.Booking;
 
     /// <summary>
@@ -46,5 +48,7 @@
         public IEnumerable<BusinessCase> GetBysinessCaseTypes();
 
         public IEnumerable<PortationType> GetPortationTypes();
+
+        Task<LinqFilterResponse> LinqFilter(ProcessFilterCriteria model);
     }
 }

@@ -5,13 +5,12 @@
     using Automatonymous;
     using GreenPipes;
     using Light.Easy.Domain.Security;
-    using Light.Easy.Domain.Shared.Brand;
     using Light.Easy.Dsl.BusinessLogic.Abstractions;
-    using Light.Easy.Dsl.Domain.Dtos.Requests;
     using Light.Easy.Dsl.Web.Messaging.StateMachines;
+    using Light.Easy.Models.DTO.Booking;
     using MassTransit;
 
-    public class LoginCustomerActivity : Activity<DslState, OperationContextTyped<LoginCustomerRequestDto>>
+    public class LoginCustomerActivity : Activity<DslState, OperationContextTyped<CustomerDTO>>
     {
         private readonly IDslService dslService;
 
@@ -24,27 +23,23 @@
         {
         }
 
-        public async Task Execute(BehaviorContext<DslState, OperationContextTyped<LoginCustomerRequestDto>> context, Behavior<DslState, OperationContextTyped<LoginCustomerRequestDto>> next)
+        public async Task Execute(BehaviorContext<DslState, OperationContextTyped<CustomerDTO>> context, Behavior<DslState, OperationContextTyped<CustomerDTO>> next)
         {
-            if (!context.TryGetPayload(out SagaConsumeContext<DslState, OperationContextTyped<LoginCustomerRequestDto>> payload))
+            if (context.TryGetPayload(out SagaConsumeContext<DslState, OperationContextTyped<CustomerDTO>> payload))
             {
-                throw new Exception("Unable to retrieve required payload for callback data.");
+                context.Instance.RequestDslCustomerLoginRequestId = payload.RequestId;
+                context.Instance.ResponseDslCustomerLoginAddress = payload.ResponseAddress;
             }
 
-            context.Instance.RequestDslCustomerLoginRequestId = payload.RequestId;
-            context.Instance.ResponseDslCustomerLoginAddress = payload.ResponseAddress;
+            string orderId = await this.dslService.LoginCustomer(context.Data);
 
-            context.Instance.OrderId = EposContractId.Generate(context.Data.model.Void, EEposRequestType.DslLogin);
-
-            context.Data.model.OrderId = context.Instance.OrderId;
-
-            var results = await this.dslService.LoginCustomer(context.Data.model);
+            context.Instance.OrderId = orderId;
 
             // Continue the saga pipeline after executing the activity
             await next.Execute(context);
         }
 
-        public Task Faulted<TException>(BehaviorExceptionContext<DslState, OperationContextTyped<LoginCustomerRequestDto>, TException> context, Behavior<DslState, OperationContextTyped<LoginCustomerRequestDto>> next)
+        public Task Faulted<TException>(BehaviorExceptionContext<DslState, OperationContextTyped<CustomerDTO>, TException> context, Behavior<DslState, OperationContextTyped<CustomerDTO>> next)
             where TException : Exception
         {
             return next.Faulted(context);

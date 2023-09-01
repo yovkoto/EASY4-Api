@@ -10,6 +10,7 @@
     using Light.Easy.Web.EPM.BusinessLogic;
     using Light.Easy.Web.EPM.DataAccess;
     using Light.Easy.Web.EPM.Domain;
+    using Light.Easy.Web.Vf.Domain.Xml.SubHandyResponse.CustomerUi.Constants;
     using Microsoft.EntityFrameworkCore;
 
     public class BrandService : IBrandService
@@ -43,7 +44,7 @@
         public async Task<Brand> GetByKey(params object[] keyValues)
         {
             Brand brand;
-            if (keyValues[0].ToString() == "vf")
+            if (keyValues[0].ToString() == BrandKeys.Vodafone)
             {
                 // there is always timeout error when including hardware and options like in the else statement for vf
                 brand = await this.mainRepository.Query().Where(x => x.Key == keyValues[0].ToString())

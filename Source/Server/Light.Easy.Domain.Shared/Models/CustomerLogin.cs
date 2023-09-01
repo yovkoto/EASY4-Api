@@ -7,7 +7,7 @@
     public class CustomerLogin
     {
         /// <summary>
-        /// for otelo and vf it is the msisdn
+        /// for otelo and vf it is the msisdn / for dsl its 211-6987873 211 is the AreaCode.
         /// </summary>
         public string Username { get; set; }
 

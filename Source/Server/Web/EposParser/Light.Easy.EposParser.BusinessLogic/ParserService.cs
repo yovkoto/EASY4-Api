@@ -363,8 +363,6 @@ namespace Light.Easy.EposParser.BusinessLogic
                     {
                         throw new EasyException(ErrorCodes.Parser.DslCustomerLoginFailed, responseObject.syncFixedNetGetCustomerData[0].responseStatus.error.errorNumber);
                     }
-
-                    await this.bus.Publish(response);
                 }
                 else
                 {
