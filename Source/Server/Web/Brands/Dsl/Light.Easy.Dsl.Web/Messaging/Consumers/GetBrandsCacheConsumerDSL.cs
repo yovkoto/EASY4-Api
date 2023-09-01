@@ -7,13 +7,9 @@
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Gateway.Domain.Support.Messages;
     using Light.Easy.Store.Web;
-    using Light.Easy.Web.EPM.Domain;
-    using Light.Easy.Web.Otelo.BusinessLogic;
     using MassTransit;
     using MassTransit.ConsumeConfigurators;
-    using System;
     using System.Collections.Generic;
-    using System.Linq;
     using System.Threading.Tasks;
 
     public class GetBrandsCacheConsumerDSLDefinition : MassTransit.Definition.ConsumerDefinition<GetBrandsCacheConsumerDSL>

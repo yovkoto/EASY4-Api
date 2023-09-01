@@ -3,8 +3,6 @@ namespace Light.Easy.Dsl.Web.Controllers
 {
     using System.Threading.Tasks;
     using Light.Easy.Domain.Security;
-    using Light.Easy.Dsl.Domain.Dtos.Requests;
-    using Light.Easy.Dsl.Domain.Dtos.Responses;
     using Light.Easy.Models.DTO.Booking;
     using MassTransit;
     using Microsoft.AspNetCore.Authorization;

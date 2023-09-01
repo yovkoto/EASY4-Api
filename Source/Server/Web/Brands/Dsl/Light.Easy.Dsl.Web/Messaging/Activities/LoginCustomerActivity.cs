@@ -4,11 +4,8 @@
     using System.Threading.Tasks;
     using Automatonymous;
     using GreenPipes;
-    using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Security;
-    using Light.Easy.Domain.Shared.Brand;
     using Light.Easy.Dsl.BusinessLogic.Abstractions;
-    using Light.Easy.Dsl.Domain.Dtos.Requests;
     using Light.Easy.Dsl.Web.Messaging.StateMachines;
     using Light.Easy.Models.DTO.Booking;
     using MassTransit;
