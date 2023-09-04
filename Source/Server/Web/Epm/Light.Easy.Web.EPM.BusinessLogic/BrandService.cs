@@ -73,7 +73,7 @@
                 List<Hardware> hardware = new List<Hardware>(response.Get<Hardware>());
                 List<ProductFamily> family = new List<ProductFamily>(response.Get<ProductFamily>());
                 List<ProductProperty> productProperty = new List<ProductProperty>(response.Get<ProductProperty>());
-                var propertyType = response.Get<PropertyType>();
+                //var propertyType = response.Get<PropertyType>();
 
                 for (int i = 0; i < products.Count; i++)
                 {
@@ -89,16 +89,18 @@
                             };
                         }
                     }
+                }
 
+                for (int i = 0; i < products.Count; i++)
+                {
                     for (int j = 0; j < productProperty.Count; j++)
                     {
                         if (products[i].Id == productProperty[j].ProductId)
                         {
                             // Create a list to hold properties if it doesn't exist
-                            if (products[i].Properties == null)
-                                products[i].Properties = new List<ProductProperty>();
+                            products[i].Properties = new List<ProductProperty>();
 
-                            PropertyType matchingPropertyType = propertyType.FirstOrDefault(p => p.Id == productProperty[j].PropertyId);
+                            //PropertyType matchingPropertyType = propertyType.FirstOrDefault(p => p.Id == productProperty[j].PropertyId);
 
                             products[i].Properties.Add(new ProductProperty
                             {
@@ -106,7 +108,7 @@
                                 Value = productProperty[j].Value,
                                 ProductId = productProperty[j].ProductId,
                                 PropertyId = productProperty[j].ProductId,
-                                Property = matchingPropertyType
+                                //Property = matchingPropertyType
                             });
                         }
                     }

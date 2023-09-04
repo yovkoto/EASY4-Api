@@ -53,7 +53,7 @@
             return new DBMap(classes, dynamics);
         }
 
-        private static bool TryGetTableName(string query, out string tableName, out string tableFullName)
+        public static bool TryGetTableName(string query, out string tableName, out string tableFullName)
         {
             tableName = null;
             tableFullName = null;
@@ -64,16 +64,17 @@
 
             int fromIndex = lower.IndexOf("from");
             int dotIndex = spanQuery[(fromIndex + 1)..].IndexOf('.') + fromIndex + 1;
+            int spaceAfterFrom = fromIndex + 4;
 
             if (fromIndex == -1 || dotIndex == -1)
                 return false;
 
-            int localSpaceIndex = lower[dotIndex..].IndexOf(' ');
-            int spaceIndex = localSpaceIndex + dotIndex;
+            int SpaceIndexAfterTableName = lower[dotIndex..].IndexOf(' ');
+            int spaceIndex = SpaceIndexAfterTableName + dotIndex;
 
-            ReadOnlySpan<char> spanTableFullName = localSpaceIndex == -1
+            ReadOnlySpan<char> spanTableFullName = SpaceIndexAfterTableName == -1
                 ? spanQuery[(fromIndex + 5)..]
-                : spanQuery[(dotIndex + 1)..spaceIndex];
+                : spanQuery[spaceAfterFrom..spaceIndex];
 
             Span<char> newSpan = stackalloc char[spanTableFullName.Length];
 
