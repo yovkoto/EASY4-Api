@@ -73,7 +73,7 @@
                 List<Hardware> hardware = new List<Hardware>(response.Get<Hardware>());
                 List<ProductFamily> family = new List<ProductFamily>(response.Get<ProductFamily>());
                 List<ProductProperty> productProperty = new List<ProductProperty>(response.Get<ProductProperty>());
-                //var propertyType = response.Get<PropertyType>();
+                List<PropertyType> propertyType = new List<PropertyType>(response.Get<PropertyType>());
 
                 for (int i = 0; i < products.Count; i++)
                 {
@@ -97,10 +97,9 @@
                     {
                         if (products[i].Id == productProperty[j].ProductId)
                         {
-                            // Create a list to hold properties if it doesn't exist
                             products[i].Properties = new List<ProductProperty>();
 
-                            //PropertyType matchingPropertyType = propertyType.FirstOrDefault(p => p.Id == productProperty[j].PropertyId);
+                            PropertyType matchingPropertyType = propertyType.FirstOrDefault(p => p.Id == productProperty[j].PropertyId);
 
                             products[i].Properties.Add(new ProductProperty
                             {
@@ -108,7 +107,7 @@
                                 Value = productProperty[j].Value,
                                 ProductId = productProperty[j].ProductId,
                                 PropertyId = productProperty[j].ProductId,
-                                //Property = matchingPropertyType
+                                Property = matchingPropertyType
                             });
                         }
                     }
@@ -117,13 +116,6 @@
                 brand.Products = products;
                 brand.Options = options;
                 brand.Hardware = hardware;
-
-                // there is always timeout error when including hardware and options like in the else statement for vf
-                brand = await this.mainRepository.Query().Where(x => x.Key == keyValues[0].ToString())
-                        .Include(x => x.Products).ThenInclude(x => x.Family)
-                        .Include(x => x.Products).ThenInclude(x => x.Properties).ThenInclude(x => x.Property)
-                        .FirstAsync();
-
             }
             else
             {

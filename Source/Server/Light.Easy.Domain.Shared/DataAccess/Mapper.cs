@@ -10,6 +10,7 @@
     public class Mapper
     {
         private readonly IDbConnection dbConnection;
+        private static readonly string TableNameToIgnore = "System.Runtime.InteropServices.WindowsRuntime.PropertyType";
 
         public Mapper(string dbConnection)
         {
@@ -31,7 +32,7 @@
 
                 Type targetType = AppDomain.CurrentDomain.GetAssemblies()
                     .Select(assembly => assembly.GetTypes()
-                        .FirstOrDefault(type => type.Name == tableName))
+                        .FirstOrDefault(type => type.Name == tableName && type.FullName != TableNameToIgnore))
                     .FirstOrDefault(type => type != null);
 
                 if (targetType != null)
