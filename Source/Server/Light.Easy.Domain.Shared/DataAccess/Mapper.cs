@@ -6,6 +6,7 @@
     using System.Linq;
     using Dapper;
     using Microsoft.Data.SqlClient;
+    using Light.Easy.Domain.Data;
 
     public class Mapper
     {
@@ -35,7 +36,7 @@
                     .FirstOrDefault(type => type != null);
 
                 if (targetType.FullName == "System.Runtime.InteropServices.WindowsRuntime.PropertyType")
-                    targetType = typeof(Data.PropertyType);
+                    targetType = typeof(Domain.Data.PropertyType);
 
                 if (targetType != null)
                 {
