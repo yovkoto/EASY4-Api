@@ -4,19 +4,20 @@
     using System.Collections.Generic;
     using System.Data;
     using System.Linq;
+    using System.Text.RegularExpressions;
     using System.Threading.Tasks;
-    using Amazon.Auth.AccessControlPolicy;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Data;
-    using Light.Easy.Domain.DataAccess;
-    using Light.Easy.Domain.Shared.Models;
+    using Light.Easy.Domain.Shared.DataAccess;
     using Light.Easy.EPM.DataAccess.Abstractions;
     using Light.Easy.Web.EPM.BusinessLogic;
     using Light.Easy.Web.EPM.DataAccess;
     using Light.Easy.Web.EPM.Domain;
     using Light.Easy.Web.Vf.Domain.Xml.SubHandyResponse.CustomerUi.Constants;
-    using Microsoft.Data.SqlClient;
     using Microsoft.EntityFrameworkCore;
+    using MongoDB.Driver.Core.Configuration;
+    using StackExchange.Redis;
+    using static Light.Easy.Domain.Common.Constants.ErrorCodes.Container;
 
     public class BrandService : IBrandService
     {
@@ -25,6 +26,7 @@
         private readonly IBrandRepository mainRepository;
         private readonly EpmDbContext dbContext;
         private readonly ICache cache;
+        private readonly string connectionString;
 
         public BrandService(
             IBrandRepository mainRepository,
@@ -34,7 +36,7 @@
             this.dbContext = dbContext;
             this.mainRepository = mainRepository;
             this.cache = cache;
-
+            this.connectionString = dbContext.ConnectionString;
             this.containerCache = new ContainerCache(this, cache);
         }
 
@@ -48,27 +50,78 @@
 
         public async Task<Brand> GetByKey(params object[] keyValues)
         {
-            Brand brand;
+            Brand brand = new Brand();
             if (keyValues[0].ToString() == BrandKeys.Vodafone)
             {
+                Mapper mapper = new Mapper(this.connectionString);
+
+                IDBMap getBrandId = mapper.Map(@$"Select Id from epm.Brand where [Key] = '{keyValues[0]}'");
+
+                IEnumerable<Brand> extractedBrand = getBrandId.Get<Brand>();
+                int brandId = extractedBrand.ElementAt(0).Id;
+
+                IDBMap response = mapper.Map(
+                    $"SELECT f.* FROM epm.ProductFamily AS f JOIN epm.Product AS p ON p.FamilyId = f.Id WHERE p.BrandId = {brandId} GROUP BY f.Name, f.Id, f.Sort",
+                    $"Select * from [epm].[Product] where BrandId = {brandId}",
+                    $"Select * from [epm].[Option] where BrandId = {brandId}",
+                    $"Select * from [epm].[Hardware] where BrandId = {brandId}",
+                    $"SELECT prop.* FROM epm.ProductProperty AS prop JOIN epm.Product AS p ON prop.ProductId = p.Id JOIN epm.Brand AS b ON p.BrandId = b.Id WHERE b.Id = {brandId}",
+                    $"SELECT pr.* FROM [epm].[PropertyType] AS pr JOIN epm.ProductProperty AS prop ON pr.Id = prop.PropertyId LEFT JOIN epm.Product AS p ON p.id = prop.ProductId LEFT JOIN epm.Brand AS b ON b.Id = p.BrandId WHERE b.Id = {brandId}");
+
+                List<Product> products = new List<Product>(response.Get<Product>());
+                List<Option> options = new List<Option>(response.Get<Option>());
+                List<Hardware> hardware = new List<Hardware>(response.Get<Hardware>());
+                List<ProductFamily> family = new List<ProductFamily>(response.Get<ProductFamily>());
+                List<ProductProperty> productProperty = new List<ProductProperty>(response.Get<ProductProperty>());
+                var propertyType = response.Get<PropertyType>();
+
+                for (int i = 0; i < products.Count; i++)
+                {
+                    for (int j = 0; j < family.Count; j++)
+                    {
+                        if (products[i].FamilyId == family[j].Id)
+                        {
+                            products[i].Family = new ProductFamily
+                            {
+                                Id = family[j].Id,
+                                Name = family[j].Name,
+                                Sort = family[j].Sort,
+                            };
+                        }
+                    }
+
+                    for (int j = 0; j < productProperty.Count; j++)
+                    {
+                        if (products[i].Id == productProperty[j].ProductId)
+                        {
+                            // Create a list to hold properties if it doesn't exist
+                            if (products[i].Properties == null)
+                                products[i].Properties = new List<ProductProperty>();
+
+                            PropertyType matchingPropertyType = propertyType.FirstOrDefault(p => p.Id == productProperty[j].PropertyId);
+
+                            products[i].Properties.Add(new ProductProperty
+                            {
+                                Id = productProperty[j].Id,
+                                Value = productProperty[j].Value,
+                                ProductId = productProperty[j].ProductId,
+                                PropertyId = productProperty[j].ProductId,
+                                Property = matchingPropertyType
+                            });
+                        }
+                    }
+                }
+
+                brand.Products = products;
+                brand.Options = options;
+                brand.Hardware = hardware;
+
                 // there is always timeout error when including hardware and options like in the else statement for vf
                 brand = await this.mainRepository.Query().Where(x => x.Key == keyValues[0].ToString())
                         .Include(x => x.Products).ThenInclude(x => x.Family)
                         .Include(x => x.Products).ThenInclude(x => x.Properties).ThenInclude(x => x.Property)
                         .FirstAsync();
 
-                ICollection<Option> options = await this.mainRepository.Query()
-                    .Where(x => x.Key == keyValues[0].ToString())
-                    .Select(x => x.Options)
-                    .FirstOrDefaultAsync();
-
-                ICollection<Hardware> hard = await this.mainRepository.Query()
-                    .Where(x => x.Key == keyValues[0].ToString())
-                    .Select(x => x.Hardware)
-                    .FirstOrDefaultAsync();
-
-                brand.Hardware = hard;
-                brand.Options = options;
             }
             else
             {
