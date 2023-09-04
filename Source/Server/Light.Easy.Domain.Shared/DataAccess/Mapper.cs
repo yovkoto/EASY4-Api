@@ -4,55 +4,20 @@
     using System.Collections.Generic;
     using System.Data;
     using System.Linq;
+    using System.Reflection;
     using Dapper;
     using Microsoft.Data.SqlClient;
 
     public class Mapper
     {
+        private static readonly Assembly[] Assemblies;
         private readonly IDbConnection dbConnection;
-        private static readonly string TableNameToIgnore = "System.Runtime.InteropServices.WindowsRuntime.PropertyType";
 
-        public Mapper(string dbConnection)
-        {
-            this.dbConnection = new SqlConnection(dbConnection);
-        }
+        static Mapper() => Assemblies = AppDomain.CurrentDomain.GetAssemblies()
+            .Where(x => x.FullName.Contains("Light.Easy"))
+            .ToArray();
 
-        public IDBMap Map(params string[] queries)
-        {
-            if (dbConnection.State != ConnectionState.Open)
-                dbConnection.Open();
-
-            Dictionary<Type, List<object>> classes = new Dictionary<Type, List<object>>();
-            Dictionary<string, List<IReadOnlyDictionary<string, object>>> dynamics = new Dictionary<string, List<IReadOnlyDictionary<string, object>>>();
-
-            for (int i = 0; i < queries.Length; i++)
-            {
-                if (!TryGetTableName(queries[i], out string tableName, out string tableFullName))
-                    throw new ArgumentException("There is no table with the corresponding name or you didn't provide a table name");
-
-                Type targetType = AppDomain.CurrentDomain.GetAssemblies()
-                    .Select(assembly => assembly.GetTypes()
-                        .FirstOrDefault(type => type.Name == tableName && type.FullName != TableNameToIgnore))
-                    .FirstOrDefault(type => type != null);
-
-                if (targetType != null)
-                {
-                    if (!classes.ContainsKey(targetType))
-                        classes.Add(targetType, new List<object>());
-
-                    classes[targetType].AddRange(dbConnection.Query(targetType, queries[i]));
-                }
-                else
-                {
-                    if (!dynamics.ContainsKey(tableFullName))
-                        dynamics.Add(tableFullName, new List<IReadOnlyDictionary<string, object>>());
-
-                    dynamics[tableFullName].AddRange(dbConnection.Query(queries[i]).Cast<IReadOnlyDictionary<string, object>>());
-                }
-            }
-
-            return new DBMap(classes, dynamics);
-        }
+        public Mapper(string dbConnection) => this.dbConnection = new SqlConnection(dbConnection);
 
         public static bool TryGetTableName(string query, out string tableName, out string tableFullName)
         {
@@ -70,10 +35,10 @@
             if (fromIndex == -1 || dotIndex == -1)
                 return false;
 
-            int SpaceIndexAfterTableName = lower[dotIndex..].IndexOf(' ');
-            int spaceIndex = SpaceIndexAfterTableName + dotIndex;
+            int spaceIndexAfterTableName = lower[dotIndex..].IndexOf(' ');
+            int spaceIndex = spaceIndexAfterTableName + dotIndex;
 
-            ReadOnlySpan<char> spanTableFullName = SpaceIndexAfterTableName == -1
+            ReadOnlySpan<char> spanTableFullName = spaceIndexAfterTableName == -1
                 ? spanQuery[(fromIndex + 5)..]
                 : spanQuery[spaceAfterFrom..spaceIndex];
 
@@ -93,6 +58,43 @@
             tableName = new string(sanitizedSpan[(sanitizedSpan.IndexOf('.') + 1)..]);
 
             return true;
+        }
+
+        public IDBMap Map(params string[] queries)
+        {
+            if (dbConnection.State != ConnectionState.Open)
+                dbConnection.Open();
+
+            Dictionary<Type, List<object>> classes = new Dictionary<Type, List<object>>();
+            Dictionary<string, List<IReadOnlyDictionary<string, object>>> dynamics = new Dictionary<string, List<IReadOnlyDictionary<string, object>>>();
+
+            for (int i = 0; i < queries.Length; i++)
+            {
+                if (!TryGetTableName(queries[i], out string tableName, out string tableFullName))
+                    throw new ArgumentException("There is no table with the corresponding name or you didn't provide a table name");
+
+                Type targetType = Assemblies
+                    .Select(assembly => assembly.GetTypes()
+                        .FirstOrDefault(type => type.Name == tableName))
+                    .FirstOrDefault(type => type != null);
+
+                if (targetType != null)
+                {
+                    if (!classes.ContainsKey(targetType))
+                        classes.Add(targetType, new List<object>());
+
+                    classes[targetType].AddRange(dbConnection.Query(targetType, queries[i]));
+                }
+                else
+                {
+                    if (!dynamics.ContainsKey(tableFullName))
+                        dynamics.Add(tableFullName, new List<IReadOnlyDictionary<string, object>>());
+
+                    dynamics[tableFullName].AddRange(dbConnection.Query(queries[i]).Cast<IReadOnlyDictionary<string, object>>());
+                }
+            }
+
+            return new DBMap(classes, dynamics);
         }
 
         private class DBMap : IDBMap
