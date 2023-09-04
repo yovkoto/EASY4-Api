@@ -74,5 +74,6 @@
         public bool? withRemarks { get; set; }
 
         public string remarksText { get; set; }
+        public string RoleId { get; set; }
     }
 }
