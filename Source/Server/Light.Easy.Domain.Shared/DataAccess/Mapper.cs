@@ -30,7 +30,7 @@
 
             int fromIndex = lower.IndexOf("from");
             int dotIndex = spanQuery[(fromIndex + 1)..].IndexOf('.') + fromIndex + 1;
-            int spaceAfterFrom = fromIndex + 4;
+            int schemaFirstLetterIndex = fromIndex + 5;
 
             if (fromIndex == -1 || dotIndex == -1)
                 return false;
@@ -39,8 +39,8 @@
             int spaceIndex = spaceIndexAfterTableName + dotIndex;
 
             ReadOnlySpan<char> spanTableFullName = spaceIndexAfterTableName == -1
-                ? spanQuery[(fromIndex + 5)..]
-                : spanQuery[spaceAfterFrom..spaceIndex];
+                ? spanQuery[schemaFirstLetterIndex..]
+                : spanQuery[schemaFirstLetterIndex..spaceIndex];
 
             Span<char> newSpan = stackalloc char[spanTableFullName.Length];
 
