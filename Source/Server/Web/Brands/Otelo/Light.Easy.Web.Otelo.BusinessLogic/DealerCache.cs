@@ -226,10 +226,9 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
             target.AddRange(data);
 
-            return;
+            return; // keep it for portfolio saga unreachable code we want it like that
 
             // saga portfolio otelo new logic
-
             foreach (var tariff in tariffs.ToList())
             {
                 var epm = this.epmPortfolio.Products.FirstOrDefault(p => p.Id == tariff.Id.ToString());
@@ -245,7 +244,6 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 product.CreditDebitType = market == EMarket.PUC ? ECreditDebitType.postpaid : ECreditDebitType.prepaid;
                 product.BusinessCases = epm.BusinessCases;
 
-               
                 // create simonly records
                 if (tariff.Hardware == null || tariff.Hardware.Count() == 0)
                 {
@@ -365,7 +363,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 }
 
                 target.Add(product);
-            }  
+            }
         }
 
         private OptionDTO CreateOptionDTO(TariffOption option)
