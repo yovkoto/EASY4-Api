@@ -9,12 +9,11 @@
     public class BookingDbContext : SqlServerDbContext
     {
         private readonly string connectionString;
-        private readonly string connectionStringMongoDb;
 
         public BookingDbContext(IConfiguration configuration)
+            : base(configuration)
         {
             this.connectionString = configuration.GetConnectionString(typeof(BookingDbContext).Name);
-            this.connectionStringMongoDb = configuration.GetValue<string>("Easy:Global:Bus:Repository:Url");
         }
 
         public override string MigrationsAssembly => "Light.Easy.Migrations.Booking";
@@ -22,8 +21,6 @@
         public static string DefaultSchema { get; set; } = Essential.Key;
 
         public override string ConnectionString => this.connectionString;
-
-        public override string ConnectionStringMongoDb => this.connectionStringMongoDb;
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {

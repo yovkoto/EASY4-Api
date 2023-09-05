@@ -3,20 +3,21 @@
     using System.Collections.Generic;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Shared.Models;
+    using MongoDB.Driver;
     using Newtonsoft.Json.Linq;
 
     public interface IMongoService
     {
-        Task Log(string connectionString, MongoLogEntityWrapper[] mongoEntities);
+        Task Log(MongoLogEntityWrapper[] mongoEntities);
 
-        Task<EasyList<MongoLogEntity>> GetEntities(string connectionString, string collectionName, string id);
+        Task<EasyList<MongoLogEntity>> GetEntities(string collectionName, string id);
 
-        Task<MongoLogEntity> GetEntity(string connectionString, string collectionName, string id);
+        Task<MongoLogEntity> GetEntity(string collectionName, string id);
 
-        Task<CmSupportEntity> GetProductEntity(string connectionString, string collectionName, string id);
+        Task SaveEntity<T>(T mongoEntities);
 
-        Task SaveEntity<T>(string connectionString, T mongoEntities);
+        Task<IList<T>> GetEntities<T>();
 
-        Task<IList<T>> GetEntities<T>(string connectionString);
+        IMongoCollection<T> GetCollection<T>();
     }
 }
