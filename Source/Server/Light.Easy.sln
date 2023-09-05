@@ -146,7 +146,6 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Scripts", "Scripts", "{2CCF
 		e4.booking.sql = e4.booking.sql
 		Data\Scripts\e4.transfer.Brand.sql = Data\Scripts\e4.transfer.Brand.sql
 		Data\Scripts\e4.transfer.Structures.sql = Data\Scripts\e4.transfer.Structures.sql
-		GetBrandByKey.sql = GetBrandByKey.sql
 		transferUserFilterAccount.sql = transferUserFilterAccount.sql
 		update_20220413063458.sql = update_20220413063458.sql
 		update_20220421112206.sql = update_20220421112206.sql
