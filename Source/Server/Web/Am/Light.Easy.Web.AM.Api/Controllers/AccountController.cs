@@ -280,7 +280,7 @@
         }
 
         [HttpPatch]
-       // [AuthorizeRoles(Roles.PortalAdministrator, Roles.VB.BA)]
+        [AuthorizeRoles(Roles.PortalAdministrator, Roles.VB.BA)]
         [Route("~/[controller]/{void}/properties")]
         public async Task<IActionResult> PatchProperties(string @void, [FromBody] AccountPropertiesDTO model)
         {
