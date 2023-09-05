@@ -9,6 +9,8 @@
         public AutoMapperProfile()
         {
             this.CreateMap<User, UserDTO>(); // Configure other mappings as needed
+            this.CreateMap<Account, AccountDTO>();
+            this.CreateMap<AccountDTO, Account>();
         }
     }
 }

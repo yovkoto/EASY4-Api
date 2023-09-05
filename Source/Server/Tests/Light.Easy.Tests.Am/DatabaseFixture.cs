@@ -29,7 +29,14 @@
                 new User { Id = Guid.NewGuid(), Username = "Jane" }
             };
 
+            var accounts = new List<Account>
+            {
+                new Account { Id = "11110142", Name = "John Doee" },
+                new Account { Id = "99999999", Name = "John Doe", ControllerId = "11111111"}
+            };
+
             this.DbContext.User.AddRange(users);
+            this.DbContext.Account.AddRange(accounts);
             this.DbContext.SaveChanges();
         }
 
