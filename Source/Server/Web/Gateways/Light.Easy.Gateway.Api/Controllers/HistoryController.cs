@@ -52,7 +52,6 @@
             return await EasyWrapper<CmSupportEntity>.RunAutoAsync<CmSupportEntity, object>(
                 async () =>
             {
-                var mongoConnectionString = this.configuration.GetValue<string>("Easy:Global:Bus:Repository:Url");
                 return await this.GetProductEntity(id);
             }, null, null);
         }
@@ -91,7 +90,6 @@
             }, null,
                 null);
         }
-
 
         [HttpGet("changesBOHistory/{entity}/{id}")]
         public async Task<IActionResult> GetChangesForEntityBackOfficeHistory(string entity, string id)

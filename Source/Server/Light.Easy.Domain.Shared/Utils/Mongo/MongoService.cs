@@ -221,7 +221,7 @@
             MongoUrl url = new MongoUrl(this.connectionString);
             MongoClient client = new MongoClient(url);
             var mongoDb = client.GetDatabase(url.DatabaseName);
-            var collection = mongoDb.GetCollection<T>(nameof(T));
+            var collection = mongoDb.GetCollection<T>(typeof(T).Name);
             return collection;
         }
 
