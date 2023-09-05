@@ -80,25 +80,6 @@
             return result;
         }
 
-        public async Task<List<JObject>> GetAccountPropertiesMongoByVoid(string connectionString, string collectionName, string voId, bool fullObject)
-        {
-            List<JObject> resultList = new List<JObject>();
-            List<JObject> modifiedRecords = await this.GetOnlyModifiedRecordsFromMongo(connectionString, collectionName, fullObject);
-
-            if (modifiedRecords != null)
-            {
-                foreach (var item in modifiedRecords)
-                {
-                    if (item.ContainsKey("id") && item["id"].ToString() == voId)
-                    {
-                        resultList.Add(item);
-                    }
-                }
-            }
-
-            return resultList;
-        }
-
         public async Task<List<JObject>> GetOnlyModifiedRecordsFromMongo(string connectionString, string collectionName, bool fullObject)
         {
             var collection = this.ConfigMongo<MongoLogEntity>(connectionString, collectionName);
