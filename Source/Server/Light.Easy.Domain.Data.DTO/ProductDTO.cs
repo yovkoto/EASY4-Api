@@ -108,6 +108,16 @@
         public string Msisdn { get; set; }
 
         public int Index { get; set; }
+        public string Sub { get; set; }
+        public List<string> Services { get; set; }
+        public string SerialNumber { get; set; }
+        public int MinimumContractDuration { get; set; }
+        public string VoiceProductOfferingOccurrence { get; set; }
+        public string InternetFlatProductOfferingOccurrence { get; set; }
+        public string HardwareProductOfferingOccurrence { get; set; }
+        public string SecurityProductOfferingOccurrence { get; set; }
+        public bool? MasteredInAo { get; set; }
+        public string LineType { get; set; }
 
         public List<string> GetOptionIds() =>
             this.Options == null ? new List<string>() : this.Options.Select(x => x.Id).ToList();

@@ -80,25 +80,6 @@
             return result;
         }
 
-        public async Task<List<JObject>> GetAccountPropertiesMongoByVoid(string connectionString, string collectionName, string voId, bool fullObject)
-        {
-            List<JObject> resultList = new List<JObject>();
-            List<JObject> modifiedRecords = await this.GetOnlyModifiedRecordsFromMongo(connectionString, collectionName, fullObject);
-
-            if (modifiedRecords != null)
-            {
-                foreach (var item in modifiedRecords)
-                {
-                    if (item.ContainsKey("id") && item["id"].ToString() == voId)
-                    {
-                        resultList.Add(item);
-                    }
-                }
-            }
-
-            return resultList;
-        }
-
         public async Task<List<JObject>> GetOnlyModifiedRecordsFromMongo(string connectionString, string collectionName, bool fullObject)
         {
             var collection = this.ConfigMongo<MongoLogEntity>(connectionString, collectionName);
@@ -166,39 +147,6 @@
             }
 
             return result;
-        }
-
-        public async Task<List<JObject>> GetAccountPropertiesLog<T>(string connectionString, string collectionName, string voId)
-        {
-            // v.g. 20230622 explanation why it was built like that:
-            // from here we can not give reference to AccountPropertiesDTO so T was introduced and this type was given upon calling the method from the gateway
-            // where this class is accesible, the deserialization is not done based on this type because we are losing the logic->
-            // that we will save in mongo only modified columns for the certain object, so when we fetch it from mongo and when we cast it to
-            // AccountProprtiesDTO we will also have everything that is inside of the class and then it will be hard to say which columns were changed by the user
-            // with JObject we will return only the modified ones
-            var collection = this.ConfigMongo<MongoLogEntity>(connectionString, collectionName);
-
-            if (collection == null)
-            {
-                throw new EasyException(ErrorCodes.Mongo.CollectionNotFound, "Collection was not found");
-            }
-
-            List<JObject> entityDataList = new List<JObject>();
-
-            await Task.Run(() =>
-            {
-                foreach (MongoLogEntity entity in collection.FindSync(FilterDefinition<MongoLogEntity>.Empty).ToList())
-                {
-                    JObject jsonObject = JObject.Parse(entity.EntityData);
-
-                    if (jsonObject.ContainsKey("id") && jsonObject["id"].ToString() == voId)
-                    {
-                        entityDataList.Add(jsonObject);
-                    }
-                }
-            });
-
-            return entityDataList;
         }
 
         private IMongoCollection<CmSupportEntity> ConfigProductMongo(string connectionString, string collectionName)
@@ -294,10 +242,15 @@
                 foreach (MongoLogEntity entityRecord in filter)
                 {
                     JObject jsonObject = JObject.Parse(entityRecord.EntityData);
-                    string entityRecordid = (string)jsonObject["id"];
-                    string entityRecordId = (string)jsonObject["Id"];
+                    //string entityRecordid = (string)jsonObject["id"];
+                    //string entityRecordId = (string)jsonObject["Id"];
 
-                    if (entityRecordid == id || entityRecordId == id)
+                    //if (entityRecordid == id || entityRecordId == id)
+                    //{
+                    //    data.Add(entityRecord);
+                    //}
+
+                    if (id == entityRecord.Key)
                     {
                         data.Add(entityRecord);
                     }

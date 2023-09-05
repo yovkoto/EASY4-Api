@@ -539,29 +539,4 @@
             }
         }
     }
-
-    public class OurContractResolver : CamelCasePropertyNamesContractResolver
-    {
-        public OurContractResolver()
-            : base()
-        {
-            this.NamingStrategy = new OurNamingStrategy();
-        }
-    }
-
-    public class OurNamingStrategy : CamelCaseNamingStrategy
-    {
-        protected override string ResolvePropertyName(string propertyName)
-        {
-            // if (propertyName.Equals("ID"))
-            //    return "id";
-
-            // return the camelCase
-            propertyName = base.ResolvePropertyName(propertyName);
-
-            // if (propertyName.EndsWith("ID"))
-            //    propertyName = propertyName.Substring(0, propertyName.Length - 1) + "d";
-            return propertyName;
-        }
-    }
 }

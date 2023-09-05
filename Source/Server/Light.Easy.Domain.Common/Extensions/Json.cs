@@ -1,9 +1,10 @@
 ﻿namespace Light.Easy.Domain.Common.Extensions
 {
+    using System.Linq;
+    using System.Reflection;
+    using Light.Easy.Domain.Common.Utils.ValueProviders;
     using Newtonsoft.Json;
     using Newtonsoft.Json.Serialization;
-    using System.Reflection;
-    using System.Linq;
 
     public class JsonHelper
     {
@@ -16,7 +17,7 @@
                     ReferenceLoopHandling = ReferenceLoopHandling.Ignore,
                     NullValueHandling = NullValueHandling.Ignore,
                     Formatting = Formatting.Indented,
-                    ContractResolver = new CamelCasePropertyNamesContractResolver(),
+                    ContractResolver = new OurContractResolver(),
                 };
             }
         }
@@ -97,6 +98,38 @@
 
                 throw ex;
             }
+        }
+    }
+
+    public class OurContractResolver : CamelCasePropertyNamesContractResolver
+    {
+        public OurContractResolver()
+            : base()
+        {
+            this.NamingStrategy = new OurNamingStrategy();
+        }
+
+        protected override JsonProperty CreateProperty(MemberInfo member, MemberSerialization memberSerialization)
+        {
+            var prop = base.CreateProperty(member, memberSerialization);
+            prop.ValueProvider = new LengthRestrictionValueProvider(prop.ValueProvider, prop.PropertyName);
+            return prop;
+        }
+    }
+
+    public class OurNamingStrategy : CamelCaseNamingStrategy
+    {
+        protected override string ResolvePropertyName(string propertyName)
+        {
+            // if (propertyName.Equals("ID"))
+            //    return "id";
+
+            // return the camelCase
+            propertyName = base.ResolvePropertyName(propertyName);
+
+            // if (propertyName.EndsWith("ID"))
+            //    propertyName = propertyName.Substring(0, propertyName.Length - 1) + "d";
+            return propertyName;
         }
     }
 }

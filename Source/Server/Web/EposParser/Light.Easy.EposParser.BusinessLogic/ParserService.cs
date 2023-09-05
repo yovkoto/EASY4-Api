@@ -28,6 +28,7 @@ namespace Light.Easy.EposParser.BusinessLogic
     using Light.Easy.Web.Vf.Domain.Xml.SyncRetrieveGroupInformation;
     using MassTransit;
     using Microsoft.Extensions.Logging;
+    using Newtonsoft.Json;
     using static Light.Easy.Domain.Common.Constants;
 
     internal class ParserService : Abstractions.IParserService
@@ -106,6 +107,8 @@ namespace Light.Easy.EposParser.BusinessLogic
             catch (Exception ex)
             {
                 this.logger.LogDebug($"Error deserializing the {ex.Message}");
+                MessageBuffer.RemoveAt(MessageBuffer.Count - 1);
+
                 var firstErrorTry = VfParserHelper.TryParseError(Encoding.UTF8.GetString(MessageBuffer[0]));
                 var secondErrorTry = VfParserHelper.TryParseError(Encoding.UTF8.GetString(MessageBuffer[1]));
 
@@ -116,7 +119,6 @@ namespace Light.Easy.EposParser.BusinessLogic
                 else if (secondErrorTry != null)
                     portalError.AntwortenForSubError = secondErrorTry;
 
-                MessageBuffer.Clear();
                 await this.bus.Publish(portalError);
             }
             finally
@@ -169,28 +171,10 @@ namespace Light.Easy.EposParser.BusinessLogic
                         var ser = new List<string>();
 
                         // v.g. 26.01.2022 with lovely epos u never know if these elements will even exist
-                        if (prod != null && prod.voice_ProductOfferingOccurrence != null)
+                        if (prod.voice_ProductOfferingOccurrence?.fixedNetVoice_ProductBundle?.chargingOptions_Product?.tariffOptions?.Count > 0)
                         {
-                            if (prod.voice_ProductOfferingOccurrence.fixedNetVoice_ProductBundle != null)
-                            {
-                                if (prod.voice_ProductOfferingOccurrence.fixedNetVoice_ProductBundle.chargingOptions_Product != null)
-                                {
-                                    if (prod.voice_ProductOfferingOccurrence.fixedNetVoice_ProductBundle.chargingOptions_Product.tariffOptions != null)
-                                    {
-                                        if (prod.voice_ProductOfferingOccurrence.fixedNetVoice_ProductBundle.chargingOptions_Product.tariffOptions.Count > 0)
-                                        {
-                                            ser = prod.voice_ProductOfferingOccurrence.fixedNetVoice_ProductBundle.chargingOptions_Product.tariffOptions.Select(serv => serv.code).ToList();
-                                        }
-                                    }
-                                }
-                            }
+                            ser = prod.voice_ProductOfferingOccurrence.fixedNetVoice_ProductBundle.chargingOptions_Product.tariffOptions.Select(serv => serv.code).ToList();
                         }
-
-                        //you can use this it is te same as above 
-                        /* if (prod?.voice_ProductOfferingOccurrence?.fixedNetVoice_ProductBundle?.chargingOptions_Product?.tariffOptions?.Count > 0)
-                         {
-                             ser = prod.voice_ProductOfferingOccurrence.fixedNetVoice_ProductBundle.chargingOptions_Product.tariffOptions.Select(serv => serv.code).ToList();
-                         }*/
 
                         var billing = data.customerInformation.customerInformationData.billingAccount.methodOfPayment;
 
@@ -202,7 +186,9 @@ namespace Light.Easy.EposParser.BusinessLogic
                                 Firstname = pc.individual.forename,
                                 Surname = pc.individual.name,
 
-                                // roleId = pc.individual.roleId,
+                                RoleId = pc.individual.roleId,
+
+                                // kp: in e3 next section is commented
                                 // number = pc.contactMedium.fixedNetPhoneNumber == null ? null
                                 // : new MobileNumber()
                                 // {
@@ -235,6 +221,7 @@ namespace Light.Easy.EposParser.BusinessLogic
 
                                             // brandKey = BrandKeys.DSL,
                                             ContractStartDate = DateTime.Parse(prod.contractStartDate),
+                                            ContractPeriod = prod.contractDurationEnd,
 
                                             // contractEnd = DateTime.Parse(prod.contractDurationEnd),
                                             // contractFirstActivation = DateTime.Parse(prod.signDate),
@@ -242,32 +229,35 @@ namespace Light.Easy.EposParser.BusinessLogic
                                             {
                                                 Id = prod.productOfferingCode,
                                                 Name = prod.productOfferingName,
+                                                Hardware = new List<HardwareDTO>(),
 
-                                                // sub = prod.hardware_ProductOfferingOccurrence != null && prod.hardware_ProductOfferingOccurrence.Count > 0 ? prod.hardware_ProductOfferingOccurrence[0].hw_Product.hwCode : null, //multiple hardwares?
-                                                // services = ser,
-                                                // serialNumber = prod.serialNumber,
-                                                // minimumContractDuration = prod.minimumContractDuration,
-                                                // voice_ProductOfferingOccurrence = JsonConvert.SerializeObject(prod.voice_ProductOfferingOccurrence),
-                                                // internetFlat_ProductOfferingOccurrence = JsonConvert.SerializeObject(prod.internetFlat_ProductOfferingOccurrence),
-                                                // hardware_ProductOfferingOccurrence = JsonConvert.SerializeObject(prod.hardware_ProductOfferingOccurrence),
-                                                // security_ProductOfferingOccurrence = prod.security_ProductOfferingOccurrence != null ? JsonConvert.SerializeObject(prod.security_ProductOfferingOccurrence) : "",
-                                                // masteredInAO = prod.masteredInAO,
-                                                // lineType = data.lineType
+                                                Sub = prod.hardware_ProductOfferingOccurrence != null && prod.hardware_ProductOfferingOccurrence.Count > 0 ? prod.hardware_ProductOfferingOccurrence[0].hw_Product.hwCode : null, // multiple hardwares?
+                                                Services = ser,
+                                                SerialNumber = prod.serialNumber,
+                                                MinimumContractDuration = prod.minimumContractDuration,
+                                                VoiceProductOfferingOccurrence = JsonConvert.SerializeObject(prod.voice_ProductOfferingOccurrence),
+                                                InternetFlatProductOfferingOccurrence = JsonConvert.SerializeObject(prod.internetFlat_ProductOfferingOccurrence),
+                                                HardwareProductOfferingOccurrence = JsonConvert.SerializeObject(prod.hardware_ProductOfferingOccurrence),
+                                                SecurityProductOfferingOccurrence = prod.security_ProductOfferingOccurrence != null ? JsonConvert.SerializeObject(prod.security_ProductOfferingOccurrence) : "",
+                                                MasteredInAo = prod.masteredInAO,
+                                                LineType = data.lineType
                                             },
 
-                                            // contactMediumNumber = pc.contactMedium != null && pc.contactMedium.mobilePhoneNumber != null ? new Web.Models.Order.MobilePhoneNumber()
-                                            // {
-                                            //     prefix = pc.contactMedium.mobilePhoneNumber.prefix,
-                                            //     localNumber = pc.contactMedium.mobilePhoneNumber.localNumber
-                                            // } : null,
-                                            // contactMediumFestnetzNumber = pc.contactMedium != null && pc.contactMedium.fixedNetPhoneNumber != null ? new Web.Models.Order.FixedNetPhoneNumber()
-                                            // {
-                                            //     areaCode = pc.contactMedium.fixedNetPhoneNumber.areaCode,
-                                            //     localNumber = pc.contactMedium.fixedNetPhoneNumber.localNumber
-                                            // } : null,
+                                            ContactMediumNumber = pc.contactMedium != null && pc.contactMedium.mobilePhoneNumber != null ? new PhoneNumber()
+                                            {
+                                                AreaCode = pc.contactMedium.mobilePhoneNumber.prefix,
+                                                LocalNumber = pc.contactMedium.mobilePhoneNumber.localNumber
+                                            }
+                                            : null,
+                                            ContactMediumFestnetzNumber = pc.contactMedium != null && pc.contactMedium.fixedNetPhoneNumber != null ? new PhoneNumber()
+                                            {
+                                                AreaCode = pc.contactMedium.fixedNetPhoneNumber.areaCode,
+                                                LocalNumber = pc.contactMedium.fixedNetPhoneNumber.localNumber
+                                            }
+                                            : null,
                                             BookableProducts = new List<ProductDTO>(),
 
-                                            // bookableServices = new List<string>(),
+                                            // BookableServices = new List<string>(),
 
                                             // v.g. since products are based on  availability in tw case and based on booked product there is no point in asking the db for all dsl products  here
                                             // here so far we dont have an availability check dsl so do the whole logic in the ui
@@ -287,7 +277,8 @@ namespace Light.Easy.EposParser.BusinessLogic
                                                 }
                                             },
 
-                                            // status = new CustomerStatus()
+                                            // TODO: kp set this
+                                            // Status = new CustomerStatus()
                                             // {
                                             //     billingAccountStatus = new Web.Models.Order.BillingAccountStatus()
                                             //     {
@@ -336,6 +327,7 @@ namespace Light.Easy.EposParser.BusinessLogic
                         //     };
                         // }
 
+                        // TODO: kp set this
                         // if (
                         // prod.voice_ProductOfferingOccurrence.fixedNetVoice_ProductBundle != null
                         // && prod.voice_ProductOfferingOccurrence.fixedNetVoice_ProductBundle.fixedNetVoiceAccess_Product != null
@@ -353,6 +345,7 @@ namespace Light.Easy.EposParser.BusinessLogic
                         //         MSISDN = prod.voice_ProductOfferingOccurrence.fixedNetVoice_ProductBundle.fixedNetVoiceAccess_Product.accessNumber[0].localNumber
                         //     };
                         // }
+                        // TODO: kp set this
                         // c.Contracts[0].Msisdn = c.number == null ? Defaults.NA : c.number.ToString();
                     }
                     else if (responseObject.syncFixedNetGetCustomerData[0].responseStatus.backendHint != null)

@@ -292,10 +292,8 @@
                 }
                 else if (typeof(IDirty).IsAssignableFrom(property.PropertyType))
                 {
-                    var i = property.GetValue(source) as IDirty;
-
                     // is not marked as parent to prevent nested calls
-                    if (i != null && AttributeHelper.GetAttribute<ParentAttribute>(property) == null)
+                    if (property.GetValue(source) is IDirty i && AttributeHelper.GetAttribute<ParentAttribute>(property) == null)
                     {
                         if (this.Work(property.Name, i))
                         {

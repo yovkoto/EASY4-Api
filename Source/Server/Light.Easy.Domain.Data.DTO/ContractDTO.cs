@@ -20,7 +20,7 @@
         public string Msisdn { get; set; }
 
         /// <summary>
-        /// used for otelo to store the unique id of the remote activation
+        /// used for otelo to store the unique id of the remote activation.
         /// </summary>
         public string RemoteProcessId { get; set; }
 
@@ -37,7 +37,7 @@
         public List<ProductDTO> BookableProducts { get; set; }
 
         /// <summary>
-        /// if customer is PUA then we dont have hardware, options should be delivered here
+        /// if customer is PUA then we dont have hardware, options should be delivered here.
         /// </summary>
         public List<OptionDTO> BookableOptions { get; set; }
 
@@ -47,7 +47,7 @@
 
         /// <summary>
         /// will hold information what is bookable for existing customer
-        /// for Vf the NBAs
+        /// for Vf the NBAs.
         /// </summary>
         public List<CustomerActivityDTO> Actions { get; set; }
 
@@ -59,5 +59,9 @@
         /// 2023-08-30 sm => added for DigitalSigner.
         /// </summary>
         public CustomerDTO Customer { get; set; }
+
+        public PhoneNumber ContactMediumFestnetzNumber { get; set; }
+
+        public PhoneNumber ContactMediumNumber { get; set; }
     }
 }

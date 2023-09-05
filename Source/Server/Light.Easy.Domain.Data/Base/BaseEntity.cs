@@ -50,7 +50,7 @@
 
         public object GetId() => this.Id;
 
-        public virtual string GetKey() => this.Id == null ? null : this.Id.ToString();
+        public virtual string GetKey() => this.Id?.ToString();
     }
 
     public class EntityCreated
@@ -67,14 +67,11 @@
     {
         public string Name { get; set; }
 
-        public ListBase<T> ToListBase()
+        public ListBase<T> ToListBase() => new ListBase<T>()
         {
-            return new ListBase<T>()
-            {
-                Id = this.Id,
-                Name = this.Name
-            };
-        }
+            Id = this.Id,
+            Name = this.Name
+        };
     }
 
     public class BaseEntityNameChanged<T> : BaseEntityName<T>

@@ -87,10 +87,7 @@
 
             if (model != null)
             {
-                if (wrap.data == null)
-                {
-                    wrap.data = new T();
-                }
+                wrap.data ??= new T();
 
                 ((IContainsError)wrap.data).Context = new OperationContext()
                 {

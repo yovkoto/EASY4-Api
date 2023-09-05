@@ -1,12 +1,12 @@
 ﻿namespace Light.Easy.DigitalSigner.Domain.Dtos.IdNow
 {
-    using Light.Easy.Domain.Shared.Attributes;
+    using Light.Easy.Domain.Common.Attributes;
 
     public class DownloadSignedPdfResponseItem
     {
         public string Filename { get; set; }
 
-        [LogReduce(LogLenght = true)]
+        [LogReduce(LogLength = true)]
         public string Base64Data { get; set; }
     }
 }
