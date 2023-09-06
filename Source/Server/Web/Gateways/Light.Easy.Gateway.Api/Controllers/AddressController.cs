@@ -28,20 +28,20 @@
 
             using var req = client.Create(new ValidateAddressesRequest
             {
-                ApiKey = request.model.ApiKey,
+                ApiKey = request.Model.ApiKey,
 
-                Addresses = request.model.Addresses,
+                Addresses = request.Model.Addresses,
 
-                Firstname = request.model.Firstname,
-                Surname = request.model.Surname,
-                AcademicTitle = request.model.AcademicTitle,
-                BirthDate = request.model.BirthDate,
-                Gender = request.model.Gender,
+                Firstname = request.Model.Firstname,
+                Surname = request.Model.Surname,
+                AcademicTitle = request.Model.AcademicTitle,
+                BirthDate = request.Model.BirthDate,
+                Gender = request.Model.Gender,
 
-                Market = request.model.Market,
-                RetailerId = request.model.RetailerId,
-                TariffIdentifier = request.model.TariffIdentifier,
-                Type = request.model.Type
+                Market = request.Model.Market,
+                RetailerId = request.Model.RetailerId,
+                TariffIdentifier = request.Model.TariffIdentifier,
+                Type = request.Model.Type
             });
 
             var response = await req.GetResponse<ValidateAddressesResponse>();

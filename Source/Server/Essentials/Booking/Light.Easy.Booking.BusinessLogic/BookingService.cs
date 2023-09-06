@@ -30,6 +30,8 @@
     using Light.Easy.Booking.Domain.Filter;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Shared.Models;
+    using Light.Easy.Domain.Web.Attributes;
+    using Light.Easy.Domain.Common.Extensions;
 
     public class BookingService : IBookingService
     {
@@ -389,6 +391,7 @@
                 .Include(x => x.Config)
                 .Include(x => x.Documents)
                 .Include(x => x.History)
+                .Include(x => x.Contract)
                 .AsNoTracking()
                 .FirstOrDefaultAsync();
 
@@ -549,40 +552,92 @@
             }
         }
 
-        public async Task UpdateContract(UpdateContractRequestDTO contract)
+        [Easy3]
+        /// <summary>
+        /// Function will be used temptorary just to transfer some data from E3 in order to confirm DigitalSigner sessions.
+        /// </summary>
+        /// <param name="contract"><see cref="UpdateContractRequestDTO"/>.</param>
+        /// <returns>Nothing special.</returns>
+        /// <exception cref="EasyException">Different checks.</exception>
+        public async Task UpdateContract(UpdateContractRequestDTO model)
         {
-            if (string.IsNullOrWhiteSpace(contract.ContractId))
+            if (string.IsNullOrWhiteSpace(model.ContractId))
             {
                 throw new EasyException(ErrorCodes.Booking.ContractIdNotProvided);
             }
 
-            if (string.IsNullOrWhiteSpace(contract.Msisdn))
+            if (model.BrandId == BrandKeys.Vodafone && model.Config.IsNullOrEmpty())
             {
                 throw new EasyException(ErrorCodes.Booking.MsisdnNotProvided);
             }
 
-            var contractEntity = await this.contractRepository
+            var order = await this.orderRepository
                 .Query()
-                .Include(c => c.Customer)
-                .FirstOrDefaultAsync(c => c.Id == contract.Id);
+                .Include(c => c.Contract)
+                    .ThenInclude(c => c.Customer)
+                .Include(c => c.Config)
+                .FirstOrDefaultAsync(c => c.Id == model.OrderId);
 
-            if (contractEntity == null)
+            if (order == null)
             {
-                throw new EasyException(ErrorCodes.Booking.ContractNotFound);
+                throw new EasyException(ErrorCodes.Booking.OrderNotFound);
             }
 
-            var customer = await this.customerRepository.GetByKey(contractEntity.Customer.Id);
+            var process = await this.bookingReposiotry
+                .Query()
+                .Include(x => x.Customer)
+                .FirstOrDefaultAsync(x => x.Id == order.ProcessId);
 
-            if (customer == null)
+            if (process.Customer == null)
             {
-                throw new EasyException(ErrorCodes.Customer.CustomerNotFound);
+                throw new EasyException(ErrorCodes.Booking.CustomerNotFound);
             }
 
-            var newContract = MappingProfile.MapperInstance.Map<Contract>(contract);
-            await this.contractRepository.Update(contractEntity, newContract, typeof(UpdateContractDTO));
+            if (model.CustomerId != null && string.IsNullOrEmpty(process.Customer.CustomerId))
+            {
+                process.Customer.CustomerId = model.CustomerId;
 
-            customer.CustomerId = contract.CustomerId;
-            await this.customerRepository.Update(customer);
+                await this.bookingReposiotry.Update(process);
+            }
+
+            if (order.Contract == null)
+            {
+                order.Contract = new Contract()
+                {
+                    OrderId = order.Id,
+                    ContractId = model.ContractId,
+                    BookingDate = model.BookingDate
+                };
+            }
+
+            if (model.BrandId == BrandKeys.Vodafone)
+            {
+                foreach (var c in model.Config)
+                {
+                    var cc = order.Config.Where(x => x.Sim == c.Sim).FirstOrDefault();
+
+                    if (cc == null)
+                    {
+                        cc = new OrderConfig()
+                        {
+                            OrderId = order.Id,
+                            Msisdn = c.Msisdn,
+                            Sim = c.Sim
+                        };
+                    }
+                    else
+                    {
+                        cc.Msisdn = c.Msisdn;
+                    }
+
+                    if (order.Config == null)
+                    {
+                        order.Config.Add(cc);
+                    }
+                }
+            }
+
+            await this.orderRepository.Update(order);
         }
 
         public IEnumerable<ActivationType> GetActivationTypes() => this.bookingDbContext.ActivationType.ToList();

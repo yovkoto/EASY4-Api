@@ -50,13 +50,13 @@
 
                 this.logger.LogInformation($"synchronise booking by: {context.Principal.Identity.Name}");
 
-                context.model.Creator = context.Principal.Username;
+                context.Model.Creator = context.Principal.Username;
 
-                var res = await this.bookingService.Auto(context.model);
+                var res = await this.bookingService.Auto(context.Model);
 
                 try
                 {
-                    await this.cmSupportCache.Process(context.model);
+                    await this.cmSupportCache.Process(context.Model);
                 }
                 catch (System.Exception e)
                 {
@@ -147,6 +147,7 @@
 
         [HttpPut]
         [Route("[action]")]
+        [AuthorizeRoles(Roles.PortalAdministrator)]
         public async Task<IActionResult> UpdateContract([FromBody] OperationContextTyped<UpdateContractRequestDTO> context)
         {
             return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(
@@ -154,7 +155,7 @@
             {
                 var model = context.GetModel();
 
-                this.logger.LogInformation($"Update Contract: {model.Id}");
+                this.logger.LogInformation($"Update Contract: {model.OrderId}");
 
                 await this.bookingService.UpdateContract(model);
 
