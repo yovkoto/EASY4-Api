@@ -34,12 +34,17 @@
         Hub = 8
     }
 
-    public class OperationContextTyped<T> : OperationContext
+    public interface IOperationContextTyped
+    {
+        OperationContext Unwrap();
+    }
+
+    public class OperationContextTyped<T> : OperationContext, IOperationContextTyped
         where T : class, new()
     {
-        public virtual T model { get; set; }
+        public new T Model;
 
-        public T GetModel() => this.model;
+        public T GetModel() => this.Model;
 
         public OperationContext Unwrap()
         {
@@ -50,7 +55,7 @@
                 o.Id = Guid.NewGuid();
             }
 
-            o.Model = this.model;
+            o.Model = this.Model;
 
             return o;
         }
@@ -77,7 +82,12 @@
         }
     }
 
-    public class OperationContext
+    public interface IOperationContext
+    {
+        object Model { get; }
+    }
+
+    public class OperationContext : IOperationContext
     {
         public Guid Id { get; set; }
 

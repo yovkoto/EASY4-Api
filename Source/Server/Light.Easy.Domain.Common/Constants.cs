@@ -266,6 +266,8 @@
                 public const string ContractIdNotProvided = "5x0000010-400";
                 public const string MsisdnNotProvided = "5x0000011-400";
                 public const string ContractNotFound = "5x0000012-404";
+                public const string OrderNotFound = "5x0000013-404";
+                public const string CustomerNotFound = "5x0000014-404";
             }
 
             public static class Storage
@@ -318,6 +320,8 @@
         public static class Mvc
         {
             public const string Model = "model";
+
+            public const string Context = "context";
         }
 
         public static class Properties

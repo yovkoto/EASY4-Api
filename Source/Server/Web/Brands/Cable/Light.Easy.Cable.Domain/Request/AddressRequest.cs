@@ -6,7 +6,7 @@
     {
         public AddressRequest(OperationContextTyped<Easy.Domain.Shared.Models.Address> context)
         {
-            var model = context.model;
+            var model = context.Model;
             this.Operation = context;
             this.Url = $"/serviceaddresses?zipcode={model.Zip}&street={model.Street}&houseNumber={model.Nr}&city={model.City}";
             if (!string.IsNullOrEmpty(model.Nre))
