@@ -11,6 +11,10 @@
         private readonly string connectionString;
         private readonly string connectionStringMongoDb;
 
+        public EpmDbContext()
+        {
+        }
+
         public EpmDbContext(IConfiguration configuration)
         {
             this.connectionString = configuration.GetConnectionString(typeof(EpmDbContext).Name);

@@ -355,6 +355,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.EposParser.Busin
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Tests.EposParser", "Tests\Light.Easy.Tests.EposParser\Light.Easy.Tests.EposParser.csproj", "{69ECAB8D-CB83-44F7-9DA7-BF90CEA947D8}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Tests.Epm", "Tests\Light.Easy.Tests.Epm\Light.Easy.Tests.Epm.csproj", "{FB879ACF-ECB4-40C6-9C5E-22393796ECCF}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -877,6 +879,10 @@ Global
 		{69ECAB8D-CB83-44F7-9DA7-BF90CEA947D8}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{69ECAB8D-CB83-44F7-9DA7-BF90CEA947D8}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{69ECAB8D-CB83-44F7-9DA7-BF90CEA947D8}.Release|Any CPU.Build.0 = Release|Any CPU
+		{FB879ACF-ECB4-40C6-9C5E-22393796ECCF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{FB879ACF-ECB4-40C6-9C5E-22393796ECCF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{FB879ACF-ECB4-40C6-9C5E-22393796ECCF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{FB879ACF-ECB4-40C6-9C5E-22393796ECCF}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -1027,6 +1033,7 @@ Global
 		{9579D3D6-AB51-4819-931E-9D8455883864} = {12F6ED54-23E3-4A39-A2B6-849922674650}
 		{D7095E07-7CF6-4D11-92F6-D8F5EAA3F4DE} = {12F6ED54-23E3-4A39-A2B6-849922674650}
 		{69ECAB8D-CB83-44F7-9DA7-BF90CEA947D8} = {2865E50C-24AA-4858-9BE5-285BAEF72E0B}
+		{FB879ACF-ECB4-40C6-9C5E-22393796ECCF} = {2865E50C-24AA-4858-9BE5-285BAEF72E0B}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {1AACD4C0-D7B5-4C40-B69A-DD08D2171772}
