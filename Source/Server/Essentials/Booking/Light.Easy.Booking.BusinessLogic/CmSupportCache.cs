@@ -78,7 +78,7 @@
 
         private async Task Refresh()
         {
-            var data = await this.mongoService.GetEntities<CmSupportEntity>();
+            var data = await this.mongoService.Get<CmSupportEntity>();
 
             await this.cache.HashSetAsync(this.Key, data.ToDictionary(k => k.HashKey, v => v));
         }
@@ -91,13 +91,13 @@
             {
                 await this.cache.HashSetAsync(this.Key, item.HashKey, item);
 
-                await this.mongoService.SaveEntity<CmSupportEntity>(item);
+                await this.mongoService.Add<CmSupportEntity>(item);
             }
             else if (fromCache.OsfKey != item.OsfKey)
             {
                 await this.cache.HashSetAsync(this.Key, item.HashKey, item);
 
-                await this.mongoService.SaveEntity(item);
+                await this.mongoService.Add(item);
             }
         }
     }

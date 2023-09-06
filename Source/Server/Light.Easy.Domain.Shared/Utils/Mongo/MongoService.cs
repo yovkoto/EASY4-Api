@@ -26,7 +26,7 @@
             this.connectionString = connection;
         }
 
-        public async Task SaveEntity<T>(T mongoEntity)
+        public async Task Add<T>(T mongoEntity)
         {
             try
             {
@@ -90,7 +90,7 @@
             return result;
         }
 
-        public async Task<IList<T>> GetEntities<T>()
+        public async Task<IList<T>> Get<T>()
         {
             List<T> data = new List<T>();
 

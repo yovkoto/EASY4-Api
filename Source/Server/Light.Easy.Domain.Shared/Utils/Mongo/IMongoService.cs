@@ -14,9 +14,9 @@
 
         Task<MongoLogEntity> GetEntity(string collectionName, string id);
 
-        Task SaveEntity<T>(T mongoEntities);
+        Task Add<T>(T mongoEntities);
 
-        Task<IList<T>> GetEntities<T>();
+        Task<IList<T>> Get<T>();
 
         IMongoCollection<T> GetCollection<T>();
     }
