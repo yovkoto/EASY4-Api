@@ -521,3 +521,10 @@ docker run -it -d --name=mongo -e MONGODB_DBNAME=easy4_local -e MONGO_INITDB_ROO
 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # install py module
 py -m pip install "psycopg2"
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+git checkout Dev
+
+git merge sm/feature/ParserOptimizations --no-ff 
+
+git revert {commitShaOfTheMergeCommit} -m 1

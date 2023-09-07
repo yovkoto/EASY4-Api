@@ -110,6 +110,8 @@
 
         public List<SimCardDTO> Sim { get; set; }
 
+        public List<OrderHistoryDTO> History { get; set; }
+
         /// <summary>
         /// Mnp moved from customer to Order since one customer cann book more the one MNP at the same time.
         /// </summary>

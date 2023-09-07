@@ -238,7 +238,9 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
             foreach (var d in docs)
             {
                 if (!this.CanAddFile(d))
+                {
                     continue;
+                }
 
                 result.AddFile(new ArchiveFile()
                 {
@@ -321,6 +323,11 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
 
                 foreach (var c in order.Config)
                 {
+                    if (string.IsNullOrEmpty(c.Msisdn))
+                    {
+                        continue;
+                    }
+
                     var mo = MobileNumber.Parse(c.Msisdn);
 
                     ch.Session.Params.Add(new ConfirmSessionParam() { Key = EConfirmParamKey.NDC_MSISDN.ToString(), Value = $"{mo.NDC}_{mo.MSISDN}" });
