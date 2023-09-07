@@ -62,7 +62,7 @@
                 o.Id = Guid.NewGuid();
             }
 
-            o.Model = this.Model;
+            o.Model = this.model;
 
             return o;
         }
