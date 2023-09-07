@@ -39,7 +39,7 @@
         private readonly IRoleRepository roleRepository;
         private readonly IMembershipRepository membershipRepository;
         private readonly IBus bus;
-        private readonly ILogger<UserService> logger;
+        private readonly ILogger logger;
 
         public UserService(
             IUserRepository userRepository,
@@ -48,7 +48,7 @@
             IRoleRepository roleRepository,
             IMembershipRepository membershipRepository,
             IBus bus,
-            ILogger<UserService> logger)
+            ILogger logger)
         {
             this.mainRepository = userRepository;
             this.accountService = accountService;
