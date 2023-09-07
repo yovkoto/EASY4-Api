@@ -65,7 +65,7 @@
 
             var portfolio = await this.cableService.GetPortfolioAsync(op);
 
-            op.Model = new Address()
+            op.model = new Address()
             {
                 Zip = "66113",
                 Street = "Schillstr.",

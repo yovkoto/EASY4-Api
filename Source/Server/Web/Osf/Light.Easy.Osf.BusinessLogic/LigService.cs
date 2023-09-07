@@ -96,7 +96,7 @@
             cs cs,
             OperationContextTyped<CsProcess> context)
         {
-            CsProcess process = context.Model as CsProcess;
+            CsProcess process = context.model as CsProcess;
             CsOrder order = process.Orders[0];
 
             var kommunikationsKonfiguration = new KommunikationsKonfiguration()
@@ -147,7 +147,7 @@
 
         public async Task<LigDataModel> SendDocumentFixed(cs cs, OperationContextTyped<CsProcess> context)
         {
-            CsProcess process = context.Model as CsProcess;
+            CsProcess process = context.model as CsProcess;
             CsOrder order = process.Orders[0];
 
             var kommunikationsKonfiguration = new KommunikationsKonfiguration()
@@ -200,7 +200,7 @@
 
         public async Task<LigDataModel> SendDocumentCable(cs cs, OperationContextTyped<CsProcess> context)
         {
-            CsProcess process = context.Model as CsProcess;
+            CsProcess process = context.model as CsProcess;
             CsOrder order = process.Orders[0];
 
             var kommunikationsKonfiguration = new KommunikationsKonfiguration()
@@ -251,7 +251,7 @@
 
         public async Task<LigDataModel> SendDocumentMulti(cs cs, OperationContextTyped<CsProcess> context)
         {
-            CsProcess process = context.Model as CsProcess;
+            CsProcess process = context.model as CsProcess;
 
             var kommunikationsKonfiguration = new KommunikationsKonfiguration()
             {
@@ -440,7 +440,7 @@
 
                 if (context.Reaction != null)
                 {
-                    var order = context.Model;
+                    var order = context.model;
 
                     document.OrderId = order.Id;
 
@@ -664,7 +664,7 @@
 
             Task<SendDocumentResponse1> task;
 
-            new CustomerMapper().Apply(kommunikationsAuftrag, cs, context.Model, confirm);
+            new CustomerMapper().Apply(kommunikationsAuftrag, cs, context.model, confirm);
 
             var client = await this.InitClientAsync();
 

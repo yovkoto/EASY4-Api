@@ -57,7 +57,7 @@
                 var addrReq = context.Message.Address;
                 var oc = new OperationContextTyped<Domain.Model.Validation.Address>
                 {
-                    Model = new Domain.Model.Validation.Address()
+                    model = new Domain.Model.Validation.Address()
                     {
                         Firstname = context.Message.Firstname,
                         Surname = context.Message.Surname,

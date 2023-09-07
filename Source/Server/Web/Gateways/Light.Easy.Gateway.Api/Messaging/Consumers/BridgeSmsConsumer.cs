@@ -33,7 +33,7 @@
             OperationContextTyped<Bridges> oc = new OperationContextTyped<Bridges>()
             {
                 // Principal = EasyPrincipal.FromToken(context.Message.Context.Data.Authorization),
-                Model = new Bridges()
+                model = new Bridges()
                 {
                     Messages = new System.Collections.Generic.List<object>() { await this.Prepare(context.Message.Model.First()) }
                 }
