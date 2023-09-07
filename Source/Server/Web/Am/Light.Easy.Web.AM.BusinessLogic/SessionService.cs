@@ -16,9 +16,9 @@
     {
         private readonly ISessionRepository mainRepository;
 
-        public SessionService(ISessionRepository userRepository)
+        public SessionService(ISessionRepository sessionRepository)
         {
-            this.mainRepository = userRepository;
+            this.mainRepository = sessionRepository;
         }
 
         public async Task<SessionDTO> Add(SessionDTO model)

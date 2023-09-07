@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio Version 17
-VisualStudioVersion = 17.7.34018.315
+# Visual Studio Version 16
+VisualStudioVersion = 16.0.31205.134
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Domain.Shared", "Light.Easy.Domain.Shared\Light.Easy.Domain.Shared.csproj", "{2C8886F0-8487-42C3-BE05-C57DB4E87B2B}"
 EndProject
@@ -355,7 +355,9 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.EposParser.Busin
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Tests.EposParser", "Tests\Light.Easy.Tests.EposParser\Light.Easy.Tests.EposParser.csproj", "{69ECAB8D-CB83-44F7-9DA7-BF90CEA947D8}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Tests.Epm", "Tests\Light.Easy.Tests.Epm\Light.Easy.Tests.Epm.csproj", "{FB879ACF-ECB4-40C6-9C5E-22393796ECCF}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Tests.Epm", "Tests\Light.Easy.Tests.Epm\Light.Easy.Tests.Epm.csproj", "{FB879ACF-ECB4-40C6-9C5E-22393796ECCF}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Tests.Domain.Shared", "Light.Easy.Tests.Domain.Shared\Light.Easy.Tests.Domain.Shared.csproj", "{FBFE8660-00DC-4968-8B26-072B706B26D9}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -883,6 +885,10 @@ Global
 		{FB879ACF-ECB4-40C6-9C5E-22393796ECCF}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{FB879ACF-ECB4-40C6-9C5E-22393796ECCF}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{FB879ACF-ECB4-40C6-9C5E-22393796ECCF}.Release|Any CPU.Build.0 = Release|Any CPU
+		{FBFE8660-00DC-4968-8B26-072B706B26D9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{FBFE8660-00DC-4968-8B26-072B706B26D9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{FBFE8660-00DC-4968-8B26-072B706B26D9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{FBFE8660-00DC-4968-8B26-072B706B26D9}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -1034,6 +1040,7 @@ Global
 		{D7095E07-7CF6-4D11-92F6-D8F5EAA3F4DE} = {12F6ED54-23E3-4A39-A2B6-849922674650}
 		{69ECAB8D-CB83-44F7-9DA7-BF90CEA947D8} = {2865E50C-24AA-4858-9BE5-285BAEF72E0B}
 		{FB879ACF-ECB4-40C6-9C5E-22393796ECCF} = {2865E50C-24AA-4858-9BE5-285BAEF72E0B}
+		{FBFE8660-00DC-4968-8B26-072B706B26D9} = {2865E50C-24AA-4858-9BE5-285BAEF72E0B}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {1AACD4C0-D7B5-4C40-B69A-DD08D2171772}

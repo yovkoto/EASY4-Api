@@ -42,7 +42,7 @@
             {
                 context.Principal = EasyPrincipal.FromContext(this.HttpContext);
 
-                this.logger.LogInformation($"login for: {context.model.Username}");
+                this.logger.LogInformation($"login for: {context.GetModel().Username}");
 
                 return ((OteloBrandService)this.brandService).Login(context.Unwrap()).GetAwaiter().GetResult();
             },

@@ -42,10 +42,12 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\Light.Easy.Domain.Web\Light.Easy.Domain.Web.csproj" />
     <ProjectReference Include="..\..\Web\Am\Light.Easy.Web.AM.Domain\Light.Easy.Web.AM.Domain.csproj" />
     <ProjectReference Include="..\..\Web\Am\Light.Easy.Web.AM.DataAccess\Light.Easy.Web.AM.DataAccess.csproj" />
     <ProjectReference Include="..\..\Web\Am\Light.Easy.Web.AM.Abstractions\Light.Easy.Web.AM.Abstractions.csproj" />
     <ProjectReference Include="..\..\Web\Am\Light.Easy.Web.AM.BusinessLogic\Light.Easy.Web.AM.BusinessLogic.csproj" />
+    <ProjectReference Include="..\Light.Easy.Tests.Common\Light.Easy.Tests.Common.csproj" />
   </ItemGroup>
 
 </Project>
