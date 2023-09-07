@@ -34,24 +34,15 @@
         Hub = 8
     }
 
-    public interface IOperationContextTyped
+    public interface IOperationContextTyped : IOperationContext
     {
         OperationContext Unwrap();
-
-        object GetObject();
     }
 
     public class OperationContextTyped<T> : OperationContext, IOperationContextTyped
         where T : class, new()
     {
-        /// <summary>
-        /// 2023-09-07 sm => !!! important should stay lowercase and virtual
-        /// </summary>
-        //public virtual T Model { get; set; }
-
-        public T GetModel() => this.Model as T;
-
-        public object GetObject() => this.Model;
+        public T GetModel() => this.Extract() as T;
 
         public OperationContext Unwrap()
         {
@@ -62,7 +53,7 @@
                 o.Id = Guid.NewGuid();
             }
 
-            //o.Model = this.model;
+            this.Extract();
 
             return o;
         }
@@ -86,6 +77,25 @@
                 LoginType = this.ClientContext.LoginType,
             };
             return o;
+        }
+
+        /// <summary>
+        /// Will try to cast the delivered JObject (from api-call) to the typed param T.
+        /// </summary>
+        /// <returns> Model as T.</returns>
+        private object Extract()
+        {
+            if (this.Model != null && this.Model.GetType() == typeof(Newtonsoft.Json.Linq.JObject))
+            {
+                var m = JsonConvert.DeserializeObject<T>(this.Model.ToString());
+
+                if (m != null)
+                {
+                    this.Model = m;
+                }
+            }
+
+            return this.Model;
         }
     }
 
