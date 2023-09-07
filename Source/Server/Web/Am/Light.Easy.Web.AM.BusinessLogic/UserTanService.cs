@@ -12,10 +12,11 @@
     using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Web.AM.Abstractions;
-    using Light.Easy.Web.AM.BusinessLogic.Extensions;
     using Light.Easy.Web.Am.Domain;
     using MassTransit;
     using static Light.Easy.Domain.Common.Constants;
+    using Light.Easy.Domain.Shared.Extensions;
+    using Light.Easy.Bridge.Abstractions;
 
     public class UserTanService : IUserTanService
     {
@@ -83,7 +84,7 @@
             {
                 var msg = string.Format("Ihre aktuelle mTAN lautet: {0}\nBitte beachten Sie, dass diese mTAN nach 15 Min. verfällt.\nBenutzer: {1}", t.Tan, model.Username);
 
-                await this.bus.SendMessage(new Sms() { Mobile = u.Mobile, Body = msg });
+                await this.bus.SendMessage<Sms, IBridgeSmsRequest, IBridgeResponse>(new Sms() { Mobile = u.Mobile, Body = msg });
             }
 
             return MappingProfile.MapperInstance.Map<UserTan, TanDTO>(t);
