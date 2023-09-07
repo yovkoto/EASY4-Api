@@ -37,6 +37,8 @@
     public interface IOperationContextTyped : IOperationContext
     {
         OperationContext Unwrap();
+
+        object Extract();
     }
 
     public class OperationContextTyped<T> : OperationContext, IOperationContextTyped
@@ -83,7 +85,7 @@
         /// Will try to cast the delivered JObject (from api-call) to the typed param T.
         /// </summary>
         /// <returns> Model as T.</returns>
-        private object Extract()
+        public object Extract()
         {
             if (this.Model != null && this.Model.GetType() == typeof(Newtonsoft.Json.Linq.JObject))
             {

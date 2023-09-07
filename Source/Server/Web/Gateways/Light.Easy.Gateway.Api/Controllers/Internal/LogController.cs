@@ -12,6 +12,7 @@
     using Light.Easy.Web.Log.Domain.Models;
     using Light.Easy.Domain.Shared.Extensions;
     using System.Threading.Tasks;
+    using Newtonsoft.Json;
 
     [ApiController]
     [Route("internal/[controller]")]
@@ -33,6 +34,8 @@
         [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
         public async Task<IActionResult> Monitoring(OperationContextTyped<MonitoringModel> context)
         {
+            this.logger.LogDebug($"Monitoring: {JsonConvert.SerializeObject(context.GetModel())}");
+
             await this.bus.Publish<MonitoringModel>(context.GetModel());
 
             return this.Ok();
