@@ -57,7 +57,6 @@
             {
                 u = await this.userService.GetByUsername(model.Username);
             }
-
             catch (EasyException)
             {
                 throw new EasyException(ErrorCodes.Container.Am.UserforTanNotFound);
@@ -82,7 +81,9 @@
             // todo: sm move to config
             if (t.Tan != Defaults.TanSm)
             {
-                await this.bus.SendMessage(new Sms() { Mobile = u.Mobile, Body = string.Format("Ihre aktuelle mTAN lautet: {0}\nBitte beachten Sie, dass diese mTAN nach 15 Min. verfällt.\nBenutzer: {1}", t.Tan, model.Username) });
+                var msg = string.Format("Ihre aktuelle mTAN lautet: {0}\nBitte beachten Sie, dass diese mTAN nach 15 Min. verfällt.\nBenutzer: {1}", t.Tan, model.Username);
+
+                await this.bus.SendMessage(new Sms() { Mobile = u.Mobile, Body = msg });
             }
 
             return MappingProfile.MapperInstance.Map<UserTan, TanDTO>(t);
