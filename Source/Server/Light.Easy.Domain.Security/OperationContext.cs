@@ -37,14 +37,21 @@
     public interface IOperationContextTyped
     {
         OperationContext Unwrap();
+
+        object GetObject();
     }
 
     public class OperationContextTyped<T> : OperationContext, IOperationContextTyped
         where T : class, new()
     {
-        public new T Model;
+        /// <summary>
+        /// 2023-09-07 sm => !!! important should stay lowercase and virtual
+        /// </summary>
+        public virtual T model { get; set; }
 
-        public T GetModel() => this.Model;
+        public T GetModel() => this.model;
+
+        public object GetObject() => this.model;
 
         public OperationContext Unwrap()
         {

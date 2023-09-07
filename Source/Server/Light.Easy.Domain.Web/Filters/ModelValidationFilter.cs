@@ -14,7 +14,7 @@
     {
         public override void OnActionExecuting(ActionExecutingContext context)
         {
-            var m = this.GetModel(context);
+            var m = this.GetModelDeep(context);
 
             if (m == null || (m != null && !(m is IAutoValidate)))
             {
@@ -68,13 +68,26 @@
                 {
                     return context.ActionArguments[Constants.Mvc.Model];
                 }
+            }
+
+            return null;
+        }
+
+        object GetModelDeep(ActionExecutingContext context)
+        {
+            if (context.ActionArguments != null)
+            {
+                if (context.ActionArguments.ContainsKey(Constants.Mvc.Model))
+                {
+                    return context.ActionArguments[Constants.Mvc.Model];
+                }
                 else if (context.ActionArguments.ContainsKey(Constants.Mvc.Context))
                 {
                     var o = context.ActionArguments[Constants.Mvc.Context];
 
                     if (o != null && o is Security.IOperationContextTyped)
                     {
-                        return (o as Security.IOperationContextTyped).Unwrap().Model;
+                        return (o as Security.IOperationContextTyped).GetObject();
                     }
                 }
                 else if (context.ActionArguments.ContainsKey(Constants.Mvc.Context))

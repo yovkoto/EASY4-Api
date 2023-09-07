@@ -31,7 +31,7 @@ namespace Light.Easy.Dsl.BusinessLogic
 
         public static Stream ToXmlStream(OperationContextTyped<CustomerDTO> dto, string orderId)
         {
-            var phoneParts = dto.Model.Login.Username.Split(new char[] { '-' }, StringSplitOptions.RemoveEmptyEntries);
+            var phoneParts = dto.model.Login.Username.Split(new char[] { '-' }, StringSplitOptions.RemoveEmptyEntries);
             var req = new Domain.Xml.CustomerLogin()
             {
                 syncFixedNetGetCustomerData = new Domain.Xml.FixedNetGetCustomerData()
@@ -41,7 +41,7 @@ namespace Light.Easy.Dsl.BusinessLogic
                     voId = dto.PrincipalDTO.VoId,
                     privateCustomerData = new Domain.Xml.PrivateCustomerData()
                     {
-                        birthdate = dto.Model.Login.Birthday?.ToString("yyyy-MM-dd")
+                        birthdate = dto.model.Login.Birthday?.ToString("yyyy-MM-dd")
                     },
                     fixedNetPhoneNumber = new Domain.Xml.FixedNetPhoneNumber()
                     {
