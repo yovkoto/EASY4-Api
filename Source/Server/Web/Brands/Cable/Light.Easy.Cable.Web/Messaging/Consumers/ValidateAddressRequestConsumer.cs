@@ -54,7 +54,7 @@
             {
                 var oc = new OperationContextTyped<Address>
                 {
-                    model = context.Message.Address
+                    Model = context.Message.Address
                 };
 
                 var res = this.cableService.GetAddress(oc);
@@ -76,7 +76,7 @@
                     {
                         childs.Add(new AddressResponse()
                         {
-                            Id = oc.model.Id,
+                            Id = oc.GetModel().Id,
                             City = res.serviceAddresses[i].City,
                             Zip = res.serviceAddresses[i].Zipcode,
                             Street = res.serviceAddresses[i].Street,
@@ -95,7 +95,7 @@
                 {
                     addrResp = new AddressResponse()
                     {
-                        Id = oc.model.Id,
+                        Id = oc.GetModel().Id,
                         City = res.serviceAddresses[0].City,
                         Zip = res.serviceAddresses[0].Zipcode,
                         Street = res.serviceAddresses[0].Street,

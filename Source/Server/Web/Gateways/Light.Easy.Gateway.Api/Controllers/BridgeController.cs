@@ -91,7 +91,7 @@
             OperationContextTyped<Bridges> context = new OperationContextTyped<Bridges>()
             {
                 Principal = EasyPrincipal.FromContext(this.HttpContext),
-                model = new Bridges()
+                Model = new Bridges()
                 {
                     Messages = new System.Collections.Generic.List<object>() { message }
                 }

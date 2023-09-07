@@ -60,7 +60,7 @@
                     {
                         Authorization = this.Request.Headers["Authorization"]
                     },
-                    model = model
+                    Model = model
                 }
             });
 
