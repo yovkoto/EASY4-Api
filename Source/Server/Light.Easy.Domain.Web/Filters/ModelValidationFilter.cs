@@ -68,6 +68,19 @@
                 {
                     return context.ActionArguments[Constants.Mvc.Model];
                 }
+            }
+
+            return null;
+        }
+
+        object GetModelNew(ActionExecutingContext context)
+        {
+            if (context.ActionArguments != null)
+            {
+                if (context.ActionArguments.ContainsKey(Constants.Mvc.Model))
+                {
+                    return context.ActionArguments[Constants.Mvc.Model];
+                }
                 else if (context.ActionArguments.ContainsKey(Constants.Mvc.Context))
                 {
                     var o = context.ActionArguments[Constants.Mvc.Context];
