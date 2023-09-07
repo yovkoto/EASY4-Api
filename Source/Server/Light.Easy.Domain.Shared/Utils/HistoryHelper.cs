@@ -4,6 +4,7 @@
     using System.Collections.Generic;
     using System.Linq;
     using System.Reflection;
+    using Light.Easy.Domain.Shared.Attributes;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Interfaces;
     using Light.Easy.Domain.Shared.Models;

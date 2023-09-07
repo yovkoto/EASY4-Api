@@ -4,6 +4,7 @@
     using System.Net.Http;
     using System.Net.Http.Headers;
     using System.Text;
+    using System.Threading;
     using System.Threading.Tasks;
     using System.Xml;
     using System.Xml.Serialization;
@@ -12,7 +13,7 @@
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Brand;
     using Light.Easy.Domain.Shared.Error;
-    using Light.Easy.Domain.Shared.Models;
+    using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Web.Vf.Domain.Xml.SharedModels;
     using Light.Easy.Web.Vf.Domain.Xml.Subhandy;
     using Light.Easy.Web.Vf.Domain.Xml.SyncRetrieveGroupInformation;
@@ -38,7 +39,7 @@
         }
     }
 
-    public class LoginDataConsumer : IConsumer<LoginData>
+    public class LoginDataConsumer : IConsumer<OperationContextTyped<CustomerDTO>>
     {
         private readonly ICache cache;
 
@@ -47,19 +48,32 @@
             this.cache = cache;
         }
 
-        private async Task GetSyncRetrieveGroupInformationAsync(ConsumeContext<LoginData> context)
+        public async Task Consume(ConsumeContext<OperationContextTyped<CustomerDTO>> context)
         {
-            string contractId = EposContractId.Generate(context.Message.Void, EEposRequestType.VfLogin);
+            CustomerDTO customer = context.Message.Model;
+            if (customer.Login.BrandType != BrandKeys.Vodafone || customer.Login.EposRequestType != EEposRequestType.VfLogin)
+                return;
+
+            context.Message.Unwrap();
+            // I am using sleep because the call is so fast that the subhandy have the same order id as groupinformation and I get error from the xml 
+            Thread.Sleep(1000);
+            await this.GetSyncRetrieveGroupInformation(context);
+        }
+
+        private async Task GetSyncRetrieveGroupInformation(ConsumeContext<OperationContextTyped<CustomerDTO>> context)
+        {
+            CustomerDTO customer = context.Message.Model;
+            string contractId = EposContractId.Generate(context.Message.PrincipalDTO.VoId, EEposRequestType.VfLogin);
             syncRetrieveGroupInformation syncRetrieveGroupInformation = new syncRetrieveGroupInformation
             {
                 orderId = contractId,
-                voId = context.Message.Void,
+                voId = context.Message.PrincipalDTO.VoId,
                 CustomerInformation = new CustomerInformation
                 {
                     SubscriberNumber = new MobileNumber
                     {
-                        MSISDN = context.Message.MSISDN,
-                        NDC = context.Message.NDC,
+                        MSISDN = customer.Login.Username,
+                        NDC = customer.Login.CustomerId,
                     }
                 }
             };
@@ -109,24 +123,26 @@
                 throw new EasyException(ErrorCodes.Parser.GeneralParserError);
             else
             {
-                await this.cache.SetObjectAsync("LoginData", context.Message);
+                // I am using sleep because the call is so fast that the subhandy have the same order id as groupinformation and I get error from the xml 
+                Thread.Sleep(1000);
                 await this.GetSubHandyUndOderKundendaten(context);
             }
         }
 
-        private async Task GetSubHandyUndOderKundendaten(ConsumeContext<LoginData> context)
+        private async Task GetSubHandyUndOderKundendaten(ConsumeContext<OperationContextTyped<CustomerDTO>> context)
         {
-            Domain.Xml.Subhandy.SubHandyUndOderKundendaten subHandyUndOderKundendaten = new Domain.Xml.Subhandy.SubHandyUndOderKundendaten
+            CustomerDTO customer = context.Message.Model;
+            SubHandyUndOderKundendaten subHandyUndOderKundendaten = new SubHandyUndOderKundendaten
             {
-                AuftragsId = EposContractId.Generate(context.Message.Void, EEposRequestType.VfLogin),
-                VerkaeuferName = context.Message.Username,
+                AuftragsId = EposContractId.Generate(context.Message.PrincipalDTO.VoId, EEposRequestType.VfLogin),
+                VerkaeuferName = customer.Login.Username,
                 mobileNumber = new MobileNumber
                 {
-                    MSISDN = context.Message.MSISDN,
-                    NDC = context.Message.NDC
+                    MSISDN = customer.Login.Username,
+                    NDC = customer.Login.CustomerId
                 },
-                VOId = context.Message.Void,
-                Kennwort = context.Message.Password,
+                VOId = context.Message.PrincipalDTO.VoId,
+                Kennwort = customer.Login.Password,
                 AbfrageWunsch = new AbfrageWunsch
                 {
                     Kundendaten = new Kundendaten(),
@@ -136,7 +152,7 @@
                 },
             };
 
-            XmlSerializer serializer = new XmlSerializer(typeof(Domain.Xml.Subhandy.SubHandyUndOderKundendaten));
+            XmlSerializer serializer = new XmlSerializer(typeof(SubHandyUndOderKundendaten));
             string xml;
             using (StringWriter stringWriter = new StringWriter())
             {
@@ -181,16 +197,6 @@
                 throw new EasyException(ErrorCodes.Parser.GeneralParserError);
             else
                 await this.cache.SetObjectAsync("LoginData", context.Message);
-        }
-
-        public async Task Consume(ConsumeContext<LoginData> context)
-        {
-            if (context.Message.Brand != "VF" || context.Message.EPOSRequestType != (int)EEposRequestType.VfLogin)
-                return;
-
-            context.Message.ReactionStack.Push(new Reaction() { Type = "Bus", Target = "VF" });
-
-            await this.GetSyncRetrieveGroupInformationAsync(context);
         }
     }
 }

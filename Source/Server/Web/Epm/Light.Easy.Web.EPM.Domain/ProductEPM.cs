@@ -8,6 +8,7 @@
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Data;
+    using Light.Easy.Web.Vf.Domain.Xml.SharedModels;
     using Newtonsoft.Json;
 
     public class ProductEPM : BaseEpmFeeFamilyModel, IWithDynamicProperties
@@ -129,6 +130,11 @@
         public string Path { get; set; }
     }
 
+    /// <summary>
+    /// used for export brands prep config
+    /// </summary>
+   
+
     public class PropertyTreeJson
     {
         public static object Apply(object target)
@@ -155,7 +161,10 @@
                     attr = AttributeHelper.GetPropertyAttribute<HardwareEPM, PropertyTreeAttribute>(p.Name);
                 }
 
-                p.SetValue(target, Auto(target as IWithDynamicProperties, attr.Path));
+                if (attr != null)
+                {
+                    p.SetValue(target, Auto(target as IWithDynamicProperties, attr.Path));
+                }
             }
 
             return target;

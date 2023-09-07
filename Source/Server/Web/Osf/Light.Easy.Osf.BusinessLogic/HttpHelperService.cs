@@ -64,7 +64,7 @@
                 req.SerializerSettings = serializerSettings;
             }
 
-            if (appendQueryParametersFromModel)
+            if (appendQueryParametersFromModel && model != null)
             {
                 req.Url += this.GenerateQueryParameters(model);
             }
@@ -76,7 +76,7 @@
             // for low in database WeblogRequst table
             var log = new LogWebRequest();
             log.Url = res.Request.Url;
-            log.OperationId = model.operationId;
+            log.OperationId = model == null ? Guid.Empty : model.operationId;
             log.ParentId = model?.parentOperationId;
             log.Container = ContainerContext.Current.Configuration.AppKey;
             log.Username = this.httpContextAccessor.HttpContext.User?.Identity?.Name;

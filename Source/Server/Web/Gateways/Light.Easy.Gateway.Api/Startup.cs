@@ -16,15 +16,22 @@
     using Light.Easy.Domain.Web.Extensions;
     using Light.Easy.Gateway.Api.Hubs;
     using Light.Easy.Gateway.Api.Messaging.Sagas;
+    using Light.Easy.Gateway.Domain.ElasticSearch;
     using Light.Easy.Shop.Abstractions;
     using Light.Easy.Shop.BusinessLogic;
     using Light.Easy.Shop.DataAccess;
+    using Light.Easy.Vf.BusinessLogic.Abstractions;
+    using Light.Easy.Web.Vf.BusinessLogic;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
     using MongoDB.Bson.Serialization;
+    using MongoDB.Driver.Core.Configuration;
+    using Nest;
+    using static Light.Easy.Domain.Common.Constants;
+    using static Light.Easy.Gateway.Domain.ElasticSearch.ElasticsearchLogResponse;
 
     public class Startup : EasyStartupBase
     {
@@ -81,7 +88,18 @@
                 .AddScoped<ICache, Cache>()
                 .AddScoped<ICmSupportCache, CmSupportCache>()
                 .AddScoped<Shop.Abstractions.IOrderRepository, Shop.DataAccess.OrderRepository>()
-                .AddSingleton<IAuthorizationHandler, SmsSenderAuthorizationHandler>();
+                .AddScoped<Vf.BusinessLogic.Abstractions.ICustomerService, CustomerService>()
+                .AddSingleton<IAuthorizationHandler, SmsSenderAuthorizationHandler>()
+                .AddSingleton<IElasticClient>(sp =>
+                {
+                    ElasticsearchSettings elasticsearchSettings = this.configuration.GetSection("Elasticsearch").Get<ElasticsearchSettings>();
+
+                    Nest.ConnectionSettings settings = new Nest.ConnectionSettings(new Uri(elasticsearchSettings.Uri))
+                        .DefaultIndex(KibanaIndexPatterns.Logstatsh)
+                        .ServerCertificateValidationCallback((sender, certificate, chain, sslPolicyErrors) => true)
+                        .BasicAuthentication(elasticsearchSettings.Username, elasticsearchSettings.Password);
+                    return new ElasticClient(settings);
+                });
 
             services.AddSignalR();
 
@@ -103,7 +121,7 @@
 
             Console.WriteLine($"999-99 token: {EasyPrincipal.GetToken(EasyPrincipal.ForDemo())}");
 
-            Console.WriteLine($"sms token: {EasyPrincipal.GetToken(EasyPrincipal.ForDemo("temo", new System.Collections.Generic.List<string>() { "SmsSender" }))}");
+            Console.WriteLine($"sms token: {EasyPrincipal.GetToken(EasyPrincipal.ForDemo("temo"))}");
         }
     }
 }

@@ -34,7 +34,7 @@
         SUS
     }
 
-    public class Tariff : Store.Product
+    public class Tariff : Product
     {
         [JsonProperty("base_tariff_name")]
         public string BaseTariffName { get; set; }
@@ -58,7 +58,7 @@
 
         public Base.Runtime Runtime { get; set; }
 
-        public List<Store.Article> Articles { get; set; }
+        public List<Article> Articles { get; set; }
 
         [Easy3]
         public List<string> Availability { get; set; }
@@ -122,31 +122,13 @@
         public EBusinessCase BusinessCase { get; set; }
 
         [JsonIgnore]
-        public bool RequiresContractRenewal
-        {
-            get
-            {
-                return this.Conditions == null ? false : this.Conditions.Where(x => x.RequiresContractRenewal).Count() > 0;
-            }
-        }
+        public bool RequiresContractRenewal => this.Conditions != null && this.Conditions.Where(x => x.RequiresContractRenewal).Count() > 0;
 
         [JsonIgnore]
-        public bool DoesNotRequiresContractRenewal
-        {
-            get
-            {
-                return this.Conditions == null ? false : this.Conditions.Where(x => !x.RequiresContractRenewal).Count() > 0;
-            }
-        }
+        public bool DoesNotRequiresContractRenewal => this.Conditions != null && this.Conditions.Where(x => !x.RequiresContractRenewal).Count() > 0;
 
         [JsonIgnore]
-        public bool IncludesHardware
-        {
-            get
-            {
-                return this.Conditions == null ? false : this.Conditions.Where(x => x.IncludesHardware).Count() > 0;
-            }
-        }
+        public bool IncludesHardware => this.Conditions != null && this.Conditions.Where(x => x.IncludesHardware).Count() > 0;
 
         public BookableConditionDTO GetConditionFor(EBusinessCase bc, bool hardware)
         {
@@ -167,10 +149,7 @@
 
         public void SetSimOnly()
         {
-            if (this.Hardware == null)
-            {
-                this.Hardware = new List<Hardware>();
-            }
+            this.Hardware ??= new List<Hardware>();
 
             this.Hardware.Add(new Hardware()
             {
@@ -181,23 +160,6 @@
 
         public bool HasHardware(EBusinessCase bc)
         {
-            /*
-                ECVVL = 11,
-                ECTW = 12,
-                ECVVLTW = 13,
-                ECSR = 14,
-
-                public enum EBusinessCase {
-                    undefined = 0,
-                    bnt = 1,
-                    vvl = 2,
-                    tw = 4,
-                    vvltw = 8,
-                    login = 16,
-                    subremove = 32
-                }
-             */
-
             if (this.Conditions == null)
             {
                 return false;

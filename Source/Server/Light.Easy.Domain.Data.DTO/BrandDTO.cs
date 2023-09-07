@@ -38,16 +38,12 @@
 
         public List<OptionMapDTO> Maps { get; set; }
 
+        public bool Filtered { get; set; }
+
         // public List<OptionActionDTO> OptionActions { get; set; }
 
         // public List<OptionRuleDTO> OptionRules { get; set; }
         [JsonIgnore]
-        public string Key
-        {
-            get
-            {
-                return $"{this.Id}:portfolio";
-            }
-        }
+        public string Key => $"{this.Id}:portfolio";
     }
 }

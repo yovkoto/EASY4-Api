@@ -22,7 +22,7 @@
     [Authorize(Policy = Policies.Authenticated)]
     public class PortfolioController : EasyBaseController
     {
-        IBrandContainerService brandService;
+        private readonly IBrandContainerService brandService;
         private readonly ILogger<CustomerController> logger;
         private readonly BrandCache brandCache;
 
@@ -43,17 +43,17 @@
             return await EasyWrapper<BookableProducts>.RunAutoAsync<BookableProducts, OperationContext>(
                 async () =>
             {
-                OperationContext oc = OperationContext.CreateInstanceFromHttp(this.HttpContext, c =>
-                {
-                    c.Model = new Portfolio()
-                    {
-                        Market = Enum.Parse<EMarket>(market)
-                    };
-                });
+                //OperationContext oc = OperationContext.CreateInstanceFromHttp(this.HttpContext, c =>
+                //{
+                //    c.Model = new Portfolio()
+                //    {
+                //        Market = Enum.Parse<EMarket>(market)
+                //    };
+                //});
 
-                var res = await ((OteloBrandService)this.brandService).GetBookableProductsAsync(oc);
+                //var res = await ((OteloBrandService)this.brandService).GetBookableProductsAsync(oc);
 
-                return res;
+                return Enum.Parse<EMarket>(market) == EMarket.PUC ? this.brandCache.Data.TarifsPUC : this.brandCache.Data.TarifsPUA;
             }, null);
         }
 
@@ -63,9 +63,7 @@
             return await EasyWrapper<BrandDTO>.RunAuto<BrandDTO, object>(
                 () =>
             {
-                OperationContext oc = OperationContext.CreateInstanceFromHttp(this.HttpContext, c =>
-                {
-                });
+                OperationContext oc = OperationContext.CreateInstanceFromHttp(this.HttpContext, c => { });
 
                 return ((OteloBrandService)this.brandService).GetPortfolioAsync(oc).GetAwaiter().GetResult();
             },

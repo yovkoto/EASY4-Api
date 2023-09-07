@@ -39,7 +39,7 @@
 
         public async Task<AuthToken> Get(OperationContext context, bool forceNew = false)
         {
-            this.principal = (EasyPrincipal)context.Principal;
+            this.principal = context.Principal;
 
             this.customer = context.Model as CustomerLogin;
 
@@ -58,7 +58,7 @@
                 {
                     Token = res.Data,
                     LastUsage = DateTime.Now,
-                    ValidFrom = DateTime.Now
+                    ValidFrom = DateTime.Now,
                 };
             }
             else
@@ -110,13 +110,7 @@
             return r;
         }
 
-        public string Key
-        {
-            get
-            {
-                return $"{ContainerContext.Current.Configuration.AppKey}:auth#{this.principal.Identity.Name}:{MsisdnHelper.ToGermanMsisdn(this.customer.Username)}";
-            }
-        }
+        public string Key => $"{ContainerContext.Current.Configuration.AppKey}:auth#{this.principal.Identity.Name}:{MsisdnHelper.ToGermanMsisdn(this.customer.Username)}";
     }
 
     public class AuthToken
@@ -125,21 +119,9 @@
 
         public DateTime ValidFrom { get; set; }
 
-        public DateTime ValidTo
-        {
-            get
-            {
-                return this.ValidFrom.AddSeconds(this.Token.ExpiresIn - Tolerance);
-            }
-        }
+        public DateTime ValidTo => this.ValidFrom.AddSeconds(this.Token.ExpiresIn - Tolerance);
 
-        public bool IsVaIid
-        {
-            get
-            {
-                return this.ValidTo > DateTime.Now;
-            }
-        }
+        public bool IsVaIid => this.ValidTo > DateTime.Now;
 
         public DateTime LastUsage { get; set; }
 
@@ -189,7 +171,6 @@
             public string VoId { get; set; }
         }
 
-        // public new HttpMethod method { get; set; } = HttpMethod.Post;
         public AuthTokenRequest()
         {
             this.Url = this.Url = $"/oauth";

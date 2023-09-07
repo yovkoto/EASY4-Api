@@ -94,12 +94,8 @@
         [HttpPost("[action]")]
         public async Task<ActionResult<ConfirmSummaryResponseModel>> Confirm(OperationContextTyped<ConfirmSummaryRequestModel> req)
         {
-            var csEntity = await this.contractSummaryRepository.GetByKey(req.model.ContractSummaryId);
-
-            if (csEntity == null)
-            {
-                throw new Easy.Domain.Shared.Error.EasyException(Easy.Domain.Common.Constants.ErrorCodes.Container.Osf.OsfContractSummaryNotFoundInDb);
-            }
+            var csEntity = await this.contractSummaryRepository.GetByKey(req.Model.ContractSummaryId) 
+                ?? throw new Easy.Domain.Shared.Error.EasyException(ErrorCodes.Container.Osf.OsfContractSummaryNotFoundInDb);
 
             // ContractSummaryCache csCache = mapper.Map<ContractSummaryCache>(csEntity);
 
@@ -111,7 +107,7 @@
 
             Domain.DocumentModels.cs cs = res.cs;
 
-            ConfirmSummaryRequestModel model = req.model;
+            ConfirmSummaryRequestModel model = req.Model;
             foreach (var order in model.Orders)
             {
                 if (order.BrandId == BrandKeys.Vodafone)
@@ -158,7 +154,7 @@
              * 2023-04-03 sm -> we confirm only the orders that are part of the request, e.g. DSL customer books VF and in entity are both stored
              */
             var process = JsonConvert.DeserializeObject<OperationContextTyped<CsProcess>>(csEntity.Context);
-            process.model.Orders = process.model.Orders
+            process.Model.Orders = process.Model.Orders
                 .Where(x => model.Orders.Select(y => y.OrderId).ToList()
                 .Contains(x.Id))
                 .ToList();

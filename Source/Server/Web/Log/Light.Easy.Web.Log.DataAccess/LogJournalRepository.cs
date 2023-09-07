@@ -143,7 +143,7 @@
 
         public async Task<IEnumerable<int>> GetJournalTypes()
         {
-            LogDbContext dbContext = this.dbContext as LogDbContext;
+            LogDbContext dbContext = this.dbContext;
             return await dbContext.LogJournals
                 .Select(x => x.Type)
                 .Distinct()

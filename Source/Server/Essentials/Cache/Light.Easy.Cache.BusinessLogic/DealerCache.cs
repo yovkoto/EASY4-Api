@@ -8,6 +8,7 @@
     using Light.Easy.Cache.Domain;
     using Light.Easy.Cache.Redis;
     using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Security;
@@ -44,7 +45,8 @@
 
         public List<Dealer> FetchDealersFromDataSource()
         {
-            EasyContainer amBase = ContainerContext.Current.Configuration.Global.Containers.Where(connection => connection.Key == "am").First();
+            EasyContainer amBase = ContainerContext.Current.Configuration.Global.Containers.Where(connection => connection.Key == Constants.Containers.Am).First();
+
             NetResult res = NetHelper.Run(new NetRequest()
             {
                 Method = HttpMethod.Get,
@@ -64,6 +66,7 @@
             }
 
             List<Dealer>? fetchedDealers = JsonConvert.DeserializeObject<List<Dealer>>(res.Raw);
+
             return fetchedDealers!;
         }
 

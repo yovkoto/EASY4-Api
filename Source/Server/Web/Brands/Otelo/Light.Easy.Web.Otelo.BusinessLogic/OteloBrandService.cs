@@ -67,9 +67,9 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             return await this.customerService.LoginAsync(context);
         }
 
-        public async Task<Easy.Domain.Data.DTO.PaymentDTO> UpdatePayment(OperationContext context)
+        public async Task<PaymentDTO> UpdatePayment(OperationContext context)
         {
-            return await this.customerService.RunWithAuthLocal<Easy.Domain.Data.DTO.PaymentDTO>(
+            return await this.customerService.RunWithAuthLocal(
                 context,
                 this.customerService.UpdatePayment);
         }
@@ -109,6 +109,13 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 this.customerService.EmailValidation);
         }
 
+        public async Task<UpdateEmail> UpdateEmail(OperationContext context)
+        {
+            return await this.customerService.RunWithAuthDirect<UpdateEmail>(
+                context,
+                this.customerService.UpdateEmail);
+        }
+
         public async Task<EmptyDTO> UpdateConsents(OperationContext context)
         {
             return await this.customerService.RunWithAuthDirect<EmptyDTO>(
@@ -137,7 +144,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 this.customerService.DeleteTopupAuto);
         }
 
-        public async Task<ImeiRegister> ImeiRegister(OperationContext context)
+        public async Task<ImeiRegisterResult> ImeiRegister(OperationContext context)
         {
             ImeiRegister res = new ImeiRegister();
 
@@ -145,8 +152,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             {
                 res = this.legacyService.ImeiRegister(context);
             });
-
-            return res;
+            return new ImeiRegisterResult { Data = res };
         }
 
         public async Task<TerminateContractGet> TerminateContractGet(OperationContext context)
@@ -397,22 +403,25 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
                 // for easy3 we have to deliver the document as base64
                 DocumentDTO doc = currentOrder.Documents.Where(x => x.Name == resultDocument.Data.Name).FirstOrDefault();
-                doc.Content = resultDocument.Data.Content;
-                currentOrder.Documents = new System.Collections.Generic.List<DocumentDTO>()
+                if (doc != null)
                 {
-                    doc
-                };
+                    doc.Content = resultDocument.Data.Content;
+                    currentOrder.Documents = new System.Collections.Generic.List<DocumentDTO>()
+                    {
+                        doc
+                    };
+                }
             }
             catch (Exception e)
             {
                 throw new EasyException(ErrorCodes.Booking.DocumentOrder, e);
             }
 
-            await this.bookingService.AddContractToOrderAsync(currentOrder, (Action<Booking.Domain.Contract>)((c) =>
+            await this.bookingService.AddContractToOrderAsync(currentOrder, (c) =>
             {
                 c.RemoteProcessId = resultInitiate.Data.ProcessId;
                 c.Msisdn = process.Current.Config.First().Msisdn;
-            }));
+            });
 
             currentOrder.Products = null;
 

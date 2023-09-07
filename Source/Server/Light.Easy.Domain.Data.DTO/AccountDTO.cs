@@ -7,6 +7,7 @@
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Data.DTO.Base;
+    using Light.Easy.Domain.Shared.Attributes;
     using Light.Easy.Domain.Shared.Interfaces;
     using Light.Easy.Domain.Shared.Models;
     using Newtonsoft.Json;
@@ -199,6 +200,11 @@
         public string Comment { get; set; }
 
         public string ChangedByUsername { get; set; }
+
+        /// <summary>
+        /// if on we will login a customer without a password for now only in vf
+        /// </summary>
+        public bool CustomerLoginNoPass { get; set; }
     }
 
     public class AccountAddressDTO : AccountBaseDTO

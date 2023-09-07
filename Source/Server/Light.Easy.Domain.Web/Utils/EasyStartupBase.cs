@@ -4,6 +4,7 @@
     using System.Collections.Generic;
     using System.IdentityModel.Tokens.Jwt;
     using System.Linq;
+    using System.Net;
     using System.Reflection;
     using System.Text;
     using Light.Easy.Cache.Redis;
@@ -67,8 +68,28 @@
             // inject the configuration directly
             services.AddSingleton(this.configuration);
 
-            System.Net.ServicePointManager.ServerCertificateValidationCallback =
-                (sender, certificate, chain, sslPolicyErrors) => true;
+            ServicePointManager.ServerCertificateValidationCallback =
+                    (sender, certificate, chain, sslPolicyErrors) =>
+                    {
+                        if (sslPolicyErrors == System.Net.Security.SslPolicyErrors.None)
+                        {
+                            return true;
+                        }
+                        else if (sslPolicyErrors.HasFlag(System.Net.Security.SslPolicyErrors.RemoteCertificateNameMismatch))
+                        {
+                            if (sender is HttpWebRequest req)
+                            {
+                                if (req.RequestUri.DnsSafeHost.StartsWith("83.169.48.")
+                                || req.RequestUri.DnsSafeHost.Contains("tradelight.net")
+                                || req.RequestUri.DnsSafeHost.Contains("vf-easy.de"))
+                                {
+                                    return true;
+                                }
+                            }
+                        }
+
+                        return false;
+                    };
 
             this.InitContainer(this.env);
 
@@ -309,7 +330,7 @@
 
         public void AddCache(IServiceCollection services)
         {
-            Log.Logger.Information($"Confiugure cache for: {ContainerContext.Current.Configuration.AppKey}");
+            Log.Logger.Information($"Configure cache for: {ContainerContext.Current.Configuration.AppKey}");
 
             services.AddStackExchangeRedisExtensions<NewtonsoftSerializer>((options) =>
             {
@@ -501,46 +522,21 @@
 
                 config.Initialized = true;
 
-                ContainerContext.Current.Configuration.Mode = Common.Configuration.EMode.dev;
+                ContainerContext.Current.Configuration.Mode = EMode.dev;
 
                 if (env.IsProduction())
                 {
-                    ContainerContext.Current.Configuration.Mode = Common.Configuration.EMode.prod;
+                    ContainerContext.Current.Configuration.Mode = EMode.prod;
                 }
                 else if (env.IsStaging())
                 {
-                    ContainerContext.Current.Configuration.Mode = Common.Configuration.EMode.staging;
+                    ContainerContext.Current.Configuration.Mode = EMode.staging;
                 }
                 else if (env.IsEnvironment("Test"))
                 {
-                    ContainerContext.Current.Configuration.Mode = Common.Configuration.EMode.staging;
+                    ContainerContext.Current.Configuration.Mode = EMode.staging;
                 }
             }
-        }
-    }
-
-    public class OurContractResolver : CamelCasePropertyNamesContractResolver
-    {
-        public OurContractResolver()
-            : base()
-        {
-            this.NamingStrategy = new OurNamingStrategy();
-        }
-    }
-
-    public class OurNamingStrategy : CamelCaseNamingStrategy
-    {
-        protected override string ResolvePropertyName(string propertyName)
-        {
-            // if (propertyName.Equals("ID"))
-            //    return "id";
-
-            // return the camelCase
-            propertyName = base.ResolvePropertyName(propertyName);
-
-            // if (propertyName.EndsWith("ID"))
-            //    propertyName = propertyName.Substring(0, propertyName.Length - 1) + "d";
-            return propertyName;
         }
     }
 }

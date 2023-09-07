@@ -2,5 +2,6 @@
 {
     public class TooltipDTO
     {
+        public string Text { get; set; }
     }
 }

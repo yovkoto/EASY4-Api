@@ -43,13 +43,7 @@
 
         public Dictionary<string, string> Properties { get; set; }
 
-        public EasyContainer Gateway
-        {
-            get
-            {
-                return this.Global.Containers?.FirstOrDefault(x => x.Key == Constants.Containers.Gateway);
-            }
-        }
+        public EasyContainer Gateway => this.Global.Containers?.FirstOrDefault(x => x.Key == Constants.Containers.Gateway);
 
         public EasyContainer GetContainer(string key = null)
         {

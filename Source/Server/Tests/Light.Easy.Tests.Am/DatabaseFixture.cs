@@ -22,13 +22,21 @@
                 {
                     Id = Guid.Parse("1fde4b21-6cd4-4151-a16c-eb8e9903f1ce"),
                     Username = "John Doe",
+                    Salutation = new SalutationType() { Name = "Herr" },
                     Position = new UserPositionType() { Name = "Dev", Id = 1 },
                     Memberships = new List<Membership> { new Membership { Role = new Role() { Id = Guid.NewGuid(), Name = "Admin" } } }
                 },
                 new User { Id = Guid.NewGuid(), Username = "Jane" }
             };
 
+            var accounts = new List<Account>
+            {
+                new Account { Id = "11110142", Name = "John Doee" },
+                new Account { Id = "99999999", Name = "John Doe", ControllerId = "11111111"}
+            };
+
             this.DbContext.User.AddRange(users);
+            this.DbContext.Account.AddRange(accounts);
             this.DbContext.SaveChanges();
         }
 

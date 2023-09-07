@@ -63,10 +63,10 @@
         }
 
         /// <summary>
-        /// in ths case the void is the key
+        /// In ths case the void is the key.
         /// </summary>
-        /// <param name="keyValues"></param>
-        /// <returns></returns>
+        /// <param name="keyValues">Primary keys.</param>
+        /// <returns>Account or null.</returns>
         public async Task<AccountDTO> GetByKey(params object[] keyValues)
         {
             if (keyValues == null || keyValues.Length == 0)
@@ -170,7 +170,7 @@
 
             var a = await this.GetByKey(id);
 
-            if (a != null)
+            if (a != null && !string.IsNullOrEmpty(a.RmsId))
             {
                 res.Voids = await this.mainRepository.Query()
                     .Where(x => x.RmsId == a.RmsId)
@@ -306,7 +306,7 @@
             model.Accounts.ToList()
                 .ForEach(x =>
                 {
-                    var a = model.TempSet.Where(x => x.Id == x.Id).FirstOrDefault();
+                    var a = model.TempSet.Where(xx => xx.Id == x.Id).FirstOrDefault();
 
                     if (a != null)
                     {
@@ -343,7 +343,7 @@
             temp
                 .ForEach(x =>
                 {
-                    var a = model.TempSet.Where(x => x.Id == x.Id).FirstOrDefault();
+                    var a = model.TempSet.Where(xx => xx.Id == ((AccountFilterResult)x).Id).FirstOrDefault();
 
                     if (a != null)
                     {

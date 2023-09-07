@@ -104,7 +104,7 @@
             {
                 var easyUser = EasyPrincipal.FromContext(this.HttpContext);
 
-                if (@void != easyUser.VoId && easyUser.InAnyRole(new string[] { Roles.UserManager, Roles.ShopManager }))
+                if (@void != easyUser.VoId && easyUser.InAnyRole(Roles.UserManager, Roles.ShopManager))
                 {
                     throw new EasyException(ErrorCodes.Security.VoidAccessError);
                 }
@@ -216,13 +216,13 @@
                 null, null);
         }
 
-        [HttpGet("~/[controller]/[action]")]
+        [HttpPost("~/[controller]/[action]")]
         public async Task<IActionResult> Query(AccountQueryCriteria model)
         {
             return await EasyWrapper<object>.RunAutoAsync<object, object>(
                 async () =>
             {
-                model = new AccountQueryCriteria()
+                var m = new AccountQueryCriteria()
                 {
                     Paging = new Pagination() { Start = 0, PageSize = int.MaxValue },
                     Query = new List<Query>()
@@ -234,7 +234,7 @@
                     }
                 };
 
-                return await this.accountService.Query(this.User, model);
+                return await this.accountService.Query(this.User, m);
             },
                 null, null);
         }

@@ -23,16 +23,18 @@
         {
             try
             {
-                var docs = (await this.signerService.Process(context.Message.ExternalOderId)).ToList();
+                var docs = (await this.signerService.Process(context.Message.ExternalOderId, context.Message.Ref)).ToList();
 
-                var pdf = docs.Where(x => x.Type == Easy.Domain.Common.Enums.EDocumentType.SignedContract).FirstOrDefault();
+                var pdf = docs.Where(x => x.Type == Easy.Domain.Common.Enums.EDocumentType.IdSignedContract).FirstOrDefault();
 
                 await context.Publish<DownloadSignedPdfResponse>(new { context.Message.CorrelationId, Base64PdfSigned = pdf.Content, context.Message.Ref });
             }
             catch (Exception ex)
             {
                 this.logger.LogError(ex.ToString());
+
                 await Task.Delay(2_000); // allow for the log to be send to logstash -> elastic -> kibana
+
                 throw;
             }
         }

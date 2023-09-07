@@ -5,6 +5,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+      <PackageReference Include="AutoMapper" Version="10.1.1" />
       <PackageReference Include="StyleCop.Analyzers" Version="1.1.118">
         <PrivateAssets>all</PrivateAssets>
         <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
@@ -16,7 +17,9 @@
   <ItemGroup>
     <ProjectReference Include="..\..\..\Core\Storage\Light.Easy.Core.Storage.Azure.BusinessLogic.Abstractions\Light.Easy.Core.Storage.Azure.BusinessLogic.Abstractions.csproj" />
     <ProjectReference Include="..\..\..\Essentials\Brand\Light.Easy.Brand.BusinessLogic\Light.Easy.Brand.BusinessLogic.csproj" />
+    <ProjectReference Include="..\..\..\Essentials\Cache\Light.Easy.Cache.BusinessLogic\Light.Easy.Cache.BusinessLogic.csproj" />
     <ProjectReference Include="..\..\..\Light.Easy.Domain.Shared\Light.Easy.Domain.Shared.csproj" />
+    <ProjectReference Include="..\..\Epm\Light.Easy.Web.EPM.Domain\Light.Easy.Web.EPM.Domain.csproj" />
     <ProjectReference Include="..\Light.Easy.DigitalSigner.BusinessLogic.Abstractions\Light.Easy.DigitalSigner.BusinessLogic.Abstractions.csproj" />
     <ProjectReference Include="..\Light.Easy.DigitalSigner.Domain\Light.Easy.DigitalSigner.Domain.csproj" />
     <ProjectReference Include="..\..\..\Light.Easy.Domain.Common\Light.Easy.Domain.Common.csproj" />

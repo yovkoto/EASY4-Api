@@ -1,15 +1,19 @@
 ﻿namespace Light.Easy.Web.Otelo.BusinessLogic
 {
     using System;
+    using System.Collections.Generic;
     using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Cache.Redis;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common.Context;
+    using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Web.Otelo.Domain.Model;
     using Light.Easy.Web.Otelo.Domain.Model.Consent;
+    using Light.Easy.Web.Otelo.Domain.Model.Customer;
+    using Light.Easy.Web.Otelo.Domain.Model.Store;
     using Light.Easy.Web.Otelo.Domain.Request;
     using Light.Easy.Web.Otelo.Domain.Response;
 
@@ -95,6 +99,39 @@
                 this._data.Consents = con.Data;
             }
 
+            var reqPUC = new OperationContext()
+            {
+                Id = Guid.NewGuid(),
+                Principal = EasyPrincipal.GetSystem(),
+                Model = new Portfolio()
+                {
+                    Market = EMarket.PUC
+                }
+            };
+
+            var reqPUA = new OperationContext()
+            {
+                Id = Guid.NewGuid(),
+                Principal = EasyPrincipal.GetSystem(),
+                Model = new Portfolio()
+                {
+                    Market = EMarket.PUA
+                }
+            };
+
+            var resPUC = this.brandApiService.Run<BookableProductsResponse, BookableProducts>(new BookableProductsRequest(reqPUC));
+            var resPUA = this.brandApiService.Run<BookableProductsResponse, BookableProducts>(new BookableProductsRequest(reqPUA));
+
+            if (resPUA.Ok && resPUA.Data != null)
+            {
+                this._data.TarifsPUA = resPUA.Data;
+            }
+
+            if (resPUC.Ok && resPUC.Data != null)
+            {
+                this._data.TarifsPUC = resPUA.Data;
+            }
+
             await this.cache.SetObjectAsync(this.Key, this._data, (int)(DateTime.Today.AddHours(24) - DateTime.Now).TotalMinutes);
 
             return this._data;
@@ -108,5 +145,35 @@
         public MnpProviderDTO MnpProviders { get; set; }
 
         public ConsentsModel Consents { get; set; }
+
+        public BookableProducts TarifsPUC { get; set; }
+
+        public BookableProducts TarifsPUA { get; set; }
+
+        //public List<BookableProducts> TarifsALL
+        //{
+        //    get
+        //    {
+        //        List<BookableProducts> res = new List<BookableProducts>();
+
+        //        if (TarifsPUA != null)
+        //            foreach (var t in TarifsPUA)
+        //            {
+        //                t.Value.Market = EMarket.PUA;
+        //                t.Value.id = int.Parse(t.Key);
+        //                res.Add(t.Value);
+        //            }
+
+        //        if (TarifsPUC != null)
+        //            foreach (var t in TarifsPUC)
+        //            {
+        //                t.Value.Market = EMarket.PUC;
+        //                t.Value.id = int.Parse(t.Key);
+        //                res.Add(t.Value);
+        //            }
+
+        //        return res;
+        //    }
+        //}
     }
 }

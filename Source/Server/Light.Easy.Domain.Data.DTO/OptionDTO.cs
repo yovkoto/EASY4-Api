@@ -3,6 +3,7 @@
     using System.Collections.Generic;
     using System.Diagnostics;
     using System.Linq;
+    using System.Text.Json.Serialization;
     using AutoMapper;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Interfaces;
@@ -20,13 +21,14 @@
 
         public int BrandId { get; set; }
 
-        public IEnumerable<string> excludes { get; set; }
+        public IEnumerable<string> Excludes { get; set; }
 
         public EBusinessCase BusinessCase { get; set; }
 
         public IEnumerable<OptionDTO> Children { get; set; } = new List<OptionDTO>();
 
         public bool Mandatory { get; set; }
+        public int RetailChannelId { get; set; }
 
         public bool Available { get; set; }
 
@@ -43,7 +45,7 @@
             => configuration
                     .CreateMap<Option, OptionDTO>()
                     .ForMember(
-                        x => x.excludes,
+                        x => x.Excludes,
                         y => y.MapFrom(z => z.ExcludesOptions.Select(x => x.Exclude.Key)));
     }
 }

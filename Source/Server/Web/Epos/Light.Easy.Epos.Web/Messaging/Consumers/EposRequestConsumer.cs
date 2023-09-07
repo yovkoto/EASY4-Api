@@ -3,26 +3,30 @@
     using System;
     using System.Collections.Generic;
     using System.IO;
+    using System.Threading;
     using System.Threading.Tasks;
     using System.Xml.Linq;
     using GreenPipes;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Epos.BusinessLogic.Abstractions;
+    using Light.Easy.Epos.BusinessLogic.Xml.Extensions;
     using Light.Easy.Epos.Domain.Messaging;
-    using Light.Easy.Epos.Domain.Xml.Extensions;
+    using Light.Easy.Models.DTO.Booking;
     using MassTransit;
     using MassTransit.ConsumeConfigurators;
     using Medallion.Threading.Redis;
     using Microsoft.Extensions.Logging;
+    using Newtonsoft.Json;
     using StackExchange.Redis.Extensions.Core.Abstractions;
 
     public class EposOutputMessageConsumerDefinition : MassTransit.Definition.ConsumerDefinition<EposRequestConsumer>
     {
-        const int RetryCount = 3;
-        const int RetryInterval = 5_000;
-        const int ThreadsCount = 2;
+        public const int RetryCount = 3;
+        public const int RetryInterval = 5_000;
+        public const int ThreadsCount = 2;
 
         public EposOutputMessageConsumerDefinition()
         {
@@ -46,7 +50,7 @@
     {
         private readonly IEposClientService eposClientService;
         private protected ICache cache;
-        private readonly IBus bus;
+        private readonly IBus _bus;
         private readonly IRedisDatabase cacheInternalDb;
         private readonly ILogger logger;
 
@@ -56,23 +60,26 @@
             this.cache = cache;
             this.cacheInternalDb = cacheInternalDb;
             this.logger = logger;
-            this.bus = bus;
+            this._bus = bus;
         }
 
-        public EposRequestConsumerBase(IEposClientService eposClientService, ICache cache, IRedisDatabase cacheInternalDb, ILogger<EposOutputConsumer> logger, IBus bus)
+        /*public EposRequestConsumerBase(IEposClientService eposClientService, ICache cache, IRedisDatabase cacheInternalDb, ILogger<EposOutputConsumer> logger, IBus bus)
         {
             this.eposClientService = eposClientService;
             this.cache = cache;
             this.cacheInternalDb = cacheInternalDb;
             this.logger = logger;
-            this.bus = bus;
-        }
+            this._bus = bus;
+        }*/
 
         public virtual async Task Consume(ConsumeContext<IEposRequestBasicMessage> context)
         {
-            using MemoryStream stream = new MemoryStream();
-            await (await context.Message.Xml.Value).CopyToAsync(stream);
-            stream.Seek(0, SeekOrigin.Begin);
+            MemoryStream stream = await context.Message.Xml.Value as MemoryStream;
+            if (stream.Position != 0)
+            {
+                stream.Seek(0, SeekOrigin.Begin);
+            }
+
             XDocument inputDoc = XDocument.Load(stream);
             string orderId = inputDoc.GetOrderIdFromDocument();
             this.logger.LogDebug("Make request to epos: {OrderId} {FileName} {Xml}", orderId, context.Message.FileName, inputDoc.ToString());
@@ -196,10 +203,11 @@
         }
     }
 
-    public class EposOutputConsumer : EposRequestConsumerBase, IConsumer<IEposOutputMessage>
+    /*public class EposOutputConsumer : EposRequestConsumerBase, IConsumer<IEposOutputMessage>, IDisposable
     {
         private readonly ICache cache;
         private readonly IBus bus;
+        private readonly SemaphoreSlim messageSemaphore = new SemaphoreSlim(1);
 
         public EposOutputConsumer(IEposClientService eposClientService, ICache cache, IRedisDatabase cacheInternalDb, ILogger<EposOutputConsumer> logger, IBus bus)
             : base(eposClientService, cache, cacheInternalDb, logger, bus)
@@ -210,16 +218,25 @@
 
         public async Task Consume(ConsumeContext<IEposOutputMessage> context)
         {
-            byte[] xml = await context.Message.Xml.Value;
-            var loginData = await this.cache.GetObjectAsync<LoginData>("LoginData");
-            Reaction reaction = new Reaction() { Type = "Parser", Target = "Bus" };
-            loginData.ReactionStack.Push(reaction);
+            await this.messageSemaphore.WaitAsync(); // Wait for semaphore to be available
 
-            await this.bus.Publish(new EposOutputMessage()
+            try
             {
-                UpdatedLoginData = loginData,
-                XML = xml,
-            });
+                byte[] xml = await context.Message.Xml.Value;
+                OperationContextTyped<CustomerDTO> customerData = await this.cache.GetObjectAsync<OperationContextTyped<CustomerDTO>>("LoginData");
+                string serializedDTOData = JsonConvert.SerializeObject(customerData);
+                await this.bus.Publish(new EposOutputMessage()
+                {
+                    UpdatedLoginData = serializedDTOData,
+                    XML = xml,
+                });
+            }
+            finally
+            {
+                this.messageSemaphore.Release();
+            }
         }
-    }
+
+        public void Dispose() => this.messageSemaphore?.Dispose();
+    }*/
 }

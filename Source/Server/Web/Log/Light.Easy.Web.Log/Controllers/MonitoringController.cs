@@ -13,6 +13,7 @@
     using Light.Easy.Web.Log.Domain.Filter;
     using Light.Easy.Web.Log.Domain.Models;
     using Light.Easy.Web.Log.Hubs;
+    using MassTransit;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.AspNetCore.SignalR;
@@ -23,13 +24,14 @@
     public class MonitoringController : EasyBaseController
     {
         private readonly IHubContext<MonitoringHub, IMonitoringHub> hubContext;
-
         private readonly IMonitoringService monitoringService;
+        private readonly IBus bus;
 
-        public MonitoringController(IHubContext<MonitoringHub, IMonitoringHub> hubContext, IMonitoringService monitoringService)
+        public MonitoringController(IHubContext<MonitoringHub, IMonitoringHub> hubContext, IMonitoringService monitoringService, IBus bus)
         {
             this.hubContext = hubContext;
             this.monitoringService = monitoringService;
+            this.bus = bus;
         }
 
         [HttpPost("[action]")]
@@ -39,8 +41,10 @@
             return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(
                 async () =>
             {
-                await this.monitoringService.Log(model);
+                await this.bus.Publish<MonitoringModel>(model);
+
                 await this.hubContext.Clients.All.MonitoringEntityLogged(model);
+
                 return new VoidResponseDTO();
             }, null, null);
         }

@@ -20,6 +20,7 @@
     using MassTransit;
     using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
+    using Newtonsoft.Json.Linq;
     using static Light.Easy.Domain.Common.Constants;
 
     public class BrandApiService : IBrandApiService
@@ -48,7 +49,7 @@
 
         public async Task<ConcurrentBag<IApiResponse<D>>> RunParallelAsync<T, D>(List<IApiRequest> request)
             where T : IApiResponse<D>, new()
-            where D : new()
+            where D : class, new()
         {
             ConcurrentBag<IApiResponse<D>> resultCollection = new ConcurrentBag<IApiResponse<D>>();
             var options = new ParallelOptions { MaxDegreeOfParallelism = 5 };
@@ -65,7 +66,7 @@
 
         public async Task<IApiResponse<D>> RunAsync<T, D>(IApiRequest request)
             where T : IApiResponse<D>, new()
-            where D : new()
+            where D : class, new()
         {
             var t = await Task.Run(() =>
             {
@@ -77,7 +78,7 @@
 
         public IApiResponse<D> Run<T, D>(IApiRequest request)
             where T : IApiResponse<D>, new()
-            where D : new()
+            where D : class, new()
         {
             var log = new LogWebRequest();
             var netRequest = this.PrepareRequest(request);
@@ -94,23 +95,14 @@
                 }
             }
 
-            if (nr == null)
-            {
-                nr = NetHelper.Run(netRequest);
-            }
+            nr ??= NetHelper.Run(netRequest);
 
-            if (this.logger != null)
-            {
-                this.logger.LogInformation("net: " + netRequest.Url);
-            }
+            this.logger?.LogInformation("net: " + netRequest.Url);
 
             var response = this.Process<T, D>(nr, request);
 
             // create dummy
-            if (request.Operation == null)
-            {
-                request.Operation = new OperationContext();
-            }
+            request.Operation ??= new OperationContext();
 
             // todo: wrap smarter
             log.Url = nr.Request.Url;
@@ -131,7 +123,7 @@
                 log.DetailCode = response.Error.Detail.Code;
             }
 
-            this.bus.Publish<LogWebRequest>(log.MeasureAndTruncateObject(), x =>
+            this.bus.Publish(log.MeasureAndTruncateObject(), x =>
             {
                 if (request.Operation.Principal != null)
                 {
@@ -197,18 +189,12 @@
 
         private IApiResponse<D> Process<T, D>(NetResult result, IApiRequest request)
             where T : IApiResponse<D>, new()
-            where D : new()
+            where D : class, new()
         {
             var response = new T();
 
-            bool go = false;
-
-            if (go)
-            {
-                result.StatusCode = System.Net.HttpStatusCode.OK;
-                result.Raw = "{\"orders\":{\"cable\":{\"id\":\"171627281\"}}}";
-            }
-
+            // result.StatusCode = System.Net.HttpStatusCode.OK;
+            // result.Raw = "{\"orders\":{\"cable\":{\"id\":\"171627281\"}}}";
             try
             {
                 if (request.SuccessCodes.ToList().Contains((int)result.StatusCode))
@@ -238,7 +224,16 @@
                             // ins some cases the response for a api is not the same and is being worked in ApplyAfter
                             try
                             {
-                                response.Data = JsonConvert.DeserializeObject<D>(result.Raw);
+                                if (typeof(IDynamicFieldResponse).IsAssignableFrom(typeof(T)))
+                                {
+                                    var jsonParsed = JObject.Parse(result.Raw);
+                                    var actualData = jsonParsed.Properties().First().Value.ToString();
+                                    response.Data = JsonConvert.DeserializeObject<D>(actualData);
+                                }
+                                else
+                                {
+                                    response.Data = JsonConvert.DeserializeObject<D>(result.Raw);
+                                }
                             }
                             catch (Exception ex)
                             {
@@ -328,7 +323,7 @@
 
         private NetResult Mock<T, D>(IApiRequest request)
             where T : IApiResponse<D>, new()
-            where D : new()
+            where D : class, new()
         {
             try
             {

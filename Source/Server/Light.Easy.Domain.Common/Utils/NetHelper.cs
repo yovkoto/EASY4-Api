@@ -14,26 +14,8 @@
     using Newtonsoft.Json;
     using static Light.Easy.Domain.Common.Constants;
 
-
-    public class NetHelper
+    public static class NetHelper
     {
-        static void AppendHeaders(HttpWebRequest request, NetRequest net)
-        {
-            if (net.Headers != null && net.Headers.Count > 0)
-            {
-                foreach (var h in net.Headers)
-                {
-                    if (h.Key.ToLower() == "accept")
-                    {
-                        request.Accept = h.Value;
-                        continue;
-                    }
-
-                    request.Headers.Add(h.Key, h.Value);
-                }
-            }
-        }
-
         public static NetResult Run(NetRequest net)
         {
             NetResult res = new NetResult()
@@ -41,25 +23,38 @@
                 Request = net
             };
 
-            if (ContainerContext.Current.Configuration.UseMockups)
-            {
-            }
-
             HttpWebResponse response = null;
 
             try
             {
                 HttpWebRequest request = (HttpWebRequest)WebRequest.Create(net.Url);
 
-                if (net.TrustSsl)
-                {
-                    System.Net.ServicePointManager.ServerCertificateValidationCallback =
-                        (sender, certificate, chain, sslPolicyErrors) => true;
-                }
+                ServicePointManager.ServerCertificateValidationCallback =
+                    (sender, certificate, chain, sslPolicyErrors) =>
+                    {
+                        if (sslPolicyErrors == System.Net.Security.SslPolicyErrors.None)
+                        {
+                            return true;
+                        }
+                        else if (sslPolicyErrors.HasFlag(System.Net.Security.SslPolicyErrors.RemoteCertificateNameMismatch))
+                        {
+                            if (sender is HttpWebRequest req)
+                            {
+                                if (req.RequestUri.DnsSafeHost.StartsWith("83.169.48.")
+                                || req.RequestUri.DnsSafeHost.Contains("tradelight.net")
+                                || req.RequestUri.DnsSafeHost.Contains("vf-easy.de"))
+                                {
+                                    return true;
+                                }
+                            }
+                        }
+
+                        return false;
+                    };
 
                 if (net.Method == null)
                 {
-                    net.Method = System.Net.Http.HttpMethod.Post;
+                    net.Method = HttpMethod.Post;
                 }
 
                 request.Method = net.Method.ToString(); // HttpMethod.Post.ToString();
@@ -68,9 +63,9 @@
 
                 request.AllowAutoRedirect = net.FollowRedirect;
 
-                request.Accept = Constants.HttpContentType.ApplicationJson;
+                request.Accept = HttpContentType.ApplicationJson;
 
-                request.ContentType = net.ContentType ?? Constants.HttpContentType.ApplicationFormUrlEncoded;
+                request.ContentType = net.ContentType ?? HttpContentType.ApplicationFormUrlEncoded;
 
                 AppendHeaders(request, net);
 
@@ -115,7 +110,6 @@
 
                 response = (HttpWebResponse)request.GetResponse();
 
-
                 //----------------------
                 if (response.ContentType == HttpContentType.ApplicationPdfUTF)
                 {
@@ -146,7 +140,7 @@
 
                         sr.Close();
                     }
-                };
+                }
             }
             catch (WebException wex)
             {
@@ -197,7 +191,7 @@
         {
             return new AuthenticationHeaderValue(
                     "Basic", Convert.ToBase64String(
-                        System.Text.ASCIIEncoding.ASCII.GetBytes(
+                        Encoding.ASCII.GetBytes(
                            $"{username}:{password}")));
         }
 
@@ -224,7 +218,7 @@
             // client.DefaultRequestHeaders.Add("x-correlation-id")
             client.DefaultRequestHeaders.Add("AllowAutoRedirect", net.FollowRedirect.ToString());
             client.DefaultRequestHeaders.Accept.Add(
-                new MediaTypeWithQualityHeaderValue(Constants.HttpContentType.ApplicationJson));
+                new MediaTypeWithQualityHeaderValue(HttpContentType.ApplicationJson));
 
             HttpResponseMessage response = null;
             if (net.Method == HttpMethod.Get)
@@ -234,14 +228,14 @@
             else
             {
                 HttpContent content = null;
-                if (net.ContentType == null || net.ContentType == Constants.HttpContentType.ApplicationJson)
+                if (net.ContentType == null || net.ContentType == HttpContentType.ApplicationJson)
                 {
                     var json = JsonConvert.SerializeObject(net.Data, net.SerializerSettings);
-                    content = new StringContent(json, Encoding.UTF8, Constants.HttpContentType.ApplicationJson);
+                    content = new StringContent(json, Encoding.UTF8, HttpContentType.ApplicationJson);
                 }
 
                 // for body can be raw, form-urlended, binary, form-data
-                if (net.ContentType == Constants.HttpContentType.ApplicationFormUrlEncoded)
+                if (net.ContentType == HttpContentType.ApplicationFormUrlEncoded)
                 {
                     var keyValues = net.Data.ToString()
                     .Split('&')
@@ -275,6 +269,23 @@
             res.ResponseClient = response;
             res.Ended = DateTime.UtcNow;
             return res;
+        }
+
+        private static void AppendHeaders(HttpWebRequest request, NetRequest net)
+        {
+            if (net.Headers != null && net.Headers.Count > 0)
+            {
+                foreach (var h in net.Headers)
+                {
+                    if (h.Key.ToLower() == "accept")
+                    {
+                        request.Accept = h.Value;
+                        continue;
+                    }
+
+                    request.Headers.Add(h.Key, h.Value);
+                }
+            }
         }
     }
 
@@ -310,13 +321,11 @@
     {
         public string Url { get; set; }
 
-        public string ContentType { get; set; } = Constants.HttpContentType.ApplicationJson;
+        public string ContentType { get; set; } = HttpContentType.ApplicationJson;
 
         public object Data { get; set; }
 
         public bool FollowRedirect { get; set; } = false;
-
-        public bool TrustSsl { get; set; } = true;
 
         public bool SetTlsVersion { get; set; } = true;
 
@@ -351,7 +360,7 @@
 
         public string GetBasic()
         {
-            string encoded = System.Convert.ToBase64String(Encoding.GetEncoding("ISO-8859-1")
+            string encoded = Convert.ToBase64String(Encoding.GetEncoding("ISO-8859-1")
                                            .GetBytes(this.Username + ":" + this.Password));
 
             return encoded;

@@ -9,10 +9,10 @@
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Epos.BusinessLogic.Abstractions;
+    using Light.Easy.Epos.BusinessLogic.Xml.Extensions;
     using Light.Easy.Epos.Domain;
     using Light.Easy.Epos.Domain.Configuration;
     using Light.Easy.Epos.Domain.Messaging;
-    using Light.Easy.Epos.Domain.Xml.Extensions;
     using MassTransit;
     using Medallion.Threading.Redis;
     using Microsoft.Extensions.DependencyInjection;
@@ -23,8 +23,8 @@
 
     public class EposCheckHostedService : IHostedService
     {
-        const int MaxRetryCounter = 2;
-        const int RetryTimeoutSecs = 2;
+        private const int MaxRetryCounter = 2;
+        private const int RetryTimeoutSecs = 2;
 
         private readonly ILogger logger;
         private readonly IServiceProvider services;

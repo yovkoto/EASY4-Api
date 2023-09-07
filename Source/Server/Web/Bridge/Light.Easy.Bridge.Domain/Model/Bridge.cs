@@ -22,7 +22,7 @@
         public int Type { get; protected set; } = (int)Light.Easy.Domain.Common.Enums.EComType.EMail;
     }
 
-    public class Sms : BridgeBase
+    public class Sms : BridgeBase, IAutoValidate
     {
         public Sms()
         {

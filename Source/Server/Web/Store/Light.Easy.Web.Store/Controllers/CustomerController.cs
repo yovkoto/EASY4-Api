@@ -42,7 +42,7 @@
 
             this.bookingService.Auto(o);
 
-            return null;
+            return Task.FromResult<OperationResponse>(null);
         }
     }
 }

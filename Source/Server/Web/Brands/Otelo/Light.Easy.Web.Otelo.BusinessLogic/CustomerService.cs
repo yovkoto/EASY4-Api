@@ -29,13 +29,11 @@
 
     public class CustomerService : BaseService, Abstractions.ICustomerService
     {
-        readonly IStoreWebService storeWebService;
-        readonly IContractCancellationService contractCancellationService;
-
-        // readonly DealerCache dealerCache;
+        private readonly IStoreWebService storeWebService;
+        private readonly IContractCancellationService contractCancellationService;
         private readonly ILogger logger;
-
-        readonly ICustomerRepository customerRepository;
+        private readonly ICustomerRepository customerRepository;
+        // readonly DealerCache dealerCache;
 
         public CustomerService(
             IContractCancellationService contractCancellationService,
@@ -44,7 +42,6 @@
             IStoreWebService storeWebService,
             IBookingService bookingService,
             ICache cache,
-            AuthTokenRepository tokenRepository,
             IBus bus,
             ILogger logger)
             : base(brandApiService, bookingService, cache, bus)
@@ -81,7 +78,7 @@
             await this.dealerCache.RemoveCustomer(login.Username);
 
             var customer = this.brandApiService
-                .Run<CustomerResponse, Domain.Model.Customer.Customer>(
+                .Run<CustomerResponse, Customer>(
                     this.PrepareRequest(new CustomerRequest(operation), token));
 
             if (customer.Error == null)
@@ -96,13 +93,8 @@
                         .Map(customer.Data.Contract, new ContractDTO());
 
                     var booked = this.brandApiService
-                        .Run<CustomerBookedProductsResponse, Domain.Model.Customer.BookedProduct>(
-                            this.PrepareRequest(new CustomerBookedProductsRequest(operation), token));
-
-                    if (booked == null)
-                    {
-                        throw new EasyException(ErrorCodes.Customer.CustomerBooked);
-                    }
+                        .Run<CustomerBookedProductsResponse, BookedProduct>(
+                            this.PrepareRequest(new CustomerBookedProductsRequest(operation), token)) ?? throw new EasyException(ErrorCodes.Customer.CustomerBooked);
 
                     contract.BookedProduct = MappingProfile.MapperInstance
                         .Map(booked.Data.BookedTariff, new ProductDTO());
@@ -123,13 +115,8 @@
                     }
 
                     var bookable = this.brandApiService
-                        .Run<CustomerBookableProductsResponse, Domain.Model.Customer.BookableProducts>(
-                            this.PrepareRequest(new CustomerBookableProductsRequest(operation), token));
-
-                    if (bookable == null)
-                    {
-                        throw new EasyException(ErrorCodes.Customer.CustomerBookable);
-                    }
+                        .Run<CustomerBookableProductsResponse, BookableProducts>(
+                            this.PrepareRequest(new CustomerBookableProductsRequest(operation), token)) ?? throw new EasyException(ErrorCodes.Customer.CustomerBookable);
 
                     contract.BookableProducts =
                         bookable.Data.Tariffs
@@ -161,7 +148,7 @@
                     }
 
                     var payment = this.brandApiService
-                        .Run<CustomerPaymentResponse, Domain.Model.Customer.Payment>(
+                        .Run<CustomerPaymentResponse, Payment>(
                             this.PrepareRequest(new CustomerPaymentRequest(operation), token));
 
                     if (payment.Ok)
@@ -170,7 +157,7 @@
                     }
 
                     var consumption = this.brandApiService
-                        .Run<CustomerConsumptionResponse, Domain.Model.Customer.Consumption>(
+                        .Run<CustomerConsumptionResponse, Consumption>(
                             this.PrepareRequest(new CustomerConsumptionRequest(operation), token));
 
                     if (consumption.Error == null)
@@ -198,17 +185,17 @@
                     }
 
                     var consents = this.brandApiService
-                        .Run<CustomerConsentsGetResponse, Domain.Model.Consent.CustomerConsentsModel>(
+                        .Run<CustomerConsentsGetResponse, CustomerConsentsModel>(
                             this.PrepareRequest(new CustomerConsentsRequest(operation, false), token));
 
                     if (consents.Error == null)
                     {
                         res.Customer.Consents =
-                            MappingProfile.MapperInstance.Map<CustomerConsentsModel, ConsentsDTO>(consents.Data, new ConsentsDTO());
+                            MappingProfile.MapperInstance.Map(consents.Data, new ConsentsDTO());
                     }
 
                     var gdpr = this.brandApiService
-                        .Run<CustomerGdprGetResponse, Domain.Model.Consent.Gdpr>(
+                        .Run<CustomerGdprGetResponse, Gdpr>(
                             this.PrepareRequest(new CustomerGdprRequest(operation, false), token));
 
                     var emailStatus = this.brandApiService
@@ -377,7 +364,7 @@
         {
             operation.Model = new CustomerLogin()
             {
-                Username = operation.ClientContext.ClientId
+                Username = operation.ClientContext.ClientId,
             };
 
             var api = this.brandApiService
@@ -387,7 +374,18 @@
             return api.Data;
         }
 
-        public ProcessDTO Test(object input)
+        public UpdateEmail UpdateEmail(
+            OperationContext operation,
+            AuthToken token)
+        {
+            var api = this.brandApiService
+                .Run<CustomerUpdateEmailResponse, UpdateEmail>(
+                    this.PrepareRequest(new UpdateEmailRequest(operation), token));
+
+            return api.Data;
+        }
+
+        public async Task<ProcessDTO> Test(object input)
         {
             ProcessDTO res = new ProcessDTO()
             {
@@ -402,11 +400,11 @@
             {
                 this.dealerCache.Init(EasyPrincipal.ForDemo()).GetAwaiter().GetResult();
 
-                var c = JsonConvert.DeserializeObject<Domain.Model.Customer.Customer>(data["customer"]);
+                var c = JsonConvert.DeserializeObject<Customer>(data["customer"]);
 
                 MappingProfile.MapperInstance.Map(c, res.Customer);
 
-                res.Customer.Contracts = new List<Light.Easy.Domain.Data.DTO.ContractDTO>()
+                res.Customer.Contracts = new List<ContractDTO>()
                 {
                     new ContractDTO()
                     {
@@ -416,7 +414,7 @@
 
                 MappingProfile.MapperInstance.Map(c.Contract, res.Customer.Contracts[0]);
 
-                var booked = JsonConvert.DeserializeObject<Domain.Model.Customer.BookedProduct>(data["booked"]);
+                var booked = JsonConvert.DeserializeObject<BookedProduct>(data["booked"]);
 
                 res.Customer.Contracts[0].BookedProduct = MappingProfile.MapperInstance.Map(booked.BookedTariff, new ProductDTO());
                 res.Customer.Contracts[0].BookedProduct.HardwareContracts = booked.HardwareContracts;
@@ -433,12 +431,12 @@
                             .ToList();
                 }
 
-                var bookable = JsonConvert.DeserializeObject<Domain.Model.Customer.BookableProducts>(data["bookable"]);
+                var bookable = JsonConvert.DeserializeObject<BookableProducts>(data["bookable"]);
 
                 res
                     .Customer
                     .Contracts[0]
-                    .BookableProducts = ((List<Domain.Model.Store.BookableTariff>)bookable.Tariffs)
+                    .BookableProducts = bookable.Tariffs
                         .Select(x => MappingProfile.MapperInstance.Map<ProductDTO>(x))
                         .ToList();
 
@@ -447,13 +445,13 @@
                 this.dealerCache
                     .GetPortfolioForCustomer(res.Customer.Contracts[0], prom).GetAwaiter().GetResult();
 
-                var payment = (Domain.Model.Customer.Payment)JsonConvert.DeserializeObject<Domain.Model.Customer.Payment>(data["payment"]);
+                var payment = JsonConvert.DeserializeObject<Payment>(data["payment"]);
                 if (payment != null)
                 {
                     res.Customer.Payment = payment.ToDTO();
                 }
 
-                var consumption = JsonConvert.DeserializeObject<Domain.Model.Customer.BookableProducts>(data["consumption"]);
+                var consumption = JsonConvert.DeserializeObject<BookableProducts>(data["consumption"]);
 
                 var documents = JsonConvert.DeserializeObject<Domain.Model.Document.DocumentList>(data["documents"]);
                 if (documents.Error == null)
@@ -469,7 +467,7 @@
                     MappingProfile.MapperInstance.Map(consents, res.Customer.Consents);
                 }
 
-                var gdpr = JsonConvert.DeserializeObject<Domain.Model.Customer.BookableProducts>(data["gdpr"]);
+                var gdpr = JsonConvert.DeserializeObject<BookableProducts>(data["gdpr"]);
 
                 // store it to DB
                 var p = this.bookingService.Auto(res);

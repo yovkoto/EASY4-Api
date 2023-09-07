@@ -4,6 +4,7 @@
     using System.Linq;
     using AutoMapper;
     using Light.Easy.Booking.Domain;
+    using Light.Easy.Booking.Domain.Filter;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Services.Mapping;
@@ -38,7 +39,7 @@
 
                 foreach (var o in destMember)
                 {
-                    var oo = source.Orders.Where(x => x.Id == x.Id).FirstOrDefault();
+                    var oo = source.Orders.Where(x => x.Id == o.Id).FirstOrDefault();
 
                     if (oo == null && o.CanUpdate)
                     {
@@ -129,6 +130,11 @@
                 .ForMember(t => t.Surname, s => s.MapFrom(d => d.Person != null ? d.Person.Surname : null))
                 .ForMember(t => t.SalutationId, s => s.MapFrom(d => d.Person != null ? d.Person.Salutation : 0));
 
+            this.CreateMap<Order, OrderBoDTO>()
+               .ForMember(t => t.ActivationType, s => s.MapFrom(x => x.ActivationType))
+               .ForMember(t => t.BrandId, s => s.MapFrom(x => x.BrandId))
+               .ForMember(t => t.BusinessCase, s => s.MapFrom(x => x.BusinessCase));
+
             this.CreateMap<DeliverySite, OrderDelivery>()
                 .ForMember(t => t.Tel, s => s.MapFrom(d => d.Tel != null ? Tel.GetTel(d.Tel) : null))
                 .ForMember(t => t.Address, s => s.MapFrom(d => d.GetAddress()))
@@ -150,7 +156,9 @@
                 .ForMember(t => t.MnpCustomer, s => s.MapFrom((s, d, c) => PreserveCustomer(s.MnpCustomer, d.MnpCustomer)))
                 .ForMember(t => t.AccessOwner, s => s.MapFrom((s, d, c) => PreserveCustomer(s.AccessOwner, d.AccessOwner)));
 
+            // 2023-08-30 sm => Selection added
             this.CreateMap<Order, OrderDTO>()
+                .ForMember(t => t.Selection, s => s.MapFrom(d => d.GetTree()))
                 .ForMember(t => t.DeliveryType, s => s.MapFrom(d => (EActionAddressType?)d.DeliveryTypeId))
                 .ForMember(t => t.PortingNumberType, s => s.MapFrom(d => d.PortationNumberTypeId.HasValue ? (EPortingNumberType?)d.PortationNumberTypeId.Value : null))
                 .ForMember(t => t.PortingType, s => s.MapFrom(d => d.PortationTypeId.HasValue ? (EPortingType?)d.PortationTypeId.Value : null));
@@ -159,8 +167,6 @@
                 .ForMember(t => t.Firstname, s => s.MapFrom(d => (d.Customer != null ? d.Customer.Firstname : null)))
                 .ForMember(t => t.Surname, s => s.MapFrom(d => (d.Customer != null ? d.Customer.Surname : null)))
                 .ForMember(t => t.Birthday, s => s.MapFrom(d => (d.Customer != null ? d.Customer.Birthday : null)));
-
-
 
             this.CreateMap<Customer, CustomerDTO>()
               .ForMember(
@@ -172,7 +178,8 @@
                       Zip = src.Zip,
                       Nr = src.Nr,
                       Street = src.Street,
-                      AddressId = src.AddressId
+                      AddressId = src.AddressId,
+                      Nre = src.Nre
 
                       // District = src.Nre
                   }))
@@ -232,6 +239,7 @@
                .ForMember(dest => dest.Nr, opt => opt.MapFrom(src => src.Address != null ? src.Address.Nr : null))
                .ForMember(dest => dest.Zip, opt => opt.MapFrom(src => src.Address != null ? src.Address.Zip : null))
                .ForMember(dest => dest.Street, opt => opt.MapFrom(src => src.Address != null ? src.Address.Street : null))
+                .ForMember(dest => dest.Nre, opt => opt.MapFrom(src => src.Address != null ? src.Address.Nre : null))
                .ForMember(dest => dest.AddressId, opt => opt.MapFrom(src => src.Address != null ? src.Address.AddressId : null));
 
             this.CreateMap<PersonAddressTel, Customer>()
@@ -291,6 +299,8 @@
 
             this.CreateMap<HardwareContract, HardwareContractDTO>()
                 .ForMember(t => t.StatusKey, s => s.MapFrom(d => System.Enum.Parse(typeof(EHardwareContractStatus), d.StatusKey)));
+
+            this.CreateMap<UpdateContractRequestDTO, Contract>();
         }
     }
 }

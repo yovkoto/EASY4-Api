@@ -4,22 +4,23 @@
     using System.Collections.Generic;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Data.DTO.Base;
+    using Light.Easy.Models.DTO.Booking;
     using Newtonsoft.Json;
 
     public class ContractDTO : BaseModelContext<int>, IContainsError
     {
         /// <summary>
-        /// new property so its not scipped
+        /// new property so its not scipped.
         /// </summary>
         [JsonProperty("created")]
-        public new DateTime Created { get; set; }
+        public override DateTime Created { get; set; }
 
         public string ContractId { get; set; }
 
         public string Msisdn { get; set; }
 
         /// <summary>
-        /// used for otelo to store the unique id of the remote activation
+        /// used for otelo to store the unique id of the remote activation.
         /// </summary>
         public string RemoteProcessId { get; set; }
 
@@ -36,7 +37,7 @@
         public List<ProductDTO> BookableProducts { get; set; }
 
         /// <summary>
-        /// if customer is PUA then we dont have hardware, options should be delivered here
+        /// if customer is PUA then we dont have hardware, options should be delivered here.
         /// </summary>
         public List<OptionDTO> BookableOptions { get; set; }
 
@@ -46,12 +47,21 @@
 
         /// <summary>
         /// will hold information what is bookable for existing customer
-        /// for Vf the NBAs
+        /// for Vf the NBAs.
         /// </summary>
         public List<CustomerActivityDTO> Actions { get; set; }
 
         public TopupDTO Topup { get; set; }
 
         public string ExternalId { get; set; }
+
+        /// <summary>
+        /// 2023-08-30 sm => added for DigitalSigner.
+        /// </summary>
+        public CustomerDTO Customer { get; set; }
+
+        public PhoneNumber ContactMediumFestnetzNumber { get; set; }
+
+        public PhoneNumber ContactMediumNumber { get; set; }
     }
 }

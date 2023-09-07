@@ -30,12 +30,12 @@
 
     public class CableBrandService : ICableService
     {
-        readonly IBrandApiService brandApiService;
-        readonly IStoreWebService storeWebService;
-        readonly IBookingService bookingService;
+        private readonly IBrandApiService brandApiService;
+        private readonly IStoreWebService storeWebService;
+        private readonly IBookingService bookingService;
         private readonly IBus bus;
-        readonly ICache cache;
-        readonly ILogger<CableBrandService> logger;
+        private readonly ICache cache;
+        private readonly ILogger<CableBrandService> logger;
         private readonly JournalBusService journalService;
         private readonly CableCache brandCache;
 
@@ -318,7 +318,7 @@
             return orderBase;
         }
 
-        void ApplyUnity(ProcessDTO process, OrderBase orderBase, EasyPrincipal principal)
+        private void ApplyUnity(ProcessDTO process, OrderBase orderBase, EasyPrincipal principal)
         {
             var j = process.Current.ProductList
                 .Join(this.brandCache.Data.ApiPortfolio.Portfolio.Cable, p => p, a => a.productCode, (p, a) => new { P = p, A = a })
@@ -341,10 +341,7 @@
             EasyPrincipal principal,
             OrderDocuments documents)
         {
-            if (target.Documents == null)
-            {
-                target.Documents = new System.Collections.Generic.List<DocumentDTO>();
-            }
+            target.Documents ??= new System.Collections.Generic.List<DocumentDTO>();
 
             foreach (var file in documents.Cable)
             {
@@ -386,14 +383,11 @@
             process.Created = DateTime.Now;
             process.Creator = user.Identity.Name;
 
-            if (process.Orders != null)
+            process.Orders?.ForEach(x =>
             {
-                process.Orders.ForEach(x =>
-                {
-                    x.Created = DateTime.Now;
-                    x.Creator = user.Identity.Name;
-                });
-            }
+                x.Created = DateTime.Now;
+                x.Creator = user.Identity.Name;
+            });
         }
     }
 }

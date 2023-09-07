@@ -25,10 +25,11 @@
         {
             this.ConfigureServicesBase(services);
 
-            services.AddScoped<IPortfolioService, PortfolioService>();
-            services.AddScoped<IBrandContainerService, VfBrandService>();
-            services.AddScoped<IStoreWebService, StoreWebService>();
-            services.AddScoped<Easy.Vf.BusinessLogic.Abstractions.ICustomerService, CustomerService>();
+            services
+                .AddScoped<IPortfolioService, PortfolioService>()
+                .AddScoped<IStoreWebService, StoreWebService>()
+                .AddScoped<IBrandContainerService, VfBrandService>()
+                .AddScoped<Cache.BusinessLogic.IDealerCache, Cache.BusinessLogic.DealerCache>();
         }
     }
 }

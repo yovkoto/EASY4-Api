@@ -7,8 +7,11 @@
     using Light.Easy.DigitalSigner.Domain.Dtos;
     using Light.Easy.DigitalSigner.Domain.Messages;
     using Light.Easy.DigitalSigner.Domain.Settings;
+    using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Utils;
+    using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Models.DTO.Booking;
     using MassTransit;
     using Microsoft.AspNetCore.Authorization;
@@ -17,8 +20,8 @@
     using Microsoft.Extensions.Options;
 
     [Route("[controller]")]
-    [ApiController]
-    public class SignerController : ControllerBase
+    [Authorize(Policy = Policies.Authenticated)]
+    public class SignerController : EasyBaseController
     {
         private readonly DigitalSignerSettings settings;
         private readonly IBus bus;
@@ -44,7 +47,7 @@
 
             var client = this.bus.CreateRequestClient<SignStartRequestMessage>();
 
-            using (var req = client.Create(new { request.OrderId, request.Email, request.Gender, request.Firstname, request.Surname, request.Username, request.Pdf, request.Callback }))
+            using (var req = client.Create(new { request.OrderId, request.Email, request.Gender, request.Firstname, request.Surname, request.Username, request.Pdf, request.Callback, request.Consent, request.Brand }, timeout: RequestTimeout.None))
             {
                 var response = await req.GetResponse<SignStartResponse>();
                 return this.Ok(response.Message);
@@ -70,8 +73,8 @@
         }
 
         [HttpPut]
-        [Route("~/[controller]/archive/{id}")]
-        public async Task<IActionResult> ArchivePut(string id)
+        [Route("~/[controller]/[action]/{id}")]
+        public async Task<IActionResult> Confirm(string id)
         {
             return this.Ok(await this.signerService.Archive(id));
         }
@@ -80,7 +83,7 @@
         [Route("~/[controller]/[action]/{id}")]
         public async Task<IActionResult> Test(string id)
         {
-            return this.Ok(await this.signerService.Process(id));
+            return this.Ok(await this.signerService.Process("manual", id));
         }
     }
 }

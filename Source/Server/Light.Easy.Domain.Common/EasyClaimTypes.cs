@@ -34,9 +34,9 @@
 
             public static string UnitySalesId = $"{Dealer.Base}/unitySalesId";
 
-            public static string Firstname = $"{Dealer.Base}/firstname";
+            public static string Firstname = $"{Dealer.Base}/employee/firstname";
 
-            public static string Surname = $"{Dealer.Base}/surname";
+            public static string Surname = $"{Dealer.Base}/employee/surname";
         }
     }
 }

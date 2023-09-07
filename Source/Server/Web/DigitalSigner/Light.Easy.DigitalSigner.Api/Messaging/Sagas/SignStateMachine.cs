@@ -8,6 +8,7 @@
     using Light.Easy.DigitalSigner.Domain.Messages;
     using MassTransit;
     using MassTransit.Saga;
+    using Microsoft.Extensions.Logging;
 
     public interface IExpiredSign
     {
@@ -37,8 +38,12 @@
 
     public class SignStateMachine : MassTransitStateMachine<SignState>
     {
-        public SignStateMachine()
+        private readonly ILogger logger;
+
+        public SignStateMachine(ILogger<SignStateMachine> logger)
         {
+            this.logger = logger;
+
             this.InstanceState(x => x.CurrentState, this.WaitForSigning, this.Signed);
 
             this.Schedule(() => this.SignCompletionTimeout, instance => instance.ExpireTokenId, s =>
@@ -79,11 +84,12 @@
                     x.Instance.ExternalOrderId = x.Data.ExternalOrderId;
 
                     var endpoint = await x.GetSendEndpoint(x.Instance.ResponseAddress);
+
                     await endpoint.Send<SignStartResponse>(x.Data, r => r.RequestId = x.Instance.RequestId);
                 }),
                 this.When(this.SignCallbackEvent)
-                .Publish<SignState, ISignCallbackMessage, DownloadSignedPdfRequest>(x => new DownloadSignedPdfRequest() { CorrelationId = x.Instance.CorrelationId, ExternalOderId = x.Instance.ExternalOrderId })
-                .TransitionTo(this.Signed));
+                    .Publish<SignState, ISignCallbackMessage, DownloadSignedPdfRequest>(x => new DownloadSignedPdfRequest() { CorrelationId = x.Instance.CorrelationId, ExternalOderId = x.Instance.ExternalOrderId, Ref = x.Instance.OrderId })
+                    .TransitionTo(this.Signed));
 
             this.During(
                 this.Signed,
@@ -93,6 +99,8 @@
                     // var signedPdf = await this.signerService.DownloadSignedBase64Pdf(x.Instance.ExternalOrderId);
                     using (var client = new HttpClient())
                     {
+                        this.logger.LogInformation($"Sending callback to {x.Instance.CallbackPostUrl} for order {x.Instance.OrderId}");
+
                         var modelToSend = new { Pdf = await x.Data.Base64PdfSigned.Value, OrderId = x.Instance.OrderId };
                         var content = new StringContent(System.Text.Json.JsonSerializer.Serialize(modelToSend), Encoding.UTF8, "application/json");
                         HttpResponseMessage response = await client.PostAsync(x.Instance.CallbackPostUrl, content);

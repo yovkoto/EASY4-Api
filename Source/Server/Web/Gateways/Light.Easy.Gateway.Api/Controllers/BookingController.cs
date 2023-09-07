@@ -3,13 +3,18 @@
     using System;
     using System.Threading.Tasks;
     using Light.Easy.Booking.DataAccess.Abstractions;
+    using Light.Easy.Booking.Domain.Filter;
+    using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
-    using Light.Easy.Domain.Shared.Controllers;
     using Light.Easy.Domain.Shared.Models.Base;
+    using Light.Easy.Domain.Shared.Models.Filter;
     using Light.Easy.Domain.Shared.Utils;
+    using Light.Easy.Domain.Web.Attributes;
     using Light.Easy.Domain.Web.Mvc;
+    using Light.Easy.Gateway.Domain.Messages;
     using Light.Easy.Models.DTO.Booking;
+    using MassTransit;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
 
@@ -19,16 +24,19 @@
         private readonly IBookingService bookingService;
         private readonly ILogger logger;
         private readonly ICmSupportCache cmSupportCache;
+        private readonly IBus bus;
 
         public BookingController(
             IBookingService bookingService,
             ILogger<BookingController> logger,
-            ICmSupportCache cmSupportCache)
+            ICmSupportCache cmSupportCache,
+            IBus bus)
         {
             this.bookingService = bookingService;
             this.logger = logger;
 
             this.cmSupportCache = cmSupportCache;
+            this.bus = bus;
         }
 
         [HttpPost]
@@ -42,13 +50,13 @@
 
                 this.logger.LogInformation($"synchronise booking by: {context.Principal.Identity.Name}");
 
-                context.model.Creator = context.Principal.Username;
+                context.Model.Creator = context.Principal.Username;
 
-                var res = await this.bookingService.Auto(context.model);
+                var res = await this.bookingService.Auto(context.Model);
 
                 try
                 {
-                    await this.cmSupportCache.Process(context.model);
+                    await this.cmSupportCache.Process(context.Model);
                 }
                 catch (System.Exception e)
                 {
@@ -89,7 +97,18 @@
 
             this.logger.LogInformation($"Add hsitory: {context.Principal.Identity.Name} - {context.GetModel().OrderId} = {context.GetModel().Type}");
 
-            return await this.bookingService.AddOrderHistory(context.GetModel());
+
+            var client = this.bus.CreateRequestClient<IOrderHistoryRequestResponse>();
+
+            using (var request = client.Create(new
+            {
+                OrderHistory = context.GetModel(),
+            }))
+            {
+                var response = await request.GetResponse<IOrderHistoryRequestResponse>();
+
+                return response.Message.OrderHistory;
+            }
         },
         context,
         null);
@@ -124,6 +143,38 @@
         },
         context,
         null);
+        }
+
+        [HttpPut]
+        [Route("[action]")]
+        [AuthorizeRoles(Roles.PortalAdministrator)]
+        public async Task<IActionResult> UpdateContract([FromBody] OperationContextTyped<UpdateContractRequestDTO> context)
+        {
+            return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(
+            async () =>
+            {
+                var model = context.GetModel();
+
+                this.logger.LogInformation($"Update Contract: {model.OrderId}");
+
+                await this.bookingService.UpdateContract(model);
+
+                return new VoidResponseDTO();
+            },
+            null,
+            null);
+        }
+
+        [HttpPost("process/[action]")]
+        [AuthorizeRoles(Roles.E3User, Roles.PortalAdministrator, Roles.Positions.Vb, Roles.Positions.Vl, Roles.Positions.Bo, Roles.Positions.Hl)]
+        public async Task<IActionResult> Filter(ProcessFilterCriteria model)
+        {
+            return await EasyWrapper<LinqFilterResponse>.RunAutoAsync<LinqFilterResponse, object>(
+                async () =>
+                {
+                    return await this.bookingService.LinqFilter(model);
+                },
+                null, null);
         }
     }
 }

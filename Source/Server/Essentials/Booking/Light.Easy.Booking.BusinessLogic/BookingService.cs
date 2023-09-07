@@ -9,12 +9,13 @@
     using Light.Easy.Booking.DataAccess;
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Booking.Domain;
-    using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Messaging.Abstractions;
+    using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Attributes;
     using Light.Easy.Domain.Shared.Error;
@@ -24,9 +25,13 @@
     using Microsoft.EntityFrameworkCore;
     using Microsoft.Extensions.Configuration;
     using MongoDB.Driver;
-    using Light.Easy.Domain.Common.Extensions;
     using static Light.Easy.Domain.Common.Constants;
-    using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Models.Filter;
+    using Light.Easy.Booking.Domain.Filter;
+    using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Shared.Models;
+    using Light.Easy.Domain.Web.Attributes;
+    using Light.Easy.Domain.Common.Extensions;
 
     public class BookingService : IBookingService
     {
@@ -112,7 +117,7 @@
             {
                 var newone = MappingProfile.MapperInstance.Map<ProcessDTO, Process>(process);
 
-                existing = MappingProfile.MapperInstance.Map<ProcessDTO, Process>(process, existing);
+                existing = MappingProfile.MapperInstance.Map(process, existing);
 
                 this.PrepareDifferences(postDelete, newone, existing);
 
@@ -143,12 +148,8 @@
 
         public async Task<ProcessDTO> Initiate(Guid orderId)
         {
-            var order = await this.orderRepository.Query().Where(x => x.Id == orderId).FirstOrDefaultAsync();
-
-            if (order == null)
-            {
-                throw new EasyException(ErrorCodes.Booking.OrderNotExist);
-            }
+            var order = await this.orderRepository.Query().Where(x => x.Id == orderId).FirstOrDefaultAsync()
+                ?? throw new EasyException(ErrorCodes.Booking.OrderNotExist);
 
             var process = await this.GetProcess(order.ProcessId);
 
@@ -172,6 +173,90 @@
             this.bookingDbContext.Modify(o);
 
             return true;
+        }
+
+        public async Task<LinqFilterResponse> LinqFilter(ProcessFilterCriteria model)
+        {
+            var query = this.bookingDbContext.Process
+                .Where(x => x.Creator.Contains(model.Needle ?? string.Empty))
+                .OrderByDescending(x => x.Created)
+                .Select(x => new LinqProcessFilterModel
+                {
+                    Date = x.Created,
+                    Void = x.Creator,
+                    Orders = x.Orders.Select(order => MappingProfile.MapperInstance.Map<OrderBoDTO>(order)).ToList()
+                });
+
+            var all = await query.CountAsync();
+
+            model.Paging.All = all;
+
+            var result = new LinqFilterResponse
+            {
+                Data = new List<ILinqFilterResponseModel>(),
+                Paging = new Pagination { All = model.Paging.All, PageSize = model.Paging.PageSize, Start = model.Paging.Start }
+            };
+
+            if (model.Paging.Start == 0)
+            {
+                model.Paging.Start = 1;
+            }
+
+            if (model.Sort == null || !model.Sort.Any())
+            {
+                // No sorting
+                await query
+                    .Skip(model.Paging.Start - 1)
+                    .Take(model.Paging.PageSize)
+                    .OrderByDescending(x => x.Date)
+                    .ForEachAsync(processDto =>
+                    {
+                        var linqProcessFilterModel = MappingProfile.MapperInstance.Map<LinqProcessFilterModel>(processDto);
+                        result.Data.Add(linqProcessFilterModel);
+                    });
+            }
+            else
+            {
+                // Sorting
+                var sort = model.Sort.First();
+
+                IOrderedQueryable<LinqProcessFilterModel> final = this.GetOrderedQuery(query, sort, true);
+
+                for (int i = 1; i < model.Sort.Count(); i++)
+                {
+                    sort = model.Sort.ElementAt(i);
+                    final = this.GetOrderedQuery(final, sort);
+                }
+
+                await final
+                    .Skip(model.Paging.Start - 1)
+                    .Take(model.Paging.PageSize)
+                    .OrderBy(x => x.Date)
+                    .ForEachAsync(x => result.Data.Add(MappingProfile.MapperInstance.Map<LinqProcessFilterModel>(x)));
+            }
+
+            return result;
+        }
+
+        private IOrderedQueryable<LinqProcessFilterModel> GetOrderedQuery(IQueryable<LinqProcessFilterModel> query, Sort sort, bool mainSort = false)
+        {
+            switch (sort.Column.ToLower())
+            {
+                default:
+                    if (mainSort)
+                    {
+                        return sort.Direction == ESortDirection.desc
+                            ? query.OrderByDescending(x => x.Date)
+                            : query.OrderBy(x => x.Date);
+                    }
+                    else
+                    {
+                        var orderedQuery = query as IOrderedQueryable<LinqProcessFilterModel>;
+                        return sort.Direction == ESortDirection.desc
+                            ? orderedQuery.ThenByDescending(x => x.Date)
+                            : orderedQuery.ThenBy(x => x.Date);
+                    }
+            }
         }
 
         public void PrepareProcessWithChilds(object source)
@@ -209,10 +294,8 @@
                 }
                 else if (typeof(IDirty).IsAssignableFrom(property.PropertyType))
                 {
-                    var i = property.GetValue(source) as IDirty;
-
                     // is not marked as parent to prevent nested calls
-                    if (i != null && AttributeHelper.GetAttribute<ParentAttribute>(property) == null)
+                    if (property.GetValue(source) is IDirty i && AttributeHelper.GetAttribute<ParentAttribute>(property) == null)
                     {
                         if (this.Work(property.Name, i))
                         {
@@ -280,9 +363,7 @@
                     }
                     else
                     {
-                        var vtd = vt as IDirty;
-
-                        if (vtd != null && vtd.IsNew)
+                        if (vt is IDirty vtd && vtd.IsNew)
                         {
                             vtd.Dirty = Easy.Domain.Common.Enums.EDirty.inserted;
                         }
@@ -299,26 +380,43 @@
 
         public async Task<OrderDTO> GetOrderAsync(Guid id)
         {
+            // 2023-08-30 sm => join Contract/Customer added for DigitalSigner.Confirm.
+            // 2023-08-30 sm => join products etc.
             var o = await this.orderRepository.Query()
                 .Where(x => x.Id == id)
                 .Include(x => x.Contract)
+                    .ThenInclude(x => x.Customer)
+                .Include(x => x.Products)
+                    .ThenInclude(x => x.Options)
                 .Include(x => x.Config)
                 .Include(x => x.Documents)
+                .Include(x => x.History)
+                .Include(x => x.Contract)
                 .AsNoTracking()
                 .FirstOrDefaultAsync();
+
+            if (o == null)
+            {
+                throw new EasyException(ErrorCodes.Booking.OrderNotExist);
+            }
 
             var oo = MappingProfile.MapperInstance.Map<OrderDTO>(o);
 
             oo.Creator = await this.bookingDbContext.Process
                 .Where(x => x.Id == o.ProcessId).Select(x => x.Creator).FirstOrDefaultAsync();
 
-            var c = await this.contractRepository.Query()
-                .Where(x => x.OrderId == id)
-                .FirstOrDefaultAsync();
-
-            if (c != null)
+            // 2023-08-30 sm => fix in navigation property above solves the problem with missing contract. As fallback leave the code.
+            if (o.Contract == null)
             {
-                oo.Contract = MappingProfile.MapperInstance.Map<ContractDTO>(c);
+                var c = await this.contractRepository
+                    .Query()
+                    .Where(x => x.OrderId == id)
+                    .FirstOrDefaultAsync();
+
+                if (c != null)
+                {
+                    oo.Contract = MappingProfile.MapperInstance.Map<ContractDTO>(c);
+                }
             }
 
             return oo;
@@ -452,6 +550,94 @@
             {
                 return MappingProfile.MapperInstance.Map<OrderDTO>(this.mapper.Map<Order>(order));
             }
+        }
+
+        [Easy3]
+        /// <summary>
+        /// Function will be used temptorary just to transfer some data from E3 in order to confirm DigitalSigner sessions.
+        /// </summary>
+        /// <param name="contract"><see cref="UpdateContractRequestDTO"/>.</param>
+        /// <returns>Nothing special.</returns>
+        /// <exception cref="EasyException">Different checks.</exception>
+        public async Task UpdateContract(UpdateContractRequestDTO model)
+        {
+            if (string.IsNullOrWhiteSpace(model.ContractId))
+            {
+                throw new EasyException(ErrorCodes.Booking.ContractIdNotProvided);
+            }
+
+            if (model.BrandId == BrandKeys.Vodafone && model.Config.IsNullOrEmpty())
+            {
+                throw new EasyException(ErrorCodes.Booking.MsisdnNotProvided);
+            }
+
+            var order = await this.orderRepository
+                .Query()
+                .Include(c => c.Contract)
+                    .ThenInclude(c => c.Customer)
+                .Include(c => c.Config)
+                .FirstOrDefaultAsync(c => c.Id == model.OrderId);
+
+            if (order == null)
+            {
+                throw new EasyException(ErrorCodes.Booking.OrderNotFound);
+            }
+
+            var process = await this.bookingReposiotry
+                .Query()
+                .Include(x => x.Customer)
+                .FirstOrDefaultAsync(x => x.Id == order.ProcessId);
+
+            if (process.Customer == null)
+            {
+                throw new EasyException(ErrorCodes.Booking.CustomerNotFound);
+            }
+
+            if (model.CustomerId != null && string.IsNullOrEmpty(process.Customer.CustomerId))
+            {
+                process.Customer.CustomerId = model.CustomerId;
+
+                await this.bookingReposiotry.Update(process);
+            }
+
+            if (order.Contract == null)
+            {
+                order.Contract = new Contract()
+                {
+                    OrderId = order.Id,
+                    ContractId = model.ContractId,
+                    BookingDate = model.BookingDate
+                };
+            }
+
+            if (model.BrandId == BrandKeys.Vodafone)
+            {
+                foreach (var c in model.Config)
+                {
+                    var cc = order.Config.Where(x => x.Sim == c.Sim).FirstOrDefault();
+
+                    if (cc == null)
+                    {
+                        cc = new OrderConfig()
+                        {
+                            OrderId = order.Id,
+                            Msisdn = c.Msisdn,
+                            Sim = c.Sim
+                        };
+                    }
+                    else
+                    {
+                        cc.Msisdn = c.Msisdn;
+                    }
+
+                    if (order.Config == null)
+                    {
+                        order.Config.Add(cc);
+                    }
+                }
+            }
+
+            await this.orderRepository.Update(order);
         }
 
         public IEnumerable<ActivationType> GetActivationTypes() => this.bookingDbContext.ActivationType.ToList();

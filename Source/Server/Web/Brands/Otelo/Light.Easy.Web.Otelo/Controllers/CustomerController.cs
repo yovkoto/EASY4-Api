@@ -20,24 +20,29 @@
     [Authorize(Policy = Policies.Authenticated)]
     public class CustomerController : EasyBaseController
     {
-        IBrandContainerService brandService;
         private readonly ILogger<CustomerController> logger;
+        private readonly BusinessLogic.Abstractions.ICustomerService customerService;
+        private readonly IBrandContainerService brandService;
 
-        public CustomerController(IBrandContainerService brandService, ILogger<CustomerController> logger)
+        public CustomerController(
+            IBrandContainerService brandService,
+            BusinessLogic.Abstractions.ICustomerService customerService,
+            ILogger<CustomerController> logger)
         {
             this.brandService = brandService;
+            this.customerService = customerService;
             this.logger = logger;
         }
 
         [HttpPost("[action]")]
         public async Task<IActionResult> Login(OperationContextTyped<CustomerLogin> context)
         {
-            return await EasyWrapper<ProcessDTO>.RunAuto<ProcessDTO, OperationContextTyped<CustomerLogin>>(
+            return await EasyWrapper<ProcessDTO>.RunAuto(
                 () =>
             {
                 context.Principal = EasyPrincipal.FromContext(this.HttpContext);
 
-                this.logger.LogInformation($"login for: {context.model.Username}");
+                this.logger.LogInformation($"login for: {context.Model.Username}");
 
                 return ((OteloBrandService)this.brandService).Login(context.Unwrap()).GetAwaiter().GetResult();
             },
@@ -50,7 +55,7 @@
             OperationContextTyped<CustomerUpdatePayment> context,
             string msisdn)
         {
-            return await EasyWrapper<Easy.Domain.Data.DTO.PaymentDTO>.RunAuto<Easy.Domain.Data.DTO.PaymentDTO, OperationContextTyped<CustomerUpdatePayment>>(
+            return await EasyWrapper<PaymentDTO>.RunAuto(
                 () =>
             {
                 context.Principal = EasyPrincipal.FromContext(this.HttpContext);
@@ -67,7 +72,7 @@
             OperationContextTyped<CustomerUpdatePhone> context,
             string msisdn)
         {
-            return await EasyWrapper<PhoneDTO>.RunAuto<PhoneDTO, OperationContextTyped<CustomerUpdatePhone>>(
+            return await EasyWrapper<PhoneDTO>.RunAuto(
                 () =>
             {
                 context.Principal = EasyPrincipal.FromContext(this.HttpContext);
@@ -84,7 +89,7 @@
             OperationContextTyped<OrderInitiateDTO> context,
             string msisdn)
         {
-            return await EasyWrapper<OrderDTO>.RunAuto<OrderDTO, OperationContextTyped<OrderInitiateDTO>>(
+            return await EasyWrapper<OrderDTO>.RunAuto(
                 () =>
             {
                 context.Principal = EasyPrincipal.FromContext(this.HttpContext);
@@ -232,17 +237,28 @@
                 context,
                 null);
 
-        [HttpPost("{msisdn}/[action]")]
-        public async Task<IActionResult> EmailValidation(
-            OperationContextTyped<EmailConfirmation> context,
-            string msisdn)
+        [HttpPost("[action]")]
+        public async Task<IActionResult> EmailValidation(OperationContextTyped<EmailConfirmation> context)
         {
             return await EasyWrapper<EmailConfirmation>.RunAuto<EmailConfirmation, OperationContextTyped<EmailConfirmation>>(
                 () =>
             {
                 return ((OteloBrandService)this.brandService)
-                    .EmailValidation(context.UnwrapTypedClient(this.HttpContext, msisdn)).GetAwaiter().GetResult();
+                    .EmailValidation(context.UnwrapTypedClient(HttpContext, context.ClientContext.ClientId)).GetAwaiter().GetResult();
             },
+                context,
+                null);
+        }
+
+        [HttpPut("email/update")]
+        public async Task<IActionResult> UpdateEmail(OperationContextTyped<UpdateEmail> context)
+        {
+            return await EasyWrapper<EmailConfirmation>.RunAuto<UpdateEmail, OperationContextTyped<UpdateEmail>>(
+                () =>
+                {
+                    return ((OteloBrandService)this.brandService)
+                        .UpdateEmail(context.UnwrapTypedClient(HttpContext, context.ClientContext.ClientId)).GetAwaiter().GetResult();
+                },
                 context,
                 null);
         }

@@ -96,7 +96,7 @@
             cs cs,
             OperationContextTyped<CsProcess> context)
         {
-            CsProcess process = context.model as CsProcess;
+            CsProcess process = context.Model as CsProcess;
             CsOrder order = process.Orders[0];
 
             var kommunikationsKonfiguration = new KommunikationsKonfiguration()
@@ -108,7 +108,7 @@
                 mandant = Mandant.MMC, // this is correct but it needs to be dynamic based on the if it is an existing customer or not
                 archiv = false,
                 kommunikationDurchfuehren = true,
-                quellenId = "EASYPORTAL",
+                quellenId = Constants.General.EasyPortal.ToUpper(),
                 auftraggeber = "EASYPORTAL",
                 externeId = "EP-" + process.Id.ToString() + string.Empty,
                 kostenTraeger = " EASYPORTAL",
@@ -147,7 +147,7 @@
 
         public async Task<LigDataModel> SendDocumentFixed(cs cs, OperationContextTyped<CsProcess> context)
         {
-            CsProcess process = context.model as CsProcess;
+            CsProcess process = context.Model as CsProcess;
             CsOrder order = process.Orders[0];
 
             var kommunikationsKonfiguration = new KommunikationsKonfiguration()
@@ -200,7 +200,7 @@
 
         public async Task<LigDataModel> SendDocumentCable(cs cs, OperationContextTyped<CsProcess> context)
         {
-            CsProcess process = context.model as CsProcess;
+            CsProcess process = context.Model as CsProcess;
             CsOrder order = process.Orders[0];
 
             var kommunikationsKonfiguration = new KommunikationsKonfiguration()
@@ -251,7 +251,7 @@
 
         public async Task<LigDataModel> SendDocumentMulti(cs cs, OperationContextTyped<CsProcess> context)
         {
-            CsProcess process = context.model as CsProcess;
+            CsProcess process = context.Model as CsProcess;
 
             var kommunikationsKonfiguration = new KommunikationsKonfiguration()
             {
@@ -407,12 +407,12 @@
                 // ContractSummaryCache csEntity = await this.cache.GetObjectAsync<ContractSummaryCache>(new ContractSummaryCache(contractSummaryId).Key);
                 var csEntity = await this.contractSummaryRepository.GetByKey(contractSummaryId);
 
-                OperationContextTyped<CsProcess> context = JsonConvert.DeserializeObject<OperationContextTyped<CsProcess>>(csEntity.Context);
-
                 if (csEntity == null)
                 {
                     throw new EasyException(ErrorCodes.Container.Osf.OsfCacheProblem);
                 }
+
+                OperationContextTyped<CsProcess> context = JsonConvert.DeserializeObject<OperationContextTyped<CsProcess>>(csEntity.Context);
 
                 var op = new Easy.Domain.Security.OperationContext()
                 {
@@ -440,7 +440,7 @@
 
                 if (context.Reaction != null)
                 {
-                    var order = context.model;
+                    var order = context.Model;
 
                     document.OrderId = order.Id;
 
@@ -664,7 +664,7 @@
 
             Task<SendDocumentResponse1> task;
 
-            new CustomerMapper().Apply(kommunikationsAuftrag, cs, context.model, confirm);
+            new CustomerMapper().Apply(kommunikationsAuftrag, cs, context.Model, confirm);
 
             var client = await this.InitClientAsync();
 
@@ -745,7 +745,12 @@
 
             if (!kommunikationsKonfiguration.archiv) // we create lig request so arhive is false
             {
-                string voId = context.Principal.Username.Length > 8 ? context.Principal.Username.Substring(0, 8) : context.Principal.Username;
+                string voId;
+                if (context.Principal.Username != null)
+                    voId = context.Principal.Username.Length > 8 ? context.Principal.Username.Substring(0, 8) : context.Principal.Username;
+                else
+                    voId = context.Principal.VoId;
+
                 context.Principal = null;
                 Domain.Entities.ContractSummary csCache = new Domain.Entities.ContractSummary()
                 {
@@ -952,7 +957,10 @@
 
                 var container = cs.GetContainer(o.BrandId);
 
-                container.OrderNumber = confirmation.OrderNumber;
+                if (container != null && confirmation != null)
+                {
+                    container.OrderNumber = confirmation.OrderNumber;
+                }
             }
         }
     }

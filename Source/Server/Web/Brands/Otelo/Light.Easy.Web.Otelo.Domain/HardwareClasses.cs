@@ -29,9 +29,6 @@
 
         public int priority { get; set; }
 
-        public HardwareDTO ToDTO()
-        {
-            return MappingProfile.MapperInstance.Map<HardwareDTO>(this);
-        }
+        public HardwareDTO ToDTO() => MappingProfile.MapperInstance.Map<HardwareDTO>(this);
     }
 }

@@ -17,6 +17,7 @@
     <ProjectReference Include="..\..\..\..\Light.Easy.Domain.Messaging\Light.Easy.Domain.Messaging.csproj" />
     <ProjectReference Include="..\Light.Easy.Dsl.BusinessLogic.Abstractions\Light.Easy.Dsl.BusinessLogic.Abstractions.csproj" />
     <ProjectReference Include="..\Light.Easy.Dsl.Domain\Light.Easy.Dsl.Domain.csproj" />
+    <ProjectReference Include="..\..\..\Epos\Light.Easy.Epos.Domain\Light.Easy.Epos.Domain.csproj" />
   </ItemGroup>
 
   <ItemGroup>

@@ -362,7 +362,7 @@
                         options.Add(o);
                     }
                 }
-                else if (pcat != null && (o.OsfKey == "KVFAIO2MRK" || o.OsfKey == "KSOHOV15_1"))
+                else if (pcat != null && (o.OsfKey == "KVFAIO2MRK" || o.OsfKey == "KSOHOV15_1") && vvlOrder != null)
                 {
                     // v.g. 20230719 explanation why they are hardcoded in case SM is angry
                     // in general the upper limit to the book services from INSTB is based on the 2699
@@ -533,11 +533,20 @@
                 {
                     var p = process.Orders.Where(x => x.Id == Guid.Empty).FirstOrDefault();
 
-                    foreach (var o in p.Selection.Children[0].Children[0].Children)
+                    if (product != null
+                        && product.Options != null
+                        && p != null
+                        && p.Selection != null
+                        && p.Selection.Children != null
+                        && p.Selection.Children.Count > 0
+                        && p.Selection.Children[0].Children != null)
                     {
-                        if (!product.Options.Select(x => x.Id).Contains(o.Id))
+                        foreach (var o in p.Selection.Children[0].Children[0].Children)
                         {
-                            product.Options.Add(new OptionDTO() { Id = o.Id });
+                            if (!product.Options.Select(x => x.Id).Contains(o.Id))
+                            {
+                                product.Options.Add(new OptionDTO() { Id = o.Id });
+                            }
                         }
                     }
                 }

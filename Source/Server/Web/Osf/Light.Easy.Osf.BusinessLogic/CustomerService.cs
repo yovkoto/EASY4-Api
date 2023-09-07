@@ -5,7 +5,6 @@
     using System.Linq;
     using System.Threading.Tasks;
     using Light.Easy.Cache.BusinessLogic;
-    using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Security;
@@ -27,10 +26,10 @@
 
     public class OsfCustomerService : IOsfCustomerService
     {
-        private readonly IHttpHelperService httpHelperService;
-        private ILogger<OsfCustomerService> logger;
         private readonly OsfSettings settings;
         private readonly IDealerCache dealerCache;
+        private readonly ILogger<OsfCustomerService> logger;
+        private readonly IHttpHelperService httpHelperService;
 
         public OsfCustomerService(
             ILogger<OsfCustomerService> logger,
@@ -60,16 +59,12 @@
             if (!this.settings.CanSkipOsf || (this.settings.CanSkipOsf && !string.IsNullOrEmpty(res.CustomerId)))
             {
                 if (string.IsNullOrEmpty(res.CustomerId))
-                {
                     throw new EasyException(ErrorCodes.Container.Osf.OsfCustomerSearchNotFound);
-                }
 
                 await this.LoadProducts(brand, res);
 
                 if (brand == BrandKeys.Vodafone)
-                {
                     await this.LoadNBA(brand, res, context.Principal.VoId);
-                }
             }
 
             return res;
@@ -88,11 +83,9 @@
             var resp = await this.LoadCustomerAuto(brand, model);
 
             if ((resp == null || resp.Error != null) && this.settings.CanSkipOsf)
-            {
                 return result;
-            }
 
-            if (resp.Ok)
+            if (resp != null && resp.Ok)
             {
                 CustomerResponseModel respModel = JsonConvert.DeserializeObject<CustomerResponseModel>(resp.Data.ToString());
 
@@ -107,28 +100,28 @@
                     // we can use the cutsomerid from subhandy(epos) to filter the correct  contract
                     // ultimately we have decided to totally limit parent adding (easy3) in dsl login when we are doing crosseling with tv, for now .....
                     customerFromCustomerSearch = respModel.customers.FirstOrDefault(x => x.account.ToList()[0].Type == EAccountType.Fixed);
-                    result.CustomerId = customerFromCustomerSearch.id;
                 }
                 else if (brand == BrandKeys.Cable || brand == BrandKeys.Unity)
                 {
                     customerFromCustomerSearch = respModel.customers.FirstOrDefault(x => x.account.ToList()[0].Type == EAccountType.Cable);
-
-                    result.CustomerId = customerFromCustomerSearch.id;
                 }
                 else
                 {
                     customerFromCustomerSearch = respModel.customers.FirstOrDefault(x => x.account.ToList()[0].Type == EAccountType.Mobile);
-
-                    result.CustomerId = customerFromCustomerSearch.id;
                 }
 
-                if (customerFromCustomerSearch != null && customerFromCustomerSearch.contactMedium != null)
+                if (customerFromCustomerSearch != null)
                 {
-                    var addressFromCustomerSearch = customerFromCustomerSearch.contactMedium.FirstOrDefault(x => x.mediumType == "Address");
+                    result.CustomerId = customerFromCustomerSearch.id;
 
-                    if (addressFromCustomerSearch != null)
+                    if (customerFromCustomerSearch.contactMedium != null)
                     {
-                        result.AddressId = addressFromCustomerSearch.characteristic.ToList().Select(x => x.id).First();
+                        var addressFromCustomerSearch = customerFromCustomerSearch.contactMedium.FirstOrDefault(x => x.mediumType == "Address");
+
+                        if (addressFromCustomerSearch != null)
+                        {
+                            result.AddressId = addressFromCustomerSearch.characteristic.ToList().Select(x => x.id).First();
+                        }
                     }
                 }
             }
@@ -156,6 +149,7 @@
 
                 var endPoint = brand == BrandKeys.Vodafone ? "/search/legacy/mobile" : "/search";
 
+               
                 var resp = await this.httpHelperService.MakeRequest<CustomerResponseModel>(modelCS, this.settings.CustomerSearch, endPoint);
 
                 // 2022-08-02 try again over /search
@@ -183,9 +177,7 @@
             catch (EasyException e)
             {
                 if (e.ErrorCode == ErrorCodes.Container.Osf.OsfAuthorizeProblems && this.settings.CanSkipOsf)
-                {
                     return null;
-                }
 
                 throw e;
             }
@@ -198,9 +190,8 @@
         private async Task<object> LoadNBA(string brand, CustomerResultModel model, string contextDealerVoid)
         {
             string endPoint = string.Empty;
-            var channel = "OSF";
-            Cache.Domain.Dealer currentDealer = null;
             model.TariffTips = new GetNBAResponseModel();
+            Cache.Domain.Dealer currentDealer;
 
             try
             {
@@ -212,20 +203,20 @@
                 return model;
             }
 
-           // if (ContainerContext.Current.Configuration.Mode == Easy.Domain.Common.Configuration.EMode.prod)
-           // {
-                channel = currentDealer.AccountTypeId == (int)EDealerType.Fachhanedler ? "FH_S_EASY" : "FH_O_EASY";
-           // }
+            // if (ContainerContext.Current.Configuration.Mode == Easy.Domain.Common.Configuration.EMode.prod)
+            // {
+            string channel = currentDealer.AccountTypeId == (int)EDealerType.Fachhanedler ? "FH_S_EASY" : "FH_O_EASY";
+            // }
 
             var modelNBA = new GetNBARequestModel
             {
                 Accounts = new NBAAccount[]
                 {
-            new NBAAccount
-            {
-                AccountID = model.CustomerId.Substring(3),
-                SI = "MobileBAN",
-            },
+                    new NBAAccount
+                    {
+                        AccountID = model.CustomerId.Substring(3),
+                        SI = "MobileBAN",
+                    },
                 },
                 VOID = currentDealer.Id,
                 SCClassification = this.settings.SCCassification,
@@ -233,8 +224,6 @@
                 Channel = channel,
                 Direction = "Inbound"
             };
-
-            var test = JsonConvert.SerializeObject(modelNBA);
 
             var serializerSettings = new JsonSerializerSettings
             {
@@ -249,15 +238,13 @@
                 var respNBA = await this.httpHelperService.MakeRequest<GetNBAResponseModel>(modelNBA, this.settings.GetNBA, endPoint, modelNBA, default(Easy.Domain.Common.Enums.ECashType), false, serializerSettings);
 
                 if (respNBA.Ok)
-                {
                     model.TariffTips = JsonConvert.DeserializeObject<GetNBAResponseModel>(respNBA.Data.ToString());
-                }
                 else
-                {
-                    model.TariffTips.GetNBAResponseModelError = new GetNBAResponseModelError();
-                    model.TariffTips.GetNBAResponseModelError.Error = respNBA.Error.Detail.Text;
-                    model.TariffTips.GetNBAResponseModelError.Code = respNBA.Error.Status;
-                }
+                    model.TariffTips.GetNBAResponseModelError = new GetNBAResponseModelError
+                    {
+                        Error = respNBA.Error.Detail.Text,
+                        Code = respNBA.Error.Status
+                    };
 
                 return model;
             }
@@ -297,7 +284,10 @@
 
                         model.SetInventory(inventoryFiltered);
 
-                        if (brand == BrandKeys.Vodafone && respModel.customer != null && respModel.customer.account != null && respModel.customer.account.Count > 0)
+                        if (brand == BrandKeys.Vodafone &&
+                            respModel.customer != null &&
+                            respModel.customer.account != null &&
+                            respModel.customer.account.Count > 0)
                         {
                             var foundPayment = respModel.customer.account.Where(x => x.id == respModel.customer.id.Split("_")[1] && x.name == "Mobile").FirstOrDefault();
                             if (foundPayment != null)
