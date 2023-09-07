@@ -16,6 +16,7 @@
     using Light.Easy.Web.Log.Domain.Messages;
     using MassTransit;
     using Microsoft.Extensions.Logging;
+    using Newtonsoft.Json;
     using static Light.Easy.Domain.Common.Constants;
 
     public class BridgeService : IBridgeService
@@ -39,6 +40,11 @@
             List<IApiRequest> requests = new List<IApiRequest>();
 
             var bridges = context.Model as Bridges;
+
+            if (bridges != null)
+            {
+                this.logger.LogInformation($"Briges received: {JsonConvert.SerializeObject(bridges.Messages)}");
+            }
 
             // 2022-04-04 sm multiple evtl. in the future
             if (bridges.Messages.Count > 1)
