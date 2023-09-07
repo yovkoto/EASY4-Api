@@ -26,10 +26,10 @@
     using Light.Easy.Web.AM.Domain.Models;
     using MassTransit;
     using Microsoft.EntityFrameworkCore;
-    using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
     using static Light.Easy.Domain.Common.Constants;
     using static Light.Easy.Shop.Domain.Types;
+    using Microsoft.Extensions.Logging;
 
     public class UserService : IUserService
     {
@@ -39,7 +39,7 @@
         private readonly IRoleRepository roleRepository;
         private readonly IMembershipRepository membershipRepository;
         private readonly IBus bus;
-        private readonly ILogger logger;
+        private readonly ILogger<UserService> logger;
 
         public UserService(
             IUserRepository userRepository,
@@ -48,7 +48,7 @@
             IRoleRepository roleRepository,
             IMembershipRepository membershipRepository,
             IBus bus,
-            ILogger logger)
+            ILogger<UserService> logger)
         {
             this.mainRepository = userRepository;
             this.accountService = accountService;

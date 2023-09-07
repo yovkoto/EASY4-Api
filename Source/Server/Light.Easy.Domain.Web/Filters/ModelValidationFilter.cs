@@ -87,7 +87,7 @@
 
                     if (o != null && o is Security.IOperationContextTyped)
                     {
-                        return (o as Security.IOperationContextTyped).Unwrap().Model;
+                        return (o as Security.IOperationContextTyped).GetObject();
                     }
                 }
                 else if (context.ActionArguments.ContainsKey(Constants.Mvc.Context))

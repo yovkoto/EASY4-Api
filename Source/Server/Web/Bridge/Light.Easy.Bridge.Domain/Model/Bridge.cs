@@ -13,6 +13,7 @@
 
     public class BridgeBase
     {
+        [Required]
         public string Target { get; set; }
 
         public string Body { get; set; }

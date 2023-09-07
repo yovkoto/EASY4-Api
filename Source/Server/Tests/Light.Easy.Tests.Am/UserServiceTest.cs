@@ -57,7 +57,7 @@
 
             this.logger = LoggerFactory
                 .Create(logging => logging.AddConsole())
-                .CreateLogger<UserServiceTest>();
+                .CreateLogger<UserService>();
 
             var m = new MappingProfile(Assembly.GetExecutingAssembly());
 
@@ -143,7 +143,7 @@
 
             this.accountService = new AccountService(this.accountRepo, this.accountPropRepo, this.accountEposRepo, this.amContext);
 
-            this.userService = new UserService(this.userRepo, this.accountService, this.sessionService, this.roleRepo, this.membershipRepo, null, this.logger);
+            this.userService = new UserService(this.userRepo, this.accountService, this.sessionService, this.roleRepo, this.membershipRepo, null, (ILogger<UserService>)this.logger);
 
             this.tanService = new UserTanService(this.tanRepo, this.userService, bus);
         }

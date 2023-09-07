@@ -56,17 +56,17 @@
         [HttpPost("[action]")]
 
         // [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
-        public async Task<IActionResult> Sms(Sms message)
+        public async Task<IActionResult> Sms(Sms model)
         {
             var client = this.bus.CreateRequestClient<IBridgeSmsRequest>();
 
             // 2023-03-15 log for temo
-            this.logger.LogInformation("Send sms: " + JsonConvert.SerializeObject(message));
+            this.logger.LogInformation("Send sms: " + JsonConvert.SerializeObject(model));
 
             using (var request = client.Create(new
             {
                 CorrelationId = Guid.NewGuid(),
-                Model = new List<Sms> { message }
+                Model = new List<Sms> { model }
             }))
             {
                 var response = await request.GetResponse<IBridgeResponse>();
