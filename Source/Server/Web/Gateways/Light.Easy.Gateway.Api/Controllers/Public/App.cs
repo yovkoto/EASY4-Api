@@ -18,3 +18,5 @@
         }
     }
 }
+[AllowAnonymous]
+[Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)] 
