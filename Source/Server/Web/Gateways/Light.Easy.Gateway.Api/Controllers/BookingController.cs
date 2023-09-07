@@ -50,13 +50,13 @@
 
                 this.logger.LogInformation($"synchronise booking by: {context.Principal.Identity.Name}");
 
-                context.model.Creator = context.Principal.Username;
+                context.GetModel().Creator = context.Principal.Username;
 
-                var res = await this.bookingService.Auto(context.model);
+                var res = await this.bookingService.Auto(context.GetModel());
 
                 try
                 {
-                    await this.cmSupportCache.Process(context.model);
+                    await this.cmSupportCache.Process(context.GetModel());
                 }
                 catch (System.Exception e)
                 {

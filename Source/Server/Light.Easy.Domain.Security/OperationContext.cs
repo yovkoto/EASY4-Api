@@ -47,11 +47,11 @@
         /// <summary>
         /// 2023-09-07 sm => !!! important should stay lowercase and virtual
         /// </summary>
-        public virtual T model { get; set; }
+        //public virtual T Model { get; set; }
 
-        public T GetModel() => this.model;
+        public T GetModel() => this.Model as T;
 
-        public object GetObject() => this.model;
+        public object GetObject() => this.Model;
 
         public OperationContext Unwrap()
         {
@@ -62,7 +62,7 @@
                 o.Id = Guid.NewGuid();
             }
 
-            o.Model = this.Model;
+            //o.Model = this.model;
 
             return o;
         }

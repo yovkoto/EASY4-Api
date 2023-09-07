@@ -33,7 +33,7 @@ namespace Light.Easy.Dsl.Web.Messaging.StateMachines
             this.Initially(
                 this.When(this.LoginStartRequestEvent)
                 .IfElse(
-                    x => x.Data.model.Login.BrandType != Constants.BrandKeys.Dsl,
+                    x => x.Data.GetModel().Login.BrandType != Constants.BrandKeys.Dsl,
                     x => x.Then(x =>
                     {
                         this.logger.LogWarning("x.Data.model.Login.BrandType is not dsl so we finalize");
@@ -47,7 +47,7 @@ namespace Light.Easy.Dsl.Web.Messaging.StateMachines
                 this.Initialized,
                 this.When(this.LoginStartRequestEvent) // TODO: make it a shared code as we use the same when we initialize the saga instance
                 .IfElse(
-                    x => x.Data.model.Login.BrandType != Constants.BrandKeys.Dsl,
+                    x => x.Data.GetModel().Login.BrandType != Constants.BrandKeys.Dsl,
                     x => x.Then(x =>
                     {
                         this.logger.LogWarning("x.Data.model.Login.BrandType is not dsl so we finalize");

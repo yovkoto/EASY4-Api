@@ -65,13 +65,13 @@
 
             var portfolio = await this.cableService.GetPortfolioAsync(op);
 
-            op.model = new Address()
-            {
-                Zip = "66113",
-                Street = "Schillstr.",
-                Nr = "3",
-                City = "Saarbrücken"
-            };
+            //op.model = new Address()
+            //{
+            //    Zip = "66113",
+            //    Street = "Schillstr.",
+            //    Nr = "3",
+            //    City = "Saarbrücken"
+            //};
 
             var address = this.cableService.GetAddress(op);
 

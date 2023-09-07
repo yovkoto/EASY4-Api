@@ -30,7 +30,7 @@
         [HttpPost("[action]")]
         public async Task<IActionResult> ConfirmContract(OperationContextTyped<List<CreateTransaction>> context)
         {
-            var transactions = context.model as List<CreateTransaction>;
+            var transactions = context.Model as List<CreateTransaction>;
 
             if (transactions == null)
             {
@@ -77,7 +77,7 @@
         [HttpPost("[action]")]
         public async Task<IActionResult> ConfirmContractHistory(OperationContextTyped<PostTransactionHistoryModel> context)
         {
-            var transaction = context.model as PostTransactionHistoryModel;
+            var transaction = context.Model as PostTransactionHistoryModel;
 
             if (transaction == null)
             {

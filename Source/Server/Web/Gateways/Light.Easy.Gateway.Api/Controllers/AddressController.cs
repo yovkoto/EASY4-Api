@@ -24,24 +24,26 @@
         {
             request.Unwrap();
 
+            var model = request.GetModel();
+
             var client = this.bus.CreateRequestClient<ValidateAddressesRequest>();
 
             using var req = client.Create(new ValidateAddressesRequest
             {
-                ApiKey = request.model.ApiKey,
+                ApiKey = model.ApiKey,
 
-                Addresses = request.model.Addresses,
+                Addresses = model.Addresses,
 
-                Firstname = request.model.Firstname,
-                Surname = request.model.Surname,
-                AcademicTitle = request.model.AcademicTitle,
-                BirthDate = request.model.BirthDate,
-                Gender = request.model.Gender,
+                Firstname = model.Firstname,
+                Surname = model.Surname,
+                AcademicTitle = model.AcademicTitle,
+                BirthDate = model.BirthDate,
+                Gender = model.Gender,
 
-                Market = request.model.Market,
-                RetailerId = request.model.RetailerId,
-                TariffIdentifier = request.model.TariffIdentifier,
-                Type = request.model.Type
+                Market = model.Market,
+                RetailerId = model.RetailerId,
+                TariffIdentifier = model.TariffIdentifier,
+                Type = model.Type
             });
 
             var response = await req.GetResponse<ValidateAddressesResponse>();
