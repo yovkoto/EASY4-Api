@@ -120,9 +120,12 @@
                       .Include(x => x.Products).ThenInclude(x => x.Properties).ThenInclude(x => x.Property)
                       // .ThenInclude(z => z.productHardware)
                       // .ThenInclude(y => y.optionMaps)
-                      .Include(x => x.Options)
-                      .Include(x => x.Hardware)
+                     // .Include(x => x.Options)
+                     // .Include(x => x.Hardware)
                       .FirstOrDefaultAsync();
+
+                brand.Options = this.mainRepository.GetOptions(brand.Id);
+                brand.Hardware = this.mainRepository.GetHardware(brand.Id);
             }
 
             brand.ProductHardware = this.mainRepository.GetProductHardware().ToList();
