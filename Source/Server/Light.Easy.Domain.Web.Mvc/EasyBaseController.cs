@@ -22,6 +22,16 @@
         {
         }
 
+        public void TryValidateObject(object model, bool clean = false)
+        {
+            if (clean)
+            {
+                this.ModelState.Clear();
+            }
+
+            this.TryValidateModel(model);
+        }
+
         protected async Task<string> GetBodyAsync()
         {
             using StreamReader reader = new StreamReader(this.Request.Body, Encoding.UTF8);

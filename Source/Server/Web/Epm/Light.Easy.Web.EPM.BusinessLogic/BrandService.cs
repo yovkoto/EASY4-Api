@@ -45,7 +45,32 @@
 
         public async Task<Brand> GetByKey(params object[] keyValues)
         {
+#if DEBUG
+            return await this.GetByKeyFaster(keyValues);
+#endif
+            var b = await this.mainRepository.Query()
+                  .Where(x => x.Key == keyValues[0].ToString())
+                  .Include(x => x.Products).ThenInclude(x => x.Family)
+                  .Include(x => x.Products).ThenInclude(x => x.Properties).ThenInclude(x => x.Property)
+                  // .ThenInclude(z => z.productHardware)
+                  // .ThenInclude(y => y.optionMaps)
+                  .Include(x => x.Options)
+                  .Include(x => x.Hardware)
+                  .FirstOrDefaultAsync();
+
+            b.ProductHardware = this.mainRepository.GetProductHardware().ToList();
+
+            b.Maps = this.mainRepository.GetMaps().ToList();
+
+            b.Excludes = this.mainRepository.GetExcludes().ToList();
+
+            return b;
+        }
+
+        public async Task<Brand> GetByKeyFaster(params object[] keyValues)
+        {
             Brand brand = new Brand();
+
             if (keyValues[0].ToString() == BrandKeys.Vodafone)
             {
                 Mapper mapper = new Mapper(this.connectionString);
@@ -120,8 +145,8 @@
                       .Include(x => x.Products).ThenInclude(x => x.Properties).ThenInclude(x => x.Property)
                       // .ThenInclude(z => z.productHardware)
                       // .ThenInclude(y => y.optionMaps)
-                     // .Include(x => x.Options)
-                     // .Include(x => x.Hardware)
+                      // .Include(x => x.Options)
+                      // .Include(x => x.Hardware)
                       .FirstOrDefaultAsync();
 
                 brand.Options = this.mainRepository.GetOptions(brand.Id);
