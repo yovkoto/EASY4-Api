@@ -4,6 +4,8 @@
     using Light.Easy.EPM.BusinessLogic;
     using Light.Easy.EPM.DataAccess.Abstractions;
     using Light.Easy.Web.EPM.DataAccess;
+    using Microsoft.EntityFrameworkCore;
+    using Microsoft.EntityFrameworkCore.SqlServer.Infrastructure.Internal;
     using Moq;
     using System;
     using System.Net;
@@ -13,7 +15,7 @@
     using Xunit;
     using static Light.Easy.Domain.Common.Constants;
 
-    public class GetBrandTest
+    public class GetBrandTest : IClassFixture<DatabaseFixture>
     {
         private readonly DatabaseFixture _databaseFixture;
 
@@ -66,17 +68,17 @@
 
         [Theory]
         [InlineData(BrandKeys.Vodafone)]
-        /*[InlineData(BrandKeys.Dsl)]
+        [InlineData(BrandKeys.Dsl)]
         [InlineData(BrandKeys.Cable)]
         [InlineData(BrandKeys.Otelo)]
-        [InlineData(BrandKeys.Tivano)]*/
+        [InlineData(BrandKeys.Tivano)]
         public async Task GetBrandByService(params object[] keyValues)
         {
             foreach (var keyValue in keyValues)
             {
                 var mainRepositoryMock = new Mock<IBrandRepository>();
                 var cacheMock = new Mock<ICache>();
-                var brandService = new BrandService(mainRepositoryMock.Object, this._databaseFixture.DbContext, cacheMock.Object);
+                var brandService = new BrandService(mainRepositoryMock.Object, _databaseFixture.DbContext, cacheMock.Object);
 
                 using var cancellationTokenSource = new CancellationTokenSource(TimeSpan.FromSeconds(10));
                 try
