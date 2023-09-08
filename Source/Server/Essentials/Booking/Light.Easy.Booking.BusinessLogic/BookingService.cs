@@ -708,8 +708,8 @@
                 q.Include(x => x.Customer)
                     .ThenInclude(x => x.Contracts)
                         .ThenInclude(x => x.BookedProduct)
-                            .ThenInclude(x => x.Options)
-                                .Load();
+                            .ThenInclude(x => x.Options);
+                                //.Load();
 
                 p = await q.FirstOrDefaultAsync();
 
