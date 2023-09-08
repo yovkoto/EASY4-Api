@@ -9,6 +9,8 @@
     {
         List<Hardware> GetHardware(int brandId);
 
+        List<Option> GetOptions(int brandId);
+
         DbSet<ProductHardware> GetProductHardware();
 
         DbSet<OptionMap> GetMaps();
