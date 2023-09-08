@@ -30,6 +30,10 @@
             {
                 return false;
             }
+            else if (value.GetType().BaseType == typeof(Enum) && ((int)value) == 0)
+            {
+                return false;
+            }
             else if (value.GetType() == typeof(string))
             {
                 return value.ToString().Length == 0;
