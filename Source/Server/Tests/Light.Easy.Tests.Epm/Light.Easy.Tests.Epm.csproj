@@ -2,14 +2,16 @@
 
   <PropertyGroup>
     <TargetFramework>netcoreapp3.1</TargetFramework>
-    <Nullable>enable</Nullable>
-
     <IsPackable>false</IsPackable>
+	<!-- Exclude the project from analysis -->
+	<SonarQubeExclude>true</SonarQubeExclude>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="5.0.1" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" Version="5.0.1" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="16.11.0" />
+    <PackageReference Include="Moq" Version="4.20.2" />
+    <PackageReference Include="Moq.EntityFrameworkCore" Version="5.0.0.1" />
     <PackageReference Include="MSTest.TestAdapter" Version="2.2.7" />
     <PackageReference Include="MSTest.TestFramework" Version="2.2.7" />
     <PackageReference Include="coverlet.collector" Version="3.1.0" />
@@ -23,8 +25,10 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\Light.Easy.Domain.Web\Light.Easy.Domain.Web.csproj" />
+    <ProjectReference Include="..\..\Web\Epm\Light.Easy.Web.EPM.Abstractions\Light.Easy.Web.EPM.Abstractions.csproj" />
     <ProjectReference Include="..\..\Web\Epm\Light.Easy.Web.EPM.BusinessLogic\Light.Easy.Web.EPM.BusinessLogic.csproj" />
     <ProjectReference Include="..\..\Web\Epm\Light.Easy.Web.EPM.DataAccess\Light.Easy.Web.EPM.DataAccess.csproj" />
+    <ProjectReference Include="..\..\Web\Epm\Light.Easy.Web.EPM.Domain\Light.Easy.Web.EPM.Domain.csproj" />
   </ItemGroup>
 
 </Project>
