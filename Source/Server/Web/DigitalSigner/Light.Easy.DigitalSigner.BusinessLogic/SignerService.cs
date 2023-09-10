@@ -41,7 +41,7 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
     using Newtonsoft.Json;
     using static Light.Easy.Domain.Common.Constants;
 
-    internal class SignerService : ISignerService
+    internal class SignerService : ISignerService, IDisposable
     {
         private readonly DigitalSignerSettings options;
         private readonly HttpClient httpClient;
@@ -252,6 +252,8 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
 
             return result;
         }
+
+        public void Dispose() => this.httpClient.Dispose();
 
         public async Task<object> Archive(string externalOrderId)
         {
