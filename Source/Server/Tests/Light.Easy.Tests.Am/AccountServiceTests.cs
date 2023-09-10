@@ -20,11 +20,11 @@
         {
             this.fixture = fixture;
 
-            var accountRepoMock = new AccountRepository(this.fixture.DbContext, null);
+            var accountRepo = new AccountRepository(this.fixture.DbContext, null);
             var accountPropRepoMock = new Mock<IAccountPropertiesRepository>();
             var accountEposRepoMock = new Mock<IAccountEposRepository>();
 
-            this.accountService = new AccountService(accountRepoMock, accountPropRepoMock.Object, accountEposRepoMock.Object, fixture.DbContext);
+            this.accountService = new AccountService(accountRepo, accountPropRepoMock.Object, accountEposRepoMock.Object, fixture.DbContext);
         }
 
         [Fact]
@@ -64,6 +64,9 @@
 
             // Assert
             Assert.False(accountExistsAfterRemoval);
+
+            // Restore
+            await this.accountService.Add(account);
         }
 
         [Fact]
