@@ -18,6 +18,8 @@
 
         public List<Hardware> GetHardware(int brandId) => this.GetDbContext().Set<Hardware>().Where(x => x.BrandId == brandId).ToList();
 
+        public List<Option> GetOptions(int brandId) => this.GetDbContext().Set<Option>().Where(x => x.BrandId == brandId).ToList();
+
         public DbSet<OptionMap> GetMaps() => this.GetDbContext().Set<OptionMap>();
 
         public DbSet<OptionExclude> GetExcludes() => this.GetDbContext().Set<OptionExclude>();

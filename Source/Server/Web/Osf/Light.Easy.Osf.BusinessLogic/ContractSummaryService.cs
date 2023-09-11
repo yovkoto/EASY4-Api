@@ -586,16 +586,7 @@
             if (container.GetContainerType() == EOsfContainerType.Mobile)
             {
                 productKey = product.OsfKey + product.Hardware[0].OsfKey;
-                if (order.ActivationType == EActivationType.bookService)
-                {
-                    await csProduct.ApplyPcat(indexProduct, csOrder, productKey, this.pcatService, 0, order, false, container);
-                }
-                else
-                {
-                    await csProduct.ApplyPcat(indexProduct, csOrder,
-                        productKey,
-                        this.pcatService, 0, order, false, container);
-                }
+                await csProduct.ApplyPcat(indexProduct, csOrder, productKey, this.pcatService, 0, order, false, container);
             }
             else
             {

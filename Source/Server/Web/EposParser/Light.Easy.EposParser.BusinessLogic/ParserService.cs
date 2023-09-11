@@ -31,12 +31,12 @@ namespace Light.Easy.EposParser.BusinessLogic
     using Newtonsoft.Json;
     using static Light.Easy.Domain.Common.Constants;
 
-    internal class ParserService : Abstractions.IParserService
+    internal class ParserService : Abstractions.IParserService, IDisposable
     {
         private static readonly List<byte[]> MessageBuffer = new List<byte[]>();
         private static DateTime lastProcessedTime = DateTime.MinValue;
 
-        private readonly SemaphoreSlim messageSemaphore = new SemaphoreSlim(1);
+        private readonly SemaphoreSlim messageSemaphore;
         private readonly IBus bus;
         private readonly ICache cache;
         private readonly ILogger<ParserService> logger;
@@ -49,6 +49,8 @@ namespace Light.Easy.EposParser.BusinessLogic
             this.bus = bus;
             this.logger = logger;
             this.cache = cache;
+
+            this.messageSemaphore = new SemaphoreSlim(1);
         }
 
         public async Task Parse(IEposOutputMessage eposOutputMessage)
@@ -72,6 +74,8 @@ namespace Light.Easy.EposParser.BusinessLogic
                 throw new EasyException(ErrorCodes.Parser.EEposRequestTypeInvalid);
             }
         }
+
+        public void Dispose() => this.messageSemaphore.Dispose();
 
         private async Task ParseVfCustomerLogin(IEposOutputMessage eposOutputMessage)
         {
@@ -115,16 +119,22 @@ namespace Light.Easy.EposParser.BusinessLogic
                 PortalOutput portalError = new PortalOutput();
 
                 if (firstErrorTry != null)
+                {
                     portalError.AntwortenForSubError = firstErrorTry;
+                }
                 else if (secondErrorTry != null)
+                {
                     portalError.AntwortenForSubError = secondErrorTry;
+                }
 
                 await this.bus.Publish(portalError);
             }
             finally
             {
                 if (MessageBuffer.Count >= 2)
+                {
                     MessageBuffer.Clear();
+                }
 
                 this.messageSemaphore.Release();
             }
