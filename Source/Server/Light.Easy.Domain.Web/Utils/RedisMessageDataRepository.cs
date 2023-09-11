@@ -10,7 +10,7 @@
 
     public class RedisMessageDataRepository : IMessageDataRepository
     {
-        const int EXPIRE_MINUTES = 10;
+        private const int ExpireMinutes = 10;
         private readonly IDatabase db;
 
         public RedisMessageDataRepository(string connectionString)
@@ -33,7 +33,7 @@
             using var ms = new MemoryStream();
             await stream.CopyToAsync(ms);
             string id = string.Format("urn:redis:{0}_{1}", DateTime.Now.ToString("yyyymmdd"), Guid.NewGuid().ToString());
-            await this.db.StringSetAsync(id, Convert.ToBase64String(ms.ToArray()), expiry: TimeSpan.FromMinutes(EXPIRE_MINUTES));
+            await this.db.StringSetAsync(id, Convert.ToBase64String(ms.ToArray()), expiry: TimeSpan.FromMinutes(ExpireMinutes));
             return new Uri(id);
         }
     }
