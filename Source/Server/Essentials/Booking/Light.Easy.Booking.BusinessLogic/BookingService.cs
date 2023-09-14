@@ -687,46 +687,37 @@
                 .Include(x => x.Customer)
                     .ThenInclude(x => x.Consent);
 
-            var sql = q.ToQueryString();
+            if (q.Count() != 1)
+                return null;
 
-            Process p = null;
+            q.Include(x => x.Customer)
+                .ThenInclude(x => x.Payment)
+                    .Load();
 
-            if (q.Count() == 1)
+            q.Include(x => x.Customer)
+                .ThenInclude(x => x.Contracts)
+                    .ThenInclude(x => x.BookableProducts)
+                        .ThenInclude(x => x.Options);
+
+            q.Include(x => x.Customer)
+                .ThenInclude(x => x.Contracts)
+                    .ThenInclude(x => x.BookedProduct)
+                        .ThenInclude(x => x.Options);
+
+            Process p = await q.FirstOrDefaultAsync();
+
+            foreach (var o in p.Orders)
             {
-                q.Include(x => x.Customer)
-                    .ThenInclude(x => x.Payment)
-                        .Load();
-
-                q.Include(x => x.Customer)
-                    .ThenInclude(x => x.Contracts)
-                        .ThenInclude(x => x.BookableProducts)
-                            .ThenInclude(x => x.Options);
-
-                // .Load();
-
-                q.Include(x => x.Customer)
-                    .ThenInclude(x => x.Contracts)
-                        .ThenInclude(x => x.BookedProduct)
-                            .ThenInclude(x => x.Options);
-                                //.Load();
-
-                p = await q.FirstOrDefaultAsync();
-
-                foreach (var o in p.Orders)
+                if (o.MnpCustomerId.HasValue)
                 {
-                    if (o.MnpCustomerId.HasValue)
-                    {
-                        o.MnpCustomer = await this.customerRepository.Query().Where(x => x.Id == o.MnpCustomerId.Value).FirstOrDefaultAsync();
-                    }
+                    o.MnpCustomer = await this.customerRepository.Query().Where(x => x.Id == o.MnpCustomerId.Value).FirstOrDefaultAsync();
+                }
 
-                    if (o.AccessOwnerId.HasValue)
-                    {
-                        o.AccessOwner = await this.customerRepository.Query().Where(x => x.Id == o.AccessOwnerId.Value).FirstOrDefaultAsync();
-                    }
+                if (o.AccessOwnerId.HasValue)
+                {
+                    o.AccessOwner = await this.customerRepository.Query().Where(x => x.Id == o.AccessOwnerId.Value).FirstOrDefaultAsync();
                 }
             }
-            else
-                return null;
 
             this.bookingReposiotry.ClearChangeTracker();
 
