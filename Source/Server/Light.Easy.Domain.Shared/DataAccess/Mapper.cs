@@ -8,7 +8,7 @@
     using Dapper;
     using Microsoft.Data.SqlClient;
 
-    public class Mapper
+    public class Mapper : IDisposable
     {
         private static readonly Assembly[] Assemblies;
         private readonly IDbConnection dbConnection;
@@ -33,7 +33,9 @@
             int schemaFirstLetterIndex = fromIndex + 5;
 
             if (fromIndex == -1 || dotIndex == -1)
+            {
                 return false;
+            }
 
             int spaceIndexAfterTableName = lower[dotIndex..].IndexOf(' ');
             int spaceIndex = spaceIndexAfterTableName + dotIndex;
@@ -60,10 +62,14 @@
             return true;
         }
 
+        public void Dispose() => this.dbConnection.Dispose();
+
         public IDBMap Map(params string[] queries)
         {
-            if (dbConnection.State != ConnectionState.Open)
-                dbConnection.Open();
+            if (this.dbConnection.State != ConnectionState.Open)
+            {
+                this.dbConnection.Open();
+            }
 
             Dictionary<Type, List<object>> classes = new Dictionary<Type, List<object>>();
             Dictionary<string, List<IReadOnlyDictionary<string, object>>> dynamics = new Dictionary<string, List<IReadOnlyDictionary<string, object>>>();
@@ -71,7 +77,9 @@
             for (int i = 0; i < queries.Length; i++)
             {
                 if (!TryGetTableName(queries[i], out string tableName, out string tableFullName))
+                {
                     throw new ArgumentException("There is no table with the corresponding name or you didn't provide a table name");
+                }
 
                 Type targetType = Assemblies
                     .Select(assembly => assembly.GetTypes()
@@ -81,16 +89,20 @@
                 if (targetType != null)
                 {
                     if (!classes.ContainsKey(targetType))
+                    {
                         classes.Add(targetType, new List<object>());
+                    }
 
-                    classes[targetType].AddRange(dbConnection.Query(targetType, queries[i]));
+                    classes[targetType].AddRange(this.dbConnection.Query(targetType, queries[i]));
                 }
                 else
                 {
                     if (!dynamics.ContainsKey(tableFullName))
+                    {
                         dynamics.Add(tableFullName, new List<IReadOnlyDictionary<string, object>>());
+                    }
 
-                    dynamics[tableFullName].AddRange(dbConnection.Query(queries[i]).Cast<IReadOnlyDictionary<string, object>>());
+                    dynamics[tableFullName].AddRange(this.dbConnection.Query(queries[i]).Cast<IReadOnlyDictionary<string, object>>());
                 }
             }
 
