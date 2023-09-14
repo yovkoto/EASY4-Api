@@ -86,12 +86,9 @@
                   .Include(x => x.Properties)
                   .FirstOrDefaultAsync();
 
-            if (account == null)
-            {
-                throw new EasyException(ErrorCodes.Container.Am.AccountNotFound);
-            }
-
-            return MappingProfile.MapperInstance.Map<AccountDTO>(account);
+            return account == null
+                ? throw new EasyException(ErrorCodes.Container.Am.AccountNotFound)
+                : MappingProfile.MapperInstance.Map<AccountDTO>(account);
         }
 
         public async Task<List<AccountAddressDTO>> GetParents(string @void)

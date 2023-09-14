@@ -299,20 +299,23 @@
                 Inhalt = new Inhalt() { mitRueckantwort = false },
             };
 
+            // kp: liggers only allows one unique type in: <Kundennummer art={type} /> for the Multi (ConvergedCS).
+            Dictionary<string, DispatchInfoTypeReceiverMultiKundennummernKundennummer> externalUniqueCustomerNumbersByType = new Dictionary<string, DispatchInfoTypeReceiverMultiKundennummernKundennummer>();
+
             for (int i = 0; i < process.Orders.Count; i++)
             {
-                kommunikationsAuftrag.MasterData.DispatchInfo.Receiver.MultiKundennummern.Kundennummer[i] = new DispatchInfoTypeReceiverMultiKundennummernKundennummer()
+                string externalCustomerNumberType = CustomerMapper.FindCustomerType(process.Orders[i].BrandId);
+                if (!externalUniqueCustomerNumbersByType.ContainsKey(externalCustomerNumberType))
                 {
-                    art = CustomerMapper.FindCustomerType(process.Orders[i].BrandId),
-                    Value = this.AssignDummyCustomerNumber(process.Orders[i])  // fix eventually for activation
-                };
+                    externalUniqueCustomerNumbersByType.Add(externalCustomerNumberType, new DispatchInfoTypeReceiverMultiKundennummernKundennummer()
+                    {
+                        art = CustomerMapper.FindCustomerType(process.Orders[i].BrandId),
+                        Value = this.AssignDummyCustomerNumber(process.Orders[i]) // fix eventually for activation
+                    });
+                }
             }
 
-            var res = kommunikationsAuftrag.MasterData.DispatchInfo.Receiver.MultiKundennummern.Kundennummer.Where(x => x.art == EContractSummaryCustomerType.VKD.ToString());
-            if (res != null && res.Count() > 1)
-            {
-                kommunikationsAuftrag.MasterData.DispatchInfo.Receiver.MultiKundennummern.Kundennummer = kommunikationsAuftrag.MasterData.DispatchInfo.Receiver.MultiKundennummern.Kundennummer.GroupBy(k => k.art).Select(g => g.First()).ToArray();
-            }
+            kommunikationsAuftrag.MasterData.DispatchInfo.Receiver.MultiKundennummern.Kundennummer = externalUniqueCustomerNumbersByType.Values.ToArray();
 
             return await this.SendRequestToLig(kommunikationsKonfiguration, kommunikationsAuftrag, cs, context);
         }

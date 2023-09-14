@@ -9,17 +9,9 @@
     {
         static readonly char[] RemoveChars = { '.', '+' };
 
-        string FormatName(Type type)
-        {
-            var name = string.Join(".", TypeMetadataCache.GetShortName(type).Split(RemoveChars));
+        string FormatName(Type type) => string.Join(".", TypeMetadataCache.GetShortName(type).Split(RemoveChars));
 
-            return name;
-        }
-
-        public virtual string SanitizeName(string name)
-        {
-            return name.ToLower();
-        }
+        public virtual string SanitizeName(string name) => name.ToLower();
 
         public string Saga<TSaga>()
             where TSaga : ISaga

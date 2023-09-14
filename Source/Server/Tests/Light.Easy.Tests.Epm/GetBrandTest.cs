@@ -20,7 +20,6 @@
     using Microsoft.Extensions.DependencyInjection;
     using Microsoft.Extensions.Logging;
     using Microsoft.Identity.Client;
-    using Moq;
     using System;
     using System.Net;
     using System.Net.Http;
@@ -194,7 +193,6 @@
 
             return bus;
         }
-
 
         [Theory]
         [InlineData(BrandKeys.Vodafone)]

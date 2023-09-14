@@ -1,15 +1,10 @@
 ﻿namespace Light.Easy.Tests.Epm
 {
-    using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Web.Utils;
     using Light.Easy.EPM.BusinessLogic;
     using Light.Easy.Web.EPM.DataAccess;
     using Microsoft.Extensions.Configuration;
-    using Newtonsoft.Json;
     using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Text;
     using System.Threading.Tasks;
     using Xunit;
     using Xunit.Abstractions;
@@ -66,6 +61,20 @@
             Assert.NotNull(item);
 
             this.output.WriteLine($"loaded: {item.Name}");
+        }
+
+        [Fact]
+        public async Task GetProductFamiliesNames()
+        {
+            var names = await this.productService.GetProductFamiliesNames();
+
+            Assert.NotNull(names);
+        }
+
+        [Fact]
+        public async Task RemoveByKey_ShouldThrowNullException_WhenNoKeyProvided()
+        {
+            await Assert.ThrowsAsync<ArgumentNullException>(() => this.productService.RemoveByKey(null));
         }
     }
 }

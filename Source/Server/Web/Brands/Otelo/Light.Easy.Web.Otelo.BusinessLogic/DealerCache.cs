@@ -262,7 +262,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                                 HardwareDTO simOnlyHardwareDTO = new HardwareDTO()
                                 {
                                     Id = HardwareClasses.SIMONLY,
-                                    MonthlyFee = new FeeDTO() { Price = 0, Type = EFeeType.activation, Unit = "€" },
+                                    MonthlyFee = new FeeDTO() { Price = 0, Type = EFeeType.activation, Unit = "â‚¬" },
                                     Options = new List<OptionDTO>()
                                 };
 
@@ -313,7 +313,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                             HardwareDTO hardwareDTO = new HardwareDTO()
                             {
                                 Id = hardware.HardwareClass,
-                                MonthlyFee = new FeeDTO() { Price = hardware.MonthlyFee, Type = EFeeType.activation, Unit = "€" },
+                                MonthlyFee = new FeeDTO() { Price = hardware.MonthlyFee, Type = EFeeType.activation, Unit = "â‚¬" },
                                 Options = new List<OptionDTO>()
                             };
 
@@ -374,7 +374,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 Type = EServiceType.option,
                 Name = option.Name,
                // Tooltip = new TooltipDTO() { Text = option.Tooltip },
-                MonthlyFee = new FeeDTO() { Price = (int)option.Price, Type = EFeeType.activation, Unit = "€" },
+                MonthlyFee = new FeeDTO() { Price = (int)option.Price, Type = EFeeType.activation, Unit = "â‚¬" },
                 Excludes = option.Excludes
             };
         }

@@ -304,12 +304,7 @@
                     .ThenInclude(m => m.Role)
                 .FirstOrDefaultAsync(x => x.Username == username);
 
-            if (user == null)
-            {
-                throw new EasyException(ErrorCodes.Container.Am.UserNotFound);
-            }
-
-            return user;
+            return user ?? throw new EasyException(ErrorCodes.Container.Am.UserNotFound);
         }
 
         public async Task<User> GetById(Guid id)
@@ -321,12 +316,7 @@
                     .ThenInclude(m => m.Role)
                 .FirstOrDefaultAsync(x => x.Id == id);
 
-            if (user == null)
-            {
-                throw new EasyException(ErrorCodes.Container.Am.UserNotFound);
-            }
-
-            return user;
+            return user ?? throw new EasyException(ErrorCodes.Container.Am.UserNotFound);
         }
 
         public bool IsAllowedToAddAccounts(EasyPrincipal user)
@@ -521,20 +511,20 @@
                 throw new Exception(ErrorCodes.Container.Am.DetailsMissing);
             }
 
-            if (user.Status == Easy.Domain.Common.Enums.EUserStatus.blockedPw)
+            if (user.Status == EUserStatus.blockedPw)
             {
                 throw new EasyException(ErrorCodes.Container.Am.UserBlockedPassword);
             }
 
-            if (user.Status == Easy.Domain.Common.Enums.EUserStatus.blockedFraud)
+            if (user.Status == EUserStatus.blockedFraud)
             {
                 throw new EasyException(ErrorCodes.Container.Am.UserBlockedFraud);
             }
 
             // new users and active are allowed
-            if (user.Status != Easy.Domain.Common.Enums.EUserStatus.active
-                && user.Status != Easy.Domain.Common.Enums.EUserStatus.@new
-                && user.Status != Easy.Domain.Common.Enums.EUserStatus.passwordExpired)
+            if (user.Status != EUserStatus.active
+                && user.Status != EUserStatus.@new
+                && user.Status != EUserStatus.passwordExpired)
             {
                 throw new EasyException(ErrorCodes.Container.Am.UserStatusError);
             }

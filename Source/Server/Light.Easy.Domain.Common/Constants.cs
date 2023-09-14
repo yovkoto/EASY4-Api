@@ -299,6 +299,7 @@
                 public const string InitialCallToRegisterPdfForSigningFailed = "9x0000001-400";
                 public const string DownloadCallPdfForSigningFailed = "9x0000002-400";
                 public const string DownloadCallImageForSigningFailed = "9x0000003-400";
+                public const string DownloadCallMissingPdf = "9x0000004-400";
             }
 
             public static class Shop
