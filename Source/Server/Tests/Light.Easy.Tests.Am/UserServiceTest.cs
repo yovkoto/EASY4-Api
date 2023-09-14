@@ -71,8 +71,6 @@
 
             var services = new ServiceCollection();
 
-            
-
             services.AddMassTransit(mt =>
             {
                 if (ContainerContext.Current.Configuration.Global.Bus.Repository == null || ContainerContext.Current.Configuration.Global.Bus.Repository.Type == EBusRepositoryType.Redis)
@@ -122,8 +120,6 @@
             });
             var pr = services.BuildServiceProvider(true);
             var bus = (IBus)pr.GetService(typeof(IBus));
-
-            
 
             this.amContext = new AmDbContext(this.configuration);
 
@@ -237,9 +233,12 @@
 
             this.output.WriteLine($"loaded: {user.Firstname}");
 
-            var tan = await this.tanService.CreateTan(new Domain.Data.DTO.TanDTO() { Code = StringExtensions.RandomString(6), 
+            var tan = await this.tanService.CreateTan(new Domain.Data.DTO.TanDTO()
+            {
+                Code = StringExtensions.RandomString(6),
                 Username = Data.Default.User.Username,
-                SessionId = user.SessionId});
+                SessionId = user.SessionId
+            });
 
             Assert.NotNull(tan);
         }

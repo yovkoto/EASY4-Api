@@ -25,7 +25,7 @@
             string targetDirectory = Path.Combine(currentDirectory, "Web", "Epm", "Light.Easy.Web.EPM.Api");
 
             // Build the configuration
-            var configBuilder = new ConfigurationBuilder()
+            IConfigurationBuilder configBuilder = new ConfigurationBuilder()
                 .SetBasePath(targetDirectory) 
                 .AddJsonFile("appsettings.json");
 

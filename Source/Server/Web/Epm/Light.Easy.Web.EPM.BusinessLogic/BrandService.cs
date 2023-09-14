@@ -45,6 +45,28 @@
 
         public async Task<Brand> GetByKey(params object[] keyValues)
         {
+            //Brand brandVf = GetByKeyFaster(keyValues);
+
+            Brand brand = await this.mainRepository.Query()
+                    .Where(x => x.Key == keyValues[0].ToString())
+                    .Include(x => x.Products).ThenInclude(x => x.Family)
+                    .Include(x => x.Products).ThenInclude(x => x.Properties).ThenInclude(x => x.Property)
+                    // .ThenInclude(z => z.productHardware)
+                    // .ThenInclude(y => y.optionMaps)
+                    .FirstOrDefaultAsync();
+
+            brand.Options = this.mainRepository.GetOptions(brand.Id);
+            brand.Hardware = this.mainRepository.GetHardware(brand.Id);
+
+            brand.ProductHardware = this.mainRepository.GetProductHardware().ToList();
+            brand.Maps = this.mainRepository.GetMaps().ToList();
+            brand.Excludes = this.mainRepository.GetExcludes().ToList();
+
+            return brand;
+        }
+
+        public Brand GetByKeyFaster(params object[] keyValues)
+        {
             Brand brand = new Brand();
             if (keyValues[0].ToString() == BrandKeys.Vodafone)
             {
@@ -112,25 +134,6 @@
                 brand.Options = options;
                 brand.Hardware = hardware;
             }
-            else
-            {
-                brand = await this.mainRepository.Query()
-                      .Where(x => x.Key == keyValues[0].ToString())
-                      .Include(x => x.Products).ThenInclude(x => x.Family)
-                      .Include(x => x.Products).ThenInclude(x => x.Properties).ThenInclude(x => x.Property)
-                      // .ThenInclude(z => z.productHardware)
-                      // .ThenInclude(y => y.optionMaps)
-                     // .Include(x => x.Options)
-                     // .Include(x => x.Hardware)
-                      .FirstOrDefaultAsync();
-
-                brand.Options = this.mainRepository.GetOptions(brand.Id);
-                brand.Hardware = this.mainRepository.GetHardware(brand.Id);
-            }
-
-            brand.ProductHardware = this.mainRepository.GetProductHardware().ToList();
-            brand.Maps = this.mainRepository.GetMaps().ToList();
-            brand.Excludes = this.mainRepository.GetExcludes().ToList();
 
             return brand;
         }
@@ -162,7 +165,7 @@
 
         public async Task Update(Brand entity)
         {
-            Brand existing = await this.mainRepository.Query().AsNoTracking().FirstOrDefaultAsync(x => x.Id == entity.Id) 
+            Brand existing = await this.mainRepository.Query().AsNoTracking().FirstOrDefaultAsync(x => x.Id == entity.Id)
                 ?? throw new ArgumentNullException("Brand does not exist!");
 
             await this.mainRepository.Update(entity);

@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Tests.Am
 {
+    using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Web.Am.Abstractions;
     using Light.Easy.Web.Am.BusinessLogic;
@@ -40,7 +41,7 @@
             // Act
             var account = await this.accountService.GetByKey("99999999");
             // Assert
-            Assert.NotNull(account);
+            Assert.IsType<AccountDTO>(account);
             Assert.Equal("John Doe", account.Name);
         }
 
