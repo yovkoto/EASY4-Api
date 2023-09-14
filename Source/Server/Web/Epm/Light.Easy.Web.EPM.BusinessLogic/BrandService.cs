@@ -8,6 +8,7 @@
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Data;
     using Light.Easy.Domain.Shared.DataAccess;
+    using Light.Easy.Domain.Shared.Error;
     using Light.Easy.EPM.DataAccess.Abstractions;
     using Light.Easy.Web.EPM.BusinessLogic;
     using Light.Easy.Web.EPM.DataAccess;
@@ -53,7 +54,7 @@
                     .Include(x => x.Products).ThenInclude(x => x.Properties).ThenInclude(x => x.Property)
                     // .ThenInclude(z => z.productHardware)
                     // .ThenInclude(y => y.optionMaps)
-                    .FirstOrDefaultAsync() ?? throw new ArgumentNullException($"Invalid {keyValues[0]} brand call");
+                    .FirstOrDefaultAsync() ?? throw new EasyException($"Invalid {keyValues[0]} brand call");
 
             brand.Options = this.mainRepository.GetOptions(brand.Id);
             brand.Hardware = this.mainRepository.GetHardware(brand.Id);

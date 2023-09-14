@@ -9,7 +9,9 @@
     using Light.Easy.Booking.DataAccess;
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Booking.Domain;
+    using Light.Easy.Booking.Domain.Filter;
     using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Common.Utils;
@@ -19,19 +21,16 @@
     using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Attributes;
     using Light.Easy.Domain.Shared.Error;
+    using Light.Easy.Domain.Shared.Models;
+    using Light.Easy.Domain.Shared.Models.Filter;
     using Light.Easy.Domain.Shared.Utils.Mongo;
+    using Light.Easy.Domain.Web.Attributes;
     using Light.Easy.Models.DTO.Booking;
     using MassTransit;
     using Microsoft.EntityFrameworkCore;
     using Microsoft.Extensions.Configuration;
     using MongoDB.Driver;
     using static Light.Easy.Domain.Common.Constants;
-    using Light.Easy.Domain.Shared.Models.Filter;
-    using Light.Easy.Booking.Domain.Filter;
-    using Light.Easy.Domain.Common.Enums;
-    using Light.Easy.Domain.Shared.Models;
-    using Light.Easy.Domain.Web.Attributes;
-    using Light.Easy.Domain.Common.Extensions;
 
     public class BookingService : IBookingService
     {
