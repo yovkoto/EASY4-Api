@@ -101,7 +101,11 @@ spec:
           set $allowed "true";
         }
 
-        if ($remote_addr = 212.211.191.99) { # digitalsigner external callbacks
+        if ($remote_addr = 212.211.191.99) { # digitalsigner Test external callbacks
+          set $allowed_ip 1;
+        }
+
+        if ($remote_addr = 212.211.208.107) { # digitalsigner diffrent ip
           set $allowed_ip 1;
         }
         

@@ -26,5 +26,14 @@
         public int? Sort { get; set; }
 
         public EOptionType Type { get; set; }
+
+        [JsonIgnore]
+        public EDealerType RetailChannelIdValue
+        {
+            get
+            {
+                return (EDealerType)this.RetailChannelId;
+            }
+        }
     }
 }

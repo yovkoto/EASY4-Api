@@ -12,6 +12,8 @@
     {
         private Brand brand;
 
+        public bool Filtered { get; set; }
+
         public List<ProductEPM> Products { get; set; }
 
         public List<OptionEPM> Options { get; set; }

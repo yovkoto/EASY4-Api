@@ -11,10 +11,10 @@
         public Guid CorrelationId { get; set; }
 
         // from redis to saga
-        //public List<BrandEPM> Brands { get; set; }
+        public List<BrandEPM> Brands { get; set; }
 
         // for individualConsumer
-        public BrandDTO Brand { get; set; }
+        public BrandEPM Brand { get; set; }
 
         public string VoId { get; set; }
 
