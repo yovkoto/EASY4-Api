@@ -8,7 +8,6 @@
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Data;
     using Light.Easy.Domain.Shared.DataAccess;
-    using Light.Easy.Domain.Shared.Error;
     using Light.Easy.EPM.DataAccess.Abstractions;
     using Light.Easy.Web.EPM.BusinessLogic;
     using Light.Easy.Web.EPM.DataAccess;
@@ -46,7 +45,8 @@
 
         public async Task<Brand> GetByKey(params object[] keyValues)
         {
-            // Brand brandVf = GetByKeyFaster(keyValues);
+            //Brand brandVf = GetByKeyFaster(keyValues);
+
             Brand brand = await this.mainRepository.Query()
                     .Where(x => x.Key == keyValues[0].ToString())
                     .Include(x => x.Products).ThenInclude(x => x.Family)
@@ -254,6 +254,7 @@
                    .ThenInclude(x => x.Option)
                 .AsSplitQuery()
                 .AsAsyncEnumerable();
+
 
             return (IEnumerable<Brand>)b;
         }

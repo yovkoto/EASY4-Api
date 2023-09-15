@@ -52,15 +52,19 @@
         [AllowAnonymous]
         public async Task<GetBrandsCacheResponse> GetBrandsCache()
         {
-            //if we have the cache return it dont create it again
+            var savedBrands = await this.cache.GetObjectAsync<GetBrandsCacheResponse>(this.PortfolioBrands);
+
+            if (savedBrands != null)
+            {
+                return savedBrands;
+            }
 
             var res = await this.cache.GetObjectAsync<EpmCacheDTO>("epm::global");
 
             if (res == null)
             {
-                // throw different error 404 makes no sense
                 throw new EasyException(
-                    System.Net.HttpStatusCode.NotFound,
+                    System.Net.HttpStatusCode.FailedDependency,
                     Constants.ErrorCodes.Database.NotFound,
                     "No export brands json in redis");
             }

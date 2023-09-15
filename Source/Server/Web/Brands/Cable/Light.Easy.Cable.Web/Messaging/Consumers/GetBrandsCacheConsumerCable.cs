@@ -6,6 +6,7 @@
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Gateway.Domain.Support.Messages;
     using Light.Easy.Web.EPM.Domain;
     using MassTransit;
@@ -57,114 +58,109 @@
 
             var dataFromExportBrands = context.Message.Brand;
 
-            // v.g. do not uncomment needs polishing
-            //if (this.brandCache.Data.ApiPortfolio == null)
-            //{
-            //    // fetch it ?
-            //}
-            //else
-            //{
-            //    foreach (var p in this.brandCache.Data.ApiPortfolio.Portfolio.Cable)
-            //    {
-            //        var brandProduct = dataFromExportBrands.Products.Where(x => x.Id == p.id).FirstOrDefault();
+            if (this.brandCache.Data.ApiPortfolio == null)
+            {
+                // fetch it ?
+            }
+            else
+            {
+                foreach (var p in this.brandCache.Data.ApiPortfolio.Portfolio.Cable)
+                {
+                    var brandProduct = dataFromExportBrands.Products.Where(x => x.Id == p.id).FirstOrDefault();
 
-            //        if (brandProduct == null)
-            //        {
-            //            continue;
-            //        }
+                    if (brandProduct == null)
+                    {
+                        continue;
+                    }
 
-            //        // parse hardware
-            //        foreach (var el in p.elements.Where(x => x.ElementType == EElementType.Devices))
-            //        {
-            //            var brandSub = dataFromExportBrands.Hardware.Where(x => x.Id == el.Metaname).ToList();
+                    // parse hardware
+                    foreach (var el in p.elements.Where(x => x.ElementType == EElementType.Devices))
+                    {
+                        var brandSub = dataFromExportBrands.Hardware.Where(x => x.Id == el.Metaname).ToList();
 
-            //            // not available in epm so add it to global subs
-            //            if (brandSub == null)
-            //            {
-            //                var s = new Easy.Web.EPM.Domain.HardwareEPM()
-            //                {
-            //                    Id = el.Metaname,
-            //                    Name = el.Name,
-            //                    ActivationFee = new FeeDTO(),
-            //                    MonthlyFee = new FeeDTO()
-            //                };
+                        // not available in epm so add it to global subs
+                        if (brandSub == null)
+                        {
+                            var s = new Easy.Web.EPM.Domain.HardwareEPM()
+                            {
+                                Id = el.Metaname,
+                                Name = el.Name,
+                                ActivationFee = new FeeDTO(),
+                                MonthlyFee = new FeeDTO()
+                            };
 
-            //                var pr = el.Prices.Count > 0 ? el.Prices.First() : null;
+                            var pr = el.Prices.Count > 0 ? el.Prices.First() : null;
 
-            //                if (pr != null && pr.Type != EPriceType.undefined)
-            //                {
-            //                    if (pr.Type == EPriceType.MONTHLY)
-            //                    {
-            //                        s.MonthlyFee.Price = (int)pr.Amount * 100; // this is wrong the price is never int
-            //                    }
-            //                    else
-            //                    {
-            //                        s.ActivationFee.Price = (int)pr.Amount * 100; // this is wrong the price is never int
-            //                    }
-            //                }
+                            if (pr != null && pr.Type != EPriceType.undefined)
+                            {
+                                if (pr.Type == EPriceType.MONTHLY)
+                                {
+                                    s.MonthlyFee.Price = (int)pr.Amount * 100; // this is wrong the price is never int
+                                }
+                                else
+                                {
+                                    s.ActivationFee.Price = (int)pr.Amount * 100; // this is wrong the price is never int
+                                }
+                            }
 
-            //                dataFromExportBrands.Hardware.Add(s);
-            //            }
+                            dataFromExportBrands.Hardware.Add(s);
+                        }
 
-                        
-            //            if (el.Available || el.Mandatory)
-            //            {
-            //                var hardwareList = (List<ActivationProductSubJson>)brandProduct.Hardware;
+                        if (el.Available || el.Mandatory)
+                        {
+                            brandProduct.Hardware = new List<ActivationProductSubJson>();
 
-            //                var prodSub = hardwareList.Where(x => x.Id == p.id).FirstOrDefault();
-            //                if (prodSub == null)
-            //                {
-            //                    brandProduct.Hardware.Add(new ActivationProductSubJson()
-            //                    {
-            //                        BusinessCase = EBusinessCase.bnt,
-            //                        Id = el.Metaname,
-            //                        Services = p.elements
-            //                            .Where(x => x.ElementType == EElementType.Optionen && x.Available)
-            //                            .Select(x => new ActivationProductSubServiceJson()
-            //                            {
-            //                                Service_id = x.Metaname,
-            //                                Mandatory = x.Mandatory ? 1 : 0
-            //                            })
-            //                            .ToList()
-            //                    });
-            //                }
-            //            }
-            //        }
+                            // actually in kabel product sub is never configured in EPM
+                            brandProduct.Hardware.Add(new ActivationProductSubJson()
+                            {
+                                BusinessCase = EBusinessCase.bnt,
+                                Id = el.Metaname,
+                                Services = p.elements
+                                    .Where(x => x.ElementType == EElementType.Optionen && x.Available)
+                                    .Select(x => new ActivationProductSubServiceJson()
+                                    {
+                                        Service_id = x.Metaname,
+                                        Mandatory = x.Mandatory ? 1 : 0
+                                    })
+                                    .ToList()
+                            });
+                        }
+                    }
 
 
-            //        foreach (var el in p.elements.Where(x => x.ElementType == EElementType.Optionen))
-            //        {
-            //            var brandSvc = dataFromExportBrands.Options.Where(x => x.Id == el.Metaname).ToList();
+                    foreach (var el in p.elements.Where(x => x.ElementType == EElementType.Optionen))
+                    {
+                        var brandSvc = dataFromExportBrands.Options.Where(x => x.Id == el.Metaname).ToList();
 
-            //            if (brandSvc == null)
-            //            {
-            //                var s = new OptionEPM()
-            //                {
-            //                    Id = el.Metaname,
-            //                    Name = el.Name,
-            //                    ActivationFee = new FeeDTO(),
-            //                    MonthlyFee = new FeeDTO()
-            //                };
+                        if (brandSvc == null)
+                        {
+                            var s = new OptionEPM()
+                            {
+                                Id = el.Metaname,
+                                Name = el.Name,
+                                ActivationFee = new FeeDTO(),
+                                MonthlyFee = new FeeDTO()
+                            };
 
-            //                var pr = el.Prices.Count > 0 ? el.Prices.First() : null;
+                            var pr = el.Prices.Count > 0 ? el.Prices.First() : null;
 
-            //                if (pr != null && pr.Type != EPriceType.undefined)
-            //                {
-            //                    if (pr.Type == EPriceType.MONTHLY)
-            //                    {
-            //                        s.MonthlyFee.Price = (int)pr.Amount * 100;
-            //                    }
-            //                    else
-            //                    {
-            //                        s.ActivationFee.Price = (int)pr.Amount * 100;
-            //                    }
-            //                }
+                            if (pr != null && pr.Type != EPriceType.undefined)
+                            {
+                                if (pr.Type == EPriceType.MONTHLY)
+                                {
+                                    s.MonthlyFee.Price = (int)pr.Amount * 100;
+                                }
+                                else
+                                {
+                                    s.ActivationFee.Price = (int)pr.Amount * 100;
+                                }
+                            }
 
-            //                dataFromExportBrands.Options.Add(s);
-            //            }
-            //        }
-            //    }
-            //}
+                            dataFromExportBrands.Options.Add(s);
+                        }
+                    }
+                }
+            }
 
             dataFromExportBrands.Filtered = true;
 
@@ -175,7 +171,7 @@
                 ResponseBrandsCacheFromService = new GetBrandsCacheResponse
                 {
                     Brand = dataFromExportBrands,
-                    Brands = new List<BrandDTO>(),
+                    Brands = new List<BrandEPM>(),
                 },
             });
         }

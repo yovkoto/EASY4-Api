@@ -2,7 +2,9 @@
 {
     public enum EDealerType
     {
+        Undefined = 0,
         Fachhanedler = 1,
-        Online = 2
+        Online = 2,
+        Ultimate = 4
     }
 }

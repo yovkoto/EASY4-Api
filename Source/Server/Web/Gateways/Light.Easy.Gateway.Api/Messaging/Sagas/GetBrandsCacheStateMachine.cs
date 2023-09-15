@@ -24,12 +24,12 @@
         public Uri ResponseAddress { get; set; }
 
         public Domain.Support.Messages.GetBrandsCacheResponse GetBrandsCacheResponse { get; set; }
-
     }
 
     public class GetBrandsCacheStateMachine : MassTransitStateMachine<GetBrandsCacheState>
     {
-        public List<BrandDTO> Response { get; set; }
+        public List<BrandEPM> Response { get; set; }
+        public int brandsFromDBCount { get; set; }
 
         public GetBrandsCacheStateMachine()
         {
@@ -37,13 +37,13 @@
             this.Event(() => this.GetBrandsCacheRequest, x => x.CorrelateById(c => c.Message.CorrelationId).SelectId(c => NewId.NextGuid()));
             this.Event(() => this.GetBrandsCacheResponse);
 
-            this.Response = new List<BrandDTO>();
+            this.Response = new List<BrandEPM>();
 
             this.Initially(
             this.When(this.GetBrandsCacheRequest).Then(x =>
             {
                 x.Instance.GetBrandsCacheResponse = new Domain.Support.Messages.GetBrandsCacheResponse();
-                x.Instance.GetBrandsCacheResponse.Brands = new List<BrandDTO>();
+                x.Instance.GetBrandsCacheResponse.Brands = new List<BrandEPM>();
             })
             .Then(x =>
             {
@@ -61,51 +61,70 @@
                 ISendEndpoint endpointKabel = null;
                 ISendEndpoint endpointOtelo = null;
                 ISendEndpoint endpointDSL = null;
+                ISendEndpoint endpoinTivano = null;
 
                 endpointVF = await x.GetSendEndpoint(new Uri("queue:get-brand-cache-vf"));
-                //endpointKabel = await x.GetSendEndpoint(new Uri("queue:get-brand-cache-cable"));
-                //endpointOtelo = await x.GetSendEndpoint(new Uri("queue:get-brand-cache-otelo"));
-                //endpointDSL = await x.GetSendEndpoint(new Uri("queue:get-brand-cache-dsl"));
+                endpointKabel = await x.GetSendEndpoint(new Uri("queue:get-brand-cache-cable"));
+                endpointOtelo = await x.GetSendEndpoint(new Uri("queue:get-brand-cache-otelo"));
+                endpointDSL = await x.GetSendEndpoint(new Uri("queue:get-brand-cache-dsl"));
+                endpoinTivano = await x.GetSendEndpoint(new Uri("queue:get-brand-cache-tivano"));
+                this.brandsFromDBCount = x.Data.Brands.Count();
 
                 if (endpointVF != null)
                 {
                     await endpointVF.Send<GetBrandsCacheRequest>(new
                     {
                         CorrelationId = x.Instance.CorrelationId,
+                        Brand = x.Data.Brands.Where(x => x.Id == BrandKeys.Vodafone).FirstOrDefault(),
                         Void = x.Data.VoId,
-                        Token = x.Data.Token
-                    })
-                    ;
+                        Token = x.Data.Token,
+                        Brands = new List<BrandEPM>()
+                    });
                 }
 
-                //if (endpointKabel != null)
-                //{
-                //    await endpointKabel.Send<GetBrandsCacheRequest>(new
-                //    {
-                //        CorrelationId = x.Instance.CorrelationId,
-                //        Void = x.Data.VoId,
-                //        Token = x.Data.Token
-                //    })
-                //    ;
-                //}
+                if (endpointKabel != null)
+                {
+                    await endpointKabel.Send<GetBrandsCacheRequest>(new
+                    {
+                        CorrelationId = x.Instance.CorrelationId,
+                        Void = x.Data.VoId,
+                        Token = x.Data.Token,
+                        Brand = x.Data.Brands.Where(x => x.Id == BrandKeys.Cable2).FirstOrDefault()
+                    });
+                }
 
-                //if (endpointOtelo != null)
-                //{
-                //    await endpointOtelo.Send<GetBrandsCacheRequest>(new
-                //    {
-                //        CorrelationId = x.Instance.CorrelationId,
-                //        Void = x.Data.VoId,
-                //        Token = x.Data.Token
-                //    });
-                //}
+                if (endpointOtelo != null)
+                {
+                    await endpointOtelo.Send<GetBrandsCacheRequest>(new
+                    {
+                        CorrelationId = x.Instance.CorrelationId,
+                        Void = x.Data.VoId,
+                        Token = x.Data.Token,
+                        Brand = x.Data.Brands.Where(x => x.Id == BrandKeys.Otelo).FirstOrDefault()
+                    });
+                }
 
-                //if (endpointDSL != null)
-                //{
-                //    await endpointDSL.Send<GetBrandsCacheRequest>(new
-                //    {
-                //        x.Instance.CorrelationId
-                //    });
-                //}
+                if (endpointDSL != null)
+                {
+                    await endpointDSL.Send<GetBrandsCacheRequest>(new
+                    {
+                        CorrelationId = x.Instance.CorrelationId,
+                        Void = x.Data.VoId,
+                        Token = x.Data.Token,
+                        Brand = x.Data.Brands.Where(x => x.Id == BrandKeys.Dsl).FirstOrDefault()
+                    });
+                }
+
+                if (endpoinTivano != null)
+                {
+                    await endpoinTivano.Send<GetBrandsCacheRequest>(new
+                    {
+                        CorrelationId = x.Instance.CorrelationId,
+                        Void = x.Data.VoId,
+                        Token = x.Data.Token,
+                        Brand = x.Data.Brands.Where(x => x.Id == BrandKeys.Tivano).FirstOrDefault()
+                    });
+                }
             })
             .TransitionTo(this.PendingResponses));
 
@@ -116,17 +135,21 @@
                 {
                     if (x.Data.ResponseBrandsCacheFromService.Brand.Filtered)
                     {
-                        this.Response.Add(x.Data.ResponseBrandsCacheFromService.Brand);
+                        if (!this.Response.Where(b => b.Id == x.Data.ResponseBrandsCacheFromService.Brand.Id).Any())
+                        {
+                            this.Response.Add(x.Data.ResponseBrandsCacheFromService.Brand);
+                        }
                     }
                 })
                .If(
                    x =>
-               (this.Response.Select(b => b.Filtered).Count() == 1), v => v.TransitionTo(this.ResponsesRecieved)));
+               (this.Response.Select(b => b.Filtered).Count() == 5), v => v.TransitionTo(this.ResponsesRecieved)));
 
             this.During(
                 this.ResponsesRecieved,
                 this.When(this.ResponsesRecieved.Enter).Then(async x =>
                 {
+                    
                     x.Instance.GetBrandsCacheResponse.Brands = this.Response;
 
                     // check this endpoint carefully
@@ -137,6 +160,7 @@
                 })
                 .Finalize());
 
+            
             this.SetCompletedWhenFinalized();
         }
 

@@ -14,7 +14,7 @@
         public List<BrandEPM> Brands { get; set; }
 
         // for individualConsumer
-        public BrandDTO Brand { get; set; }
+        public BrandEPM Brand { get; set; }
 
         public string VoId { get; set; }
 
