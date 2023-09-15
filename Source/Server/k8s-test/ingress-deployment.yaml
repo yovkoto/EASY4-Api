@@ -128,6 +128,12 @@ spec:
         if ($remote_addr = 149.172.211.64) { # Zohreh Malekiyan
           set $allowed_ip 1;
         }
+        if ($remote_addr = 10.212.134.40) { # Zohreh Malekiyan
+          set $allowed_ip 1;
+        }
+        if ($remote_addr = 109.90.211.141) { # Zohreh Malekiyan
+          set $allowed_ip 1;
+        }
         if ($remote_addr = 10.212.134.40) { # Zohreh Malekiyan - Empulse VPN
           set $allowed_ip 1;
         }
