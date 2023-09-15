@@ -54,11 +54,23 @@
         {
             //if we have the cache return it dont create it again
 
+            var res = await this.cache.GetObjectAsync<EpmCacheDTO>("epm::global");
+
+            if (res == null)
+            {
+                // throw different error 404 makes no sense
+                throw new EasyException(
+                    System.Net.HttpStatusCode.NotFound,
+                    Constants.ErrorCodes.Database.NotFound,
+                    "No export brands json in redis");
+            }
+
             var user = EasyPrincipal.FromContext(this.HttpContext);
             var client = this.bus.CreateRequestClient<GetBrandsCacheRequest>();
 
             using var req = client.Create(new GetBrandsCacheRequest
             {
+                Brands = res.Brands,
                 Token = this.HttpContext.Request.Headers[Security.Token].ToString(),
                 VoId = user.VoId, // check if not dealer 
             });

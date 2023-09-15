@@ -121,7 +121,7 @@
                 })
                .If(
                    x =>
-               (this.Response.Select(b => b.Filtered).Count() == 3), v => v.TransitionTo(this.ResponsesRecieved)));
+               (this.Response.Select(b => b.Filtered).Count() == 1), v => v.TransitionTo(this.ResponsesRecieved)));
 
             this.During(
                 this.ResponsesRecieved,
