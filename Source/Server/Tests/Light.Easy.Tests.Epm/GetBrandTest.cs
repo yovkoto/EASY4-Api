@@ -4,7 +4,6 @@
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Common.Context;
-    using Light.Easy.Domain.Data;
     using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Web.Utils;
     using Light.Easy.Domain.Web.Utils.NameFormatters;
@@ -17,15 +16,11 @@
     using MassTransit.Definition;
     using MassTransit.MessageData;
     using Microsoft.Azure.ServiceBus.Primitives;
-    using Microsoft.EntityFrameworkCore;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
     using Microsoft.Extensions.Logging;
     using Microsoft.Identity.Client;
-    using Moq;
     using System;
-    using System.Collections.Generic;
-    using System.Linq;
     using System.Net;
     using System.Net.Http;
     using System.Reflection;
@@ -33,14 +28,14 @@
     using Xunit;
     using Xunit.Abstractions;
     using static Light.Easy.Domain.Common.Constants;
-
-    public class GetBrandTest : IClassFixture<DatabaseFixture>
+    using Light.Easy.Domain.Data;
+    public class GetBrandTest
     {
         private readonly DatabaseFixture _databaseFixture;
-        private readonly EpmDbContext epmContext;
         private readonly ITestOutputHelper output;
-        private readonly IConfiguration configuration;
+        private readonly EpmDbContext epmDbContext;
         private readonly ILogger logger;
+        private readonly IConfiguration configuration;
         private readonly IBrandService brandService;
         private readonly IBrandRepository brandRepository;
         private readonly ICache cache;
@@ -115,8 +110,9 @@
             var pr = services.BuildServiceProvider(true);
             var bus = (IBus)pr.GetService(typeof(IBus));
 
-            this.epmContext = new EpmDbContext(configuration);
-            this.brandRepository = new BrandRepository(epmContext);
+            this.epmDbContext = new EpmDbContext(configuration);
+            this.brandRepository = new BrandRepository(epmDbContext);
+            this.brandService = new BrandService(brandRepository, epmDbContext, cache);
         }
 
         private IBusControl ConfigureBus(IServiceCollection services, IBusRegistrationContext context)
@@ -180,8 +176,11 @@
                     };
 
                     asb.Host(settings);
+
                     asb.UseHealthCheck(context);
+
                     asb.UseServiceBusMessageScheduler();
+
                     asb.UseInMemoryOutbox();
                     asb.ConfigureEndpoints(context);
                 });
@@ -192,22 +191,21 @@
                 throw new InvalidOperationException("Invalid broker type in configuration.");
             }
 
-
             return bus;
         }
 
         [Theory]
         [InlineData(BrandKeys.Vodafone)]
         [InlineData(BrandKeys.Dsl)]
-        [InlineData(BrandKeys.Cable)]
+        [InlineData(BrandKeys.Cable2)]
         [InlineData(BrandKeys.Otelo)]
         [InlineData(BrandKeys.Tivano)]
         public async Task GetBrandByEndpoint(string brand)
         {
-            var httpClient = new HttpClient();
-            var apiUrl = $"https://easy4-epm.tradelight.net/brand/{brand}";
+            HttpClient httpClient = new HttpClient();
+            string apiUrl = $"https://easy4-epm.tradelight.net/brand/{brand}";
 
-            var timeoutTask = Task.Delay(TimeSpan.FromSeconds(10));
+            Task timeoutTask = Task.Delay(TimeSpan.FromSeconds(5));
 
             HttpResponseMessage response = null;
             try
@@ -241,62 +239,12 @@
         [Theory]
         [InlineData(BrandKeys.Vodafone)]
         [InlineData(BrandKeys.Dsl)]
-        [InlineData(BrandKeys.Cable)]
+        [InlineData(BrandKeys.Cable2)]
         [InlineData(BrandKeys.Otelo)]
         [InlineData(BrandKeys.Tivano)]
         public async Task GetBrandByService(params object[] keyValues)
         {
-            // When you are mocking a DbSet, you need to provide implementations for the following properties and methods because DbSet implements the IQueryable<T> interface
-            /* List<ProductHardware> productHardwareData = new List<ProductHardware>();
-             List<OptionMap> optionMapData = new List<OptionMap>();
-             List<OptionExclude> optionExcludeData = new List<OptionExclude>();
-
-             Mock<DbSet<ProductHardware>> productHardwareDbSetMock = new Mock<DbSet<ProductHardware>>();
-             Mock<DbSet<OptionMap>> optionMapDbSetMock = new Mock<DbSet<OptionMap>>();
-             Mock<DbSet<OptionExclude>> optionExcludeDbSetMock = new Mock<DbSet<OptionExclude>>();
-
-             productHardwareDbSetMock.As<IQueryable<ProductHardware>>().Setup(m => m.Provider).Returns(productHardwareData.AsQueryable().Provider);
-             productHardwareDbSetMock.As<IQueryable<ProductHardware>>().Setup(m => m.Expression).Returns(productHardwareData.AsQueryable().Expression);
-             productHardwareDbSetMock.As<IQueryable<ProductHardware>>().Setup(m => m.ElementType).Returns(productHardwareData.AsQueryable().ElementType);
-             productHardwareDbSetMock.As<IQueryable<ProductHardware>>().Setup(m => m.GetEnumerator()).Returns(() => productHardwareData.GetEnumerator());
-
-             optionMapDbSetMock.As<IQueryable<OptionMap>>().Setup(m => m.Provider).Returns(optionMapData.AsQueryable().Provider);
-             optionMapDbSetMock.As<IQueryable<OptionMap>>().Setup(m => m.Expression).Returns(optionMapData.AsQueryable().Expression);
-             optionMapDbSetMock.As<IQueryable<OptionMap>>().Setup(m => m.ElementType).Returns(optionMapData.AsQueryable().ElementType);
-             optionMapDbSetMock.As<IQueryable<OptionMap>>().Setup(m => m.GetEnumerator()).Returns(() => optionMapData.GetEnumerator());
-
-             optionExcludeDbSetMock.As<IQueryable<OptionExclude>>().Setup(m => m.Provider).Returns(optionExcludeData.AsQueryable().Provider);
-             optionExcludeDbSetMock.As<IQueryable<OptionExclude>>().Setup(m => m.Expression).Returns(optionExcludeData.AsQueryable().Expression);
-             optionExcludeDbSetMock.As<IQueryable<OptionExclude>>().Setup(m => m.ElementType).Returns(optionExcludeData.AsQueryable().ElementType);
-             optionExcludeDbSetMock.As<IQueryable<OptionExclude>>().Setup(m => m.GetEnumerator()).Returns(() => optionExcludeData.GetEnumerator());
-
-             ICache cacheMock = new Mock<ICache>().Object;
-             Mock<IBrandRepository> mainRepositoryMock = new Mock<IBrandRepository>();
-             mainRepositoryMock.Setup(repo => repo.GetProductHardware()).Returns(productHardwareDbSetMock.Object);
-             mainRepositoryMock.Setup(repo => repo.GetMaps()).Returns(optionMapDbSetMock.Object);
-             mainRepositoryMock.Setup(repo => repo.GetExcludes()).Returns(optionExcludeDbSetMock.Object);
-
-             Mock<IReadService<Brand>> mockReadService = new Mock<IReadService<Brand>>();
-             mockReadService
-                 .Setup(service => service.GetByKey(keyValues))
-                 .Callback(async () =>
-                 {
-                     await new BrandService(mainRepositoryMock.Object, this._databaseFixture.DbContext, cacheMock).GetByKey(keyValues);
-                 })
-                 .ReturnsAsync(new Brand());
-
-             Brand result;
-             try
-             {
-                 result = await mockReadService.Object.GetByKey(keyValues);
-             }
-             catch (Exception)
-             {
-                 throw new Exception("Invalid operation");
-             }
-             Assert.IsType<Brand>(result);*/
-
-            Brand brand = await this.brandRepository.GetByKey(keyValues);
+            Brand brand = await this.brandService.GetByKey(keyValues);
             Assert.NotNull(brand);
             Assert.IsType<Brand>(brand);
             Assert.True(
