@@ -197,15 +197,15 @@
         [Theory]
         [InlineData(BrandKeys.Vodafone)]
         [InlineData(BrandKeys.Dsl)]
-        [InlineData(BrandKeys.Cable)]
+        [InlineData(BrandKeys.Cable2)]
         [InlineData(BrandKeys.Otelo)]
         [InlineData(BrandKeys.Tivano)]
         public async Task GetBrandByEndpoint(string brand)
         {
-            var httpClient = new HttpClient();
-            var apiUrl = $"https://easy4-epm.tradelight.net/brand/{brand}";
+            HttpClient httpClient = new HttpClient();
+            string apiUrl = $"https://easy4-epm.tradelight.net/brand/{brand}";
 
-            var timeoutTask = Task.Delay(TimeSpan.FromSeconds(10));
+            Task timeoutTask = Task.Delay(TimeSpan.FromSeconds(5));
 
             HttpResponseMessage response = null;
             try
@@ -239,7 +239,7 @@
         [Theory]
         [InlineData(BrandKeys.Vodafone)]
         [InlineData(BrandKeys.Dsl)]
-        [InlineData(BrandKeys.Cable)]
+        [InlineData(BrandKeys.Cable2)]
         [InlineData(BrandKeys.Otelo)]
         [InlineData(BrandKeys.Tivano)]
         public async Task GetBrandByService(params object[] keyValues)
