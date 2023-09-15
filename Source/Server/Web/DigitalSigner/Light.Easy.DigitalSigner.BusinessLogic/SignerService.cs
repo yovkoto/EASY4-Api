@@ -13,7 +13,6 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Brand.BusinessLogic;
     using Light.Easy.Cache.BusinessLogic;
-    using Light.Easy.Core.Storage.Azure.BusinessLogic.Abstractions;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.DigitalSigner.BusinessLogic.Abstractions;
     using Light.Easy.DigitalSigner.Domain.Dtos;
@@ -31,7 +30,6 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
     using Light.Easy.Domain.Shared.Brand;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Models;
-    using Light.Easy.Domain.Shared.Models.Base;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Web.EPM.Domain;
@@ -41,7 +39,7 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
     using Newtonsoft.Json;
     using static Light.Easy.Domain.Common.Constants;
 
-    internal class SignerService : ISignerService
+    internal class SignerService : ISignerService, IDisposable
     {
         private readonly DigitalSignerSettings options;
         private readonly HttpClient httpClient;
@@ -253,6 +251,8 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
             return result;
         }
 
+        public void Dispose() => this.httpClient.Dispose();
+
         public async Task<object> Archive(string externalOrderId)
         {
             var model = await this.GetArchive(externalOrderId);
@@ -373,12 +373,21 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
             return ch;
         }
 
-        private async Task<ECreditDebitType> GetDebitType(OrderDTO order) => (await this.epmCache.GetBrands<BrandEPM>())
-            .Where(x => x.Id == order.BrandId)
-            .FirstOrDefault()
-            .Products
-            .Where(x => x.Id == order.Selection.Children[0].Id)
-            .FirstOrDefault().CreditDebitType;
+        private async Task<ECreditDebitType> GetDebitType(OrderDTO order)
+        {
+            var brand = (await this.epmCache.GetBrands<BrandEPM>()).FirstOrDefault(x => x.Id == order.BrandId);
+
+            if (brand != null)
+            {
+                var product = brand.Products.FirstOrDefault(x => x.Id == order.Selection.Children[0].Id);
+                if (product != null)
+                {
+                    return product.CreditDebitType;
+                }
+            }
+
+            return ECreditDebitType.undefined;
+        }
 
         private async Task SetHeaderIdentifier(ConfirmSessionDocument dd, OrderDTO order)
         {

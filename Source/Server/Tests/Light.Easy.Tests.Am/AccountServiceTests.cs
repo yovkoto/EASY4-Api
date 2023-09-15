@@ -20,11 +20,11 @@
         {
             this.fixture = fixture;
 
-            var accountRepoMock = new AccountRepository(this.fixture.DbContext, null);
+            var accountRepo = new AccountRepository(this.fixture.DbContext, null);
             var accountPropRepoMock = new Mock<IAccountPropertiesRepository>();
             var accountEposRepoMock = new Mock<IAccountEposRepository>();
 
-            this.accountService = new AccountService(accountRepoMock, accountPropRepoMock.Object, accountEposRepoMock.Object, fixture.DbContext);
+            this.accountService = new AccountService(accountRepo, accountPropRepoMock.Object, accountEposRepoMock.Object, fixture.DbContext);
         }
 
         [Fact]
@@ -38,10 +38,10 @@
         public async Task GetAccountByKey_AccountsExists_ReturnsAccount()
         {
             // Act
-            var account = await this.accountService.GetByKey("99999999");
+            var account = await this.accountService.GetByKey("11110142");
             // Assert
             Assert.NotNull(account);
-            Assert.Equal("John Doe", account.Name);
+            Assert.Equal("John Doee", account.Name);
         }
 
         [Fact]
@@ -64,6 +64,9 @@
 
             // Assert
             Assert.False(accountExistsAfterRemoval);
+
+            // Restore
+            await this.accountService.Add(account);
         }
 
         [Fact]
@@ -83,7 +86,7 @@
         [Fact]
         public async Task UpdateAccount_NotExistingVoid_ThrowsException()
         {
-            var account = await accountService.GetByKey("99999999");
+            var account = await accountService.GetByKey("11110142");
 
             // Assert
             await Assert.ThrowsAsync<ArgumentNullException>(() => this.accountService.Update(account));
@@ -108,11 +111,11 @@
         public async Task Account_ExistsByAccountIdAndControllerId_ReturnsTrue()
         {
             // Act
-            var accountExists = await this.accountService.Exists("99999999", "11111111");
+            var account = await this.accountService.GetByKey("11110142");
+            var accountExists = await this.accountService.Exists(account.Id, account.ControllerId);
 
             // Assert
             Assert.True(accountExists);
         }
-
     }
 }

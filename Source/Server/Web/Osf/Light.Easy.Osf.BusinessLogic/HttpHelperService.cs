@@ -76,8 +76,8 @@
             // for low in database WeblogRequst table
             var log = new LogWebRequest();
             log.Url = res.Request.Url;
-            log.OperationId = model == null ? Guid.Empty : model.operationId;
-            log.ParentId = model?.parentOperationId;
+            log.OperationId = model.operationId;
+            log.ParentId = model.parentOperationId;
             log.Container = ContainerContext.Current.Configuration.AppKey;
             log.Username = this.httpContextAccessor.HttpContext.User?.Identity?.Name;
             var urlsReturnFiles = new List<string> { "/catalog" };
@@ -109,7 +109,7 @@
 
             log.ResponseHeaders = response.GetHeaders();
             log.RequestHeaders = res.Request.GetHeaders();
-            log.Request = model == null ? string.Empty : JsonConvert.SerializeObject(model);
+            log.Request = JsonConvert.SerializeObject(model);
             log.Request += data == null ? string.Empty : $" Body:{JsonConvert.SerializeObject(data, Formatting.None)}";
             log.Ended = res.Ended;
             log.HttpCode = response.Error != null ? response.Error.Status : (int)res.StatusCode;

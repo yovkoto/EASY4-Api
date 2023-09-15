@@ -153,10 +153,6 @@
                 brand.Hardware = this.mainRepository.GetHardware(brand.Id);
             }
 
-            brand.ProductHardware = this.mainRepository.GetProductHardware().ToList();
-            brand.Maps = this.mainRepository.GetMaps().ToList();
-            brand.Excludes = this.mainRepository.GetExcludes().ToList();
-
             return brand;
         }
 
@@ -187,7 +183,7 @@
 
         public async Task Update(Brand entity)
         {
-            Brand existing = await this.mainRepository.Query().AsNoTracking().FirstOrDefaultAsync(x => x.Id == entity.Id) 
+            Brand existing = await this.mainRepository.Query().AsNoTracking().FirstOrDefaultAsync(x => x.Id == entity.Id)
                 ?? throw new ArgumentNullException("Brand does not exist!");
 
             await this.mainRepository.Update(entity);
