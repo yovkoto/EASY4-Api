@@ -255,7 +255,7 @@
                 .AsSplitQuery()
                 .AsAsyncEnumerable();
 
-            return (ICollection<Brand>)b;
+            return (IEnumerable<Brand>)b;
         }
 
         public async Task<IEnumerable<Brand>> GetAllOptionsGroup()
@@ -271,7 +271,7 @@
                     .ThenInclude(x => x.OptionOptionGroups)
                     .ThenInclude(x => x.Option)
                  .AsAsyncEnumerable();
-            return (ICollection<Brand>)b;
+            return (IEnumerable<Brand>)b;
         }
 
         public async Task<Brand> GetByKeyOptionGroup(params object[] keyValues) => await this.mainRepository.Query()
