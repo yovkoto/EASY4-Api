@@ -43,28 +43,28 @@
         [Route("[action]")]
         public async Task<IActionResult> Synchronise([FromBody] OperationContextTyped<ProcessDTO> context)
         {
-            return await EasyWrapper<ProcessDTO>.RunAutoAsync(
+            return await EasyWrapper<ProcessDTO>.RunAutoAsync<ProcessDTO, OperationContextTyped<ProcessDTO>>(
                 async () =>
-            {
-                context.Principal = EasyPrincipal.FromContext(this.HttpContext);
-
-                this.logger.LogInformation($"synchronise booking by: {context.Principal.Identity.Name}");
-
-                context.GetModel().Creator = context.Principal.Username;
-
-                var res = await this.bookingService.Auto(context.GetModel());
-
-                try
                 {
-                    await this.cmSupportCache.Process(context.GetModel());
-                }
-                catch (System.Exception e)
-                {
-                    this.logger.LogError(e, "{type} - {message}\n{stackTrace} ", e.GetType().Name, e.Message, e.StackTrace);
-                }
+                    context.Principal = EasyPrincipal.FromContext(this.HttpContext);
 
-                return res;
-            },
+                    this.logger.LogInformation($"synchronise booking by: {context.Principal.Identity.Name}");
+
+                    context.GetModel().Creator = context.Principal.Username;
+
+                    var res = await this.bookingService.Auto(context.GetModel());
+
+                    try
+                    {
+                        await this.cmSupportCache.Process(context.GetModel());
+                    }
+                    catch (System.Exception e)
+                    {
+                        this.logger.LogError(e, "{type} - {message}\n{stackTrace} ", e.GetType().Name, e.Message, e.StackTrace);
+                    }
+
+                    return res;
+                },
                 context,
                 null);
         }
@@ -73,42 +73,45 @@
         [Route("[action]")]
         public async Task<IActionResult> AddDocuments([FromBody] OperationContextTyped<OrderDocumentsDTO> context)
         {
-            return await EasyWrapper<OrderDTO>.RunAutoAsync(
-            async () =>
-            {
-                context.Principal = EasyPrincipal.FromContext(this.HttpContext);
+            return await EasyWrapper<OrderDTO>.RunAutoAsync<OrderDTO, OperationContextTyped<OrderDocumentsDTO>>(
+        async () =>
+        {
+            context.Principal = EasyPrincipal.FromContext(this.HttpContext);
 
-                this.logger.LogInformation($"AddDocuemnts by: {context.Principal.Identity.Name}");
+            this.logger.LogInformation($"AddDocuemnts by: {context.Principal.Identity.Name}");
 
-                return await this.bookingService.AddDocumentsToOrderAsync(context.Unwrap());
-            },
-            context,
-            null);
+            return await this.bookingService.AddDocumentsToOrderAsync(context.Unwrap());
+        },
+        context,
+        null);
         }
 
         [HttpPut]
         [Route("~/[controller]/[action]/history")]
         public async Task<IActionResult> Order([FromBody] OperationContextTyped<OrderHistoryDTO> context)
         {
-            return await EasyWrapper<OrderHistoryDTO>.RunAutoAsync(
-            async () =>
+            return await EasyWrapper<OrderHistoryDTO>.RunAutoAsync<OrderHistoryDTO, OperationContextTyped<OrderHistoryDTO>>(
+        async () =>
+        {
+            context.Principal = EasyPrincipal.FromContext(this.HttpContext);
+
+            this.logger.LogInformation($"Add hsitory: {context.Principal.Identity.Name} - {context.GetModel().OrderId} = {context.GetModel().Type}");
+
+
+            var client = this.bus.CreateRequestClient<IOrderHistoryRequestResponse>();
+
+            using (var request = client.Create(new
             {
-                context.Principal = EasyPrincipal.FromContext(this.HttpContext);
-
-                this.logger.LogInformation($"Add hsitory: {context.Principal.Identity.Name} - {context.GetModel().OrderId} = {context.GetModel().Type}");
-
-                var client = this.bus.CreateRequestClient<IOrderHistoryRequestResponse>();
-
-                using var request = client.Create(new
-                {
-                    OrderHistory = context.GetModel(),
-                });
+                OrderHistory = context.GetModel(),
+            }))
+            {
                 var response = await request.GetResponse<IOrderHistoryRequestResponse>();
 
                 return response.Message.OrderHistory;
-            },
-            context,
-            null);
+            }
+        },
+        context,
+        null);
         }
 
         [HttpGet]
@@ -116,30 +119,30 @@
         public async Task<IActionResult> Order(Guid id)
         {
             return await EasyWrapper<OrderDTO>.RunAutoAsync<OrderDTO, object>(
-            async () =>
-            {
-                this.logger.LogInformation($"Get order booking by: {id}");
+        async () =>
+        {
+            this.logger.LogInformation($"Get order booking by: {id}");
 
-                return await this.bookingService.GetOrderAsync(id);
-            },
-            null,
-            null);
+            return await this.bookingService.GetOrderAsync(id);
+        },
+        null,
+        null);
         }
 
         [HttpGet]
         public async Task<IActionResult> Process([FromBody] OperationContextTyped<BaseModel<Guid>> context)
         {
-            return await EasyWrapper<ProcessDTO>.RunAutoAsync(
-            async () =>
-            {
-                context.Principal = EasyPrincipal.FromContext(this.HttpContext);
+            return await EasyWrapper<ProcessDTO>.RunAutoAsync<ProcessDTO, OperationContextTyped<BaseModel<Guid>>>(
+        async () =>
+        {
+            context.Principal = EasyPrincipal.FromContext(this.HttpContext);
 
-                this.logger.LogInformation($"Get order booking by: {context.Principal.Identity.Name} - {context.GetModel().Id}");
+            this.logger.LogInformation($"Get order booking by: {context.Principal.Identity.Name} - {context.GetModel().Id}");
 
-                return await this.bookingService.GetProcessAsync(context.GetModel().Id);
-            },
-            context,
-            null);
+            return await this.bookingService.GetProcessAsync(context.GetModel().Id);
+        },
+        context,
+        null);
         }
 
         [HttpPut]
@@ -150,7 +153,7 @@
             return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(
             async () =>
             {
-                UpdateContractRequestDTO model = context.GetModel();
+                var model = context.GetModel();
 
                 this.logger.LogInformation($"Update Contract: {model.OrderId}");
 
@@ -167,12 +170,11 @@
         public async Task<IActionResult> Filter(ProcessFilterCriteria model)
         {
             return await EasyWrapper<LinqFilterResponse>.RunAutoAsync<LinqFilterResponse, object>(
-            async () =>
-            {
-                return await this.bookingService.LinqFilter(model);
-            },
-            null,
-            null);
+                async () =>
+                {
+                    return await this.bookingService.LinqFilter(model);
+                },
+                null, null);
         }
     }
 }

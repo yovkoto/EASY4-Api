@@ -27,7 +27,7 @@
         {
             get
             {
-                string key = this.GetKey();
+                var key = this.GetKey();
 
                 if (key != null && key.IndexOf(Defaults.DefaultKeySeparator) > 0)
                 {
@@ -155,14 +155,17 @@
 
         public string Nre { get; set; }
 
-        public Address GetAddress() => new Address()
+        public Address GetAddress()
         {
-            Zip = this.Zip,
-            City = this.City,
-            Street = this.Street,
-            Nr = this.Nr,
-            Nre = this.Nre
-        };
+            return new Address()
+            {
+                Zip = this.Zip,
+                City = this.City,
+                Street = this.Street,
+                Nr = this.Nr,
+                Nre = this.Nre
+            };
+        }
     }
 
     public class BaseEntityAddressChangedCreated<T> : BaseEntityAddress<T>, IHasAddress
