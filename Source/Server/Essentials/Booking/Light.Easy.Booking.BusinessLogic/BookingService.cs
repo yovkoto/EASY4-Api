@@ -110,7 +110,7 @@
                     }
                 }
 
-                p = await this.bookingReposiotry.Add(p);
+                _ = await this.bookingReposiotry.Add(p);
             }
             else
             {
@@ -140,10 +140,7 @@
             return process;
         }
 
-        public async Task TrackSupport(ProcessDTO process)
-        {
-            await this.cmSupportCache.Process(process);
-        }
+        public async Task TrackSupport(ProcessDTO process) => await this.cmSupportCache.Process(process);
 
         public async Task<ProcessDTO> Initiate(Guid orderId)
         {
@@ -164,7 +161,7 @@
             return res;
         }
 
-        bool Work(string prop, object o)
+        private bool Work(string prop, object o)
         {
             // if ("Products".Split(';').Contains(prop))
             //    return false;
@@ -271,9 +268,7 @@
             {
                 if (typeof(IEnumerable<IDirty>).IsAssignableFrom(property.PropertyType))
                 {
-                    var v = property.GetValue(source) as IEnumerable<IDirty>;
-
-                    if (v != null)
+                    if (property.GetValue(source) is IEnumerable<IDirty> v)
                     {
                         foreach (var i in v)
                         {
@@ -324,10 +319,9 @@
 
                 if (typeof(IEnumerable<IDirty>).IsAssignableFrom(property.PropertyType))
                 {
-                    var vs = property.GetValue(source) as IEnumerable<IDirty>;
-                    var vt = property.GetValue(target) as IEnumerable<IDirty>;
+                    IEnumerable<IDirty> vt = property.GetValue(target) as IEnumerable<IDirty>;
 
-                    if (vs != null)
+                    if (property.GetValue(source) is IEnumerable<IDirty> vs)
                     {
                         foreach (var i in vs)
                         {
@@ -348,15 +342,15 @@
                 }
                 else if (typeof(IDirty).IsAssignableFrom(property.PropertyType))
                 {
-                    var vs = property.GetValue(source) as IDirty;
-                    var vt = property.GetValue(target) as IDirty;
+                    IDirty vs = property.GetValue(source) as IDirty;
+                    IDirty vt = property.GetValue(target) as IDirty;
 
                     // removed from source
                     if (vs == null)
                     {
                         if (vt != null)
                         {
-                            (vt as IDirty).Dirty = Easy.Domain.Common.Enums.EDirty.deleted;
+                            vt.Dirty = EDirty.deleted;
                             forRemoval.Add(vt);
                         }
                     }
@@ -364,7 +358,7 @@
                     {
                         if (vt is IDirty vtd && vtd.IsNew)
                         {
-                            vtd.Dirty = Easy.Domain.Common.Enums.EDirty.inserted;
+                            vtd.Dirty = EDirty.inserted;
                         }
                     }
 
@@ -392,12 +386,8 @@
                 .Include(x => x.History)
                 .Include(x => x.Contract)
                 .AsNoTracking()
-                .FirstOrDefaultAsync();
-
-            if (o == null)
-            {
-                throw new EasyException(ErrorCodes.Booking.OrderNotExist);
-            }
+                .FirstOrDefaultAsync()
+                    ?? throw new EasyException(ErrorCodes.Booking.OrderNotExist);
 
             var oo = MappingProfile.MapperInstance.Map<OrderDTO>(o);
 
@@ -423,19 +413,15 @@
 
         public async Task<ProcessDTO> GetProcessAsync(Guid id)
         {
-            var p = await this.GetProcess(id);
+            Process process = await this.GetProcess(id)
+                ?? throw new EasyException(ErrorCodes.Booking.ProcessNotExist);
 
-            if (p != null)
-            {
-                return MappingProfile.MapperInstance.Map<ProcessDTO>(p);
-            }
-
-            throw new EasyException(ErrorCodes.Booking.ProcessNotExist);
+            return MappingProfile.MapperInstance.Map<ProcessDTO>(process);
         }
 
         public async Task<ProcessDTO> GetProcessForExistingCustomerAsync(Guid id)
         {
-            var p = await this.bookingReposiotry.Query()
+            Process process = await this.bookingReposiotry.Query()
                 .Where(x => x.Id == id)
                 .Include(x => x.Customer)
                     .ThenInclude(x => x.Contracts)
@@ -447,7 +433,7 @@
                             .ThenInclude(x => x.Options)
                 .FirstOrDefaultAsync();
 
-            return MappingProfile.MapperInstance.Map<ProcessDTO>(p);
+            return MappingProfile.MapperInstance.Map<ProcessDTO>(process);
         }
 
         public async Task<OrderDTO> AddDocumentsToOrderAsync(OperationContext context)
@@ -464,9 +450,9 @@
 
         public async Task<OrderDTO> AddDocumentToOrderAsync(IAddDocumentToOrder model)
         {
-            var o = await this.orderRepository.AddDocuments(model.orderId, model.username, model.document.SingleToList());
+            Order order = await this.orderRepository.AddDocuments(model.orderId, model.username, model.document.SingleToList());
 
-            return MappingProfile.MapperInstance.Map<OrderDTO>(o);
+            return MappingProfile.MapperInstance.Map<OrderDTO>(order);
         }
 
         public async Task<ContractDTO> AddContractToOrderAsync(
@@ -575,12 +561,8 @@
                 .Include(c => c.Contract)
                     .ThenInclude(c => c.Customer)
                 .Include(c => c.Config)
-                .FirstOrDefaultAsync(c => c.Id == model.OrderId);
-
-            if (order == null)
-            {
-                throw new EasyException(ErrorCodes.Booking.OrderNotFound);
-            }
+                .FirstOrDefaultAsync(c => c.Id == model.OrderId)
+                    ?? throw new EasyException(ErrorCodes.Booking.OrderNotFound);
 
             var process = await this.bookingReposiotry
                 .Query()
@@ -599,15 +581,12 @@
                 await this.bookingReposiotry.Update(process);
             }
 
-            if (order.Contract == null)
+            order.Contract ??= new Contract()
             {
-                order.Contract = new Contract()
-                {
-                    OrderId = order.Id,
-                    ContractId = model.ContractId,
-                    BookingDate = model.BookingDate
-                };
-            }
+                OrderId = order.Id,
+                ContractId = model.ContractId,
+                BookingDate = model.BookingDate
+            };
 
             if (model.BrandId == BrandKeys.Vodafone)
             {

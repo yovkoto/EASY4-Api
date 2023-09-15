@@ -47,14 +47,13 @@
         public async Task<Brand> GetByKey(params object[] keyValues)
         {
             // Brand brandVf = GetByKeyFaster(keyValues);
-
             Brand brand = await this.mainRepository.Query()
                     .Where(x => x.Key == keyValues[0].ToString())
                     .Include(x => x.Products).ThenInclude(x => x.Family)
                     .Include(x => x.Products).ThenInclude(x => x.Properties).ThenInclude(x => x.Property)
                     // .ThenInclude(z => z.productHardware)
                     // .ThenInclude(y => y.optionMaps)
-                    .FirstOrDefaultAsync() ?? throw new EasyException($"Invalid {keyValues[0]} brand call");
+                    .FirstOrDefaultAsync();
 
             brand.Options = this.mainRepository.GetOptions(brand.Id);
             brand.Hardware = this.mainRepository.GetHardware(brand.Id);

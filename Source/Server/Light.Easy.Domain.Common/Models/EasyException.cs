@@ -151,10 +151,7 @@
 
         public int GetHttpStatus()
         {
-            if (this.ApiError == null)
-            {
-                this.ApiError = this.GetError();
-            }
+            this.ApiError ??= this.GetError();
 
             if (this.ApiError != null)
             {

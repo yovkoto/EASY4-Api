@@ -6,7 +6,6 @@
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Shared.Attributes;
-    using Light.Easy.Domain.Shared.Interfaces;
     using Light.Easy.Domain.Shared.Models;
     using Newtonsoft.Json;
 
@@ -28,7 +27,7 @@
         {
             get
             {
-                var key = this.GetKey();
+                string key = this.GetKey();
 
                 if (key != null && key.IndexOf(Defaults.DefaultKeySeparator) > 0)
                 {
@@ -156,17 +155,14 @@
 
         public string Nre { get; set; }
 
-        public Address GetAddress()
+        public Address GetAddress() => new Address()
         {
-            return new Address()
-            {
-                Zip = this.Zip,
-                City = this.City,
-                Street = this.Street,
-                Nr = this.Nr,
-                Nre = this.Nre
-            };
-        }
+            Zip = this.Zip,
+            City = this.City,
+            Street = this.Street,
+            Nr = this.Nr,
+            Nre = this.Nre
+        };
     }
 
     public class BaseEntityAddressChangedCreated<T> : BaseEntityAddress<T>, IHasAddress
