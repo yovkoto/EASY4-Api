@@ -37,10 +37,23 @@
         BookingFailed = 5,
 
         /// <summary>
-        /// 6,7,8 used in calbe otderState check
+        /// cable - ACTIVE
         /// </summary>
         RemoteInProcess = 6,
+
+        /// <summary>
+        /// cable - ERROR
+        /// </summary>
         RemoteFailed = 7,
-        RemoteFinalized = 8
+
+        /// <summary>
+        /// OK
+        /// </summary>
+        RemoteFinalized = 8,
+
+        /// <summary>
+        /// IN_MANUAL_PROCESSING
+        /// </summary>
+        RemoteManual = 9
     }
 }
