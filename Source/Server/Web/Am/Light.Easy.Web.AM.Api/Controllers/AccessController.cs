@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Web.AM.Api.Controllers
 {
+    using System.Collections.Generic;
     using System.Linq;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Common;
@@ -10,6 +11,10 @@
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Web.Am.Abstractions;
+    using Light.Easy.Web.AM.Abstractions;
+    using Light.Easy.Web.AM.BusinessLogic;
+    using Light.Easy.Web.AM.Domain;
+    using Light.Easy.Web.EPM.Domain;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
@@ -21,13 +26,15 @@
     {
         private readonly ILogger<AccessController> logger;
         private readonly IAccessService accessService;
+        private readonly IIPCheck ipCheck;
 
         public AccessController(
-            ILogger<AccessController> logger, IAccessService accessService)
+            ILogger<AccessController> logger, IAccessService accessService, IIPCheck ipCheck)
             : base()
         {
             this.logger = logger;
             this.accessService = accessService;
+            this.ipCheck = ipCheck;
         }
 
         [HttpGet("{applicationKey}")]
@@ -56,6 +63,35 @@
                 return new EasyList<AccountFitLevel>(accounts);
             },
                 null, null);
+        }
+
+        [HttpGet]
+        [AllowAnonymous]
+        public async Task<IActionResult> CheckExternal()
+        {
+            return await EasyWrapper<CheckExternalCm>.RunAutoAsync<CheckExternalCm, object>(
+                async () =>
+                {
+                    var tokenExists = this.HttpContext.Request.Headers.TryGetValue("Authorization", out var accessToken);
+                    if (!tokenExists)
+                    {
+                        throw new EasyException(
+                            ErrorCodes.Container.Am.AccessTokenNotFound,
+                            "Access token was not provided in the request");
+                    }
+
+                    var ipExists = this.HttpContext.Request.Headers.TryGetValue("userip", out var ip);
+                    if (!ipExists)
+                    {
+                        throw new EasyException(
+                            ErrorCodes.Container.Am.IpNotFound,
+                            "IP was not in the request");
+                    }
+
+                    var checkExternal = this.accessService.CheckCmExternalAccess(accessToken.First(), ip);
+
+                    return await checkExternal;
+                }, null, null);
         }
     }
 }

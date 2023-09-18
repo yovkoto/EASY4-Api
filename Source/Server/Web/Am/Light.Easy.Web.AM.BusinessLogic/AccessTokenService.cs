@@ -102,6 +102,14 @@
                 .AnyAsync(t => t.UserId == userId && t.Token == token && t.Application.Key == applicationKey);
         }
 
+        public async Task<bool> TokenIsValidByAccountId(string accountId, string token, string applicationKey)
+        {
+            return await this.mainRepository
+                .Query()
+                .Include(t => t.Application)
+                .AnyAsync(t => t.AccountId == accountId && t.Token == token && t.Application.Key == applicationKey);
+        }
+
         public async Task Update(AccessTokenDTO entity)
         {
             var originalToken = await this.mainRepository
