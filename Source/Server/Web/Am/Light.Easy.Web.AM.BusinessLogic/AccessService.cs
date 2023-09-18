@@ -1,14 +1,23 @@
 ﻿namespace Light.Easy.Web.AM.BusinessLogic
 {
+    using System;
     using System.Collections.Generic;
     using System.Linq;
+    using System.Net;
+    using System.Net.Http;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Web.Am.Abstractions;
+    using Light.Easy.Web.Am.DataAccess;
+    using Light.Easy.Web.Am.Domain;
     using Light.Easy.Web.AM.Abstractions;
+    using Light.Easy.Web.AM.Domain;
+    using Microsoft.AspNetCore.Http;
     using Microsoft.EntityFrameworkCore;
+    using Microsoft.EntityFrameworkCore.Metadata.Internal;
+    using MongoDB.Driver.Core.Misc;
     using MongoDB.Driver.Linq;
     using static Light.Easy.Domain.Common.Constants;
 
@@ -85,6 +94,93 @@
             }
 
             return await this.accountService.GetStructure(user.VoId);
+        }
+
+        public async Task<CheckExternalCm> CheckCmExternalAccess(string userToken, string userIp)
+        {
+            var appKey = "cm";
+
+            var appType = await this.typeRepository.GetApplicationByAppKey(appKey);
+
+            if (appType == null)
+            {
+                throw new EasyException(ErrorCodes.Container.Am.DetailsMissing);
+            }
+
+            if (userToken.StartsWith("Bearer "))
+            {
+                userToken = userToken.Substring("Bearer ".Length);
+            }
+
+            var accountId = appType.AccessTokens
+                .FirstOrDefault(x => x.Token == userToken && x.ApplicationId == appType.Id)
+                .AccountId;
+
+            var isTokenValid = await this.tokenService.TokenIsValidByAccountId(accountId, userToken, appKey);
+
+            if (!isTokenValid)
+            {
+                throw new EasyException(ErrorCodes.Container.Am.AccessTokenIsNotValid);
+            }
+
+            try
+            {
+                var matchingIpRecords = await this.ipService.GetByAccountIdAndApplicationId(accountId, appType.Id);
+                var ipAddresses = this.ExtractIPAddresses(matchingIpRecords);
+
+                var userIpAddress = IPAddress.Parse(userIp);
+                if (ipAddresses.Any(ip => ip.Equals(userIpAddress)))
+                {
+                    var externalCm = new CheckExternalCm()
+                    {
+                        Application = appKey,
+                        Ip = userIp,
+                        Token = userToken
+                    };
+
+                    return externalCm;
+                }
+                else
+                {
+                    throw new EasyException(
+                        ErrorCodes.Container.Am.IpNotFound,
+                        $"IP:{userIpAddress} is not in the list of allowed IP addresses");
+                }
+            }
+            catch (EasyException)
+            {
+                throw;
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        private List<IPAddress> ExtractIPAddresses(IEnumerable<AccessIp> ipRecords)
+        {
+            var ipAddresses = new List<IPAddress>();
+
+            foreach (var record in ipRecords)
+            {
+                string ipString = record.Ip;
+
+                if (ipString.Contains("/"))
+                {
+                    ipString = ipString.Substring(0, ipString.IndexOf("/"));
+                }
+
+                if (IPAddress.TryParse(ipString, out var ipAddress))
+                {
+                    ipAddresses.Add(ipAddress);
+                }
+                else
+                {
+                    throw new EasyException(ErrorCodes.Container.Am.IpNotFound);
+                }
+            }
+
+            return ipAddresses;
         }
     }
 }

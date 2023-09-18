@@ -12,6 +12,7 @@
     using Light.Easy.Web.Am.Domain;
     using Microsoft.EntityFrameworkCore;
     using static Light.Easy.Domain.Common.Constants;
+    using System;
 
     public class AccessIpService : IAccessIpService
     {
@@ -87,6 +88,14 @@
             }
 
             return MappingProfile.MapperInstance.Map<AccessIpDTO>(ip);
+        }
+
+        public async Task<IEnumerable<AccessIp>> GetByAccountIdAndApplicationId(string accountId, Guid applicationId)
+        {
+            return await this.mainRepository
+                .Query()
+                .Where(x => x.AccountId == accountId && x.ApplicationId == applicationId)
+                .ToListAsync();
         }
 
         public async Task Remove(AccessIpDTO entity)
