@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Web.AM.Api.Controllers
 {
-    using System.Collections.Generic;
     using System.Linq;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Common;
@@ -26,15 +25,13 @@
     {
         private readonly ILogger<AccessController> logger;
         private readonly IAccessService accessService;
-        private readonly IIPCheck ipCheck;
 
         public AccessController(
-            ILogger<AccessController> logger, IAccessService accessService, IIPCheck ipCheck)
+            ILogger<AccessController> logger, IAccessService accessService)
             : base()
         {
             this.logger = logger;
             this.accessService = accessService;
-            this.ipCheck = ipCheck;
         }
 
         [HttpGet("{applicationKey}")]
