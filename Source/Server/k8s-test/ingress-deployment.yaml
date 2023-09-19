@@ -54,13 +54,13 @@ spec:
   type: ExternalName
   externalName: kibana-logging.easy4-log.svc.cluster.local
 ---
-kind: Service
-apiVersion: v1
-metadata:
-  name: checkmk-monitoring
-spec:
-  type: ExternalName
-  externalName: myrelease-checkmk-cluster-collector.checkmk-monitoring.svc.cluster.local
+# kind: Service
+# apiVersion: v1
+# metadata:
+#   name: checkmk-monitoring
+# spec:
+#   type: ExternalName
+#   externalName: myrelease-checkmk-cluster-collector.checkmk-monitoring.svc.cluster.local
 ---
   apiVersion: networking.k8s.io/v1
   kind: Ingress
@@ -101,7 +101,11 @@ spec:
           set $allowed "true";
         }
 
-        if ($remote_addr = 212.211.191.99) { # digitalsigner external callbacks
+        if ($remote_addr = 212.211.191.99) { # digitalsigner Test external callbacks
+          set $allowed_ip 1;
+        }
+
+        if ($remote_addr = 212.211.208.107) { # digitalsigner diffrent ip
           set $allowed_ip 1;
         }
         
@@ -122,6 +126,12 @@ spec:
           set $allowed_ip 1;
         }
         if ($remote_addr = 149.172.211.64) { # Zohreh Malekiyan
+          set $allowed_ip 1;
+        }
+        if ($remote_addr = 10.212.134.40) { # Zohreh Malekiyan
+          set $allowed_ip 1;
+        }
+        if ($remote_addr = 109.90.211.141) { # Zohreh Malekiyan
           set $allowed_ip 1;
         }
         if ($remote_addr = 10.212.134.40) { # Zohreh Malekiyan - Empulse VPN
@@ -442,16 +452,16 @@ spec:
                   port:
                     name: web
                     
-      - host: checkmk-monitoring.tradelight.net
-        http:
-          paths:
-          - path: /(.*)
-            pathType: Prefix
-            backend:
-              service:
-                name: checkmk-monitoring
-                port: 
-                  number: 8080
+      # - host: checkmk-monitoring.tradelight.net
+      #   http:
+      #     paths:
+      #     - path: /(.*)
+      #       pathType: Prefix
+      #       backend:
+      #         service:
+      #           name: checkmk-monitoring
+      #           port: 
+      #             number: 8080
 
       - host: easy4-dsl.tradelight.net
         http:
@@ -507,7 +517,7 @@ spec:
             - bo3.tradelight.net
             # - easy4-maps.tradelight.net
             - easy4-tivano.tradelight.net
-            - checkmk-monitoring.tradelight.net
+            # - checkmk-monitoring.tradelight.net
             - easy4-dsl.tradelight.net
             - easy4-vf.tradelight.net
           secretName: easy4-cert

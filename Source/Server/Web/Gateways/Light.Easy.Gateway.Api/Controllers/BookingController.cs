@@ -45,26 +45,26 @@
         {
             return await EasyWrapper<ProcessDTO>.RunAutoAsync<ProcessDTO, OperationContextTyped<ProcessDTO>>(
                 async () =>
-            {
-                context.Principal = EasyPrincipal.FromContext(this.HttpContext);
-
-                this.logger.LogInformation($"synchronise booking by: {context.Principal.Identity.Name}");
-
-                context.GetModel().Creator = context.Principal.Username;
-
-                var res = await this.bookingService.Auto(context.GetModel());
-
-                try
                 {
-                    await this.cmSupportCache.Process(context.GetModel());
-                }
-                catch (System.Exception e)
-                {
-                    this.logger.LogError(e, "{type} - {message}\n{stackTrace} ", e.GetType().Name, e.Message, e.StackTrace);
-                }
+                    context.Principal = EasyPrincipal.FromContext(this.HttpContext);
 
-                return res;
-            },
+                    this.logger.LogInformation($"synchronise booking by: {context.Principal.Identity.Name}");
+
+                    context.GetModel().Creator = context.Principal.Username;
+
+                    var res = await this.bookingService.Auto(context.GetModel());
+
+                    try
+                    {
+                        await this.cmSupportCache.Process(context.GetModel());
+                    }
+                    catch (System.Exception e)
+                    {
+                        this.logger.LogError(e, "{type} - {message}\n{stackTrace} ", e.GetType().Name, e.Message, e.StackTrace);
+                    }
+
+                    return res;
+                },
                 context,
                 null);
         }

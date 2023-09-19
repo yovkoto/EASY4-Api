@@ -47,28 +47,26 @@
 
         public async Task Consume(ConsumeContext<GetBrandsCacheRequest> context)
         {
-            if (context.Message.VoId == null)
+            if (context.Message.VoId == null || context.Message.Brand == null)
             {
                 return;
             }
 
-            var brandEPM = this.storeWebService.GetBrandPortfolio(ContainerContext.Current.Configuration.AppKey);
             var amResult = this.dealerCache.GetDealer(context.Message.VoId);
 
+            // to do what is left here is if we want we also need to filter the services in each combination in product-sub-sl
+            // in general it is not obligotory because in the ui we are saying give me the certain service rom sl and search for it by id in brands.Options
             if (amResult != null)
             {
-                int shopVoidType = amResult.AccountTypeId;
-                var filtered = new List<OptionDTO>();
-
-                List<OptionDTO> filteredServices = brandEPM.Options.AsQueryable().ApplyFilter<OptionDTO, EDealerType>(new FilterConfig()
+                List<OptionEPM> filteredServices = context.Message.Brand.Options.AsQueryable().ApplyFilter<OptionEPM, EDealerType>(new FilterConfig()
                 {
-                    DataField = "RetailChannelId",
+                    DataField = "RetailChannelIdValue",
                     Expression = EFilterExpression.oneof,
                     TargetValue = EnumHelper.GetChecked<EDealerType>((EDealerType)amResult.AccountTypeId).Select(x => x).ToList()
                 }).ToList();
 
-                brandEPM.Options = filtered;
-                brandEPM.Filtered = true;
+                context.Message.Brand.Options = filteredServices;
+                context.Message.Brand.Filtered = true;
 
                 await context.RespondAsync<IGetBrandsCacheResponse>(new
                 {
@@ -76,8 +74,8 @@
                     RequestId = context.Message.CorrelationId,
                     ResponseBrandsCacheFromService = new GetBrandsCacheResponse
                     {
-                        Brand = brandEPM,
-                        Brands = new List<BrandDTO>(),
+                        Brand = context.Message.Brand,
+                        Brands = new List<BrandEPM>()
                     },
                 });
             }

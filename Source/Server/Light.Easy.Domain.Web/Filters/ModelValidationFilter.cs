@@ -7,6 +7,7 @@
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Common.Utils.Password.Policy;
+    using Light.Easy.Domain.Web.Mvc;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.AspNetCore.Mvc.Filters;
 
@@ -20,6 +21,8 @@
             {
                 return;
             }
+
+            this.AutoValidate(context, m);
 
             if (!context.ModelState.IsValid)
             {
@@ -60,20 +63,20 @@
             }
         }
 
-        object GetModel(ActionExecutingContext context)
+        private void AutoValidate(ActionExecutingContext context, object m)
         {
-            if (context.ActionArguments != null)
+            if (context == null)
             {
-                if (context.ActionArguments.ContainsKey(Constants.Mvc.Model))
-                {
-                    return context.ActionArguments[Constants.Mvc.Model];
-                }
+                return;
             }
 
-            return null;
+            if (m is IAutoValidate && context.Controller is EasyBaseController)
+            {
+                ((EasyBaseController)context.Controller).TryValidateObject(m);
+            }
         }
 
-        object GetModelDeep(ActionExecutingContext context)
+        private object GetModelDeep(ActionExecutingContext context)
         {
             if (context.ActionArguments != null)
             {

@@ -75,6 +75,30 @@ namespace Light.Easy.Migrations.Log.Migrations
                     b.ToTable("Journal", "log");
                 });
 
+            modelBuilder.Entity("Light.Easy.Web.Log.Domain.LogMail", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .UseIdentityColumn();
+
+                    b.Property<DateTime>("Created")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Subject")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Target")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Username")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Mail", "log");
+                });
+
             modelBuilder.Entity("Light.Easy.Web.Log.Domain.LogWebRequest", b =>
                 {
                     b.Property<int>("Id")
