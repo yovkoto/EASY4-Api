@@ -223,13 +223,6 @@ spec:
                name: kibana-logging
                port: 
                  number: 5601
-         - path: "/sso/(.*)"
-           pathType: Prefix
-           backend:
-              service:
-                name: easy4-sso
-                port:
-                  name: web
          - path: "/osf/(.*)"
            pathType: Prefix
            backend:
@@ -291,6 +284,13 @@ spec:
            backend:
               service:
                 name: easy4-digitalsigner
+                port:
+                  name: web
+         - path: "/tivano/(.*)"
+           pathType: Prefix
+           backend:
+              service:
+                name: easy4-tivano
                 port:
                   name: web
       
