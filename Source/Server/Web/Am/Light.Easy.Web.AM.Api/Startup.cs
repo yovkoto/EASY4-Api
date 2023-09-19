@@ -15,7 +15,6 @@
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
-    using Light.Easy.Domain.Web.Middlewares;
 
     public class Startup : EasyStartupBase
     {
@@ -27,8 +26,6 @@
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
         {
             this.ConfigureBase(app, env);
-            app.UseMiddleware<GlobalRoutePrefixMiddleware>("/am");
-            app.UsePathBase("/am");
         }
 
         public void ConfigureServices(IServiceCollection services)
