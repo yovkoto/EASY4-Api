@@ -512,7 +512,7 @@ services:
 
   easy4-digitalsigner:
     image: lightds.azurecr.io/easy4-digitalsigner:${TAG}
-    container_name: easy4-digitalSigner
+    container_name: easy4-digitalsigner
     build:
       context: .
       dockerfile: ./Web/DigitalSigner/Light.Easy.DigitalSigner.Api/Dockerfile
