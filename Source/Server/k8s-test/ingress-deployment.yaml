@@ -265,6 +265,27 @@ spec:
                 name: easy4-cable
                 port:
                   name: web
+         - path: "/dsl/(.*)"
+           pathType: Prefix
+           backend:
+              service:
+                name: easy4-dsl
+                port:
+                  name: web
+         - path: "/vf/(.*)"
+           pathType: Prefix
+           backend:
+              service:
+                name: easy4-vf
+                port:
+                  name: web
+         - path: "/tivano/(.*)"
+           pathType: Prefix
+           backend:
+              service:
+                name: easy4-tivano
+                port:
+                  name: web
          - path: "/am/(.*)"
            pathType: Prefix
            backend:
@@ -284,13 +305,6 @@ spec:
            backend:
               service:
                 name: easy4-digitalsigner
-                port:
-                  name: web
-         - path: "/tivano/(.*)"
-           pathType: Prefix
-           backend:
-              service:
-                name: easy4-tivano
                 port:
                   name: web
       
