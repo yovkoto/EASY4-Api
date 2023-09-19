@@ -63,7 +63,6 @@
         }
 
         [HttpGet]
-        [AllowAnonymous]
         public async Task<IActionResult> CheckExternal()
         {
             return await EasyWrapper<CheckExternalCm>.RunAutoAsync<CheckExternalCm, object>(
