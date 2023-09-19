@@ -22,7 +22,8 @@
         {
         }
 
-        public void TryValidateObject(object model, bool clean = false)
+        [NonAction]
+        public virtual void TryValidateObject(object model, bool clean = false)
         {
             if (clean)
             {
