@@ -286,7 +286,7 @@ spec:
                 name: easy4-io
                 port:
                   name: web
-         - path: "/sign/(.*)"
+         - path: "/ds/(.*)"
            pathType: Prefix
            backend:
               service:
