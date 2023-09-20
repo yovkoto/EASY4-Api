@@ -49,10 +49,6 @@
 
         public async Task<bool> IsPortalAccessRulesFollowed(User user)
         {
-#if !DEBUG
-    return true;
-#endif
-
             AmDbContext dbContext = this.dbContext as AmDbContext;
 
             var rule = await dbContext.PortalAccessRules
