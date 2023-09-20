@@ -137,7 +137,7 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
                 }
             };
 
-            this.logger.LogInformation(JsonConvert.SerializeObject(new { filename = modelToSend.eSignPDF[0].Filename, stamping = modelToSend.eSignPDF[0].Stamping }));
+            this.logger.LogInformation("Configuration:" + JsonConvert.SerializeObject(new { filename = modelToSend.eSignPDF[0].Filename, stamping = modelToSend.eSignPDF[0].Stamping }));
 
             if (!this.httpClient.DefaultRequestHeaders.Contains("Authorization"))
             {

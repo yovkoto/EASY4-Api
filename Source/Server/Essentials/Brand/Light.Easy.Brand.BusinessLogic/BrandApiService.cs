@@ -125,15 +125,11 @@
                 log.DetailCode = response.Error.Detail.Code;
             }
 
-            // if (netRequest.ContentType == HttpContentType.ApplicationXML)
-            // {
-            //     XmlDocument xmlDoc = new XmlDocument();
-            //     string decodedXml = HttpUtility.HtmlDecode(log.Request);
-            //     xmlDoc.LoadXml(decodedXml);
-            //     XmlSerializerExtensions.RemoveAnnotations(xmlDoc.DocumentElement);
-            //     string xmlWithoutAnnotations = xmlDoc.OuterXml;
-            //     log.Request = xmlWithoutAnnotations;
-            // }
+            if (netRequest.ContentType == HttpContentType.ApplicationXML)
+            {
+                //v.g. 20230920 kibana/ELS is not very happy when we have an xml string in a json
+                log.Request = XmlSerializerExtensions.RemoveXmlDeclaration(request.Model as string);
+            }
 
             this.bus.Publish(log.MeasureAndTruncateObject(), x =>
             {
