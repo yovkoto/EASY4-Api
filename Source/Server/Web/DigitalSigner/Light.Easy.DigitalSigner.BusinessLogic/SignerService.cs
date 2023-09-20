@@ -89,8 +89,6 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
         {
             var tags = signStartRequest.GetTags();
 
-            this.logger.LogInformation("Tags:" + string.Join(Defaults.DefaultListSeparator, tags));
-
             if (tags == null || tags.Count() == 0)
             {
                 throw new EasyException(ErrorCodes.Container.DigitalSign.MissingTags);
@@ -139,7 +137,7 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
                 }
             };
 
-            this.logger.LogInformation("configuration:" + JsonConvert.SerializeObject(new { filename = modelToSend.eSignPDF[0].Filename, stamping = modelToSend.eSignPDF[0].Stamping }));
+            this.logger.LogInformation("Configuration:" + JsonConvert.SerializeObject(new { filename = modelToSend.eSignPDF[0].Filename, stamping = modelToSend.eSignPDF[0].Stamping }));
 
             if (!this.httpClient.DefaultRequestHeaders.Contains("Authorization"))
             {
