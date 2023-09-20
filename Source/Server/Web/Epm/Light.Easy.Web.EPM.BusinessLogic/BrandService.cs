@@ -54,12 +54,12 @@
                   .Include(x => x.Products).ThenInclude(x => x.Properties).ThenInclude(x => x.Property)
                   // .ThenInclude(z => z.productHardware)
                   // .ThenInclude(y => y.optionMaps)
-                  .Include(x => x.Options)
-                  .Include(x => x.Hardware)
+                  //.Include(x => x.Options)
+                  //.Include(x => x.Hardware)
                   .FirstOrDefaultAsync();
 
-            //b.Options = this.mainRepository.GetOptions(b.Id);
-            //b.Hardware = this.mainRepository.GetHardware(b.Id);
+            b.Options = this.mainRepository.GetOptions(b.Id);
+            b.Hardware = this.mainRepository.GetHardware(b.Id);
             b.ProductHardware = this.mainRepository.GetProductHardware().ToList();
             b.Maps = this.mainRepository.GetMaps().ToList();
             b.Excludes = this.mainRepository.GetExcludes().ToList();

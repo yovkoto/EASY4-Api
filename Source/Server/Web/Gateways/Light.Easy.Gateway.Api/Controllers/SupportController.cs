@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Gateway.Api.Controllers
 {
+    using System.IO;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common;
@@ -11,6 +12,7 @@
     using MassTransit;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
+    using Newtonsoft.Json;
     using static Light.Easy.Domain.Common.Constants;
 
     [ApiController]
@@ -52,6 +54,18 @@
         [AllowAnonymous]
         public async Task<GetBrandsCacheResponse> GetBrandsCache()
         {
+#if DEBUG
+            string jsonFilePath = Path.Combine(Directory.GetCurrentDirectory(), "StaticData/apiBrands.json");
+
+            if (System.IO.File.Exists(jsonFilePath))
+            {
+                string jsonContent = await System.IO.File.ReadAllTextAsync(jsonFilePath);
+                GetBrandsCacheResponse savedBrandsFromJSON = JsonConvert.DeserializeObject<GetBrandsCacheResponse>(jsonContent);
+
+                if (savedBrandsFromJSON != null)
+                    return savedBrandsFromJSON;
+            }
+#endif
             var savedBrands = await this.cache.GetObjectAsync<GetBrandsCacheResponse>(this.PortfolioBrands);
 
             if (savedBrands != null)
