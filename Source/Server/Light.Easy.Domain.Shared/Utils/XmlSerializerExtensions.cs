@@ -67,5 +67,18 @@
                 }
             }
         }
+
+        public static string RemoveXmlDeclaration(string xml)
+        {
+            XmlDocument doc = new XmlDocument();
+            doc.LoadXml(xml);
+
+            if (doc.FirstChild is XmlDeclaration declaration)
+            {
+                doc.RemoveChild(declaration);
+            }
+
+            return doc.InnerXml;
+        }
     }
 }
