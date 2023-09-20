@@ -2,7 +2,6 @@
 {
     using System.IO;
     using System.Text;
-    using System.Text.Json;
     using System.Threading.Tasks;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.Domain.Common;
@@ -15,6 +14,8 @@
     using MassTransit;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.AspNetCore.SignalR;
+    using Newtonsoft.Json;
+    using Newtonsoft.Json.Serialization;
     using static Light.Easy.Core.Storage.Azure.Domain.Constants;
 
     [Route("[controller]/[action]")]
@@ -48,9 +49,16 @@
 
                 using var stream = new MemoryStream(await response.Message.Data.Value);
 
-                var defCon = await JsonSerializer.DeserializeAsync<DefCon>(stream, new JsonSerializerOptions
+                var defCon = JsonConvert.DeserializeObject<DefCon>(Encoding.UTF8.GetString(stream.ToArray()), new JsonSerializerSettings
                 {
-                    PropertyNameCaseInsensitive = true,
+                    ContractResolver = new DefaultContractResolver
+                    {
+                        NamingStrategy = new CamelCaseNamingStrategy
+                        {
+                            ProcessDictionaryKeys = true,
+                            OverrideSpecifiedNames = false
+                        }
+                    }
                 });
 
                 return defCon;
@@ -66,11 +74,20 @@
             {
                 var client = this.bus.CreateRequestClient<IBlobFileUploadRequest>();
 
-                var defConAsString = JsonSerializer.Serialize(model, new JsonSerializerOptions
+                var settings = new JsonSerializerSettings
                 {
-                    WriteIndented = true,
-                    PropertyNamingPolicy = JsonNamingPolicy.CamelCase
-                });
+                    Formatting = Formatting.Indented,
+                    ContractResolver = new DefaultContractResolver
+                    {
+                        NamingStrategy = new CamelCaseNamingStrategy
+                        {
+                            ProcessDictionaryKeys = true,
+                            OverrideSpecifiedNames = false
+                        }
+                    }
+                };
+
+                var defConAsString = JsonConvert.SerializeObject(model, settings);
 
                 using var request = client.Create(new
                 {

@@ -13,6 +13,7 @@
     using Light.Easy.Web.Log.Domain;
     using MassTransit;
     using Microsoft.Extensions.Logging;
+    using Newtonsoft.Json;
 
     public class LogJournalConsumer : IConsumer<JournalBusRequest>
     {
@@ -51,7 +52,7 @@
             catch (Exception e)
             {
                 this.logger.LogError(e.ToDetailedString());
-                this.logger.LogError(System.Text.Json.JsonSerializer.Serialize(context.Message));
+                this.logger.LogError(JsonConvert.SerializeObject(context.Message));
             }
         }
 

@@ -9,6 +9,7 @@
     using MassTransit;
     using MassTransit.Saga;
     using Microsoft.Extensions.Logging;
+    using Newtonsoft.Json;
 
     public interface IExpiredSign
     {
@@ -102,7 +103,7 @@
                         this.logger.LogInformation($"Sending callback to {x.Instance.CallbackPostUrl} for order {x.Instance.OrderId}");
 
                         var modelToSend = new { Pdf = await x.Data.Base64PdfSigned.Value, OrderId = x.Instance.OrderId };
-                        var content = new StringContent(System.Text.Json.JsonSerializer.Serialize(modelToSend), Encoding.UTF8, "application/json");
+                        var content = new StringContent(JsonConvert.SerializeObject(modelToSend), Encoding.UTF8, "application/json");
                         HttpResponseMessage response = await client.PostAsync(x.Instance.CallbackPostUrl, content);
                     }
                 })
