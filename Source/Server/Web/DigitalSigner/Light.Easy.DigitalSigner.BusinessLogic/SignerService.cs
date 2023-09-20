@@ -101,7 +101,7 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
                 Ref = signStartRequest.OrderId,
                 Product = 19, // was 0
                 Add = 132, // if 4194304 -> not working
-                signStartRequest.Email,
+                Email = signStartRequest.Email,
                 getDeepLink = true,
 
                 // Mobile = "+491711234567",
@@ -121,9 +121,9 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
                 },
                 IdentData = new
                 {
-                    signStartRequest.Gender,
-                    signStartRequest.Firstname,
-                    signStartRequest.Surname,
+                    Gender = signStartRequest.Gender,
+                    Firstname = signStartRequest.Firstname,
+                    Surname = signStartRequest.Surname,
                     CollectedBy = $"{signStartRequest.Username}{signStartRequest.Firstname}{signStartRequest.Surname}" // Collected by is the name of the dealer (VOID (Username) First Name Lastname).
                 },
                 eSignPDF = new[]
@@ -137,7 +137,7 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
                 }
             };
 
-            this.logger.LogInformation("Configuration:" + JsonConvert.SerializeObject(new { filename = modelToSend.eSignPDF[0].Filename, stamping = modelToSend.eSignPDF[0].Stamping }, Easy.Domain.Common.Extensions.JsonHelper.RawIndented));
+            this.logger.LogInformation("Configuration:" + JsonConvert.SerializeObject(modelToSend, Easy.Domain.Common.Extensions.JsonHelper.RawIndented));
 
             if (!this.httpClient.DefaultRequestHeaders.Contains("Authorization"))
             {
