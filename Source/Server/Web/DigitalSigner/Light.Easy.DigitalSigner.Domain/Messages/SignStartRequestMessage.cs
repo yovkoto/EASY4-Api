@@ -45,7 +45,7 @@
 
         public IEnumerable<string> GetTags()
         {
-            if (this.Brand == BrandKeys.Vodafone)
+            if (this.Brand == BrandKeys.Vodafone || this.Brand == BrandKeys.Dsl)
             {
                 yield return VfCustomer;
             }
