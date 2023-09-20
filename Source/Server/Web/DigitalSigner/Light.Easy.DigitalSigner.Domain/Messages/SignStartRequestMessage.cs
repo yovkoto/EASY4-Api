@@ -13,7 +13,7 @@
     {
         public const string VfCustomer = "$#Customer#$";
 
-        public const string VfConsent = "#Vertriebsorganisation";
+        public const string VfConsent = "$#Vertriebsorganisation";
 
         public Guid CorrelationId { get; set; }
 
