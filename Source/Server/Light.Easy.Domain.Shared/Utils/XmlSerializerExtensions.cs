@@ -50,5 +50,22 @@
 
             return nt;
         }
+
+        public static void RemoveAnnotations(XmlNode node)
+        {
+            for (int i = node.ChildNodes.Count - 1; i >= 0; i--)
+            {
+                XmlNode childNode = node.ChildNodes[i];
+
+                if (childNode.NodeType == XmlNodeType.Comment)
+                {
+                    node.RemoveChild(childNode);
+                }
+                else if (childNode.HasChildNodes)
+                {
+                    RemoveAnnotations(childNode);
+                }
+            }
+        }
     }
 }

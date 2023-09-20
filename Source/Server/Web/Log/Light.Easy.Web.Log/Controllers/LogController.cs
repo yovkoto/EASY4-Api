@@ -35,6 +35,7 @@
         [HttpPost("[action]")]
         public async Task<IActionResult> LogWebRequest(LogWebRequest request)
         {
+
             await this.logWebRequestService.Add(request);
             return this.Ok();
         }

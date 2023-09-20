@@ -5,6 +5,8 @@
     using System.Collections.Generic;
     using System.Linq;
     using System.Threading.Tasks;
+    using System.Web;
+    using System.Xml;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Configuration;
@@ -122,6 +124,16 @@
             {
                 log.DetailCode = response.Error.Detail.Code;
             }
+
+            // if (netRequest.ContentType == HttpContentType.ApplicationXML)
+            // {
+            //     XmlDocument xmlDoc = new XmlDocument();
+            //     string decodedXml = HttpUtility.HtmlDecode(log.Request);
+            //     xmlDoc.LoadXml(decodedXml);
+            //     XmlSerializerExtensions.RemoveAnnotations(xmlDoc.DocumentElement);
+            //     string xmlWithoutAnnotations = xmlDoc.OuterXml;
+            //     log.Request = xmlWithoutAnnotations;
+            // }
 
             this.bus.Publish(log.MeasureAndTruncateObject(), x =>
             {

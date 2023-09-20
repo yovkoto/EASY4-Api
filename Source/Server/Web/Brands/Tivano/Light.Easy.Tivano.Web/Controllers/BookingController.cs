@@ -6,16 +6,19 @@
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Tivano.BusinessLogic;
     using Microsoft.AspNetCore.Mvc;
+    using Microsoft.Extensions.Logging;
 
     [ApiController]
     [Route("[controller]")]
     public class BookingController : Controller
     {
         IBrandContainerService brandService;
+        private readonly ILogger<BookingController> logger;
 
-        public BookingController(IBrandContainerService brandService)
+        public BookingController(IBrandContainerService brandService, ILogger<BookingController> logger)
         {
             this.brandService = brandService;
+            this.logger = logger;
         }
 
         [HttpPost("[action]")]
@@ -23,7 +26,7 @@
         {
             context.Principal = EasyPrincipal.FromContext(this.HttpContext);
 
-            // this.logger.LogInformation($"booking by: {context.Principal.Identity.Name}");
+            this.logger.LogInformation($"booking(step print) by: {context.Principal.Identity.Name}");
             var response = await ((TivanoBrandService)this.brandService).InitiateAsync(context.Unwrap(this.HttpContext));
 
             if (response.Error != null)
@@ -40,7 +43,7 @@
         {
             context.Principal = EasyPrincipal.FromContext(this.HttpContext);
 
-            // this.logger.LogInformation($"booking by: {context.Principal.Identity.Name}");
+            this.logger.LogInformation($"booking(step activate) by: {context.Principal.Identity.Name}");
             var response = await ((TivanoBrandService)this.brandService).ConfirmAsync(context.Unwrap(this.HttpContext));
 
             if (response.Error != null)
