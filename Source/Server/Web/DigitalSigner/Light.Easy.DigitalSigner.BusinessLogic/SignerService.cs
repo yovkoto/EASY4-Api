@@ -132,12 +132,12 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
                     {
                         Data = pdfData,
                         Filename = $"{signStartRequest.OrderId}-contract.pdf",
-                        Stamping = new[] { tags.Select(x => new { Tag = x }).ToArray() }
+                        Stamping = tags.Select(x => new { Tag = x }).ToArray()
                     }
                 }
             };
 
-            this.logger.LogInformation("Configuration:" + JsonConvert.SerializeObject(modelToSend, Easy.Domain.Common.Extensions.JsonHelper.RawIndented));
+            this.logger.LogInformation("Configuration:" + JsonConvert.SerializeObject(modelToSend.eSignPDF[0].Stamping, Easy.Domain.Common.Extensions.JsonHelper.RawIndented));
 
             if (!this.httpClient.DefaultRequestHeaders.Contains("Authorization"))
             {
