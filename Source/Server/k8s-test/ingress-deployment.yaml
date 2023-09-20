@@ -318,20 +318,6 @@ spec:
                 name: easy4-digitalsigner
                 port:
                   name: web
-         - path: "/ui/(.*)"
-           pathType: Prefix
-           backend:
-              service:
-                name: easy4-ui
-                port:
-                  name: web
-         - path: "/bo/(.*)"
-           pathType: Prefix
-           backend:
-              service:
-                name: bo3-service
-                port:
-                  name: web
 
       # - host: kibana.tradelight.net
       #   http:
@@ -487,16 +473,16 @@ spec:
       #           port:
       #             name: web
 
-      # - host: bo3.tradelight.net
-      #   http:
-      #     paths:
-      #       - path: /(.*)
-      #         pathType: Prefix
-      #         backend:
-      #           service:
-      #             name: bo3-service
-      #             port:
-      #               name: web
+      - host: bo3.tradelight.net
+        http:
+          paths:
+            - path: /(.*)
+              pathType: Prefix
+              backend:
+                service:
+                  name: bo3-service
+                  port:
+                    name: web
       
       - host: base.tradelight.net
         http:
@@ -509,16 +495,16 @@ spec:
                 port:
                   name: web
                   
-      # - host: easy4-ui.tradelight.net
-      #   http:
-      #     paths:
-      #     - path: /(.*)
-      #       pathType: Prefix
-      #       backend:
-      #         service:
-      #           name: easy4-ui
-      #           port:
-      #             name: web
+      - host: easy4-ui.tradelight.net
+        http:
+          paths:
+          - path: /(.*)
+            pathType: Prefix
+            backend:
+              service:
+                name: easy4-ui
+                port:
+                  name: web
         
       # - host: checkmk-monitoring.tradelight.net
       #   http:
@@ -545,11 +531,11 @@ spec:
             # - easy4-otelo.tradelight.net
             # - easy4-cable.tradelight.net
             - base.tradelight.net
-            # - easy4-ui.tradelight.net
+            - easy4-ui.tradelight.net
             # - easy4-am.tradelight.net
             # - easy4-io.tradelight.net
             # - easy4-sign.tradelight.net
-            # - bo3.tradelight.net
+            - bo3.tradelight.net
             # - easy4-tivano.tradelight.net
             # - checkmk-monitoring.tradelight.net
             # - easy4-dsl.tradelight.net
