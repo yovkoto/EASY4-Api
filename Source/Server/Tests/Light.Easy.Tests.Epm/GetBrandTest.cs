@@ -203,7 +203,7 @@
         public async Task GetBrandByEndpoint(string brand)
         {
             HttpClient httpClient = new HttpClient();
-            string apiUrl = $"https://easy4-epm.tradelight.net/brand/{brand}";
+            string apiUrl = $"https://easy4-ms.tradelight.net/epm/brand/{brand}";
 
             Task timeoutTask = Task.Delay(TimeSpan.FromSeconds(5));
 
