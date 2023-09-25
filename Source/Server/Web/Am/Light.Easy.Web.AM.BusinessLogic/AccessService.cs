@@ -129,13 +129,20 @@
                 var ipAddresses = this.ExtractIPAddresses(matchingIpRecords);
 
                 var userIpAddress = IPAddress.Parse(userIp);
+                var accountIdAsNum = int.TryParse(accountId, out int result);
+                if (result < 0)
+                {
+                    throw new Exception(ErrorCodes.Container.Am.AccountNotFound);
+                }
+
                 if (ipAddresses.Any(ip => ip.Equals(userIpAddress)))
                 {
                     var externalCm = new CheckExternalCm()
                     {
-                        Application = appKey,
-                        Ip = userIp,
-                        Token = userToken
+                        UserAccounts = new List<int>
+                        {
+                            result
+                        }
                     };
 
                     return externalCm;

@@ -13,7 +13,7 @@
     {
         public const string VfCustomer = "$#Customer#$";
 
-        public const string VfConsent = "#Vertriebsorganisation";
+        public const string VfConsent = "$#Vertriebsorganisation";
 
         public Guid CorrelationId { get; set; }
 
@@ -45,7 +45,7 @@
 
         public IEnumerable<string> GetTags()
         {
-            if (this.Brand == BrandKeys.Vodafone)
+            if (this.Brand == BrandKeys.Vodafone || this.Brand == BrandKeys.Dsl)
             {
                 yield return VfCustomer;
             }
