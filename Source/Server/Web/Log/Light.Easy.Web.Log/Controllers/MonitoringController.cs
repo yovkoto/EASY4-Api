@@ -6,6 +6,7 @@
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Models;
+    using Light.Easy.Domain.Shared.Models.Filter;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Web.Attributes;
     using Light.Easy.Domain.Web.Mvc;
@@ -58,6 +59,18 @@
             {
                 return await this.monitoringService.GetLogs(model);
             },
+                null, null);
+        }
+
+        [HttpPost("~/[controller]/filter")]
+        [AuthorizeRoles(Roles.E3User, Roles.PortalAdministrator, Roles.Positions.Vb, Roles.Positions.Vl, Roles.Positions.Bo, Roles.Positions.Hl)]
+        public async Task<IActionResult> Filter(MonitoringLogsFilterCriteria model)
+        {
+            return await EasyWrapper<LinqFilterResponse>.RunAutoAsync<LinqFilterResponse, object>(
+                async () =>
+                {
+                    return await this.monitoringService.LinqFilter(model);
+                },
                 null, null);
         }
     }
