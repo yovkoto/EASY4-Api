@@ -101,7 +101,7 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
                 Ref = signStartRequest.OrderId,
                 Product = 19, // was 0
                 Add = 132, // if 4194304 -> not working
-                signStartRequest.Email,
+                Email = signStartRequest.Email,
                 getDeepLink = true,
 
                 // Mobile = "+491711234567",
@@ -121,9 +121,9 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
                 },
                 IdentData = new
                 {
-                    signStartRequest.Gender,
-                    signStartRequest.Firstname,
-                    signStartRequest.Surname,
+                    Gender = signStartRequest.Gender,
+                    Firstname = signStartRequest.Firstname,
+                    Surname = signStartRequest.Surname,
                     CollectedBy = $"{signStartRequest.Username}{signStartRequest.Firstname}{signStartRequest.Surname}" // Collected by is the name of the dealer (VOID (Username) First Name Lastname).
                 },
                 eSignPDF = new[]
@@ -132,28 +132,32 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
                     {
                         Data = pdfData,
                         Filename = $"{signStartRequest.OrderId}-contract.pdf",
-                        Stamping = new[] { tags.Select(x => new { Tag = x }).ToArray() }
+                        Stamping = tags.Select(x => new { Tag = x }).ToArray()
                     }
                 }
             };
 
-            this.logger.LogInformation("Configuration:" + JsonConvert.SerializeObject(new { filename = modelToSend.eSignPDF[0].Filename, stamping = modelToSend.eSignPDF[0].Stamping }));
+            this.logger.LogInformation("Configuration:" + JsonConvert.SerializeObject(modelToSend.eSignPDF[0].Stamping, Easy.Domain.Common.Extensions.JsonHelper.RawIndented));
 
             if (!this.httpClient.DefaultRequestHeaders.Contains("Authorization"))
             {
                 this.httpClient.DefaultRequestHeaders.TryAddWithoutValidation("Authorization", this.options.AuthAttribute);
             }
 
-            var content = new StringContent(System.Text.Json.JsonSerializer.Serialize(modelToSend), Encoding.UTF8, "application/json");
+            var content = new StringContent(JsonConvert.SerializeObject(modelToSend, Easy.Domain.Common.Extensions.JsonHelper.RawIndented), Encoding.UTF8, "application/json");
 
             HttpResponseMessage response = null;
 
             try
             {
                 response = await this.httpClient.PutAsync($"{this.options.ExternalSignerUrl}/putOrder", content);
+
                 response.EnsureSuccessStatusCode();
+
                 string jsonResponseStr = await response.Content.ReadAsStringAsync();
-                var responseJson = System.Text.Json.JsonSerializer.Deserialize<Domain.Dtos.IdNow.SignStartResponse>(jsonResponseStr);
+
+                var responseJson = JsonConvert.DeserializeObject<Domain.Dtos.IdNow.SignStartResponse>(jsonResponseStr);
+
                 return new SignStartResponse() { ExternalOrderId = responseJson.OrderID };
             }
             catch (Exception ex)

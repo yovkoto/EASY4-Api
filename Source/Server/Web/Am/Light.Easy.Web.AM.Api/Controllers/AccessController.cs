@@ -68,7 +68,7 @@
             return await EasyWrapper<CheckExternalCm>.RunAutoAsync<CheckExternalCm, object>(
                 async () =>
                 {
-                    var tokenExists = this.HttpContext.Request.Headers.TryGetValue("Authorization", out var accessToken);
+                    var tokenExists = this.HttpContext.Request.Headers.TryGetValue("Token", out var accessToken);
                     if (!tokenExists)
                     {
                         throw new EasyException(

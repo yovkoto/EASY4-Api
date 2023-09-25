@@ -2,13 +2,10 @@
 {
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Data.DTO.Base;
+    using System.Collections.Generic;
 
     public class CheckExternalCm : BaseModelContext<object>, IContainsError
     {
-        public string Application { get; set; }
-
-        public string Ip { get; set; }
-
-        public string Token { get; set; }
+        public List<int> UserAccounts { get; set; }
     }
 }
