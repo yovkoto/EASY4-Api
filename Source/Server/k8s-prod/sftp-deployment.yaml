@@ -66,6 +66,9 @@ metadata:
     app: easy4-sftp
 spec:
   type: "LoadBalancer"
+  loadBalancerSourceRanges:
+  - 78.90.78.7/32    # Kyci home ip
+  - 3.74.18.124/32   # Vodafone server
   ports:
   - name: "ssh"
     port: 22
