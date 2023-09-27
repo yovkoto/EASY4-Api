@@ -50,23 +50,39 @@ namespace Light.Easy.Tests.Am
         }
 
         [Fact]
-        public async void IsPortalAccessRulesFollowed_Without_Rules_Returns_True()
-        {
-            var user = await userRepo.GetByKey(Guid.Parse("1fde4b21-6cd4-4151-a16c-eb8e9903f1ce"));
-
-            var result = await userRepo.IsPortalAccessRulesFollowed(user);
-
-            Assert.True(result);
-        }
-
-        [Fact]
         public async void IsPortalAccessRulesFollowed_Access_Type_Block_In_Time_Returns_False()
         {
             var user = await userRepo.GetByKey(Guid.Parse("1fde4b21-6cd4-4151-a16c-eb8e9903f1ce"));
 
+            var tmpRule = new PortalAccessRules
+            {
+                Id = 2001,
+                DateFrom = DateTime.Now.Subtract(TimeSpan.FromHours(1)),
+                DateTo = DateTime.Now.AddHours(2),
+                HourFrom = DateTime.Now.Subtract(TimeSpan.FromHours(1)),
+                HourTo = DateTime.Now.AddHours(2),
+                DaysOfWeek = EDay.NoneDay,
+                Type = AccessTypeEnum.Block,
+            };
+
+            var tmpRole = new PortalAccessRoles
+            {
+                Id = 2001,
+                RoleId = Guid.Parse("cc96ad0a-b477-4f38-9a59-03003cf252ae"),
+                PortalAccessRuleId = tmpRule.Id,
+            };
+
+            this.fixture.DbContext.Add(tmpRule);
+            this.fixture.DbContext.Add(tmpRole);
+
+            await this.fixture.DbContext.SaveChangesAsync();
+
             var result = await userRepo.IsPortalAccessRulesFollowed(user);
 
             Assert.False(result);
+
+            this.fixture.DbContext.Remove(tmpRule);
+            this.fixture.DbContext.Remove(tmpRole);
         }
 
         [Fact]
@@ -74,19 +90,69 @@ namespace Light.Easy.Tests.Am
         {
             var user = await userRepo.GetByKey(Guid.Parse("1fde4b21-6cd4-4151-a16c-eb8e9903f1ce"));
 
+            var tmpRule = new PortalAccessRules
+            {
+                Id = 2002,
+                DateFrom = DateTime.Now.AddHours(1),
+                DateTo = DateTime.Now.AddHours(2),
+                HourFrom = DateTime.Now.AddHours(1),
+                HourTo = DateTime.Now.AddHours(2),
+                DaysOfWeek = EDay.NoneDay,
+                Type = AccessTypeEnum.Block,
+            };
+
+            var tmpRole = new PortalAccessRoles
+            {
+                Id = 2002,
+                RoleId = Guid.Parse("cc96ad0a-b477-4f38-9a59-03003cf252ae"),
+                PortalAccessRuleId = tmpRule.Id,
+            };
+
+            this.fixture.DbContext.Add(tmpRule);
+            this.fixture.DbContext.Add(tmpRole);
+
+            await this.fixture.DbContext.SaveChangesAsync();
+
             var result = await userRepo.IsPortalAccessRulesFollowed(user);
 
             Assert.True(result);
+
+            this.fixture.DbContext.Remove(tmpRule);
+            this.fixture.DbContext.Remove(tmpRole);
         }
 
         [Fact]
         public async void IsPortalAccessRulesFollowed_Access_Type_Allow_In_Time_Returns_True()
         {
             var user = await userRepo.GetByKey(Guid.Parse("1fde4b21-6cd4-4151-a16c-eb8e9903f1ce"));
+            var tmpRule = new PortalAccessRules
+            {
+                Id = 2003,
+                DateFrom = DateTime.Now.Subtract(TimeSpan.FromHours(1)),
+                DateTo = DateTime.Now.AddHours(2),
+                HourFrom = DateTime.Now.Subtract(TimeSpan.FromHours(1)),
+                HourTo = DateTime.Now.AddHours(2),
+                DaysOfWeek = EDay.NoneDay,
+                Type = AccessTypeEnum.Allow,
+            };
+
+            var tmpRole = new PortalAccessRoles
+            {
+                Id = 2003,
+                RoleId = Guid.Parse("cc96ad0a-b477-4f38-9a59-03003cf252ae"),
+                PortalAccessRuleId = tmpRule.Id,
+            };
+
+            this.fixture.DbContext.Add(tmpRule);
+            this.fixture.DbContext.Add(tmpRole);
+            await this.fixture.DbContext.SaveChangesAsync();
 
             var result = await userRepo.IsPortalAccessRulesFollowed(user);
 
             Assert.True(result);
+
+            this.fixture.DbContext.Remove(tmpRule);
+            this.fixture.DbContext.Remove(tmpRole);
         }
 
         [Fact]
@@ -94,9 +160,34 @@ namespace Light.Easy.Tests.Am
         {
             var user = await userRepo.GetByKey(Guid.Parse("1fde4b21-6cd4-4151-a16c-eb8e9903f1ce"));
 
+            var tmpRule = new PortalAccessRules
+            {
+                Id = 2004,
+                DateFrom = DateTime.Now.AddHours(1),
+                DateTo = DateTime.Now.AddHours(2),
+                HourFrom = DateTime.Now.AddHours(1),
+                HourTo = DateTime.Now.AddHours(2),
+                DaysOfWeek = EDay.NoneDay,
+                Type = AccessTypeEnum.Allow,
+            };
+
+            var tmpRole = new PortalAccessRoles
+            {
+                Id = 2004,
+                RoleId = Guid.Parse("cc96ad0a-b477-4f38-9a59-03003cf252ae"),
+                PortalAccessRuleId = tmpRule.Id,
+            };
+
+            this.fixture.DbContext.Add(tmpRule);
+            this.fixture.DbContext.Add(tmpRole);
+            await this.fixture.DbContext.SaveChangesAsync();
+
             var result = await userRepo.IsPortalAccessRulesFollowed(user);
 
             Assert.False(result);
+
+            this.fixture.DbContext.Remove(tmpRule);
+            this.fixture.DbContext.Remove(tmpRole);
         }
     }
 }

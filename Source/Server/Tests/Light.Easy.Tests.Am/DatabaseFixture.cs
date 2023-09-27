@@ -56,46 +56,6 @@
                 {
                     UserId = Guid.Parse("1fde4b21-6cd4-4151-a16c-eb8e9903f1ce"),
                     RoleId = Guid.Parse("cc96ad0a-b477-4f38-9a59-03003cf252ae"),
-                },
-            };
-
-            var portalAccessRules = new List<PortalAccessRules>()
-            {
-                new PortalAccessRules
-                {
-                    Id = 1,
-                    DateFrom = DateTime.Now.AddDays(1),
-                    DateTo = DateTime.Now.AddHours(2),
-                    HourFrom = DateTime.Now.AddDays(1),
-                    HourTo = DateTime.Now.AddHours(2),
-                    DaysOfWeek = EDay.NoneDay,
-                    Type = AccessTypeEnum.Block,
-                },
-                new PortalAccessRules
-                {
-                    Id = 2,
-                    DateFrom = DateTime.Now.Subtract(TimeSpan.FromHours(1)),
-                    DateTo = DateTime.Now.AddHours(2),
-                    HourFrom = DateTime.Now.Subtract(TimeSpan.FromHours(1)),
-                    HourTo = DateTime.Now.AddHours(2),
-                    DaysOfWeek = EDay.NoneDay,
-                    Type = AccessTypeEnum.Allow,
-                }
-            };
-
-            var portalAccessRoles = new List<PortalAccessRoles>()
-            {
-                new PortalAccessRoles
-                {
-                    Id = 1,
-                    RoleId = Guid.Parse("cc96ad0a-b477-4f38-9a59-03003cf252ae"),
-                    PortalAccessRuleId = 1,
-                },
-                new PortalAccessRoles
-                {
-                    Id = 2,
-                    RoleId = Guid.Parse("cc96ad0a-b477-4f38-9a59-03003cf252ae"),
-                    PortalAccessRuleId = 2,
                 }
             };
 
@@ -103,8 +63,6 @@
             this.DbContext.Account.AddRange(accounts);
             this.DbContext.Role.AddRange(roles);
             this.DbContext.Membership.AddRange(memberships);
-            this.DbContext.PortalAccessRules.AddRange(portalAccessRules);
-            this.DbContext.PortalAccessRoles.AddRange(portalAccessRoles);
             this.DbContext.SaveChanges();
         }
 
