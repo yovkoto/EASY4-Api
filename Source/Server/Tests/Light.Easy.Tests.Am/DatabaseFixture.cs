@@ -29,7 +29,8 @@
                     Position = new UserPositionType() { Name = "Dev", Id = 1 },
                     Memberships = new List<Membership> { new Membership { Role = new Role() { Id = Guid.NewGuid(), Name = "Admin" } } }
                 },
-                new User { Id = Guid.NewGuid(), Username = "Jane" }
+                new User { Id = Guid.NewGuid(), Username = "Jane" },
+                new User {Id = Guid.NewGuid(), Username = "Doe John", Password = "fakeHash"}
             };
 
             var accounts = new List<Account>

@@ -12,6 +12,7 @@ namespace Light.Easy.Tests.Am
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Web.AM.Domain.Enums;
     using MongoDB.Driver.Linq;
+    using Microsoft.EntityFrameworkCore;
 
     [Collection("Database collection")]
     public class UserRepositoryTests
@@ -188,6 +189,21 @@ namespace Light.Easy.Tests.Am
 
             this.fixture.DbContext.Remove(tmpRule);
             this.fixture.DbContext.Remove(tmpRole);
+        }
+
+        [Fact]
+        public async void AddFirstLogin_SavesUser()
+        {
+            var user = await this.userRepo.AddFirstLogin("fakeUser1", "99999999", "FakeUser", "fake@user.com", "0000000000");
+
+            var dbEntity = await this.fixture.DbContext.User
+                .FirstOrDefaultAsync(u => u.Username == "fakeUser1" &&
+                                        u.Void == "99999999" &&
+                                        u.Firstname == "FakeUser" &&
+                                        u.Email == "fake@user.com" &&
+                                        u.Mobile == "0000000000");
+
+            Assert.NotNull(dbEntity);
         }
     }
 }
