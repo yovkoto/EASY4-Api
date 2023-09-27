@@ -20,7 +20,6 @@
     using Light.Easy.Shop.Abstractions;
     using Light.Easy.Shop.BusinessLogic;
     using Light.Easy.Shop.DataAccess;
-    using Light.Easy.Vf.BusinessLogic.Abstractions;
     using Light.Easy.Web.Vf.BusinessLogic;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Builder;
@@ -28,10 +27,8 @@
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
     using MongoDB.Bson.Serialization;
-    using MongoDB.Driver.Core.Configuration;
     using Nest;
     using static Light.Easy.Domain.Common.Constants;
-    using static Light.Easy.Gateway.Domain.ElasticSearch.ElasticsearchLogResponse;
 
     public class Startup : EasyStartupBase
     {
@@ -50,12 +47,12 @@
 
             app.UseEndpoints(endpoints =>
             {
-                endpoints.MapHub<PortalHub>("/hubs/portal");
+                endpoints.MapHub<PortalHub>("/hubs/portal").RequireCors("AllowAllOrigins");
             });
 
             app.UseEndpoints(builder =>
             {
-                builder.MapHub<DefConHub>("/hubs/defcon").RequireCors("CorsPolicy");
+                builder.MapHub<DefConHub>("/hubs/defcon").RequireCors("AllowAllOrigins");
             });
         }
 
@@ -94,14 +91,16 @@
                 {
                     ElasticsearchSettings elasticsearchSettings = this.configuration.GetSection("Elasticsearch").Get<ElasticsearchSettings>();
 
-                    Nest.ConnectionSettings settings = new Nest.ConnectionSettings(new Uri(elasticsearchSettings.Uri))
+                    ConnectionSettings settings = new ConnectionSettings(new Uri(elasticsearchSettings.Uri))
                         .DefaultIndex(KibanaIndexPatterns.Logstatsh)
                         .ServerCertificateValidationCallback((sender, certificate, chain, sslPolicyErrors) => true)
                         .BasicAuthentication(elasticsearchSettings.Username, elasticsearchSettings.Password);
                     return new ElasticClient(settings);
+                }).
+                AddSignalR().AddHubOptions<PortalHub>(hubOptions =>
+                {
+                    hubOptions.EnableDetailedErrors = true;
                 });
-
-            services.AddSignalR();
 
             services.AddCors(options =>
             {
@@ -110,6 +109,7 @@
                     builder =>
                     {
                         builder
+                            //.WithOrigins("https://easy4-ui-local.tradelight.net:5173")
                             .AllowAnyHeader()
                             .AllowAnyMethod()
                             .SetIsOriginAllowed((host) => true)
