@@ -14,10 +14,10 @@
         [Required]
         public string Username { get; set; }
 
-        [NotEmpty]
+        [Required]
         public EMonitoringStatus Status { get; set; }
 
-        [NotEmpty]
+        [Required]
         public EMonitoringType Type { get; set; }
 
         [MaxLength(127)]
