@@ -62,7 +62,7 @@
                 null, null);
         }
 
-        [HttpGet("~/[action]")]
+        [HttpGet("~/[controller]/[action]")]
         public async Task<IActionResult> CheckExternal()
         {
             return await EasyWrapper<CheckExternalCm>.RunAutoAsync<CheckExternalCm, object>(
