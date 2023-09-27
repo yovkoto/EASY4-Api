@@ -25,7 +25,7 @@
             if (context.Message.ProcessDTO != null)
                 await this.bookingService.Auto(context.Message.ProcessDTO);
 
-            await this.portalHub.Clients.All.SendAsync("ReceiveCustomerLoginInformation", context.Message);
+            await this.portalHub.Clients.Groups("1").SendAsync("SendMessageToVfUser", context.Message);
         }
     }
 }
