@@ -211,7 +211,7 @@ namespace Light.Easy.Tests.Am
         public async void LinqFilter_Returns_Correct_Number_Of_Users()
         {
             var principal = new Mock<IPrincipal>();
-            principal.Setup((p) => p.Identity.Name).Returns("John Doe");
+            principal.Setup(p => p.Identity.Name).Returns("John Doe");
 
             var filter = new UserFilterCriteria
             {

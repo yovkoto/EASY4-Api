@@ -1,16 +1,23 @@
 ﻿namespace Light.Easy.Tests.Am
 {
     using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Web.Am.Abstractions;
+    using Light.Easy.Web.Am.Domain;
     using Light.Easy.Web.AM.Abstractions;
     using Light.Easy.Web.AM.BusinessLogic;
     using Light.Easy.Web.AM.DataAccess;
+    using Light.Easy.Web.AM.Domain.Models;
     using MassTransit;
+    using Microsoft.EntityFrameworkCore;
     using Microsoft.Extensions.Logging;
     using Moq;
     using System;
+    using System.Collections.Generic;
+    using System.Linq;
     using System.Security.Claims;
     using Xunit;
 
@@ -101,6 +108,22 @@
         }
 
         [Fact]
+        public async void GetByVoid_Returns_Correct_Users()
+        {
+            var users = await this.userService.GetByVoid("99999999");
+
+            Assert.True(users.All(u => u.Void == "99999999"));
+        }
+
+        [Fact]
+        public async void GetByVoid_Includes_Roles()
+        {
+            var users = await this.userService.GetByVoid("99999999");
+
+            Assert.NotNull(users.FirstOrDefault()?.Roles);
+        }
+
+        [Fact]
         public void IsAllowedToAddAccounts_ReturnsFalse()
         {
             var p = EasyPrincipal.ForDemo();
@@ -113,6 +136,199 @@
             var p = EasyPrincipal.GetSystem();
             bool isAdmin = p.IsInRole(Roles.PortalAdministrator);
             Assert.True(this.userService.IsAllowedToAddAccounts(p));
+        }
+
+        [Fact]
+        public async void Add_Vf_User_Without_ManagerId_Throws_Exception()
+        {
+            var userDto = new UserDTO
+            {
+                PasswordPreserve = false,
+                TypeId = (int)EUserType.vodafone,
+                ManagerId = null,
+            };
+
+            await Assert.ThrowsAsync<EasyException>(() => this.userService.Add(userDto));
+        }
+
+        [Fact]
+        public async void Add_Dealer_With_Invalid_Void_Throws_Exception()
+        {
+            var userDto = new UserDTO
+            {
+                PasswordPreserve = false,
+                TypeId = (int)EUserType.dealer,
+                Void = "1234"
+            };
+
+            await Assert.ThrowsAsync<EasyException>(() => this.userService.Add(userDto));
+        }
+
+        [Fact]
+        public async void Add_Vf_Or_Admin_With_Existing_Username_Throws_Exception()
+        {
+            var userDto = new UserDTO
+            {
+                PasswordPreserve = false,
+                TypeId = (int)EUserType.vodafone,
+                Void = "1234",
+                Username = "John Doe",
+            };
+
+            await Assert.ThrowsAsync<EasyException>(() => this.userService.Add(userDto));
+
+            userDto = new UserDTO
+            {
+                PasswordPreserve = false,
+                TypeId = (int)EUserType.admin,
+                Void = "1234",
+                Username = "John Doe",
+            };
+
+            await Assert.ThrowsAsync<EasyException>(() => this.userService.Add(userDto));
+        }
+
+        [Fact]
+        public async void Add_Successfully_Adds_To_Database()
+        {
+            var username = "Added User 1";
+            var userDto = new UserDTO
+            {
+                PasswordPreserve = false,
+                TypeId = (int)EUserType.undefined,
+                Void = "99999999",
+                Username = username,
+            };
+
+            await this.userService.Add(userDto);
+            var user = await this.fixture.DbContext.User.FirstOrDefaultAsync(u => u.Username == username);
+            Assert.NotNull(user);
+        }
+
+        [Fact]
+        public async void AddRange_Successfully_Adds_To_Database()
+        {
+            var users = new List<UserDTO>
+            {
+                new UserDTO
+                {
+                    PasswordPreserve = false,
+                    TypeId = (int)EUserType.undefined,
+                    Void = "99999999",
+                    Username = "Added User 2",
+                },
+                new UserDTO
+                {
+                    PasswordPreserve = false,
+                    TypeId = (int)EUserType.undefined,
+                    Void = "99999999",
+                    Username = "Added User 3",
+                },
+                new UserDTO
+                {
+                    PasswordPreserve = false,
+                    TypeId = (int)EUserType.undefined,
+                    Void = "99999999",
+                    Username = "Added User 4",
+                },
+            };
+
+            await this.userService.AddRange(users);
+
+            var dbUsers = await this.fixture.DbContext.User
+                .Where(u => u.Username == "Added User 1" ||
+                        u.Username == "Added User 2" ||
+                        u.Username == "Added User 3")
+                .ToListAsync();
+
+            Assert.True(users.Count == dbUsers.Count);
+        }
+
+        [Fact]
+        public async void ChangePassword_Details_Needed_But_Not_Provided_Throws_Exception()
+        {
+            var model = new UserChangePasswordRequest
+            {
+                Details = null,
+            };
+
+            await Assert.ThrowsAsync<EasyException>(() => this.userService.ChangePassword(model, null, true));
+        }
+
+        [Fact]
+        public async void ChangePassword_Passwords_Do_Not_Match_Throws_Exception()
+        {
+            var model = new UserChangePasswordRequest
+            {
+                Details = null,
+                PasswordNew = "123",
+                PasswordRepeat = "987",
+            };
+
+            await Assert.ThrowsAsync<EasyException>(() => this.userService.ChangePassword(model, null, false));
+        }
+
+        [Fact]
+        public async void ChangePassword_Invalid_Status_Throws_Exception()
+        {
+            var model = new UserChangePasswordRequest
+            {
+                Details = null,
+                PasswordNew = "123",
+                PasswordRepeat = "123",
+            };
+
+            var user = new User
+            {
+                StatusId = (int)EUserStatus.inactive,
+            };
+
+            await Assert.ThrowsAsync<EasyException>(() => this.userService.ChangePassword(model, user, false));
+        }
+
+        [Fact]
+        public async void ChangePassword_Invalid_Password_Throws_Exception()
+        {
+            var model = new UserChangePasswordRequest
+            {
+                Details = null,
+                Password = "999",
+                PasswordNew = "1234",
+                PasswordRepeat = "1234",
+            };
+
+            var user = new User
+            {
+                StatusId = (int)EUserStatus.resetPassword,
+                Password = PasswordManager.CreateHash("123"),
+            };
+
+            await Assert.ThrowsAsync<EasyException>(() => this.userService.ChangePassword(model, user, false));
+        }
+
+        [Fact]
+        public async void ChangePassword_Changes_Password_Successfully()
+        {
+            var johnInitPass = 
+                (await this.fixture.DbContext.User.FirstOrDefaultAsync(u => u.Username == "John Doee"))
+                .Password;
+
+            var model = new UserChangePasswordRequest
+            {
+                Username = "John Doee",
+                Details = new UserDetails { },
+                Password = "123",
+                PasswordNew = "1234",
+                PasswordRepeat = "1234",
+            };
+
+            await this.userService.ChangePassword(model);
+
+            var johnNewPass =
+                (await this.fixture.DbContext.User.FirstOrDefaultAsync(u => u.Username == "John Doee"))
+                .Password;
+
+            Assert.NotEqual(johnInitPass, johnNewPass);
         }
     }
 }

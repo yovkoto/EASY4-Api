@@ -20,7 +20,15 @@
 
             var users = new List<User>
             {
-                new User { Id = Guid.NewGuid(), Username = "John Doee" },
+                new User 
+                {
+                    Id = Guid.NewGuid(), 
+                    Username = "John Doee", 
+                    StatusId = 2,
+                    Salutation = new SalutationType() { Name = "Herr" },
+                    Position = new UserPositionType() { Name = "Dev", Id = 2 },
+                    Memberships = new List<Membership> { new Membership { Role = new Role() { Id = Guid.NewGuid(), Name = "Admin" } } },
+                },
                 new User
                 {
                     Id = Guid.Parse("1fde4b21-6cd4-4151-a16c-eb8e9903f1ce"),
