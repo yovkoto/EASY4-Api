@@ -27,10 +27,13 @@
                     Username = "John Doe",
                     Salutation = new SalutationType() { Name = "Herr" },
                     Position = new UserPositionType() { Name = "Dev", Id = 1 },
-                    Memberships = new List<Membership> { new Membership { Role = new Role() { Id = Guid.NewGuid(), Name = "Admin" } } }
+                    Memberships = new List<Membership> { new Membership { Role = new Role() { Id = Guid.NewGuid(), Name = "Admin" } } },
+                    Void = "99999999",
+                    StatusId = 1000,
+                    PositionId = 1000,
                 },
-                new User { Id = Guid.NewGuid(), Username = "Jane" },
-                new User {Id = Guid.NewGuid(), Username = "Doe John", Password = "fakeHash"}
+                new User { Id = Guid.NewGuid(), Username = "Jane", StatusId = 1000, PositionId = 1000 },
+                new User {Id = Guid.NewGuid(), Username = "Doe John", Password = "fakeHash", StatusId = 1000, PositionId = 1000 }
             };
 
             var accounts = new List<Account>
@@ -60,10 +63,30 @@
                 }
             };
 
+            var userStatusTypes = new List<UserStatusType>
+            {
+                new UserStatusType
+                {
+                    Id = 1000,
+                    Name = "Type 1",
+                }
+            };
+
+            var userPositionTypes = new List<UserPositionType>
+            {
+                new UserPositionType
+                {
+                    Id = 1000,
+                    Name = "Type 1",
+                }
+            };
+
             this.DbContext.User.AddRange(users);
             this.DbContext.Account.AddRange(accounts);
             this.DbContext.Role.AddRange(roles);
             this.DbContext.Membership.AddRange(memberships);
+            this.DbContext.UserStatusType.AddRange(userStatusTypes);
+            this.DbContext.UserPositionType.AddRange(userPositionTypes);
             this.DbContext.SaveChanges();
         }
 

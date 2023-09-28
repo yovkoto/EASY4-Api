@@ -1,18 +1,20 @@
 namespace Light.Easy.Tests.Am
 {
-    using Moq;
-    using Xunit;
-    using Light.Easy.Web.AM.DataAccess;
-    using Light.Easy.Web.Am.Abstractions;
-    using System;
-    using Light.Easy.Web.AM.Abstractions;
-    using System.Linq;
-    using Microsoft.OpenApi.Writers;
-    using Light.Easy.Web.AM.Domain;
     using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Shared.Models;
+    using Light.Easy.Web.Am.Abstractions;
+    using Light.Easy.Web.Am.Domain;
+    using Light.Easy.Web.AM.DataAccess;
+    using Light.Easy.Web.AM.Domain;
     using Light.Easy.Web.AM.Domain.Enums;
-    using MongoDB.Driver.Linq;
+    using Light.Easy.Web.AM.Domain.Filter;
     using Microsoft.EntityFrameworkCore;
+    using MongoDB.Driver.Linq;
+    using Moq;
+    using System;
+    using System.Linq;
+    using System.Security.Principal;
+    using Xunit;
 
     [Collection("Database collection")]
     public class UserRepositoryTests
@@ -26,7 +28,6 @@ namespace Light.Easy.Tests.Am
             this.fixture = fixture;
             this.accountRepo = new Mock<IAccountRepository>();
             this.userRepo = new UserRepository(fixture.DbContext, this.accountRepo.Object, null);
-
         }
 
         [Fact]
@@ -204,6 +205,55 @@ namespace Light.Easy.Tests.Am
                                         u.Mobile == "0000000000");
 
             Assert.NotNull(dbEntity);
+        }
+
+        [Fact]
+        public async void LinqFilter_Returns_Correct_Number_Of_Users()
+        {
+            var principal = new Mock<IPrincipal>();
+            principal.Setup((p) => p.Identity.Name).Returns("John Doe");
+
+            var filter = new UserFilterCriteria
+            {
+                Paging = new Pagination
+                {
+                    Start = 1,
+                    PageSize = 2,
+                },
+            };
+
+            var result = await this.userRepo.LinqFilter(principal.Object, filter);
+
+            Assert.True(result.Data.Count == 2);
+        }
+
+        [Fact]
+        public async void LinqFilter_Sorts_By_Needle()
+        {
+            var principal = new Mock<IPrincipal>();
+            principal.Setup((p) => p.Identity.Name).Returns("John Doe");
+
+            var filter = new UserFilterCriteria
+            {
+                Needle = "John",
+                Paging = new Pagination
+                {
+                    Start = 1,
+                    PageSize = 2,
+                },
+            };
+
+            var result = await this.userRepo.LinqFilter(principal.Object, filter);
+
+            Assert.True(result.Data.All(u => (u as LinqUserFilterModel).Username.Contains("John")));
+        }
+
+        [Fact]
+        public async void GetTypes_Returns_Correct_DbSet()
+        {
+            var result = await this.userRepo.GetTypes<User>();
+
+            Assert.Equal(result.FirstOrDefault()?.Id, this.fixture.DbContext.User.FirstOrDefault()?.Id);
         }
     }
 }
