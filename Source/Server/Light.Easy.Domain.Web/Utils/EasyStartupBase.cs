@@ -7,6 +7,7 @@
     using System.Net;
     using System.Reflection;
     using System.Text;
+    using System.Threading.Tasks;
     using Light.Easy.Cache.Redis;
     using Light.Easy.Connectivity.Domain.ContractManager;
     using Light.Easy.Domain.Abstractions;
@@ -27,6 +28,7 @@
     using MassTransit.Azure.Storage.MessageData;
     using MassTransit.Definition;
     using MassTransit.MessageData;
+    using Microsoft.AspNetCore.Authentication.JwtBearer;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
@@ -145,6 +147,21 @@
                 };
 
                 options.RequireHttpsMetadata = false;
+
+                options.Events = new JwtBearerEvents()
+                {
+                    OnMessageReceived = context =>
+                    {
+                        var accessToken = context.Request.Query["access_token"];
+
+                        if (!string.IsNullOrEmpty(accessToken))
+                        {
+                            context.Token = accessToken;
+                        }
+
+                        return Task.CompletedTask;
+                    }
+                };
             })
            .AddJwtBearer("HARDCODED", x =>
             {
@@ -160,6 +177,21 @@
                     ValidateIssuer = false,
                     ValidateAudience = false,
                     ValidateLifetime = false // else token has no expiration error
+                };
+
+                x.Events = new JwtBearerEvents()
+                {
+                    OnMessageReceived = context =>
+                    {
+                        var accessToken = context.Request.Query["access_token"];
+
+                        if (!string.IsNullOrEmpty(accessToken))
+                        {
+                            context.Token = accessToken;
+                        }
+
+                        return Task.CompletedTask;
+                    }
                 };
             })
            .AddPolicyScheme("SSO_OR_HARDCODED", "SSO_OR_HARDCODED", options =>
