@@ -46,6 +46,7 @@
         }
 
         [HttpGet("{id}")]
+        [AuthorizeRoles(Roles.E3User, Roles.PortalAdministrator, Roles.Temo.Callcenter, Roles.Temo.Dealer)]
         public async Task<IActionResult> CheckRms(string id)
         {
             return await EasyWrapper<AccountRmsResponse>.RunAutoAsync<AccountRmsResponse, object>(

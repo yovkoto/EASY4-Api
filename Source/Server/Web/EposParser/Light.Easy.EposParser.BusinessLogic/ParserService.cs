@@ -29,6 +29,7 @@ namespace Light.Easy.EposParser.BusinessLogic
     using MassTransit;
     using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
+    using Web.Vf.Domain.Xml.Subhandy.Errors;
     using static Light.Easy.Domain.Common.Constants;
 
     internal class ParserService : Abstractions.IParserService, IDisposable
@@ -113,8 +114,8 @@ namespace Light.Easy.EposParser.BusinessLogic
                 this.logger.LogDebug($"Error deserializing the {ex.Message}");
                 MessageBuffer.RemoveAt(MessageBuffer.Count - 1);
 
-                var firstErrorTry = VfParserHelper.TryParseError(Encoding.UTF8.GetString(MessageBuffer[0]));
-                var secondErrorTry = VfParserHelper.TryParseError(Encoding.UTF8.GetString(MessageBuffer[1]));
+                AntwortenForSubError firstErrorTry = VfParserHelper.TryParseError(Encoding.UTF8.GetString(MessageBuffer[0]));
+                AntwortenForSubError secondErrorTry = VfParserHelper.TryParseError(Encoding.UTF8.GetString(MessageBuffer[1]));
 
                 PortalOutput portalError = new PortalOutput();
 
