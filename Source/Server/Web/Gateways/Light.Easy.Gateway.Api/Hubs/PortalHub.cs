@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Gateway.Api.Hubs
 {
-    using Light.Easy.Domain.Shared;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.SignalR;
     using System;
@@ -12,7 +11,7 @@
     [Authorize]
     public class PortalHub : Hub
     {
-        public static ConcurrentDictionary<string, List<string>> ConnectedUsers = new ConcurrentDictionary<string, List<string>>();
+        /*public static readonly ConcurrentDictionary<string, List<string>> ConnectedUsers = new ConcurrentDictionary<string, List<string>>();
 
         public override Task OnConnectedAsync()
         {
@@ -50,19 +49,14 @@
             ConnectedUsers.TryRemove(userName, out garbage);
 
             return base.OnDisconnectedAsync(exception);
+        }*/
+
+        public async Task SendMessageToVfUser(string connectionid, string message)
+        {
+            Trace.TraceInformation($"Sending message to connectionid: {connectionid}");
+            await Clients.Client(connectionid).SendAsync("SendMessageToVfUser", message);
         }
 
-        public async Task SendMessageToVfUser(string userName, string message)
-        {
-            // here maybe i will need a requestId too
-            // string connectionId = userConnectionIds.FirstOrDefault(id => id.Contains(requestId));
-            if (ConnectedUsers.TryGetValue(userName, out List<string> userConnectionIds))
-            {
-                foreach (string connectionId in userConnectionIds)
-                {
-                    await Clients.Client(connectionId).SendAsync("ReceiveCustomerLoginInformation", message);
-                }
-            }
-        }
+        public string GetConnectionId() => Context.ConnectionId;
     }
 }
