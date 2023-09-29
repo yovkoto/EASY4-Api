@@ -123,7 +123,9 @@
         {
             this.logger.LogInformation($"Get order booking by: {id}");
 
-            return await this.bookingService.GetOrderAsync(id);
+            var o = await this.bookingService.GetOrderAsync(id);
+
+            return o;
         },
         null,
         null);

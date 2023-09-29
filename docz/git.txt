@@ -369,6 +369,19 @@ k delete po -l app=easy4-am # restart pods with label am-> the pod to take chang
 
 k logs -f easy4-am-0
 
+++++ DS
+dotnet build -c Release 
+docker build --build-arg BuildPathSuffix=./bin/Release/netcoreapp3.1 -t lightdsprod.azurecr.io/easy4-digitalsigner:latest . 
+docker push lightdsprod.azurecr.io/easy4-digitalsigner:latest 
+k set image statefulset/easy4-digitalsigner easy4-digitalsigner=lightdsprod.azurecr.io/easy4-digitalsigner:latest --record 
+k delete po -l app=easy4-digitalsigner 
+
+++++ AM
+dotnet build -c Release 
+docker build --build-arg BuildPathSuffix=./bin/Release/netcoreapp3.1 -t lightdsprod.azurecr.io/easy4-am:latest . 
+docker push lightdsprod.azurecr.io/easy4-am:latest 
+k set image statefulset/easy4-am easy4-am=lightdsprod.azurecr.io/easy4-am:latest --record 
+k delete po -l app=easy4-am 
 
 docker build --build-arg BuildPathSuffix=./bin/Release/netcoreapp3.1 -t lightdsprod.azurecr.io/easy4-gate:latest . ### 
 docker push lightdsprod.azurecr.io/easy4-am:latest ### 

@@ -44,7 +44,7 @@
         /// <summary>
         /// New because of original Creator is being ignored in json.
         /// </summary>
-        public override string Creator { get; set; }
+        public new string Creator { get; set; }
 
         public string ActivityId { get; set; }
 
