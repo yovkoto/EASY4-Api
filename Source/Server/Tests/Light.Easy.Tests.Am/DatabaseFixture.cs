@@ -40,7 +40,7 @@
                     StatusId = 1000,
                     PositionId = 1000,
                 },
-                new User { Id = Guid.NewGuid(), Username = "Jane", StatusId = 1000, PositionId = 1000 },
+                new User { Id = Guid.NewGuid(), Username = "Jane", StatusId = 1000, PositionId = 1000, TypeId = 5 },
                 new User {Id = Guid.NewGuid(), Username = "Doe John", Password = "fakeHash", StatusId = 1000, PositionId = 1000 }
             };
 

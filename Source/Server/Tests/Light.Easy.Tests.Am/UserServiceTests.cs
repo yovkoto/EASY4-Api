@@ -124,6 +124,23 @@
         }
 
         [Fact]
+        public async void GetByType_Returns_Corect_Users()
+        {
+            var result = await this.userService.GetByType(5);
+
+            Assert.True(result.All(u => u.TypeId == 5));
+        }
+
+        [Fact]
+        public async void Get_Returns_Users()
+        {
+            var users = await this.userService.Get();
+
+            Assert.NotNull(users);
+            Assert.NotEmpty(users);
+        }
+
+        [Fact]
         public void IsAllowedToAddAccounts_ReturnsFalse()
         {
             var p = EasyPrincipal.ForDemo();
@@ -329,6 +346,97 @@
                 .Password;
 
             Assert.NotEqual(johnInitPass, johnNewPass);
+        }
+
+        [Fact]
+        public async void ChangeStatus_Does_Actually_Change_Status()
+        {
+            var request = new UserChangeStatusRequest
+            {
+                Username = "John Doe",
+                StatusId = 1234,
+            };
+
+            await this.userService.ChangeStatus(request);
+
+            var user = await this.fixture.DbContext.User.FirstOrDefaultAsync(u => u.Username == "John Doe");
+            Assert.Equal(1234, user.StatusId);
+        }
+
+        [Fact]
+        public async void Exists_Returns_True()
+        {
+            var result = await this.userService.Exists(Guid.Parse("1fde4b21-6cd4-4151-a16c-eb8e9903f1ce"));
+
+            Assert.True(result);
+        }
+
+        [Fact]
+        public async void Exists_Returns_False()
+        {
+            var result = await this.userService.Exists(Guid.NewGuid());
+
+            Assert.False(result);
+        }
+
+        [Fact]
+        public async void RemoveByUsername_Removes_Correct_User()
+        {
+            await this.userService.RemoveByUsername("John Doe");
+
+            var user = await this.fixture.DbContext.User.FirstOrDefaultAsync(u => u.Username == "John Doe");
+
+            Assert.Null(user);
+        }
+
+        [Fact]
+        public async void RemoveByKey_Removes_Correct_User()
+        {
+            await this.userService.RemoveByKey(Guid.Parse("1fde4b21-6cd4-4151-a16c-eb8e9903f1ce"));
+
+            var user = await this.fixture.DbContext.User
+                .FirstOrDefaultAsync(u => u.Id == Guid.Parse("1fde4b21-6cd4-4151-a16c-eb8e9903f1ce"));
+
+            Assert.Null(user);
+        }
+
+        [Fact]
+        public async void RemoveByKey_No_Key_Throws_Exception()
+        {
+            await Assert.ThrowsAsync<EasyException>(() => this.userService.RemoveByKey());
+        }
+
+        [Fact]
+        public async void RemoveByKey_Wrong_Key_Throws_Exception()
+        {
+            await Assert.ThrowsAsync<EasyException>(() => this.userService.RemoveByKey(Guid.NewGuid()));
+        }
+
+        [Fact]
+        public async void Update_Not_Existing_User_Throws_Exception()
+        {
+            var userDto = new UserDTO
+            {
+                Id = Guid.NewGuid(),
+            };
+
+            await Assert.ThrowsAsync<EasyException>(() => userService.Update(userDto));
+        }
+
+        [Fact]
+        public async void Update_Successfully_Updates_User()
+        {
+            var userDto = new UserDTO
+            {
+                Username = "John Doe",
+                Void = "Update Void",
+            };
+
+            await userService.Update(userDto);
+
+            var dbUser = await this.fixture.DbContext.User.FirstOrDefaultAsync(u => u.Username == "John Doe");
+
+            Assert.Equal("Update Void", dbUser.Void);
         }
     }
 }
