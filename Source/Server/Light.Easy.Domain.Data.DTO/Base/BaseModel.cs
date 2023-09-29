@@ -6,6 +6,7 @@
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Shared.Error;
+    using MongoDB.Bson.Serialization.Attributes;
     using Newtonsoft.Json;
 
     public abstract class BaseModel
@@ -45,6 +46,7 @@
         public string Name { get; set; }
 
         [JsonIgnore]
+        [BsonIgnore]
         public virtual string Creator { get; set; }
 
         // 2021-10-13 sm removed for bookService.contract
