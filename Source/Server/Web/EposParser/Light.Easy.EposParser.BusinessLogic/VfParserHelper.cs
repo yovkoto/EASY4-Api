@@ -28,7 +28,7 @@
             VodafoneProductSub productSub = VodafoneProductSub.Parse(subHandy.SubHandy.Vertragsdaten.Tarifoption);
             List<string> filteredTarifsIds = moeglicherTarifs.Where(x => x.Id == productSub.Id).Select(x => x.Id).ToList();
 
-            ProductDTO bookedProduct = brand.Products.Where(product => filteredTarifsIds.Contains(product.Id)).FirstOrDefault();
+            ProductDTO bookedProduct = brand.Products.FirstOrDefault(product => filteredTarifsIds.Contains(product.Id));
             List<ProductDTO> bookableProducts = GetBookableProducts(moeglicherTarifs, brand.Products);
 
             return new ProcessDTO
@@ -39,6 +39,7 @@
                 BusinessCase = EBusinessCase.login,
                 Customer = new CustomerDTO
                 {
+                    ConnectionId = customerDTO.ConnectionId,
                     Firstname = subHandy.SubHandy.Kundendaten.Kundenadresse.Vorname,
                     Surname = subHandy.SubHandy.Kundendaten.Kundenadresse.Name,
                     Login = customerDTO.Login,

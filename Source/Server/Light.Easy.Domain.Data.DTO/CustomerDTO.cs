@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Models.DTO.Booking
 {
+    using System;
     using System.Collections.Generic;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.DTO;
@@ -7,6 +8,8 @@
 
     public class CustomerDTO : Person
     {
+        public string ConnectionId { get; set; }
+
         public string Email { get; set; }
 
         public string Email2 { get; set; }
@@ -74,6 +77,7 @@
         public bool? withRemarks { get; set; }
 
         public string remarksText { get; set; }
+
         public string RoleId { get; set; }
     }
 }

@@ -18,6 +18,7 @@
 
     public enum EMonitoringType
     {
+        Undefined = 0,
         Info = 1,
         Status = 2,
         Login = 3,
