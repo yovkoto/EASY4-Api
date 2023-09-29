@@ -23,6 +23,7 @@
                 .ReverseMap();
 
             this.CreateMap<UserDTO, UserLoginDTO>();
+            this.CreateMap<User, UserResetPasswordDTO>();
 
             this.CreateMap<Account, AccountDTO>();
             this.CreateMap<AccountDTO, Account>();

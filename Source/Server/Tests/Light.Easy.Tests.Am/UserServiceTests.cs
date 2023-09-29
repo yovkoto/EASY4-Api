@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Tests.Am
 {
+    using Light.Easy.Cache.Domain;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.DTO;
@@ -7,11 +8,13 @@
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Web.Am.Abstractions;
     using Light.Easy.Web.Am.Domain;
+    using Light.Easy.Web.Am.Domain.DTO;
     using Light.Easy.Web.AM.Abstractions;
     using Light.Easy.Web.AM.BusinessLogic;
     using Light.Easy.Web.AM.DataAccess;
     using Light.Easy.Web.AM.Domain.Models;
     using MassTransit;
+    using Microsoft.Azure.Amqp.Framing;
     using Microsoft.EntityFrameworkCore;
     using Microsoft.Extensions.Logging;
     using Moq;
@@ -19,6 +22,7 @@
     using System.Collections.Generic;
     using System.Linq;
     using System.Security.Claims;
+    using System.Threading.Tasks;
     using Xunit;
 
     [Collection("Database collection")]
@@ -40,10 +44,13 @@
             var roleRepoMock = new Mock<IRoleRepository>();
             var membershipRepoMock = new Mock<IMembershipRepository>();
             var busMock = new Mock<IBus>();
-            var loggerMock = new Mock<ILogger<UserService>>();
+            var loggerMock = new Mock<ILogger<UserService>>(); 
+            
+            accountingServiceMock
+                .Setup(x => x.GetDealer("99999999"))
+                .Returns(Task.FromResult(new DealerDTO()));
 
             this.userService = new UserService(userRepo, accountingServiceMock.Object, sessionServiceMock.Object, roleRepoMock.Object, membershipRepoMock.Object, busMock.Object, loggerMock.Object);
-
         }
 
         [Fact]
@@ -382,9 +389,9 @@
         [Fact]
         public async void RemoveByUsername_Removes_Correct_User()
         {
-            await this.userService.RemoveByUsername("John Doe");
+            await this.userService.RemoveByUsername("Delete John Doe");
 
-            var user = await this.fixture.DbContext.User.FirstOrDefaultAsync(u => u.Username == "John Doe");
+            var user = await this.fixture.DbContext.User.FirstOrDefaultAsync(u => u.Username == "Delete John Doe");
 
             Assert.Null(user);
         }
@@ -437,6 +444,123 @@
             var dbUser = await this.fixture.DbContext.User.FirstOrDefaultAsync(u => u.Username == "John Doe");
 
             Assert.Equal("Update Void", dbUser.Void);
+        }
+
+        [Fact]
+        public async void UsernameReserved_Returns_True()
+        {
+            var result = await this.userService.UsernameReserved("John Doe");
+
+            Assert.True(result);
+        }
+
+        [Fact]
+        public async void UsernameReserved_Returns_False()
+        {
+            var result = await this.userService.UsernameReserved("Does not exist");
+
+            Assert.False(result);
+        }
+
+        [Fact]
+        public async void ResetPassword_User_Inactive_Throws_Exception()
+        {
+            await Assert.ThrowsAsync<EasyException>(() => this.userService.ResetPassword("Inactive John Doe"));
+        }
+
+        [Fact]
+        public async void ResetPassword_Does_Indeed_Reset_Password()
+        {
+            await this.userService.ResetPassword("John Doe");
+
+            var user = await this.fixture.DbContext.User.FirstOrDefaultAsync(x => x.Username == "John Doe");
+
+            Assert.Equal(Defaults.DefaultPassword, user.Password);
+            Assert.Equal(EUserStatus.resetPassword, user.Status);
+        }
+
+        [Fact]
+        public async void Login_No_Details_Throws_Exception()
+        {
+            var model = new UserLoginRequest();
+
+            await Assert.ThrowsAsync<EasyException>(() => this.userService.Login(model));
+        }
+
+        [Fact]
+        public async void Login_User_Status_BlockedPw_Throws_Exception()
+        {
+            var model = new UserLoginRequest
+            {
+                Username = "Blocked Pass John Doe",
+                Details = new UserDetails(),
+            };
+
+            await Assert.ThrowsAsync<EasyException>(() => this.userService.Login(model));
+        }
+
+        [Fact]
+        public async void Login_User_Status_BlockedFraud_Throws_Exception()
+        {
+            var model = new UserLoginRequest
+            {
+                Username = "Blocked Fraud John Doe",
+                Details = new UserDetails(),
+            };
+
+            await Assert.ThrowsAsync<EasyException>(() => this.userService.Login(model));
+        }
+
+        [Fact]
+        public async void Login_Inactive_User_Throws_Exception()
+        {
+            var model = new UserLoginRequest
+            {
+                Username = "Inactive John Doe",
+                Details = new UserDetails(),
+            };
+
+            await Assert.ThrowsAsync<EasyException>(() => this.userService.Login(model));
+        }
+
+        [Fact]
+        public async void AppendDealer_Does_Append_Dealer()
+        {
+            var dto = new UserLoginDTO
+            {
+                Username = "99999999-000",
+                Void = "99999999"
+            };
+
+            await this.userService.AppendDealer(dto);
+
+            Assert.NotNull(dto.Dealer);
+        }
+
+        [Fact]
+        public async void SetPenalties_User_Blocked_For_Some_Seconds()
+        {
+            var user = await this.fixture.DbContext.User.FirstOrDefaultAsync(x => x.Username == "John Doe");
+
+            user.PwTryCounter = 4;
+
+            await this.userService.SetPenalties(user);
+
+            Assert.True(user.PwTryBlocked != 0);
+            Assert.NotNull(user.PwTryBlockedTime);
+            Assert.True(user.PwTryBlockedTime > DateTime.Now);
+        }
+
+        [Fact]
+        public async void SetPenalties_User_Completely_Blocked()
+        {
+            var user = await this.fixture.DbContext.User.FirstOrDefaultAsync(x => x.Username == "John Doe");
+
+            user.PwTryCounter = 10;
+
+            await this.userService.SetPenalties(user);
+
+            Assert.Equal(EUserStatus.blockedPw, user.Status);
         }
     }
 }
