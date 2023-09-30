@@ -80,7 +80,7 @@
         /// <summary>
         /// This method will exeute the confirmation on the remote system.
         /// </summary>
-        /// <param name="id"></param>
+        /// <param name="id">The id of the order being confirmed.</param>
         /// <returns></returns>
         [HttpPut]
         [Route("~/[controller]/[action]/{id}")]
