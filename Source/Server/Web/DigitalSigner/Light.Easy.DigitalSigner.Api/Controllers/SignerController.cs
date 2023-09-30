@@ -65,6 +65,11 @@
             return this.Ok();
         }
 
+        /// <summary>
+        /// This method will onlz deliver the model for the confirmation.
+        /// </summary>
+        /// <param name="id">The id of the order being confirmed.</param>
+        /// <returns>Damo data for test.</returns>
         [HttpGet]
         [Route("~/[controller]/archive/{id}")]
         public async Task<IActionResult> Archive(string id)
@@ -72,6 +77,11 @@
             return this.Ok(await this.signerService.GetArchive(id));
         }
 
+        /// <summary>
+        /// This method will exeute the confirmation on the remote system.
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
         [HttpPut]
         [Route("~/[controller]/[action]/{id}")]
         public async Task<IActionResult> Confirm(string id)
