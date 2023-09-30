@@ -224,6 +224,11 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
         {
             var order = await this.easyService.GetOrder(Guid.Parse(externalOrderId));
 
+            if (string.IsNullOrEmpty(order.Data.Creator))
+            {
+                throw new EasyException(ErrorCodes.Container.DigitalSign.MissingCreator);
+            }
+
             var docs = order.Data.GetActual()
                 .Where(x => x.Type == Easy.Domain.Common.Enums.EDocumentType.IdCardFront || x.Type == Easy.Domain.Common.Enums.EDocumentType.IdCardBack || x.Type == Easy.Domain.Common.Enums.EDocumentType.IdCardResidence || x.Type == Easy.Domain.Common.Enums.EDocumentType.IdSignedContract)
                 .ToList();
