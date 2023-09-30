@@ -41,11 +41,6 @@
 
         public Guid AvailabilityId { get; set; }
 
-        /// <summary>
-        /// New because of original Creator is being ignored in json.
-        /// </summary>
-        public new string Creator { get; set; }
-
         public string ActivityId { get; set; }
 
         public EActivationType ActivationType { get; set; }
