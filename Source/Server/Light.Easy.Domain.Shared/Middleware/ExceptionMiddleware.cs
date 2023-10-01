@@ -35,7 +35,10 @@
             try
             {
                 httpContext.User = EasyPrincipal.FromContext(httpContext);
-                this.logger.LogDebug("Request (" + EasyPrincipal.ToString(httpContext.User) + "): " + httpContext.Request.Path);
+                if (httpContext.Request.Path != "health")
+                {
+                    this.logger.LogDebug("Request (" + EasyPrincipal.ToString(httpContext.User) + "): " + httpContext.Request.Path);
+                }
                 await this.next(httpContext);
             }
             catch (Exception e)
