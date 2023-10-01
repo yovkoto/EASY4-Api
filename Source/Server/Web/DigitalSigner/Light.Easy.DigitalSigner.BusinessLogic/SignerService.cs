@@ -273,7 +273,8 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
                 Url = this.options.ArchiveUrl,
                 Method = HttpMethod.Post,
                 NoBrandRelatedRequest = true,
-                Model = JsonConvert.SerializeObject(model, Easy.Domain.Common.Extensions.JsonHelper.DefaultPreserveJsonProps),
+                SerializerSettings = Easy.Domain.Common.Extensions.JsonHelper.DefaultPreserveJsonProps,
+                Model = model,
                 Headers = new Dictionary<string, string>()
                 {
                     { Constants.HttpHeaders.UserAgent, Constants.General.EasyPortal },
@@ -351,7 +352,7 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
                     throw new EasyException(ErrorCodes.Container.DigitalSign.MissingContract);
                 }
 
-                ch.Session.Params.Add(new ConfirmSessionParam() { Key = EConfirmParamKey.ORDER_ID.ToString(), Value = order.Contract.ContractId });
+                ch.Session.Params.Add(new ConfirmSessionParam() { Key = EConfirmParamKey.ARCNUMBER.ToString(), Value = order.Contract.ContractId });
             }
             else
                 throw new EasyException(ErrorCodes.Container.DigitalSign.BrandNotImplemented);

@@ -35,7 +35,7 @@
             try
             {
                 httpContext.User = EasyPrincipal.FromContext(httpContext);
-                if (httpContext.Request.Path != "health")
+                if (httpContext.Request.Path != "/health")
                 {
                     this.logger.LogDebug("Request (" + EasyPrincipal.ToString(httpContext.User) + "): " + httpContext.Request.Path);
                 }

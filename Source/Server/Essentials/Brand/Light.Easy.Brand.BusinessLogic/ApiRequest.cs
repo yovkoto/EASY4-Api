@@ -11,6 +11,7 @@
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Utils;
+    using Newtonsoft.Json;
 
     public class ApiRequest : IApiRequest
     {
@@ -30,15 +31,7 @@
             this.Compatibility = context.Compatibility;
         }
 
-        public string GetHeaders()
-        {
-            if (this.Headers == null)
-            {
-                return null;
-            }
-
-            return string.Join(Defaults.DefaultListSeparator, this.Headers.Select(x => $"{x.Key}={x.Value}").ToList());
-        }
+        public JsonSerializerSettings SerializerSettings { get; set; }
 
         public string Url { get; set; }
 
@@ -68,5 +61,15 @@
         public bool IsLegacy { get; set; } = false;
 
         public bool NoBrandRelatedRequest { get; set; } = false;
+
+        public string GetHeaders()
+        {
+            if (this.Headers == null)
+            {
+                return null;
+            }
+
+            return string.Join(Defaults.DefaultListSeparator, this.Headers.Select(x => $"{x.Key}={x.Value}").ToList());
+        }
     }
 }

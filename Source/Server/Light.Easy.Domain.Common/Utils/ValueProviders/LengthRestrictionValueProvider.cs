@@ -17,7 +17,20 @@
 
         public object GetValue(object target)
         {
-            return this.defaultProvider.GetValue(target);
+            var value = this.defaultProvider.GetValue(target);
+
+            var objectType = target.GetType();
+
+            var attribute = objectType
+                .GetProperty(this.propName, BindingFlags.DeclaredOnly | BindingFlags.Instance | BindingFlags.Public | BindingFlags.IgnoreCase)?
+                .GetCustomAttribute(typeof(LogReduceAttribute), false);
+
+            if (attribute != null && (attribute as LogReduceAttribute).LogLength)
+            {
+                value = $"length:{value.ToString().Length}";
+            }
+
+            return value;
         }
 
         public void SetValue(object target, object value)
