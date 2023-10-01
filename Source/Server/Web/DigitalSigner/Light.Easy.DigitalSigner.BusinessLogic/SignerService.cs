@@ -286,7 +286,7 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
             {
                 this.apiService.Run<ApiResponse<OrderDTO>, OrderDTO>(new ApiRequest()
                 {
-                    Url = NetPath.Combine(this.gate.Url, "booking/order/history/" + externalOrderId),
+                    Url = NetPath.Combine(this.gate.Url, "booking/order/history/"),
                     Method = HttpMethod.Put,
                     NoBrandRelatedRequest = true,
                     Headers = EasyPrincipal.GetAuthorization(EasyPrincipal.GetSystem()),

@@ -97,7 +97,6 @@
 
             this.logger.LogInformation($"Add hsitory: {context.Principal.Identity.Name} - {context.GetModel().OrderId} = {context.GetModel().Type}");
 
-
             var client = this.bus.CreateRequestClient<IOrderHistoryRequestResponse>();
 
             using (var request = client.Create(new
