@@ -10,6 +10,12 @@
 
     public class Archive
     {
+        [JsonObject]
+        public class ArchiveJson
+        {
+            public string SessionId { get; set; }
+        }
+
         public static readonly string LobMobile = "VF-MF";
         public static readonly string LobBroadband = "VF-FN";
 
@@ -23,6 +29,8 @@
         public Archive(OrderDTO order)
             : this()
         {
+            this.Order = order;
+
             var vf = VodafoneUsername.Parse(order.Creator);
 
             this.SessionId = this.GetSessionId(vf.Username);
@@ -43,13 +51,20 @@
             }
         }
 
+        public ArchiveJson GetLog()
+        {
+            return new ArchiveJson()
+            {
+                SessionId = this.SessionId
+            };
+        }
+
         [JsonIgnore]
         public DateTime Timestamp { get; private set; }
 
         public string BranchId { get; set; }
 
         public string SessionId { get; set; }
-
 
         public string InterfaceVersion { get; set; } = "1.0";
 
@@ -59,6 +74,9 @@
         public IList<ArchiveFile> SesssionFiles { get; set; }
 
         public void AddFile(ArchiveFile file) => this.SesssionFiles.Add(file);
+
+        [JsonIgnore]
+        private OrderDTO Order { get; set; }
 
         private string GetSessionId(string username) => $"{this.Timestamp.ToString(Defaults.ParesArchiveTimestamp)}_{username}_{Constants.General.EasyPortal.ToUpper()}";
     }
