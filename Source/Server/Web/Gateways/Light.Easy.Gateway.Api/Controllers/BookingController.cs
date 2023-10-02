@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Gateway.Api.Controllers
 {
+    using Brand.Abstractions;
     using System;
     using System.Threading.Tasks;
     using Light.Easy.Booking.DataAccess.Abstractions;
@@ -17,24 +18,27 @@
     using MassTransit;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
+    using Light.Easy.Brand.BusinessLogic;
 
     [Route("[controller]")]
     public class BookingController : EasyBaseController
     {
         private readonly IBookingService bookingService;
         private readonly ILogger logger;
+        private readonly IBrandApiService brandApiService;
         private readonly ICmSupportCache cmSupportCache;
         private readonly IBus bus;
 
         public BookingController(
             IBookingService bookingService,
+            IBrandApiService brandApiService,
             ILogger<BookingController> logger,
             ICmSupportCache cmSupportCache,
             IBus bus)
         {
             this.bookingService = bookingService;
             this.logger = logger;
-
+            this.brandApiService = brandApiService;
             this.cmSupportCache = cmSupportCache;
             this.bus = bus;
         }
@@ -91,8 +95,9 @@
         public async Task<IActionResult> Order([FromBody] OperationContextTyped<OrderHistoryDTO> context)
         {
             return await EasyWrapper<OrderHistoryDTO>.RunAutoAsync(
-        async () =>
+            async () =>
         {
+            //brandApiService.Run
             //here call POST /log endpoint to add it to kibana maybe??
             context.Principal = EasyPrincipal.FromContext(this.HttpContext);
 
