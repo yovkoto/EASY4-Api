@@ -22,7 +22,7 @@
 
         protected override LogDbContext GetDbContext() => this.dbContext;
 
-        protected async Task<List<string>> GetContainers()
+        public async Task<List<string>> GetContainers()
         {
             var containers = await this.dbContext.Monitoring
                 .Select(x => x.Container)
