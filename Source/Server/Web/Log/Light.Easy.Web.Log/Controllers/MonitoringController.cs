@@ -62,6 +62,17 @@
                 null, null);
         }
 
+        [HttpGet("[action]")]
+        public async Task<IActionResult> GetContainers()
+        {
+            return await EasyWrapper<EasyList<string>>.RunAutoAsync<EasyList<string>, object>(
+                async () =>
+                {
+                    return new EasyList<string>(await this.monitoringService.GetContainers());
+                },
+                null, null);
+        }
+
         [HttpPost("~/[controller]/filter")]
         [AuthorizeRoles(Roles.E3User, Roles.PortalAdministrator, Roles.Positions.Vb, Roles.Positions.Vl, Roles.Positions.Bo, Roles.Positions.Hl)]
         public async Task<IActionResult> Filter(MonitoringLogsFilterCriteria model)
