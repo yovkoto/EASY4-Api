@@ -3,6 +3,7 @@
     using System;
     using System.Collections.Generic;
     using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Attributes;
     using Light.Easy.Domain.Common.Vodafone;
     using Light.Easy.Models.DTO.Booking;
     using Newtonsoft.Json;
@@ -68,6 +69,7 @@
 
         public string FileName { get; set; }
 
+        [LogReduce(LogLength = true)]
         public string BinaryData { get; set; }
     }
 }

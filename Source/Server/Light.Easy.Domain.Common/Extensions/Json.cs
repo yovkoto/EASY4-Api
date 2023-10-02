@@ -36,6 +36,20 @@
             }
         }
 
+        public static JsonSerializerSettings LogReduced
+        {
+            get
+            {
+                return new JsonSerializerSettings()
+                {
+                    ReferenceLoopHandling = ReferenceLoopHandling.Ignore,
+                    NullValueHandling = NullValueHandling.Ignore,
+                    Formatting = Formatting.Indented,
+                    ContractResolver = new OurContractResolver()
+                };
+            }
+        }
+
         public static JsonSerializerSettings RawIndented
         {
             get

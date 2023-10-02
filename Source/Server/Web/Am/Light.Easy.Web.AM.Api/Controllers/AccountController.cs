@@ -24,7 +24,6 @@
     using static Light.Easy.Domain.Common.Constants;
 
     [Route("[controller]/[action]")]
-    [Authorize(Policy = Policies.Authenticated)]
     public class AccountController : EasyBaseController
     {
         private readonly ILogger<AccountController> logger;
@@ -46,7 +45,8 @@
         }
 
         [HttpGet("{id}")]
-        [AuthorizeRoles(Roles.E3User, Roles.PortalAdministrator, Roles.Temo.Callcenter, Roles.Temo.Dealer)]
+        // [AuthorizeRoles(Roles.E3User, Roles.PortalAdministrator, Roles.Temo.Callcenter, Roles.Temo.Dealer)]
+        [Authorize(Policy = Policies.AlowedClientApps)]
         public async Task<IActionResult> CheckRms(string id)
         {
             return await EasyWrapper<AccountRmsResponse>.RunAutoAsync<AccountRmsResponse, object>(
@@ -116,6 +116,7 @@
         }
 
         [HttpPost]
+        [Authorize(Policy = Policies.Authenticated)]
         public async Task<IActionResult> Add([FromBody] AccountDTO model)
         {
             return await EasyWrapper<AccountDTO>.RunAutoAsync<AccountDTO, object>(
@@ -132,6 +133,7 @@
         }
 
         [HttpPost]
+        [Authorize(Policy = Policies.Authenticated)]
         public async Task<IActionResult> AddUsers([FromBody] IEnumerable<AccountDTO> models)
         {
             return await EasyWrapper<EasyList<AccountDTO>>.RunAutoAsync<EasyList<AccountDTO>, object>(
@@ -148,6 +150,7 @@
         }
 
         [HttpPut]
+        [Authorize(Policy = Policies.Authenticated)]
         public async Task<IActionResult> Update([FromBody] AccountDTO model)
         {
             model.Properties.ChangedByUsername = this.User.Identity.Name;
@@ -157,6 +160,7 @@
         }
 
         [HttpDelete]
+        [Authorize(Policy = Policies.Authenticated)]
         public async Task<IActionResult> Delete([FromBody] AccountDTO model)
         {
             await this.accountService.Remove(model);
@@ -164,6 +168,7 @@
         }
 
         [HttpDelete("{key}")]
+        [Authorize(Policy = Policies.Authenticated)]
         public async Task<IActionResult> Delete(string key)
         {
             await this.accountService.RemoveByKey(key);
@@ -171,6 +176,7 @@
         }
 
         [HttpGet("{id}")]
+        [Authorize(Policy = Policies.Authenticated)]
         public async Task<IActionResult> Dealer(string id)
         {
             return await EasyWrapper<DealerDTO>.RunAutoAsync<DealerDTO, object>(
@@ -218,6 +224,7 @@
         }
 
         [HttpPost("~/[controller]/[action]")]
+        [Authorize(Policy = Policies.Authenticated)]
         public async Task<IActionResult> Query(AccountQueryCriteria model)
         {
             return await EasyWrapper<object>.RunAutoAsync<object, object>(

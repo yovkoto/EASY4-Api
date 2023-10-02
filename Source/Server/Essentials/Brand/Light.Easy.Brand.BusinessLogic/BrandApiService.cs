@@ -82,7 +82,12 @@
             where T : IApiResponse<D>, new()
             where D : class, new()
         {
-            var log = new LogWebRequest();
+            // 2023-10-01 sm add the model, since it may be changed during PrepareRequest
+            var log = new LogWebRequest()
+            {
+                Request = request.Model == null ? null : JsonHelper.Serialize(request.Model, JsonHelper.LogReduced)
+            };
+
             var netRequest = this.PrepareRequest(request);
 
             NetResult nr = null;
@@ -182,6 +187,12 @@
                     Password = brandApi.Password
                 }
             };
+
+            // 2023-10-01 sm some special serialization is specified so do it here with the proper settings
+            if (request.SerializerSettings != null)
+            {
+                nr.Data = JsonHelper.Serialize(nr.Data, request.SerializerSettings);
+            }
 
             if (request.NoBrandRelatedRequest)
             {
