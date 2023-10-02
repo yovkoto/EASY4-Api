@@ -2,6 +2,7 @@
 {
     using System;
     using System.ComponentModel.DataAnnotations.Schema;
+    using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.Base;
     using Newtonsoft.Json;
 
@@ -25,35 +26,5 @@
             get { return (EOrderHistoryType)this.TypeId; }
             set { this.TypeId = (int)value; }
         }
-    }
-
-    public enum EOrderHistoryType
-    {
-        Undefined = 0,
-        Printed = 1,
-        Booked = 2,
-        Archive = 3,
-        PrintFailed = 4,
-        BookingFailed = 5,
-
-        /// <summary>
-        /// cable - ACTIVE
-        /// </summary>
-        RemoteInProcess = 6,
-
-        /// <summary>
-        /// cable - ERROR
-        /// </summary>
-        RemoteFailed = 7,
-
-        /// <summary>
-        /// OK
-        /// </summary>
-        RemoteFinalized = 8,
-
-        /// <summary>
-        /// IN_MANUAL_PROCESSING
-        /// </summary>
-        RemoteManual = 9
     }
 }

@@ -251,6 +251,13 @@ spec:
                 name: easy4-gateway
                 port:
                   name: web
+         - path: "/log/(.*)"
+           pathType: Prefix
+           backend:
+              service:
+                name: easy4-log
+                port:
+                  name: web
          - path: "/epos/(.*)"
            pathType: Prefix
            backend:

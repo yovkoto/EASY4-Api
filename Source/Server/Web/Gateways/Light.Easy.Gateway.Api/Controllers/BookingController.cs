@@ -97,7 +97,6 @@
 
             this.logger.LogInformation($"Add hsitory: {context.Principal.Identity.Name} - {context.GetModel().OrderId} = {context.GetModel().Type}");
 
-
             var client = this.bus.CreateRequestClient<IOrderHistoryRequestResponse>();
 
             using (var request = client.Create(new
@@ -123,7 +122,9 @@
         {
             this.logger.LogInformation($"Get order booking by: {id}");
 
-            return await this.bookingService.GetOrderAsync(id);
+            var o = await this.bookingService.GetOrderAsync(id);
+
+            return o;
         },
         null,
         null);
