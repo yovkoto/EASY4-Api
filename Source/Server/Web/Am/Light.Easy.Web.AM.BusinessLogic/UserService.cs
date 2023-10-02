@@ -111,7 +111,7 @@
 
             if (model.TypeId == (int)EUserType.vodafone || model.TypeId == (int)EUserType.admin)
             {
-                if (await this.UsernameReservd(model.Username))
+                if (await this.UsernameReserved(model.Username))
                 {
                     throw new EasyException(ErrorCodes.Container.Am.UsernameExists);
                 }
@@ -372,7 +372,7 @@
                 newUser.Status = originalUser.Status;
             }
 
-            foreach (var role in model.Roles)
+            foreach (var role in model.Roles ??= new List<string>())
             {
                 await this.AssignToRole(originalUser, role);
             }
@@ -469,7 +469,7 @@
             return MappingProfile.MapperInstance.Map<User, UserStatusDTO>(u);
         }
 
-        public async Task<bool> UsernameReservd(string username) => (await this.mainRepository.Query().Where(x => x.Username == username).Select(x => x.Username).ToListAsync()).Count() > 0;
+        public async Task<bool> UsernameReserved(string username) => (await this.mainRepository.Query().Where(x => x.Username == username).Select(x => x.Username).ToListAsync()).Count() > 0;
 
         public async Task<UserStatusDTO> Exists(string username) => MappingProfile.MapperInstance.Map<User, UserStatusDTO>(await this.GetByUsername(username));
 
@@ -682,6 +682,8 @@
             }
             else
             {
+                var a = await this.roleRepository
+                        .Query().ToListAsync();
                 roleEntity = await this.roleRepository
                         .Query()
                         .FirstOrDefaultAsync(r => r.Name == role);
