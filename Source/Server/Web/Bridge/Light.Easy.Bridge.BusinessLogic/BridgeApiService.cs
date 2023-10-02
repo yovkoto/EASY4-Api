@@ -69,10 +69,7 @@
             var netRequest = this.PrepareRequest(request);
 
             var nr = NetHelper.Run(netRequest);
-            if (this.logger != null)
-            {
-                this.logger.LogInformation("net: " + netRequest.Url);
-            }
+            this.logger?.LogInformation("net: " + netRequest.Url);
 
             var response = this.Process<T, D>(nr, request);
 

@@ -11,7 +11,7 @@
         /// <summary>
         /// This is the linking id to Elastic logs
         /// </summary>
-        public Guid? KId { get; set; }
+        public Guid? KId { get; set; } = Guid.NewGuid();
 
         /// <summary>
         /// Link to mongo entity log.

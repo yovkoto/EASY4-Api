@@ -90,12 +90,15 @@
         [Route("~/[controller]/[action]/history")]
         public async Task<IActionResult> Order([FromBody] OperationContextTyped<OrderHistoryDTO> context)
         {
-            return await EasyWrapper<OrderHistoryDTO>.RunAutoAsync<OrderHistoryDTO, OperationContextTyped<OrderHistoryDTO>>(
+            return await EasyWrapper<OrderHistoryDTO>.RunAutoAsync(
         async () =>
         {
+            //here call POST /log endpoint to add it to kibana maybe??
             context.Principal = EasyPrincipal.FromContext(this.HttpContext);
 
-            this.logger.LogInformation($"Add hsitory: {context.Principal.Identity.Name} - {context.GetModel().OrderId} = {context.GetModel().Type}");
+            OrderHistoryDTO contextModel = context.GetModel();
+
+            this.logger.LogInformation($"Add history: {context.Principal.Identity.Name} - {contextModel.OrderId} = {contextModel.Type} with kibana id {contextModel.KId}");
 
             var client = this.bus.CreateRequestClient<IOrderHistoryRequestResponse>();
 
