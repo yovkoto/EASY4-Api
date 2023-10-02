@@ -68,7 +68,7 @@
 
         Task<UserResetPasswordDTO> ResetPassword(string username);
 
-        Task<bool> UsernameReservd(string username);
+        Task<bool> UsernameReserved(string username);
 
         Task<UserStatusDTO> Exists(string username);
 

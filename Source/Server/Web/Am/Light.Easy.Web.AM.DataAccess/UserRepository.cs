@@ -33,8 +33,6 @@
             this.accountRepository = accountRepository;
         }
 
-        protected override DbContext GetDbContext() => this.dbContext;
-
         // User entity will come with a hashed password so we don't need to hash it again here
         public async Task SaveUserPasswordHistory(User user)
         {
@@ -321,6 +319,8 @@
                 }
             }
         }
+
+        protected override DbContext GetDbContext() => this.dbContext;
 
         private IOrderedQueryable<LinqUserFilterModelExtended> GetOrderedQuery(IQueryable<LinqUserFilterModelExtended> query, Sort sort, bool mainSort = false)
         {
