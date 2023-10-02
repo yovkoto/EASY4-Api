@@ -9,6 +9,11 @@
     public class OrderHistoryDTO : BaseEntityChanged<int>
     {
         /// <summary>
+        /// This is the linking id to Elastic logs
+        /// </summary>
+        public Guid? KId { get; set; }
+
+        /// <summary>
         /// Link to mongo entity log.
         /// </summary>
         public Guid? LogId { get; set; }

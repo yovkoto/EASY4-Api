@@ -22,6 +22,16 @@
 
         protected override LogDbContext GetDbContext() => this.dbContext;
 
+        public async Task<List<string>> GetContainers()
+        {
+            var containers = await this.dbContext.Monitoring
+                .Select(x => x.Container)
+                .Distinct()
+                .ToListAsync();
+
+            return containers;
+        }
+
         public async Task<LinqFilterResponse> LinqFilter(MonitoringLogsFilterCriteria model)
         {
             var query = this.dbContext.Monitoring
