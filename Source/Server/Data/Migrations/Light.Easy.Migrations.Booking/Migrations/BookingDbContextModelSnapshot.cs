@@ -767,6 +767,9 @@ namespace Light.Easy.Migrations.Booking.Migrations
                     b.Property<DateTime?>("Changed")
                         .HasColumnType("datetime2");
 
+                    b.Property<Guid?>("KId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<Guid?>("LogId")
                         .HasColumnType("uniqueidentifier");
 

@@ -76,6 +76,8 @@
 
         public DbSet<PortationType> PortationType { get; set; }
 
+        public DbSet<OrderHistory> OrderHistory { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.ApplyConfigurationsFromAssembly(typeof(BookingDbContext).Assembly);
