@@ -31,6 +31,8 @@
             this.CreateMap<PortalAccessRulesDTO, PortalAccessRules>();
             this.CreateMap<PortalAccessRules, PortalAccessRulesDTO>();
             this.CreateMap<PortalAccessRules, LinqPortalAccessFilterModel>();
+
+            this.CreateMap<Session, SessionDTO>();
         }
     }
 }

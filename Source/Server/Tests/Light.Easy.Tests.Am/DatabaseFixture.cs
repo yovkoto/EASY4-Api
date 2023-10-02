@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Tests.Am
 {
     using AutoMapper;
+    using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Web.Am.Domain;
@@ -8,6 +9,7 @@
     using Light.Easy.Web.AM.Domain.Enums;
     using System;
     using System.Collections.Generic;
+    using System.Linq;
     using Xunit;
 
     public class DatabaseFixture : IDisposable
@@ -17,6 +19,26 @@
             this.ConfigureAutoMapper();
 
             this.DbContext = new TestAmDbContext();
+
+            var roles = new List<Role>
+            {
+                new Role
+                {
+                    Id = Guid.Parse("cc96ad0a-b477-4f38-9a59-03003cf252ae"),
+                    Name = "TestRole",
+                    Description = "This is the main role for am tests",
+                    Label = "Used for am testing",
+                    RoleRights = 1000,
+                },
+                new Role
+                {
+                    Id = Guid.NewGuid(),
+                    Name = Roles.E3User,
+                    Description = "E3 user",
+                    Label = "E3 user",
+                    RoleRights = 1000,
+                }
+            };
 
             var users = new List<User>
             {
@@ -31,14 +53,16 @@
                     StatusId = 1000,
                     PositionId = 1000,
                 },
-                new User 
+                new User
                 {
-                    Id = Guid.NewGuid(), 
-                    Username = "John Doee", 
+                    Id = Guid.Parse("d37f4455-305d-4fe1-a609-7426b6c60855"),
+                    Username = "John Doee",
                     StatusId = (int)EUserStatus.active,
                     Salutation = new SalutationType() { Name = "Herr" },
                     Position = new UserPositionType() { Name = "Dev", Id = 2 },
-                    Memberships = new List<Membership> { new Membership { Role = new Role() { Id = Guid.NewGuid(), Name = "Admin" } } },
+                    IsSuperuser = true,
+                    Type = EUserType.admin,
+                    Memberships = new List<Membership> { new Membership { Role = roles.First(r => r.Name == Roles.E3User ) } },
                 },
                 new User
                 {
@@ -74,28 +98,26 @@
                     StatusId = (int)EUserStatus.blockedFraud,
                     Salutation = new SalutationType() { Name = "Herr" },
                     Position = new UserPositionType() { Name = "Dev", Id = 6 },
-                    Memberships = new List<Membership> { new Membership { Role = new Role() { Id = Guid.NewGuid(), Name = "Admin" } } },
+                    Memberships = new List<Membership> { new Membership { Role = roles.First() } },
+                },
+                new User
+                {
+                    Id = Guid.NewGuid(),
+                    Username = "00000000-009",
+                    Void = "00000000",
+                    StatusId = (int)EUserStatus.active,
+                    Salutation = new SalutationType() { Name = "Herr" },
+                    Position = new UserPositionType() { Name = "Dev", Id = 7 },
+                    Memberships = new List<Membership> { new Membership { Role = roles.First() } },
                 },
                 new User { Id = Guid.NewGuid(), Username = "Jane", StatusId = 1000, PositionId = 1000, TypeId = 5 },
-                new User {Id = Guid.NewGuid(), Username = "Doe John", Password = "fakeHash", StatusId = (int)EUserStatus.active, PositionId = 1000 }
+                new User {Id = Guid.NewGuid(), Username = "Doe John", Password = "fakeHash", StatusId = (int)EUserStatus.active, PositionId = 1000 },
             };
 
             var accounts = new List<Account>
             {
                 new Account { Id = "11110142", Name = "John Doee", ControllerId = "33333333"},
                 new Account { Id = "99999999", Name = "John Doe", ControllerId = "11111111"}
-            };
-
-            var roles = new List<Role>
-            {
-                new Role
-                {
-                    Id = Guid.Parse("cc96ad0a-b477-4f38-9a59-03003cf252ae"),
-                    Name = "TestRole",
-                    Description = "This is the main role for am tests",
-                    Label = "Used for am testing",
-                    RoleRights = 1000,
-                }
             };
 
             var memberships = new List<Membership>

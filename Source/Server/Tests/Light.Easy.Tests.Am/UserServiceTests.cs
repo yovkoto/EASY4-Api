@@ -5,6 +5,7 @@
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Web.Am.Abstractions;
     using Light.Easy.Web.Am.Domain;
@@ -30,10 +31,15 @@
     {
         private readonly UserService userService;
         private DatabaseFixture fixture;
+        private Session session;
 
         public UserServiceTests(DatabaseFixture fixture)
         {
             this.fixture = fixture;
+            this.session = new Session
+            {
+                UserId = Guid.Parse("d37f4455-305d-4fe1-a609-7426b6c60855"),
+            };
 
             // Arrange
             var accountingRepoMock = new Mock<IAccountRepository>();
@@ -44,11 +50,24 @@
             var roleRepoMock = new Mock<IRoleRepository>();
             var membershipRepoMock = new Mock<IMembershipRepository>();
             var busMock = new Mock<IBus>();
-            var loggerMock = new Mock<ILogger<UserService>>(); 
-            
+            var loggerMock = new Mock<ILogger<UserService>>();
+
+            roleRepoMock
+                .Setup(x => x.Query())
+                .Returns(this.fixture.DbContext.Role.AsQueryable());
+
             accountingServiceMock
                 .Setup(x => x.GetDealer("99999999"))
                 .Returns(Task.FromResult(new DealerDTO()));
+
+            sessionServiceMock
+                .Setup(x => x.GetByKeyAsSession(Guid.Parse("4637ad09-89cd-4dea-a44c-b6bc5d9eecdc")))
+                .Returns(Task.FromResult(this.session));
+
+            sessionServiceMock
+                .Setup(x => x.GetByKey(Guid.Parse("4637ad09-89cd-4dea-a44c-b6bc5d9eecdc")))
+                .Returns(Task.FromResult(MappingProfile.MapperInstance.Map<SessionDTO>(this.session)));
+
 
             this.userService = new UserService(userRepo, accountingServiceMock.Object, sessionServiceMock.Object, roleRepoMock.Object, membershipRepoMock.Object, busMock.Object, loggerMock.Object);
         }
@@ -333,7 +352,7 @@
         [Fact]
         public async void ChangePassword_Changes_Password_Successfully()
         {
-            var johnInitPass = 
+            var johnInitPass =
                 (await this.fixture.DbContext.User.FirstOrDefaultAsync(u => u.Username == "John Doee"))
                 .Password;
 
@@ -561,6 +580,120 @@
             await this.userService.SetPenalties(user);
 
             Assert.Equal(EUserStatus.blockedPw, user.Status);
+        }
+
+        [Fact]
+        public async void ActivateUser_Caller_Void_Null_Throws_Exception()
+        {
+            var model = new UserActivationRequest
+            {
+                Void = "99999999",
+            };
+
+            await Assert.ThrowsAsync<EasyException>(() => this.userService.ActivateUser(model));
+        }
+
+        [Fact]
+        public async void ActivateUser_Model_Void_Null_Throws_Exception()
+        {
+            var model = new UserActivationRequest();
+
+            await Assert.ThrowsAsync<EasyException>(() => this.userService.ActivateUser(model, "99999999"));
+        }
+
+        [Fact]
+        public async void ActivateUser_Activates_User()
+        {
+            var model = new UserActivationRequest
+            {
+                Void = "99999999",
+                Username = "John Doee",
+            };
+
+            await this.userService.ActivateUser(model, "99999999");
+            var user = await this.fixture.DbContext.User.FirstOrDefaultAsync(u => u.Username == "John Doee");
+
+            Assert.Equal((int)EUserStatus.active, user.StatusId);
+        }
+
+        [Fact]
+        public async void DeactivateUser_Caller_Void_Null_Throws_Exception()
+        {
+            var model = new UserDeactivationRequest
+            {
+                Void = "99999999",
+            };
+
+            await Assert.ThrowsAsync<EasyException>(() => this.userService.DeactivateUser(model));
+        }
+
+        [Fact]
+        public async void DeactivateUser_Model_Void_Null_Throws_Exception()
+        {
+            var model = new UserDeactivationRequest();
+
+            await Assert.ThrowsAsync<EasyException>(() => this.userService.DeactivateUser(model, "99999999"));
+        }
+
+        [Fact]
+        public async void DeactivateUser_Activates_User()
+        {
+            var model = new UserDeactivationRequest
+            {
+                Void = "99999999",
+                Username = "John Doee",
+            };
+
+            await this.userService.DeactivateUser(model, "99999999");
+            var user = await this.fixture.DbContext.User.FirstOrDefaultAsync(u => u.Username == "John Doee");
+
+            Assert.Equal((int)EUserStatus.blockedManual, user.StatusId);
+        }
+
+        [Fact]
+        public async void UnassignFromRole_Removes_Role()
+        {
+            var user = await this.fixture.DbContext.User.FirstOrDefaultAsync(u => u.Username == "Delete John Doe");
+
+            await this.userService.UnassignFromRole(user, "TestRole");
+
+            Assert.True(!user.Memberships.Any(x => x.RoleId == Guid.Parse("cc96ad0a-b477-4f38-9a59-03003cf252ae")));
+        }
+
+        [Fact]
+        public async void GetNextUsername_Returns_Correct_Result()
+        {
+            var result = await this.userService.GetNextUsername("00000000");
+            Assert.Equal("00000000-010", result);
+        }
+
+        [Fact]
+        public async void LoginAs_Request_User_Null_Throws_Exception()
+        {
+            await Assert.ThrowsAsync<EasyException>(() => this.userService.LoginAs(Guid.Parse("4637ad09-89cd-4dea-a44c-b6bc5d9eecdc"), "", ""));
+        }
+
+        [Fact]
+        public async void LoginAs_Request_User_Not_Superuser_Throws_Exception()
+        {
+            await Assert.ThrowsAsync<EasyException>(() => this.userService.LoginAs(Guid.Parse("4637ad09-89cd-4dea-a44c-b6bc5d9eecdc"), "John Doe", ""));
+        }
+
+        [Fact]
+        public async void LoginAs_Updates_Session()
+        {
+            var res = await this.userService.LoginAs(Guid.Parse("4637ad09-89cd-4dea-a44c-b6bc5d9eecdc"), "John Doee", "John Doe");
+
+            Assert.Equal("John Doe", res.Username);
+            Assert.Equal(session.UserIdAs, Guid.Parse("1fde4b21-6cd4-4151-a16c-eb8e9903f1ce"));
+        }
+
+        [Fact]
+        public async void GetTargets_Not_Superuser_Throws_Exception()
+        {
+            var result = await this.userService.GetTargets(Guid.Parse("4637ad09-89cd-4dea-a44c-b6bc5d9eecdc"));
+
+            Assert.NotNull(result);
         }
     }
 }
