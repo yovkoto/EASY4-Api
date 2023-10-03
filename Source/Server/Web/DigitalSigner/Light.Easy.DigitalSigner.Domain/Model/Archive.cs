@@ -4,18 +4,13 @@
     using System.Collections.Generic;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Attributes;
+    using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Common.Vodafone;
     using Light.Easy.Models.DTO.Booking;
     using Newtonsoft.Json;
 
-    public class Archive
+    public class Archive : IJsonLog
     {
-        [JsonObject]
-        public class ArchiveJson
-        {
-            public string SessionId { get; set; }
-        }
-
         public static readonly string LobMobile = "VF-MF";
         public static readonly string LobBroadband = "VF-FN";
 
@@ -51,11 +46,11 @@
             }
         }
 
-        public ArchiveJson GetLog()
+        public Dictionary<string, object> GetProperties()
         {
-            return new ArchiveJson()
+            return new Dictionary<string, object>()
             {
-                SessionId = this.SessionId
+                { nameof(this.SessionId), this.SessionId }
             };
         }
 
