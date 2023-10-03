@@ -82,8 +82,6 @@
             where T : IApiResponse<D>, new()
             where D : class, new()
         {
-
-            // IOrderHistoryRequestResponse
             // 2023-10-01 sm add the model, since it may be changed during PrepareRequest
             var log = new LogWebRequest()
             {

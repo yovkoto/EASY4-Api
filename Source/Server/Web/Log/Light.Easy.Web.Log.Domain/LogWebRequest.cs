@@ -122,7 +122,7 @@
                     Container = this.Container,
                     Username = this.Username,
                     Request = this.Request,
-
+                    KId = this.KId,
                     // the Truncation of object size happens here
                     Response = null,
 
