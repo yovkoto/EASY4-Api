@@ -5,15 +5,9 @@
 
     public class LogWebRequest : LogEntityBase, ILimitedSizedObject<LogWebRequest>
     {
-        public LogWebRequest()
-        {
-            this.Started = DateTime.Now;
-            this.Changed = DateTime.Now;
-        }
+        public DateTime Changed { get; set; } = DateTime.Now;
 
-        public DateTime Changed { get; set; }
-
-        public DateTime Started { get; set; }
+        public DateTime Started { get; set; } = DateTime.Now;
 
         public DateTime? Ended { get; set; }
 
