@@ -22,7 +22,7 @@
 
         Task<MarketablityResponseRaw> GetMarketability(OperationContext context);
 
-        IApiResponse<OrderResponse> CreateOrder(OperationContext context, Guid KId);
+        IApiResponse<OrderResponse> CreateOrder(OperationContext context);
 
         IApiResponse<OrderResponse> GetDocuments(OperationContext context);
 
