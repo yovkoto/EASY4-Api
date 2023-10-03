@@ -20,7 +20,7 @@ namespace Light.Easy.Domain.Shared.Models
 
         public int HomeType { get; set; }
 
-        //public string HomeId { get; set; }
+        public string HomeId { get; set; }
 
         public Tel Tel { get; set; }
     }
