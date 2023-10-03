@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Tests.Am
 {
-    using Light.Easy.Cache.Domain;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.DTO;
@@ -15,14 +14,12 @@
     using Light.Easy.Web.AM.DataAccess;
     using Light.Easy.Web.AM.Domain.Models;
     using MassTransit;
-    using Microsoft.Azure.Amqp.Framing;
     using Microsoft.EntityFrameworkCore;
     using Microsoft.Extensions.Logging;
     using Moq;
     using System;
     using System.Collections.Generic;
     using System.Linq;
-    using System.Security.Claims;
     using System.Threading.Tasks;
     using Xunit;
 
@@ -694,6 +691,36 @@
             var result = await this.userService.GetTargets(Guid.Parse("4637ad09-89cd-4dea-a44c-b6bc5d9eecdc"));
 
             Assert.NotNull(result);
+        }
+
+        [Fact]
+        public async void GetPositions_Returns_Postitions()
+        {
+            var positions = await this.userService.GetPositions();
+
+            Assert.NotEmpty(positions);
+        }
+
+        [Fact]
+        public async void GetStatuses_Returns_Statuses()
+        {
+            var statuses = await this.userService.GetStatuses();
+
+            Assert.NotEmpty(statuses);
+        }
+
+        [Fact]
+        public async void GetIdByUsername_User_Not_Found_Throws_Exception()
+        {
+            await Assert.ThrowsAsync<EasyException>(() => this.userService.GetIdByUsername("wrong"));
+        }
+
+        [Fact]
+        public async void GetIdByUsername_Returns_Correct_Id()
+        {
+           var result = await this.userService.GetIdByUsername("John Doe");
+
+            Assert.Equal(Guid.Parse("1fde4b21-6cd4-4151-a16c-eb8e9903f1ce"), result);
         }
     }
 }
