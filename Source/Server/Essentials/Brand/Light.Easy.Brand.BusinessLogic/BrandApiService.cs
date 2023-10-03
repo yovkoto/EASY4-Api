@@ -121,11 +121,7 @@
             log.RequestHeaders = request.GetHeaders();
             log.Request = request.Model == null ? null : JsonConvert.SerializeObject(request.Model);
 
-            JObject jsonJObject = JObject.Parse(nr.Raw);
-            MaskData.MaskSensitiveData(jsonJObject);
-            string maskedResponse = jsonJObject.ToString();
-
-            log.Response = maskedResponse; // we log here the raw response from the api
+            log.Response = nr.Raw; // we log here the raw response from the api
             log.Ended = DateTime.Now;
             log.HttpCode = (int)nr.StatusCode;
             log.Method = request.Method.ToString();
