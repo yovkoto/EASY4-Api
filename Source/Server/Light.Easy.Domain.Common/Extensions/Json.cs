@@ -79,6 +79,8 @@
 
         public static string Serialize(object data, JsonSerializerSettings settings) => JsonConvert.SerializeObject(data, settings);
 
+        public static T Deserialize<T>(string data) => JsonConvert.DeserializeObject<T>(data);
+
         public static JsonSerializerSettings GetDefault() => Default;
     }
 

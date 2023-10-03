@@ -12,7 +12,7 @@
     [Route("[controller]")]
     public class AvailabilityController : Controller
     {
-        IBrandContainerService brandService;
+        private readonly IBrandContainerService brandService;
 
         public AvailabilityController(IBrandContainerService brandService)
         {

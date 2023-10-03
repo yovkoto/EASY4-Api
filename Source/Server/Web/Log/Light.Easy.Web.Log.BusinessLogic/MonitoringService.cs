@@ -51,6 +51,9 @@
             return res;
         }
 
+        public async Task<List<string>> GetContainers()
+        => await this.monitoringRepository.GetContainers();
+
         public async Task<LinqFilterResponse> LinqFilter(MonitoringLogsFilterCriteria model)
         => await this.monitoringRepository.LinqFilter(model);
     }

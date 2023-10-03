@@ -38,7 +38,7 @@
         /// </summary>
         /// <param name="username">Username of the executing context.</param>
         /// <param name="type">The type of the request <see cref="EEposRequestType"/>.</param>
-        /// <returns>String ({761221175000}{99999999021}-{02}).</returns>
+        /// <returns>String ({761221175000}{99999999021}-{02}-{i++}).</returns>
         public static string Generate(string username, EEposRequestType type) => $"{EposContractId.GetOrderId(username)}-{((int)type).ToString("D2")}";
 
         public static string GetOrderId(string username) => $"{DateTime.Now.ToString(Defaults.EposOrderDate)}{username.Replace("-", string.Empty)}";

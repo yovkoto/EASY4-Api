@@ -15,7 +15,7 @@
 
         public int Status { get; set; }
 
-        public int Type { get; set; }
+        public string Type { get; set; }
 
         public string Code { get; set; }
 

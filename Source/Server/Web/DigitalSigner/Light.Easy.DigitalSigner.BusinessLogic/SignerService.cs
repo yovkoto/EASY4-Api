@@ -24,6 +24,7 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
     using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Common.Vodafone;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
@@ -297,7 +298,8 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
                         {
                             OrderId = Guid.Parse(externalOrderId),
                             Type = EOrderHistoryType.Archive,
-                            Changed = DateTime.Now
+                            Changed = DateTime.Now,
+                            Text = JsonObject.ToString(model.GetLog())
                         }
                     }
                 });
