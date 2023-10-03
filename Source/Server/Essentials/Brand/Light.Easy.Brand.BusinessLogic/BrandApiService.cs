@@ -122,7 +122,7 @@
             log.Request = request.Model == null ? null : JsonConvert.SerializeObject(request.Model);
 
             JObject jsonJObject = JObject.Parse(nr.Raw);
-            this.MaskSensitiveData(jsonJObject);
+            MaskData.MaskSensitiveData(jsonJObject);
             string maskedResponse = jsonJObject.ToString();
 
             log.Response = maskedResponse; // we log here the raw response from the api
@@ -370,31 +370,6 @@
             }
 
             return null;
-        }
-
-        private void MaskSensitiveData(JToken token)
-        {
-            if (token is JObject obj)
-            {
-                foreach (JProperty property in obj.Properties())
-                {
-                    if (property.Name.ToLower() == "password")
-                    {
-                        property.Value = "****";
-                    }
-                    else
-                    {
-                        this.MaskSensitiveData(property.Value);
-                    }
-                }
-            }
-            else if (token is JArray array)
-            {
-                foreach (JToken item in array)
-                {
-                    this.MaskSensitiveData(item);
-                }
-            }
         }
     }
 }

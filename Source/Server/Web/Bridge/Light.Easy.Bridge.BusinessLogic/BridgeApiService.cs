@@ -15,6 +15,7 @@
     using MassTransit;
     using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
+    using Newtonsoft.Json.Linq;
     using static Light.Easy.Domain.Common.Constants;
 
     public class BridgeApiService : IBridgeApiService
@@ -82,7 +83,12 @@
             log.ResponseHeaders = response.GetHeaders();
             log.RequestHeaders = request.GetHeaders();
             log.Request = request.Model == null ? null : JsonConvert.SerializeObject(request.Model);
-            log.Response = nr.Raw; // we log here the raw response from the api
+
+            JObject jsonJObject = JObject.Parse(nr.Raw);
+            MaskData.MaskSensitiveData(jsonJObject);
+            string maskedResponse = jsonJObject.ToString();
+
+            log.Response = maskedResponse; // we log here the raw response from the api
             log.Ended = DateTime.Now;
             log.HttpCode = (int)nr.StatusCode;
             log.Method = request.Method.ToString();
