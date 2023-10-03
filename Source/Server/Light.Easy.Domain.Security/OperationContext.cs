@@ -108,6 +108,9 @@
 
     public class OperationContext : IOperationContext
     {
+
+        public Guid? KId { get; set; }
+
         public Guid Id { get; set; }
 
         public Guid? ParentId { get; set; }

@@ -82,6 +82,8 @@
             where T : IApiResponse<D>, new()
             where D : class, new()
         {
+
+            // IOrderHistoryRequestResponse
             // 2023-10-01 sm add the model, since it may be changed during PrepareRequest
             var log = new LogWebRequest()
             {
@@ -112,6 +114,7 @@
             request.Operation ??= new OperationContext();
 
             // todo: wrap smarter
+            log.KId = request.Operation.KId;
             log.Url = nr.Request.Url;
             log.OperationId = request.Operation.Id;
             log.ParentId = request.Operation.ParentId;
