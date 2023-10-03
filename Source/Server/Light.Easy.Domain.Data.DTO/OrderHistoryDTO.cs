@@ -11,7 +11,7 @@
         /// <summary>
         /// This is the linking id to Elastic logs
         /// </summary>
-        public Guid? KId { get; set; } = Guid.NewGuid();
+        public Guid? KId { get; set; }
 
         /// <summary>
         /// Link to mongo entity log.
@@ -28,8 +28,8 @@
         [NotMapped]
         public EOrderHistoryType Type
         {
-            get { return (EOrderHistoryType)this.TypeId; }
-            set { this.TypeId = (int)value; }
+            get => (EOrderHistoryType)this.TypeId;
+            set => this.TypeId = (int)value;
         }
     }
 }
