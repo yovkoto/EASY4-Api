@@ -25,12 +25,6 @@ namespace Light.Easy.DigitalSigner.Api
 
         public void ConfigureServices(IServiceCollection services)
         {
-            var a = new Archive() { SessionId = "aaa" };
-
-            var s = JsonObject.ToString(a.GetProperties());
-
-            var aa = JsonObject.Parse(s);
-
             this.ConfigureServicesBase(services);
 
             services.Configure<DigitalSignerSettings>(this.configuration.GetSection(nameof(DigitalSignerSettings)));

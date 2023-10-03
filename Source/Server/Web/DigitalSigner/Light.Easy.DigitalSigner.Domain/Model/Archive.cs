@@ -46,9 +46,9 @@
             }
         }
 
-        public Dictionary<string, string> GetProperties()
+        public Dictionary<string, object> GetProperties()
         {
-            return new Dictionary<string, string>()
+            return new Dictionary<string, object>()
             {
                 { nameof(this.SessionId), this.SessionId }
             };

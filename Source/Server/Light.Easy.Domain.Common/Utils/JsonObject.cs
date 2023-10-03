@@ -4,6 +4,8 @@
     using System.Collections.Generic;
     using Light.Easy.Domain.Common.Extensions;
     using Newtonsoft.Json;
+    using Light.Easy.Domain.Common.Extensions;
+    using Light.Easy.Domain.Common.Interfaces;
 
     public class JsonObject
     {
@@ -20,7 +22,7 @@
         public static string ToString(object model, JsonSerializerSettings jsonSettings = null) => JsonHelper.Serialize(
             new JsonObject()
         {
-            Type = model.GetType().FullName,
+            Type = model.GetType().GetShortTypeName(),
             Data = model
         }, jsonSettings ?? JsonHelper.Default);
 
@@ -43,8 +45,7 @@
 
     public class JsonLogAttribute : Attribute { }
 
-    public interface IJsonLog
+    public interface IJsonLog : IHasProperties
     {
-        Dictionary<string, string> GetProperties();
     }
 }
