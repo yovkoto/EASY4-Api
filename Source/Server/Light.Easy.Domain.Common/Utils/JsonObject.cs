@@ -1,14 +1,17 @@
 ﻿namespace Light.Easy.Domain.Common.Utils
 {
+    using System;
+    using System.Collections.Generic;
     using Light.Easy.Domain.Common.Extensions;
     using Newtonsoft.Json;
-    using System;
+    using Light.Easy.Domain.Common.Extensions;
+    using Light.Easy.Domain.Common.Interfaces;
 
     public class JsonObject
     {
-        public string Type { get; set; }
-
         public object Data { get; set; }
+
+        public string Type { get; set; }
 
         /// <summary>
         /// Creates a new <see cref="JsonObject"/> with the given type and data.
@@ -19,7 +22,7 @@
         public static string ToString(object model, JsonSerializerSettings jsonSettings = null) => JsonHelper.Serialize(
             new JsonObject()
         {
-            Type = model.GetType().FullName,
+            Type = model.GetType().GetShortTypeName(),
             Data = model
         }, jsonSettings ?? JsonHelper.Default);
 
@@ -40,5 +43,9 @@
         }
     }
 
-    public class JsonObjectAttribute : Attribute { }
+    public class JsonLogAttribute : Attribute { }
+
+    public interface IJsonLog : IHasProperties
+    {
+    }
 }
