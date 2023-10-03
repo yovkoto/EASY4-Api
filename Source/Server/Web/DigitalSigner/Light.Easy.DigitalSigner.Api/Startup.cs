@@ -6,7 +6,9 @@ namespace Light.Easy.DigitalSigner.Api
     using Light.Easy.DigitalSigner.Api.Messaging.Sagas;
     using Light.Easy.DigitalSigner.BusinessLogic;
     using Light.Easy.DigitalSigner.BusinessLogic.Abstractions;
+    using Light.Easy.DigitalSigner.Domain.Model;
     using Light.Easy.DigitalSigner.Domain.Settings;
+    using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Web;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
@@ -23,6 +25,12 @@ namespace Light.Easy.DigitalSigner.Api
 
         public void ConfigureServices(IServiceCollection services)
         {
+            var a = new Archive() { SessionId = "aaa" };
+
+            var s = JsonObject.ToString(a.GetProperties());
+
+            var aa = JsonObject.Parse(s);
+
             this.ConfigureServicesBase(services);
 
             services.Configure<DigitalSignerSettings>(this.configuration.GetSection(nameof(DigitalSignerSettings)));

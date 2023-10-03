@@ -299,7 +299,7 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
                             OrderId = Guid.Parse(externalOrderId),
                             Type = EOrderHistoryType.Archive,
                             Changed = DateTime.Now,
-                            Text = JsonObject.ToString(model.GetLog())
+                            Text = JsonObject.ToString(model.GetProperties())
                         }
                     }
                 });
