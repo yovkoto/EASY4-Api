@@ -329,10 +329,18 @@
                     ParentId = context.Id,
                     Model = order,
                     Principal = context.Principal,
-                    Id = System.Guid.NewGuid()
+                    Id = Guid.NewGuid(),
+                    KId = Guid.NewGuid()
                 };
 
                 IApiResponse<OrderResponse> res = this.CreateOrder(ctx);
+                await this.bookingService.AddOrderHistory(new OrderHistoryDTO
+                {
+                    OrderId = model.OrderId,
+                    Type = EOrderHistoryType.RemoteFinalized,
+                    Text = "Cable Order Finalize",
+                    KId = ctx.KId,
+                });
 
                 if (res.Ok)
                 {

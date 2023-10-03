@@ -14,6 +14,7 @@
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
+    using System;
 
     [ApiController]
     [Route("[controller]")]
@@ -57,7 +58,7 @@
             {
                 context.Principal = EasyPrincipal.FromContext(this.HttpContext);
 
-                this.logger.LogInformation($"confirm by: {context.Principal.Identity.Name}");
+                this.logger.LogInformation($"confirm by: {context.Principal.Identity.Name} with orderId: {context.GetModel().OrderId}");
 
                 return await this.brandService.ConfirmAsync(context.Unwrap());
             },

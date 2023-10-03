@@ -5,6 +5,11 @@
 
     public class LogWebRequest : LogEntityBase, ILimitedSizedObject<LogWebRequest>
     {
+        /// <summary>
+        /// This is the linking id to Elastic logs
+        /// </summary>
+        public Guid? KId { get; set; }
+
         public DateTime Changed { get; set; } = DateTime.Now;
 
         public DateTime Started { get; set; } = DateTime.Now;
