@@ -90,7 +90,7 @@
     {
         public string Resolve(ProcessDTO source, Process destination, string destMember, ResolutionContext context)
         {
-            if (string.IsNullOrEmpty(destination.Creator))
+            if (!string.IsNullOrEmpty(destination.Creator))
             {
                 return destination.Creator;
             }

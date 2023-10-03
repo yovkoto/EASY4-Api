@@ -39,12 +39,16 @@
         OperationContext Unwrap();
 
         object Extract();
+
+        object Extract(HttpContext http);
     }
 
     public class OperationContextTyped<T> : OperationContext, IOperationContextTyped
         where T : class, new()
     {
         public T GetModel() => this.Extract() as T;
+
+        public T GetModel(HttpContext http) => this.Extract(http) as T;
 
         public OperationContext Unwrap()
         {
@@ -85,7 +89,9 @@
         /// Will try to cast the delivered JObject (from api-call) to the typed param T.
         /// </summary>
         /// <returns> Model as T.</returns>
-        public object Extract()
+        public object Extract() => this.Extract(null);
+
+        public object Extract(HttpContext http)
         {
             if (this.Model != null && this.Model.GetType() == typeof(Newtonsoft.Json.Linq.JObject))
             {
@@ -95,14 +101,16 @@
                 {
                     this.Model = m;
                 }
+            }
 
-                // 2023-10-03 sm auto extract creator if needed
-                if (this.Model is IHasCreator)
+            // 2023-10-03 sm auto extract creator if needed
+            if (http != null && this.Model is IHasCreator)
+            {
+                if (string.IsNullOrEmpty((this.Model as IHasCreator).Creator))
                 {
-                    if (string.IsNullOrEmpty((this.Model as IHasCreator).Creator))
-                    {
-                        (this.Model as IHasCreator).Creator = this.Principal.Username;
-                    }
+                    var p = EasyPrincipal.FromContext(http);
+
+                    (this.Model as IHasCreator).Creator = p.Username;
                 }
             }
 
