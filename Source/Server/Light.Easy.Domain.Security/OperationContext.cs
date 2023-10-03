@@ -95,6 +95,15 @@
                 {
                     this.Model = m;
                 }
+
+                // 2023-10-03 sm auto extract creator if needed
+                if (this.Model is IHasCreator)
+                {
+                    if (string.IsNullOrEmpty((this.Model as IHasCreator).Creator))
+                    {
+                        (this.Model as IHasCreator).Creator = this.Principal.Username;
+                    }
+                }
             }
 
             return this.Model;

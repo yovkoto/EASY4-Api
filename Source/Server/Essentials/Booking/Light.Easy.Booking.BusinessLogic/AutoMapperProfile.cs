@@ -86,6 +86,19 @@
         }
     }
 
+    public class ReadonlyValueResolver : IValueResolver<ProcessDTO, Process, string>
+    {
+        public string Resolve(ProcessDTO source, Process destination, string destMember, ResolutionContext context)
+        {
+            if (string.IsNullOrEmpty(destination.Creator))
+            {
+                return destination.Creator;
+            }
+
+            return source.Creator;
+        }
+    }
+
     public class AutoMapperProfile : Profile
     {
         public AutoMapperProfile()
@@ -146,7 +159,8 @@
                 }));
 
             this.CreateMap<ProcessDTO, Process>()
-                .ForMember(t => t.Orders, s => s.MapFrom<OrderResolver>());
+                .ForMember(t => t.Orders, s => s.MapFrom<OrderResolver>())
+                .ForMember(t => t.Creator, s => s.MapFrom<ReadonlyValueResolver>());
 
             this.CreateMap<OrderDTO, Order>()
                 .ForMember(t => t.PortationTypeId, s => s.MapFrom(d => d.PortingType))

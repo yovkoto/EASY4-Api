@@ -56,7 +56,9 @@
 
                     context.GetModel().Creator = context.Principal.Username;
 
-                    var res = await this.bookingService.Auto(context.GetModel());
+                    var process = context.GetModel();
+
+                    var res = await this.bookingService.Auto(process);
 
                     try
                     {

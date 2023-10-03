@@ -38,7 +38,7 @@
         public Guid? SessionId { get; set; }
     }
 
-    public abstract class BaseModel<TKey> : BaseModel, IAuditInfo, IEntity
+    public abstract class BaseModel<TKey> : BaseModel, IAuditInfo, IEntity, IHasCreator
     {
         [Key]
         public TKey Id { get; set; }
