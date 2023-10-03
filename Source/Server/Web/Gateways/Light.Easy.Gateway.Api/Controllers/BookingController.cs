@@ -97,8 +97,6 @@
             return await EasyWrapper<OrderHistoryDTO>.RunAutoAsync(
             async () =>
         {
-            //brandApiService.Run
-            //here call POST /log endpoint to add it to kibana maybe??
             context.Principal = EasyPrincipal.FromContext(this.HttpContext);
 
             OrderHistoryDTO contextModel = context.GetModel();
