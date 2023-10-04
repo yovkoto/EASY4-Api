@@ -4,7 +4,8 @@
     {
         Undefined = 0,
         DetachedHouse = 1,
-        AppartmentHouse = 2
+        AppartmentHouse = 2,
+        CommercialBuilding = 3
     };
 
     public class EHomeTypeDefault

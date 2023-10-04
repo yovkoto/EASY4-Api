@@ -48,11 +48,11 @@
             var order = process.Orders.Where(x => x.BrandId == BrandKeys.Tivano).First();
 
             // activationOrderPrintRequest.AcceptEmailContactInfo = "yes";
-            // activationOrderPrintRequest.CreditCheckAccepted = "no";
-            // activationOrderPrintRequest.AgbAccepted = "yes";
+            // activationOrderPrintRequest.CreditCheckAccepted = "yes"; //hardcoded
+            // activationOrderPrintRequest.AgbAccepted = "yes"; hardcoded
             // activationOrderPrintRequest.OrderVoid = "97564551";
             // activationOrderPrintRequest.Customer.Nationality = "Deutschland";
-            // activationOrderPrintRequest.Customer.CustomerType = "private";
+            // activationOrderPrintRequest.Customer.CustomerType = "private"; hardcoded
             // activationOrderPrintRequest.Marketing = new Marketing();
             // activationOrderPrintRequest.Marketing.AllowDataUsage = "yes";
             // activationOrderPrintRequest.Marketing.AllowContactPhone = "no";
@@ -125,6 +125,11 @@
                         req.Product.option.Add(new Option() { Value = ser.OptionKey, Id = epmServiceMandatory.Name });
                     }
                 });
+            }
+
+            if (process.Orders[0].ActivationType == EActivationType.portDefault)
+            {
+                req.Product.option.Add(new Option() { Value = "Rufnummer1", Id = "Phone.RufnummernPortierung" });
             }
         }
     }
