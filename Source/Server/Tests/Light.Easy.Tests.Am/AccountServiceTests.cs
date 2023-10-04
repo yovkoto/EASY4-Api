@@ -6,7 +6,6 @@
     using Light.Easy.Web.Am.DataAccess;
     using Moq;
     using System;
-    using System.Linq;
     using System.Threading.Tasks;
     using Xunit;
 
@@ -15,16 +14,16 @@
     public class AccountServiceTests
     {
         private readonly AccountService accountService;
-        private DatabaseFixture fixture;
-        public AccountServiceTests(DatabaseFixture fixture)
+        private AmFixture fixture;
+        public AccountServiceTests(AmFixture fixture)
         {
             this.fixture = fixture;
 
-            var accountRepo = new AccountRepository(this.fixture.DbContext, null);
+            var accountRepo = new AccountRepository(this.fixture.MemoryDbContext, null);
             var accountPropRepoMock = new Mock<IAccountPropertiesRepository>();
             var accountEposRepoMock = new Mock<IAccountEposRepository>();
 
-            this.accountService = new AccountService(accountRepo, accountPropRepoMock.Object, accountEposRepoMock.Object, fixture.DbContext);
+            this.accountService = new AccountService(accountRepo, accountPropRepoMock.Object, accountEposRepoMock.Object, fixture.MemoryDbContext);
         }
 
         [Fact]

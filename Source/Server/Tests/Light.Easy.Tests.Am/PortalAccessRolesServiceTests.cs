@@ -4,10 +4,7 @@
     using Light.Easy.Web.AM.BusinessLogic;
     using Light.Easy.Web.AM.DataAccess;
     using Light.Easy.Web.AM.Domain;
-    using Microsoft.EntityFrameworkCore;
-    using System;
     using System.Collections.Generic;
-    using System.Text;
     using System.Threading.Tasks;
     using Xunit;
 

@@ -19,15 +19,15 @@ namespace Light.Easy.Tests.Am
     [Collection("Database collection")]
     public class UserRepositoryTests
     {
-        private DatabaseFixture fixture;
+        private AmFixture fixture;
         private Mock<IAccountRepository> accountRepo;
         private readonly UserRepository userRepo;
 
-        public UserRepositoryTests(DatabaseFixture fixture)
+        public UserRepositoryTests(AmFixture fixture)
         {
             this.fixture = fixture;
             this.accountRepo = new Mock<IAccountRepository>();
-            this.userRepo = new UserRepository(fixture.DbContext, this.accountRepo.Object, null);
+            this.userRepo = new UserRepository(fixture.MemoryDbContext, this.accountRepo.Object, null);
         }
 
         [Fact]
@@ -48,7 +48,7 @@ namespace Light.Easy.Tests.Am
 
             await userRepo.SaveUserPasswordHistory(user);
 
-            Assert.NotEmpty(fixture.DbContext.UserPasswordHistory);
+            Assert.NotEmpty(fixture.MemoryDbContext.UserPasswordHistory);
         }
 
         [Fact]
@@ -74,17 +74,17 @@ namespace Light.Easy.Tests.Am
                 PortalAccessRuleId = tmpRule.Id,
             };
 
-            this.fixture.DbContext.Add(tmpRule);
-            this.fixture.DbContext.Add(tmpRole);
+            this.fixture.MemoryDbContext.Add(tmpRule);
+            this.fixture.MemoryDbContext.Add(tmpRole);
 
-            await this.fixture.DbContext.SaveChangesAsync();
+            await this.fixture.MemoryDbContext.SaveChangesAsync();
 
             var result = await userRepo.IsPortalAccessRulesFollowed(user);
 
             Assert.False(result);
 
-            this.fixture.DbContext.Remove(tmpRule);
-            this.fixture.DbContext.Remove(tmpRole);
+            this.fixture.MemoryDbContext.Remove(tmpRule);
+            this.fixture.MemoryDbContext.Remove(tmpRole);
         }
 
         [Fact]
@@ -110,17 +110,17 @@ namespace Light.Easy.Tests.Am
                 PortalAccessRuleId = tmpRule.Id,
             };
 
-            this.fixture.DbContext.Add(tmpRule);
-            this.fixture.DbContext.Add(tmpRole);
+            this.fixture.MemoryDbContext.Add(tmpRule);
+            this.fixture.MemoryDbContext.Add(tmpRole);
 
-            await this.fixture.DbContext.SaveChangesAsync();
+            await this.fixture.MemoryDbContext.SaveChangesAsync();
 
             var result = await userRepo.IsPortalAccessRulesFollowed(user);
 
             Assert.True(result);
 
-            this.fixture.DbContext.Remove(tmpRule);
-            this.fixture.DbContext.Remove(tmpRole);
+            this.fixture.MemoryDbContext.Remove(tmpRule);
+            this.fixture.MemoryDbContext.Remove(tmpRole);
         }
 
         [Fact]
@@ -145,16 +145,16 @@ namespace Light.Easy.Tests.Am
                 PortalAccessRuleId = tmpRule.Id,
             };
 
-            this.fixture.DbContext.Add(tmpRule);
-            this.fixture.DbContext.Add(tmpRole);
-            await this.fixture.DbContext.SaveChangesAsync();
+            this.fixture.MemoryDbContext.Add(tmpRule);
+            this.fixture.MemoryDbContext.Add(tmpRole);
+            await this.fixture.MemoryDbContext.SaveChangesAsync();
 
             var result = await userRepo.IsPortalAccessRulesFollowed(user);
 
             Assert.True(result);
 
-            this.fixture.DbContext.Remove(tmpRule);
-            this.fixture.DbContext.Remove(tmpRole);
+            this.fixture.MemoryDbContext.Remove(tmpRule);
+            this.fixture.MemoryDbContext.Remove(tmpRole);
         }
 
         [Fact]
@@ -180,16 +180,16 @@ namespace Light.Easy.Tests.Am
                 PortalAccessRuleId = tmpRule.Id,
             };
 
-            this.fixture.DbContext.Add(tmpRule);
-            this.fixture.DbContext.Add(tmpRole);
-            await this.fixture.DbContext.SaveChangesAsync();
+            this.fixture.MemoryDbContext.Add(tmpRule);
+            this.fixture.MemoryDbContext.Add(tmpRole);
+            await this.fixture.MemoryDbContext.SaveChangesAsync();
 
             var result = await userRepo.IsPortalAccessRulesFollowed(user);
 
             Assert.False(result);
 
-            this.fixture.DbContext.Remove(tmpRule);
-            this.fixture.DbContext.Remove(tmpRole);
+            this.fixture.MemoryDbContext.Remove(tmpRule);
+            this.fixture.MemoryDbContext.Remove(tmpRole);
         }
 
         [Fact]
@@ -197,7 +197,7 @@ namespace Light.Easy.Tests.Am
         {
             var user = await this.userRepo.AddFirstLogin("fakeUser1", "99999999", "FakeUser", "fake@user.com", "0000000000");
 
-            var dbEntity = await this.fixture.DbContext.User
+            var dbEntity = await this.fixture.MemoryDbContext.User
                 .FirstOrDefaultAsync(u => u.Username == "fakeUser1" &&
                                         u.Void == "99999999" &&
                                         u.Firstname == "FakeUser" &&
@@ -253,7 +253,7 @@ namespace Light.Easy.Tests.Am
         {
             var result = await this.userRepo.GetTypes<User>();
 
-            Assert.Equal(result.FirstOrDefault()?.Id, this.fixture.DbContext.User.FirstOrDefault()?.Id);
+            Assert.Equal(result.FirstOrDefault()?.Id, this.fixture.MemoryDbContext.User.FirstOrDefault()?.Id);
         }
     }
 }
