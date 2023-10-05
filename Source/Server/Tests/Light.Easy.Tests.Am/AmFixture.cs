@@ -242,8 +242,15 @@
 
         public void Dispose()
         {
-            // ... clean up test data from the database ...
-            this.MemoryDbContext.Dispose();
+            if (this.MemoryDbContext != null)
+            {
+                this.MemoryDbContext.Dispose();
+            }
+
+            if (this.DbContext != null)
+            {
+                this.DbContext.Dispose();
+            }
         }
 
         private void ConfigureAutoMapper()
