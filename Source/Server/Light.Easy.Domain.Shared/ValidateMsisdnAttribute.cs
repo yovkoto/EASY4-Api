@@ -12,7 +12,7 @@
 
         public override bool IsValid(object value)
         {
-            if (string.IsNullOrWhiteSpace(value.ToString()))
+            if (value == null || string.IsNullOrWhiteSpace(value.ToString()))
             {
                 return false;
             }
