@@ -362,6 +362,8 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                     var epm = this.epmPortfolio.Products.FirstOrDefault(y => y.Id == d.Id);
                 }
 
+                target = new List<ProductDTO>();
+
                 target.AddRange(data);
             }
         }

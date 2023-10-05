@@ -193,6 +193,16 @@ spec:
               name: easy4-io
               port:
                 name: web
+    - host: log.vf-easy.de
+      http:
+        paths:
+        - path: /
+          pathType: Prefix
+          backend:
+            service:
+              name: easy4-log
+              port:
+                name: web
 
     - host: tivano.vf-easy.de
       http:
