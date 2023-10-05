@@ -41,7 +41,11 @@
 
             var bridges = context.Model as Bridges;
 
-            if (bridges != null)
+            if (bridges == null)
+            {
+                throw new EasyException(ErrorCodes.Container.Gateway.BridgesIsNull);
+            }
+            else
             {
                 this.logger.LogInformation($"Briges received: {JsonConvert.SerializeObject(bridges.Messages)}");
             }
@@ -95,6 +99,7 @@
                     lstresp.Add(rm);
                 }
             });
+
             return lstresp;
         }
 
