@@ -1,7 +1,6 @@
 ﻿namespace Light.Easy.Domain.Web.Middleware
 {
     using System;
-    using System.Text.Json;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Extensions;
@@ -12,6 +11,13 @@
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Logging;
+    using Newtonsoft.Json;
+
+    public static class ExceptionMiddlewareExtensions
+    {
+        public static IApplicationBuilder UseExceptionMiddleware(this IApplicationBuilder app)
+            => app.UseMiddleware<ExceptionMiddleware>();
+    }
 
     public class ExceptionMiddleware
     {
@@ -94,12 +100,11 @@
 
             context.Response.StatusCode = statusCode;
             context.Response.ContentType = "application/json";
-            await context.Response.WriteAsync(JsonSerializer.Serialize(
-                error, // new { errorCode, message, debug },
-                new JsonSerializerOptions { IgnoreNullValues = true }));
+            await context.Response.WriteAsync(JsonConvert.SerializeObject(
+                error)); // new { errorCode, message, debug },
         }
 
-        void LogInternalError(HttpContext context, IApiError error, Exception ex)
+        private void LogInternalError(HttpContext context, IApiError error, Exception ex)
         {
             try
             {
@@ -120,11 +125,5 @@
             {
             }
         }
-    }
-
-    public static class ExceptionMiddlewareExtensions
-    {
-        public static IApplicationBuilder UseExceptionMiddleware(this IApplicationBuilder app)
-            => app.UseMiddleware<ExceptionMiddleware>();
     }
 }

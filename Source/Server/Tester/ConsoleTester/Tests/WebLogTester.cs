@@ -6,6 +6,7 @@
     using Light.Easy.Domain.Shared.Messaging;
     using Light.Easy.Web.Log.Domain;
     using MassTransit;
+    using Newtonsoft.Json;
 
     internal class WebLogTester
     {
@@ -91,7 +92,7 @@
                 }
             };
 
-            var data = System.Text.Json.JsonSerializer.Serialize(massTranWrappedMsg);
+            var data = JsonConvert.SerializeObject(massTranWrappedMsg);
 
             var message = new ServiceBusMessage(data)
             {
