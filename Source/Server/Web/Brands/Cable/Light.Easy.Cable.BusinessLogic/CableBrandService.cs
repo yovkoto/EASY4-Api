@@ -126,9 +126,9 @@
         /// <summary>
         /// Dummy method for further development
         /// </summary>
-        /// <param name="request"></param>
-        /// <returns></returns>
-        IApiRequest PrepareRequest(IApiRequest request)
+        /// <param name="request">An object of <see cref="IApiRequest"/>.</param>
+        /// <returns>Modified <see cref="IApiRequest"/>.</returns>
+        private IApiRequest PrepareRequest(IApiRequest request)
         {
             return request;
         }
@@ -164,6 +164,78 @@
                 Type = type,
                 Text = text
             });
+        }
+
+        private async Task SaveDocuments(
+            OrderDTO target,
+            EasyPrincipal principal,
+            OrderDocuments documents)
+        {
+            target.Documents ??= new System.Collections.Generic.List<DocumentDTO>();
+
+            foreach (var file in documents.Cable)
+            {
+                string fileName = $"{DateTime.Now.ToString(Defaults.UniqueDateTime)}_{file.Filename}";
+
+                await this.bus.Publish<IBlobFileUploadRequest>(new
+                {
+                    ContainerName = Core.Storage.Azure.Domain.Constants.BlobContainerNames.Contracts,
+                    BlobName = fileName,
+                    ContentType = "application/pdf",
+                    Data = Convert.FromBase64String(file.Data)
+                });
+
+                await this.bookingService.AddDocumentToOrderAsync(new AddDocumentToOrder()
+                {
+                    orderId = target.Id,
+                    document = new Easy.Domain.Shared.Models.Document
+                    {
+                        Name = file.Filename,
+                        Type = EDocumentType.contract | EDocumentType.contractsummary,
+                        Content = file.Data,
+                        ContentType = "application/pdf"
+                    },
+                    username = principal.Username
+                });
+
+                target.Documents.Add(new DocumentDTO()
+                {
+                    Name = file.Filename,
+                    Content = file.Data
+                });
+            }
+        }
+
+        private void ValidateProcess(
+            ProcessDTO process,
+            EasyPrincipal user)
+        {
+            process.Created = DateTime.Now;
+            process.Creator = user.Identity.Name;
+
+            process.Orders?.ForEach(x =>
+            {
+                x.Created = DateTime.Now;
+                x.Creator = user.Identity.Name;
+            });
+        }
+
+        private void ApplyUnity(ProcessDTO process, OrderBase orderBase, EasyPrincipal principal)
+        {
+            var j = process.Current.ProductList
+                .Join(this.brandCache.Data.ApiPortfolio.Portfolio.Cable, p => p, a => a.productCode, (p, a) => new { P = p, A = a })
+                .Where(x => x.A.businessUnitId == Easy.Domain.Common.Constants.Brands.UnityMediaKey)
+                .Count();
+
+            if (j > 0)
+            {
+                if (principal.UnitySalesId.IsNumeric())
+                {
+                    throw new EasyException(ErrorCodes.Container.Cable.UnitySalesIdMissingOrWrong);
+                }
+
+                orderBase.order.Cable.vendorIdentification.SalesId = int.Parse(principal.UnitySalesId);
+            }
         }
 
         public async Task<OrderStateResponseRaw> GetOrderState(OperationContext context)
@@ -257,10 +329,18 @@
                     ParentId = context.Id,
                     Model = order,
                     Principal = context.Principal,
-                    Id = System.Guid.NewGuid()
+                    Id = Guid.NewGuid(),
+                    KId = Guid.NewGuid()
                 };
 
                 IApiResponse<OrderResponse> res = this.CreateOrder(ctx);
+                await this.bookingService.AddOrderHistory(new OrderHistoryDTO
+                {
+                    OrderId = model.OrderId,
+                    Type = EOrderHistoryType.RemoteFinalized,
+                    Text = "Cable Order Finalize",
+                    KId = ctx.KId,
+                });
 
                 if (res.Ok)
                 {
@@ -316,78 +396,6 @@
             CableOrderHelper.ApplyVendor(orderBase, principal, CableOrderHelper.HasUnity(process.Current.Selection, availabilityResponse));
 
             return orderBase;
-        }
-
-        private void ApplyUnity(ProcessDTO process, OrderBase orderBase, EasyPrincipal principal)
-        {
-            var j = process.Current.ProductList
-                .Join(this.brandCache.Data.ApiPortfolio.Portfolio.Cable, p => p, a => a.productCode, (p, a) => new { P = p, A = a })
-                .Where(x => x.A.businessUnitId == Easy.Domain.Common.Constants.Brands.UnityMediaKey)
-                .Count();
-
-            if (j > 0)
-            {
-                if (principal.UnitySalesId.IsNumeric())
-                {
-                    throw new EasyException(ErrorCodes.Container.Cable.UnitySalesIdMissingOrWrong);
-                }
-
-                orderBase.order.Cable.vendorIdentification.SalesId = int.Parse(principal.UnitySalesId);
-            }
-        }
-
-        async Task SaveDocuments(
-            OrderDTO target,
-            EasyPrincipal principal,
-            OrderDocuments documents)
-        {
-            target.Documents ??= new System.Collections.Generic.List<DocumentDTO>();
-
-            foreach (var file in documents.Cable)
-            {
-                string fileName = $"{DateTime.Now.ToString(Defaults.UniqueDateTime)}_{file.Filename}";
-
-                await this.bus.Publish<IBlobFileUploadRequest>(new
-                {
-                    ContainerName = Core.Storage.Azure.Domain.Constants.BlobContainerNames.Contracts,
-                    BlobName = fileName,
-                    ContentType = "application/pdf",
-                    Data = Convert.FromBase64String(file.Data)
-                });
-
-                await this.bookingService.AddDocumentToOrderAsync(new AddDocumentToOrder()
-                {
-                    orderId = target.Id,
-                    document = new Easy.Domain.Shared.Models.Document
-                    {
-                        Name = file.Filename,
-                        Type = EDocumentType.contract | EDocumentType.contractsummary,
-                        Content = file.Data,
-                        ContentType = "application/pdf"
-                    },
-                    username = principal.Username
-                });
-
-                target.Documents.Add(new DocumentDTO()
-                {
-                    Name = file.Filename,
-                    Content = file.Data
-                });
-            }
-        }
-
-        private void ValidateProcess(
-            ProcessDTO process,
-            EasyPrincipal user)
-        {
-            process.Created = DateTime.Now;
-            process.Creator = user.Identity.Name;
-
-            process.Orders?.ForEach(x =>
-            {
-                x.Created = DateTime.Now;
-                x.Creator = user.Identity.Name;
-            });
         }
     }
 }

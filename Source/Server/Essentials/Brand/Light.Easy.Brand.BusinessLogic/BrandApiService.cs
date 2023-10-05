@@ -5,6 +5,8 @@
     using System.Collections.Generic;
     using System.Linq;
     using System.Threading.Tasks;
+    using System.Web;
+    using System.Xml;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Configuration;
@@ -80,7 +82,12 @@
             where T : IApiResponse<D>, new()
             where D : class, new()
         {
-            var log = new LogWebRequest();
+            // 2023-10-01 sm add the model, since it may be changed during PrepareRequest
+            var log = new LogWebRequest()
+            {
+                Request = request.Model == null ? null : JsonHelper.Serialize(request.Model, JsonHelper.LogReduced)
+            };
+
             var netRequest = this.PrepareRequest(request);
 
             NetResult nr = null;
@@ -105,6 +112,7 @@
             request.Operation ??= new OperationContext();
 
             // todo: wrap smarter
+            log.KId = request.Operation.KId;
             log.Url = nr.Request.Url;
             log.OperationId = request.Operation.Id;
             log.ParentId = request.Operation.ParentId;
@@ -113,7 +121,20 @@
             log.ResponseHeaders = response.GetHeaders();
             log.RequestHeaders = request.GetHeaders();
             log.Request = request.Model == null ? null : JsonConvert.SerializeObject(request.Model);
-            log.Response = nr.Raw; // we log here the raw response from the api
+
+            string maskedResponse = null;
+            try
+            {
+                JObject jsonJObject = JObject.Parse(nr.Raw);
+                MaskData.MaskSensitiveData(jsonJObject);
+                maskedResponse = jsonJObject.ToString();
+            }
+            catch (Exception ex)
+            {
+                maskedResponse = nr.Raw; // Assign nr.Raw to maskedResponse in case of an error
+            }
+
+            log.Response = maskedResponse; // we log here the raw response from the api
             log.Ended = DateTime.Now;
             log.HttpCode = (int)nr.StatusCode;
             log.Method = request.Method.ToString();
@@ -121,6 +142,12 @@
             if (response.Error != null && response.Error.Detail != null)
             {
                 log.DetailCode = response.Error.Detail.Code;
+            }
+
+            if (netRequest.ContentType == HttpContentType.ApplicationXML)
+            {
+                //v.g. 20230920 kibana/ELS is not very happy when we have an xml string in a json
+                log.Request = XmlSerializerExtensions.RemoveXmlDeclaration(request.Model as string);
             }
 
             this.bus.Publish(log.MeasureAndTruncateObject(), x =>
@@ -169,6 +196,12 @@
                     Password = brandApi.Password
                 }
             };
+
+            // 2023-10-01 sm some special serialization is specified so do it here with the proper settings
+            if (request.SerializerSettings != null)
+            {
+                nr.Data = JsonHelper.Serialize(nr.Data, request.SerializerSettings);
+            }
 
             if (request.NoBrandRelatedRequest)
             {

@@ -20,23 +20,28 @@
         [HttpPost("login")]
         public async Task Login(OperationContextTyped<CustomerDTO> context)
         {
-            //https://github.com/JamesNK/Newtonsoft.Json/issues/1713
-            EasyPrincipal principal = EasyPrincipal.FromContext(this.HttpContext);
-            PrincipalDTO serializedPrincipal = new PrincipalDTO
+            if (Request.Headers.TryGetValue("ConnectionId", out var ConnectionId))
             {
-                Firstname = principal.Firstname,
-                RetailerName = principal.RetailerName,
-                Surname = principal.Surname,
-                UnitySalesId = principal.UnitySalesId,
-                VoId = principal.VoId,
-                Username = principal.Username,
-                VPKN = principal.VPKN,
-                IsDealer = principal.IsDealer,
-                IdentityName = principal.Identity.Name
-            };
-            context.PrincipalDTO = serializedPrincipal;
-            context.Unwrap();
-            await this.bus.Publish(context);
+                //https://github.com/JamesNK/Newtonsoft.Json/issues/1713
+                EasyPrincipal principal = EasyPrincipal.FromContext(this.HttpContext);
+                PrincipalDTO serializedPrincipal = new PrincipalDTO
+                {
+                    Firstname = principal.Firstname,
+                    RetailerName = principal.RetailerName,
+                    Surname = principal.Surname,
+                    UnitySalesId = principal.UnitySalesId,
+                    VoId = principal.VoId,
+                    Username = principal.Username,
+                    VPKN = principal.VPKN,
+                    IsDealer = principal.IsDealer,
+                    IdentityName = principal.Identity.Name
+                };
+                context.PrincipalDTO = serializedPrincipal;
+                context.Unwrap();
+                CustomerDTO customer = context.Model as CustomerDTO;
+                customer.ConnectionId = ConnectionId;
+                await this.bus.Publish(context);
+            }
         }
     }
 }

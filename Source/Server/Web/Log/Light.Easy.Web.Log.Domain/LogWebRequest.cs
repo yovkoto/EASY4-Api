@@ -5,15 +5,14 @@
 
     public class LogWebRequest : LogEntityBase, ILimitedSizedObject<LogWebRequest>
     {
-        public LogWebRequest()
-        {
-            this.Started = DateTime.Now;
-            this.Changed = DateTime.Now;
-        }
+        /// <summary>
+        /// This is the linking id to Elastic logs
+        /// </summary>
+        public Guid? KId { get; set; }
 
-        public DateTime Changed { get; set; }
+        public DateTime Changed { get; set; } = DateTime.Now;
 
-        public DateTime Started { get; set; }
+        public DateTime Started { get; set; } = DateTime.Now;
 
         public DateTime? Ended { get; set; }
 
@@ -123,7 +122,7 @@
                     Container = this.Container,
                     Username = this.Username,
                     Request = this.Request,
-
+                    KId = this.KId,
                     // the Truncation of object size happens here
                     Response = null,
 

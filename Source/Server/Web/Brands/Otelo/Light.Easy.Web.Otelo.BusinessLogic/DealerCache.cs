@@ -216,17 +216,18 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             IEnumerable<BookableTariff> tariffs)
         {
             // how it used to be
-            var data = tariffs.Select(x => MappingProfile.MapperInstance.Map<ProductDTO>(x)).ToList();
+            //var data = tariffs.Select(x => MappingProfile.MapperInstance.Map<ProductDTO>(x)).ToList();
 
-            foreach (var d in data)
-            {
-                d.CreditDebitType = market == EMarket.PUC ? ECreditDebitType.postpaid : ECreditDebitType.prepaid;
-                var epm = this.epmPortfolio.Products.FirstOrDefault(y => y.Id == d.Id);
-            }
+            //foreach (var d in data)
+            //{
+            //    d.CreditDebitType = market == EMarket.PUC ? ECreditDebitType.postpaid : ECreditDebitType.prepaid;
+            //    var epm = this.epmPortfolio.Products.FirstOrDefault(y => y.Id == d.Id);
+            //}
 
-            target.AddRange(data);
+            //target.AddRange(data);
 
-            return; // keep it for portfolio saga unreachable code we want it like that
+            // keep it for portfolio saga unreachable code we want it like that
+            //return; 
 
             // saga portfolio otelo new logic
             foreach (var tariff in tariffs.ToList())
@@ -262,7 +263,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                                 HardwareDTO simOnlyHardwareDTO = new HardwareDTO()
                                 {
                                     Id = HardwareClasses.SIMONLY,
-                                    MonthlyFee = new FeeDTO() { Price = 0, Type = EFeeType.activation, Unit = "€" },
+                                    MonthlyFee = new FeeDTO() { Price = 0, Type = EFeeType.activation, Unit = "â‚¬" },
                                     Options = new List<OptionDTO>()
                                 };
 
@@ -313,7 +314,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                             HardwareDTO hardwareDTO = new HardwareDTO()
                             {
                                 Id = hardware.HardwareClass,
-                                MonthlyFee = new FeeDTO() { Price = hardware.MonthlyFee, Type = EFeeType.activation, Unit = "€" },
+                                MonthlyFee = new FeeDTO() { Price = hardware.MonthlyFee, Type = EFeeType.activation, Unit = "â‚¬" },
                                 Options = new List<OptionDTO>()
                             };
 
@@ -374,7 +375,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 Type = EServiceType.option,
                 Name = option.Name,
                // Tooltip = new TooltipDTO() { Text = option.Tooltip },
-                MonthlyFee = new FeeDTO() { Price = (int)option.Price, Type = EFeeType.activation, Unit = "€" },
+                MonthlyFee = new FeeDTO() { Price = (int)option.Price, Type = EFeeType.activation, Unit = "â‚¬" },
                 Excludes = option.Excludes
             };
         }

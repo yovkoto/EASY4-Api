@@ -12,7 +12,7 @@
     [Route("[controller]")]
     public class AvailabilityController : Controller
     {
-        IBrandContainerService brandService;
+        private readonly IBrandContainerService brandService;
 
         public AvailabilityController(IBrandContainerService brandService)
         {
@@ -25,8 +25,6 @@
             return await EasyWrapper<AvailabilityResponseRaw>.RunAutoAsync<AvailabilityResponseRaw, object>(
                 async () =>
             {
-                await ((TivanoBrandService)this.brandService).GetAvailabilityAsync(context.Unwrap(this.HttpContext));
-
                 var res = await ((TivanoBrandService)this.brandService).GetAvailabilityAsync(context.Unwrap(this.HttpContext));
                 return res;
             },

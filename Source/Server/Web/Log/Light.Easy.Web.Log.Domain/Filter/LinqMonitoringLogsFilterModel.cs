@@ -1,0 +1,24 @@
+﻿namespace Light.Easy.Web.Log.Domain.Filter
+{
+    using System;
+    using Light.Easy.Domain.Shared.Models.Filter;
+
+    public class LinqMonitoringLogsFilterModel : ILinqFilterResponseModel
+    {
+        public int Id { get; set; }
+
+        public string Container { get; set; }
+
+        public string Username { get; set; }
+
+        public string Text { get; set; }
+
+        public int Status { get; set; }
+
+        public string Type { get; set; }
+
+        public string Code { get; set; }
+
+        public DateTime Created { get; set; }
+    }
+}

@@ -9,9 +9,9 @@
 
     public class GetBrandsCacheResponse : BaseModelContext<string>, IContainsError
     {
-        public List<BrandDTO> Brands { get; set; }
+        public List<BrandEPM> Brands { get; set; }
 
-        public BrandDTO Brand { get; set; }
+        public BrandEPM Brand { get; set; }
     }
 
     public interface IGetBrandsCacheResponse

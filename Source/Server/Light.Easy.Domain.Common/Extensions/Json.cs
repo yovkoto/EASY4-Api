@@ -36,6 +36,20 @@
             }
         }
 
+        public static JsonSerializerSettings LogReduced
+        {
+            get
+            {
+                return new JsonSerializerSettings()
+                {
+                    ReferenceLoopHandling = ReferenceLoopHandling.Ignore,
+                    NullValueHandling = NullValueHandling.Ignore,
+                    Formatting = Formatting.Indented,
+                    ContractResolver = new OurContractResolver()
+                };
+            }
+        }
+
         public static JsonSerializerSettings RawIndented
         {
             get
@@ -64,6 +78,8 @@
         }
 
         public static string Serialize(object data, JsonSerializerSettings settings) => JsonConvert.SerializeObject(data, settings);
+
+        public static T Deserialize<T>(string data) => JsonConvert.DeserializeObject<T>(data);
 
         public static JsonSerializerSettings GetDefault() => Default;
     }

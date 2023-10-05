@@ -1,8 +1,17 @@
 ﻿namespace Light.Easy.Web.Log.DataAccess
 {
+    using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.DataAccess;
+    using Light.Easy.Domain.Shared.Models.Filter;
+    using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Web.Log.Abstractions;
     using Light.Easy.Web.Log.Domain;
+    using Light.Easy.Web.Log.Domain.Filter;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Threading.Tasks;
+    using Microsoft.EntityFrameworkCore;
+    using Light.Easy.Domain.Services.Mapping;
 
     public class MonitoringRepository : EntityFrameworkReadWriteRepository<MonitoringEntity, LogDbContext>, IMonitoringRepository
     {
@@ -12,5 +21,132 @@
             : base() => this.dbContext = dbContext;
 
         protected override LogDbContext GetDbContext() => this.dbContext;
+
+        public async Task<List<string>> GetContainers()
+        {
+            var containers = await this.dbContext.Monitoring
+                .Select(x => x.Container)
+                .Distinct()
+                .ToListAsync();
+
+            return containers;
+        }
+
+        public async Task<LinqFilterResponse> LinqFilter(MonitoringLogsFilterCriteria model)
+        {
+            var query = this.dbContext.Monitoring
+            .Where(p => (model.Type == (int)EMonitoringType.Undefined || p.Type == model.Type)
+                && (p.Text.Contains(model.Needle ?? string.Empty) || p.Code.Contains(model.Needle ?? string.Empty)))
+            .OrderBy(p => p.Id);
+
+            var all = await query.CountAsync();
+
+            model.Paging.All = all;
+
+            var result = new LinqFilterResponse
+            {
+                Data = new List<ILinqFilterResponseModel>(),
+                Paging = new Pagination { All = model.Paging.All, PageSize = model.Paging.PageSize, Start = model.Paging.Start }
+            };
+
+            if (model.Paging.Start == 0)
+            {
+                model.Paging.Start = 1;
+            }
+
+            if (model.Sort == null || !model.Sort.Any())
+            {
+                await query
+                    .Skip(model.Paging.Start - 1)
+                    .Take(model.Paging.PageSize)
+                    .ForEachAsync(x => result.Data.Add(MappingProfile.MapperInstance.Map<LinqMonitoringLogsFilterModel>(x)));
+            }
+            else
+            {
+                // Sorting
+                var sort = model.Sort.First();
+
+                IOrderedQueryable<MonitoringEntity> final = this.GetOrderedQuery(query, sort, true);
+
+                for (int i = 1; i < model.Sort.Count(); i++)
+                {
+                    sort = model.Sort.ElementAt(i);
+                    final = this.GetOrderedQuery(final, sort);
+                }
+
+                await final
+                    .Skip(model.Paging.Start - 1)
+                    .Take(model.Paging.PageSize)
+                    .ForEachAsync(x => result.Data.Add(MappingProfile.MapperInstance.Map<LinqMonitoringLogsFilterModel>(x)));
+            }
+
+            return result;
+        }
+
+        private IOrderedQueryable<MonitoringEntity> GetOrderedQuery(IQueryable<MonitoringEntity> query, Sort sort, bool mainSort = false)
+        {
+            switch (sort.Column.ToLower())
+            {
+                case "text":
+                    if (mainSort)
+                    {
+                        return sort.Direction == ESortDirection.desc
+                            ? query.OrderByDescending(x => x.Text)
+                            : query.OrderBy(x => x.Text);
+                    }
+                    else
+                    {
+                        var orderedQuery = query as IOrderedQueryable<MonitoringEntity>;
+                        return sort.Direction == ESortDirection.desc
+                            ? orderedQuery.ThenByDescending(x => x.Text)
+                            : orderedQuery.ThenBy(x => x.Text);
+                    }
+
+                case "code":
+                    if (mainSort)
+                    {
+                        return sort.Direction == ESortDirection.desc
+                            ? query.OrderByDescending(x => x.Code)
+                            : query.OrderBy(x => x.Code);
+                    }
+                    else
+                    {
+                        var orderedQuery = query as IOrderedQueryable<MonitoringEntity>;
+                        return sort.Direction == ESortDirection.desc
+                            ? orderedQuery.ThenByDescending(x => x.Code)
+                            : orderedQuery.ThenBy(x => x.Code);
+                    }
+
+                case "status":
+                    if (mainSort)
+                    {
+                        return sort.Direction == ESortDirection.desc
+                            ? query.OrderByDescending(x => x.Status)
+                            : query.OrderBy(x => x.Status);
+                    }
+                    else
+                    {
+                        var orderedQuery = query as IOrderedQueryable<MonitoringEntity>;
+                        return sort.Direction == ESortDirection.desc
+                            ? orderedQuery.ThenByDescending(x => x.Status)
+                            : orderedQuery.ThenBy(x => x.Status);
+                    }
+
+                default:
+                    if (mainSort)
+                    {
+                        return sort.Direction == ESortDirection.desc
+                            ? query.OrderByDescending(x => x.Id)
+                            : query.OrderBy(x => x.Id);
+                    }
+                    else
+                    {
+                        var orderedQuery = query as IOrderedQueryable<MonitoringEntity>;
+                        return sort.Direction == ESortDirection.desc
+                            ? orderedQuery.ThenByDescending(x => x.Id)
+                            : orderedQuery.ThenBy(x => x.Id);
+                    }
+            }
+        }
     }
 }

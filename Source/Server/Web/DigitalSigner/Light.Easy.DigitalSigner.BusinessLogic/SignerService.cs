@@ -24,6 +24,7 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
     using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Common.Vodafone;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
@@ -101,7 +102,7 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
                 Ref = signStartRequest.OrderId,
                 Product = 19, // was 0
                 Add = 132, // if 4194304 -> not working
-                signStartRequest.Email,
+                Email = signStartRequest.Email,
                 getDeepLink = true,
 
                 // Mobile = "+491711234567",
@@ -121,9 +122,9 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
                 },
                 IdentData = new
                 {
-                    signStartRequest.Gender,
-                    signStartRequest.Firstname,
-                    signStartRequest.Surname,
+                    Gender = signStartRequest.Gender,
+                    Firstname = signStartRequest.Firstname,
+                    Surname = signStartRequest.Surname,
                     CollectedBy = $"{signStartRequest.Username}{signStartRequest.Firstname}{signStartRequest.Surname}" // Collected by is the name of the dealer (VOID (Username) First Name Lastname).
                 },
                 eSignPDF = new[]
@@ -132,26 +133,32 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
                     {
                         Data = pdfData,
                         Filename = $"{signStartRequest.OrderId}-contract.pdf",
-                        Stamping = new[] {tags.Select(x => new { Tag = x }).ToArray() }
+                        Stamping = tags.Select(x => new { Tag = x }).ToArray()
                     }
                 }
             };
+
+            this.logger.LogInformation("Configuration:" + JsonConvert.SerializeObject(modelToSend.eSignPDF[0].Stamping, Easy.Domain.Common.Extensions.JsonHelper.RawIndented));
 
             if (!this.httpClient.DefaultRequestHeaders.Contains("Authorization"))
             {
                 this.httpClient.DefaultRequestHeaders.TryAddWithoutValidation("Authorization", this.options.AuthAttribute);
             }
 
-            var content = new StringContent(System.Text.Json.JsonSerializer.Serialize(modelToSend), Encoding.UTF8, "application/json");
+            var content = new StringContent(JsonConvert.SerializeObject(modelToSend, Easy.Domain.Common.Extensions.JsonHelper.RawIndented), Encoding.UTF8, "application/json");
 
             HttpResponseMessage response = null;
 
             try
             {
                 response = await this.httpClient.PutAsync($"{this.options.ExternalSignerUrl}/putOrder", content);
+
                 response.EnsureSuccessStatusCode();
+
                 string jsonResponseStr = await response.Content.ReadAsStringAsync();
-                var responseJson = System.Text.Json.JsonSerializer.Deserialize<Domain.Dtos.IdNow.SignStartResponse>(jsonResponseStr);
+
+                var responseJson = JsonConvert.DeserializeObject<Domain.Dtos.IdNow.SignStartResponse>(jsonResponseStr);
+
                 return new SignStartResponse() { ExternalOrderId = responseJson.OrderID };
             }
             catch (Exception ex)
@@ -218,6 +225,11 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
         {
             var order = await this.easyService.GetOrder(Guid.Parse(externalOrderId));
 
+            if (string.IsNullOrEmpty(order.Data.Creator))
+            {
+                throw new EasyException(ErrorCodes.Container.DigitalSign.MissingCreator);
+            }
+
             var docs = order.Data.GetActual()
                 .Where(x => x.Type == Easy.Domain.Common.Enums.EDocumentType.IdCardFront || x.Type == Easy.Domain.Common.Enums.EDocumentType.IdCardBack || x.Type == Easy.Domain.Common.Enums.EDocumentType.IdCardResidence || x.Type == Easy.Domain.Common.Enums.EDocumentType.IdSignedContract)
                 .ToList();
@@ -262,7 +274,8 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
                 Url = this.options.ArchiveUrl,
                 Method = HttpMethod.Post,
                 NoBrandRelatedRequest = true,
-                Model = JsonConvert.SerializeObject(model, Easy.Domain.Common.Extensions.JsonHelper.DefaultPreserveJsonProps),
+                SerializerSettings = Easy.Domain.Common.Extensions.JsonHelper.DefaultPreserveJsonProps,
+                Model = model,
                 Headers = new Dictionary<string, string>()
                 {
                     { Constants.HttpHeaders.UserAgent, Constants.General.EasyPortal },
@@ -274,7 +287,7 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
             {
                 this.apiService.Run<ApiResponse<OrderDTO>, OrderDTO>(new ApiRequest()
                 {
-                    Url = NetPath.Combine(this.gate.Url, "booking/order/history/" + externalOrderId),
+                    Url = NetPath.Combine(this.gate.Url, "booking/order/history/"),
                     Method = HttpMethod.Put,
                     NoBrandRelatedRequest = true,
                     Headers = EasyPrincipal.GetAuthorization(EasyPrincipal.GetSystem()),
@@ -285,7 +298,8 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
                         {
                             OrderId = Guid.Parse(externalOrderId),
                             Type = EOrderHistoryType.Archive,
-                            Changed = DateTime.Now
+                            Changed = DateTime.Now,
+                            Text = JsonObject.ToString(model.GetProperties())
                         }
                     }
                 });
@@ -340,7 +354,7 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
                     throw new EasyException(ErrorCodes.Container.DigitalSign.MissingContract);
                 }
 
-                ch.Session.Params.Add(new ConfirmSessionParam() { Key = EConfirmParamKey.ORDER_ID.ToString(), Value = order.Contract.ContractId });
+                ch.Session.Params.Add(new ConfirmSessionParam() { Key = EConfirmParamKey.ARCNUMBER.ToString(), Value = order.Contract.ContractId });
             }
             else
                 throw new EasyException(ErrorCodes.Container.DigitalSign.BrandNotImplemented);

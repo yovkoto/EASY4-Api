@@ -9,7 +9,9 @@
     using Light.Easy.Booking.DataAccess;
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Booking.Domain;
+    using Light.Easy.Booking.Domain.Filter;
     using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Common.Utils;
@@ -19,19 +21,16 @@
     using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Attributes;
     using Light.Easy.Domain.Shared.Error;
+    using Light.Easy.Domain.Shared.Models;
+    using Light.Easy.Domain.Shared.Models.Filter;
     using Light.Easy.Domain.Shared.Utils.Mongo;
+    using Light.Easy.Domain.Web.Attributes;
     using Light.Easy.Models.DTO.Booking;
     using MassTransit;
     using Microsoft.EntityFrameworkCore;
     using Microsoft.Extensions.Configuration;
     using MongoDB.Driver;
     using static Light.Easy.Domain.Common.Constants;
-    using Light.Easy.Domain.Shared.Models.Filter;
-    using Light.Easy.Booking.Domain.Filter;
-    using Light.Easy.Domain.Common.Enums;
-    using Light.Easy.Domain.Shared.Models;
-    using Light.Easy.Domain.Web.Attributes;
-    using Light.Easy.Domain.Common.Extensions;
 
     public class BookingService : IBookingService
     {
@@ -688,46 +687,37 @@
                 .Include(x => x.Customer)
                     .ThenInclude(x => x.Consent);
 
-            var sql = q.ToQueryString();
+            if (q.Count() != 1)
+                return null;
 
-            Process p = null;
+            q.Include(x => x.Customer)
+                .ThenInclude(x => x.Payment)
+                    .Load();
 
-            if (q.Count() == 1)
+            q.Include(x => x.Customer)
+                .ThenInclude(x => x.Contracts)
+                    .ThenInclude(x => x.BookableProducts)
+                        .ThenInclude(x => x.Options);
+
+            q.Include(x => x.Customer)
+                .ThenInclude(x => x.Contracts)
+                    .ThenInclude(x => x.BookedProduct)
+                        .ThenInclude(x => x.Options);
+
+            Process p = await q.FirstOrDefaultAsync();
+
+            foreach (var o in p.Orders)
             {
-                q.Include(x => x.Customer)
-                    .ThenInclude(x => x.Payment)
-                        .Load();
-
-                q.Include(x => x.Customer)
-                    .ThenInclude(x => x.Contracts)
-                        .ThenInclude(x => x.BookableProducts)
-                            .ThenInclude(x => x.Options);
-
-                // .Load();
-
-                q.Include(x => x.Customer)
-                    .ThenInclude(x => x.Contracts)
-                        .ThenInclude(x => x.BookedProduct)
-                            .ThenInclude(x => x.Options);
-                                //.Load();
-
-                p = await q.FirstOrDefaultAsync();
-
-                foreach (var o in p.Orders)
+                if (o.MnpCustomerId.HasValue)
                 {
-                    if (o.MnpCustomerId.HasValue)
-                    {
-                        o.MnpCustomer = await this.customerRepository.Query().Where(x => x.Id == o.MnpCustomerId.Value).FirstOrDefaultAsync();
-                    }
+                    o.MnpCustomer = await this.customerRepository.Query().Where(x => x.Id == o.MnpCustomerId.Value).FirstOrDefaultAsync();
+                }
 
-                    if (o.AccessOwnerId.HasValue)
-                    {
-                        o.AccessOwner = await this.customerRepository.Query().Where(x => x.Id == o.AccessOwnerId.Value).FirstOrDefaultAsync();
-                    }
+                if (o.AccessOwnerId.HasValue)
+                {
+                    o.AccessOwner = await this.customerRepository.Query().Where(x => x.Id == o.AccessOwnerId.Value).FirstOrDefaultAsync();
                 }
             }
-            else
-                return null;
 
             this.bookingReposiotry.ClearChangeTracker();
 

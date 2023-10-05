@@ -190,6 +190,9 @@ namespace Light.Easy.Migrations.Booking.Migrations
                     b.Property<int?>("CustomerId")
                         .HasColumnType("int");
 
+                    b.Property<string>("ExternalId")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Msisdn")
                         .HasColumnType("nvarchar(max)");
 
@@ -525,6 +528,9 @@ namespace Light.Easy.Migrations.Booking.Migrations
                     b.Property<string>("Floor")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("HomeId")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int>("HomeLocation")
                         .HasColumnType("int");
 
@@ -763,6 +769,9 @@ namespace Light.Easy.Migrations.Booking.Migrations
 
                     b.Property<DateTime?>("Changed")
                         .HasColumnType("datetime2");
+
+                    b.Property<Guid?>("KId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid?>("LogId")
                         .HasColumnType("uniqueidentifier");

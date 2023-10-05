@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Gateway.Api.Controllers
 {
+    using Brand.Abstractions;
     using System;
     using System.Threading.Tasks;
     using Light.Easy.Booking.DataAccess.Abstractions;
@@ -17,24 +18,27 @@
     using MassTransit;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
+    using Light.Easy.Brand.BusinessLogic;
 
     [Route("[controller]")]
     public class BookingController : EasyBaseController
     {
         private readonly IBookingService bookingService;
         private readonly ILogger logger;
+        private readonly IBrandApiService brandApiService;
         private readonly ICmSupportCache cmSupportCache;
         private readonly IBus bus;
 
         public BookingController(
             IBookingService bookingService,
+            IBrandApiService brandApiService,
             ILogger<BookingController> logger,
             ICmSupportCache cmSupportCache,
             IBus bus)
         {
             this.bookingService = bookingService;
             this.logger = logger;
-
+            this.brandApiService = brandApiService;
             this.cmSupportCache = cmSupportCache;
             this.bus = bus;
         }
@@ -45,26 +49,28 @@
         {
             return await EasyWrapper<ProcessDTO>.RunAutoAsync<ProcessDTO, OperationContextTyped<ProcessDTO>>(
                 async () =>
-            {
-                context.Principal = EasyPrincipal.FromContext(this.HttpContext);
-
-                this.logger.LogInformation($"synchronise booking by: {context.Principal.Identity.Name}");
-
-                context.GetModel().Creator = context.Principal.Username;
-
-                var res = await this.bookingService.Auto(context.GetModel());
-
-                try
                 {
-                    await this.cmSupportCache.Process(context.GetModel());
-                }
-                catch (System.Exception e)
-                {
-                    this.logger.LogError(e, "{type} - {message}\n{stackTrace} ", e.GetType().Name, e.Message, e.StackTrace);
-                }
+                    context.Principal = EasyPrincipal.FromContext(this.HttpContext);
 
-                return res;
-            },
+                    this.logger.LogInformation($"synchronise booking by: {context.Principal.Identity.Name}");
+
+                    context.GetModel().Creator = context.Principal.Username;
+
+                    var process = context.GetModel(HttpContext);
+
+                    var res = await this.bookingService.Auto(process);
+
+                    try
+                    {
+                        await this.cmSupportCache.Process(context.GetModel());
+                    }
+                    catch (System.Exception e)
+                    {
+                        this.logger.LogError(e, "{type} - {message}\n{stackTrace} ", e.GetType().Name, e.Message, e.StackTrace);
+                    }
+
+                    return res;
+                },
                 context,
                 null);
         }
@@ -90,13 +96,14 @@
         [Route("~/[controller]/[action]/history")]
         public async Task<IActionResult> Order([FromBody] OperationContextTyped<OrderHistoryDTO> context)
         {
-            return await EasyWrapper<OrderHistoryDTO>.RunAutoAsync<OrderHistoryDTO, OperationContextTyped<OrderHistoryDTO>>(
-        async () =>
+            return await EasyWrapper<OrderHistoryDTO>.RunAutoAsync(
+            async () =>
         {
             context.Principal = EasyPrincipal.FromContext(this.HttpContext);
 
-            this.logger.LogInformation($"Add hsitory: {context.Principal.Identity.Name} - {context.GetModel().OrderId} = {context.GetModel().Type}");
+            OrderHistoryDTO contextModel = context.GetModel();
 
+            this.logger.LogInformation($"Add history: {context.Principal.Identity.Name} - {contextModel.OrderId} = {contextModel.Type} with kibana id {contextModel.KId}");
 
             var client = this.bus.CreateRequestClient<IOrderHistoryRequestResponse>();
 
@@ -123,7 +130,9 @@
         {
             this.logger.LogInformation($"Get order booking by: {id}");
 
-            return await this.bookingService.GetOrderAsync(id);
+            var o = await this.bookingService.GetOrderAsync(id);
+
+            return o;
         },
         null,
         null);

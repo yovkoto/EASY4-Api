@@ -121,12 +121,10 @@
 
             if (!response.IsSuccessStatusCode)
                 throw new EasyException(ErrorCodes.Parser.GeneralParserError);
-            else
-            {
-                // I am using sleep because the call is so fast that the subhandy have the same order id as groupinformation and I get error from the xml 
-                Thread.Sleep(1000);
-                await this.GetSubHandyUndOderKundendaten(context);
-            }
+
+            // I am using sleep because the call is so fast that the subhandy have the same order id as groupinformation and I get error from the xml 
+            Thread.Sleep(1000);
+            await this.GetSubHandyUndOderKundendaten(context);
         }
 
         private async Task GetSubHandyUndOderKundendaten(ConsumeContext<OperationContextTyped<CustomerDTO>> context)
@@ -195,8 +193,8 @@
 
             if (!response.IsSuccessStatusCode)
                 throw new EasyException(ErrorCodes.Parser.GeneralParserError);
-            else
-                await this.cache.SetObjectAsync("LoginData", context.Message);
+            
+            await this.cache.SetObjectAsync("LoginData", context.Message);
         }
     }
 }

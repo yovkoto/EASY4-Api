@@ -19,6 +19,7 @@
     using Microsoft.AspNetCore.Http;
     using Microsoft.Data.SqlClient;
     using Microsoft.EntityFrameworkCore;
+    using Light.Easy.Domain.Common.Extensions;
 
     public class UserRepository : EntityFrameworkReadWriteRepository<User, DbContext>, IUserRepository
     {
@@ -31,8 +32,6 @@
             this.dbContext = dbContext;
             this.accountRepository = accountRepository;
         }
-
-        protected override DbContext GetDbContext() => this.dbContext;
 
         // User entity will come with a hashed password so we don't need to hash it again here
         public async Task SaveUserPasswordHistory(User user)
@@ -49,46 +48,55 @@
 
         public async Task<bool> IsPortalAccessRulesFollowed(User user)
         {
-#if !DEBUG
-    return true;
-#endif
-
             AmDbContext dbContext = this.dbContext as AmDbContext;
 
             var rule = await dbContext.PortalAccessRules
                 .OrderByDescending(r => r.Id)
+                // in this version all rules has to have time-from-to
+                .Where(x => x.Type != Domain.Enums.AccessTypeEnum.Undefined
+                    && x.HourFrom.HasValue
+                    && x.HourTo.HasValue
+                    && x.DateFrom < x.DateTo)
                 .FirstOrDefaultAsync();
+
+            // 2023-09-20 sm => fallback if nothing there then all allowed
+            if (rule == null)
+            {
+                return true;
+            }
 
             var portalRoles = await dbContext.PortalAccessRoles
                 .Where(x => x.PortalAccessRuleId == rule.Id)
                 .ToListAsync();
 
-            var currentHour = DateTime.Now.Hour;
-            var currentDayOfWeek = DateTime.Now.DayOfWeek;
+            var now = DateTime.Now;
 
-            if (rule.HourFrom.HasValue && rule.HourTo.HasValue
-                && currentDayOfWeek >= rule.DateFrom.DayOfWeek
-                && currentDayOfWeek <= rule.DateTo.DayOfWeek
-                && currentHour >= rule.HourFrom.Value.Hour
-                && currentHour <= rule.HourTo.Value.Hour)
+            bool inRole = user.Memberships.Any(membership => portalRoles.Any(pr => pr.RoleId == membership.RoleId));
+
+            bool inTime = rule.HourTo.Value.FromNow() >= now && rule.HourFrom.Value.FromNow() <= now;
+
+            if (inRole)
             {
-                rule.Type = Domain.Enums.AccessTypeEnum.Allow;
-                return true;
-            }
-            else
-            {
-                if (user.Username.Contains("99999999") || rule.Void != null || user.Memberships
-                    .Any(membership => portalRoles.Any(pr => pr.RoleId == membership.RoleId)))
+                if (rule.Type == Domain.Enums.AccessTypeEnum.Block && inTime)
                 {
-                    rule.Type = Domain.Enums.AccessTypeEnum.Allow;
+                    return false;
+                }
+                else if (rule.Type == Domain.Enums.AccessTypeEnum.Block && !inTime)
+                {
                     return true;
                 }
-                else
+                else if (rule.Type == Domain.Enums.AccessTypeEnum.Allow && inTime)
                 {
-                    rule.Type = Domain.Enums.AccessTypeEnum.Block;
+                    return true;
+                }
+                else if (rule.Type == Domain.Enums.AccessTypeEnum.Allow && !inTime)
+                {
                     return false;
                 }
             }
+
+            // 2023-09-20 sm => better allow than block
+            return true;
         }
 
         public async Task<bool> PasswordIsRepeated(string passwordHash)
@@ -311,6 +319,8 @@
                 }
             }
         }
+
+        protected override DbContext GetDbContext() => this.dbContext;
 
         private IOrderedQueryable<LinqUserFilterModelExtended> GetOrderedQuery(IQueryable<LinqUserFilterModelExtended> query, Sort sort, bool mainSort = false)
         {

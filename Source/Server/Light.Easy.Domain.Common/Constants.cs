@@ -136,10 +136,11 @@
 
                 public static class DigitalSign
                 {
-                    public static string MissingTags = "7x1600001-500";
-                    public static string BrandNotImplemented = "7x1600002-500";
-                    public static string MissingCustomer = "7x1600003-500";
-                    public static string MissingContract = "7x1600004-500";
+                    public const string MissingTags = "7x1600001-500";
+                    public const string BrandNotImplemented = "7x1600002-500";
+                    public const string MissingCustomer = "7x1600003-500";
+                    public const string MissingContract = "7x1600004-500";
+                    public const string MissingCreator = "7x1600005-500";
                 }
 
                 public static class Tivano

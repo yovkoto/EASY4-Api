@@ -4,6 +4,7 @@
     using System.Linq;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Services.Mapping;
+    using Light.Easy.Domain.Shared.Models.Filter;
     using Light.Easy.Web.Log.Abstractions;
     using Light.Easy.Web.Log.Domain;
     using Light.Easy.Web.Log.Domain.Filter;
@@ -49,5 +50,11 @@
 
             return res;
         }
+
+        public async Task<List<string>> GetContainers()
+        => await this.monitoringRepository.GetContainers();
+
+        public async Task<LinqFilterResponse> LinqFilter(MonitoringLogsFilterCriteria model)
+        => await this.monitoringRepository.LinqFilter(model);
     }
 }

@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Gateway.Api.Controllers
 {
+    using System.IO;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common;
@@ -11,6 +12,7 @@
     using MassTransit;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
+    using Newtonsoft.Json;
     using static Light.Easy.Domain.Common.Constants;
 
     [ApiController]
@@ -52,13 +54,41 @@
         [AllowAnonymous]
         public async Task<GetBrandsCacheResponse> GetBrandsCache()
         {
-            //if we have the cache return it dont create it again
+#if DEBUG
+            string jsonFilePath = Path.Combine(Directory.GetCurrentDirectory(), "StaticData/apiBrands.json");
+
+            if (System.IO.File.Exists(jsonFilePath))
+            {
+                string jsonContent = await System.IO.File.ReadAllTextAsync(jsonFilePath);
+                GetBrandsCacheResponse savedBrandsFromJSON = JsonConvert.DeserializeObject<GetBrandsCacheResponse>(jsonContent);
+
+                if (savedBrandsFromJSON != null)
+                    return savedBrandsFromJSON;
+            }
+#endif
+            var savedBrands = await this.cache.GetObjectAsync<GetBrandsCacheResponse>(this.PortfolioBrands);
+
+            if (savedBrands != null)
+            {
+                return savedBrands;
+            }
+
+            var res = await this.cache.GetObjectAsync<EpmCacheDTO>("epm::global");
+
+            if (res == null)
+            {
+                throw new EasyException(
+                    System.Net.HttpStatusCode.FailedDependency,
+                    Constants.ErrorCodes.Database.NotFound,
+                    "No export brands json in redis");
+            }
 
             var user = EasyPrincipal.FromContext(this.HttpContext);
             var client = this.bus.CreateRequestClient<GetBrandsCacheRequest>();
 
             using var req = client.Create(new GetBrandsCacheRequest
             {
+                Brands = res.Brands,
                 Token = this.HttpContext.Request.Headers[Security.Token].ToString(),
                 VoId = user.VoId, // check if not dealer 
             });

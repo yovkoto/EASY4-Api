@@ -7,6 +7,7 @@
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Gateway.Domain.Support.Messages;
     using Light.Easy.Store.Web;
+    using Light.Easy.Web.EPM.Domain;
     using MassTransit;
     using MassTransit.ConsumeConfigurators;
     using System.Collections.Generic;
@@ -48,8 +49,8 @@
                 return;
             }
 
-            var data = this.storeWebService.GetBrandPortfolio(ContainerContext.Current.Configuration.AppKey);
-            var dataFromExportBrands = data;
+            //var data = this.storeWebService.GetBrandPortfolio(ContainerContext.Current.Configuration.AppKey);
+            var dataFromExportBrands = context.Message.Brand;
 
             dataFromExportBrands.Filtered = true;
             await context.RespondAsync<IGetBrandsCacheResponse>(new
@@ -59,7 +60,7 @@
                 ResponseBrandsCacheFromService = new GetBrandsCacheResponse
                 {
                     Brand = dataFromExportBrands,
-                    Brands = new List<BrandDTO>(),
+                    Brands = new List<BrandEPM>()
                 },
             });
         }

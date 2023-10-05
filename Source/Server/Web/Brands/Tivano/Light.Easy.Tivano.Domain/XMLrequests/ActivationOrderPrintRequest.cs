@@ -7,6 +7,7 @@
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Osf.BusinessLogic;
     using static Light.Easy.Domain.Common.Constants;
@@ -42,24 +43,27 @@
         [XmlElement("agb-accepted")]
         public string AgbAccepted { get; set; }
 
+        [XmlElement("system-input-channel")]
+        public string RequestOrigin { get; set; } = "EASY";
+
         public static ActivationOrderPrintRequestXML MapOrderToXML(ProcessDTO process, EasyPrincipal easyPrincipal, ContainerCache cache)
         {
             ActivationOrderPrintRequestXML activationOrderPrintRequest = new ActivationOrderPrintRequestXML();
             var order = process.Orders.Where(x => x.BrandId == BrandKeys.Tivano).First();
 
             // activationOrderPrintRequest.AcceptEmailContactInfo = "yes";
-            // activationOrderPrintRequest.CreditCheckAccepted = "no";
-            // activationOrderPrintRequest.AgbAccepted = "yes";
-            // activationOrderPrintRequest.OrderVoid = "97564551";
+            // activationOrderPrintRequest.CreditCheckAccepted = "yes"; //hardcoded
+            // activationOrderPrintRequest.AgbAccepted = "yes"; hardcoded
             // activationOrderPrintRequest.Customer.Nationality = "Deutschland";
-            // activationOrderPrintRequest.Customer.CustomerType = "private";
-            // activationOrderPrintRequest.Marketing = new Marketing();
-            // activationOrderPrintRequest.Marketing.AllowDataUsage = "yes";
-            // activationOrderPrintRequest.Marketing.AllowContactPhone = "no";
-            // activationOrderPrintRequest.Marketing.AllowContactMail = "yes";
+            activationOrderPrintRequest.OrderVoid = easyPrincipal.VoId;
+            activationOrderPrintRequest.Marketing = new Marketing();
+            activationOrderPrintRequest.Marketing.AllowDataUsage = process.Customer.Consent.Advertising ? "yes" : "no";
+            activationOrderPrintRequest.Marketing.AllowContactPhone = process.Customer.Consent.ShareData ? "yes" : "no";
+            activationOrderPrintRequest.Marketing.AllowContactMail = process.Customer.Consent.ShareData ? "yes" : "no";
             PrepareBookedProducts(activationOrderPrintRequest, cache, process);
             activationOrderPrintRequest.Product.StandartPhonebookData = new StandartPhonebookData() { AllowInverseSearch = "no" };
             activationOrderPrintRequest.Customer = new Customer();
+            activationOrderPrintRequest.Customer.CustomerType = "private";
             activationOrderPrintRequest.Customer.FirstName = process.Customer.Firstname;
             activationOrderPrintRequest.Customer.LastName = process.Customer.Surname;
             activationOrderPrintRequest.Customer.Salutation = process.Customer.Salutation == Easy.Domain.Common.Enums.ESalutation.male ? Defaults.Male : Defaults.Female;
@@ -68,29 +72,45 @@
             activationOrderPrintRequest.Customer.Birthday = process.Customer.Birthday?.ToString(Defaults.DefaultDateFormatIso);
             activationOrderPrintRequest.Customer.Keyword = process.Customer.Password;
             activationOrderPrintRequest.Installation = new Installation();
+            activationOrderPrintRequest.Installation.HomeId = order.InstallationSite.HomeId;
             activationOrderPrintRequest.Installation.Address = new Address()
             {
                 Zip = process.Customer.Address.Zip,
-                City = process.Customer.Address.City,
-                Street = process.Customer.Address.Street,
+                City = process.Customer.Address.City, // .TransformUmlautsToUnicodeHex(),
+                Street = process.Customer.Address.Street, // .TransformUmlautsToUnicodeHex(),
                 StrNr = process.Customer.Address.Nr
             };
             activationOrderPrintRequest.Installation.LocationDetails = new LocationDetails()
             {
-                BuildingType = order.InstallationSite.HomeType == (int)EHomeType.AppartmentHouse ? EHomeTypeDefault.Apartment : EHomeTypeDefault.House,
-                BuildingEntry = order.InstallationSite.EntranceLocation,
-                BuildingFloor = order.InstallationSite.Floor,
-                BuildingFlat = order.InstallationSite.ApartmentLocation.ToLower(),
-                TaeLocation = order.InstallationSite.Details
+                BuildingType = order.InstallationSite.HomeType == (int)EHomeType.AppartmentHouse ? EHomeTypeDefault.Apartment : EHomeTypeDefault.House
             };
+
+            if (order.InstallationSite.HomeType == (int)EHomeType.AppartmentHouse)
+            {
+                activationOrderPrintRequest.Installation.LocationDetails.BuildingEntry = order.InstallationSite.EntranceLocation;
+                activationOrderPrintRequest.Installation.LocationDetails.BuildingFloor = order.InstallationSite.Floor;
+                activationOrderPrintRequest.Installation.LocationDetails.BuildingFlat = order.InstallationSite.ApartmentLocation.ToLower();
+                activationOrderPrintRequest.Installation.LocationDetails.TaeLocation = order.InstallationSite.Details;
+            }
 
             activationOrderPrintRequest.Billing = new Billing();
             activationOrderPrintRequest.Billing.BillingType = process.Customer.Evn.BillingType == EBillingType.online ? EBillingType.online.ToString() : EBillingType.email.ToString();
             activationOrderPrintRequest.Billing.PaymentType = "direct-debit";
-            activationOrderPrintRequest.Billing.AccountingDetail = process.Customer.Evn.EvnType == EEvnType.shortEvn ? "short" : " "; // only 1 option in the ui actually
+            activationOrderPrintRequest.Billing.AccountingDetail = process.Customer.Evn.EvnType == EEvnType.shortEvn ? "short" : (process.Customer.Evn.EvnType == EEvnType.fullEvn ? "full" : "none"); // only 1 option in the ui actually
             activationOrderPrintRequest.Billing.Iban = process.Customer.Payment.Iban;
             activationOrderPrintRequest.AgbAccepted = "yes";
 
+            if (order.ActivationType == EActivationType.portDefault)
+            {
+                activationOrderPrintRequest.Installation.Provider = order.Config[0].Provider; //????
+                var splitted = order.Config[0].Msisdn.Split("-");
+                activationOrderPrintRequest.Installation.PortingNumber = new ContactPhone()
+                {
+                    AreaCode = splitted[0],
+                    Number = splitted[1]
+                };
+            }
+            
             return activationOrderPrintRequest;
         }
 
@@ -125,6 +145,11 @@
                         req.Product.option.Add(new Option() { Value = ser.OptionKey, Id = epmServiceMandatory.Name });
                     }
                 });
+            }
+
+            if (process.Orders[0].ActivationType == EActivationType.portDefault)
+            {
+                req.Product.option.Add(new Option() { Value = "Rufnummer1", Id = "Phone.RufnummernPortierung" });
             }
         }
     }
@@ -210,6 +235,15 @@
 
         [XmlElement("location-details")]
         public LocationDetails LocationDetails { get; set; }
+
+        [XmlElement("home-id")]
+        public string HomeId { get; set; }
+
+        [XmlElement("previous-provider", IsNullable = false)]
+        public string Provider { get; set; }
+
+        [XmlElement("existing-phone-numbers", IsNullable = false)]
+        public ContactPhone PortingNumber { get; set; }
     }
 
     [Serializable]

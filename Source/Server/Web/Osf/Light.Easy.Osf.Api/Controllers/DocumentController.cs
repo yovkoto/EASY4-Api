@@ -125,19 +125,7 @@
                 }
             }
 
-            if (model.Orders.Count == 1)
-            {
-                EActivationType activationType;
-                var compare = Enum.TryParse(model.Orders[0].activationType, out activationType);
-                if (model.Orders[0].BrandId == BrandKeys.Vodafone && compare)
-                {
-                    if (activationType == EActivationType.actDefault || activationType == EActivationType.portDefault || activationType == EActivationType.creditDebitChange)
-                    {
-                        res.communicationOrder.MasterData.DispatchInfo.Receiver.Kundennummer = model.Orders[0].OrderNumber;
-                    }
-                }
-            }
-            else if (model.Orders.Count > 1 && res.communicationOrder.MasterData.DispatchInfo.Receiver.MultiKundennummern != null && res.communicationOrder.MasterData.DispatchInfo.Receiver.MultiKundennummern.Kundennummer != null)
+            if (model.Orders.Count > 1 && res.communicationOrder.MasterData.DispatchInfo.Receiver.MultiKundennummern != null && res.communicationOrder.MasterData.DispatchInfo.Receiver.MultiKundennummern.Kundennummer != null)
             {
                 var indexOrder = model.Orders.FindIndex(x => x.BrandId == BrandKeys.Vodafone);
                 var indexMultiVF = res.communicationOrder.MasterData.DispatchInfo.Receiver.MultiKundennummern.Kundennummer
@@ -147,6 +135,18 @@
                 if (indexOrder != -1 && indexMultiVF != null)
                 {
                     res.communicationOrder.MasterData.DispatchInfo.Receiver.MultiKundennummern.Kundennummer[indexMultiVF.Index].Value = model.Orders[indexOrder].OrderNumber;
+                }
+            }
+            else // (model.Orders.Count == 1) kp fix: https://lightds.atlassian.net/browse/EO-2818
+            {
+                EActivationType activationType;
+                var compare = Enum.TryParse(model.Orders[0].activationType, out activationType);
+                if (model.Orders[0].BrandId == BrandKeys.Vodafone && compare)
+                {
+                    if (activationType == EActivationType.actDefault || activationType == EActivationType.portDefault || activationType == EActivationType.creditDebitChange)
+                    {
+                        res.communicationOrder.MasterData.DispatchInfo.Receiver.Kundennummer = model.Orders[0].OrderNumber;
+                    }
                 }
             }
 

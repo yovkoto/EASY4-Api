@@ -5,6 +5,7 @@
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Gateway.Domain.Support.Messages;
     using Light.Easy.Store.Web;
     using Light.Easy.Web.EPM.Domain;
@@ -56,18 +57,40 @@
 
             var principal = EasyPrincipal.FromToken(context.Message.Token);
             await this.dealerCache.Init(principal);
-
-            //context.Message.Brand.Products.ForEach(p =>
-            //{
-            //    p.Hardware = new List<ActivationProductSubJson>();
-
-            //    var prod = this.dealerCache.tariffs.Where(x => x.Id == p.Id).FirstOrDefault();
-            
-            
-            //});
-
-
             var dataFromExportBrands = context.Message.Brand;
+
+            foreach (var p in context.Message.Brand.Products)
+            {
+                p.Hardware = new List<ActivationProductSubJson>();
+                p.CatKey = "otelo";
+
+                //product business cases and activationtypes needs to be polished
+
+                var prod = this.dealerCache.tariffs.Where(x => x.Id == p.Id).FirstOrDefault();
+                ActivationProductSubJson hw = new ActivationProductSubJson();
+                if (prod == null)
+                {
+                    continue;
+                }
+
+                if (prod.Hardware == null)
+                {
+                    continue;
+                }
+
+                prod.Hardware.ForEach(x =>
+                {
+                    hw.Id = x.Id;
+                    hw.Services = new List<ActivationProductSubServiceJson>();
+
+                    x.Options.ForEach(s =>
+                    {
+                        hw.Services.Add(new ActivationProductSubServiceJson() { Service_id = s.Id, Mandatory = s.Mandatory ? 1 : 0 });
+                    });
+
+                    p.Hardware.Add(hw);
+                });
+            }
 
             dataFromExportBrands.Filtered = true;
             await context.RespondAsync<IGetBrandsCacheResponse>(new
@@ -77,7 +100,7 @@
                 ResponseBrandsCacheFromService = new GetBrandsCacheResponse
                 {
                     Brand = dataFromExportBrands,
-                    Brands = new List<BrandDTO>(),
+                    Brands = new List<BrandEPM>(),
                 },
             });
         }

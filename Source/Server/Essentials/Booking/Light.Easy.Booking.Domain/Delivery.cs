@@ -39,6 +39,8 @@
 
         public int HomeType { get; set; }
 
+        public string HomeId { get; set; }
+
         [Parent]
         public virtual Order Order { get; set; }
     }
