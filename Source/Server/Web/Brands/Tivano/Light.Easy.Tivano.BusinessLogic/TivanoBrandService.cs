@@ -75,7 +75,7 @@
                     IApiResponse<ActivationOrderPrintResponseRaw> resPDF = await this.brandApiService.RunAsync<ActivationOrderPrintResponse, ActivationOrderPrintResponseRaw>(
                         this.PrepareRequest(new ActivationOrderGetDocument(context, process, res.Data.OrderStatus.ExternalId)));
 
-                    if (resPDF.Data != null && resPDF.Data.Pdf.Length > 0)
+                    if (resPDF.Data != null && resPDF.Data.Pdf != null && resPDF.Data.Pdf.Length > 0)
                     {
                         resPDF.Data.PdfName = $"{ContainerContext.Current.Configuration.AppKey}-{process.Current.ActivationType}-{context.Principal.Identity.Name}-{DateTime.Now.ToString(Defaults.UniqueDateTime)}.pdf";
                         resFinal.Pdf = resPDF.Data.Pdf;
@@ -90,6 +90,11 @@
                         });
 
                         await this.PublishJournalAsync(context.Id, context.Principal, ERequestState.done, EJournalType.bookingPrint, $"{order.ActivationType}/{res.Data.OrderStatus.ExternalId}");
+                    }
+                    else if (resPDF.Data.Error != null)
+                    {
+                        ActivationOrderPrintResponseRaw resTemp = new ActivationOrderPrintResponseRaw();
+                        resFinal.Error = resPDF.Data.Error;
                     }
                 }
                 else if (res.Data.Error != null && res.Data.Error.Item != null)

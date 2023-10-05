@@ -27,10 +27,10 @@
     public class UserServiceTests
     {
         private readonly UserService userService;
-        private DatabaseFixture fixture;
+        private AmFixture fixture;
         private Session session;
 
-        public UserServiceTests(DatabaseFixture fixture)
+        public UserServiceTests(AmFixture fixture)
         {
             this.fixture = fixture;
             this.session = new Session
@@ -40,7 +40,7 @@
 
             // Arrange
             var accountingRepoMock = new Mock<IAccountRepository>();
-            var userRepo = new UserRepository(this.fixture.DbContext, accountingRepoMock.Object, null);
+            var userRepo = new UserRepository(this.fixture.MemoryDbContext, accountingRepoMock.Object, null);
 
             var accountingServiceMock = new Mock<IAccountService>();
             var sessionServiceMock = new Mock<ISessionService>();
@@ -51,7 +51,7 @@
 
             roleRepoMock
                 .Setup(x => x.Query())
-                .Returns(this.fixture.DbContext.Role.AsQueryable());
+                .Returns(this.fixture.MemoryDbContext.Role.AsQueryable());
 
             accountingServiceMock
                 .Setup(x => x.GetDealer("99999999"))
@@ -241,7 +241,7 @@
             };
 
             await this.userService.Add(userDto);
-            var user = await this.fixture.DbContext.User.FirstOrDefaultAsync(u => u.Username == username);
+            var user = await this.fixture.MemoryDbContext.User.FirstOrDefaultAsync(u => u.Username == username);
             Assert.NotNull(user);
         }
 
@@ -275,7 +275,7 @@
 
             await this.userService.AddRange(users);
 
-            var dbUsers = await this.fixture.DbContext.User
+            var dbUsers = await this.fixture.MemoryDbContext.User
                 .Where(u => u.Username == "Added User 1" ||
                         u.Username == "Added User 2" ||
                         u.Username == "Added User 3")
@@ -350,7 +350,7 @@
         public async void ChangePassword_Changes_Password_Successfully()
         {
             var johnInitPass =
-                (await this.fixture.DbContext.User.FirstOrDefaultAsync(u => u.Username == "John Doee"))
+                (await this.fixture.MemoryDbContext.User.FirstOrDefaultAsync(u => u.Username == "John Doee"))
                 .Password;
 
             var model = new UserChangePasswordRequest
@@ -365,7 +365,7 @@
             await this.userService.ChangePassword(model);
 
             var johnNewPass =
-                (await this.fixture.DbContext.User.FirstOrDefaultAsync(u => u.Username == "John Doee"))
+                (await this.fixture.MemoryDbContext.User.FirstOrDefaultAsync(u => u.Username == "John Doee"))
                 .Password;
 
             Assert.NotEqual(johnInitPass, johnNewPass);
@@ -382,7 +382,7 @@
 
             await this.userService.ChangeStatus(request);
 
-            var user = await this.fixture.DbContext.User.FirstOrDefaultAsync(u => u.Username == "John Doe");
+            var user = await this.fixture.MemoryDbContext.User.FirstOrDefaultAsync(u => u.Username == "John Doe");
             Assert.Equal(1234, user.StatusId);
         }
 
@@ -407,7 +407,7 @@
         {
             await this.userService.RemoveByUsername("Delete John Doe");
 
-            var user = await this.fixture.DbContext.User.FirstOrDefaultAsync(u => u.Username == "Delete John Doe");
+            var user = await this.fixture.MemoryDbContext.User.FirstOrDefaultAsync(u => u.Username == "Delete John Doe");
 
             Assert.Null(user);
         }
@@ -417,7 +417,7 @@
         {
             await this.userService.RemoveByKey(Guid.Parse("1fde4b21-6cd4-4151-a16c-eb8e9903f1ce"));
 
-            var user = await this.fixture.DbContext.User
+            var user = await this.fixture.MemoryDbContext.User
                 .FirstOrDefaultAsync(u => u.Id == Guid.Parse("1fde4b21-6cd4-4151-a16c-eb8e9903f1ce"));
 
             Assert.Null(user);
@@ -457,7 +457,7 @@
 
             await userService.Update(userDto);
 
-            var dbUser = await this.fixture.DbContext.User.FirstOrDefaultAsync(u => u.Username == "John Doe");
+            var dbUser = await this.fixture.MemoryDbContext.User.FirstOrDefaultAsync(u => u.Username == "John Doe");
 
             Assert.Equal("Update Void", dbUser.Void);
         }
@@ -489,7 +489,7 @@
         {
             await this.userService.ResetPassword("John Doe");
 
-            var user = await this.fixture.DbContext.User.FirstOrDefaultAsync(x => x.Username == "John Doe");
+            var user = await this.fixture.MemoryDbContext.User.FirstOrDefaultAsync(x => x.Username == "John Doe");
 
             Assert.Equal(Defaults.DefaultPassword, user.Password);
             Assert.Equal(EUserStatus.resetPassword, user.Status);
@@ -556,7 +556,7 @@
         [Fact]
         public async void SetPenalties_User_Blocked_For_Some_Seconds()
         {
-            var user = await this.fixture.DbContext.User.FirstOrDefaultAsync(x => x.Username == "John Doe");
+            var user = await this.fixture.MemoryDbContext.User.FirstOrDefaultAsync(x => x.Username == "John Doe");
 
             user.PwTryCounter = 4;
 
@@ -570,7 +570,7 @@
         [Fact]
         public async void SetPenalties_User_Completely_Blocked()
         {
-            var user = await this.fixture.DbContext.User.FirstOrDefaultAsync(x => x.Username == "John Doe");
+            var user = await this.fixture.MemoryDbContext.User.FirstOrDefaultAsync(x => x.Username == "John Doe");
 
             user.PwTryCounter = 10;
 
@@ -608,7 +608,7 @@
             };
 
             await this.userService.ActivateUser(model, "99999999");
-            var user = await this.fixture.DbContext.User.FirstOrDefaultAsync(u => u.Username == "John Doee");
+            var user = await this.fixture.MemoryDbContext.User.FirstOrDefaultAsync(u => u.Username == "John Doee");
 
             Assert.Equal((int)EUserStatus.active, user.StatusId);
         }
@@ -642,7 +642,7 @@
             };
 
             await this.userService.DeactivateUser(model, "99999999");
-            var user = await this.fixture.DbContext.User.FirstOrDefaultAsync(u => u.Username == "John Doee");
+            var user = await this.fixture.MemoryDbContext.User.FirstOrDefaultAsync(u => u.Username == "John Doee");
 
             Assert.Equal((int)EUserStatus.blockedManual, user.StatusId);
         }
@@ -650,7 +650,7 @@
         [Fact]
         public async void UnassignFromRole_Removes_Role()
         {
-            var user = await this.fixture.DbContext.User.FirstOrDefaultAsync(u => u.Username == "Delete John Doe");
+            var user = await this.fixture.MemoryDbContext.User.FirstOrDefaultAsync(u => u.Username == "Delete John Doe");
 
             await this.userService.UnassignFromRole(user, "TestRole");
 

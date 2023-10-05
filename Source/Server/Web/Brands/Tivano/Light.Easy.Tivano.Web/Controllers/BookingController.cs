@@ -7,6 +7,7 @@
     using Light.Easy.Tivano.BusinessLogic;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
+    using static Light.Easy.Domain.Common.Constants;
 
     [ApiController]
     [Route("[controller]")]
@@ -32,6 +33,12 @@
             if (response.Error != null)
             {
                 // usually the code is (int) HttpStatusCode.NotAcceptable
+
+                if (response.Error.ErrorCode == ErrorCodes.Internal.ApiError)
+                {
+                    return this.StatusCode(404, response.Error);
+                }
+
                 return this.StatusCode(int.Parse(response.Error.ErrorCode), response.Error.Item);
             }
 

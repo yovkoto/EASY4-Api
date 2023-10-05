@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Domain.Shared.Utils
 {
+    using Newtonsoft.Json;
     using Newtonsoft.Json.Linq;
 
     public static class MaskData
@@ -27,7 +28,20 @@
                     MaskSensitiveData(item);
                 }
             }
+            else if (token is JValue value && value.Type == JTokenType.String)
+            {
+                // If the token is a string, parse it to an object
+                // and check if there is a password to mask
+                try
+                {
+                    JObject parsedObj = JObject.Parse(value.Value.ToString());
+                    MaskSensitiveData(parsedObj);
+                    value.Value = parsedObj.ToString(Formatting.None);
+                }
+                catch (JsonException)
+                {
+                }
+            }
         }
-
     }
 }
