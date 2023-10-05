@@ -88,18 +88,16 @@
                 {
                     var o = context.ActionArguments[Constants.Mvc.Context];
 
-                    if (o != null && o is Security.IOperationContextTyped)
+                    if (o != null)
                     {
-                        return (o as Security.IOperationContextTyped).Extract(context.HttpContext);
-                    }
-                }
-                else if (context.ActionArguments.ContainsKey(Constants.Mvc.Context))
-                {
-                    var o = context.ActionArguments[Constants.Mvc.Context];
-
-                    if (o != null && o is Security.IOperationContext)
-                    {
-                        return (o as Security.OperationContext).Model;
+                        if (o is Security.IOperationContextTyped)
+                        {
+                            return (o as Security.IOperationContextTyped).Extract(context.HttpContext);
+                        }
+                        else if (o is Security.IOperationContext)
+                        {
+                            return (o as Security.OperationContext).Model;
+                        }
                     }
                 }
             }
