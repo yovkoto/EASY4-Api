@@ -114,7 +114,7 @@
 
             var accountId = appType.AccessTokens
                 .FirstOrDefault(x => x.Token == userToken && x.ApplicationId == appType.Id)
-                .AccountId;
+                .AccountId ?? throw new EasyException(ErrorCodes.Container.Am.AccountNotFound);
 
             var isTokenValid = await this.tokenService.TokenIsValidByAccountId(accountId, userToken, appKey);
 
