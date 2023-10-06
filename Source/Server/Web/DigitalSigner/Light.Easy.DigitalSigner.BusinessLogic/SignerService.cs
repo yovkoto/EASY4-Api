@@ -321,7 +321,7 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
                 SessionDate = archive.Timestamp.ToString(Defaults.ParesSessionDate),
                 Params = new List<ConfirmSessionParam>()
                 {
-                    new ConfirmSessionParam() { Key = EConfirmParamKey.ORDER_ID.ToString(), Value = EposContractId.GetOrderId(order.Created, order.Creator) },
+                    new ConfirmSessionParam() { Key = EConfirmParamKey.ORDER_ID.ToString(), Value = EposContractId.GetKey(order.Created, order.Creator) },
                 },
                 Documents = new List<ConfirmSessionDocument>()
             };

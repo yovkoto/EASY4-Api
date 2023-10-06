@@ -91,6 +91,7 @@ namespace Light.Easy.Dsl.BusinessLogic
         public async Task<string> LoginCustomer(OperationContextTyped<CustomerDTO> request)
         {
             string orderId = EposContractId.Generate(request.PrincipalDTO.VoId, EEposRequestType.DslLogin);
+
             var ms = ToXmlStream(request, orderId);
 
             await this.bus.Publish<IInitialEposRequestMessage>(new

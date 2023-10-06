@@ -14,7 +14,7 @@
 
         public const string ShittyIso8601 = "yyyyMMddTHHmmss";
 
-        public const string EposOrderDate = "yyMMddHHmmss";
+        public const string EposOrderDate = "yyMMddHHmm";
 
         public const string EposOrderDateIndexed = "yyMMddHHmm{0}";
 

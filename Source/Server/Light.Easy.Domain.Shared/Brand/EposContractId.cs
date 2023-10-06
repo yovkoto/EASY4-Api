@@ -38,12 +38,12 @@
         /// </summary>
         /// <param name="username">Username of the executing context.</param>
         /// <param name="type">The type of the request <see cref="EEposRequestType"/>.</param>
-        /// <returns>String ({761221175000}{99999999021}-{02}-{i++}).</returns>
-        public static string Generate(string username, EEposRequestType type) => $"{EposContractId.GetOrderId(username)}-{((int)type).ToString("D2")}";
+        /// <returns>String ({761221175000}{99999999021}{i}{02}{XXX}).</returns>
+        public static string Generate(string username, EEposRequestType type) => $"{EposContractId.Create(username)}-{((int)type).ToString("D2")}";
 
-        public static string GetOrderId(string username) => $"{DateTime.Now.ToString(Defaults.EposOrderDate)}{username.Replace("-", string.Empty)}";
+        public static string Create(string username) => $"{DateTime.Now.ToString(Defaults.EposOrderDate)}{username.Replace("-", string.Empty)}";
 
-        public static string GetOrderId(DateTime date, string username) => $"{date.ToString(Defaults.EposOrderDate)}{username.Replace("-", string.Empty)}";
+        public static string GetKey(DateTime date, string username) => $"{date.ToString(Defaults.EposOrderDate)}{username.Replace("-", string.Empty)}";
 
         /// <summary>
         /// Generates unique order id.
