@@ -4,21 +4,154 @@
     using System.Collections.Generic;
     using System.Linq;
     using System.Threading.Tasks;
+    using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Models;
+    using Microsoft.Extensions.Configuration;
     using MongoDB.Driver;
     using Newtonsoft.Json.Linq;
     using static Light.Easy.Domain.Common.Constants;
 
     public class MongoService : IMongoService
     {
-        public async Task<MongoLogEntity> GetEntity(string connectionString, string collectionName, string id)
+        private string connectionString;
+
+        public MongoService(IConfiguration configuration)
+        {
+            this.connectionString = configuration.GetConnectionString(Constants.Connections.MongoDefault);
+        }
+
+        public MongoService(string connection)
+        {
+            this.connectionString = connection;
+        }
+
+        public async Task Add<T>(T mongoEntity)
+        {
+            try
+            {
+                MongoUrl url = new MongoUrl(connectionString);
+
+                var client = new MongoClient(url);
+
+                var mongoDb = client.GetDatabase(url.DatabaseName);
+
+                var collectionNames = (await mongoDb.ListCollectionNamesAsync()).ToList();
+
+                var tableName = typeof(T).Name;
+
+                if (!collectionNames.Contains(tableName))
+                {
+                    await mongoDb.CreateCollectionAsync(tableName);
+                }
+
+                var collection = mongoDb.GetCollection<T>(tableName);
+
+                await collection.InsertOneAsync(mongoEntity);
+            }
+            catch
+            {
+                return;
+            }
+        }
+
+        public async Task<EasyList<MongoLogEntity>> GetEntities(string entity, string id)
+        {
+            EasyList<MongoLogEntity> result = new EasyList<MongoLogEntity>();
+            List<MongoLogEntity> data = new List<MongoLogEntity>();
+
+            try
+            {
+                IMongoCollection<MongoLogEntity> collection = this.GetCollection<MongoLogEntity>()
+                    ?? throw new EasyException(ErrorCodes.Mongo.CollectionNotFound, "Collection was not found");
+
+                var filter = await collection.Find(Builders<MongoLogEntity>.Filter.Empty).ToListAsync();
+                foreach (MongoLogEntity entityRecord in filter)
+                {
+                    JObject jsonObject = JObject.Parse(entityRecord.EntityData);
+
+                    if (id == entityRecord.Key)
+                    {
+                        data.Add(entityRecord);
+                    }
+
+                    result.Data = data;
+                }
+            }
+            catch (EasyException)
+            {
+                throw;
+            }
+            catch (Exception)
+            {
+                throw new EasyException(ErrorCodes.Mongo.ServerUnavailable, "Server is unavailable");
+            }
+
+            return result;
+        }
+
+        public async Task<IList<T>> Get<T>()
+        {
+            List<T> data = new List<T>();
+
+            try
+            {
+                IMongoCollection<T> collection = this.GetCollection<T>()
+                    ?? throw new EasyException(ErrorCodes.Mongo.CollectionNotFound, "Collection was not found");
+
+                return await collection.Find(Builders<T>.Filter.Empty).ToListAsync();
+            }
+            catch (EasyException)
+            {
+                throw;
+            }
+            catch (Exception)
+            {
+                throw new EasyException(ErrorCodes.Mongo.ServerUnavailable, "Server is unavailable");
+            }
+
+            return null;
+        }
+
+        public async Task Log(MongoLogEntityWrapper[] mongoEntities)
+        {
+            try
+            {
+                MongoUrl url = new MongoUrl(this.connectionString);
+
+                var client = new MongoClient(url);
+
+                var mongoDb = client.GetDatabase(url.DatabaseName);
+
+                var collectionNames = (await mongoDb.ListCollectionNamesAsync()).ToList();
+
+                foreach (var mongoEntity in mongoEntities)
+                {
+                    var entityName = mongoEntity.EntityName;
+
+                    if (!collectionNames.Contains(entityName))
+                    {
+                        await mongoDb.CreateCollectionAsync(entityName);
+                    }
+
+                    var collection = mongoDb.GetCollection<MongoLogEntity>(entityName);
+
+                    await collection.InsertOneAsync(mongoEntity.Entity);
+                }
+            }
+            catch
+            {
+                return;
+            }
+        }
+
+        public async Task<MongoLogEntity> GetEntity(string collectionName, string id)
         {
             MongoLogEntity result;
 
             try
             {
-                var collection = this.ConfigMongo<MongoLogEntity>(connectionString, collectionName);
+                var collection = this.GetCollection<MongoLogEntity>();
 
                 if (collection == null)
                 {
@@ -46,43 +179,9 @@
             return result;
         }
 
-        public async Task<CmSupportEntity> GetProductEntity(string connectionString, string collectionName, string id)
+        public async Task<List<JObject>> GetOnlyModifiedRecordsFromMongo(string collectionName, bool fullObject)
         {
-            CmSupportEntity result;
-
-            try
-            {
-                var collection = this.ConfigProductMongo(connectionString, collectionName);
-
-                if (collection == null)
-                {
-                    throw new EasyException(ErrorCodes.Mongo.CollectionNotFound, "Collection was not found");
-                }
-
-                var filter = Builders<CmSupportEntity>.Filter.Eq(e => e.Key, id);
-
-                result = await (await collection.FindAsync(filter)).FirstOrDefaultAsync();
-            }
-            catch (EasyException)
-            {
-                throw;
-            }
-            catch (Exception)
-            {
-                throw new EasyException(ErrorCodes.Mongo.ServerUnavailable, "Server is unavailable");
-            }
-
-            if (result == null)
-            {
-                throw new EasyException(ErrorCodes.Mongo.EntityNotFound, "Entity was not found");
-            }
-
-            return result;
-        }
-
-        public async Task<List<JObject>> GetOnlyModifiedRecordsFromMongo(string connectionString, string collectionName, bool fullObject)
-        {
-            var collection = this.ConfigMongo<MongoLogEntity>(connectionString, collectionName);
+            var collection = this.GetCollection<MongoLogEntity>();
 
             if (collection == null)
             {
@@ -117,6 +216,15 @@
             return entityDataList;
         }
 
+        public IMongoCollection<T> GetCollection<T>()
+        {
+            MongoUrl url = new MongoUrl(this.connectionString);
+            MongoClient client = new MongoClient(url);
+            var mongoDb = client.GetDatabase(url.DatabaseName);
+            var collection = mongoDb.GetCollection<T>(typeof(T).Name);
+            return collection;
+        }
+
         private JObject CompareJObjectProperties(JObject previousRecord, JObject currentRecord, bool fullObject)
         {
             JObject result = new JObject();
@@ -147,150 +255,6 @@
             }
 
             return result;
-        }
-
-        private IMongoCollection<CmSupportEntity> ConfigProductMongo(string connectionString, string collectionName)
-        {
-            MongoUrl url = new MongoUrl(connectionString);
-            MongoClient client = new MongoClient(url);
-            var mongoDb = client.GetDatabase(url.DatabaseName);
-            var collection = mongoDb.GetCollection<CmSupportEntity>(collectionName);
-            return collection;
-        }
-
-        private IMongoCollection<T> ConfigMongo<T>(string connectionString, string collectionName)
-        {
-            MongoUrl url = new MongoUrl(connectionString);
-            MongoClient client = new MongoClient(url);
-            var mongoDb = client.GetDatabase(url.DatabaseName);
-            var collection = mongoDb.GetCollection<T>(collectionName);
-            return collection;
-        }
-
-        public async Task Log(string connectionString, MongoLogEntityWrapper[] mongoEntities)
-        {
-            try
-            {
-                MongoUrl url = new MongoUrl(connectionString);
-
-                var client = new MongoClient(url);
-
-                var mongoDb = client.GetDatabase(url.DatabaseName);
-
-                var collectionNames = (await mongoDb.ListCollectionNamesAsync()).ToList();
-
-                foreach (var mongoEntity in mongoEntities)
-                {
-                    var entityName = mongoEntity.EntityName;
-
-                    if (!collectionNames.Contains(entityName))
-                    {
-                        await mongoDb.CreateCollectionAsync(entityName);
-                    }
-
-                    var collection = mongoDb.GetCollection<MongoLogEntity>(entityName);
-
-                    await collection.InsertOneAsync(mongoEntity.Entity);
-                }
-            }
-            catch
-            {
-                return;
-            }
-        }
-
-        public async Task SaveEntity<T>(string connectionString, T mongoEntity)
-        {
-            try
-            {
-                MongoUrl url = new MongoUrl(connectionString);
-
-                var client = new MongoClient(url);
-
-                var mongoDb = client.GetDatabase(url.DatabaseName);
-
-                var collectionNames = (await mongoDb.ListCollectionNamesAsync()).ToList();
-
-                var tableName = typeof(T).Name;
-
-                if (!collectionNames.Contains(tableName))
-                {
-                    await mongoDb.CreateCollectionAsync(tableName);
-                }
-
-                var collection = mongoDb.GetCollection<T>(tableName);
-
-                await collection.InsertOneAsync(mongoEntity);
-            }
-            catch
-            {
-                return;
-            }
-        }
-
-        public async Task<EasyList<MongoLogEntity>> GetEntities(string connectionString, string entity, string id)
-        {
-            EasyList<MongoLogEntity> result = new EasyList<MongoLogEntity>();
-            List<MongoLogEntity> data = new List<MongoLogEntity>();
-
-            try
-            {
-                IMongoCollection<MongoLogEntity> collection = this.ConfigMongo<MongoLogEntity>(connectionString, entity)
-                    ?? throw new EasyException(ErrorCodes.Mongo.CollectionNotFound, "Collection was not found");
-
-                var filter = await collection.Find(Builders<MongoLogEntity>.Filter.Empty).ToListAsync();
-                foreach (MongoLogEntity entityRecord in filter)
-                {
-                    JObject jsonObject = JObject.Parse(entityRecord.EntityData);
-                    //string entityRecordid = (string)jsonObject["id"];
-                    //string entityRecordId = (string)jsonObject["Id"];
-
-                    //if (entityRecordid == id || entityRecordId == id)
-                    //{
-                    //    data.Add(entityRecord);
-                    //}
-
-                    if (id == entityRecord.Key)
-                    {
-                        data.Add(entityRecord);
-                    }
-
-                    result.Data = data;
-                }
-            }
-            catch (EasyException)
-            {
-                throw;
-            }
-            catch (Exception)
-            {
-                throw new EasyException(ErrorCodes.Mongo.ServerUnavailable, "Server is unavailable");
-            }
-
-            return result;
-        }
-
-        public async Task<IList<T>> GetEntities<T>(string connectionString)
-        {
-            List<T> data = new List<T>();
-
-            try
-            {
-                IMongoCollection<T> collection = this.ConfigMongo<T>(connectionString, typeof(T).Name)
-                    ?? throw new EasyException(ErrorCodes.Mongo.CollectionNotFound, "Collection was not found");
-
-                return await collection.Find(Builders<T>.Filter.Empty).ToListAsync();
-            }
-            catch (EasyException)
-            {
-                throw;
-            }
-            catch (Exception)
-            {
-                throw new EasyException(ErrorCodes.Mongo.ServerUnavailable, "Server is unavailable");
-            }
-
-            return null;
         }
     }
 }

@@ -16,15 +16,11 @@
         private readonly IMongoService mongoService;
         private readonly IConfiguration configuration;
 
-        private readonly string mongoConnectionString;
-
         public CmSupportCache(ICache cache, IMongoService service, IConfiguration configuration)
         {
             this.cache = cache;
             this.mongoService = service;
             this.configuration = configuration;
-
-            this.mongoConnectionString = this.configuration.GetValue<string>("Easy:Global:Bus:Repository:Url");
 
             this.Init().Wait();
         }
@@ -82,7 +78,7 @@
 
         private async Task Refresh()
         {
-            var data = await this.mongoService.GetEntities<CmSupportEntity>(this.mongoConnectionString);
+            var data = await this.mongoService.Get<CmSupportEntity>();
 
             await this.cache.HashSetAsync(this.Key, data.ToDictionary(k => k.HashKey, v => v));
         }
@@ -95,13 +91,13 @@
             {
                 await this.cache.HashSetAsync(this.Key, item.HashKey, item);
 
-                await this.mongoService.SaveEntity<CmSupportEntity>(this.mongoConnectionString, item);
+                await this.mongoService.Add<CmSupportEntity>(item);
             }
             else if (fromCache.OsfKey != item.OsfKey)
             {
                 await this.cache.HashSetAsync(this.Key, item.HashKey, item);
 
-                await this.mongoService.SaveEntity(this.mongoConnectionString, item);
+                await this.mongoService.Add(item);
             }
         }
     }

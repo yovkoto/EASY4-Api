@@ -9,23 +9,18 @@
         public static string DefaultSchema = "osf";
 
         private readonly string connectionString;
-        private readonly string connectionStringMongoDb;
 
-        public OsfDbContext()
-        {
-        }
+        public OsfDbContext() { }
 
         public OsfDbContext(IConfiguration configuration)
+            : base(configuration)
         {
             this.connectionString = configuration.GetConnectionString(typeof(OsfDbContext).Name);
-            this.connectionStringMongoDb = configuration.GetValue<string>("Easy:Global:Bus:Repository:Url");
         }
 
         public override string MigrationsAssembly => "Light.Easy.Migrations.Osf";
 
         public override string ConnectionString => this.connectionString;
-
-        public override string ConnectionStringMongoDb => this.connectionStringMongoDb;
 
         public DbSet<Osf.Domain.Entities.ContractSummary> ContractSummaries { get; set; }
 
