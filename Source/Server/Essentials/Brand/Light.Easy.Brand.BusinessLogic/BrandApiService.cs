@@ -78,7 +78,7 @@
             return t;
         }
 
-        public IApiResponse<D> Run<T, D>(IApiRequest request)
+        public IApiResponse<D> Run<T, D>(IApiRequest request, Guid? KId = null)
             where T : IApiResponse<D>, new()
             where D : class, new()
         {
@@ -112,7 +112,7 @@
             request.Operation ??= new OperationContext();
 
             // todo: wrap smarter
-            log.KId = request.Operation.KId;
+            log.KId = KId;
             log.Url = nr.Request.Url;
             log.OperationId = request.Operation.Id;
             log.ParentId = request.Operation.ParentId;
