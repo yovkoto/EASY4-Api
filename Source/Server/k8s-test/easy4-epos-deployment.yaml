@@ -40,14 +40,12 @@ spec:
     matchLabels:
       app: easy4-epos # has to match .spec.template.metadata.labels
   serviceName: "easy4-epos"
-  replicas: 2
+  replicas: 0
   template:
     metadata:
       labels:
         app: easy4-epos # has to match .spec.selector.matchLabels
     spec:
-      nodeSelector:
-          node: epos
       terminationGracePeriodSeconds: 7
       containers:
       - env:
@@ -181,6 +179,13 @@ spec:
           requests:
             memory: "150Mi"
       restartPolicy: Always
+      tolerations:              # <--- Add tolerations here, directly under spec.template.spec
+      - key: "node"
+        operator: "Equal"
+        value: "epos"
+        effect: "NoExecute"
+      nodeSelector:
+        node: "epos"
       volumes:
           - name: static-data
             persistentVolumeClaim:
