@@ -11,6 +11,7 @@
     using MassTransit;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
+    using Newtonsoft.Json;
 
     [Route("[controller]")]
     [ApiController]
@@ -37,7 +38,7 @@
                 return this.BadRequest();
             }
 
-            this.logger.LogInformation("ConfirmContract recieved transaction: " + System.Text.Json.JsonSerializer.Serialize(transactions));
+            this.logger.LogInformation("ConfirmContract recieved transaction: " + JsonConvert.SerializeObject(transactions));
 
             foreach (var transaction in transactions)
             {
@@ -49,7 +50,7 @@
                     Changed = DateTime.Now,
                     Started = DateTime.Now,
                     Username = transaction.Username,
-                    Request = System.Text.Json.JsonSerializer.Serialize(transaction),
+                    Request = JsonConvert.SerializeObject(transaction),
                 };
 
                 // make this better v.g.
@@ -84,7 +85,7 @@
                 return this.BadRequest();
             }
 
-            this.logger.LogInformation("ConfirmContractHistory recieved transaction: " + System.Text.Json.JsonSerializer.Serialize(transaction));
+            this.logger.LogInformation("ConfirmContractHistory recieved transaction: " + JsonConvert.SerializeObject(transaction));
 
             LogWebRequest logWebRequest = new LogWebRequest()
             {
@@ -94,7 +95,7 @@
                 Changed = DateTime.Now,
                 Started = DateTime.Now,
                 Username = "auto-from-system",
-                Request = System.Text.Json.JsonSerializer.Serialize(transaction),
+                Request = JsonConvert.SerializeObject(transaction),
             };
 
             var reqBus = this.contractManagerService.Run<PostTransactionHistoryModel>(transaction, "queue:internal.post.transactionhistory");

@@ -187,8 +187,10 @@
                 public static class Gateway
                 {
                     public const string SingleSmsAllowed = "7x0500001-400";
+
                     public const string InvalidBridgeType = "7x0500002-400";
                     public const string InvalidAddressValidator = "7x0500003-400";
+                    public const string BridgesIsNull = "7x0500004-400";
                 }
 
                 public static class Am

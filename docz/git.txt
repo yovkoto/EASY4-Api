@@ -550,3 +550,10 @@ git checkout Dev
 git merge sm/feature/ParserOptimizations --no-ff 
 
 git revert {commitShaOfTheMergeCommit} -m 1
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+db.User.find({"Entitydata": /Marcel/})
+
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+k delete pod easy4-sso-1 --grace-period=0 --force

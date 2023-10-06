@@ -527,7 +527,7 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
             {
                 string jsonResponseStr = await response.Content.ReadAsStringAsync();
 
-                var responseJson = System.Text.Json.JsonSerializer.Deserialize<Domain.Dtos.IdNow.DownloadSignedPdfResponse>(jsonResponseStr);
+                var responseJson = JsonConvert.DeserializeObject<Domain.Dtos.IdNow.DownloadSignedPdfResponse>(jsonResponseStr);
 
                 if (responseJson.PDFs != null && responseJson.PDFs.Length > 0)
                 {
@@ -565,7 +565,7 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
             {
                 string jsonResponseStr = await response.Content.ReadAsStringAsync();
 
-                var responseJson = System.Text.Json.JsonSerializer.Deserialize<DownloadImagesResponse>(jsonResponseStr);
+                var responseJson = JsonConvert.DeserializeObject<DownloadImagesResponse>(jsonResponseStr);
 
                 if (responseJson.Images != null)
                 {

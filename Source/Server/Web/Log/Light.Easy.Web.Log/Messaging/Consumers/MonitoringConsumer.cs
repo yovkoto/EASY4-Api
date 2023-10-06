@@ -14,6 +14,7 @@
     using Light.Easy.Web.Log.Domain.Models;
     using MassTransit;
     using Microsoft.Extensions.Logging;
+    using Newtonsoft.Json;
 
     public class MonitoringConsumer : IConsumer<MonitoringModel>
     {
@@ -38,7 +39,7 @@
             catch (Exception e)
             {
                 this.logger.LogError(e.ToDetailedString());
-                this.logger.LogError(System.Text.Json.JsonSerializer.Serialize(context.Message));
+                this.logger.LogError(JsonConvert.SerializeObject(context.Message));
             }
         }
 

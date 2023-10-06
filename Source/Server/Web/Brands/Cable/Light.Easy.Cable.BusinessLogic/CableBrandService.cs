@@ -104,7 +104,7 @@
         public IApiResponse<OrderResponse> CreateOrder(OperationContext context)
         {
             this.logger.LogInformation($"Kibana id {context.KId}");
-            var orders = this.brandApiService.Run<OrderResponseModel, OrderResponse>(this.PrepareRequest(new OrderRequest(context)));
+            var orders = this.brandApiService.Run<OrderResponseModel, OrderResponse>(this.PrepareRequest(new OrderRequest(context)), context.KId);
             return orders;
         }
 

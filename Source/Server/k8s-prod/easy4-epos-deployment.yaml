@@ -74,7 +74,7 @@ spec:
             rm vodafone.user.p12;
             certutil -d /var/lib/ipsec/nss -A -t "C,," -n FFMCSPEIPSEC10.ipsec.arcor-ip.de -i cacerts/ffmcspeipsec10.pem;
             ipsec pluto --config /etc/ipsec.conf;
-            sh /etc/xl2tpd/xl2tpd.sh &;
+            sh /etc/xl2tpd/xl2tpd.sh &
             export EposSettings__ClientMacAddress=$(tr '[:lower:]' '[:upper:]' < /sys/class/net/eth0/address | tr ':' '-');
             cd /build2;
             sleep 3;
@@ -179,6 +179,13 @@ spec:
           requests:
             memory: "150Mi"
       restartPolicy: Always
+      tolerations:              # <--- Add tolerations here, directly under spec.template.spec
+      - key: "node"
+        operator: "Equal"
+        value: "epos"
+        effect: "NoExecute"
+      nodeSelector:
+        node: "epos"
       volumes:
           - name: static-data
             persistentVolumeClaim:

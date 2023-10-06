@@ -1,7 +1,7 @@
-﻿namespace Light.Easy.Cable.Domain.Model
-{
-    using System.Text.Json.Serialization;
+﻿using Newtonsoft.Json;
 
+namespace Light.Easy.Cable.Domain.Model
+{
     public enum EPriceType
     {
         undefined = 0,
