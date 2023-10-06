@@ -11,6 +11,7 @@
     [Route("[controller]")]
     public class ElasticController : Controller
     {
+        //no config for prod ELS in the appsettings
         private readonly IElasticClient elasticClient;
 
         public ElasticController(IElasticClient elasticClient)
