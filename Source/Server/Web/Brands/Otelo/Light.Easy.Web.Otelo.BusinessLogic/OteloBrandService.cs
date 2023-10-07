@@ -488,10 +488,12 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 || data.ActivationType == EActivationType.removeService
                 || data.ActivationType == EActivationType.belatedPorting)
             {
-                Task<AuthToken> t = this.tokenRepository.Get(operation.Clone(new Light.Easy.Domain.Shared.Models.CustomerLogin() { Username = data.Msisdn }));
+                Task<AuthToken> t = this.tokenRepository.Get(operation.Clone(new CustomerLogin() { Username = data.Msisdn }));
                 t.Wait();
                 token = t.Result;
             }
+
+            this.logger.LogInformation($"Kibana id {operation.KId}");
 
             return this.brandApiService.Run<ActivationConfirmResponse, OrderConfirmed>(this.PrepareRequest(new ActivationConfirmRequest(operation), token), operation.KId);
         }
