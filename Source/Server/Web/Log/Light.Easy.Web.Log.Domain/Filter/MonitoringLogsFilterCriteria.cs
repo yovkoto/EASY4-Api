@@ -11,6 +11,6 @@
 
     public class MonitoringLogsFilterResponse : FilterResponse
     {
-        public IEnumerable<MonitoringModel> Logs { get; set; }
+        public IEnumerable<MonitoringEntity> Logs { get; set; }
     }
 }

@@ -34,6 +34,10 @@
 
         public DbSet<MonitoringEntity> Monitoring { get; set; }
 
+        public DbSet<MonitoringStatusType> MonitoringStatuses { get; set; }
+
+        public DbSet<MonitoringType> MonitoringTypes { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.ApplyConfigurationsFromAssembly(typeof(LogDbContext).Assembly);

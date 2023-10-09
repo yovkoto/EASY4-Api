@@ -35,6 +35,10 @@
         public IEnumerable<Easy.Domain.Shared.Models.ListBase<int>> PropertyType { get; set; } // from epm service
 
         public IEnumerable<Easy.Domain.Shared.Models.ListBaseDescFlag<Guid>> Roles { get; set; } // from AM service
+
+        public IEnumerable<Easy.Domain.Shared.Models.ListBase<int>> MonitoringStatusType { get; set; } // from log service
+
+        public IEnumerable<Easy.Domain.Shared.Models.ListBase<int>> MonitoringType { get; set; } // from log service
     }
 
     public interface IGetSupportTypesResponse

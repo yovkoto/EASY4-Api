@@ -13,7 +13,7 @@
 
         public string Text { get; set; }
 
-        public int Status { get; set; }
+        public string Status { get; set; }
 
         public string Type { get; set; }
 
