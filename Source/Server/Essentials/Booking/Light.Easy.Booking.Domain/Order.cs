@@ -22,6 +22,8 @@
 
         public int ActivationTypeId { get; set; }
 
+        public string EposId { get; set; }
+
         public int BusinessCaseId { get; set; }
 
         /// <summary>

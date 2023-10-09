@@ -5,6 +5,7 @@
     using System.Linq;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Models;
     using Microsoft.Extensions.Configuration;
@@ -26,32 +27,68 @@
             this.connectionString = connection;
         }
 
-        public async Task Add<T>(T mongoEntity)
+        public async Task AddUpdateAsync<T>(T mongoEntity)
+            where T : IHasId
         {
             try
             {
-                MongoUrl url = new MongoUrl(connectionString);
+                var collection = await this.GetCollectionAsync<T>();
 
-                var client = new MongoClient(url);
+                var filter = Builders<T>.Filter.Eq(nameof(MongoBase.Id), (mongoEntity as IHasId).GetId());
 
-                var mongoDb = client.GetDatabase(url.DatabaseName);
+                await collection.ReplaceOneAsync<T>(f => f.GetId().ToString() == mongoEntity.GetId().ToString(), mongoEntity);
+            }
+            catch (Exception e)
+            {
+                throw e;
+            }
+        }
 
-                var collectionNames = (await mongoDb.ListCollectionNamesAsync()).ToList();
-
-                var tableName = typeof(T).Name;
-
-                if (!collectionNames.Contains(tableName))
-                {
-                    await mongoDb.CreateCollectionAsync(tableName);
-                }
-
-                var collection = mongoDb.GetCollection<T>(tableName);
+        public async Task AddAsync<T>(T mongoEntity)
+        {
+            try
+            {
+                var collection = await this.GetCollectionAsync<T>();
 
                 await collection.InsertOneAsync(mongoEntity);
             }
-            catch
+            catch (Exception e)
             {
-                return;
+                throw e;
+            }
+        }
+
+        public async Task UpdateAsync<T>(T mongoEntity)
+            where T : IHasId
+        {
+            try
+            {
+                var collection = await this.GetCollectionAsync<T>();
+
+                var filter = Builders<T>.Filter.Eq(nameof(MongoBase.Id), (mongoEntity as IHasId).GetId());
+
+                await collection.ReplaceOneAsync<T>( f => f.GetId().ToString() == mongoEntity.GetId().ToString(), mongoEntity);
+            }
+            catch (Exception e)
+            {
+                throw e;
+            }
+        }
+
+        public async Task<T> FindAsync<T>(string id)
+            where T : IHasId
+        {
+            try
+            {
+                var collection = await this.GetCollectionAsync<T>();
+
+                var filter = Builders<T>.Filter.Eq(nameof(MongoBase.Id), id);
+
+                return await collection.FindSync<T>(f => f.GetId().ToString() == id).FirstOrDefaultAsync();
+            }
+            catch (Exception e)
+            {
+                throw e;
             }
         }
 
@@ -62,7 +99,7 @@
 
             try
             {
-                IMongoCollection<MongoLogEntity> collection = this.GetCollection<MongoLogEntity>()
+                IMongoCollection<MongoLogEntity> collection = await this.GetCollectionAsync<MongoLogEntity>()
                     ?? throw new EasyException(ErrorCodes.Mongo.CollectionNotFound, "Collection was not found");
 
                 var filter = await collection.Find(Builders<MongoLogEntity>.Filter.Empty).ToListAsync();
@@ -96,7 +133,7 @@
 
             try
             {
-                IMongoCollection<T> collection = this.GetCollection<T>()
+                IMongoCollection<T> collection = await this.GetCollectionAsync<T>()
                     ?? throw new EasyException(ErrorCodes.Mongo.CollectionNotFound, "Collection was not found");
 
                 return await collection.Find(Builders<T>.Filter.Empty).ToListAsync();
@@ -151,7 +188,7 @@
 
             try
             {
-                var collection = this.GetCollection<MongoLogEntity>();
+                var collection = await this.GetCollectionAsync<MongoLogEntity>();
 
                 if (collection == null)
                 {
@@ -181,7 +218,7 @@
 
         public async Task<List<JObject>> GetOnlyModifiedRecordsFromMongo(string collectionName, bool fullObject)
         {
-            var collection = this.GetCollection<MongoLogEntity>();
+            var collection = await this.GetCollectionAsync<MongoLogEntity>();
 
             if (collection == null)
             {
@@ -216,12 +253,25 @@
             return entityDataList;
         }
 
-        public IMongoCollection<T> GetCollection<T>()
+        public async Task<IMongoCollection<T>> GetCollectionAsync<T>()
         {
             MongoUrl url = new MongoUrl(this.connectionString);
+
             MongoClient client = new MongoClient(url);
+
             var mongoDb = client.GetDatabase(url.DatabaseName);
+
+            var collectionNames = (await mongoDb.ListCollectionNamesAsync()).ToList();
+
+            var tableName = typeof(T).Name;
+
+            if (!collectionNames.Contains(tableName))
+            {
+                await mongoDb.CreateCollectionAsync(tableName);
+            }
+
             var collection = mongoDb.GetCollection<T>(typeof(T).Name);
+
             return collection;
         }
 

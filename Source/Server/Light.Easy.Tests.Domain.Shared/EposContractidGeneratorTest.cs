@@ -19,20 +19,20 @@ namespace Light.Easy.Tests.Domain.Shared
         [Fact]
         public void Generate_ContractId()
         {
-            var PrintBnt = EposContractId.Generate("99999999-004", EEposRequestType.PrintBnt);
-            var ActivateBnt = EposContractId.Generate("99999999-004", EEposRequestType.ActivateBnt);
-            var ActivateOption = EposContractId.Generate("99999999-004", EEposRequestType.ActivateOption);
-            var ActivateVvl = EposContractId.Generate("99999999-004", EEposRequestType.ActivateVvl);
-            var DslActivate = EposContractId.Generate("99999999-004", EEposRequestType.DslActivate);
-            var DslLogin = EposContractId.Generate("99999999-004", EEposRequestType.DslLogin);
-            var Login = EposContractId.Generate("99999999-004", EEposRequestType.Login);
-            var Undefined = EposContractId.Generate("99999999-004", EEposRequestType.Undefined);
-            var PrintVVL = EposContractId.Generate("99999999-004", EEposRequestType.PrintVvl);
-            var PrintOption = EposContractId.Generate("99999999-004", EEposRequestType.PrintOption);
-            var DSLPrint = EposContractId.Generate("99999999-004", EEposRequestType.DslPrint);
-            var VfPrint = EposContractId.Generate("99999999-004", EEposRequestType.VfPrint);
-            var VfActivate = EposContractId.Generate("99999999-004", EEposRequestType.VfActivate);
-            var VfLogin = EposContractId.Generate("99999999-004", EEposRequestType.VfLogin);
+            var PrintBnt = EposContractId.GetNext("99999999-004", EEposRequestType.PrintBnt);
+            var ActivateBnt = EposContractId.GetNext("99999999-004", EEposRequestType.ActivateBnt);
+            var ActivateOption = EposContractId.GetNext("99999999-004", EEposRequestType.ActivateOption);
+            var ActivateVvl = EposContractId.GetNext("99999999-004", EEposRequestType.ActivateVvl);
+            var DslActivate = EposContractId.GetNext("99999999-004", EEposRequestType.DslActivate);
+            var DslLogin = EposContractId.GetNext("99999999-004", EEposRequestType.DslLogin);
+            var Login = EposContractId.GetNext("99999999-004", EEposRequestType.Login);
+            var Undefined = EposContractId.GetNext("99999999-004", EEposRequestType.Undefined);
+            var PrintVVL = EposContractId.GetNext("99999999-004", EEposRequestType.PrintVvl);
+            var PrintOption = EposContractId.GetNext("99999999-004", EEposRequestType.PrintOption);
+            var DSLPrint = EposContractId.GetNext("99999999-004", EEposRequestType.DslPrint);
+            var VfPrint = EposContractId.GetNext("99999999-004", EEposRequestType.VfPrint);
+            var VfActivate = EposContractId.GetNext("99999999-004", EEposRequestType.VfActivate);
+            var VfLogin = EposContractId.GetNext("99999999-004", EEposRequestType.VfLogin);
 
 
             Assert.True(PrintBnt.Length <= 30);

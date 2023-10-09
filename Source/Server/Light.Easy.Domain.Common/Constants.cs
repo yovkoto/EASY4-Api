@@ -276,6 +276,7 @@
                 public const string ContractNotFound = "5x0000012-404";
                 public const string OrderNotFound = "5x0000013-404";
                 public const string CustomerNotFound = "5x0000014-404";
+                public const string OrderIndexWrong = "5x0000015-400";
             }
 
             public static class Storage

@@ -9,7 +9,7 @@
     using Light.Easy.Domain.Shared.Models;
     using Newtonsoft.Json;
 
-    public class ProcessDTO : BaseModelContext<Guid>, IContainsError
+    public class ProcessDTO : BaseModelContext<Guid>, IContainsError, IHasCreator
     {
         public Guid OperationId { get; set; }
 

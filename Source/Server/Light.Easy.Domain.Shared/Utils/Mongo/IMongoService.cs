@@ -2,6 +2,7 @@
 {
     using System.Collections.Generic;
     using System.Threading.Tasks;
+    using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Shared.Models;
     using MongoDB.Driver;
     using Newtonsoft.Json.Linq;
@@ -14,10 +15,19 @@
 
         Task<MongoLogEntity> GetEntity(string collectionName, string id);
 
-        Task Add<T>(T mongoEntities);
+        Task AddAsync<T>(T mongoEntities);
+
+        Task UpdateAsync<T>(T mongoEntities)
+            where T : IHasId;
+
+        Task AddUpdateAsync<T>(T mongoEntities)
+            where T : IHasId;
 
         Task<IList<T>> Get<T>();
 
-        IMongoCollection<T> GetCollection<T>();
+        Task<T> FindAsync<T>(string id)
+            where T : IHasId;
+
+        Task<IMongoCollection<T>> GetCollectionAsync<T>();
     }
 }

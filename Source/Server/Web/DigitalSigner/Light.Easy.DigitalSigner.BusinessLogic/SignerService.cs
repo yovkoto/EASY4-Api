@@ -321,7 +321,7 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
                 SessionDate = archive.Timestamp.ToString(Defaults.ParesSessionDate),
                 Params = new List<ConfirmSessionParam>()
                 {
-                    new ConfirmSessionParam() { Key = EConfirmParamKey.ORDER_ID.ToString(), Value = EposContractId.GetKey(order.Created, order.Creator) },
+                    new ConfirmSessionParam() { Key = EConfirmParamKey.ORDER_ID.ToString(), Value = this.GetOrderId(order.Created, order.Creator) },
                 },
                 Documents = new List<ConfirmSessionDocument>()
             };
@@ -357,7 +357,9 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
                 ch.Session.Params.Add(new ConfirmSessionParam() { Key = EConfirmParamKey.ARCNUMBER.ToString(), Value = order.Contract.ContractId });
             }
             else
+            {
                 throw new EasyException(ErrorCodes.Container.DigitalSign.BrandNotImplemented);
+            }
 
             foreach (var d in documents)
             {
@@ -386,6 +388,8 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
 
             return ch;
         }
+
+        private string GetOrderId(DateTime date, string username) => $"{date.ToString(Defaults.EposOrderDate)}{username.Replace("-", string.Empty)}";
 
         private async Task<ECreditDebitType> GetDebitType(OrderDTO order)
         {
