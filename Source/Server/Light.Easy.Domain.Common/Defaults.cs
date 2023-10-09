@@ -37,6 +37,8 @@
 
         public const string EncodingGerman = "ISO-8859-1";
 
+        public const string EposUsernameSeparator = "-";
+
         /// <summary>
         /// ;
         /// </summary>

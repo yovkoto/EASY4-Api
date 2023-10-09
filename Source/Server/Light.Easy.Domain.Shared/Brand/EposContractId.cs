@@ -38,6 +38,12 @@
 
     public class EposContractCache : ICacheable
     {
+        public const int OrderIdLength = 24;
+
+        public const int OffsetOrderIndex = 24;
+
+        public const int OffsetRequestType = 25;
+
         private readonly string eposKey;
 
         public EposContractCache(string eposKey)
@@ -45,7 +51,8 @@
             this.eposKey = eposKey;
         }
 
-        public EposContractCache(string eposKey, EEposRequestType type) : this(eposKey)
+        public EposContractCache(string eposKey, EEposRequestType type)
+            : this(eposKey)
         {
             this.Type = type;
         }
@@ -67,40 +74,39 @@
 
         public static EposContractCache Parse(string data)
         {
-            EposContractCache c = new EposContractCache(data.Substring(0, EposContractId.OrderIdLength));
+            EposContractCache c = new EposContractCache(data.Substring(0, EposContractCache.OrderIdLength));
 
             c.Timestamp = DateTime.ParseExact(data.Substring(0, 12), Defaults.EposOrderDateTime, CultureInfo.InvariantCulture);
 
             c.Username = $"{data.Substring(13, 8)}-{data.Substring(21, 3)}";
 
-            c.Index = Convert.ToInt32(data.Substring(EposContractId.OffsetOrderIndex, 1), 16);
+            c.Index = Convert.ToInt32(data.Substring(EposContractCache.OffsetOrderIndex, 1), 16);
 
-            c.Type = (EEposRequestType) Convert.ToInt32(data.Substring(EposContractId.OffsetRequestType, 2));
+            c.Type = (EEposRequestType) Convert.ToInt32(data.Substring(EposContractCache.OffsetRequestType, 2));
 
             return c;
         }
 
-        public override string ToString()
-        {
-            return base.ToString();
-        }
+        /// <summary>
+        /// Will translate this to epos unique request id.
+        /// </summary>
+        /// <returns>Will return ({12-761221123456}{11-99999999021}{1-i}{2-02}{3-XXX}).</returns>
+        public override string ToString() => $"{this.Timestamp.ToString(Defaults.EposOrderDateTime)}" +
+            $"{this.Username.Replace(Defaults.EposUsernameSeparator, string.Empty)}" +
+            $"{this.Index.ToString("X")}" +
+            $"{((int)this.Type).ToString("D2")}" +
+            $"{this.Counter.ToString("D3")}";
     }
 
     public class EposContractId
     {
-        public const int OrderIdLength = 24;
-
-        public const int OffsetOrderIndex = 24;
-
-        public const int OffsetRequestType = 25;
-
         /// <summary>
         /// Will generate the unique contractid for the given usernamer, type and counter. Counter will be incremented.
         /// </summary>
         /// <param name="cache"><see cref="ICache"/> for caching functionality.</param>
         /// <param name="eposKey">Unique epos id for the order.</param>
         /// <param name="type">The type of the request <see cref="EEposRequestType"/>.</param>
-        /// <returns>String ({12-761221123456}{11-99999999021}{1-i}{2-02}{3-XXX}).</returns>
+        /// <returns><see cref="EposContractCache"/> as string.</returns>
         public static async Task<string> GetNext(
             ICache cache,
             string eposKey,
