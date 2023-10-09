@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Domain.Shared
 {
+    using System.Collections.Generic;
     using System.ComponentModel.DataAnnotations;
     using System.Linq;
     using System.Text.RegularExpressions;
@@ -50,8 +51,9 @@
 
         private bool EasyValidationMsisdnIsValid(string msisdn)
         {
-            var prefixIsValid = this.PrefixIsValid(msisdn, out string actualNumber);
-            var actualNumberIsValid = this.ActualNumberIsValid(actualNumber, true);
+            var modifiedMsisdn = msisdn.Replace(" ", string.Empty);
+            var prefixIsValid = this.PrefixIsValid(modifiedMsisdn, out string actualNumber);
+            var actualNumberIsValid = this.ActualNumberIsValid(actualNumber);
             return prefixIsValid && actualNumberIsValid;
         }
 
@@ -71,6 +73,9 @@
             }
 
             var prefixes = withLeadingZero ? MobileNumber.Prefixes : MobileNumber.Prefixes.Select(p => p.TrimStart('0'));
+            IEnumerable<string> bgPrefixes = new List<string> { "087", "088", "089" };
+            bgPrefixes = withLeadingZero ? bgPrefixes : bgPrefixes.Select(p => p.TrimStart('0'));
+            prefixes = Enumerable.Union(prefixes, bgPrefixes);
             var prefixMatch = false;
             var maxPrefixLength = prefixes.Select(p => p.Length).Max();
             var minPrefixLength = prefixes.Select(p => p.Length).Min();
@@ -89,14 +94,14 @@
             return prefixMatch;
         }
 
-        private bool ActualNumberIsValid(string actual, bool withWhiteSpaces = false)
+        private bool ActualNumberIsValid(string actual)
         {
             if (string.IsNullOrWhiteSpace(actual))
             {
                 return false;
             }
 
-            var pattern = withWhiteSpaces ? "(^(\\d|\\s)+$)" : "(^(\\d)+$)";
+            var pattern = "(^(\\d)+$)";
             var r = new Regex(pattern);
             return r.IsMatch(actual);
         }
