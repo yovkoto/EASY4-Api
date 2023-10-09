@@ -39,9 +39,10 @@
         public async Task<LinqFilterResponse> LinqFilter(MonitoringLogsFilterCriteria model)
         {
             var query = this.dbContext.Monitoring
-            .Where(p => (p.Type == model.Type)
-                && (p.Text.Contains(model.Needle ?? string.Empty) || p.Code.Contains(model.Needle ?? string.Empty)))
-            .OrderBy(p => p.Id);
+    .Where(p => (p.Text.Contains(model.Needle ?? string.Empty) || p.Code.Contains(model.Needle ?? string.Empty))
+        && ((model.Status == (int)EMonitoringStatus.Undefined || p.Status == model.Status)
+            && (model.Type == (int)EMonitoringType.Undefined || p.Type == model.Type)))
+    .OrderBy(p => p.Id);
 
             var all = await query.CountAsync();
 

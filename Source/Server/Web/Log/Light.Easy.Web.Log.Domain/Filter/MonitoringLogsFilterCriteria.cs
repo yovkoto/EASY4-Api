@@ -7,6 +7,8 @@
     public class MonitoringLogsFilterCriteria : FilterCriteriaPagination
     {
         public EMonitoringType Type { get; set; }
+
+        public EMonitoringStatus Status { get; set; }
     }
 
     public class MonitoringLogsFilterResponse : FilterResponse

@@ -5,6 +5,7 @@
 
     public enum EMonitoringStatus
     {
+        Undefined = 0,
         Ok = 1,
         Warning = 2,
         Error = 4,
@@ -18,6 +19,7 @@
 
     public enum EMonitoringType
     {
+        Undefined = 0,
         Info = 1,
         Status = 2,
         Login = 3,
