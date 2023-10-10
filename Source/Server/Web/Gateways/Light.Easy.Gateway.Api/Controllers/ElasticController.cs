@@ -81,5 +81,37 @@
 
             return searchResponse.Documents;
         }
+
+        [AllowAnonymous]
+        [HttpGet("get/all/kibana")]
+        public async Task<IEnumerable<object>> GetRenderedMessagesForKibana(
+            string level = "",
+            int size = 10)
+        {
+            var searchDescriptor = new SearchDescriptor<object>()
+                .Size(size)
+                .Sort(sort => sort.Descending("@timestamp"))
+                .Query(q => q
+                    .Bool(b => b
+                        .Should(
+                            sh => sh.MatchPhrase(m => m.Field("e.RenderedMessage").Query("Kibana")),
+                            sh => sh.MatchPhrase(m => m.Field("e.RenderedMessage").Query("Kibana id"))
+                        )
+                    )
+                );
+
+            if (!string.IsNullOrEmpty(level))
+            {
+                searchDescriptor.PostFilter(pf => pf
+                    .Term(t => t
+                        .Field("e.Level.keyword")
+                        .Value(level)));
+            }
+
+            var searchResponse = await this.elasticClient.SearchAsync<object>(searchDescriptor);
+
+            return searchResponse.Documents;
+        }
+
     }
 }

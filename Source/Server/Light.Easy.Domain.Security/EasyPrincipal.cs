@@ -259,5 +259,15 @@
 
             return null;
         }
+
+        public Dictionary<string, string> DecodeJwtToken(string jwtToken)
+        {
+            var handler = new JwtSecurityTokenHandler();
+            var jsonToken = handler.ReadToken(jwtToken) as JwtSecurityToken
+                            ?? throw new InvalidOperationException("Invalid JWT token.");
+
+            return jsonToken.Claims.ToDictionary(claim => claim.Type, claim => claim.Value);
+        }
+
     }
 }
