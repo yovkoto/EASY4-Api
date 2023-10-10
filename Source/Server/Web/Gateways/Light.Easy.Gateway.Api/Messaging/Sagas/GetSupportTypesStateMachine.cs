@@ -51,10 +51,12 @@
                  ISendEndpoint endpointBooking = null;
                  ISendEndpoint endpointEPM = null;
                  ISendEndpoint endpointAM = null;
+                 ISendEndpoint endpointLog = null;
 
                  endpointBooking = await x.GetSendEndpoint(new Uri("queue:get-support-types-booking"));
                  endpointEPM = await x.GetSendEndpoint(new Uri("queue:get-support-types-epm"));
                  endpointAM = await x.GetSendEndpoint(new Uri("queue:get-support-types-am"));
+                 endpointLog = await x.GetSendEndpoint(new Uri("queue:get-support-types-log"));
 
                  if (endpointBooking != null)
                  {
@@ -75,6 +77,14 @@
                  if (endpointAM != null)
                  {
                      await endpointAM.Send<GetTypesRequest>(new
+                     {
+                         x.Instance.CorrelationId
+                     });
+                 }
+
+                 if (endpointLog != null)
+                 {
+                     await endpointLog.Send<GetTypesRequest>(new
                      {
                          x.Instance.CorrelationId
                      });
@@ -102,15 +112,18 @@
                    x =>
                x.Instance.GetTypesResponse.AccountBookingPackageType != null
                && x.Instance.GetTypesResponse.AccountFilterType != null
-               && x.Instance.GetTypesResponse.AccountRegionType != null
+               && x.Instance.GetTypesResponse.Regions != null
                && x.Instance.GetTypesResponse.ActivationType != null
                && x.Instance.GetTypesResponse.BusinessCase != null
                && x.Instance.GetTypesResponse.PortationType != null
                && x.Instance.GetTypesResponse.PropertyType != null
-               && x.Instance.GetTypesResponse.SalutationType != null
-               && x.Instance.GetTypesResponse.UserPositionType != null
-               && x.Instance.GetTypesResponse.UserStatusType != null
-               && x.Instance.GetTypesResponse.UserType != null, v => v.TransitionTo(this.ResponsesRecieved)));
+               && x.Instance.GetTypesResponse.Salutations != null
+               && x.Instance.GetTypesResponse.Positions != null
+               && x.Instance.GetTypesResponse.Statuses != null
+               && x.Instance.GetTypesResponse.MonitoringStatusType != null
+               && x.Instance.GetTypesResponse.MonitoringType != null
+               && x.Instance.GetTypesResponse.Users != null
+               && x.Instance.GetTypesResponse.UserTypes != null, v => v.TransitionTo(this.ResponsesRecieved)));
 
             this.During(
                 this.ResponsesRecieved,

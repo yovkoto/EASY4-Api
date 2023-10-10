@@ -5,6 +5,7 @@
     using Light.Easy.Models.DTO.Booking;
     using MassTransit;
     using Microsoft.AspNetCore.Mvc;
+    using Microsoft.Net.Http.Headers;
 
     [ApiController]
     [Route("[controller]")]
@@ -22,6 +23,8 @@
         {
             if (Request.Headers.TryGetValue("ConnectionId", out var ConnectionId))
             {
+                //var accessToken = Request.Headers[HeaderNames.Authorization];
+
                 //https://github.com/JamesNK/Newtonsoft.Json/issues/1713
                 EasyPrincipal principal = EasyPrincipal.FromContext(this.HttpContext);
                 PrincipalDTO serializedPrincipal = new PrincipalDTO

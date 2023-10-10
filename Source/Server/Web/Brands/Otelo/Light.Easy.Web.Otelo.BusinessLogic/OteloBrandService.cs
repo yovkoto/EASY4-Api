@@ -292,7 +292,16 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 ActivationType = order.ActivationType
             };
 
+            context.KId = Guid.NewGuid();
+
             IApiResponse<OrderConfirmed> resultConfirm = this.ActivationConfirm(context.Clone(confirm));
+            await this.bookingService.AddOrderHistory(new OrderHistoryDTO
+            {
+                OrderId = model.OrderId,
+                Type = EOrderHistoryType.RemoteFinalized,
+                Text = "Otelo Order Finalize",
+                KId = context.KId,
+            });
 
             if (resultConfirm.Ok)
             {
@@ -479,12 +488,14 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 || data.ActivationType == EActivationType.removeService
                 || data.ActivationType == EActivationType.belatedPorting)
             {
-                Task<AuthToken> t = this.tokenRepository.Get(operation.Clone(new Light.Easy.Domain.Shared.Models.CustomerLogin() { Username = data.Msisdn }));
+                Task<AuthToken> t = this.tokenRepository.Get(operation.Clone(new CustomerLogin() { Username = data.Msisdn }));
                 t.Wait();
                 token = t.Result;
             }
 
-            return this.brandApiService.Run<ActivationConfirmResponse, OrderConfirmed>(this.PrepareRequest(new ActivationConfirmRequest(operation), token));
+            this.logger.LogInformation($"Kibana id {operation.KId}");
+
+            return this.brandApiService.Run<ActivationConfirmResponse, OrderConfirmed>(this.PrepareRequest(new ActivationConfirmRequest(operation), token), operation.KId);
         }
 
         public IApiResponse<Domain.Model.Document.Document> Document(OperationContext operation)

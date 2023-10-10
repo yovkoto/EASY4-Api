@@ -153,6 +153,7 @@
 
         public OperationContext Clone(object newModel) => new OperationContext()
         {
+            KId = this.KId,
             Id = this.Id,
             ParentId = this.ParentId,
             Principal = this.Principal,
