@@ -15,15 +15,6 @@
     {
         public override void OnActionExecuting(ActionExecutingContext context)
         {
-            var m = this.GetModelDeep(context);
-
-            if (m == null || (m != null && !(m is IAutoValidate)))
-            {
-                return;
-            }
-
-            this.AutoValidate(context, m);
-
             if (!context.ModelState.IsValid)
             {
                 var validationErrorsPlain = context.ModelState.Values
@@ -61,6 +52,15 @@
 
                 context.Result = new BadRequestObjectResult(error);
             }
+
+            var m = this.GetModelDeep(context);
+
+            if (m == null || (m != null && !(m is IAutoValidate)))
+            {
+                return;
+            }
+
+            this.AutoValidate(context, m);
         }
 
         private void AutoValidate(ActionExecutingContext context, object m)
