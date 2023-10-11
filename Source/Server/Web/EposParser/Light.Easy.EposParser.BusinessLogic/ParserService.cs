@@ -41,6 +41,7 @@ namespace Light.Easy.EposParser.BusinessLogic
         private readonly IBus bus;
         private readonly ICache cache;
         private readonly ILogger<ParserService> logger;
+        private readonly EasyPrincipal principal;
 
         public ParserService(
             IBus bus,
@@ -50,6 +51,7 @@ namespace Light.Easy.EposParser.BusinessLogic
             this.bus = bus;
             this.logger = logger;
             this.cache = cache;
+            this.principal = new EasyPrincipal();
 
             this.messageSemaphore = new SemaphoreSlim(1);
         }
@@ -97,7 +99,14 @@ namespace Light.Easy.EposParser.BusinessLogic
                     string xmlVF = Encoding.UTF8.GetString(MessageBuffer[1]);
                     SubHandyVf vfResponse = XmlSerializerExtensions.Deserialize<SubHandyVf>(xmlVF);
 
-                    ProcessDTO process = VfParserHelper.MapToProcessDTO(syncRetrieveGroupInformationResponse, vfResponse, operationContextTyped);
+                    string token = operationContextTyped.Headers.TryGetValue("token", out var tokenValue)
+                        ? tokenValue as string
+                        : null;
+
+                    Dictionary<string, string> decodedClaims = this.principal.DecodeJwtToken(token);
+                    string identityName = this.principal.GetClaimValue("name", decodedClaims);
+
+                    ProcessDTO process = VfParserHelper.MapToProcessDTO(syncRetrieveGroupInformationResponse, vfResponse, operationContextTyped, identityName);
 
                     await this.cache.RemoveAsync("LoginData");
                     lastProcessedTime = DateTime.UtcNow;
