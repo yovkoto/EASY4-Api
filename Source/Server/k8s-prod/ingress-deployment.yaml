@@ -203,7 +203,6 @@ spec:
               name: easy4-log
               port:
                 name: web
-
     - host: tivano.vf-easy.de
       http:
         paths:
@@ -214,6 +213,7 @@ spec:
               name: easy4-tivano
               port:
                 name: web
+    
     # This section is only required if TLS is to be enabled for the Ingress
     tls:
         - hosts:
