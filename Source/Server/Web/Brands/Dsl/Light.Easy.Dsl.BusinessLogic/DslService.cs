@@ -12,6 +12,7 @@ namespace Light.Easy.Dsl.BusinessLogic
     using System.Xml;
     using System.Xml.Serialization;
     using Light.Easy.Booking.BusinessLogic;
+    using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Brand;
     using Light.Easy.Domain.Shared.Models;
@@ -27,13 +28,16 @@ namespace Light.Easy.Dsl.BusinessLogic
         private readonly ILogger<DslService> logger;
         private readonly EasyProcessService processService;
         private readonly IMongoService mongo;
+        private readonly ICache cache;
 
         public DslService(
+            ICache cache,
             IBus bus,
             ILogger<DslService> logger,
             EasyProcessService processService,
             IMongoService mongo)
         {
+            this.cache = cache;
             this.bus = bus;
             this.logger = logger;
             this.processService = processService;
@@ -85,7 +89,7 @@ namespace Light.Easy.Dsl.BusinessLogic
         {
             using (var proc = new EasyProcessService(this.mongo, EasyProcessService.CreateLogin(context)))
             {
-                string orderId = EposContractId.GetNext(request.PrincipalDTO.VoId, EEposRequestType.DslLogin);
+                string orderId = EposContractId.GetNext(this.ca, EEposRequestType.DslLogin);
 
                 var ms = ToXmlStream(context, orderId);
 

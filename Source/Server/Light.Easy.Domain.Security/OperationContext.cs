@@ -118,13 +118,6 @@
         }
     }
 
-    public interface IOperationContext
-    {
-        object Model { get; }
-
-        HttpContext HttpContext { get; set; }
-    }
-
     public class OperationContext : IOperationContext
     {
 
@@ -158,22 +151,6 @@
         /// </summary>
         public string Compatibility { get; private set; }
 
-        public OperationContext Clone(object newModel) => new OperationContext()
-        {
-            Id = this.Id,
-            ParentId = this.ParentId,
-            Principal = this.Principal,
-            Compatibility = this.Compatibility,
-            Reaction = this.Reaction,
-            Data = this.Data,
-            Model = newModel
-        };
-
-        protected void LoadPrincipal(HttpContext httpContext)
-        {
-            this.Principal = EasyPrincipal.FromContext(httpContext);
-        }
-
         public static OperationContext CreateInstanceFromHttp(HttpContext httpContext, Action<OperationContext> apply = null)
         {
             OperationContext ctx = new OperationContext();
@@ -189,6 +166,17 @@
 
             return ctx;
         }
+
+        public OperationContext Clone(object newModel) => new OperationContext()
+        {
+            Id = this.Id,
+            ParentId = this.ParentId,
+            Principal = this.Principal,
+            Compatibility = this.Compatibility,
+            Reaction = this.Reaction,
+            Data = this.Data,
+            Model = newModel
+        };
 
         public OperationContext UnwrapClient(HttpContext http, string msisdn)
         {
@@ -220,6 +208,11 @@
             }
 
             return null;
+        }
+
+        protected void LoadPrincipal(HttpContext httpContext)
+        {
+            this.Principal = EasyPrincipal.FromContext(httpContext);
         }
     }
 
