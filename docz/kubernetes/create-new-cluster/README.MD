@@ -3,6 +3,7 @@
 ## I. Kubernetes creation 
 
 1. Create a new Azure resource group that will hold the kubernetes resources (k8s-prod2)
+    
     1.1 Pick region for the Europe West
 
 2. Create a virtual network in k8s-prod2 group.
