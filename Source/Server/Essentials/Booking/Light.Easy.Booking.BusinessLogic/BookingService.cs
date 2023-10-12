@@ -745,7 +745,13 @@
 
         private List<object> ApplySelection(List<object> forRemoval, ProcessDTO source, Process target)
         {
-            if (source.BusinessCase == Easy.Domain.Common.Enums.EBusinessCase.login || source.BusinessCase == Easy.Domain.Common.Enums.EBusinessCase.bookService)
+            // how it used to be vg 2023012
+            //if (source.BusinessCase == Easy.Domain.Common.Enums.EBusinessCase.login || source.BusinessCase == Easy.Domain.Common.Enums.EBusinessCase.bookService)
+            //{
+            //    return null;
+            //}
+
+            if (source.BusinessCase == Easy.Domain.Common.Enums.EBusinessCase.login)
             {
                 return null;
             }
