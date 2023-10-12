@@ -17,6 +17,8 @@
     /// </summary>
     public interface IBookingService : IContainerService
     {
+        Task<bool> CheckEmailAddressBlackList(string email);
+
         Task<ProcessDTO> Auto(ProcessDTO process);
 
         Task<ProcessDTO> Initiate(Guid orderId);
