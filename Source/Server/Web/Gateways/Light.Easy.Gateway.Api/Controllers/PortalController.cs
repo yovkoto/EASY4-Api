@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Gateway.Api.Controllers
 {
+    using Easy.Domain.Common.Extensions;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Security;
     using Light.Easy.Models.DTO.Booking;
@@ -21,28 +22,21 @@
         [HttpPost("login")]
         public async Task Login(OperationContextTyped<CustomerDTO> context)
         {
-            if (Request.Headers.TryGetValue("ConnectionId", out var ConnectionId))
+            if (this.Request.Headers.TryGetValue("ConnectionId", out var ConnectionId))
             {
-                //var accessToken = Request.Headers[HeaderNames.Authorization];
-
-                //https://github.com/JamesNK/Newtonsoft.Json/issues/1713
-                EasyPrincipal principal = EasyPrincipal.FromContext(this.HttpContext);
-                PrincipalDTO serializedPrincipal = new PrincipalDTO
-                {
-                    Firstname = principal.Firstname,
-                    RetailerName = principal.RetailerName,
-                    Surname = principal.Surname,
-                    UnitySalesId = principal.UnitySalesId,
-                    VoId = principal.VoId,
-                    Username = principal.Username,
-                    VPKN = principal.VPKN,
-                    IsDealer = principal.IsDealer,
-                    IdentityName = principal.Identity.Name
-                };
-                context.PrincipalDTO = serializedPrincipal;
                 context.Unwrap();
                 CustomerDTO customer = context.Model as CustomerDTO;
                 customer.ConnectionId = ConnectionId;
+
+                string authorizationHeader = this.Request.Headers[HeaderNames.Authorization];
+                string accessToken = null;
+
+                if (!string.IsNullOrEmpty(authorizationHeader) && authorizationHeader.StartsWith("Bearer "))
+                {
+                    accessToken = authorizationHeader.Substring("Bearer ".Length).Trim();
+                }
+
+                context.Headers["token"] = accessToken;
                 await this.bus.Publish(context);
             }
         }

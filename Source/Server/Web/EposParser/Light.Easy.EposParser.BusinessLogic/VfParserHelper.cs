@@ -19,7 +19,7 @@
 
     public static class VfParserHelper
     {
-        public static ProcessDTO MapToProcessDTO(ResponseVfGroupGet responseVfGroup, SubHandyVf subHandy, OperationContext operationContext)
+        public static ProcessDTO MapToProcessDTO(ResponseVfGroupGet responseVfGroup, SubHandyVf subHandy, OperationContext operationContext, string identityName)
         {
             CustomerDTO customerDTO = operationContext.Model as CustomerDTO;
             BrandDTO brand = GetBrandInformation();
@@ -34,7 +34,7 @@
             return new ProcessDTO
             {
                 Id = operationContext.Id,
-                Creator = operationContext.PrincipalDTO.IdentityName,
+                Creator = identityName,
                 Created = DateTime.Now,
                 BusinessCase = EBusinessCase.login,
                 Customer = new CustomerDTO

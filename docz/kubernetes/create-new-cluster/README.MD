@@ -1,0 +1,183 @@
+# Procedure of Kubernetes Cluster creation.
+
+## I. Kubernetes creation 
+
+1. Create a new Azure resource group that will hold the kubernetes resources (k8s-prod2)
+    
+    1.1 Pick region for the Europe West
+
+2. Create a virtual network in k8s-prod2 group.
+
+    2.1 Address space: 10.0.0.0/8
+
+    2.2 Create Subnet: k8s-prod2-node-subnet 10.245.25.0/24 -> allowing us 251 nodes used for nodes
+
+    2.3 Create Subnet: k8s-prod2-pod-subnet 10.244.0.0/16 -> allowing us 65531 pods used for pods
+
+    2.4 Create Subnet: epos-prod2-subnet 10.133.46.0/24 -> allowing us 251 pods used for epos vpn
+
+3. Create kubernetes cluster with name k8s-prod2 
+
+    3.1 Connect to your azure account:
+
+    `az login --use-device-code`
+
+    3.2 Set the default subscription to Prod:
+
+    `az account set --subscription S_easy4PROD`
+
+    3.3 Edit the quotas and increase them for S_easy4PROD for Compute/Standard DSv5 Family vCPUs
+
+    3.4 Create the actual kubernetes cluster:
+
+    ```
+    az aks create `
+    --resource-group k8s-prod2 `
+    --location westeurope `
+    --zones 1 2 3 `
+    --name k8s-prod2 `
+    --node-count 3 `
+    --enable-node-public-ip `
+    --attach-acr lightdsprod `
+    --network-plugin azure `
+    --network-policy azure `
+    --node-vm-size Standard_D2s_v5 `
+    --vnet-subnet-id /subscriptions/c402f6fb-78f7-4fa5-982c-4a68a2e20c10/resourceGroups/k8s-prod2/providers/Microsoft.Network/virtualNetworks/k8s-prod2-vnet/subnets/k8s-prod2-node-subnet `
+    --pod-subnet-id /subscriptions/c402f6fb-78f7-4fa5-982c-4a68a2e20c10/resourceGroups/k8s-prod2/providers/Microsoft.Network/virtualNetworks/k8s-prod2-vnet/subnets/k8s-prod2-pod-subnet
+    ```
+
+    3.5 Add user mode node pool:
+
+    ```
+    az aks nodepool add `
+    --resource-group k8s-prod2 `
+    --zones 1 2 3 `
+    --cluster-name k8s-prod2 `
+    --name usrnodepool `
+    --mode User `
+    --max-pods 110 `
+    --enable-node-public-ip `
+    --node-count 3 `
+    --os-type Linux `
+    --node-vm-size Standard_D2s_v5 `
+    --vnet-subnet-id /subscriptions/c402f6fb-78f7-4fa5-982c-4a68a2e20c10/resourceGroups/k8s-prod2/providers/Microsoft.Network/virtualNetworks/k8s-prod2-vnet/subnets/k8s-prod2-node-subnet `
+    --pod-subnet-id /subscriptions/c402f6fb-78f7-4fa5-982c-4a68a2e20c10/resourceGroups/k8s-prod2/providers/Microsoft.Network/virtualNetworks/k8s-prod2-vnet/subnets/k8s-prod2-pod-subnet
+    ```
+
+    3.6 Add epos user mode node pool:
+    
+    ```
+    az aks nodepool add `
+    --resource-group k8s-prod2 `
+    --cluster-name k8s-prod2 `
+    --name eposnodepool `
+    --mode User `
+    --max-pods 110 `
+    --labels 'node=epos' `
+    --node-taints "node=epos:NoExecute" `
+    --enable-node-public-ip `
+    --node-count 1 `
+    --os-type Linux `
+    --node-vm-size Standard_B2ms `
+    --vnet-subnet-id /subscriptions/c402f6fb-78f7-4fa5-982c-4a68a2e20c10/resourceGroups/k8s-prod2/providers/Microsoft.Network/virtualNetworks/k8s-prod2-vnet/subnets/k8s-prod2-node-subnet `
+    --pod-subnet-id /subscriptions/c402f6fb-78f7-4fa5-982c-4a68a2e20c10/resourceGroups/k8s-prod2/providers/Microsoft.Network/virtualNetworks/k8s-prod2-vnet/subnets/epos-prod2-subnet
+    ```
+
+4. Connect to the kubernetes cluster:
+
+    `az aks get-credentials --resource-group k8s-prod2 --name k8s-prod2`
+
+    `k config use-context k8s-prod2`
+
+5. Create kubernetes resources (secrets / volumes / namespaces / statefulsets etc.)
+
+    5.1 Namespaces:
+
+    `k create namespace easy4-log`
+
+    `k create namespace prometheus`
+
+    `k create namespace easy4`
+    
+    *Set default namespace of current context to easy4*
+
+    `k config set-context --current --namespace=easy4`
+
+## II. Kubernetes resources creation (secrets / statefulsets / volumes)
+
+1. Create a new storage account: `k8sprod2` (Located in West Europe -> S_easy4PROD) add role assigment Contributor to Managed Identity: k8s-prod2
+
+   1. Create the StorageClass for static data:
+
+        `k apply -f D:\prj_data\easy4\k8s-prod2\static-data-prod-sc.yaml`
+   
+   2. Create the static-data Persistant Volume Claim using the static-data storage class:
+
+        `k apply -f D:\prj_data\easy4\k8s-prod2\static-data-prod-pvc.yaml`
+
+   3. Copy the configs to the static-data pvc via program: Azure Storage Explorer
+
+   4. Create the prod ssl cert via secret:
+        
+        `k apply -f D:\prj_data\easy4\k8s-prod2\secretssl-prod.yaml`
+    
+   5. Create the prod secrets:
+    
+        `k apply -f D:\prj_data\easy4\k8s-prod2\secrets_prod.yaml`
+
+    6. Create the redis service: *BUT NOT NEEDED FOR PROD!*
+
+        `k apply -f D:\AzureDevOps\Easy4\Api\Source\Server\k8s-prod\redis-deployment.yaml`
+
+    7. Create the mongo service:
+
+        *Its created via separate service because in its definition contain the storage account name!*
+
+        `k apply -f D:\prj_data\easy4\k8s-prod2\mongo-db-prod-sc.yaml`
+
+        `k apply -f D:\AzureDevOps\Easy4\Api\Source\Server\k8s-prod\mongodb-deployment.yaml`
+
+    8. Create vodafone sftp service:
+
+        `k apply -f D:\prj_data\easy4\k8s-prod2\easy4-prod-sftp-secrets.yaml`
+
+        `k apply -f D:\prj_data\easy4\k8s-prod2\vodafone-sftp-prod-sc.yaml`
+
+        `k apply -f D:\AzureDevOps\Easy4\Api\Source\Server\k8s-prod\sftp-deployment.yaml`
+
+    9. Add to the keyvault on prod via its Access Policies -> k8s-prod2-agentpool to Get,List secrets
+    
+        *Also set the setting for the: KeyVault:Name and KeyVault:AzureADManagedIdentityClientId=client id of k8s-prod2-agentpool (Managed Identity)*
+        
+
+    10. Create easy4-microservices:
+        
+        ```
+        k apply -f D:\AzureDevOps\Easy4\Api\Source\Server\k8s-prod\easy4-am-deployment.yaml
+        k apply -f D:\AzureDevOps\Easy4\Api\Source\Server\k8s-prod\easy4-gateway-deployment.yaml
+        k apply -f D:\AzureDevOps\Easy4\Api\Source\Server\k8s-prod\easy4-digitalSigner-deployment.yaml
+
+        k apply -f D:\AzureDevOps\Easy4\Api\Source\Server\k8s-prod\easy4-epm-deployment.yaml
+        k apply -f D:\AzureDevOps\Easy4\Api\Source\Server\k8s-prod\easy4-io-deployment.yaml
+        k apply -f D:\AzureDevOps\Easy4\Api\Source\Server\k8s-prod\easy4-log-deployment.yaml
+        k apply -f D:\AzureDevOps\Easy4\Api\Source\Server\k8s-prod\easy4-osf-deployment.yaml
+        k apply -f D:\AzureDevOps\Easy4\Api\Source\Server\k8s-prod\easy4-store-deployment.yaml
+
+        k apply -f D:\AzureDevOps\Easy4\Api\Source\Server\k8s-prod\easy4-storage-deployment.yaml
+
+        k apply -f D:\AzureDevOps\Easy4\Api\Source\Server\k8s-prod\easy4-cron-deployment.yaml
+
+        k apply -f D:\AzureDevOps\Easy4\Api\Source\Server\k8s-prod\easy4-cable-deployment.yaml
+        k apply -f D:\AzureDevOps\Easy4\Api\Source\Server\k8s-prod\easy4-otelo-deployment.yaml
+        
+        # k apply -f D:\AzureDevOps\Easy4\Api\Source\Server\k8s-prod\easy4-dsl-deployment.yaml
+         
+        # k apply -f D:\AzureDevOps\Easy4\Api\Source\Server\k8s-prod\easy4-vf-deployment.yaml
+
+        k apply -f D:\AzureDevOps\Easy4\Api\Source\Server\k8s-prod\easy4-tivano-deployment.yaml
+        
+        ```
+
+    11. Create ingress loadbalancer resource:
+
+        `k apply -f D:\AzureDevOps\Easy4\Api\Source\Server\k8s-prod\ingress-deployment.yaml`

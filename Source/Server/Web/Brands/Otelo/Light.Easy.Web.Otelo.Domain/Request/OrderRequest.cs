@@ -245,28 +245,47 @@
         {
             Tree options = null;
 
-            if (order.ActivationType == EActivationType.bookService
-                || order.ActivationType == EActivationType.removeService)
-            {
-                // directly
-                options = tree;
-            }
-            else
-            {
-                // product/hardware
-                options = tree.Children[0].Children[0];
+            // how it used to be v.g. 20231012
+            //if (order.ActivationType == EActivationType.bookService
+            //    || order.ActivationType == EActivationType.removeService)
+            //{
+            //    // directly
+            //    options = tree;
+            //}
+            //else
+            //{
+            //    // product/hardware
+            //    options = tree.Children[0].Children[0];
 
-                target.Id = int.Parse(tree.Children[0].Id);
+            //    target.Id = int.Parse(tree.Children[0].Id);
 
-                if (tree.Children[0].Children[0].Id != HardwareClasses.SIMONLY)
+            //    if (tree.Children[0].Children[0].Id != HardwareClasses.SIMONLY)
+            //    {
+            //        target.HardwareInfo = new Model.Store.Hardware()
+            //        {
+            //            HardwareClassName = tree.Children[0].Children[0].Id,
+            //            Imei = order.Config.First().Imei
+            //        };
+            //    }
+            //}
+
+            //------------
+            //v.g. the upper part is how it used to be in otelo book service we were not saving the selected option upon sync process in db
+            // if we dont comment the first book service if later here var epm = this.epmPortfolio.Options.Where(x => x.Id == o.Id) we will check by productid
+            // product/hardware
+            options = tree.Children[0].Children[0];
+
+            target.Id = int.Parse(tree.Children[0].Id);
+
+            if (tree.Children[0].Children[0].Id != HardwareClasses.SIMONLY)
+            {
+                target.HardwareInfo = new Model.Store.Hardware()
                 {
-                    target.HardwareInfo = new Model.Store.Hardware()
-                    {
-                        HardwareClassName = tree.Children[0].Children[0].Id,
-                        Imei = order.Config.First().Imei
-                    };
-                }
+                    HardwareClassName = tree.Children[0].Children[0].Id,
+                    Imei = order.Config.First().Imei
+                };
             }
+
 
             target.PromoCode = order.PromoCode != null ? order.PromoCode : null;
 

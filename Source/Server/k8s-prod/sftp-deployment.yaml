@@ -26,31 +26,6 @@ data:
     bindmount /data /home/vodafone/data
     bindmount /data /home/lightds/data
 ---
-apiVersion: storage.k8s.io/v1
-kind: StorageClass
-allowVolumeExpansion: true
-metadata:
-  labels:
-    addonmanager.kubernetes.io/mode: EnsureExists
-    kubernetes.io/cluster-service: "true"
-  name: vodafone-sftp
-mountOptions:
-  - dir_mode=0777
-  - file_mode=0777
-  - mfsymlinks
-  - nobrl
-  - cache=none
-  - nosharesock  # reduce probability of reconnect race
-  - actimeo=30  # reduce latency for metadata-heavy workload
-parameters:
-  skuName: Standard_LRS
-  resourceGroup: mc_easy4prodwesteuroperesourcegroup_k8s-prod_westeurope
-  storageAccount: f5432b4dddc39435dbf9578
-  shareName: vodafone-sftp
-provisioner: file.csi.azure.com
-reclaimPolicy: Retain
-volumeBindingMode: Immediate
----
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:

@@ -14,6 +14,7 @@
     using Light.Easy.Domain.Common.Extensions;
     using Microsoft.AspNetCore.Http;
     using Microsoft.IdentityModel.Tokens;
+    using Newtonsoft.Json.Linq;
     using static Light.Easy.Domain.Common.Constants;
 
     public class EasyPrincipal : ClaimsPrincipal, IPrincipal
@@ -262,12 +263,25 @@
 
         public Dictionary<string, string> DecodeJwtToken(string jwtToken)
         {
-            var handler = new JwtSecurityTokenHandler();
-            var jsonToken = handler.ReadToken(jwtToken) as JwtSecurityToken
-                            ?? throw new InvalidOperationException("Invalid JWT token.");
+            JwtSecurityTokenHandler handler = new JwtSecurityTokenHandler();
+            JwtSecurityToken jsonToken = handler.ReadToken(jwtToken) as JwtSecurityToken
+                                         ?? throw new InvalidOperationException("Invalid JWT token.");
 
             return jsonToken.Claims.ToDictionary(claim => claim.Type, claim => claim.Value);
         }
 
+        public string GetClaimValue(string input, Dictionary<string, string> claims)
+        {
+            foreach (KeyValuePair<string, string> claim in claims)
+            {
+                string keySpliced = claim.Key.Split("/").Last();
+                if (string.Equals(keySpliced, input, StringComparison.CurrentCultureIgnoreCase))
+                {
+                    return claim.Value;
+                }
+            }
+
+            return null;
+        }
     }
 }
