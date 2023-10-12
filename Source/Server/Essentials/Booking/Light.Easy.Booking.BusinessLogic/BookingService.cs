@@ -84,12 +84,6 @@
             this.bookingDbContext = bookingDbContext;
         }
 
-        public async Task<bool> CheckEmailAddressBlackList(string email)
-        {
-
-            return true;
-        }
-
         public async Task<ProcessDTO> Auto(ProcessDTO process)
         {
             var existing = await this.GetProcess(process.Id);

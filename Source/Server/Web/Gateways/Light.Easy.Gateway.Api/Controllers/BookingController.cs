@@ -19,8 +19,6 @@
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
     using Light.Easy.Brand.BusinessLogic;
-    using Light.Easy.Domain.Shared.Error;
-    using static Light.Easy.Domain.Common.Constants;
 
     [Route("[controller]")]
     public class BookingController : EasyBaseController
@@ -52,7 +50,6 @@
             return await EasyWrapper<ProcessDTO>.RunAutoAsync<ProcessDTO, OperationContextTyped<ProcessDTO>>(
                 async () =>
                 {
-
                     context.Principal = EasyPrincipal.FromContext(this.HttpContext);
 
                     this.logger.LogInformation($"synchronise booking by: {context.Principal.Identity.Name}");
@@ -60,11 +57,6 @@
                     context.GetModel().Creator = context.Principal.Username;
 
                     var process = context.GetModel(HttpContext);
-
-                    if (await this.bookingService.CheckEmailAddressBlackList(process.Customer.Email))
-                    {
-                        throw new EasyException(ErrorCodes.Booking.EmailBlackListed);
-                    }
 
                     var res = await this.bookingService.Auto(process);
 
