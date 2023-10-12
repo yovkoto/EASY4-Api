@@ -11,8 +11,11 @@ namespace Light.Easy.Dsl.BusinessLogic
     using System.Threading.Tasks;
     using System.Xml;
     using System.Xml.Serialization;
+    using Light.Easy.Booking.BusinessLogic;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Brand;
+    using Light.Easy.Domain.Shared.Models;
+    using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Epos.Domain.Messaging;
     using Light.Easy.Models.DTO.Booking;
     using MassTransit;
@@ -22,16 +25,25 @@ namespace Light.Easy.Dsl.BusinessLogic
     {
         private readonly IBus bus;
         private readonly ILogger<DslService> logger;
+        private readonly EasyProcessService processService;
+        private readonly IMongoService mongo;
 
-        public DslService(IBus bus, ILogger<DslService> logger)
+        public DslService(
+            IBus bus,
+            ILogger<DslService> logger,
+            EasyProcessService processService,
+            IMongoService mongo)
         {
             this.bus = bus;
             this.logger = logger;
+            this.processService = processService;
+            this.mongo = mongo;
         }
 
         public static Stream ToXmlStream(OperationContextTyped<CustomerDTO> dto, string orderId)
         {
             var phoneParts = dto.GetModel().Login.Username.Split(new char[] { '-' }, StringSplitOptions.RemoveEmptyEntries);
+
             var req = new Domain.Xml.CustomerLogin()
             {
                 syncFixedNetGetCustomerData = new Domain.Xml.FixedNetGetCustomerData()
@@ -61,25 +73,6 @@ namespace Light.Easy.Dsl.BusinessLogic
                 XmlSerializer xs = new XmlSerializer(req.GetType());
                 xs.Serialize(writer, req, serializerNamespaces);
                 writer.Flush();
-
-                // writer.WriteStartDocument();
-                // writer.WriteStartElement("requests");
-                // writer.WriteAttributeString("xmlns", "xsi", null, "http://www.w3.org/2001/XMLSchema-instance");
-                // writer.WriteAttributeString("noNamespaceSchemaLocation", "http://www.w3.org/2001/XMLSchema-instance", "ENG_SYNC_FIXEDNET_CUSTDATA_REQ_2011_002.xsd");
-                // writer.WriteStartElement("syncFixedNetGetCustomerData");
-                // writer.WriteElementString("orderId", dto.OrderId);
-                // writer.WriteElementString("voId", dto.Void);
-                // writer.WriteElementString("requestType", "CustomerAndProductData");
-                // writer.WriteStartElement("fixedNetPhoneNumber");
-                // writer.WriteElementString("areaCode", dto.AreaCode);
-                // writer.WriteElementString("localNumber", dto.LocalNumber);
-                // writer.WriteEndElement(); // fixedNetPhoneNumber
-                // writer.WriteStartElement("privateCustomerData");
-                // writer.WriteElementString("birthdate", dto.BirthDate.ToString("yyyy-MM-dd"));
-                // writer.WriteEndElement(); // privateCustomerData
-                // writer.WriteEndElement(); // syncFixedNetGetCustomerData
-                // writer.WriteEndElement(); // requests
-                // writer.WriteEndDocument();
             }
 
             // Go to the start of the MemoryStream before reading it
@@ -88,21 +81,24 @@ namespace Light.Easy.Dsl.BusinessLogic
             return ms;
         }
 
-        public async Task<string> LoginCustomer(OperationContextTyped<CustomerDTO> request)
+        public async Task<string> LoginCustomer(OperationContextTyped<CustomerLogin> context)
         {
-            string orderId = EposContractId.GetNext(request.PrincipalDTO.VoId, EEposRequestType.DslLogin);
-
-            var ms = ToXmlStream(request, orderId);
-
-            await this.bus.Publish<IInitialEposRequestMessage>(new
+            using (var proc = new EasyProcessService(this.mongo, EasyProcessService.CreateLogin(context)))
             {
-                FileName = orderId,
-                Requestor = "TODO", // TODO: the ip of the requestor
-                Xml = ms,
-                InputCreated = DateTime.Now,
-            });
+                string orderId = EposContractId.GetNext(request.PrincipalDTO.VoId, EEposRequestType.DslLogin);
 
-            return orderId;
+                var ms = ToXmlStream(context, orderId);
+
+                await this.bus.Publish<IInitialEposRequestMessage>(new
+                {
+                    FileName = orderId,
+                    Requestor = "TODO", // TODO: the ip of the requestor
+                    Xml = ms,
+                    InputCreated = DateTime.Now,
+                });
+
+                return orderId;
+            }
         }
     }
 }

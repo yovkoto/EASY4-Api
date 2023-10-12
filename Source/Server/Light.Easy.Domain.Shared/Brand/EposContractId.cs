@@ -101,7 +101,7 @@
     public class EposContractId
     {
         /// <summary>
-        /// Will generate the unique contractid for the next request. Counter will be incremented. 
+        /// Will generate the unique contractid for the next request. Counter will be incremented.
         /// </summary>
         /// <param name="cache"><see cref="ICache"/> for caching functionality.</param>
         /// <param name="eposKey">Unique epos id for the order.</param>

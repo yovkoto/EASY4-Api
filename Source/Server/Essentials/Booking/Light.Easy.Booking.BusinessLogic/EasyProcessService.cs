@@ -5,16 +5,17 @@
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.DTO.Mongo;
     using Light.Easy.Domain.Shared.Brand;
+    using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Models.DTO.Booking;
 
-    public class ProcessService : IDisposable
+    public class EasyProcessService : IDisposable
     {
         private readonly IMongoService mongo;
 
         private ProcessDTO process;
 
-        public ProcessService(
+        public EasyProcessService(
             IMongoService mongo,
             ProcessDTO process = null)
         {
@@ -24,7 +25,6 @@
         }
 
         public static ProcessDTO Create(
-            string username,
             EBusinessCase bc,
             EActivationType at)
         {
@@ -44,6 +44,11 @@
             };
         }
 
+        public static ProcessDTO CreateLogin(Easy.Domain.Security.OperationContextTyped<CustomerLogin> context) => EasyProcessService.Create(EBusinessCase.login, EActivationType.undefined);
+
+        /// <summary>
+        /// Will store the data inside mongo.
+        /// </summary>
         public void Dispose() => ProcessMG.Auto(this.mongo, this.process).Wait();
     }
 }

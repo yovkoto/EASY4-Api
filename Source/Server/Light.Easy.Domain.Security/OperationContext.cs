@@ -121,6 +121,8 @@
     public interface IOperationContext
     {
         object Model { get; }
+
+        HttpContext HttpContext { get; set; }
     }
 
     public class OperationContext : IOperationContext
@@ -147,7 +149,12 @@
         public ClientContext ClientContext { get; set; }
 
         /// <summary>
-        /// represents the version of the easy
+        /// 2023-10-10 sm added. It will be assigned in the OperationContextFilter.
+        /// </summary>
+        public HttpContext HttpContext { get; set; }
+
+        /// <summary>
+        /// represents the version of the easy.
         /// </summary>
         public string Compatibility { get; private set; }
 

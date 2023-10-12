@@ -101,6 +101,7 @@
                 services.AddSingleton(this.configuration.GetSection("Easy:Auth:IpSafeList").Get<IpSafeList>());
                 services.AddScoped<ClientIpCheckActionFilter>();
                 services.AddScoped<ModelValidationFilter>();
+                services.AddScoped<OperationContextFilter>();
             }
 
             this.AddCache(services);
@@ -263,6 +264,7 @@
             {
                 options.Filters.Add(new AuthorizeFilter());
                 options.Filters.Add(new ModelValidationFilter());
+                options.Filters.Add(new OperationContextFilter());
             })
             .AddApplicationPart(globalControllers)
             .AddControllersAsServices()
