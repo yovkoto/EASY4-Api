@@ -16,6 +16,7 @@
     using Light.Easy.Web.Am.Domain;
     using Light.Easy.Web.Am.Domain.Filter;
     using Light.Easy.Web.Am.Domain.Models;
+    using Light.Easy.Web.AM.Domain.Models;
     using Microsoft.EntityFrameworkCore;
     using static Light.Easy.Domain.Common.Constants;
 
@@ -62,6 +63,12 @@
             return MappingProfile.MapperInstance.Map<IEnumerable<Account>, IEnumerable<AccountDTO>>(accounts);
         }
 
+        public async Task<IEnumerable<AccountHierarchy>> GetAccountHierarchy()
+        {
+            var account = await this.mainRepository.Get();
+            return MappingProfile.MapperInstance.Map<IEnumerable<Account>, IEnumerable<AccountHierarchy>>(account);
+        }
+        
         /// <summary>
         /// In ths case the void is the key.
         /// </summary>

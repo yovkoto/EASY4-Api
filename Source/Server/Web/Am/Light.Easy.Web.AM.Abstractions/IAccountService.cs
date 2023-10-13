@@ -12,6 +12,7 @@
     using Light.Easy.Web.Am.Domain;
     using Light.Easy.Web.Am.Domain.Filter;
     using Light.Easy.Web.Am.Domain.Models;
+    using Light.Easy.Web.AM.Domain.Models;
 
     public interface IAccountService : IReadWriteService<AccountDTO>
     {
@@ -26,6 +27,8 @@
         Task<int> GetAccountLevel(string targetVoid);
 
         IQueryable<Account> FilterByLevel(int level);
+
+        Task<IEnumerable<AccountHierarchy>> GetAccountHierarchy();
 
         Task<AccountFilterResponse> Filter(IPrincipal principal, AccountFilterCriteria model);
 
