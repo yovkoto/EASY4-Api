@@ -87,7 +87,9 @@
         public async Task<IActionResult> GetRenderedMessagesForKibana(
             string level = "",
             int paginationStart = 0,
-            int paginationEnd = 10)
+            int paginationEnd = 10,
+            int pageSize = 10)
+
         {
             var searchDescriptor = new SearchDescriptor<object>()
                 .From(paginationStart)
@@ -115,7 +117,7 @@
             var result = new
             {
                 data = searchResponse.Documents,
-                elementCount = searchResponse.Documents.Count
+                paging = new { start = paginationStart, pageSize = pageSize, all = searchResponse.Documents.Count }
             };
 
             return Ok(result);
