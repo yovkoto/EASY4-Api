@@ -5,6 +5,7 @@
     using GreenPipes;
     using Light.Easy.Gateway.Domain.Support.Messages;
     using Light.Easy.Web.Log.Abstractions;
+    using Light.Easy.Web.Log.Domain;
     using MassTransit;
     using MassTransit.ConsumeConfigurators;
     using MassTransit.Initializers;
@@ -32,16 +33,19 @@
     public class GetSupportTypesLogConsumer : IConsumer<GetTypesRequest>
     {
         private readonly IMonitoringRepository monitoringRepository;
+        private readonly ILogJournalService journalService;
 
-        public GetSupportTypesLogConsumer(IMonitoringRepository monitoringRepository)
+        public GetSupportTypesLogConsumer(IMonitoringRepository monitoringRepository, ILogJournalService journalService)
         {
             this.monitoringRepository = monitoringRepository;
+            this.journalService = journalService;
         }
 
         public async Task Consume(ConsumeContext<GetTypesRequest> context)
         {
             var resMonitoringStatus = this.monitoringRepository.GetMonitoringStatuses();
             var resMonitoringTypes = this.monitoringRepository.GetMonitoringTypes();
+            var journalTypes = this.journalService.GetJournalType();
 
             await context.RespondAsync<IGetSupportTypesResponse>(new
             {
@@ -49,7 +53,8 @@
                 ResponseTypeFromService = new GetTypesResponse
                 {
                     MonitoringStatusType = resMonitoringStatus.Select(x => new Easy.Domain.Shared.Models.ListBase<int>() { Id = x.Id, Name = x.Name }),
-                    MonitoringType = resMonitoringTypes.Select(x => new Easy.Domain.Shared.Models.ListBase<int>() { Id = x.Id, Name = x.Name })
+                    MonitoringType = resMonitoringTypes.Select(x => new Easy.Domain.Shared.Models.ListBase<int>() { Id = x.Id, Name = x.Name }),
+                    JournalType = journalTypes.Select(x => new Easy.Domain.Shared.Models.ListBase<int> { Id = x.Id, Name = x.Name })
                 }
             });
         }

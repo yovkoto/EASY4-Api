@@ -38,6 +38,8 @@
 
         public DbSet<MonitoringType> MonitoringTypes { get; set; }
 
+        public DbSet<JournalType> JournalTypes { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.ApplyConfigurationsFromAssembly(typeof(LogDbContext).Assembly);

@@ -89,7 +89,7 @@
                             c.ExternalId = res.Data.OrderStatus.ExternalId;
                         });
 
-                        await this.PublishJournalAsync(context.Id, context.Principal, ERequestState.done, EJournalType.bookingPrint, $"{order.ActivationType}/{res.Data.OrderStatus.ExternalId}");
+                        await this.PublishJournalAsync(context.Id, context.Principal, ERequestState.done, EJournalType.BookingPrint, $"{order.ActivationType}/{res.Data.OrderStatus.ExternalId}");
                     }
                     else if (resPDF.Data.Error != null)
                     {
@@ -111,7 +111,7 @@
                     context.Id,
                     context.Principal,
                     ERequestState.failed,
-                    EJournalType.exception,
+                    EJournalType.Exception,
                     $"error{context.Id}{ex.Message}/{ex}");
 
                 throw ex;
@@ -150,11 +150,11 @@
                 res.Data.ContractId = order.Contract.ContractId;
 
                 order.Contract = await this.bookingService.ConfirmContractAsync(order.Contract);
-                await this.PublishJournalAsync(context.Id, context.Principal, ERequestState.done, EJournalType.bookingConfirm, $"BNT {order.Contract.ContractId}");
+                await this.PublishJournalAsync(context.Id, context.Principal, ERequestState.done, EJournalType.BookingConfirm, $"BNT {order.Contract.ContractId}");
             }
             else if (res.Data.Error != null && res.Data.Error.Message != null)
             {
-                await this.PublishJournalAsync(context.Id, context.Principal, ERequestState.failed, EJournalType.bookingConfirm, $"BNT {res.Data.Error.ToString()}");
+                await this.PublishJournalAsync(context.Id, context.Principal, ERequestState.failed, EJournalType.BookingConfirm, $"BNT {res.Data.Error.ToString()}");
                 throw new EasyException(ErrorCodes.Booking.ConfirmFailed, res.Data.Error.ToString());
             }
 

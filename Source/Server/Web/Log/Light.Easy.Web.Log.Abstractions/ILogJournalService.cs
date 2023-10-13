@@ -11,6 +11,6 @@
     {
         Task<LinqFilterResponse> LinqFilter(JournalFilterCriteria model);
 
-        Task<IEnumerable<int>> GetJournalTypes();
+        List<JournalType> GetJournalType();
     }
 }

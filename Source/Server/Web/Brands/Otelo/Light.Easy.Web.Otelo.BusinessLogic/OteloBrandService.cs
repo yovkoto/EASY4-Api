@@ -325,7 +325,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
                 order.Contract = await this.bookingService.ConfirmContractAsync(order.Contract);
 
-                await this.PublishJournalAsync(context, ERequestState.done, EJournalType.bookingConfirm, $"BNT {order.Config.First().Msisdn}");
+                await this.PublishJournalAsync(context, ERequestState.done, EJournalType.BookingConfirm, $"BNT {order.Config.First().Msisdn}");
             }
             else
             {
@@ -434,7 +434,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
             currentOrder.Products = null;
 
-            await this.PublishJournalAsync(context, ERequestState.done, EJournalType.bookingPrint, $"{currentOrder.ActivationType}/{process.Current.Config.First().Msisdn}");
+            await this.PublishJournalAsync(context, ERequestState.done, EJournalType.BookingPrint, $"{currentOrder.ActivationType}/{process.Current.Config.First().Msisdn}");
 
             return currentOrder;
         }
@@ -552,7 +552,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
         {
             // var cnt = await this.bookingService.GetCountProcess();
             OperationContext oc = someData as OperationContext;
-            await Task.Run(() => this.PublishJournal(oc, ERequestState.done, EJournalType.login, "asdasd"));
+            await Task.Run(() => this.PublishJournal(oc, ERequestState.done, EJournalType.Login, "asdasd"));
             return null;
 
             // var oc = someData as OperationContext;

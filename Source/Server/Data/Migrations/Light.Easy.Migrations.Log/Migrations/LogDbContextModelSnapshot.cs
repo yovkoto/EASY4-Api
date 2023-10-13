@@ -38,6 +38,53 @@ namespace Light.Easy.Migrations.Log.Migrations
                     b.ToTable("BusMessages", "log");
                 });
 
+            modelBuilder.Entity("Light.Easy.Web.Log.Domain.JournalType", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .UseIdentityColumn();
+
+                    b.Property<string>("Name")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("JournalType", "type");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = "BookingPrint"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Name = "BookingConfirm"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Name = "Login"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Name = "Exception"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Name = "AddAccountFromProvis"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Name = "NewUserAdded"
+                        });
+                });
+
             modelBuilder.Entity("Light.Easy.Web.Log.Domain.LogJournal", b =>
                 {
                     b.Property<int>("Id")
