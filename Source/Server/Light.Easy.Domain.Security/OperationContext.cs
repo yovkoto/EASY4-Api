@@ -151,7 +151,7 @@
         /// </summary>
         public string Compatibility { get; private set; }
 
-        public Dictionary<string, object> Headers { get; set; } = new Dictionary<string, object>();
+        public Dictionary<string, object> Headers { get; } = new Dictionary<string, object>();
 
         public OperationContext Clone(object newModel) => new OperationContext()
         {

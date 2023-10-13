@@ -84,12 +84,14 @@
 
         [AllowAnonymous]
         [HttpGet("get/all/kibana")]
-        public async Task<IEnumerable<object>> GetRenderedMessagesForKibana(
+        public async Task<IActionResult> GetRenderedMessagesForKibana(
             string level = "",
-            int size = 10)
+            int paginationStart = 0,
+            int paginationEnd = 10)
         {
             var searchDescriptor = new SearchDescriptor<object>()
-                .Size(size)
+                .From(paginationStart)
+                .Size(paginationEnd)
                 .Sort(sort => sort.Descending("@timestamp"))
                 .Query(q => q
                     .Bool(b => b
@@ -110,8 +112,13 @@
 
             var searchResponse = await this.elasticClient.SearchAsync<object>(searchDescriptor);
 
-            return searchResponse.Documents;
-        }
+            var result = new
+            {
+                data = searchResponse.Documents,
+                elementCount = searchResponse.Documents.Count
+            };
 
+            return Ok(result);
+        }
     }
 }
