@@ -10,4 +10,8 @@
     public class MonitoringType : BaseEntityName<int>
     {
     }
+
+    public class JournalType : BaseEntityName<int>
+    {
+    }
 }

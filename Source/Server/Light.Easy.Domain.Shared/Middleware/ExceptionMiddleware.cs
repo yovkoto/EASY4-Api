@@ -111,7 +111,7 @@
                 JournalBusRequest item = new JournalBusRequest()
                 {
                     Username = context != null && context.User != null && context.User.Identity != null ? context.User.Identity.Name : "sys",
-                    Type = Common.Enums.EJournalType.exception,
+                    Type = Common.Enums.EJournalType.Exception,
                     Container = ContainerContext.Current.Configuration.AppKey,
                     Code = error.Detail.Code,
                     Text = ex.ToDetailedString(),

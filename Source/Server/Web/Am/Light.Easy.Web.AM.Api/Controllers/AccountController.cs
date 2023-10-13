@@ -18,6 +18,7 @@
     using Light.Easy.Web.AM.Abstractions;
     using Light.Easy.Web.Am.Domain.Filter;
     using Light.Easy.Web.Am.Domain.Models;
+    using Light.Easy.Web.AM.Domain.Models;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
@@ -78,6 +79,19 @@
 
                 return a;
             },
+                null, null);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Hierarchy()
+        {
+            return await EasyWrapper<EasyList<AccountHierarchy>>.RunAutoAsync<EasyList<AccountHierarchy>, object>(
+                async () =>
+                {
+                    var accounts = await this.accountService.GetAccountHierarchy();
+
+                    return new EasyList<AccountHierarchy>(accounts);
+                },
                 null, null);
         }
 

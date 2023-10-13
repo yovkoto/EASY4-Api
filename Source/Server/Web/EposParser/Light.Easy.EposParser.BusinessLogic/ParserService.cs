@@ -137,6 +137,9 @@ namespace Light.Easy.EposParser.BusinessLogic
                     portalError.AntwortenForSubError = secondErrorTry;
                 }
 
+                //maybe i need to delete logindata from the cache when catch error
+                //await this.cache.RemoveAsync("LoginData");
+
                 await this.bus.Publish(portalError);
             }
             finally

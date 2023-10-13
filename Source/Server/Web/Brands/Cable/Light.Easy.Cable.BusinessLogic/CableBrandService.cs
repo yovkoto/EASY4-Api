@@ -284,7 +284,7 @@
                     context.Id,
                     context.Principal,
                     ERequestState.failed,
-                    EJournalType.exception,
+                    EJournalType.Exception,
                     $"error{context.Id}{ex.Message}/{ex}");
 
                 throw ex;
@@ -362,7 +362,7 @@
                     context.Id,
                     context.Principal,
                     ERequestState.failed,
-                    EJournalType.exception,
+                    EJournalType.Exception,
                     $"error{context.Id}{ex.Message}/{ex}");
 
                 throw ex;

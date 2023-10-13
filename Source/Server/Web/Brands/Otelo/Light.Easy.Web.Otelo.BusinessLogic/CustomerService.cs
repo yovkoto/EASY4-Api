@@ -222,7 +222,7 @@
                 res.AppendError(EasyException.FromApi(customer.Error));
             }
 
-            await this.PublishJournalAsync(operation, res.Error == null ? ERequestState.done : ERequestState.failed, EJournalType.login, login.Username);
+            await this.PublishJournalAsync(operation, res.Error == null ? ERequestState.done : ERequestState.failed, EJournalType.Login, login.Username);
 
             return res;
         }
