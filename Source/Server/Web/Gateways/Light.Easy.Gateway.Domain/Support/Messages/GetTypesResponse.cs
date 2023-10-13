@@ -41,6 +41,8 @@
 
         public IEnumerable<Easy.Domain.Shared.Models.ListBase<int>> MonitoringType { get; set; } // from log service
 
+        public IEnumerable<Easy.Domain.Shared.Models.ListBase<int>> JournalType { get; set; } // from log service
+
         public IEnumerable<UserSimpleDTO> Users { get; set; } // from AM service
     }
 

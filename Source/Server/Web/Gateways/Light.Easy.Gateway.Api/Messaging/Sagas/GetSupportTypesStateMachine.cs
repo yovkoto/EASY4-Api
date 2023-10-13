@@ -122,6 +122,7 @@
                && x.Instance.GetTypesResponse.Statuses != null
                && x.Instance.GetTypesResponse.MonitoringStatusType != null
                && x.Instance.GetTypesResponse.MonitoringType != null
+               && x.Instance.GetTypesResponse.JournalType != null
                && x.Instance.GetTypesResponse.Users != null
                && x.Instance.GetTypesResponse.UserTypes != null, v => v.TransitionTo(this.ResponsesRecieved)));
 

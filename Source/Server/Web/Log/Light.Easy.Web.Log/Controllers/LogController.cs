@@ -60,16 +60,5 @@
             },
                 null, null);
         }
-
-        [HttpGet("[action]")]
-        public async Task<IActionResult> GetTypes()
-        {
-            return await EasyWrapper<EasyList<int>>.RunAutoAsync<EasyList<int>, object>(
-                async () =>
-            {
-                var journalTypes = await this.journalService.GetJournalTypes();
-                return new EasyList<int>(journalTypes);
-            }, null, null);
-        }
     }
 }
