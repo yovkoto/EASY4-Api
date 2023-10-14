@@ -44,9 +44,9 @@ namespace Light.Easy.Dsl.BusinessLogic
             this.mongo = mongo;
         }
 
-        public static Stream ToXmlStream(OperationContextTyped<CustomerDTO> dto, string orderId)
+        public static Stream ToXmlStream(OperationContextTyped<CustomerLogin> dto, string orderId)
         {
-            var phoneParts = dto.GetModel().Login.Username.Split(new char[] { '-' }, StringSplitOptions.RemoveEmptyEntries);
+            var phoneParts = dto.GetModel().Username.Split(new char[] { '-' }, StringSplitOptions.RemoveEmptyEntries);
 
             var req = new Domain.Xml.CustomerLogin()
             {
@@ -57,7 +57,7 @@ namespace Light.Easy.Dsl.BusinessLogic
                     voId = dto.PrincipalDTO.VoId,
                     privateCustomerData = new Domain.Xml.PrivateCustomerData()
                     {
-                        birthdate = dto.GetModel().Login.Birthday?.ToString("yyyy-MM-dd")
+                        birthdate = dto.GetModel().Birthday?.ToString("yyyy-MM-dd")
                     },
                     fixedNetPhoneNumber = new Domain.Xml.FixedNetPhoneNumber()
                     {
@@ -89,7 +89,7 @@ namespace Light.Easy.Dsl.BusinessLogic
         {
             using (var proc = new EasyProcessService(this.mongo, EasyProcessService.CreateLogin(context)))
             {
-                string orderId = await EposContractId.GetNext(this.cache, proc. EEposRequestType.DslLogin);
+                string orderId = await EposContractId.GetNext(this.cache, proc.Process.Current.EposId, EEposRequestType.DslLogin);
 
                 var ms = ToXmlStream(context, orderId);
 

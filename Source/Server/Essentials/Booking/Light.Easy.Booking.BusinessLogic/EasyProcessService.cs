@@ -4,6 +4,7 @@
     using System.Collections.Generic;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.DTO.Mongo;
+    using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Brand;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Utils.Mongo;
@@ -24,15 +25,16 @@
             this.process = process;
         }
 
-        public ProcessDTO Current { get { return this.process; } }
+        public ProcessDTO Process { get { return this.process; } }
 
         public static ProcessDTO Create(
+            OperationContext context,
             EBusinessCase bc,
             EActivationType at)
         {
             return new ProcessDTO()
             {
-                Creator = username,
+                Creator = context.Creator,
                 BusinessCase = bc,
                 Orders = new List<OrderDTO>()
                 {
@@ -40,13 +42,13 @@
                     {
                         BusinessCase = bc,
                         ActivationType = at,
-                        EposId = EposContractId.GetOrderId(username, 0)
+                        EposId = EposContractId.GetOrderId(context.Creator, 0)
                     }
                 }
             };
         }
 
-        public static ProcessDTO CreateLogin(Easy.Domain.Security.OperationContextTyped<CustomerLogin> context) => EasyProcessService.Create(EBusinessCase.login, EActivationType.undefined);
+        public static ProcessDTO CreateLogin(OperationContextTyped<CustomerLogin> context) => EasyProcessService.Create(context, EBusinessCase.login, EActivationType.undefined);
 
         /// <summary>
         /// Will store the data inside mongo.

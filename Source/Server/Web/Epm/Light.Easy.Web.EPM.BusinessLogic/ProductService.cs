@@ -197,7 +197,7 @@
 
             var dsl = dslHardwares.Concat(dslProducts).Concat(dslOptions).ToList();
 
-            var collection = this.mongoService.GetCollection<CmSupportEntity>();
+            var collection = await this.mongoService.GetCollectionAsync<CmSupportEntity>();
             var filterProducts = Builders<CmSupportEntity>.Filter.Empty;
 
             var allProducts = await collection.Find(filterProducts).ToListAsync();

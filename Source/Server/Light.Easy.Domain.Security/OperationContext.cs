@@ -118,7 +118,7 @@
         }
     }
 
-    public class OperationContext : IOperationContext, IHasCreator
+    public class OperationContext : IOperationContext, IHasCreator, IHasId
     {
         public Guid? KId { get; set; }
 
@@ -141,7 +141,7 @@
         public ClientContext ClientContext { get; set; }
 
         // todo: (sm 2023-10-14) extract creator from context
-        public string Creator { get { return "dummy"; } }
+        public string Creator { get { return "dummy"; } set { } }
 
         /// <summary>
         /// 2023-10-14 sm.
@@ -217,6 +217,8 @@
 
             return null;
         }
+
+        public object GetId() => this.Id;
 
         protected void LoadPrincipal(HttpContext httpContext)
         {

@@ -1,9 +1,7 @@
 ﻿namespace Light.Easy.Domain.Security
 {
-    using Light.Easy.Domain.Shared.Utils.Mongo;
     using System;
-    using System.Collections.Generic;
-    using System.Text;
+    using Light.Easy.Domain.Shared.Utils.Mongo;
 
     public class EasyOperationService : IDisposable
     {
@@ -23,8 +21,8 @@
         public OperationContext Current { get { return this.operation; } }
 
         public static OperationContext Wrap(
-            OperationContext child, 
-            OperationReaction reaction, 
+            OperationContext child,
+            OperationReaction reaction,
             Guid? id = null)
         {
             return new OperationContext()
@@ -41,8 +39,5 @@
         public void Dispose() => OperationMG.Auto(this.mongo, this.operation).Wait();
     }
 
-    public class OperationMG : EntityMG<OperationMG, OperationContext>, IMongoBase
-    { 
-        
-    }
+    public class OperationMG : EntityMG<OperationMG, OperationContext>, IMongoBase { }
 }

@@ -149,7 +149,7 @@
 
             try
             {
-                var collection = this.mongoService.GetCollection<CmSupportEntity>();
+                var collection = await this.mongoService.GetCollectionAsync<CmSupportEntity>();
 
                 if (collection == null)
                 {

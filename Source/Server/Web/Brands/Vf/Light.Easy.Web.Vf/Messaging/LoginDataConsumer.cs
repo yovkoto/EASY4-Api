@@ -64,7 +64,8 @@
         {
             CustomerDTO customer = context.Message.GetModel();
 
-            string contractId = EposContractId.GetNext(context.Message.PrincipalDTO.VoId, EEposRequestType.VfLogin);
+            // todo: (sm 2023-10-14)->(dk)
+            string contractId = ""; //EposContractId.GetNext(context.Message.PrincipalDTO.VoId, EEposRequestType.VfLogin);
 
             syncRetrieveGroupInformation syncRetrieveGroupInformation = new syncRetrieveGroupInformation
             {
@@ -134,7 +135,8 @@
             CustomerDTO customer = context.Message.GetModel();
             SubHandyUndOderKundendaten subHandyUndOderKundendaten = new SubHandyUndOderKundendaten
             {
-                AuftragsId = EposContractId.GetNext(context.Message.PrincipalDTO.VoId, EEposRequestType.VfLogin),
+                // todo: (sm 2023-10-14)->(dk)
+                AuftragsId = "" , // EposContractId.GetNext(context.Message.PrincipalDTO.VoId, EEposRequestType.VfLogin),
                 VerkaeuferName = customer.Login.Username,
                 mobileNumber = new MobileNumber
                 {

@@ -13,7 +13,7 @@
     /// <typeparam name="D">Object being wrapped.</typeparam>
     public class EntityMG<T, D> : MongoBase
         where T : IMongoBase, new()
-        where D : IHasCreator, IEntity
+        where D : IHasCreator, IHasId
     {
         /// <summary>
         /// Will create or update a process entity within mongo.
@@ -23,13 +23,13 @@
         /// <returns>An object of type <see cref="T"/>.</returns>
         public static async Task<T> Auto(IMongoService mongo, D entity)
         {
-            var item = await mongo.FindAsync<T>(entity.GetKey());
+            var item = await mongo.FindAsync<T>(entity.GetId().ToString());
 
             if (item == null)
             {
                 item = new T()
                 {
-                    Id = entity.GetKey(),
+                    Id = entity.GetId().ToString(),
                     Timestamp = System.DateTime.Now,
                     Username = entity.Creator,
                     Data = entity

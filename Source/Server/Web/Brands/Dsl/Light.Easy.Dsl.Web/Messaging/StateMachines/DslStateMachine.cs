@@ -12,6 +12,8 @@ namespace Light.Easy.Dsl.Web.Messaging.StateMachines
     using MassTransit.Saga;
     using Microsoft.Extensions.Logging;
 
+    // todo: (sm 2023-10-14) maybe not needed
+    /*
     public class DslStateMachine : MassTransitStateMachine<DslState>
     {
         private readonly ILogger<DslStateMachine> logger;
@@ -113,4 +115,5 @@ namespace Light.Easy.Dsl.Web.Messaging.StateMachines
     {
         public Guid CorrelationId { get; set; }
     }
+    */
 }

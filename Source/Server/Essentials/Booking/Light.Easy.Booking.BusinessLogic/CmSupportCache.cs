@@ -91,13 +91,13 @@
             {
                 await this.cache.HashSetAsync(this.Key, item.HashKey, item);
 
-                await this.mongoService.Add<CmSupportEntity>(item);
+                await this.mongoService.AddAsync<CmSupportEntity>(item);
             }
             else if (fromCache.OsfKey != item.OsfKey)
             {
                 await this.cache.HashSetAsync(this.Key, item.HashKey, item);
 
-                await this.mongoService.Add(item);
+                await this.mongoService.AddAsync(item);
             }
         }
     }
