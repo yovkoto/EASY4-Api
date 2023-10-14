@@ -41,7 +41,7 @@
         public void Dispose() => OperationMG.Auto(this.mongo, this.operation).Wait();
     }
 
-    public class OperationMG : MongoBase
+    public class OperationMG : EntityMG<OperationMG, OperationContext>, IMongoBase
     { 
         
     }

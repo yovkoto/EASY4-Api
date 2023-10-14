@@ -173,7 +173,6 @@
                     ValidateIssuerSigningKey = true,
                     IssuerSigningKey = new SymmetricSecurityKey(System.Text.Encoding.UTF8.GetBytes(Constants.Security.JwtKey)),
 
-                    // TODO SECURE IT MORE
                     ValidateIssuer = false,
                     ValidateAudience = false,
                     ValidateLifetime = false // else token has no expiration error
@@ -258,7 +257,7 @@
                                   builder.AllowAnyMethod()
                                   .AllowAnyHeader()
                                   .SetIsOriginAllowed((origin) => true);
-                              })) // TODO from config
+                              })) 
             .AddHttpContextAccessor()
             .AddControllers(options =>
             {

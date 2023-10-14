@@ -118,7 +118,7 @@
         }
     }
 
-    public class OperationContext : IOperationContext
+    public class OperationContext : IOperationContext, IHasCreator
     {
         public Guid? KId { get; set; }
 
@@ -139,6 +139,8 @@
         public OperationReaction Reaction { get; set; }
 
         public ClientContext ClientContext { get; set; }
+
+        public 
 
         /// <summary>
         /// 2023-10-14 sm.

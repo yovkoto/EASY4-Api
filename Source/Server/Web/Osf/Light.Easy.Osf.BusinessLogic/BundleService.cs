@@ -25,12 +25,6 @@
         {
             var result = await this.httpHelperService.MakeRequest<BundleEligibilityResponseModel>(headerModel, this.settings.InstalledBase, sharedUrl, bodyModel);
 
-            /* Todo: SH
-                1. translate productOffering.id => easyKey
-                    a. appies to all except cable
-                    b. the value for easyKey is in (prod,hardware,option).osfKey
-            */
-
             return result;
         }
     }

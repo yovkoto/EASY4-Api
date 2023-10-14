@@ -73,7 +73,6 @@
                     return this.AvailabilityRestrictions.mnp != EAvailabilityMnp.NO_MNP;
                 }
 
-                // todo : maybe wrong check with nils!
                 return true;
             }
         }

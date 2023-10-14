@@ -75,7 +75,7 @@
                             Zip = addrReq.Zip,
                             Street = addrReq.Street,
                             Nr = addrReq.Nr,
-                            Supplement = addrReq.Nre // TODO: is it correct like this here ?
+                            Supplement = addrReq.Nre
                         }
                     }
                 };

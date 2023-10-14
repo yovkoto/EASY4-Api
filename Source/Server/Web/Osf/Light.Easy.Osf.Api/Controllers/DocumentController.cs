@@ -103,7 +103,7 @@
             ContractSummaryModel res = JsonConvert.DeserializeObject<ContractSummaryRequestModel>(csEntity.Request).ToContractSummaryModel();
 
             res.communicationConfiguration.archiv = true; // confirm the CS request we send earlyear
-            res.communicationConfiguration.kommunikationDurchfuehren = false; // TODO WE SET THIS CAUSE WE DONT WANT CALLBACK IN COFIRMATION (ARHIVATION) BUT NOT WORKING
+            res.communicationConfiguration.kommunikationDurchfuehren = false;
 
             Domain.DocumentModels.cs cs = res.cs;
 
@@ -116,7 +116,6 @@
                 }
                 else if (order.BrandId == BrandKeys.Cable)
                 {
-                    // TODO: SUPPORT MULTIPLE CABLE ORDERS HERE NOT ONLY FIRST
                     cs.Cable[0].OrderNumber = order.OrderNumber;
                 }
                 else if (order.BrandId == BrandKeys.Dsl)

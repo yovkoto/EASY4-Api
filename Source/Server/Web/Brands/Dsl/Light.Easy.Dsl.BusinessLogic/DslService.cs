@@ -96,7 +96,7 @@ namespace Light.Easy.Dsl.BusinessLogic
                 await this.bus.Publish<IInitialEposRequestMessage>(new
                 {
                     FileName = orderId,
-                    Requestor = "TODO", // TODO: the ip of the requestor
+                    Requestor = "TODO",
                     Xml = ms,
                     InputCreated = DateTime.Now,
                 });

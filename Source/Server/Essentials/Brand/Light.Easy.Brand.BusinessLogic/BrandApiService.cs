@@ -111,7 +111,6 @@
             // create dummy
             request.Operation ??= new OperationContext();
 
-            // todo: wrap smarter
             log.KId = request.Operation.KId;
             log.Url = nr.Request.Url;
             log.OperationId = request.Operation.Id;
@@ -251,7 +250,6 @@
                     }
                     else
                     {
-                        // todo : solve smarter
                         if (response.Data == null)
                         {
                             // ins some cases the response for a api is not the same and is being worked in ApplyAfter
@@ -287,7 +285,6 @@
                 }
                 else
                 {
-                    // todo: handle smarter ... details is object or string
                     try
                     {
                         try

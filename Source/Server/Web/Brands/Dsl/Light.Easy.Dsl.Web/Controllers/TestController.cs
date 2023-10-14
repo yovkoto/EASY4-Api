@@ -8,7 +8,6 @@ namespace Light.Easy.Dsl.Web.Controllers
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
 
-    [AllowAnonymous] // TODO Remove
     [ApiController]
     [Route("[controller]")]
     // [Authorize(Policy = Policies.Authenticated)]

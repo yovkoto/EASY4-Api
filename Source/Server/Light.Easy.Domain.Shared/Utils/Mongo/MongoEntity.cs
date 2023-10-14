@@ -6,6 +6,11 @@
     using System.Threading.Tasks;
     using Light.Easy.Domain.Common.Interfaces;
 
+    /// <summary>
+    /// Simple wrapper to automativaly preserve data inside mongo.
+    /// </summary>
+    /// <typeparam name="T">Object type to use for storage place..</typeparam>
+    /// <typeparam name="D">Object being wrapped.</typeparam>
     public class EntityMG<T, D> : MongoBase
         where T : IMongoBase, new()
         where D : IHasCreator, IEntity

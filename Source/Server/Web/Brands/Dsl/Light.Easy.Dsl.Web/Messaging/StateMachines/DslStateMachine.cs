@@ -26,7 +26,7 @@ namespace Light.Easy.Dsl.Web.Messaging.StateMachines
 
             this.Schedule(() => this.DslExpirationSchedule, instance => instance.ExpirationId, cfg =>
             {
-                cfg.Delay = TimeSpan.FromMinutes(30); // TODO: Check the expiration delay
+                cfg.Delay = TimeSpan.FromMinutes(30);
                 cfg.Received = e => e.CorrelateById(c => c.Message.CorrelationId);
             });
 
@@ -45,7 +45,7 @@ namespace Light.Easy.Dsl.Web.Messaging.StateMachines
 
             this.During(
                 this.Initialized,
-                this.When(this.LoginStartRequestEvent) // TODO: make it a shared code as we use the same when we initialize the saga instance
+                this.When(this.LoginStartRequestEvent)
                 .IfElse(
                     x => x.Data.GetModel().Login.BrandType != Constants.BrandKeys.Dsl,
                     x => x.Then(x =>

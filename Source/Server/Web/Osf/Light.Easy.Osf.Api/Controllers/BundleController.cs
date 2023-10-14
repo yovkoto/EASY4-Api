@@ -73,7 +73,7 @@
         [HttpPost]
         public async Task<IActionResult> GigaCombi([FromBody] BundleGigaKombiModel model)
         {
-            /* Todo: SH
+            /* SH
                  1. customerSearch/installedBase to get partyId and address
                     a. if in cache get it, if not cache it: osf:dealer:customer#50857158:msisdn
                  2. BundleGigaKombiModel -> BundleEligibilityRequestModel

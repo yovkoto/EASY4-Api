@@ -25,108 +25,6 @@
     {
         [XmlElement("dslAvailability")]
         public List<AvailabiltyData> dslAvailability { get; set; }
-
-        //public List<object> GetListData(string input)
-        //{
-        //    var a = input.Deserialize<AvailabilityResponse>();
-        //    this.dslAvailability = a.dslAvailability;
-        //    return this.dslAvailability.Select(x => (object)x).ToList();
-        //}
-
-        //public void ParseSingle(ArchiveItem item, object what)
-        //{
-        //    ArchiveItem i = item.Clone<ArchiveItem>();
-
-        //    if (i.Type == EArchiveItemType.error)
-        //        ParseError(i, what);
-        //    else
-        //        ParseSuccess(i, what);
-
-        //    item.children.Add(i);
-
-        //    // this.ParseSingle(item, data as AvailabiltyData);
-        //}
-
-        //void ParseError(ArchiveItem item, object what)
-        //{
-        //    var xml = item.Data.Deserialize<AvailabilityResponseError>();
-
-        //    if (xml != null)
-        //    {
-        //        // Todo: generate an error and implement
-        //        item.Message = JsonConvert.SerializeObject(new AnswerInfo()
-        //        {
-        //            ResponseId = null,
-        //            Id = null,
-        //            Info = xml.error.errorText
-        //        });
-        //    }
-        //}
-
-        //void ParseSuccess(ArchiveItem item, object what)
-        //{
-        //    AvailabiltyData data = (AvailabiltyData)what;
-
-        //    item.InResponseTo = data.orderId.text + ".xml";
-
-        //    if (data.responseStatus != null && data.responseStatus.error != null)
-        //    {
-        //        item.Type = EArchiveItemType.validationError;
-
-        //        item.Message = JsonConvert.SerializeObject(new AnswerInfo()
-        //        {
-        //            ResponseId = data.orderId.text,
-        //            Id = data.orderId.responseId,
-        //            ErrorCode = Errors.Api.EndpointError,
-        //            Info = "Prüfung Fehlgeschalgen " + data.responseStatus.error.errorText,
-        //            Binary = item.BinaryName
-        //        });
-
-        //        return;
-        //    }
-
-        //    if (data.responseStatus.texts != null && data.responseStatus.texts.Count > 0)
-        //    {
-        //        if (data.responseStatus.dslAvailabilityCheckResult == null || data.responseStatus.dslAvailabilityCheckResult.available == null)
-        //        {
-        //            item.Type = EArchiveItemType.validationError;
-
-        //            item.Message = JsonConvert.SerializeObject(new AnswerInfo()
-        //            {
-        //                ResponseId = data.orderId.text,
-        //                Id = data.orderId.responseId,
-        //                ErrorCode = Errors.Api.EndpointError,
-        //                Info = "Prüfung Fehlgeschalgen " + data.responseStatus.texts[0],
-        //                Binary = item.BinaryName
-        //            });
-
-        //            return;
-        //        }
-        //        else
-        //        {
-        //            var msg = data.responseStatus.texts.Where(x => x.IndexOf("Die Verfügbarkeitsprüfung") >= 0).ToList();
-
-        //            if (msg.Count > 0)
-        //            {
-        //                item.Type = EArchiveItemType.success;
-
-        //                item.Message = JsonConvert.SerializeObject(new AvailabilityResponseJson()
-        //                {
-        //                    products = new List<AvailabilityPackageInfo>(),
-        //                    availabilityMessages = new List<StatusItem>() {
-        //                        new StatusItem() { title = "Vodafone DSL", status = EComponentState.negative, description = string.Join(",",msg) },
-        //                        new StatusItem() { title = "Vodafone Kabel", status = EComponentState.check },
-        //                    },
-        //                    warning = string.Join(",", msg)
-        //                });
-        //            }
-        //        }
-        //        item.Message = JsonConvert.SerializeObject(data.GetInfo()); // v.g. none of the above conditionals return anything so eventually we return nada and we can not reach the last item.message
-        //        return;
-        //    }
-
-        //    item.Message = JsonConvert.SerializeObject(data.GetInfo());
-        //}
     }
 
     public class AvailabilityPackageInfo
@@ -314,53 +212,6 @@
 
             return si;
         }
-
-        /// <summary>
-        /// This function will filter the available packages for the ui according 
-        /// to the prios rules
-        /// 1. comfort
-        /// 2. regio.
-        /// </summary>
-        /// <param name="packages"></param>
-        /// <returns></returns>
-        // List<AvailabilityPackage> GetPackages(List<AvailabilityPackage> packagesInput)
-        // {
-        //     List<AvailabilityPackage> res = new List<AvailabilityPackage>();
-        //     // todo: move this DB call globally
-        //     using (var db = new DbRawEntities())
-        //     {
-        //         var keys = db.ActivationProducts
-        //             .Join(db.ActivationBrands, p => p.BrandId, b => b.Id, (p, b) => new { P = p, B = b })
-        //             .Where(x => x.B.Key == "dsl")
-        //             .Select(x => x.P.Key)
-        //             .ToList();
-        //         /* 2020-01-14 sm tal/nontal deaktiviert 
-        //         //filter only local products tal/nontal pk_phone_16 fall
-        //         List<AvailabilityPackage> packages = packagesInput.Where(x=>keys.Contains(x.packageId)).ToList();
-        //         //if tal only tal in UI
-        //         if (packagesInput.Where(x => x.HasTal && keys.Contains(x.packageId)).Count() > 0)
-        //             packages = packagesInput.Where(x => x.HasTal && keys.Contains(x.packageId)).ToList();
-        //         */
-        //         var prods = packages.Where(x => keys.Contains(x.packageId)).ToList();
-        //         var dist = prods.Select(x => x.packageId).Distinct().ToList();
-        //         foreach (var k in dist)
-        //         {
-        //             // bool  regio = prods.Where(x => x.packageId == k && x.bandwidthItems.First().HasRegio).Count() > 0;
-        //             bool noregio = prods.Where(x => x.packageId == k && !x.bandwidthItems.First().HasRegio).Count() > 0;
-        //             AvailabilityPackage pack = null;
-        //             if (noregio)
-        //             {
-        //                 pack = prods.Where(x => x.packageId == k && !x.bandwidthItems.First().HasRegio).FirstOrDefault();
-        //             }
-        //             else
-        //             {
-        //                 pack = prods.Where(x => x.packageId == k && x.bandwidthItems.First().HasRegio).FirstOrDefault();
-        //             }
-        //             res.Add(pack);
-        //         }
-        //     }
-        //     return res;
-        // }
     }
 
     [Serializable]
@@ -372,7 +223,6 @@
         [XmlElement("availabilityMessages")]
         public List<AvailabilityMessage> availabilityMessages { get; set; }
 
-        // [XmlElement("radioAvailability")]
         public RadioAvailability radioAvailability { get; set; }
 
         public string areaCode { get; set; }

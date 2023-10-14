@@ -74,7 +74,6 @@
 
             var response = this.Process<T, D>(nr, request);
 
-            // todo: wrap smarter
             log.Url = nr.Request.Url;
             log.OperationId = request.Operation.Id;
             log.ParentId = request.Operation.ParentId;
@@ -106,7 +105,7 @@
                 log.DetailCode = response.Error.Detail.Code;
             }
 
-            // TODO code from Svetla not working here cause we may have a case where we are not a user (We dont haave a name)
+            // TODO (vg 2023-10-14) code from Svetla not working here cause we may have a case where we are not a user (We dont haave a name)
             // its like when we provide client_credentials and we are just an application that try to access the Bridge/Sms
             // this.bus.Publish<LogWebRequest>(log, x =>
             // {
@@ -146,7 +145,6 @@
                 }
                 else
                 {
-                    // todo: handle smarter ... details is object or string
                     try
                     {
                         response.Error = new ApiError()

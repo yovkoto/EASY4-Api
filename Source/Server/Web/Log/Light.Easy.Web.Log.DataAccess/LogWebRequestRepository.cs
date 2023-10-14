@@ -10,6 +10,6 @@
         {
         }
 
-        public Task<LogWebRequest> Add(LogWebRequest entity) => throw new System.NotImplementedException(); // TODO
+        public Task<LogWebRequest> Add(LogWebRequest entity) => throw new System.NotImplementedException();
     }
 }

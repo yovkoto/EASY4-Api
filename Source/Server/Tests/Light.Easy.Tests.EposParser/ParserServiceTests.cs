@@ -8,10 +8,7 @@ namespace Light.Easy.Tests.EposParser
         public void Parse_DslCustomerResponse_ReturnsValidFields()
         {
             string xml = "";
-            // TODO:
 
-            // Assert
-            //Assert.NotNull(p.VoId);
             Assert.True(true);
         }
     }

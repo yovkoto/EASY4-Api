@@ -288,7 +288,6 @@ namespace Light.Easy.EposParser.BusinessLogic
                                                 }
                                             },
 
-                                            // TODO: kp set this
                                             // Status = new CustomerStatus()
                                             // {
                                             //     billingAccountStatus = new Web.Models.Order.BillingAccountStatus()
@@ -338,7 +337,6 @@ namespace Light.Easy.EposParser.BusinessLogic
                         //     };
                         // }
 
-                        // TODO: kp set this
                         // if (
                         // prod.voice_ProductOfferingOccurrence.fixedNetVoice_ProductBundle != null
                         // && prod.voice_ProductOfferingOccurrence.fixedNetVoice_ProductBundle.fixedNetVoiceAccess_Product != null
@@ -356,7 +354,6 @@ namespace Light.Easy.EposParser.BusinessLogic
                         //         MSISDN = prod.voice_ProductOfferingOccurrence.fixedNetVoice_ProductBundle.fixedNetVoiceAccess_Product.accessNumber[0].localNumber
                         //     };
                         // }
-                        // TODO: kp set this
                         // c.Contracts[0].Msisdn = c.number == null ? Defaults.NA : c.number.ToString();
                     }
                     else if (responseObject.syncFixedNetGetCustomerData[0].responseStatus.backendHint != null)
