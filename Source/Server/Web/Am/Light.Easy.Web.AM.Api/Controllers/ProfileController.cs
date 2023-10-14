@@ -116,7 +116,7 @@
             }, null, null);
         }
 
-        // Todo: sm - move globaly
+        // Todo: (sm 2020-01-01) -> move globaly
         private void CheckAuth(string username)
         {
             if (this.User.Identity.Name != username)

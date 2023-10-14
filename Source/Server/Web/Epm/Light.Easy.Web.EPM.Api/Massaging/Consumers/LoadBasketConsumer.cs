@@ -76,7 +76,7 @@
                     products.Add(p);
                 }
 
-                // Todo: 2021-12-05 sm easy3 bugs -> some options are delivered more than once (mandatory, inclusve, optional) so filter them
+                // some options are delivered more than once (mandatory, inclusve, optional) so filter them
                 foreach (var p in products)
                 {
                     if (p.Options == null)
