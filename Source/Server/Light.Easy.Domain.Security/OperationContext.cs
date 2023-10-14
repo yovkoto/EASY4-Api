@@ -140,7 +140,8 @@
 
         public ClientContext ClientContext { get; set; }
 
-        public 
+        // todo: (sm 2023-10-14) extract creator from context
+        public string Creator { get { return "dummy"; } }
 
         /// <summary>
         /// 2023-10-14 sm.

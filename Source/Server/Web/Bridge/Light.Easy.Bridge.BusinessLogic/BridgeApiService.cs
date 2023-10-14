@@ -105,7 +105,7 @@
                 log.DetailCode = response.Error.Detail.Code;
             }
 
-            // TODO (vg 2023-10-14) code from Svetla not working here cause we may have a case where we are not a user (We dont haave a name)
+            // todo: (vg 2023-10-14) code from Svetla not working here cause we may have a case where we are not a user (We dont haave a name)
             // its like when we provide client_credentials and we are just an application that try to access the Bridge/Sms
             // this.bus.Publish<LogWebRequest>(log, x =>
             // {

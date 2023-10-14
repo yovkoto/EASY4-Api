@@ -496,7 +496,7 @@
             return MappingProfile.MapperInstance.Map<User, UserResetPasswordDTO>(u);
         }
 
-        // Todo: (sm 2023-01-01) -> operationContext
+        // todo: (sm 2023-01-01) -> operationContext
         public async Task<UserLoginDTO> Login(UserLoginRequest model)
         {
             var user = await this.GetByUsername(model.Username);

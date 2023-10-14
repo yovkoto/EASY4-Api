@@ -2307,7 +2307,7 @@
             }
             catch
             {
-                // Todo: (sm 2021-01-01) add log
+                // todo: (sm 2021-01-01) add log
             }
         }
 
