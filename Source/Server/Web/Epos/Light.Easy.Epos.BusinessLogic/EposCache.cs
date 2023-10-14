@@ -1,8 +1,8 @@
 ﻿namespace Light.Easy.Epos.BusinessLogic
 {
+    using System.Threading.Tasks;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Security;
-    using System.Threading.Tasks;
 
     public class EposCache
     {
@@ -25,6 +25,11 @@
             public string ParentId { get; set; }
 
             public OperationContext Context { get; set; }
+
+            /// <summary>
+            /// The xml content as string.
+            /// </summary>
+            public string Content { get; set; }
 
             public string Key => $"{EposCache.Key}:item#{this.TaskId}";
         }

@@ -6,14 +6,13 @@
     using Light.Easy.Epos.BusinessLogic.Abstractions;
     using MassTransit;
 
-    public class EposConsumer : IConsumer<IEposResponse>
+    public class EposConsumer : EposConsumerBase, IConsumer<IEposResponse>
     {
         public EposConsumer(ICache cache)
+            : base(cache)
         {
-            this.Cache = new EposCache(cache);
+        
         }
-
-        protected EposCache Cache { get; private set; }
 
         public Task Consume(ConsumeContext<IEposResponse> context)
         {

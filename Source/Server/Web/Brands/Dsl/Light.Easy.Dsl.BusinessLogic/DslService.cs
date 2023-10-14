@@ -89,7 +89,7 @@ namespace Light.Easy.Dsl.BusinessLogic
         {
             using (var proc = new EasyProcessService(this.mongo, EasyProcessService.CreateLogin(context)))
             {
-                string orderId = EposContractId.GetNext(this.ca, EEposRequestType.DslLogin);
+                string orderId = await EposContractId.GetNext(this.cache, proc. EEposRequestType.DslLogin);
 
                 var ms = ToXmlStream(context, orderId);
 

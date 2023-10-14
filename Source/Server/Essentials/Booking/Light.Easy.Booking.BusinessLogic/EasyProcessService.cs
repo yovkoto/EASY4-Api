@@ -24,6 +24,8 @@
             this.process = process;
         }
 
+        public ProcessDTO Current { get { return this.process; } }
+
         public static ProcessDTO Create(
             EBusinessCase bc,
             EActivationType at)

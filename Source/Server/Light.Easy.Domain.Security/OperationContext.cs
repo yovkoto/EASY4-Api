@@ -120,7 +120,6 @@
 
     public class OperationContext : IOperationContext
     {
-
         public Guid? KId { get; set; }
 
         public Guid Id { get; set; }
@@ -141,6 +140,12 @@
 
         public ClientContext ClientContext { get; set; }
 
+        /// <summary>
+        /// 2023-10-14 sm.
+        /// </summary>
+        public OperationContext Child { get; set; }
+
+        [JsonIgnore]
         /// <summary>
         /// 2023-10-10 sm added. It will be assigned in the OperationContextFilter.
         /// </summary>

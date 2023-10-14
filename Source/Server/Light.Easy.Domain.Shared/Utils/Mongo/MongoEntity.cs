@@ -1,0 +1,45 @@
+﻿namespace Light.Easy.Domain.Shared.Utils.Mongo
+{
+    using System;
+    using System.Collections.Generic;
+    using System.Text;
+    using System.Threading.Tasks;
+    using Light.Easy.Domain.Common.Interfaces;
+
+    public class EntityMG<T, D> : MongoBase
+        where T : IMongoBase, new()
+        where D : IHasCreator, IEntity
+    {
+        /// <summary>
+        /// Will create or update a process entity within mongo.
+        /// </summary>
+        /// <param name="mongo">Reference to <see cref="IMongoService"/>.</param>
+        /// <param name="entity">The entity being stored.</param>
+        /// <returns>An object of type <see cref="T"/>.</returns>
+        public static async Task<T> Auto(IMongoService mongo, D entity)
+        {
+            var item = await mongo.FindAsync<T>(entity.GetKey());
+
+            if (item == null)
+            {
+                item = new T()
+                {
+                    Id = entity.GetKey(),
+                    Timestamp = System.DateTime.Now,
+                    Username = entity.Creator,
+                    Data = entity
+                };
+
+                await mongo.AddAsync(item);
+            }
+            else
+            {
+                item.Data = entity;
+
+                await mongo.UpdateAsync(item);
+            }
+
+            return item;
+        }
+    }
+}

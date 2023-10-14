@@ -1,0 +1,48 @@
+﻿namespace Light.Easy.Domain.Security
+{
+    using Light.Easy.Domain.Shared.Utils.Mongo;
+    using System;
+    using System.Collections.Generic;
+    using System.Text;
+
+    public class EasyOperationService : IDisposable
+    {
+        private readonly IMongoService mongo;
+
+        private OperationContext operation;
+
+        public EasyOperationService(
+            IMongoService mongo,
+            OperationContext operation)
+        {
+            this.mongo = mongo;
+
+            this.operation = operation;
+        }
+
+        public OperationContext Current { get { return this.operation; } }
+
+        public static OperationContext Wrap(
+            OperationContext child, 
+            OperationReaction reaction, 
+            Guid? id = null)
+        {
+            return new OperationContext()
+            {
+                Id = id ?? Guid.NewGuid(),
+                Reaction = reaction,
+                Child = child
+            };
+        }
+
+        /// <summary>
+        /// Will store the data inside mongo.
+        /// </summary>
+        public void Dispose() => OperationMG.Auto(this.mongo, this.operation).Wait();
+    }
+
+    public class OperationMG : MongoBase
+    { 
+        
+    }
+}

@@ -5,7 +5,7 @@
     using MongoDB.Bson;
     using MongoDB.Bson.Serialization.Attributes;
 
-    public class MongoBase : IHasId
+    public class MongoBase : IMongoBase
     {
         [BsonElement("_id")]
         [BsonRepresentation(BsonType.String)]
@@ -18,6 +18,9 @@
         [BsonElement("_timestamp")]
         [BsonRepresentation(BsonType.DateTime)]
         public DateTime Timestamp { get; set; }
+
+        [BsonElement("data")]
+        public object Data { get; set; }
 
         public object GetId() => this.Id;
     }
