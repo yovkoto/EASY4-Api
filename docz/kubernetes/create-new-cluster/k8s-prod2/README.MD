@@ -8,13 +8,15 @@
 
 2. Create a virtual network in k8s-prod2 group.
 
-    2.1 Address space: 10.0.0.0/8
+    2.1 Address spaces: individual address spaces foreach subnet + 1 gateway subnet with 10.0.0.0/24
 
     2.2 Create Subnet: k8s-prod2-node-subnet 10.245.25.0/24 -> allowing us 251 nodes used for nodes
 
     2.3 Create Subnet: k8s-prod2-pod-subnet 10.244.0.0/16 -> allowing us 65531 pods used for pods
 
-    2.4 Create Subnet: epos-prod2-subnet 10.133.46.0/24 -> allowing us 251 pods used for epos vpn
+    2.4 Create Subnet: epos-prod2-subnet 10.133.46.0/25 -> allowing us 10.133.46.0 - 10.133.46.127 (123 + 5 Azure reserved addresses) for epos vpn
+
+    2.5 Create Gateway Subnet: 10.0.0.0/24
 
 3. Create kubernetes cluster with name k8s-prod2 
 
@@ -178,9 +180,72 @@
         ```
 
    11. Create sso resources:
-        
+
+        `k apply -f D:\prj_data\easy4\k8s-prod2\easy4-sso-deploy-prod.yaml`
+
+        *TODO after switch is copy paste the easy4-sso-deploy-prod.yaml => deploy-prod.yaml and use it:*
+
         `k apply -f D:\AzureDevOps\Easy3\Easy3.Sso\deploy-prod.yaml`
 
    12. Create ingress loadbalancer resource:
 
+       
+        `helm repo add ingress-nginx https://kubernetes.github.io/ingress-nginx`
+
+        `helm repo update`
+
+        `helm upgrade --set controller.watchIngressWithoutClass=true nginx-ingress ingress-nginx/        ingress-nginx --set=image.tag=1.0.0`
+
+        `helm upgrade --install nginx-ingress ingress-nginx/ingress-nginx      --namespace easy4   --set controller.wildcardTLS.secret=easy4/easy4-cert    --set controller.defaultTLS.secret=easy4/easy4-cert  --set controller.service.externalTrafficPolicy=Local  --set controller.replicaCount=2      --set controller.nodeSelector."beta\.kubernetes\.io/os"=linux      --set defaultBackend.nodeSelector."beta\.kubernetes\.io/os"=linux      --set controller.admissionWebhooks.patch.nodeSelector."beta\.kubernetes\.io/os"=linux --version 4.0.19 # --dry-run --debug`
+
+        `k get svc -o wide -w nginx-ingress-ingress-nginx-controller`
+        
         `k apply -f D:\AzureDevOps\Easy4\Api\Source\Server\k8s-prod\ingress-deployment.yaml`
+
+   13. Create Temo app:
+
+          `k apply -f D:\prj_data\easy4\k8s-prod2\temo-prod-secrets.yml`
+          
+          `k apply -f D:\AzureDevOps\TeMo\TeMo\modules\temo-web\src\main\docker\deploy-prod.yaml`
+
+
+   14. Create Logging resources:
+
+          ```
+          pushd D:\AzureDevOps\Easy4
+
+          pushd Logging
+
+          k create secret generic easy4-log-secrets --from-literal=ELASTIC_PASSWORD="!!As23456" --namespace easy4-log
+
+          k apply -f D:\prj_data\easy4\k8s-prod2\elasticsearch-data-sc.yaml
+               
+          k apply -f D:\AzureDevOps\Easy4\Logging\elasticsearch-pv-claim.yaml
+
+          k create secret generic elastic-certificates --from-file=./elastic_certs_test/elastic-certificates.p12 -n easy4-log
+
+          k create secret generic elastic-ca-chain --from-file=./elastic_certs_test/elastic-ca-chain.pem -n easy4-log
+
+          k create secret generic elastic-certificate-pem --from-file=./elastic_certs_test/elastic-certificate.pem -n easy4-log
+
+          k create secret generic elastic-certificate-crt --from-file=./elastic_certs_test/elastic-certificate.crt -n easy4-log
+
+          k apply --namespace easy4-log -f elasticsearch-ss.yaml # Logging database
+          k apply --namespace easy4-log -f logstash-deployment.yaml # Logging aggregator
+          k apply --namespace easy4-log -f kibana-deployment.yaml # Logging visualization (Charts etc)
+          ```
+
+   15. Create Monitoring resources:
+
+          ```
+          helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
+          helm repo update
+               helm upgrade --install -f prom-config/values.yaml prometheus prometheus-community/kube-prometheus-stack --namespace prometheus --set prometheusOperator.admissionWebhooks.enabled=false --set prometheusOperator.admissionWebhooks.patch.enabled=false --set prometheusOperator.tlsProxy.enabled=false
+
+          # Proxy to msteams chat with created webhook url
+          helm repo add prometheus-msteams https://prometheus-msteams.github.io/prometheus-msteams/
+          helm repo update
+
+          helm upgrade --install prometheus-msteams --namespace prometheus prometheus-msteams/prometheus-msteams --set "connectors[0].alertmanager=https://lightds.webhook.office.com/webhookb2/4c556f34-947a-4051-8886-13368faa7c7c@4783230a-d7e3-47b1-815e-81e25fa34ff5/IncomingWebhook/b0f81d288be0468d94d31e9205321b26/9c3d9b8d-f781-467e-ae55-98af5405d188"
+          ```
+
