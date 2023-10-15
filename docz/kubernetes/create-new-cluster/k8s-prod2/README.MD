@@ -208,8 +208,11 @@
           
           `k apply -f D:\AzureDevOps\TeMo\TeMo\modules\temo-web\src\main\docker\deploy-prod.yaml`
 
+   14. Create Pdf Analiser
 
-   14. Create Logging resources:
+          `k apply -f D:\AzureDevOps\Easy4\PdfAnalyser\Otelo\deploy-prod.yaml`
+
+   15. Create Logging resources:
 
           ```
           pushd D:\AzureDevOps\Easy4

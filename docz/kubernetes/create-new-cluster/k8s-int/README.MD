@@ -186,8 +186,12 @@
           `k apply -f D:\prj_data\easy4\k8s-int\temo-test-secrets.yml`
           
           `k apply -f D:\AzureDevOps\TeMo\TeMo\modules\temo-web\src\main\docker\deploy-test.yaml`
+   
+   13. Create Pdf Analiser
 
-   13. Create Logging resources:
+          `k apply -f D:\AzureDevOps\Easy4\PdfAnalyser\Otelo\deploy-test.yaml`
+
+   14. Create Logging resources:
 
           ```
           pushd D:\AzureDevOps\Easy4
