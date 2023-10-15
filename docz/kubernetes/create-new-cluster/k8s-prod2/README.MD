@@ -212,7 +212,13 @@
 
           `k apply -f D:\AzureDevOps\Easy4\PdfAnalyser\Otelo\deploy-prod.yaml`
 
-   15. Create Logging resources:
+   15. Create Cronjobs: TODO
+   
+   16. Create easy4-ui TODO
+
+   17. Create easy4-bo TODO
+
+   18. Create Logging resources:
 
           ```
           pushd D:\AzureDevOps\Easy4
@@ -238,7 +244,7 @@
           k apply --namespace easy4-log -f kibana-deployment.yaml # Logging visualization (Charts etc)
           ```
 
-   15. Create Monitoring resources:
+   18. Create Monitoring resources:
 
           ```
           helm repo add prometheus-community https://prometheus-community.github.io/helm-charts

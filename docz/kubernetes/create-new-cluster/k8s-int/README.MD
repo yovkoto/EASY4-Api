@@ -191,7 +191,13 @@
 
           `k apply -f D:\AzureDevOps\Easy4\PdfAnalyser\Otelo\deploy-test.yaml`
 
-   14. Create Logging resources:
+   14. Create Cronjobs: TODO
+   
+   15. Create easy4-ui TODO
+
+   16. Create easy4-bo TODO
+
+   17. Create Logging resources:
 
           ```
           pushd D:\AzureDevOps\Easy4
