@@ -22,15 +22,25 @@
 
         public static OperationContext Wrap(
             OperationContext child,
-            OperationReaction reaction,
             Guid? id = null)
         {
             return new OperationContext()
             {
                 Id = id ?? Guid.NewGuid(),
-                Reaction = reaction,
                 Child = child
             };
+        }
+
+        public static OperationContext Wrap(
+            OperationContext child,
+            OperationReaction reaction,
+            Guid? id = null)
+        {
+            var o = EasyOperationService.Wrap(child, id);
+
+            o.Reaction = reaction;
+
+            return o;
         }
 
         /// <summary>
