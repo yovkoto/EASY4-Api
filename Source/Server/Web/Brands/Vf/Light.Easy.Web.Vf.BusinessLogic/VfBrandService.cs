@@ -36,12 +36,12 @@
 
         public async Task<OrderDTO> InitiateAsync(OperationContext context)
         {
-            /*OrderInitiateDTO initiateOrder = context.Model as OrderInitiateDTO;
+            OrderInitiateDTO initiateOrder = context.Model as OrderInitiateDTO;
             ProcessDTO process = await this.bookingService.Initiate(initiateOrder.OrderId);
 
             await this.dealerCache.Init(context.Principal);
             OrderDTO currentOrder = process.Current;
-            currentOrder.Customer = process.Customer;*/
+            currentOrder.Customer = process.Customer;
 
             throw new NotImplementedException();
         }
