@@ -5,13 +5,11 @@
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Nest;
-    using System;
 
     [ApiController]
     [Route("[controller]")]
     public class ElasticController : Controller
     {
-        //no config for prod ELS in the appsettings
         private readonly IElasticClient elasticClient;
 
         public ElasticController(IElasticClient elasticClient)
@@ -19,7 +17,6 @@
             this.elasticClient = elasticClient;
         }
 
-        [AllowAnonymous]
         [HttpGet("gets/{operationId}")]
         public async Task<IEnumerable<object>> GetRenderedMessage(
             string operationId,
@@ -54,7 +51,6 @@
             return searchResponse.Documents;
         }
 
-        [AllowAnonymous]
         [HttpGet("get/kibana/{kId}")]
         public async Task<IEnumerable<object>> GetRenderedMessageForKibanaId(
             string kId,
@@ -65,9 +61,9 @@
                 .Size(size)
                 .Sort(sort => sort.Descending("@timestamp"))
                 .Query(q => q
-                    .MatchPhrase((mp => mp
+                    .MatchPhrase(mp => mp
                         .Field("e.RenderedMessage")
-                        .Query(($"Kibana id {kId}")))));
+                        .Query($"Kibana id {kId}")));
 
             if (!string.IsNullOrEmpty(level))
             {
@@ -82,7 +78,6 @@
             return searchResponse.Documents;
         }
 
-        [AllowAnonymous]
         [HttpGet("get/all/kibana")]
         public async Task<IActionResult> GetRenderedMessagesForKibana(
             string level = "",
@@ -117,7 +112,7 @@
             var result = new
             {
                 data = searchResponse.Documents,
-                paging = new { start = paginationStart, pageSize = pageSize, all = searchResponse.Documents.Count }
+                paging = new { start = paginationStart.ToString(), pageSize = pageSize.ToString(), all = searchResponse.Documents.Count.ToString() }
             };
 
             return Ok(result);
