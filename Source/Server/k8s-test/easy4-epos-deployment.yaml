@@ -93,7 +93,7 @@ spec:
             failureThreshold: 2
             periodSeconds: 5
             timeoutSeconds: 1
-            initialDelaySeconds: 15
+            initialDelaySeconds: 2
         volumeMounts:
             # Dot NET
             - name: static-data
