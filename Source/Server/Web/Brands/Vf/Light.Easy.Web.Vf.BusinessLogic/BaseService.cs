@@ -17,11 +17,11 @@
 
     public class BaseService
     {
-        private readonly IBus bus;
-        private readonly ICache cache;
-        private readonly IBookingService bookingService;
-        private readonly IJournalService journalService;
-        private readonly IBrandApiService brandApiService;
+        protected readonly IBus bus;
+        protected readonly ICache cache;
+        protected readonly IBookingService bookingService;
+        protected readonly IJournalService journalService;
+        protected readonly IBrandApiService brandApiService;
         protected readonly AuthTokenRepository tokenRepository;
         protected DealerCache dealerCache;
 

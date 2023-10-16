@@ -15,22 +15,20 @@
 
     public class VfBrandService : BaseService, IBrandContainerService
     {
-        private readonly ICache cache;
         private readonly IStoreWebService storeWebService;
         private readonly IPortfolioService portfolioService;
-        private readonly IBrandApiService brandApiService;
-        private readonly ILogger logger;
+        private readonly ILogger<VfBrandService> logger;
 
         public VfBrandService(
             IBrandApiService brandApiService,
+            IStoreWebService storeWebService,
             IBookingService bookingService,
-            IStoreWebService storeWebService, 
             ICache cache,
             IBus bus,
-            ILogger logger) : base(brandApiService, bookingService, cache, bus)
+            ILogger<VfBrandService> logger)
+            : base(brandApiService, bookingService, cache, bus)
         {
             this.storeWebService = storeWebService;
-            this.cache = cache;
             this.logger = logger;
             this.portfolioService = new PortfolioService(this.storeWebService, this.brandApiService);
             this.dealerCache = new DealerCache(this.brandApiService, this.storeWebService, this.cache);

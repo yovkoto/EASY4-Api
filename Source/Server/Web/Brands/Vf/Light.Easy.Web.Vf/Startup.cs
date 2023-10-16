@@ -32,22 +32,24 @@
             this.ConfigureServicesBase(services);
 
             services
+                .AddSqlServerDb<BookingDbContext, BookingDbContext>()
                 .AddScoped<IPortfolioService, PortfolioService>()
                 .AddScoped<IStoreWebService, StoreWebService>()
                 .AddScoped<IBrandContainerService, VfBrandService>()
                 .AddScoped<IBrandApiService, BrandApiService>()
-                .AddScoped<Cache.BusinessLogic.IDealerCache, Cache.BusinessLogic.DealerCache>();
-            /*.AddScoped<IBookingRepository, BookingRepository>()
-            .AddScoped<IOrderRepository, OrderRepository>()
-            .AddScoped<IOrderHistoryRepository, OrderHistoryRepository>()
-            .AddScoped<IContractRepository, ContractRepository>()
-            .AddScoped<ICustomerRepository, CustomerRepository>()
-            .AddScoped<IBookingService, BookingService>()
-            .AddScoped<IOrderConfigRepository, OrderConfigRepository>()
-            .AddScoped<IPaymentRepository, PaymentRepository>()
-            .AddScoped<AuthTokenRepository>()
-            .AddScoped<IContractCancellationRepository, ContractCancellationRepository>()
-            .AddSqlServerDb<BookingDbContext, BookingDbContext>();*/
+                .AddScoped<Cache.BusinessLogic.IDealerCache, Cache.BusinessLogic.DealerCache>()
+                .AddScoped<IBookingService, BookingService>()
+                .AddScoped<IBookingRepository, BookingRepository>()
+                .AddScoped<IOrderRepository, OrderRepository>()
+                .AddScoped<IContractRepository, ContractRepository>()
+                .AddScoped<IOptionRepository, OptionRepository>()
+                .AddScoped<IContractRepository, ContractRepository>()
+                .AddScoped<ICustomerRepository, CustomerRepository>()
+                .AddScoped<IOrderConfigRepository, OrderConfigRepository>()
+                .AddScoped<IPaymentRepository, PaymentRepository>()
+                .AddScoped<IOrderHistoryRepository, OrderHistoryRepository>()
+                .AddScoped<IContractCancellationRepository, ContractCancellationRepository>()
+                .AddScoped<AuthTokenRepository>();
         }
     }
 }
