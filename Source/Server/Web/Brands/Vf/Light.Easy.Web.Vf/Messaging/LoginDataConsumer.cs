@@ -117,7 +117,7 @@
 
             using HttpClient httpClient = new HttpClient();
 
-            httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", EasyPrincipal.GetToken(EasyPrincipal.GetSystem()));
+            httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(AuthTypes.Bearer, EasyPrincipal.GetToken(EasyPrincipal.GetSystem()));
 
             using MultipartFormDataContent formContent = new MultipartFormDataContent();
 
@@ -163,7 +163,7 @@
 
             XmlSerializer serializer = new XmlSerializer(typeof(SubHandyUndOderKundendaten));
             string xml;
-            using (StringWriter stringWriter = new StringWriter())
+            await using (StringWriter stringWriter = new StringWriter())
             {
                 XmlWriterSettings settings = new XmlWriterSettings
                 {
@@ -189,7 +189,7 @@
 
             using HttpClient httpClient = new HttpClient();
 
-            httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", EasyPrincipal.GetToken(EasyPrincipal.GetSystem()));
+            httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(AuthTypes.Bearer, EasyPrincipal.GetToken(EasyPrincipal.GetSystem()));
 
             using MultipartFormDataContent formContent = new MultipartFormDataContent();
 

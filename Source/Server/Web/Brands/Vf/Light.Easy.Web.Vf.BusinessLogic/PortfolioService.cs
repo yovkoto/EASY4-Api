@@ -9,11 +9,15 @@
     public class PortfolioService : IPortfolioService
     {
         private readonly IStoreWebService storeWebService;
+        private readonly IBrandApiService brandApiService;
 
-        public PortfolioService(IStoreWebService storeWebService)
+        public PortfolioService(
+            IStoreWebService storeWebService,
+            IBrandApiService brandApiService)
         {
             this.storeWebService = storeWebService;
-        }
+            this.brandApiService = brandApiService;
+        }   
 
         public BrandDTO Prepare(IPrincipal principal)
         {

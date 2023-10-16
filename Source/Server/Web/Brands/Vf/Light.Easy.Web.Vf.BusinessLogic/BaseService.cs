@@ -25,6 +25,8 @@
         protected readonly AuthTokenRepository tokenRepository;
         protected DealerCache dealerCache;
 
+        public BaseService() {}
+
         public BaseService(
             IBrandApiService brandApiService,
             IBookingService bookingService,
@@ -42,18 +44,18 @@
 
         protected IApiRequest PrepareRequest(IApiRequest request, AuthToken authorization = null)
         {
-            if (request.AuthRequired)
-            {
-                if (authorization == null)
-                    throw new EasyException(ErrorCodes.Customer.CustomerTokenNotProvided);
+            if (!request.AuthRequired)
+                return request;
 
-                this.AppendSecurity(request, authorization);
-            }
+            if (authorization == null)
+                throw new EasyException(ErrorCodes.Customer.CustomerTokenNotProvided);
+
+            this.AppendSecurity(request, authorization);
 
             return request;
         }
 
-        protected void AppendSecurity(IApiRequest request, AuthToken authorization)
+        private void AppendSecurity(IApiRequest request, AuthToken authorization)
         {
             request.Headers ??= new System.Collections.Generic.Dictionary<string, string>();
             request.Headers.Add(Security.Authorization, "Bearer " + authorization.Token.AccessToken);
@@ -84,7 +86,7 @@
             });
         }
 
-        public void PublishJournal(
+        private void PublishJournal(
             OperationContext context,
             ERequestState status,
             EJournalType type,
