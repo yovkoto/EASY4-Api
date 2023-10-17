@@ -8,7 +8,6 @@
 
     [ApiController]
     [Route("[controller]")]
-    [AllowAnonymous]
     public class ElasticController : Controller
     {
         private readonly IElasticClient elasticClient;
