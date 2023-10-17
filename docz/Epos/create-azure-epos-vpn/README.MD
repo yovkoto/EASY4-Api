@@ -123,6 +123,7 @@
     > k logs -f easy4-epos-0
 
 ## Summary
+
 >Basic idea of whole is a kubernetes cluster to have `special node` with specific ip range of `10.133.46.0/24` that will be used for apps that are scheduled on that node (epos pods).
 >
 >Apps scheduling on specific node can be done via nodeSelector and tolerations (that match node taints).
