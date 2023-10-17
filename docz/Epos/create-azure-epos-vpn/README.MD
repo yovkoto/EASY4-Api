@@ -1,19 +1,8 @@
 # Procedure of VPN creation from our Azure to Epos.
 
-<img src="/docz/Epos/create-azure-epos-vpn/images/Virtual-Network-Gateways.svg" width="18" height="18">
 
-<img src="./docz/Epos/create-azure-epos-vpn/images/Virtual-Network-Gateways.svg" width="18" height="18">
 
-<img src="./images/Virtual-Network-Gateways.svg" width="18" height="18"> 
-
-![](/docz/Epos/create-azure-epos-vpn/images/10079-icon-service-ExpressRoute-Circuits.svg)
-
-![](./docz/Epos/create-azure-epos-vpn/images/10079-icon-service-ExpressRoute-Circuits.svg)
-
-![](./images/10079-icon-service-ExpressRoute-Circuits.svg)
----
-
-## ![](./images/10079-icon-service-ExpressRoute-Circuits.svg) Create ExpressRoute Circuit via Azure Portal (part 1)
+## Create ExpressRoute Circuit via Azure Portal (part 1)
 
 1. Search for ExpressRoute circuits -> Create
 2. Basics -> pick region / resource group / name
@@ -36,7 +25,7 @@
     ![](./images/screenshot_express_circuit.png)
 
 
-## ![](./images/10075-icon-service-Virtual-Networks-(Classic).svg)  Create Azure Virtual Network (vnet) that later will be used by the Kubernetes cluster (k8s)
+## Create Azure Virtual Network (vnet) that later will be used by the Kubernetes cluster (k8s)
 
 1. In newly resource group create Azure virtual network with folowing subnets:
 - 10.245.25.0/24 -> node subnet
@@ -57,7 +46,7 @@
 
     ![](./images/screenshot_vnet_subnets.png)
 
-## <img src="/docz/Epos/create-azure-epos-vpn/images/Virtual-Network-Gateways.svg&sanitize=true" width="18" height="18"> Create Azure Virtual Network Gateway 
+## Create Azure Virtual Network Gateway 
 
 1. Create -> Basics
    - Gateway type: `ExpressRoute`
@@ -70,7 +59,7 @@
    - Review + Create (**Min creation time -> 45 minutes**)
         ![](./images/screenshot_vnet_gate.png)
 
-## ![](./images/10079-icon-service-ExpressRoute-Circuits.svg) Create ExpressRoute Circuit via Azure Portal (part 2)
+## Create ExpressRoute Circuit via Azure Portal (part 2)
 
 *Go to the ExpressRoute Circuit from part 1*
 
@@ -85,7 +74,7 @@
     - Click: Save
     - Check status is provisioned and ips asigned !
 
-## <img src="./images/networking-81-Connections.svg" width="18" height="18"> Connect ExpressRoute Circuit with Virtual Network Gateway (in the same subscription)
+## Connect ExpressRoute Circuit with Virtual Network Gateway (in the same subscription)
 
 1. In ExpressRoute Circuit -> Connections -> Add (Basics):
 
@@ -94,7 +83,7 @@
     - In Settings: pick the vnet gateway and the ExpressRoute circuit
     - Routing weight: `0`
 
-## <img src="./images/networking-81-Connections.svg" width="18" height="18"> Connect ExpressRoute Circuit with Virtual Network Gateway (in other subscription)
+## Connect ExpressRoute Circuit with Virtual Network Gateway (in other subscription)
 
 1. In ExpressRoute Circuit -> Authorizations:
 
