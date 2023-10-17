@@ -134,12 +134,18 @@
             var settings = GetSwaggerSettings(config);
             if (settings.Version != null)
             {
+                string basePath = config.GetValue<string>("Swagger:BasePath") ?? string.Empty;
+                if (!basePath.StartsWith('/'))
+                {
+                    basePath = '/' + basePath;
+                }
+
                 app.UseSwagger(options =>
                 {
                     options.PreSerializeFilters.Add((swagger, httpReq) =>
                     {
                         var scheme = httpReq.Host.Host.StartsWith("localhost", StringComparison.OrdinalIgnoreCase) ? "http" : "https";
-                        swagger.Servers = new List<OpenApiServer>() { new OpenApiServer() { Url = $"{scheme}://{httpReq.Host}" } };
+                        swagger.Servers = new List<OpenApiServer>() { new OpenApiServer() { Url = $"{scheme}://{httpReq.Host}{basePath}" } };
                     });
                 });
 
