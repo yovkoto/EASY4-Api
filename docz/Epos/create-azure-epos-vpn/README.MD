@@ -23,7 +23,7 @@
     ![](./images/screenshot_express_circuit.png)
 
 
-## ![](./images/10075-icon-service-Virtual-Networks-(Classic).svg)  Create Azure Virtual Network (vnet) that later will be used by the Kubernetes cluster (k8s)
+## ![](/docz/Epos/create-azure-epos-vpn/images/10075-icon-service-Virtual-Networks-(Classic).svg)  Create Azure Virtual Network (vnet) that later will be used by the Kubernetes cluster (k8s)
 
 1. In newly resource group create Azure virtual network with folowing subnets:
 - 10.245.25.0/24 -> node subnet
@@ -42,7 +42,14 @@
 
     --vnet-subnet-id (the node subnet, for both: `az aks create` or `az aks nodepool add`)
 
-    ![](./images/screenshot_vnet_subnets.png)
+    ![](/docz/Epos/create-azure-epos-vpn/images/screenshot_vnet_subnets.png)
+
+
+
+
+
+    ![Image alt text](/docz/Epos/create-azure-epos-vpn/images/Virtual-Network-Gateways.svg =50x50)
+
 
 ## <img src="./images/Virtual-Network-Gateways.svg" width="18" height="18"> Create Azure Virtual Network Gateway 
 
