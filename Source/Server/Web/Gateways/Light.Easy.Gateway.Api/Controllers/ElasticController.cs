@@ -84,7 +84,6 @@
             int paginationStart = 0,
             int paginationEnd = 10,
             int pageSize = 10)
-
         {
             var searchDescriptor = new SearchDescriptor<object>()
                 .From(paginationStart)
