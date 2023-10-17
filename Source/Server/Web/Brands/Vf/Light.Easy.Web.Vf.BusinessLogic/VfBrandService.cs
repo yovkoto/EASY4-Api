@@ -1,6 +1,8 @@
 ﻿namespace Light.Easy.Web.Vf.BusinessLogic
 {
     using Booking.DataAccess.Abstractions;
+    using Domain.Model;
+    using Easy.Domain.Common.Enums;
     using System;
     using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;
@@ -12,6 +14,8 @@
     using Light.Easy.Store.Web;
     using MassTransit;
     using Microsoft.Extensions.Logging;
+    using System.Linq;
+    using Light.Easy.Domain.Shared.Models;
 
     public class VfBrandService : BaseService, IBrandContainerService
     {
@@ -64,5 +68,23 @@
 
             return brand;
         }
+
+        /*private IApiResponse<> ActivationIntiate(OperationContext operation)
+        {
+            OrderDTO data = operation.Model as OrderDTO;
+            if (data.ActivationType != EActivationType.updateContract
+                && data.ActivationType != EActivationType.belatedPorting
+                && data.ActivationType != EActivationType.bookService
+                && data.ActivationType != EActivationType.removeService)
+            {
+                return null;
+            }
+
+            Task<AuthToken> tokenResult = this.tokenRepository.Get(operation.Clone(new CustomerLogin { Username = data.Config.First().Msisdn }));
+            tokenResult.Wait();
+            AuthToken token = tokenResult.Result;
+
+            return null;
+        }*/
     }
 }
