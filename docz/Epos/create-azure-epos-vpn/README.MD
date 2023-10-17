@@ -1,5 +1,18 @@
 # Procedure of VPN creation from our Azure to Epos.
 
+<img src="/docz/Epos/create-azure-epos-vpn/images/Virtual-Network-Gateways.svg" width="18" height="18">
+
+<img src="./docz/Epos/create-azure-epos-vpn/images/Virtual-Network-Gateways.svg" width="18" height="18">
+
+<img src="./images/Virtual-Network-Gateways.svg" width="18" height="18"> 
+
+![](/docz/Epos/create-azure-epos-vpn/images/10079-icon-service-ExpressRoute-Circuits.svg)
+
+![](./docz/Epos/create-azure-epos-vpn/images/10079-icon-service-ExpressRoute-Circuits.svg)
+
+![](./images/10079-icon-service-ExpressRoute-Circuits.svg)
+---
+
 ## ![](./images/10079-icon-service-ExpressRoute-Circuits.svg) Create ExpressRoute Circuit via Azure Portal (part 1)
 
 1. Search for ExpressRoute circuits -> Create
@@ -44,7 +57,7 @@
 
     ![](./images/screenshot_vnet_subnets.png)
 
-## <img src="./images/Virtual-Network-Gateways.svg&sanitize=true" width="18" height="18"> Create Azure Virtual Network Gateway 
+## <img src="/docz/Epos/create-azure-epos-vpn/images/Virtual-Network-Gateways.svg&sanitize=true" width="18" height="18"> Create Azure Virtual Network Gateway 
 
 1. Create -> Basics
    - Gateway type: `ExpressRoute`
