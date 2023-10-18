@@ -1,12 +1,15 @@
 ﻿namespace Light.Easy.Gateway.Api.Controllers
 {
     using Easy.Domain.Common.Extensions;
+    using Easy.Domain.Shared.Models;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Security;
     using Light.Easy.Models.DTO.Booking;
     using MassTransit;
     using Microsoft.AspNetCore.Mvc;
+    using Microsoft.Extensions.Primitives;
     using Microsoft.Net.Http.Headers;
+    using Light.Easy.Domain.Common.Context;
 
     [ApiController]
     [Route("[controller]")]
@@ -22,18 +25,19 @@
         [HttpPost("login")]
         public async Task Login(OperationContextTyped<CustomerDTO> context)
         {
-            if (this.Request.Headers.TryGetValue("ConnectionId", out var ConnectionId))
+            //CustomerLogin
+            if (this.Request.Headers.TryGetValue("ConnectionId", out var connectionId))
             {
                 context.Unwrap();
                 CustomerDTO customer = context.Model as CustomerDTO;
-                customer.ConnectionId = ConnectionId;
+                customer.ConnectionId = connectionId;
 
                 string authorizationHeader = this.Request.Headers[HeaderNames.Authorization];
                 string accessToken = null;
 
                 if (!string.IsNullOrEmpty(authorizationHeader) && authorizationHeader.StartsWith("Bearer "))
                 {
-                    accessToken = authorizationHeader.Substring("Bearer ".Length).Trim();
+                    accessToken = authorizationHeader["Bearer ".Length..].Trim();
                 }
 
                 context.Headers["token"] = accessToken;

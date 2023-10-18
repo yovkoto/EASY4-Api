@@ -24,7 +24,6 @@
         protected readonly AuthTokenRepository tokenRepository;
         protected readonly IJournalService journalService;
         protected readonly IBus bus;
-
         protected DealerCache dealerCache;
 
         public BaseService()

@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Web.Vf.Messaging
 {
+    using Easy.Domain.Common.Context;
     using System.IO;
     using System.Net.Http;
     using System.Net.Http.Headers;
@@ -19,7 +20,7 @@
     using Light.Easy.Web.Vf.Domain.Xml.SyncRetrieveGroupInformation;
     using MassTransit;
     using MassTransit.ConsumeConfigurators;
-    using System.Collections.Generic;
+    using System.Collections.Generic;   
     using static Light.Easy.Domain.Common.Constants;
 
     public class GetLoginDataConsumerDefinition : MassTransit.Definition.ConsumerDefinition<LoginDataConsumer>
@@ -42,6 +43,9 @@
 
     public class LoginDataConsumer : IConsumer<OperationContextTyped<CustomerDTO>>
     {
+        //add this epos url to config file
+        private static readonly string EposUrl =
+            ContainerContext.Current.GetContainer(Easy.Domain.Common.Constants.Containers.Epos).Url;
         private readonly ICache cache;
         private readonly EasyPrincipal principal;
 
@@ -128,7 +132,7 @@
             xmlContent.Headers.ContentType = new MediaTypeHeaderValue("application/xml");
             formContent.Add(xmlContent, "file", $"{contractId}.xml");
 
-            HttpResponseMessage response = await httpClient.PostAsync("http://localhost:5012/epos", formContent);
+            HttpResponseMessage response = await httpClient.PostAsync($"{EposUrl}/epos", formContent);
 
             if (!response.IsSuccessStatusCode)
                 throw new EasyException(ErrorCodes.Parser.GeneralParserError);
@@ -200,7 +204,7 @@
             xmlContent.Headers.ContentType = new MediaTypeHeaderValue("application/xml");
             formContent.Add(xmlContent, "file", $"{subHandyUndOderKundendaten.AuftragsId}.xml");
 
-            HttpResponseMessage response = await httpClient.PostAsync("http://localhost:5012/epos", formContent);
+            HttpResponseMessage response = await httpClient.PostAsync($"{EposUrl}/epos", formContent);
 
             if (!response.IsSuccessStatusCode)
                 throw new EasyException(ErrorCodes.Parser.GeneralParserError);

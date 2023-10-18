@@ -17,7 +17,7 @@
         {
             this.storeWebService = storeWebService;
             this.brandApiService = brandApiService;
-        }   
+        }
 
         public BrandDTO Prepare(IPrincipal principal)
         {
