@@ -23,12 +23,25 @@
 
         public static ContainerContext Current { get; set; }
 
-        public List<EasyException> errors { get; private set; }
+        /// <summary>
+        /// Will return the url of the current container. If not configured then null.
+        /// </summary>
+        public string Url
+        {
+            get
+            {
+                var c = this.GetContainer(this.Configuration.AppKey);
+
+                return c != null ? c.Url : null;
+            }
+        }
+
+        public List<EasyException> Errors { get; private set; }
 
         public void AddError(EasyException error) =>
-            (this.errors ??= new List<EasyException>()).Add(error);
+            (this.Errors ??= new List<EasyException>()).Add(error);
 
-        public void ResetErrors() => this.errors = new List<EasyException>();
+        public void ResetErrors() => this.Errors = new List<EasyException>();
 
         public ContainerContext(EasyConfiguration config)
         {

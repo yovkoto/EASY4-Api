@@ -36,6 +36,7 @@
             {
                 Creator = context.Creator,
                 BusinessCase = bc,
+                OperationId = context.Id,
                 Orders = new List<OrderDTO>()
                 {
                     new OrderDTO()
@@ -48,7 +49,17 @@
             };
         }
 
-        public static ProcessDTO CreateLogin(OperationContextTyped<CustomerLogin> context) => EasyProcessService.Create(context, EBusinessCase.login, EActivationType.undefined);
+        public static ProcessDTO CreateLogin(OperationContext context)
+        {
+            var proc = EasyProcessService.Create(context, EBusinessCase.login, EActivationType.undefined);
+
+            proc.Customer = new CustomerDTO()
+            {
+                Login = (CustomerLogin)context.Model
+            };
+
+            return proc;
+        }
 
         /// <summary>
         /// Will store the data inside mongo.

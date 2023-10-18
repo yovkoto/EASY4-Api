@@ -31,6 +31,13 @@
             };
         }
 
+        /// <summary>
+        /// Will wrap the given OC and create a new one with the delivered reaction.
+        /// </summary>
+        /// <param name="child">The child OC.</param>
+        /// <param name="reaction">Where and how should be the result delivered.</param>
+        /// <param name="id">Optional ID for the new OC.</param>
+        /// <returns>A new OC.</returns>
         public static OperationContext Wrap(
             OperationContext child,
             OperationReaction reaction,

@@ -2,9 +2,11 @@
 {
     using System;
     using System.Collections.Generic;
+    using System.IO;
     using System.Text;
 
-    public interface IEposService
+    public interface IEposModel
     {
+        Stream GetXml();
     }
 }

@@ -1,18 +1,31 @@
 ﻿namespace Light.Easy.Epos.BusinessLogic
 {
+    using System;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Security;
 
     public class EposCacheItem : ICacheable
     {
-        public string TaskId { get; set; }
+        public class EposRequest
+        {
+            public Type Type { get; set; }
+
+            public object Request { get; set; }
+        }
 
         /// <summary>
-        /// Reference to the parent.
+        /// Represents the unique epos AuftragsId.
         /// </summary>
-        public string ParentId { get; set; }
+        public Guid TaskId { get; set; }
 
-        public OperationContext Context { get; set; }
+        /// <summary>
+        /// Represents the OC which caused this item.
+        /// </summary>
+        public Guid OperationId { get; set; }
+
+        public EposRequest Request { get; set; }
+
+        public string Response { get; set; }
 
         /// <summary>
         /// The xml content as string.

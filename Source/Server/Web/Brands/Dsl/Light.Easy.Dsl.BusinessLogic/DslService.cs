@@ -17,12 +17,13 @@ namespace Light.Easy.Dsl.BusinessLogic
     using Light.Easy.Domain.Shared.Brand;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Utils.Mongo;
+    using Light.Easy.Dsl.BusinessLogic.Abstractions;
     using Light.Easy.Epos.Domain.Messaging;
     using Light.Easy.Models.DTO.Booking;
     using MassTransit;
     using Microsoft.Extensions.Logging;
 
-    internal class DslService : Abstractions.IDslService
+    internal class DslService : IDslService
     {
         private readonly IBus bus;
         private readonly ILogger<DslService> logger;

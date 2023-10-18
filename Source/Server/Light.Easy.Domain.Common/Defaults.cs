@@ -40,6 +40,11 @@
         public const string EposUsernameSeparator = "-";
 
         /// <summary>
+        /// In minutes.
+        /// </summary>
+        public const int EposRequestTimeout = 3;
+
+        /// <summary>
         /// ;
         /// </summary>
         public static string DefaultListSeparator = ";";

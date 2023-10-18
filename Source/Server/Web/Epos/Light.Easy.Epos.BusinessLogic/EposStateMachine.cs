@@ -1,0 +1,86 @@
+﻿namespace Light.Easy.Epos.BusinessLogic
+{
+    using System;
+    using Automatonymous;
+    using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Security;
+    using Light.Easy.Epos.BusinessLogic.Abstractions;
+    using Light.Easy.Epos.Domain.Model;
+    using MassTransit;
+    using Microsoft.Extensions.Logging;
+
+    internal class EposStateMachine : MassTransitStateMachine<EposState>
+    {
+        private readonly ILogger<EposStateMachine> logger;
+
+        public EposStateMachine(ILogger<EposStateMachine> logger)
+        {
+            this.logger = logger;
+
+            this.InstanceState(x => x.CurrentState, this.Initialized, this.Running);
+
+            this.Event(() => this.RequestEvent, x => x.CorrelateById(c => c.Message.TaskId).SelectId(c => c.Message.TaskId));
+
+            this.Event(() => this.ResponseEvent, x => x.CorrelateBy(c => c.OperationId, x => x.Message.TaskId.ToString()));
+
+            this.Schedule(() => this.ExpirationSchedule, instance => instance.ExpirationId, cfg =>
+            {
+                cfg.Delay = TimeSpan.FromMinutes(Defaults.EposRequestTimeout);
+
+                cfg.Received = e => e.CorrelateById(c => c.Message.CorrelationId);
+            });
+
+            this.Initially(
+                this.When(this.RequestEvent)
+                .IfElse(
+                    x => { return false; }, // dummy check
+                    x => x.Then(x =>
+                    {
+                            this.logger.LogWarning("usefull information");
+                    }).Finalize(),
+                    (x) => x.Schedule(this.ExpirationSchedule, context => context.Init<EposTimeout>(new { context.CorrelationId }))
+                            .Activity(a => a.OfType<EposActivity>())
+                            .TransitionTo(this.Initialized)));
+
+            this.During(
+                this.Initialized,
+                this.When(this.RequestEvent)
+                .IfElse(
+                    x => { return false; }, // dummy check
+                    x => x.Then(x =>
+                    {
+                        this.logger.LogWarning("usefull information");
+                    }).Finalize(),
+                    (x) => x.Schedule(this.ExpirationSchedule, context => context.Init<EposTimeout>(new { context.CorrelationId }))
+                            .Activity(a => a.OfType<EposActivity>())),
+                this.When(this.ResponseEvent)
+                    .Then(async x =>
+                    {
+                        this.logger.LogInformation("epos response recieved");
+                        var response = x.Data;
+                    }));
+
+            this.DuringAny(
+                this.When(this.ExpirationSchedule.Received)
+                .Then(x =>
+                {
+                    this.logger.LogWarning("epos saga expired");
+
+                    // todo: (sm 2023-10-16) mark expiration and notify UI if needed.
+                })
+                .Finalize());
+
+            this.SetCompletedWhenFinalized();
+        }
+
+        public Event<EposCacheItem> RequestEvent { get; private set; }
+
+        public Event<EposCacheItem> ResponseEvent { get; set; }
+
+        public Schedule<EposState, EposTimeout> ExpirationSchedule { get; private set; }
+
+        public State Initialized { get; private set; }
+
+        public State Running { get; private set; }
+    }
+}
