@@ -391,6 +391,7 @@
             public const string Gateway = "gateway";
             public const string Log = "log";
             public const string Vodafone = "vf";
+            public const string Epos = "epos";
         }
 
         public static class InterfaceKeys

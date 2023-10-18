@@ -7,6 +7,7 @@
     using Nest;
 
     [ApiController]
+    [AllowAnonymous]
     [Route("[controller]")]
     public class ElasticController : Controller
     {

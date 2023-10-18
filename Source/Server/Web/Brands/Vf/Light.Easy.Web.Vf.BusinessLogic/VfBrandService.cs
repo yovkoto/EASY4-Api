@@ -1,6 +1,8 @@
 ﻿namespace Light.Easy.Web.Vf.BusinessLogic
 {
     using Booking.DataAccess.Abstractions;
+    using Domain.Model;
+    using Easy.Domain.Common.Enums;
     using System;
     using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;
@@ -12,25 +14,25 @@
     using Light.Easy.Store.Web;
     using MassTransit;
     using Microsoft.Extensions.Logging;
+    using System.Linq;
+    using Light.Easy.Domain.Shared.Models;
 
     public class VfBrandService : BaseService, IBrandContainerService
     {
-        private readonly ICache cache;
         private readonly IStoreWebService storeWebService;
         private readonly IPortfolioService portfolioService;
-        private readonly IBrandApiService brandApiService;
-        private readonly ILogger logger;
+        private readonly ILogger<VfBrandService> logger;
 
         public VfBrandService(
             IBrandApiService brandApiService,
+            IStoreWebService storeWebService,
             IBookingService bookingService,
-            IStoreWebService storeWebService, 
             ICache cache,
             IBus bus,
-            ILogger logger) : base(brandApiService, bookingService, cache, bus)
+            ILogger<VfBrandService> logger)
+            : base(brandApiService, bookingService, cache, bus)
         {
             this.storeWebService = storeWebService;
-            this.cache = cache;
             this.logger = logger;
             this.portfolioService = new PortfolioService(this.storeWebService, this.brandApiService);
             this.dealerCache = new DealerCache(this.brandApiService, this.storeWebService, this.cache);
@@ -38,12 +40,12 @@
 
         public async Task<OrderDTO> InitiateAsync(OperationContext context)
         {
-            /*OrderInitiateDTO initiateOrder = context.Model as OrderInitiateDTO;
+            OrderInitiateDTO initiateOrder = context.Model as OrderInitiateDTO;
             ProcessDTO process = await this.bookingService.Initiate(initiateOrder.OrderId);
 
             await this.dealerCache.Init(context.Principal);
             OrderDTO currentOrder = process.Current;
-            currentOrder.Customer = process.Customer;*/
+            currentOrder.Customer = process.Customer;
 
             throw new NotImplementedException();
         }
@@ -66,5 +68,23 @@
 
             return brand;
         }
+
+        /*private IApiResponse<> ActivationIntiate(OperationContext operation)
+        {
+            OrderDTO data = operation.Model as OrderDTO;
+            if (data.ActivationType != EActivationType.updateContract
+                && data.ActivationType != EActivationType.belatedPorting
+                && data.ActivationType != EActivationType.bookService
+                && data.ActivationType != EActivationType.removeService)
+            {
+                return null;
+            }
+
+            Task<AuthToken> tokenResult = this.tokenRepository.Get(operation.Clone(new CustomerLogin { Username = data.Config.First().Msisdn }));
+            tokenResult.Wait();
+            AuthToken token = tokenResult.Result;
+
+            return null;
+        }*/
     }
 }

@@ -25,8 +25,6 @@
         protected readonly AuthTokenRepository tokenRepository;
         protected DealerCache dealerCache;
 
-        public BaseService() {}
-
         public BaseService(
             IBrandApiService brandApiService,
             IBookingService bookingService,
