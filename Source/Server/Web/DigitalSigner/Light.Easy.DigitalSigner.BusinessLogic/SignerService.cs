@@ -90,11 +90,6 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
         {
             var tags = signStartRequest.GetTags();
 
-            if (tags == null || tags.Count() == 0)
-            {
-                throw new EasyException(ErrorCodes.Container.DigitalSign.MissingTags);
-            }
-
             var pdfData = await signStartRequest.Pdf.Value;
 
             var modelToSend = new
@@ -133,7 +128,8 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
                     {
                         Data = pdfData,
                         Filename = $"{signStartRequest.OrderId}-contract.pdf",
-                        Stamping = tags.Select(x => new { Tag = x }).ToArray()
+                        // 2023-10-19 sm for otelo we have an object
+                        Stamping = signStartRequest.Brand == BrandKeys.Otelo ? signStartRequest.GetTags() : ((IEnumerable<string>)tags).Select(x => new { Tag = x }).ToArray()
                     }
                 }
             };
