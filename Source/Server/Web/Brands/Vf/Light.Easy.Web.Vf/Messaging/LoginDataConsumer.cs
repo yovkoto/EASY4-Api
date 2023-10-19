@@ -1,6 +1,6 @@
 ﻿namespace Light.Easy.Web.Vf.Messaging
 {
-    using Easy.Domain.Common.Context;
+    using System.Collections.Generic;
     using System.IO;
     using System.Net.Http;
     using System.Net.Http.Headers;
@@ -11,6 +11,7 @@
     using System.Xml.Serialization;
     using GreenPipes;
     using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Brand;
     using Light.Easy.Domain.Shared.Error;
@@ -20,7 +21,6 @@
     using Light.Easy.Web.Vf.Domain.Xml.SyncRetrieveGroupInformation;
     using MassTransit;
     using MassTransit.ConsumeConfigurators;
-    using System.Collections.Generic;   
     using static Light.Easy.Domain.Common.Constants;
 
     public class GetLoginDataConsumerDefinition : MassTransit.Definition.ConsumerDefinition<LoginDataConsumer>
@@ -45,7 +45,8 @@
     {
         //add this epos url to config file
         private static readonly string EposUrl =
-            ContainerContext.Current.GetContainer(Easy.Domain.Common.Constants.Containers.Epos).Url;
+            ContainerContext.Current.GetContainer(Containers.Epos).Url;
+
         private readonly ICache cache;
         private readonly EasyPrincipal principal;
 
@@ -69,7 +70,7 @@
                 ? tokenValue as string
                 : null;
 
-            Dictionary<string, string> decodedClaims = principal.DecodeJwtToken(token);
+            Dictionary<string, string> decodedClaims = this.principal.DecodeJwtToken(token);
             string VoId = this.principal.GetClaimValue("void", decodedClaims);
 
             await this.GetSyncRetrieveGroupInformation(context, VoId);
