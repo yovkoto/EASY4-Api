@@ -1,5 +1,7 @@
 ﻿namespace Light.Easy.Dsl.Domain.Xml
 {
+    using Light.Easy.Epos.BusinessLogic;
+    using Light.Easy.Epos.BusinessLogic.Abstractions;
     using System;
     using System.Collections.Generic;
     using System.Linq;
@@ -8,7 +10,7 @@
     [Serializable]
     [XmlRoot(ElementName = "requests")]
     // [ApiXmlNamespace(namespaces = "xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\";xsi:noNamespaceSchemaLocation=\"ENG_SYNC_FIXEDNET_CUSTDATA_REQ_2011_002.xsd\"")]
-    public class CustomerLogin // : ILogCompatible
+    public class CustomerLogin : EposModel
     {
         public CustomerLogin()
         {
@@ -24,7 +26,7 @@
         {
             return this.syncFixedNetGetCustomerData.orderId;
         }
-
+            
         // public static CustomerLogin FromModel(
         //     Data.Models.ActivationOrder order,
         //     DoCustomerModel model,

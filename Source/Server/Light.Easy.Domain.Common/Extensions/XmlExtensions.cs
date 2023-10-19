@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Osf.Domain.Extensions
+﻿namespace Light.Easy.Domain.Common.Extensions
 {
     using System.IO;
     using System.Xml;

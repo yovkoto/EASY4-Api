@@ -7,6 +7,6 @@
 
     public interface IEposModel
     {
-        Stream GetXml();
+        Stream XmlToStream();
     }
 }

@@ -2,15 +2,30 @@
 {
     using System;
     using Light.Easy.Domain.Abstractions;
-    using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Common.Extensions;
+    using Light.Easy.Epos.BusinessLogic.Abstractions;
 
     public class EposCacheItem : ICacheable
     {
         public class EposRequest
         {
-            public Type Type { get; set; }
+            public EposRequest()
+            {
+            }
 
-            public object Request { get; set; }
+            public EposRequest(IEposModel data)
+            {
+                this.Request = data;
+
+                this.Type = data.GetType().GetShortTypeName();
+            }
+
+            /// <summary>
+            /// Assembly qualisiefd name of Request.
+            /// </summary>
+            public string Type { get; set; }
+
+            public IEposModel Request { get; set; }
         }
 
         /// <summary>
@@ -25,12 +40,10 @@
 
         public EposRequest Request { get; set; }
 
-        public string Response { get; set; }
-
         /// <summary>
         /// The xml content as string.
         /// </summary>
-        public string Content { get; set; }
+        public string Response { get; set; }
 
         public string Key => $"{EposCache.Key}:item#{this.TaskId}";
     }
