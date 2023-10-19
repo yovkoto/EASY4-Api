@@ -44,5 +44,10 @@
                 await this.bus.Publish(context);
             }
         }
+
+        [HttpPost("initiate")]
+        public async Task Initiate(OperationContextTyped<CustomerDTO> context)
+        {
+        }
     }
 }
