@@ -1,7 +1,9 @@
 ﻿namespace Light.Easy.Gateway.Api.Controllers
 {
+    using System.Text;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Models.DTO.Booking;
     using MassTransit;
     using Microsoft.AspNetCore.Mvc;
@@ -22,30 +24,23 @@
         }
 
         [HttpPost("login")]
-        public async Task Login(OperationContextTyped<CustomerDTO> context)
+        public async Task Login(OperationContextTyped<CustomerLogin> context)
         {
             //CustomerLogin
-            if (this.Request.Headers.TryGetValue("ConnectionId", out var connectionId))
+            string authorizationHeader = this.Request.Headers[HeaderNames.Authorization];
+            string accessToken = null;
+
+            if (!string.IsNullOrEmpty(authorizationHeader) && authorizationHeader.StartsWith("Bearer "))
             {
-                context.Unwrap();
-                CustomerDTO customer = context.Model as CustomerDTO;
-                customer.ConnectionId = connectionId;
-
-                string authorizationHeader = this.Request.Headers[HeaderNames.Authorization];
-                string accessToken = null;
-
-                if (!string.IsNullOrEmpty(authorizationHeader) && authorizationHeader.StartsWith("Bearer "))
-                {
-                    accessToken = authorizationHeader["Bearer ".Length..].Trim();
-                }
-
-                context.Headers["token"] = accessToken;
-                await this.bus.Publish(context);
+                accessToken = authorizationHeader["Bearer ".Length..].Trim();
             }
+
+            context.Token = accessToken;
+            await this.bus.Publish(context);
         }
 
         [HttpPost("[action]")]
-        public async Task Initiate(OperationContextTyped<OrderInitiateDTO> context)
+        public async Task Initiate([FromBody] OperationContextTyped<OrderInitiateDTO> context)
         {
             string authorizationHeader = this.Request.Headers[HeaderNames.Authorization];
             string accessToken = null;
@@ -55,7 +50,7 @@
                 accessToken = authorizationHeader["Bearer ".Length..].Trim();
             }
 
-            context.Headers["token"] = accessToken;
+            context.Token = accessToken;
             await this.bus.Publish(context);
         }
     }

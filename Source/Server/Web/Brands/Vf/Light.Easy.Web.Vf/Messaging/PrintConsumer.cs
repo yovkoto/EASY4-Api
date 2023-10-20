@@ -53,9 +53,7 @@
 
         public async Task Consume(ConsumeContext<OperationContextTyped<OrderInitiateDTO>> context)
         {
-            string token = context.Message.Headers.TryGetValue("token", out var tokenValue)
-                            ? tokenValue as string
-                            : null;
+            string token = context.Message.Token;
 
             Dictionary<string, string> decodedClaims = this.principal.DecodeJwtToken(token);
             string VoId = this.principal.GetClaimValue("void", decodedClaims);

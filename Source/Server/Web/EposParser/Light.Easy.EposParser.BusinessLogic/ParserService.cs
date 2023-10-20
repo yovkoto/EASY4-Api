@@ -99,9 +99,7 @@ namespace Light.Easy.EposParser.BusinessLogic
                     string xmlVF = Encoding.UTF8.GetString(MessageBuffer[1]);
                     SubHandyVf vfResponse = XmlSerializerExtensions.Deserialize<SubHandyVf>(xmlVF);
 
-                    string token = operationContextTyped.Headers.TryGetValue("token", out var tokenValue)
-                        ? tokenValue as string
-                        : null;
+                    string token = operationContextTyped.Token;
 
                     Dictionary<string, string> decodedClaims = this.principal.DecodeJwtToken(token);
                     string identityName = this.principal.GetClaimValue("name", decodedClaims);

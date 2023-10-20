@@ -263,6 +263,7 @@
 
         public Dictionary<string, string> DecodeJwtToken(string jwtToken)
         {
+
             JwtSecurityTokenHandler handler = new JwtSecurityTokenHandler();
             JwtSecurityToken jsonToken = handler.ReadToken(jwtToken) as JwtSecurityToken
                                          ?? throw new InvalidOperationException("Invalid JWT token.");

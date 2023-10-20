@@ -15,6 +15,7 @@
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Brand;
     using Light.Easy.Domain.Shared.Error;
+    using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Web.Vf.Domain.Xml.SharedModels;
     using Light.Easy.Web.Vf.Domain.Xml.Subhandy;
@@ -41,7 +42,7 @@
         }
     }
 
-    public class LoginDataConsumer : IConsumer<OperationContextTyped<CustomerDTO>>
+    public class LoginDataConsumer : IConsumer<OperationContextTyped<CustomerLogin>>
     {
         //add this epos url to config file
         private static readonly string EposUrl =
@@ -56,29 +57,26 @@
             this.principal = new EasyPrincipal();
         }
 
-        public async Task Consume(ConsumeContext<OperationContextTyped<CustomerDTO>> context)
+        public async Task Consume(ConsumeContext<OperationContextTyped<CustomerLogin>> context)
         {
-            CustomerDTO customer = context.Message.GetModel();
-            if (customer.Login.BrandType != BrandKeys.Vodafone || customer.Login.EposRequestType != EEposRequestType.VfLogin)
+            CustomerLogin customer = context.Message.GetModel();
+            if (customer.BrandType != BrandKeys.Vodafone || customer.EposRequestType != EEposRequestType.VfLogin)
                 return;
 
             context.Message.Unwrap();
             // I am using sleep because the call is so fast that the subhandy have the same order id as groupinformation and I get error from the xml 
             Thread.Sleep(1000);
 
-            string token = context.Message.Headers.TryGetValue("token", out var tokenValue)
-                ? tokenValue as string
-                : null;
-
+            string token = context.Message.Token;
             Dictionary<string, string> decodedClaims = this.principal.DecodeJwtToken(token);
             string VoId = this.principal.GetClaimValue("void", decodedClaims);
 
             await this.GetSyncRetrieveGroupInformation(context, VoId);
         }
 
-        private async Task GetSyncRetrieveGroupInformation(ConsumeContext<OperationContextTyped<CustomerDTO>> context, string VoId)
+        private async Task GetSyncRetrieveGroupInformation(ConsumeContext<OperationContextTyped<CustomerLogin>> context, string VoId)
         {
-            CustomerDTO customer = context.Message.GetModel();
+            CustomerLogin customer = context.Message.GetModel();
             string contractId = EposContractId.Generate(VoId, EEposRequestType.VfLogin);
             syncRetrieveGroupInformation syncRetrieveGroupInformation = new syncRetrieveGroupInformation
             {
@@ -88,8 +86,8 @@
                 {
                     SubscriberNumber = new MobileNumber
                     {
-                        MSISDN = customer.Login.Username,
-                        NDC = customer.Login.CustomerId,
+                        MSISDN = customer.Username,
+                        NDC = customer.CustomerId,
                     }
                 }
             };
@@ -143,20 +141,20 @@
             await this.GetSubHandyUndOderKundendaten(context, VoId);
         }
 
-        private async Task GetSubHandyUndOderKundendaten(ConsumeContext<OperationContextTyped<CustomerDTO>> context, string VoId)
+        private async Task GetSubHandyUndOderKundendaten(ConsumeContext<OperationContextTyped<CustomerLogin>> context, string VoId)
         {
-            CustomerDTO customer = context.Message.GetModel();
+            CustomerLogin customer = context.Message.GetModel();
             SubHandyUndOderKundendaten subHandyUndOderKundendaten = new SubHandyUndOderKundendaten
             {
                 AuftragsId = EposContractId.Generate(VoId, EEposRequestType.VfLogin),
-                VerkaeuferName = customer.Login.Username,
+                VerkaeuferName = customer.Username,
                 mobileNumber = new MobileNumber
                 {
-                    MSISDN = customer.Login.Username,
-                    NDC = customer.Login.CustomerId
+                    MSISDN = customer.Username,
+                    NDC = customer.CustomerId
                 },
                 VOId = VoId,
-                Kennwort = customer.Login.Password,
+                Kennwort = customer.Password,
                 AbfrageWunsch = new AbfrageWunsch
                 {
                     Kundendaten = new Kundendaten(),
