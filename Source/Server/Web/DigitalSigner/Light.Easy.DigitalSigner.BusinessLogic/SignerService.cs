@@ -328,7 +328,8 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
 
             if (order.BrandId == BrandKeys.Vodafone)
             {
-                if (order.Contract == null || order.Contract.Customer == null || string.IsNullOrEmpty(order.Contract.Customer.CustomerId))
+                // 2023-10-20 sm check with remotecustomerid
+                if (order.Contract == null || string.IsNullOrEmpty(order.Contract.RemoteCustomerId))
                 {
                     throw new EasyException(ErrorCodes.Container.DigitalSign.MissingCustomer);
                 }

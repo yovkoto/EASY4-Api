@@ -605,6 +605,7 @@
                 {
                     OrderId = order.Id,
                     ContractId = model.ContractId,
+                    RemoteCustomerId = model.CustomerId, // 2023-10-20 sm customer added
                     BookingDate = model.BookingDate
                 };
             }

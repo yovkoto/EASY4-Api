@@ -36,7 +36,7 @@
                 this.logger.LogInformation("Activity being hit: " + context.Data.TaskId);
             }
 
-            epos.MakeRequest();
+            await this.epos.MakeRequest(context.Data.Request.Model.XmlToStream());
 
             await next.Execute(context);
         }

@@ -13,11 +13,11 @@
             {
             }
 
-            public EposRequest(IEposModel data)
+            public EposRequest(IEposModel model)
             {
-                this.Request = data;
+                this.Model = model;
 
-                this.Type = data.GetType().GetShortTypeName();
+                this.Type = model.GetType().GetShortTypeName();
             }
 
             /// <summary>
@@ -25,7 +25,7 @@
             /// </summary>
             public string Type { get; set; }
 
-            public IEposModel Request { get; set; }
+            public IEposModel Model { get; set; }
         }
 
         /// <summary>

@@ -1,7 +1,9 @@
 namespace Light.Easy.Dsl.Web
 {
+    using Light.Easy.Booking.BusinessLogic;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Brand.BusinessLogic;
+    using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Web;
     using Light.Easy.Dsl.BusinessLogic;
     using Light.Easy.Dsl.BusinessLogic.Abstractions;
@@ -23,9 +25,11 @@ namespace Light.Easy.Dsl.Web
             // this.ConfigureServicesBase(services, profileAssemblyMarkerTypes: typeof(AvailabilityProfile));
             this.ConfigureServicesBase(services);
 
-            services.AddScoped<IDslService, DslService>();
-            services.AddScoped<IBrandApiService, BrandApiService>();
-            services.AddScoped<IStoreWebService, StoreWebService>();
+            services
+                .AddScoped<EasyProcessService, EasyProcessService>()
+                .AddScoped<IDslService, DslService>()
+                .AddScoped<IBrandApiService, BrandApiService>()
+                .AddScoped<IStoreWebService, StoreWebService>();
         }
 
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
