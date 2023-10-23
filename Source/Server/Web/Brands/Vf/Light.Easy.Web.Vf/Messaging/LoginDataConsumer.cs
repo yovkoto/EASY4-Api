@@ -45,8 +45,13 @@
     public class LoginDataConsumer : IConsumer<OperationContextTyped<CustomerLogin>>
     {
         //add this epos url to config file
-        private static readonly string EposUrl =
-            ContainerContext.Current.GetContainer(Containers.Epos).Url;
+        private static readonly string EposUrl = ContainerContext.Current.GetContainer(Containers.Epos).Url;
+        private static readonly XmlWriterSettings Settings = new XmlWriterSettings
+        {
+            Indent = true,
+            OmitXmlDeclaration = true,
+            Encoding = Encoding.UTF8
+        };
 
         private readonly ICache cache;
         private readonly EasyPrincipal principal;
@@ -96,13 +101,7 @@
             string xml;
             await using (StringWriter stringWriter = new StringWriter())
             {
-                XmlWriterSettings settings = new XmlWriterSettings
-                {
-                    Indent = true,
-                    OmitXmlDeclaration = true,
-                    Encoding = Encoding.UTF8
-                };
-                using (XmlWriter xmlWriter = XmlWriter.Create(stringWriter, settings))
+                using (XmlWriter xmlWriter = XmlWriter.Create(stringWriter, Settings))
                 {
                     xmlWriter.WriteStartDocument();
                     xmlWriter.WriteStartElement("requests");
@@ -168,13 +167,7 @@
             string xml;
             await using (StringWriter stringWriter = new StringWriter())
             {
-                XmlWriterSettings settings = new XmlWriterSettings
-                {
-                    Indent = true,
-                    OmitXmlDeclaration = true,
-                    Encoding = Encoding.UTF8
-                };
-                using (XmlWriter xmlWriter = XmlWriter.Create(stringWriter, settings))
+                using (XmlWriter xmlWriter = XmlWriter.Create(stringWriter, Settings))
                 {
                     xmlWriter.WriteStartDocument();
                     xmlWriter.WriteStartElement("Auftraege");
