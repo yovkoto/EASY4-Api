@@ -51,11 +51,11 @@
             this.eposKey = eposKey;
         }
 
-        public EposContractCache(string eposKey, EEposRequestType type)
-            : this(eposKey)
-        {
-            this.Type = type;
-        }
+        //public EposContractCache(string eposKey, EEposRequestType type)
+        //    : this(eposKey)
+        //{
+        //    this.Type = type;
+        //}
 
         public string Key
         {
@@ -91,10 +91,10 @@
         /// Will translate this to epos unique request id.
         /// </summary>
         /// <returns>Will return ({12-761221123456}{11-99999999021}{1-i}{2-02}{3-XXX}).</returns>
-        public override string ToString() => $"{this.Timestamp.ToString(Defaults.EposOrderDateTime)}" +
+        public string ToString(EEposRequestType type) => $"{this.Timestamp.ToString(Defaults.EposOrderDateTime)}" +
             $"{this.Username.Replace(Defaults.EposUsernameSeparator, string.Empty)}" +
             $"{this.Index.ToString("X")}" +
-            $"{((int)this.Type).ToString("D2")}" +
+            $"{((int)type).ToString("D2")}" +
             $"{this.Counter.ToString("D3")}";
     }
 
@@ -127,7 +127,7 @@
 
             await cache.SetObjectAsync(item);
 
-            return item.ToString();
+            return item.ToString(type);
         }
 
         /// <summary>

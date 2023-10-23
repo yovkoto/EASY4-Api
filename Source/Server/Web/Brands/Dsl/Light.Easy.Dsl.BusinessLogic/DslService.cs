@@ -18,6 +18,7 @@ namespace Light.Easy.Dsl.BusinessLogic
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Dsl.BusinessLogic.Abstractions;
+    using Light.Easy.Epos.BusinessLogic;
     using Light.Easy.Epos.Domain.Messaging;
     using Light.Easy.Models.DTO.Booking;
     using MassTransit;
@@ -88,7 +89,7 @@ namespace Light.Easy.Dsl.BusinessLogic
 
         public async Task<string> LoginCustomer(OperationContextTyped<CustomerLogin> context)
         {
-            using (var proc = new EasyProcessService(this.mongo, EasyProcessService.CreateLogin(context)))
+            using (var proc = new EasyProcessService(this.mongo, this.cache, EasyProcessService.CreateLogin(context)))
             {
                 string orderId = await EposContractId.GetNext(this.cache, proc.Process.Current.EposId, EEposRequestType.DslLogin);
 
@@ -104,6 +105,19 @@ namespace Light.Easy.Dsl.BusinessLogic
 
                 return orderId;
             }
+        }
+
+        public async Task<EposCacheItem> GetModelAsync(ProcessDTO process)
+        {
+            return new EposCacheItem()
+            {
+                TaskId = await EposContractId.GetNext(this.cache, process.Current.EposId, EEposRequestType.DslLogin),
+                Request = new EposCacheItem.EposRequest()
+                {
+                    Model = new Light.Easy.Dsl.Domain.Xml
+                    {
+                    }
+                };
         }
     }
 }

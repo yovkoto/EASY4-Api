@@ -19,7 +19,7 @@
 
             this.InstanceState(x => x.CurrentState, this.Initialized, this.Running);
 
-            this.Event(() => this.RequestEvent, x => x.CorrelateById(c => c.Message.TaskId).SelectId(c => c.Message.TaskId));
+            this.Event(() => this.RequestEvent, x => x.CorrelateById(c => c.Message.OperationId).SelectId(c => c.Message.OperationId));
 
             this.Event(() => this.ResponseEvent, x => x.CorrelateBy(c => c.OperationId, x => x.Message.TaskId.ToString()));
 

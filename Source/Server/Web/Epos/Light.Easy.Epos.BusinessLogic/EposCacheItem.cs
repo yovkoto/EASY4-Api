@@ -31,7 +31,7 @@
         /// <summary>
         /// Represents the unique epos AuftragsId.
         /// </summary>
-        public Guid TaskId { get; set; }
+        public string TaskId { get; set; }
 
         /// <summary>
         /// Represents the OC which caused this item.

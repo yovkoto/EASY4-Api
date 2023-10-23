@@ -2,26 +2,30 @@
 {
     using System;
     using System.Collections.Generic;
+    using System.Threading.Tasks;
+    using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.DTO.Mongo;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Brand;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Utils.Mongo;
+    using Light.Easy.Epos.BusinessLogic;
     using Light.Easy.Models.DTO.Booking;
 
     public class EasyProcessService : IDisposable
     {
         private readonly IMongoService mongo;
-
+        private readonly ICache cache;
         private ProcessDTO process;
 
         public EasyProcessService(
             IMongoService mongo,
+            ICache cache,
             ProcessDTO process = null)
         {
             this.mongo = mongo;
-
+            this.cache = cache;
             this.process = process;
         }
 

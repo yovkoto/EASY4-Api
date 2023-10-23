@@ -3,12 +3,15 @@ namespace Light.Easy.Dsl.Web.Controllers
 {
     using System.Threading.Tasks;
     using Light.Easy.Booking.BusinessLogic;
+    using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Shared.Utils.Mongo;
+    using Light.Easy.Dsl.BusinessLogic.Abstractions;
+    using Light.Easy.Epos.BusinessLogic;
     using Light.Easy.Models.DTO.Booking;
     using MassTransit;
     using Microsoft.AspNetCore.Authorization;
@@ -20,14 +23,20 @@ namespace Light.Easy.Dsl.Web.Controllers
     public class CustomerController : ControllerBase
     {
         private readonly IBus bus;
+        private readonly ICache cache;
         private readonly IMongoService mongo;
+        private readonly IDslService service;
 
         public CustomerController(
             IBus bus,
-            IMongoService mongo)
+            ICache cache,
+            IMongoService mongo,
+            IDslService service)
         {
             this.bus = bus;
+            this.cache = cache;
             this.mongo = mongo;
+            this.service = service;
         }
 
         [HttpPost("login")]
@@ -39,11 +48,12 @@ namespace Light.Easy.Dsl.Web.Controllers
                 Url = NetPath.Combine(ContainerContext.Current.Url, "customer/callback")
             })))
             {
-                using (var proc = new EasyProcessService(this.mongo, EasyProcessService.CreateLogin(ctx.Current.Child)))
+                using (var proc = new EasyProcessService(this.mongo, this.cache, EasyProcessService.CreateLogin(ctx.Current.Child)))
                 {
-                    var requestClient = this.bus.CreateRequestClient<OperationContextTyped<CustomerLogin>>();
+                    await this.bus.Publish(await proc.GetModelAsync());
+                    //var requestClient = this.bus.CreateRequestClient<EposCacheItem>();
 
-                    var response = await requestClient.GetResponse<ProcessDTO>(context, default, RequestTimeout.None);
+                    //var response = await requestClient.GetResponse<ProcessDTO>(context, default, RequestTimeout.None);
                 }
             }
 
