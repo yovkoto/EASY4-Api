@@ -191,6 +191,7 @@
                     public const string InvalidBridgeType = "7x0500002-400";
                     public const string InvalidAddressValidator = "7x0500003-400";
                     public const string BridgesIsNull = "7x0500004-400";
+                    public const string CustomerLoginIsBlocked = "7x0500005-400";
                 }
 
                 public static class Am
