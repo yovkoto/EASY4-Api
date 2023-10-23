@@ -1,6 +1,6 @@
 ﻿namespace Light.Easy.Osf.BusinessLogic.Models
 {
-    using Light.Easy.Osf.Domain.Extensions;
+    using Light.Easy.Domain.Common.Extensions;
     using LigReference;
 
     public class ContractSummaryRequestModel

@@ -27,8 +27,8 @@
     using Light.Easy.Osf.DataAccess.Abstractions;
     using Light.Easy.Osf.Domain.ContractSummaryModels;
     using Light.Easy.Osf.Domain.DocumentModels;
-    using Light.Easy.Osf.Domain.Extensions;
     using Light.Easy.Osf.Domain.Settings;
+    using Light.Easy.Domain.Common.Extensions;
     using LigReference;
     using MassTransit;
     using Microsoft.AspNetCore.Hosting;
