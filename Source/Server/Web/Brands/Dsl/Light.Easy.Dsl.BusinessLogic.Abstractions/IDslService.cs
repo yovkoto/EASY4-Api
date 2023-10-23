@@ -3,10 +3,13 @@
     using System.Threading.Tasks;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Models;
+    using Light.Easy.Epos.BusinessLogic;
     using Light.Easy.Models.DTO.Booking;
 
     public interface IDslService
     {
         Task<string> LoginCustomer(OperationContextTyped<CustomerLogin> message);
+
+        Task<EposCacheItem> GetModelAsync(OperationContext context);
     }
 }

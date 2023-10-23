@@ -26,7 +26,7 @@
         {
             return this.syncFixedNetGetCustomerData.orderId;
         }
-            
+
         // public static CustomerLogin FromModel(
         //     Data.Models.ActivationOrder order,
         //     DoCustomerModel model,

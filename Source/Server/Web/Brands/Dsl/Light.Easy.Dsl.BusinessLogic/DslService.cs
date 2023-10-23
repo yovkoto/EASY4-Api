@@ -107,17 +107,31 @@ namespace Light.Easy.Dsl.BusinessLogic
             }
         }
 
-        public async Task<EposCacheItem> GetModelAsync(ProcessDTO process)
+        public async Task<EposCacheItem> GetModelAsync(OperationContext context)
         {
+            var process = (ProcessDTO)context.Model;
+
             return new EposCacheItem()
             {
                 TaskId = await EposContractId.GetNext(this.cache, process.Current.EposId, EEposRequestType.DslLogin),
                 Request = new EposCacheItem.EposRequest()
                 {
-                    Model = new Light.Easy.Dsl.Domain.Xml
+                    Model = new Light.Easy.Dsl.Domain.Xml.CustomerLogin
                     {
+                        syncFixedNetGetCustomerData = new Domain.Xml.FixedNetGetCustomerData()
+                        {
+                            orderId = process.Current.EposId,
+                            requestType = "CustomerAndProductData",
+                            voId = context.Principal.VoId,
+                            privateCustomerData = new Domain.Xml.PrivateCustomerData()
+                            {
+                                birthdate = process.Customer.Login.Birthday?.ToString("yyyy-MM-dd")
+                            },
+                            fixedNetPhoneNumber = Domain.Xml.FixedNetPhoneNumber.Parse(process.Customer.Login.Username)
+                        }
                     }
-                };
+                }
+            };
         }
     }
 }

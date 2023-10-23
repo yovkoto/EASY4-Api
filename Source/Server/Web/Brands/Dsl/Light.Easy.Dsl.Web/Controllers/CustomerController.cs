@@ -50,10 +50,7 @@ namespace Light.Easy.Dsl.Web.Controllers
             {
                 using (var proc = new EasyProcessService(this.mongo, this.cache, EasyProcessService.CreateLogin(ctx.Current.Child)))
                 {
-                    await this.bus.Publish(await proc.GetModelAsync());
-                    //var requestClient = this.bus.CreateRequestClient<EposCacheItem>();
-
-                    //var response = await requestClient.GetResponse<ProcessDTO>(context, default, RequestTimeout.None);
+                    await this.bus.Publish(await this.service.GetModelAsync(ctx.Current));
                 }
             }
 
