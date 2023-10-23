@@ -1,43 +1,40 @@
 ﻿namespace Light.Easy.Web.Vf.Domain.Xml.Print
 {
+    using Light.Easy.Web.Vf.Domain.Xml.SharedModels;
     using System;
     using System.Xml.Serialization;
 
+    [Serializable]
+    [XmlRoot("Druck")]
+    public class ActivationVfPrintC : ContractPrintAnswerInner { }
+
+    [Serializable]
     [XmlRoot("Antworten")]
-    public class PrintAntworten
+    public class ResponseVfPrintC
     {
         [XmlElement("Druck")]
-        public DruckAntworten Druck { get; set; }
+        public ActivationVfPrintC Druck { get; set; }
     }
 
-    public class DruckAntworten
+    [Serializable, XmlRoot("Druck")]
+    public class ContractPrintAnswerInner
     {
-        [XmlElement("AuftragsId")]
-        public AuftragsId AuftragsId { get; set; }
+        [XmlElement(ElementName = "AuftragsId")]
+        public ContractId Contract { get; set; }
 
-        [XmlElement("BatchId")]
-        public int BatchId { get; set; }
+        public string BatchId { get; set; }
 
-        [XmlElement("Antwortstatus")]
-        public Antwortstatus Antwortstatus { get; set; }
+        [XmlElement(ElementName = "Antwortstatus")]
+        public AnswerStatus Status { get; set; }
 
-        [XmlElement("VOId")]
-        public int VOId { get; set; }
-    }
+        [XmlElement(ElementName = "VOId")]
+        public string VOId { get; set; }
 
-    public class AuftragsId
-    {
-        [XmlAttribute("ResponseId")]
-        public string ResponseId { get; set; }
-
-        [XmlText]
-        public string Value { get; set; }
-    }
-
-    public class Antwortstatus
-    {
-        [XmlElement("Bestaetigung")]
-        public string Bestaetigung { get; set; }
+        public AnswerInfo GetInfo() => new AnswerInfo()
+        {
+            ResponseId = this.Contract.ResponseId,
+            Binary = this.Contract.Text + ".pdf"
+        };
     }
 
 }
