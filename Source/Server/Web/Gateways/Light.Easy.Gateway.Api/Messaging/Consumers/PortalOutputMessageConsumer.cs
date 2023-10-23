@@ -25,8 +25,8 @@
             if (context.Message.ProcessDTO != null)
                 await this.bookingService.Auto(context.Message.ProcessDTO);
 
-            //string connectionId = context.Message.ProcessDTO.Customer.ConnectionId;
-            string connectionId = "";
+            // string connectionId = context.Message.ProcessDTO.Customer.ConnectionId;
+            string connectionId = string.Empty;
             await this.portalHub.Clients.Client(connectionId).SendAsync("SendMessageToVfUser", context.Message);
         }
     }
