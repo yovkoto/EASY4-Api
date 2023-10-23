@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Web.IO.DataAccess
 {
     using Light.Easy.Domain.DataAccess;
+    using Light.Easy.Web.IO.Domain.Models;
     using Light.Easy.Web.IO.Domain.Temo;
     using Microsoft.EntityFrameworkCore;
     using Microsoft.Extensions.Configuration;
@@ -31,5 +32,7 @@
         public override string ConnectionStringMongoDb => this.connectionStringMongoDb;
 
         public DbSet<UctDialer> UctDialer { get; set; }
+
+        public DbSet<EmailBlackList> EmailBlackList { get; set; }
     }
 }
