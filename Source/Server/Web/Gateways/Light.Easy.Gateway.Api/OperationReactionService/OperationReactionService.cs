@@ -50,7 +50,7 @@
 
         private async Task ProcessCallbackMessage(OperationContext operation)
         {
-            var callbackUrl = operation.Reaction.Type;
+            var callbackUrl = operation.Reaction.Url;
         }
 
         private async void ProcessBusMessage(OperationContext operation)

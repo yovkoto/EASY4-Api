@@ -477,8 +477,6 @@
 
                     asb.UseInMemoryOutbox();
                     asb.ConfigureEndpoints(context);
-
-                    asb.ConnectConsumeObserver(new ConsumeObserver());
                 });
             }
 
