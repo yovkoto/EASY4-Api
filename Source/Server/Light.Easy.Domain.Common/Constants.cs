@@ -415,6 +415,7 @@
             public const string ApplicationPdfUTF = "application/pdf; charset=UTF-8";
             public const string ApplicationXML = "application/xml";
             public const string ApplicationCsv = "application/csv";
+            public const string ApplicationZip = "application/zip";
             public const string ImageJpeg = "image/jpeg";
         }
 

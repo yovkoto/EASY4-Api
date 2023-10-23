@@ -19,6 +19,10 @@
             public const string IoNba = "io-nba";
 
             public const string IdNow = "idnow";
+
+            public const string Archive = "archive";
+            public const string ArchiveContracts = "contracts";
+            public const string ArchiveDocuments = "documents";
         }
 
         public static class BlobTags
