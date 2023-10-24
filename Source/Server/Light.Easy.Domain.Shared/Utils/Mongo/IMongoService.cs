@@ -25,5 +25,6 @@
 
         Task SaveExistingEntity<T>(string connectionString, UpdateDefinition<T> updateDefinition, string collectionName, string id);
         Task<T> GetEntityByPropertyAsync<T>(string connectionString, string collectionName, PropertyInfo propertyInfo, object value);
+        Task<bool> DeleteEntityByPropertyAsync<T>(string connectionString, string collectionName, PropertyInfo propertyInfo, object value);
     }
 }

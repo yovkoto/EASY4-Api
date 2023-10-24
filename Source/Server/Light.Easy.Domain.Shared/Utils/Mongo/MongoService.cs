@@ -255,6 +255,30 @@
             return await collection.Find(filter).FirstOrDefaultAsync();
         }
 
+        /// <summary>
+        /// this method will delete only 1 record where we have a match by selected property , so use 
+        /// </summary>
+        /// <typeparam name="T"></typeparam>
+        /// <param name="connectionString"></param>
+        /// <param name="collectionName"></param>
+        /// <param name="propertyInfo"></param>
+        /// <param name="value"></param>
+        /// <returns></returns>
+        public async Task<bool> DeleteEntityByPropertyAsync<T>(string connectionString, string collectionName, PropertyInfo propertyInfo, object value)
+        {
+            var collection = this.ConfigMongo<T>(connectionString, collectionName);
+
+            if (propertyInfo == null)
+            {
+                throw new ArgumentException("Invalid property expression.");
+            }
+
+            var filter = Builders<T>.Filter.Eq(propertyInfo.Name, value);
+            var result = await collection.DeleteOneAsync(filter);
+
+            return result.DeletedCount > 0;
+        }
+
         public async Task<EasyList<MongoLogEntity>> GetEntities(string connectionString, string entity, string id)
         {
             EasyList<MongoLogEntity> result = new EasyList<MongoLogEntity>();
