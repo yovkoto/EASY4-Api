@@ -39,7 +39,7 @@
             await this.bus.Publish(context);
         }
 
-        [HttpPost("[action]")]
+/*        [HttpPost("[action]")]
         public async Task Initiate([FromBody] OperationContextTyped<OrderInitiateDTO> context)
         {
             string authorizationHeader = this.Request.Headers[HeaderNames.Authorization];
@@ -52,6 +52,6 @@
 
             context.Token = accessToken;
             await this.bus.Publish(context);
-        }
+        }*/
     }
 }
