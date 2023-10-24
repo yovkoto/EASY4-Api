@@ -41,6 +41,18 @@
             this.eposRepository = eposRepository;
         }
 
+        public async Task<bool> GetAccountByVoid(string @void)
+        {
+            IEnumerable<AccountProperties> accountProperties = await this.propertiesRepository.Get();
+            AccountProperties accountFound = accountProperties.FirstOrDefault(x => x.Id == @void);
+
+            if (accountFound == null)
+                return false;
+
+            accountFound.FraudCounter = 0;
+            return true;
+        }
+
         public async Task<AccountPropertiesResponse> GetAllAccountProperties(AccountPropertiesCriteria model)
         {
             return await this.mainRepository.GetAllPropertiesWithoutFraudCounter(model);

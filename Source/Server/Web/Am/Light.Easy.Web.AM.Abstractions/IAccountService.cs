@@ -16,6 +16,8 @@
 
     public interface IAccountService : IReadWriteService<AccountDTO>
     {
+        Task<bool> GetAccountByVoid(string @void);
+
         Task<AccountPropertiesResponse> GetAllAccountProperties(AccountPropertiesCriteria model);
 
         Task<AccountPropertiesDTO> UpdateAccountProperty(string @void);

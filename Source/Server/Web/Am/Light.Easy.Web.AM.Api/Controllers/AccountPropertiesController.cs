@@ -13,6 +13,7 @@
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Web.Am.Abstractions;
     using Light.Easy.Web.AM.Abstractions;
+    using Light.Easy.Web.Am.Domain;
     using Light.Easy.Web.Am.Domain.Filter;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
@@ -35,6 +36,14 @@
             this.logger = logger;
             this.accountService = accountService;
             this.userService = userService;
+        }
+
+        [HttpGet]
+        [AuthorizeRoles(Roles.PortalAdministrator, Roles.BO.FM)]
+        [Route("~/account/properties/{void}")]
+        public async Task<bool> GetAccountByVoid(string @void)
+        {
+            return await this.accountService.GetAccountByVoid(@void);
         }
 
         [HttpPost]
