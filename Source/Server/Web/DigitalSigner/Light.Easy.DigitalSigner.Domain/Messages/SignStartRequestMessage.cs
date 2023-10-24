@@ -52,11 +52,14 @@
             }
             else if (this.Brand == BrandKeys.Otelo)
             {
-                return new
+                return new object[]
                 {
-                    OffsetPosX = 0,
-                    OffsetPosY = -60,
-                    Tag = "X _______________________________________"
+                    new
+                    {
+                        OffsetPosX = 0,
+                        OffsetPosY = -60,
+                        Tag = "X _______________________________________"
+                    }
                 };
             }
             else

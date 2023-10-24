@@ -39,7 +39,7 @@ namespace Light.Easy.Web.Am.DataAccess
             if (model.Paging.Start == 0)
                 model.Paging.Start = 1;
 
-            IQueryable<AccountProperties> res = ((AmDbContext)this.dbContext).AccountProperties.Where(x => x.FraudCounter <= 100);
+            IQueryable<AccountProperties> res = ((AmDbContext)this.dbContext).AccountProperties.Where(x => x.FraudCounter < 100);
             IQueryable<Account> accounts = ((AmDbContext)this.dbContext).Account.AsQueryable();
 
             var joinedData = res.Join(
