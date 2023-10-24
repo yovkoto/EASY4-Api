@@ -191,6 +191,7 @@
                     public const string InvalidBridgeType = "7x0500002-400";
                     public const string InvalidAddressValidator = "7x0500003-400";
                     public const string BridgesIsNull = "7x0500004-400";
+                    public const string CustomerLoginIsBlocked = "7x0500005-400";
                 }
 
                 public static class Am
@@ -415,6 +416,7 @@
             public const string ApplicationPdfUTF = "application/pdf; charset=UTF-8";
             public const string ApplicationXML = "application/xml";
             public const string ApplicationCsv = "application/csv";
+            public const string ApplicationZip = "application/zip";
             public const string ImageJpeg = "image/jpeg";
         }
 

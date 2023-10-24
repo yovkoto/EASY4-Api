@@ -27,7 +27,7 @@
             this.Headers.Add(HttpHeaders.ContentType, HttpContentType.ApplicationXML);
 
             // this.Url = "/validate-order/" + context.Principal.VoId;
-            this.Url = "order/" + context.Principal.FnVoid; 
+            this.Url = "order/" + context.Principal.VoId;
             this.Operation = context;
 
             this.SuccessCodes = new List<int>()
