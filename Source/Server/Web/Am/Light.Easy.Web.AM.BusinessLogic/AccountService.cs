@@ -6,10 +6,12 @@
     using System.Security.Principal;
     using System.Threading.Tasks;
     using Light.Easy.Cache.Domain;
+    using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Error;
+    using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Models.Filter;
     using Light.Easy.Web.Am.Abstractions;
     using Light.Easy.Web.Am.DataAccess;
@@ -37,6 +39,25 @@
             this.mainRepository = mainRepository;
             this.propertiesRepository = propertiesRepository;
             this.eposRepository = eposRepository;
+        }
+
+        public async Task<IEnumerable<AccountPropertiesDTO>> GetAllAccountProperties()
+        {
+            IEnumerable<AccountProperties> accountProperties = await this.mainRepository.GetAllPropertiesWithoutFraudCounter();
+            return MappingProfile.MapperInstance.Map<IEnumerable<AccountPropertiesDTO>>(accountProperties);
+        }
+
+        public async Task<AccountPropertiesDTO> UpdateAccountProperty(string @void)
+        {
+            IEnumerable<AccountProperties> accountProperties = await this.mainRepository.GetAllPropertiesWithoutFraudCounter();
+
+            AccountProperties accountProperty = accountProperties.First(x => x.Id == @void)
+                ?? throw new EasyException("Invalid Void");
+
+            accountProperty.FraudCounter = 100;
+
+            await this.propertiesRepository.Update(accountProperty);
+            return MappingProfile.MapperInstance.Map<AccountPropertiesDTO>(accountProperty);
         }
 
         public async Task<AccountDTO> Add(AccountDTO model)
@@ -68,7 +89,7 @@
             var account = await this.mainRepository.Get();
             return MappingProfile.MapperInstance.Map<IEnumerable<Account>, IEnumerable<AccountHierarchy>>(account);
         }
-        
+
         /// <summary>
         /// In ths case the void is the key.
         /// </summary>

@@ -31,6 +31,8 @@
 
         protected override DbContext GetDbContext() => this.dbContext;
 
+        public async Task<IEnumerable<AccountProperties>> GetAllPropertiesWithoutFraudCounter() => ((AmDbContext)this.dbContext).AccountProperties.Where(x => x.FraudCounter == 0);
+
         public async Task<AccountProperties> GetProperties(string key) => await ((AmDbContext)this.dbContext).AccountProperties
                 .Where(x => x.Id == key)
                 .FirstOrDefaultAsync();
