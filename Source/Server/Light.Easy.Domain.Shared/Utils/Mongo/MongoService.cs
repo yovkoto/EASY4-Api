@@ -3,10 +3,14 @@
     using System;
     using System.Collections.Generic;
     using System.Linq;
+    using System.Linq.Expressions;
+    using System.Reflection;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Models;
+    using MongoDB.Bson;
     using MongoDB.Driver;
+    using Newtonsoft.Json;
     using Newtonsoft.Json.Linq;
     using static Light.Easy.Domain.Common.Constants;
 
@@ -197,7 +201,7 @@
             {
                 return;
             }
-        }
+        }     
 
         public async Task SaveEntity<T>(string connectionString, T mongoEntity)
         {
@@ -226,6 +230,29 @@
             {
                 return;
             }
+        }
+
+        public async Task SaveExistingEntity<T>(string connectionString, UpdateDefinition<T> updateDefinition, string collectionName, string id)
+        {
+            try
+            {
+                var collection = this.ConfigMongo<T>(connectionString, collectionName);
+                ObjectId objectId = ObjectId.Parse(id);
+                var filter = Builders<T>.Filter.Eq("_id", objectId);
+                await collection.UpdateOneAsync(filter, updateDefinition);
+            }
+            catch (Exception e)
+            {
+
+                throw e;
+            }
+        }
+
+        public async Task<T> GetEntityByPropertyAsync<T>(string connectionString, string collectionName, PropertyInfo propertyInfo, object value)
+        {
+            var collection = this.ConfigMongo<T>(connectionString, collectionName);
+            var filter = Builders<T>.Filter.Eq(propertyInfo.Name, value);
+            return await collection.Find(filter).FirstOrDefaultAsync();
         }
 
         public async Task<EasyList<MongoLogEntity>> GetEntities(string connectionString, string entity, string id)
