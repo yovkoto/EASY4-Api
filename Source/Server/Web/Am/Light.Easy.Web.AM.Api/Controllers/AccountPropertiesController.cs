@@ -8,12 +8,12 @@
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Data.DTO;
-    using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Web.Attributes;
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Web.Am.Abstractions;
     using Light.Easy.Web.AM.Abstractions;
+    using Light.Easy.Web.Am.Domain.Filter;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
@@ -37,15 +37,14 @@
             this.userService = userService;
         }
 
-        [HttpGet]
+        [HttpPost]
         [AuthorizeRoles(Roles.PortalAdministrator, Roles.BO.FM)]
-        public async Task<IActionResult> GetAllAccountProperties()
+        public async Task<IActionResult> GetAllAccountProperties(AccountPropertiesCriteria model)
         {
-            return await EasyWrapper<EasyList<AccountPropertiesDTO>>.RunAutoAsync<EasyList<AccountPropertiesDTO>, object>(
+            return await EasyWrapper<object>.RunAutoAsync<object, object>(
                 async () =>
                 {
-                    IEnumerable<AccountPropertiesDTO> accountProperties = await this.accountService.GetAllAccountProperties();
-                    return new EasyList<AccountPropertiesDTO>(accountProperties);
+                    return await this.accountService.GetAllAccountProperties(model);
                 },
                 null, null);
         }

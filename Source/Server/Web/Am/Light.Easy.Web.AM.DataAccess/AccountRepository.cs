@@ -1,9 +1,12 @@
-﻿namespace Light.Easy.Web.Am.DataAccess
+﻿using Light.Easy.Domain;
+
+namespace Light.Easy.Web.Am.DataAccess
 {
     using System;
     using System.Collections.Generic;
     using System.Data;
     using System.Linq;
+    using System.Security.Cryptography;
     using System.Security.Principal;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Common;
@@ -31,7 +34,35 @@
 
         protected override DbContext GetDbContext() => this.dbContext;
 
-        public async Task<IEnumerable<AccountProperties>> GetAllPropertiesWithoutFraudCounter() => ((AmDbContext)this.dbContext).AccountProperties.Where(x => x.FraudCounter == 0);
+        public async Task<AccountPropertiesResponse> GetAllPropertiesWithoutFraudCounter(AccountPropertiesCriteria model)
+        {
+            if (model.Paging.Start == 0)
+                model.Paging.Start = 1;
+
+            IQueryable<AccountProperties> res = ((AmDbContext)this.dbContext).AccountProperties.Where(x => x.FraudCounter <= 100);
+            IQueryable<Account> accounts = ((AmDbContext)this.dbContext).Account.AsQueryable();
+
+            var joinedData = res.Join(
+                accounts,
+                resItem => resItem.Id,
+                accountItem => accountItem.Id,
+                (resItem, accountItem) => accountItem);
+
+            var pageOfData = joinedData.Skip(model.Paging.Start - 1).Take(model.Paging.PageSize);
+
+            AccountPropertiesResponse result = new AccountPropertiesResponse
+            {
+                Data = pageOfData.ToList(),
+                Paging = new Pagination
+                {
+                    All = await res.CountAsync(),
+                    PageSize = model.Paging.PageSize,
+                    Start = model.Paging.Start
+                }
+            };
+
+            return result;
+        }
 
         public async Task<AccountProperties> GetProperties(string key) => await ((AmDbContext)this.dbContext).AccountProperties
                 .Where(x => x.Id == key)

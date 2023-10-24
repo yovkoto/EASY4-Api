@@ -41,16 +41,14 @@
             this.eposRepository = eposRepository;
         }
 
-        public async Task<IEnumerable<AccountPropertiesDTO>> GetAllAccountProperties()
+        public async Task<AccountPropertiesResponse> GetAllAccountProperties(AccountPropertiesCriteria model)
         {
-            IEnumerable<AccountProperties> accountProperties = await this.mainRepository.GetAllPropertiesWithoutFraudCounter();
-            return MappingProfile.MapperInstance.Map<IEnumerable<AccountPropertiesDTO>>(accountProperties);
+            return await this.mainRepository.GetAllPropertiesWithoutFraudCounter(model);
         }
 
         public async Task<AccountPropertiesDTO> UpdateAccountProperty(string @void)
         {
-            IEnumerable<AccountProperties> accountProperties = await this.mainRepository.GetAllPropertiesWithoutFraudCounter();
-
+            IEnumerable<AccountProperties> accountProperties = await this.propertiesRepository.Get();
             AccountProperties accountProperty = accountProperties.First(x => x.Id == @void)
                 ?? throw new EasyException("Invalid Void");
 
