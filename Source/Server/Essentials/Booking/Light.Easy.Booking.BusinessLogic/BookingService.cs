@@ -2,14 +2,19 @@
 {
     using System;
     using System.Collections.Generic;
+    using System.IO;
+    using System.IO.Compression;
     using System.Linq;
     using System.Reflection;
+    using System.Text;
     using System.Threading.Tasks;
+    using Amazon.Runtime.Internal.Auth;
     using AutoMapper;
     using Light.Easy.Booking.DataAccess;
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Booking.Domain;
     using Light.Easy.Booking.Domain.Filter;
+    using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Extensions;
@@ -30,6 +35,8 @@
     using Microsoft.EntityFrameworkCore;
     using Microsoft.Extensions.Configuration;
     using MongoDB.Driver;
+    using Newtonsoft.Json;
+    using static Light.Easy.Core.Storage.Azure.Domain.Constants;
     using static Light.Easy.Domain.Common.Constants;
 
     public class BookingService : IBookingService
@@ -637,6 +644,30 @@
             }
 
             await this.orderRepository.Update(order);
+        }
+
+        public async Task<ArchiveResponse> Archive(ProcessDTO process)
+        {
+            string fileName = "process.json";
+            await File.WriteAllTextAsync(fileName, JsonConvert.SerializeObject(process));
+
+            var zipName = $"{process.Creator.Replace("-", string.Empty)}-{DateTime.Now:yyyyMMddHHmmss}.zip";
+            using (var zipFile = File.Create(zipName))
+            {
+                using var archive = new ZipArchive(zipFile, ZipArchiveMode.Create, false);
+                var zipEntry = archive.CreateEntryFromFile(fileName, Path.GetFileName(fileName));
+            }
+
+            var zipData = await File.ReadAllBytesAsync(zipName);
+
+            File.Delete(fileName);
+            File.Delete(zipName);
+
+            return new ArchiveResponse
+            {
+                FileName = zipName,
+                Data = zipData,
+            };
         }
 
         public IEnumerable<ActivationType> GetActivationTypes() => this.bookingDbContext.ActivationType.ToList();

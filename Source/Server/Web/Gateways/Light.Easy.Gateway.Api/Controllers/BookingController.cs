@@ -19,6 +19,11 @@
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
     using Light.Easy.Brand.BusinessLogic;
+    using Microsoft.AspNetCore.Authorization;
+    using Light.Easy.Core.Storage.Azure.Domain.Messaging;
+    using static Light.Easy.Core.Storage.Azure.Domain.Constants;
+    using System.IO.Compression;
+    using static System.Net.Mime.MediaTypeNames;
 
     [Route("[controller]")]
     public class BookingController : EasyBaseController
@@ -182,6 +187,32 @@
                 async () =>
                 {
                     return await this.bookingService.LinqFilter(model);
+                },
+                null, null);
+        }
+
+        [HttpPost("[action]")]
+        [AuthorizeRoles(Roles.PortalAdministrator)]
+        public async Task<IActionResult> Archive(OperationContextTyped<ProcessDTO> context)
+        {
+            return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(
+                async () =>
+                {
+                    var archive = await this.bookingService.Archive(context.GetModel());
+
+                    var client = this.bus.CreateRequestClient<IBlobFileUploadRequest>();
+
+                    using var request = client.Create(new
+                    {
+                        ContainerName = BlobContainerNames.Archive,
+                        BlobName = $"{BlobContainerNames.ArchiveContracts}/{archive.FileName}",
+                        Data = archive.Data,
+                        ContentType = Constants.HttpContentType.ApplicationZip,
+                    });
+
+                    var response = await request.GetResponse<IBlobFileUploadResponse<string>>();
+
+                    return new VoidResponseDTO();
                 },
                 null, null);
         }
