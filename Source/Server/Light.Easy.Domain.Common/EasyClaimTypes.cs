@@ -37,6 +37,8 @@
             public static string Firstname = $"{Dealer.Base}/employee/firstname";
 
             public static string Surname = $"{Dealer.Base}/employee/surname";
+
+            public static string Username = "unique_name";
         }
     }
 }

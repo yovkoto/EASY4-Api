@@ -127,11 +127,11 @@ namespace Light.Easy.Gateway.Api.Controllers
                     await this.mongoService.SaveExistingEntity<CustomerLoginEntity>(this.mongoConnectionString, updateDefinition, typeof(CustomerLoginEntity).Name, temp.Id);
 
                     return this.StatusCode(Convert.ToInt32(HttpStatusCode.InternalServerError),
-                        new EasyException(ErrorCodes.Container.Gateway.CustomerLoginIsBlocked, "Too many failed attemps. The existing customer login in " + (model.CurrentBrand == BrandKeys.Vodafone ? "Vodafone" : (model.CurrentBrand == BrandKeys.Otelo ? "Otelo" : "DSL") + " is temporarily blocked for 10 minutes.")));
+                        new EasyException(ErrorCodes.Container.Gateway.CustomerLoginIsBlocked, "Too many failed attemps. The existing customer login in is temporarily blocked for 10 minutes."));
                 }
-                else if ((temp.LoginCounterOtelo > 2 && req.CurrentBrand == BrandKeys.Otelo && vodafoneTime.TotalMinutes <= 10)
+                else if ((temp.LoginCounterOtelo > 2 && req.CurrentBrand == BrandKeys.Otelo && oteloTime.TotalMinutes <= 10)
                     || (temp.LoginCounterDSL > 2 && req.CurrentBrand == BrandKeys.Dsl && dslTime.TotalMinutes <= 10)
-                    || (temp.LoginCounterVf > 2 && req.CurrentBrand == BrandKeys.Vodafone && oteloTime.TotalMinutes <= 10))
+                    || (temp.LoginCounterVf > 2 && req.CurrentBrand == BrandKeys.Vodafone && vodafoneTime.TotalMinutes <= 10))
                 {
                     return this.StatusCode(Convert.ToInt32(HttpStatusCode.InternalServerError), new EasyException(ErrorCodes.Container.Gateway.CustomerLoginIsBlocked, "Too many failed attemps. The existing customer login is temporarily blocked for 10 minutes."));
                 }
