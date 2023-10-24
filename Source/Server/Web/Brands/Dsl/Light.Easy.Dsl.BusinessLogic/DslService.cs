@@ -36,13 +36,11 @@ namespace Light.Easy.Dsl.BusinessLogic
             ICache cache,
             IBus bus,
             ILogger<DslService> logger,
-            EasyProcessService processService,
             IMongoService mongo)
         {
             this.cache = cache;
             this.bus = bus;
             this.logger = logger;
-            this.processService = processService;
             this.mongo = mongo;
         }
 
@@ -87,30 +85,29 @@ namespace Light.Easy.Dsl.BusinessLogic
             return ms;
         }
 
-        public async Task<string> LoginCustomer(OperationContextTyped<CustomerLogin> context)
+        //public async Task<string> LoginCustomer(OperationContextTyped<CustomerLogin> context)
+        //{
+        //    using (var proc = new EasyProcessService(this.mongo, this.cache, EasyProcessService.CreateLogin(context)))
+        //    {
+        //        string orderId = await EposContractId.GetNext(this.cache, proc.Process.Current.EposId, EEposRequestType.DslLogin);
+
+        //        var ms = ToXmlStream(context, orderId);
+
+        //        await this.bus.Publish<IInitialEposRequestMessage>(new
+        //        {
+        //            FileName = orderId,
+        //            Requestor = "TODO",
+        //            Xml = ms,
+        //            InputCreated = DateTime.Now,
+        //        });
+
+        //        return orderId;
+        //    }
+        //}
+
+        public async Task<EposCacheItem> GetModelAsync(EasyOperationService context)
         {
-            using (var proc = new EasyProcessService(this.mongo, this.cache, EasyProcessService.CreateLogin(context)))
-            {
-                string orderId = await EposContractId.GetNext(this.cache, proc.Process.Current.EposId, EEposRequestType.DslLogin);
-
-                var ms = ToXmlStream(context, orderId);
-
-                await this.bus.Publish<IInitialEposRequestMessage>(new
-                {
-                    FileName = orderId,
-                    Requestor = "TODO",
-                    Xml = ms,
-                    InputCreated = DateTime.Now,
-                });
-
-                return orderId;
-            }
-        }
-
-        public async Task<EposCacheItem> GetModelAsync(OperationContext context)
-        {
-            var process = (ProcessDTO)context.Model;
-
+            var process = context.Current.Model as ProcessDTO;
             return new EposCacheItem()
             {
                 TaskId = await EposContractId.GetNext(this.cache, process.Current.EposId, EEposRequestType.DslLogin),
@@ -122,7 +119,7 @@ namespace Light.Easy.Dsl.BusinessLogic
                         {
                             orderId = process.Current.EposId,
                             requestType = "CustomerAndProductData",
-                            voId = context.Principal.VoId,
+                            voId = context.Current.GetPrincipal().VoId,
                             privateCustomerData = new Domain.Xml.PrivateCustomerData()
                             {
                                 birthdate = process.Customer.Login.Birthday?.ToString("yyyy-MM-dd")

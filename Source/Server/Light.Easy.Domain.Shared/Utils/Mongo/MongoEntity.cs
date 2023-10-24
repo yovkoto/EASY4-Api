@@ -10,10 +10,10 @@
     /// Simple wrapper to automativaly preserve data inside mongo.
     /// </summary>
     /// <typeparam name="T">Object type to use for storage place..</typeparam>
-    /// <typeparam name="D">Object being wrapped.</typeparam>
-    public class EntityMG<T, D> : MongoBase
+    /// <typeparam name="TEntity">Object being wrapped.</typeparam>
+    public class EntityMG<T, TEntity> : MongoBase
         where T : IMongoBase, new()
-        where D : IHasCreator, IHasId
+        where TEntity : IHasCreator, IHasId
     {
         /// <summary>
         /// Will create or update a process entity within mongo.
@@ -21,30 +21,39 @@
         /// <param name="mongo">Reference to <see cref="IMongoService"/>.</param>
         /// <param name="entity">The entity being stored.</param>
         /// <returns>An object of type <see cref="T"/>.</returns>
-        public static async Task<T> Auto(IMongoService mongo, D entity)
+        public static async Task<T> AutoAsync(IMongoService mongo, TEntity entity)
         {
-            var item = await mongo.FindAsync<T>(entity.GetId().ToString());
-
-            if (item == null)
+            try
             {
-                item = new T()
+                var item = await mongo.FindAsync<T>(entity.GetId().ToString());
+
+                if (item == null)
                 {
-                    Id = entity.GetId().ToString(),
-                    Timestamp = System.DateTime.Now,
-                    Username = entity.Creator,
-                    Data = entity
-                };
+                    item = new T()
+                    {
+                        Id = entity.GetId().ToString(),
+                        Timestamp = System.DateTime.Now,
+                        Username = entity.Creator,
+                        Data = entity
+                    };
 
-                await mongo.AddAsync(item);
+                    await mongo.AddAsync(item);
+                }
+                else
+                {
+                    item.Data = entity;
+
+                    await mongo.UpdateAsync(item);
+                }
+
+                return item;
             }
-            else
+            catch (Exception e)
             {
-                item.Data = entity;
+                System.Diagnostics.Trace.WriteLine(e);
 
-                await mongo.UpdateAsync(item);
+                throw e;
             }
-
-            return item;
         }
     }
 }

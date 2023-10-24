@@ -17,7 +17,7 @@
                     {
                         if (o is Security.IOperationContext)
                         {
-                            (o as Security.IOperationContext).HttpContext = context.HttpContext;
+                            (o as Security.IOperationContext).SetPrincipal(context.HttpContext);
                         }
                     }
                 }

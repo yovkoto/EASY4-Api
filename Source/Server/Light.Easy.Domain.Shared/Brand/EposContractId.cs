@@ -40,9 +40,13 @@
     {
         public const int OrderIdLength = 24;
 
-        public const int OffsetOrderIndex = 24;
+        public const int OffsetOrderIndex = 23;
 
-        public const int OffsetRequestType = 25;
+        public const int OffsetRequestType = 24;
+
+        public const int OffsetVoid = 12;
+
+        public const int OffsetEmployee = 20;
 
         private readonly string eposKey;
 
@@ -78,11 +82,14 @@
 
             c.Timestamp = DateTime.ParseExact(data.Substring(0, 12), Defaults.EposOrderDateTime, CultureInfo.InvariantCulture);
 
-            c.Username = $"{data.Substring(13, 8)}-{data.Substring(21, 3)}";
+            c.Username = $"{data.Substring(EposContractCache.OffsetVoid, 8)}-{data.Substring(EposContractCache.OffsetEmployee, 3)}";
 
             c.Index = Convert.ToInt32(data.Substring(EposContractCache.OffsetOrderIndex, 1), 16);
 
-            c.Type = (EEposRequestType) Convert.ToInt32(data.Substring(EposContractCache.OffsetRequestType, 2));
+            if (data.Length >= EposContractCache.OffsetRequestType + 2)
+            {
+                c.Type = (EEposRequestType)Convert.ToInt32(data.Substring(EposContractCache.OffsetRequestType, 2));
+            }
 
             return c;
         }
@@ -118,7 +125,7 @@
 
             if (item == null)
             {
-                item = new EposContractCache(eposKey);
+                item = EposContractCache.Parse(eposKey);
             }
             else
             {

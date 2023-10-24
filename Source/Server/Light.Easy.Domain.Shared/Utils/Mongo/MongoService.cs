@@ -84,7 +84,7 @@
 
                 var filter = Builders<T>.Filter.Eq(nameof(MongoBase.Id), id);
 
-                return await collection.FindSync<T>(f => f.GetId().ToString() == id).FirstOrDefaultAsync();
+                return await collection.FindSync<T>(filter).FirstOrDefaultAsync();
             }
             catch (Exception e)
             {

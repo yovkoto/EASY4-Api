@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Dsl.BusinessLogic.Abstractions
 {
     using System.Threading.Tasks;
+    using Light.Easy.Booking.BusinessLogic;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Epos.BusinessLogic;
@@ -8,8 +9,8 @@
 
     public interface IDslService
     {
-        Task<string> LoginCustomer(OperationContextTyped<CustomerLogin> message);
+        //Task<string> LoginCustomer(OperationContextTyped<CustomerLogin> message);
 
-        Task<EposCacheItem> GetModelAsync(OperationContext context);
+        Task<EposCacheItem> GetModelAsync(EasyOperationService service);
     }
 }

@@ -6,6 +6,6 @@
     {
         object Model { get; }
 
-        HttpContext HttpContext { get; set; }
+        void SetPrincipal(HttpContext httpContext);
     }
 }

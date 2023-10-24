@@ -176,10 +176,10 @@
 
         public TreeK<T> parent { get; private set; }
 
-        public TreeK(T value, params TreeK<T>[] children)
+        public TreeK(T value, params TreeK<T>[] childs)
         {
             this.value = value;
-            this.children = new List<TreeK<T>>(children);
+            this.children = new List<TreeK<T>>(childs);
         }
 
         public TreeK<T> AddChild(T value)

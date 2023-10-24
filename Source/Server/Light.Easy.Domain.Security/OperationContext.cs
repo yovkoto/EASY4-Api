@@ -141,18 +141,12 @@
         public ClientContext ClientContext { get; set; }
 
         // todo: (sm 2023-10-14) extract creator from context
-        public string Creator { get { return "dummy"; } set { } }
+        public string Creator { get { return this.GetPrincipal().Username; } set { } }
 
         /// <summary>
         /// 2023-10-14 sm.
         /// </summary>
         public OperationContext Child { get; set; }
-
-        [JsonIgnore]
-        /// <summary>
-        /// 2023-10-10 sm added. It will be assigned in the OperationContextFilter.
-        /// </summary>
-        public HttpContext HttpContext { get; set; }
 
         /// <summary>
         /// represents the version of the easy.
@@ -173,6 +167,45 @@
             apply?.Invoke(ctx);
 
             return ctx;
+        }
+
+        public void SetPrincipal(HttpContext httpContext)
+        {
+            this.Principal = EasyPrincipal.FromContext(httpContext);
+        }
+
+        /// <summary>
+        /// Will find the initial principal and return its model since this is the one sent by user.
+        /// </summary>
+        /// <param name="source">A object to start from <see cref="OperationContext"/></param>
+        /// <returns>The inital operation model.</returns>
+        public EasyPrincipal GetPrincipal(OperationContext source = null)
+        {
+            var c = source ?? this;
+
+            if (c.Child != null)
+            {
+                return this.GetPrincipal(c.Child);
+            }
+
+            return c.Principal;
+        }
+
+        /// <summary>
+        /// Will find the initial operation and return its model since this is the one requested by user.
+        /// </summary>
+        /// <param name="source">A object to start from <see cref="OperationContext"/></param>
+        /// <returns>The inital operation model.</returns>
+        public object GetInitialModel(OperationContext source = null)
+        {
+            var c = source ?? this;
+
+            if (c.Child != null)
+            {
+                return this.GetInitialModel(c.Child);
+            }
+
+            return c.Model;
         }
 
         public OperationContext Clone(object newModel) => new OperationContext()

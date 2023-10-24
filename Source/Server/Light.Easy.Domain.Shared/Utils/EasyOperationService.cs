@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Domain.Security
 {
     using System;
+    using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Shared.Utils.Mongo;
 
     public class EasyOperationService : IDisposable
@@ -53,8 +54,8 @@
         /// <summary>
         /// Will store the data inside mongo.
         /// </summary>
-        public void Dispose() => OperationMG.Auto(this.mongo, this.operation).Wait();
+        public void Dispose() => OperationMG.AutoAsync(this.mongo, this.operation).Wait();
     }
 
-    public class OperationMG : EntityMG<OperationMG, OperationContext>, IMongoBase { }
+    public class OperationMG : EntityMG<OperationMG, OperationContext>, IMongoBase, IHasId { }
 }

@@ -48,13 +48,14 @@ namespace Light.Easy.Dsl.Web.Controllers
                 Url = NetPath.Combine(ContainerContext.Current.Url, "customer/callback")
             })))
             {
-                using (var proc = new EasyProcessService(this.mongo, this.cache, EasyProcessService.CreateLogin(ctx.Current.Child)))
-                {
-                    await this.bus.Publish(await this.service.GetModelAsync(ctx.Current));
-                }
-            }
+                ctx.Current.Model = EasyProcessService.CreateLogin(ctx.Current);
+                //using (var proc = new EasyProcessService(this.mongo, this.cache, EasyProcessService.CreateLogin(ctx.Current)))
+                //{
+                    await this.bus.Publish(await this.service.GetModelAsync(ctx));
+                //}
 
-            return null;
+                return Ok();
+            }
         }
 
         [HttpPost("callback")]

@@ -26,7 +26,6 @@ namespace Light.Easy.Dsl.Web
             this.ConfigureServicesBase(services);
 
             services
-                .AddScoped<EasyProcessService, EasyProcessService>()
                 .AddScoped<IDslService, DslService>()
                 .AddScoped<IBrandApiService, BrandApiService>()
                 .AddScoped<IStoreWebService, StoreWebService>();

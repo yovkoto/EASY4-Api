@@ -22,7 +22,7 @@
         public EasyProcessService(
             IMongoService mongo,
             ICache cache,
-            ProcessDTO process = null)
+            ProcessDTO process)
         {
             this.mongo = mongo;
             this.cache = cache;
@@ -38,6 +38,7 @@
         {
             return new ProcessDTO()
             {
+                Id = Guid.NewGuid(),
                 Creator = context.Creator,
                 BusinessCase = bc,
                 OperationId = context.Id,
@@ -59,7 +60,7 @@
 
             proc.Customer = new CustomerDTO()
             {
-                Login = (CustomerLogin)context.Model
+                Login = (CustomerLogin)context.GetInitialModel()
             };
 
             return proc;
@@ -68,6 +69,6 @@
         /// <summary>
         /// Will store the data inside mongo.
         /// </summary>
-        public void Dispose() => ProcessMG.Auto(this.mongo, this.process).Wait();
+        public void Dispose() => ProcessMG.AutoAsync(this.mongo, this.process).Wait();
     }
 }
