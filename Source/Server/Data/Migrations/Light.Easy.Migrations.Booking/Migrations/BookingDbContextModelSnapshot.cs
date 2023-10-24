@@ -641,6 +641,9 @@ namespace Light.Easy.Migrations.Booking.Migrations
                     b.Property<int>("DeliveryTypeId")
                         .HasColumnType("int");
 
+                    b.Property<string>("EposId")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Key")
                         .HasColumnType("nvarchar(max)");
 
