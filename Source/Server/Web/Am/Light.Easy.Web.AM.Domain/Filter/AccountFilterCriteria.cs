@@ -13,16 +13,14 @@
 
         public string RegionId { get; set; }
 
-        public List<string> Regions
-        {
-            get
-            {
-                return string.IsNullOrEmpty(this.RegionId) ? null : this.RegionId.Split(Defaults.DefaultListSeparator[0]).ToList();
-            }
-        }
+        public List<string> Regions => string.IsNullOrEmpty(this.RegionId) ? null : this.RegionId.Split(Defaults.DefaultListSeparator[0]).ToList();
     }
 
     public class AccountQueryCriteria : QueryCriteriaPagination
+    {
+    }
+
+    public class AccountPropertiesCriteria : FilterCriteriaPagination
     {
     }
 
@@ -35,6 +33,14 @@
     }
 
     public class AccountQueryResponse : FilterResponse
+    {
+        [JsonIgnore]
+        public IList<AccountFitLevel> TempSet { get; set; }
+
+        public IEnumerable<object> Data { get; set; }
+    }
+
+    public class AccountPropertiesResponse : FilterResponse
     {
         [JsonIgnore]
         public IList<AccountFitLevel> TempSet { get; set; }

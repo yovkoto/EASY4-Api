@@ -16,6 +16,10 @@
 
     public interface IAccountService : IReadWriteService<AccountDTO>
     {
+        Task<AccountPropertiesResponse> GetAllAccountProperties(AccountPropertiesCriteria model);
+
+        Task<AccountPropertiesDTO> UpdateAccountProperty(string @void);
+
         Task<AccountRmsResponse> CheckRms(string id);
 
         Task<bool> Exists(string key);
