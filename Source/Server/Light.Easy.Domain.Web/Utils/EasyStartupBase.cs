@@ -6,7 +6,6 @@
     using System.Linq;
     using System.Net;
     using System.Reflection;
-    using System.Text;
     using System.Threading.Tasks;
     using Light.Easy.Cache.Redis;
     using Light.Easy.Connectivity.Domain.ContractManager;
@@ -20,6 +19,7 @@
     using Light.Easy.Domain.Web.Extensions;
     using Light.Easy.Domain.Web.Filters;
     using Light.Easy.Domain.Web.Middleware;
+    using Light.Easy.Domain.Web.Middlewares;
     using Light.Easy.Domain.Web.Mvc.Controllers;
     using Light.Easy.Domain.Web.Utils;
     using Light.Easy.Domain.Web.Utils.NameFormatters;
@@ -422,6 +422,7 @@
                     rmq.UseInMemoryOutbox();
 
                     rmq.ConfigureEndpoints(context);
+                    rmq.ConnectConsumeObserver(new ConsumeObserver());
                 });
             }
             else if (ContainerContext.Current.Configuration.Global.Bus.BrokerType == EBrokerType.AzureServiceBus)
