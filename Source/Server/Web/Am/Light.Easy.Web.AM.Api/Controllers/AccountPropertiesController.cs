@@ -1,6 +1,9 @@
 ﻿namespace Light.Easy.Web.Am.Api.Controllers
 {
     using System;
+    using System.Collections;
+    using System.Collections.Generic;
+    using System.Linq;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Utils;
@@ -10,6 +13,7 @@
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Web.Am.Abstractions;
     using Light.Easy.Web.AM.Abstractions;
+    using Light.Easy.Web.Am.Domain.Filter;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
@@ -19,7 +23,6 @@
     public class AccountPropertiesController : EasyBaseController
     {
         private readonly ILogger<AccountController> logger;
-
         private readonly IAccountService accountService;
         private readonly IUserService userService;
 
@@ -34,6 +37,31 @@
             this.userService = userService;
         }
 
+        [HttpPost]
+        [AuthorizeRoles(Roles.PortalAdministrator, Roles.BO.FM)]
+        public async Task<IActionResult> GetAllAccountProperties(AccountPropertiesCriteria model)
+        {
+            return await EasyWrapper<object>.RunAutoAsync<object, object>(
+                async () =>
+                {
+                    return await this.accountService.GetAllAccountProperties(model);
+                },
+                null, null);
+        }
+
+        [HttpPut]
+        [AuthorizeRoles(Roles.PortalAdministrator, Roles.BO.FM)]
+        [Route("~/account/{void}")]
+        public async Task<IActionResult> UpdateAccountProperty(string @void)
+        {
+            return await EasyWrapper<AccountPropertiesDTO>.RunAutoAsync<AccountPropertiesDTO, object>(
+                async () =>
+                {
+                    return await this.accountService.UpdateAccountProperty(@void);
+                },
+                null, null);
+        }
+
         [HttpPatch]
         [AuthorizeRoles(Roles.PortalAdministrator, Roles.BO.FM)]
         [Route("~/account/{id}/properties/tanauth/{value}")]
@@ -45,7 +73,7 @@
                 var m = new PropertyMapperModel()
                 {
                     Id = id,
-                    Properties = new System.Collections.Generic.Dictionary<string, object>()
+                    Properties = new Dictionary<string, object>()
                     {
                         { "TanAuthExCustomer", value != null && value == "1" ? true : false},
                         { "TanAuthDateSet", value != null && value == "1" ? (DateTime?)DateTime.Now : null}

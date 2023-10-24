@@ -39,7 +39,6 @@
                 BusinessCase = EBusinessCase.login,
                 Customer = new CustomerDTO
                 {
-                    ConnectionId = customerDTO.ConnectionId,
                     Firstname = subHandy.SubHandy.Kundendaten.Kundenadresse.Vorname,
                     Surname = subHandy.SubHandy.Kundendaten.Kundenadresse.Name,
                     Login = customerDTO.Login,
