@@ -51,7 +51,7 @@
             return this.Ok();
         }
 
-        public async Task<string> Upload(byte[] data, string name)
+        private async Task<string> Upload(byte[] data, string name)
         {
             var client = this.bus.CreateRequestClient<IBlobFileUploadRequest>();
 
