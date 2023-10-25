@@ -25,6 +25,8 @@ data:
   ssl-session-tickets: "false"
   ssl-session-timeout: "11m"
 
+  proxy-body-size: "10m"
+
   ssl-stapling: "true"
   enable-ocsp: "true"
   add-headers: "easy4/custom-headers"   
