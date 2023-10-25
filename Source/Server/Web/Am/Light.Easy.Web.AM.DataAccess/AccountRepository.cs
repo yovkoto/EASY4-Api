@@ -4,9 +4,11 @@
     using System.Collections.Generic;
     using System.Data;
     using System.Linq;
+    using System.Reflection;
     using System.Security.Principal;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.DataAccess;
     using Light.Easy.Domain.Services.Mapping;
@@ -33,7 +35,7 @@
 
         protected override DbContext GetDbContext() => this.dbContext;
 
-        public async Task<AccountPropertiesResponse> GetAllPropertiesWithoutFraudCounter(AccountPropertiesCriteria model, IList<AccountFitLevel> voidLevels)
+        public async Task<AccountPropertiesResponse> GetAllPropertiesWithoutFraudCounter(AccountFilterCriteria model, IList<AccountFitLevel> voidLevels, IPrincipal principal)
         {
             if (model.Paging.Start == 0)
                 model.Paging.Start = 1;
@@ -72,6 +74,18 @@
                     voidLevel.VoidL1,
                     voidLevel.VoidL2,
                 });
+
+            string sortColumn = model.Sort.ElementAt(0).Column;
+            sortColumn = char.ToUpper(sortColumn[0]) + sortColumn[1..];
+            bool isAscending = model.Sort.ElementAt(0).Direction == ESortDirection.asc;
+
+            if (model.Sort != null)
+            {
+                if (isAscending)
+                    finalJoinedData = finalJoinedData.OrderBy(x => x.GetType().GetProperty(sortColumn).GetValue(x, null));
+                else
+                    finalJoinedData = finalJoinedData.OrderByDescending(x => x.GetType().GetProperty(sortColumn).GetValue(x, null));
+            }
 
             int totalCount = await res.CountAsync();
 

@@ -18,7 +18,7 @@
     {
         Task<bool> GetAccountByVoid(string @void);
 
-        Task<AccountPropertiesResponse> GetAllAccountProperties(AccountPropertiesCriteria model, IList<AccountFitLevel> voidLevels);
+        Task<AccountPropertiesResponse> GetAllAccountProperties(AccountFilterCriteria model, IList<AccountFitLevel> voidLevels, IPrincipal principal);
 
         Task<AccountPropertiesDTO> UpdateAccountProperty(string @void);
 

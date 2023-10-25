@@ -61,9 +61,9 @@
             }
         }
 
-        public async Task<AccountPropertiesResponse> GetAllAccountProperties(AccountPropertiesCriteria model, IList<AccountFitLevel> voidLevels)
+        public async Task<AccountPropertiesResponse> GetAllAccountProperties(AccountFilterCriteria model, IList<AccountFitLevel> voidLevels, IPrincipal principal)
         {
-            return await this.mainRepository.GetAllPropertiesWithoutFraudCounter(model, voidLevels);
+            return await this.mainRepository.GetAllPropertiesWithoutFraudCounter(model, voidLevels, principal);
         }
 
         public async Task<AccountPropertiesDTO> UpdateAccountProperty(string @void)
