@@ -12,6 +12,7 @@ namespace Light.Easy.Web.Am.DataAccess
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.DataAccess;
+    using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Models.Filter;
     using Light.Easy.Web.Am.Abstractions;
@@ -41,12 +42,24 @@ namespace Light.Easy.Web.Am.DataAccess
 
             IQueryable<AccountProperties> res = ((AmDbContext)this.dbContext).AccountProperties.Where(x => x.FraudCounter == 0);
             IQueryable<Account> accounts = ((AmDbContext)this.dbContext).Account.AsQueryable();
+            IEnumerable<AccountPropertiesDTO> accountsPropsDTO = MappingProfile.MapperInstance.Map<IEnumerable<AccountPropertiesDTO>>(res);
 
-            var joinedData = res.Join(
+            var joinedData = accountsPropsDTO.Join(
                 accounts,
                 resItem => resItem.Id,
                 accountItem => accountItem.Id,
-                (resItem, accountItem) => accountItem);
+                (resItem, accountItem) => new
+                {
+                    accountItem.Id,
+                    accountItem.Name,
+                    accountItem.Level,
+                    accountItem.Street,
+                    accountItem.ParentId,
+                    accountItem.VbName,
+                    accountItem.VlName,
+                    accountItem.RegistrationDate,
+                    resItem.TanAuthDateSet
+                });
 
             var pageOfData = joinedData.Skip(model.Paging.Start - 1).Take(model.Paging.PageSize);
 
