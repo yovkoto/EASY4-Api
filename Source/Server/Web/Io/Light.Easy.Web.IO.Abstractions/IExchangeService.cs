@@ -7,6 +7,8 @@
 
     public interface IExchangeService
     {
-        Task<object> ImportEmailBlackList(string content, string fileName);
+        Task ImportEmailBlackList(string content, string fileName);
+
+        Task<string> EmailValidator(string email);
     }
 }

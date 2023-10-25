@@ -46,7 +46,7 @@
 
             using var request = client.Create(new
             {
-                ContainerName = Core.Storage.Azure.Domain.Constants.BlobContainerNames.CsvEmailBlackList,
+                ContainerName = Core.Storage.Azure.Domain.Constants.BlobContainerNames.CsvTemoUctDialer,
                 BlobName = name,
                 ContentType = HttpContentType.ApplicationCsv,
                 Data = data,
