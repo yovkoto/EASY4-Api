@@ -2,6 +2,7 @@
 {
     using System;
     using System.Collections.Generic;
+    using System.ComponentModel.DataAnnotations.Schema;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Shared.Models;
@@ -77,5 +78,8 @@
         public string remarksText { get; set; }
 
         public string RoleId { get; set; }
+
+        [NotMapped]
+        public bool SkipInstalledBase { get; set; }
     }
 }
