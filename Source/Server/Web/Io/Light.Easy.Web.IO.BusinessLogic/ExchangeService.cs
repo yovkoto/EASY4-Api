@@ -3,10 +3,12 @@
     using System;
     using System.Linq;
     using System.Threading.Tasks;
+    using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Web.IO.Abstractions;
     using Light.Easy.Web.IO.DataAccess;
     using Light.Easy.Web.IO.Domain.Models;
+    using Microsoft.EntityFrameworkCore;
 
     public class ExchangeService : IExchangeService
     {
@@ -17,13 +19,23 @@
             this.context = context;
         }
 
-        public async Task<object> ImportEmailBlackList(string content, string fileName)
+        public async Task ImportEmailBlackList(string content, string fileName)
         {
             try
             {
                 var all = CsvHelper.ParseScv(content);
 
                 bool isFirstRow = true;
+
+                var existingRecords = await this.context.EmailBlackList.Where(x => x.IsActive == true).ToListAsync();
+
+                if (existingRecords != null)
+                {
+                    foreach (var record in existingRecords)
+                    {
+                        record.IsActive = false;
+                    }
+                }
 
                 foreach (var row in all)
                 {
@@ -46,39 +58,34 @@
                         continue;
                     }
 
-                    var existingRecords = this.context.EmailBlackList.ToList();
+                    var entity = new EmailBlackList
+                    {
+                        Email = email,
+                        Reason = reason,
+                        IsActive = true,
+                        FileName = fileName,
+                    };
 
-                    if (existingRecords != null)
-                    {
-                        foreach (var record in existingRecords)
-                    {
-                            record.IsActive = false;
-                        }
-                    }
-                    else
-                    {
-                        // Create a new record
-                        var entity = new EmailBlackList
-                        {
-                            Email = email,
-                            Reason = reason,
-                            IsActive = true,
-                            FileName = fileName,
-                        };
-
-                        this.context.EmailBlackList.Add(entity);
-                    }
+                    this.context.EmailBlackList.Add(entity);
                 }
 
                 await this.context.SaveChangesAsync();
             }
-            catch (Exception e)
+            catch (EasyException e)
             {
-                throw new Exception(e.Message);
+                throw new EasyException(e.Message);
             }
-
-            return "ok";
         }
 
+        public async Task<string> EmailValidator(string email)
+        {
+            var isEmailBlackListed = await this.context.EmailBlackList.FirstOrDefaultAsync(x => x.Email == email && x.IsActive == true);
+            if (isEmailBlackListed != null)
+            {
+                return isEmailBlackListed.Reason;
+            }
+
+            return null;
+        }
     }
 }
