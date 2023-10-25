@@ -40,7 +40,6 @@
             return this.Ok();
         }
 
-
         private async Task<string> Upload(byte[] data, string name)
         {
             var client = this.bus.CreateRequestClient<IBlobFileUploadRequest>();
@@ -53,7 +52,7 @@
                 Data = data,
                 Tags = new Dictionary<string, string>()
                 {
-                        { Light.Easy.Core.Storage.Azure.Domain.Constants.BlobTags.Name, "csv-emailblacklist" },
+                        { Light.Easy.Core.Storage.Azure.Domain.Constants.BlobTags.Name, "csv-uctdialer" },
                         { Light.Easy.Core.Storage.Azure.Domain.Constants.BlobTags.Date, DateTime.Now.ToString(Defaults.DefaultDateTimeFormatIso) }
                 }
             });

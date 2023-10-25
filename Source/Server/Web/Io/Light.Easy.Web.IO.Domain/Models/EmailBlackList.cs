@@ -2,7 +2,7 @@
 {
     using Light.Easy.Domain.Data.Base;
 
-    public class EmailBlackList : BaseEntity<int>
+    public class EmailBlackList : BaseEntityCreated<int>
     {
         public string Email { get; set; }
 
