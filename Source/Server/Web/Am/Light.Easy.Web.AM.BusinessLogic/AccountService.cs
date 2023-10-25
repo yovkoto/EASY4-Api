@@ -49,8 +49,16 @@
             if (accountFound == null)
                 return false;
 
-            accountFound.FraudCounter = 0;
-            return true;
+            try
+            {
+                accountFound.FraudCounter = 0;
+                await this.propertiesRepository.Update(accountFound);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                throw new EasyException("Invalid operation on DB" + ex);
+            }
         }
 
         public async Task<AccountPropertiesResponse> GetAllAccountProperties(AccountPropertiesCriteria model)
@@ -64,9 +72,16 @@
             AccountProperties accountProperty = accountProperties.First(x => x.Id == @void)
                 ?? throw new EasyException("Invalid Void");
 
-            accountProperty.FraudCounter = 100;
+            try
+            {
+                accountProperty.FraudCounter = 100;
+                await this.propertiesRepository.Update(accountProperty);
+            }
+            catch (Exception ex)
+            {
+                throw new EasyException("Invalid operation on DB" + ex);
+            }
 
-            await this.propertiesRepository.Update(accountProperty);
             return MappingProfile.MapperInstance.Map<AccountPropertiesDTO>(accountProperty);
         }
 
