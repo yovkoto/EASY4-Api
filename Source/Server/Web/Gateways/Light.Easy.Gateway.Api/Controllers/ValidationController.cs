@@ -20,6 +20,7 @@
             this.exchangeService = exchangeService;
         }
 
+        [HttpGet]
         public async Task<HttpResponseMessage> EmailValidator(string email)
         {
             var emailValidate = await this.exchangeService.EmailValidator(email);
@@ -30,7 +31,6 @@
                 return response;
             }
 
-            // If emailValidate is null, return an OK response.
             return new HttpResponseMessage(HttpStatusCode.OK);
         }
 
