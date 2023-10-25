@@ -1,18 +1,16 @@
-﻿using Light.Easy.Domain;
-
-namespace Light.Easy.Web.Am.DataAccess
+﻿namespace Light.Easy.Web.Am.DataAccess
 {
     using System;
     using System.Collections.Generic;
     using System.Data;
     using System.Linq;
-    using System.Security.Cryptography;
     using System.Security.Principal;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.DataAccess;
     using Light.Easy.Domain.Services.Mapping;
+    using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Models.Filter;
     using Light.Easy.Web.Am.Abstractions;
@@ -81,6 +79,26 @@ namespace Light.Easy.Web.Am.DataAccess
                 .Skip(model.Paging.Start - 1)
                 .Take(model.Paging.PageSize)
                 .ToList();
+
+            if (model.Needle != string.Empty)
+            {
+                Account account = await this.GetByVoid(model.Needle)
+                    ?? throw new EasyException("Invalid void");
+
+                var foundUser = finalJoinedData.First(x => x.Id == account.Id)
+                    ?? throw new EasyException("Account is not in the whitelist");
+
+                return new AccountPropertiesResponse
+                {
+                    Data = new List<object> { foundUser },
+                    Paging = new Pagination
+                    {
+                        All = 1,
+                        PageSize = model.Paging.PageSize,
+                        Start = model.Paging.Start
+                    }
+                };
+            }
 
             return new AccountPropertiesResponse
             {
