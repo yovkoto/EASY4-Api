@@ -59,6 +59,16 @@ namespace Light.Easy.Gateway.Api.Controllers
 
         [HttpPost]
         [Route("[action]")]
+        public async Task<IActionResult> ClearCustomerLoginDataMongo(OperationContextTyped<CustomerLoginLogBase> context)
+        {
+            context.Principal = EasyPrincipal.FromContext(this.HttpContext);
+            var propertyInfo = typeof(CustomerLoginEntity).GetProperty("Username");
+            var res = await this.mongoService.DeleteEntityByPropertyAsync<CustomerLoginEntity>(this.mongoConnectionString, typeof(CustomerLoginEntity).Name, propertyInfo, context.Principal.Username);
+            return this.Ok(res);
+        }
+
+        [HttpPost]
+        [Route("[action]")]
         public async Task<IActionResult> CustomerLoginLog(OperationContextTyped<CustomerLogModel> context)
         {
             context.Principal = EasyPrincipal.FromContext(this.HttpContext);
