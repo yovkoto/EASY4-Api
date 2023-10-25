@@ -46,13 +46,14 @@
                         continue;
                     }
 
-                    // Check if a record with the same email exists in the database
-                    var existingRecord = this.context.EmailBlackList.FirstOrDefault(e => e.Email == email);
+                    var existingRecords = this.context.EmailBlackList.ToList();
 
-                    if (existingRecord != null)
+                    if (existingRecords != null)
                     {
-                        existingRecord.Reason = reason;
-                        existingRecord.IsActive = false; // Set to false for existing records
+                        foreach (var record in existingRecords)
+                        {
+                            record.IsActive = false;
+                        }
                     }
                     else
                     {
