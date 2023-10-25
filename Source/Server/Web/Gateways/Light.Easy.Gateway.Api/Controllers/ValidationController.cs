@@ -1,38 +1,41 @@
 ﻿namespace Light.Easy.Gateway.Api.Controllers
 {
-    using System.Net;
+    using System;
     using System.Net.Http;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Web.IO.Abstractions;
+    using MassTransit;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
+    using static Light.Easy.Domain.Common.Constants;
 
     [ApiController]
-    [Route("[controller]/[action]")]
     [Authorize(Policy = Policies.Authenticated)]
-    public class ValidationController
+    public class ValidationController : Controller
     {
-        private readonly IExchangeService exchangeService;
+        //private readonly IExchangeService exchangeService;
+        //private readonly IBus bus;
 
-        public ValidationController(IExchangeService exchangeService)
-        {
-            this.exchangeService = exchangeService;
-        }
+        //public ValidationController(IExchangeService exchangeService, IBus bus)
+        //{
+        //    this.exchangeService = exchangeService;
+        //    this.bus = bus;
+        //}
 
-        [HttpGet]
-        public async Task<HttpResponseMessage> EmailValidator(string email)
-        {
-            var emailValidate = await this.exchangeService.EmailValidator(email);
-            if (emailValidate != null)
-            {
-                var response = new HttpResponseMessage(HttpStatusCode.BadRequest);
-                response.Content = new StringContent(emailValidate);
-                return response;
-            }
+        //[HttpGet]
+        //[Route("~/[controller]/[action]/{email}")]
 
-            return new HttpResponseMessage(HttpStatusCode.OK);
-        }
+        //public async Task<IActionResult> EmailValidator(string email)
+        //{
+        //    var emailValidate = await this.exchangeService.EmailValidator(email);
+        //    if (emailValidate != null)
+        //    {
+        //        return this.BadRequest(emailValidate);
+        //    }
 
+        //    return this.Ok();
+        //}
     }
 }
