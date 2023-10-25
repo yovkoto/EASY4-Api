@@ -16,6 +16,7 @@
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
     using Light.Easy.Domain.Shared.Models;
+    using System.Linq;
 
     [Route("account")]
     [Authorize(Policy = Policies.Authenticated)]
@@ -46,7 +47,7 @@
 
         [HttpPost]
         [AuthorizeRoles(Roles.PortalAdministrator, Roles.BO.FM)]
-        public async Task<IActionResult> GetAllAccountProperties(AccountPropertiesCriteria model)
+        public async Task<IActionResult> GetAllAccountProperties(AccountFilterCriteria model)
         {
             return await EasyWrapper<object>.RunAutoAsync<object, object>(
                 async () =>
@@ -66,7 +67,7 @@
                     AccountQueryResponse res = await this.accountService.QueryWhiteListUsers(this.User, accountQueryCriteria);
                     IList<AccountFitLevel> voidLevels = res.TempSet;
 
-                    return await this.accountService.GetAllAccountProperties(model, voidLevels);
+                    return await this.accountService.GetAllAccountProperties(model, voidLevels, this.User);
                 },
                 null, null);
         }
