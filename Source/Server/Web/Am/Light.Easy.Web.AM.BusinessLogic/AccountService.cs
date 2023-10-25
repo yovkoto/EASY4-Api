@@ -61,9 +61,9 @@
             }
         }
 
-        public async Task<AccountPropertiesResponse> GetAllAccountProperties(AccountPropertiesCriteria model)
+        public async Task<AccountPropertiesResponse> GetAllAccountProperties(AccountPropertiesCriteria model, IList<AccountFitLevel> voidLevels)
         {
-            return await this.mainRepository.GetAllPropertiesWithoutFraudCounter(model);
+            return await this.mainRepository.GetAllPropertiesWithoutFraudCounter(model, voidLevels);
         }
 
         public async Task<AccountPropertiesDTO> UpdateAccountProperty(string @void)
@@ -259,6 +259,9 @@
         public async Task<AccountQueryResponse> Query(IPrincipal principal, AccountQueryCriteria model) => await this.mainRepository
             .Query(principal, model)
             .ContinueWith(x => this.PrepareQueryMtanAuthData(x.Result).Result);
+
+        public async Task<AccountQueryResponse> QueryWhiteListUsers(IPrincipal principal, AccountQueryCriteria model) => await this.mainRepository
+            .Query(principal, model);
 
         public async Task<AccountPropertiesDTO> GetProperties(string id) =>
             MappingProfile.MapperInstance.Map<AccountPropertiesDTO>(await this.mainRepository.GetProperties(id));
