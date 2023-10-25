@@ -51,7 +51,7 @@
                     if (existingRecords != null)
                     {
                         foreach (var record in existingRecords)
-                        {
+                    {
                             record.IsActive = false;
                         }
                     }
