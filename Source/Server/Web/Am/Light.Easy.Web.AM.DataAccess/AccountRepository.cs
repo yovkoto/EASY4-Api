@@ -35,46 +35,63 @@ namespace Light.Easy.Web.Am.DataAccess
 
         protected override DbContext GetDbContext() => this.dbContext;
 
-        public async Task<AccountPropertiesResponse> GetAllPropertiesWithoutFraudCounter(AccountPropertiesCriteria model)
+        public async Task<AccountPropertiesResponse> GetAllPropertiesWithoutFraudCounter(AccountPropertiesCriteria model, IList<AccountFitLevel> voidLevels)
         {
             if (model.Paging.Start == 0)
                 model.Paging.Start = 1;
 
-            IQueryable<AccountProperties> res = ((AmDbContext)this.dbContext).AccountProperties.Where(x => x.FraudCounter == 0);
-            IQueryable<Account> accounts = ((AmDbContext)this.dbContext).Account.AsQueryable();
+            AmDbContext dbContext = (AmDbContext)this.dbContext;
+
+            IQueryable<AccountProperties> res = dbContext.AccountProperties.Where(x => x.FraudCounter == 0);
+            IQueryable<Account> accounts = dbContext.Account.AsQueryable();
+
             IEnumerable<AccountPropertiesDTO> accountsPropsDTO = MappingProfile.MapperInstance.Map<IEnumerable<AccountPropertiesDTO>>(res);
 
-            var joinedData = accountsPropsDTO.Join(
-                accounts,
-                resItem => resItem.Id,
-                accountItem => accountItem.Id,
-                (resItem, accountItem) => new
+            var joinedData = accountsPropsDTO
+                .Join(accounts, resItem => resItem.Id, accountItem => accountItem.Id, (resItem, accountItem) => new
                 {
                     accountItem.Id,
                     accountItem.Name,
                     accountItem.Level,
                     accountItem.Street,
-                    accountItem.ParentId,
                     accountItem.VbName,
                     accountItem.VlName,
                     accountItem.RegistrationDate,
-                    resItem.TanAuthDateSet
+                    resItem.TanAuthDateSet,
                 });
 
-            var pageOfData = joinedData.Skip(model.Paging.Start - 1).Take(model.Paging.PageSize);
+            var finalJoinedData = joinedData
+                .Join(voidLevels, joinedItem => joinedItem.Id, voidLevel => voidLevel.Id, (joinedItem, voidLevel) => new
+                {
+                    joinedItem.Id,
+                    joinedItem.Name,
+                    joinedItem.Level,
+                    joinedItem.Street,
+                    joinedItem.VbName,
+                    joinedItem.VlName,
+                    joinedItem.RegistrationDate,
+                    joinedItem.TanAuthDateSet,
+                    voidLevel.VoidL1,
+                    voidLevel.VoidL2,
+                });
 
-            AccountPropertiesResponse result = new AccountPropertiesResponse
+            int totalCount = await res.CountAsync();
+
+            var pageOfData = finalJoinedData
+                .Skip(model.Paging.Start - 1)
+                .Take(model.Paging.PageSize)
+                .ToList();
+
+            return new AccountPropertiesResponse
             {
-                Data = pageOfData.ToList(),
+                Data = pageOfData,
                 Paging = new Pagination
                 {
-                    All = await res.CountAsync(),
+                    All = totalCount,
                     PageSize = model.Paging.PageSize,
                     Start = model.Paging.Start
                 }
             };
-
-            return result;
         }
 
         public async Task<AccountProperties> GetProperties(string key) => await ((AmDbContext)this.dbContext).AccountProperties

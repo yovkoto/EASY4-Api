@@ -48,33 +48,25 @@
 
     public class EposRequestConsumerBase
     {
-        private readonly IEposClientService eposClientService;
-        private protected ICache cache;
-        private readonly IBus _bus;
-        private readonly IRedisDatabase cacheInternalDb;
-        private readonly ILogger logger;
+        protected ICache cache;
+        private IEposClientService eposClientService;
+        private IRedisDatabase cacheInternalDb;
+        private ILogger logger;
 
-        public EposRequestConsumerBase(IEposClientService eposClientService, ICache cache, IRedisDatabase cacheInternalDb, ILogger<EposRequestConsumer> logger, IBus bus)
+        public EposRequestConsumerBase(IEposClientService eposClientService, ICache cache, IRedisDatabase cacheInternalDb, ILogger<EposRequestConsumer> logger)
         {
             this.eposClientService = eposClientService;
             this.cache = cache;
             this.cacheInternalDb = cacheInternalDb;
             this.logger = logger;
-            this._bus = bus;
         }
-
-        /*public EposRequestConsumerBase(IEposClientService eposClientService, ICache cache, IRedisDatabase cacheInternalDb, ILogger<EposOutputConsumer> logger, IBus bus)
-        {
-            this.eposClientService = eposClientService;
-            this.cache = cache;
-            this.cacheInternalDb = cacheInternalDb;
-            this.logger = logger;
-            this._bus = bus;
-        }*/
 
         public virtual async Task Consume(ConsumeContext<IEposRequestBasicMessage> context)
         {
-            MemoryStream stream = await context.Message.Xml.Value as MemoryStream;
+            Stream tt = await context.Message.Xml.Value;
+            MemoryStream stream = new MemoryStream();
+            await tt.CopyToAsync(stream);
+
             if (stream.Position != 0)
             {
                 stream.Seek(0, SeekOrigin.Begin);
@@ -192,8 +184,8 @@
 
     public class EposRequestConsumer : EposRequestConsumerBase, IConsumer<IEposRequestMessage>
     {
-        public EposRequestConsumer(IEposClientService eposClientService, ICache cache, IRedisDatabase cacheInternalDb, ILogger<EposRequestConsumer> logger, IBus bus)
-            : base(eposClientService, cache, cacheInternalDb, logger, bus)
+        public EposRequestConsumer(IEposClientService eposClientService, ICache cache, IRedisDatabase cacheInternalDb, ILogger<EposRequestConsumer> logger)
+            : base(eposClientService, cache, cacheInternalDb, logger)
         {
         }
 

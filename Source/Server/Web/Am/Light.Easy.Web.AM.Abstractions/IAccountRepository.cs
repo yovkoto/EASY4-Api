@@ -11,7 +11,7 @@
 
     public interface IAccountRepository : IReadWriteRepository<Account>
     {
-        Task<AccountPropertiesResponse> GetAllPropertiesWithoutFraudCounter(AccountPropertiesCriteria model);
+        Task<AccountPropertiesResponse> GetAllPropertiesWithoutFraudCounter(AccountPropertiesCriteria model, IList<AccountFitLevel> voidLevels);
 
         Task<Account> GetByVoid(string @void);
 
