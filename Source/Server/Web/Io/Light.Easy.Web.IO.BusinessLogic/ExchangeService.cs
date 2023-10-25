@@ -29,7 +29,7 @@
 
                 var existingRecords = await this.context.EmailBlackList.Where(x => x.IsActive == true).ToListAsync();
 
-                if (existingRecords != null)
+                if (existingRecords.Count != 0)
                 {
                     foreach (var record in existingRecords)
                     {
@@ -45,28 +45,28 @@
                         continue; // Skip the first row (header row)
                     }
 
-                    if (row.Count < 2)
+                    for (int i = 0; i < row.Count; i++)
                     {
-                        continue;
+                        var parts = row[i].Split(';'); // Split the row by semicolon
+
+                        var email = parts[0].Trim();
+                        var reason = parts[1].Trim();
+
+                        if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(reason))
+                        {
+                            continue;
+                        }
+
+                        var entity = new EmailBlackList
+                        {
+                            Email = email,
+                            Reason = reason,
+                            IsActive = true,
+                            FileName = fileName,
+                        };
+
+                        this.context.EmailBlackList.Add(entity);
                     }
-
-                    var email = row[0];
-                    var reason = row[1];
-
-                    if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(reason))
-                    {
-                        continue;
-                    }
-
-                    var entity = new EmailBlackList
-                    {
-                        Email = email,
-                        Reason = reason,
-                        IsActive = true,
-                        FileName = fileName,
-                    };
-
-                    this.context.EmailBlackList.Add(entity);
                 }
 
                 await this.context.SaveChangesAsync();

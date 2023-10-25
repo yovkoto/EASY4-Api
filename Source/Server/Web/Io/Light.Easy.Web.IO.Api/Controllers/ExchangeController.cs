@@ -14,6 +14,7 @@
     using MassTransit;
     using Light.Easy.Domain.Common;
     using Light.Easy.Web.IO.Abstractions;
+    using System.Text;
 
     [ApiController]
     [AllowAnonymous]
@@ -42,6 +43,8 @@
 
         private async Task<string> Upload(byte[] data, string name)
         {
+            string content = Encoding.UTF8.GetString(data);
+            await this.exchangeService.ImportEmailBlackList(content, name);
             var client = this.bus.CreateRequestClient<IBlobFileUploadRequest>();
 
             using var request = client.Create(new
@@ -58,8 +61,6 @@
             });
 
             var response = await request.GetResponse<IBlobFileUploadResponse<string>>();
-
-            await this.exchangeService.ImportEmailBlackList(data.ToString(), name);
 
             return response.Message.Id;
         }
