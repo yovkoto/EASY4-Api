@@ -6,6 +6,7 @@
     using System.Text.RegularExpressions;
     using System.Xml.Serialization;
     using Light.Easy.Dsl.Domain.Extensions;
+    using Light.Easy.Essentials.Epos.Domain.Dsl;
 
     [Serializable]
     [XmlRoot(ElementName = "responses")]

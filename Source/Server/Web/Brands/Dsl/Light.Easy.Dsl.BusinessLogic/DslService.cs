@@ -114,18 +114,18 @@ namespace Light.Easy.Dsl.BusinessLogic
                 TaskId = await EposContractId.GetNext(this.cache, process.Current.EposId, EEposRequestType.DslLogin),
                 Request = new EposCacheItem.EposRequest()
                 {
-                    Model = new Light.Easy.Dsl.Domain.Xml.CustomerLogin
+                    Model = new Essentials.Epos.Domain.Dsl.CustomerLogin
                     {
-                        syncFixedNetGetCustomerData = new Domain.Xml.FixedNetGetCustomerData()
+                        syncFixedNetGetCustomerData = new Essentials.Epos.Domain.Dsl.FixedNetGetCustomerData()
                         {
                             orderId = process.Current.EposId,
                             requestType = "CustomerAndProductData",
                             voId = context.Current.GetPrincipal().VoId,
-                            privateCustomerData = new Domain.Xml.PrivateCustomerData()
+                            privateCustomerData = new Essentials.Epos.Domain.Dsl.PrivateCustomerData()
                             {
                                 birthdate = process.Customer.Login.Birthday?.ToString("yyyy-MM-dd")
                             },
-                            fixedNetPhoneNumber = Domain.Xml.FixedNetPhoneNumber.Parse(process.Customer.Login.Username)
+                            fixedNetPhoneNumber = Essentials.Epos.Domain.Dsl.FixedNetPhoneNumber.Parse(process.Customer.Login.Username)
                         }
                     }
                 }

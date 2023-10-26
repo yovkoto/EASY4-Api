@@ -5,8 +5,8 @@
     using System.IO;
     using System.Text;
 
-    public interface IEposModel
-    {
-        //Stream XmlToStream();
-    }
+    //public interface IEposModel
+    //{
+    //    //Stream XmlToStream();
+    //}
 }

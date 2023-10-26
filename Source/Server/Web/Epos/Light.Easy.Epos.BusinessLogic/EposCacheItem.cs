@@ -6,6 +6,7 @@
     using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Epos.BusinessLogic.Abstractions;
+    using Light.Easy.Essentials.Epos.Domain.Shared;
     using static Light.Easy.Domain.Common.Constants;
 
     public class EposCacheItem : ICacheable
@@ -30,12 +31,13 @@
             /// </summary>
             public string Type { get; set; }
 
-            public IEposModel Model 
+            public IEposModel Model
             {
                 get
                 {
                     return this.model;
                 }
+
                 set
                 {
                     this.model = value;
