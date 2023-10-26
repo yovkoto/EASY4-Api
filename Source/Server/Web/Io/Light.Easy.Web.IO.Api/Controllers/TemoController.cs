@@ -4,6 +4,7 @@
     using System.Collections.Generic;
     using System.IO;
     using System.Linq;
+    using System.Text;
     using System.Threading.Tasks;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.Domain.Common;
@@ -28,16 +29,19 @@
         private readonly ILogger<TemoController> logger;
         private readonly ITemoService temoService;
         private readonly IBus bus;
+        private readonly IExchangeService exchangeService;
 
         public TemoController(
             ILogger<TemoController> logger,
             ITemoService temoService,
-            IBus bus)
+            IBus bus,
+            IExchangeService exchangeService)
             : base()
         {
             this.logger = logger;
             this.temoService = temoService;
             this.bus = bus;
+            this.exchangeService = exchangeService;
         }
 
         [HttpPost]
@@ -47,6 +51,12 @@
             var content = await this.GetFileContentAsByteArray(file);
 
             await this.Upload(content, file.FileName);
+
+            if (file.FileName.Contains("blacklist"))
+            {
+                string data = Encoding.UTF8.GetString(content);
+                await this.exchangeService.ImportEmailBlackList(data, file.FileName);
+            }
 
             return this.Ok();
         }
