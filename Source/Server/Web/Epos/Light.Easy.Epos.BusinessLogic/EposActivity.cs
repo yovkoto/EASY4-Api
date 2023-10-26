@@ -10,14 +10,14 @@
     using MassTransit;
     using Microsoft.Extensions.Logging;
 
-    public class EposActivity : Activity<EposState, EposCacheItem>
+    public class EposRequestActivity : Activity<EposState, EposRequest>
     {
         private readonly IEposClientService epos;
-        private readonly ILogger<EposActivity> logger;
+        private readonly ILogger<EposRequestActivity> logger;
 
-        public EposActivity(
+        public EposRequestActivity(
             IEposClientService epos,
-            ILogger<EposActivity> logger)
+            ILogger<EposRequestActivity> logger)
         {
             this.epos = epos;
 
@@ -29,9 +29,52 @@
 
         }
 
-        public async Task Execute(BehaviorContext<EposState, EposCacheItem> context, Behavior<EposState, EposCacheItem> next)
+        public async Task Execute(BehaviorContext<EposState, EposRequest> context, Behavior<EposState, EposRequest> next)
         {
             if (context.TryGetPayload(out SagaConsumeContext<EposState, EposCacheItem> payload))
+            {
+                this.logger.LogInformation("Activity being hit: " + context.Data.TaskId);
+            }
+
+            await this.epos.MakeRequest(context.Data.Request.GetStream());
+
+            await next.Execute(context);
+        }
+
+        public Task Faulted<TException>(BehaviorExceptionContext<EposState, EposRequest, TException> context, Behavior<EposState, EposRequest> next)
+            where TException : Exception
+        {
+            return next.Faulted(context);
+        }
+
+        public void Probe(ProbeContext context)
+        {
+            throw new NotImplementedException();
+        }
+    }
+
+    public class EposResponseActivity : Activity<EposState, EposResponse>
+    {
+        private readonly IEposClientService epos;
+        private readonly ILogger<EposResponseActivity> logger;
+
+        public EposResponseActivity(
+            IEposClientService epos,
+            ILogger<EposResponseActivity> logger)
+        {
+            this.epos = epos;
+
+            this.logger = logger;
+        }
+
+        public void Accept(StateMachineVisitor visitor)
+        {
+
+        }
+
+        public async Task Execute(BehaviorContext<EposState, EposResponse> context, Behavior<EposState, EposResponse> next)
+        {
+            if (context.TryGetPayload(out SagaConsumeContext<EposState, EposResponse> payload))
             {
                 this.logger.LogInformation("Activity being hit: " + context.Data.TaskId);
             }
@@ -41,7 +84,7 @@
             await next.Execute(context);
         }
 
-        public Task Faulted<TException>(BehaviorExceptionContext<EposState, EposCacheItem, TException> context, Behavior<EposState, EposCacheItem> next)
+        public Task Faulted<TException>(BehaviorExceptionContext<EposState, EposResponse, TException> context, Behavior<EposState, EposResponse> next)
             where TException : Exception
         {
             return next.Faulted(context);

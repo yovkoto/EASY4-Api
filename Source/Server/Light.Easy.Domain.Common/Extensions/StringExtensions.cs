@@ -331,5 +331,11 @@
 
             return res;
         }
+
+        public static object ToInstance(this object item, string strFullyQualifiedName)
+        {
+            Type t = Type.GetType(strFullyQualifiedName);
+            return Convert.ChangeType(item, t);
+        }
     }
 }

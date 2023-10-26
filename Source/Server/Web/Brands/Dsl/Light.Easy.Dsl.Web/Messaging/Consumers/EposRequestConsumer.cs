@@ -6,17 +6,18 @@
     using Light.Easy.Epos.BusinessLogic.Abstractions;
     using MassTransit;
 
-    public class EposConsumer : EposConsumerBase, IConsumer<IEposResponse>
+    /*
+    public class EposRequestConsumer : EposConsumerBase, IConsumer<EposRequest>
     {
-        public EposConsumer(ICache cache)
+        public EposRequestConsumer(ICache cache)
             : base(cache)
         {
-        
         }
 
-        public Task Consume(ConsumeContext<IEposResponse> context)
+        public Task Consume(ConsumeContext<EposRequest> context)
         {
-            throw new System.NotImplementedException();
+            return null;
         }
     }
+    */
 }

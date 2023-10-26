@@ -11,6 +11,6 @@
     {
         //Task<string> LoginCustomer(OperationContextTyped<CustomerLogin> message);
 
-        Task<EposCacheItem> GetModelAsync(EasyOperationService service);
+        Task<EposRequest> GetModelAsync(EasyOperationService service);
     }
 }

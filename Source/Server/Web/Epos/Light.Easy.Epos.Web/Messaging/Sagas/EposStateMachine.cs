@@ -1,15 +1,16 @@
-﻿namespace Light.Easy.Epos.BusinessLogic
+﻿namespace Light.Easy.Epos.Web.Messaging.Sagas
 {
     using System;
     using Automatonymous;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Security;
+    using Light.Easy.Epos.BusinessLogic;
     using Light.Easy.Epos.BusinessLogic.Abstractions;
     using Light.Easy.Epos.Domain.Model;
     using MassTransit;
     using Microsoft.Extensions.Logging;
 
-    internal class EposStateMachine : MassTransitStateMachine<EposState>
+    public class EposStateMachine : MassTransitStateMachine<EposState>
     {
         private readonly ILogger<EposStateMachine> logger;
 
@@ -39,7 +40,7 @@
                             this.logger.LogWarning("usefull information");
                     }).Finalize(),
                     (x) => x.Schedule(this.ExpirationSchedule, context => context.Init<EposTimeout>(new { context.CorrelationId }))
-                            .Activity(a => a.OfType<EposActivity>())
+                            .Activity(a => a.OfType<EposRequestActivity>())
                             .TransitionTo(this.Initialized)));
 
             this.During(
@@ -52,7 +53,7 @@
                         this.logger.LogWarning("usefull information");
                     }).Finalize(),
                     (x) => x.Schedule(this.ExpirationSchedule, context => context.Init<EposTimeout>(new { context.CorrelationId }))
-                            .Activity(a => a.OfType<EposActivity>())),
+                            .Activity(a => a.OfType<EposRequestActivity>())),
                 this.When(this.ResponseEvent)
                     .Then(async x =>
                     {
@@ -73,14 +74,20 @@
             this.SetCompletedWhenFinalized();
         }
 
-        public Event<EposCacheItem> RequestEvent { get; private set; }
+        public Event<EposRequest> RequestEvent { get; private set; }
 
-        public Event<EposCacheItem> ResponseEvent { get; set; }
+        public Event<EposResponse> ResponseEvent { get; set; }
 
         public Schedule<EposState, EposTimeout> ExpirationSchedule { get; private set; }
 
         public State Initialized { get; private set; }
 
         public State Running { get; private set; }
+
+        public Schedule<EposState, IExpiredEpos> CompletionTimeout { get; private set; }
+    }
+    public interface IExpiredEpos
+    {
+        Guid CorrelationId { get; }
     }
 }

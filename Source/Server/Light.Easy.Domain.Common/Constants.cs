@@ -188,6 +188,11 @@
                     public const string GetTypesFailed = "7x0100003-500";
                 }
 
+                public static class Epos
+                {
+                    public const string EposModelTypeNotConfigured = "7x1200001-500";
+                }
+
                 public static class Gateway
                 {
                     public const string SingleSmsAllowed = "7x0500001-400";

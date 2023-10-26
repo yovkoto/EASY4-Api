@@ -403,23 +403,12 @@
                         host.Password(ContainerContext.Current.Configuration.Global.Bus.Connection.Password);
                     });
 
-                    // rmq.UsePublishFilter(typeof(PublishAuthHeaderFilter<>), context); // we dont need
-                    // rmq.UseConsumeFilter(typeof(ConsumerAuthHeaderFilter<>), context); // we dont need
                     rmq.UseHealthCheck(context);
 
-                    // if (consumers != null)
-                    // {
-                    //    consumers.ForEach(consumer => rmq.ReceiveEndpoint(consumer.FullName, endpoint =>
-                    //    {
-                    //        // endpoint.UseRawJsonSerializer(); // not working please remove this line
-
-                    // endpoint.RethrowFaultedMessages();
-
-                    // endpoint.ConfigureConsumer(context, consumer);
-                    //    }));
-                    // }
                     rmq.UseDelayedMessageScheduler();
+
                     rmq.Lazy = true;
+
                     rmq.UseInMemoryOutbox();
 
                     rmq.ConfigureEndpoints(context);

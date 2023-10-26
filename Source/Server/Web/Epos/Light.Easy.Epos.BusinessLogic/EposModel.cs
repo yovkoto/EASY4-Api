@@ -9,6 +9,12 @@
 
     public class EposModel : IEposModel
     {
-        public Stream XmlToStream() => this.SerializeToXmlString().ToMemmoryStream();
+    }
+
+    public static class EposModelExtensions
+    {
+        public static Stream XmlToStream(this IEposModel data) => data.SerializeToXmlString().ToMemmoryStream();
+
+        public static Stream XmlToStream(this object data) => data.SerializeToXmlString().ToMemmoryStream();
     }
 }
