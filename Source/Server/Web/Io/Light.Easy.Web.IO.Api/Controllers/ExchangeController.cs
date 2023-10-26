@@ -39,31 +39,48 @@
             string data = Encoding.UTF8.GetString(content);
             await this.exchangeService.ImportEmailBlackList(data, file.FileName);
 
-            await this.Upload(content, file.FileName);
+            //await this.Upload(content, file.FileName);
 
             return this.Ok();
         }
 
-        private async Task<string> Upload(byte[] data, string name)
+        [HttpGet("{email}")]
+        public async Task<IActionResult> EmailValidation(string email)
         {
-            var client = this.bus.CreateRequestClient<IBlobFileUploadRequest>();
+            var data = await this.exchangeService.EmailValidator(email);
 
-            using var request = client.Create(new
+            if (data != null)
             {
-                ContainerName = Core.Storage.Azure.Domain.Constants.BlobContainerNames.CsvTemoUctDialer,
-                BlobName = name,
-                ContentType = HttpContentType.ApplicationCsv,
-                Data = data,
-                Tags = new Dictionary<string, string>()
+                return this.BadRequest(new
                 {
-                        { Light.Easy.Core.Storage.Azure.Domain.Constants.BlobTags.Name, "csv-uctdialer" },
-                        { Light.Easy.Core.Storage.Azure.Domain.Constants.BlobTags.Date, DateTime.Now.ToString(Defaults.DefaultDateTimeFormatIso) }
-                }
-            });
+                    data.Email,
+                    data.Reason
+                });
+            }
 
-            var response = await request.GetResponse<IBlobFileUploadResponse<string>>();
-
-            return response.Message.Id;
+            return this.Ok();
         }
+
+        //private async Task<string> Upload(byte[] data, string name)
+        //{
+        //    var client = this.bus.CreateRequestClient<IBlobFileUploadRequest>();
+
+        //    using var request = client.Create(new
+        //    {
+        //        ContainerName = Core.Storage.Azure.Domain.Constants.BlobContainerNames.CsvTemoUctDialer,
+        //        BlobName = name,
+        //        ContentType = HttpContentType.ApplicationCsv,
+        //        Data = data,
+        //        Tags = new Dictionary<string, string>()
+        //        {
+        //                { Light.Easy.Core.Storage.Azure.Domain.Constants.BlobTags.Name, "csv-uctdialer" },
+        //                { Light.Easy.Core.Storage.Azure.Domain.Constants.BlobTags.Date, DateTime.Now.ToString(Defaults.DefaultDateTimeFormatIso) }
+        //        }
+        //    });
+
+        //    var response = await request.GetResponse<IBlobFileUploadResponse<string>>();
+
+        //    return response.Message.Id;
+        //}
     }
 }
