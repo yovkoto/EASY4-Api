@@ -47,7 +47,7 @@
 
             IEnumerable<AccountPropertiesDTO> accountsPropsDTO = MappingProfile.MapperInstance.Map<IEnumerable<AccountPropertiesDTO>>(res);
 
-            var joinedData = accountsPropsDTO
+            var finalJoinedData = accountsPropsDTO
                 .Join(accounts, resItem => resItem.Id, accountItem => accountItem.Id, (resItem, accountItem) => new
                 {
                     accountItem.Id,
@@ -56,23 +56,7 @@
                     accountItem.Street,
                     accountItem.VbName,
                     accountItem.VlName,
-                    accountItem.RegistrationDate,
-                    resItem.TanAuthDateSet,
-                });
-
-            var finalJoinedData = joinedData
-                .Join(voidLevels, joinedItem => joinedItem.Id, voidLevel => voidLevel.Id, (joinedItem, voidLevel) => new
-                {
-                    joinedItem.Id,
-                    joinedItem.Name,
-                    joinedItem.Level,
-                    joinedItem.Street,
-                    joinedItem.VbName,
-                    joinedItem.VlName,
-                    joinedItem.RegistrationDate,
-                    joinedItem.TanAuthDateSet,
-                    voidLevel.VoidL1,
-                    voidLevel.VoidL2,
+                    resItem.FraudCounter,
                 });
 
             if (model.Sort != null)
