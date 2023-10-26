@@ -38,13 +38,14 @@
 
             await this.Upload(content, file.FileName);
 
+            string data = Encoding.UTF8.GetString(content);
+            await this.exchangeService.ImportEmailBlackList(data, file.FileName);
+
             return this.Ok();
         }
 
         private async Task<string> Upload(byte[] data, string name)
         {
-            string content = Encoding.UTF8.GetString(data);
-            await this.exchangeService.ImportEmailBlackList(content, name);
             var client = this.bus.CreateRequestClient<IBlobFileUploadRequest>();
 
             using var request = client.Create(new

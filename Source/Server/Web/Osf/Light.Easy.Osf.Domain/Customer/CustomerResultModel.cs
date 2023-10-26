@@ -17,6 +17,8 @@
 
         public string CustomerId { get; set; }
 
+        public string Birthday { get; set; }
+
         public string Msisdn { get; set; }
 
         public string BrandId { get; set; }

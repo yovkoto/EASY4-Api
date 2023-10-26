@@ -55,6 +55,11 @@
 
             CustomerResultModel res = await this.LoadCustomer(brand, customer);
 
+            if (customer.SkipInstalledBase)
+            {
+                return res;
+            }
+
             // 2022-12-01 sm - canntoskip OR canskipp but loadcustomer has returned success
             if (!this.settings.CanSkipOsf || (this.settings.CanSkipOsf && !string.IsNullOrEmpty(res.CustomerId)))
             {
@@ -121,6 +126,20 @@
                         if (addressFromCustomerSearch != null)
                         {
                             result.AddressId = addressFromCustomerSearch.characteristic.ToList().Select(x => x.id).First();
+                        }
+                    }
+
+                    if (brand == BrandKeys.Dsl && customerFromCustomerSearch.engagedParty != null)
+                    {
+                        try
+                        {
+                            //v.g. there is no point of very deep check we might have many fixed accounts and sadly the msisdn that we entered is not inside in FN in mobile it is there 
+                            //var individual = customerFromCustomerSearch.engagedParty.ToList().FirstOrDefault(x => x.Individual.Id == customerFromCustomerSearch.account.ToList()[0].id);
+                            result.Birthday = customerFromCustomerSearch.engagedParty.ToList()[0].Individual.BirthDate;
+                        }
+                        catch (Exception)
+                        {
+                            //dont break CS because of it the upper info is for DSL customer login
                         }
                     }
                 }
