@@ -36,10 +36,10 @@
         {
             var content = await this.GetFileContentAsByteArray(file);
 
-            await this.Upload(content, file.FileName);
-
             string data = Encoding.UTF8.GetString(content);
             await this.exchangeService.ImportEmailBlackList(data, file.FileName);
+
+            await this.Upload(content, file.FileName);
 
             return this.Ok();
         }
