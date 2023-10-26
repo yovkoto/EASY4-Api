@@ -114,13 +114,13 @@
             }
         }
 
-        public async Task<string> EmailValidator(string email)
+        public async Task<EmailBlackList> EmailValidator(string email)
         {
             var isEmailBlackListed = await this.context.EmailBlackList
                 .FirstOrDefaultAsync(x => x.Email == email && x.IsActive == true);
             if (isEmailBlackListed != null)
             {
-                return isEmailBlackListed.Reason;
+                return isEmailBlackListed;
             }
 
             return null;
