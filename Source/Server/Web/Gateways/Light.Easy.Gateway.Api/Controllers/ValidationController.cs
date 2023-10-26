@@ -5,7 +5,6 @@
     using System.Threading.Tasks;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Shared.Error;
-    using Light.Easy.Web.IO.Abstractions;
     using MassTransit;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
