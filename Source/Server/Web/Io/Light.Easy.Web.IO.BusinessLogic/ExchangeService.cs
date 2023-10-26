@@ -34,7 +34,7 @@
 
                 using (IDbContextTransaction transaction = await this.context.Database.BeginTransactionAsync())
                 {
-                    await this.context.Database.ExecuteSqlRawAsync("UPDATE io.EmailBlackList SET IsActive = 0");
+                    await this.context.Database.ExecuteSqlRawAsync("TRUNCATE TABLE io.EmailBlackList");
 
                     var emailBlackList = new List<EmailBlackList>();
 
@@ -106,8 +106,6 @@
                         await transaction.RollbackAsync();
                         throw new EasyException($"Error during data import: {ex.Message}");
                     }
-
-                    await this.context.Database.ExecuteSqlRawAsync("TRUNCATE TABLE io.EmailBlackList");
                 }
             }
             catch (EasyException e)
