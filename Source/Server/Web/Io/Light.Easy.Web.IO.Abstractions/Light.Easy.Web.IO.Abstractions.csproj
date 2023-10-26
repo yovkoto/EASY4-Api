@@ -11,4 +11,8 @@
     </PackageReference>
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\Light.Easy.Web.IO.Domain\Light.Easy.Web.IO.Domain.csproj" />
+  </ItemGroup>
+
 </Project>
