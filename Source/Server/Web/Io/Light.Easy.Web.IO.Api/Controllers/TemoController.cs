@@ -29,19 +29,16 @@
         private readonly ILogger<TemoController> logger;
         private readonly ITemoService temoService;
         private readonly IBus bus;
-        private readonly IExchangeService exchangeService;
 
         public TemoController(
             ILogger<TemoController> logger,
             ITemoService temoService,
-            IBus bus,
-            IExchangeService exchangeService)
+            IBus bus)
             : base()
         {
             this.logger = logger;
             this.temoService = temoService;
             this.bus = bus;
-            this.exchangeService = exchangeService;
         }
 
         [HttpPost]
@@ -51,12 +48,6 @@
             var content = await this.GetFileContentAsByteArray(file);
 
             await this.Upload(content, file.FileName);
-
-            if (file.FileName.Contains("blacklist"))
-            {
-                string data = Encoding.UTF8.GetString(content);
-                await this.exchangeService.ImportEmailBlackList(data, file.FileName);
-            }
 
             return this.Ok();
         }
