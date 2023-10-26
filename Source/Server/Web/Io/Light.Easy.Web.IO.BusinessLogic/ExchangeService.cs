@@ -107,7 +107,7 @@
                         throw new EasyException($"Error during data import: {ex.Message}");
                     }
 
-                    await this.context.Database.ExecuteSqlRawAsync("DELETE from io.EmailBlackList WHERE IsActive = 0");
+                    await this.context.Database.ExecuteSqlRawAsync("TRUNCATE TABLE io.EmailBlackList");
                 }
             }
             catch (EasyException e)
@@ -116,10 +116,10 @@
             }
         }
 
-
         public async Task<string> EmailValidator(string email)
         {
-            var isEmailBlackListed = await this.context.EmailBlackList.FirstOrDefaultAsync(x => x.Email == email && x.IsActive == true);
+            var isEmailBlackListed = await this.context.EmailBlackList
+                .FirstOrDefaultAsync(x => x.Email == email && x.IsActive == true);
             if (isEmailBlackListed != null)
             {
                 return isEmailBlackListed.Reason;
