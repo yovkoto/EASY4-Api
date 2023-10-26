@@ -75,24 +75,17 @@
                     voidLevel.VoidL2,
                 });
 
-            string sortColumn = model.Sort.ElementAt(0).Column;
-            sortColumn = char.ToUpper(sortColumn[0]) + sortColumn[1..];
-            bool isAscending = model.Sort.ElementAt(0).Direction == ESortDirection.asc;
-
             if (model.Sort != null)
             {
+                string sortColumn = model.Sort.ElementAt(0).Column;
+                sortColumn = char.ToUpper(sortColumn[0]) + sortColumn[1..];
+                bool isAscending = model.Sort.ElementAt(0).Direction == ESortDirection.asc;
+
                 if (isAscending)
                     finalJoinedData = finalJoinedData.OrderBy(x => x.GetType().GetProperty(sortColumn).GetValue(x, null));
                 else
                     finalJoinedData = finalJoinedData.OrderByDescending(x => x.GetType().GetProperty(sortColumn).GetValue(x, null));
             }
-
-            int totalCount = await res.CountAsync();
-
-            var pageOfData = finalJoinedData
-                .Skip(model.Paging.Start - 1)
-                .Take(model.Paging.PageSize)
-                .ToList();
 
             if (model.Needle != string.Empty)
             {
@@ -113,6 +106,13 @@
                     }
                 };
             }
+
+            int totalCount = await res.CountAsync();
+
+            var pageOfData = finalJoinedData
+                .Skip(model.Paging.Start - 1)
+                .Take(model.Paging.PageSize)
+                .ToList();
 
             return new AccountPropertiesResponse
             {
