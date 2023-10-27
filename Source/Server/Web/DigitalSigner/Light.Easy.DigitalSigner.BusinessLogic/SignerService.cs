@@ -147,6 +147,20 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
 
             try
             {
+                /*
+                var res = NetHelper.Run(new NetRequest()
+                {
+                    Url = $"{this.options.ExternalSignerUrl}/putOrder",
+                    ContentType = HttpContentType.ApplicationJson,
+                    Method = HttpMethod.Put,
+                    Data = JsonConvert.SerializeObject(modelToSend, Easy.Domain.Common.Extensions.JsonHelper.Raw), //System.IO.File.ReadAllText("d:\\idnow.json"), //
+                    Headers = new Dictionary<string, string>()
+                    {
+                        { Constants.Security.Authorization,  this.options.AuthAttribute}
+                    }
+                });
+                */
+
                 response = await this.httpClient.PutAsync($"{this.options.ExternalSignerUrl}/putOrder", content);
 
                 response.EnsureSuccessStatusCode();

@@ -72,6 +72,7 @@
                 return new JsonSerializerSettings()
                 {
                     ReferenceLoopHandling = ReferenceLoopHandling.Ignore,
+                    Formatting = Formatting.None,
                     ContractResolver = new DefaultContractResolver(),
                 };
             }

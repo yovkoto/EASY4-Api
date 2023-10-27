@@ -385,6 +385,7 @@
             public const string Booking = "booking";
             public const string Epm = "epm";
             public const string Am = "am";
+            public const string Io = "io";
             public const string Osf = "osf";
             public const string TesterMvc = "testerMvc";
             public const string Cable = "cable";

@@ -4,11 +4,12 @@
     using System.Collections.Generic;
     using System.Text;
     using System.Threading.Tasks;
+    using Light.Easy.Web.IO.Domain.Models;
 
     public interface IExchangeService
     {
         Task ImportEmailBlackList(string content, string fileName);
 
-        Task<string> EmailValidator(string email);
+        Task<EmailBlackList> EmailValidator(string email);
     }
 }
