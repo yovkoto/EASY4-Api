@@ -3,6 +3,7 @@
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Data.DTO.Base;
+    using System.Collections.Generic;
 
     public class MarketabilityResponse : CableBaseResponse, IApiResponse<MarketablityResponseRaw>
     {
@@ -23,6 +24,38 @@
         public MarketabilityInfo internet { get; set; }
 
         public MarketabilityInfo cableIndependent { get; set; }
+
+        public BuildingInformation buildingInformation { get; set; }
+    }
+
+    public class BuildingInformation
+    {
+        public string ObjectCategory { get; set; } = null;
+
+        public string ObjectCategoryPresentationText { get; set; } = null;
+
+        public bool HasAnalogPreRequisite { get; set; } = false;
+
+        public string ObjectType { get; set; } = null;
+
+        public string NvType { get; set; } = null;
+
+        public string ContractType { get; set; } = null;
+
+        public FutureContractChange FutureContractChange { get; set; } = new FutureContractChange();
+    }
+
+    public class FutureContractChange
+    {
+        public string CurrentContractCancellationDate { get; set; } = null;
+
+        public string FutureContractStartDate { get; set; } = null;
+
+        public string FutureObjectCategory { get; set; } = null;
+
+        public string FutureObjectCategoryPresentationText { get; set; } = null;
+
+        public List<string> FutureFlags { get; set; } = new List<string>();
     }
 
     public class MarketabilityInfo
