@@ -41,9 +41,29 @@
             this.eposRepository = eposRepository;
         }
 
-        public async Task<AccountPropertiesResponse> GetAllAccountProperties(AccountPropertiesCriteria model)
+        public async Task<bool> GetAccountByVoid(string @void)
         {
-            return await this.mainRepository.GetAllPropertiesWithoutFraudCounter(model);
+            IEnumerable<AccountProperties> accountProperties = await this.propertiesRepository.Get();
+            AccountProperties accountFound = accountProperties.FirstOrDefault(x => x.Id == @void);
+
+            if (accountFound == null)
+                return false;
+
+            try
+            {
+                accountFound.FraudCounter = 0;
+                await this.propertiesRepository.Update(accountFound);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                throw new EasyException("Invalid operation on DB" + ex);
+            }
+        }
+
+        public async Task<AccountPropertiesResponse> GetAllAccountProperties(AccountFilterCriteria model, IList<AccountFitLevel> voidLevels, IPrincipal principal)
+        {
+            return await this.mainRepository.GetAllPropertiesWithoutFraudCounter(model, voidLevels, principal);
         }
 
         public async Task<AccountPropertiesDTO> UpdateAccountProperty(string @void)
@@ -52,9 +72,16 @@
             AccountProperties accountProperty = accountProperties.First(x => x.Id == @void)
                 ?? throw new EasyException("Invalid Void");
 
-            accountProperty.FraudCounter = 100;
+            try
+            {
+                accountProperty.FraudCounter = 100;
+                await this.propertiesRepository.Update(accountProperty);
+            }
+            catch (Exception ex)
+            {
+                throw new EasyException("Invalid operation on DB" + ex);
+            }
 
-            await this.propertiesRepository.Update(accountProperty);
             return MappingProfile.MapperInstance.Map<AccountPropertiesDTO>(accountProperty);
         }
 
@@ -232,6 +259,9 @@
         public async Task<AccountQueryResponse> Query(IPrincipal principal, AccountQueryCriteria model) => await this.mainRepository
             .Query(principal, model)
             .ContinueWith(x => this.PrepareQueryMtanAuthData(x.Result).Result);
+
+        public async Task<AccountQueryResponse> QueryWhiteListUsers(IPrincipal principal, AccountQueryCriteria model) => await this.mainRepository
+            .Query(principal, model);
 
         public async Task<AccountPropertiesDTO> GetProperties(string id) =>
             MappingProfile.MapperInstance.Map<AccountPropertiesDTO>(await this.mainRepository.GetProperties(id));

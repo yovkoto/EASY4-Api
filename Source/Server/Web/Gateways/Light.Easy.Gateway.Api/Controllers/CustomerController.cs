@@ -59,6 +59,16 @@ namespace Light.Easy.Gateway.Api.Controllers
 
         [HttpPost]
         [Route("[action]")]
+        public async Task<IActionResult> ClearCustomerLoginDataMongo(OperationContextTyped<CustomerLoginLogBase> context)
+        {
+            context.Principal = EasyPrincipal.FromContext(this.HttpContext);
+            var propertyInfo = typeof(CustomerLoginEntity).GetProperty("Username");
+            var res = await this.mongoService.DeleteEntityByPropertyAsync<CustomerLoginEntity>(this.mongoConnectionString, typeof(CustomerLoginEntity).Name, propertyInfo, context.Principal.Username);
+            return this.Ok(res);
+        }
+
+        [HttpPost]
+        [Route("[action]")]
         public async Task<IActionResult> CustomerLoginLog(OperationContextTyped<CustomerLogModel> context)
         {
             context.Principal = EasyPrincipal.FromContext(this.HttpContext);
@@ -151,9 +161,9 @@ namespace Light.Easy.Gateway.Api.Controllers
                             .Set(c => c.VodafoneBlockTime, temp.VodafoneBlockTime);
 
                     }
-                    else if (req.CurrentBrand == BrandKeys.Dsl && temp.DSLBlockTime != DateTime.MinValue)
+                    else if (req.CurrentBrand == BrandKeys.Dsl)
                     {
-                        if (dslTime.TotalMinutes > 10)
+                        if (dslTime.TotalMinutes > 10 && temp.DSLBlockTime != DateTime.MinValue)
                         {
                             temp.LoginCounterDSL = 0;
                             temp.DSLBlockTime = DateTime.MinValue;
@@ -164,9 +174,9 @@ namespace Light.Easy.Gateway.Api.Controllers
                             .Set(c => c.LoginCounterDSL, temp.LoginCounterDSL)
                             .Set(c => c.DSLBlockTime, temp.DSLBlockTime);
                     }
-                    else if (req.CurrentBrand == BrandKeys.Otelo && temp.OteloBlockTime != DateTime.MinValue)
+                    else if (req.CurrentBrand == BrandKeys.Otelo)
                     {
-                        if (oteloTime.TotalMinutes > 10)
+                        if (oteloTime.TotalMinutes > 10 && temp.OteloBlockTime != DateTime.MinValue)
                         {
                             temp.LoginCounterOtelo = 0;
                             temp.OteloBlockTime = DateTime.MinValue;
@@ -177,7 +187,7 @@ namespace Light.Easy.Gateway.Api.Controllers
                             .Set(c => c.LoginCounterOtelo, temp.LoginCounterOtelo)
                             .Set(c => c.OteloBlockTime, temp.OteloBlockTime);
                     }
-                    
+
                     await this.mongoService.SaveExistingEntity<CustomerLoginEntity>(this.mongoConnectionString, updateDefinition, typeof(CustomerLoginEntity).Name, temp.Id);
                 }
                 return this.Ok();

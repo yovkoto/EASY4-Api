@@ -21,7 +21,7 @@
  4086009906331-0009 | Qwer1010! | 🟠Buggy - Falsches ePOS PW
  4086009906331-0010 | Qwer1010! | 🟢Free
  4086009906331-0011 | Qwer1010! | 🟢Free
- 4086009906331-0012 | Qwer1010! | 🟢Free
+ 4086009906331-0012 | Qwer1010! | 🔴Working - Local Visual Studio Env
  4086009906331-0013 | sommer24 	| 🔴Working - Azure Int 1
  4086009906331-0014 | sommer24  | 🔴Working - Azure Int 2
  4086009906331-0015 | sommer24	| 🟢Working - Free

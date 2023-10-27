@@ -8,4 +8,9 @@
     {
         public string CurrentBrand { get; set; }
     }
+
+    public class CustomerLoginLogBase
+    {
+        public string Id { get; set; }
+    }
 }

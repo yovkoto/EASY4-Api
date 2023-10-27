@@ -1,17 +1,18 @@
-﻿using Light.Easy.Domain;
-
-namespace Light.Easy.Web.Am.DataAccess
+﻿namespace Light.Easy.Web.Am.DataAccess
 {
     using System;
     using System.Collections.Generic;
     using System.Data;
     using System.Linq;
-    using System.Security.Cryptography;
+    using System.Reflection;
     using System.Security.Principal;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.DataAccess;
+    using Light.Easy.Domain.Services.Mapping;
+    using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Models.Filter;
     using Light.Easy.Web.Am.Abstractions;
@@ -34,34 +35,93 @@ namespace Light.Easy.Web.Am.DataAccess
 
         protected override DbContext GetDbContext() => this.dbContext;
 
-        public async Task<AccountPropertiesResponse> GetAllPropertiesWithoutFraudCounter(AccountPropertiesCriteria model)
+        public async Task<AccountPropertiesResponse> GetAllPropertiesWithoutFraudCounter(AccountFilterCriteria model, IList<AccountFitLevel> voidLevels, IPrincipal principal)
         {
             if (model.Paging.Start == 0)
                 model.Paging.Start = 1;
 
-            IQueryable<AccountProperties> res = ((AmDbContext)this.dbContext).AccountProperties.Where(x => x.FraudCounter <= 100);
-            IQueryable<Account> accounts = ((AmDbContext)this.dbContext).Account.AsQueryable();
+            AmDbContext dbContext = (AmDbContext)this.dbContext;
 
-            var joinedData = res.Join(
-                accounts,
-                resItem => resItem.Id,
-                accountItem => accountItem.Id,
-                (resItem, accountItem) => accountItem);
+            IQueryable<AccountProperties> res = dbContext.AccountProperties.Where(x => x.FraudCounter == 0);
+            IQueryable<Account> accounts = dbContext.Account.AsQueryable();
 
-            var pageOfData = joinedData.Skip(model.Paging.Start - 1).Take(model.Paging.PageSize);
+            IEnumerable<AccountPropertiesDTO> accountsPropsDTO = MappingProfile.MapperInstance.Map<IEnumerable<AccountPropertiesDTO>>(res);
 
-            AccountPropertiesResponse result = new AccountPropertiesResponse
+            var joinedData = accountsPropsDTO
+                .Join(accounts, resItem => resItem.Id, accountItem => accountItem.Id, (resItem, accountItem) => new
+                {
+                    accountItem.Id,
+                    accountItem.Name,
+                    accountItem.Level,
+                    accountItem.Street,
+                    accountItem.VbName,
+                    accountItem.VlName,
+                    resItem.FraudCounter,
+                });
+
+            var finalJoinedData = joinedData
+                .Join(voidLevels, joinedItem => joinedItem.Id, voidLevel => voidLevel.Id, (joinedItem, voidLevel) => new
+                {
+                    joinedItem.Id,
+                    joinedItem.Name,
+                    joinedItem.Level,
+                    joinedItem.Street,
+                    joinedItem.VbName,
+                    joinedItem.VlName,
+                    joinedItem.FraudCounter,
+                    voidLevel.VoidL1,
+                    voidLevel.VoidL2,
+                });
+
+            if (model.Sort != null)
             {
-                Data = pageOfData.ToList(),
+                string sortColumn = model.Sort.ElementAt(0).Column;
+                sortColumn = char.ToUpper(sortColumn[0]) + sortColumn[1..];
+                bool isAscending = model.Sort.ElementAt(0).Direction == ESortDirection.asc;
+
+                if (isAscending)
+                    finalJoinedData = finalJoinedData.OrderBy(x => x.GetType().GetProperty(sortColumn).GetValue(x, null));
+                else
+                    finalJoinedData = finalJoinedData.OrderByDescending(x => x.GetType().GetProperty(sortColumn).GetValue(x, null));
+            }
+
+            if (model.Needle != string.Empty)
+            {
+                Account account = await this.GetByVoid(model.Needle)
+                    ?? throw new EasyException("Invalid void");
+
+                var foundUser = finalJoinedData.First(x => x.Id == account.Id)
+                    ?? throw new EasyException("Account is not in the whitelist");
+
+                return new AccountPropertiesResponse
+                {
+                    Data = new List<object> { foundUser },
+                    Paging = new Pagination
+                    {
+                        All = 1,
+                        PageSize = model.Paging.PageSize,
+                        Start = model.Paging.Start
+                    }
+                };
+            }
+
+            int totalCount = await res.CountAsync();
+
+            var pageOfData = finalJoinedData
+                .Skip(model.Paging.Start - 1)
+                .Take(model.Paging.PageSize)
+                .ToList();
+
+            return new AccountPropertiesResponse
+            {
+                Data = pageOfData,
                 Paging = new Pagination
                 {
-                    All = await res.CountAsync(),
+                    All = totalCount,
                     PageSize = model.Paging.PageSize,
                     Start = model.Paging.Start
                 }
             };
-
-            return result;
         }
 
         public async Task<AccountProperties> GetProperties(string key) => await ((AmDbContext)this.dbContext).AccountProperties

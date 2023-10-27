@@ -16,7 +16,9 @@
 
     public interface IAccountService : IReadWriteService<AccountDTO>
     {
-        Task<AccountPropertiesResponse> GetAllAccountProperties(AccountPropertiesCriteria model);
+        Task<bool> GetAccountByVoid(string @void);
+
+        Task<AccountPropertiesResponse> GetAllAccountProperties(AccountFilterCriteria model, IList<AccountFitLevel> voidLevels, IPrincipal principal);
 
         Task<AccountPropertiesDTO> UpdateAccountProperty(string @void);
 
@@ -35,6 +37,8 @@
         Task<IEnumerable<AccountHierarchy>> GetAccountHierarchy();
 
         Task<AccountFilterResponse> Filter(IPrincipal principal, AccountFilterCriteria model);
+
+        Task<AccountQueryResponse> QueryWhiteListUsers(IPrincipal principal, AccountQueryCriteria model);
 
         Task<AccountQueryResponse> Query(IPrincipal principal, AccountQueryCriteria model);
 
