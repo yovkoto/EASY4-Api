@@ -9,6 +9,7 @@
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Shared.Error;
+    using Light.Easy.Domain.Shared.Utils;
     using MassTransit;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
@@ -31,7 +32,7 @@
             {
                 using (HttpClient httpClient = new HttpClient())
                 {
-                    string apiUrl = $"{IoUrl}exchange/emailValidation/{email}";
+                    string apiUrl = NetPath.Combine(IoUrl, $"exchange/emailValidation/{email}");
 
                     HttpResponseMessage response = await httpClient.GetAsync(apiUrl);
 
