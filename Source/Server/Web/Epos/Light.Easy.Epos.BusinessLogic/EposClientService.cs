@@ -87,6 +87,13 @@
                     };
                 }
             }
+            else
+            {
+                using (HttpContent content = res.Content)
+                {
+                    var json = content.ReadAsStringAsync().GetAwaiter().GetResult();
+                }
+            }
 
             return null;
         }
@@ -126,7 +133,7 @@
             handler.ServerCertificateCustomValidationCallback =
                 (httpRequestMessage, cert, cetChain, policyErrors) =>
                 {
-                    if (httpRequestMessage.RequestUri.DnsSafeHost == "139.7.254.5")
+                    if (httpRequestMessage.RequestUri.DnsSafeHost == "139.7.254.5" || httpRequestMessage.RequestUri.DnsSafeHost == "mock.tradelight.net")
                     {
                         return true;
                     }

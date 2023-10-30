@@ -100,7 +100,7 @@
                         await Task.Delay(2_000); // to complete the logging
                     }
 
-                    if (res != null && res.Xml != null && res.Xml.Length > 0)
+                    if (res != null && res.Xml != null && res.Xml.Length > 300)
                     {
                         List<string> respIds = new List<string>();
 

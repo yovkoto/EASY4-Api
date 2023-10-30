@@ -26,6 +26,6 @@
             }
         }
 
-        public static MemoryStream ToMemmoryStream(this string value) => new MemoryStream(Encoding.ASCII.GetBytes(value ?? string.Empty));
+        public static MemoryStream ToMemmoryStream(this string value) => new MemoryStream(Encoding.UTF8.GetBytes(value ?? string.Empty));
     }
 }

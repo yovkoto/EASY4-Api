@@ -13,7 +13,7 @@
     {
         public class EposRequest
         {
-            private IEposModel model;
+            private object model;
 
             public EposRequest()
             {
@@ -31,7 +31,7 @@
             /// </summary>
             public string Type { get; set; }
 
-            public IEposModel Model
+            public object Model
             {
                 get
                 {

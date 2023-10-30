@@ -335,6 +335,12 @@
         public static object ToInstance(this object item, string strFullyQualifiedName)
         {
             Type t = Type.GetType(strFullyQualifiedName);
+
+            if (item.GetType() == typeof(Newtonsoft.Json.Linq.JObject))
+            {
+                return (item as Newtonsoft.Json.Linq.JObject).ToObject(t);
+            }
+
             return Convert.ChangeType(item, t);
         }
 

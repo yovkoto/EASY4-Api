@@ -1,0 +1,139 @@
+<?php
+class Epos {
+	var $filename;
+	var $clientId;
+	var $content;
+	var $orderId;
+	var $templates;
+
+
+	public function __construct($clientId){
+		$this->clientId = $clientId;
+
+		$this->prepare();
+	}
+
+	public function runRequest($filename, $content) {
+		$this->filename	= $filename;
+		$this->content  = $content;
+
+		$this->prepareRequest();
+	}
+
+	public function runResponse($content) {
+		$this->getNextResponse();
+	}
+
+	private function prepare() {
+		$this->templates = array(
+			"57" => array( "answer" => '57.xml', "pdf"=> true)	
+		);
+	}
+
+	private function checkClient() {
+		$output =  __dir__ . '\\output\\' . $this->clientId ;
+		$input  =  __dir__ . '\\input\\' . $this->clientId ;
+
+		if(!file_exists($output)) {
+			mkdir($output);
+		}
+
+		if(!file_exists($input)) {
+			mkdir($input);
+		}
+
+		file_put_contents($input.'/'. $this->filename, $this->content);
+	}
+
+	private function prepareResponse() {
+		$this->checkClient();
+	}
+
+	private function prepareRequest() {
+		$this->checkClient();
+
+		$this->getOrderId();
+
+		$type = $this->getType();
+		
+		if(!array_key_exists($type, $this->templates)) {
+			throw new Exception('Template '.$type.' not configured.');
+		}
+
+		$tpl = $this->templates[$type];
+
+		$filename = __dir__ . '\\templates\\' . $tpl['answer'];
+		$target   = __dir__ . '\\output\\' . $this->clientId . '\\ResponseRequest-'.$this->orderId.'.xml';
+		$response = file_get_contents($filename);
+
+		$response = str_replace('$orderId', $this->orderId, $response);
+		
+		file_put_contents($target, $response);
+
+		if($tpl['pdf']) {
+			$source   = __dir__ . '\\templates\\dummy.pdf';
+			$target   = __dir__ . '\\output\\' . $this->clientId . '\\'.$this->orderId.'.pdf';
+
+			copy($source, $target);
+		}
+	}
+
+	private function getOrderId() {
+		$this->orderId = findTag($this->content, 'orderId');
+
+		if($this->orderId == null) {
+			$this->orderId = findTag($this->content, 'auftragsId');
+
+			if($this->orderId == null) {
+				throw new Exception('Order not found');
+			}
+		}
+	}
+
+	private function getType() {
+		/*
+		12			11		   12 3
+		23102909204999999999004057000
+		*/
+
+		return (int) substr($this->orderId, 24, 2);
+		//return (int) substr($this->orderId, 24, 2);
+	}
+
+	private function getNextResponse() {
+		$output =  __dir__ . '\\output\\' . $this->clientId ;
+
+		$files = glob($output . '\\*.xml');
+		
+		if(sizeof($files)) {
+			usort($files, function($a, $b) {
+				return filemtime($b) - filemtime($a);
+			});	
+
+			$this->pushResponse($files[0], false);
+
+			return;
+		}
+
+		$files = glob($output . '\\*.pdf');
+
+		if(sizeof($files)) {
+			usort($files, function($a, $b) {
+				return filemtime($b) - filemtime($a);
+			});	
+
+			$this->pushResponse($files[0], true);
+
+			return;
+		}
+	}
+
+	private function pushResponse($file, $pdf) {
+		if($pdf) {
+			
+		} else {
+			echo file_get_contents( $file );
+		}
+	}
+}
+?>

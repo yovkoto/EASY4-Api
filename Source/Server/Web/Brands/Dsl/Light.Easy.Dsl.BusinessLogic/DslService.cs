@@ -109,16 +109,18 @@ namespace Light.Easy.Dsl.BusinessLogic
         {
             var process = context.Current.Model as ProcessDTO;
 
+            string task = await EposContractId.GetNext(this.cache, process.Current.EposId, EEposRequestType.DslLogin);
+
             return new EposRequest()
             {
-                TaskId = await EposContractId.GetNext(this.cache, process.Current.EposId, EEposRequestType.DslLogin),
+                TaskId = task,
                 Request = new EposCacheItem.EposRequest()
                 {
                     Model = new Essentials.Epos.Domain.Dsl.CustomerLogin
                     {
                         syncFixedNetGetCustomerData = new Essentials.Epos.Domain.Dsl.FixedNetGetCustomerData()
                         {
-                            orderId = process.Current.EposId,
+                            orderId = task,
                             requestType = "CustomerAndProductData",
                             voId = context.Current.GetPrincipal().VoId,
                             privateCustomerData = new Essentials.Epos.Domain.Dsl.PrivateCustomerData()
