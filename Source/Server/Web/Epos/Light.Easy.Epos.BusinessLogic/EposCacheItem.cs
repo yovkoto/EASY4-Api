@@ -2,12 +2,42 @@
 {
     using System;
     using System.IO;
+    using System.Threading.Tasks;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Epos.BusinessLogic.Abstractions;
     using Light.Easy.Essentials.Epos.Domain.Shared;
     using static Light.Easy.Domain.Common.Constants;
+
+    public class EposCacheService
+    {
+        private readonly ICache cache;
+
+        private EposCacheItem item;
+
+        public EposCacheService(ICache cache, string taskId)
+        {
+            this.cache = cache;
+
+            this.item = new EposCacheItem()
+            {
+                TaskId = taskId
+            };
+
+            this.Refresh().Wait();
+        }
+
+        private async Task Refresh()
+        {
+            this.item = await this.cache.GetObjectAsync<EposCacheItem>(this.item.Key);
+
+            if (this.item == null)
+            {
+                throw new EasyException(ErrorCodes.Container.Epos.EposCacheItemNotFound);
+            }
+        }
+    }
 
     public class EposCacheItem : ICacheable
     {
@@ -25,6 +55,11 @@
 
                 this.Type = model.GetType().GetShortTypeName();
             }
+
+            /// <summary>
+            /// If set to true the saga will wait till both are present.
+            /// </summary>
+            public bool HasPdf { get; set; }
 
             /// <summary>
             /// Assembly qualisiefd name of Request.
@@ -91,6 +126,10 @@
     }
 
     public class EposResponse : EposCacheItem
+    {
+    }
+
+    public class EposPdfResponse : EposCacheItem
     {
     }
 }

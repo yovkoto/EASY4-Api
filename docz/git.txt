@@ -167,6 +167,9 @@ docker run -it --rm --name=rabbit -p 15672:15672 -p 5672:5672 --hostname=rabbit 
 #run redis in docker
 docker run -it --rm --name=redis -p 6379:6379 --hostname=redis redis:latest
 
+#run openapi
+docker run --rm -v $PWD:/local openapitools/openapi-generator-cli generate -i /local/petstore.yaml -g go -o /local/out/go
+
 #run kali
 docker pull docker.io/kalilinux/kali-rolling
 docker run --tty --interactive kalilinux/kali-rolling

@@ -191,6 +191,7 @@
                 public static class Epos
                 {
                     public const string EposModelTypeNotConfigured = "7x1200001-500";
+                    public const string EposCacheItemNotFound = "7x1200002-500";
                 }
 
                 public static class Gateway

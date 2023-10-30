@@ -53,6 +53,29 @@
         }
     }
 
+    public class EposProcessItemActivity : Activity<EposState, EposRequest>
+    {
+        public void Accept(StateMachineVisitor visitor)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task Execute(BehaviorContext<EposState, EposRequest> context, Behavior<EposState, EposRequest> next)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task Faulted<TException>(BehaviorExceptionContext<EposState, EposRequest, TException> context, Behavior<EposState, EposRequest> next) where TException : Exception
+        {
+            throw new NotImplementedException();
+        }
+
+        public void Probe(ProbeContext context)
+        {
+            throw new NotImplementedException();
+        }
+    }
+
     public class EposResponseActivity : Activity<EposState, EposResponse>
     {
         private readonly IEposClientService epos;
