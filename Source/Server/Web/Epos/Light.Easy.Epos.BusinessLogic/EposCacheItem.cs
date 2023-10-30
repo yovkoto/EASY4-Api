@@ -1,7 +1,9 @@
 ﻿namespace Light.Easy.Epos.BusinessLogic
 {
     using System;
+    using System.Collections.Generic;
     using System.IO;
+    using System.Linq;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common.Extensions;
@@ -10,23 +12,49 @@
     using Light.Easy.Essentials.Epos.Domain.Shared;
     using static Light.Easy.Domain.Common.Constants;
 
-    public class EposCacheService
+    public class EposCacheService : IEposCacheService
     {
         private readonly ICache cache;
 
         private EposCacheItem item;
 
-        public EposCacheService(ICache cache, string taskId)
+        public EposCacheService(ICache cache)
         {
             this.cache = cache;
+        }
 
+        public async Task<T> Load<T>(string taskId)
+        {
             this.item = new EposCacheItem()
             {
                 TaskId = taskId
             };
 
-            this.Refresh().Wait();
+            await this.Refresh();
+
+            return this.Unwrap<T>();
         }
+
+        public async Task Save()
+        {
+            if (this.item == null)
+            {
+                throw new EasyException(ErrorCodes.Container.Epos.EposCacheItemNotLoaded);
+            }
+
+            await this.cache.SetObjectAsync(this.item);
+        }
+
+        public async Task Auto<T>(string taskId, Action<T> apply)
+        {
+            var item = await this.Load<T>(taskId);
+
+            apply?.Invoke(item);
+
+            await this.Save();
+        }
+
+        public T Unwrap<T>() => (T)(object)this.item;
 
         private async Task Refresh()
         {
@@ -39,17 +67,28 @@
         }
     }
 
+    public interface IEposCacheService
+    {
+        Task<T> Load<T>(string taskId);
+
+        Task Save();
+
+        Task Auto<T>(string taskId, Action<T> apply);
+
+        T Unwrap<T>();
+    }
+
     public class EposCacheItem : ICacheable
     {
-        public class EposRequest
+        public class EposContent
         {
             private object model;
 
-            public EposRequest()
+            public EposContent()
             {
             }
 
-            public EposRequest(IEposModel model)
+            public EposContent(IEposModel model)
             {
                 this.Model = model;
 
@@ -62,7 +101,14 @@
             public bool HasPdf { get; set; }
 
             /// <summary>
-            /// Assembly qualisiefd name of Request.
+            /// Represents the status of an epos response.
+            /// </summary>
+            public bool HasError { get; set; }
+
+            public bool IsPdf { get; set; }
+
+            /// <summary>
+            /// Assembly qualisiefd name of model.
             /// </summary>
             public string Type { get; set; }
 
@@ -101,6 +147,47 @@
             }
         }
 
+        public void Collect(EposResponseItem next)
+        {
+            if (this.Responses == null)
+            {
+                this.Responses = new List<EposContent>();
+            }
+
+            this.Responses.Add(next.Content);
+        }
+
+        public bool Ready()
+        {
+            return this.Request.HasPdf ? this.PdfAvailable && this.XmlAvailable : this.XmlAvailable;
+        }
+
+        private bool PdfAvailable
+        {
+            get
+            {
+                if (this.Responses != null)
+                {
+                    return this.Responses.Where(x => x.IsPdf).Count() > 0;
+                }
+
+                return false;
+            }
+        }
+
+        private bool XmlAvailable
+        {
+            get
+            {
+                if (this.Responses != null)
+                {
+                    return this.Responses.Where(x => !x.IsPdf).Count() > 0;
+                }
+
+                return false;
+            }
+        }
+
         /// <summary>
         /// Represents the unique epos AuftragsId.
         /// </summary>
@@ -111,25 +198,26 @@
         /// </summary>
         public Guid OperationId { get; set; }
 
-        public EposRequest Request { get; set; }
+        public EposContent Request { get; set; }
 
         /// <summary>
-        /// The xml content as string.
+        /// Will hold all responses collected to a single taskId.
         /// </summary>
-        public string Response { get; set; }
+        public List<EposContent> Responses { get; set; }
 
         public string Key => $"{EposCache.Key}:item#{this.TaskId}";
     }
 
-    public class EposRequest : EposCacheItem
+    public class EposRequestItem : EposCacheItem
     {
     }
 
-    public class EposResponse : EposCacheItem
+    public class EposResponseItem : EposCacheItem
     {
+        public EposContent Content { get; set; }
     }
 
-    public class EposPdfResponse : EposCacheItem
+    public class EposDoneItem : EposCacheItem
     {
     }
 }

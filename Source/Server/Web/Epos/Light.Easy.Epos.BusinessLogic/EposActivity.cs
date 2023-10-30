@@ -10,7 +10,10 @@
     using MassTransit;
     using Microsoft.Extensions.Logging;
 
-    public class EposRequestActivity : Activity<EposState, EposRequest>
+    /// <summary>
+    /// Will take care of issuing the epos xml request.
+    /// </summary>
+    public class EposRequestActivity : Activity<EposState, EposRequestItem>
     {
         private readonly IEposClientService epos;
         private readonly ILogger<EposRequestActivity> logger;
@@ -29,7 +32,7 @@
 
         }
 
-        public async Task Execute(BehaviorContext<EposState, EposRequest> context, Behavior<EposState, EposRequest> next)
+        public async Task Execute(BehaviorContext<EposState, EposRequestItem> context, Behavior<EposState, EposRequestItem> next)
         {
             if (context.TryGetPayload(out SagaConsumeContext<EposState, EposCacheItem> payload))
             {
@@ -41,7 +44,7 @@
             await next.Execute(context);
         }
 
-        public Task Faulted<TException>(BehaviorExceptionContext<EposState, EposRequest, TException> context, Behavior<EposState, EposRequest> next)
+        public Task Faulted<TException>(BehaviorExceptionContext<EposState, EposRequestItem, TException> context, Behavior<EposState, EposRequestItem> next)
             where TException : Exception
         {
             return next.Faulted(context);
@@ -53,19 +56,19 @@
         }
     }
 
-    public class EposProcessItemActivity : Activity<EposState, EposRequest>
+    public class EposProcessItemActivity : Activity<EposState, EposRequestItem>
     {
         public void Accept(StateMachineVisitor visitor)
         {
             throw new NotImplementedException();
         }
 
-        public Task Execute(BehaviorContext<EposState, EposRequest> context, Behavior<EposState, EposRequest> next)
+        public Task Execute(BehaviorContext<EposState, EposRequestItem> context, Behavior<EposState, EposRequestItem> next)
         {
             throw new NotImplementedException();
         }
 
-        public Task Faulted<TException>(BehaviorExceptionContext<EposState, EposRequest, TException> context, Behavior<EposState, EposRequest> next) where TException : Exception
+        public Task Faulted<TException>(BehaviorExceptionContext<EposState, EposRequestItem, TException> context, Behavior<EposState, EposRequestItem> next) where TException : Exception
         {
             throw new NotImplementedException();
         }
@@ -76,18 +79,22 @@
         }
     }
 
-    public class EposResponseActivity : Activity<EposState, EposResponse>
+    public class EposResponseActivity : Activity<EposState, EposResponseItem>
     {
         private readonly IEposClientService epos;
         private readonly ILogger<EposResponseActivity> logger;
+        private readonly IEposCacheService eposCache;
 
         public EposResponseActivity(
             IEposClientService epos,
-            ILogger<EposResponseActivity> logger)
+            ILogger<EposResponseActivity> logger,
+            IEposCacheService eposCache)
         {
             this.epos = epos;
 
             this.logger = logger;
+
+            this.eposCache = eposCache;
         }
 
         public void Accept(StateMachineVisitor visitor)
@@ -95,17 +102,21 @@
 
         }
 
-        public async Task Execute(BehaviorContext<EposState, EposResponse> context, Behavior<EposState, EposResponse> next)
+        public async Task Execute(BehaviorContext<EposState, EposResponseItem> context, Behavior<EposState, EposResponseItem> next)
         {
-            if (context.TryGetPayload(out SagaConsumeContext<EposState, EposResponse> payload))
+            if (context.TryGetPayload(out SagaConsumeContext<EposState, EposResponseItem> payload))
             {
                 this.logger.LogInformation("Activity being hit: " + context.Data.TaskId);
             }
 
+            var item = await this.eposCache.Load<EposCacheItem>(context.Data.TaskId);
+
+            item.Collect(context.Data);
+
             await next.Execute(context);
         }
 
-        public Task Faulted<TException>(BehaviorExceptionContext<EposState, EposResponse, TException> context, Behavior<EposState, EposResponse> next)
+        public Task Faulted<TException>(BehaviorExceptionContext<EposState, EposResponseItem, TException> context, Behavior<EposState, EposResponseItem> next)
             where TException : Exception
         {
             return next.Faulted(context);

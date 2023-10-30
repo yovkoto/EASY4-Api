@@ -105,16 +105,16 @@ namespace Light.Easy.Dsl.BusinessLogic
         //    }
         //}
 
-        public async Task<EposRequest> GetModelAsync(EasyOperationService context)
+        public async Task<EposRequestItem> GetModelAsync(EasyOperationService context)
         {
             var process = context.Current.Model as ProcessDTO;
 
             string task = await EposContractId.GetNext(this.cache, process.Current.EposId, EEposRequestType.DslLogin);
 
-            return new EposRequest()
+            return new EposRequestItem()
             {
                 TaskId = task,
-                Request = new EposCacheItem.EposRequest()
+                Request = new EposCacheItem.EposContent()
                 {
                     Model = new Essentials.Epos.Domain.Dsl.CustomerLogin
                     {

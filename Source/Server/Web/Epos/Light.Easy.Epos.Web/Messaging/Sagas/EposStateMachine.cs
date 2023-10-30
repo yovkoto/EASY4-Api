@@ -56,13 +56,16 @@
                             .Activity(a => a.OfType<EposRequestActivity>())),
                 this.When(this.ResponseEvent)
                 .IfElse(
-                    x => { x.Data.Request.HasPdf ? false; }, // dummy check
+                    x => { return false; }, // dummy check
                     x => x.Then(x =>
                     {
                         this.logger.LogWarning("usefull information");
                     }).Finalize(),
-                    (x) => x.Schedule(this.ExpirationSchedule, context => context.Init<EposTimeout>(new { context.CorrelationId }))
-                            .Activity(a => a.OfType<EposResponseActivity>()));
+                    (x) => 
+                        x.Schedule(this.ExpirationSchedule, context => context.Init<EposTimeout>(new { context.CorrelationId }))
+                            .Activity(a => a.OfType<EposResponseActivity>())
+                    )
+                );
 
             this.DuringAny(
                 this.When(this.ExpirationSchedule.Received)
@@ -77,11 +80,11 @@
             this.SetCompletedWhenFinalized();
         }
 
-        public Event<EposRequest> RequestEvent { get; private set; }
+        public Event<EposRequestItem> RequestEvent { get; private set; }
 
-        public Event<EposResponse> ResponseEvent { get; set; }
+        public Event<EposResponseItem> ResponseEvent { get; set; }
 
-        public Event<EposResponse> ResponsePdfEvent { get; set; }
+        public Event<EposDoneItem> DoneEvent { get; set; }
 
         public Schedule<EposState, EposTimeout> ExpirationSchedule { get; private set; }
 
@@ -91,6 +94,7 @@
 
         public Schedule<EposState, IExpiredEpos> CompletionTimeout { get; private set; }
     }
+
     public interface IExpiredEpos
     {
         Guid CorrelationId { get; }

@@ -8,6 +8,7 @@
     using System.Xml.Linq;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Epos.BusinessLogic;
     using Light.Easy.Epos.BusinessLogic.Abstractions;
     using Light.Easy.Epos.BusinessLogic.Xml.Extensions;
     using Light.Easy.Epos.Domain;
@@ -107,6 +108,158 @@
                         var doc = XDocument.Load(res.Xml);
                         var responses = doc.ChunkDocument();
 
+                        for (int i = 0, j = 0; i < responses.Count; i++)
+                        {
+                            var resp = responses[i];
+
+                            string orderId = resp.GetOrderIdFromDocument();
+
+                            if (orderId != null)
+                            {
+                                ICache cache = scope.ServiceProvider.GetRequiredService<ICache>();
+
+                                bool hasError = res.EposServerStatus != 0;
+
+                                if (res.IsPdf)
+                                {
+                                    byte[] pdfBytes = resp.ExtractPdfFromXmlResponse();
+
+                                    await this.bus.Publish<IBlobFileUploadRequest>(new
+                                    {
+                                        ContainerName = Core.Storage.Azure.Domain.Constants.BlobContainerNames.EposDones,
+                                        BlobName = $"docs/{orderId}.pdf",
+                                        ContentType = "application/pdf",
+                                        Data = pdfBytes,
+                                    });
+                                }
+
+                                MemoryStream ms = new MemoryStream();
+                                resp.Save(ms);
+                                ms.Seek(0, SeekOrigin.Begin);
+
+                                IRedisDatabase cacheInternalDb = scope.ServiceProvider.GetRequiredService<IRedisDatabase>();
+
+                                IEposCacheService eposCache = scope.ServiceProvider.GetRequiredService<IEposCacheService>();
+
+                                RedisDistributedLockHandle distributedLockHandle = null;
+
+                                string fileName;
+
+                                do
+                                {
+                                    DateTime now = DateTime.Now;
+
+                                    if (hasError)
+                                    {
+                                        fileName = $"{now:yyyy-MM-dd-hh-mm-ss}-{orderId}.xml";
+                                    }
+                                    else
+                                    {
+                                        fileName = $"{now:yyyy-MM-dd-hh-mm-ss}-ResponseRequest.xml.combined.{i + j++}";
+                                    }
+
+                                    var myDistributedLock = new RedisDistributedLock(fileName, cacheInternalDb.Database);
+
+                                    distributedLockHandle = await myDistributedLock.TryAcquireAsync();
+                                }
+                                while (distributedLockHandle == null);
+
+                                this.logger.LogDebug($"Response from epos: IsPdf: {res.IsPdf}, HasError: {hasError}, InputFileName: 'None', {{OrderId}} {{FileName}} {{Xml}}", orderId, fileName, doc.ToString());
+
+                                var bytes = ms.ToArray();
+
+                                await this.bus.Publish<EposResponseItem>(new EposResponseItem
+                                {
+                                    TaskId = orderId,
+                                    Content = new EposCacheItem.EposContent()
+                                    {
+                                        IsPdf = res.IsPdf,
+                                        HasError = hasError,
+                                        Model = bytes
+                                    }
+                                    //res.IsPdf,
+                                    //Requestor = requestor,
+                                    //HasError = hasError,
+                                    //OrderId = orderId,
+                                    //FileName = fileName,
+                                    //Xml = bytes,
+                                    //OutputRecieved = DateTime.Now,
+                                    //InputCreated = inputCreatedDate,
+                                });
+                            }
+
+                            string respId = resp.GetResponseIdFromDocument();
+
+                            if (respId != null)
+                            {
+                                respIds.Add(respId);
+                            }
+                        }
+
+                        if (respIds.Count > 0)
+                        {
+                            await eposClientService.AckResponses(respIds);
+                        }
+                    }
+                }
+
+                watch.Stop();
+
+                int elapsedMs = (int)watch.ElapsedMilliseconds;
+
+                int eposDelayMs = this.options.CurrentValue.EposDelayCheckResponseSecs * 1000;
+
+                if (elapsedMs < eposDelayMs)
+                {
+                    Thread.Sleep(eposDelayMs - elapsedMs);
+                }
+            }
+
+            this.logger.LogWarning("Exit DoWork");
+        }
+
+        private async void DoWorkKyci()
+        {
+            this.logger.LogInformation($"DoWork called with: {this.options.CurrentValue.EposDelayCheckResponseSecs} interval; IP: {this.options.CurrentValue.ClientIp} MAC: {this.options.CurrentValue.ClientMacAddress}");
+            var watch = new System.Diagnostics.Stopwatch();
+            int currentRetry = 0;
+            while (this.options.CurrentValue.IsMasterNode)
+            {
+                watch.Restart();
+                this.logger.LogDebug($"Make check to epos");
+                using (var scope = this.services.CreateScope())
+                {
+                    IEposClientService eposClientService = scope.ServiceProvider.GetRequiredService<IEposClientService>();
+
+                    EposResponse<Stream> res = null;
+                    try
+                    {
+                        res = await eposClientService.CheckForResponse();
+                        currentRetry = 0;
+                    }
+                    catch (TaskCanceledException ex) // vpn down
+                    {
+                        currentRetry++;
+                        Thread.Sleep(RetryTimeoutSecs * 1000); // wait some timeout -> maybe vpn is re-connecting at this time
+                        if (currentRetry > MaxRetryCounter)
+                        {
+                            this.logger.LogWarning("Failed to check for epos response: {Exception}", ex);
+                            await Task.Delay(2_000); // to complete the logging
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        this.logger.LogWarning("Failed to check for epos response: {Exception}", ex);
+                        await Task.Delay(2_000); // to complete the logging
+                    }
+
+                    if (res != null && res.Xml != null && res.Xml.Length > 300)
+                    {
+                        List<string> respIds = new List<string>();
+
+                        var doc = XDocument.Load(res.Xml);
+                        var responses = doc.ChunkDocument();
+
                         int j = 0;
                         for (int i = 0; i < responses.Count; i++)
                         {
@@ -145,6 +298,7 @@
                                 do
                                 {
                                     DateTime now = DateTime.Now;
+
                                     if (hasError)
                                     {
                                         fileName = $"{now:yyyy-MM-dd-hh-mm-ss}-{orderId}.xml";
