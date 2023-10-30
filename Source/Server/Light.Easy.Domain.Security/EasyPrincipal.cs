@@ -82,7 +82,7 @@
 
         //v.g. commented this on 20231024 and added the bottom line from claims
         //public string Username => this.Identity?.Name;
-        public string Username => this.GetClaimValue(EasyClaimTypes.Dealer.Username);
+        public string Username => (this.Identity == null || (this.Identity != null && this.Identity.Name == null)) ? this.GetClaimValue(EasyClaimTypes.Dealer.Username) : this.Identity.Name;
 
         public static string GetAuthorizationToken(EasyPrincipal me) => $"{AuthTypes.Bearer} {me.GetToken()}";
 
