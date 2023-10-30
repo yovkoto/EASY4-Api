@@ -6,6 +6,7 @@ class Epos {
 	var $orderId;
 	var $templates;
 
+	var $dir = 'C:\\prj_data\\epos';
 
 	public function __construct($clientId){
 		$this->clientId = $clientId;
@@ -31,8 +32,8 @@ class Epos {
 	}
 
 	private function checkClient() {
-		$output =  __dir__ . '\\output\\' . $this->clientId ;
-		$input  =  __dir__ . '\\input\\' . $this->clientId ;
+		$output =  $this->dir . '\\output\\' . $this->clientId ;
+		$input  =  $this->dir . '\\input\\' . $this->clientId ;
 
 		if(!file_exists($output)) {
 			mkdir($output);
@@ -63,7 +64,7 @@ class Epos {
 		$tpl = $this->templates[$type];
 
 		$filename = __dir__ . '\\templates\\' . $tpl['answer'];
-		$target   = __dir__ . '\\output\\' . $this->clientId . '\\ResponseRequest-'.$this->orderId.'.xml';
+		$target   = $this->dir . '\\output\\' . $this->clientId . '\\ResponseRequest-'.$this->orderId.'.xml';
 		$response = file_get_contents($filename);
 
 		$response = str_replace('$orderId', $this->orderId, $response);
@@ -72,7 +73,7 @@ class Epos {
 
 		if($tpl['pdf']) {
 			$source   = __dir__ . '\\templates\\dummy.pdf';
-			$target   = __dir__ . '\\output\\' . $this->clientId . '\\'.$this->orderId.'.pdf';
+			$target   = $this->dir . '\\output\\' . $this->clientId . '\\'.$this->orderId.'.pdf';
 
 			copy($source, $target);
 		}
@@ -101,19 +102,7 @@ class Epos {
 	}
 
 	private function getNextResponse() {
-		$output =  __dir__ . '\\output\\' . $this->clientId ;
-
-		$files = glob($output . '\\*.xml');
-		
-		if(sizeof($files)) {
-			usort($files, function($a, $b) {
-				return filemtime($b) - filemtime($a);
-			});	
-
-			$this->pushResponse($files[0], false);
-
-			return;
-		}
+		$output =  $this->dir . '\\output\\' . $this->clientId ;
 
 		$files = glob($output . '\\*.pdf');
 
@@ -126,14 +115,29 @@ class Epos {
 
 			return;
 		}
+
+		$files = glob($output . '\\*.xml');
+		
+		if(sizeof($files)) {
+			usort($files, function($a, $b) {
+				return filemtime($b) - filemtime($a);
+			});	
+
+			$this->pushResponse($files[0], false);
+
+			return;
+		}
 	}
 
 	private function pushResponse($file, $pdf) {
 		if($pdf) {
-			
+			header('isPdfResponse: true');
+			echo file_get_contents( $file );
 		} else {
 			echo file_get_contents( $file );
 		}
+
+		unlink($file);
 	}
 }
 ?>

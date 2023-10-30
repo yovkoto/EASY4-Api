@@ -275,7 +275,7 @@
         {
             if (headers.TryGetValues("isPdfResponse", out IEnumerable<string> values))
             {
-                return values.Contains(Light.Easy.Domain.Common.Constants.Strings.True);
+                return values != null && values.Contains(Light.Easy.Domain.Common.Constants.Strings.True);
             }
 
             return false;

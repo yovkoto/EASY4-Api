@@ -22,11 +22,12 @@ $contents = binaryToString( file_get_contents( $_FILES['formXmlFile']['tmp_name'
 */
 
 // for dev
+/**/
 $filename = 'ResponseRequest.xml';
 
 try {
 	if($filename) {
-		if (strpos($contents, 'Antwortbestaetigung')) {
+		if ($filename == 'AcknowledeXmlFile.xml') {
 			// do nothing
 		} else if ($filename == 'ResponseRequest.xml') {
 			$epos->runResponse($contents);
