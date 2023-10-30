@@ -58,9 +58,7 @@
                 {
                     return new EposResponse<Stream>()
                     {
-                        IsPdf = this.GetFirstHeaderValue(res.Headers, "isPdfResponse") == "true",
-
-                        // IsOkey = GetFirstHeaderValue(res.Headers, "eposServerStatus") == "0",
+                        IsPdf = this.IsPdf(res.Headers),
                         EposServerStatus = int.Parse(this.GetFirstHeaderValue(res.Headers, "eposServerStatus")),
                         Xml = await res.Content.ReadAsStreamAsync()
                     };
@@ -82,7 +80,7 @@
                 {
                     return new EposResponse<Stream>()
                     {
-                        IsPdf = this.GetFirstHeaderValue(res.Headers, "isPdfResponse") == "true",
+                        IsPdf = this.IsPdf(res.Headers),
                         Xml = await res.Content.ReadAsStreamAsync()
                     };
                 }
@@ -259,7 +257,7 @@
                 return true;
             }
 
-            return this.GetFirstHeaderValue(res.Headers, "isPdfResponse") == "true";
+            return this.IsPdf(res.Headers);
         }
 
         private string GetFirstHeaderValue(HttpHeaders headers, string headerName)
@@ -271,6 +269,16 @@
             }
 
             return null;
+        }
+
+        private bool IsPdf(HttpHeaders headers)
+        {
+            if (headers.TryGetValues("isPdfResponse", out IEnumerable<string> values))
+            {
+                return values.Contains(Light.Easy.Domain.Common.Constants.Strings.True);
+            }
+
+            return false;
         }
     }
 }

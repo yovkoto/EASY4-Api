@@ -474,6 +474,10 @@
         public static class Strings
         {
             public const string Mock = "mock";
+
+            public const string True = "true";
+
+            public const string False = "false";
         }
 
         public static class ApplicationTypes
