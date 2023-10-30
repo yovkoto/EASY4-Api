@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Auftraege xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="DEU_ASYNC_CALLYA_REQ_2022_002.xsd">
+  <BatchId>1</BatchId>
+  <CallYaRegistrierung>
+    <Druck>
+      <POSAdresse>
+        <Name1>Electronic-Service-Center GmbH</Name1>
+        <Strasse>Dr.-Wilhelm-Külz-Str.</Strasse>
+        <Hausnummer>7</Hausnummer>
+        <Postleitzahl>02977</Postleitzahl>
+        <Ort>Hoyerswerda</Ort>
+        <Telefon>
+          <CC>49</CC>
+          <NDC>000</NDC>
+          <SN>0000000</SN>
+        </Telefon>
+      </POSAdresse>
+    </Druck>
+    <AuftragsId>2023101713284360670208003_1</AuftragsId>
+    <VOId>60670208</VOId>
+    <VerkaeuferName>Marcus Wiedemann</VerkaeuferName>
+    <Privatkunde>
+      <Anrede>Frau</Anrede>
+      <Vorname>Michaela</Vorname>
+      <Name>Bruder-Petschick</Name>
+      <Geburtsdatum>1970-11-02</Geburtsdatum>
+      <AusweisArt>dt. Personalausweis</AusweisArt>
+      <Ausweisnummer>L7YN4YGR79</Ausweisnummer>
+      <Identifizierungs_methode>POS</Identifizierungs_methode>
+      <AusweisGueltigesDatum>2030-11-08</AusweisGueltigesDatum>
+      <AusweisAusgabeDatum>2020-11-09</AusweisAusgabeDatum>
+      <AusweisAusgabeBehoerde>Hoyerswerda</AusweisAusgabeBehoerde>
+      <Strasse>Dorfstr.</Strasse>
+      <Hausnummer>37</Hausnummer>
+      <Land>D</Land>
+      <Postleitzahl>02977</Postleitzahl>
+      <Ort>Hoyerswerda</Ort>
+      <Ansprechpartner>Michaela Bruder-Petschick</Ansprechpartner>
+      <EmailAdresse>keine@d2.de</EmailAdresse>
+    </Privatkunde>
+    <LegitimationBestaetigt />
+    <Genehmiger>Marcus Wiedemann</Genehmiger>
+    <Tarif>HC5_15_9V</Tarif>
+    <Kaufdatum>2023-10-17</Kaufdatum>
+    <VFRufnummer>
+      <NDC>01525</NDC>
+      <MSISDN>2867875</MSISDN>
+    </VFRufnummer>
+    <Kennwort>Expert2023</Kennwort>
+    <VerkaeuferTelefon>
+      <TelefonLandesVorwahl>49</TelefonLandesVorwahl>
+      <TelefonVorwahl>000</TelefonVorwahl>
+      <Telefonnummer>0000000</Telefonnummer>
+    </VerkaeuferTelefon>
+    <Widerspruch>
+      <GegenNutzungVonBestandsUndVerbindungsdaten />
+      <KeinKontaktOderBeratung>X</KeinKontaktOderBeratung>
+    </Widerspruch>
+  </CallYaRegistrierung>
+</Auftraege>

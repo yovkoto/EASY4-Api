@@ -1,12 +1,13 @@
 ﻿namespace Light.Easy.Brand.Abstractions
 {
+    using System;
     using System.Collections.Concurrent;
     using System.Collections.Generic;
     using System.Threading.Tasks;
 
     public interface IBrandApiService
     {
-        IApiResponse<D> Run<T, D>(IApiRequest request)
+        IApiResponse<D> Run<T, D>(IApiRequest request, Guid? KId = null)
             where T : IApiResponse<D>, new()
             where D : class, new();
 

@@ -15,15 +15,6 @@
     {
         public override void OnActionExecuting(ActionExecutingContext context)
         {
-            var m = this.GetModelDeep(context);
-
-            if (m == null || (m != null && !(m is IAutoValidate)))
-            {
-                return;
-            }
-
-            this.AutoValidate(context, m);
-
             if (!context.ModelState.IsValid)
             {
                 var validationErrorsPlain = context.ModelState.Values
@@ -61,6 +52,15 @@
 
                 context.Result = new BadRequestObjectResult(error);
             }
+
+            var m = this.GetModelDeep(context);
+
+            if (m == null || (m != null && !(m is IAutoValidate)))
+            {
+                return;
+            }
+
+            this.AutoValidate(context, m);
         }
 
         private void AutoValidate(ActionExecutingContext context, object m)
@@ -88,18 +88,16 @@
                 {
                     var o = context.ActionArguments[Constants.Mvc.Context];
 
-                    if (o != null && o is Security.IOperationContextTyped)
+                    if (o != null)
                     {
-                        return (o as Security.IOperationContextTyped).Extract(context.HttpContext);
-                    }
-                }
-                else if (context.ActionArguments.ContainsKey(Constants.Mvc.Context))
-                {
-                    var o = context.ActionArguments[Constants.Mvc.Context];
-
-                    if (o != null && o is Security.IOperationContext)
-                    {
-                        return (o as Security.OperationContext).Model;
+                        if (o is Security.IOperationContextTyped)
+                        {
+                            return (o as Security.IOperationContextTyped).Extract(context.HttpContext);
+                        }
+                        else if (o is Security.IOperationContext)
+                        {
+                            return (o as Security.OperationContext).Model;
+                        }
                     }
                 }
             }

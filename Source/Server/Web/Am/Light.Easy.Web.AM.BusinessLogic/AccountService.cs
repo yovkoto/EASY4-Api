@@ -6,16 +6,19 @@
     using System.Security.Principal;
     using System.Threading.Tasks;
     using Light.Easy.Cache.Domain;
+    using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Error;
+    using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Models.Filter;
     using Light.Easy.Web.Am.Abstractions;
     using Light.Easy.Web.Am.DataAccess;
     using Light.Easy.Web.Am.Domain;
     using Light.Easy.Web.Am.Domain.Filter;
     using Light.Easy.Web.Am.Domain.Models;
+    using Light.Easy.Web.AM.Domain.Models;
     using Microsoft.EntityFrameworkCore;
     using static Light.Easy.Domain.Common.Constants;
 
@@ -36,6 +39,50 @@
             this.mainRepository = mainRepository;
             this.propertiesRepository = propertiesRepository;
             this.eposRepository = eposRepository;
+        }
+
+        public async Task<bool> GetAccountByVoid(string @void)
+        {
+            IEnumerable<AccountProperties> accountProperties = await this.propertiesRepository.Get();
+            AccountProperties accountFound = accountProperties.FirstOrDefault(x => x.Id == @void);
+
+            if (accountFound == null)
+                return false;
+
+            try
+            {
+                accountFound.FraudCounter = 0;
+                await this.propertiesRepository.Update(accountFound);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                throw new EasyException("Invalid operation on DB" + ex);
+            }
+        }
+
+        public async Task<AccountPropertiesResponse> GetAllAccountProperties(AccountFilterCriteria model, IList<AccountFitLevel> voidLevels, IPrincipal principal)
+        {
+            return await this.mainRepository.GetAllPropertiesWithoutFraudCounter(model, voidLevels, principal);
+        }
+
+        public async Task<AccountPropertiesDTO> UpdateAccountProperty(string @void)
+        {
+            IEnumerable<AccountProperties> accountProperties = await this.propertiesRepository.Get();
+            AccountProperties accountProperty = accountProperties.First(x => x.Id == @void)
+                ?? throw new EasyException("Invalid Void");
+
+            try
+            {
+                accountProperty.FraudCounter = 100;
+                await this.propertiesRepository.Update(accountProperty);
+            }
+            catch (Exception ex)
+            {
+                throw new EasyException("Invalid operation on DB" + ex);
+            }
+
+            return MappingProfile.MapperInstance.Map<AccountPropertiesDTO>(accountProperty);
         }
 
         public async Task<AccountDTO> Add(AccountDTO model)
@@ -60,6 +107,12 @@
         {
             var accounts = await this.mainRepository.Get();
             return MappingProfile.MapperInstance.Map<IEnumerable<Account>, IEnumerable<AccountDTO>>(accounts);
+        }
+
+        public async Task<IEnumerable<AccountHierarchy>> GetAccountHierarchy()
+        {
+            var account = await this.mainRepository.Get();
+            return MappingProfile.MapperInstance.Map<IEnumerable<Account>, IEnumerable<AccountHierarchy>>(account);
         }
 
         /// <summary>
@@ -206,6 +259,9 @@
         public async Task<AccountQueryResponse> Query(IPrincipal principal, AccountQueryCriteria model) => await this.mainRepository
             .Query(principal, model)
             .ContinueWith(x => this.PrepareQueryMtanAuthData(x.Result).Result);
+
+        public async Task<AccountQueryResponse> QueryWhiteListUsers(IPrincipal principal, AccountQueryCriteria model) => await this.mainRepository
+            .Query(principal, model);
 
         public async Task<AccountPropertiesDTO> GetProperties(string id) =>
             MappingProfile.MapperInstance.Map<AccountPropertiesDTO>(await this.mainRepository.GetProperties(id));

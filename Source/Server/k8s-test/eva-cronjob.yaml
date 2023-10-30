@@ -25,6 +25,7 @@ metadata:
   labels:
     k8s-app: eva-import
 spec:
+  suspend: true
   schedule: "0 9 * * *"
   jobTemplate:
     spec:

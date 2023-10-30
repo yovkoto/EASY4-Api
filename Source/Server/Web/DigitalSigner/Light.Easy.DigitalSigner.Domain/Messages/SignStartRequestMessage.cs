@@ -6,11 +6,21 @@
     using Light.Easy.DigitalSigner.Domain.Dtos;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Services.Mapping;
+    using Light.Easy.Domain.Shared.Error;
     using MassTransit;
     using static Light.Easy.Domain.Common.Constants;
 
     public class SignStartRequestMessage : IAutoValidate
     {
+        public class OteloStamping
+        {
+            public int OffsetPosX { get; set;  } = 0;
+
+            public int OffsetPosY { get; set; } = -60;
+
+            public string Tag { get; set; } = "X _______________________________________";
+        }
+
         public const string VfCustomer = "$#Customer#$";
 
         public const string VfConsent = "$#Vertriebsorganisation";
@@ -43,7 +53,32 @@
         [Required]
         public string Callback { get; set; } // to return there the signed base64 pdf as Ok(new { SignedPdf = "asdada.."  });
 
-        public IEnumerable<string> GetTags()
+        public object GetTags()
+        {
+            if (this.Brand == BrandKeys.Vodafone || this.Brand == BrandKeys.Dsl)
+            {
+                return this.GetTagsEpos();
+            }
+            else if (this.Brand == BrandKeys.Otelo)
+            {
+                return new object[] { new OteloStamping() };
+                //return new object[]
+                //{
+                //    new
+                //    {
+                //        OffsetPosX = 0,
+                //        OffsetPosY = -60,
+                //        Tag = "X _______________________________________"
+                //    }
+                //};
+            }
+            else
+            {
+                throw new EasyException(ErrorCodes.Container.DigitalSign.BrandNotImplemented);
+            }
+        }
+
+        public IEnumerable<string> GetTagsEpos()
         {
             if (this.Brand == BrandKeys.Vodafone || this.Brand == BrandKeys.Dsl)
             {

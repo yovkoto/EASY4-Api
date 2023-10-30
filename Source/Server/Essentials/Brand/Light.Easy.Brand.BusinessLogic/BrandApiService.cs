@@ -78,7 +78,7 @@
             return t;
         }
 
-        public IApiResponse<D> Run<T, D>(IApiRequest request)
+        public IApiResponse<D> Run<T, D>(IApiRequest request, Guid? KId = null)
             where T : IApiResponse<D>, new()
             where D : class, new()
         {
@@ -112,7 +112,7 @@
             request.Operation ??= new OperationContext();
 
             // todo: wrap smarter
-            log.KId = request.Operation.KId;
+            log.KId = KId;
             log.Url = nr.Request.Url;
             log.OperationId = request.Operation.Id;
             log.ParentId = request.Operation.ParentId;
@@ -121,20 +121,7 @@
             log.ResponseHeaders = response.GetHeaders();
             log.RequestHeaders = request.GetHeaders();
             log.Request = request.Model == null ? null : JsonConvert.SerializeObject(request.Model);
-
-            string maskedResponse = null;
-            try
-            {
-                JObject jsonJObject = JObject.Parse(nr.Raw);
-                MaskData.MaskSensitiveData(jsonJObject);
-                maskedResponse = jsonJObject.ToString();
-            }
-            catch (Exception ex)
-            {
-                maskedResponse = nr.Raw; // Assign nr.Raw to maskedResponse in case of an error
-            }
-
-            log.Response = maskedResponse; // we log here the raw response from the api
+            log.Response = nr.Raw; // we log here the raw response from the api
             log.Ended = DateTime.Now;
             log.HttpCode = (int)nr.StatusCode;
             log.Method = request.Method.ToString();

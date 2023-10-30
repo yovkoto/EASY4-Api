@@ -14,6 +14,7 @@
     using Light.Easy.Domain.Common.Extensions;
     using Microsoft.AspNetCore.Http;
     using Microsoft.IdentityModel.Tokens;
+    using Newtonsoft.Json.Linq;
     using static Light.Easy.Domain.Common.Constants;
 
     public class EasyPrincipal : ClaimsPrincipal, IPrincipal
@@ -79,7 +80,9 @@
             }
         }
 
-        public string Username => this.Identity?.Name;
+        //v.g. commented this on 20231024 and added the bottom line from claims
+        //public string Username => this.Identity?.Name;
+        public string Username => (this.Identity == null || (this.Identity != null && this.Identity.Name == null)) ? this.GetClaimValue(EasyClaimTypes.Dealer.Username) : this.Identity.Name;
 
         public static string GetAuthorizationToken(EasyPrincipal me) => $"{AuthTypes.Bearer} {me.GetToken()}";
 
@@ -111,6 +114,10 @@
             nameClaim ??= token.Claims.FirstOrDefault(x => x.Type == "unique_name");
 
             EasyPrincipal p = new EasyPrincipal(new EasyIdentity(token.Claims));
+            
+
+
+
 
             // {
             //     identity = new EasyIdentity()
@@ -255,6 +262,30 @@
                 var c = this.Claims.Where(c => c.Type == key).FirstOrDefault();
 
                 return c?.Value;
+            }
+
+            return null;
+        }
+
+        public Dictionary<string, string> DecodeJwtToken(string jwtToken)
+        {
+
+            JwtSecurityTokenHandler handler = new JwtSecurityTokenHandler();
+            JwtSecurityToken jsonToken = handler.ReadToken(jwtToken) as JwtSecurityToken
+                                         ?? throw new InvalidOperationException("Invalid JWT token.");
+
+            return jsonToken.Claims.ToDictionary(claim => claim.Type, claim => claim.Value);
+        }
+
+        public string GetClaimValue(string input, Dictionary<string, string> claims)
+        {
+            foreach (KeyValuePair<string, string> claim in claims)
+            {
+                string keySpliced = claim.Key.Split("/").Last();
+                if (string.Equals(keySpliced, input, StringComparison.CurrentCultureIgnoreCase))
+                {
+                    return claim.Value;
+                }
             }
 
             return null;

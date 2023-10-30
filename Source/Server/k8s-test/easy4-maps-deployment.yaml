@@ -46,7 +46,7 @@
 #            failureThreshold: 2
 #            periodSeconds: 5
 #            timeoutSeconds: 1
-#            initialDelaySeconds: 6
+#            initialDelaySeconds: 2
 #        # startupProbe:
 #        #     httpGet:
 #        #       path: /health

@@ -21,10 +21,7 @@
 
         //public string Msisdn { get; set; }
 
-        public new string ToString()
-        {
-            return string.Format("{0} {1}", this.NDC, this.MSISDN);
-        }
+        public new string ToString() => string.Format("{0} {1}", this.NDC, this.MSISDN);
 
         public static MobileNumber Parse(string input,
             bool preserveLeadingZero = false,

@@ -2,14 +2,13 @@
 {
     using System;
     using System.Collections.Generic;
+    using System.ComponentModel.DataAnnotations.Schema;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Shared.Models;
 
     public class CustomerDTO : Person
     {
-        public string ConnectionId { get; set; }
-
         public string Email { get; set; }
 
         public string Email2 { get; set; }
@@ -79,5 +78,8 @@
         public string remarksText { get; set; }
 
         public string RoleId { get; set; }
+
+        [NotMapped]
+        public bool SkipInstalledBase { get; set; }
     }
 }

@@ -6,11 +6,15 @@
 
     public class MonitoringLogsFilterCriteria : FilterCriteriaPagination
     {
+        public string Container { get; set; }
+
         public EMonitoringType Type { get; set; }
+
+        public EMonitoringStatus Status { get; set; }
     }
 
     public class MonitoringLogsFilterResponse : FilterResponse
     {
-        public IEnumerable<MonitoringModel> Logs { get; set; }
+        public IEnumerable<MonitoringEntity> Logs { get; set; }
     }
 }

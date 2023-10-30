@@ -29,6 +29,8 @@
         /// </summary>
         public string ActivityId { get; set; }
 
+        public string EposId { get; set; }
+
         /// <summary>
         /// asap, contractEnd etc.
         /// </summary>

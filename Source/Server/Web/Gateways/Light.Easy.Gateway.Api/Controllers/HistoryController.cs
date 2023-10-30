@@ -117,13 +117,17 @@
                     var casted = changedEntities as EasyList<EntityModel<AccountProperties>>;
                     foreach (var item in casted.Data)
                     {
-                        var rawFound = allEntities.Data.Where(x => x.Timestamp == item.TimeStamp).FirstOrDefault();
-
                         JObject jsonObject = JObject.FromObject(item.EntityData);
                         jsonObject["created"] = item.TimeStamp;
 
                         try
                         {
+                            var rawFound = allEntities.Data.Where(x => x.Timestamp == item.TimeStamp).FirstOrDefault();
+                            if (rawFound == null)
+                            {
+                                throw new Exception("its null");
+                            }
+
                             var unfilteredObject = JsonConvert.DeserializeObject<AccountProperties>(rawFound.EntityData);
                             jsonObject["changedByUsername"] = unfilteredObject.ChangedByUsername;
                             jsonObject["comment"] = unfilteredObject.Comment;
@@ -139,6 +143,6 @@
                     return res;
                 }, null,
                 null);
-        }
+        }      
     }
 }

@@ -215,155 +215,156 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             List<ProductDTO> target,
             IEnumerable<BookableTariff> tariffs)
         {
-            // how it used to be
-            //var data = tariffs.Select(x => MappingProfile.MapperInstance.Map<ProductDTO>(x)).ToList();
-
-            //foreach (var d in data)
-            //{
-            //    d.CreditDebitType = market == EMarket.PUC ? ECreditDebitType.postpaid : ECreditDebitType.prepaid;
-            //    var epm = this.epmPortfolio.Products.FirstOrDefault(y => y.Id == d.Id);
-            //}
-
-            //target.AddRange(data);
-
-            // keep it for portfolio saga unreachable code we want it like that
-            //return; 
-
-            // saga portfolio otelo new logic
-            foreach (var tariff in tariffs.ToList())
+            try
             {
-                var epm = this.epmPortfolio.Products.FirstOrDefault(p => p.Id == tariff.Id.ToString());
-
-                if (epm == null)
+                // saga portfolio otelo new logic
+                foreach (var tariff in tariffs.ToList())
                 {
-                    continue;
-                }
+                    var epm = this.epmPortfolio.Products.FirstOrDefault(p => p.Id == tariff.Id.ToString());
 
-
-                var product = epm;
-               
-                product.CreditDebitType = market == EMarket.PUC ? ECreditDebitType.postpaid : ECreditDebitType.prepaid;
-                product.BusinessCases = epm.BusinessCases;
-
-                // create simonly records
-                if (tariff.Hardware == null || tariff.Hardware.Count() == 0)
-                {
-                    if (tariff.Options == null)
+                    if (epm == null)
                     {
                         continue;
                     }
-                    else
+
+                    var product = epm;
+                    product.CreditDebitType = market == EMarket.PUC ? ECreditDebitType.postpaid : ECreditDebitType.prepaid;
+                    product.BusinessCases = epm.BusinessCases;
+
+                    // create simonly records
+                    if (tariff.Hardware == null || tariff.Hardware.Count() == 0)
                     {
-                        foreach (var option in tariff.Options)
+                        if (tariff.Options == null)
                         {
-                            var simOnlyHardware = product.Hardware == null ? null : product.Hardware.FirstOrDefault(h => h.Id == HardwareClasses.SIMONLY);
-
-                            if (simOnlyHardware == null)
-                            {
-                                HardwareDTO simOnlyHardwareDTO = new HardwareDTO()
-                                {
-                                    Id = HardwareClasses.SIMONLY,
-                                    MonthlyFee = new FeeDTO() { Price = 0, Type = EFeeType.activation, Unit = "€" },
-                                    Options = new List<OptionDTO>()
-                                };
-
-                                var portfolioOption = this.epmPortfolio.Options.FirstOrDefault(po => po.Id == option.Id);
-
-                                if (portfolioOption == null)
-                                {
-                                    OptionDTO optionDTO = this.CreateOptionDTO(option);
-                                    simOnlyHardwareDTO.Options.Add(optionDTO);
-                                }
-                                else
-                                {
-                                    simOnlyHardwareDTO.Options.Add(portfolioOption);
-                                }
-
-                                if(product.Hardware == null)
-                                {
-                                    product.Hardware = new List<HardwareDTO>();
-                                }
-
-                                product.Hardware.Add(simOnlyHardwareDTO);
-                            }
-                            else
-                            {
-                                var optionIndex = simOnlyHardware.Options.FindIndex(opt => opt.Id == option.Id);
-                                if (optionIndex > -1)
-                                {
-                                    var hardwareIndex = product.Hardware.FindIndex(h => h.Id == HardwareClasses.SIMONLY);
-                                    product.Hardware[hardwareIndex].Options[optionIndex] = this.CreateOptionDTO(option);
-                                }
-                                else
-                                {
-                                    var hardwareIndex = product.Hardware.FindIndex(h => h.Id == HardwareClasses.SIMONLY);
-                                    product.Hardware[hardwareIndex].Options.Add(this.CreateOptionDTO(option));
-                                }
-                            }
-                        }
-                    }
-                }
-                else
-                {
-                    foreach (var hardware in tariff.Hardware)
-                    {
-                        var hardwareEPM = product.Hardware == null ? null : product.Hardware.FirstOrDefault(h => h.Id == hardware.HardwareClass);
-
-                        if (hardwareEPM == null)
-                        {
-                            HardwareDTO hardwareDTO = new HardwareDTO()
-                            {
-                                Id = hardware.HardwareClass,
-                                MonthlyFee = new FeeDTO() { Price = hardware.MonthlyFee, Type = EFeeType.activation, Unit = "€" },
-                                Options = new List<OptionDTO>()
-                            };
-
-                            if (tariff.Options != null)
-                            {
-                                foreach (var opt in tariff.Options)
-                                {
-
-                                    var portfolioOption = this.epmPortfolio.Options.FirstOrDefault(po => po.Id == opt.Id);
-
-                                    if (portfolioOption == null)
-                                    {
-                                        OptionDTO optionDTO = this.CreateOptionDTO(opt);
-                                        hardwareDTO.Options.Add(optionDTO);
-                                    }
-                                    else
-                                    {
-                                        hardwareDTO.Options.Add(portfolioOption);
-                                    }
-                                }
-
-                                if (product.Hardware == null)
-                                {
-                                    product.Hardware = new List<HardwareDTO>();
-                                }
-
-                                product.Hardware.Add(hardwareDTO);
-                            }
+                            continue;
                         }
                         else
                         {
                             foreach (var option in tariff.Options)
                             {
-                                var optionIndex = hardwareEPM.Options.FindIndex(ser => ser.Id == option.Id);
-                                if (optionIndex > -1)
+                                var simOnlyHardware = product.Hardware == null ? null : product.Hardware.FirstOrDefault(h => h.Id == HardwareClasses.SIMONLY);
+
+                                if (simOnlyHardware == null)
                                 {
-                                    hardwareEPM.Options[optionIndex] = this.CreateOptionDTO(option);
+                                    HardwareDTO simOnlyHardwareDTO = new HardwareDTO()
+                                    {
+                                        Id = HardwareClasses.SIMONLY,
+                                        MonthlyFee = new FeeDTO() { Price = 0, Type = EFeeType.activation, Unit = "€" },
+                                        Options = new List<OptionDTO>()
+                                    };
+
+                                    var portfolioOption = this.epmPortfolio.Options.FirstOrDefault(po => po.Id == option.Id);
+
+                                    if (portfolioOption == null)
+                                    {
+                                        OptionDTO optionDTO = this.CreateOptionDTO(option);
+                                        simOnlyHardwareDTO.Options.Add(optionDTO);
+                                    }
+                                    else
+                                    {
+                                        simOnlyHardwareDTO.Options.Add(portfolioOption);
+                                    }
+
+                                    if (product.Hardware == null)
+                                    {
+                                        product.Hardware = new List<HardwareDTO>();
+                                    }
+
+                                    product.Hardware.Add(simOnlyHardwareDTO);
                                 }
                                 else
                                 {
-                                    var hardwareIndex = product.Hardware.FindIndex(h => h.Id == hardware.HardwareClass);
-                                    product.Hardware[hardwareIndex].Options.Add(this.CreateOptionDTO(option));
+                                    var optionIndex = simOnlyHardware.Options.FindIndex(opt => opt.Id == option.Id);
+                                    if (optionIndex > -1)
+                                    {
+                                        var hardwareIndex = product.Hardware.FindIndex(h => h.Id == HardwareClasses.SIMONLY);
+                                        product.Hardware[hardwareIndex].Options[optionIndex] = this.CreateOptionDTO(option);
+                                    }
+                                    else
+                                    {
+                                        var hardwareIndex = product.Hardware.FindIndex(h => h.Id == HardwareClasses.SIMONLY);
+                                        product.Hardware[hardwareIndex].Options.Add(this.CreateOptionDTO(option));
+                                    }
                                 }
                             }
                         }
                     }
+                    else
+                    {
+                        foreach (var hardware in tariff.Hardware)
+                        {
+                            var hardwareEPM = product.Hardware == null ? null : product.Hardware.FirstOrDefault(h => h.Id == hardware.HardwareClass);
+
+                            if (hardwareEPM == null)
+                            {
+                                HardwareDTO hardwareDTO = new HardwareDTO()
+                                {
+                                    Id = hardware.HardwareClass,
+                                    MonthlyFee = new FeeDTO() { Price = hardware.MonthlyFee, Type = EFeeType.activation, Unit = "€" },
+                                    Options = new List<OptionDTO>()
+                                };
+
+                                if (tariff.Options != null)
+                                {
+                                    foreach (var opt in tariff.Options)
+                                    {
+
+                                        var portfolioOption = this.epmPortfolio.Options.FirstOrDefault(po => po.Id == opt.Id);
+
+                                        if (portfolioOption == null)
+                                        {
+                                            OptionDTO optionDTO = this.CreateOptionDTO(opt);
+                                            hardwareDTO.Options.Add(optionDTO);
+                                        }
+                                        else
+                                        {
+                                            hardwareDTO.Options.Add(portfolioOption);
+                                        }
+                                    }
+
+                                    if (product.Hardware == null)
+                                    {
+                                        product.Hardware = new List<HardwareDTO>();
+                                    }
+
+                                    product.Hardware.Add(hardwareDTO);
+                                }
+                            }
+                            else
+                            {
+                                foreach (var option in tariff.Options)
+                                {
+                                    var optionIndex = hardwareEPM.Options.FindIndex(ser => ser.Id == option.Id);
+                                    if (optionIndex > -1)
+                                    {
+                                        hardwareEPM.Options[optionIndex] = this.CreateOptionDTO(option);
+                                    }
+                                    else
+                                    {
+                                        var hardwareIndex = product.Hardware.FindIndex(h => h.Id == hardware.HardwareClass);
+                                        product.Hardware[hardwareIndex].Options.Add(this.CreateOptionDTO(option));
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    target.Add(product);
+                }
+            }
+            catch (System.Exception)
+            {
+                // how it used to be
+                var data = tariffs.Select(x => MappingProfile.MapperInstance.Map<ProductDTO>(x)).ToList();
+                foreach (var d in data)
+                {
+                    d.CreditDebitType = market == EMarket.PUC ? ECreditDebitType.postpaid : ECreditDebitType.prepaid;
+                    var epm = this.epmPortfolio.Products.FirstOrDefault(y => y.Id == d.Id);
                 }
 
-                target.Add(product);
+                target = new List<ProductDTO>();
+
+                target.AddRange(data);
             }
         }
 

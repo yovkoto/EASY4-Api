@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Web.Vf.Messaging
 {
+    using System.Collections.Generic;
     using System.IO;
     using System.Net.Http;
     using System.Net.Http.Headers;
@@ -10,9 +11,11 @@
     using System.Xml.Serialization;
     using GreenPipes;
     using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Brand;
     using Light.Easy.Domain.Shared.Error;
+    using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Web.Vf.Domain.Xml.SharedModels;
     using Light.Easy.Web.Vf.Domain.Xml.Subhandy;
@@ -39,56 +42,66 @@
         }
     }
 
-    public class LoginDataConsumer : IConsumer<OperationContextTyped<CustomerDTO>>
+    public class LoginDataConsumer : IConsumer<OperationContextTyped<CustomerLogin>>
     {
+        //add this epos url to config file
+        private static readonly string EposUrl = ContainerContext.Current.GetContainer(Containers.Epos).Url;
+        private static readonly XmlWriterSettings Settings = new XmlWriterSettings
+        {
+            Indent = true,
+            OmitXmlDeclaration = true,
+            Encoding = Encoding.UTF8
+        };
+
         private readonly ICache cache;
+        private readonly EasyPrincipal principal;
 
         public LoginDataConsumer(ICache cache)
         {
             this.cache = cache;
+            this.principal = new EasyPrincipal();
         }
 
-        public async Task Consume(ConsumeContext<OperationContextTyped<CustomerDTO>> context)
+        public async Task Consume(ConsumeContext<OperationContextTyped<CustomerLogin>> context)
         {
-            CustomerDTO customer = context.Message.GetModel();
-            if (customer.Login.BrandType != BrandKeys.Vodafone || customer.Login.EposRequestType != EEposRequestType.VfLogin)
+            CustomerLogin customer = context.Message.GetModel();
+            if (customer.BrandType != BrandKeys.Vodafone || customer.EposRequestType != EEposRequestType.VfLogin)
                 return;
 
             context.Message.Unwrap();
             // I am using sleep because the call is so fast that the subhandy have the same order id as groupinformation and I get error from the xml 
             Thread.Sleep(1000);
-            await this.GetSyncRetrieveGroupInformation(context);
+
+            string token = context.Message.Token;
+            Dictionary<string, string> decodedClaims = this.principal.DecodeJwtToken(token);
+            string VoId = this.principal.GetClaimValue("void", decodedClaims);
+
+            await this.GetSyncRetrieveGroupInformation(context, VoId);
         }
 
-        private async Task GetSyncRetrieveGroupInformation(ConsumeContext<OperationContextTyped<CustomerDTO>> context)
+        private async Task GetSyncRetrieveGroupInformation(ConsumeContext<OperationContextTyped<CustomerLogin>> context, string VoId)
         {
-            CustomerDTO customer = context.Message.GetModel();
-            string contractId = EposContractId.Generate(context.Message.PrincipalDTO.VoId, EEposRequestType.VfLogin);
+            CustomerLogin customer = context.Message.GetModel();
+            string contractId = EposContractId.Generate(VoId, EEposRequestType.VfLogin);
             syncRetrieveGroupInformation syncRetrieveGroupInformation = new syncRetrieveGroupInformation
             {
                 orderId = contractId,
-                voId = context.Message.PrincipalDTO.VoId,
+                voId = VoId,
                 CustomerInformation = new CustomerInformation
                 {
                     SubscriberNumber = new MobileNumber
                     {
-                        MSISDN = customer.Login.Username,
-                        NDC = customer.Login.CustomerId,
+                        MSISDN = customer.Username,
+                        NDC = customer.CustomerId,
                     }
                 }
             };
 
             XmlSerializer serializer = new XmlSerializer(typeof(syncRetrieveGroupInformation));
             string xml;
-            using (StringWriter stringWriter = new StringWriter())
+            await using (StringWriter stringWriter = new StringWriter())
             {
-                XmlWriterSettings settings = new XmlWriterSettings
-                {
-                    Indent = true,
-                    OmitXmlDeclaration = true,
-                    Encoding = Encoding.UTF8
-                };
-                using (XmlWriter xmlWriter = XmlWriter.Create(stringWriter, settings))
+                using (XmlWriter xmlWriter = XmlWriter.Create(stringWriter, Settings))
                 {
                     xmlWriter.WriteStartDocument();
                     xmlWriter.WriteStartElement("requests");
@@ -106,7 +119,7 @@
 
             using HttpClient httpClient = new HttpClient();
 
-            httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", EasyPrincipal.GetToken(EasyPrincipal.GetSystem()));
+            httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(AuthTypes.Bearer, EasyPrincipal.GetToken(EasyPrincipal.GetSystem()));
 
             using MultipartFormDataContent formContent = new MultipartFormDataContent();
 
@@ -117,30 +130,30 @@
             xmlContent.Headers.ContentType = new MediaTypeHeaderValue("application/xml");
             formContent.Add(xmlContent, "file", $"{contractId}.xml");
 
-            HttpResponseMessage response = await httpClient.PostAsync("http://localhost:5012/epos", formContent);
+            HttpResponseMessage response = await httpClient.PostAsync($"{EposUrl}/epos", formContent);
 
             if (!response.IsSuccessStatusCode)
                 throw new EasyException(ErrorCodes.Parser.GeneralParserError);
 
             // I am using sleep because the call is so fast that the subhandy have the same order id as groupinformation and I get error from the xml 
             Thread.Sleep(1000);
-            await this.GetSubHandyUndOderKundendaten(context);
+            await this.GetSubHandyUndOderKundendaten(context, VoId);
         }
 
-        private async Task GetSubHandyUndOderKundendaten(ConsumeContext<OperationContextTyped<CustomerDTO>> context)
+        private async Task GetSubHandyUndOderKundendaten(ConsumeContext<OperationContextTyped<CustomerLogin>> context, string VoId)
         {
-            CustomerDTO customer = context.Message.GetModel();
+            CustomerLogin customer = context.Message.GetModel();
             SubHandyUndOderKundendaten subHandyUndOderKundendaten = new SubHandyUndOderKundendaten
             {
-                AuftragsId = EposContractId.Generate(context.Message.PrincipalDTO.VoId, EEposRequestType.VfLogin),
-                VerkaeuferName = customer.Login.Username,
+                AuftragsId = EposContractId.Generate(VoId, EEposRequestType.VfLogin),
+                VerkaeuferName = customer.Username,
                 mobileNumber = new MobileNumber
                 {
-                    MSISDN = customer.Login.Username,
-                    NDC = customer.Login.CustomerId
+                    MSISDN = customer.Username,
+                    NDC = customer.CustomerId
                 },
-                VOId = context.Message.PrincipalDTO.VoId,
-                Kennwort = customer.Login.Password,
+                VOId = VoId,
+                Kennwort = customer.Password,
                 AbfrageWunsch = new AbfrageWunsch
                 {
                     Kundendaten = new Kundendaten(),
@@ -152,15 +165,9 @@
 
             XmlSerializer serializer = new XmlSerializer(typeof(SubHandyUndOderKundendaten));
             string xml;
-            using (StringWriter stringWriter = new StringWriter())
+            await using (StringWriter stringWriter = new StringWriter())
             {
-                XmlWriterSettings settings = new XmlWriterSettings
-                {
-                    Indent = true,
-                    OmitXmlDeclaration = true,
-                    Encoding = Encoding.UTF8
-                };
-                using (XmlWriter xmlWriter = XmlWriter.Create(stringWriter, settings))
+                using (XmlWriter xmlWriter = XmlWriter.Create(stringWriter, Settings))
                 {
                     xmlWriter.WriteStartDocument();
                     xmlWriter.WriteStartElement("Auftraege");
@@ -178,7 +185,7 @@
 
             using HttpClient httpClient = new HttpClient();
 
-            httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", EasyPrincipal.GetToken(EasyPrincipal.GetSystem()));
+            httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(AuthTypes.Bearer, EasyPrincipal.GetToken(EasyPrincipal.GetSystem()));
 
             using MultipartFormDataContent formContent = new MultipartFormDataContent();
 
@@ -189,11 +196,11 @@
             xmlContent.Headers.ContentType = new MediaTypeHeaderValue("application/xml");
             formContent.Add(xmlContent, "file", $"{subHandyUndOderKundendaten.AuftragsId}.xml");
 
-            HttpResponseMessage response = await httpClient.PostAsync("http://localhost:5012/epos", formContent);
+            HttpResponseMessage response = await httpClient.PostAsync($"{EposUrl}/epos", formContent);
 
             if (!response.IsSuccessStatusCode)
                 throw new EasyException(ErrorCodes.Parser.GeneralParserError);
-            
+
             await this.cache.SetObjectAsync("LoginData", context.Message);
         }
     }

@@ -90,11 +90,6 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
         {
             var tags = signStartRequest.GetTags();
 
-            if (tags == null || tags.Count() == 0)
-            {
-                throw new EasyException(ErrorCodes.Container.DigitalSign.MissingTags);
-            }
-
             var pdfData = await signStartRequest.Pdf.Value;
 
             var modelToSend = new
@@ -133,7 +128,8 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
                     {
                         Data = pdfData,
                         Filename = $"{signStartRequest.OrderId}-contract.pdf",
-                        Stamping = tags.Select(x => new { Tag = x }).ToArray()
+                        // 2023-10-19 sm for otelo we have an object
+                        Stamping = signStartRequest.Brand == BrandKeys.Otelo ? signStartRequest.GetTags() : ((IEnumerable<string>)tags).Select(x => new { Tag = x }).ToArray()
                     }
                 }
             };
@@ -151,6 +147,20 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
 
             try
             {
+                /*
+                var res = NetHelper.Run(new NetRequest()
+                {
+                    Url = $"{this.options.ExternalSignerUrl}/putOrder",
+                    ContentType = HttpContentType.ApplicationJson,
+                    Method = HttpMethod.Put,
+                    Data = JsonConvert.SerializeObject(modelToSend, Easy.Domain.Common.Extensions.JsonHelper.Raw), //System.IO.File.ReadAllText("d:\\idnow.json"), //
+                    Headers = new Dictionary<string, string>()
+                    {
+                        { Constants.Security.Authorization,  this.options.AuthAttribute}
+                    }
+                });
+                */
+
                 response = await this.httpClient.PutAsync($"{this.options.ExternalSignerUrl}/putOrder", content);
 
                 response.EnsureSuccessStatusCode();
@@ -527,7 +537,7 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
             {
                 string jsonResponseStr = await response.Content.ReadAsStringAsync();
 
-                var responseJson = System.Text.Json.JsonSerializer.Deserialize<Domain.Dtos.IdNow.DownloadSignedPdfResponse>(jsonResponseStr);
+                var responseJson = JsonConvert.DeserializeObject<Domain.Dtos.IdNow.DownloadSignedPdfResponse>(jsonResponseStr);
 
                 if (responseJson.PDFs != null && responseJson.PDFs.Length > 0)
                 {
@@ -565,7 +575,7 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
             {
                 string jsonResponseStr = await response.Content.ReadAsStringAsync();
 
-                var responseJson = System.Text.Json.JsonSerializer.Deserialize<DownloadImagesResponse>(jsonResponseStr);
+                var responseJson = JsonConvert.DeserializeObject<DownloadImagesResponse>(jsonResponseStr);
 
                 if (responseJson.Images != null)
                 {

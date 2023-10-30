@@ -18,15 +18,7 @@
             {
                 return false;
             }
-            else if (value.GetType() == typeof(Guid?) && Guid.Parse(value.ToString()) == Guid.Empty)
-            {
-                return false;
-            }
             else if (value.GetType() == typeof(DateTime) && DateTime.Parse(value.ToString()) == DateTime.MinValue)
-            {
-                return false;
-            }
-            else if (value.GetType() == typeof(DateTime?) && DateTime.Parse(value.ToString()) == DateTime.MinValue)
             {
                 return false;
             }

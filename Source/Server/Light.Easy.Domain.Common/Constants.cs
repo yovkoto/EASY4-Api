@@ -187,8 +187,11 @@
                 public static class Gateway
                 {
                     public const string SingleSmsAllowed = "7x0500001-400";
+
                     public const string InvalidBridgeType = "7x0500002-400";
                     public const string InvalidAddressValidator = "7x0500003-400";
+                    public const string BridgesIsNull = "7x0500004-400";
+                    public const string CustomerLoginIsBlocked = "7x0500005-400";
                 }
 
                 public static class Am
@@ -382,6 +385,7 @@
             public const string Booking = "booking";
             public const string Epm = "epm";
             public const string Am = "am";
+            public const string Io = "io";
             public const string Osf = "osf";
             public const string TesterMvc = "testerMvc";
             public const string Cable = "cable";
@@ -389,6 +393,7 @@
             public const string Gateway = "gateway";
             public const string Log = "log";
             public const string Vodafone = "vf";
+            public const string Epos = "epos";
         }
 
         public static class InterfaceKeys
@@ -412,6 +417,7 @@
             public const string ApplicationPdfUTF = "application/pdf; charset=UTF-8";
             public const string ApplicationXML = "application/xml";
             public const string ApplicationCsv = "application/csv";
+            public const string ApplicationZip = "application/zip";
             public const string ImageJpeg = "image/jpeg";
         }
 

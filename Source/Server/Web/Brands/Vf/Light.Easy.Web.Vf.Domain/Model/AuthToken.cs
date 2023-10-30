@@ -29,10 +29,10 @@
         private readonly ICache cache;
         private readonly IBrandApiService brandApiService;
 
-        private PrincipalDTO principal;
+        private EasyPrincipal principal;
         private CustomerLogin customer;
 
-        public string Key => $"{ContainerContext.Current.Configuration.AppKey}:auth#{this.principal.IdentityName}:{MsisdnHelper.ToGermanMsisdn(this.customer.Username)}";
+        public string Key => $"{ContainerContext.Current.Configuration.AppKey}:auth#{this.principal.Identity.Name}:{MsisdnHelper.ToGermanMsisdn(this.customer.Username)}";
 
         public AuthTokenRepository(IBrandApiService brandApiService, ICache cache)
         {
@@ -42,7 +42,7 @@
 
         public async Task<AuthToken> Get(OperationContext context, bool forceNew = false)
         {
-            this.principal = context.PrincipalDTO;
+            this.principal = context.Principal;
 
             this.customer = context.Model as CustomerLogin;
 

@@ -13,6 +13,7 @@
     using Light.Easy.Web.AM.Domain;
     using Light.Easy.Web.Am.Domain.DTO;
     using Light.Easy.Web.AM.Domain.Filter;
+    using Light.Easy.Web.AM.Domain.Models;
 
     public class AutoMapperProfile : Profile
     {
@@ -62,6 +63,12 @@
                     City = s.City,
                     Nr = s.Nr
                 }));
+
+            this.CreateMap<Account, AccountHierarchy>()
+             .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.Id))
+             .ForMember(dest => dest.ParentId, opt => opt.MapFrom(src => src.ParentId))
+             .ForMember(dest => dest.Level, opt => opt.MapFrom(src => src.Level))
+             .ReverseMap();
 
             this.CreateMap<Account, AccountStatusDTO>();
 

@@ -103,8 +103,8 @@
 
         public IApiResponse<OrderResponse> CreateOrder(OperationContext context)
         {
-            var orders = this.brandApiService.Run<OrderResponseModel, OrderResponse>(this.PrepareRequest(new OrderRequest(context)));
-
+            this.logger.LogInformation($"Kibana id {context.KId}");
+            var orders = this.brandApiService.Run<OrderResponseModel, OrderResponse>(this.PrepareRequest(new OrderRequest(context)), context.KId);
             return orders;
         }
 
@@ -128,10 +128,7 @@
         /// </summary>
         /// <param name="request">An object of <see cref="IApiRequest"/>.</param>
         /// <returns>Modified <see cref="IApiRequest"/>.</returns>
-        private IApiRequest PrepareRequest(IApiRequest request)
-        {
-            return request;
-        }
+        private IApiRequest PrepareRequest(IApiRequest request) => request;
 
         public Task<ProcessDTO> GetCustomerAsync(OperationContext context) => throw new NotSupportedException(); // We dont have get customer for cable
 
@@ -287,7 +284,7 @@
                     context.Id,
                     context.Principal,
                     ERequestState.failed,
-                    EJournalType.exception,
+                    EJournalType.Exception,
                     $"error{context.Id}{ex.Message}/{ex}");
 
                 throw ex;
@@ -365,7 +362,7 @@
                     context.Id,
                     context.Principal,
                     ERequestState.failed,
-                    EJournalType.exception,
+                    EJournalType.Exception,
                     $"error{context.Id}{ex.Message}/{ex}");
 
                 throw ex;

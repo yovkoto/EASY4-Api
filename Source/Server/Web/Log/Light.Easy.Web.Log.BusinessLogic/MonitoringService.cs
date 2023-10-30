@@ -45,7 +45,7 @@
                 res.Paging.All = allCount;
             }
 
-            var logs = MappingProfile.MapperInstance.Map<IEnumerable<MonitoringModel>>(await entities.ToListAsync());
+            var logs = MappingProfile.MapperInstance.Map<IEnumerable<MonitoringEntity>>(await entities.ToListAsync());
             res.Logs = logs;
 
             return res;

@@ -50,5 +50,7 @@
         public IEnumerable<PortationType> GetPortationTypes();
 
         Task<LinqFilterResponse> LinqFilter(ProcessFilterCriteria model);
+
+        public Task<ArchiveResponse> Archive(ProcessDTO process);
     }
 }

@@ -28,7 +28,8 @@ namespace Light.Easy.Web.IO.Api
 
             services
                 .AddSqlServerDb<IoDbContext, IoDbContext>()
-                .AddScoped<ITemoService, TemoService>();
+                .AddScoped<ITemoService, TemoService>()
+                .AddScoped<IExchangeService, ExchangeService>();
         }
     }
 }

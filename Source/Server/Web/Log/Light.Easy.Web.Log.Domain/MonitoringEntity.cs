@@ -5,6 +5,7 @@
 
     public enum EMonitoringStatus
     {
+        Undefined = 0,
         Ok = 1,
         Warning = 2,
         Error = 4,
@@ -31,7 +32,7 @@
         {
             this.Created = DateTime.Now;
         }
-        
+
         [MaxLength(150)]
         public string Container { get; set; }
 

@@ -151,8 +151,11 @@
         /// </summary>
         public string Compatibility { get; private set; }
 
+        public string Token { get; set; } = string.Empty;
+
         public OperationContext Clone(object newModel) => new OperationContext()
         {
+            KId = this.KId,
             Id = this.Id,
             ParentId = this.ParentId,
             Principal = this.Principal,

@@ -20,6 +20,8 @@
         public LogJournalRepository(LogDbContext dbContext)
             : base() => this.dbContext = dbContext;
 
+        public List<JournalType> GetJournalType() => this.dbContext.JournalTypes.ToList();
+
         protected override LogDbContext GetDbContext() => this.dbContext;
 
         public async Task<LinqFilterResponse> LinqFilter(JournalFilterCriteria model)
@@ -27,7 +29,7 @@
             LogDbContext dbContext = this.dbContext as LogDbContext;
 
             var query = dbContext.LogJournals
-            .Where(p => (model.Type == (int)EJournalType.undefined || p.Type == model.Type)
+            .Where(p => (model.Type == (int)EJournalType.Undefined || p.Type == model.Type)
                 && (p.Text.Contains(model.Needle ?? string.Empty) || p.Code.Contains(model.Needle ?? string.Empty)))
             .OrderBy(p => p.Id);
 
@@ -141,13 +143,5 @@
             }
         }
 
-        public async Task<IEnumerable<int>> GetJournalTypes()
-        {
-            LogDbContext dbContext = this.dbContext;
-            return await dbContext.LogJournals
-                .Select(x => x.Type)
-                .Distinct()
-                .ToListAsync();
-        }
     }
 }
