@@ -61,7 +61,7 @@
                     {
                         this.logger.LogWarning("usefull information");
                     }).Finalize(),
-                    (x) => 
+                    (x) =>
                         x.Schedule(this.ExpirationSchedule, context => context.Init<EposTimeout>(new { context.CorrelationId }))
                             .Activity(a => a.OfType<EposResponseActivity>())
                     )
@@ -69,13 +69,19 @@
 
             this.DuringAny(
                 this.When(this.ExpirationSchedule.Received)
-                .Then(x =>
-                {
-                    this.logger.LogWarning("epos saga expired");
+                    .Then(x =>
+                    {
+                        this.logger.LogWarning("epos saga expired");
 
-                    // todo: (sm 2023-10-16) mark expiration and notify UI if needed.
-                })
-                .Finalize());
+                        // todo: (sm 2023-10-16) mark expiration and notify UI if needed.
+                    })
+                    .Finalize(),
+                this.When(this.DoneEvent)
+                    .If(
+                        x => { return true; },
+                        (x) => x.Schedule(this.ExpirationSchedule, context => context.Init<EposTimeout>(new { context.CorrelationId }))
+                            .Activity(a => a.OfType<EposFinalizeActivity>()))
+                );
 
             this.SetCompletedWhenFinalized();
         }

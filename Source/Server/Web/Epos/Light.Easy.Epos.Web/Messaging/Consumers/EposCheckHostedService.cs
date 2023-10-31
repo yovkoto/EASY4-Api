@@ -31,15 +31,22 @@
         private readonly IServiceProvider services;
         private readonly IOptionsMonitor<EposSettings> options;
         private readonly IBus bus;
+        private readonly IEposCacheService eposCache;
 
         private bool lastIsMaster = false;
 
-        public EposCheckHostedService(ILogger<EposCheckHostedService> logger, IServiceProvider services, IOptionsMonitor<EposSettings> options, IBus bus)
+        public EposCheckHostedService(
+            ILogger<EposCheckHostedService> logger,
+            IServiceProvider services,
+            IOptionsMonitor<EposSettings> options,
+            IBus bus,
+            IEposCacheService eposCache)
         {
             this.logger = logger;
             this.services = services;
             this.options = options;
             this.bus = bus;
+            this.eposCache = eposCache;
             this.lastIsMaster = this.options.CurrentValue.IsMasterNode;
 
             options.OnChange((vals) =>
@@ -88,17 +95,21 @@
                     catch (TaskCanceledException ex) // vpn down
                     {
                         currentRetry++;
+
                         Thread.Sleep(RetryTimeoutSecs * 1000); // wait some timeout -> maybe vpn is re-connecting at this time
+
                         if (currentRetry > MaxRetryCounter)
                         {
                             this.logger.LogWarning("Failed to check for epos response: {Exception}", ex);
-                            await Task.Delay(2_000); // to complete the logging
+
+                            await Task.Delay(Light.Easy.Epos.Domain.Constants.EposDelay);
                         }
                     }
                     catch (Exception ex)
                     {
                         this.logger.LogWarning("Failed to check for epos response: {Exception}", ex);
-                        await Task.Delay(2_000); // to complete the logging
+
+                        await Task.Delay(Light.Easy.Epos.Domain.Constants.EposDelay);
                     }
 
                     if (res != null && res.Xml != null && res.Xml.Length > 300)
@@ -106,6 +117,7 @@
                         List<string> respIds = new List<string>();
 
                         var doc = XDocument.Load(res.Xml);
+
                         var responses = doc.ChunkDocument();
 
                         for (int i = 0, j = 0; i < responses.Count; i++)
@@ -138,8 +150,6 @@
                                 ms.Seek(0, SeekOrigin.Begin);
 
                                 IRedisDatabase cacheInternalDb = scope.ServiceProvider.GetRequiredService<IRedisDatabase>();
-
-                                IEposCacheService eposCache = scope.ServiceProvider.GetRequiredService<IEposCacheService>();
 
                                 RedisDistributedLockHandle distributedLockHandle = null;
 
@@ -175,16 +185,9 @@
                                     {
                                         IsPdf = res.IsPdf,
                                         HasError = hasError,
-                                        Model = bytes
+                                        Model = bytes,
+                                        Filename = fileName
                                     }
-                                    //res.IsPdf,
-                                    //Requestor = requestor,
-                                    //HasError = hasError,
-                                    //OrderId = orderId,
-                                    //FileName = fileName,
-                                    //Xml = bytes,
-                                    //OutputRecieved = DateTime.Now,
-                                    //InputCreated = inputCreatedDate,
                                 });
                             }
 

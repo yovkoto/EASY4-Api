@@ -73,6 +73,13 @@
 
         Task Save();
 
+        /// <summary>
+        /// Will load the cached item given bey the taskId.
+        /// </summary>
+        /// <typeparam name="T"><see cref="T"/>.</typeparam>
+        /// <param name="taskId">Order being processed.</param>
+        /// <param name="apply">Modificator method.</param>
+        /// <returns>Object of type <see cref="T"/> or not-found exception.</returns>
         Task Auto<T>(string taskId, Action<T> apply);
 
         T Unwrap<T>();
@@ -112,6 +119,8 @@
             /// </summary>
             public string Type { get; set; }
 
+            public string Filename { get; set; }
+
             public object Model
             {
                 get
@@ -147,15 +156,17 @@
             }
         }
 
-        public void Collect(EposResponseItem next)
+        public void Collect(EposContent data)
         {
             if (this.Responses == null)
             {
                 this.Responses = new List<EposContent>();
             }
 
-            this.Responses.Add(next.Content);
+            this.Responses.Add(data);
         }
+
+        public void Collect(EposResponseItem next) => this.Collect(next.Content);
 
         public bool Ready()
         {
@@ -211,6 +222,11 @@
     public class EposRequestItem : EposCacheItem
     {
     }
+
+    /// <summary>
+    /// Used to notify that some data was received and stored inside cache.
+    /// </summary>
+    public class EposResponseNotify : EposCacheItem { }
 
     public class EposResponseItem : EposCacheItem
     {

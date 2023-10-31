@@ -5,6 +5,8 @@
         public const string EposIsPdfHeaderName = "isPdf";
         public const string EposHasErrorHeaderName = "hasError";
 
+        public const int EposDelay = 2_000;
+
         public static class Cache
         {
         }

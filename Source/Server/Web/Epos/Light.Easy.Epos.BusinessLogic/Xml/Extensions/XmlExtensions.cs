@@ -66,9 +66,11 @@
             var newResponses = new List<XDocument>();
 
             var childs = doc.Root.Elements().ToArray(); // split into elements
+
             foreach (var child in childs)
             {
                 var newDoc = new XDocument(new XElement(doc.Root.Name.LocalName, child));
+
                 newResponses.Add(newDoc);
             }
 

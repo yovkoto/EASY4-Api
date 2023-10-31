@@ -114,6 +114,7 @@ namespace Light.Easy.Dsl.BusinessLogic
             return new EposRequestItem()
             {
                 TaskId = task,
+                OperationId = context.Current.Id,
                 Request = new EposCacheItem.EposContent()
                 {
                     Model = new Essentials.Epos.Domain.Dsl.CustomerLogin
