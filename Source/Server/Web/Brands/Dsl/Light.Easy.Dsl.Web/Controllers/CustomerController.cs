@@ -12,6 +12,7 @@ namespace Light.Easy.Dsl.Web.Controllers
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Dsl.BusinessLogic.Abstractions;
+    using Light.Easy.Dsl.Web.Messaging.Consumers;
     using Light.Easy.Epos.BusinessLogic;
     using Light.Easy.Models.DTO.Booking;
     using MassTransit;
@@ -45,8 +46,10 @@ namespace Light.Easy.Dsl.Web.Controllers
         {
             using (var ctx = new EasyOperationService(this.mongo, EasyOperationService.Wrap(context, new OperationReaction
             {
-                Type = EOperationResponse.Callback,
-                Url = NetPath.Combine(ContainerContext.Current.Url, "customer/callback")
+                //Type = EOperationResponse.Callback,
+                //Url = NetPath.Combine(ContainerContext.Current.Url, "customer/callback")
+                Type = EOperationResponse.Bus,
+                Url = "queue:" + typeof(EposResponseConsumer).FullName
             })))
             {
                 ctx.Current.Model = EasyProcessService.CreateLogin(ctx.Current);

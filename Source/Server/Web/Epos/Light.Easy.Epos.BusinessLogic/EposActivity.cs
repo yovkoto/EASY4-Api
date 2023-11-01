@@ -175,7 +175,7 @@
 
             using (var svc = EasyOperationService.FromDatabase(this.Mongo, context.Data.OperationId))
             {
-                svc.Current.React(context.Data);
+                svc.Current.React(this.Bus, context.Data);
             }
 
             await next.Execute(context);

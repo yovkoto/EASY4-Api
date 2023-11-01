@@ -2,12 +2,14 @@
 {
     using System;
     using System.Collections.Generic;
+    using System.Threading.Tasks;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Shared.Error;
+    using MassTransit;
     using Microsoft.AspNetCore.Http;
     using Newtonsoft.Json;
 
@@ -230,7 +232,7 @@
             return o;
         }
 
-        public NetResult React(object data)
+        public async Task<NetResult> React(IBus bus, object data)
         {
             if (this.Reaction.Type == EOperationResponse.Callback)
             {
@@ -246,6 +248,11 @@
                 });
 
                 return res;
+            }
+            else
+            {
+                ISendEndpoint ep = await bus.GetSendEndpoint(new Uri(this.Reaction.Url));
+                await ep.Send(data);
             }
 
             return null;
