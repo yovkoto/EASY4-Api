@@ -122,59 +122,41 @@
 
                         for (int i = 0, j = 0; i < responses.Count; i++)
                         {
-                            var resp = responses[i];
+                            var xmlItem = responses[i];
 
-                            string orderId = resp.GetOrderIdFromDocument();
+                            string orderId = xmlItem.GetOrderIdFromDocument();
 
                             if (orderId != null)
                             {
-                                ICache cache = scope.ServiceProvider.GetRequiredService<ICache>();
-
                                 bool hasError = res.EposServerStatus != 0;
 
                                 if (res.IsPdf)
                                 {
-                                    byte[] pdfBytes = resp.ExtractPdfFromXmlResponse();
+                                    byte[] pdfBytes = xmlItem.ExtractPdfFromXmlResponse();
 
-                                    await this.bus.Publish<IBlobFileUploadRequest>(new
+                                    // inject the pdf into the saga.
+                                    await this.bus.Publish<EposResponseItem>(new EposResponseItem
                                     {
-                                        ContainerName = Core.Storage.Azure.Domain.Constants.BlobContainerNames.EposDones,
-                                        BlobName = $"docs/{orderId}.pdf",
-                                        ContentType = "application/pdf",
-                                        Data = pdfBytes,
+                                        TaskId = orderId,
+                                        Content = new EposCacheItem.EposContent()
+                                        {
+                                            IsPdf = res.IsPdf,
+                                            HasError = hasError,
+                                            Model = pdfBytes,
+                                            Filename = $"{orderId}.pdf"
+                                        }
                                     });
                                 }
 
                                 MemoryStream ms = new MemoryStream();
-                                resp.Save(ms);
+
+                                xmlItem.Save(ms);
+
                                 ms.Seek(0, SeekOrigin.Begin);
 
-                                IRedisDatabase cacheInternalDb = scope.ServiceProvider.GetRequiredService<IRedisDatabase>();
+                                string filename = this.GetFilename(hasError, orderId, i + j++);
 
-                                RedisDistributedLockHandle distributedLockHandle = null;
-
-                                string fileName;
-
-                                do
-                                {
-                                    DateTime now = DateTime.Now;
-
-                                    if (hasError)
-                                    {
-                                        fileName = $"{now:yyyy-MM-dd-hh-mm-ss}-{orderId}.xml";
-                                    }
-                                    else
-                                    {
-                                        fileName = $"{now:yyyy-MM-dd-hh-mm-ss}-ResponseRequest.xml.combined.{i + j++}";
-                                    }
-
-                                    var myDistributedLock = new RedisDistributedLock(fileName, cacheInternalDb.Database);
-
-                                    distributedLockHandle = await myDistributedLock.TryAcquireAsync();
-                                }
-                                while (distributedLockHandle == null);
-
-                                this.logger.LogDebug($"Response from epos: IsPdf: {res.IsPdf}, HasError: {hasError}, InputFileName: 'None', {{OrderId}} {{FileName}} {{Xml}}", orderId, fileName, doc.ToString());
+                                this.logger.LogDebug($"Response from epos: IsPdf: {res.IsPdf}, HasError: {hasError}, InputFileName: 'None', {{OrderId}} {{FileName}} {{Xml}}", orderId, filename, doc.ToString());
 
                                 var bytes = ms.ToArray();
 
@@ -186,12 +168,12 @@
                                         IsPdf = res.IsPdf,
                                         HasError = hasError,
                                         Model = bytes,
-                                        Filename = fileName
+                                        Filename = filename
                                     }
                                 });
                             }
 
-                            string respId = resp.GetResponseIdFromDocument();
+                            string respId = xmlItem.GetResponseIdFromDocument();
 
                             if (respId != null)
                             {
@@ -219,6 +201,18 @@
             }
 
             this.logger.LogWarning("Exit DoWork");
+        }
+
+        private string GetFilename(bool hasError, string orderId, int index)
+        {
+            if (hasError)
+            {
+                return $"{DateTime.Now}:{Constants.EposFileDate}-{orderId}.xml";
+            }
+            else
+            {
+                return $"{DateTime.Now}:{Constants.EposFileDate}-ResponseRequest.xml.combined.{index}";
+            }
         }
 
         private async void DoWorkKyci()

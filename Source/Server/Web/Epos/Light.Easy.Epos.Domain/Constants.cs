@@ -7,6 +7,8 @@
 
         public const int EposDelay = 2_000;
 
+        public const string EposFileDate = "yyyy-MM-dd-hh-mm-ss";
+
         public static class Cache
         {
         }
