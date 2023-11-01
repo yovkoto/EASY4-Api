@@ -26,8 +26,11 @@ class Epos {
 	}
 
 	private function prepare() {
+		// pdf=1 - copy dummy
+		// pdf=2 - pdf inside template
 		$this->templates = array(
-			"57" => array( "answer" => '57.xml', "pdf"=> true)	
+			"1"  => array( "answer" => '01.xml', "pdf"=> 2),	// vf print
+			"57" => array( "answer" => '57.xml', "pdf"=> 1),	// dsl login
 		);
 	}
 
@@ -64,14 +67,14 @@ class Epos {
 		$tpl = $this->templates[$type];
 
 		$filename = __dir__ . '\\templates\\' . $tpl['answer'];
-		$target   = $this->dir . '\\output\\' . $this->clientId . '\\ResponseRequest-'.$this->orderId.'.xml';
+		$target   = $this->dir . '\\output\\' . $this->clientId . '\\ResponseRequest-'.$this->orderId.($tpl['pdf'] ? '.pdf' : '.').'.xml';
 		$response = file_get_contents($filename);
 
 		$response = str_replace('$orderId', $this->orderId, $response);
 		
 		file_put_contents($target, $response);
 
-		if($tpl['pdf']) {
+		if($tpl['pdf'] == 1) {
 			$source   = __dir__ . '\\templates\\dummy.pdf';
 			$target   = $this->dir . '\\output\\' . $this->clientId . '\\'.$this->orderId.'.pdf';
 
@@ -83,7 +86,7 @@ class Epos {
 		$this->orderId = findTag($this->content, 'orderId');
 
 		if($this->orderId == null) {
-			$this->orderId = findTag($this->content, 'auftragsId');
+			$this->orderId = findTag($this->content, 'AuftragsId');
 
 			if($this->orderId == null) {
 				throw new Exception('Order not found');

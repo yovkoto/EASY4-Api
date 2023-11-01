@@ -45,13 +45,15 @@
             await this.cache.SetObjectAsync(this.item);
         }
 
-        public async Task Auto<T>(string taskId, Action<T> apply)
+        public async Task<T> Auto<T>(string taskId, Action<T> apply)
         {
             var item = await this.Load<T>(taskId);
 
             apply?.Invoke(item);
 
             await this.Save();
+
+            return item;
         }
 
         public T Unwrap<T>() => (T)(object)this.item;
@@ -80,7 +82,7 @@
         /// <param name="taskId">Order being processed.</param>
         /// <param name="apply">Modificator method.</param>
         /// <returns>Object of type <see cref="T"/> or not-found exception.</returns>
-        Task Auto<T>(string taskId, Action<T> apply);
+        Task<T> Auto<T>(string taskId, Action<T> apply);
 
         T Unwrap<T>();
     }
@@ -203,6 +205,35 @@
         /// Represents the unique epos AuftragsId.
         /// </summary>
         public string TaskId { get; set; }
+
+        /// <summary>
+        /// Will check if all necessarry responses are present even error ones.
+        /// </summary>
+        public bool IsDone
+        {
+            get
+            {
+                // one has error.
+                if (this.Responses?.Where(x => x.HasError).Count() > 0)
+                {
+                    return true;
+                }
+
+                // pdf is there and one xml aswell.
+                if (this.Request.HasPdf && this.Responses?.Where(x => x.IsPdf).Count() > 0)
+                {
+                    return this.Responses?.Where(x => !x.IsPdf).Count() > 0;
+                }
+
+                // one xml expected and present.
+                if (!this.Request.HasPdf && this.Responses?.Where(x => !x.IsPdf).Count() > 0)
+                {
+                    return true;
+                }
+
+                return false;
+            }
+        }
 
         /// <summary>
         /// Represents the OC which caused this item.

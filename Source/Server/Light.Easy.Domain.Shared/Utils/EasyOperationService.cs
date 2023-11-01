@@ -1,7 +1,9 @@
-﻿namespace Light.Easy.Domain.Security
+﻿namespace Light.Easy.Domain.Shared.Utils
 {
     using System;
+    using System.Threading.Tasks;
     using Light.Easy.Domain.Common.Interfaces;
+    using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Utils.Mongo;
 
     public class EasyOperationService : IDisposable
@@ -20,6 +22,20 @@
         }
 
         public OperationContext Current { get { return this.operation; } }
+
+        public static EasyOperationService FromDatabase(
+            IMongoService mongo,
+            Guid operationId)
+        {
+            OperationMG mg = null;
+
+            Task.Run(async () =>
+            {
+                mg = await OperationMG.LoadAsync(mongo, operationId);
+            }).Wait();
+
+            return new EasyOperationService(mongo, mg.Current);
+        }
 
         public static OperationContext Wrap(
             OperationContext child,
@@ -57,5 +73,7 @@
         public void Dispose() => OperationMG.AutoAsync(this.mongo, this.operation).Wait();
     }
 
-    public class OperationMG : EntityMG<OperationMG, OperationContext>, IMongoBase, IHasId { }
+    public class OperationMG : EntityMG<OperationMG, OperationContext>, IMongoBase, IHasId
+    {
+    }
 }

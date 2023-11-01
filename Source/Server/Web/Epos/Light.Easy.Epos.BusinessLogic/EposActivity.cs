@@ -5,6 +5,9 @@
     using Automatonymous;
     using GreenPipes;
     using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared;
+    using Light.Easy.Domain.Shared.Utils;
+    using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Epos.BusinessLogic.Abstractions;
     using Light.Easy.Epos.Domain.Model;
     using MassTransit;
@@ -15,13 +18,19 @@
         public EposActivity(
             IEposClientService epos,
             ILogger<EposResponseActivity> logger,
-            IEposCacheService eposCache)
+            IEposCacheService eposCache,
+            IBus bus,
+            IMongoService mongo)
         {
             this.Epos = epos;
 
             this.Logger = logger;
 
             this.EposCache = eposCache;
+
+            this.Bus = bus;
+
+            this.Mongo = mongo;
         }
 
         public abstract void Accept(StateMachineVisitor visitor);
@@ -33,11 +42,15 @@
 
         public abstract void Probe(ProbeContext context);
 
+        protected IBus Bus { get; set; }
+
         protected IEposClientService Epos { get; set; }
 
         protected ILogger<EposResponseActivity> Logger { get; set; }
 
         protected IEposCacheService EposCache { get; set; }
+
+        protected IMongoService Mongo { get; set; }
     }
 
     /// <summary>
@@ -86,36 +99,14 @@
         }
     }
 
-    public class EposProcessItemActivity : EposActivity<EposState, EposRequestItem>
-    {
-        public override void Accept(StateMachineVisitor visitor)
-        {
-            throw new NotImplementedException();
-        }
-
-        public override Task Execute(BehaviorContext<EposState, EposRequestItem> context, Behavior<EposState, EposRequestItem> next)
-        {
-            throw new NotImplementedException();
-        }
-
-        public override Task Faulted<TException>(BehaviorExceptionContext<EposState, EposRequestItem, TException> context, Behavior<EposState, EposRequestItem> next) where TException : Exception
-        {
-            throw new NotImplementedException();
-        }
-
-        public override void Probe(ProbeContext context)
-        {
-            throw new NotImplementedException();
-        }
-    }
-
     public class EposResponseActivity : EposActivity<EposState, EposResponseItem>
     {
         public EposResponseActivity(
             IEposClientService epos,
             ILogger<EposResponseActivity> logger,
-            IEposCacheService eposCache)
-            : base(epos, logger, eposCache)
+            IEposCacheService eposCache,
+            IBus bus)
+            : base(epos, logger, eposCache, bus, null)
         {
         }
 
@@ -131,10 +122,16 @@
             }
 
             // collect responses
-            await this.EposCache.Auto<EposCacheItem>(context.Data.TaskId, (x) =>
+            var item = await this.EposCache.Auto<EposCacheItem>(context.Data.TaskId, (x) =>
             {
                 x.Collect(context.Data);
             });
+
+            // notify saga
+            if (item.IsDone)
+            {
+                await this.Bus.Publish<EposDoneItem>(item);
+            }
 
             await next.Execute(context);
         }
@@ -158,8 +155,10 @@
         public EposFinalizeActivity(
             IEposClientService epos,
             ILogger<EposResponseActivity> logger,
-            IEposCacheService eposCache)
-            : base(epos, logger, eposCache)
+            IEposCacheService eposCache,
+            IBus bus,
+            IMongoService mongo)
+            : base(epos, logger, eposCache, bus, mongo)
         {
         }
 
@@ -174,11 +173,10 @@
                 this.Logger.LogInformation("Activity being hit: " + context.Data.TaskId);
             }
 
-            // collect responses
-            await this.EposCache.Auto<EposCacheItem>(context.Data.TaskId, (x) =>
+            using (var svc = EasyOperationService.FromDatabase(this.Mongo, context.Data.OperationId))
             {
-                x.Collect(context.Data);
-            });
+                svc.Current.React(context.Data);
+            }
 
             await next.Execute(context);
         }

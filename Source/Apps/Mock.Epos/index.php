@@ -22,9 +22,9 @@ $contents = binaryToString( file_get_contents( $_FILES['formXmlFile']['tmp_name'
 */
 
 // for dev
-/**/
+/*
 $filename = 'ResponseRequest.xml';
-
+*/
 try {
 	if($filename) {
 		if ($filename == 'AcknowledeXmlFile.xml') {

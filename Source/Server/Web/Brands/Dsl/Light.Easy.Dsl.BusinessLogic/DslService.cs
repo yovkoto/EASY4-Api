@@ -16,6 +16,7 @@ namespace Light.Easy.Dsl.BusinessLogic
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Brand;
     using Light.Easy.Domain.Shared.Models;
+    using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Dsl.BusinessLogic.Abstractions;
     using Light.Easy.Epos.BusinessLogic;
