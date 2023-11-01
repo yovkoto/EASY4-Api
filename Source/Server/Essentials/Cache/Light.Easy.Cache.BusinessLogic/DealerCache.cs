@@ -11,8 +11,8 @@
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Common.Context;
+    using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Security;
-    using Light.Easy.Domain.Shared.Utils;
     using Newtonsoft.Json;
     using static Light.Easy.Domain.Common.Constants;
 

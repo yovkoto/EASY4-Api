@@ -6,8 +6,8 @@
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Common.Models;
+    using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Shared.Error;
-    using Light.Easy.Domain.Shared.Utils;
     using Microsoft.AspNetCore.Http;
     using Newtonsoft.Json;
 

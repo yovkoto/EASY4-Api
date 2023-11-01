@@ -5,7 +5,7 @@
     using System.Linq;
     using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Shared.Error;
-    using Light.Easy.Domain.Shared.Utils;
+    using Light.Easy.Domain.Common.Utils;
     using Serilog;
     using static Light.Easy.Domain.Common.Constants;
 

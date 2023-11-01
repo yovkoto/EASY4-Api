@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Domain.Shared.Utils
+﻿namespace Light.Easy.Domain.Common.Utils
 {
     using System;
     using System.Collections.Generic;
