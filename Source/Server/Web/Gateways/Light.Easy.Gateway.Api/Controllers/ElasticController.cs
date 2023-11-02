@@ -1,6 +1,4 @@
-﻿using System;
-
-namespace Light.Easy.Web.Log.Controllers
+﻿namespace Light.Easy.Web.Log.Controllers
 {
     using System.Collections.Generic;
     using System.Linq;
