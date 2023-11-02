@@ -1,7 +1,11 @@
-﻿namespace Light.Easy.Web.Log.Controllers
+﻿using System;
+
+namespace Light.Easy.Web.Log.Controllers
 {
     using System.Collections.Generic;
+    using System.Linq;
     using System.Threading.Tasks;
+    using Light.Easy.Gateway.Domain.ElasticSearch;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Nest;
@@ -79,16 +83,12 @@
             return searchResponse.Documents;
         }
 
-        [HttpGet("get/all/kibana")]
-        public async Task<IActionResult> GetRenderedMessagesForKibana(
-            string level = "",
-            int paginationStart = 0,
-            int paginationEnd = 10,
-            int pageSize = 10)
+        [HttpPost("get/all/kibana")]
+        public async Task<IActionResult> GetRenderedMessagesForKibana([FromBody]KibanaRequestModel model)
         {
             var searchDescriptor = new SearchDescriptor<object>()
-                .From(paginationStart)
-                .Size(paginationEnd)
+                .From(model.Paging.Start)
+                .Size(model.Paging.PageSize)
                 .Sort(sort => sort.Descending("@timestamp"))
                 .Query(q => q
                     .Bool(b => b
@@ -99,23 +99,59 @@
                     )
                 );
 
-            if (!string.IsNullOrEmpty(level))
+            if (!string.IsNullOrEmpty(model.Level))
             {
                 searchDescriptor.PostFilter(pf => pf
                     .Term(t => t
                         .Field("e.Level.keyword")
-                        .Value(level)));
+                        .Value(model.Level)));
+            }
+
+            if (!string.IsNullOrEmpty(model.Needle))
+            {
+                searchDescriptor.Query(q => q
+                    .Bool(b => b
+                        .Should(
+                            sh => sh.MatchPhrase(m => m.Field("e.RenderedMessage").Query(model.Needle))
+                        )
+                    ));
             }
 
             var searchResponse = await this.elasticClient.SearchAsync<object>(searchDescriptor);
 
+            var customResponse = searchResponse.Documents.Select(doc =>
+            {
+                dynamic dynamicDoc = doc;
+                return new KibanaResponseModel
+                {
+                    Timestamp = dynamicDoc?["@timestamp"],
+                    RenderedMessage = dynamicDoc?["e"]["RenderedMessage"],
+                    Level = dynamicDoc?["e"]["Level"],
+                    Application = dynamicDoc?["e"]["Properties"]["Application"],
+                    XForwardedFor = dynamicDoc?["e"]["Properties"]["X-Forwarded-For"],
+                    RequestPath = dynamicDoc?["e"]["Properties"]["RequestPath"],
+                    ParentId = dynamicDoc?["e"]["Properties"]["ParentId"],
+                    EnvName = dynamicDoc?["e"]["Properties"]["EnvName"],
+                    Username = dynamicDoc?["e"]["Properties"]["Username"],
+                    SpanId = dynamicDoc?["e"]["Properties"]["SpanId"],
+                    SourceContext = dynamicDoc?["e"]["Properties"]["SourceContext"],
+                    ConnectionId = dynamicDoc?["e"]["Properties"]["ConnectionId"],
+                    RequestId = dynamicDoc?["e"]["Properties"]["RequestId"],
+                    ActionId = dynamicDoc?["e"]["Properties"]["ActionId"],
+                    TraceId = dynamicDoc?["e"]["Properties"]["TraceId"],
+                    ActionName = dynamicDoc?["e"]["Properties"]["ActionName"],
+                    MachineName = dynamicDoc?["e"]["Properties"]["MachineName"],
+                    Original = dynamicDoc?["event"]["original"],
+                };
+            }).ToList();
+
             var result = new
             {
-                data = searchResponse.Documents,
-                paging = new { start = paginationStart.ToString(), pageSize = pageSize.ToString(), all = searchResponse.Documents.Count.ToString() }
+                data = customResponse,
+                paging = new { start = model.Paging.Start.ToString(), pageSize = model.Paging.PageSize.ToString(), all = searchResponse.Documents.Count.ToString() }
             };
 
-            return Ok(result);
+            return this.Ok(result);
         }
     }
 }
