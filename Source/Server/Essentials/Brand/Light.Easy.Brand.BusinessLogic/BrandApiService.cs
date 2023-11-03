@@ -161,7 +161,9 @@
                    .Local.Interfaces.Where(x => x.Id == InterfaceKeys.ApiBrand).FirstOrDefault();
 
                 if (brandApi == null)
+                {
                     throw new EasyException(ErrorCodes.Internal.ContainerApiNotConfigured);
+                }
 
                 url = brandApi.Url;
             }
