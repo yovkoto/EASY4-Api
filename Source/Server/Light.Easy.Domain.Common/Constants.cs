@@ -47,7 +47,7 @@
                 public const string UnknownError = "0x0000001";
                 public const string UnknownApiError = "0x0000002";
                 public const string UnknownResponseError = "0x0000003";
-                public const string ValidationError = "0x0000004";
+                public const string ValidationError = "0x0000004-400";
                 public const string ApiError = "0x1000";
 
                 public const string GatewayNotAccessible = "0x0000101";
