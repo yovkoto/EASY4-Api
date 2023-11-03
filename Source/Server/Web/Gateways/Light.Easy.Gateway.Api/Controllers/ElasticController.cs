@@ -7,6 +7,7 @@
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Nest;
+    using Newtonsoft.Json.Linq;
 
     [ApiController]
     [AllowAnonymous]
@@ -119,29 +120,30 @@
 
             var customResponse = searchResponse.Documents.Select(doc =>
             {
-                dynamic dynamicDoc = doc;
+                var jObject = JObject.FromObject(doc);
+
                 return new KibanaResponseModel
                 {
-                    Timestamp = dynamicDoc?["@timestamp"],
-                    RenderedMessage = dynamicDoc?["e"]["RenderedMessage"],
-                    Level = dynamicDoc?["e"]["Level"],
-                    Application = dynamicDoc?["e"]["Properties"]["Application"],
-                    XForwardedFor = dynamicDoc?["e"]["Properties"]["X-Forwarded-For"],
-                    RequestPath = dynamicDoc?["e"]["Properties"]["RequestPath"],
-                    ParentId = dynamicDoc?["e"]["Properties"]["ParentId"],
-                    EnvName = dynamicDoc?["e"]["Properties"]["EnvName"],
-                    Username = dynamicDoc?["e"]["Properties"]["Username"],
-                    SpanId = dynamicDoc?["e"]["Properties"]["SpanId"],
-                    SourceContext = dynamicDoc?["e"]["Properties"]["SourceContext"],
-                    ConnectionId = dynamicDoc?["e"]["Properties"]["ConnectionId"],
-                    RequestId = dynamicDoc?["e"]["Properties"]["RequestId"],
-                    ActionId = dynamicDoc?["e"]["Properties"]["ActionId"],
-                    TraceId = dynamicDoc?["e"]["Properties"]["TraceId"],
-                    ActionName = dynamicDoc?["e"]["Properties"]["ActionName"],
-                    MachineName = dynamicDoc?["e"]["Properties"]["MachineName"],
-                    Original = dynamicDoc?["event"]["original"],
+                    Timestamp = jObject?["@timestamp"]?.ToString(),
+                    RenderedMessage = jObject?["e"]["RenderedMessage"]?.ToString(),
+                    Level = jObject?["e"]["Level"]?.ToString(),
+                    Application = jObject?["e"]["Properties"]["Application"]?.ToString(),
+                    XForwardedFor = jObject?["e"]["Properties"]["X-Forwarded-For"]?.ToString(),
+                    RequestPath = jObject?["e"]["Properties"]["RequestPath"]?.ToString(),
+                    ParentId = jObject?["e"]["Properties"]["ParentId"]?.ToString(),
+                    EnvName = jObject?["e"]["Properties"]["EnvName"]?.ToString(),
+                    Username = jObject?["e"]["Properties"]["Username"]?.ToString(),
+                    SpanId = jObject?["e"]["Properties"]["SpanId"]?.ToString(),
+                    SourceContext = jObject?["e"]["Properties"]["SourceContext"]?.ToString(),
+                    ConnectionId = jObject?["e"]["Properties"]["ConnectionId"]?.ToString(),
+                    RequestId = jObject?["e"]["Properties"]["RequestId"]?.ToString(),
+                    ActionId = jObject?["e"]["Properties"]["ActionId"]?.ToString(),
+                    TraceId = jObject?["e"]["Properties"]["TraceId"]?.ToString(),
+                    ActionName = jObject?["e"]["Properties"]["ActionName"]?.ToString(),
+                    MachineName = jObject?["e"]["Properties"]["MachineName"]?.ToString(),
+                    Original = jObject?["event"]["original"]?.ToString()
                 };
-            }).ToList();
+            });
 
             var result = new
             {
