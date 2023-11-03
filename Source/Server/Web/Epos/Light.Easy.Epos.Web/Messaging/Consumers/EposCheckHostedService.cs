@@ -31,7 +31,6 @@
         private readonly IServiceProvider services;
         private readonly IOptionsMonitor<EposSettings> options;
         private readonly IBus bus;
-        private readonly IEposCacheService eposCache;
 
         private bool lastIsMaster = false;
 
@@ -39,14 +38,12 @@
             ILogger<EposCheckHostedService> logger,
             IServiceProvider services,
             IOptionsMonitor<EposSettings> options,
-            IBus bus,
-            IEposCacheService eposCache)
+            IBus bus)
         {
             this.logger = logger;
             this.services = services;
             this.options = options;
             this.bus = bus;
-            this.eposCache = eposCache;
             this.lastIsMaster = this.options.CurrentValue.IsMasterNode;
 
             options.OnChange((vals) =>

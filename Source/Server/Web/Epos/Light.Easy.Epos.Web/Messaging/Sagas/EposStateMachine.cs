@@ -24,6 +24,8 @@
 
             this.Event(() => this.ResponseEvent, x => x.CorrelateBy(c => c.OperationId, x => x.Message.TaskId.ToString()));
 
+            this.Event(() => this.DoneEvent, x => x.CorrelateBy(c => c.OperationId, x => x.Message.TaskId.ToString()));
+
             this.Schedule(() => this.ExpirationSchedule, instance => instance.ExpirationId, cfg =>
             {
                 cfg.Delay = TimeSpan.FromMinutes(Defaults.EposRequestTimeout);

@@ -30,7 +30,7 @@ class Epos {
 		// pdf=2 - pdf inside template
 		$this->templates = array(
 			"1"  => array( "answer" => '01.xml', "pdf"=> 2),	// vf print
-			"57" => array( "answer" => '57.xml', "pdf"=> 1),	// dsl login
+			"57" => array( "answer" => '57.xml', "pdf"=> 0),	// dsl login
 		);
 	}
 
@@ -67,7 +67,7 @@ class Epos {
 		$tpl = $this->templates[$type];
 
 		$filename = __dir__ . '\\templates\\' . $tpl['answer'];
-		$target   = $this->dir . '\\output\\' . $this->clientId . '\\ResponseRequest-'.$this->orderId.($tpl['pdf'] ? '.pdf' : '.').'.xml';
+		$target   = $this->dir . '\\output\\' . $this->clientId . '\\ResponseRequest-'.$this->orderId.($tpl['pdf'] ? '.pdf' : '').'.xml';
 		$response = file_get_contents($filename);
 
 		$response = str_replace('$orderId', $this->orderId, $response);

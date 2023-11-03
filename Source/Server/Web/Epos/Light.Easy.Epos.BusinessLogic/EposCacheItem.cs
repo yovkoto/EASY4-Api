@@ -45,6 +45,19 @@
             await this.cache.SetObjectAsync(this.item);
         }
 
+        public async Task Save<T>(T item)
+            where T : ICacheable
+        {
+            if (item == null)
+            {
+                throw new EasyException(ErrorCodes.Container.Epos.EposCacheItemNotLoaded);
+            }
+
+            System.Diagnostics.Trace.WriteLine("Save EposCache: " + item.Key);
+
+            await this.cache.SetObjectAsync(item);
+        }
+
         public async Task<T> Auto<T>(string taskId, Action<T> apply)
         {
             var item = await this.Load<T>(taskId);
@@ -74,6 +87,9 @@
         Task<T> Load<T>(string taskId);
 
         Task Save();
+
+        Task Save<T>(T item) 
+            where T : ICacheable;
 
         /// <summary>
         /// Will load the cached item given bey the taskId.
@@ -213,6 +229,8 @@
         {
             get
             {
+                System.Diagnostics.Trace.WriteLine("IsDone for: " + this.TaskId);
+
                 // one has error.
                 if (this.Responses?.Where(x => x.HasError).Count() > 0)
                 {

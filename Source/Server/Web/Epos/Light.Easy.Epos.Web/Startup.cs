@@ -1,5 +1,6 @@
 namespace Light.Easy.Epos.Web
 {
+    using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Web;
     using Light.Easy.Epos.BusinessLogic;
     using Light.Easy.Epos.BusinessLogic.Abstractions;
@@ -25,6 +26,7 @@ namespace Light.Easy.Epos.Web
             services.Configure<EposSettings>(this.configuration.GetSection(nameof(EposSettings)));
 
             services.AddScoped<IEposClientService, EposClientService>()
+                .AddScoped<IEposCacheService, EposCacheService>()
                 .AddSingleton<BsonClassMap<EposState>, EposStateClassMap>()
                 .AddHostedService<Messaging.Consumers.EposCheckHostedService>();
         }

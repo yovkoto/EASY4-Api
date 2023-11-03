@@ -56,44 +56,43 @@
     /// <summary>
     /// Will take care of issuing the epos xml request.
     /// </summary>
-    public class EposRequestActivity : Activity<EposState, EposRequestItem>
+    public class EposRequestActivity : EposActivity<EposState, EposRequestItem>
     {
-        private readonly IEposClientService epos;
-        private readonly ILogger<EposRequestActivity> logger;
 
         public EposRequestActivity(
             IEposClientService epos,
-            ILogger<EposRequestActivity> logger)
+            ILogger<EposResponseActivity> logger,
+            IEposCacheService eposCache,
+            IBus bus)
+            : base(epos, logger, eposCache, bus, null)
         {
-            this.epos = epos;
-
-            this.logger = logger;
         }
 
-        public void Accept(StateMachineVisitor visitor)
+        public override void Accept(StateMachineVisitor visitor)
         {
 
         }
 
-        public async Task Execute(BehaviorContext<EposState, EposRequestItem> context, Behavior<EposState, EposRequestItem> next)
+        public override async Task Execute(BehaviorContext<EposState, EposRequestItem> context, Behavior<EposState, EposRequestItem> next)
         {
             if (context.TryGetPayload(out SagaConsumeContext<EposState, EposCacheItem> payload))
             {
-                this.logger.LogInformation("Activity being hit: " + context.Data.TaskId);
+                this.Logger.LogInformation(Light.Easy.Domain.Common.Messages.Log.GetActivity(context.Data.TaskId));
             }
 
-            await this.epos.MakeRequest(context.Data.Request.GetStream());
+            await this.EposCache.Save<EposRequestItem>(context.Data);
+
+            await this.Epos.MakeRequest(context.Data.Request.GetStream());
 
             await next.Execute(context);
         }
 
-        public Task Faulted<TException>(BehaviorExceptionContext<EposState, EposRequestItem, TException> context, Behavior<EposState, EposRequestItem> next)
-            where TException : Exception
+        public override Task Faulted<TException>(BehaviorExceptionContext<EposState, EposRequestItem, TException> context, Behavior<EposState, EposRequestItem> next)
         {
             return next.Faulted(context);
         }
 
-        public void Probe(ProbeContext context)
+        public override void Probe(ProbeContext context)
         {
             throw new NotImplementedException();
         }
@@ -118,7 +117,7 @@
         {
             if (context.TryGetPayload(out SagaConsumeContext<EposState, EposResponseItem> payload))
             {
-                this.Logger.LogInformation("Activity being hit: " + context.Data.TaskId);
+                this.Logger.LogInformation(Light.Easy.Domain.Common.Messages.Log.GetActivity(context.Data.TaskId));
             }
 
             // collect responses
@@ -170,7 +169,7 @@
         {
             if (context.TryGetPayload(out SagaConsumeContext<EposState, EposDoneItem> payload))
             {
-                this.Logger.LogInformation("Activity being hit: " + context.Data.TaskId);
+                this.Logger.LogInformation(Light.Easy.Domain.Common.Messages.Log.GetActivity(context.Data.TaskId));
             }
 
             using (var svc = EasyOperationService.FromDatabase(this.Mongo, context.Data.OperationId))

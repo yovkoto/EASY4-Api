@@ -14,7 +14,7 @@
 
         public async Task Consume(ConsumeContext<EposCacheItem> context)
         {
-            System.Diagnostics.Trace.WriteLine("Consume:" + context.Message.TaskId);
+            System.Diagnostics.Trace.WriteLine("Consume callback: " + context.Message.TaskId);
         }
     }
 }
