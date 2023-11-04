@@ -11,9 +11,9 @@
         public Guid CorrelationId { get; set; }
 
         /// <summary>
-        /// The operationcontext.id.
+        /// The epos taskid
         /// </summary>
-        public string OperationId { get; set; }
+        public string TaskId { get; set; }
 
         public int CurrentState { get; set; }
 

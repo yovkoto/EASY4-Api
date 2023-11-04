@@ -11,6 +11,7 @@
     using Light.Easy.Domain.Shared.Error;
     using MassTransit;
     using Microsoft.AspNetCore.Http;
+    using MongoDB.Bson.Serialization.Attributes;
     using Newtonsoft.Json;
 
     public enum EOperationResponse
@@ -120,6 +121,7 @@
         }
     }
 
+    [BsonDiscriminator("OperationContext")]
     public class OperationContext : IOperationContext, IHasCreator, IHasId
     {
         public Guid? KId { get; set; }

@@ -18,13 +18,13 @@
         {
             this.logger = logger;
 
-            this.InstanceState(x => x.CurrentState, this.Initialized, this.Running);
+            this.InstanceState(x => x.CurrentState, this.Initialized, this.Running, this.Done);
 
             this.Event(() => this.RequestEvent, x => x.CorrelateById(c => c.Message.OperationId).SelectId(c => c.Message.OperationId));
 
-            this.Event(() => this.ResponseEvent, x => x.CorrelateBy(c => c.OperationId, x => x.Message.TaskId.ToString()));
+            this.Event(() => this.ResponseEvent, x => x.CorrelateBy(c => c.TaskId, x => x.Message.TaskId));
 
-            this.Event(() => this.DoneEvent, x => x.CorrelateBy(c => c.OperationId, x => x.Message.TaskId.ToString()));
+            this.Event(() => this.DoneEvent, x => x.CorrelateBy(c => c.TaskId, x => x.Message.TaskId));
 
             this.Schedule(() => this.ExpirationSchedule, instance => instance.ExpirationId, cfg =>
             {
@@ -35,15 +35,21 @@
 
             this.Initially(
                 this.When(this.RequestEvent)
+                .Then(x => {
+                    x.Instance.TaskId = x.Data.TaskId;
+                })
                 .IfElse(
                     x => { return false; }, // dummy check
                     x => x.Then(x =>
                     {
-                            this.logger.LogWarning("usefull information");
+                        this.logger.LogWarning("usefull information");
                     }).Finalize(),
-                    (x) => x.Schedule(this.ExpirationSchedule, context => context.Init<EposTimeout>(new { context.CorrelationId }))
+                    (x) =>
+                    {
+                        return x.Schedule(this.ExpirationSchedule, context => context.Init<EposTimeout>(new { context.CorrelationId }))
                             .Activity(a => a.OfType<EposRequestActivity>())
-                            .TransitionTo(this.Initialized)));
+                            .TransitionTo(this.Initialized);
+                    }));
 
             this.During(
                 this.Initialized,
@@ -55,7 +61,8 @@
                         this.logger.LogWarning("usefull information");
                     }).Finalize(),
                     (x) => x.Schedule(this.ExpirationSchedule, context => context.Init<EposTimeout>(new { context.CorrelationId }))
-                            .Activity(a => a.OfType<EposRequestActivity>())),
+                            .Activity(a => a.OfType<EposRequestActivity>()))
+                            .TransitionTo(this.Running),
                 this.When(this.ResponseEvent)
                 .IfElse(
                     x => { return false; }, // dummy check
@@ -67,6 +74,15 @@
                         x.Schedule(this.ExpirationSchedule, context => context.Init<EposTimeout>(new { context.CorrelationId }))
                             .Activity(a => a.OfType<EposResponseActivity>())
                     )
+                );
+
+            this.During(
+                this.Running,
+                this.When(this.ResponseEvent)
+                .If(
+                    x => { return true; },
+                    (x) => x.Schedule(this.ExpirationSchedule, context => context.Init<EposTimeout>(new { context.CorrelationId }))
+                        .Activity(a => a.OfType<EposResponseActivity>()))
                 );
 
             this.DuringAny(
@@ -99,6 +115,8 @@
         public State Initialized { get; private set; }
 
         public State Running { get; private set; }
+
+        public State Done { get; private set; }
 
         public Schedule<EposState, IExpiredEpos> CompletionTimeout { get; private set; }
     }

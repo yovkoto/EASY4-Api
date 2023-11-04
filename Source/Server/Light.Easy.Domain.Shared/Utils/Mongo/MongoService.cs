@@ -59,15 +59,15 @@
         }
 
         public async Task UpdateAsync<T>(T mongoEntity)
-            where T : IHasId
+            where T : IHasId, IMongoBase
         {
             try
             {
                 var collection = await this.GetCollectionAsync<T>();
 
-                var filter = Builders<T>.Filter.Eq(nameof(MongoBase.Id), (mongoEntity as IHasId).GetId());
+                //var filter = Builders<T>.Filter.Eq(nameof(MongoBase.Id), (mongoEntity as IHasId).GetId());
 
-                await collection.ReplaceOneAsync<T>( f => f.GetId().ToString() == mongoEntity.GetId().ToString(), mongoEntity);
+                await collection.ReplaceOneAsync<T>(f => f.Id == mongoEntity.Id, mongoEntity);
             }
             catch (Exception e)
             {

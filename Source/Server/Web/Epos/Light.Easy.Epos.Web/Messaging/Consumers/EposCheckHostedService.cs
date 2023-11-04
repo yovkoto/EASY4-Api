@@ -153,12 +153,13 @@
 
                                 string filename = this.GetFilename(hasError, orderId, i + j++);
 
-                                this.logger.LogDebug($"Response from epos: IsPdf: {res.IsPdf}, HasError: {hasError}, InputFileName: 'None', {{OrderId}} {{FileName}} {{Xml}}", orderId, filename, doc.ToString());
+                                this.logger.LogDebug($"Response from epos: IsPdf: {res.IsPdf}, HasError: {hasError}, InputFileName: 'None', {{OrderId}} {{FileName}} {{Xml}}", orderId, filename, doc.ToString().Length);
 
                                 var bytes = ms.ToArray();
 
                                 await this.bus.Publish<EposResponseItem>(new EposResponseItem
                                 {
+
                                     TaskId = orderId,
                                     Content = new EposCacheItem.EposContent()
                                     {

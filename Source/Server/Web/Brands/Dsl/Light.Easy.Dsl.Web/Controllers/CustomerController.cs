@@ -44,7 +44,7 @@ namespace Light.Easy.Dsl.Web.Controllers
         [HttpPost("login")]
         public async Task<IActionResult> Login(OperationContextTyped<CustomerLogin> context)
         {
-            using (var ctx = new EasyOperationService(this.mongo, EasyOperationService.Wrap(context, new OperationReaction
+            using (var ctx = new EasyOperationService(this.mongo, EasyOperationService.Wrap(context.Unwrap(), new OperationReaction
             {
                 //Type = EOperationResponse.Callback,
                 //Url = NetPath.Combine(ContainerContext.Current.Url, "customer/callback")

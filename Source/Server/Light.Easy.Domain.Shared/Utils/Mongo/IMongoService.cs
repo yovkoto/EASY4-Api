@@ -18,7 +18,7 @@
         Task AddAsync<T>(T mongoEntities);
 
         Task UpdateAsync<T>(T mongoEntities)
-            where T : IHasId;
+            where T : IHasId, IMongoBase;
 
         Task AddUpdateAsync<T>(T mongoEntities)
             where T : IHasId;
