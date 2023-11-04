@@ -4,11 +4,13 @@
 
     public class EposConsumerBase
     {
+        private readonly ICache cache;
+
         public EposConsumerBase(ICache cache)
         {
-            this.Cache = new EposCache(cache);
+            this.cache = cache;
         }
 
-        protected EposCache Cache { get; private set; }
+        protected EposCacheItem Item { get; private set; }
     }
 }

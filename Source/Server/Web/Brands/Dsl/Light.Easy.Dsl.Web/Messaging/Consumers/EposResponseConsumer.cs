@@ -5,16 +5,18 @@
     using MassTransit;
     using System.Threading.Tasks;
 
-    public class EposResponseConsumer : EposConsumerBase, IConsumer<EposCacheItem>
+    public class EposResponseConsumer : EposConsumerBase, IConsumer<EposDslCacheItem>
     {
         public EposResponseConsumer(ICache cache)
             : base(cache)
         {
         }
 
-        public async Task Consume(ConsumeContext<EposCacheItem> context)
+        public async Task Consume(ConsumeContext<EposDslCacheItem> context)
         {
             System.Diagnostics.Trace.WriteLine("Consume callback: " + context.Message.TaskId);
         }
     }
+
+    public class EposDslCacheItem : EposCacheItem { }
 }

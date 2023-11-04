@@ -53,6 +53,12 @@
                 throw new EasyException(ErrorCodes.Container.Epos.EposCacheItemNotLoaded);
             }
 
+            var ci = item as EposCacheItem;
+            if (ci.Request == null)
+            {
+                System.Diagnostics.Trace.WriteLine("Save EposCache wrong");
+            }
+
             System.Diagnostics.Trace.WriteLine("Save EposCache: " + item.Key);
 
             await this.cache.SetObjectAsync(item);
@@ -88,7 +94,7 @@
 
         Task Save();
 
-        Task Save<T>(T item) 
+        Task Save<T>(T item)
             where T : ICacheable;
 
         /// <summary>
@@ -105,6 +111,8 @@
 
     public class EposCacheItem : ICacheable
     {
+        public static readonly string EposKey = "epos";
+
         public class EposContent
         {
             private object model;
@@ -229,7 +237,7 @@
         {
             get
             {
-                System.Diagnostics.Trace.WriteLine("IsDone for: " + this.TaskId);
+                System.Diagnostics.Trace.WriteLine("IsDone for[" + (this.Request == null ? "null" : "") + "]: " + this.TaskId);
 
                 // one has error.
                 if (this.Responses?.Where(x => x.HasError).Count() > 0)
@@ -238,13 +246,13 @@
                 }
 
                 // pdf is there and one xml aswell.
-                if (this.Request.HasPdf && this.Responses?.Where(x => x.IsPdf).Count() > 0)
+                if (this.Request != null && this.Request.HasPdf && this.Responses?.Where(x => x.IsPdf).Count() > 0)
                 {
                     return this.Responses?.Where(x => !x.IsPdf).Count() > 0;
                 }
 
                 // one xml expected and present.
-                if (!this.Request.HasPdf && this.Responses?.Where(x => !x.IsPdf).Count() > 0)
+                if (this.Request != null && !this.Request.HasPdf && this.Responses?.Where(x => !x.IsPdf).Count() > 0)
                 {
                     return true;
                 }
@@ -265,7 +273,7 @@
         /// </summary>
         public List<EposContent> Responses { get; set; }
 
-        public string Key => $"{EposCache.Key}:item#{this.TaskId}";
+        public string Key => $"{EposCacheItem.EposKey}:item#{this.TaskId}";
     }
 
     public class EposRequestItem : EposCacheItem

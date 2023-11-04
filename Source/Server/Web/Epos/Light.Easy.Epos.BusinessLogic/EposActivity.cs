@@ -42,6 +42,11 @@
 
         public abstract void Probe(ProbeContext context);
 
+        protected void Hit()
+        {
+            System.Diagnostics.Trace.WriteLine("Hit: " + this.GetType().Name);
+        }
+
         protected IBus Bus { get; set; }
 
         protected IEposClientService Epos { get; set; }
@@ -75,6 +80,8 @@
 
         public override async Task Execute(BehaviorContext<EposState, EposRequestItem> context, Behavior<EposState, EposRequestItem> next)
         {
+            this.Hit();
+
             if (context.TryGetPayload(out SagaConsumeContext<EposState, EposCacheItem> payload))
             {
                 this.Logger.LogInformation(Light.Easy.Domain.Common.Messages.Log.GetActivity(context.Data.TaskId));
@@ -115,6 +122,8 @@
 
         public override async Task Execute(BehaviorContext<EposState, EposResponseItem> context, Behavior<EposState, EposResponseItem> next)
         {
+            this.Hit();
+
             if (context.TryGetPayload(out SagaConsumeContext<EposState, EposResponseItem> payload))
             {
                 this.Logger.LogInformation(Light.Easy.Domain.Common.Messages.Log.GetActivity(context.Data.TaskId));
@@ -125,6 +134,8 @@
             {
                 x.Collect(context.Data);
             });
+
+            await this.EposCache.Save(item);
 
             // notify saga
             if (item.IsDone)
@@ -167,6 +178,8 @@
 
         public override async Task Execute(BehaviorContext<EposState, EposDoneItem> context, Behavior<EposState, EposDoneItem> next)
         {
+            this.Hit();
+
             if (context.TryGetPayload(out SagaConsumeContext<EposState, EposDoneItem> payload))
             {
                 this.Logger.LogInformation(Light.Easy.Domain.Common.Messages.Log.GetActivity(context.Data.TaskId));
