@@ -99,6 +99,7 @@
                         x => { return true; },
                         (x) => x.Schedule(this.ExpirationSchedule, context => context.Init<EposTimeout>(new { context.CorrelationId }))
                             .Activity(a => a.OfType<EposFinalizeActivity>()))
+                            .Finalize()
                 );
 
             this.SetCompletedWhenFinalized();

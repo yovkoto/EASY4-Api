@@ -34,6 +34,7 @@
         VfPrint = 60,
         VfActivate = 61,
         VfLogin = 67,
+        VfGroupGet = 68,
     }
 
     public class EposContractCache : ICacheable

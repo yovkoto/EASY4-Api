@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<responses>
+  <syncRetrieveGroupInformation>
+    <orderId>$orderId</orderId>
+    <voId>99999999</voId>
+    <responseStatus>
+      <confirmation />
+    </responseStatus>
+    <sharingGroupInformationList>
+      <sharingGroupInformation>
+        <groupId>500000005307063</groupId>
+        <groupType>DS_NS</groupType>
+        <groupStatus>I</groupStatus>
+        <groupName>light ds GmbH</groupName>
+        <effectiveDate>2020-01-15</effectiveDate>
+        <marketCode>MMC</marketCode>
+        <numberOfOwner>1</numberOfOwner>
+        <numberOfMember>0</numberOfMember>
+        <memberList>
+          <member>
+            <skeletonContractNumber>0</skeletonContractNumber>
+            <ban>108715971</ban>
+            <groupTariffType>DSOWN</groupTariffType>
+            <memberType>O</memberType>
+            <subscriberNumber>
+              <NDC>0171</NDC>
+              <MSISDN>2270611</MSISDN>
+            </subscriberNumber>
+            <tariffOption>RED5LOS</tariffOption>
+            <effectiveDate>2020-01-15</effectiveDate>
+          </member>
+        </memberList>
+      </sharingGroupInformation>
+    </sharingGroupInformationList>
+  </syncRetrieveGroupInformation>
+</responses>
+

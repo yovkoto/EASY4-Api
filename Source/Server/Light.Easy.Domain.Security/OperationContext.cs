@@ -145,7 +145,7 @@
         public ClientContext ClientContext { get; set; }
 
         // todo: (sm 2023-10-14) extract creator from context
-        public string Creator { get { return this.GetPrincipal().Username; } set { } }
+        public string Creator { get { var p = this.GetPrincipal(); return p == null ? null : p.Username; } set { } }
 
         /// <summary>
         /// 2023-10-14 sm.
@@ -295,6 +295,8 @@
         public EOperationResponse Type { get; set; } = EOperationResponse.Return;
 
         public string Url { get; set; }
+
+        public string TypeConsumer { get; set; }
 
         public OperationHub Hub { get; set; }
 

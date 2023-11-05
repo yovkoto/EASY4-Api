@@ -141,7 +141,7 @@
             public bool IsPdf { get; set; }
 
             /// <summary>
-            /// Assembly qualisiefd name of model.
+            /// Assembly qualified name of model.
             /// </summary>
             public string Type { get; set; }
 

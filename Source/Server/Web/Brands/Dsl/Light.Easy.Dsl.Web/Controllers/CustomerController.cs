@@ -15,6 +15,7 @@ namespace Light.Easy.Dsl.Web.Controllers
     using Light.Easy.Dsl.Web.Messaging.Consumers;
     using Light.Easy.Epos.BusinessLogic;
     using Light.Easy.Models.DTO.Booking;
+    using Light.Easy.Domain.Common.Extensions;
     using MassTransit;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
@@ -49,6 +50,7 @@ namespace Light.Easy.Dsl.Web.Controllers
                 //Type = EOperationResponse.Callback,
                 //Url = NetPath.Combine(ContainerContext.Current.Url, "customer/callback")
                 Type = EOperationResponse.Bus,
+                TypeConsumer = typeof(EposDslCacheItem).GetShortTypeName(),
                 Url = "queue:" + typeof(EposResponseConsumer).FullName
             })))
             {
