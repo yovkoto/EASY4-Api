@@ -6,6 +6,7 @@
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Epos.BusinessLogic;
+    using Light.Easy.Essentials.Epos.Domain.Shared;
     using Light.Easy.Models.DTO.Booking;
 
     public interface IDslService

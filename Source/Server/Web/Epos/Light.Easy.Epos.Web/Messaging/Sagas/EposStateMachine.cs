@@ -7,6 +7,7 @@
     using Light.Easy.Epos.BusinessLogic;
     using Light.Easy.Epos.BusinessLogic.Abstractions;
     using Light.Easy.Epos.Domain.Model;
+    using Light.Easy.Essentials.Epos.Domain.Shared;
     using MassTransit;
     using Microsoft.Extensions.Logging;
 

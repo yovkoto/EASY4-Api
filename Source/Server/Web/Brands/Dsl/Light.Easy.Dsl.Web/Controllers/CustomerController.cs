@@ -19,6 +19,7 @@ namespace Light.Easy.Dsl.Web.Controllers
     using MassTransit;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
+    using Light.Easy.Essentials.Epos.Domain.Shared;
 
     [ApiController]
     [Route("[controller]")]

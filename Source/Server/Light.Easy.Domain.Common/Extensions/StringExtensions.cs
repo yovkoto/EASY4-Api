@@ -204,6 +204,22 @@
     /// </summary>
     public static class ObjectExtensions
     {
+        public static T CastObject<T>(this object input)
+        {
+            return (T)input;
+        }
+
+        public static T ConvertObject<T>(this object input)
+        {
+            return (T)Convert.ChangeType(input, typeof(T));
+        }
+
+        public static object CastJson(this object input, Type target)
+        {
+            var cache = JsonConvert.SerializeObject(input);
+            return JsonConvert.DeserializeObject(cache, target);
+        }
+
         /// <summary>
         /// Perform a deep Copy of the object.
         /// </summary>
@@ -343,7 +359,5 @@
 
             return Convert.ChangeType(item, t);
         }
-
-
     }
 }

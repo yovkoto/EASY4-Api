@@ -447,7 +447,7 @@
 
                     document.OrderId = order.Id;
 
-                    var res = await context.React(this.bus, document);
+                    var res = await context.ReactAsync(this.bus, document);
 
                     if (res != null && res.Status != System.Net.WebExceptionStatus.Success)
                     {

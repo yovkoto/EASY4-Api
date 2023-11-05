@@ -9,6 +9,7 @@
     using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Shared.Error;
+    using Light.Easy.Domain.Common.Extensions;
     using MassTransit;
     using Microsoft.AspNetCore.Http;
     using MongoDB.Bson.Serialization.Attributes;
@@ -234,7 +235,7 @@
             return o;
         }
 
-        public async Task<NetResult> React(IBus bus, object data)
+        public async Task<NetResult> ReactAsync(IBus bus, object data)
         {
             if (this.Reaction.Type == EOperationResponse.Callback)
             {
@@ -253,8 +254,9 @@
             }
             else
             {
-                ISendEndpoint ep = await bus.GetSendEndpoint(new Uri(this.Reaction.Url));
-                await ep.Send(data);
+                ISendEndpoint ep = await bus.GetSendEndpoint(new Uri(this.Reaction.Url.ToLower()));
+                var t = System.Type.GetType(this.Reaction.TypeConsumer);
+                await ep.Send(data.CastJson(t), t);
             }
 
             return null;

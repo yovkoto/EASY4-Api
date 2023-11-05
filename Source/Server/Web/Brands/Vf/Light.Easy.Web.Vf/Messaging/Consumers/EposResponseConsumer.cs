@@ -2,6 +2,7 @@
 {
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Epos.BusinessLogic;
+    using Light.Easy.Essentials.Epos.Domain.Shared;
     using MassTransit;
     using System.Threading.Tasks;
 
@@ -17,6 +18,4 @@
             System.Diagnostics.Trace.WriteLine("Consume callback: " + context.Message.TaskId);
         }
     }
-
-    public class EposVfCacheItem : EposCacheItem { }
 }

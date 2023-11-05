@@ -21,6 +21,7 @@ namespace Light.Easy.Dsl.BusinessLogic
     using Light.Easy.Dsl.BusinessLogic.Abstractions;
     using Light.Easy.Epos.BusinessLogic;
     using Light.Easy.Epos.Domain.Messaging;
+    using Light.Easy.Essentials.Epos.Domain.Shared;
     using Light.Easy.Models.DTO.Booking;
     using MassTransit;
     using Microsoft.Extensions.Logging;

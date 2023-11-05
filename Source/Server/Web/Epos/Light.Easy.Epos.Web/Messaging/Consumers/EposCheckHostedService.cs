@@ -14,6 +14,7 @@
     using Light.Easy.Epos.Domain;
     using Light.Easy.Epos.Domain.Configuration;
     using Light.Easy.Epos.Domain.Messaging;
+    using Light.Easy.Essentials.Epos.Domain.Shared;
     using MassTransit;
     using Medallion.Threading.Redis;
     using Microsoft.Extensions.DependencyInjection;

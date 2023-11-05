@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Epos.BusinessLogic
 {
     using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Essentials.Epos.Domain.Shared;
 
     public class EposConsumerBase
     {

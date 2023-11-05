@@ -2,6 +2,7 @@
 {
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Epos.BusinessLogic;
+    using Light.Easy.Essentials.Epos.Domain.Shared;
     using MassTransit;
     using System.Threading.Tasks;
 
@@ -14,9 +15,7 @@
 
         public async Task Consume(ConsumeContext<EposDslCacheItem> context)
         {
-            System.Diagnostics.Trace.WriteLine("Consume callback: " + context.Message.TaskId);
+            System.Diagnostics.Trace.WriteLine("Consume dsl epos callback: " + context.Message.TaskId);
         }
     }
-
-    public class EposDslCacheItem : EposCacheItem { }
 }

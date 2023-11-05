@@ -19,6 +19,7 @@ namespace Light.Easy.Web.Vf.BusinessLogic
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Epos.BusinessLogic;
+    using Light.Easy.Essentials.Epos.Domain.Shared;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Vf.BusinessLogic.Abstractions;
     using MassTransit;

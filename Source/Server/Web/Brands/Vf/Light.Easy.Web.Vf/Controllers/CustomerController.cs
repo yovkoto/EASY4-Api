@@ -19,6 +19,7 @@ namespace Light.Easy.Vf.Web.Controllers
     using Light.Easy.Booking.BusinessLogic;
     using Light.Easy.Epos.BusinessLogic;
     using Light.Easy.Vf.BusinessLogic.Abstractions;
+    using Light.Easy.Essentials.Epos.Domain.Shared;
 
     [ApiController]
     [Route("[controller]")]

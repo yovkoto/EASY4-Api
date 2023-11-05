@@ -10,6 +10,7 @@
     using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Epos.BusinessLogic.Abstractions;
     using Light.Easy.Epos.Domain.Model;
+    using Light.Easy.Essentials.Epos.Domain.Shared;
     using MassTransit;
     using Microsoft.Extensions.Logging;
 
@@ -187,7 +188,7 @@
 
             using (var svc = EasyOperationService.FromDatabase(this.Mongo, context.Data.OperationId))
             {
-                svc.Current.React(this.Bus, context.Data);
+                await svc.Current.ReactAsync(this.Bus, context.Data);
             }
 
             await next.Execute(context);

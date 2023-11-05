@@ -2,6 +2,7 @@
 {
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Epos.BusinessLogic;
+    using Light.Easy.Essentials.Epos.Domain.Shared;
     using System;
     using System.Collections.Generic;
     using System.Text;
