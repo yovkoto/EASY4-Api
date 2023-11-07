@@ -56,17 +56,8 @@ namespace Light.Easy.Dsl.Web.Controllers
             })))
             {
                 ctx.Current.Model = EasyProcessService.CreateLogin(ctx.Current);
-                //using (var proc = new EasyProcessService(this.mongo, this.cache, EasyProcessService.CreateLogin(ctx.Current)))
-                //{
-                    await this.bus.Publish<EposRequestItem>(await this.service.GetModelAsync(ctx));
-                //}
 
-                /*
-                var data = await this.service.GetModelAsync(ctx);
-                var requestClient = this.bus.CreateRequestClient<EposRequest>();
-                var response = await requestClient.GetResponse<EposResponse>(data, default, RequestTimeout.None);
-                return this.Ok(response.Message);
-                */
+                await this.bus.Publish<EposRequestItem>(await this.service.GetModelAsync(ctx));
 
                 return Ok();
             }

@@ -56,15 +56,17 @@
             this.eposKey = eposKey;
         }
 
-        //public EposContractCache(string eposKey, EEposRequestType type)
-        //    : this(eposKey)
-        //{
-        //    this.Type = type;
-        //}
-
         public string Key
         {
             get { return $"epos:contract#{this.eposKey}"; }
+        }
+
+        public string EposKey
+        {
+            get
+            {
+                return this.eposKey;
+            }
         }
 
         public DateTime Timestamp { get; set; }
@@ -76,6 +78,11 @@
         public EEposRequestType Type { get; set; }
 
         public int Counter { get; set; }
+
+        /// <summary>
+        /// Represents the epos client through we sent the first request.
+        /// </summary>
+        public int EposClientId { get; set; }
 
         public static EposContractCache Parse(string data)
         {
@@ -98,6 +105,7 @@
         /// <summary>
         /// Will translate this to epos unique request id.
         /// </summary>
+        /// <param name="type">The type of the request <see cref="EEposRequestType"/>.</param>
         /// <returns>Will return ({12-761221123456}{11-99999999021}{1-i}{2-02}{3-XXX}).</returns>
         public string ToString(EEposRequestType type) => $"{this.Timestamp.ToString(Defaults.EposOrderDateTime)}" +
             $"{this.Username.Replace(Defaults.EposUsernameSeparator, string.Empty)}" +
@@ -114,11 +122,13 @@
         /// <param name="cache"><see cref="ICache"/> for caching functionality.</param>
         /// <param name="eposKey">Unique epos id for the order.</param>
         /// <param name="type">The type of the request <see cref="EEposRequestType"/>.</param>
+        /// <param name="eposClientId">The id of the epos pod.</param>
         /// <returns><see cref="EposContractCache"/> as string.</returns>
         public static async Task<string> GetNext(
             ICache cache,
             string eposKey,
-            EEposRequestType type)
+            EEposRequestType type,
+            int eposClientId)
         {
             var cacheable = new EposContractCache(eposKey);
 
@@ -133,10 +143,19 @@
                 item.Counter++;
             }
 
+            // overwrite not allowed.
+            if (item.EposClientId == 0)
+            {
+                item.EposClientId = eposClientId;
+            }
+
             await cache.SetObjectAsync(item);
 
             return item.ToString(type);
         }
+
+        public static async Task<EposContractCache> FetchAsync(ICache cache, string key)
+            => await cache.GetObjectAsync<EposContractCache>(EposContractCache.Parse(key).EposKey);
 
         /// <summary>
         /// Generates unique order id. Max 16 per second.
