@@ -1,0 +1,142 @@
+openapi: '3.0.2'
+info:
+  title: TM Api
+  version: '1.0'
+  description: |-
+    This is api description for the next version of the TransactionManager (TM)  
+servers:
+  - url: https://api.server.test/v1
+
+paths:
+  /transaction:
+    post:
+      description: ''
+      parameters: []
+      operationId: addTransaction
+      requestBody:
+        description: Creates new transaction.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Transaction'
+        required: true
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Transaction'
+  /transaction/filter:
+    post:
+      description: ''
+      parameters: []
+      requestBody:
+        description: Filter all transaction by given criteria.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Filter'
+        required: true      
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Transaction'
+  /transaction/{transactionId}/status:
+    put:
+      description: 'Change status of a transaction'
+      parameters:
+        - name: transactionId
+          in: path
+          description: transaction to be changed
+          required: true
+          schema:
+            type: string
+      responses:
+        default:
+          description: successful operation            
+components:
+  schemas:
+    Transaction:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: '00000000-0000-0000-0000-211200000000'
+        brand:
+          type: string
+          format: string
+          example: 'vf'
+        status:
+            type: string
+            description: Status
+            example: done
+            enum:
+              - done
+              - inProcess
+              - failed
+        complete:
+          type: boolean
+      xml:
+        name: transaction
+    TransactionDetail:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: '00000000-0000-0000-0000-211200000000'
+        transactionId:
+          type: string
+          format: uuid
+          example: '00000000-0000-0000-0000-211200000000'
+        parentId:
+          type: string
+          format: uuid
+          example: '00000000-0000-0000-0000-211200000000'          
+        key:
+          type: string
+          format: string
+          example: 'kip-100'
+        name:
+          type: string
+          format: string
+          example: 'Kabel Giga home 100 mbit'
+      xml:
+        name: transactionDetail
+    Filter:
+        type: object
+        properties:
+          needle:
+            type: string
+            format: string
+            example: '0177'
+          brand:
+            type: string
+            format: string
+            example: 'vf'
+          pagination:
+            $ref: '#/components/schemas/Pagination'
+        xml:
+          name: Filter
+    Pagination:
+        type: object
+        properties:
+          page:
+            type: integer
+            format: int32
+            example: '2'
+          pageSize:
+            type: integer
+            format: int32
+            example: '10'
+          all:
+            type: integer
+            format: int32
+            example: '12345'
+        xml:
+          name: Filter          
