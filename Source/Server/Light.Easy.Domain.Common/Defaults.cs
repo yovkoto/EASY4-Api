@@ -14,9 +14,10 @@
 
         public const string ShittyIso8601 = "yyyyMMddTHHmmss";
 
-        public const string EposOrderDate = "yyMMddHHmmss";
+        public const string EposOrderDate = "yyMMddHHmm";
 
-        public const string EposOrderDateIndexed = "yyMMddHHmm{0}";
+        public const string EposOrderDateTime = "yyMMddHHmmss";
+
 
         /// <summary>
         /// yyyy-MM-ddTHH:mm:ss
@@ -35,6 +36,13 @@
         public static string NA = "na";
 
         public const string EncodingGerman = "ISO-8859-1";
+
+        public const string EposUsernameSeparator = "-";
+
+        /// <summary>
+        /// In minutes.
+        /// </summary>
+        public const int EposRequestTimeout = 3;
 
         /// <summary>
         /// ;

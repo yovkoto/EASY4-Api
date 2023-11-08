@@ -1,5 +1,6 @@
-﻿namespace Light.Easy.Osf.Domain.Extensions
+﻿namespace Light.Easy.Domain.Common.Extensions
 {
+    using System;
     using System.IO;
     using System.Xml;
     using System.Xml.Serialization;
@@ -31,12 +32,12 @@
             return xd;
         }
 
-        public static string SerializeToXmlString<T>(this T dataToSerialize)
+        public static string SerializeToXmlString<T>(this T dataToSerialize, Type explicitType = null)
         {
             try
             {
                 var stringwriter = new System.IO.StringWriter();
-                var serializer = new XmlSerializer(typeof(T));
+                var serializer = new XmlSerializer(explicitType ?? typeof(T));
                 serializer.Serialize(stringwriter, dataToSerialize);
                 return stringwriter.ToString();
             }

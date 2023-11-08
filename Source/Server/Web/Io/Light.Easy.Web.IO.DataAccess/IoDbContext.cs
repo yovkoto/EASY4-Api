@@ -10,12 +10,11 @@
     {
         public static string DefaultSchema = "io";
         private readonly string connectionString;
-        private readonly string connectionStringMongoDb;
 
         public IoDbContext(IConfiguration configuration)
+            : base(configuration)
         {
             this.connectionString = configuration.GetConnectionString(typeof(IoDbContext).Name);
-            this.connectionStringMongoDb = configuration.GetValue<string>("Easy:Global:Bus:Repository:Url");
         }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -28,8 +27,6 @@
         public override string MigrationsAssembly => "Light.Easy.Migrations.Io";
 
         public override string ConnectionString => this.connectionString;
-
-        public override string ConnectionStringMongoDb => this.connectionStringMongoDb;
 
         public DbSet<UctDialer> UctDialer { get; set; }
 

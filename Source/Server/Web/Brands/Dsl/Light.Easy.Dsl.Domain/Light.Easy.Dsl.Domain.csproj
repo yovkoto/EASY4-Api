@@ -12,6 +12,9 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\..\..\Essentials\Epos\Light.Easy.Essentials.Epos.Domain\Light.Easy.Essentials.Epos.Domain.csproj" />
     <ProjectReference Include="..\..\..\..\Light.Easy.Domain.Data.DTO\Light.Easy.Domain.Data.DTO.csproj" />
+    <ProjectReference Include="..\..\..\Epos\Light.Easy.Epos.BusinessLogic.Abstractions\Light.Easy.Epos.BusinessLogic.Abstractions.csproj" />
+    <ProjectReference Include="..\..\..\Epos\Light.Easy.Epos.BusinessLogic\Light.Easy.Epos.BusinessLogic.csproj" />
   </ItemGroup>
 </Project>

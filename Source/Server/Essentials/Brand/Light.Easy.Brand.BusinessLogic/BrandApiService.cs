@@ -14,6 +14,7 @@
     using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Common.Models;
+    using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Interfaces;
@@ -111,8 +112,7 @@
             // create dummy
             request.Operation ??= new OperationContext();
 
-            // todo: wrap smarter
-            log.KId = KId;
+            log.KId = request.Operation.KId;
             log.Url = nr.Request.Url;
             log.OperationId = request.Operation.Id;
             log.ParentId = request.Operation.ParentId;
@@ -240,7 +240,6 @@
                     }
                     else
                     {
-                        // todo : solve smarter
                         if (response.Data == null)
                         {
                             // ins some cases the response for a api is not the same and is being worked in ApplyAfter
@@ -276,7 +275,6 @@
                 }
                 else
                 {
-                    // todo: handle smarter ... details is object or string
                     try
                     {
                         try

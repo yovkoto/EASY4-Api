@@ -15,6 +15,7 @@
     using Light.Easy.Web.Am.Domain;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Configuration;
+    using MongoDB.Driver;
     using Newtonsoft.Json;
     using Newtonsoft.Json.Linq;
     using static Light.Easy.Domain.Common.Constants;
@@ -27,13 +28,12 @@
     {
         private readonly IConfiguration configuration;
         private readonly IMongoService mongoService;
-        private string mongoConnectionString;
 
-        public HistoryController(IConfiguration configuration, IMongoService mongoService)
+        public HistoryController(IConfiguration configuration, 
+            IMongoService mongoService)
         {
             this.configuration = configuration;
             this.mongoService = mongoService;
-            this.mongoConnectionString = configuration.GetValue<string>("Easy:Global:Bus:Repository:Url");
         }
 
         [HttpGet("get/{entity}/{id}")]
@@ -42,7 +42,7 @@
             return await EasyWrapper<MongoLogEntity>.RunAutoAsync<MongoLogEntity, object>(
                 async () =>
             {
-                return await this.mongoService.GetEntity(this.mongoConnectionString, entity, id);
+                return await this.mongoService.GetEntity(entity, id);
             }, null, null);
         }
 
@@ -52,8 +52,7 @@
             return await EasyWrapper<CmSupportEntity>.RunAutoAsync<CmSupportEntity, object>(
                 async () =>
             {
-                var mongoConnectionString = this.configuration.GetValue<string>("Easy:Global:Bus:Repository:Url");
-                return await this.mongoService.GetProductEntity(mongoConnectionString, entity, id);
+                return await this.GetProductEntity(id);
             }, null, null);
         }
 
@@ -63,7 +62,7 @@
             return await EasyWrapper<EasyList<MongoLogEntity>>.RunAutoAsync<EasyList<MongoLogEntity>, object>(
                 async () =>
             {
-                return await this.mongoService.GetEntities(this.mongoConnectionString, entity, id);
+                return await this.mongoService.GetEntities(entity, id);
             }, null, null);
         }
 
@@ -81,7 +80,7 @@
                     .FirstOrDefault(type => type.Name == entity) ??
                         throw new EasyException(ErrorCodes.Internal.EntityNotFound);
 
-                EasyList<MongoLogEntity> allEntities = await this.mongoService.GetEntities(this.mongoConnectionString, entity, id);
+                EasyList<MongoLogEntity> allEntities = await this.mongoService.GetEntities(entity, id);
 
                 Type historyHelperType = typeof(HistoryHelper<>).MakeGenericType(targetType);
                 MethodInfo compareRecordsMethod = historyHelperType.GetMethod("CompareRecords", BindingFlags.Public | BindingFlags.Static);
@@ -91,7 +90,6 @@
             }, null,
                 null);
         }
-
 
         [HttpGet("changesBOHistory/{entity}/{id}")]
         public async Task<IActionResult> GetChangesForEntityBackOfficeHistory(string entity, string id)
@@ -107,7 +105,7 @@
                         .FirstOrDefault(type => type.Name == entity) ??
                             throw new EasyException(ErrorCodes.Internal.EntityNotFound);
 
-                    EasyList<MongoLogEntity> allEntities = await this.mongoService.GetEntities(this.mongoConnectionString, entity, id);
+                    EasyList<MongoLogEntity> allEntities = await this.mongoService.GetEntities(entity, id);
 
                     Type historyHelperType = typeof(HistoryHelper<>).MakeGenericType(targetType);
                     MethodInfo compareRecordsMethod = historyHelperType.GetMethod("CompareRecords", BindingFlags.Public | BindingFlags.Static);
@@ -143,6 +141,40 @@
                     return res;
                 }, null,
                 null);
-        }      
+        }
+
+        private async Task<CmSupportEntity> GetProductEntity(string id)
+        {
+            CmSupportEntity result;
+
+            try
+            {
+                var collection = await this.mongoService.GetCollectionAsync<CmSupportEntity>();
+
+                if (collection == null)
+                {
+                    throw new EasyException(ErrorCodes.Mongo.CollectionNotFound, "Collection was not found");
+                }
+
+                var filter = Builders<CmSupportEntity>.Filter.Eq(e => e.Key, id);
+
+                result = await (await collection.FindAsync(filter)).FirstOrDefaultAsync();
+            }
+            catch (EasyException)
+            {
+                throw;
+            }
+            catch (Exception)
+            {
+                throw new EasyException(ErrorCodes.Mongo.ServerUnavailable, "Server is unavailable");
+            }
+
+            if (result == null)
+            {
+                throw new EasyException(ErrorCodes.Mongo.EntityNotFound, "Entity was not found");
+            }
+
+            return result;
+        }
     }
 }

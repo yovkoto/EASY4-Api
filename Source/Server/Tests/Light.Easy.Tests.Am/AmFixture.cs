@@ -45,7 +45,6 @@
 
             var services = new ServiceCollection();
 
-
             services.AddMassTransit(mt =>
             {
                 if (ContainerContext.Current.Configuration.Global.Bus.Repository == null || ContainerContext.Current.Configuration.Global.Bus.Repository.Type == EBusRepositoryType.Redis)

@@ -14,6 +14,7 @@ using static Light.Easy.Domain.Common.Constants;
 
 namespace Light.Easy.Gateway.Api.Controllers
 {
+    /*
     public class CustomerController : EasyBaseController
     {
         private readonly IConfiguration configuration;
@@ -62,7 +63,7 @@ namespace Light.Easy.Gateway.Api.Controllers
         public async Task<IActionResult> ClearCustomerLoginDataMongo(OperationContextTyped<CustomerLoginLogBase> context)
         {
             context.Principal = EasyPrincipal.FromContext(this.HttpContext);
-            var propertyInfo = typeof(CustomerLoginEntity).GetProperty("Username");
+            var propertyInfo = typeof(CustomerLoginEntity).GetProperty(nameof(context.Principal.Username));
             var res = await this.mongoService.DeleteEntityByPropertyAsync<CustomerLoginEntity>(this.mongoConnectionString, typeof(CustomerLoginEntity).Name, propertyInfo, context.Principal.Username);
             return this.Ok(res);
         }
@@ -194,4 +195,5 @@ namespace Light.Easy.Gateway.Api.Controllers
             }
         }
     }
+    */
 }

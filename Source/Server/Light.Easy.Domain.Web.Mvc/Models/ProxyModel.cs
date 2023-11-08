@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Domain.Web.Mvc.Models
 {
     using System.Collections.Generic;
-    using Light.Easy.Domain.Shared.Utils;
+    using Light.Easy.Domain.Common.Utils;
     using Microsoft.AspNetCore.Http;
     using Newtonsoft.Json.Linq;
 

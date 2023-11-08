@@ -9,6 +9,7 @@
     using Light.Easy.Domain.Web;
     using Light.Easy.Domain.Web.Extensions;
     using Light.Easy.Store.Web;
+    using Light.Easy.Vf.BusinessLogic.Abstractions;
     using Light.Easy.Web.Vf.BusinessLogic;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
@@ -32,6 +33,7 @@
             this.ConfigureServicesBase(services);
 
             services
+                .AddScoped<IVfService, VfService>()
                 .AddSqlServerDb<BookingDbContext, BookingDbContext>()
                 .AddScoped<IPortfolioService, PortfolioService>()
                 .AddScoped<IStoreWebService, StoreWebService>()

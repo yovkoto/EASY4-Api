@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Dsl.Domain
+﻿namespace Light.Easy.Essentials.Epos.Domain.Dsl
 {
     public static class Constants
     {

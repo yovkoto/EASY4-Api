@@ -15,8 +15,8 @@
         {
             var cableContractType = new CableContractType()
             {
-                PackageType = CableContractTypePackageType.KIP, // TODO ?
-                LegalPartnerId = CableContractTypeLegalPartnerId.VKD, //  TODO ?
+                PackageType = CableContractTypePackageType.KIP,
+                LegalPartnerId = CableContractTypeLegalPartnerId.VKD,
                 Tariff = new CableContractTypeTariff[source.Selections.children.Count]
             }; // one contract per order
 
@@ -33,13 +33,13 @@
                 var tariff = new CableContractTypeTariff()
                 {
                     Name = prodVal.Name,
-                    TechType = "Dummy", // TODO
-                    CancellationPeriod = new RuntimeType() // TODO
+                    TechType = "Dummy",
+                    CancellationPeriod = new RuntimeType()
                     {
                         Amount = "3",
                         PeriodType = RuntimeTypePeriodType.Month,
                     },
-                    Bandwidth = new CableProductTypeBandwidth() // TODO
+                    Bandwidth = new CableProductTypeBandwidth()
                     {
                         Upstream = new BandwidthTypeUpstream()
                         {
@@ -55,7 +55,7 @@
                         },
                         Unit = BandwidthUnitType.kbits,
                     },
-                    MinimumRuntime = new RuntimeType() // TODO
+                    MinimumRuntime = new RuntimeType()
                     {
                         Amount = "24",
                         PeriodType = RuntimeTypePeriodType.Month,
@@ -88,17 +88,17 @@
                         TechType = "Dummy",
                         Name = opt.Name,
                         Feature = new string[] { opt.Name },
-                        MinimumRuntime = new RuntimeType() // TODO
+                        MinimumRuntime = new RuntimeType()
                         {
                             Amount = "0",
                             PeriodType = RuntimeTypePeriodType.Month,
                         },
-                        CancellationPeriod = new RuntimeType() // TODO
+                        CancellationPeriod = new RuntimeType()
                         {
                             Amount = "1",
                             PeriodType = RuntimeTypePeriodType.Month,
                         },
-                        PriceInfo = new PriceInfoType() // TODO
+                        PriceInfo = new PriceInfoType()
                         {
                             SlidingPrice = new SlidingPriceType[]
                                             {
@@ -108,7 +108,7 @@
                                                     MonthlyPriceIncTax = 0.00m,
                                                 },
                                             },
-                            OneTimeTotalIncTax = 0.00m, // TODO
+                            OneTimeTotalIncTax = 0.00m,
                         },
                     };
                 }

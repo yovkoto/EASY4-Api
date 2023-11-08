@@ -27,7 +27,8 @@
 
             var productRepoMock = new ProductRepository(this.epmContext, null);
 
-            this.productService = new ProductService(this.epmContext, productRepoMock, ConfigurationHelper.FromJson());
+            // todo: (sm 2023-10-14) real mongo service
+            this.productService = new ProductService(this.epmContext, productRepoMock, ConfigurationHelper.FromJson(), null);
         }
 
         [Fact]

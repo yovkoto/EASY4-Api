@@ -4,6 +4,7 @@
     using System.Linq;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Models;
+    using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Shared.Utils;
 
     public interface IApiResponse

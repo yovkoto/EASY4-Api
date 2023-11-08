@@ -66,9 +66,11 @@
             var newResponses = new List<XDocument>();
 
             var childs = doc.Root.Elements().ToArray(); // split into elements
+
             foreach (var child in childs)
             {
                 var newDoc = new XDocument(new XElement(doc.Root.Name.LocalName, child));
+
                 newResponses.Add(newDoc);
             }
 
@@ -78,12 +80,14 @@
         public static byte[] ExtractPdfFromXmlResponse(this XDocument doc)
         {
             var elements = doc.XPathSelectElements($"//*/file/content");
+
             if (!elements.Any())
             {
                 elements = doc.XPathSelectElements($"//*/Datei/Inhalt");
             }
 
             StringBuilder sb = new StringBuilder();
+
             foreach (var part in elements)
             {
                 sb.Append(part.Value);
@@ -92,7 +96,9 @@
             if (sb.Length > 0)
             {
                 elements.First().Parent.Remove(); // remove the <file or <Datei element as we need to return this to parser
+
                 byte[] bytes = expandBase64FileToByteArray(sb.ToString());
+
                 return bytes;
             }
 

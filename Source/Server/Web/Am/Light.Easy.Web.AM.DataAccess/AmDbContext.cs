@@ -10,23 +10,18 @@
     {
         public static string DefaultSchema = "am";
         private readonly string connectionString;
-        private readonly string connectionStringMongoDb;
 
-        public AmDbContext()
-        {
-        }
+        public AmDbContext() { }
 
         public AmDbContext(IConfiguration configuration)
+            : base(configuration)
         {
             this.connectionString = configuration.GetConnectionString(typeof(AmDbContext).Name);
-            this.connectionStringMongoDb = configuration.GetValue<string>("Easy:Global:Bus:Repository:Url");
         }
 
         public override string MigrationsAssembly => "Light.Easy.Migrations.Am";
 
         public override string ConnectionString => this.connectionString;
-
-        public override string ConnectionStringMongoDb => this.connectionStringMongoDb;
 
         public DbSet<Account> Account { get; set; }
 

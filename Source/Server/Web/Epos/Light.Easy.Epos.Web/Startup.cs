@@ -1,13 +1,18 @@
 namespace Light.Easy.Epos.Web
 {
+    using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Web;
     using Light.Easy.Epos.BusinessLogic;
     using Light.Easy.Epos.BusinessLogic.Abstractions;
     using Light.Easy.Epos.Domain.Configuration;
+    using Light.Easy.Epos.Domain.Model;
+    using Light.Easy.Models.DTO.Booking;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
+    using MongoDB.Bson.Serialization;
 
     public class Startup : EasyStartupBase
     {
@@ -22,9 +27,22 @@ namespace Light.Easy.Epos.Web
 
             services.Configure<EposSettings>(this.configuration.GetSection(nameof(EposSettings)));
 
-            services.AddScoped<IEposClientService, EposClientService>();
+            services.AddScoped<IEposClientService, EposClientService>()
+                .AddScoped<IEposCacheService, EposCacheService>()
+                .AddSingleton<BsonClassMap<EposState>, EposStateClassMap>()
+                .AddHostedService<Messaging.Consumers.EposCheckHostedService>();
 
-            services.AddHostedService<Messaging.Consumers.EposCheckHostedService>();
+            BsonClassMap.RegisterClassMap<OperationContext>(cm =>
+            {
+                cm.AutoMap();
+                cm.SetDiscriminator("OperationContext");
+            });
+
+            BsonClassMap.RegisterClassMap<ProcessDTO>(cm =>
+            {
+                cm.AutoMap();
+                cm.SetDiscriminator("ProcessDTO");
+            });
         }
 
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)

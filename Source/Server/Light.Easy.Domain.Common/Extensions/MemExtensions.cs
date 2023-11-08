@@ -1,10 +1,11 @@
-﻿namespace Light.Easy.Osf.Domain.Extensions
+﻿namespace Light.Easy.Domain.Common.Extensions
 {
     using System.IO;
     using System.Runtime.Serialization;
     using System.Runtime.Serialization.Formatters.Binary;
+    using System.Text;
 
-    public static class MemExtensions
+    public static class MemoryExtensions
     {
         public static byte[] SerializeToMem<T>(this T obj)
         {
@@ -24,5 +25,7 @@
                 return (T)br.Deserialize(ms);
             }
         }
+
+        public static MemoryStream ToMemmoryStream(this string value) => new MemoryStream(Encoding.UTF8.GetBytes(value ?? string.Empty));
     }
 }

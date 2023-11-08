@@ -17,6 +17,7 @@
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Messaging.Abstractions;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Error;
@@ -27,7 +28,6 @@
     using Light.Easy.Osf.DataAccess.Abstractions;
     using Light.Easy.Osf.Domain.ContractSummaryModels;
     using Light.Easy.Osf.Domain.DocumentModels;
-    using Light.Easy.Osf.Domain.Extensions;
     using Light.Easy.Osf.Domain.Settings;
     using LigReference;
     using MassTransit;
@@ -447,7 +447,7 @@
 
                     document.OrderId = order.Id;
 
-                    var res = context.React(document);
+                    var res = await context.ReactAsync(this.bus, document);
 
                     if (res != null && res.Status != System.Net.WebExceptionStatus.Success)
                     {

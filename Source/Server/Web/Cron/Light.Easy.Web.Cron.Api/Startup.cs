@@ -27,7 +27,6 @@ namespace Light.Easy.Web.Cron.Api
         {
             this.ConfigureServicesBase(services);
 
-            // TODO: add services here
             services
 
                 // .AddSqlServerDb<EpmDbContext, EpmDbContext>()

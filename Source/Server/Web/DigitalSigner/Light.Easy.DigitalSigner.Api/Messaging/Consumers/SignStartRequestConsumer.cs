@@ -46,19 +46,6 @@
                     Status = 0,
                 });
 
-                // just in case.
-                /*
-                var orderRes = this.easyService.AddDocumentsToOrderSysAsync(Guid.Parse(response.ExternalOrderId), new System.Collections.Generic.List<Easy.Domain.Data.DTO.DocumentDTO>()
-                {
-                    new DocumentDTO()
-                    {
-                        Name = "qrcode.png",
-                        Type = Easy.Domain.Common.Enums.EDocumentType.IdQrCode,
-                        Content = qrcode,
-                        ContentType = HttpContentType.ImageJpeg,
-                    }
-                });
-                */
             }
             catch (Exception ex)
             {

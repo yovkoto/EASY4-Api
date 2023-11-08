@@ -11,7 +11,6 @@
 
         public string Gateway { get; set; }
 
-        // todo: should be removed in next versions
         public object Config { get; set; }
 
         public static ContainerInfo Get()

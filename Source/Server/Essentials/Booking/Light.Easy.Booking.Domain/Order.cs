@@ -22,14 +22,14 @@
 
         public int ActivationTypeId { get; set; }
 
+        public string EposId { get; set; }
+
         public int BusinessCaseId { get; set; }
 
         /// <summary>
         /// Gets or sets the id of the order.activity e.g. nba or base.
         /// </summary>
         public string ActivityId { get; set; }
-
-        public string EposId { get; set; }
 
         /// <summary>
         /// asap, contractEnd etc.

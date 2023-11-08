@@ -66,7 +66,7 @@
             await Assert.ThrowsAsync<EasyException>(async() => await this.userService.Login(Data.Default.Login));
 
             // this.output.WriteLine($"loaded: {user.Firstname}");
-            // TODO: it is not working we expect here response from masstran but we are coonected to local rabbitmq nobody will answer
+            // it is not working we expect here response from masstran but we are coonected to local rabbitmq nobody will answer
             //var tan = await this.tanService.CreateTan(new Domain.Data.DTO.TanDTO() { Code = StringExtensions.RandomString(6),
             //    Username = Data.Default.User.Username,
             //    SessionId = user.SessionId});
