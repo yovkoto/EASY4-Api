@@ -42,7 +42,7 @@
             return await EasyWrapper<MongoLogEntity>.RunAutoAsync<MongoLogEntity, object>(
                 async () =>
             {
-                return await this.mongoService.GetEntity(entity, id);
+                return await this.mongoService.FindAsync<MongoLogEntity>(id);
             }, null, null);
         }
 
@@ -62,7 +62,7 @@
             return await EasyWrapper<EasyList<MongoLogEntity>>.RunAutoAsync<EasyList<MongoLogEntity>, object>(
                 async () =>
             {
-                return await this.mongoService.GetEntities(entity, id);
+                return new EasyList<MongoLogEntity>(await this.mongoService.FilterAsync<MongoLogEntity>("_key", id));
             }, null, null);
         }
 
@@ -80,7 +80,7 @@
                     .FirstOrDefault(type => type.Name == entity) ??
                         throw new EasyException(ErrorCodes.Internal.EntityNotFound);
 
-                EasyList<MongoLogEntity> allEntities = await this.mongoService.GetEntities(entity, id);
+                var allEntities = new EasyList<MongoLogEntity>(await this.mongoService.FilterAsync<MongoLogEntity>("_key", id));
 
                 Type historyHelperType = typeof(HistoryHelper<>).MakeGenericType(targetType);
                 MethodInfo compareRecordsMethod = historyHelperType.GetMethod("CompareRecords", BindingFlags.Public | BindingFlags.Static);
@@ -105,7 +105,7 @@
                         .FirstOrDefault(type => type.Name == entity) ??
                             throw new EasyException(ErrorCodes.Internal.EntityNotFound);
 
-                    EasyList<MongoLogEntity> allEntities = await this.mongoService.GetEntities(entity, id);
+                    var allEntities = new EasyList<MongoLogEntity>(await this.mongoService.FilterAsync<MongoLogEntity>("_key", id));
 
                     Type historyHelperType = typeof(HistoryHelper<>).MakeGenericType(targetType);
                     MethodInfo compareRecordsMethod = historyHelperType.GetMethod("CompareRecords", BindingFlags.Public | BindingFlags.Static);

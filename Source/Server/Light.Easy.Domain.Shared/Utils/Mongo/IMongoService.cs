@@ -14,10 +14,6 @@
     {
         Task Log(MongoLogEntityWrapper[] mongoEntities);
 
-        Task<EasyList<MongoLogEntity>> GetEntities(string collectionName, string id);
-
-        Task<MongoLogEntity> GetEntity(string collectionName, string id);
-
         Task AddAsync<T>(T mongoEntities);
 
         Task UpdateAsync<T>(T mongoEntities)
@@ -26,7 +22,12 @@
         Task AddUpdateAsync<T>(T mongoEntities)
             where T : IHasId;
 
-        Task<IList<T>> Get<T>();
+        Task DeleteAsync<T>(string id)
+            where T : IHasId, IMongoBase;
+
+        Task<IList<T>> GetAsync<T>();
+
+        Task<IList<T>> FilterAsync<T>(string field, string value);
 
         Task<T> FindAsync<T>(string id)
             where T : IHasId;

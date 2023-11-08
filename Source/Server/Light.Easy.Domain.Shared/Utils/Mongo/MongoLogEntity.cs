@@ -6,7 +6,7 @@
     using MongoDB.Bson;
     using MongoDB.Bson.Serialization.Attributes;
 
-    public class MongoLogEntity : IContainsError
+    public class MongoLogEntity : IContainsError, IHasId
     {
         [BsonId]
         [BsonElement("_id")]
@@ -50,5 +50,7 @@
                 throw new ArgumentException("Object should implement " + typeof(IContainsError).ToString());
             }
         }
+
+        public object GetId() => this.Id;
     }
 }

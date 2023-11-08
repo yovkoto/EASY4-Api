@@ -78,7 +78,7 @@
 
         private async Task Refresh()
         {
-            var data = await this.mongoService.Get<CmSupportEntity>();
+            var data = await this.mongoService.GetAsync<CmSupportEntity>();
 
             await this.cache.HashSetAsync(this.Key, data.ToDictionary(k => k.HashKey, v => v));
         }
