@@ -8,6 +8,7 @@
     using System.Reflection;
     using System.Runtime.Serialization;
     using System.Runtime.Serialization.Formatters.Binary;
+    using System.Text;
     using System.Text.RegularExpressions;
     using Newtonsoft.Json;
 
@@ -21,6 +22,15 @@
 
             return new string(Enumerable.Repeat(chars, length)
               .Select(s => s[random.Next(s.Length)]).ToArray());
+        }
+
+        public static string SetCharAt(this string input, int pos, char replacement)
+        {
+            StringBuilder next = new StringBuilder(input);
+
+            next[pos] = replacement;
+
+            return next.ToString();
         }
 
         public static bool ContainsAny(this List<string> haystack, List<string> needles)
