@@ -157,7 +157,7 @@
         public bool NbaAllowed { get; set; }
 
         /// <summary>
-        /// if true one can sign a document digitally in frontend
+        /// if true one can sign a document digitally in frontend.
         /// </summary>
         public bool DigitalSignAllowed { get; set; }
 
@@ -205,6 +205,21 @@
         /// if on we will login a customer without a password for now only in vf
         /// </summary>
         public bool CustomerLoginNoPass { get; set; }
+
+        /// <summary>
+        /// 2023-11-08 sm - replacement for CustomerLoginNoPass.
+        /// </summary>
+        public int CustomerLoginRules { get; set; }
+    }
+
+    public enum ECustomerLoginRules
+    { 
+        undefiend = 0,
+        vf = 1,
+        vfb = 2,
+        otelo =4,
+        dsl = 8,
+        skip = 1024 
     }
 
     public class AccountAddressDTO : AccountBaseDTO
