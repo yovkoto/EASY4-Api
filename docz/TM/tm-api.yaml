@@ -6,11 +6,28 @@ info:
     This is api description for the next version of the TransactionManager (TM)  
 servers:
   - url: https://api.server.test/v1
-
+tags:
+  - name: transaction
+    description: Everything about EASy transactions.
+    externalDocs:
+      description: Find out more
+      url: http://swagger.io
+  - name: external
+    description: Everything about external transactions.
+    externalDocs:
+      description: Find out more   
+      url: http://swagger.io
+  - name: history
+    description: Everything about transaction history.
+    externalDocs:
+      description: Find out more   
+      url: http://swagger.io
 paths:
   /transaction:
     post:
-      description: ''
+      tags:
+        - transaction    
+      description: 'Add new transaction to db.'
       parameters: []
       operationId: addTransaction
       requestBody:
@@ -21,14 +38,20 @@ paths:
               $ref: '#/components/schemas/Transaction'
         required: true
       responses:
-        '200':
+        '201':
           description: Successful operation
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Transaction'
+        '400':
+          description: Invalid request.
+        '405':
+          description: Validation exception                
   /transaction/filter:
     post:
+      tags:
+        - transaction    
       description: ''
       parameters: []
       requestBody:
@@ -44,10 +67,15 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Transaction'
-  /transaction/{transactionId}/status:
-    put:
-      description: 'Change status of a transaction'
+                type: array
+                items:
+                  allOf:
+                    - $ref: '#/components/schemas/Transaction'
+  /transaction/{transactionId}:
+    delete:
+      tags:
+        - transaction
+      description: 'Delete single transaction'
       parameters:
         - name: transactionId
           in: path
@@ -56,11 +84,275 @@ paths:
           schema:
             type: string
       responses:
-        default:
-          description: successful operation            
+        '204':
+          description: Successful operation
+        '404':
+          description: Transaction not found.        
+    get:
+      tags:
+        - transaction    
+      description: 'Get single transaction'
+      parameters:
+        - name: transactionId
+          in: path
+          description: transaction to be changed
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Transaction'
+        '404':
+          description: Transaction not found.
+  /transaction/{transactionId}/status:
+    put:
+      tags:
+        - transaction    
+      description: 'Change status of a transaction'
+      parameters:
+        - name: transactionId
+          in: path
+          description: transaction to be changed
+          required: true
+          schema:
+            type: string
+      requestBody:
+        description: Creates new transaction.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransactionStatus'
+        required: true            
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Transaction'
+        '400':
+          description: Invalid request.
+        '404':
+          description: Transaction not found.
+        '405':
+          description: Validation exception         
+  /history/{transactionId}:
+    get:
+      tags:
+        - history      
+      description: 'Deliver all history records for a given transaction.'
+      parameters:
+        - name: transactionId
+          in: path
+          description: The parent transaction.
+          required: true
+          schema:
+            type: string 
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  allOf:
+                    - $ref: '#/components/schemas/TransactionHistory'
+        '404':
+          description: Transaction not found.
+    post:
+      tags:
+        - history      
+      description: 'Add new history record to existing transaction.'
+      parameters:
+        - name: transactionId
+          in: path
+          description: transaction to be changed
+          required: true
+          schema:
+            type: string    
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransactionHistory'
+        '400':
+          description: Invalid request.
+        '404':
+          description: Transaction not found.   
+  /external:
+    get:
+      tags:
+        - external    
+      description: 'Deliver transactions for external users/dealers'   
+      parameters:
+        - name: DateFrom
+          in: query
+          description: Specifies the begining of the desired range.
+          required: true
+          schema:
+            type: string
+        - name: DateTo
+          in: query
+          description: Specifies the end of the desired range.
+          required: true
+          schema:
+            type: string            
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  allOf:
+                    - $ref: '#/components/schemas/TransactionExternal'
+        '400':
+          description: Invalid request.
+        '404':
+          description: Transaction not found.    
 components:
   schemas:
     Transaction:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: '00000000-0000-0000-0000-211200000000'
+        processId:
+          type: string
+          format: uuid
+          example: '00000000-0000-0000-0000-211200000000'
+        orderId:
+          type: string
+          format: uuid
+          example: '00000000-0000-0000-0000-211200000000'          
+        brand:
+          type: string
+          format: string
+          example: 'vf'
+        username:
+          type: string
+          format: string
+          example: '99999999-021'
+        vpkn:
+          type: string
+          format: string
+          example: '021'    
+        unitySalesId:
+          type: string
+          format: string
+          example: '99999999-021' 
+        imei:
+          type: string
+          format: string
+          example: '99999999123123021'
+        msisdn:
+          type: string
+          format: string
+          example: '+359877'
+        transactionTypeName:
+          type: string
+          format: string
+          example: '99999999-021' 
+        transDateTime:
+          type: string
+          format: string
+          example: '2023-11-07T09:09:51.033' 
+        lastUpdateDateTime:
+          type: string
+          format: string
+          example: '2023-11-07T09:09:51.033' 
+        contractId:
+          type: string
+          format: string
+          example: '99999999'    
+        converged:
+          type: boolean
+          format: string
+          example: true
+        status:
+            type: string
+            description: Status
+            example: done
+            enum:
+              - done
+              - inProcess
+              - failed
+        market:
+            type: string
+            description: Status
+            example: done
+            enum:
+              - private
+              - business
+        type:
+            type: string
+            description: Type of transaction
+            example: vvl
+            enum:
+              - bnt
+              - vvl
+              - tw
+        stack:
+            type: string
+            description: Category of transaction
+            example: tv
+            enum:
+              - mobile
+              - fixed
+              - tv
+        customer:
+            $ref: '#/components/schemas/Customer'
+        transactionDetails:
+          type: array
+          items:
+              $ref: '#/components/schemas/TransactionDetail'
+        transactionHistory:
+          type: array
+          items:
+              $ref: '#/components/schemas/TransactionHistory'       
+        transactionConfig:
+          type: array
+          items:
+              $ref: '#/components/schemas/OrderConfig'              
+      xml:
+        name: transaction
+    TransactionHistory:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: '00000000-0000-0000-0000-211200000000'
+        changed:
+          type: string
+          format: yyyy-mm-dd
+          example: 'Automatic over some process'          
+        text:
+          type: string
+          format: string
+          example: 'Automatic over some process'
+        status:
+            type: string
+            description: Status
+            example: done
+            enum:
+              - done
+              - inProcess
+              - failed
+              - statusChanged
+      xml:
+        name: transactionHistory          
+    TransactionExternal:
       type: object
       properties:
         id:
@@ -71,18 +363,105 @@ components:
           type: string
           format: string
           example: 'vf'
+        username:
+          type: string
+          format: string
+          example: '99999999-021'
+        vpkn:
+          type: string
+          format: string
+          example: '021'    
+        unitySalesId:
+          type: string
+          format: string
+          example: '99999999-021' 
+        imei:
+          type: string
+          format: string
+          example: '99999999123123021'
+        msisdn:
+          type: string
+          format: string
+          example: '+359877'
+        transactionTypeName:
+          type: string
+          format: string
+          example: 'New contract' 
+        transDateTime:
+          type: string
+          format: string
+          example: '2023-11-07T09:09:51.033' 
+        lastUpdateDateTime:
+          type: string
+          format: string
+          example: '2023-11-07T09:09:51.033' 
         status:
             type: string
             description: Status
-            example: done
+            example: successfull
             enum:
-              - done
-              - inProcess
-              - failed
-        complete:
-          type: boolean
+              - successfull
+        type:
+            type: string
+            description: Type of transaction
+            example: vvl
+            enum:
+              - bnt
+              - vvl
+              - tw
+        customerName:
+          type: string
+          format: string
+          example: 'Jens Grigoleit'
+        zip:
+          type: string
+          format: string
+          example: '50823'
+        city:
+          type: string
+          format: string
+          example: 'Sofia'
+        street:
+          type: string
+          format: string
+          example: 'Vogelsanger Str.'
+        hausnr:
+          type: string
+          format: string
+          example: '126 A'         
+        freetext:
+          type: string
+          format: string
+          example: '126 A'
+        transactionDetails:
+          type: array
+          items:
+              $ref: '#/components/schemas/TransactionDetail'
       xml:
-        name: transaction
+        name: transactionExternal     
+    OrderConfig:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int32
+          example: 3
+        transactionId:
+          type: string
+          format: uuid
+          example: '00000000-0000-0000-0000-211200000000'
+        msisdn:
+          type: string
+          format: string
+          example: '+49 177 22'
+        network:
+          type: string
+          format: string
+          example: 'O2'          
+        provider:
+          type: string
+          format: string
+          example: 'Debitel'
     TransactionDetail:
       type: object
       properties:
@@ -98,7 +477,7 @@ components:
           type: string
           format: uuid
           example: '00000000-0000-0000-0000-211200000000'          
-        key:
+        value:
           type: string
           format: string
           example: 'kip-100'
@@ -106,6 +485,18 @@ components:
           type: string
           format: string
           example: 'Kabel Giga home 100 mbit'
+        conditionValue:
+          type: string
+          format: string
+          example: 'The new internal/external product/hardare key. Loaded over e4 azure.'
+        type:
+            type: string
+            description: Type of record
+            example: Hardware
+            enum:
+              - Product
+              - Hardware
+              - Service
       xml:
         name: transactionDetail
     Filter:
@@ -118,11 +509,95 @@ components:
           brand:
             type: string
             format: string
+            description: One of ... if null = all
             example: 'vf'
+            enum:
+              - vf
+              - otelo
+              - cable
+              - dsl
+              - vfb
+              - tivano
+          status:
+            type: string
+            description: One of ... if null = all
+            example: done
+            enum:
+              - done
+              - inProcess
+              - failed            
           pagination:
             $ref: '#/components/schemas/Pagination'
+          sort:
+            type: array
+            items: 
+              $ref: '#/components/schemas/Sort'            
         xml:
           name: Filter
+    Customer: 
+        type: object
+        properties:
+          id:
+            type: string
+            format: uuid
+            example: '00000000-0000-0000-0000-211200000000'
+          transactionId:
+            type: string
+            format: uuid
+            example: '00000000-0000-0000-0000-211200000000'  
+          firstname: 
+            type: string
+            format: string
+            example: 'Jens'
+          surname: 
+            type: string 
+            format: string
+            example: 'Grigoleit'   
+          address: 
+            $ref: '#/components/schemas/Address'
+        xml:
+          name: Customer
+    Address:
+        type: object
+        properties:
+          id:
+            type: string
+            format: uuid
+            example: '00000000-0000-0000-0000-211200000000'
+          zip:
+            type: string
+            format: string
+            example: '50823'
+          city:
+            type: string
+            format: string
+            example: 'Sofia'
+          street:
+            type: string
+            format: string
+            example: 'Vogelsanger Str.'
+          nr:
+            type: string
+            format: string
+            example: '126 A'
+        xml:
+          name: Address
+    Sort:
+        type: object
+        properties:
+          direction:
+            type: string
+            description: Sorting direction
+            example: desc
+            enum:
+              - asc
+              - desc
+          field:
+            type: string
+            format: string
+            example: 'username'
+        xml:
+          name: Sort   
     Pagination:
         type: object
         properties:
@@ -139,4 +614,25 @@ components:
             format: int32
             example: '12345'
         xml:
-          name: Filter          
+          name: Pagination  
+    TransactionStatus:
+        type: object
+        properties:
+          status:
+            type: string
+            description: Status
+            example: done
+            enum:
+              - done
+              - inProcess
+              - failed
+          date:
+            type: string
+            format: string
+            example: '2023-11-07T09:09:51.033' 
+          reason:
+            type: integer
+            format: int32
+            example: 'New xml arrived'
+        xml:
+          name: Pagination 
