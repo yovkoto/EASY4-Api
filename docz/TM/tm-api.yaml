@@ -196,12 +196,14 @@ paths:
           in: query
           description: Specifies the begining of the desired range.
           required: true
+          example: '19761221'
           schema:
             type: string
         - name: DateTo
           in: query
           description: Specifies the end of the desired range.
           required: true
+          example: '20231221'
           schema:
             type: string            
       responses:
@@ -506,6 +508,14 @@ components:
             type: string
             format: string
             example: '0177'
+          from:
+            type: string
+            format: string
+            example: '2023-11-07' 
+          to:
+            type: string
+            format: string
+            example: '2023-11-07' 
           brand:
             type: string
             format: string
