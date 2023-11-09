@@ -222,6 +222,27 @@ paths:
           description: Transaction not found.    
 components:
   schemas:
+    Dealer:
+      type: object
+      properties:  
+        username:
+          type: string
+          format: string
+          example: '99999999-021'
+        vpkn:
+          type: string
+          format: string
+          example: 'KS201901'    
+        fnvoid:
+          type: string
+          format: string
+          example: '97490523'           
+        unitySalesId:
+          type: string
+          format: string
+          example: '99999999-021' 
+      xml:
+        name: dealer
     Transaction:
       type: object
       properties:
@@ -241,18 +262,14 @@ components:
           type: string
           format: string
           example: 'vf'
-        username:
-          type: string
-          format: string
-          example: '99999999-021'
-        vpkn:
-          type: string
-          format: string
-          example: '021'    
-        unitySalesId:
-          type: string
-          format: string
-          example: '99999999-021' 
+          enum:
+              - vf
+              - otelo
+              - DSL
+              - Tivano
+              - Kabel
+              - UnityMedia
+              - vfb
         imei:
           type: string
           format: string
@@ -276,11 +293,16 @@ components:
         contractId:
           type: string
           format: string
-          example: '99999999'    
-        converged:
-          type: boolean
-          format: string
-          example: true
+          example: '99999999'
+        convergedCounter:
+          type: integer
+          format: int32
+          description: The amount of orders within one booking process.
+          example: 2
+        activity:
+          type: string
+          format: stirng (nba-1111, base-123445).
+          example: 'nba-'
         status:
             type: string
             description: Status
@@ -291,19 +313,47 @@ components:
               - failed
         market:
             type: string
-            description: Status
-            example: done
+            description: string
+            example: private
             enum:
               - private
               - business
-        type:
+        productMarket:
+            type: string
+            description: string
+            example: Prepaid
+            enum:
+              - Prepaid
+              - Postpaid
+        transactionType:
             type: string
             description: Type of transaction
             example: vvl
             enum:
-              - bnt
-              - vvl
-              - tw
+              - actDefault
+              - portDefault
+              - portPredate
+              - contractextenstion
+              - contractextenstionwithVfHardware
+              - contractchange
+              - contractextensionwithtarifchange
+              - partnerCard
+              - partnerCardPortation
+              - partnerCardcontractextension
+              - cancellation
+              - bookService
+              - removeService
+              - creditdebitChange
+              - creditdebitChangePartnerCard
+              - belatedPorting
+              - multiSimBooking
+        simType:
+            type: string
+            description: Category of Sim
+            example: electric
+            enum:
+              - electric
+              - physical
         stack:
             type: string
             description: Category of transaction
@@ -312,9 +362,11 @@ components:
               - mobile
               - fixed
               - tv
+        dealer:
+            $ref: '#/components/schemas/Dealer'
         customer:
             $ref: '#/components/schemas/Customer'
-        transactionDetails:
+        basket:
           type: array
           items:
               $ref: '#/components/schemas/TransactionDetail'
@@ -490,7 +542,7 @@ components:
         conditionValue:
           type: string
           format: string
-          example: 'The new internal/external product/hardare key. Loaded over e4 azure.'
+          example: 'The new internal/external product/hardare key. Loaded over e4 azure. It is empty on insert - calculated later on export.'
         type:
             type: string
             description: Type of record
@@ -507,7 +559,12 @@ components:
           needle:
             type: string
             format: string
+            description: Looking for the given string inside predefined list of columns e.g. msisdn, customername etc. 
             example: '0177'
+          activity:
+            type: string
+            format: stirng 
+            example: 'nba-'
           from:
             type: string
             format: string
@@ -528,6 +585,43 @@ components:
               - dsl
               - vfb
               - tivano
+          custoemrType:
+            type: string
+            description: One of ... if null = all
+            example: soho
+            enum:
+              - private
+              - business
+              - soho
+          transactionType:
+            type: string
+            description: One of ... if null = all
+            example: actDefault
+            enum:
+              - actDefault
+              - portDefault
+              - portPredate
+              - contractextenstion
+              - contractextenstionwithVfHardware
+              - contractchange
+              - contractextensionwithtarifchange
+              - partnerCard
+              - partnerCardPortation
+              - partnerCardcontractextension
+              - cancellation
+              - bookService
+              - removeService
+              - creditdebitChange
+              - creditdebitChangePartnerCard
+              - belatedPorting
+              - multiSimBooking
+          marketProduct:
+            type: string
+            description: One of ... if null = all
+            example: prepaid
+            enum:
+              - postpaid
+              - prepaid
           status:
             type: string
             description: One of ... if null = all
@@ -547,14 +641,18 @@ components:
     Customer: 
         type: object
         properties:
+          Salutation:
+            type: string
+            format: String
+            example: 'Herr'
+            enum:
+              - Herr
+              - Frau
+              - Firma
           id:
             type: string
             format: uuid
             example: '00000000-0000-0000-0000-211200000000'
-          transactionId:
-            type: string
-            format: uuid
-            example: '00000000-0000-0000-0000-211200000000'  
           firstname: 
             type: string
             format: string
@@ -565,6 +663,12 @@ components:
             example: 'Grigoleit'   
           address: 
             $ref: '#/components/schemas/Address'
+          deliveryAddress: 
+            $ref: '#/components/schemas/Address'
+          installationAddress: 
+            $ref: '#/components/schemas/Address'
+          paymentAddress: 
+            $ref: '#/components/schemas/Address' 
         xml:
           name: Customer
     Address:
@@ -574,6 +678,10 @@ components:
             type: string
             format: uuid
             example: '00000000-0000-0000-0000-211200000000'
+          disctrict:
+            type: string
+            format: string
+            example: 'R-12312'
           zip:
             type: string
             format: string
@@ -586,10 +694,14 @@ components:
             type: string
             format: string
             example: 'Vogelsanger Str.'
-          nr:
+          housenumber:
             type: string
             format: string
-            example: '126 A'
+            example: '126'
+          housenumberextra:
+            type: string
+            format: string
+            example: 'A'
         xml:
           name: Address
     Sort:
