@@ -5,15 +5,11 @@
     using System.Net;
     using System.Net.Http;
     using System.Threading.Tasks;
-    using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Context;
-    using Light.Easy.Domain.Shared.Error;
-    using Light.Easy.Domain.Shared.Utils;
-    using MassTransit;
+    using Light.Easy.Domain.Common.Utils;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
-    using Nest;
     using Newtonsoft.Json.Linq;
     using static Light.Easy.Core.Storage.Azure.Domain.Constants;
     using static Light.Easy.Domain.Common.Constants;

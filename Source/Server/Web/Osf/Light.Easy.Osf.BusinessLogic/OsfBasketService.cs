@@ -699,7 +699,6 @@
                 }
                 else
                 {
-                    // todo: move to some enum - strings are stupid
                     // 2022-02-15 sm -> PCAT not reliable, wlan_vodafone_station_gratis delivered als Option
                     // if (pc.PackageSubtypeId.ToLower() == "hardware")
                     if (hw.Contains(c.Id))

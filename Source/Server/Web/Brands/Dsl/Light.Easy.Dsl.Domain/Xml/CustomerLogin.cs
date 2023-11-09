@@ -1,21 +1,25 @@
 ﻿namespace Light.Easy.Dsl.Domain.Xml
 {
+    using Light.Easy.Epos.BusinessLogic;
+    using Light.Easy.Epos.BusinessLogic.Abstractions;
+    using Light.Easy.Essentials.Epos.Domain.Shared;
     using System;
     using System.Collections.Generic;
     using System.Linq;
     using System.Xml.Serialization;
 
     [Serializable]
+    [XmlInclude(typeof(EposModel))]
     [XmlRoot(ElementName = "requests")]
     // [ApiXmlNamespace(namespaces = "xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\";xsi:noNamespaceSchemaLocation=\"ENG_SYNC_FIXEDNET_CUSTDATA_REQ_2011_002.xsd\"")]
-    public class CustomerLogin // : ILogCompatible
+    public class CustomerLogin : EposModel
     {
         public CustomerLogin()
         {
-            this.NoNamespaceSchemaLocation = Constants.XmlNamespaces.CustomerLoginRequestType;
+            this.NoNamespaceSchemaLocation = Essentials.Epos.Domain.Dsl.Constants.XmlNamespaces.CustomerLoginRequestType;
         }
 
-        [XmlAttribute(AttributeName = "noNamespaceSchemaLocation", Namespace = Constants.XmlNamespaces.DefaultXmlSchema)]
+        [XmlAttribute(AttributeName = "noNamespaceSchemaLocation", Namespace = Essentials.Epos.Domain.Dsl.Constants.XmlNamespaces.DefaultXmlSchema)]
         public string NoNamespaceSchemaLocation { get; set; }
 
         public FixedNetGetCustomerData syncFixedNetGetCustomerData { get; set; }
@@ -24,32 +28,6 @@
         {
             return this.syncFixedNetGetCustomerData.orderId;
         }
-
-        // public static CustomerLogin FromModel(
-        //     Data.Models.ActivationOrder order,
-        //     DoCustomerModel model,
-        //     ClientSessionData clientData)
-        // {
-        //     var msisdn = model.ecusername.Split('-');
-        //     var login = new CustomerLogin()
-        //     {
-        //         syncFixedNetGetCustomerData = new FixedNetGetCustomerData()
-        //         {
-        //             orderId = order.contractId.Replace(".xml", ""),
-        //             voId = clientData.Principal.voId,
-        //             requestType = "CustomerAndProductData",
-        //             customerNumber = model.mode == EExistingCustomerLoginMode.Password ? model.additional : null,
-        //             userPassword = model.mode == EExistingCustomerLoginMode.Password ? model.ecpassword : null,
-        //             fixedNetPhoneNumber = new FixedNetPhoneNumber()
-        //             {
-        //                 areaCode = int.Parse(msisdn[0]).ToString(),
-        //                 localNumber = msisdn[1]
-        //             },
-        //             privateCustomerData = model.mode == EExistingCustomerLoginMode.Password ? null : new PrivateCustomerData() { birthdate = model.birthdayDate.ToString(Defaults.DefaultDateFormatIso) }
-        //         }
-        //     };
-        //     return login;
-        // }
     }
 
     [Serializable]

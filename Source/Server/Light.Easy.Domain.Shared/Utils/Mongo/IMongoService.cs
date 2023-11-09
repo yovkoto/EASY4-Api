@@ -5,26 +5,33 @@
     using System.Linq.Expressions;
     using System.Reflection;
     using System.Threading.Tasks;
+    using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Shared.Models;
     using MongoDB.Driver;
     using Newtonsoft.Json.Linq;
 
     public interface IMongoService
     {
-        Task Log(string connectionString, MongoLogEntityWrapper[] mongoEntities);
+        Task Log(MongoLogEntityWrapper[] mongoEntities);
 
-        Task<EasyList<MongoLogEntity>> GetEntities(string connectionString, string collectionName, string id);
+        Task AddAsync<T>(T mongoEntities);
 
-        Task<MongoLogEntity> GetEntity(string connectionString, string collectionName, string id);
+        Task UpdateAsync<T>(T mongoEntities)
+            where T : IHasId, IMongoBase;
 
-        Task<CmSupportEntity> GetProductEntity(string connectionString, string collectionName, string id);
+        Task AddUpdateAsync<T>(T mongoEntities)
+            where T : IHasId;
 
-        Task SaveEntity<T>(string connectionString, T mongoEntities);
+        Task DeleteAsync<T>(string id)
+            where T : IHasId, IMongoBase;
 
-        Task<IList<T>> GetEntities<T>(string connectionString);
+        Task<IList<T>> GetAsync<T>();
 
-        Task SaveExistingEntity<T>(string connectionString, UpdateDefinition<T> updateDefinition, string collectionName, string id);
-        Task<T> GetEntityByPropertyAsync<T>(string connectionString, string collectionName, PropertyInfo propertyInfo, object value);
-        Task<bool> DeleteEntityByPropertyAsync<T>(string connectionString, string collectionName, PropertyInfo propertyInfo, object value);
+        Task<IList<T>> FilterAsync<T>(string field, string value);
+
+        Task<T> FindAsync<T>(string id)
+            where T : IHasId;
+
+        Task<IMongoCollection<T>> GetCollectionAsync<T>();
     }
 }

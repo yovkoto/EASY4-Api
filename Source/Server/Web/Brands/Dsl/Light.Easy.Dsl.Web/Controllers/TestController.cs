@@ -2,23 +2,30 @@
 namespace Light.Easy.Dsl.Web.Controllers
 {
     using System.Threading.Tasks;
+    using Light.Easy.Booking.BusinessLogic;
+    using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Models;
+    using Light.Easy.Domain.Shared.Utils;
+    using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Models.DTO.Booking;
     using MassTransit;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
 
-    [AllowAnonymous] // TODO Remove
     [ApiController]
     [Route("[controller]")]
     // [Authorize(Policy = Policies.Authenticated)]
     public class TestController : ControllerBase
     {
         private readonly IBus bus;
+        private readonly IMongoService mongo;
 
-        public TestController(IBus bus)
+        public TestController(IBus bus,
+            IMongoService mongo)
         {
             this.bus = bus;
+            this.mongo = mongo;
         }
 
         [HttpPost("login")]

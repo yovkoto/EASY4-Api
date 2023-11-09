@@ -219,17 +219,5 @@
    18. Create Logging resources: [Go to Readme for Logging](https://dev.azure.com/lightds/Easy4/_git/Logging?anchor=logging-infrastructure)
 
 
-   19. Create Monitoring resources:
-
-          ```
-          helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
-          helm repo update
-               helm upgrade --install -f prom-config/values.yaml prometheus prometheus-community/kube-prometheus-stack --namespace prometheus --set prometheusOperator.admissionWebhooks.enabled=false --set prometheusOperator.admissionWebhooks.patch.enabled=false --set prometheusOperator.tlsProxy.enabled=false
-
-          # Proxy to msteams chat with created webhook url
-          helm repo add prometheus-msteams https://prometheus-msteams.github.io/prometheus-msteams/
-          helm repo update
-
-          helm upgrade --install prometheus-msteams --namespace prometheus prometheus-msteams/prometheus-msteams --set "connectors[0].alertmanager=https://lightds.webhook.office.com/webhookb2/4c556f34-947a-4051-8886-13368faa7c7c@4783230a-d7e3-47b1-815e-81e25fa34ff5/IncomingWebhook/b0f81d288be0468d94d31e9205321b26/9c3d9b8d-f781-467e-ae55-98af5405d188"
-          ```
+   19. Create Monitoring resources: [Go to Readme for Logging](https://dev.azure.com/lightds/Easy4/_git/Logging?anchor=logging-infrastructure)
 

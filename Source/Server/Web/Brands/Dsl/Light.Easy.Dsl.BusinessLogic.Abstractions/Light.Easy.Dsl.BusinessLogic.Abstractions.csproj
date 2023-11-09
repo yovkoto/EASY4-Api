@@ -5,6 +5,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\..\..\Essentials\Booking\Light.Easy.Booking.BusinessLogic\Light.Easy.Booking.BusinessLogic.csproj" />
     <ProjectReference Include="..\Light.Easy.Dsl.Domain\Light.Easy.Dsl.Domain.csproj" />
     <ProjectReference Include="..\..\..\..\Light.Easy.Domain.Messaging\Light.Easy.Domain.Messaging.csproj" />
   </ItemGroup>

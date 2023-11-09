@@ -331,14 +331,15 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
                 SessionDate = archive.Timestamp.ToString(Defaults.ParesSessionDate),
                 Params = new List<ConfirmSessionParam>()
                 {
-                    new ConfirmSessionParam() { Key = EConfirmParamKey.ORDER_ID.ToString(), Value = EposContractId.GetOrderId(order.Created, order.Creator) },
+                    new ConfirmSessionParam() { Key = EConfirmParamKey.ORDER_ID.ToString(), Value = this.GetOrderId(order.Created, order.Creator) },
                 },
                 Documents = new List<ConfirmSessionDocument>()
             };
 
             if (order.BrandId == BrandKeys.Vodafone)
             {
-                if (order.Contract == null || order.Contract.Customer == null || string.IsNullOrEmpty(order.Contract.Customer.CustomerId))
+                // 2023-10-20 sm check with remotecustomerid
+                if (order.Contract == null || string.IsNullOrEmpty(order.Contract.RemoteCustomerId))
                 {
                     throw new EasyException(ErrorCodes.Container.DigitalSign.MissingCustomer);
                 }
@@ -367,7 +368,9 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
                 ch.Session.Params.Add(new ConfirmSessionParam() { Key = EConfirmParamKey.ARCNUMBER.ToString(), Value = order.Contract.ContractId });
             }
             else
+            {
                 throw new EasyException(ErrorCodes.Container.DigitalSign.BrandNotImplemented);
+            }
 
             foreach (var d in documents)
             {
@@ -396,6 +399,8 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
 
             return ch;
         }
+
+        private string GetOrderId(DateTime date, string username) => $"{date.ToString(Defaults.EposOrderDate)}{username.Replace("-", string.Empty)}";
 
         private async Task<ECreditDebitType> GetDebitType(OrderDTO order)
         {

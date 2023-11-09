@@ -65,7 +65,7 @@
         public async Task Consume(ConsumeContext<OperationContextTyped<CustomerLogin>> context)
         {
             CustomerLogin customer = context.Message.GetModel();
-            if (customer.BrandType != BrandKeys.Vodafone || customer.EposRequestType != EEposRequestType.VfLogin)
+            if (customer.BrandId != BrandKeys.Vodafone || customer.EposRequestType != EEposRequestType.VfLogin)
                 return;
 
             context.Message.Unwrap();
@@ -82,7 +82,7 @@
         private async Task GetSyncRetrieveGroupInformation(ConsumeContext<OperationContextTyped<CustomerLogin>> context, string VoId)
         {
             CustomerLogin customer = context.Message.GetModel();
-            string contractId = EposContractId.Generate(VoId, EEposRequestType.VfLogin);
+            string contractId = EposContractId.GetOrderId(VoId, 1);
             syncRetrieveGroupInformation syncRetrieveGroupInformation = new syncRetrieveGroupInformation
             {
                 orderId = contractId,
@@ -145,7 +145,7 @@
             CustomerLogin customer = context.Message.GetModel();
             SubHandyUndOderKundendaten subHandyUndOderKundendaten = new SubHandyUndOderKundendaten
             {
-                AuftragsId = EposContractId.Generate(VoId, EEposRequestType.VfLogin),
+                AuftragsId = EposContractId.GetOrderId(VoId, 1),
                 VerkaeuferName = customer.Username,
                 mobileNumber = new MobileNumber
                 {

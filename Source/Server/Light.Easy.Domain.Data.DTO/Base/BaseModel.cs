@@ -38,7 +38,7 @@
         public Guid? SessionId { get; set; }
     }
 
-    public abstract class BaseModel<TKey> : BaseModel, IAuditInfo, IEntity, IHasCreator
+    public abstract class BaseModel<TKey> : BaseModel, IAuditInfo, IEntity, IHasCreator, IHasId
     {
         [Key]
         public TKey Id { get; set; }
@@ -77,5 +77,7 @@
         }
 
         public string GetKey() => this.Id == null ? null : this.Id.ToString();
+
+        public object GetId() => this.GetKey();
     }
 }

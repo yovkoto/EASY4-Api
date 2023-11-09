@@ -727,7 +727,6 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                     {
                         string hardwareId = h;
 
-                        // todo: remove later --- tempfix
                         if (hardwareId.StartsWith("*"))
                         {
                             hardwareId = "HW-I-V-" + h.Replace("*", string.Empty) + "-1";

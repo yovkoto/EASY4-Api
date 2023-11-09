@@ -129,7 +129,6 @@
 
         public string BusinessUnitId { get; set; }
 
-        // todo: merge with Tree.hasitem
         public CsTree HasItem(string id, List<CsTree> items = null)
         {
             if (items == null)

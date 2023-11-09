@@ -2,13 +2,17 @@
 {
     using System;
     using System.Collections.Generic;
+    using System.Threading.Tasks;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Common.Models;
+    using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Shared.Error;
-    using Light.Easy.Domain.Shared.Utils;
+    using Light.Easy.Domain.Common.Extensions;
+    using MassTransit;
     using Microsoft.AspNetCore.Http;
+    using MongoDB.Bson.Serialization.Attributes;
     using Newtonsoft.Json;
 
     public enum EOperationResponse
@@ -118,14 +122,9 @@
         }
     }
 
-    public interface IOperationContext
+    [BsonDiscriminator("OperationContext")]
+    public class OperationContext : IOperationContext, IHasCreator, IHasId
     {
-        object Model { get; }
-    }
-
-    public class OperationContext : IOperationContext
-    {
-
         public Guid? KId { get; set; }
 
         public Guid Id { get; set; }
@@ -146,8 +145,16 @@
 
         public ClientContext ClientContext { get; set; }
 
+        // todo: (sm 2023-10-14) extract creator from context
+        public string Creator { get { var p = this.GetPrincipal(); return p == null ? null : p.Username; } set { } }
+
         /// <summary>
-        /// represents the version of the easy
+        /// 2023-10-14 sm.
+        /// </summary>
+        public OperationContext Child { get; set; }
+
+        /// <summary>
+        /// represents the version of the easy.
         /// </summary>
         public string Compatibility { get; private set; }
 
@@ -186,6 +193,45 @@
             return ctx;
         }
 
+        public void SetPrincipal(HttpContext httpContext)
+        {
+            this.Principal = EasyPrincipal.FromContext(httpContext);
+        }
+
+        /// <summary>
+        /// Will find the initial principal and return its model since this is the one sent by user.
+        /// </summary>
+        /// <param name="source">A object to start from <see cref="OperationContext"/></param>
+        /// <returns>The inital operation model.</returns>
+        public EasyPrincipal GetPrincipal(OperationContext source = null)
+        {
+            var c = source ?? this;
+
+            if (c.Child != null)
+            {
+                return this.GetPrincipal(c.Child);
+            }
+
+            return c.Principal;
+        }
+
+        /// <summary>
+        /// Will find the initial operation and return its model since this is the one requested by user.
+        /// </summary>
+        /// <param name="source">A object to start from <see cref="OperationContext"/></param>
+        /// <returns>The inital operation model.</returns>
+        public object GetInitialModel(OperationContext source = null)
+        {
+            var c = source ?? this;
+
+            if (c.Child != null)
+            {
+                return this.GetInitialModel(c.Child);
+            }
+
+            return c.Model;
+        }
+
         public OperationContext UnwrapClient(HttpContext http, string msisdn)
         {
             var o = this;
@@ -197,7 +243,7 @@
             return o;
         }
 
-        public NetResult React(object data)
+        public async Task<NetResult> ReactAsync(IBus bus, object data)
         {
             if (this.Reaction.Type == EOperationResponse.Callback)
             {
@@ -214,9 +260,17 @@
 
                 return res;
             }
+            else
+            {
+                ISendEndpoint ep = await bus.GetSendEndpoint(new Uri(this.Reaction.Url.ToLower()));
+                var t = System.Type.GetType(this.Reaction.TypeConsumer);
+                await ep.Send(data.CastJson(t), t);
+            }
 
             return null;
         }
+
+        public object GetId() => this.Id;
     }
 
     // gp: added client password and login type if present in order to be able to authenticate user in front of magma if no cache is stored
@@ -246,6 +300,8 @@
         public EOperationResponse Type { get; set; } = EOperationResponse.Return;
 
         public string Url { get; set; }
+
+        public string TypeConsumer { get; set; }
 
         public OperationHub Hub { get; set; }
 

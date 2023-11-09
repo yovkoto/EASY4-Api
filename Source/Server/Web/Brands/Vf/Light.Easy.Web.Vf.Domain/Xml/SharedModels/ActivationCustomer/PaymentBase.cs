@@ -6,7 +6,7 @@
 
     public class PaymentBase
     {
-        // Todo: 2022-04-28 sm Iban
+        // todo: (sm 2022-04-28) -> (gp) Iban 
         [Iban(ErrorMessageResourceName = "IBANInvalid", ErrorMessageResourceType = typeof(Validation))]
         public string iban { get; set; }
 
