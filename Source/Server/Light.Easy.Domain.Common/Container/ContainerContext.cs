@@ -14,7 +14,7 @@
         [Obsolete("Use the other ctor", true)]
         public ContainerContext()
         {
-            // fix for An error occurred while trying to create a DataContractSerializer for the type '"Light.Easy.Domain.Common.Context.ContainerContext".
+            // fix for An error occurred while trying to create a DataContractSerializer for the type '"Light.Easy.Domain.Common.Context.ContainerContext"
         }
 
         public ILogger Logger { get; set; }
