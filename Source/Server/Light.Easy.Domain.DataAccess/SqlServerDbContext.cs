@@ -25,8 +25,12 @@
 
         public SqlServerDbContext(IConfiguration configuration)
         {
+            this.Configuration = configuration;
+
             this.MongoService = new MongoService(configuration);
         }
+
+        protected IConfiguration Configuration { get; set; }
 
         protected IMongoService MongoService { get; private set; }
 
