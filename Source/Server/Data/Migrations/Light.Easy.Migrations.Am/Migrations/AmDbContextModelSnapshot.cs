@@ -421,6 +421,9 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.Property<int>("FraudCounter")
                         .HasColumnType("int");
 
+                    b.Property<int>("FraudRules")
+                        .HasColumnType("int");
+
                     b.Property<bool>("FreeTextCMallowed")
                         .HasColumnType("bit");
 

@@ -4,6 +4,7 @@
     using System.Collections.Generic;
     using System.ComponentModel.DataAnnotations;
     using System.ComponentModel.DataAnnotations.Schema;
+    using Light.Easy.Domain.Common.Attributes;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Data.DTO.Base;
@@ -201,6 +202,7 @@
 
         public string ChangedByUsername { get; set; }
 
+        [CodeRemoval]
         /// <summary>
         /// if on we will login a customer without a password for now only in vf
         /// </summary>
@@ -209,17 +211,17 @@
         /// <summary>
         /// 2023-11-08 sm - replacement for CustomerLoginNoPass.
         /// </summary>
-        public int CustomerLoginRules { get; set; }
+        public int FraudRules { get; set; }
     }
 
-    public enum ECustomerLoginRules
-    { 
-        undefiend = 0,
-        vf = 1,
-        vfb = 2,
-        otelo =4,
-        dsl = 8,
-        skip = 1024 
+    public enum EFraudRules
+    {
+        Undefiend = 0,
+        Vf = 1,
+        Vfb = 2,
+        Otelo = 4,
+        Dsl = 8,
+        Skip = 1024,
     }
 
     public class AccountAddressDTO : AccountBaseDTO
