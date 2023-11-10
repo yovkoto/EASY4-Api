@@ -5,10 +5,6 @@
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Shared.Error;
 
-    public class ContainsErrorResponse : ContainsErrorBase
-    {
-    }
-
     public abstract class ContainsErrorBase : IContainsError
     {
         [NotMapped]

@@ -4,7 +4,8 @@
     using System.Collections.Generic;
     using System.Text;
 
-    public class CreatePasswordMask : PasswordMask
+    public class PasswordMaskValidate
     {
+        public string Input { get; set; }
     }
 }

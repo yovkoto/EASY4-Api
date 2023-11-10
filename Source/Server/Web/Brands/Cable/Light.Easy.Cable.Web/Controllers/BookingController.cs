@@ -69,7 +69,7 @@
         [HttpPost("[action]")]
         public async Task<IActionResult> Request(OperationContextTyped<OrderInitiateDTO> context)
         {
-            return await EasyWrapper<ContainsErrorResponse>.RunAutoAsync(
+            return await EasyWrapper<BaseWrapperResponse>.RunAutoAsync(
                 async () =>
             {
                 context.Principal = EasyPrincipal.FromContext(this.HttpContext);

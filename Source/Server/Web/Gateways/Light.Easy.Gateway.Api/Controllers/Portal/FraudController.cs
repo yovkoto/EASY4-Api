@@ -1,10 +1,16 @@
-﻿using Light.Easy.Domain.Security;
+﻿using Light.Easy.Domain.Common.Models;
+using Light.Easy.Domain.Security;
 using Light.Easy.Domain.Shared.Error;
+using Light.Easy.Domain.Shared.Utils;
 using Light.Easy.Domain.Shared.Utils.Mongo;
 using Light.Easy.Domain.Web.Mvc;
+using Light.Easy.Fraud.Abstractions;
+using Light.Easy.Fraud.Domain.Model;
 using Light.Easy.Gateway.Domain.Support.RequestsBasic;
+using Light.Easy.Models.DTO.Booking;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 using MongoDB.Driver;
 using Newtonsoft.Json;
 using System;
@@ -21,9 +27,36 @@ namespace Light.Easy.Gateway.Api.Controllers
     {
         private readonly IMongoService mongoService;
 
-        public FraudController(IMongoService mongoService)
+        private readonly ILogger<FraudController> logger;
+
+        private readonly IFraudService fraudService;
+
+        public FraudController(
+            IMongoService mongoService,
+            ILogger<FraudController> logger,
+            IFraudService fraudService)
         {
             this.mongoService = mongoService;
+
+            this.logger = logger;
+
+            this.fraudService = fraudService;
+        }
+
+        public async Task<IActionResult> Mask(OperationContextTyped<PasswordMaskCreate> context)
+        {
+            return await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<PasswordMaskCreate, OperationContextTyped<PasswordMaskCreate>>(
+                async () =>
+                {
+                    this.logger.LogInformation($"Mask password: {context.Principal.Identity.Name}");
+
+                    return (new BaseWrapperResponse())
+                        .Run<PasswordMaskCreate>(context, (c) => { 
+                            this.fraudService.
+                        });
+                },
+                context,
+                null);
         }
     }
         /*

@@ -14,5 +14,10 @@
                 return $"Activity [{Assembly.GetExecutingAssembly().GetName()}] - {additional}]";
             }
         }
+
+        public static class Database
+        {
+            public static string CollectionNotFound = "Collection was not found";
+        }
     }
 }

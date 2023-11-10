@@ -116,20 +116,31 @@
 
             try
             {
-                IMongoCollection<T> collection = await this.GetCollectionAsync<T>()
-                    ?? throw new EasyException(ErrorCodes.Mongo.CollectionNotFound, "Collection was not found");
+                IMongoCollection<T> collection = await this.GetCollectionAsync<T>();
 
                 var filter = Builders<T>.Filter.Eq(field, value);
 
                 return await collection.Find(filter).ToListAsync();
             }
-            catch (EasyException)
+            catch (Exception e)
             {
-                throw;
+                throw new EasyException(ErrorCodes.Mongo.ServerUnavailable, e);
             }
-            catch (Exception)
+        }
+
+        public async Task<IList<T>> FilterAsync<T>(FilterDefinition<T> filter)
+        {
+            List<T> data = new List<T>();
+
+            try
             {
-                throw new EasyException(ErrorCodes.Mongo.ServerUnavailable, "Server is unavailable");
+                IMongoCollection<T> collection = await this.GetCollectionAsync<T>();
+
+                return await collection.Find(filter).ToListAsync();
+            }
+            catch (Exception e)
+            {
+                throw new EasyException(ErrorCodes.Mongo.ServerUnavailable, e);
             }
         }
 
@@ -139,8 +150,7 @@
 
             try
             {
-                IMongoCollection<T> collection = await this.GetCollectionAsync<T>()
-                    ?? throw new EasyException(ErrorCodes.Mongo.CollectionNotFound, "Collection was not found");
+                IMongoCollection<T> collection = await this.GetCollectionAsync<T>();
 
                 return await collection.Find(Builders<T>.Filter.Empty).ToListAsync();
             }
@@ -150,7 +160,7 @@
             }
             catch (Exception)
             {
-                throw new EasyException(ErrorCodes.Mongo.ServerUnavailable, "Server is unavailable");
+                throw new EasyException(ErrorCodes.Mongo.ServerUnavailable);
             }
         }
 

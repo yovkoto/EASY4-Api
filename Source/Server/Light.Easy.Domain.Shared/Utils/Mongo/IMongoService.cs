@@ -29,6 +29,8 @@
 
         Task<IList<T>> FilterAsync<T>(string field, string value);
 
+        Task<IList<T>> FilterAsync<T>(FilterDefinition<T> filter);
+
         Task<T> FindAsync<T>(string id)
             where T : IHasId;
 

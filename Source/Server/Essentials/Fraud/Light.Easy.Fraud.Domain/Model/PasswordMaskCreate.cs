@@ -1,10 +1,10 @@
-﻿namespace Light.Easy.Fraud.Abstractions
+﻿namespace Light.Easy.Fraud.Domain.Model
 {
     using System;
     using System.Collections.Generic;
     using System.Text;
 
-    public interface ICustomerPasswordService
+    public class PasswordMaskCreate : PasswordMask
     {
     }
 }

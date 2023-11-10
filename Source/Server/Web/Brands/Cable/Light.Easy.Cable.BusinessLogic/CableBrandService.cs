@@ -293,7 +293,7 @@
             return result;
         }
 
-        public async Task<ContainsErrorResponse> GetRequest(OperationContext context)
+        public async Task<BaseWrapperResponse> GetRequest(OperationContext context)
         {
             OrderInitiateDTO model = context.Model as OrderInitiateDTO;
 
@@ -301,7 +301,7 @@
 
             var process = await this.bookingService.Initiate(model.OrderId);
 
-            return new ContainsErrorResponse()
+            return new BaseWrapperResponse()
             {
                 Data = this.PrepareOrder(process, context.Principal)
             };

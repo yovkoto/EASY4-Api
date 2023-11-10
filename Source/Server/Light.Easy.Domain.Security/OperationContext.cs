@@ -47,6 +47,15 @@
         object Extract(HttpContext http);
     }
 
+    public class BaseWrapperResponse : ContainsErrorBase
+    {
+        public void Run<T>(OperationContextTyped<T> context, Func<OperationContextTyped<T>, object> func)
+            where T : class, new()
+        {
+            this.Data = func.Invoke(context);
+        }
+    }
+
     public class OperationContextTyped<T> : OperationContext, IOperationContextTyped
         where T : class, new()
     {

@@ -1,13 +1,29 @@
 ﻿namespace Light.Easy.Fraud.Domain.Mongo
 {
+    using Light.Easy.Fraud.Domain.Model;
     using System;
     using System.Collections.Generic;
     using System.Text;
 
-    public class CustomerLogin
+    public class FraudCustomerLogin : FraudEntity
     {
-        public string Msisdn { get; set; }
+        public PasswordMask Mask { get; set; }
 
-        public string Username { get; set; }
+        public Block Blocked { get; set; }
+
+        public bool IsBlocked
+        {
+            get
+            {
+                if (this.Blocked == null)
+                {
+                    return false;
+                }
+                else
+                {
+                    return this.Blocked.Unitil > DateTime.Now;
+                }
+            }
+        }
     }
 }
