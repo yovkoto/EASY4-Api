@@ -14,26 +14,31 @@
     {
         Task Log(MongoLogEntityWrapper[] mongoEntities);
 
-        Task AddAsync<T>(T mongoEntities);
+        Task AddAsync<T>(T mongoEntities)
+            where T : class, new();
 
         Task UpdateAsync<T>(T mongoEntities)
-            where T : IHasId, IMongoBase;
+            where T : class, IHasId, IMongoBase, new();
 
         Task AddUpdateAsync<T>(T mongoEntities)
-            where T : IHasId;
+            where T : class, IHasId, new();
 
         Task DeleteAsync<T>(string id)
-            where T : IHasId, IMongoBase;
+            where T : class, IHasId, IMongoBase, new();
 
-        Task<IList<T>> GetAsync<T>();
+        Task<IList<T>> GetAsync<T>()
+            where T : class, new();
 
-        Task<IList<T>> FilterAsync<T>(string field, string value);
+        Task<IList<T>> FilterAsync<T>(string field, string value)
+            where T : class, new();
 
-        Task<IList<T>> FilterAsync<T>(FilterDefinition<T> filter);
+        Task<IList<T>> FilterAsync<T>(FilterDefinition<T> filter)
+            where T : class, new();
 
         Task<T> FindAsync<T>(string id)
-            where T : IHasId;
+            where T : class, IHasId, new();
 
-        Task<IMongoCollection<T>> GetCollectionAsync<T>();
+        Task<IMongoCollection<T>> GetCollectionAsync<T>()
+            where T : class, new();
     }
 }

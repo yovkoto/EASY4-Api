@@ -46,7 +46,18 @@
 
             public bool Validate(string input)
             {
-                return true;
+                // 1 to 1 validation
+                if (input.Contains(FraudPassword.Mask))
+                {
+                    foreach (var c in input)
+                    { 
+                        
+                    }
+                }
+                else
+                { 
+                    
+                }
             }
         }
 

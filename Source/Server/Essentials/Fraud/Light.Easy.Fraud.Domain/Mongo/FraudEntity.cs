@@ -1,5 +1,7 @@
 ﻿namespace Light.Easy.Fraud.Domain.Mongo
 {
+    using Light.Easy.Domain.Common.Utils;
+    using Light.Easy.Domain.Common.Vodafone;
     using MongoDB.Bson;
     using MongoDB.Bson.Serialization.Attributes;
     using MongoDB.Driver;
@@ -9,10 +11,24 @@
 
     public class FraudEntity
     {
+        public static readonly string Separator = "-";
+
+        private string id;
+
         [BsonId]
         [BsonElement("_id")]
         [BsonRepresentation(BsonType.ObjectId)]
-        public string Id { get; set; }
+        public string Id
+        {
+            get
+            {
+                return this.Key;
+            }
+            set
+            {
+                this.id = value;
+            }
+        }
 
         [BsonElement("_creator")]
         [BsonRepresentation(BsonType.String)]
@@ -21,6 +37,9 @@
         /// </summary>
         public string Creator { get; set; }
 
+        /// <summary>
+        /// Represents the username of the customer being logged in.
+        /// </summary>
         [BsonElement("_username")]
         [BsonRepresentation(BsonType.String)]
         public string Username { get; set; }
@@ -29,24 +48,15 @@
         [BsonRepresentation(BsonType.String)]
         public string Brand { get; set; }
 
-        public IEnumerable<CreateIndexModel<FraudEntity>> CreateIndexes()
+        /// <summary>
+        /// Will deliver uniqe mongo entity id e.g. void-vf-49123123.
+        /// </summary>
+        public string Key
         {
-            var res = new List<CreateIndexModel<FraudEntity>>();
-
-            res.Add(new CreateIndexModel<FraudEntity>(
-                 new IndexKeysDefinitionBuilder<FraudEntity>()
-                    .Ascending(x => x.Creator),
-                 new CreateIndexOptions() { }));
-
-
-            res.Add(new CreateIndexModel<FraudEntity>(
-                 new IndexKeysDefinitionBuilder<FraudEntity>()
-                    .Ascending(x => x.Creator)
-                    .Ascending(x => x.Username)
-                    .Ascending(x => x.Brand),
-                 new CreateIndexOptions() { }));
-
-            return res;
+            get
+            {
+                return $"{VodafoneUsername.Clear(this.Creator)}{FraudEntity.Separator}{this.Brand}{FraudEntity.Separator}{MsisdnHelper.ToGermanMobile(this.Username)}";
+            }
         }
     }
 }
