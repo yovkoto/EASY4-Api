@@ -1,66 +1,22 @@
 ﻿namespace Light.Easy.Fraud.BusinessLogic
 {
     using Light.Easy.Domain.Common.Extensions;
+    using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Services.Mapping;
+    using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Fraud.Abstractions;
     using Light.Easy.Fraud.Domain.Model;
+    using Light.Easy.Fraud.Domain.Mongo;
     using System;
     using System.Collections.Generic;
     using System.Text;
     using System.Threading.Tasks;
+    using static Light.Easy.Domain.Common.Constants;
 
     public class FraudService : IFraudService
     {
-        internal class FraudPassword
-        {
-            private static int MinInputLenght = 6;
-
-            private static int MaxLength = 6;
-
-            private static int MaskLength = 2;
-
-            private static int MaxTry = 6;
-
-            private static char Mask = '*';
-
-            public string MaskPassword(string input)
-            {
-                string result = input.PadRight(FraudPassword.MaxLength, FraudPassword.Mask);
-
-                // validate length.
-                if (input == null || input.Length < FraudPassword.MinInputLenght)
-                {
-                    throw new ArgumentException("Password length.");
-                }
-
-                for (int i = 0; i < MaskLength; i++)
-                {
-                    var next = NumericExtensions.RandomInRange(0, input.Length - 1);
-
-                    result = result.SetCharAt(next, input[next]);
-                }
-
-                return result;
-            }
-
-            public bool Validate(string input)
-            {
-                // 1 to 1 validation
-                if (input.Contains(FraudPassword.Mask))
-                {
-                    foreach (var c in input)
-                    { 
-                        
-                    }
-                }
-                else
-                { 
-                    
-                }
-            }
-        }
-
         private readonly IMongoService mongo;
 
         public FraudService(IMongoService mongo)
@@ -68,19 +24,78 @@
             this.mongo = mongo;
         }
 
-        public async Task<BaseWrapperResponse> ValidateAsync(OperationContextTyped<PasswordMaskCreate> context)
+        public async Task<BaseWrapperResponse> CreateAsync(OperationContextTyped<PasswordMaskCreate> context)
         {
-            return false;
+            var model = context.GetModel();
+
+            return await BaseWrapperResponse.CreateAsync(context, async (c) => {
+                var item = MappingProfile.MapperInstance.Map<PasswordMaskCreate, CustomerPassword>(model);
+
+                CustomerPasswordMG mg = await CustomerPasswordMG.LoadAsync(this.mongo, model.Key);
+
+                if (mg == null)
+                {
+                    mg = await CustomerPasswordMG.AutoAsync(this.mongo, item.Create(model));
+                }
+                else
+                {
+                    throw new EasyException(ErrorCodes.Fraud.ItemExists);
+                }
+
+                return MappingProfile.MapperInstance.Map<CustomerPassword, PasswordMaskResponse>(mg.Current);
+            });
+        }
+
+        public async Task<BaseWrapperResponse> RemoveAsync(OperationContextTyped<PasswordMaskCreate> context)
+        {
+            var model = context.GetModel();
+
+            return await BaseWrapperResponse.CreateAsync(context, async (c) => {
+                await CustomerPasswordMG.RemoveAsync(this.mongo, model.Key);
+
+                return "";
+            });
+        }
+
+        public async Task<BaseWrapperResponse> ValidateAsync(OperationContextTyped<PasswordMaskValidate> context)
+        {
+            var model = context.GetModel();
+
+            var mg = await CustomerPasswordMG.LoadAsync(this.mongo, model.Key);
+
+            return await BaseWrapperResponse.CreateAsync(context, async (c) => {
+                if (mg.Model.Validate(model.Input))
+                {
+                    await CustomerPasswordMG.RemoveAsync(this.mongo, model.Key);
+                }
+                else
+                {
+                    await CustomerPasswordMG.AutoAsync(this.mongo, mg.Current);
+                }
+
+                return "";
+            });
+        }
+
+        public async Task<BaseWrapperResponse> CanLoginAsync(OperationContextTyped<PasswordMaskValidate> context)
+        {
+            var model = context.GetModel();
+
+            var mg = await CustomerPasswordMG.LoadAsync(this.mongo, model.Key);
+
+            return await BaseWrapperResponse.CreateAsync(context, async (c) => {
+                if (mg.Model.IsBlocked)
+                {
+                    throw new EasyException(ErrorCodes.Fraud.CanNotLogin);
+                }
+
+                return "";
+            });
         }
 
         public bool CanLogin()
         {
             return true;
-        }
-
-        private async Task<T> LoadAsync<T>()
-        { 
-            this.mongo.FilterAsync<T>()
         }
     }
 }

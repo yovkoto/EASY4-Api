@@ -49,10 +49,42 @@
 
     public class BaseWrapperResponse : ContainsErrorBase
     {
+        // todo: (sm 2023-11-11) -> auto response with the wrapper.
+        public static BaseWrapperResponse NoContent()
+        {
+            return null;
+        }
+
         public void Run<T>(OperationContextTyped<T> context, Func<OperationContextTyped<T>, object> func)
             where T : class, new()
         {
             this.Data = func.Invoke(context);
+        }
+
+        public static async Task<BaseWrapperResponse> CreateAsync<T>(OperationContextTyped<T> context, Func<OperationContextTyped<T>, Task<object>> func)
+            where T : class, new()
+            => new BaseWrapperResponse()
+            {
+                Data = await func.Invoke(context)
+            };
+
+        public static BaseWrapperResponse Create<T>(OperationContextTyped<T> context, Func<OperationContextTyped<T>, object> func)
+            where T : class, new()
+            => new BaseWrapperResponse()
+            {
+                Data = func.Invoke(context)
+            };
+
+        public async Task RunAsync<T>(OperationContextTyped<T> context, Func<OperationContextTyped<T>, Task<object>> func)
+            where T : class, new()
+        {
+            this.Data = await func.Invoke(context);
+        }
+
+        public void Apply<T>(OperationContextTyped<T> context, Action<OperationContextTyped<T>> apply)
+            where T : class, new()
+        {
+            apply.Invoke(context);
         }
     }
 
@@ -114,6 +146,12 @@
                 {
                     this.Model = m;
                 }
+            }
+
+            // 2023-11-11 sm assign the operationId to the model.
+            if (this.Model is IOperationOffspring)
+            {
+                (this.Model as IOperationOffspring).OperationId = this.Id;
             }
 
             // 2023-10-03 sm auto extract creator if needed

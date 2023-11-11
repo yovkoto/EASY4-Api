@@ -181,6 +181,7 @@
             {
                 await mongoDb.CreateCollectionAsync(tableName);
 
+                // todo: (2023-11-11 sm) -> autocreate indexes
                 if (typeof(T).IsAssignableFrom(typeof(IMongoIndexedCollection<T>)))
                 {
                     await this.CreateIndexes<T>(mongoDb);

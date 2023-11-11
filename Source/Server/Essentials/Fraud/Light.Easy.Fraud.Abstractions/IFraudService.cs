@@ -9,6 +9,12 @@
 
     public interface IFraudService
     {
-        Task<BaseWrapperResponse> ValidateAsync(OperationContextTyped<PasswordMaskCreate> context);
+        Task<BaseWrapperResponse> CreateAsync(OperationContextTyped<PasswordMaskCreate> context);
+
+        Task<BaseWrapperResponse> RemoveAsync(OperationContextTyped<PasswordMaskCreate> context);
+
+        Task<BaseWrapperResponse> ValidateAsync(OperationContextTyped<PasswordMaskValidate> context);
+
+        Task<BaseWrapperResponse> CanLoginAsync(OperationContextTyped<PasswordMaskValidate> context);
     }
 }

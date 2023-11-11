@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Fraud.Domain.Mongo
 {
+    using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Common.Vodafone;
     using MongoDB.Bson;
@@ -7,9 +8,10 @@
     using MongoDB.Driver;
     using System;
     using System.Collections.Generic;
+    using System.ComponentModel.DataAnnotations;
     using System.Text;
 
-    public class FraudEntity
+    public class FraudEntity : IHasCreator
     {
         public static readonly string Separator = "-";
 
@@ -17,7 +19,7 @@
 
         [BsonId]
         [BsonElement("_id")]
-        [BsonRepresentation(BsonType.ObjectId)]
+        [BsonRepresentation(BsonType.String)]
         public string Id
         {
             get
@@ -40,10 +42,12 @@
         /// <summary>
         /// Represents the username of the customer being logged in.
         /// </summary>
+        [Required]
         [BsonElement("_username")]
         [BsonRepresentation(BsonType.String)]
         public string Username { get; set; }
 
+        [Required]
         [BsonElement("_brand")]
         [BsonRepresentation(BsonType.String)]
         public string Brand { get; set; }

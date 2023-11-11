@@ -43,17 +43,58 @@ namespace Light.Easy.Gateway.Api.Controllers
             this.fraudService = fraudService;
         }
 
+        [Route("password/[action]")]
         public async Task<IActionResult> Mask(OperationContextTyped<PasswordMaskCreate> context)
         {
-            return await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<PasswordMaskCreate, OperationContextTyped<PasswordMaskCreate>>(
+            return await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, OperationContextTyped<PasswordMaskCreate>>(
                 async () =>
                 {
                     this.logger.LogInformation($"Mask password: {context.Principal.Identity.Name}");
 
-                    return (new BaseWrapperResponse())
-                        .Run<PasswordMaskCreate>(context, (c) => { 
-                            this.fraudService.
-                        });
+                    return await this.fraudService.CreateAsync(context);
+                },
+                context,
+                null);
+        }
+
+        [Route("password/[action]")]
+        [HttpDelete]
+        public async Task<IActionResult> Remove(OperationContextTyped<PasswordMaskCreate> context)
+        {
+            return await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, OperationContextTyped<PasswordMaskCreate>>(
+                async () =>
+                {
+                    this.logger.LogInformation($"Mask password: {context.Principal.Identity.Name}");
+
+                    return await this.fraudService.RemoveAsync(context);
+                },
+                context,
+                null);
+        }
+
+        [Route("password/[action]")]
+        public async Task<IActionResult> Validate(OperationContextTyped<PasswordMaskValidate> context)
+        {
+            return await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, OperationContextTyped<PasswordMaskValidate>>(
+                async () =>
+                {
+                    this.logger.LogInformation($"Validate password: {context.Principal.Identity.Name}");
+
+                    return await this.fraudService.ValidateAsync(context);
+                },
+                context,
+                null);
+        }
+
+        [Route("password/[action]")]
+        public async Task<IActionResult> CanLogin(OperationContextTyped<PasswordMaskValidate> context)
+        {
+            return await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, OperationContextTyped<PasswordMaskValidate>>(
+                async () =>
+                {
+                    this.logger.LogInformation($"Validate password: {context.Principal.Identity.Name}");
+
+                    return await this.fraudService.CanLoginAsync(context);
                 },
                 context,
                 null);

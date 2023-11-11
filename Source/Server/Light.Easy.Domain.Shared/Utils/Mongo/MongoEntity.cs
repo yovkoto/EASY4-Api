@@ -13,7 +13,7 @@
     /// <typeparam name="T">Object type to use for storage place..</typeparam>
     /// <typeparam name="TEntity">Object being wrapped.</typeparam>
     public class EntityMG<T, TEntity> : MongoBase
-        where T : IMongoBase, new()
+        where T : class, IMongoBase, new()
         where TEntity : IHasCreator, IHasId
     {
         public TEntity Current
@@ -30,7 +30,9 @@
         /// <param name="mongo">Reference to <see cref="IMongoService"/>.</param>
         /// <param name="entity">The entity being stored.</param>
         /// <returns>An object of type <see cref="T"/>.</returns>
-        public static async Task<T> AutoAsync(IMongoService mongo, TEntity entity)
+        public static async Task<T> AutoAsync(
+            IMongoService mongo,
+            TEntity entity)
         {
             try
             {
@@ -76,6 +78,20 @@
 
             return mg;
         }
+
+        public static async Task<T> LoadAsync(IMongoService mongo, string id)
+        {
+            var mg = await mongo.FindAsync<T>(id);
+
+            if (mg != null)
+            {
+                mg.Data = EntityMG<T, TEntity>.Extract(mg);
+            }
+
+            return mg;
+        }
+
+        public static async Task RemoveAsync(IMongoService mongo, string id) => await mongo.DeleteAsync<T>(id);
 
         private static TEntity Extract(T source)
         {
