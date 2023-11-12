@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Web.AM.BusinessLogic
+﻿namespace Light.Easy.Domain.Shared.Utils
 {
     using System;
     using System.Security.Cryptography;

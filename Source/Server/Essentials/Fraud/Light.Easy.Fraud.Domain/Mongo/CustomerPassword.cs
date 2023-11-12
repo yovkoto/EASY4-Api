@@ -12,6 +12,8 @@
     using static Light.Easy.Domain.Common.Constants;
     using MongoDB.Bson.Serialization.Attributes;
     using MongoDB.Bson.Serialization;
+    using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Shared.Utils;
 
     [BsonDiscriminator("CustomerPassword")]
     public class CustomerPassword : PasswordMask, IHasCreator, IHasId
@@ -27,6 +29,8 @@
         public static readonly char MaskChar = '*';
 
         public static readonly char InputChar = '?';
+
+        public static readonly int YearToken = 1976;
 
         public Block Blocked { get; set; }
 
@@ -141,6 +145,13 @@
             }
 
             return true;
+        }
+
+        public string CreateToken()
+        {
+            var s = $"{(new DateTime(CustomerPassword.YearToken, DateTime.Now.Month, DateTime.Now.Day)).ToString(Defaults.DateTimePlain)}{this.Username.Substring(3,3)}";
+
+            return PasswordManager.CreateHash(s);
         }
 
         public CustomerPassword Create(PasswordMask model)
