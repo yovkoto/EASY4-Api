@@ -147,7 +147,7 @@
             return true;
         }
 
-        public string CreateToken()
+        public string GetToken()
         {
             var s = $"{(new DateTime(CustomerPassword.YearToken, DateTime.Now.Month, DateTime.Now.Day)).ToString(Defaults.DateTimePlain)}{this.Username.Substring(3,3)}";
 

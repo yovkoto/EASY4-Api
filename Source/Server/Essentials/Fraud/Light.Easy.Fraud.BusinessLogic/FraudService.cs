@@ -68,6 +68,11 @@
                 if (mg.Model.Validate(model.Input))
                 {
                     await CustomerPasswordMG.RemoveAsync(this.mongo, model.Key);
+
+                    return new PasswordMaskResponse()
+                    {
+                        Token = mg.Model.GetToken()
+                    };
                 }
                 else
                 {
@@ -81,7 +86,13 @@
                     }
                 }
 
-                return "";
+                throw new EasyException(ErrorCodes.Fraud.InvalidMask, new ApiError()
+                {
+                    Detail = new ApiErrorDetail()
+                    {
+                        Text = "Invalid"
+                    }
+                });
             });
         }
 

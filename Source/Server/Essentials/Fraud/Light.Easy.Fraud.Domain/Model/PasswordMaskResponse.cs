@@ -10,6 +10,8 @@
 
         public string MaskChar { get; set; }
 
+        public string Token { get; set; }
+
         public Guid OperationId { get; set; }
     }
 }
