@@ -2,6 +2,7 @@
 {
     using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Common.Interfaces;
+    using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Error;
@@ -43,7 +44,7 @@
                 }
 
                 return MappingProfile.MapperInstance.Map<CustomerPassword, PasswordMaskResponse>(mg.Current);
-            });
+            }, System.Net.HttpStatusCode.OK);
         }
 
         public async Task<BaseWrapperResponse> RemoveAsync(OperationContextTyped<PasswordMaskCreate> context)
@@ -54,7 +55,7 @@
                 await CustomerPasswordMG.RemoveAsync(this.mongo, model.Key);
 
                 return "";
-            });
+            }, System.Net.HttpStatusCode.Accepted);
         }
 
         public async Task<BaseWrapperResponse> ValidateAsync(OperationContextTyped<PasswordMaskValidate> context)
@@ -71,6 +72,13 @@
                 else
                 {
                     await CustomerPasswordMG.AutoAsync(this.mongo, mg.Current);
+
+                    if (mg.Model.IsBlocked)
+                    {
+                        throw new EasyException(ErrorCodes.Fraud.Blocked, new ApiError() { Detail = new ApiErrorDetail() { 
+                            Text = "Blocked"
+                        }});
+                    }
                 }
 
                 return "";

@@ -137,11 +137,6 @@
             {
                 this.IncTryCounter();
 
-                if (this.IsBlocked)
-                {
-                    throw new EasyException(ErrorCodes.Fraud.Blocked);
-                }
-
                 return false;
             }
 

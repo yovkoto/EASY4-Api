@@ -14,6 +14,7 @@
     using Microsoft.AspNetCore.Http;
     using MongoDB.Bson.Serialization.Attributes;
     using Newtonsoft.Json;
+    using System.Net;
 
     public enum EOperationResponse
     {
@@ -49,10 +50,31 @@
 
     public class BaseWrapperResponse : ContainsErrorBase
     {
-        // todo: (sm 2023-11-11) -> auto response with the wrapper.
+        public HttpStatusCode Status { get; set; }
+
         public static BaseWrapperResponse NoContent()
         {
-            return null;
+            return new BaseWrapperResponse
+            {
+                Status = HttpStatusCode.NoContent
+            };
+        }
+
+        public static BaseWrapperResponse Accepted()
+        {
+            return new BaseWrapperResponse
+            {
+                Status = HttpStatusCode.Accepted
+            };
+        }
+
+        public static BaseWrapperResponse Ok(object data)
+        {
+            return new BaseWrapperResponse
+            {
+                Status = HttpStatusCode.OK,
+                Data = data
+            };
         }
 
         public void Run<T>(OperationContextTyped<T> context, Func<OperationContextTyped<T>, object> func)
@@ -61,11 +83,15 @@
             this.Data = func.Invoke(context);
         }
 
-        public static async Task<BaseWrapperResponse> CreateAsync<T>(OperationContextTyped<T> context, Func<OperationContextTyped<T>, Task<object>> func)
+        public static async Task<BaseWrapperResponse> CreateAsync<T>(
+            OperationContextTyped<T> context, 
+            Func<OperationContextTyped<T>, Task<object>> func,
+            HttpStatusCode status = HttpStatusCode.OK)
             where T : class, new()
             => new BaseWrapperResponse()
             {
-                Data = await func.Invoke(context)
+                Data = await func.Invoke(context),
+                Status = status
             };
 
         public static BaseWrapperResponse Create<T>(OperationContextTyped<T> context, Func<OperationContextTyped<T>, object> func)

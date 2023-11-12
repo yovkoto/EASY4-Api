@@ -45,6 +45,12 @@
             if (item != null && item is ApiError)
             {
                 this.ApiError = item as ApiError;
+
+                // ensure the error has status
+                if (this.ApiError.Status == 0)
+                {
+                    this.ApiError.Status = this.GetStatusCodeFromException();
+                }
             }
 
             if (item is Exception)
