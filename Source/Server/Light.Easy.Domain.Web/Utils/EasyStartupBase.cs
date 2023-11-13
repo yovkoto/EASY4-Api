@@ -369,7 +369,7 @@
                 return new RedisConfiguration
                 {
                     ConnectionString = ContainerContext.Current.Configuration.Global.Cache.Connection.Url,
-                    AbortOnConnectFail = true,
+                    AbortOnConnectFail = false,
                     SyncTimeout = 7_000,
                 };
             });
