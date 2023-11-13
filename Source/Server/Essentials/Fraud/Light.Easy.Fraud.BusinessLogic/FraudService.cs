@@ -71,7 +71,8 @@
 
                     return new PasswordMaskResponse()
                     {
-                        Token = mg.Model.GetToken()
+                        OperationId = context.Id,
+                        Token = mg.Model.GetConfirmToken()
                     };
                 }
                 else
@@ -102,13 +103,19 @@
 
             var mg = await CustomerPasswordMG.LoadAsync(this.mongo, model.Key);
 
+            // nothing found => not yet created
+            if (mg.Data == null)
+            {
+                return BaseWrapperResponse.Ok(new { });
+            }
+
             return await BaseWrapperResponse.CreateAsync(context, async (c) => {
                 if (mg.Model.IsBlocked)
                 {
                     throw new EasyException(ErrorCodes.Fraud.CanNotLogin);
                 }
 
-                return "";
+                return BaseWrapperResponse.Ok(new { });
             });
         }
 
