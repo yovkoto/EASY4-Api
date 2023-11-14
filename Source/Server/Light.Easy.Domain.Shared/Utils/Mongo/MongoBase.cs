@@ -22,7 +22,7 @@
         [BsonElement("data")]
         public object Data { get; set; }
 
-        public void Apply<TSource, TTarget>(TSource source, TTarget target)
+        public virtual void Apply<TSource, TTarget>(TSource source, TTarget target)
         {
             // dummy do nothing
         }

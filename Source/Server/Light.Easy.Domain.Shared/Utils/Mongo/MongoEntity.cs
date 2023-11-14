@@ -49,7 +49,7 @@
                         Data = entity
                     };
 
-                    item.Apply<TEntity, T>(entity, item);
+                    item.Apply<T, TEntity>(item, entity);
 
                     await mongo.AddAsync(item);
                 }

@@ -15,9 +15,10 @@
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Common.Vodafone;
+    using MongoDB.Bson;
 
     [BsonDiscriminator("CustomerPassword")]
-    public class CustomerPassword : PasswordMask, IHasCreator, IHasId
+    public class CustomerPassword : PasswordMask, IHasCreator, IHasId, IHasVoid
     {
         private static int MinInputLenght = 3;
 
@@ -163,8 +164,12 @@
         }
     }
 
-    public class CustomerPasswordMG : EntityMG<CustomerPasswordMG, CustomerPassword>, IMongoBase, IHasId, IMongoIndexedCollection<CustomerPassword>
+    public class CustomerPasswordMG : EntityMG<CustomerPasswordMG, CustomerPassword>, IMongoBase, IHasVoid, IHasId, IMongoIndexedCollection<CustomerPassword>
     {
+        [BsonElement("_void")]
+        [BsonRepresentation(BsonType.String)]
+        public string Void { get; set; }
+
         public IEnumerable<CreateIndexModel<CustomerPassword>> GetIndexes()
         {
             var res = new List<CreateIndexModel<CustomerPassword>>();
@@ -172,6 +177,11 @@
             res.Add(new CreateIndexModel<CustomerPassword>(
                  new IndexKeysDefinitionBuilder<CustomerPassword>()
                     .Ascending(x => x.Creator),
+                 new CreateIndexOptions() { }));
+
+            res.Add(new CreateIndexModel<CustomerPassword>(
+                 new IndexKeysDefinitionBuilder<CustomerPassword>()
+                    .Ascending(x => x.Void),
                  new CreateIndexOptions() { }));
 
             res.Add(new CreateIndexModel<CustomerPassword>(
@@ -184,9 +194,12 @@
             return res;
         }
 
-        public void Apply(CustomerPasswordMG source, CustomerPassword target)
+        public override void Apply<TSource, TTarget>(TSource wrapper, TTarget target)
         {
-            target.Void = VodafoneUsername.Parse(target.Creator).Void;
+            if (wrapper is IHasVoid && target is IHasCreator)
+            {
+                (wrapper as IHasVoid).Void = VodafoneUsername.Parse((target as IHasCreator).Creator).Void;
+            }
         }
 
         public CustomerPassword Model { get { return (CustomerPassword)this.Data; } }
