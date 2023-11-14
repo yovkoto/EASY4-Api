@@ -44,6 +44,7 @@ namespace Light.Easy.Gateway.Api.Controllers
         }
 
         [Route("password/[action]")]
+        [HttpPost]
         public async Task<IActionResult> Mask(OperationContextTyped<PasswordMaskCreate> context)
         {
             return await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, OperationContextTyped<PasswordMaskCreate>>(
@@ -73,6 +74,7 @@ namespace Light.Easy.Gateway.Api.Controllers
         }
 
         [Route("password/[action]")]
+        [HttpPost]
         public async Task<IActionResult> Validate(OperationContextTyped<PasswordMaskValidate> context)
         {
             return await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, OperationContextTyped<PasswordMaskValidate>>(
@@ -87,6 +89,7 @@ namespace Light.Easy.Gateway.Api.Controllers
         }
 
         [Route("password/[action]")]
+        [HttpPost]
         public async Task<IActionResult> CanLogin(OperationContextTyped<PasswordMaskValidate> context)
         {
             return await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, OperationContextTyped<PasswordMaskValidate>>(

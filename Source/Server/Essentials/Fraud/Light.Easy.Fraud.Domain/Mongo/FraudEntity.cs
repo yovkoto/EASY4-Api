@@ -39,6 +39,11 @@
         /// </summary>
         public string Creator { get; set; }
 
+        [Required]
+        [BsonElement("_void")]
+        [BsonRepresentation(BsonType.String)]
+        public string Void { get; set; }
+
         /// <summary>
         /// Represents the username of the customer being logged in.
         /// </summary>

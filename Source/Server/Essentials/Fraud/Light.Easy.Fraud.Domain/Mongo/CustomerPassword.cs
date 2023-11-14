@@ -14,11 +14,12 @@
     using MongoDB.Bson.Serialization;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Shared.Utils;
+    using Light.Easy.Domain.Common.Vodafone;
 
     [BsonDiscriminator("CustomerPassword")]
     public class CustomerPassword : PasswordMask, IHasCreator, IHasId
     {
-        private static int MinInputLenght = 6;
+        private static int MinInputLenght = 3;
 
         private static int MaxLength = 6;
 
@@ -181,6 +182,11 @@
                  new CreateIndexOptions() { }));
 
             return res;
+        }
+
+        public void Apply(CustomerPasswordMG source, CustomerPassword target)
+        {
+            target.Void = VodafoneUsername.Parse(target.Creator).Void;
         }
 
         public CustomerPassword Model { get { return (CustomerPassword)this.Data; } }

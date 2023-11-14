@@ -40,7 +40,8 @@
                 }
                 else
                 {
-                    throw new EasyException(ErrorCodes.Fraud.ItemExists);
+                    // todo: (sm 2023-11-14) -> inc. counter and next
+                    //throw new EasyException(ErrorCodes.Fraud.ItemExists);
                 }
 
                 return MappingProfile.MapperInstance.Map<CustomerPassword, PasswordMaskResponse>(mg.Current);
@@ -104,7 +105,7 @@
             var mg = await CustomerPasswordMG.LoadAsync(this.mongo, model.Key);
 
             // nothing found => not yet created
-            if (mg.Data == null)
+            if (mg == null || mg.Data == null)
             {
                 return BaseWrapperResponse.Ok(new { });
             }

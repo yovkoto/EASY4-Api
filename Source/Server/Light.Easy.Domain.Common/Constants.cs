@@ -290,7 +290,7 @@
             {
                 public const string Blocked = "11x0000001-403";
                 public const string CanNotLogin = "11x0000002-403";
-                public const string InvalidMask = "11x0000003-403";
+                public const string InvalidMask = "11x0000003-406";
                 public const string ItemExists = "11x0000004-400";
             }
 

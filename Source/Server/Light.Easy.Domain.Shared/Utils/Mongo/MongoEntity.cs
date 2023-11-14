@@ -5,6 +5,7 @@
     using System.Text;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Common.Interfaces;
+    using Light.Easy.Domain.Common.Vodafone;
     using Newtonsoft.Json;
 
     /// <summary>
@@ -47,6 +48,8 @@
                         Username = entity.Creator,
                         Data = entity
                     };
+
+                    item.Apply<TEntity, T>(entity, item);
 
                     await mongo.AddAsync(item);
                 }
