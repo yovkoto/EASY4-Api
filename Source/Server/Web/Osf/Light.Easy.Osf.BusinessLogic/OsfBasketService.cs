@@ -199,6 +199,12 @@
                     await this.RemoveServices(product, o);
                 }
 
+                //if (o.Id == Guid.Empty && isVVLThere != null)
+                //{
+                //    await this.RemoveServicesNBA(product, o);
+                //}
+             
+
                 // an order goes to CS if is not parent and if crossselling
                 if (
                     o.Id != Guid.Empty
@@ -262,6 +268,12 @@
             return result;
         }
 
+        async Task RemoveServicesNBA(ProductDTO product, CsOrder order)
+        {
+            List<string> hardcodedSocs = this.settings.NBAsocs.Split(';').ToList();
+            product.Options = product.Options.Where(x => !hardcodedSocs.Contains(x.Id)).ToList();
+        }
+
         async Task RemoveServices(ProductDTO product, CsOrder order)
         {
             // 2022-02-14 sm no need for these brands
@@ -296,7 +308,7 @@
                 {
                     List<string> hardcoded = "VFAIO2MRK;KVFAIO2MRK;KVFGSAIOHKaDV_4_2017;KVFGSAIOHKaDV_8_4034".Split(';').ToList();
                     product.Options = product.Options.Where(x => !hardcoded.Contains(x.Id)).ToList();
-                }
+                }         
             }
         }
 

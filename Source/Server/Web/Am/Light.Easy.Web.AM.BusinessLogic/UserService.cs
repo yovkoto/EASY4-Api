@@ -143,7 +143,7 @@
             return models;
         }
 
-        public async Task<IEnumerable<UserDTO>> GetByVoid(string @void) => await this.mainRepository.Query().Where(x => x.Void == @void)
+        public async Task<IEnumerable<UserDTO>> GetByVoid(string @void) => await this.mainRepository.Query().Where(x => x.Void == @void && x.StatusId != (int)EUserStatus.inactive)
             .Include(x => x.Memberships)
             .ThenInclude(m => m.Role)
             .Select(x => MappingProfile.MapperInstance.Map<UserDTO>(x))
@@ -335,6 +335,20 @@
         {
             var user = await this.GetByUsername(username);
             await this.RemoveByKey(user.Id);
+        }
+
+        public async Task RemoveSoftByUsername(string username)
+        {
+            UserDTO userDTO = new UserDTO();
+            userDTO.Username = username;
+            var dateDeleted = DateTime.Now;
+            userDTO.Firstname = "Gelöscht am: " + dateDeleted.ToString();
+            userDTO.Surname = "Gelöscht am: " + dateDeleted.ToString();
+            userDTO.Mobile = "Gelöscht am: " + dateDeleted.ToString();
+            userDTO.Email = "Gelöscht am: " + dateDeleted.ToString();
+            userDTO.StatusId = (int)EUserStatus.inactive;
+
+            await this.Update(userDTO);
         }
 
         public async Task RemoveByKey(params object[] keyValues)

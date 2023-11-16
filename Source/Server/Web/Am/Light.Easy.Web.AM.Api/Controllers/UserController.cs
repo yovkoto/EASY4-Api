@@ -280,6 +280,20 @@
             }, null, null);
         }
 
+        //await this.userService.Update(m);
+        [HttpDelete("~/[controller]/{username}/deletesoft")]
+        [AuthorizeRoles(Roles.PortalAdministrator, Roles.ShopManager, Roles.UserManager)]
+        public async Task<IActionResult> DeleteSoft(string username)
+        {
+            return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(
+                async () =>
+                {
+                    await this.userService.RemoveSoftByUsername(username);
+
+                    return new VoidResponseDTO();
+                }, null, null);
+        }
+
         [HttpGet]
         [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
         [AllowAnonymous]
