@@ -14,6 +14,9 @@
     using Light.Easy.Domain.Web;
     using Light.Easy.Domain.Web.AuthPolicies;
     using Light.Easy.Domain.Web.Extensions;
+    using Light.Easy.Fraud.Abstractions;
+    using Light.Easy.Fraud.BusinessLogic;
+    using Light.Easy.Fraud.Domain.Mongo;
     using Light.Easy.Gateway.Api.Hubs;
     using Light.Easy.Gateway.Api.Messaging.Sagas;
     using Light.Easy.Gateway.Domain.ElasticSearch;
@@ -65,6 +68,8 @@
                 .AddScoped<IContractRepository, ContractRepository>()
                 .AddScoped<IOptionRepository, OptionRepository>()
                 .AddScoped<ICustomerRepository, CustomerRepository>()
+                .AddScoped<IFraudService, FraudService>()
+                .AddSingleton<BsonClassMap<CustomerPassword>, CustomerPasswordMap>()
                 .AddScoped<IContractManager, ContractManagerService>()
                 .AddScoped<IOrderConfigRepository, OrderConfigRepository>()
                 .AddScoped<IOrderHistoryRepository, OrderHistoryRepository>()
@@ -111,6 +116,12 @@
                             .SetIsOriginAllowed((host) => true)
                             .AllowCredentials();
                     });
+            });
+
+            BsonClassMap.RegisterClassMap<CustomerPassword>(cm =>
+            {
+                cm.AutoMap();
+                cm.SetDiscriminator("CustomerPassword");
             });
 
             Console.WriteLine($"Sys token: {EasyPrincipal.GetToken(EasyPrincipal.GetSystem())}");

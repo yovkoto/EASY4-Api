@@ -1,13 +1,12 @@
 ﻿namespace Light.Easy.Fraud.Domain.Mongo
 {
+    using Light.Easy.Fraud.Domain.Model;
     using System;
     using System.Collections.Generic;
     using System.Text;
 
-    public class CustomerLogin
+    public class FraudCustomerLogin : FraudEntity
     {
-        public string Msisdn { get; set; }
 
-        public string Username { get; set; }
     }
 }

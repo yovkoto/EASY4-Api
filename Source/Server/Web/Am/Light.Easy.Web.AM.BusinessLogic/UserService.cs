@@ -30,6 +30,7 @@
     using static Light.Easy.Domain.Common.Constants;
     using static Light.Easy.Shop.Domain.Types;
     using Microsoft.Extensions.Logging;
+    using Light.Easy.Domain.Shared.Utils;
 
     public class UserService : IUserService
     {

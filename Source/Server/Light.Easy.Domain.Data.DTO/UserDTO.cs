@@ -251,6 +251,8 @@
 
         public string StatusCode { get; set; }
 
+        public int FraudRules { get; set; }
+
         public DealerBooking Booking { get; set; }
 
         public Address Address { get; set; }

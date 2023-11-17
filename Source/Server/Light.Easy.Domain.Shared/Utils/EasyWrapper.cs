@@ -249,6 +249,13 @@
                     output = (output as IEasyList).Data;
                 }
 
+                if (data is BaseWrapperResponse && e.Error == null)
+                {
+                    var r = data as BaseWrapperResponse;
+                    output = r.Data;
+                    customStatus = r.Status;
+                }
+
                 return new ContentResult()
                 {
                     Content = output == null ? string.Empty : (isLegacy ? output.ToString() : JsonConvert.SerializeObject(output)),

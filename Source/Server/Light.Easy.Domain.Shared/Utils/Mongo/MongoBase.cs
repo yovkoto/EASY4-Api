@@ -22,6 +22,11 @@
         [BsonElement("data")]
         public object Data { get; set; }
 
+        public virtual void Apply<TSource, TTarget>(TSource source, TTarget target)
+        {
+            // dummy do nothing
+        }
+
         public object GetId() => this.Id;
     }
 }

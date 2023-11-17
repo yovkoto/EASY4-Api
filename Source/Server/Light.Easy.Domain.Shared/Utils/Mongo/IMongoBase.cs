@@ -12,5 +12,7 @@
         DateTime Timestamp { get; set; }
 
         object Data { get; set; }
+
+        void Apply<TSource, TTarget>(TSource source, TTarget target);
     }
 }

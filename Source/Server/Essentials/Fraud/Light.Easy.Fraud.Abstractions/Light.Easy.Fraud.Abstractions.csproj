@@ -5,4 +5,9 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Light.Easy.Domain.Security\Light.Easy.Domain.Security.csproj" />
+    <ProjectReference Include="..\Light.Easy.Fraud.Domain\Light.Easy.Fraud.Domain.csproj" />
+  </ItemGroup>
+
 </Project>

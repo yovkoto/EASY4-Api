@@ -14,35 +14,34 @@
         <available />
       </radioAvailabilityCheckResult>
     </responseStatus>
-    <voId>40570003</voId>
+    <voId>99999999</voId>
     <customerInformation>
       <customerInformationData>
-        <userPassword>1986</userPassword>
+        <userPassword>erdinger</userPassword>
         <dataProtection>
-          <marketingPhoneIndicator>false</marketingPhoneIndicator>
-          <marketingMailIndicator>false</marketingMailIndicator>
-          <marketingFaxIndicator>false</marketingFaxIndicator>
+          <marketingMailIndicator>true</marketingMailIndicator>
+          <marketingFaxIndicator>true</marketingFaxIndicator>
           <marketingUseDataIndicator>false</marketingUseDataIndicator>
           <electronicContactIndicator>true</electronicContactIndicator>
         </dataProtection>
-        <billingAccount ID="1045697757">
+        <billingAccount ID="1034263160">
           <invoiceDelivery>
             <invoiceDeliveryType>WEBBILL</invoiceDeliveryType>
-            <itemizedBill>no</itemizedBill>
+            <itemizedBill>complete</itemizedBill>
           </invoiceDelivery>
           <methodOfPayment>
             <paymentMethod>DIRECT_DEBIT</paymentMethod>
             <bankAccount>
-              <IBAN>DE3585o2HTZv+/Aj2dVGsr5nzDYw==666</IBAN>
-              <BIC>OSDDDE81XXX</BIC>
-              <bankAccountNumber>VgAUISTfFmqaCBr9blpASQ==</bankAccountNumber>
-              <bankCode>Z4GJ+xtbbR82/cxv//BSSA==</bankCode>
-              <owner>Stephan Mayer</owner>
-              <bankName>Ostsächsische Sparkasse Dresden</bankName>
+              <IBAN>DE80663JTyw02ulU1iy55s/am/vQ==452</IBAN>
+              <BIC>GENODE61BBB</BIC>
+              <bankAccountNumber>BT4rP39ADp0haUVgDSLV3g==</bankAccountNumber>
+              <bankCode>JQcTMVKMgpHk4aPenIp1Tw==</bankCode>
+              <owner>Michael van Bree</owner>
+              <bankName>BBBank</bankName>
             </bankAccount>
             <mandate>
-              <umr>DE04CCB0001946634461A1045697757E001</umr>
-              <signatureDate>2019-01-04</signatureDate>
+              <umr>DE04CCB0001929584321A1034263160E002</umr>
+              <signatureDate>2018-12-28</signatureDate>
               <recurrentIndicator>true</recurrentIndicator>
               <status>ACTIVE</status>
             </mandate>
@@ -50,30 +49,30 @@
           <documentRecipient>
             <individual>
               <salutation>Herr</salutation>
-              <forename>Stephan</forename>
-              <name>Mayer</name>
-              <roleId>3c009SkayeAeF6Mx</roleId>
+              <forename>Michael</forename>
+              <name>van Bree</name>
+              <roleId>Id082HvNH1AGF6ox</roleId>
             </individual>
             <contactMedium>
-              <contactName>Herr Stephan Mayer</contactName>
-              <mobilePhoneNumber>
-                <prefix>1520</prefix>
-                <localNumber>2674654</localNumber>
-              </mobilePhoneNumber>
-              <emailAddress>stephanmayer@live.de</emailAddress>
+              <contactName>Herr Michael van Bree</contactName>
+              <fixedNetPhoneNumber>
+                <areaCode>173</areaCode>
+                <localNumber>7239463</localNumber>
+              </fixedNetPhoneNumber>
+              <emailAddress>mvanbree@vodafone.de</emailAddress>
               <emailAddressValidation>
                 <validation>
-                  <status>validated</status>
-                  <timestamp>2019-01-04T00:00:00</timestamp>
+                  <status>inValidation</status>
+                  <timestamp>2020-04-23T00:00:00</timestamp>
                 </validation>
               </emailAddressValidation>
             </contactMedium>
             <address>
-              <street>Liebethaler Str.</street>
-              <streetNumber>13</streetNumber>
-              <streetNumberSuffix>c</streetNumberSuffix>
-              <postalCode>01796</postalCode>
-              <city>Pirna</city>
+              <street>Vlattenstr.</street>
+              <streetNumber>18</streetNumber>
+              <streetNumberSuffix />
+              <postalCode>40223</postalCode>
+              <city>Düsseldorf</city>
             </address>
           </documentRecipient>
         </billingAccount>
@@ -81,132 +80,184 @@
           <mainPrivateCustomer>
             <individual>
               <salutation>Herr</salutation>
-              <forename>Stephan</forename>
-              <name>Mayer</name>
-              <birthDate>1986-03-21</birthDate>
-              <adultCheckIndicator>false</adultCheckIndicator>
-              <roleId>3c009SkayeAeF6Mx</roleId>
+              <forename>Michael</forename>
+              <name>van Bree</name>
+              <birthDate>1971-11-20</birthDate>
+              <roleId>Id082HvNH1AGF6ox</roleId>
             </individual>
             <contactMedium>
-              <contactName>Herr Stephan Mayer</contactName>
-              <mobilePhoneNumber>
-                <prefix>1520</prefix>
-                <localNumber>2674654</localNumber>
-              </mobilePhoneNumber>
-              <emailAddress>stephanmayer@live.de</emailAddress>
+              <contactName>Herr Michael van Bree</contactName>
+              <fixedNetPhoneNumber>
+                <areaCode>173</areaCode>
+                <localNumber>7239463</localNumber>
+              </fixedNetPhoneNumber>
+              <emailAddress>mvanbree@vodafone.de</emailAddress>
               <emailAddressValidation>
                 <validation>
-                  <status>validated</status>
-                  <timestamp>2019-01-04T00:00:00</timestamp>
+                  <status>inValidation</status>
+                  <timestamp>2020-04-23T00:00:00</timestamp>
                 </validation>
               </emailAddressValidation>
             </contactMedium>
             <address>
-              <street>Liebethaler Str.</street>
-              <streetNumber>13</streetNumber>
-              <streetNumberSuffix>c</streetNumberSuffix>
-              <postalCode>01796</postalCode>
-              <city>Pirna</city>
+              <street>Vlattenstr.</street>
+              <streetNumber>18</streetNumber>
+              <streetNumberSuffix />
+              <postalCode>40223</postalCode>
+              <city>Düsseldorf</city>
             </address>
           </mainPrivateCustomer>
         </customerAsIs>
       </customerInformationData>
       <customerInformationStatus>
         <billingAccountStatus>
-          <accountNumber>1045697757</accountNumber>
+          <accountNumber>1034263160</accountNumber>
           <dunning>false</dunning>
-          <dueDate>2023-11-02T00:00:00</dueDate>
+          <dueDate>2023-11-23T00:00:00</dueDate>
         </billingAccountStatus>
         <customerType>
           <category>RESIDENTIAL</category>
           <serviceProvider>ARCO</serviceProvider>
         </customerType>
       </customerInformationStatus>
-      <customerNumber>001946634461</customerNumber>
+      <customerNumber>001929584321</customerNumber>
       <customerBan />
       <productOfferingSubscription>
-        <serialNumber>3l004Sk4-OAiF6Mx</serialNumber>
-        <productOfferingCode>PK_INT_DSL100_1016</productOfferingCode>
-        <productOfferingName>GigaZuhause Basic 100 DSL</productOfferingName>
+        <serialNumber>Id28DHvNH8AGF6ox</serialNumber>
+        <productOfferingCode>PK_INTP_DSL250_1016</productOfferingCode>
+        <productOfferingName>GigaZuhause 250 DSL</productOfferingName>
         <minimumContractDuration>24</minimumContractDuration>
         <installationSite>
           <address>
-            <street>Liebethaler Str.</street>
-            <streetNumber>13</streetNumber>
-            <streetNumberSuffix>c</streetNumberSuffix>
-            <postalCode>01796</postalCode>
-            <city>Pirna</city>
+            <street>Vlattenstr.</street>
+            <streetNumber>18</streetNumber>
+            <streetNumberSuffix />
+            <postalCode>40223</postalCode>
+            <city>Düsseldorf</city>
           </address>
           <accessOwner>
             <individual>
-              <forename>Stephan</forename>
-              <name>Mayer</name>
-              <roleId>3c009SkayeAeF6Mx</roleId>
+              <forename>Michael</forename>
+              <name>van Bree</name>
+              <roleId>Id082HvNH1AGF6ox</roleId>
             </individual>
           </accessOwner>
           <moveWithPorting>false</moveWithPorting>
         </installationSite>
         <voice_ProductOfferingOccurrence>
           <productOfferingCode>voice</productOfferingCode>
-          <productOfferingName>Festnetz-by-Call</productOfferingName>
+          <productOfferingName>Festnetz-Flat</productOfferingName>
           <productPrice>
-            <name>VP066</name>
+            <name>VP072</name>
             <type>VI203</type>
           </productPrice>
           <fixedNetVoice_ProductBundle>
             <fixedNetVoiceAccess_Product>
-              <serialNumber>0000000401209906</serialNumber>
-              <connectionType>basic_Regio</connectionType>
-              <localAreaCode>3501</localAreaCode>
+              <serialNumber>0000000295039152</serialNumber>
+              <connectionType>comfortPlus_Regio</connectionType>
+              <localAreaCode>211</localAreaCode>
               <accessNumber>
-                <areaCode>3501</areaCode>
-                <localNumber>4666935</localNumber>
+                <areaCode>211</areaCode>
+                <localNumber>91382777</localNumber>
+              </accessNumber>
+              <accessNumber>
+                <areaCode>211</areaCode>
+                <localNumber>41602796</localNumber>
+              </accessNumber>
+              <accessNumber>
+                <areaCode>211</areaCode>
+                <localNumber>41602799</localNumber>
+              </accessNumber>
+              <accessNumber>
+                <areaCode>211</areaCode>
+                <localNumber>6495876</localNumber>
+              </accessNumber>
+              <accessNumber>
+                <areaCode>211</areaCode>
+                <localNumber>6495875</localNumber>
+              </accessNumber>
+              <accessNumber>
+                <areaCode>211</areaCode>
+                <localNumber>6987873</localNumber>
+              </accessNumber>
+              <accessNumber>
+                <areaCode>211</areaCode>
+                <localNumber>54419510</localNumber>
+              </accessNumber>
+              <accessNumber>
+                <areaCode>211</areaCode>
+                <localNumber>54417687</localNumber>
+              </accessNumber>
+              <accessNumber>
+                <areaCode>211</areaCode>
+                <localNumber>54417686</localNumber>
               </accessNumber>
             </fixedNetVoiceAccess_Product>
+            <chargingOptions_Product>
+              <tariffOption>
+                <code>V1205</code>
+                <minDuration>1</minDuration>
+                <minDurationEndDate>2017-01-12</minDurationEndDate>
+              </tariffOption>
+              <tariffOption>
+                <code>V0987</code>
+                <minDuration>0</minDuration>
+              </tariffOption>
+            </chargingOptions_Product>
           </fixedNetVoice_ProductBundle>
         </voice_ProductOfferingOccurrence>
         <internetFlat_ProductOfferingOccurrence>
           <productOfferingCode>internetFlat</productOfferingCode>
           <productOfferingName>Internet-Flat</productOfferingName>
           <productPrice>
-            <name>IP066</name>
+            <name>IP072</name>
             <type>I1203</type>
           </productPrice>
           <internet_Product>
-            <serialNumber>0000000401209905</serialNumber>
-            <bandwidth>V018N</bandwidth>
+            <serialNumber>0000000295036041</serialNumber>
+            <bandwidth>V018V</bandwidth>
           </internet_Product>
         </internetFlat_ProductOfferingOccurrence>
         <hardware_ProductOfferingOccurrence>
           <productOfferingCode>hardware</productOfferingCode>
           <productOfferingName>Hardware</productOfferingName>
           <hw_Product>
-            <serialNumber>0000000465126662</serialNumber>
-            <hwCode>20090173</hwCode>
-            <name>FRITZ!Box 7530 (Mietgerät)</name>
+            <serialNumber>0000000295039151</serialNumber>
+            <hwCode>20090080</hwCode>
+            <name>Vodafone EasyBox 904 XDSL</name>
             <type>IAD</type>
             <subventionIndicator>true</subventionIndicator>
-            <serviceCode>V0854</serviceCode>
-            <rented>true</rented>
-            <outOfDate>false</outOfDate>
+            <rented>false</rented>
+          </hw_Product>
+        </hardware_ProductOfferingOccurrence>
+        <hardware_ProductOfferingOccurrence>
+          <productOfferingCode>hardware</productOfferingCode>
+          <productOfferingName>Hardware</productOfferingName>
+          <hw_Product>
+            <serialNumber>0000000462487050</serialNumber>
+            <hwCode>20099900</hwCode>
+            <name>Keine Hardware</name>
+            <type>IAD</type>
+            <subventionIndicator>true</subventionIndicator>
+            <rented>false</rented>
           </hw_Product>
         </hardware_ProductOfferingOccurrence>
         <masteredInAO>false</masteredInAO>
-        <contractDurationEnd>2025-03-04</contractDurationEnd>
-        <contractStartDate>2023-03-05</contractStartDate>
-        <signDate>2023-03-05</signDate>
+        <contractDurationEnd>2024-12-19</contractDurationEnd>
+        <contractStartDate>2022-12-20</contractStartDate>
+        <signDate>2022-12-20</signDate>
       </productOfferingSubscription>
     </customerInformation>
     <lineType>VDSL-L2</lineType>
     <dslAvailability>
       <dslCustomerAddress>
-        <postcode>01796</postcode>
-        <city>Pirna</city>
-        <street>Liebethaler Str.</street>
-        <housenumber>13c</housenumber>
+        <postcode>40223</postcode>
+        <city>Düsseldorf</city>
+        <street>Vlattenstr.</street>
+        <housenumber>18</housenumber>
       </dslCustomerAddress>
-      <areaCode>3501</areaCode>
-      <phonenumber>4666935</phonenumber>
+      <areaCode>211</areaCode>
+      <phonenumber>91382777</phonenumber>
       <availablePackages>
         <package>
           <packageId>AR_PK_AI_IPB_01</packageId>
@@ -3564,6 +3615,86 @@
           </bandwidthList>
         </package>
         <package>
+          <packageId>PK_INTP_DSL250_1016</packageId>
+          <bandwidthList>
+            <bandwidthItem>
+              <technology>L2-BSA VDSL</technology>
+              <accessTechnology>VDSL-L2</accessTechnology>
+              <isNGN>false</isNGN>
+              <bandwidth>V018V</bandwidth>
+              <talOrNonTal>
+                <nonTal />
+              </talOrNonTal>
+              <connectionTypes>
+                <connectionType>
+                  <connectionType>basic_Regio</connectionType>
+                  <tvCenter>
+                    <tvCenterProduct>IPTV</tvCenterProduct>
+                    <tvCenterOptions>
+                      <tvCenterOptionKey>HDOPT</tvCenterOptionKey>
+                      <tvCenterOptionValue>true</tvCenterOptionValue>
+                    </tvCenterOptions>
+                    <tvCenterOptions>
+                      <tvCenterOptionKey>THEMBUNDLEHD</tvCenterOptionKey>
+                      <tvCenterOptionValue>true</tvCenterOptionValue>
+                    </tvCenterOptions>
+                    <tvCenterOptions>
+                      <tvCenterOptionKey>THEMBUNDLE</tvCenterOptionKey>
+                      <tvCenterOptionValue>true</tvCenterOptionValue>
+                    </tvCenterOptions>
+                    <tvCenterOptions>
+                      <tvCenterOptionKey>BASISTV</tvCenterOptionKey>
+                      <tvCenterOptionValue>true</tvCenterOptionValue>
+                    </tvCenterOptions>
+                    <tvCenterOptions>
+                      <tvCenterOptionKey>PREMIUMTV</tvCenterOptionKey>
+                      <tvCenterOptionValue>true</tvCenterOptionValue>
+                    </tvCenterOptions>
+                    <tvCenterOptions>
+                      <tvCenterOptionKey>SVOD</tvCenterOptionKey>
+                      <tvCenterOptionValue>true</tvCenterOptionValue>
+                    </tvCenterOptions>
+                  </tvCenter>
+                </connectionType>
+                <connectionType>
+                  <connectionType>comfortPlus_Regio</connectionType>
+                  <tvCenter>
+                    <tvCenterProduct>IPTV</tvCenterProduct>
+                    <tvCenterOptions>
+                      <tvCenterOptionKey>HDOPT</tvCenterOptionKey>
+                      <tvCenterOptionValue>true</tvCenterOptionValue>
+                    </tvCenterOptions>
+                    <tvCenterOptions>
+                      <tvCenterOptionKey>THEMBUNDLEHD</tvCenterOptionKey>
+                      <tvCenterOptionValue>true</tvCenterOptionValue>
+                    </tvCenterOptions>
+                    <tvCenterOptions>
+                      <tvCenterOptionKey>THEMBUNDLE</tvCenterOptionKey>
+                      <tvCenterOptionValue>true</tvCenterOptionValue>
+                    </tvCenterOptions>
+                    <tvCenterOptions>
+                      <tvCenterOptionKey>BASISTV</tvCenterOptionKey>
+                      <tvCenterOptionValue>true</tvCenterOptionValue>
+                    </tvCenterOptions>
+                    <tvCenterOptions>
+                      <tvCenterOptionKey>PREMIUMTV</tvCenterOptionKey>
+                      <tvCenterOptionValue>true</tvCenterOptionValue>
+                    </tvCenterOptions>
+                    <tvCenterOptions>
+                      <tvCenterOptionKey>SVOD</tvCenterOptionKey>
+                      <tvCenterOptionValue>true</tvCenterOptionValue>
+                    </tvCenterOptions>
+                  </tvCenter>
+                </connectionType>
+              </connectionTypes>
+              <vectoringIndicator>false</vectoringIndicator>
+              <unicastIndicator>false</unicastIndicator>
+              <layer2Indicator>true</layer2Indicator>
+              <presalesIndicator>false</presalesIndicator>
+            </bandwidthItem>
+          </bandwidthList>
+        </package>
+        <package>
           <packageId>PK_INTP_DSL25_0215</packageId>
           <bandwidthList>
             <bandwidthItem>
@@ -4917,6 +5048,86 @@
                 </connectionType>
               </connectionTypes>
               <vectoringIndicator>true</vectoringIndicator>
+              <unicastIndicator>false</unicastIndicator>
+              <layer2Indicator>true</layer2Indicator>
+              <presalesIndicator>false</presalesIndicator>
+            </bandwidthItem>
+          </bandwidthList>
+        </package>
+        <package>
+          <packageId>PK_INT_DSL250_1016</packageId>
+          <bandwidthList>
+            <bandwidthItem>
+              <technology>L2-BSA VDSL</technology>
+              <accessTechnology>VDSL-L2</accessTechnology>
+              <isNGN>false</isNGN>
+              <bandwidth>V018V</bandwidth>
+              <talOrNonTal>
+                <nonTal />
+              </talOrNonTal>
+              <connectionTypes>
+                <connectionType>
+                  <connectionType>basic_Regio</connectionType>
+                  <tvCenter>
+                    <tvCenterProduct>IPTV</tvCenterProduct>
+                    <tvCenterOptions>
+                      <tvCenterOptionKey>HDOPT</tvCenterOptionKey>
+                      <tvCenterOptionValue>true</tvCenterOptionValue>
+                    </tvCenterOptions>
+                    <tvCenterOptions>
+                      <tvCenterOptionKey>THEMBUNDLEHD</tvCenterOptionKey>
+                      <tvCenterOptionValue>true</tvCenterOptionValue>
+                    </tvCenterOptions>
+                    <tvCenterOptions>
+                      <tvCenterOptionKey>THEMBUNDLE</tvCenterOptionKey>
+                      <tvCenterOptionValue>true</tvCenterOptionValue>
+                    </tvCenterOptions>
+                    <tvCenterOptions>
+                      <tvCenterOptionKey>BASISTV</tvCenterOptionKey>
+                      <tvCenterOptionValue>true</tvCenterOptionValue>
+                    </tvCenterOptions>
+                    <tvCenterOptions>
+                      <tvCenterOptionKey>PREMIUMTV</tvCenterOptionKey>
+                      <tvCenterOptionValue>true</tvCenterOptionValue>
+                    </tvCenterOptions>
+                    <tvCenterOptions>
+                      <tvCenterOptionKey>SVOD</tvCenterOptionKey>
+                      <tvCenterOptionValue>true</tvCenterOptionValue>
+                    </tvCenterOptions>
+                  </tvCenter>
+                </connectionType>
+                <connectionType>
+                  <connectionType>comfortPlus_Regio</connectionType>
+                  <tvCenter>
+                    <tvCenterProduct>IPTV</tvCenterProduct>
+                    <tvCenterOptions>
+                      <tvCenterOptionKey>HDOPT</tvCenterOptionKey>
+                      <tvCenterOptionValue>true</tvCenterOptionValue>
+                    </tvCenterOptions>
+                    <tvCenterOptions>
+                      <tvCenterOptionKey>THEMBUNDLEHD</tvCenterOptionKey>
+                      <tvCenterOptionValue>true</tvCenterOptionValue>
+                    </tvCenterOptions>
+                    <tvCenterOptions>
+                      <tvCenterOptionKey>THEMBUNDLE</tvCenterOptionKey>
+                      <tvCenterOptionValue>true</tvCenterOptionValue>
+                    </tvCenterOptions>
+                    <tvCenterOptions>
+                      <tvCenterOptionKey>BASISTV</tvCenterOptionKey>
+                      <tvCenterOptionValue>true</tvCenterOptionValue>
+                    </tvCenterOptions>
+                    <tvCenterOptions>
+                      <tvCenterOptionKey>PREMIUMTV</tvCenterOptionKey>
+                      <tvCenterOptionValue>true</tvCenterOptionValue>
+                    </tvCenterOptions>
+                    <tvCenterOptions>
+                      <tvCenterOptionKey>SVOD</tvCenterOptionKey>
+                      <tvCenterOptionValue>true</tvCenterOptionValue>
+                    </tvCenterOptions>
+                  </tvCenter>
+                </connectionType>
+              </connectionTypes>
+              <vectoringIndicator>false</vectoringIndicator>
               <unicastIndicator>false</unicastIndicator>
               <layer2Indicator>true</layer2Indicator>
               <presalesIndicator>false</presalesIndicator>
@@ -9114,15 +9325,15 @@
         </package>
         <availabilityMessages>
           <item>Vodafone Kabel</item>
-          <message>&lt;td width=5 class="variable-red"&gt;&lt;/td&gt;&lt;td width=100% class="information"&gt;Kabel Internet &amp; Telefon ist nicht verfügbar.&lt;/td&gt;</message>
+          <message>&lt;td width=5 class="variable-green"&gt;&lt;/td&gt;&lt;td width=100% class="information"&gt;Kabel Internet &amp; Telefon mit Bandbreiten bis zu 1000000 verfügbar.&lt;/td&gt;</message>
         </availabilityMessages>
         <availabilityMessages>
           <item>Vodafone DSL</item>
-          <message>&lt;td width=5 class="variable-green"&gt;&lt;/td&gt;&lt;td width=100% class="information"&gt;6000,16000&lt;i&gt; (Hinweis: Regio-Zuschlag)&lt;/i&gt;,25000,50000,100000 mit Anschlussarten Basis-Anschluss, Komfort-Anschluss verfügbar.&lt;/td&gt;</message>
+          <message>&lt;td width=5 class="variable-green"&gt;&lt;/td&gt;&lt;td width=100% class="information"&gt;6000,16000&lt;i&gt; (Hinweis: Regio-Zuschlag)&lt;/i&gt;,25000,50000,100000,250000 mit Anschlussarten Basis-Anschluss, Komfort-Anschluss verfügbar.&lt;/td&gt;</message>
         </availabilityMessages>
         <availabilityMessages>
           <item>Vodafone TV für DSL</item>
-          <message>&lt;td colspan="2" class="information"&gt;&lt;i&gt;Achtung! Das Produkt kann nur an Privatkunden verkauft werden.&lt;/i&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td width=5 class="variable-green"&gt;&lt;/td&gt;&lt;td width=100% class="information"&gt;Mit Bandbreite 16000,25000,50000,100000: HD-Option, Free TV via DSL, Themen-Pakete, TV-Pakete, Videothek-Pakete, Sky-Pakete, Sky-HD. Ob IPTV/HD in Kombination mit dem ausgewählten DSL-Paket verfügbar ist, prüfen Sie bitte unbedingt unter Optionen.&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td width=5 class="variable-yellow"&gt;&lt;/td&gt;&lt;td width=100% class="information"&gt;Mit Bandbreite 6000: Videothek-Pakete, Sky (via SAT).&lt;/td&gt;</message>
+          <message>&lt;td colspan="2" class="information"&gt;&lt;i&gt;Achtung! Das Produkt kann nur an Privatkunden verkauft werden.&lt;/i&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td width=5 class="variable-green"&gt;&lt;/td&gt;&lt;td width=100% class="information"&gt;Mit Bandbreite 16000,25000,50000,100000,250000: HD-Option, Free TV via DSL, Themen-Pakete, TV-Pakete, Videothek-Pakete, Sky-Pakete, Sky-HD. Ob IPTV/HD in Kombination mit dem ausgewählten DSL-Paket verfügbar ist, prüfen Sie bitte unbedingt unter Optionen.&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td width=5 class="variable-yellow"&gt;&lt;/td&gt;&lt;td width=100% class="information"&gt;Mit Bandbreite 6000: Videothek-Pakete, Sky (via SAT).&lt;/td&gt;</message>
         </availabilityMessages>
         <availabilityMessages>
           <item>Vodafone LTE</item>
@@ -9156,19 +9367,19 @@
             </bandwidthItem>
           </lteRadio>
         </radioAvailability>
-        <areaCode>3501</areaCode>
-        <asb>4</asb>
+        <areaCode>211</areaCode>
+        <asb>31</asb>
         <hvtInformation>
           <cableType>CuDa</cableType>
           <hvtTnb>Arcor</hvtTnb>
-          <hvtRegion>Ost</hvtRegion>
-          <hvtPostcode>01827</hvtPostcode>
-          <hvtCity>Graupa</hvtCity>
-          <hvtStreet>Tschaikowskiplatz 5</hvtStreet>
+          <hvtRegion>West</hvtRegion>
+          <hvtPostcode>40223</hvtPostcode>
+          <hvtCity>Düsseldorf</hvtCity>
+          <hvtStreet>Brachtstr. 26 -28</hvtStreet>
           <additionalInformation>
             <keyValue>
               <key>HVT_INFORMATION</key>
-              <value>Erschließung nicht geplant</value>
+              <value>Vermarktung eingestellt, HVT wird zurück gebaut</value>
             </keyValue>
           </additionalInformation>
         </hvtInformation>
@@ -9218,12 +9429,6 @@
       <title>BK LTE-Angebot 10 Euro für YI004</title>
     </possiblePromotion>
     <possiblePromotion>
-      <conditionId>B-0077-01-01</conditionId>
-      <serviceCode>V0046</serviceCode>
-      <serviceCharacteristic>GS_Glas_RedIuP50_12x15E[br]</serviceCharacteristic>
-      <title>Red Internet &amp; Phone 50 Glasfaser Paket-Promotion Leipzig 12x15 Euro</title>
-    </possiblePromotion>
-    <possiblePromotion>
       <conditionId>B-0029-03-02</conditionId>
       <serviceCode>V0046</serviceCode>
       <serviceCharacteristic>GS_LTE_EOL_10E[br]</serviceCharacteristic>
@@ -9234,6 +9439,12 @@
       <serviceCode>V0046</serviceCode>
       <serviceCharacteristic>GS_LTE_YI008_15E[br]</serviceCharacteristic>
       <title>BK LTE-Angebot 15 Euro für YI008</title>
+    </possiblePromotion>
+    <possiblePromotion>
+      <conditionId>B-0061-01-05</conditionId>
+      <serviceCode>V0046</serviceCode>
+      <serviceCharacteristic>GS_DSL_KomfA_4E[br]EOL</serviceCharacteristic>
+      <title>Gutschrift Komfort-Anschluss (mtl. 4 Euro) mit FRITZ!Box</title>
     </possiblePromotion>
     <possiblePromotion>
       <conditionId>B-0066-01-01</conditionId>
@@ -9272,16 +9483,22 @@
       <title>Red Internet 100 Glasfaser Paket-Promotion Cham (2+3+6+7) 24x10 Euro</title>
     </possiblePromotion>
     <possiblePromotion>
-      <conditionId>B-0069-02-01</conditionId>
+      <conditionId>B-0082-01-01</conditionId>
       <serviceCode>V0046</serviceCode>
-      <serviceCharacteristic>GS_Glas_RedI100_24x15E[br]</serviceCharacteristic>
-      <title>Red Internet 100 Glasfaser Paket-Promotion Aurich 24x15 Euro</title>
+      <serviceCharacteristic>GS_HW_Miete_6x7.99E[br]</serviceCharacteristic>
+      <title>Gutschrift 6 x 7,99 Euro auf Miete FRITZ!Box 5590 Glasfaser</title>
     </possiblePromotion>
     <possiblePromotion>
       <conditionId>B-0045-02-01</conditionId>
       <serviceCode>V0046</serviceCode>
       <serviceCharacteristic>GS_LTE_YI005_EOL_15E[br]</serviceCharacteristic>
       <title>Angebot 15 Euro Rabatt für LTE ZI50</title>
+    </possiblePromotion>
+    <possiblePromotion>
+      <conditionId>B-0078-01-01</conditionId>
+      <serviceCode>V0045</serviceCode>
+      <serviceCharacteristic>GS_Glas_Installation_99E[br]</serviceCharacteristic>
+      <title>Red Internet 100 Glasfaser Sonder-Promotion Cham Installationspaket 0 Euro</title>
     </possiblePromotion>
     <possiblePromotion>
       <conditionId>B-0069-04-01</conditionId>
@@ -9314,10 +9531,10 @@
       <title>GigaZuhause 1000 Glasfaser: 6 Monate für 19,99 Euro Paketpreis</title>
     </possiblePromotion>
     <possiblePromotion>
-      <conditionId>B-0061-01-05</conditionId>
+      <conditionId>B-0069-02-01</conditionId>
       <serviceCode>V0046</serviceCode>
-      <serviceCharacteristic>GS_DSL_KomfA_4E[br]EOL</serviceCharacteristic>
-      <title>Gutschrift Komfort-Anschluss (mtl. 4 Euro) mit FRITZ!Box</title>
+      <serviceCharacteristic>GS_Glas_RedI100_24x15E[br]</serviceCharacteristic>
+      <title>Red Internet 100 Glasfaser Paket-Promotion Aurich 24x15 Euro</title>
     </possiblePromotion>
     <possiblePromotion>
       <conditionId>B-0060-01-02</conditionId>
@@ -9356,10 +9573,10 @@
       <title>GigaZuhause 100 Glasfaser: 6 Monate für 19,99 Euro Paketpreis</title>
     </possiblePromotion>
     <possiblePromotion>
-      <conditionId>B-0078-01-01</conditionId>
-      <serviceCode>V0045</serviceCode>
-      <serviceCharacteristic>GS_Glas_Installation_99E[br]</serviceCharacteristic>
-      <title>Red Internet 100 Glasfaser Sonder-Promotion Cham Installationspaket 0 Euro</title>
+      <conditionId>B-0077-01-01</conditionId>
+      <serviceCode>V0046</serviceCode>
+      <serviceCharacteristic>GS_Glas_RedIuP50_12x15E[br]</serviceCharacteristic>
+      <title>Red Internet &amp; Phone 50 Glasfaser Paket-Promotion Leipzig 12x15 Euro</title>
     </possiblePromotion>
     <possiblePromotion>
       <conditionId>B-0066-02-01</conditionId>

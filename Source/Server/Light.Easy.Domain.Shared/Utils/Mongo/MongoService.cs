@@ -31,7 +31,7 @@
         }
 
         public async Task AddUpdateAsync<T>(T mongoEntity)
-            where T : IHasId
+            where T : class, IHasId, new()
         {
             try
             {
@@ -48,6 +48,7 @@
         }
 
         public async Task AddAsync<T>(T mongoEntity)
+            where T : class, new()
         {
             try
             {
@@ -62,7 +63,7 @@
         }
 
         public async Task UpdateAsync<T>(T mongoEntity)
-            where T : IHasId, IMongoBase
+            where T : class, IHasId, IMongoBase, new()
         {
             try
             {
@@ -77,7 +78,7 @@
         }
 
         public async Task DeleteAsync<T>(string id)
-            where T : IHasId, IMongoBase
+            where T : class, IHasId, IMongoBase, new()
         {
             try
             {
@@ -94,7 +95,7 @@
         }
 
         public async Task<T> FindAsync<T>(string id)
-            where T : IHasId
+            where T : class, IHasId, new()
         {
             try
             {
@@ -111,36 +112,45 @@
         }
 
         public async Task<IList<T>> FilterAsync<T>(string field, string value)
+            where T : class, new()
         {
-            List<T> data = new List<T>();
-
             try
             {
-                IMongoCollection<T> collection = await this.GetCollectionAsync<T>()
-                    ?? throw new EasyException(ErrorCodes.Mongo.CollectionNotFound, "Collection was not found");
+                IMongoCollection<T> collection = await this.GetCollectionAsync<T>();
 
                 var filter = Builders<T>.Filter.Eq(field, value);
 
                 return await collection.Find(filter).ToListAsync();
             }
-            catch (EasyException)
+            catch (Exception e)
             {
-                throw;
+                throw new EasyException(ErrorCodes.Mongo.ServerUnavailable, e);
             }
-            catch (Exception)
+        }
+
+        public async Task<IList<T>> FilterAsync<T>(FilterDefinition<T> filter)
+            where T : class, new()
+        {
+            try
             {
-                throw new EasyException(ErrorCodes.Mongo.ServerUnavailable, "Server is unavailable");
+                IMongoCollection<T> collection = await this.GetCollectionAsync<T>();
+
+                return await collection.Find(filter).ToListAsync();
+            }
+            catch (Exception e)
+            {
+                throw new EasyException(ErrorCodes.Mongo.ServerUnavailable, e);
             }
         }
 
         public async Task<IList<T>> GetAsync<T>()
+            where T : class, new()
         {
             List<T> data = new List<T>();
 
             try
             {
-                IMongoCollection<T> collection = await this.GetCollectionAsync<T>()
-                    ?? throw new EasyException(ErrorCodes.Mongo.CollectionNotFound, "Collection was not found");
+                IMongoCollection<T> collection = await this.GetCollectionAsync<T>();
 
                 return await collection.Find(Builders<T>.Filter.Empty).ToListAsync();
             }
@@ -150,11 +160,12 @@
             }
             catch (Exception)
             {
-                throw new EasyException(ErrorCodes.Mongo.ServerUnavailable, "Server is unavailable");
+                throw new EasyException(ErrorCodes.Mongo.ServerUnavailable);
             }
         }
 
         public async Task<IMongoCollection<T>> GetCollectionAsync<T>()
+            where T : class, new()
         {
             MongoUrl url = new MongoUrl(this.connectionString);
 
@@ -169,6 +180,12 @@
             if (!collectionNames.Contains(tableName))
             {
                 await mongoDb.CreateCollectionAsync(tableName);
+
+                // todo: (2023-11-11 sm) -> autocreate indexes
+                if (typeof(T).IsAssignableFrom(typeof(IMongoIndexedCollection<T>)))
+                {
+                    await this.CreateIndexes<T>(mongoDb);
+                }
             }
 
             var collection = mongoDb.GetCollection<T>(typeof(T).Name);
@@ -205,6 +222,21 @@
             catch
             {
                 return;
+            }
+        }
+
+        private async Task CreateIndexes<T>(IMongoDatabase db)
+            where T : class, new()
+        {
+            var x = new T() as IMongoIndexedCollection<T>;
+
+            var idx = x.GetIndexes();
+
+            var collection = db.GetCollection<T>(typeof(T).Name);
+
+            foreach (var i in idx)
+            {
+                await collection.Indexes.CreateOneAsync(i);
             }
         }
     }

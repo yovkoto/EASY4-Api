@@ -1,10 +1,44 @@
-﻿namespace Light.Easy.Web.AM.BusinessLogic
+﻿namespace Light.Easy.Domain.Shared.Utils
 {
     using System;
     using System.Security.Cryptography;
+    using System.Text;
 
     public class PasswordManager
     {
+        private class KeyGenerator
+        {
+            public static string GetUniqueKey(int maxSize, string seed = null)
+            {
+                char[] chars = new char[62];
+
+                chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890".ToCharArray();
+
+                if (seed != null)
+                {
+                    chars = new char[seed.Length];
+
+                    chars = seed.ToCharArray();
+                }
+
+                byte[] data = new byte[1];
+                using (RNGCryptoServiceProvider crypto = new RNGCryptoServiceProvider())
+                {
+                    crypto.GetNonZeroBytes(data);
+                    data = new byte[maxSize];
+                    crypto.GetNonZeroBytes(data);
+                }
+
+                StringBuilder result = new StringBuilder(maxSize);
+                foreach (byte b in data)
+                {
+                    result.Append(chars[b % chars.Length]);
+                }
+
+                return result.ToString();
+            }
+        }
+
         // The following constants may be changed without breaking existing hashes.
         public const int SALT_BYTE_SIZE = 24;
         public const int HASH_BYTE_SIZE = 24;

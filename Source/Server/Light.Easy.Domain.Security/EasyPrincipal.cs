@@ -61,6 +61,21 @@
 
         public string VPKN => this.GetClaimValue(EasyClaimTypes.Dealer.Vpkn);
 
+        public EFraudRules FraudRules
+        {
+            get
+            {
+                var val = this.GetClaimValue(EasyClaimTypes.Dealer.FraudRules);
+
+                if (val.IsNumeric())
+                {
+                    return (EFraudRules)int.Parse(val);
+                }
+
+                return EFraudRules.Undefiend;
+            }
+        }
+
         public string UnitySalesId => this.GetClaimValue(EasyClaimTypes.Dealer.UnitySalesId);
 
         public bool IsDealer

@@ -14,6 +14,7 @@
     using Microsoft.AspNetCore.Http;
     using MongoDB.Bson.Serialization.Attributes;
     using Newtonsoft.Json;
+    using System.Net;
 
     public enum EOperationResponse
     {
@@ -45,6 +46,72 @@
         object Extract();
 
         object Extract(HttpContext http);
+    }
+
+    public class BaseWrapperResponse : ContainsErrorBase
+    {
+        public HttpStatusCode Status { get; set; }
+
+        public static BaseWrapperResponse NoContent()
+        {
+            return new BaseWrapperResponse
+            {
+                Status = HttpStatusCode.NoContent
+            };
+        }
+
+        public static BaseWrapperResponse Accepted()
+        {
+            return new BaseWrapperResponse
+            {
+                Status = HttpStatusCode.Accepted
+            };
+        }
+
+        public static BaseWrapperResponse Ok(object data)
+        {
+            return new BaseWrapperResponse
+            {
+                Status = HttpStatusCode.OK,
+                Data = data
+            };
+        }
+
+        public void Run<T>(OperationContextTyped<T> context, Func<OperationContextTyped<T>, object> func)
+            where T : class, new()
+        {
+            this.Data = func.Invoke(context);
+        }
+
+        public static async Task<BaseWrapperResponse> CreateAsync<T>(
+            OperationContextTyped<T> context, 
+            Func<OperationContextTyped<T>, Task<object>> func,
+            HttpStatusCode status = HttpStatusCode.OK)
+            where T : class, new()
+            => new BaseWrapperResponse()
+            {
+                Data = await func.Invoke(context),
+                Status = status
+            };
+
+        public static BaseWrapperResponse Create<T>(OperationContextTyped<T> context, Func<OperationContextTyped<T>, object> func)
+            where T : class, new()
+            => new BaseWrapperResponse()
+            {
+                Data = func.Invoke(context)
+            };
+
+        public async Task RunAsync<T>(OperationContextTyped<T> context, Func<OperationContextTyped<T>, Task<object>> func)
+            where T : class, new()
+        {
+            this.Data = await func.Invoke(context);
+        }
+
+        public void Apply<T>(OperationContextTyped<T> context, Action<OperationContextTyped<T>> apply)
+            where T : class, new()
+        {
+            apply.Invoke(context);
+        }
     }
 
     public class OperationContextTyped<T> : OperationContext, IOperationContextTyped
@@ -105,6 +172,12 @@
                 {
                     this.Model = m;
                 }
+            }
+
+            // 2023-11-11 sm assign the operationId to the model.
+            if (this.Model is IOperationOffspring)
+            {
+                (this.Model as IOperationOffspring).OperationId = this.Id;
             }
 
             // 2023-10-03 sm auto extract creator if needed
