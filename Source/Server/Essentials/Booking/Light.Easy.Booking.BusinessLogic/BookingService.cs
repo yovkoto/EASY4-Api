@@ -159,9 +159,6 @@
                 ?? throw new EasyException(ErrorCodes.Booking.OrderNotExist);
 
             var process = await this.GetProcess(order.ProcessId);
-            process.Customer.City = StringExtension.TransformUmlautsToUnicodeHex(process.Customer.City);
-            process.Customer.Street = StringExtension.TransformUmlautsToUnicodeHex(process.Customer.City);
-
             var res = MappingProfile.MapperInstance.Map<ProcessDTO>(process);
 
             foreach (var o in res.Orders)
@@ -889,21 +886,6 @@
             }
 
             return forRemoval;
-        }
-
-        private static string ChangeAddressesWithUmlaute(string city)
-        {
-            if (city == null)
-                return null;
-
-            city = city.Replace("Ä", "&#196;");
-            city = city.Replace("Ö", "&#214;");
-            city = city.Replace("Ü", "&#220;");
-            city = city.Replace("ä", "&#228;");
-            city = city.Replace("ö", "&#246;");
-            city = city.Replace("ü", "&#252;");
-
-            return city;
         }
     }
 }
