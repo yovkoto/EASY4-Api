@@ -214,16 +214,6 @@
         public int FraudRules { get; set; }
     }
 
-    public enum EFraudRules
-    {
-        Undefiend = 0,
-        Vf = 1,
-        Vfb = 2,
-        Otelo = 4,
-        Dsl = 8,
-        Skip = 1024,
-    }
-
     public class AccountAddressDTO : AccountBaseDTO
     {
         public Address Address { get; set; }

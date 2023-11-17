@@ -61,6 +61,11 @@
 
         public async Task<BaseWrapperResponse> ValidateAsync(OperationContextTyped<PasswordMaskValidate> context)
         {
+            if (!context.Principal.FraudRules.HasFlag(Easy.Domain.Common.Enums.EFraudRules.Block))
+            {
+                return BaseWrapperResponse.Ok(new { });
+            }
+
             var model = context.GetModel();
 
             var mg = await CustomerPasswordMG.LoadAsync(this.mongo, model.Key);
@@ -100,6 +105,11 @@
 
         public async Task<BaseWrapperResponse> CanLoginAsync(OperationContextTyped<PasswordMaskValidate> context)
         {
+            if (!context.Principal.FraudRules.HasFlag(Easy.Domain.Common.Enums.EFraudRules.Block))
+            {
+                return BaseWrapperResponse.Ok(new { });
+            }
+
             var model = context.GetModel();
 
             var mg = await CustomerPasswordMG.LoadAsync(this.mongo, model.Key);
@@ -118,11 +128,6 @@
 
                 return BaseWrapperResponse.Ok(new { });
             });
-        }
-
-        public bool CanLogin()
-        {
-            return true;
         }
     }
 }
