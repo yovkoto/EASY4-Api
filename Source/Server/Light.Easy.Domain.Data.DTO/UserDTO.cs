@@ -256,6 +256,9 @@
         public DealerBooking Booking { get; set; }
 
         public Address Address { get; set; }
+
+        [JsonIgnore]
+        public AccountDTO Account { get; set; }
     }
 
     public class DealerBooking

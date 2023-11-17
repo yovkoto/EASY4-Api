@@ -28,6 +28,11 @@
             public const string Callcenter = "TemoCallcenter";
         }
 
+        public static class Admin
+        {
+            public const string EasyCustomerLogin = "Easy_Customer_Login";
+        }
+
         public static class Bridge
         {
             public const string SmsSender = "SmsSender";

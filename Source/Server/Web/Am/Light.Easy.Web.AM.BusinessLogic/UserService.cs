@@ -574,6 +574,8 @@
             if (user.Type == Easy.Domain.Common.Enums.EUserType.dealer)
             {
                 res.Dealer = await this.accountService.GetDealer(res.Void);
+
+                this.ApplyFraud(res);
             }
 
             var sess = await this.sessionService.Start(new SessionDTO() { UserId = user.Id }, (e) =>
@@ -944,7 +946,39 @@
             .Filter(principal, model)
             .ContinueWith(x => this.PrepareFilterData(x.Result).Result);
 
-        async Task<UserFilterResponse> PrepareFilterData(UserFilterResponse model)
+        private void ApplyFraud(UserLoginDTO user)
+        {
+            var rules = (EFraudRules)user.Dealer.FraudRules;
+
+            if (user.Roles != null && user.Roles.Contains(Roles.Admin.EasyCustomerLogin))
+            {
+                rules |= EFraudRules.Skip;
+            }
+
+            // not set manually over fraudRules
+            if (user.Dealer.Account.Properties.TanAuthExCustomer
+                && !rules.HasFlag(EFraudRules.MtanOtelo)
+                && !rules.HasFlag(EFraudRules.MtanVodafone)
+                && !rules.HasFlag(EFraudRules.MtanVodafoneBusiness))
+            {
+                rules |= EFraudRules.MtanOtelo;
+                rules |= EFraudRules.MtanVodafone;
+                rules |= EFraudRules.MtanVodafoneBusiness;
+            }
+
+            // not set manually over fraudRules
+            if (user.Dealer.Account.Properties.CustomerLoginNoPass
+                && !rules.HasFlag(EFraudRules.Vf)
+                && !rules.HasFlag(EFraudRules.Vfb)
+                && !rules.HasFlag(EFraudRules.Otelo))
+            {
+                rules |= EFraudRules.Vf;
+                rules |= EFraudRules.Vfb;
+                rules |= EFraudRules.Otelo;
+            }
+        }
+
+        private async Task<UserFilterResponse> PrepareFilterData(UserFilterResponse model)
         {
             var ids = model.TempSet.Select(x => x.Id).ToList();
 
