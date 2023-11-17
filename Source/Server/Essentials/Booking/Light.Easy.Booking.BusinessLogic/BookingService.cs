@@ -28,6 +28,7 @@
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Models.Filter;
+    using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Domain.Web.Attributes;
     using Light.Easy.Models.DTO.Booking;
@@ -158,6 +159,8 @@
                 ?? throw new EasyException(ErrorCodes.Booking.OrderNotExist);
 
             var process = await this.GetProcess(order.ProcessId);
+            process.Customer.City = StringExtension.TransformUmlautsToUnicodeHex(process.Customer.City);
+            process.Customer.Street = StringExtension.TransformUmlautsToUnicodeHex(process.Customer.City);
 
             var res = MappingProfile.MapperInstance.Map<ProcessDTO>(process);
 
@@ -886,6 +889,21 @@
             }
 
             return forRemoval;
+        }
+
+        private static string ChangeAddressesWithUmlaute(string city)
+        {
+            if (city == null)
+                return null;
+
+            city = city.Replace("Ä", "&#196;");
+            city = city.Replace("Ö", "&#214;");
+            city = city.Replace("Ü", "&#220;");
+            city = city.Replace("ä", "&#228;");
+            city = city.Replace("ö", "&#246;");
+            city = city.Replace("ü", "&#252;");
+
+            return city;
         }
     }
 }

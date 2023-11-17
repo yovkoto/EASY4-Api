@@ -2,6 +2,7 @@ namespace Light.Easy.Web.Otelo.Domain.Model
 {
     using System.Collections.Generic;
     using System.Diagnostics;
+    using System.Linq;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Security;
@@ -92,6 +93,10 @@ namespace Light.Easy.Web.Otelo.Domain.Model
         [JsonProperty("removed_by_segment_check")]
         public List<string> RemovedBySegmentCheck { get; set; }
 
+        [JsonProperty("rejected_promotions")]
+        public List<Promotion> RejectedPromotions { get; set; }
+
+
         public object GetDataWithoutVaucher()
         {
             var res = new List<Promotion>();
@@ -114,15 +119,28 @@ namespace Light.Easy.Web.Otelo.Domain.Model
                 res.AddRange(this.Implicito);
             }
 
+            //if (this.RejectedPromotions != null)
+            //{
+            //    this.RejectedPromotions.ForEach(x => x.PromotionType = EPromotionType.implicito);
+            //    res.AddRange(this.RejectedPromotions);
+            //}
+
             return res;
         }
 
         public object GetData()
         {
-            if (this.RemovedBySegmentCheck != null)
+            //if (this.RemovedBySegmentCheck != null)
+            //{
+            //    var resVoucherCode = new List<string>();
+            //    resVoucherCode = this.RemovedBySegmentCheck;
+            //    return resVoucherCode;
+            //}
+
+            if (this.RejectedPromotions != null)
             {
                 var resVoucherCode = new List<string>();
-                resVoucherCode = this.RemovedBySegmentCheck;
+                resVoucherCode = this.RejectedPromotions.Select(x => x.Id.ToString()).ToList();
                 return resVoucherCode;
             }
 

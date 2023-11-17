@@ -27,6 +27,7 @@
             this.logger = logger;
         }
 
+        [HttpPost("[action]")]
         public async Task<IActionResult> Login(OperationContextTyped<CustomerLogin> context)
         {
             return null;

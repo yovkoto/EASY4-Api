@@ -26,8 +26,6 @@
 
     public class UserPatchDTO : UserDTO
     {
-        [Required]
-        [ValidatePassword(Policy = PasswordPolicies.User)]
         public new string Password { get; set; }
 
         public new string Void { get; set; }

@@ -31,6 +31,8 @@
 
         public APIsSettings GetNBA { get; set; }
 
+        public string NBAsocs { get; set; }
+
         public override string ToString() => $"Lig: {this.Lig?.LigUrl}, {this.Lig?.CallbackUrl}\n" +
             $"Pcat: {this.PcatExport?.Url}\n" +
             $"InstalledBase: {this.InstalledBase?.Url}\n" +
