@@ -191,6 +191,11 @@
                 // v.g. 20230721 if on depl day the HW logic for sogo and GK fails we can make isVVLThere = null and in the filter method nothing new will be done
                 var isVVLThere = model.Orders.Where(x => x.ActivationType == EActivationType.updateContract && x.BrandId == BrandKeys.Vodafone).FirstOrDefault();
 
+                if (o.Id == Guid.Empty && isVVLThere != null)
+                {
+                    await this.RemoveServicesNBA(product, o);
+                }
+
                 await this.Filter(product, o, model.Orders.Count == 2 ? isVVLThere : null);
 
                 // after all remove services which are makret as toremove in UI
@@ -198,12 +203,6 @@
                 {
                     await this.RemoveServices(product, o);
                 }
-
-                //if (o.Id == Guid.Empty && isVVLThere != null)
-                //{
-                //    await this.RemoveServicesNBA(product, o);
-                //}
-             
 
                 // an order goes to CS if is not parent and if crossselling
                 if (
