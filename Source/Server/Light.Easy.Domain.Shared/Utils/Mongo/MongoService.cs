@@ -181,11 +181,7 @@
             {
                 await mongoDb.CreateCollectionAsync(tableName);
 
-                // todo: (2023-11-11 sm) -> autocreate indexes
-                if (typeof(T).IsAssignableFrom(typeof(IMongoIndexedCollection<T>)))
-                {
-                    await this.CreateIndexes<T>(mongoDb);
-                }
+                await this.CreateIndexes<T>(mongoDb);
             }
 
             var collection = mongoDb.GetCollection<T>(typeof(T).Name);
@@ -225,18 +221,41 @@
             }
         }
 
+        public async Task CreateIndexesAuto()
+        {
+            MongoUrl url = new MongoUrl(this.connectionString);
+
+            MongoClient client = new MongoClient(url);
+
+            var mongoDb = client.GetDatabase(url.DatabaseName);
+
+            var calling = Assembly.GetCallingAssembly().GetTypes();
+            var cName = Assembly.GetCallingAssembly().GetName();
+
+            var executing = Assembly.GetExecutingAssembly().GetTypes();
+            var eName = Assembly.GetExecutingAssembly().GetName();
+
+            var entry = Assembly.GetEntryAssembly().GetTypes();
+            var exName = Assembly.GetEntryAssembly().GetName();
+
+            int a = 5;
+        }
+
         private async Task CreateIndexes<T>(IMongoDatabase db)
             where T : class, new()
         {
-            var x = new T() as IMongoIndexedCollection<T>;
-
-            var idx = x.GetIndexes();
-
-            var collection = db.GetCollection<T>(typeof(T).Name);
-
-            foreach (var i in idx)
+            if (typeof(T).GetInterfaces().Any(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(IMongoIndexedCollection<T>)))
             {
-                await collection.Indexes.CreateOneAsync(i);
+                var x = new T() as IMongoIndexedCollection<T>;
+
+                var idx = x.GetIndexes();
+
+                var collection = db.GetCollection<T>(typeof(T).Name);
+
+                foreach (var i in idx)
+                {
+                    await collection.Indexes.CreateOneAsync(i);
+                }
             }
         }
     }
