@@ -76,8 +76,8 @@
             activationOrderPrintRequest.Installation.Address = new Address()
             {
                 Zip = process.Customer.Address.Zip,
-                City = process.Customer.Address.City.TransformUmlautsToUnicodeHex(),
-                Street = process.Customer.Address.Street.TransformUmlautsToUnicodeHex(),
+                City = process.Customer.Address.City.ReplaceUmlauts(),
+                Street = process.Customer.Address.Street.ReplaceUmlauts(),
                 StrNr = process.Customer.Address.Nr
             };
             activationOrderPrintRequest.Installation.LocationDetails = new LocationDetails()
