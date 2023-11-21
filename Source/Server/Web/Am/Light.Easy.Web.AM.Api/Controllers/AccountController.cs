@@ -65,6 +65,8 @@
             return await EasyWrapper<AccountDTO>.RunAutoAsync<AccountDTO, object>(
                 async () =>
             {
+                var easyUser = EasyPrincipal.FromContext(this.HttpContext);
+
                 this.logger.LogInformation($"Try get account: {@void}");
 
                 var a = await this.accountService.GetByKey(@void);
@@ -74,6 +76,9 @@
                 {
                     a.Parents = await this.accountService.GetParents(@void);
                 }
+
+                // 2023-11-21 sm - stupid fix
+                a.Properties.FraudRules = (int)easyUser.FraudRules;
 
                 a.VAccountBooking = await this.accountService.GetAccountBookInfo(@void);
 

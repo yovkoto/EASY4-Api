@@ -5,7 +5,7 @@
         Undefiend = 0,
         /* if set canlogin and block will occure */
         Block = 1,
-        /* 1 - 8 pw mask */
+        /* 2 - 16 pw mask */
         Vf = 2,
         Vfb = 4,
         Otelo = 8,
