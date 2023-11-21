@@ -5,9 +5,30 @@
     using System.Xml;
     using System.Xml.Serialization;
 
+    public class Utf8StringWriter : StringWriter
+    {
+        public override Encoding Encoding => Encoding.UTF8;
+    }
+
     public static class XmlSerializerExtensions
     {
         public static string Serialize<T>(this T Model, XmlSerializerNamespaces ns = null)
+            where T : new()
+        {
+            XmlSerializer xmlSerializer = new XmlSerializer(typeof(T));
+
+            using StringWriter textWriter = new Utf8StringWriter();
+            using XmlWriter xmlWriter = new UnescapedXmlTextWriter(textWriter);
+
+            if (ns != null)
+                xmlSerializer.Serialize(xmlWriter, Model, ns);
+            else
+                xmlSerializer.Serialize(xmlWriter, Model);
+
+            return Normalize(textWriter.ToString());
+        }
+
+        /*public static string Serialize<T>(this T Model, XmlSerializerNamespaces ns = null)
             where T : new()
         {
             XmlWriterSettings settings = new XmlWriterSettings();
@@ -28,7 +49,7 @@
             }
 
             return Normalize(textWriter.ToString());
-        }
+        }*/
 
         private static string Normalize(this string Data)
         {
