@@ -976,6 +976,8 @@
                 rules |= EFraudRules.Vfb;
                 rules |= EFraudRules.Otelo;
             }
+
+            user.Dealer.FraudRules = (int)rules;
         }
 
         private async Task<UserFilterResponse> PrepareFilterData(UserFilterResponse model)
