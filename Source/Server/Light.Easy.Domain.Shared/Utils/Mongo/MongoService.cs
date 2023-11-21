@@ -3,17 +3,13 @@
     using System;
     using System.Collections.Generic;
     using System.Linq;
-    using System.Linq.Expressions;
     using System.Reflection;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Shared.Error;
-    using Light.Easy.Domain.Shared.Models;
     using Microsoft.Extensions.Configuration;
     using MongoDB.Driver;
-    using Newtonsoft.Json;
-    using Newtonsoft.Json.Linq;
     using static Light.Easy.Domain.Common.Constants;
 
     public class MongoService : IMongoService
@@ -181,7 +177,7 @@
             {
                 await mongoDb.CreateCollectionAsync(tableName);
 
-                await this.CreateIndexes<T>(mongoDb);
+                await this.CreateIndexes<T>();
             }
 
             var collection = mongoDb.GetCollection<T>(typeof(T).Name);
@@ -223,34 +219,49 @@
 
         public async Task CreateIndexesAuto()
         {
-            MongoUrl url = new MongoUrl(this.connectionString);
+            var types = new HashSet<Type>();
+            foreach (var assemblyName in Assembly.GetExecutingAssembly().GetReferencedAssemblies())
+            {
+                var assembly = Assembly.Load(assemblyName);
+                foreach (var type in assembly.GetTypes().Where(t => t.FullName.StartsWith("Light.")))
+                {
+                    types.Add(type);
+                }
+            }
 
-            MongoClient client = new MongoClient(url);
+            foreach (var assemblyName in Assembly.GetEntryAssembly().GetReferencedAssemblies())
+            {
+                var assembly = Assembly.Load(assemblyName);
+                foreach (var type in assembly.GetTypes().Where(t => t.FullName.StartsWith("Light.")))
+                {
+                    types.Add(type);
+                }
+            }
 
-            var mongoDb = client.GetDatabase(url.DatabaseName);
+            foreach (var type in types)
+            {
+                if (type.GetInterfaces().Any(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(IMongoIndexedCollection<>)))
+                {
+                    var methodRef = typeof(MongoService)
+                        .GetMethod(nameof(this.CreateIndexes), BindingFlags.NonPublic | BindingFlags.Instance)
+                        .MakeGenericMethod(type);
 
-            var calling = Assembly.GetCallingAssembly().GetTypes();
-            var cName = Assembly.GetCallingAssembly().GetName();
-
-            var executing = Assembly.GetExecutingAssembly().GetTypes();
-            var eName = Assembly.GetExecutingAssembly().GetName();
-
-            var entry = Assembly.GetEntryAssembly().GetTypes();
-            var exName = Assembly.GetEntryAssembly().GetName();
-
-            int a = 5;
+                    var result = (Task)methodRef.Invoke(this, null);
+                    await result;
+                }
+            }
         }
 
-        private async Task CreateIndexes<T>(IMongoDatabase db)
+        private async Task CreateIndexes<T>()
             where T : class, new()
         {
-            if (typeof(T).GetInterfaces().Any(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(IMongoIndexedCollection<T>)))
+            if (typeof(T).GetInterfaces().Any(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(IMongoIndexedCollection<>)))
             {
                 var x = new T() as IMongoIndexedCollection<T>;
 
                 var idx = x.GetIndexes();
 
-                var collection = db.GetCollection<T>(typeof(T).Name);
+                var collection = await this.GetCollectionAsync<T>();
 
                 foreach (var i in idx)
                 {

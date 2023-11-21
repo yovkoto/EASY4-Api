@@ -1,12 +1,11 @@
 ﻿namespace Light.Easy.Domain.Shared.Utils.Mongo
 {
+    using Light.Easy.Domain.Common.Interfaces;
+    using MongoDB.Driver;
+    using Newtonsoft.Json;
     using System;
     using System.Collections.Generic;
-    using System.Text;
     using System.Threading.Tasks;
-    using Light.Easy.Domain.Common.Interfaces;
-    using Light.Easy.Domain.Common.Vodafone;
-    using Newtonsoft.Json;
 
     /// <summary>
     /// Simple wrapper to automativaly preserve data inside mongo.
