@@ -26,8 +26,6 @@
 
     public class UserPatchDTO : UserDTO
     {
-        [Required]
-        [ValidatePassword(Policy = PasswordPolicies.User)]
         public new string Password { get; set; }
 
         public new string Void { get; set; }
@@ -258,6 +256,9 @@
         public DealerBooking Booking { get; set; }
 
         public Address Address { get; set; }
+
+        [JsonIgnore]
+        public AccountDTO Account { get; set; }
     }
 
     public class DealerBooking

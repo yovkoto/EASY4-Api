@@ -28,6 +28,7 @@
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Models.Filter;
+    using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Domain.Web.Attributes;
     using Light.Easy.Models.DTO.Booking;
@@ -158,7 +159,6 @@
                 ?? throw new EasyException(ErrorCodes.Booking.OrderNotExist);
 
             var process = await this.GetProcess(order.ProcessId);
-
             var res = MappingProfile.MapperInstance.Map<ProcessDTO>(process);
 
             foreach (var o in res.Orders)

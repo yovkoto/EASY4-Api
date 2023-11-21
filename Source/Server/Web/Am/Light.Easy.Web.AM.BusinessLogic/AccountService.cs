@@ -243,6 +243,8 @@
 
             res.Address = a.Address;
 
+            res.Account = a;
+
             return res;
         }
 

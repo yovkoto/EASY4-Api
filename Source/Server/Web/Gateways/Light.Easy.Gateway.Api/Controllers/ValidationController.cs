@@ -26,32 +26,33 @@
         {
             try
             {
-                using (HttpClient httpClient = new HttpClient())
+                string apiUrl = NetPath.Combine(IoUrl, $"exchange/emailValidation/{email}");
+
+                var response = NetHelper.Run(new NetRequest()
                 {
-                    string apiUrl = NetPath.Combine(IoUrl, $"exchange/emailValidation/{email}");
+                    Method = HttpMethod.Get,
+                    Url = apiUrl,
+                });
 
-                    HttpResponseMessage response = await httpClient.GetAsync(apiUrl);
-
-                    if (response.IsSuccessStatusCode)
-                    {
-                        return this.Ok();
-                    }
-                    else if (response.StatusCode == HttpStatusCode.BadRequest)
-                    {
-                        string responseContent = await response.Content.ReadAsStringAsync();
-                        JObject responseObject = JObject.Parse(responseContent);
-                        return this.BadRequest(responseObject);
-                    }
-                    else
-                    {
-                        return this.NotFound("Something's wrong!");
-                    }
+                if (response.StatusCode == HttpStatusCode.OK)
+                {
+                    return this.Ok();
+                }
+                else if (response.StatusCode == HttpStatusCode.BadRequest)
+                {
+                    string responseContent = response.Raw;
+                    JObject responseObject = JObject.Parse(responseContent);
+                    return this.BadRequest(responseObject);
+                }
+                else
+                {
+                    return this.NotFound("Something's wrong!");
                 }
             }
             catch (HttpRequestException ex)
             {
-                // Handle exceptions related to the HTTP request
-                return BadRequest("Error while making the request: " + ex.Message);
+                // Handles exceptions related to the HTTP request
+                return this.BadRequest("Error while making the request: " + ex.Message);
             }
         }
     }

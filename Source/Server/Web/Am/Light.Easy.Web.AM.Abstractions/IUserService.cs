@@ -107,6 +107,8 @@
 
         Task RemoveByUsername(string username);
 
+        Task RemoveSoftByUsername(string username);
+
         Task<IEnumerable<RoleDTO>> GetUsersSelectableRoles(UserDTO user);
 
         Task<UserDTO> ApplyProperties(PropertyMapperModel model);
