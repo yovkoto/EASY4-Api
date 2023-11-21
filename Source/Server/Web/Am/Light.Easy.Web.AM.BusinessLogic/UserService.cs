@@ -978,6 +978,8 @@
             }
 
             user.Dealer.FraudRules = (int)rules;
+
+            this.logger.LogInformation($"Fraud rules for {user.Username} - {user.Dealer.FraudRules}");
         }
 
         private async Task<UserFilterResponse> PrepareFilterData(UserFilterResponse model)
