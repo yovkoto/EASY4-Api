@@ -31,7 +31,8 @@
             this.productService = new ProductService(this.epmContext, productRepoMock, ConfigurationHelper.FromJson(), null);
         }
 
-        [Fact]
+        /*
+         [Fact]
         public async Task GetCmExport()
         {
             var cm = await this.productService.GetCmExport();
@@ -43,6 +44,7 @@
             this.output.WriteLine($"loaded cable: {cm.Cable.Count}");
             this.output.WriteLine($"loaded otelo: {cm.Otelo.Count}");
         }
+         */
 
         [Fact]
         public async Task GetByKey()

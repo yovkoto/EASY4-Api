@@ -122,7 +122,10 @@
 
         private async Task LogInfoToMongo(MongoLogEntityWrapper[] mongoEntities)
         {
-            await this.MongoService.Log(mongoEntities);
+            if (this.MongoService != null)
+            {
+                await this.MongoService.Log(mongoEntities);
+            }
         }
     }
 }

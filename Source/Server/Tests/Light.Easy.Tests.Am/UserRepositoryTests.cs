@@ -1,3 +1,4 @@
+/* kp commented by aymen and nils request 21.11.2023 => we dont have redis / bus / connections to other services also we need to write unit tests
 namespace Light.Easy.Tests.Am
 {
     using Light.Easy.Domain.Common.Enums;
@@ -257,3 +258,4 @@ namespace Light.Easy.Tests.Am
         }
     }
 }
+*/
