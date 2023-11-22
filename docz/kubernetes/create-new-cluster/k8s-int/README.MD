@@ -135,7 +135,7 @@
         ```
         k apply -f D:\AzureDevOps\Easy4\Api\Source\Server\k8s-test\easy4-am-deployment.yaml
         k apply -f D:\AzureDevOps\Easy4\Api\Source\Server\k8s-test\easy4-gateway-deployment.yaml
-        k apply -f D:\AzureDevOps\Easy4\Api\Source\Server\k8s-test\easy4-digitalSigner-deployment.yaml
+        k apply -f D:\AzureDevOps\Easy4\Api\Source\Server\k8s-test\easy4-ds-deployment.yaml
 
         k apply -f D:\AzureDevOps\Easy4\Api\Source\Server\k8s-test\easy4-epm-deployment.yaml
         k apply -f D:\AzureDevOps\Easy4\Api\Source\Server\k8s-test\easy4-io-deployment.yaml

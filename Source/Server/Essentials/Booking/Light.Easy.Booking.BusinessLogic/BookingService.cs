@@ -386,7 +386,7 @@
 
         public async Task<OrderDTO> GetOrderAsync(Guid id)
         {
-            // 2023-08-30 sm => join Contract/Customer added for DigitalSigner.Confirm.
+            // 2023-08-30 sm => join Contract/Customer added for Ds.Confirm.
             // 2023-08-30 sm => join products etc.
             var o = await this.orderRepository.Query()
                 .Where(x => x.Id == id)
@@ -560,7 +560,7 @@
 
         [Easy3]
         /// <summary>
-        /// Function will be used temptorary just to transfer some data from E3 in order to confirm DigitalSigner sessions.
+        /// Function will be used temptorary just to transfer some data from E3 in order to confirm Ds sessions.
         /// </summary>
         /// <param name="contract"><see cref="UpdateContractRequestDTO"/>.</param>
         /// <returns>Nothing special.</returns>

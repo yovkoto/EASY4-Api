@@ -138,7 +138,7 @@
                     public const string OsfMinRunitimeMissingInPCAT = "7x0600030-500";
                 }
 
-                public static class DigitalSign
+                public static class Ds
                 {
                     public const string MissingTags = "7x1600001-500";
                     public const string BrandNotImplemented = "7x1600002-500";

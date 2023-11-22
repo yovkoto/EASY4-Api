@@ -422,12 +422,12 @@ services:
     container_name: easy4-ds
     build:
       context: .
-      dockerfile: ./Web/DigitalSigner/Light.Easy.DigitalSigner.Api/Dockerfile
+      dockerfile: ./Web/Ds/Light.Easy.Ds.Api/Dockerfile
       tags: 
       - lightdsprod.azurecr.io/easy4-ds:latest
       - lightdsprod.azurecr.io/easy4-ds:${TAG}
       args:
-        - BuildPathSuffix=./Web/DigitalSigner/Light.Easy.DigitalSigner.Api/bin/Release/netcoreapp3.1
+        - BuildPathSuffix=./Web/Ds/Light.Easy.Ds.Api/bin/Release/netcoreapp3.1
     networks:
       backend:
     ports:

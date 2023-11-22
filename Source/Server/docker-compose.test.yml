@@ -510,17 +510,17 @@ services:
       - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
       - Easy__Global__Cache__Connection__Url=${CACHE_URL}
 
-  easy4-digitalsigner:
+  easy4-ds:
     image: lightds.azurecr.io/easy4-ds:${TAG}
     container_name: easy4-ds
     build:
       context: .
-      dockerfile: ./Web/DigitalSigner/Light.Easy.DigitalSigner.Api/Dockerfile
+      dockerfile: ./Web/Ds/Light.Easy.Ds.Api/Dockerfile
       tags: 
       - lightds.azurecr.io/easy4-ds:latest
       - lightds.azurecr.io/easy4-ds:${TAG}
       args:
-        - BuildPathSuffix=./Web/DigitalSigner/Light.Easy.DigitalSigner.Api/bin/Release/netcoreapp3.1
+        - BuildPathSuffix=./Web/Ds/Light.Easy.Ds.Api/bin/Release/netcoreapp3.1
     networks:
       backend:
     ports:

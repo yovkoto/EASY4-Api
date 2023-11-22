@@ -299,15 +299,15 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Cron.BusinessLog
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Cron.BusinessLogic.Abstractions", "Light.Easy.Cron.BusinessLogic.Abstractions\Light.Easy.Cron.BusinessLogic.Abstractions.csproj", "{703276B6-1959-4126-A7B3-6B12E14668B4}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "DigitalSigner", "DigitalSigner", "{6A6E2986-4958-41A0-A73F-2A6968330820}"
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Ds", "Ds", "{6A6E2986-4958-41A0-A73F-2A6968330820}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.DigitalSigner.Api", "Web\DigitalSigner\Light.Easy.DigitalSigner.Api\Light.Easy.DigitalSigner.Api.csproj", "{075D5D07-F87F-4163-9E5C-8AA67B1E660B}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Ds.Api", "Web\Ds\Light.Easy.Ds.Api\Light.Easy.Ds.Api.csproj", "{075D5D07-F87F-4163-9E5C-8AA67B1E660B}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.DigitalSigner.Domain", "Web\DigitalSigner\Light.Easy.DigitalSigner.Domain\Light.Easy.DigitalSigner.Domain.csproj", "{FD821DBA-8334-4ABB-9DEB-800CAB4CBB1D}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Ds.Domain", "Web\Ds\Light.Easy.Ds.Domain\Light.Easy.Ds.Domain.csproj", "{FD821DBA-8334-4ABB-9DEB-800CAB4CBB1D}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.DigitalSigner.BusinessLogic", "Web\DigitalSigner\Light.Easy.DigitalSigner.BusinessLogic\Light.Easy.DigitalSigner.BusinessLogic.csproj", "{B42C7CBE-3284-4627-954D-CE3AA1D4C552}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Ds.BusinessLogic", "Web\Ds\Light.Easy.Ds.BusinessLogic\Light.Easy.Ds.BusinessLogic.csproj", "{B42C7CBE-3284-4627-954D-CE3AA1D4C552}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.DigitalSigner.BusinessLogic.Abstractions", "Web\DigitalSigner\Light.Easy.DigitalSigner.BusinessLogic.Abstractions\Light.Easy.DigitalSigner.BusinessLogic.Abstractions.csproj", "{09B03560-0E9A-45B0-99F6-EAE4DAC96F4D}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Ds.BusinessLogic.Abstractions", "Web\Ds\Light.Easy.Ds.BusinessLogic.Abstractions\Light.Easy.Ds.BusinessLogic.Abstractions.csproj", "{09B03560-0E9A-45B0-99F6-EAE4DAC96F4D}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Io", "Io", "{9FAAEF93-AA8F-4DAF-8B04-C3B8175FDEFB}"
 EndProject
