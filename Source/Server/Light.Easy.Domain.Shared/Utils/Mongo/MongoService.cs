@@ -240,7 +240,7 @@
 
             foreach (var type in types)
             {
-                if (type.GetInterfaces().Any(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(IMongoIndexedCollection<>)))
+                if (this.ShouldCreateIndex(type))
                 {
                     var methodRef = typeof(MongoService)
                         .GetMethod(nameof(this.CreateIndexes), BindingFlags.NonPublic | BindingFlags.Instance)
@@ -255,7 +255,7 @@
         private async Task CreateIndexes<T>()
             where T : class, new()
         {
-            if (typeof(T).GetInterfaces().Any(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(IMongoIndexedCollection<>)))
+            if (this.ShouldCreateIndex(typeof(T)))
             {
                 var x = new T() as IMongoIndexedCollection<T>;
 
@@ -268,6 +268,11 @@
                     await collection.Indexes.CreateOneAsync(i);
                 }
             }
+        }
+
+        private bool ShouldCreateIndex(Type type)
+        {
+            return type.GetInterfaces().Any(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(IMongoIndexedCollection<>));
         }
     }
 }
