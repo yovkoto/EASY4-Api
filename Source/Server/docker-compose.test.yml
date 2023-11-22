@@ -511,14 +511,14 @@ services:
       - Easy__Global__Cache__Connection__Url=${CACHE_URL}
 
   easy4-digitalsigner:
-    image: lightds.azurecr.io/easy4-digitalsigner:${TAG}
-    container_name: easy4-digitalsigner
+    image: lightds.azurecr.io/easy4-ds:${TAG}
+    container_name: easy4-ds
     build:
       context: .
       dockerfile: ./Web/DigitalSigner/Light.Easy.DigitalSigner.Api/Dockerfile
       tags: 
-      - lightds.azurecr.io/easy4-digitalsigner:latest
-      - lightds.azurecr.io/easy4-digitalsigner:${TAG}
+      - lightds.azurecr.io/easy4-ds:latest
+      - lightds.azurecr.io/easy4-ds:${TAG}
       args:
         - BuildPathSuffix=./Web/DigitalSigner/Light.Easy.DigitalSigner.Api/bin/Release/netcoreapp3.1
     networks:

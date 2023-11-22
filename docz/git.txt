@@ -383,10 +383,10 @@ k logs -f easy4-am-0
 
 ++++ DS
 dotnet build -c Release 
-docker build --build-arg BuildPathSuffix=./bin/Release/netcoreapp3.1 -t lightdsprod.azurecr.io/easy4-digitalsigner:latest . 
-docker push lightdsprod.azurecr.io/easy4-digitalsigner:latest 
-k set image statefulset/easy4-digitalsigner easy4-digitalsigner=lightdsprod.azurecr.io/easy4-digitalsigner:latest --record 
-k delete po -l app=easy4-digitalsigner 
+docker build --build-arg BuildPathSuffix=./bin/Release/netcoreapp3.1 -t lightdsprod.azurecr.io/easy4-ds:latest . 
+docker push lightdsprod.azurecr.io/easy4-ds:latest 
+k set image statefulset/easy4-ds easy4-ds=lightdsprod.azurecr.io/easy4-ds:latest --record 
+k delete po -l app=easy4-ds 
 
 ++++ AM
 dotnet build -c Release 
@@ -463,9 +463,9 @@ git clean -fdx
 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 k apply -f D:\prj\vf\easy4\Api\Source\Server\k8s-test\ingress-deployment.yaml
 
- 
+ï¿½
 
- 
+ï¿½
 
 k delete po nginx-ingress-ingress-nginx-controller-6ddd876d87-2c4gh
 pod "nginx-ingress-ingress-nginx-controller-6ddd876d87-2c4gh" deleted

@@ -327,7 +327,7 @@ spec:
            pathType: Prefix
            backend:
               service:
-                name: easy4-digitalsigner
+                name: easy4-ds
                 port:
                   name: web
 
