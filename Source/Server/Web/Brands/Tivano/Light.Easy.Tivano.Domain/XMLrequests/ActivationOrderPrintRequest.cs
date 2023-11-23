@@ -78,7 +78,7 @@
                 Zip = process.Customer.Address.Zip,
                 City = process.Customer.Address.City.ReplaceUmlauts(),
                 Street = process.Customer.Address.Street.ReplaceUmlauts(),
-                StrNr = process.Customer.Address.Nr
+                StrNr = process.Customer.Address.Nr + process.Customer.Address.Nre
             };
             activationOrderPrintRequest.Installation.LocationDetails = new LocationDetails()
             {
