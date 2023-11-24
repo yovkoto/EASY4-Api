@@ -249,7 +249,7 @@
                     output = (output as IEasyList).Data;
                 }
 
-                if (data is BaseWrapperResponse && e.Error == null)
+                if (data is BaseWrapperResponse && e != null && e.Error == null)
                 {
                     var r = data as BaseWrapperResponse;
                     output = r.Data;
