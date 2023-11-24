@@ -101,9 +101,10 @@
             if (source != null && source.Data.GetType() == typeof(Newtonsoft.Json.Linq.JObject))
             {
                 source.Data = JsonConvert.DeserializeObject<TEntity>(JsonConvert.SerializeObject(source.Data));
+                return (TEntity)source.Data;
             }
 
-            return (TEntity)source.Data;
+            return default(TEntity);
         }
     }
 }
