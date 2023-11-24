@@ -34,7 +34,7 @@
                 mg = await OperationMG.LoadAsync(mongo, operationId);
             }).Wait();
 
-            return new EasyOperationService(mongo, mg.Current);
+            return new EasyOperationService(mongo, mg?.Current);
         }
 
         public static OperationContext Wrap(
