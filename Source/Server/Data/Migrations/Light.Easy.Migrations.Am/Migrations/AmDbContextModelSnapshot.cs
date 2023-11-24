@@ -17,7 +17,7 @@ namespace Light.Easy.Migrations.Am.Migrations
             modelBuilder
                 .UseIdentityColumns()
                 .HasAnnotation("Relational:MaxIdentifierLength", 128)
-                .HasAnnotation("ProductVersion", "5.0.10");
+                .HasAnnotation("ProductVersion", "5.0.1");
 
             modelBuilder.Entity("Light.Easy.Web.AM.Domain.PortalAccessRoles", b =>
                 {
@@ -415,8 +415,8 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.Property<bool>("CustomerLoginNoPass")
                         .HasColumnType("bit");
 
-                    b.Property<bool>("DigitalSignAllowed")
-                        .HasColumnType("bit");
+                    b.Property<int>("DigitalSignAllowed")
+                        .HasColumnType("int");
 
                     b.Property<int>("FraudCounter")
                         .HasColumnType("int");
