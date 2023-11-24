@@ -543,6 +543,7 @@
                 if (process != null && process.Customer != null && process.Customer.Contracts != null)
                 {
                     var p = process.Orders.Where(x => x.Id == Guid.Empty).FirstOrDefault();
+                    var nbaSOCS = this.settings.NBAsocs.Split(';').ToList();
 
                     if (product != null
                         && product.Options != null
@@ -554,7 +555,7 @@
                     {
                         foreach (var o in p.Selection.Children[0].Children[0].Children)
                         {
-                            if (!product.Options.Select(x => x.Id).Contains(o.Id))
+                            if (!product.Options.Select(x => x.Id).Contains(o.Id) && !nbaSOCS.Contains(o.Id))
                             {
                                 product.Options.Add(new OptionDTO() { Id = o.Id });
                             }
