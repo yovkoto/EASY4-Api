@@ -19,7 +19,7 @@
         ActivateBnt = 2,
 
         /// <summary>
-        /// VVL - contract prolongation, TW - change tariff, for VF - the same
+        /// VVL - contract prolongation, TW - change tariff, for VF - the same.
         /// </summary>
         PrintVvl = 3,
         ActivateVvl = 4,
@@ -33,7 +33,15 @@
 
         VfPrint = 60,
         VfActivate = 61,
+
+        /// <summary>
+        /// Request login vf customer.
+        /// </summary>
         VfLogin = 67,
+
+        /// <summary>
+        /// Request group information for a msisdn.
+        /// </summary>
         VfGroupGet = 68,
     }
 

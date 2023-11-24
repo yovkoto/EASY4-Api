@@ -31,6 +31,9 @@ class Epos {
 		$this->templates = array(
 			"1"  => array( "answer" => '01.xml', "pdf"=> 2),	// vf print
 			"57" => array( "answer" => '57.xml', "pdf"=> 0),	// dsl login
+
+			"67" => array( "answer" => '67.xml', "pdf"=> 0),	// vf login customer
+			"68" => array( "answer" => '68.xml', "pdf"=> 0),	// vf groupget
 		);
 	}
 

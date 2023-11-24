@@ -10,6 +10,7 @@
         Vf = 1,
         Otelo = 2,
         Cable = 4,
-        Dsl = 8
+        Dsl = 8,
+        Vfb = 16
     }
 }
