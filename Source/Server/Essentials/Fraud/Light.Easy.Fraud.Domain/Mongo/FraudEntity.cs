@@ -5,11 +5,7 @@
     using Light.Easy.Domain.Common.Vodafone;
     using MongoDB.Bson;
     using MongoDB.Bson.Serialization.Attributes;
-    using MongoDB.Driver;
-    using System;
-    using System.Collections.Generic;
     using System.ComponentModel.DataAnnotations;
-    using System.Text;
 
     public class FraudEntity : IHasCreator
     {
@@ -24,7 +20,7 @@
         {
             get
             {
-                return this.Key;
+                return this.id;
             }
             set
             {

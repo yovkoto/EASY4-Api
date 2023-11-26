@@ -4,6 +4,6 @@
 
     public interface IReadWriteRepository<TEntity> : IReadRepository<TEntity>, Domain.DataAccess.Abstractions.IReadWriteRepository<TEntity>
     {
-        Task<TEntity> GetCached(string key);
+        Task<TEntity> GetCachedAsync(string key);
     }
 }

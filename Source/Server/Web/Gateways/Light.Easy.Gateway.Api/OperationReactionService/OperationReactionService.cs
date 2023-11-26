@@ -48,9 +48,10 @@
             }
         }
 
-        private async Task ProcessCallbackMessage(OperationContext operation)
+        private Task ProcessCallbackMessage(OperationContext operation)
         {
             var callbackUrl = operation.Reaction.Url;
+            return Task.CompletedTask; // TODO: needed cause : fix for warn: http://83.169.48.73:9000/project/issues?resolved=false&types=BUG&open=AYv0q30pnieAnBAr5eAJ&id=Easy4_Api_AYllqwBE_GqxX3cqoSdB
         }
 
         private async void ProcessBusMessage(OperationContext operation)
