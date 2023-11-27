@@ -77,9 +77,10 @@
             if (mg != null)
             {
                 mg.Data = EntityMG<T, TEntity>.Extract(mg);
+                return mg;
             }
 
-            return mg;
+            return null;
         }
 
         public static async Task<T> LoadAsync(IMongoService mongo, string id)
@@ -101,9 +102,10 @@
             if (source != null && source.Data.GetType() == typeof(Newtonsoft.Json.Linq.JObject))
             {
                 source.Data = JsonConvert.DeserializeObject<TEntity>(JsonConvert.SerializeObject(source.Data));
+                return (TEntity)source.Data;
             }
 
-            return (TEntity)source.Data;
+            return default(TEntity);
         }
     }
 }
