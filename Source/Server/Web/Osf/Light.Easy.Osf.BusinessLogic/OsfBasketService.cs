@@ -191,6 +191,11 @@
                 // v.g. 20230721 if on depl day the HW logic for sogo and GK fails we can make isVVLThere = null and in the filter method nothing new will be done
                 var isVVLThere = model.Orders.Where(x => x.ActivationType == EActivationType.updateContract && x.BrandId == BrandKeys.Vodafone).FirstOrDefault();
 
+                if (o.Id == Guid.Empty && isVVLThere != null)
+                {
+                    await this.RemoveServicesNBA(product, o);
+                }
+
                 await this.Filter(product, o, model.Orders.Count == 2 ? isVVLThere : null);
 
                 // after all remove services which are makret as toremove in UI
@@ -262,6 +267,12 @@
             return result;
         }
 
+        async Task RemoveServicesNBA(ProductDTO product, CsOrder order)
+        {
+            List<string> hardcodedSocs = this.settings.NBAsocs.Split(';').ToList();
+            product.Options = product.Options.Where(x => !hardcodedSocs.Contains(x.Id)).ToList();
+        }
+
         async Task RemoveServices(ProductDTO product, CsOrder order)
         {
             // 2022-02-14 sm no need for these brands
@@ -296,7 +307,7 @@
                 {
                     List<string> hardcoded = "VFAIO2MRK;KVFAIO2MRK;KVFGSAIOHKaDV_4_2017;KVFGSAIOHKaDV_8_4034".Split(';').ToList();
                     product.Options = product.Options.Where(x => !hardcoded.Contains(x.Id)).ToList();
-                }
+                }         
             }
         }
 
@@ -532,6 +543,7 @@
                 if (process != null && process.Customer != null && process.Customer.Contracts != null)
                 {
                     var p = process.Orders.Where(x => x.Id == Guid.Empty).FirstOrDefault();
+                    var nbaSOCS = this.settings.NBAsocs.Split(';').ToList();
 
                     if (product != null
                         && product.Options != null
@@ -543,7 +555,7 @@
                     {
                         foreach (var o in p.Selection.Children[0].Children[0].Children)
                         {
-                            if (!product.Options.Select(x => x.Id).Contains(o.Id))
+                            if (!product.Options.Select(x => x.Id).Contains(o.Id) && !nbaSOCS.Contains(o.Id))
                             {
                                 product.Options.Add(new OptionDTO() { Id = o.Id });
                             }
@@ -699,7 +711,6 @@
                 }
                 else
                 {
-                    // todo: move to some enum - strings are stupid
                     // 2022-02-15 sm -> PCAT not reliable, wlan_vodafone_station_gratis delivered als Option
                     // if (pc.PackageSubtypeId.ToLower() == "hardware")
                     if (hw.Contains(c.Id))

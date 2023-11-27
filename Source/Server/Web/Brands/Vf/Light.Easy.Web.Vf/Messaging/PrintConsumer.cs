@@ -64,7 +64,7 @@
         private async Task PrintRequest(ConsumeContext<OperationContextTyped<OrderInitiateDTO>> context, string VoId)
         {
             //OrderInitiateDTO orderInitiate = context.Message.GetModel();
-            string contractId = EposContractId.Generate(VoId, EEposRequestType.VfPrint);
+            string contractId = EposContractId.GetOrderId(VoId, 1);
             ActivationCallYa activationCall = this.CreateActivationCallYa(contractId);
 
             XmlSerializer serializer = new XmlSerializer(typeof(syncRetrieveGroupInformation));

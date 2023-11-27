@@ -79,13 +79,11 @@
 
             await this.mainRepository.Add(t);
 
-            // todo: sm move to config
             if (t.Tan != Defaults.TanSm)
             {
                 var msg = string.Format("Ihre aktuelle mTAN lautet: {0}\nBitte beachten Sie, dass diese mTAN nach 15 Min. verfällt.\nBenutzer: {1}", t.Tan, model.Username);
 
                 await this.bus.SendMessage(new Sms() { Mobile = u.Mobile, Body = msg });
-                //await this.bus.SendMessage<Sms, IBridgeSmsRequest, IBridgeResponse>(new Sms() { Mobile = u.Mobile, Body = msg });
             }
 
             return MappingProfile.MapperInstance.Map<UserTan, TanDTO>(t);

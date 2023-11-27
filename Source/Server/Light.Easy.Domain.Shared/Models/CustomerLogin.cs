@@ -19,7 +19,7 @@
 
         public string CustomerId { get; set; }
 
-        public string BrandType { get; set; } = string.Empty;
+        public string BrandId { get; set; } = string.Empty;
 
         public EEposRequestType EposRequestType { get; set; }
     }

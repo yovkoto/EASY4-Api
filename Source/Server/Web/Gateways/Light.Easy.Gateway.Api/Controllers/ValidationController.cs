@@ -5,14 +5,11 @@
     using System.Net;
     using System.Net.Http;
     using System.Threading.Tasks;
-    using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Context;
-    using Light.Easy.Domain.Shared.Error;
-    using MassTransit;
+    using Light.Easy.Domain.Common.Utils;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
-    using Nest;
     using Newtonsoft.Json.Linq;
     using static Light.Easy.Core.Storage.Azure.Domain.Constants;
     using static Light.Easy.Domain.Common.Constants;
@@ -29,32 +26,33 @@
         {
             try
             {
-                using (HttpClient httpClient = new HttpClient())
+                string apiUrl = NetPath.Combine(IoUrl, $"exchange/emailValidation/{email}");
+
+                var response = NetHelper.Run(new NetRequest()
                 {
-                    string apiUrl = $"{IoUrl}exchange/emailValidation/{email}";
+                    Method = HttpMethod.Get,
+                    Url = apiUrl,
+                });
 
-                    HttpResponseMessage response = await httpClient.GetAsync(apiUrl);
-
-                    if (response.IsSuccessStatusCode)
-                    {
-                        return this.Ok();
-                    }
-                    else if (response.StatusCode == HttpStatusCode.BadRequest)
-                    {
-                        string responseContent = await response.Content.ReadAsStringAsync();
-                        JObject responseObject = JObject.Parse(responseContent);
-                        return this.BadRequest(responseObject);
-                    }
-                    else
-                    {
-                        return this.NotFound("Something's wrong!");
-                    }
+                if (response.StatusCode == HttpStatusCode.OK)
+                {
+                    return this.Ok();
+                }
+                else if (response.StatusCode == HttpStatusCode.BadRequest)
+                {
+                    string responseContent = response.Raw;
+                    JObject responseObject = JObject.Parse(responseContent);
+                    return this.BadRequest(responseObject);
+                }
+                else
+                {
+                    return this.NotFound("Something's wrong!");
                 }
             }
             catch (HttpRequestException ex)
             {
-                // Handle exceptions related to the HTTP request
-                return BadRequest("Error while making the request: " + ex.Message);
+                // Handles exceptions related to the HTTP request
+                return this.BadRequest("Error while making the request: " + ex.Message);
             }
         }
     }

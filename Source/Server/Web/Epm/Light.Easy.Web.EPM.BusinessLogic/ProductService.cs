@@ -21,15 +21,18 @@
         private readonly IProductRepository mainRepository;
         private readonly IConfiguration configuration;
         private readonly EpmDbContext dbContext;
+        private readonly IMongoService mongoService;
 
         public ProductService(
             EpmDbContext dbContext,
             IProductRepository mainRepository,
-            IConfiguration configuration)
+            IConfiguration configuration,
+            IMongoService mongoService)
         {
             this.dbContext = dbContext;
             this.mainRepository = mainRepository ?? throw new ArgumentNullException(nameof(mainRepository));
             this.configuration = configuration;
+            this.mongoService = mongoService;
         }
 
         public async Task<Product> Add(Product entity)
@@ -194,12 +197,7 @@
 
             var dsl = dslHardwares.Concat(dslProducts).Concat(dslOptions).ToList();
 
-            var mongoConnectionString = this.configuration.GetValue<string>("Easy:Global:Bus:Repository:Url");
-
-            MongoUrl url = new MongoUrl(mongoConnectionString);
-            MongoClient client = new MongoClient(url);
-            var mongoDb = client.GetDatabase(url.DatabaseName);
-            var collection = mongoDb.GetCollection<CmSupportEntity>(typeof(CmSupportEntity).Name);
+            var collection = await this.mongoService.GetCollectionAsync<CmSupportEntity>();
             var filterProducts = Builders<CmSupportEntity>.Filter.Empty;
 
             var allProducts = await collection.Find(filterProducts).ToListAsync();

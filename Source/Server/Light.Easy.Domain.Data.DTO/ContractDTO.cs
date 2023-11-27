@@ -56,7 +56,7 @@
         public string ExternalId { get; set; }
 
         /// <summary>
-        /// 2023-08-30 sm => added for DigitalSigner.
+        /// 2023-08-30 sm => added for Ds.
         /// </summary>
         public CustomerDTO Customer { get; set; }
 

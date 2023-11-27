@@ -30,6 +30,7 @@
     using static Light.Easy.Domain.Common.Constants;
     using static Light.Easy.Shop.Domain.Types;
     using Microsoft.Extensions.Logging;
+    using Light.Easy.Domain.Shared.Utils;
 
     public class UserService : IUserService
     {
@@ -143,7 +144,7 @@
             return models;
         }
 
-        public async Task<IEnumerable<UserDTO>> GetByVoid(string @void) => await this.mainRepository.Query().Where(x => x.Void == @void)
+        public async Task<IEnumerable<UserDTO>> GetByVoid(string @void) => await this.mainRepository.Query().Where(x => x.Void == @void && x.StatusId != (int)EUserStatus.inactive)
             .Include(x => x.Memberships)
             .ThenInclude(m => m.Role)
             .Select(x => MappingProfile.MapperInstance.Map<UserDTO>(x))
@@ -337,6 +338,20 @@
             await this.RemoveByKey(user.Id);
         }
 
+        public async Task RemoveSoftByUsername(string username)
+        {
+            UserDTO userDTO = new UserDTO();
+            userDTO.Username = username;
+            var dateDeleted = DateTime.Now;
+            userDTO.Firstname = "Gelöscht am: " + dateDeleted.ToString();
+            userDTO.Surname = "Gelöscht am: " + dateDeleted.ToString();
+            userDTO.Mobile = "Gelöscht am: " + dateDeleted.ToString();
+            userDTO.Email = "Gelöscht am: " + dateDeleted.ToString();
+            userDTO.StatusId = (int)EUserStatus.inactive;
+
+            await this.Update(userDTO);
+        }
+
         public async Task RemoveByKey(params object[] keyValues)
         {
             if (keyValues == null || keyValues.Length == 0)
@@ -496,7 +511,7 @@
             return MappingProfile.MapperInstance.Map<User, UserResetPasswordDTO>(u);
         }
 
-        // Todo: sm -> operationContext
+        // todo: (sm 2023-01-01) -> operationContext
         public async Task<UserLoginDTO> Login(UserLoginRequest model)
         {
             var user = await this.GetByUsername(model.Username);
@@ -559,6 +574,8 @@
             if (user.Type == Easy.Domain.Common.Enums.EUserType.dealer)
             {
                 res.Dealer = await this.accountService.GetDealer(res.Void);
+
+                this.ApplyFraud(res);
             }
 
             var sess = await this.sessionService.Start(new SessionDTO() { UserId = user.Id }, (e) =>
@@ -765,7 +782,7 @@
                     }
                 });
 
-                // todo: sm-> validate response
+                // todo: (sm 2022-01-01)-> validate response
                 var response = await request.GetResponse<IBridgeResponse>();
             }
             catch (Exception e)
@@ -929,7 +946,43 @@
             .Filter(principal, model)
             .ContinueWith(x => this.PrepareFilterData(x.Result).Result);
 
-        async Task<UserFilterResponse> PrepareFilterData(UserFilterResponse model)
+        private void ApplyFraud(UserLoginDTO user)
+        {
+            var rules = (EFraudRules)user.Dealer.FraudRules;
+
+            if (user.Roles != null && user.Roles.Contains(Roles.Admin.EasyCustomerLogin))
+            {
+                rules |= EFraudRules.Skip;
+            }
+
+            // not set manually over fraudRules
+            if (user.Dealer.Account.Properties.TanAuthExCustomer
+                && !rules.HasFlag(EFraudRules.MtanOtelo)
+                && !rules.HasFlag(EFraudRules.MtanVodafone)
+                && !rules.HasFlag(EFraudRules.MtanVodafoneBusiness))
+            {
+                rules |= EFraudRules.MtanOtelo;
+                rules |= EFraudRules.MtanVodafone;
+                rules |= EFraudRules.MtanVodafoneBusiness;
+            }
+
+            // not set manually over fraudRules
+            if (user.Dealer.Account.Properties.CustomerLoginNoPass
+                && !rules.HasFlag(EFraudRules.Vf)
+                && !rules.HasFlag(EFraudRules.Vfb)
+                && !rules.HasFlag(EFraudRules.Otelo))
+            {
+                rules |= EFraudRules.Vf;
+                rules |= EFraudRules.Vfb;
+                rules |= EFraudRules.Otelo;
+            }
+
+            user.Dealer.FraudRules = (int)rules;
+
+            this.logger.LogInformation($"Fraud rules for {user.Username} - {user.Dealer.FraudRules}");
+        }
+
+        private async Task<UserFilterResponse> PrepareFilterData(UserFilterResponse model)
         {
             var ids = model.TempSet.Select(x => x.Id).ToList();
 

@@ -1,4 +1,5 @@
-﻿namespace Light.Easy.Tests.Am
+﻿/* kp commented by aymen and nils request 21.11.2023 => we dont have redis / bus / connections to other services also we need to write unit tests
+namespace Light.Easy.Tests.Am
 {
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Enums;
@@ -6,6 +7,7 @@
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Error;
+    using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Web.Am.Abstractions;
     using Light.Easy.Web.Am.Domain;
     using Light.Easy.Web.Am.Domain.DTO;
@@ -724,3 +726,4 @@
         }
     }
 }
+*/

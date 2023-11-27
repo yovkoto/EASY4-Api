@@ -22,7 +22,7 @@ data:
 
   ssl-session-cache: "true"
   ssl-session-cache-size: "11m"
-  ssl-session-tickets: "false"
+  ssl-session-tickets: "true"
   ssl-session-timeout: "11m"
 
   proxy-body-size: "10m"
@@ -327,7 +327,7 @@ spec:
            pathType: Prefix
            backend:
               service:
-                name: easy4-digitalsigner
+                name: easy4-ds
                 port:
                   name: web
 
@@ -481,7 +481,7 @@ spec:
       #       pathType: Prefix
       #       backend:
       #         service:
-      #           name: easy4-digitalsigner
+      #           name: easy4-ds
       #           port:
       #             name: web
 

@@ -32,8 +32,12 @@
             public const string Token = "Authorization";
             public const string EasyContext = "x-easy-context";
 
-            // TODO make dynamic from appsettings.json etc
             public const string JwtKey = "75a42393a415008698a2e892976814b23687529ae4b1c2aa7bb2dd06ac9625abcaf8829af8061076498b70bf77be99f0f09a5dbed85c74474b488f0fc15a98b6f63944804eecd08ca301de39cb7922f81cd4ecc93909ba5e3dd716e0c43362aa71461e1953444bf4ecdc6ca54bc9bd4431399ab59d8c54c16d27d5b5f43ae849";
+        }
+
+        public static class Connections
+        {
+            public const string MongoDefault = "MongoDefault";
         }
 
         public static class ErrorCodes
@@ -43,7 +47,7 @@
                 public const string UnknownError = "0x0000001";
                 public const string UnknownApiError = "0x0000002";
                 public const string UnknownResponseError = "0x0000003";
-                public const string ValidationError = "0x0000004";
+                public const string ValidationError = "0x0000004-400";
                 public const string ApiError = "0x1000";
 
                 public const string GatewayNotAccessible = "0x0000101";
@@ -134,7 +138,7 @@
                     public const string OsfMinRunitimeMissingInPCAT = "7x0600030-500";
                 }
 
-                public static class DigitalSign
+                public static class Ds
                 {
                     public const string MissingTags = "7x1600001-500";
                     public const string BrandNotImplemented = "7x1600002-500";
@@ -182,6 +186,13 @@
                     public const string LoadBasketFailed = "7x0100001-500";
                     public const string EpmKeyMissing = "7x0100002-500";
                     public const string GetTypesFailed = "7x0100003-500";
+                }
+
+                public static class Epos
+                {
+                    public const string EposModelTypeNotConfigured = "7x1200001-500";
+                    public const string EposCacheItemNotFound = "7x1200002-500";
+                    public const string EposCacheItemNotLoaded = "7x1200003-500";
                 }
 
                 public static class Gateway
@@ -272,6 +283,15 @@
                 public const string ContractNotFound = "5x0000012-404";
                 public const string OrderNotFound = "5x0000013-404";
                 public const string CustomerNotFound = "5x0000014-404";
+                public const string OrderIndexWrong = "5x0000015-400";
+            }
+
+            public static class Fraud
+            {
+                public const string Blocked = "11x0000001-403";
+                public const string CanNotLogin = "11x0000002-403";
+                public const string InvalidMask = "11x0000003-406";
+                public const string ItemExists = "11x0000004-400";
             }
 
             public static class Storage
@@ -468,6 +488,10 @@
         public static class Strings
         {
             public const string Mock = "mock";
+
+            public const string True = "true";
+
+            public const string False = "false";
         }
 
         public static class ApplicationTypes

@@ -5,12 +5,15 @@
     using Automatonymous;
     using GreenPipes;
     using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Dsl.BusinessLogic.Abstractions;
     using Light.Easy.Dsl.Web.Messaging.StateMachines;
     using Light.Easy.Models.DTO.Booking;
     using MassTransit;
 
-    public class LoginCustomerActivity : Activity<DslState, OperationContextTyped<CustomerDTO>>
+    // todo: (sm 2023-10-14) maybe not needed
+    /*
+    public class LoginCustomerActivity : Activity<DslState, OperationContextTyped<CustomerLogin>>
     {
         private readonly IDslService dslService;
 
@@ -23,15 +26,15 @@
         {
         }
 
-        public async Task Execute(BehaviorContext<DslState, OperationContextTyped<CustomerDTO>> context, Behavior<DslState, OperationContextTyped<CustomerDTO>> next)
+        public async Task Execute(BehaviorContext<DslState, OperationContextTyped<CustomerLogin>> context, Behavior<DslState, OperationContextTyped<CustomerLogin>> next)
         {
-            if (context.TryGetPayload(out SagaConsumeContext<DslState, OperationContextTyped<CustomerDTO>> payload))
+            if (context.TryGetPayload(out SagaConsumeContext<DslState, OperationContextTyped<CustomerLogin>> payload))
             {
                 context.Instance.RequestDslCustomerLoginRequestId = payload.RequestId;
                 context.Instance.ResponseDslCustomerLoginAddress = payload.ResponseAddress;
             }
 
-            string orderId = await this.dslService.LoginCustomer(context.Data);
+            string orderId = await this.dslService.LoginCustomer(context);
 
             context.Instance.OrderId = orderId;
 
@@ -49,4 +52,5 @@
         {
         }
     }
+    */
 }

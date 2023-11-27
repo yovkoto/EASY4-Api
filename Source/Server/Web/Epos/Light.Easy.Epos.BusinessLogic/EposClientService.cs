@@ -39,6 +39,7 @@
         private const int HttpTimeoutSecs = 10;
 
         private readonly EposSettings settings;
+
         private readonly ILogger<EposClientService> logger;
 
         public EposClientService(IOptionsMonitor<EposSettings> settings, ILogger<EposClientService> logger)
@@ -58,9 +59,7 @@
                 {
                     return new EposResponse<Stream>()
                     {
-                        IsPdf = this.GetFirstHeaderValue(res.Headers, "isPdfResponse") == "true",
-
-                        // IsOkey = GetFirstHeaderValue(res.Headers, "eposServerStatus") == "0",
+                        IsPdf = this.IsPdf(res.Headers),
                         EposServerStatus = int.Parse(this.GetFirstHeaderValue(res.Headers, "eposServerStatus")),
                         Xml = await res.Content.ReadAsStreamAsync()
                     };
@@ -82,9 +81,16 @@
                 {
                     return new EposResponse<Stream>()
                     {
-                        IsPdf = this.GetFirstHeaderValue(res.Headers, "isPdfResponse") == "true",
+                        IsPdf = this.IsPdf(res.Headers),
                         Xml = await res.Content.ReadAsStreamAsync()
                     };
+                }
+            }
+            else
+            {
+                using (HttpContent content = res.Content)
+                {
+                    var json = content.ReadAsStringAsync().GetAwaiter().GetResult();
                 }
             }
 
@@ -126,7 +132,7 @@
             handler.ServerCertificateCustomValidationCallback =
                 (httpRequestMessage, cert, cetChain, policyErrors) =>
                 {
-                    if (httpRequestMessage.RequestUri.DnsSafeHost == "139.7.254.5")
+                    if (httpRequestMessage.RequestUri.DnsSafeHost == "139.7.254.5" || httpRequestMessage.RequestUri.DnsSafeHost == "mock.tradelight.net")
                     {
                         return true;
                     }
@@ -252,7 +258,7 @@
                 return true;
             }
 
-            return this.GetFirstHeaderValue(res.Headers, "isPdfResponse") == "true";
+            return this.IsPdf(res.Headers);
         }
 
         private string GetFirstHeaderValue(HttpHeaders headers, string headerName)
@@ -264,6 +270,16 @@
             }
 
             return null;
+        }
+
+        private bool IsPdf(HttpHeaders headers)
+        {
+            if (headers.TryGetValues("isPdfResponse", out IEnumerable<string> values))
+            {
+                return values != null && values.Contains(Light.Easy.Domain.Common.Constants.Strings.True);
+            }
+
+            return false;
         }
     }
 }

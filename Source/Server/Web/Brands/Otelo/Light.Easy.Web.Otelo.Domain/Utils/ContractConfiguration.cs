@@ -39,29 +39,6 @@
 
         public List<BookableTariff> TariffsSR { get; set; }
 
-        // public Dictionary<string, string> GetTariffs(ETariffProcess process)
-        // {
-        //    List<BookableTariff> bookable = new List<BookableTariff>();
-
-        // switch (process)
-        //    {
-        //        case ETariffProcess.ECSR:
-        //            bookable = this.TariffsSR;
-        //            break;
-        //        case ETariffProcess.ECTW:
-        //            bookable = this.TariffsTW;
-        //            break;
-        //        case ETariffProcess.ECVVLTW:
-        //            bookable = this.TariffsVVLTW;
-        //            break;
-        //        case ETariffProcess.ECVVL:
-        //            bookable = this.TariffsVVL;
-        //            break;
-        //    }
-
-        // //todo: add name if needed
-        //    return bookable.ToDictionary(k => k.tariffIdentifier, v => v.tariffIdentifier);
-        // }
         public List<BookableTariff> TariffsAll
         {
             get

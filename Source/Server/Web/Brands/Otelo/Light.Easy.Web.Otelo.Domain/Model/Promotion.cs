@@ -96,6 +96,7 @@ namespace Light.Easy.Web.Otelo.Domain.Model
         [JsonProperty("rejected_promotions")]
         public List<Promotion> RejectedPromotions { get; set; }
 
+
         public object GetDataWithoutVaucher()
         {
             var res = new List<Promotion>();
@@ -118,6 +119,12 @@ namespace Light.Easy.Web.Otelo.Domain.Model
                 res.AddRange(this.Implicito);
             }
 
+            //if (this.RejectedPromotions != null)
+            //{
+            //    this.RejectedPromotions.ForEach(x => x.PromotionType = EPromotionType.implicito);
+            //    res.AddRange(this.RejectedPromotions);
+            //}
+
             return res;
         }
 
@@ -133,7 +140,6 @@ namespace Light.Easy.Web.Otelo.Domain.Model
             if (this.RejectedPromotions != null)
             {
                 var resVoucherCode = new List<string>();
-                resVoucherCode = this.RemovedBySegmentCheck;
                 resVoucherCode = this.RejectedPromotions.Select(x => x.Id.ToString()).ToList();
                 return resVoucherCode;
             }

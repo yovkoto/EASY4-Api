@@ -6,16 +6,14 @@
 
     public class VodafoneUsername
     {
-        public string Void { get; set; }
+        public static readonly string Separator = "-";
+
+        private int iSuffix;
 
         public string Suffix
         {
             get { return this.iSuffix.ToString("D3"); }
         }
-
-        int iSuffix;
-
-        public static readonly string Separator = "-";
 
         public string Username => $"{this.Void}{Separator}{this.Suffix}";
 
@@ -34,6 +32,8 @@
                 iSuffix = sa.Length == 1 ? 0 : int.Parse(sa[1])
             };
         }
+
+        public static string Clear(string username) => username.Replace(VodafoneUsername.Separator, string.Empty);
 
         public static bool IsValidVoid(string input)
         {
@@ -61,5 +61,7 @@
 
             return this.Username;
         }
+
+        public string Void { get; set; }
     }
 }

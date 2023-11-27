@@ -90,8 +90,6 @@
 
 5. Create namespaces
 
-    `k create namespace easy4-log`
-
     `k create namespace easy4`
     
     *Set default namespace of current context to easy4*
@@ -137,7 +135,7 @@
         ```
         k apply -f D:\AzureDevOps\Easy4\Api\Source\Server\k8s-test\easy4-am-deployment.yaml
         k apply -f D:\AzureDevOps\Easy4\Api\Source\Server\k8s-test\easy4-gateway-deployment.yaml
-        k apply -f D:\AzureDevOps\Easy4\Api\Source\Server\k8s-test\easy4-digitalSigner-deployment.yaml
+        k apply -f D:\AzureDevOps\Easy4\Api\Source\Server\k8s-test\easy4-ds-deployment.yaml
 
         k apply -f D:\AzureDevOps\Easy4\Api\Source\Server\k8s-test\easy4-epm-deployment.yaml
         k apply -f D:\AzureDevOps\Easy4\Api\Source\Server\k8s-test\easy4-io-deployment.yaml
@@ -197,29 +195,5 @@
 
    16. Create easy4-bo TODO
 
-   17. Create Logging resources:
-
-          ```
-          pushd D:\AzureDevOps\Easy4
-
-          pushd Logging
-
-          k create secret generic easy4-log-secrets --from-literal=ELASTIC_PASSWORD="!!As23456" --namespace easy4-log
-
-          k apply -f D:\prj_data\easy4\k8s-int\elasticsearch-data-sc.yaml
-               
-          k apply -f D:\AzureDevOps\Easy4\Logging\elasticsearch-pv-claim.yaml
-
-          k create secret generic elastic-certificates --from-file=./elastic_certs_test/elastic-certificates.p12 -n easy4-log
-
-          k create secret generic elastic-ca-chain --from-file=./elastic_certs_test/elastic-ca-chain.pem -n easy4-log
-
-          k create secret generic elastic-certificate-pem --from-file=./elastic_certs_test/elastic-certificate.pem -n easy4-log
-
-          k create secret generic elastic-certificate-crt --from-file=./elastic_certs_test/elastic-certificate.crt -n easy4-log
-
-          k apply --namespace easy4-log -f elasticsearch-ss.yaml # Logging database
-          k apply --namespace easy4-log -f logstash-deployment.yaml # Logging aggregator
-          k apply --namespace easy4-log -f kibana-deployment.yaml # Logging visualization (Charts etc)
-          ```
+   17. Create Logging resources: [Go to Readme for Logging](https://dev.azure.com/lightds/Easy4/_git/Logging?anchor=logging-infrastructure)
 

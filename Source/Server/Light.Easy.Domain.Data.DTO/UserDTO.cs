@@ -26,8 +26,6 @@
 
     public class UserPatchDTO : UserDTO
     {
-        [Required]
-        [ValidatePassword(Policy = PasswordPolicies.User)]
         public new string Password { get; set; }
 
         public new string Void { get; set; }
@@ -112,11 +110,10 @@
 
         public string Username { get; set; }
 
-        [Required]
         public string Password { get; set; }
 
         /// <summary>
-        /// for the auto transfer from sql1
+        /// for the auto transfer from sql1.
         /// </summary>
         public bool? PasswordPreserve { get; set; }
 
@@ -126,7 +123,6 @@
         [Required]
         public string Surname { get; set; }
 
-        [Required]
         public string Void { get; set; }
 
         [Range(1, 3, ErrorMessage = "The value of the SalutationId field must be 1, 2 or 3")]
@@ -255,9 +251,14 @@
 
         public string StatusCode { get; set; }
 
+        public int FraudRules { get; set; }
+
         public DealerBooking Booking { get; set; }
 
         public Address Address { get; set; }
+
+        [JsonIgnore]
+        public AccountDTO Account { get; set; }
     }
 
     public class DealerBooking

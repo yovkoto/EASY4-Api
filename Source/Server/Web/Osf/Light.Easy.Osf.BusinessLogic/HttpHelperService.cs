@@ -8,6 +8,7 @@
     using System.Threading.Tasks;
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Models;
+    using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
@@ -101,7 +102,7 @@
                 log.Response = res.Raw;
             }
 
-            // todo: 2021-12-05 sm   -> azure log file + reference in the log
+            // todo: (sm 2021-12-05) -> azure log file + reference in the log
             if (log.Response != null && log.Response.Length > 220000)
             {
                 log.Response = log.Response.Substring(0, 220000); // "{\"length\": " + log.Response.Length + "}";

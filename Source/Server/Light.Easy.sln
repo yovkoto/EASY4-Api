@@ -299,15 +299,15 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Cron.BusinessLog
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Cron.BusinessLogic.Abstractions", "Light.Easy.Cron.BusinessLogic.Abstractions\Light.Easy.Cron.BusinessLogic.Abstractions.csproj", "{703276B6-1959-4126-A7B3-6B12E14668B4}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "DigitalSigner", "DigitalSigner", "{6A6E2986-4958-41A0-A73F-2A6968330820}"
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Ds", "Ds", "{6A6E2986-4958-41A0-A73F-2A6968330820}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.DigitalSigner.Api", "Web\DigitalSigner\Light.Easy.DigitalSigner.Api\Light.Easy.DigitalSigner.Api.csproj", "{075D5D07-F87F-4163-9E5C-8AA67B1E660B}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Ds.Api", "Web\Ds\Light.Easy.Ds.Api\Light.Easy.Ds.Api.csproj", "{075D5D07-F87F-4163-9E5C-8AA67B1E660B}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.DigitalSigner.Domain", "Web\DigitalSigner\Light.Easy.DigitalSigner.Domain\Light.Easy.DigitalSigner.Domain.csproj", "{FD821DBA-8334-4ABB-9DEB-800CAB4CBB1D}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Ds.Domain", "Web\Ds\Light.Easy.Ds.Domain\Light.Easy.Ds.Domain.csproj", "{FD821DBA-8334-4ABB-9DEB-800CAB4CBB1D}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.DigitalSigner.BusinessLogic", "Web\DigitalSigner\Light.Easy.DigitalSigner.BusinessLogic\Light.Easy.DigitalSigner.BusinessLogic.csproj", "{B42C7CBE-3284-4627-954D-CE3AA1D4C552}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Ds.BusinessLogic", "Web\Ds\Light.Easy.Ds.BusinessLogic\Light.Easy.Ds.BusinessLogic.csproj", "{B42C7CBE-3284-4627-954D-CE3AA1D4C552}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.DigitalSigner.BusinessLogic.Abstractions", "Web\DigitalSigner\Light.Easy.DigitalSigner.BusinessLogic.Abstractions\Light.Easy.DigitalSigner.BusinessLogic.Abstractions.csproj", "{09B03560-0E9A-45B0-99F6-EAE4DAC96F4D}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Ds.BusinessLogic.Abstractions", "Web\Ds\Light.Easy.Ds.BusinessLogic.Abstractions\Light.Easy.Ds.BusinessLogic.Abstractions.csproj", "{09B03560-0E9A-45B0-99F6-EAE4DAC96F4D}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Io", "Io", "{9FAAEF93-AA8F-4DAF-8B04-C3B8175FDEFB}"
 EndProject
@@ -358,6 +358,22 @@ EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Tests.Epm", "Tests\Light.Easy.Tests.Epm\Light.Easy.Tests.Epm.csproj", "{FB879ACF-ECB4-40C6-9C5E-22393796ECCF}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Tests.Domain.Shared", "Light.Easy.Tests.Domain.Shared\Light.Easy.Tests.Domain.Shared.csproj", "{FBFE8660-00DC-4968-8B26-072B706B26D9}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Epos", "Epos", "{023D82A7-CE16-4B47-AA1C-CA9942A78223}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Mock", "Mock", "{292CAAD0-38F8-4EE7-904D-B9F38C69CBE5}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Epos", "Epos", "{ECD4C3A8-3B5F-4568-9784-DE99519A4C0A}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Essentials.Epos.Domain", "Essentials\Epos\Light.Easy.Essentials.Epos.Domain\Light.Easy.Essentials.Epos.Domain.csproj", "{F4904DCB-9158-4977-B9F9-E9E9516C627E}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Fraud", "Fraud", "{512BEC47-D706-4DD6-9A29-2A4D0127C44C}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Fraud.BusinessLogic", "Essentials\Fraud\Light.Easy.Fraud.BusinessLogic\Light.Easy.Fraud.BusinessLogic.csproj", "{E87B1941-C6BC-4CFB-83C9-32119754E13D}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Fraud.Abstractions", "Essentials\Fraud\Light.Easy.Fraud.Abstractions\Light.Easy.Fraud.Abstractions.csproj", "{D058E671-273B-4B06-8F20-429D2E2C6229}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Fraud.Domain", "Essentials\Fraud\Light.Easy.Fraud.Domain\Light.Easy.Fraud.Domain.csproj", "{07C74FFA-7F83-45A3-8D4A-19BAFADA65B8}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -889,6 +905,22 @@ Global
 		{FBFE8660-00DC-4968-8B26-072B706B26D9}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{FBFE8660-00DC-4968-8B26-072B706B26D9}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{FBFE8660-00DC-4968-8B26-072B706B26D9}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F4904DCB-9158-4977-B9F9-E9E9516C627E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F4904DCB-9158-4977-B9F9-E9E9516C627E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F4904DCB-9158-4977-B9F9-E9E9516C627E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F4904DCB-9158-4977-B9F9-E9E9516C627E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E87B1941-C6BC-4CFB-83C9-32119754E13D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E87B1941-C6BC-4CFB-83C9-32119754E13D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E87B1941-C6BC-4CFB-83C9-32119754E13D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E87B1941-C6BC-4CFB-83C9-32119754E13D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D058E671-273B-4B06-8F20-429D2E2C6229}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D058E671-273B-4B06-8F20-429D2E2C6229}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D058E671-273B-4B06-8F20-429D2E2C6229}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D058E671-273B-4B06-8F20-429D2E2C6229}.Release|Any CPU.Build.0 = Release|Any CPU
+		{07C74FFA-7F83-45A3-8D4A-19BAFADA65B8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{07C74FFA-7F83-45A3-8D4A-19BAFADA65B8}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{07C74FFA-7F83-45A3-8D4A-19BAFADA65B8}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{07C74FFA-7F83-45A3-8D4A-19BAFADA65B8}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -1041,6 +1073,13 @@ Global
 		{69ECAB8D-CB83-44F7-9DA7-BF90CEA947D8} = {2865E50C-24AA-4858-9BE5-285BAEF72E0B}
 		{FB879ACF-ECB4-40C6-9C5E-22393796ECCF} = {2865E50C-24AA-4858-9BE5-285BAEF72E0B}
 		{FBFE8660-00DC-4968-8B26-072B706B26D9} = {2865E50C-24AA-4858-9BE5-285BAEF72E0B}
+		{023D82A7-CE16-4B47-AA1C-CA9942A78223} = {B3DF945E-93E3-44F9-A8CD-EFF7C097FBF1}
+		{ECD4C3A8-3B5F-4568-9784-DE99519A4C0A} = {292CAAD0-38F8-4EE7-904D-B9F38C69CBE5}
+		{F4904DCB-9158-4977-B9F9-E9E9516C627E} = {023D82A7-CE16-4B47-AA1C-CA9942A78223}
+		{512BEC47-D706-4DD6-9A29-2A4D0127C44C} = {B3DF945E-93E3-44F9-A8CD-EFF7C097FBF1}
+		{E87B1941-C6BC-4CFB-83C9-32119754E13D} = {512BEC47-D706-4DD6-9A29-2A4D0127C44C}
+		{D058E671-273B-4B06-8F20-429D2E2C6229} = {512BEC47-D706-4DD6-9A29-2A4D0127C44C}
+		{07C74FFA-7F83-45A3-8D4A-19BAFADA65B8} = {512BEC47-D706-4DD6-9A29-2A4D0127C44C}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {1AACD4C0-D7B5-4C40-B69A-DD08D2171772}

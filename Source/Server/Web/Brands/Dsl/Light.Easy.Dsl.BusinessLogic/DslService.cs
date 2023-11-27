@@ -11,27 +11,45 @@ namespace Light.Easy.Dsl.BusinessLogic
     using System.Threading.Tasks;
     using System.Xml;
     using System.Xml.Serialization;
+    using Light.Easy.Booking.BusinessLogic;
+    using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Brand;
+    using Light.Easy.Domain.Shared.Models;
+    using Light.Easy.Domain.Shared.Utils;
+    using Light.Easy.Domain.Shared.Utils.Mongo;
+    using Light.Easy.Dsl.BusinessLogic.Abstractions;
+    using Light.Easy.Epos.BusinessLogic;
     using Light.Easy.Epos.Domain.Messaging;
+    using Light.Easy.Essentials.Epos.Domain.Shared;
     using Light.Easy.Models.DTO.Booking;
     using MassTransit;
     using Microsoft.Extensions.Logging;
 
-    internal class DslService : Abstractions.IDslService
+    internal class DslService : IDslService
     {
         private readonly IBus bus;
         private readonly ILogger<DslService> logger;
+        private readonly EasyProcessService processService;
+        private readonly IMongoService mongo;
+        private readonly ICache cache;
 
-        public DslService(IBus bus, ILogger<DslService> logger)
+        public DslService(
+            ICache cache,
+            IBus bus,
+            ILogger<DslService> logger,
+            IMongoService mongo)
         {
+            this.cache = cache;
             this.bus = bus;
             this.logger = logger;
+            this.mongo = mongo;
         }
 
-        public static Stream ToXmlStream(OperationContextTyped<CustomerDTO> dto, string orderId)
+        public static Stream ToXmlStream(OperationContextTyped<CustomerLogin> dto, string orderId)
         {
-            var phoneParts = dto.GetModel().Login.Username.Split(new char[] { '-' }, StringSplitOptions.RemoveEmptyEntries);
+            var phoneParts = dto.GetModel().Username.Split(new char[] { '-' }, StringSplitOptions.RemoveEmptyEntries);
+
             var req = new Domain.Xml.CustomerLogin()
             {
                 syncFixedNetGetCustomerData = new Domain.Xml.FixedNetGetCustomerData()
@@ -41,7 +59,7 @@ namespace Light.Easy.Dsl.BusinessLogic
                     voId = dto.PrincipalDTO.VoId,
                     privateCustomerData = new Domain.Xml.PrivateCustomerData()
                     {
-                        birthdate = dto.GetModel().Login.Birthday?.ToString("yyyy-MM-dd")
+                        birthdate = dto.GetModel().Birthday?.ToString("yyyy-MM-dd")
                     },
                     fixedNetPhoneNumber = new Domain.Xml.FixedNetPhoneNumber()
                     {
@@ -61,25 +79,6 @@ namespace Light.Easy.Dsl.BusinessLogic
                 XmlSerializer xs = new XmlSerializer(req.GetType());
                 xs.Serialize(writer, req, serializerNamespaces);
                 writer.Flush();
-
-                // writer.WriteStartDocument();
-                // writer.WriteStartElement("requests");
-                // writer.WriteAttributeString("xmlns", "xsi", null, "http://www.w3.org/2001/XMLSchema-instance");
-                // writer.WriteAttributeString("noNamespaceSchemaLocation", "http://www.w3.org/2001/XMLSchema-instance", "ENG_SYNC_FIXEDNET_CUSTDATA_REQ_2011_002.xsd");
-                // writer.WriteStartElement("syncFixedNetGetCustomerData");
-                // writer.WriteElementString("orderId", dto.OrderId);
-                // writer.WriteElementString("voId", dto.Void);
-                // writer.WriteElementString("requestType", "CustomerAndProductData");
-                // writer.WriteStartElement("fixedNetPhoneNumber");
-                // writer.WriteElementString("areaCode", dto.AreaCode);
-                // writer.WriteElementString("localNumber", dto.LocalNumber);
-                // writer.WriteEndElement(); // fixedNetPhoneNumber
-                // writer.WriteStartElement("privateCustomerData");
-                // writer.WriteElementString("birthdate", dto.BirthDate.ToString("yyyy-MM-dd"));
-                // writer.WriteEndElement(); // privateCustomerData
-                // writer.WriteEndElement(); // syncFixedNetGetCustomerData
-                // writer.WriteEndElement(); // requests
-                // writer.WriteEndDocument();
             }
 
             // Go to the start of the MemoryStream before reading it
@@ -88,20 +87,54 @@ namespace Light.Easy.Dsl.BusinessLogic
             return ms;
         }
 
-        public async Task<string> LoginCustomer(OperationContextTyped<CustomerDTO> request)
+        //public async Task<string> LoginCustomer(OperationContextTyped<CustomerLogin> context)
+        //{
+        //    using (var proc = new EasyProcessService(this.mongo, this.cache, EasyProcessService.CreateLogin(context)))
+        //    {
+        //        string orderId = await EposContractId.GetNext(this.cache, proc.Process.Current.EposId, EEposRequestType.DslLogin);
+
+        //        var ms = ToXmlStream(context, orderId);
+
+        //        await this.bus.Publish<IInitialEposRequestMessage>(new
+        //        {
+        //            FileName = orderId,
+        //            Requestor = "TODO",
+        //            Xml = ms,
+        //            InputCreated = DateTime.Now,
+        //        });
+
+        //        return orderId;
+        //    }
+        //}
+
+        public async Task<EposRequestItem> GetModelAsync(EasyOperationService context)
         {
-            string orderId = EposContractId.Generate(request.PrincipalDTO.VoId, EEposRequestType.DslLogin);
-            var ms = ToXmlStream(request, orderId);
+            var process = context.Current.Model as ProcessDTO;
 
-            await this.bus.Publish<IInitialEposRequestMessage>(new
+            string task = await EposContractId.GetNext(this.cache, process.Current.EposId, EEposRequestType.DslLogin);
+
+            return new EposRequestItem()
             {
-                FileName = orderId,
-                Requestor = "TODO", // TODO: the ip of the requestor
-                Xml = ms,
-                InputCreated = DateTime.Now,
-            });
-
-            return orderId;
+                TaskId = task,
+                OperationId = context.Current.Id,
+                Request = new EposCacheItem.EposContent()
+                {
+                    Model = new Essentials.Epos.Domain.Dsl.CustomerLogin
+                    {
+                        syncFixedNetGetCustomerData = new Essentials.Epos.Domain.Dsl.FixedNetGetCustomerData()
+                        {
+                            orderId = task,
+                            requestType = "CustomerAndProductData",
+                            voId = context.Current.GetPrincipal().VoId,
+                            privateCustomerData = new Essentials.Epos.Domain.Dsl.PrivateCustomerData()
+                            {
+                                birthdate = process.Customer.Login.Birthday?.ToString("yyyy-MM-dd")
+                            },
+                            fixedNetPhoneNumber = Essentials.Epos.Domain.Dsl.FixedNetPhoneNumber.Parse(process.Customer.Login.Username)
+                        }
+                    }
+                }
+            };
         }
     }
 }

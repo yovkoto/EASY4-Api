@@ -1984,7 +1984,7 @@
                     // 2022-11-29 sm,tg DSL WOWI goody as discount
                     if (map.ContractSummaryType == EOsfContractSummaryType.GoodyAsDiscount)
                     {
-                        // TODO: here is self assigning so not needed ?
+                        // here is self assigning so not needed ?
                         // priceInfo.SlidingPrice[0].MonthlyPriceIncTax = priceInfo.SlidingPrice[0].MonthlyPriceIncTax;
                     }
                     else
@@ -2155,7 +2155,6 @@
 
                     i.PriceInfo = new PriceInfoType()
                     {
-                        // ToDo: [cs - sm] - check SET to null
                         OneTimeTotalIncTax = pcat.Price
                     };
 
@@ -2308,7 +2307,7 @@
             }
             catch
             {
-                // Todo: add log
+                // todo: (sm 2021-01-01) add log
             }
         }
 

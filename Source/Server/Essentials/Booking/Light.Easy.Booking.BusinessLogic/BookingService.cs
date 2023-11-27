@@ -28,6 +28,7 @@
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Models.Filter;
+    using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Domain.Web.Attributes;
     using Light.Easy.Models.DTO.Booking;
@@ -158,7 +159,6 @@
                 ?? throw new EasyException(ErrorCodes.Booking.OrderNotExist);
 
             var process = await this.GetProcess(order.ProcessId);
-
             var res = MappingProfile.MapperInstance.Map<ProcessDTO>(process);
 
             foreach (var o in res.Orders)
@@ -386,7 +386,7 @@
 
         public async Task<OrderDTO> GetOrderAsync(Guid id)
         {
-            // 2023-08-30 sm => join Contract/Customer added for DigitalSigner.Confirm.
+            // 2023-08-30 sm => join Contract/Customer added for Ds.Confirm.
             // 2023-08-30 sm => join products etc.
             var o = await this.orderRepository.Query()
                 .Where(x => x.Id == id)
@@ -560,7 +560,7 @@
 
         [Easy3]
         /// <summary>
-        /// Function will be used temptorary just to transfer some data from E3 in order to confirm DigitalSigner sessions.
+        /// Function will be used temptorary just to transfer some data from E3 in order to confirm Ds sessions.
         /// </summary>
         /// <param name="contract"><see cref="UpdateContractRequestDTO"/>.</param>
         /// <returns>Nothing special.</returns>
@@ -612,6 +612,7 @@
                 {
                     OrderId = order.Id,
                     ContractId = model.ContractId,
+                    RemoteCustomerId = model.CustomerId, // 2023-10-20 sm customer added
                     BookingDate = model.BookingDate
                 };
             }

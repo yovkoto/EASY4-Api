@@ -35,7 +35,9 @@
             set { this.Nre = value; }
         }
 
-        // TODO: in address validate for cable / papi we cannot map the response recieved from the external cable service
+        /// <summary>
+        /// in address validate for cable / papi we cannot map the response recieved from the external cable service.
+        /// </summary>
         [JsonProperty("house_number")]
         public string HouseNumber
         {

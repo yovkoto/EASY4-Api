@@ -1,0 +1,133 @@
+﻿namespace Light.Easy.Fraud.BusinessLogic
+{
+    using Light.Easy.Domain.Common.Extensions;
+    using Light.Easy.Domain.Common.Interfaces;
+    using Light.Easy.Domain.Common.Models;
+    using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Services.Mapping;
+    using Light.Easy.Domain.Shared.Error;
+    using Light.Easy.Domain.Shared.Utils.Mongo;
+    using Light.Easy.Fraud.Abstractions;
+    using Light.Easy.Fraud.Domain.Model;
+    using Light.Easy.Fraud.Domain.Mongo;
+    using System;
+    using System.Collections.Generic;
+    using System.Text;
+    using System.Threading.Tasks;
+    using static Light.Easy.Domain.Common.Constants;
+
+    public class FraudService : IFraudService
+    {
+        private readonly IMongoService mongo;
+
+        public FraudService(IMongoService mongo)
+        {
+            this.mongo = mongo;
+        }
+
+        public async Task<BaseWrapperResponse> CreateAsync(OperationContextTyped<PasswordMaskCreate> context)
+        {
+            var model = context.GetModel();
+
+            return await BaseWrapperResponse.CreateAsync(context, async (c) => {
+                var item = MappingProfile.MapperInstance.Map<PasswordMaskCreate, CustomerPassword>(model);
+
+                CustomerPasswordMG mg = await CustomerPasswordMG.LoadAsync(this.mongo, model.Key);
+
+                if (mg == null)
+                {
+                    mg = await CustomerPasswordMG.AutoAsync(this.mongo, item.Create(model));
+                }
+                else
+                {
+                    // todo: (sm 2023-11-14) -> inc. counter and next
+                    //throw new EasyException(ErrorCodes.Fraud.ItemExists);
+                }
+
+                return MappingProfile.MapperInstance.Map<CustomerPassword, PasswordMaskResponse>(mg.Current);
+            }, System.Net.HttpStatusCode.OK);
+        }
+
+        public async Task<BaseWrapperResponse> RemoveAsync(OperationContextTyped<PasswordMaskCreate> context)
+        {
+            var model = context.GetModel();
+
+            return await BaseWrapperResponse.CreateAsync(context, async (c) => {
+                await CustomerPasswordMG.RemoveAsync(this.mongo, model.Key);
+
+                return "";
+            }, System.Net.HttpStatusCode.Accepted);
+        }
+
+        public async Task<BaseWrapperResponse> ValidateAsync(OperationContextTyped<PasswordMaskValidate> context)
+        {
+            if (!context.Principal.FraudRules.HasFlag(Easy.Domain.Common.Enums.EFraudRules.Block))
+            {
+                return BaseWrapperResponse.Ok(new { });
+            }
+
+            var model = context.GetModel();
+
+            var mg = await CustomerPasswordMG.LoadAsync(this.mongo, model.Key);
+
+            return await BaseWrapperResponse.CreateAsync(context, async (c) => {
+                if (mg.Model.Validate(model.Input))
+                {
+                    await CustomerPasswordMG.RemoveAsync(this.mongo, model.Key);
+
+                    return new PasswordMaskResponse()
+                    {
+                        OperationId = context.Id,
+                        Token = mg.Model.GetConfirmToken()
+                    };
+                }
+                else
+                {
+                    await CustomerPasswordMG.AutoAsync(this.mongo, mg.Current);
+
+                    if (mg.Model.IsBlocked)
+                    {
+                        throw new EasyException(ErrorCodes.Fraud.Blocked, new ApiError() { Detail = new ApiErrorDetail() { 
+                            Text = "Blocked"
+                        }});
+                    }
+                }
+
+                throw new EasyException(ErrorCodes.Fraud.InvalidMask, new ApiError()
+                {
+                    Detail = new ApiErrorDetail()
+                    {
+                        Text = "Invalid"
+                    }
+                });
+            });
+        }
+
+        public async Task<BaseWrapperResponse> CanLoginAsync(OperationContextTyped<PasswordMaskValidate> context)
+        {
+            if (!context.Principal.FraudRules.HasFlag(Easy.Domain.Common.Enums.EFraudRules.Block))
+            {
+                return BaseWrapperResponse.Ok(new { });
+            }
+
+            var model = context.GetModel();
+
+            var mg = await CustomerPasswordMG.LoadAsync(this.mongo, model.Key);
+
+            // nothing found => not yet created
+            if (mg == null || mg.Data == null)
+            {
+                return BaseWrapperResponse.Ok(new { });
+            }
+
+            return await BaseWrapperResponse.CreateAsync(context, async (c) => {
+                if (mg.Model.IsBlocked)
+                {
+                    throw new EasyException(ErrorCodes.Fraud.CanNotLogin);
+                }
+
+                return BaseWrapperResponse.Ok(new { });
+            });
+        }
+    }
+}

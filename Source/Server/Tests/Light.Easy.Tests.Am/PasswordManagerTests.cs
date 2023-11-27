@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Tests.Am
 {
+    using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Web.AM.BusinessLogic;
     using System;
     using Xunit;

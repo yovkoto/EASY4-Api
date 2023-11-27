@@ -196,6 +196,17 @@
 
         public string localNumber { get; set; }
 
+        public static FixedNetPhoneNumber Parse(string input, string separator = "-")
+        {
+            var sa = input.Split(separator);
+
+            return new FixedNetPhoneNumber()
+            {
+                areaCode = sa[0],
+                localNumber = sa[1]
+            };
+        }
+
         public string ToString(string separator = "")
         {
             return string.Format("{0}{1}{2}", this.areaCode, separator, this.localNumber);

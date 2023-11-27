@@ -1,4 +1,5 @@
-﻿namespace Light.Easy.Tests.Am
+﻿/* kp commented by aymen and nils request 21.11.2023 => we dont have redis / bus / connections to other services also we need to write unit tests
+namespace Light.Easy.Tests.Am
 {
     using Light.Easy.Tests.Common;
     using Light.Easy.Web.Am.Abstractions;
@@ -66,7 +67,7 @@
             await Assert.ThrowsAsync<EasyException>(async() => await this.userService.Login(Data.Default.Login));
 
             // this.output.WriteLine($"loaded: {user.Firstname}");
-            // TODO: it is not working we expect here response from masstran but we are coonected to local rabbitmq nobody will answer
+            // it is not working we expect here response from masstran but we are coonected to local rabbitmq nobody will answer
             //var tan = await this.tanService.CreateTan(new Domain.Data.DTO.TanDTO() { Code = StringExtensions.RandomString(6),
             //    Username = Data.Default.User.Username,
             //    SessionId = user.SessionId});
@@ -84,3 +85,4 @@
         }
     }
 }
+*/

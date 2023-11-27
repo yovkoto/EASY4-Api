@@ -85,7 +85,6 @@
         {
             osfSettingsMonitor.OnChange((vals) =>
             {
-                // TODO fires multiple times but this is not an issue for now
                 logger.LogInformation($"OsfSettings config changed: {vals}");
                 cache.RemoveAsync($"{EContainerNames.osf}:{ECashType.awsAuthToken}");
             });

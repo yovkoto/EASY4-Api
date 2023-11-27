@@ -48,7 +48,6 @@
 
         public PortfolioProperty GetProperty(string key)
         {
-            // todo fix
             var p = this.properties.Where(x => x.Key == key).FirstOrDefault();
             return p.Value;
         }

@@ -43,11 +43,11 @@
 
         public string ActivityId { get; set; }
 
+        public string EposId { get; set; }
+
         public EActivationType ActivationType { get; set; }
 
         public EBusinessCase BusinessCase { get; set; }
-
-        public string EposId { get; set; }
 
         /// <summary>
         /// The brand of the booked product <see cref="BrandKeys"/>.

@@ -11,15 +11,28 @@
     using Light.Easy.Domain.Shared.Utils.Mongo;
     using Microsoft.EntityFrameworkCore;
     using Microsoft.EntityFrameworkCore.ChangeTracking;
+    using Microsoft.Extensions.Configuration;
     using Newtonsoft.Json;
 
     public abstract class SqlServerDbContext : EntityFrameworkContext
     {
-        private IMongoService mongoService = new MongoService();
         private JsonSerializerSettings jsonSettings = new JsonSerializerSettings
         {
             ContractResolver = new MongoLogResolver(),
         };
+
+        public SqlServerDbContext() { }
+
+        public SqlServerDbContext(IConfiguration configuration)
+        {
+            this.Configuration = configuration;
+
+            this.MongoService = new MongoService(configuration);
+        }
+
+        protected IConfiguration Configuration { get; set; }
+
+        protected IMongoService MongoService { get; private set; }
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
@@ -109,7 +122,10 @@
 
         private async Task LogInfoToMongo(MongoLogEntityWrapper[] mongoEntities)
         {
-            await this.mongoService.Log(this.ConnectionStringMongoDb, mongoEntities);
+            if (this.MongoService != null)
+            {
+                await this.MongoService.Log(mongoEntities);
+            }
         }
     }
 }

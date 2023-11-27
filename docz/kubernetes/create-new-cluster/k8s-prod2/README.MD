@@ -92,8 +92,6 @@
 
 5. Create namespaces
 
-    `k create namespace easy4-log`
-
     `k create namespace prometheus`
 
     `k create namespace easy4`
@@ -154,7 +152,7 @@
         ```
         k apply -f D:\AzureDevOps\Easy4\Api\Source\Server\k8s-prod\easy4-am-deployment.yaml
         k apply -f D:\AzureDevOps\Easy4\Api\Source\Server\k8s-prod\easy4-gateway-deployment.yaml
-        k apply -f D:\AzureDevOps\Easy4\Api\Source\Server\k8s-prod\easy4-digitalSigner-deployment.yaml
+        k apply -f D:\AzureDevOps\Easy4\Api\Source\Server\k8s-prod\easy4-ds-deployment.yaml
 
         k apply -f D:\AzureDevOps\Easy4\Api\Source\Server\k8s-prod\easy4-epm-deployment.yaml
         k apply -f D:\AzureDevOps\Easy4\Api\Source\Server\k8s-prod\easy4-io-deployment.yaml
@@ -218,43 +216,8 @@
 
    17. Create easy4-bo TODO
 
-   18. Create Logging resources:
+   18. Create Logging resources: [Go to Readme for Logging](https://dev.azure.com/lightds/Easy4/_git/Logging?anchor=logging-infrastructure)
 
-          ```
-          pushd D:\AzureDevOps\Easy4
 
-          pushd Logging
-
-          k create secret generic easy4-log-secrets --from-literal=ELASTIC_PASSWORD="!!As23456" --namespace easy4-log
-
-          k apply -f D:\prj_data\easy4\k8s-prod2\elasticsearch-data-sc.yaml
-               
-          k apply -f D:\AzureDevOps\Easy4\Logging\elasticsearch-pv-claim.yaml
-
-          k create secret generic elastic-certificates --from-file=./elastic_certs_test/elastic-certificates.p12 -n easy4-log
-
-          k create secret generic elastic-ca-chain --from-file=./elastic_certs_test/elastic-ca-chain.pem -n easy4-log
-
-          k create secret generic elastic-certificate-pem --from-file=./elastic_certs_test/elastic-certificate.pem -n easy4-log
-
-          k create secret generic elastic-certificate-crt --from-file=./elastic_certs_test/elastic-certificate.crt -n easy4-log
-
-          k apply --namespace easy4-log -f elasticsearch-ss.yaml # Logging database
-          k apply --namespace easy4-log -f logstash-deployment.yaml # Logging aggregator
-          k apply --namespace easy4-log -f kibana-deployment.yaml # Logging visualization (Charts etc)
-          ```
-
-   18. Create Monitoring resources:
-
-          ```
-          helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
-          helm repo update
-               helm upgrade --install -f prom-config/values.yaml prometheus prometheus-community/kube-prometheus-stack --namespace prometheus --set prometheusOperator.admissionWebhooks.enabled=false --set prometheusOperator.admissionWebhooks.patch.enabled=false --set prometheusOperator.tlsProxy.enabled=false
-
-          # Proxy to msteams chat with created webhook url
-          helm repo add prometheus-msteams https://prometheus-msteams.github.io/prometheus-msteams/
-          helm repo update
-
-          helm upgrade --install prometheus-msteams --namespace prometheus prometheus-msteams/prometheus-msteams --set "connectors[0].alertmanager=https://lightds.webhook.office.com/webhookb2/4c556f34-947a-4051-8886-13368faa7c7c@4783230a-d7e3-47b1-815e-81e25fa34ff5/IncomingWebhook/b0f81d288be0468d94d31e9205321b26/9c3d9b8d-f781-467e-ae55-98af5405d188"
-          ```
+   19. Create Monitoring resources: [Go to Readme for Logging](https://dev.azure.com/lightds/Easy4/_git/Logging?anchor=logging-infrastructure)
 

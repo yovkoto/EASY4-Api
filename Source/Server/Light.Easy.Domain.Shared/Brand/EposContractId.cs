@@ -1,7 +1,12 @@
 ﻿namespace Light.Easy.Domain.Shared.Brand
 {
     using System;
+    using System.Globalization;
+    using System.Threading.Tasks;
+    using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Shared.Error;
+    using static Light.Easy.Domain.Common.Constants;
 
     public enum EEposRequestType
     {
@@ -29,44 +34,154 @@
         VfPrint = 60,
         VfActivate = 61,
         VfLogin = 67,
+        VfGroupGet = 68,
+    }
+
+    public class EposContractCache : ICacheable
+    {
+        public const int OrderIdLength = 24;
+
+        public const int OffsetOrderIndex = 23;
+
+        public const int OffsetRequestType = 24;
+
+        public const int OffsetVoid = 12;
+
+        public const int OffsetEmployee = 20;
+
+        private readonly string eposKey;
+
+        public EposContractCache(string eposKey)
+        {
+            this.eposKey = eposKey;
+        }
+
+        public string Key
+        {
+            get { return $"epos:contract#{this.eposKey}"; }
+        }
+
+        public string EposKey
+        {
+            get
+            {
+                return this.eposKey;
+            }
+        }
+
+        public DateTime Timestamp { get; set; }
+
+        public string Username { get; set; }
+
+        public int Index { get; set; }
+
+        public EEposRequestType Type { get; set; }
+
+        public int Counter { get; set; }
+
+        /// <summary>
+        /// Represents the epos client through we sent the first request.
+        /// </summary>
+        public int EposClientId { get; set; }
+
+        public static EposContractCache Parse(string data)
+        {
+            EposContractCache c = new EposContractCache(data.Substring(0, EposContractCache.OrderIdLength));
+
+            c.Timestamp = DateTime.ParseExact(data.Substring(0, 12), Defaults.EposOrderDateTime, CultureInfo.InvariantCulture);
+
+            c.Username = $"{data.Substring(EposContractCache.OffsetVoid, 8)}-{data.Substring(EposContractCache.OffsetEmployee, 3)}";
+
+            c.Index = Convert.ToInt32(data.Substring(EposContractCache.OffsetOrderIndex, 1), 16);
+
+            if (data.Length >= EposContractCache.OffsetRequestType + 2)
+            {
+                c.Type = (EEposRequestType)Convert.ToInt32(data.Substring(EposContractCache.OffsetRequestType, 2));
+            }
+
+            return c;
+        }
+
+        /// <summary>
+        /// Will translate this to epos unique request id.
+        /// </summary>
+        /// <param name="type">The type of the request <see cref="EEposRequestType"/>.</param>
+        /// <returns>Will return ({12-761221123456}{11-99999999021}{1-i}{2-02}{3-XXX}).</returns>
+        public string ToString(EEposRequestType type) => $"{this.Timestamp.ToString(Defaults.EposOrderDateTime)}" +
+            $"{this.Username.Replace(Defaults.EposUsernameSeparator, string.Empty)}" +
+            $"{this.Index.ToString("X")}" +
+            $"{((int)type).ToString("D2")}" +
+            $"{this.Counter.ToString("D3")}";
     }
 
     public class EposContractId
     {
         /// <summary>
-        /// Will generate the unique contractid for the given usernamer and type e.g. whole id with requestCounter on the end ({761221175000}{99999999021}-{02}_{000}) = 30 length.
+        /// Will generate the unique contractid for the next request. Counter will be incremented.
         /// </summary>
-        /// <param name="username">Username of the executing context.</param>
+        /// <param name="cache"><see cref="ICache"/> for caching functionality.</param>
+        /// <param name="eposKey">Unique epos id for the order.</param>
         /// <param name="type">The type of the request <see cref="EEposRequestType"/>.</param>
-        /// <returns>String ({761221175000}{99999999021}-{02}-{i++}).</returns>
-        public static string Generate(string username, EEposRequestType type) => $"{EposContractId.GetOrderId(username)}-{((int)type).ToString("D2")}";
+        /// <param name="eposClientId">The id of the epos pod.</param>
+        /// <returns><see cref="EposContractCache"/> as string.</returns>
+        public static async Task<string> GetNext(
+            ICache cache,
+            string eposKey,
+            EEposRequestType type,
+            int eposClientId = 0)
+        {
+            var cacheable = new EposContractCache(eposKey);
 
-        public static string GetOrderId(string username) => $"{DateTime.Now.ToString(Defaults.EposOrderDate)}{username.Replace("-", string.Empty)}";
+            var item = await cache.GetObjectAsync<EposContractCache>(cacheable);
 
-        public static string GetOrderId(DateTime date, string username) => $"{date.ToString(Defaults.EposOrderDate)}{username.Replace("-", string.Empty)}";
+            if (item == null)
+            {
+                item = EposContractCache.Parse(eposKey);
+            }
+            else
+            {
+                item.Counter++;
+            }
+
+            // overwrite not allowed.
+            if (item.EposClientId == 0)
+            {
+                item.EposClientId = eposClientId;
+            }
+
+            await cache.SetObjectAsync(item);
+
+            return item.ToString(type);
+        }
+
+        public static async Task<EposContractCache> FetchAsync(ICache cache, string key)
+            => await cache.GetObjectAsync<EposContractCache>(EposContractCache.Parse(key).EposKey);
 
         /// <summary>
-        /// Generates unique order id.
+        /// Generates unique order id. Max 16 per second.
+        /// </summary>
+        /// <param name="username">Current principal.</param>
+        /// <param name="index">Some unique index.</param>
+        /// <returns>Order ID in format: {12 = yyMMddHHmmss}{11 = username}{1 = index - HEX}.</returns>
+        public static string GetOrderId(string username, int index = 0) => EposContractId.GetOrderId(DateTime.Now, username, index);
+
+        /// <summary>
+        /// Generates unique order id. Max 16 per second. This method should be called before iniital saving of a process/order.
         /// </summary>
         /// <param name="date">Date of order.</param>
         /// <param name="username">Current principal.</param>
         /// <param name="index">Some unique index.</param>
-        /// <returns>Order ID in format: yyMMddHHmm{index}.</returns>
-        public static string GetOrderId(DateTime date, string username, int index) => $"{string.Format(date.ToString(Defaults.EposOrderDateIndexed), index.ToString("D2"))}{username.Replace("-", string.Empty)}";
-
-        public static EEposRequestType GetEposRequestTypeCase(string orderId)
+        /// <returns>Order ID in format: {12 = yyMMddHHmmss}{11 = username}{1 = index - HEX}.</returns>
+        public static string GetOrderId(DateTime date, string username, int index = 0)
         {
-            string[] parts = orderId.Split('-');
-            string lastPart = parts[parts.Length - 1];
-            if (int.TryParse(lastPart, out int eposValue))
+            if (index > 15 || index < 0)
             {
-                EEposRequestType requestType = (EEposRequestType)eposValue;
-                return requestType;
+                throw new EasyException(ErrorCodes.Booking.OrderIndexWrong);
             }
-            else
-            {
-                return EEposRequestType.Undefined;
-            }
+
+            return $"{date.ToString(Defaults.EposOrderDateTime)}{username.Replace("-", string.Empty)}{index.ToString("X")}";
         }
+
+        public static EEposRequestType GetEposRequestTypeCase(string orderId) => EposContractCache.Parse(orderId).Type;
     }
 }

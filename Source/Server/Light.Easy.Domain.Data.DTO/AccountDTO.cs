@@ -4,6 +4,7 @@
     using System.Collections.Generic;
     using System.ComponentModel.DataAnnotations;
     using System.ComponentModel.DataAnnotations.Schema;
+    using Light.Easy.Domain.Common.Attributes;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Data.DTO.Base;
@@ -78,19 +79,6 @@
 
         public float? Longitude { get; set; }
 
-        // public bool BookVodafone { get; set; }
-
-        // public bool BookOtelo { get; set; }
-
-        // public bool BookCable { get; set; }
-
-        // public bool BookDsl { get; set; }
-
-        // public bool BookTivano { get; set; }
-
-        // public bool BookCallya { get; set; }
-
-        // public bool BookUnity { get; set; }
         public DateTime? RegistrationDate { get; set; }
 
         /// <summary>
@@ -157,9 +145,9 @@
         public bool NbaAllowed { get; set; }
 
         /// <summary>
-        /// if true one can sign a document digitally in frontend
+        /// If set the DS is allowed per brand, enum settings <see cref="EDigitalSign"/>.
         /// </summary>
-        public bool DigitalSignAllowed { get; set; }
+        public int DigitalSignAllowed { get; set; }
 
         public bool BookVfBusinessBrand { get; set; }
 
@@ -201,10 +189,16 @@
 
         public string ChangedByUsername { get; set; }
 
+        [CodeRemoval]
         /// <summary>
         /// if on we will login a customer without a password for now only in vf
         /// </summary>
         public bool CustomerLoginNoPass { get; set; }
+
+        /// <summary>
+        /// 2023-11-08 sm - replacement for CustomerLoginNoPass.
+        /// </summary>
+        public int FraudRules { get; set; }
     }
 
     public class AccountAddressDTO : AccountBaseDTO
