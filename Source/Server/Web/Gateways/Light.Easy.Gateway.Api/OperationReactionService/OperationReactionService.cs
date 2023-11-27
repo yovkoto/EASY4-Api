@@ -54,7 +54,7 @@
             return Task.CompletedTask; // TODO: needed cause : fix for warn: http://83.169.48.73:9000/project/issues?resolved=false&types=BUG&open=AYv0q30pnieAnBAr5eAJ&id=Easy4_Api_AYllqwBE_GqxX3cqoSdB
         }
 
-        private async void ProcessBusMessage(OperationContext operation)
+        private async Task ProcessBusMessage(OperationContext operation)
         {
             //Here we will take the full type name from mongo or redis
             string fullTypeName = "Light.Easy.Web.Vf.Messaging.LoginDataConsumer";
