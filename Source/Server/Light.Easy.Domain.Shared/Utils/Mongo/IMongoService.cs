@@ -40,5 +40,7 @@
 
         Task<IMongoCollection<T>> GetCollectionAsync<T>()
             where T : class, new();
+
+        Task CreateIndexesAuto();
     }
 }
