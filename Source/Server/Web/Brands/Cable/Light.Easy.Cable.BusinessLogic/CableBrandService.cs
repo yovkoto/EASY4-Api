@@ -21,6 +21,7 @@
     using Light.Easy.Domain.Messaging.Services;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Error;
+    using Light.Easy.Domain.Shared.Models.CheckAvailability;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Store.Web;
     using MassTransit;
@@ -305,6 +306,12 @@
             {
                 Data = this.PrepareOrder(process, context.Principal)
             };
+        }
+
+        public CheckAvailabilityResponse AvailabilityGetSync(string addressId)
+        {
+            var availabilityResponse = CableOrderHelper.AvailabilityGet(this, this.brandCache.Data.ApiPortfolio, addressId);
+            return availabilityResponse;
         }
 
         public async Task<ContractDTO> ConfirmAsync(OperationContext context)

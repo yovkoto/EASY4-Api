@@ -3,6 +3,7 @@
     using System;
     using System.Collections.Generic;
     using System.Linq;
+    using System.Reflection;
     using Light.Easy.Cable.BusinessLogic.Abstractions;
     using Light.Easy.Cable.Domain.Model;
     using Light.Easy.Cable.Domain.Request;
@@ -13,6 +14,7 @@
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Models;
+    using Light.Easy.Domain.Shared.Models.CheckAvailability;
     using Light.Easy.Models.DTO.Booking;
     using Newtonsoft.Json;
     using static Light.Easy.Cable.Domain.Model.OrderBase;
@@ -206,6 +208,51 @@
             }
 
             ApplyElements(order, process, availability, portfolio);
+        }
+
+        public static CheckAvailabilityResponse AvailabilityGet(ICableService cableService, ApiPortfolio portfolio, string addressId)
+        {
+            OperationContext oc = new OperationContext() { Model = new AvailabilityGetRequest(addressId) };
+            var res = cableService.GetAvailability(oc);
+            var result = new CheckAvailabilityResponse();
+
+            if (res != null && res.Raw != null)
+            {
+                var availabilityGetResponse = JsonConvert.DeserializeObject<AvailabilityResponse>(res.Raw);
+                result.Brands = new List<AvailabilityCombinedBrand>();
+                var brand = new AvailabilityCombinedBrand();
+                brand.Products = new List<AvailabilityProduct>();
+                brand.Status = EAvailabilityRequestStatus.Done;
+
+                brand.Products = portfolio.Portfolio.Cable
+                    .Join(availabilityGetResponse.products, portfol => portfol.id, avail => avail.metaname, (portfol, avail) => new { P = portfol, A = avail })
+                    .Select(x => new AvailabilityProduct()
+                    {
+                        ProductId = x.A.metaname,
+                        KabelProperties = new Light.Easy.Cable.Domain.Model.Element()
+                        {
+                            productId = x.A.metaname,
+                            prices = x.A.prices,
+                            available = x.A.available,
+                            elements = x.A.elements,
+                            selected = x.A.selected,
+                            businessUnitId = x.A.businessUnitId,
+                            productCode = x.A.productCode,
+                            isAllowedByPreconditions = x.A.isAllowedByPreconditions
+                        }
+                    }).ToList();
+
+
+                brand.Products.ForEach(x =>
+                {
+                    var portfolioProduct = portfolio.Portfolio.Cable.Where(p => p.id == x.ProductId).First();
+                    Type type = x.KabelProperties.GetType();
+                    PropertyInfo property = type.GetProperty("elements");
+                    ApplyTypes(portfolioProduct, (List<OrderBase.Element>)property.GetValue(x.KabelProperties));
+                });
+            }
+
+            return result;
         }
 
         public static AvailabilityResponse SyncAvailability(

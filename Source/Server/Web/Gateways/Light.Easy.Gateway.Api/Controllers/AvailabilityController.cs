@@ -1,6 +1,8 @@
 ﻿namespace Light.Easy.Gateway.Api.Controllers
 {
     using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Models.CheckAvailability;
+    using Light.Easy.Gateway.Domain.Address.Messages;
     using MassTransit;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
@@ -23,36 +25,24 @@
         }
 
 
-        //[HttpPost("[action]")]
-        //public async Task<Domain.Address.Messages.CheckAvailabilityResponse> Validate(OperationContextTyped<ValidateAddressesRequest> request)
-        //{
-        //    request.Unwrap();
+        [HttpPost("[action]")]
+        public async Task<CheckAvailabilityResponse> Check(OperationContextTyped<CheckAvailabilityRequest> request)
+        {
+            request.Unwrap();
 
-        //    var model = request.GetModel();
+            var model = request.GetModel();
 
-        //    var client = this.bus.CreateRequestClient<ValidateAddressesRequest>();
+            var client = this.bus.CreateRequestClient<CheckAvailabilityRequest>();
 
-        //    using var req = client.Create(new ValidateAddressesRequest
-        //    {
-        //        ApiKey = model.ApiKey,
+            using var req = client.Create(new CheckAvailabilityRequest
+            {
+                Address = model.Address,
+                CorrelationId = Guid.NewGuid()
+            });
 
-        //        Addresses = model.Addresses,
+            var response = await req.GetResponse<CheckAvailabilityResponse>();
 
-        //        Firstname = model.Firstname,
-        //        Surname = model.Surname,
-        //        AcademicTitle = model.AcademicTitle,
-        //        BirthDate = model.BirthDate,
-        //        Gender = model.Gender,
-
-        //        Market = model.Market,
-        //        RetailerId = model.RetailerId,
-        //        TariffIdentifier = model.TariffIdentifier,
-        //        Type = model.Type
-        //    });
-
-        //    var response = await req.GetResponse<Domain.Address.Messages.CheckAvailabilityResponse>();
-
-        //    return response.Message;
-        //}
+            return response.Message;
+        }
     }
 }

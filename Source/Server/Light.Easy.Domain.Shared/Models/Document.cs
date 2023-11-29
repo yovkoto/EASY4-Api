@@ -27,4 +27,9 @@
 
         public string ContractSummaryId { get; set; }
     }
+
+    public class KabelRequestTest
+    {
+        public string test { get; set; }
+    }
 }
