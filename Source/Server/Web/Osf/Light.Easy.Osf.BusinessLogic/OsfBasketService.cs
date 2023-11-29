@@ -359,25 +359,22 @@
                     }
                 }
 
-                if (pcat != null && epm)
+                if (pcat != null && (order.BrandId == BrandKeys.Cable || order.BrandId == BrandKeys.Unity || order.BrandId.ToLower() == "kabel"))
                 {
-                    if (order.BrandId == BrandKeys.Cable || order.BrandId == BrandKeys.Unity || order.BrandId.ToLower() == "kabel")
+                    options.Add(o);
+                }
+                else if (pcat != null && epm)
+                {
+                    if (subServiceVVLCheckNeeded)
                     {
-                        options.Add(o);
-                    }
-                    else if (epm)
-                    {
-                        if (subServiceVVLCheckNeeded)
-                        {
-                            if (foundInSubServiceEPM)
-                            {
-                                options.Add(o);
-                            }
-                        }
-                        else
+                        if (foundInSubServiceEPM)
                         {
                             options.Add(o);
                         }
+                    }
+                    else
+                    {
+                        options.Add(o);
                     }
                 }
                 else if (pcat != null && (o.OsfKey == "KVFAIO2MRK" || o.OsfKey == "KSOHOV15_1") && vvlOrder != null)
