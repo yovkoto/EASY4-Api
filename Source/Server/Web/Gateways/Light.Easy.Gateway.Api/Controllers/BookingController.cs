@@ -57,7 +57,7 @@
                 {
                     context.Principal = EasyPrincipal.FromContext(this.HttpContext);
 
-                    this.logger.LogInformation($"synchronise booking by: {context.Principal.Identity.Name}");
+                    this.logger.LogInformation($"synchronise booking by: {context.Principal.Username}");
 
                     context.GetModel().Creator = context.Principal.Username;
 
