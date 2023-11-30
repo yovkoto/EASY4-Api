@@ -388,6 +388,41 @@ docker push lightdsprod.azurecr.io/easy4-ds:latest
 k set image statefulset/easy4-ds easy4-ds=lightdsprod.azurecr.io/easy4-ds:latest --record 
 k delete po -l app=easy4-ds 
 
+++++ cable
+dotnet build -c Release 
+docker build --build-arg BuildPathSuffix=./bin/Release/netcoreapp3.1 -t lightdsprod.azurecr.io/easy4-cable:latest . 
+docker push lightdsprod.azurecr.io/easy4-cable:latest 
+k set image statefulset/easy4-cable easy4-cable=lightdsprod.azurecr.io/easy4-cable:latest --record 
+k delete po -l app=easy4-cable
+
+++++ otelo
+dotnet build -c Release 
+docker build --build-arg BuildPathSuffix=./bin/Release/netcoreapp3.1 -t lightdsprod.azurecr.io/easy4-otelo:latest . 
+docker push lightdsprod.azurecr.io/easy4-otelo:latest 
+k set image statefulset/easy4-otelo easy4-otelo=lightdsprod.azurecr.io/easy4-otelo:latest --record 
+k delete po -l app=easy4-otelo
+
+++++ tivano
+dotnet build -c Release 
+docker build --build-arg BuildPathSuffix=./bin/Release/netcoreapp3.1 -t lightdsprod.azurecr.io/easy4-tivano:latest . 
+docker push lightdsprod.azurecr.io/easy4-tivano:latest 
+k set image statefulset/easy4-tivano easy4-tivano=lightdsprod.azurecr.io/easy4-tivano:latest --record 
+k delete po -l app=easy4-tivano
+
+++++ gate
+dotnet build -c Release 
+docker build --build-arg BuildPathSuffix=./bin/Release/netcoreapp3.1 -t lightdsprod.azurecr.io/easy4-gateway:latest . 
+docker push lightdsprod.azurecr.io/easy4-gateway:latest 
+k set image statefulset/easy4-gateway easy4-gateway=lightdsprod.azurecr.io/easy4-gateway:latest --record 
+k delete po -l app=easy4-gateway
+
+++++ osf
+dotnet build -c Release 
+docker build --build-arg BuildPathSuffix=./bin/Release/netcoreapp3.1 -t lightdsprod.azurecr.io/easy4-osf:latest . 
+docker push lightdsprod.azurecr.io/easy4-osf:latest 
+k set image statefulset/easy4-osf easy4-osf=lightdsprod.azurecr.io/easy4-osf:latest --record 
+k delete po -l app=easy4-osf
+
 ++++ AM
 dotnet build -c Release 
 docker build --build-arg BuildPathSuffix=./bin/Release/netcoreapp3.1 -t lightdsprod.azurecr.io/easy4-am:latest . 

@@ -17,7 +17,7 @@
     using Light.Easy.Domain.Common.Vodafone;
     using MongoDB.Bson;
 
-    [BsonDiscriminator("CustomerPassword")]
+    //[BsonDiscriminator("CustomerPassword")]
     public class CustomerPassword : PasswordMask, IHasCreator, IHasId, IHasVoid, IMongoIndexedCollection<CustomerPassword>
     {
         private static int MinInputLenght = 3;

@@ -118,11 +118,15 @@
                     });
             });
 
-            BsonClassMap.RegisterClassMap<CustomerPassword>(cm =>
+            if (!BsonClassMap.IsClassMapRegistered(typeof(CustomerPassword)))
             {
-                cm.AutoMap();
-                cm.SetDiscriminator("CustomerPassword");
-            });
+                BsonClassMap.RegisterClassMap<CustomerPassword>(cm =>
+                {
+                    cm.AutoMap();
+
+                    cm.SetDiscriminator("CustomerPassword");
+                });
+            }
 
             Console.WriteLine($"Sys token: {EasyPrincipal.GetToken(EasyPrincipal.GetSystem())}");
 
