@@ -69,8 +69,7 @@
         public async Task<AccountPropertiesDTO> UpdateAccountProperty(string @void)
         {
             IEnumerable<AccountProperties> accountProperties = await this.propertiesRepository.Get();
-            AccountProperties accountProperty = accountProperties.First(x => x.Id == @void)
-                ?? throw new EasyException("Invalid Void");
+            AccountProperties accountProperty = accountProperties.First(x => x.Id == @void);
 
             try
             {

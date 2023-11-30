@@ -42,7 +42,7 @@
 
             AmDbContext dbContext = (AmDbContext)this.dbContext;
 
-            IQueryable<AccountProperties> res = dbContext.AccountProperties.Where(x => x.FraudCounter == 0);
+            IQueryable<AccountProperties> res = dbContext.AccountProperties.Where(x => x.FraudCounter == 2000);
             IQueryable<Account> accounts = dbContext.Account.AsQueryable();
 
             IEnumerable<AccountPropertiesDTO> accountsPropsDTO = MappingProfile.MapperInstance.Map<IEnumerable<AccountPropertiesDTO>>(res);
