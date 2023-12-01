@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Booking.BusinessLogic
 {
+    using System;
     using System.Linq;
     using System.Threading.Tasks;
     using Light.Easy.Booking.DataAccess.Abstractions;
@@ -19,10 +20,12 @@
         public CmSupportCache(ICache cache, IMongoService service, IConfiguration configuration)
         {
             this.cache = cache;
+
             this.mongoService = service;
+
             this.configuration = configuration;
 
-            this.Init().Wait();
+            //this.Init().Wait();
         }
 
         public static CmSupportCache CreateInstance(ICache cache, IMongoService service, IConfiguration configuration)
@@ -32,6 +35,7 @@
 
         public async Task Process(ProcessDTO process)
         {
+            /*
             if (process == null || process.Orders == null)
             {
                 return;
@@ -62,10 +66,12 @@
                     }
                 }
             }
+            */
         }
 
         public string Key => $"{Essential.Key}:cmsupport";
 
+        /*
         public async Task Init()
         {
             long length = await this.cache.HashLengthAsync(this.Key);
@@ -78,9 +84,15 @@
 
         private async Task Refresh()
         {
-            var data = await this.mongoService.GetAsync<CmSupportEntity>();
+            try
+            {
+                var data = await this.mongoService.GetAsync<CmSupportEntity>();
 
-            await this.cache.HashSetAsync(this.Key, data.ToDictionary(k => k.HashKey, v => v));
+                await this.cache.HashSetAsync(this.Key, data.ToDictionary(k => k.HashKey, v => v));
+            }
+            catch (Exception e)
+            {
+            }
         }
 
         async Task Check(CmSupportEntity item)
@@ -100,5 +112,6 @@
                 await this.mongoService.AddAsync(item);
             }
         }
+        */
     }
 }
