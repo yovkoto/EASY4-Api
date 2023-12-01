@@ -359,7 +359,11 @@
                     }
                 }
 
-                if (pcat != null && epm)
+                if (pcat != null && (order.BrandId == BrandKeys.Cable || order.BrandId == BrandKeys.Unity || order.BrandId.ToLower() == "kabel"))
+                {
+                    options.Add(o);
+                }
+                else if (pcat != null && epm)
                 {
                     if (subServiceVVLCheckNeeded)
                     {
