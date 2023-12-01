@@ -118,12 +118,6 @@
                     });
             });
 
-            BsonClassMap.RegisterClassMap<CustomerPassword>(cm =>
-            {
-                cm.AutoMap();
-                cm.SetDiscriminator("CustomerPassword");
-            });
-
             Console.WriteLine($"Sys token: {EasyPrincipal.GetToken(EasyPrincipal.GetSystem())}");
 
             Console.WriteLine($"999-99 token: {EasyPrincipal.GetToken(EasyPrincipal.ForDemo())}");

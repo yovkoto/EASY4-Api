@@ -17,8 +17,7 @@
     using Light.Easy.Domain.Common.Vodafone;
     using MongoDB.Bson;
 
-    [BsonDiscriminator("CustomerPassword")]
-    public class CustomerPassword : PasswordMask, IHasCreator, IHasId, IHasVoid
+    public class CustomerPassword : PasswordMask, IHasCreator, IHasId, IHasVoid, IMongoIndexedCollection<CustomerPassword>
     {
         private static int MinInputLenght = 3;
 
@@ -162,13 +161,6 @@
 
             return this;
         }
-    }
-
-    public class CustomerPasswordMG : EntityMG<CustomerPasswordMG, CustomerPassword>, IMongoBase, IHasVoid, IHasId, IMongoIndexedCollection<CustomerPassword>
-    {
-        [BsonElement("_void")]
-        [BsonRepresentation(BsonType.String)]
-        public string Void { get; set; }
 
         public IEnumerable<CreateIndexModel<CustomerPassword>> GetIndexes()
         {
@@ -193,6 +185,13 @@
 
             return res;
         }
+    }
+
+    public class CustomerPasswordMG : EntityMG<CustomerPasswordMG, CustomerPassword>, IMongoBase, IHasVoid, IHasId
+    {
+        [BsonElement("_void")]
+        [BsonRepresentation(BsonType.String)]
+        public string Void { get; set; }
 
         public override void Apply<TSource, TTarget>(TSource wrapper, TTarget target)
         {
@@ -210,6 +209,7 @@
         public CustomerPasswordMap()
         {
             this.AutoMap();
+            this.SetDiscriminator("CustomerPassword");
         }
     }
 }

@@ -59,7 +59,7 @@
                         {
                             new Query()
                             {
-                                Field = "FraudCounter", Operator = Easy.Domain.Common.Enums.EQueryOperator.equal, Value = Defaults.FalseInt
+                                Field = "FraudCounter", Operator = Easy.Domain.Common.Enums.EQueryOperator.equal, Value = Defaults.DefaultFraudNumber
                             }
                         }
                     };

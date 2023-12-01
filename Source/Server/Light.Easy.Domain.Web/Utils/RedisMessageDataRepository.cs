@@ -16,7 +16,7 @@
         private readonly IDatabase db;
         private Timer cleanupTimer;
 
-        public RedisMessageDataRepository(string connectionString)
+        public RedisMessageDataRepository(string connectionString, EasyCleanUp easyCleanUpConfig)
         {
             ConnectionMultiplexer redis = ConnectionMultiplexer.Connect(connectionString);
 
