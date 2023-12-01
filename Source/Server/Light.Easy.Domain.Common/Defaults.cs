@@ -80,5 +80,11 @@
         public static readonly int TrueInt = 1;
 
         public static readonly int FalseInt = 0;
+
+        ///<summary>
+        /// Fraud Constants
+        /// </summary>
+        ///
+        public const int DefaultFraudNumber = 2000;
     }
 }
