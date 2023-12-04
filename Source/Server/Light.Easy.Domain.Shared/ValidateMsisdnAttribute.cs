@@ -9,11 +9,20 @@
 
     public class ValidateMsisdnAttribute : ValidationAttribute
     {
+        private IEnumerable<string> prefixes;
+
+        public ValidateMsisdnAttribute()
+        {
+            var bgPrefixes = new List<string> { "087", "088", "089" };
+            this.prefixes = Enumerable.Union(MobileNumber.Prefixes, bgPrefixes);
+        }
+
         public EMsisdnValidationType Type { get; set; } = EMsisdnValidationType.All;
 
         public override bool IsValid(object value)
         {
-            if (value == null || string.IsNullOrWhiteSpace(value.ToString()))
+            var maxPrefixLength = this.prefixes.Max(p => p.Length);
+            if (value == null || string.IsNullOrWhiteSpace(value.ToString()) || value.ToString().Length < maxPrefixLength)
             {
                 return false;
             }
@@ -72,16 +81,18 @@
                 return false;
             }
 
-            var prefixes = withLeadingZero ? MobileNumber.Prefixes : MobileNumber.Prefixes.Select(p => p.TrimStart('0'));
-            IEnumerable<string> bgPrefixes = new List<string> { "087", "088", "089" };
-            bgPrefixes = withLeadingZero ? bgPrefixes : bgPrefixes.Select(p => p.TrimStart('0'));
-            prefixes = Enumerable.Union(prefixes, bgPrefixes);
+            var prefixes = withLeadingZero ? this.prefixes : this.prefixes.Select(p => p.TrimStart('0'));
             var prefixMatch = false;
             var maxPrefixLength = prefixes.Select(p => p.Length).Max();
             var minPrefixLength = prefixes.Select(p => p.Length).Min();
 
             for (int i = maxPrefixLength; i >= minPrefixLength; i--)
             {
+                if (msisdn.Length < i)
+                {
+                    continue;
+                }
+
                 var prefix = msisdn[..i];
                 prefixMatch = prefixes.Any(p => p == prefix);
                 if (prefixMatch)
