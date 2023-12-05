@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Web.Am.BusinessLogic
 {
+    using Easy.Domain.Common;
     using System;
     using System.Collections.Generic;
     using System.Linq;
@@ -51,7 +52,7 @@
 
             try
             {
-                accountFound.FraudCounter = 0;
+                accountFound.FraudCounter = Defaults.DefaultFraudNumber;
                 await this.propertiesRepository.Update(accountFound);
                 return true;
             }
