@@ -4,6 +4,7 @@
     using System.ComponentModel.DataAnnotations;
     using System.Linq;
     using System.Text.RegularExpressions;
+    using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Vodafone;
     using Microsoft.AspNetCore.Mvc;
@@ -46,10 +47,10 @@
         {
             var errorMessage = this.errorType switch
             {
-                EMsisdnValidationErrorType.TooShort => "Too Short",
-                EMsisdnValidationErrorType.InvalidPrefix => "Invalid Prefix",
-                EMsisdnValidationErrorType.NumberNotNumeric => "Number is not numeric",
-                _ => "Invalid msisdn",
+                EMsisdnValidationErrorType.TooShort => Constants.ValidationMessages.MsisdnTooShort,
+                EMsisdnValidationErrorType.InvalidPrefix => Constants.ValidationMessages.InvalidPrefix,
+                EMsisdnValidationErrorType.NumberNotNumeric => Constants.ValidationMessages.MsisdnNotNumeric,
+                _ => Constants.ValidationMessages.InvalidMsisdn,
             };
 
             this.errorType = null;

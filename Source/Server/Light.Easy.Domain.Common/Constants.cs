@@ -504,6 +504,14 @@
             };
         }
 
+        public static class ValidationMessages
+        {
+            public const string MsisdnTooShort = "Die MSISDN ist zu kurz.";
+            public const string InvalidPrefix = "Prefix ist ungültig.";
+            public const string MsisdnNotNumeric = "Die MSISDN muss numerisch sein.";
+            public const string InvalidMsisdn = "Die MSISDN  ist ungültig.";
+        }
+
         public static class General
         {
             public static string NA = "k.A.";
