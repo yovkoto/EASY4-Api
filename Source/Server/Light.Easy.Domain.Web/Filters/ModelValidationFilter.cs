@@ -50,7 +50,15 @@
                     ValidationErrors = validationErrors,
                 };
 
-                context.Result = new BadRequestObjectResult(error);
+                // g.p. This model is ApiReponse but as an anonymous object because otherwise we need to reference Light.Easy.Brand
+                var apiResponse = new
+                {
+                    Ok = false,
+                    Error = error,
+                    Data = error,
+                };
+
+                context.Result = new BadRequestObjectResult(apiResponse);
             }
 
             var m = this.GetModelDeep(context);
