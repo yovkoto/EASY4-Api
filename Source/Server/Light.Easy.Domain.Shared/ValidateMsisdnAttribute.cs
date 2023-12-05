@@ -6,15 +6,19 @@
     using System.Text.RegularExpressions;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Vodafone;
+    using Microsoft.AspNetCore.Mvc;
 
     public class ValidateMsisdnAttribute : ValidationAttribute
     {
-        private IEnumerable<string> prefixes;
+        private readonly IEnumerable<string> prefixes;
+
+        private EMsisdnValidationErrorType? errorType;
 
         public ValidateMsisdnAttribute()
         {
             var bgPrefixes = new List<string> { "087", "088", "089" };
             this.prefixes = Enumerable.Union(MobileNumber.Prefixes, bgPrefixes);
+            this.errorType = null;
         }
 
         public EMsisdnValidationType Type { get; set; } = EMsisdnValidationType.All;
@@ -24,6 +28,7 @@
             var maxPrefixLength = this.prefixes.Max(p => p.Length);
             if (value == null || string.IsNullOrWhiteSpace(value.ToString()) || value.ToString().Length < maxPrefixLength)
             {
+                this.errorType = EMsisdnValidationErrorType.TooShort;
                 return false;
             }
 
@@ -37,6 +42,21 @@
             };
         }
 
+        public override string FormatErrorMessage(string name)
+        {
+            var errorMessage = this.errorType switch
+            {
+                EMsisdnValidationErrorType.TooShort => "Too Short",
+                EMsisdnValidationErrorType.InvalidPrefix => "Invalid Prefix",
+                EMsisdnValidationErrorType.NumberNotNumeric => "Number is not numeric",
+                _ => "Invalid msisdn",
+            };
+
+            this.errorType = null;
+
+            return errorMessage;
+        }
+
         private bool FullValidationMsisdnIsValid(string msisdn)
         {
             if (msisdn.StartsWith('+'))
@@ -46,24 +66,64 @@
 
             var prefixIsValid = this.PrefixIsValid(msisdn[2..], out string actualNumber, false) ||
                                     this.PrefixIsValid(msisdn[3..], out actualNumber, false);
+            if (!prefixIsValid)
+            {
+                this.SetValidationErrorType(EMsisdnValidationErrorType.InvalidPrefix);
+                return false;
+            }
+
             var actualNumberIsValid = this.ActualNumberIsValid(actualNumber);
 
-            return prefixIsValid && actualNumberIsValid;
+            if (!actualNumberIsValid)
+            {
+                this.SetValidationErrorType(EMsisdnValidationErrorType.NumberNotNumeric);
+                return false;
+            }
+
+            return true;
         }
 
         private bool SimpleValidationMsisdnIsValid(string msisdn)
         {
             var prefixIsValid = this.PrefixIsValid(msisdn, out string actualNumber);
+
+            if (!prefixIsValid)
+            {
+                this.SetValidationErrorType(EMsisdnValidationErrorType.InvalidPrefix);
+                return false;
+            }
+
             var actualNumberIsValid = this.ActualNumberIsValid(actualNumber);
-            return prefixIsValid && actualNumberIsValid;
+
+            if (!actualNumberIsValid)
+            {
+                this.SetValidationErrorType(EMsisdnValidationErrorType.NumberNotNumeric);
+                return false;
+            }
+
+            return true;
         }
 
         private bool EasyValidationMsisdnIsValid(string msisdn)
         {
             var modifiedMsisdn = msisdn.Replace(" ", string.Empty);
             var prefixIsValid = this.PrefixIsValid(modifiedMsisdn, out string actualNumber);
+
+            if (!prefixIsValid)
+            {
+                this.SetValidationErrorType(EMsisdnValidationErrorType.InvalidPrefix);
+                return false;
+            }
+
             var actualNumberIsValid = this.ActualNumberIsValid(actualNumber);
-            return prefixIsValid && actualNumberIsValid;
+
+            if (!actualNumberIsValid)
+            {
+                this.SetValidationErrorType(EMsisdnValidationErrorType.NumberNotNumeric);
+                return false;
+            }
+
+            return true;
         }
 
         private bool AllValidationMsisdnIsValid(string msisdn)
@@ -78,6 +138,7 @@
             actualNumber = string.Empty;
             if (string.IsNullOrWhiteSpace(msisdn))
             {
+                this.SetValidationErrorType(EMsisdnValidationErrorType.TooShort);
                 return false;
             }
 
@@ -109,12 +170,21 @@
         {
             if (string.IsNullOrWhiteSpace(actual))
             {
+                this.SetValidationErrorType(EMsisdnValidationErrorType.TooShort);
                 return false;
             }
 
             var pattern = "(^(\\d)+$)";
             var r = new Regex(pattern);
             return r.IsMatch(actual);
+        }
+
+        private void SetValidationErrorType(EMsisdnValidationErrorType type)
+        {
+            if (this.errorType == null || this.errorType == EMsisdnValidationErrorType.InvalidPrefix)
+            {
+                this.errorType = type;
+            }
         }
     }
 }
