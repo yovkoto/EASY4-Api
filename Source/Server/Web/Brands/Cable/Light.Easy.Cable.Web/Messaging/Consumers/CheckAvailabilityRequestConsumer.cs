@@ -28,7 +28,7 @@
             {
                 CorrelationId = context.Message.CorrelationId,
                 Microservice = BrandKeys.Cable,
-                ResponseData = res
+                ResponseData = res.Brands[0]
             };
 
             await this.bus.Publish(message);

@@ -218,38 +218,40 @@
 
             if (res != null && res.Raw != null)
             {
-                var availabilityGetResponse = JsonConvert.DeserializeObject<AvailabilityResponse>(res.Raw);
+                //var availabilityGetResponse = JsonConvert.DeserializeObject<AvailabilityResponse>(res.Raw);
+                var availabilityGetResponse = JsonConvert.DeserializeObject<AvailabilityPutResponse>(res.Raw);
                 result.Brands = new List<AvailabilityCombinedBrand>();
                 var brand = new AvailabilityCombinedBrand();
                 brand.Products = new List<AvailabilityProduct>();
                 brand.Status = EAvailabilityRequestStatus.Done;
 
-                brand.Products = portfolio.Portfolio.Cable
-                    .Join(availabilityGetResponse.products, portfol => portfol.id, avail => avail.metaname, (portfol, avail) => new { P = portfol, A = avail })
-                    .Select(x => new AvailabilityProduct()
-                    {
-                        ProductId = x.A.metaname,
-                        KabelProperties = new Light.Easy.Cable.Domain.Model.Element()
-                        {
-                            productId = x.A.metaname,
-                            prices = x.A.prices,
-                            available = x.A.available,
-                            elements = x.A.elements,
-                            selected = x.A.selected,
-                            businessUnitId = x.A.businessUnitId,
-                            productCode = x.A.productCode,
-                            isAllowedByPreconditions = x.A.isAllowedByPreconditions
-                        }
-                    }).ToList();
-
+                brand.Products = availabilityGetResponse.Selection.Portfolio.Cable
+                          .Select(x => new AvailabilityProduct()
+                          {
+                              ProductId = x.id,
+                              KabelProperties = new Light.Easy.Cable.Domain.Model.Element()
+                              {
+                                  productId = x.id,
+                                  prices = x.prices,
+                                  available = x.available,
+                                  elements = x.elements,
+                                  selected = x.selected,
+                                  businessUnitId = x.businessUnitId,
+                                  productCode = x.productCode,
+                                  isAllowedByPreconditions = x.isAllowedByPreconditions
+                              }
+                          }).ToList();
 
                 brand.Products.ForEach(x =>
                 {
                     var portfolioProduct = portfolio.Portfolio.Cable.Where(p => p.id == x.ProductId).First();
                     Type type = x.KabelProperties.GetType();
                     PropertyInfo property = type.GetProperty("elements");
+
                     ApplyTypes(portfolioProduct, (List<OrderBase.Element>)property.GetValue(x.KabelProperties));
                 });
+
+                result.Brands.Add(brand);
             }
 
             return result;

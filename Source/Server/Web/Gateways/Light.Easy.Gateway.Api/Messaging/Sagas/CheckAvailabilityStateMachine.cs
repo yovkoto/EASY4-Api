@@ -11,6 +11,7 @@
     using static Light.Easy.Domain.Common.Constants;
     using System.Reflection;
     using System.Linq;
+    using Newtonsoft.Json;
 
     public class CheckAvailabilityState : SagaStateMachineInstance, ISagaVersion
     {
@@ -45,10 +46,20 @@
                      this.AvailabilityFinal = new CheckAvailabilityResponse();
                      this.AvailabilityFinal.Brands = new System.Collections.Generic.List<AvailabilityCombinedBrand>();
 
-                     var message = new KabelAvailabilityRequestSAGA() { AddressId = context.Data.Address.AddressId };
+                     var message = new KabelAvailabilityRequestSAGA() { AddressId = context.Data.Address.AddressId, CorrelationId = context.Instance.CorrelationId };
                      await context.Publish(message);
-                     var kabel = new AvailabilityCombinedBrand() { Status = EAvailabilityRequestStatus.Running };
+                     var kabel = new AvailabilityCombinedBrand() { Status = EAvailabilityRequestStatus.Running , Key = BrandKeys.Cable };
                      this.AvailabilityFinal.Brands.Add(kabel);
+
+
+
+                     if (!context.TryGetPayload(out SagaConsumeContext<CheckAvailabilityState, CheckAvailabilityRequest> payload))
+                     {
+                         throw new Exception("Unable to retrieve required payload for callback data.");
+                     }
+
+                     context.Instance.RequestId = payload.RequestId;
+                     context.Instance.ResponseAddress = payload.ResponseAddress;
 
                  })
                  .TransitionTo(this.CheckingResponses));
@@ -59,19 +70,11 @@
                      this.ResponseReceivedEvent)
                      .Then(context =>
                      {
-                         if (context.Data.Microservice == BrandKeys.Cable)
-                         {
-                             //1. publish the response to the external consumer
-                             //2. save the current response to the final object
-                             this.AvailabilityFinal.Brands.Add((AvailabilityCombinedBrand)context.Data.ResponseData);
-                         }
-                         else if (context.Data.Microservice == BrandKeys.Dsl)
-                         {
+                         var index = this.AvailabilityFinal.Brands.FindIndex(x => x.Key == BrandKeys.Cable);
 
-                         }
-                         else if (context.Data.Microservice == BrandKeys.Tivano)
+                         if (index > -1)
                          {
-
+                             this.AvailabilityFinal.Brands[index] = JsonConvert.DeserializeObject<AvailabilityCombinedBrand>(context.Data.ResponseData.ToString());
                          }
                      })
                      .If(
