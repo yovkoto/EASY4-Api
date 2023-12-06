@@ -24,6 +24,7 @@
         public async Task Consume(ConsumeContext<KabelAvailabilityRequestSAGA> context)
         {
             var res = this.cableService.AvailabilityGetSync(context.Message.AddressId);
+            res.Brands[0].Key = BrandKeys.Cable;
             var message = new AvailabilityGetSingleResponse()
             {
                 CorrelationId = context.Message.CorrelationId,

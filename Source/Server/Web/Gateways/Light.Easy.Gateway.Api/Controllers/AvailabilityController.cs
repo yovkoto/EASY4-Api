@@ -31,7 +31,7 @@
             request.Unwrap();
 
             var model = request.GetModel();
-
+            model.Address.Void = "40860099";
             var client = this.bus.CreateRequestClient<CheckAvailabilityRequest>();
 
             using var req = client.Create(new CheckAvailabilityRequest

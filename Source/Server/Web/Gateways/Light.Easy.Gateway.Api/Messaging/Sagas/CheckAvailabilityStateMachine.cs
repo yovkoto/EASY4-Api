@@ -46,12 +46,26 @@
                      this.AvailabilityFinal = new CheckAvailabilityResponse();
                      this.AvailabilityFinal.Brands = new System.Collections.Generic.List<AvailabilityCombinedBrand>();
 
-                     var message = new KabelAvailabilityRequestSAGA() { AddressId = context.Data.Address.AddressId, CorrelationId = context.Instance.CorrelationId };
-                     await context.Publish(message);
-                     var kabel = new AvailabilityCombinedBrand() { Status = EAvailabilityRequestStatus.Running , Key = BrandKeys.Cable };
+                     var messageKabel = new KabelAvailabilityRequestSAGA() { AddressId = context.Data.Address.AddressId, CorrelationId = context.Instance.CorrelationId };
+                     await context.Publish(messageKabel);
+                     var kabel = new AvailabilityCombinedBrand() { Status = EAvailabilityRequestStatus.Running, Key = BrandKeys.Cable };
                      this.AvailabilityFinal.Brands.Add(kabel);
 
-
+                     var messageTivano = new TivanoAvailabilityRequestSAGA()
+                     {
+                         Address = new Address()
+                         {
+                             Zip = context.Data.Address.Zip,
+                             City = context.Data.Address.City,
+                             Street = context.Data.Address.Street,
+                             Nr = context.Data.Address.Nr,
+                             Void = context.Data.Address.Void
+                         },
+                         CorrelationId = context.Instance.CorrelationId
+                     };
+                     await context.Publish(messageTivano);
+                     var tivano = new AvailabilityCombinedBrand() { Status = EAvailabilityRequestStatus.Running, Key = BrandKeys.Tivano };
+                     this.AvailabilityFinal.Brands.Add(tivano);
 
                      if (!context.TryGetPayload(out SagaConsumeContext<CheckAvailabilityState, CheckAvailabilityRequest> payload))
                      {
@@ -70,7 +84,7 @@
                      this.ResponseReceivedEvent)
                      .Then(context =>
                      {
-                         var index = this.AvailabilityFinal.Brands.FindIndex(x => x.Key == BrandKeys.Cable);
+                         var index = this.AvailabilityFinal.Brands.FindIndex(x => x.Key == context.Data.Microservice);
 
                          if (index > -1)
                          {
@@ -79,8 +93,8 @@
                      })
                      .If(
                         x =>
-                      //this.AvailabilityFinal.Brands.Any(b => b.Status != EAvailabilityRequestStatus.Running), v => v.TransitionTo(this.SagaCompleted)));
-                      this.AvailabilityFinal.Brands.Any(b => b.Status == EAvailabilityRequestStatus.Done), v => v.TransitionTo(this.SagaCompleted)));
+                      this.AvailabilityFinal.Brands.Count(b => b.Status != EAvailabilityRequestStatus.Running) == 2, v => v.TransitionTo(this.SagaCompleted)));
+            //this.AvailabilityFinal.Brands.Any(b => b.Status == EAvailabilityRequestStatus.Done), v => v.TransitionTo(this.SagaCompleted)));
 
             this.During(
               this.SagaCompleted,

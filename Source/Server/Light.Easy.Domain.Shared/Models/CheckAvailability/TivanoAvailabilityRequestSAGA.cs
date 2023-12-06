@@ -4,7 +4,10 @@
     using System.Collections.Generic;
     using System.Text;
 
-    class TivanoAvailabilityRequestSAGA
+    public class TivanoAvailabilityRequestSAGA
     {
+        public Easy.Domain.Shared.Models.Address Address { get; set; }
+
+        public Guid CorrelationId { get; set; }
     }
 }
