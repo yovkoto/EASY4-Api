@@ -1,7 +1,6 @@
 ﻿namespace Light.Easy.Web.Otelo.BusinessLogic
 {
     using System;
-    using System.Collections.Generic;
     using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Cache.Redis;
@@ -13,16 +12,15 @@
     using Light.Easy.Web.Otelo.Domain.Model;
     using Light.Easy.Web.Otelo.Domain.Model.Consent;
     using Light.Easy.Web.Otelo.Domain.Model.Customer;
-    using Light.Easy.Web.Otelo.Domain.Model.Store;
     using Light.Easy.Web.Otelo.Domain.Request;
     using Light.Easy.Web.Otelo.Domain.Response;
 
     public class BrandCache : ICacheable
     {
-        OteloBrandCacheDTO _data { get; set; }
-
         private readonly IBrandApiService brandApiService;
         private readonly ICache cache;
+
+        private OteloBrandCacheDTO OteloInitialResponses { get; set; }
 
         public BrandCache(
             IBrandApiService brandApiService,
@@ -35,25 +33,22 @@
             this.Init().GetAwaiter().GetResult();
         }
 
-        public string Key
-        {
-            get { return $"{ContainerContext.Current.Configuration.AppKey}:".GlobalClean(); }
-        }
+        public string Key => $"{ContainerContext.Current.Configuration.AppKey}:".GlobalClean();
 
         public OteloBrandCacheDTO Data
         {
             get
             {
-                if (this._data == null)
+                if (OteloInitialResponses == null)
                 {
                     this.Load().Wait();
                 }
 
-                return this._data;
+                return this.OteloInitialResponses;
             }
         }
 
-        async Task Init()
+        private async Task Init()
         {
             var data = await this.cache.GetObjectAsync<OteloBrandCacheDTO>(this.Key);
 
@@ -63,9 +58,9 @@
             }
         }
 
-        async Task<OteloBrandCacheDTO> Load()
+        private async Task<OteloBrandCacheDTO> Load()
         {
-            this._data = new OteloBrandCacheDTO();
+            OteloInitialResponses = new OteloBrandCacheDTO();
 
             var dummy = new OperationContext()
             {
@@ -78,7 +73,7 @@
 
             if (single.Ok)
             {
-                this._data.Topup = new TopupDTO()
+                OteloInitialResponses.Topup = new TopupDTO()
                 {
                     Single = single.Data
                 };
@@ -89,14 +84,14 @@
 
             if (mnp.Ok)
             {
-                this._data.MnpProviders = mnp.Data.ToDTO();
+                this.OteloInitialResponses.MnpProviders = mnp.Data.ToDTO();
             }
 
             var con = this.brandApiService.Run<ConsentsResponse, ConsentsModel>(new ConsentsRequest(dummy));
 
             if (con.Ok)
             {
-                this._data.Consents = con.Data;
+                OteloInitialResponses.Consents = con.Data;
             }
 
             var reqPUC = new OperationContext()
@@ -124,17 +119,17 @@
 
             if (resPUA.Ok && resPUA.Data != null)
             {
-                this._data.TarifsPUA = resPUA.Data;
+                OteloInitialResponses.TarifsPUA = resPUA.Data;
             }
 
             if (resPUC.Ok && resPUC.Data != null)
             {
-                this._data.TarifsPUC = resPUA.Data;
+                OteloInitialResponses.TarifsPUC = resPUA.Data;
             }
 
-            await this.cache.SetObjectAsync(this.Key, this._data, (int)(DateTime.Today.AddHours(24) - DateTime.Now).TotalMinutes);
+            await this.cache.SetObjectAsync(this.Key, OteloInitialResponses, (int)(DateTime.Today.AddHours(24) - DateTime.Now).TotalMinutes);
 
-            return this._data;
+            return OteloInitialResponses;
         }
     }
 
