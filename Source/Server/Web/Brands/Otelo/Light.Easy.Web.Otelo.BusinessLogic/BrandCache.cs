@@ -1,9 +1,12 @@
 ﻿namespace Light.Easy.Web.Otelo.BusinessLogic
 {
+    using Core.Storage.Azure.BusinessLogic;
+    using Core.Storage.Azure.Domain;
     using System;
     using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Cache.Redis;
+    using Light.Easy.Core.Storage.Azure.BusinessLogic.Abstractions;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Enums;
@@ -14,22 +17,29 @@
     using Light.Easy.Web.Otelo.Domain.Model.Customer;
     using Light.Easy.Web.Otelo.Domain.Request;
     using Light.Easy.Web.Otelo.Domain.Response;
+    using Microsoft.Extensions.Options;
+    using System.IO;
+    using System.Runtime.Serialization.Formatters.Binary;
 
     public class BrandCache : ICacheable
     {
+        private readonly IOptionsMonitor<StaticOteloGlobal> monitorSettings;
         private readonly IBrandApiService brandApiService;
         private readonly ICache cache;
+        private readonly IStorageService storageService;
 
         private OteloBrandCacheDTO OteloInitialResponses { get; set; }
 
         public BrandCache(
+            IOptionsMonitor<StaticOteloGlobal> monitorSettings,
             IBrandApiService brandApiService,
-            ICache cache)
+            ICache cache,
+            IStorageService storageService)
         {
+            this.monitorSettings = monitorSettings;
             this.brandApiService = brandApiService;
-
             this.cache = cache;
-
+            this.storageService = storageService;
             this.Init().GetAwaiter().GetResult();
         }
 
@@ -39,7 +49,7 @@
         {
             get
             {
-                if (OteloInitialResponses == null)
+                if (this.OteloInitialResponses == null)
                 {
                     this.Load().Wait();
                 }
@@ -60,6 +70,13 @@
 
         private async Task<OteloBrandCacheDTO> Load()
         {
+            bool turnOnStaticOteloData = this.monitorSettings.CurrentValue.TurnOnStaticData;
+            if (turnOnStaticOteloData)
+            {
+                BaseBlobResponse oteloStaticResponse = await this.storageService.GetByName(Constants.BlobContainerNames.OteloGlobal, Constants.BlobContainerNames.OteloGlobal);
+                return Deserialize<OteloBrandCacheDTO>(oteloStaticResponse.Data);
+            }
+
             OteloInitialResponses = new OteloBrandCacheDTO();
 
             var dummy = new OperationContext()
@@ -73,10 +90,7 @@
 
             if (single.Ok)
             {
-                OteloInitialResponses.Topup = new TopupDTO()
-                {
-                    Single = single.Data
-                };
+                OteloInitialResponses.Topup = new TopupDTO() { Single = single.Data };
             }
 
             var mnp = await this.brandApiService
@@ -127,9 +141,17 @@
                 OteloInitialResponses.TarifsPUC = resPUA.Data;
             }
 
-            await this.cache.SetObjectAsync(this.Key, OteloInitialResponses, (int)(DateTime.Today.AddHours(24) - DateTime.Now).TotalMinutes);
+            await this.cache.SetObjectAsync(Key, OteloInitialResponses, (int)(DateTime.Today.AddHours(24) - DateTime.Now).TotalMinutes);
 
             return OteloInitialResponses;
+        }
+
+        private static T Deserialize<T>(byte[] byteArray)
+            where T : class
+        {
+            using MemoryStream memoryStream = new MemoryStream(byteArray);
+            BinaryFormatter formatter = new BinaryFormatter();
+            return formatter.Deserialize(memoryStream) as T;
         }
     }
 
@@ -170,5 +192,10 @@
         //        return res;
         //    }
         //}
+    }
+
+    public class StaticOteloGlobal
+    {
+        public bool TurnOnStaticData { get; set; }
     }
 }

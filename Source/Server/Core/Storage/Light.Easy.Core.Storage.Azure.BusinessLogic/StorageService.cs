@@ -7,8 +7,8 @@
     using global::Azure.Storage;
     using global::Azure.Storage.Blobs;
     using global::Azure.Storage.Blobs.Models;
-    using Light.Easy.Core.Storage.Azure.BusinessLogic.Abstractions;
-    using Light.Easy.Core.Storage.Azure.Domain;
+    using Abstractions;
+    using Domain;
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
 

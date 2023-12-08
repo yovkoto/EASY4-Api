@@ -24,6 +24,8 @@
             public const string Archive = "archive";
             public const string ArchiveContracts = "contracts";
             public const string ArchiveDocuments = "documents";
+
+            public const string OteloGlobal = "otelo-global";
         }
 
         public static class BlobTags
