@@ -2,7 +2,7 @@
 {
     using System;
     using System.Threading.Tasks;
-    using Light.Easy.Brand.Abstractions;
+    using Brand.Abstractions;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.DTO;
@@ -10,10 +10,10 @@
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Web.Mvc;
-    using Light.Easy.Web.Otelo.BusinessLogic;
-    using Light.Easy.Web.Otelo.Domain.Model;
-    using Light.Easy.Web.Otelo.Domain.Model.Consent;
-    using Light.Easy.Web.Otelo.Domain.Model.Customer;
+    using BusinessLogic;
+    using Domain.Model;
+    using Domain.Model.Consent;
+    using Domain.Model.Customer;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
@@ -41,21 +41,9 @@
         public async Task<IActionResult> GetBookableProducts(string market)
         {
             return await EasyWrapper<BookableProducts>.RunAutoAsync<BookableProducts, OperationContext>(
-                async () =>
+                () =>
             {
-                OperationContext oc = OperationContext.CreateInstanceFromHttp(this.HttpContext, c =>
-                {
-                    c.Model = new Portfolio()
-                    {
-                        Market = Enum.Parse<EMarket>(market)
-                    };
-                });
-
-                var res = await ((OteloBrandService)this.brandService).GetBookableProductsAsync(oc);
-
-                return res;
-
-                //return Enum.Parse<EMarket>(market) == EMarket.PUC ? this.brandCache.Data.TarifsPUC : this.brandCache.Data.TarifsPUA;
+                return Task.FromResult(Enum.Parse<EMarket>(market) == EMarket.PUC ? brandCache.Data.TarifsPUC : brandCache.Data.TarifsPUA);
             }, null);
         }
 
@@ -65,9 +53,9 @@
             return await EasyWrapper<BrandDTO>.RunAuto<BrandDTO, object>(
                 () =>
             {
-                OperationContext oc = OperationContext.CreateInstanceFromHttp(this.HttpContext, c => { });
+                OperationContext oc = OperationContext.CreateInstanceFromHttp(HttpContext, c => { });
 
-                return ((OteloBrandService)this.brandService).GetPortfolioAsync(oc).GetAwaiter().GetResult();
+                return ((OteloBrandService)brandService).GetPortfolioAsync(oc).GetAwaiter().GetResult();
             },
                 null, null);
         }
@@ -79,7 +67,7 @@
             return await EasyWrapper<ConsentsModel>.RunAuto<ConsentsModel, object>(
                 () =>
             {
-                return this.brandCache.Data.Consents;
+                return brandCache.Data.Consents;
             },
                 null, null);
         }
@@ -91,7 +79,7 @@
             return await EasyWrapper<OteloBrandCacheDTO>.RunAuto<OteloBrandCacheDTO, object>(
                 () =>
             {
-                return this.brandCache.Data;
+                return brandCache.Data;
             },
                 null, null);
         }
@@ -103,7 +91,7 @@
             return await EasyWrapper<List>.RunAuto<List, object>(
                 () =>
             {
-                return ((OteloBrandService)this.brandService).GetPromotionsAsync(OperationContext.CreateInstanceFromHttp(this.HttpContext, c =>
+                return ((OteloBrandService)brandService).GetPromotionsAsync(OperationContext.CreateInstanceFromHttp(HttpContext, c =>
                 {
                     try
                     {
@@ -129,10 +117,7 @@
             return await EasyWrapper<MnpProviderDTO>.RunAuto<MnpProviderDTO, object>(
                 () =>
             {
-                return ((OteloBrandService)this.brandService)
-                    .GetMnpProvidersAsync(OperationContext.CreateInstanceFromHttp(this.HttpContext))
-                    .GetAwaiter()
-                    .GetResult();
+                return brandCache.Data.MnpProviders;
             },
                 null, null);
         }
