@@ -401,6 +401,7 @@
 
         public static class Containers
         {
+            public const string Storage = "storage";
             public const string Store = "store";
             public const string Booking = "booking";
             public const string Epm = "epm";
