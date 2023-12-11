@@ -14,6 +14,8 @@
 
     public class DocumentController : ApiController
     {
+        private const string OteloGlobalBlobFileName = "otelo-global.json";
+
         private readonly IDocumentRepository documentRepository;
         private readonly ILogger<DocumentController> logger;
         private readonly IStorageService storageService;
@@ -61,7 +63,7 @@
             return await EasyWrapper<BaseBlobResponse>.RunAutoAsync<BaseBlobResponse, OperationContext>(
                 async () =>
                 {
-                    return await this.storageService.GetByName("otelo-global.json", Core.Storage.Azure.Domain.Constants.BlobContainerNames.OteloGlobal);
+                    return await this.storageService.GetByName(OteloGlobalBlobFileName, Core.Storage.Azure.Domain.Constants.BlobContainerNames.OteloGlobal);
                 },
                 null,
                 null);
