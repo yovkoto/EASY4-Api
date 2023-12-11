@@ -330,6 +330,13 @@ spec:
                 name: easy4-ds
                 port:
                   name: web
+         - path: "/tm/(.*)"
+           pathType: Prefix
+           backend:
+              service:
+                name: tm-service
+                port:
+                  name: web
 
       # - host: kibana.tradelight.net
       #   http:
@@ -504,17 +511,6 @@ spec:
             backend:
               service:
                 name: temo-web
-                port:
-                  name: web
-
-      - host: tm.tradelight.net
-        http:
-          paths:
-          - path: /(.*)
-            pathType: Prefix
-            backend:
-              service:
-                name: tm-service
                 port:
                   name: web
                   
