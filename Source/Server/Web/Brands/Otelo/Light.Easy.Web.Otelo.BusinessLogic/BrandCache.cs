@@ -173,6 +173,20 @@
                 OteloInitialResponses.TarifsPUC = resPUA.Data;
             }
 
+            var reqPromotions = new OperationContext()
+            {
+                Id = Guid.NewGuid(),
+                Principal = EasyPrincipal.GetSystem(),
+                Model = new Portfolio() { Market = EMarket.PUC, }
+            };
+
+            var resPromotions = this.brandApiService.Run<PromotionsResponse, List>(new PromotionsRequest(reqPromotions));
+
+            if (resPromotions.Ok)
+            {
+                OteloInitialResponses.Promotions = resPromotions.Data;
+            }
+
             await cache.SetObjectAsync(Key, OteloInitialResponses, (int)(DateTime.Today.AddHours(24) - DateTime.Now).TotalMinutes);
 
             return OteloInitialResponses;
@@ -190,6 +204,8 @@
         public BookableProducts TarifsPUC { get; set; }
 
         public BookableProducts TarifsPUA { get; set; }
+
+        public List Promotions { get; set; }
 
         //public List<BookableProducts> TarifsALL
         //{

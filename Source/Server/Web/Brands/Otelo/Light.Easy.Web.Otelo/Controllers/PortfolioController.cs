@@ -91,21 +91,7 @@
             return await EasyWrapper<List>.RunAuto<List, object>(
                 () =>
             {
-                return ((OteloBrandService)brandService).GetPromotionsAsync(OperationContext.CreateInstanceFromHttp(HttpContext, c =>
-                {
-                    try
-                    {
-                        c.Model = new Portfolio()
-                        {
-                            Market = (EMarket)Enum.Parse(typeof(EMarket), market),
-                            PromoCode = string.IsNullOrEmpty(promocode) ? null : promocode
-                        };
-                    }
-                    catch (Exception ex)
-                    {
-                        throw new EasyException(ErrorCodes.Container.Otelo.OteloInvalidMarket, ex);
-                    }
-                })).GetAwaiter().GetResult();
+                return brandCache.Data.Promotions;
             },
                 null, null);
         }
