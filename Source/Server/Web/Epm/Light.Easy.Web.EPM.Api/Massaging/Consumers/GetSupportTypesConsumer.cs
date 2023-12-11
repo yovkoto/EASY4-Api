@@ -2,28 +2,16 @@
 {
     using System.Linq;
     using System.Threading.Tasks;
-    using GreenPipes;
+    using Light.Easy.Domain.Shared.Messaging.Consumers;
     using Light.Easy.EPM.DataAccess.Abstractions;
     using Light.Easy.Gateway.Domain.Support.Messages;
     using MassTransit;
-    using MassTransit.ConsumeConfigurators;
 
-    public class GetSupportTypesConsumerrDefinition : MassTransit.Definition.ConsumerDefinition<GetSupportTypesConsumer>
+    public class GetSupportTypesConsumerrDefinition : BaseConsumerDefinition<GetSupportTypesConsumer>
     {
-        const int RetryCount = 3;
-        const int RetryInterval = 3_000;
-        const int ThreadsCount = 3;
-
         public GetSupportTypesConsumerrDefinition()
+            : base("get-support-types-epm")
         {
-            this.EndpointName = "get-support-types-epm";
-            this.ConcurrentMessageLimit = ThreadsCount;
-        }
-
-        protected override void ConfigureConsumer(IReceiveEndpointConfigurator endpointConfigurator, IConsumerConfigurator<GetSupportTypesConsumer> consumerConfigurator)
-        {
-            endpointConfigurator.UseMessageRetry(r => r.Interval(RetryCount, RetryInterval));
-            base.ConfigureConsumer(endpointConfigurator, consumerConfigurator);
         }
     }
 

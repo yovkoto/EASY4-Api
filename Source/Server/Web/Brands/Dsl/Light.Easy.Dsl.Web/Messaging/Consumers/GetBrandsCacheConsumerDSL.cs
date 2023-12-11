@@ -1,34 +1,20 @@
 ﻿namespace Light.Easy.Dsl.Web.Messaging.Consumers
 {
-    using GreenPipes;
+    using System.Collections.Generic;
+    using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Abstractions;
-    using Light.Easy.Domain.Common.Context;
-    using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Domain.Shared.Messaging.Consumers;
     using Light.Easy.Gateway.Domain.Support.Messages;
     using Light.Easy.Store.Web;
     using Light.Easy.Web.EPM.Domain;
     using MassTransit;
-    using MassTransit.ConsumeConfigurators;
-    using System.Collections.Generic;
-    using System.Threading.Tasks;
 
-    public class GetBrandsCacheConsumerDSLDefinition : MassTransit.Definition.ConsumerDefinition<GetBrandsCacheConsumerDSL>
+    public class GetBrandsCacheConsumerDSLDefinition : BaseConsumerDefinition<GetBrandsCacheConsumerDSL>
     {
-        const int RetryCount = 3;
-        const int RetryInterval = 3_000;
-        const int ThreadsCount = 3;
-
         public GetBrandsCacheConsumerDSLDefinition()
+            : base("get-brand-cache-dsl")
         {
-            this.EndpointName = "get-brand-cache-dsl";
-            this.ConcurrentMessageLimit = ThreadsCount;
-        }
-
-        protected override void ConfigureConsumer(IReceiveEndpointConfigurator endpointConfigurator, IConsumerConfigurator<GetBrandsCacheConsumerDSL> consumerConfigurator)
-        {
-            endpointConfigurator.UseMessageRetry(r => r.Interval(RetryCount, RetryInterval));
-            base.ConfigureConsumer(endpointConfigurator, consumerConfigurator);
         }
     }
 

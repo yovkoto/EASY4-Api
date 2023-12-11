@@ -1,39 +1,22 @@
 ﻿namespace Light.Easy.Web.Otelo.Messaging.Consumers
 {
     using System.Threading.Tasks;
-    using GreenPipes;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Error;
+    using Light.Easy.Domain.Shared.Messaging.Consumers;
     using Light.Easy.Domain.Shared.Messaging.Messages;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Web.Otelo.BusinessLogic;
     using MassTransit;
-    using MassTransit.ConsumeConfigurators;
     using static Light.Easy.Domain.Common.Constants;
 
-    public class ValidateAddressRequestConsumerDefinition : MassTransit.Definition.ConsumerDefinition<ValidateAddressRequestConsumer>
+    public class ValidateAddressRequestConsumerDefinition : BaseConsumerDefinition<ValidateAddressRequestConsumer>
     {
-        const int RetryCount = 3;
-        const int RetryInterval = 3_000;
-        const int ThreadsCount = 3;
-
         public ValidateAddressRequestConsumerDefinition()
+            : base("validate-address-otelo")
         {
-            // override the default endpoint name, for whatever reason
-            this.EndpointName = "validate-address-otelo";
-
-            // limit the number of messages consumed concurrently
-            // this applies to the consumer only, not the endpoint; needs to be > 0
-            this.ConcurrentMessageLimit = ThreadsCount;
-        }
-
-        protected override void ConfigureConsumer(IReceiveEndpointConfigurator endpointConfigurator, IConsumerConfigurator<ValidateAddressRequestConsumer> consumerConfigurator)
-        {
-            endpointConfigurator.UseMessageRetry(r => r.Interval(RetryCount, RetryInterval));
-
-            base.ConfigureConsumer(endpointConfigurator, consumerConfigurator);
         }
     }
 

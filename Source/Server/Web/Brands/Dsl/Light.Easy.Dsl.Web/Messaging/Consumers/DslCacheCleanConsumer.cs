@@ -5,11 +5,8 @@ namespace Light.Easy.Dsl.Web.Messaging
     using Light.Easy.Cache.Redis;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Messaging.CacheClean;
+    using Light.Easy.Domain.Shared.Messaging.Consumers;
     using MassTransit;
-    using MassTransit.ConsumeConfigurators;
-    using MassTransit.Definition;
-    using MassTransit.RabbitMqTransport;
-    using RabbitMQ.Client;
 
     public class DslCacheCleanConsumer : IConsumer<ICacheCleanRequest>
     {
@@ -28,14 +25,11 @@ namespace Light.Easy.Dsl.Web.Messaging
         }
     }
 
-    public class DslCacheCleanConsumerDefinition : ConsumerDefinition<DslCacheCleanConsumer>
+    public class DslCacheCleanConsumerDefinition : BaseConsumerDefinition<DslCacheCleanConsumer>
     {
-        protected override void ConfigureConsumer(IReceiveEndpointConfigurator endpointConfigurator, IConsumerConfigurator<DslCacheCleanConsumer> consumerConfigurator)
+        public DslCacheCleanConsumerDefinition()
+            : base(null, 1)
         {
-            if (endpointConfigurator is IRabbitMqReceiveEndpointConfigurator rabbit)
-            {
-                rabbit.ExchangeType = ExchangeType.Topic;
-            }
         }
     }
 }

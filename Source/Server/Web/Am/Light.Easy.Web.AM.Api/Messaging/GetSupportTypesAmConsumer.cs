@@ -1,36 +1,22 @@
 ﻿namespace Light.Easy.Web.AM.Api.Messaging
 {
-    using System;
     using System.Collections.Generic;
     using System.Linq;
     using System.Threading.Tasks;
-    using GreenPipes;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Services.Mapping;
+    using Light.Easy.Domain.Shared.Messaging.Consumers;
     using Light.Easy.Gateway.Domain.Support.Messages;
     using Light.Easy.Web.Am.Abstractions;
     using Light.Easy.Web.AM.Abstractions;
     using MassTransit;
-    using MassTransit.ConsumeConfigurators;
 
-    public class GetSupportTypesAmConsumerDefinition : MassTransit.Definition.ConsumerDefinition<GetSupportTypesAmConsumer>
+    public class GetSupportTypesAmConsumerDefinition : BaseConsumerDefinition<GetSupportTypesAmConsumer>
     {
-        const int RetryCount = 3;
-        const int RetryInterval = 3_000;
-        const int ThreadsCount = 3;
-
         public GetSupportTypesAmConsumerDefinition()
+            : base("get-support-types-am")
         {
-            this.EndpointName = "get-support-types-am";
-            this.ConcurrentMessageLimit = ThreadsCount;
-        }
-
-        protected override void ConfigureConsumer(IReceiveEndpointConfigurator endpointConfigurator, IConsumerConfigurator<GetSupportTypesAmConsumer> consumerConfigurator)
-        {
-            endpointConfigurator.UseMessageRetry(r => r.Interval(RetryCount, RetryInterval));
-
-            base.ConfigureConsumer(endpointConfigurator, consumerConfigurator);
         }
     }
 

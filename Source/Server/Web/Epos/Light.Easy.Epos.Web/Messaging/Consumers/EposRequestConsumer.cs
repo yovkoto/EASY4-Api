@@ -3,47 +3,27 @@
     using System;
     using System.Collections.Generic;
     using System.IO;
-    using System.Threading;
     using System.Threading.Tasks;
     using System.Xml.Linq;
-    using GreenPipes;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.Domain.Abstractions;
-    using Light.Easy.Domain.Security;
-    using Light.Easy.Domain.Shared.Models;
+    using Light.Easy.Domain.Shared.Messaging.Consumers;
     using Light.Easy.Epos.BusinessLogic.Abstractions;
     using Light.Easy.Epos.BusinessLogic.Xml.Extensions;
     using Light.Easy.Epos.Domain.Messaging;
-    using Light.Easy.Models.DTO.Booking;
     using MassTransit;
-    using MassTransit.ConsumeConfigurators;
     using Medallion.Threading.Redis;
     using Microsoft.Extensions.Logging;
-    using Newtonsoft.Json;
     using StackExchange.Redis.Extensions.Core.Abstractions;
 
-    public class EposOutputMessageConsumerDefinition : MassTransit.Definition.ConsumerDefinition<EposRequestConsumer>
+    public class EposOutputMessageConsumerDefinition : BaseConsumerDefinition<EposRequestConsumer>
     {
-        public const int RetryCount = 3;
-        public const int RetryInterval = 5_000;
-        public const int ThreadsCount = 2;
-
         public EposOutputMessageConsumerDefinition()
+            : base($"epos-request-{Environment.MachineName}", 2)
         {
-            // override the default endpoint name, for whatever reason
-            this.EndpointName = $"epos-request-{Environment.MachineName}";
-
-            // limit the number of messages consumed concurrently
-            // this applies to the consumer only, not the endpoint; needs to be > 0
-            this.ConcurrentMessageLimit = ThreadsCount;
         }
 
-        protected override void ConfigureConsumer(IReceiveEndpointConfigurator endpointConfigurator, IConsumerConfigurator<EposRequestConsumer> consumerConfigurator)
-        {
-            endpointConfigurator.UseMessageRetry(r => r.Interval(RetryCount, RetryInterval));
-
-            base.ConfigureConsumer(endpointConfigurator, consumerConfigurator);
-        }
+        protected override int RetryInterval => 5_000;
     }
 
     public class EposRequestConsumerBase

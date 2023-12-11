@@ -9,36 +9,24 @@
     using System.Threading.Tasks;
     using System.Xml;
     using System.Xml.Serialization;
-    using GreenPipes;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Brand;
     using Light.Easy.Domain.Shared.Error;
+    using Light.Easy.Domain.Shared.Messaging.Consumers;
     using Light.Easy.Domain.Shared.Models;
-    using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Web.Vf.Domain.Xml.SharedModels;
     using Light.Easy.Web.Vf.Domain.Xml.Subhandy;
     using Light.Easy.Web.Vf.Domain.Xml.SyncRetrieveGroupInformation;
     using MassTransit;
-    using MassTransit.ConsumeConfigurators;
     using static Light.Easy.Domain.Common.Constants;
 
-    public class GetLoginDataConsumerDefinition : MassTransit.Definition.ConsumerDefinition<LoginDataConsumer>
+    public class GetLoginDataConsumerDefinition : BaseConsumerDefinition<LoginDataConsumer>
     {
-        private const int RetryCount = 3;
-        private const int RetryInterval = 3_000;
-
         public GetLoginDataConsumerDefinition()
+            : base("get-login-data-vf")
         {
-            this.EndpointName = "get-login-data-vf";
-        }
-
-        protected override void ConfigureConsumer(IReceiveEndpointConfigurator endpointConfigurator, IConsumerConfigurator<LoginDataConsumer> consumerConfigurator)
-        {
-            endpointConfigurator.UseMessageRetry(r => r.Interval(RetryCount, RetryInterval));
-
-            base.ConfigureConsumer(endpointConfigurator, consumerConfigurator);
         }
     }
 
