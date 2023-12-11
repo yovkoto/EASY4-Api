@@ -14,6 +14,12 @@
             await this.Clients.Client(this.GetConnectionId()).SendAsync("SendMessageToVfUser", message);
         }
 
+        public async Task SendAvailabilityResponse(string message)
+        {
+            Trace.TraceInformation($"Sending message to all clients: {GetConnectionId()}");
+            await this.Clients.All.SendAsync("SendAvailabilityResponse", message);
+        }
+
         public string GetConnectionId() => this.Context.ConnectionId;
     }
 }

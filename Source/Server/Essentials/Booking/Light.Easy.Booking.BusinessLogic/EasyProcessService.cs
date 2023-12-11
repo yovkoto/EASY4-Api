@@ -66,6 +66,11 @@
             return proc;
         }
 
+        //public static ProcessDTO CreateAvailability(OperationContext context)
+        //{
+        //    var proc = EasyProcessService.Create(context, EBusinessCase.undefined, EActivationType.undefined);
+        //}
+
         /// <summary>
         /// Will store the data inside mongo.
         /// </summary>

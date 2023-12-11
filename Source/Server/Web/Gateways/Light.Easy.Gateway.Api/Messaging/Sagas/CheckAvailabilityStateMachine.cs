@@ -12,6 +12,8 @@
     using System.Reflection;
     using System.Linq;
     using Newtonsoft.Json;
+    using Light.Easy.Gateway.Api.Hubs;
+    using Microsoft.AspNetCore.SignalR;
 
     public class CheckAvailabilityState : SagaStateMachineInstance, ISagaVersion
     {
@@ -31,8 +33,10 @@
 
     public class CheckAvailabilityStateMachine : MassTransitStateMachine<CheckAvailabilityState>
     {
-        public CheckAvailabilityStateMachine()
+        private readonly IHubContext<PortalHub> portalHub;
+        public CheckAvailabilityStateMachine(IHubContext<PortalHub> portalHub)
         {
+            this.portalHub = portalHub;
             this.InstanceState(x => x.CurrentState);
 
             this.Event(() => this.StartSagaEvent, x => x.CorrelateById(context => context.Message.CorrelationId));
@@ -67,6 +71,23 @@
                      var tivano = new AvailabilityCombinedBrand() { Status = EAvailabilityRequestStatus.Running, Key = BrandKeys.Tivano };
                      this.AvailabilityFinal.Brands.Add(tivano);
 
+                     //var messageDSL = new DslAvailabilityRequestSAGA()
+                     //{
+                     //    Address = new Address()
+                     //    {
+                     //        Zip = context.Data.Address.Zip,
+                     //        City = context.Data.Address.City,
+                     //        Street = context.Data.Address.Street,
+                     //        Nr = context.Data.Address.Nr,
+                     //        Void = context.Data.Address.Void
+                     //    },
+                     //    CorrelationId = context.Instance.CorrelationId
+                     //};
+
+                     //await context.Publish(messageDSL);
+                     //var dsl = new AvailabilityCombinedBrand() { Status = EAvailabilityRequestStatus.Running, Key = BrandKeys.Dsl };
+                     //this.AvailabilityFinal.Brands.Add(dsl);
+
                      if (!context.TryGetPayload(out SagaConsumeContext<CheckAvailabilityState, CheckAvailabilityRequest> payload))
                      {
                          throw new Exception("Unable to retrieve required payload for callback data.");
@@ -85,10 +106,11 @@
                      .Then(context =>
                      {
                          var index = this.AvailabilityFinal.Brands.FindIndex(x => x.Key == context.Data.Microservice);
-
+                       
                          if (index > -1)
                          {
                              this.AvailabilityFinal.Brands[index] = JsonConvert.DeserializeObject<AvailabilityCombinedBrand>(context.Data.ResponseData.ToString());
+                             this.portalHub.Clients.All.SendAsync("SendAvailabilityResponse", this.AvailabilityFinal);
                          }
                      })
                      .If(

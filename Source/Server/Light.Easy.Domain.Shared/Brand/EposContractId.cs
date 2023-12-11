@@ -30,6 +30,7 @@
         DslPrint = 50,
         DslActivate = 51,
         DslLogin = 57,
+        DslAvailability = 58,
 
         VfPrint = 60,
         VfActivate = 61,
