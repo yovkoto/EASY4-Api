@@ -110,7 +110,8 @@
                          if (index > -1)
                          {
                              this.AvailabilityFinal.Brands[index] = JsonConvert.DeserializeObject<AvailabilityCombinedBrand>(context.Data.ResponseData.ToString());
-                             this.portalHub.Clients.All.SendAsync("SendAvailabilityResponse", this.AvailabilityFinal);
+                             //keep very important will notify the ui
+                             //this.portalHub.Clients.All.SendAsync("SendAvailabilityResponse", this.AvailabilityFinal);
                          }
                      })
                      .If(
