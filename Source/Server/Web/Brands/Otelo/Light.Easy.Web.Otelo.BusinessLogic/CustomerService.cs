@@ -227,7 +227,7 @@
             return res;
         }
 
-        TopupDTO GetCustomerTopup(
+        private TopupDTO GetCustomerTopup(
             OperationContext operation,
             AuthToken token)
         {

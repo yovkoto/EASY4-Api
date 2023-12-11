@@ -2,70 +2,114 @@
 {
     using System;
     using System.Collections.Generic;
+    using System.IO;
+    using System.Linq;
+    using System.Net.Http;
     using System.Threading.Tasks;
+    using Cache.Redis;
+    using Core.Storage.Azure.Domain;
+    using Domain.Model;
+    using Domain.Model.Consent;
+    using Domain.Model.Customer;
+    using Domain.Request;
+    using Domain.Response;
+    using Easy.Domain.Common.Utils;
     using Light.Easy.Brand.Abstractions;
-    using Light.Easy.Cache.Redis;
+    using Light.Easy.Core.Storage.Azure.BusinessLogic.Abstractions;
     using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
-    using Light.Easy.Web.Otelo.Domain.Model;
-    using Light.Easy.Web.Otelo.Domain.Model.Consent;
-    using Light.Easy.Web.Otelo.Domain.Model.Customer;
-    using Light.Easy.Web.Otelo.Domain.Model.Store;
-    using Light.Easy.Web.Otelo.Domain.Request;
-    using Light.Easy.Web.Otelo.Domain.Response;
+    using Microsoft.Extensions.Options;
+    using Newtonsoft.Json;
 
     public class BrandCache : ICacheable
     {
-        OteloBrandCacheDTO _data { get; set; }
-
+        private readonly IOptionsMonitor<StaticOteloGlobal> monitorSettings;
         private readonly IBrandApiService brandApiService;
         private readonly ICache cache;
+        private readonly IStorageService storageService;
+        private readonly EasyContainer storageBase = ContainerContext.Current.Configuration.Global.Containers.First(connection => connection.Key == Easy.Domain.Common.Constants.Containers.Storage);
+
+        private OteloBrandCacheDTO OteloInitialResponses { get; set; }
 
         public BrandCache(
+            IOptionsMonitor<StaticOteloGlobal> monitorSettings,
             IBrandApiService brandApiService,
-            ICache cache)
+            ICache cache,
+            IStorageService storageService)
         {
+            this.monitorSettings = monitorSettings;
             this.brandApiService = brandApiService;
-
             this.cache = cache;
-
-            this.Init().GetAwaiter().GetResult();
+            this.storageService = storageService;
+            Init().GetAwaiter().GetResult();
         }
 
-        public string Key
-        {
-            get { return $"{ContainerContext.Current.Configuration.AppKey}:".GlobalClean(); }
-        }
+        public string Key => $"{ContainerContext.Current.Configuration.AppKey}:".GlobalClean();
 
         public OteloBrandCacheDTO Data
         {
             get
             {
-                if (this._data == null)
+                bool turnOnStaticOteloData = monitorSettings.CurrentValue.TurnOnStaticData;
+                if (turnOnStaticOteloData)
                 {
-                    this.Load().Wait();
+                    GetOteloGlobalStatic().Wait();
+                }
+                else if (OteloInitialResponses == null)
+                {
+                    Load().Wait();
                 }
 
-                return this._data;
+                return OteloInitialResponses;
             }
         }
 
-        async Task Init()
+        private async Task Init()
         {
-            var data = await this.cache.GetObjectAsync<OteloBrandCacheDTO>(this.Key);
+            OteloBrandCacheDTO data = await cache.GetObjectAsync<OteloBrandCacheDTO>(Key);
 
-            if (data == null)
+            bool turnOnStaticOteloData = monitorSettings.CurrentValue.TurnOnStaticData;
+            if (turnOnStaticOteloData)
             {
-                await this.Load();
+                await GetOteloGlobalStatic();
+            }
+            else if (data == null)
+            {
+                await Load();
             }
         }
 
-        async Task<OteloBrandCacheDTO> Load()
+        private async Task<OteloBrandCacheDTO> GetOteloGlobalStatic()
         {
-            this._data = new OteloBrandCacheDTO();
+            //https://lightds.atlassian.net/browse/EPS-1024
+            NetResult res = NetHelper.Run(new NetRequest()
+            {
+                Method = HttpMethod.Get,
+                Url = $"{storageBase.Url}/document/otelo/global",
+                Headers = new Dictionary<string, string>
+                    {
+                        {
+                            Easy.Domain.Common.Constants.HttpHeaders.Authorization,
+                            $"{Easy.Domain.Common.Constants.AuthTypes.Bearer} {EasyPrincipal.GetSystem().GetToken()}"
+                        }
+                    },
+            });
+
+            BaseBlobResponse oteloResponse = JsonConvert.DeserializeObject<BaseBlobResponse>(res.Raw);
+            using MemoryStream stream = new MemoryStream(oteloResponse.Data);
+            using StreamReader reader = new StreamReader(stream);
+            string jsonString = await reader.ReadToEndAsync();
+            OteloInitialResponses = JsonConvert.DeserializeObject<OteloBrandCacheDTO>(jsonString);
+            return OteloInitialResponses;
+        }
+
+        private async Task<OteloBrandCacheDTO> Load()
+        {
+            OteloInitialResponses = new OteloBrandCacheDTO();
 
             var dummy = new OperationContext()
             {
@@ -73,30 +117,27 @@
                 Principal = EasyPrincipal.GetSystem()
             };
 
-            var single = await this.brandApiService
+            var single = await brandApiService
                 .RunAsync<TopupSingleResponse, TopupSingleDTO>(new BrandTopupSingleRequest(dummy));
 
             if (single.Ok)
             {
-                this._data.Topup = new TopupDTO()
-                {
-                    Single = single.Data
-                };
+                OteloInitialResponses.Topup = new TopupDTO() { Single = single.Data };
             }
 
-            var mnp = await this.brandApiService
+            var mnp = await brandApiService
                 .RunAsync<MnpProvidersResponse, MnpProviders>(new MnpProvidersRequest(dummy));
 
             if (mnp.Ok)
             {
-                this._data.MnpProviders = mnp.Data.ToDTO();
+                OteloInitialResponses.MnpProviders = mnp.Data.ToDTO();
             }
 
-            var con = this.brandApiService.Run<ConsentsResponse, ConsentsModel>(new ConsentsRequest(dummy));
+            var con = brandApiService.Run<ConsentsResponse, ConsentsModel>(new ConsentsRequest(dummy));
 
             if (con.Ok)
             {
-                this._data.Consents = con.Data;
+                OteloInitialResponses.Consents = con.Data;
             }
 
             var reqPUC = new OperationContext()
@@ -119,22 +160,36 @@
                 }
             };
 
-            var resPUC = this.brandApiService.Run<BookableProductsResponse, BookableProducts>(new BookableProductsRequest(reqPUC));
-            var resPUA = this.brandApiService.Run<BookableProductsResponse, BookableProducts>(new BookableProductsRequest(reqPUA));
+            var resPUC = brandApiService.Run<BookableProductsResponse, BookableProducts>(new BookableProductsRequest(reqPUC));
+            var resPUA = brandApiService.Run<BookableProductsResponse, BookableProducts>(new BookableProductsRequest(reqPUA));
 
             if (resPUA.Ok && resPUA.Data != null)
             {
-                this._data.TarifsPUA = resPUA.Data;
+                OteloInitialResponses.TarifsPUA = resPUA.Data;
             }
 
             if (resPUC.Ok && resPUC.Data != null)
             {
-                this._data.TarifsPUC = resPUA.Data;
+                OteloInitialResponses.TarifsPUC = resPUA.Data;
             }
 
-            await this.cache.SetObjectAsync(this.Key, this._data, (int)(DateTime.Today.AddHours(24) - DateTime.Now).TotalMinutes);
+            var reqPromotions = new OperationContext()
+            {
+                Id = Guid.NewGuid(),
+                Principal = EasyPrincipal.GetSystem(),
+                Model = new Portfolio() { Market = EMarket.PUC, }
+            };
 
-            return this._data;
+            var resPromotions = this.brandApiService.Run<PromotionsResponse, List>(new PromotionsRequest(reqPromotions));
+
+            if (resPromotions.Ok)
+            {
+                OteloInitialResponses.Promotions = resPromotions.Data;
+            }
+
+            await cache.SetObjectAsync(Key, OteloInitialResponses, (int)(DateTime.Today.AddHours(24) - DateTime.Now).TotalMinutes);
+
+            return OteloInitialResponses;
         }
     }
 
@@ -149,6 +204,8 @@
         public BookableProducts TarifsPUC { get; set; }
 
         public BookableProducts TarifsPUA { get; set; }
+
+        public List Promotions { get; set; }
 
         //public List<BookableProducts> TarifsALL
         //{
@@ -175,5 +232,10 @@
         //        return res;
         //    }
         //}
+    }
+
+    public class StaticOteloGlobal
+    {
+        public bool TurnOnStaticData { get; set; }
     }
 }
