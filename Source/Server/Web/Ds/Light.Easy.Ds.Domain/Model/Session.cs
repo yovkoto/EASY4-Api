@@ -23,7 +23,8 @@
         ORDER_ID,
         BAN,
         NDC_MSISDN,
-        ARCNUMBER
+        ARCNUMBER,
+        CONTRACT_SUMMARY_ID
     }
 
     public enum EConfirmDocumentStatus

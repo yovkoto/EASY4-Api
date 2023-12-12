@@ -329,10 +329,29 @@ namespace Light.Easy.Ds.BusinessLogic
                 SessionDate = archive.Timestamp.ToString(Defaults.ParesSessionDate),
                 Params = new List<ConfirmSessionParam>()
                 {
-                    new ConfirmSessionParam() { Key = EConfirmParamKey.ORDER_ID.ToString(), Value = this.GetOrderId(order.Created, order.Creator) },
+                    new ConfirmSessionParam()
+                    {
+                        Key = EConfirmParamKey.ORDER_ID.ToString(),
+                        Value = this.GetOrderId(order.Created, order.Creator)
+                    },
                 },
                 Documents = new List<ConfirmSessionDocument>()
             };
+
+            // EPS-1019.
+            if (order.BrandId == BrandKeys.Vodafone
+                || order.BrandId == BrandKeys.Dsl
+                || order.BrandId == BrandKeys.Cable
+                || order.BrandId == BrandKeys.Cable2)
+            {
+                if (!string.IsNullOrEmpty(order.ContractSummaryId))
+                {
+                    ch.Session.Params.Add(new ConfirmSessionParam() { 
+                        Key = EConfirmParamKey.CONTRACT_SUMMARY_ID.ToString(),
+                        Value = order.ContractSummaryId
+                    });
+                }
+            }
 
             if (order.BrandId == BrandKeys.Vodafone)
             {
