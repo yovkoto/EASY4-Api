@@ -4,6 +4,9 @@
 #EF
 EntityFrameworkCore\add-migration mailLog -context LogDbContext
 
+Startup: Executor
+Default: Migrations.Booking
+
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
             //IConfigurationRoot configuration = new ConfigurationBuilder()
@@ -11,8 +14,8 @@ EntityFrameworkCore\add-migration mailLog -context LogDbContext
             //    .AddJsonFile("appsettings.json")
             //    .Build();
             //optionsBuilder.UseSqlServer(this.Configuration.GetConnectionString(typeof(AmDbContext).Name));
-            var cnn = "Server=tcp:easy4-srv.database.windows.net,1433;Initial Catalog=easy4_test;Persist Security Info=False;User ID=easy4_admin;Password=41d0bf74f49a026961367e4e5b9efaa45648e5407e9504c12a75c4d755c8edc!b;MultipleActiveResultSets=True;Encrypt=True;TrustServerCertificate=False;Connection Timeout=30;"; // configuration.GetConnectionString(typeof(AmDbContext).Name);
-            optionsBuilder.UseSqlServer(cnn, o => o.MigrationsAssembly(this.MigrationsAssembly));
+		    var cnn = "Server=tcp:easy4-srv.database.windows.net,1433;Initial Catalog=easy4_test;Persist Security Info=False;User ID=easy4_admin;Password=41d0bf74f49a026961367e4e5b9efaa45648e5407e9504c12a75c4d755c8edc!b;MultipleActiveResultSets=True;Encrypt=True;TrustServerCertificate=False;Connection Timeout=30;"; // configuration.GetConnectionString(typeof(AmDbContext).Name);
+		    optionsBuilder.UseSqlServer(cnn, o => o.MigrationsAssembly(this.MigrationsAssembly));
         }
 
 # local to remote .Test
