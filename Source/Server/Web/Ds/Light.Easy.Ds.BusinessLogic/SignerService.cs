@@ -126,8 +126,10 @@ namespace Light.Easy.Ds.BusinessLogic
                     {
                         Data = pdfData,
                         Filename = $"{signStartRequest.OrderId}-contract.pdf",
-                        // 2023-10-19 sm for otelo we have an object
-                        Stamping = signStartRequest.Brand == BrandKeys.Otelo ? signStartRequest.GetTags() : ((IEnumerable<string>)tags).Select(x => new { Tag = x }).ToArray()
+                        // 2023-10-19 sm: for otelo we have an object.
+                        // 2023-12-12 sm: cable added
+                        Stamping = signStartRequest.Brand == BrandKeys.Vodafone || signStartRequest.Brand == BrandKeys.Dsl ?
+                            ((IEnumerable<string>)tags).Select(x => new { Tag = x }).ToArray() : signStartRequest.GetTags()
                     }
                 }
             };
