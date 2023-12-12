@@ -409,7 +409,7 @@
                 .FirstOrDefaultAsync();
 
             // todo: (sm 2023-12-12) recheck with ml.
-            oo.CsInitiateId = pp.CsInitiateId;
+            oo.ContractSummaryId = pp.CsInitiateId;
 
             // 2023-08-30 sm => fix in navigation property above solves the problem with missing contract. As fallback leave the code.
             if (o.Contract == null)

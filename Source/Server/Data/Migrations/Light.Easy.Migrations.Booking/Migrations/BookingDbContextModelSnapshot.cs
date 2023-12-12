@@ -858,6 +858,12 @@ namespace Light.Easy.Migrations.Booking.Migrations
                     b.Property<string>("Creator")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("CsConfirmId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CsInitiateId")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int?>("CustomerId")
                         .HasColumnType("int");
 
