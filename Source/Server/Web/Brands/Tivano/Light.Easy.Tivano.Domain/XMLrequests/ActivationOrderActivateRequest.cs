@@ -1,8 +1,6 @@
 ﻿namespace Light.Easy.Tivano.Domain.XMLrequests
 {
     using System;
-    using System.Collections.Generic;
-    using System.Text;
     using System.Xml.Serialization;
 
     [Serializable()]

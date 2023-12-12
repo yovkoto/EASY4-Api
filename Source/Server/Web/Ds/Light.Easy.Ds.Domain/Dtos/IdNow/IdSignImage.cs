@@ -3,9 +3,6 @@
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Shared.Models;
-    using System;
-    using System.Collections.Generic;
-    using System.Text;
 
     public class IdSignImage
     {

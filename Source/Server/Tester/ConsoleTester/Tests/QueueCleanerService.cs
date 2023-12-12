@@ -32,7 +32,7 @@
             }
         }
 
-        void RegisterOnMessageHandlerAndReceiveMessages()
+        private void RegisterOnMessageHandlerAndReceiveMessages()
         {
             var messageHandlerOptions = new MessageHandlerOptions(this.ExceptionReceivedHandler)
             {
@@ -42,13 +42,13 @@
             this.queueClient.RegisterMessageHandler(this.ProcessMessageAsync, messageHandlerOptions);
         }
 
-        async Task ProcessMessageAsync(Message message, CancellationToken token)
+        private async Task ProcessMessageAsync(Message message, CancellationToken token)
         {
             Console.WriteLine($"Received message: SequenceNumber:{message.SystemProperties.SequenceNumber} Body:{Encoding.UTF8.GetString(message.Body)}");
             await this.queueClient.CompleteAsync(message.SystemProperties.LockToken);
         }
 
-        Task ExceptionReceivedHandler(ExceptionReceivedEventArgs exceptionReceivedEventArgs)
+        private Task ExceptionReceivedHandler(ExceptionReceivedEventArgs exceptionReceivedEventArgs)
         {
             Console.WriteLine($"Message handler encountered an exception {exceptionReceivedEventArgs.Exception}.");
 

@@ -5,7 +5,6 @@
     using System.Linq;
     using System.Reflection;
     using System.Threading.Tasks;
-    using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Utils;

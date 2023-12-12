@@ -10,7 +10,6 @@
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
-    using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Store.Web;
     using Light.Easy.Web.Vf.Domain.Model;
 
@@ -69,7 +68,7 @@
             }
         }
 
-        void Refresh()
+        private void Refresh()
         {
             this.epmPortfolio = this.storeWebService.GetBrandPortfolio(ContainerContext.Current.Configuration.AppKey);
 

@@ -3,9 +3,7 @@
     using System;
     using Automatonymous;
     using Light.Easy.Domain.Common;
-    using Light.Easy.Domain.Security;
     using Light.Easy.Epos.BusinessLogic;
-    using Light.Easy.Epos.BusinessLogic.Abstractions;
     using Light.Easy.Epos.Domain.Model;
     using Light.Easy.Essentials.Epos.Domain.Shared;
     using MassTransit;

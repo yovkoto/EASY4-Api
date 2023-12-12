@@ -8,7 +8,6 @@
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Error;
-    using Light.Easy.Domain.Shared.Utils;
     using Newtonsoft.Json;
 
     public class StoreWebService : IStoreWebService

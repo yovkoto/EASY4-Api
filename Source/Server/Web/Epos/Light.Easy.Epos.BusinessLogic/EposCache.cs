@@ -1,8 +1,5 @@
 ﻿namespace Light.Easy.Epos.BusinessLogic
 {
-    using System.Threading.Tasks;
-    using Light.Easy.Domain.Abstractions;
-    using Light.Easy.Domain.Security;
 
     //public class EposCache
     //{

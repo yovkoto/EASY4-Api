@@ -1,10 +1,8 @@
 ﻿namespace Light.Easy.Gateway.Api.Controllers
 {
-    using System.Text;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Models;
-    using Light.Easy.Models.DTO.Booking;
     using MassTransit;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;

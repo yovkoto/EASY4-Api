@@ -14,7 +14,6 @@
     using Light.Easy.Domain.Common.Extensions;
     using Microsoft.AspNetCore.Http;
     using Microsoft.IdentityModel.Tokens;
-    using Newtonsoft.Json.Linq;
     using static Light.Easy.Domain.Common.Constants;
 
     public class EasyPrincipal : ClaimsPrincipal, IPrincipal

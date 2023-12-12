@@ -6,7 +6,6 @@
     using Light.Easy.EposParser.BusinessLogic.Abstractions;
     using Light.Easy.EposParser.Domain.Configuration;
     using MassTransit;
-    using MassTransit.ConsumeConfigurators;
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
 

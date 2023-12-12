@@ -65,7 +65,7 @@
             return message;
         }
 
-        async Task<AccountDTO> GetAccount(string id)
+        private async Task<AccountDTO> GetAccount(string id)
         {
             var client = this.bus.CreateRequestClient<IAccountGetRequest>();
 

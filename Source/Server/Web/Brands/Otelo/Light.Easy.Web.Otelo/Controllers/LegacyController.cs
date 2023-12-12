@@ -17,7 +17,7 @@
     [Authorize(Policy = Policies.Authenticated)]
     public class LegacyController : Controller
     {
-        IBrandContainerService brandService;
+        private IBrandContainerService brandService;
 
         // private readonly ILegacyService legacyService;
         private readonly ILogger<LegacyController> logger;

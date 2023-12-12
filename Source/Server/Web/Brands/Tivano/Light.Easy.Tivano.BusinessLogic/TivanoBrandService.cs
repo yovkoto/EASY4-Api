@@ -36,7 +36,7 @@
         private readonly IBus bus;
         private readonly JournalBusService journalService;
 
-        ContainerCache containerCache;
+        private ContainerCache containerCache;
 
         public TivanoBrandService(IBrandApiService brandApiService, IStoreWebService storeWebService, ILogger<TivanoBrandService> logger, IBookingService bookingService, ICache cache, IBus bus)
         {
@@ -161,7 +161,7 @@
             return order.Contract;
         }
 
-        async Task SaveDocuments(
+        private async Task SaveDocuments(
            OrderDTO target,
            EasyPrincipal principal,
            ActivationOrderPrintResponseRaw res)

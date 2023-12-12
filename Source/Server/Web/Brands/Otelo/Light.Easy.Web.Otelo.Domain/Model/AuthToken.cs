@@ -24,10 +24,10 @@
 
     public class AuthTokenRepository : ICacheable
     {
-        EasyPrincipal principal;
-        CustomerLogin customer;
-        readonly ICache cache;
-        readonly IBrandApiService brandApiService;
+        private EasyPrincipal principal;
+        private CustomerLogin customer;
+        private readonly ICache cache;
+        private readonly IBrandApiService brandApiService;
 
         public AuthTokenRepository(
             IBrandApiService brandApiService,
@@ -76,7 +76,7 @@
             return token;
         }
 
-        AuthTokenRequest GetRequest(OperationContext context)
+        private AuthTokenRequest GetRequest(OperationContext context)
         {
             AuthTokenRequest r = new AuthTokenRequest() { Operation = context };
 

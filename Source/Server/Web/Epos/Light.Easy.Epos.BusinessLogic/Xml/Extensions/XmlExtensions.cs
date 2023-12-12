@@ -11,7 +11,7 @@
 
     public static class XDocumentExtensions
     {
-        static sbyte[] DECODABET = new sbyte[]
+        private static sbyte[] DECODABET = new sbyte[]
         {
                 -9, -9, -9, -9, -9, -9, -9, -9, -9, -5,
                 -5, -9, -9, -5, -9, -9, -9, -9, -9, -9,

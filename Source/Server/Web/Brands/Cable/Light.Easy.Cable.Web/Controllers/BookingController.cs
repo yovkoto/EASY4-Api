@@ -4,7 +4,6 @@
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Cable.BusinessLogic;
     using Light.Easy.Domain.Common;
-    using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Controllers;
@@ -14,7 +13,6 @@
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
-    using System;
 
     [ApiController]
     [Route("[controller]")]

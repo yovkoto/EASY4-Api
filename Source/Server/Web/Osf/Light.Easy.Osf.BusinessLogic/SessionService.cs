@@ -6,8 +6,8 @@
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Models;
+    using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Shared.Error;
-    using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
     using Light.Easy.Osf.Domain.Common.Interfaces;
     using Light.Easy.Osf.Domain.SessionModels;
@@ -15,9 +15,8 @@
     using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Options;
     using Newtonsoft.Json;
-    using static Light.Easy.Osf.Domain.Common.OsfConstants;
     using static Light.Easy.Domain.Common.Constants;
-    using Light.Easy.Domain.Common.Utils;
+    using static Light.Easy.Osf.Domain.Common.OsfConstants;
 
     internal class SessionService : ISessionService
     {

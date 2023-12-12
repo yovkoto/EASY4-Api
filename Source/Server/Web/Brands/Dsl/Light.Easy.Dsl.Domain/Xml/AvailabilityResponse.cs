@@ -189,7 +189,7 @@
         //     return m;
         // }
 
-        StatusItem GetStatusItemFromMessage(AvailabilityMessage msg)
+        private StatusItem GetStatusItemFromMessage(AvailabilityMessage msg)
         {
             StatusItem si = new StatusItem()
             {

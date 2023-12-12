@@ -11,12 +11,10 @@
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Common.Utils;
-    using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Web.Log.Domain;
     using MassTransit;
     using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
-    using Newtonsoft.Json.Linq;
     using static Light.Easy.Domain.Common.Constants;
 
     public class BridgeApiService : IBridgeApiService

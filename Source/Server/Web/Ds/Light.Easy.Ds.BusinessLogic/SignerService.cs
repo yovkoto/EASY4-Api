@@ -14,11 +14,6 @@ namespace Light.Easy.Ds.BusinessLogic
     using Light.Easy.Brand.BusinessLogic;
     using Light.Easy.Cache.BusinessLogic;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
-    using Light.Easy.Ds.BusinessLogic.Abstractions;
-    using Light.Easy.Ds.Domain.Dtos;
-    using Light.Easy.Ds.Domain.Messages;
-    using Light.Easy.Ds.Domain.Model;
-    using Light.Easy.Ds.Domain.Settings;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Configuration;
@@ -28,10 +23,13 @@ namespace Light.Easy.Ds.BusinessLogic
     using Light.Easy.Domain.Common.Vodafone;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
-    using Light.Easy.Domain.Shared.Brand;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Models;
-    using Light.Easy.Domain.Shared.Utils;
+    using Light.Easy.Ds.BusinessLogic.Abstractions;
+    using Light.Easy.Ds.Domain.Dtos;
+    using Light.Easy.Ds.Domain.Messages;
+    using Light.Easy.Ds.Domain.Model;
+    using Light.Easy.Ds.Domain.Settings;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Web.EPM.Domain;
     using MassTransit;

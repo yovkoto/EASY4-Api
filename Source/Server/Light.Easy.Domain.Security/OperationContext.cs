@@ -2,19 +2,19 @@
 {
     using System;
     using System.Collections.Generic;
+    using System.Net;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Shared.Error;
-    using Light.Easy.Domain.Common.Extensions;
     using MassTransit;
     using Microsoft.AspNetCore.Http;
     using MongoDB.Bson.Serialization.Attributes;
     using Newtonsoft.Json;
-    using System.Net;
 
     public enum EOperationResponse
     {

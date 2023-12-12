@@ -6,6 +6,7 @@
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Web.Attributes;
     using Light.Easy.Domain.Web.Mvc;
@@ -15,8 +16,6 @@
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
-    using Light.Easy.Domain.Shared.Models;
-    using System.Linq;
 
     [Route("account")]
     [Authorize(Policy = Policies.Authenticated)]

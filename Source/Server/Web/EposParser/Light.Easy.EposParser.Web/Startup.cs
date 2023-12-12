@@ -1,7 +1,5 @@
 namespace Light.Easy.EposParser.Web
 {
-    using Light.Easy.Booking.BusinessLogic;
-    using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Domain.Web;
     using Light.Easy.EposParser.BusinessLogic;
     using Light.Easy.EposParser.BusinessLogic.Abstractions;

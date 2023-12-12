@@ -4,7 +4,6 @@
     using System.Collections.Generic;
     using System.Linq;
     using Automatonymous;
-    using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Gateway.Domain.Support.Messages;
     using Light.Easy.Web.EPM.Domain;
     using MassTransit;

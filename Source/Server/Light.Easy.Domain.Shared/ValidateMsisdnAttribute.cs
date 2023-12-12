@@ -7,7 +7,6 @@
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Vodafone;
-    using Microsoft.AspNetCore.Mvc;
 
     public class ValidateMsisdnAttribute : ValidationAttribute
     {

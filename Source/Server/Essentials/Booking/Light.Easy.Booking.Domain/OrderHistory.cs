@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Booking.Domain
 {
-    using System;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Shared.Attributes;
 

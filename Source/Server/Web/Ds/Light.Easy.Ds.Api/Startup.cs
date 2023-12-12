@@ -2,14 +2,11 @@ namespace Light.Easy.Ds.Api
 {
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Brand.BusinessLogic;
-   
+    using Light.Easy.Domain.Web;
     using Light.Easy.Ds.Api.Messaging.Sagas;
     using Light.Easy.Ds.BusinessLogic;
     using Light.Easy.Ds.BusinessLogic.Abstractions;
-    using Light.Easy.Ds.Domain.Model;
     using Light.Easy.Ds.Domain.Settings;
-    using Light.Easy.Domain.Common.Utils;
-    using Light.Easy.Domain.Web;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;

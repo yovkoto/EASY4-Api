@@ -11,7 +11,6 @@
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Models;
-    using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Web.Vf.Domain.Request;
     using Light.Easy.Web.Vf.Domain.Response;
     using Newtonsoft.Json;

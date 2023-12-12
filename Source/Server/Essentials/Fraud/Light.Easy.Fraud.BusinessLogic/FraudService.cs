@@ -1,7 +1,5 @@
 ﻿namespace Light.Easy.Fraud.BusinessLogic
 {
-    using Light.Easy.Domain.Common.Extensions;
-    using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Services.Mapping;
@@ -10,9 +8,6 @@
     using Light.Easy.Fraud.Abstractions;
     using Light.Easy.Fraud.Domain.Model;
     using Light.Easy.Fraud.Domain.Mongo;
-    using System;
-    using System.Collections.Generic;
-    using System.Text;
     using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
 

@@ -15,7 +15,7 @@
             this.Url = $"/contractsummary";
         }
 
-        Order FromDTO(OrderDTO input)
+        private Order FromDTO(OrderDTO input)
         {
             Order tmp = input.SupportData as Order;
 

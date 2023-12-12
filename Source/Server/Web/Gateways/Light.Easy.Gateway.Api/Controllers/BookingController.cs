@@ -1,10 +1,11 @@
 ﻿namespace Light.Easy.Gateway.Api.Controllers
 {
-    using Brand.Abstractions;
     using System;
     using System.Threading.Tasks;
+    using Brand.Abstractions;
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Booking.Domain.Filter;
+    using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
@@ -18,12 +19,7 @@
     using MassTransit;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
-    using Light.Easy.Brand.BusinessLogic;
-    using Microsoft.AspNetCore.Authorization;
-    using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using static Light.Easy.Core.Storage.Azure.Domain.Constants;
-    using System.IO.Compression;
-    using static System.Net.Mime.MediaTypeNames;
 
     [Route("[controller]")]
     public class BookingController : EasyBaseController

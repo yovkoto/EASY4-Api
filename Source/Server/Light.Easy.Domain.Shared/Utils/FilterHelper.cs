@@ -97,12 +97,12 @@
             throw new InvalidOperationException();
         }
 
-        string GetQuerySimple()
+        private string GetQuerySimple()
         {
             return $" x => x.{this.DataField} == \"{this.TargetValue.ToString()}\"";
         }
 
-        string GetQueryOneOf()
+        private string GetQueryOneOf()
         {
             string s = string.Join(" or ",
                 ((IList<string>)this.TargetValue).Select(y => $" x => x.{this.DataField} == \"{y}\")").ToList());

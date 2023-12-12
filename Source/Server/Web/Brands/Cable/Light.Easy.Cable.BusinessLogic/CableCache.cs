@@ -14,7 +14,7 @@
 
     public class CableCache : ICacheable
     {
-        CableBrandCacheDTO _data { get; set; }
+        private CableBrandCacheDTO _data { get; set; }
 
         private readonly IBrandApiService brandApiService;
         private readonly ICache cache;
@@ -48,7 +48,7 @@
             }
         }
 
-        async Task Init()
+        private async Task Init()
         {
             this._data = await this.cache.GetObjectAsync<CableBrandCacheDTO>(this.Key);
 
@@ -58,7 +58,7 @@
             }
         }
 
-        async Task<CableBrandCacheDTO> Load()
+        private async Task<CableBrandCacheDTO> Load()
         {
             this._data = new CableBrandCacheDTO();
 

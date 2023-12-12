@@ -91,12 +91,12 @@
 
                 await this.cache.HashSetAsync(this.Key, data.ToDictionary(k => k.HashKey, v => v));
             }
-            catch (Exception e)
+            catch
             {
             }
         }
 
-        async Task Check(CmSupportEntity item)
+        private async Task Check(CmSupportEntity item)
         {
             var fromCache = await this.cache.HashGetAsync<CmSupportEntity>(this.Key, item.HashKey);
             var colleciton = await this.mongoService.GetCollectionAsync<CmSupportEntity>();

@@ -44,7 +44,7 @@
             }
         }
 
-        void ParseInventory(ProductInventory current)
+        private void ParseInventory(ProductInventory current)
         {
             // 2022-11-04 gp fix: https://lightds.atlassian.net/jira/software/projects/EO/boards/31?selectedIssue=EO-2027
             if (current.products == null || current.products.Count == 0)

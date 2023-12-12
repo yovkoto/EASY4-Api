@@ -5,9 +5,6 @@
     using Light.Easy.Web.Log.Domain;
     using Microsoft.EntityFrameworkCore;
     using Microsoft.EntityFrameworkCore.Metadata.Builders;
-    using System;
-    using System.Collections.Generic;
-    using System.Text;
 
     public class JournalTypesConfiguration : IEntityTypeConfiguration<JournalType>
     {

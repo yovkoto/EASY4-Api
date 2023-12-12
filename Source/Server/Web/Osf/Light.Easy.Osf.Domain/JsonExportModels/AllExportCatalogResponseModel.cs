@@ -372,7 +372,7 @@ namespace Light.Easy.Osf.Domain.PCat
         }
     }
 
-    class SingleOrArrayConverter<T> : JsonConverter
+    internal class SingleOrArrayConverter<T> : JsonConverter
     {
         public override bool CanConvert(Type objectType)
         {

@@ -3,21 +3,19 @@
     using System;
     using System.Threading.Tasks;
     using Brand.Abstractions;
-    using Light.Easy.Domain.Common;
-    using Light.Easy.Domain.Common.Enums;
-    using Light.Easy.Domain.Data.DTO;
-    using Light.Easy.Domain.Security;
-    using Light.Easy.Domain.Shared.Error;
-    using Light.Easy.Domain.Shared.Utils;
-    using Light.Easy.Domain.Web.Mvc;
     using BusinessLogic;
     using Domain.Model;
     using Domain.Model.Consent;
     using Domain.Model.Customer;
+    using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Utils;
+    using Light.Easy.Domain.Web.Mvc;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
-    using static Light.Easy.Domain.Common.Constants;
 
     [Authorize(Policy = Policies.Authenticated)]
     public class PortfolioController : EasyBaseController

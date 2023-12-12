@@ -1,8 +1,6 @@
 ﻿namespace Light.Easy.Web.Vf.BusinessLogic
 {
     using Booking.DataAccess.Abstractions;
-    using Domain.Model;
-    using Easy.Domain.Common.Enums;
     using System;
     using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;
@@ -14,8 +12,6 @@
     using Light.Easy.Store.Web;
     using MassTransit;
     using Microsoft.Extensions.Logging;
-    using System.Linq;
-    using Light.Easy.Domain.Shared.Models;
 
     public class VfBrandService : BaseService, IBrandContainerService
     {

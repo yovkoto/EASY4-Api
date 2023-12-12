@@ -15,8 +15,8 @@
 
     public class OrderRequest : OteloBaseRequest
     {
-        BrandDTO epmPortfolio;
-        CustomerDTO customer;
+        private BrandDTO epmPortfolio;
+        private CustomerDTO customer;
 
         public OrderRequest(
             OperationContext operation,
@@ -33,7 +33,7 @@
             this.Model = this.PrepareModel();
         }
 
-        Order PrepareModel()
+        private Order PrepareModel()
         {
             OrderDTO data = this.Operation.Model as OrderDTO;
 
@@ -238,7 +238,7 @@
             return order;
         }
 
-        void ApplySelection(
+        private void ApplySelection(
             OrderDTO order,
             Model.Store.Product target,
             Tree tree)
@@ -325,7 +325,7 @@
             }
         }
 
-        EMarket GetMarket(string id)
+        private EMarket GetMarket(string id)
         {
             var prod = this.epmPortfolio.Products
                 .Where(x => x.Id == id)

@@ -1,11 +1,7 @@
 ﻿namespace Light.Easy.Tests.Common
 {
     using Light.Easy.Domain.Data.DTO;
-    using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Web.AM.Domain.Models;
-    using System;
-    using System.Collections.Generic;
-    using System.Text;
 
     public class Data
     {

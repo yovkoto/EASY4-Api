@@ -7,6 +7,7 @@
     using System.Security.Principal;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.DataAccess;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Models.Filter;
@@ -19,7 +20,6 @@
     using Microsoft.AspNetCore.Http;
     using Microsoft.Data.SqlClient;
     using Microsoft.EntityFrameworkCore;
-    using Light.Easy.Domain.Common.Extensions;
 
     public class UserRepository : EntityFrameworkReadWriteRepository<User, DbContext>, IUserRepository
     {

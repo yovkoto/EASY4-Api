@@ -2,9 +2,7 @@
 {
     using Light.Easy.Domain.Common.Enums;
     using Newtonsoft.Json;
-    using System;
     using System.Collections.Generic;
-    using System.Text;
 
     /// <summary>
     /// easy3 naming, old class used upon brand prepare to create productmaps ina dense format for the UI

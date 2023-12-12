@@ -6,15 +6,12 @@
     using System.IO.Compression;
     using System.Linq;
     using System.Reflection;
-    using System.Text;
     using System.Threading.Tasks;
-    using Amazon.Runtime.Internal.Auth;
     using AutoMapper;
     using Light.Easy.Booking.DataAccess;
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Booking.Domain;
     using Light.Easy.Booking.Domain.Filter;
-    using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Extensions;
@@ -28,7 +25,6 @@
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Models.Filter;
-    using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Domain.Web.Attributes;
     using Light.Easy.Models.DTO.Booking;
@@ -37,7 +33,6 @@
     using Microsoft.Extensions.Configuration;
     using MongoDB.Driver;
     using Newtonsoft.Json;
-    using static Light.Easy.Core.Storage.Azure.Domain.Constants;
     using static Light.Easy.Domain.Common.Constants;
 
     public class BookingService : IBookingService
@@ -171,7 +166,7 @@
             return res;
         }
 
-        bool Work(string prop, object o)
+        private bool Work(string prop, object o)
         {
             // if ("Products".Split(';').Contains(prop))
             //    return false;

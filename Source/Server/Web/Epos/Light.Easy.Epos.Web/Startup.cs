@@ -1,6 +1,5 @@
 namespace Light.Easy.Epos.Web
 {
-    using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Web;
     using Light.Easy.Epos.BusinessLogic;

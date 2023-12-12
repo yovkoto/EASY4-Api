@@ -37,7 +37,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
         private readonly ICache cache;
         private readonly IBrandApiService brandApiService;
         private readonly IStoreWebService storeWebService;
-        EasyPrincipal principal;
+        private EasyPrincipal principal;
 
         public DealerCache(
             IBrandApiService brandApiService,
@@ -74,7 +74,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             }
         }
 
-        void Refresh()
+        private void Refresh()
         {
             this.epmPortfolio = this.storeWebService.GetBrandPortfolio(ContainerContext.Current.Configuration.AppKey);
 
@@ -112,7 +112,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             this.cache.SetObjectAsync(this, Easy.Domain.Common.Defaults.DefaultCacheLifetime).GetAwaiter().GetResult();
         }
 
-        void AddPromotionsToTarrifs(Light.Easy.Web.Otelo.Domain.Model.List promotions, List<ProductDTO> target)
+        private void AddPromotionsToTarrifs(Light.Easy.Web.Otelo.Domain.Model.List promotions, List<ProductDTO> target)
         {
             foreach (var promo in promotions.Bookable)
             {
@@ -509,7 +509,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
         /// </summary>
         /// <param name="contract"></param>
         /// <returns></returns>
-        ContractConfiguration GetConfiguration(ContractDTO contract)
+        private ContractConfiguration GetConfiguration(ContractDTO contract)
         {
             var bookable = contract.BookableProducts.Select(x => MappingProfile.MapperInstance.Map<BookableTariff>(x)).ToList();
             var booked = MappingProfile.MapperInstance.Map<BookedTariff>(contract.BookedProduct);
@@ -691,7 +691,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             return contract;
         }
 
-        void AddPromotionsToBookable(
+        private void AddPromotionsToBookable(
             List<ProductDTO> bookableProducts,
             List<Promotion> promotions)
         {

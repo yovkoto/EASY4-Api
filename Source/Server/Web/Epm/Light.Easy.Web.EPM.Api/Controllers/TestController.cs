@@ -16,7 +16,7 @@ namespace Light.Easy.Web.EPM.Api.Controllers
     [Authorize(Policy = Policies.Authenticated)]
     public class TestController : EasyBaseController
     {
-        IBrandApiService brandApiService;
+        private IBrandApiService brandApiService;
 
         public TestController(IBrandApiService brandApiService)
             : base()

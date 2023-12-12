@@ -334,7 +334,7 @@
                 .Where(x => !string.IsNullOrEmpty(x.businessUnitId) && x.businessUnitId.StartsWith(Brands.UnityMediaKey))
                 .Count() > 0;
 
-        static void Reset(List<PortfolioProduct> products)
+        private static void Reset(List<PortfolioProduct> products)
         {
             foreach (var p in products)
             {
@@ -342,7 +342,7 @@
             }
         }
 
-        static void ResetElements(List<Light.Easy.Cable.Domain.Model.OrderBase.Element> elements)
+        private static void ResetElements(List<Light.Easy.Cable.Domain.Model.OrderBase.Element> elements)
         {
             foreach (var e in elements)
             {
@@ -355,7 +355,7 @@
             }
         }
 
-        static void ApplySelection(
+        private static void ApplySelection(
             List<Light.Easy.Cable.Domain.Model.OrderBase.Element> target,
             Tree model,
             List<string> path)
@@ -388,7 +388,7 @@
             }
         }
 
-        static void SelectElement(
+        private static void SelectElement(
             List<Light.Easy.Cable.Domain.Model.OrderBase.Portfolio> options,
             Domain.Model.Element productAvailability,
             List<string> path)
@@ -441,7 +441,7 @@
             }
         }
 
-        static void ApplyTypes(object parent, List<OrderBase.Element> elements)
+        private static void ApplyTypes(object parent, List<OrderBase.Element> elements)
         {
             foreach (var e in elements)
             {
@@ -470,7 +470,7 @@
             }
         }
 
-        static void ApplyPortation(
+        private static void ApplyPortation(
             ProcessDTO proc,
             List<string> elementsForBooking,
             OrderBase.Selection selection,

@@ -9,7 +9,7 @@
 
     public class CsTester
     {
-        IConfiguration config;
+        private IConfiguration config;
 
         public CsTester(IConfiguration config)
         {

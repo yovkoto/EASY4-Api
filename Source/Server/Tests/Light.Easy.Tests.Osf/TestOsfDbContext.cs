@@ -2,7 +2,6 @@
 {
     using Light.Easy.Osf.DataAccess;
     using Microsoft.EntityFrameworkCore;
-    using Microsoft.Extensions.Configuration;
 
     public class TestOsfDbContext : OsfDbContext
     {

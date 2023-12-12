@@ -6,10 +6,7 @@
     using MongoDB.Driver;
     using System;
     using System.Collections.Generic;
-    using System.Text;
     using Light.Easy.Domain.Common.Extensions;
-    using Light.Easy.Domain.Shared.Error;
-    using static Light.Easy.Domain.Common.Constants;
     using MongoDB.Bson.Serialization.Attributes;
     using MongoDB.Bson.Serialization;
     using Light.Easy.Domain.Common;

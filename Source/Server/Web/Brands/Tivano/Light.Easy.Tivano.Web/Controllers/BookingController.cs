@@ -13,7 +13,7 @@
     [Route("[controller]")]
     public class BookingController : Controller
     {
-        IBrandContainerService brandService;
+        private IBrandContainerService brandService;
         private readonly ILogger<BookingController> logger;
 
         public BookingController(IBrandContainerService brandService, ILogger<BookingController> logger)

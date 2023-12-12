@@ -12,7 +12,6 @@
     using Light.Easy.Domain.Data;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
-    using Light.Easy.Domain.Shared.Utils;
     using Newtonsoft.Json;
     using static Light.Easy.Domain.Common.Constants;
 
@@ -45,7 +44,7 @@
             }
         }
 
-        void Init()
+        private void Init()
         {
             var c = this.cache.GetObject<ContainerCache>(this.Key);
 
@@ -63,7 +62,7 @@
             }
         }
 
-        void LoadData()
+        private void LoadData()
         {
             var epm = ContainerContext.Current.Configuration.Global.Containers.Where(x => x.Key == Containers.Epm).FirstOrDefault();
 
@@ -148,7 +147,7 @@
             }
         }
 
-        void Save()
+        private void Save()
         {
             _ = this.cache.SetObjectAsync(this, (int)(System.DateTime.Today.AddHours(24) - System.DateTime.Now).TotalMinutes);
         }

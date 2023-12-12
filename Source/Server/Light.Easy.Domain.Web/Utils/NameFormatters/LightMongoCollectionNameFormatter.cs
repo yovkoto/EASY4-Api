@@ -7,9 +7,9 @@
 
     public class LightMongoCollectionNameFormatter : ICollectionNameFormatter
     {
-        static readonly char[] RemoveChars = { '.', '+' };
+        private static readonly char[] RemoveChars = { '.', '+' };
 
-        string FormatName(Type type) => string.Join(".", TypeMetadataCache.GetShortName(type).Split(RemoveChars));
+        private string FormatName(Type type) => string.Join(".", TypeMetadataCache.GetShortName(type).Split(RemoveChars));
 
         public virtual string SanitizeName(string name) => name.ToLower();
 

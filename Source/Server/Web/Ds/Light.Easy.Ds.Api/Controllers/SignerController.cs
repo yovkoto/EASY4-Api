@@ -1,18 +1,12 @@
 ﻿namespace Light.Easy.Ds.Api.Controllers
 {
-    using System;
-    using System.Collections.Generic;
     using System.Threading.Tasks;
+    using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Ds.BusinessLogic.Abstractions;
     using Light.Easy.Ds.Domain.Dtos;
     using Light.Easy.Ds.Domain.Messages;
     using Light.Easy.Ds.Domain.Settings;
-    using Light.Easy.Domain.Common;
-    using Light.Easy.Domain.Services.Mapping;
-    using Light.Easy.Domain.Shared.Models;
-    using Light.Easy.Domain.Shared.Utils;
-    using Light.Easy.Domain.Web.Mvc;
-    using Light.Easy.Models.DTO.Booking;
     using MassTransit;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;

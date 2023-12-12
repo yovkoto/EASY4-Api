@@ -1,7 +1,5 @@
 ﻿namespace Light.Easy.Ds.Domain.Dtos.IdNow
 {
-    using Light.Easy.Domain.Common.Attributes;
-
     public class DownloadSignedPdfResponseItem
     {
         public string Filename { get; set; }

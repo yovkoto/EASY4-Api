@@ -6,7 +6,6 @@
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Shared.Error;
-    using MongoDB.Bson.Serialization.Attributes;
     using Newtonsoft.Json;
 
     public abstract class BaseModel

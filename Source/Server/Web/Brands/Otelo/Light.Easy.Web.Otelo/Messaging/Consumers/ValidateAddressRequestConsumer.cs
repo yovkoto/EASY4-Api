@@ -22,8 +22,8 @@
 
     public class ValidateAddressRequestConsumer : IConsumer<ValidateAddressRequest>
     {
-        const string MAGMA_ERR_CODE_CORRECTED = "204";
-        const string ADDRESS_BLACKLISTED = "211";
+        private const string MAGMA_ERR_CODE_CORRECTED = "204";
+        private const string ADDRESS_BLACKLISTED = "211";
 
         private readonly IBrandContainerService oteloBrandService;
 

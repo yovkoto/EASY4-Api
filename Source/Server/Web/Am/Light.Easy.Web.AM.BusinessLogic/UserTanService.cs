@@ -12,11 +12,10 @@
     using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Web.AM.Abstractions;
+    using Light.Easy.Web.AM.BusinessLogic.Extensions;
     using Light.Easy.Web.Am.Domain;
     using MassTransit;
     using static Light.Easy.Domain.Common.Constants;
-    using Light.Easy.Bridge.Abstractions;
-    using Light.Easy.Web.AM.BusinessLogic.Extensions;
 
     public class UserTanService : IUserTanService
     {

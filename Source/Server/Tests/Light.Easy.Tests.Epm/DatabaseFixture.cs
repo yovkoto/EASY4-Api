@@ -1,7 +1,6 @@
 ﻿namespace Light.Easy.Tests.Epm
 {
     using Microsoft.Extensions.Configuration;
-    using Microsoft.IdentityModel.Protocols;
     using System;
     using System.IO;
 

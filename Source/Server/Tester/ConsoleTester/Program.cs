@@ -35,7 +35,7 @@
             public string x { get; set; }
         }
 
-        static void Main(string[] args)
+        private static void Main(string[] args)
         {
             new Pdf().Run();
 
@@ -188,7 +188,7 @@
                }
            });
 
-        static async Task SendAzure()
+        private static async Task SendAzure()
         {
             try
             {

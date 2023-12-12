@@ -5,7 +5,7 @@
 
     public class CustomerUpdateRequest : OteloBaseRequest
     {
-        string RetailerId;
+        private string RetailerId;
 
         public CustomerUpdateRequest(OperationContext context)
             : base(context)

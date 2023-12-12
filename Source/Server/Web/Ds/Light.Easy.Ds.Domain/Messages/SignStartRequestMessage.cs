@@ -3,9 +3,7 @@
     using System;
     using System.Collections.Generic;
     using System.ComponentModel.DataAnnotations;
-    using Light.Easy.Ds.Domain.Dtos;
     using Light.Easy.Domain.Common.Interfaces;
-    using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Error;
     using MassTransit;
     using static Light.Easy.Domain.Common.Constants;

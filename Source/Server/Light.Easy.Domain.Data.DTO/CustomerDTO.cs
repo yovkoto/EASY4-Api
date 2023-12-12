@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Models.DTO.Booking
 {
-    using System;
     using System.Collections.Generic;
     using System.ComponentModel.DataAnnotations.Schema;
     using Light.Easy.Domain.Common.Enums;

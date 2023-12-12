@@ -5,8 +5,6 @@
     using Light.Easy.Domain.Shared.Error;
     using Newtonsoft.Json;
     using System;
-    using System.Collections.Generic;
-    using System.Text;
 
     public class ActivationOrderActivateResponse : TivanoBaseResponse, IApiAfterApply, IApiResponse<ActivationOrderActivateResponseRaw>
     {

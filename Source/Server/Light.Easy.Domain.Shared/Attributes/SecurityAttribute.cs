@@ -28,7 +28,7 @@
 
     public class SecurityFilter : IAuthorizationFilter
     {
-        SecurityRuleIp iprule;
+        private SecurityRuleIp iprule;
 
         public SecurityFilter(object data)
         {

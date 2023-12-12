@@ -1,18 +1,18 @@
 ﻿namespace Light.Easy.Web.Otelo
 {
-    using Core.Storage.Azure.BusinessLogic;
-    using Light.Easy.Booking.BusinessLogic;
     using Booking.DataAccess;
     using Booking.DataAccess.Abstractions;
     using Brand.Abstractions;
+    using BusinessLogic;
+    using BusinessLogic.Abstractions;
+    using Core.Storage.Azure.BusinessLogic;
+    using Domain.Model;
+    using Light.Easy.Booking.BusinessLogic;
     using Light.Easy.Brand.BusinessLogic;
     using Light.Easy.Core.Storage.Azure.BusinessLogic.Abstractions;
     using Light.Easy.Domain.Web;
     using Light.Easy.Domain.Web.Extensions;
     using Light.Easy.Store.Web;
-    using BusinessLogic;
-    using BusinessLogic.Abstractions;
-    using Domain.Model;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;

@@ -8,7 +8,6 @@
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Data;
-    using Light.Easy.Web.Vf.Domain.Xml.SharedModels;
     using Newtonsoft.Json;
 
     public class ProductEPM : BaseEpmFeeFamilyModel, IWithDynamicProperties
@@ -170,7 +169,7 @@
             return target;
         }
 
-        static dynamic Auto(IWithDynamicProperties item, string path)
+        private static dynamic Auto(IWithDynamicProperties item, string path)
         {
             var dyn = PropertyTreeJson.FindType(item.PropertyTypes, item.PropertyTypes, path); // item.PropertyTypes.Where(x => x.Name.ToLower() == path.ToLower()).FirstOrDefault();
 

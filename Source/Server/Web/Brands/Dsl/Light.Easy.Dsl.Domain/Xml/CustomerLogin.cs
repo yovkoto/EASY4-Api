@@ -1,11 +1,8 @@
 ﻿namespace Light.Easy.Dsl.Domain.Xml
 {
-    using Light.Easy.Epos.BusinessLogic;
-    using Light.Easy.Epos.BusinessLogic.Abstractions;
     using Light.Easy.Essentials.Epos.Domain.Shared;
     using System;
     using System.Collections.Generic;
-    using System.Linq;
     using System.Xml.Serialization;
 
     [Serializable]

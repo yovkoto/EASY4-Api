@@ -130,7 +130,7 @@
             return res;
         }
 
-        bool ValidateSingle(string ip)
+        private bool ValidateSingle(string ip)
         {
             if (this.Ip != null && this.Ip.Contains(ip))
             {
@@ -153,7 +153,7 @@
             return false;
         }
 
-        static bool ValidateRange(string ip, string ipFrom, string ipTo)
+        private static bool ValidateRange(string ip, string ipFrom, string ipTo)
         {
             IPAddress from, to, check;
 
@@ -167,7 +167,7 @@
             return false;
         }
 
-        bool ValidateRange(string ip)
+        private bool ValidateRange(string ip)
         {
             return SecurityRuleIp.ValidateRange(ip, this.From, this.To);
         }
@@ -175,9 +175,9 @@
 
     public class IPAddressRange
     {
-        readonly AddressFamily addressFamily;
-        readonly byte[] lowerBytes;
-        readonly byte[] upperBytes;
+        private readonly AddressFamily addressFamily;
+        private readonly byte[] lowerBytes;
+        private readonly byte[] upperBytes;
 
         public IPAddressRange(IPAddress lowerInclusive, IPAddress upperInclusive)
         {

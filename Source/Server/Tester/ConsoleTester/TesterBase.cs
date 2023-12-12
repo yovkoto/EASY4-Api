@@ -7,7 +7,6 @@
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Security;
-    using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Models.DTO.Booking;
     using Microsoft.AspNetCore.Authentication.JwtBearer;
     using Newtonsoft.Json;

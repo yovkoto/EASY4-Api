@@ -25,9 +25,9 @@
 
     public class GetBrandsCacheConsumerCable : IConsumer<GetBrandsCacheRequest>
     {
-        readonly ICache cache;
+        private readonly ICache cache;
         private readonly CableCache brandCache;
-        readonly IBrandApiService brandApiService;
+        private readonly IBrandApiService brandApiService;
 
         public GetBrandsCacheConsumerCable(IBrandApiService brandApiService,
             ICache cache)

@@ -1,10 +1,6 @@
 ﻿namespace Light.Easy.Fraud.BusinessLogic
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
     using AutoMapper;
-    using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Fraud.Domain.Model;
     using Light.Easy.Fraud.Domain.Mongo;
 

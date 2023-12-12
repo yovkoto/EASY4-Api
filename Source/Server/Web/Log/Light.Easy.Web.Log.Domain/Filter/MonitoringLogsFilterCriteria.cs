@@ -2,7 +2,6 @@
 {
     using System.Collections.Generic;
     using Light.Easy.Domain.Shared.Models;
-    using Light.Easy.Web.Log.Domain.Models;
 
     public class MonitoringLogsFilterCriteria : FilterCriteriaPagination
     {

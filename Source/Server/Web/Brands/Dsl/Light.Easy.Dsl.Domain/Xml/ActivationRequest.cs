@@ -1,13 +1,11 @@
 ﻿namespace Light.Easy.Dsl.Domain.Xml
 {
     using System;
-    using System.Collections.Generic;
-    using System.Linq;
     using System.Xml.Serialization;
 
     public class SubOrder
     {
-        int subOrderID = 0;
+        private int subOrderID = 0;
 
         public int GetSubOrderId()
         {

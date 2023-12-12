@@ -1,7 +1,6 @@
 ﻿namespace Light.Easy.Domain.Common
 {
     using Light.Easy.Domain.Common.Extensions;
-    using System;
 
     public class VodafoneId
     {

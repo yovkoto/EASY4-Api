@@ -8,7 +8,6 @@
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Web.Vf.Domain.Model;
     using MassTransit;
-    using Newtonsoft.Json.Linq;
 
     public class CustomerService : BaseService, Easy.Vf.BusinessLogic.Abstractions.ICustomerService
     {

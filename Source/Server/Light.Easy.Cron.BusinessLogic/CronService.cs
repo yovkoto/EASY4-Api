@@ -251,7 +251,7 @@
             notNeeded = 3
         }
 
-        async Task<bool> SendMail(List<LogData> logData, DateTime executed, Guid processId)
+        private async Task<bool> SendMail(List<LogData> logData, DateTime executed, Guid processId)
         {
             try
             {
