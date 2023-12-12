@@ -10,7 +10,7 @@
     {
         public async Task SendMessageToVfUser(string message)
         {
-            Trace.TraceInformation($"Sending message to connectionid: {GetConnectionId()}");
+            Trace.TraceInformation($"Sending message to connectionid: {this.GetConnectionId()}");
             await this.Clients.Client(this.GetConnectionId()).SendAsync("SendMessageToVfUser", message);
         }
 

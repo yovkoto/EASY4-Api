@@ -57,7 +57,9 @@ namespace Light.Easy.Web.EPM.Api.Controllers
 
         public class TestAccountDTO
         {
-            public TestAccountDTO() { }
+            public TestAccountDTO()
+            {
+            }
 
             public string Id { get; set; }
 

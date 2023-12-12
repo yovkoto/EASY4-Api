@@ -2,17 +2,17 @@
 {
     using System;
     using System.Threading.Tasks;
-    using Brand.Abstractions;
-    using BusinessLogic;
-    using Domain.Model;
-    using Domain.Model.Consent;
-    using Domain.Model.Customer;
+    using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Web.Mvc;
+    using Light.Easy.Web.Otelo.BusinessLogic;
+    using Light.Easy.Web.Otelo.Domain.Model;
+    using Light.Easy.Web.Otelo.Domain.Model.Consent;
+    using Light.Easy.Web.Otelo.Domain.Model.Customer;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
@@ -41,7 +41,7 @@
             return await EasyWrapper<BookableProducts>.RunAutoAsync<BookableProducts, OperationContext>(
                 () =>
             {
-                return Task.FromResult(Enum.Parse<EMarket>(market) == EMarket.PUC ? brandCache.Data.TarifsPUC : brandCache.Data.TarifsPUA);
+                return Task.FromResult(Enum.Parse<EMarket>(market) == EMarket.PUC ? this.brandCache.Data.TarifsPUC : this.brandCache.Data.TarifsPUA);
             }, null);
         }
 
@@ -51,9 +51,9 @@
             return await EasyWrapper<BrandDTO>.RunAuto<BrandDTO, object>(
                 () =>
             {
-                OperationContext oc = OperationContext.CreateInstanceFromHttp(HttpContext, c => { });
+                OperationContext oc = OperationContext.CreateInstanceFromHttp(this.HttpContext, c => { });
 
-                return ((OteloBrandService)brandService).GetPortfolioAsync(oc).GetAwaiter().GetResult();
+                return ((OteloBrandService)this.brandService).GetPortfolioAsync(oc).GetAwaiter().GetResult();
             },
                 null, null);
         }
@@ -65,7 +65,7 @@
             return await EasyWrapper<ConsentsModel>.RunAuto<ConsentsModel, object>(
                 () =>
             {
-                return brandCache.Data.Consents;
+                return this.brandCache.Data.Consents;
             },
                 null, null);
         }
@@ -77,7 +77,7 @@
             return await EasyWrapper<OteloBrandCacheDTO>.RunAuto<OteloBrandCacheDTO, object>(
                 () =>
             {
-                return brandCache.Data;
+                return this.brandCache.Data;
             },
                 null, null);
         }
@@ -89,7 +89,7 @@
             return await EasyWrapper<List>.RunAuto<List, object>(
                 () =>
             {
-                return brandCache.Data.Promotions;
+                return this.brandCache.Data.Promotions;
             },
                 null, null);
         }
@@ -101,7 +101,7 @@
             return await EasyWrapper<MnpProviderDTO>.RunAuto<MnpProviderDTO, object>(
                 () =>
             {
-                return brandCache.Data.MnpProviders;
+                return this.brandCache.Data.MnpProviders;
             },
                 null, null);
         }

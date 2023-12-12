@@ -114,8 +114,7 @@
 
                 var filter = Builders<CmSupportEntity>.Filter.And(
                    Builders<CmSupportEntity>.Filter.Eq(x => x.Key, item.Key),
-                   Builders<CmSupportEntity>.Filter.Eq(x => x.Brand, item.Brand)
-               );
+                   Builders<CmSupportEntity>.Filter.Eq(x => x.Brand, item.Brand));
                 var updateOsfKey = Builders<CmSupportEntity>.Update.Set("_osfKey", item.OsfKey);
 
                 colleciton.UpdateOne(filter, updateOsfKey);

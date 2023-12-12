@@ -34,7 +34,8 @@
 
             this.Initially(
                 this.When(this.RequestEvent)
-                .Then(x => {
+                .Then(x =>
+                {
                     x.Instance.TaskId = x.Data.TaskId;
                 })
                 .IfElse(
@@ -71,9 +72,7 @@
                     }).Finalize(),
                     (x) =>
                         x.Schedule(this.ExpirationSchedule, context => context.Init<EposTimeout>(new { context.CorrelationId }))
-                            .Activity(a => a.OfType<EposResponseActivity>())
-                    )
-                );
+                            .Activity(a => a.OfType<EposResponseActivity>())));
 
             this.During(
                 this.Running,
@@ -81,8 +80,7 @@
                 .If(
                     x => { return true; },
                     (x) => x.Schedule(this.ExpirationSchedule, context => context.Init<EposTimeout>(new { context.CorrelationId }))
-                        .Activity(a => a.OfType<EposResponseActivity>()))
-                );
+                        .Activity(a => a.OfType<EposResponseActivity>())));
 
             this.DuringAny(
                 this.When(this.ExpirationSchedule.Received)
@@ -98,8 +96,7 @@
                         x => { return true; },
                         (x) => x.Schedule(this.ExpirationSchedule, context => context.Init<EposTimeout>(new { context.CorrelationId }))
                             .Activity(a => a.OfType<EposFinalizeActivity>()))
-                            .Finalize()
-                );
+                            .Finalize());
 
             this.SetCompletedWhenFinalized();
         }

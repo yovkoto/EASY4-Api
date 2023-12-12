@@ -26,10 +26,10 @@
         [XmlElement(ElementName = "streetNumberSuffix", IsNullable = false)]
         public string citySuffixName { get; set; }
 
-        //public static Address FromCustomerAddress(CustomerAddress address,
+        // public static Address FromCustomerAddress(CustomerAddress address,
         //    bool combinedNumber = true,
         //    string country = null)
-        //{
+        // {
         //    return new Address()
         //    {
         //        street = address.street,
@@ -38,13 +38,13 @@
         //        streetNumber = combinedNumber ? string.Format("{0} {1}", address.nr, address.nre).Trim() : address.nr,
         //        country = country
         //    };
-        //}
+        // }
 
-        //public static Address FromCustomerAddressWithCountry(CustomerAddress address,
+        // public static Address FromCustomerAddressWithCountry(CustomerAddress address,
         //    string country,
         //    bool combinedNumber = true)
-        //{
+        // {
         //    return FromCustomerAddress(address, combinedNumber, country);
-        //}
+        // }
     }
 }

@@ -27,7 +27,7 @@
         private readonly BrandCache brandCache;
         private DealerCache dealerCache;
 
-        public GetBrandsCacheConsumerOtelo(BrandCache brandCache, IBrandApiService brandApiService, ICache cache, IStoreWebService storeWebService) 
+        public GetBrandsCacheConsumerOtelo(BrandCache brandCache, IBrandApiService brandApiService, ICache cache, IStoreWebService storeWebService)
         {
             this.brandCache = brandCache;
             this.dealerCache = new DealerCache(brandApiService, storeWebService, cache);
@@ -49,8 +49,7 @@
                 p.Hardware = new List<ActivationProductSubJson>();
                 p.CatKey = "otelo";
 
-                //product business cases and activationtypes needs to be polished
-
+                // product business cases and activationtypes needs to be polished
                 var prod = this.dealerCache.tariffs.Where(x => x.Id == p.Id).FirstOrDefault();
                 ActivationProductSubJson hw = new ActivationProductSubJson();
                 if (prod == null)

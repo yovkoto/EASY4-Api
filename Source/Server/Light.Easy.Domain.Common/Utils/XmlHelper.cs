@@ -46,6 +46,9 @@
             return nt;
         }
 
-        private static string Normalize(this string data) { return data.Replace("utf-16", "utf-8"); }
+        private static string Normalize(this string data)
+        {
+            return data.Replace("utf-16", "utf-8");
+        }
     }
 }

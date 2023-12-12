@@ -19,7 +19,7 @@
         public List<DocumentDTO> Documents { get; set; }
 
         /// <summary>
-        /// Will deliver the newst document by type. 
+        /// Will deliver the newst document by type.
         /// </summary>
         /// <returns>List<see cref="DocumentDTO"/>.</returns>
         public List<DocumentDTO> GetActual()

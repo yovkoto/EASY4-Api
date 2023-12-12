@@ -1,12 +1,12 @@
 ﻿namespace Light.Easy.Web.Am.BusinessLogic
 {
-    using Easy.Domain.Common;
     using System;
     using System.Collections.Generic;
     using System.Linq;
     using System.Security.Principal;
     using System.Threading.Tasks;
     using Light.Easy.Cache.Domain;
+    using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Services.Mapping;

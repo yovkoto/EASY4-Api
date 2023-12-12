@@ -133,13 +133,13 @@
                     {
                         try
                         {
-                            //v.g. there is no point of very deep check we might have many fixed accounts and sadly the msisdn that we entered is not inside in FN in mobile it is there 
-                            //var individual = customerFromCustomerSearch.engagedParty.ToList().FirstOrDefault(x => x.Individual.Id == customerFromCustomerSearch.account.ToList()[0].id);
+                            // v.g. there is no point of very deep check we might have many fixed accounts and sadly the msisdn that we entered is not inside in FN in mobile it is there
+                            // var individual = customerFromCustomerSearch.engagedParty.ToList().FirstOrDefault(x => x.Individual.Id == customerFromCustomerSearch.account.ToList()[0].id);
                             result.Birthday = customerFromCustomerSearch.engagedParty.ToList()[0].Individual.BirthDate;
                         }
                         catch (Exception)
                         {
-                            //dont break CS because of it the upper info is for DSL customer login
+                            // dont break CS because of it the upper info is for DSL customer login
                         }
                     }
                 }
@@ -168,7 +168,6 @@
 
                 var endPoint = brand == BrandKeys.Vodafone ? "/search/legacy/mobile" : "/search";
 
-               
                 var resp = await this.httpHelperService.MakeRequest<CustomerResponseModel>(modelCS, this.settings.CustomerSearch, endPoint);
 
                 // 2022-08-02 try again over /search
@@ -226,7 +225,6 @@
             // {
             string channel = currentDealer.AccountTypeId == (int)EDealerType.Fachhanedler ? "FH_S_EASY" : "FH_O_EASY";
             // }
-
             var modelNBA = new GetNBARequestModel
             {
                 Accounts = new NBAAccount[]

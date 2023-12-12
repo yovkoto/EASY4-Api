@@ -1,18 +1,18 @@
 ﻿namespace Light.Easy.Web.Otelo
 {
-    using Booking.DataAccess;
-    using Booking.DataAccess.Abstractions;
-    using Brand.Abstractions;
-    using BusinessLogic;
-    using BusinessLogic.Abstractions;
-    using Core.Storage.Azure.BusinessLogic;
-    using Domain.Model;
     using Light.Easy.Booking.BusinessLogic;
+    using Light.Easy.Booking.DataAccess;
+    using Light.Easy.Booking.DataAccess.Abstractions;
+    using Light.Easy.Brand.Abstractions;
     using Light.Easy.Brand.BusinessLogic;
+    using Light.Easy.Core.Storage.Azure.BusinessLogic;
     using Light.Easy.Core.Storage.Azure.BusinessLogic.Abstractions;
     using Light.Easy.Domain.Web;
     using Light.Easy.Domain.Web.Extensions;
     using Light.Easy.Store.Web;
+    using Light.Easy.Web.Otelo.BusinessLogic;
+    using Light.Easy.Web.Otelo.BusinessLogic.Abstractions;
+    using Light.Easy.Web.Otelo.Domain.Model;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
@@ -27,14 +27,14 @@
 
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
         {
-            ConfigureBase(app, env);
+            this.ConfigureBase(app, env);
         }
 
         public void ConfigureServices(IServiceCollection services)
         {
-            ConfigureServicesBase(services);
+            this.ConfigureServicesBase(services);
 
-            services.Configure<StaticOteloGlobal>(configuration.GetSection(nameof(StaticOteloGlobal)));
+            services.Configure<StaticOteloGlobal>(this.configuration.GetSection(nameof(StaticOteloGlobal)));
 
             services.AddScoped<IStorageService, StorageService>();
             services.AddScoped<IPortfolioService, PortfolioService>();

@@ -114,7 +114,6 @@
                         }
                     }
 
-
                     foreach (var el in p.elements.Where(x => x.ElementType == EElementType.Optionen))
                     {
                         var brandSvc = dataFromExportBrands.Options.Where(x => x.Id == el.Metaname).ToList();

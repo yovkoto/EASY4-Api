@@ -152,7 +152,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                             Id = promo.Id.ToString(),
                             Type = EServiceType.promotion,
                             Name = promo.Incentives.Count > 0 ? promo.Incentives[0].Title : promo.Name,
-                           // Tooltip = new TooltipDTO() { Text = promo.Incentives.Count > 0 ? promo.Incentives[0].Description : string.Empty },
+                            // Tooltip = new TooltipDTO() { Text = promo.Incentives.Count > 0 ? promo.Incentives[0].Description : string.Empty },
                             ActivationFee = epmPromo.ActivationFee,
                             Mandatory = mandatory,
                             Excludes = promo.NotBookableWith.Select(nb => nb?.ToString())
@@ -165,8 +165,6 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             {
                 promo.CriteriaTariffIdentifiers.ToList().ForEach(cti =>
                 {
-                    
-
 
                     var targetIndex = target.FindIndex(t => t.Id == cti);
                     if (targetIndex > -1 && target[targetIndex].Hardware != null)
@@ -180,7 +178,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                                     Id = promo.Id.ToString(),
                                     Type = EServiceType.option,
                                     Name = promo.Incentives.Count > 0 ? promo.Incentives[0].Title : promo.Name,
-                                   // Tooltip = new TooltipDTO() { Text = promo.Incentives.Count > 0 ? promo.Incentives[0].Description : string.Empty },
+                                    // Tooltip = new TooltipDTO() { Text = promo.Incentives.Count > 0 ? promo.Incentives[0].Description : string.Empty },
                                     ActivationFee = epmPromo.ActivationFee,
                                     Mandatory = mandatory,
                                     Excludes = promo.NotBookableWith.Select(nb => nb?.ToString())
@@ -197,7 +195,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                                         Id = promo.Id.ToString(),
                                         Type = EServiceType.option,
                                         Name = promo.Incentives.Count > 0 ? promo.Incentives[0].Title : promo.Name,
-                                      //  Tooltip = new TooltipDTO() { Text = promo.Incentives.Count > 0 ? promo.Incentives[0].Description : string.Empty },
+                                        // Tooltip = new TooltipDTO() { Text = promo.Incentives.Count > 0 ? promo.Incentives[0].Description : string.Empty },
                                         ActivationFee = epmPromo.ActivationFee,
                                         Mandatory = mandatory,
                                         Excludes = promo.NotBookableWith.Select(nb => nb?.ToString())
@@ -375,7 +373,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 Id = option.Id,
                 Type = EServiceType.option,
                 Name = option.Name,
-               // Tooltip = new TooltipDTO() { Text = option.Tooltip },
+                // Tooltip = new TooltipDTO() { Text = option.Tooltip },
                 MonthlyFee = new FeeDTO() { Price = (int)option.Price, Type = EFeeType.activation, Unit = "€" },
                 Excludes = option.Excludes
             };

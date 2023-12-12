@@ -131,7 +131,7 @@
 
             if (netRequest.ContentType == HttpContentType.ApplicationXML)
             {
-                //v.g. 20230920 kibana/ELS is not very happy when we have an xml string in a json
+                // v.g. 20230920 kibana/ELS is not very happy when we have an xml string in a json
                 log.Request = XmlSerializerExtensions.RemoveXmlDeclaration(request.Model as string);
             }
 

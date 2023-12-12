@@ -27,8 +27,7 @@
                 }
                 else
                 {
-                    //Expression<Func<CommentUrlCommon, bool>> predicate = f => f.Id == 1;
-
+                    // Expression<Func<CommentUrlCommon, bool>> predicate = f => f.Id == 1;
                     if (config.Expression == EFilterExpression.oneof)
                     {
                         var hasFlagMethod = typeof(S).GetMethod(nameof(Enum.HasFlag));
@@ -82,7 +81,7 @@
 
         public string GetQuery()
         {
-            if (TargetValue == null)
+            if (this.TargetValue == null)
                 throw new NullReferenceException();
 
             switch (this.Expression)
@@ -125,7 +124,7 @@
                 if (this.Expression == EFilterExpression.equals)
                     yield return this.TargetValue.ToString();
                 else
-                    foreach (var s in ((IList<String>)this.TargetValue))
+                    foreach (var s in ((IList<string>)this.TargetValue))
                         yield return s;
             }
         }

@@ -97,8 +97,8 @@
                     Id = id,
                     Properties = new Dictionary<string, object>()
                     {
-                        { "TanAuthExCustomer", value != null && value == "1" ? true : false},
-                        { "TanAuthDateSet", value != null && value == "1" ? (DateTime?)DateTime.Now : null}
+                        { "TanAuthExCustomer", value != null && value == "1" ? true : false },
+                        { "TanAuthDateSet", value != null && value == "1" ? (DateTime?)DateTime.Now : null }
                     }
                 };
 

@@ -33,7 +33,6 @@
             if (response.Error != null)
             {
                 // usually the code is (int) HttpStatusCode.NotAcceptable
-
                 if (response.Error.ErrorCode == ErrorCodes.Internal.ApiError)
                 {
                     return this.StatusCode(404, response.Error);

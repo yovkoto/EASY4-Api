@@ -52,7 +52,7 @@
 
         private async Task PrintRequest(ConsumeContext<OperationContextTyped<OrderInitiateDTO>> context, string VoId)
         {
-            //OrderInitiateDTO orderInitiate = context.Message.GetModel();
+            // OrderInitiateDTO orderInitiate = context.Message.GetModel();
             string contractId = EposContractId.GetOrderId(VoId, 1);
             ActivationCallYa activationCall = this.CreateActivationCallYa(contractId);
 

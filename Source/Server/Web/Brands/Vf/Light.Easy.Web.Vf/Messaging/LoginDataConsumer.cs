@@ -32,7 +32,7 @@
 
     public class LoginDataConsumer : IConsumer<OperationContextTyped<CustomerLogin>>
     {
-        //add this epos url to config file
+        // add this epos url to config file
         private static readonly string EposUrl = ContainerContext.Current.GetContainer(Containers.Epos).Url;
         private static readonly XmlWriterSettings Settings = new XmlWriterSettings
         {
@@ -57,7 +57,7 @@
                 return;
 
             context.Message.Unwrap();
-            // I am using sleep because the call is so fast that the subhandy have the same order id as groupinformation and I get error from the xml 
+            // I am using sleep because the call is so fast that the subhandy have the same order id as groupinformation and I get error from the xml
             Thread.Sleep(1000);
 
             string token = context.Message.Token;
@@ -123,7 +123,7 @@
             if (!response.IsSuccessStatusCode)
                 throw new EasyException(ErrorCodes.Parser.GeneralParserError);
 
-            // I am using sleep because the call is so fast that the subhandy have the same order id as groupinformation and I get error from the xml 
+            // I am using sleep because the call is so fast that the subhandy have the same order id as groupinformation and I get error from the xml
             Thread.Sleep(1000);
             await this.GetSubHandyUndOderKundendaten(context, VoId);
         }

@@ -18,7 +18,7 @@
 
         public SignStartRequestConsumer(
             ISignerService signerService,
-            IQrCodeGeneratorService qrCodeService, 
+            IQrCodeGeneratorService qrCodeService,
             IEasyHelperService easyService,
             ILogger<SignStartRequestConsumer> logger)
         {

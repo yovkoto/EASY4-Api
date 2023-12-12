@@ -18,7 +18,6 @@
 
         public const string EposOrderDateTime = "yyMMddHHmmss";
 
-
         /// <summary>
         /// yyyy-MM-ddTHH:mm:ss
         /// </summary>

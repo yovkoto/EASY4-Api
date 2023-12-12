@@ -12,7 +12,7 @@
     {
         public class OteloStamping
         {
-            public int OffsetPosX { get; set;  } = 0;
+            public int OffsetPosX { get; set; } = 0;
 
             public int OffsetPosY { get; set; } = -60;
 
@@ -60,15 +60,15 @@
             else if (this.Brand == BrandKeys.Otelo)
             {
                 return new object[] { new OteloStamping() };
-                //return new object[]
-                //{
+                // return new object[]
+                // {
                 //    new
                 //    {
                 //        OffsetPosX = 0,
                 //        OffsetPosY = -60,
                 //        Tag = "X _______________________________________"
                 //    }
-                //};
+                // };
             }
             else
             {

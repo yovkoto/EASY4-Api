@@ -44,7 +44,6 @@ namespace Light.Easy.Dsl.Web.Controllers
             context.Unwrap();
 
             // await this.bus.Publish(context);
-
             var requestClient = this.bus.CreateRequestClient<OperationContextTyped<CustomerDTO>>();
             var response = await requestClient.GetResponse<ProcessDTO>(context, default, RequestTimeout.None);
             return this.Ok(response.Message);

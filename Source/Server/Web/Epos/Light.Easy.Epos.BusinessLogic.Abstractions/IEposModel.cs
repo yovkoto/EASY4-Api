@@ -1,8 +1,8 @@
 ﻿namespace Light.Easy.Epos.BusinessLogic.Abstractions
 {
 
-    //public interface IEposModel
-    //{
+    // public interface IEposModel
+    // {
     //    //Stream XmlToStream();
-    //}
+    // }
 }

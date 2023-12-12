@@ -27,7 +27,7 @@
             this.cache = cache;
         }
 
-        //maybe it is a good idea to use interceptor 
+        // maybe it is a good idea to use interceptor
         public async Task ProcessMessage(OperationContext operation)
         {
             OperationReaction operationReaction = operation.Reaction;
@@ -56,12 +56,12 @@
 
         private async Task ProcessBusMessage(OperationContext operation)
         {
-            //Here we will take the full type name from mongo or redis
+            // Here we will take the full type name from mongo or redis
             string fullTypeName = "Light.Easy.Web.Vf.Messaging.LoginDataConsumer";
             Type consumerType = Type.GetType(fullTypeName)
                 ?? throw new EasyException("Type is not found");
 
-            //type arguments for generic methods or classes must be known at compile-time, and you cannot use a runtime instance as a type argument in this way.
+            // type arguments for generic methods or classes must be known at compile-time, and you cannot use a runtime instance as a type argument in this way.
             await this.bus.Publish(JsonConvert.DeserializeObject((string)operation.Model), consumerType);
         }
     }

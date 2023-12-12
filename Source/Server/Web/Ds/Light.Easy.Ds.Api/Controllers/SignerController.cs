@@ -24,7 +24,7 @@
 
         public SignerController(
             IOptions<DsSettings> settings,
-            IBus bus, 
+            IBus bus,
             ILogger<SignerController> logger,
             ISignerService signerService)
         {

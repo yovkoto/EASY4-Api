@@ -93,4 +93,4 @@ namespace Light.Easy.Gateway.Api.Controllers
                 null);
         }
     }
- }
+}

@@ -14,7 +14,9 @@
 
     [Serializable]
     [XmlRoot("print")]
-    public class ActivationDslPrintC : ActivationDoAnswerInner { }
+    public class ActivationDslPrintC : ActivationDoAnswerInner
+    {
+    }
 
     [Serializable]
     [XmlRoot("responses")]
@@ -112,7 +114,9 @@
     }
 
     [Serializable]
-    public class confirmation { }
+    public class confirmation
+    {
+    }
 
     [Serializable]
     public class Print

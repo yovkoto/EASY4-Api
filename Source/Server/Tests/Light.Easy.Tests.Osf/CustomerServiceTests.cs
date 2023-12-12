@@ -68,7 +68,7 @@
             this.customerService = new OsfCustomerService(logMock.Object, httpHelperMock.Object, settingsMock.Object, dealerMock.Object);
         }
 
-     
+
         [Fact]
         public async Task GetCustomerByMSISDN_Null_ThrowsException()
         {

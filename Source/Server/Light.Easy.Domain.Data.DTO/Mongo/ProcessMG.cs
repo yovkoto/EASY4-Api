@@ -6,5 +6,7 @@
     /// <summary>
     /// This is kind a wrapper for easy access to process data in mongo.
     /// </summary>
-    public class ProcessMG : EntityMG<ProcessMG, ProcessDTO>, IMongoBase { }
+    public class ProcessMG : EntityMG<ProcessMG, ProcessDTO>, IMongoBase
+    {
+    }
 }

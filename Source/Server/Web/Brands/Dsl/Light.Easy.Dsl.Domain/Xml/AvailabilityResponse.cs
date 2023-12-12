@@ -18,7 +18,9 @@
 
     [Serializable]
     [XmlRoot("dslAvailability")]
-    public class AvailabilityResponseC : AvailabiltyData { }
+    public class AvailabilityResponseC : AvailabiltyData
+    {
+    }
 
     [Serializable]
     [XmlRoot(ElementName = "responses")]
@@ -30,7 +32,9 @@
 
     public class AvailabilityPackageInfo
     {
-        public AvailabilityPackageInfo() { }
+        public AvailabilityPackageInfo()
+        {
+        }
 
         public AvailabilityPackageInfo(string id)
         {
@@ -134,10 +138,16 @@
         // [XmlArray("availablePackages")]
         // [XmlArrayItem("package")]
         [XmlIgnore]
-        public List<AvailabilityPackage> packages { get { return this.availablePackages.allPackages; } }
+        public List<AvailabilityPackage> packages
+        {
+            get { return this.availablePackages.allPackages; }
+        }
 
         [XmlIgnore]
-        public List<AvailabilityMessage> availabilityMessage { get { return this.availablePackages.availabilityMessages; } }
+        public List<AvailabilityMessage> availabilityMessage
+        {
+            get { return this.availablePackages.availabilityMessages; }
+        }
 
         public AvailablePackages availablePackages { get; set; }
 
@@ -180,7 +190,7 @@
         //             m.products = new List<AvailabilityPackageInfo>();
         //             // v.g. explanation-----
         //             // for this address -> 06567 Bad Frankenhausen Kyffhäuser Str. 32, epos has a mistake that WE are trying to cover
-        //             //  availability says dsl is available and there are products, upon booking however  it breaks 
+        //             //  availability says dsl is available and there are products, upon booking however  it breaks
         //             // there are no  availabilityMessages so no info what is actually available neither dsl nor kabel(since dsl have the possibility to wipe out kable avail)
         //             // the negative status will be changed in the UI so we dont hardcode availabilityMessages
         //             // https://lightds.atlassian.net/browse/EO-1115
@@ -188,7 +198,6 @@
         //     }
         //     return m;
         // }
-
         private StatusItem GetStatusItemFromMessage(AvailabilityMessage msg)
         {
             StatusItem si = new StatusItem()
@@ -303,10 +312,14 @@
     }
 
     [Serializable]
-    public class indoor { }
+    public class indoor
+    {
+    }
 
     [Serializable]
-    public class outdoor { }
+    public class outdoor
+    {
+    }
 
     [Serializable]
     public class AvailabilityMessage
@@ -330,9 +343,9 @@
         {
             get
             {
-                if (bandwidthItems != null)
+                if (this.bandwidthItems != null)
                 {
-                    foreach (var b in bandwidthItems)
+                    foreach (var b in this.bandwidthItems)
                     {
                         if (b.talOrNonTal != null && b.talOrNonTal.tal != null)
                         {
@@ -391,9 +404,9 @@
         {
             get
             {
-                if (connectionTypes != null)
+                if (this.connectionTypes != null)
                 {
-                    foreach (var v in connectionTypes)
+                    foreach (var v in this.connectionTypes)
                     {
                         if (v.connectionType.ToLower().EndsWith("_regio"))
                         {
@@ -411,9 +424,9 @@
         {
             get
             {
-                if (connectionTypes != null)
+                if (this.connectionTypes != null)
                 {
-                    foreach (var v in connectionTypes)
+                    foreach (var v in this.connectionTypes)
                     {
                         if (v.connectionType.ToLower().StartsWith("comfort"))
                         {
@@ -461,10 +474,14 @@
     }
 
     [Serializable]
-    public class nonTal { }
+    public class nonTal
+    {
+    }
 
     [Serializable]
-    public class tal { }
+    public class tal
+    {
+    }
 
     [Serializable]
     public class ResponseStatus
@@ -489,7 +506,9 @@
     }
 
     [Serializable]
-    public class BandwidthNotDetermined { }
+    public class BandwidthNotDetermined
+    {
+    }
 
     [Serializable]
     public class GetPossiblePromotionsResult
@@ -498,16 +517,24 @@
     }
 
     [Serializable]
-    public class PromotionsReceived { }
+    public class PromotionsReceived
+    {
+    }
 
     [Serializable]
-    public class ExistingCustomerCheckResult : AvailabiliyProductStatus { }
+    public class ExistingCustomerCheckResult : AvailabiliyProductStatus
+    {
+    }
 
     [Serializable]
-    public class RadioAvailabilityCheckResult : AvailabiliyProductStatus { }
+    public class RadioAvailabilityCheckResult : AvailabiliyProductStatus
+    {
+    }
 
     [Serializable]
-    public class CustomerHasArcorLine { }
+    public class CustomerHasArcorLine
+    {
+    }
 
     [Serializable]
     public class AvailabiliyProductStatus
@@ -520,12 +547,18 @@
     }
 
     [Serializable]
-    public class available { }
+    public class available
+    {
+    }
 
     [Serializable]
-    public class notAvailable { }
+    public class notAvailable
+    {
+    }
 
     [Serializable]
-    public class insufficientData { }
+    public class insufficientData
+    {
+    }
 
 }

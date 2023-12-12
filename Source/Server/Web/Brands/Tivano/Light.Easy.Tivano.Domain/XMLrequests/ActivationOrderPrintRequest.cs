@@ -102,7 +102,7 @@
 
             if (order.ActivationType == EActivationType.portDefault)
             {
-                activationOrderPrintRequest.Installation.Provider = order.Config[0].Provider; //????
+                activationOrderPrintRequest.Installation.Provider = order.Config[0].Provider; // ????
                 var splitted = order.Config[0].Msisdn.Split("-");
                 activationOrderPrintRequest.Installation.PortingNumber = new ContactPhone()
                 {
@@ -110,7 +110,7 @@
                     Number = splitted[1]
                 };
             }
-            
+
             return activationOrderPrintRequest;
         }
 

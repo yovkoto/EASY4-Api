@@ -32,7 +32,9 @@
     }
 
     [Serializable]
-    public class AddressCheckConfirmation { }
+    public class AddressCheckConfirmation
+    {
+    }
 
     [Serializable]
     public class AddressCheckOrder

@@ -132,7 +132,6 @@
     /// <summary>
     /// used for export brands prep config
     /// </summary>
-   
 
     public class PropertyTreeJson
     {

@@ -44,8 +44,8 @@
                 {
                     Type = EOperationResponse.Bus
                 }
-                //Model = new ProcessDTO()
-                //{
+                // Model = new ProcessDTO()
+                // {
                 //    Id = Guid.NewGuid(),
                 //    Orders = new List<OrderDTO>()
                 //    {
@@ -55,23 +55,22 @@
                 //    Creator = "9999999-004",
                 //    Created = DateTime.Now,
                 //    Customer = DemoOrder.CustomerBnt
-                //}
+                // }
             };
 
             var portfolio = await this.cableService.GetPortfolioAsync(op);
 
-            //op.model = new Address()
-            //{
+            // op.model = new Address()
+            // {
             //    Zip = "66113",
             //    Street = "Schillstr.",
             //    Nr = "3",
             //    City = "Saarbrücken"
-            //};
-
+            // };
             var address = this.cableService.GetAddress(op);
 
-            //(op.Model as ProcessDTO).Orders[0] = new OrderDTO()
-            //{
+            // (op.Model as ProcessDTO).Orders[0] = new OrderDTO()
+            // {
             //    Selections =
             //            new TreeK<Light.Easy.Domain.Shared.Models.Selections.Selection>(
             //                new Light.Easy.Domain.Shared.Models.Selections.Selection
@@ -154,7 +153,7 @@
             //            }
             //        },
 
-            //        // Delivery = new OrderDelivery()
+            // // Delivery = new OrderDelivery()
             //        // {
             //        //    DeliveryDate = new System.DateTime(2021, 2, 21),
             //        //    Person = new Person()
@@ -175,7 +174,7 @@
             //        // }
             //    },
             //    SupportData = sum.order
-            //};
+            // };
             var opJson = JsonConvert.SerializeObject(op);
 
             // var cs = cableService.ContractSummary(op);

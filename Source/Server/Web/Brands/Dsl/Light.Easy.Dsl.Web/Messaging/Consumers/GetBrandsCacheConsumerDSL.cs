@@ -22,7 +22,6 @@
     {
         private readonly IStoreWebService storeWebService;
 
-
         public GetBrandsCacheConsumerDSL(IBrandApiService brandApiService, ICache cache, IStoreWebService storeWebService)
         {
             this.storeWebService = storeWebService;
@@ -35,7 +34,7 @@
                 return;
             }
 
-            //var data = this.storeWebService.GetBrandPortfolio(ContainerContext.Current.Configuration.AppKey);
+            // var data = this.storeWebService.GetBrandPortfolio(ContainerContext.Current.Configuration.AppKey);
             var dataFromExportBrands = context.Message.Brand;
 
             dataFromExportBrands.Filtered = true;

@@ -9,12 +9,12 @@
 
         public int GetSubOrderId()
         {
-            return ++subOrderID;
+            return ++this.subOrderID;
         }
 
         public int GetCurrentSubOrderId()
         {
-            return subOrderID;
+            return this.subOrderID;
         }
     }
 
@@ -244,7 +244,7 @@
         //                        // v.g. 02.11.2022 why this is hardcoded like that ---> https://lightds.atlassian.net/browse/EPS-401
         //                        // this will only be for dsl16 in the specific address with regio
         //                        // we have created a  virtual product an exact replica (epm config) same like the normaldsl16
-        //                        // the goal is in the pricetype which will  be different between the normal and the virtual one                             
+        //                        // the goal is in the pricetype which will  be different between the normal and the virtual one
         //                        productOfferingCode = VirtualService.ToVodafoneService(act.productId),
         //                        productOfferingName = act.Product.Name,
         //                        minimumContractDuration = validity.duration,
@@ -706,10 +706,10 @@
                                             clir = null,
                                             accessNumber = voice_ProductOfferingOccurrence.fixedNetVoice_ProductBundle.fixedNetVoiceAccess_Product.accessNumber // do this below new list
                                         },
-                                        chargingOptions_Product = process.type == EBusinessCase.tw && act.ServicesList.Count == 0 ? null : new ChargingOptionsProduct() // this where the  bookservice magic happens , add the 2 services bellow      
+                                        chargingOptions_Product = process.type == EBusinessCase.tw && act.ServicesList.Count == 0 ? null : new ChargingOptionsProduct() // this where the  bookservice magic happens , add the 2 services bellow
                                         {
                                             subOrderID = so.GetSubOrderId().ToString(),
-                                            tariffOptions = new List<ChargingTariffOption>()  // ADD THE SERVICES MANUALLY BELLOW!!!!!!                                                                      
+                                            tariffOptions = new List<ChargingTariffOption>()  // ADD THE SERVICES MANUALLY BELLOW!!!!!!
                                         }
                                     },
                                 },
@@ -856,7 +856,6 @@
 
         // return model;
         // }
-
         public string GetContractRequestId()
         {
             return this.fixedNetOrder.orderId;
@@ -895,7 +894,6 @@
 
         // return model;
         // }
-
         public string GetContractRequestId()
         {
             return this.fixedNetOrderChange.orderId;

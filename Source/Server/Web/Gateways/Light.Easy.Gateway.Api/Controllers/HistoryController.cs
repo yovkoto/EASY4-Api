@@ -28,7 +28,7 @@
         private readonly IConfiguration configuration;
         private readonly IMongoService mongoService;
 
-        public HistoryController(IConfiguration configuration, 
+        public HistoryController(IConfiguration configuration,
             IMongoService mongoService)
         {
             this.configuration = configuration;

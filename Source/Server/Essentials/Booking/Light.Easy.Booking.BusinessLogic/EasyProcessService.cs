@@ -27,7 +27,10 @@
             this.process = process;
         }
 
-        public ProcessDTO Process { get { return this.process; } }
+        public ProcessDTO Process
+        {
+            get { return this.process; }
+        }
 
         public static ProcessDTO Create(
             OperationContext context,

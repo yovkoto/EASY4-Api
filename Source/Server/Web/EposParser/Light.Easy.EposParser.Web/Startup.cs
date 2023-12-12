@@ -11,7 +11,7 @@ namespace Light.Easy.EposParser.Web
 
     public class Startup : EasyStartupBase
     {
-        public Startup(IConfiguration configuration, IWebHostEnvironment env) 
+        public Startup(IConfiguration configuration, IWebHostEnvironment env)
             : base(configuration, env)
         {
         }

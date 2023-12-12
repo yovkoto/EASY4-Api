@@ -12,8 +12,8 @@
 
         public void ApplyAfter(IApiRequest request)
         {
-            // in general here based on status we need to append errors upon step activate 
-            // or okay response, for now the api has a problem we never  get an okay response 
+            // in general here based on status we need to append errors upon step activate
+            // or okay response, for now the api has a problem we never  get an okay response
             // it is always invalid to do on MVB and TG side
         }
     }

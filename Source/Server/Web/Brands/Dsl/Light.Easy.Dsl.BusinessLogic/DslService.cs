@@ -85,15 +85,15 @@ namespace Light.Easy.Dsl.BusinessLogic
             return ms;
         }
 
-        //public async Task<string> LoginCustomer(OperationContextTyped<CustomerLogin> context)
-        //{
+        // public async Task<string> LoginCustomer(OperationContextTyped<CustomerLogin> context)
+        // {
         //    using (var proc = new EasyProcessService(this.mongo, this.cache, EasyProcessService.CreateLogin(context)))
         //    {
         //        string orderId = await EposContractId.GetNext(this.cache, proc.Process.Current.EposId, EEposRequestType.DslLogin);
 
-        //        var ms = ToXmlStream(context, orderId);
+        // var ms = ToXmlStream(context, orderId);
 
-        //        await this.bus.Publish<IInitialEposRequestMessage>(new
+        // await this.bus.Publish<IInitialEposRequestMessage>(new
         //        {
         //            FileName = orderId,
         //            Requestor = "TODO",
@@ -101,10 +101,9 @@ namespace Light.Easy.Dsl.BusinessLogic
         //            InputCreated = DateTime.Now,
         //        });
 
-        //        return orderId;
+        // return orderId;
         //    }
-        //}
-
+        // }
         public async Task<EposRequestItem> GetModelAsync(EasyOperationService context)
         {
             var process = context.Current.Model as ProcessDTO;

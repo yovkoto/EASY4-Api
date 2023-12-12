@@ -11,21 +11,25 @@
     using MassTransit;
     using Newtonsoft.Json;
 
+    public static class BrandRequestListenerExtensions
+    {
+        public static EventActivityBinder<BrandRequestListener, TData> CheckForFinalize<TData>(this EventActivityBinder<BrandRequestListener, TData> binder)
+            where TData : class, IBrand
+            => binder.If(
+                condition =>
+                {
+                    return condition.Instance.BrandResponses.Count == 3;
+                },
+                callback => callback.Then(context =>
+                {
+                    var serObj = JsonConvert.SerializeObject(context.Instance.BrandResponses.Select(x => new { BrandId = x.Id, x.Brand }), Formatting.Indented);
+                })
+                .Finalize());
+    }
+
     public class BrandRequestListenerStateMachine :
         MassTransitStateMachine<BrandRequestListener>
     {
-        public State Created { get; }
-
-        public State Listening { get; }
-
-        public Event<INotifyListener> Notify { get; }
-
-        public Event<IBrandRequestSended> RequestSended { get; }
-
-        public Event<IBrandResponseReceived> ResponseReceived { get; }
-
-        public Event<IExipireBrandRequestInListener> RequestExpired { get; }
-
         public BrandRequestListenerStateMachine()
         {
             this.InstanceState(x => x.CurrentState, this.Created, this.Listening);
@@ -67,13 +71,11 @@
                                 context.Data.BrandRequestListenerId
                             });
                         })),
-
                 this.When(this.RequestExpired)
                     .Then(x =>
                     {
                         x.Instance.BrandResponses.Add((Id: x.Data.BrandRequestId, Brand: default));
                     }),
-
                 this.When(this.ResponseReceived)
                     .If(
                         c => !c.Instance.BrandResponses.Select(x => x.Id).Contains(c.Data.BrandRequestId) &&
@@ -93,27 +95,22 @@
             this.DuringAny(
                 this.When(this.RequestExpired)
                     .CheckForFinalize(),
-
                 this.When(this.ResponseReceived)
                     .CheckForFinalize());
 
             this.SetCompletedWhenFinalized();
         }
-    }
 
-    public static class BrandRequestListenerExtensions
-    {
-        public static EventActivityBinder<BrandRequestListener, TData> CheckForFinalize<TData>(this EventActivityBinder<BrandRequestListener, TData> binder)
-            where TData : class, IBrand
-            => binder.If(
-                condition =>
-                {
-                    return condition.Instance.BrandResponses.Count == 3;
-                },
-                callback => callback.Then(context =>
-                {
-                    var serObj = JsonConvert.SerializeObject(context.Instance.BrandResponses.Select(x => new { BrandId = x.Id, x.Brand }), Formatting.Indented);
-                })
-                .Finalize());
+        public State Created { get; }
+
+        public State Listening { get; }
+
+        public Event<INotifyListener> Notify { get; }
+
+        public Event<IBrandRequestSended> RequestSended { get; }
+
+        public Event<IBrandResponseReceived> ResponseReceived { get; }
+
+        public Event<IExipireBrandRequestInListener> RequestExpired { get; }
     }
 }

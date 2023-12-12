@@ -45,17 +45,17 @@
 
         public async Task<Brand> GetByKey(params object[] keyValues)
         {
-//#if DEBUG
-            //return await this.GetByKeyFaster(keyValues);
-//#endif
+            // #if DEBUG
+            // return await this.GetByKeyFaster(keyValues);
+            // #endif
             var b = await this.mainRepository.Query()
                   .Where(x => x.Key == keyValues[0].ToString())
                   .Include(x => x.Products).ThenInclude(x => x.Family)
                   .Include(x => x.Products).ThenInclude(x => x.Properties).ThenInclude(x => x.Property)
                   // .ThenInclude(z => z.productHardware)
                   // .ThenInclude(y => y.optionMaps)
-                  //.Include(x => x.Options)
-                  //.Include(x => x.Hardware)
+                  // .Include(x => x.Options)
+                  // .Include(x => x.Hardware)
                   .FirstOrDefaultAsync();
 
             b.Options = this.mainRepository.GetOptions(b.Id);
@@ -276,7 +276,6 @@
                    .ThenInclude(x => x.Option)
                 .AsSplitQuery()
                 .AsAsyncEnumerable();
-
 
             return (IEnumerable<Brand>)b;
         }

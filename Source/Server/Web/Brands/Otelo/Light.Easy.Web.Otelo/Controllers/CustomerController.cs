@@ -244,7 +244,7 @@
                 () =>
             {
                 return ((OteloBrandService)this.brandService)
-                    .EmailValidation(context.UnwrapTypedClient(HttpContext, context.ClientContext.ClientId)).GetAwaiter().GetResult();
+                    .EmailValidation(context.UnwrapTypedClient(this.HttpContext, context.ClientContext.ClientId)).GetAwaiter().GetResult();
             },
                 context,
                 null);
@@ -257,7 +257,7 @@
                 () =>
                 {
                     return ((OteloBrandService)this.brandService)
-                        .UpdateEmail(context.UnwrapTypedClient(HttpContext, context.ClientContext.ClientId)).GetAwaiter().GetResult();
+                        .UpdateEmail(context.UnwrapTypedClient(this.HttpContext, context.ClientContext.ClientId)).GetAwaiter().GetResult();
                 },
                 context,
                 null);

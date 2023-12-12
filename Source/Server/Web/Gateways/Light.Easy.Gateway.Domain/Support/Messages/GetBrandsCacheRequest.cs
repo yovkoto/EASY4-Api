@@ -16,7 +16,7 @@
 
         public string VoId { get; set; }
 
-        //public EasyPrincipal Principal { get; set; }
+        // public EasyPrincipal Principal { get; set; }
         public string Token { get; set; }
     }
 }

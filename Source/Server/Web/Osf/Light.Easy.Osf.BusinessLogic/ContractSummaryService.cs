@@ -892,7 +892,7 @@
                     if (m.TargetId != "KONENUMBERrc1_5")
                     {
                         if ((m.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelected || m.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelectedLeaveAsOption)
-                        && !inOptions)  // s.m. not in the options list and type needs to be selected
+                        && !inOptions) // s.m. not in the options list and type needs to be selected
                         {
                             return;
                         }
@@ -999,8 +999,7 @@
                           (m.TargetId != null || m.SourceId != null)
                           &&
                           (result_p != null || result_o != null || result_oo != null)
-
-                         select new
+                    select new
                          {
                              maps = m,
                              Pr = result_p != null ? frecur(new List<OsfPropertyMap>() { m }) : null,

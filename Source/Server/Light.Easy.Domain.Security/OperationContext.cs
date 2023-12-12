@@ -84,7 +84,7 @@
         }
 
         public static async Task<BaseWrapperResponse> CreateAsync<T>(
-            OperationContextTyped<T> context, 
+            OperationContextTyped<T> context,
             Func<OperationContextTyped<T>, Task<object>> func,
             HttpStatusCode status = HttpStatusCode.OK)
             where T : class, new()
@@ -219,7 +219,18 @@
         public ClientContext ClientContext { get; set; }
 
         // todo: (sm 2023-10-14) extract creator from context
-        public string Creator { get { var p = this.GetPrincipal(); return p == null ? null : p.Username; } set { } }
+        public string Creator
+        {
+            get
+            {
+                var p = this.GetPrincipal();
+                return p == null ? null : p.Username;
+            }
+
+            set
+            {
+            }
+        }
 
         /// <summary>
         /// 2023-10-14 sm.

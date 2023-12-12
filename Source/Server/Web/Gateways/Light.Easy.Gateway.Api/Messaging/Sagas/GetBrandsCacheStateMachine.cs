@@ -148,7 +148,7 @@
                 this.ResponsesRecieved,
                 this.When(this.ResponsesRecieved.Enter).Then(async x =>
                 {
-                    
+
                     x.Instance.GetBrandsCacheResponse.Brands = this.Response;
 
                     // check this endpoint carefully
@@ -159,7 +159,6 @@
                 })
                 .Finalize());
 
-            
             this.SetCompletedWhenFinalized();
         }
 

@@ -53,7 +53,7 @@
         {
             var s = this.Mask;
 
-            for(int i = 0; i < s.Length - 1; i++)
+            for (int i = 0; i < s.Length - 1; i++)
             {
                 if (s[i] != MaskChar)
                 {
@@ -74,7 +74,7 @@
                 throw new ArgumentException("Password length.");
             }
 
-            for (int i = 0; i < MaskLength; )
+            for (int i = 0; i < MaskLength;)
             {
                 var next = NumericExtensions.RandomInRange(0, input.Length - 1);
 
@@ -96,7 +96,7 @@
             // 1 to 1 validation
             if (input.Contains(CustomerPassword.MaskChar))
             {
-                for(int i = 0; i < this.Mask.Length - 1; i ++)
+                for (int i = 0; i < this.Mask.Length - 1; i++)
                 {
                     if (this.Mask[i] != CustomerPassword.MaskChar && this.Mask[i] != input[i])
                     {
@@ -147,7 +147,7 @@
 
         public string GetConfirmToken()
         {
-            var s = $"{(new DateTime(CustomerPassword.YearToken, DateTime.Now.Month, DateTime.Now.Day)).ToString(Defaults.DateTimePlain)}{this.Username.Substring(3,3)}";
+            var s = $"{(new DateTime(CustomerPassword.YearToken, DateTime.Now.Month, DateTime.Now.Day)).ToString(Defaults.DateTimePlain)}{this.Username.Substring(3, 3)}";
 
             return PasswordManager.CreateHash(s);
         }

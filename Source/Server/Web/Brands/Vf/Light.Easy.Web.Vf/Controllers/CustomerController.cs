@@ -45,8 +45,8 @@ namespace Light.Easy.Vf.Web.Controllers
         {
             using (var ctx = new EasyOperationService(this.mongo, EasyOperationService.Wrap(context.Unwrap(), new OperationReaction
             {
-                //Type = EOperationResponse.Callback,
-                //Url = NetPath.Combine(ContainerContext.Current.Url, "customer/callback")
+                // Type = EOperationResponse.Callback,
+                // Url = NetPath.Combine(ContainerContext.Current.Url, "customer/callback")
                 Type = EOperationResponse.Bus,
                 TypeConsumer = typeof(EposVfCacheItem).GetShortTypeName(),
                 Url = "queue:" + typeof(EposResponseConsumer).FullName
@@ -56,7 +56,7 @@ namespace Light.Easy.Vf.Web.Controllers
 
                 await this.bus.Publish<EposRequestItem>(await this.service.GetModelAsync(ctx));
 
-                return Ok();
+                return this.Ok();
             }
         }
 

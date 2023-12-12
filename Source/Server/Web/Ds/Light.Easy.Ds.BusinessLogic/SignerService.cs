@@ -429,9 +429,9 @@ namespace Light.Easy.Ds.BusinessLogic
 
                         break;
                     case Easy.Domain.Common.Enums.EActivationType.actDefault:
-                        if(cr == ECreditDebitType.prepaid)
+                        if (cr == ECreditDebitType.prepaid)
                             dd.Identifier = EConfirmDocumentIdentifier.EPOS_CALLYA_REG.ToString();
-                        else 
+                        else
                             dd.Identifier = EConfirmDocumentIdentifier.EPOS_ACTIVATION.ToString();
 
                         break;
@@ -439,7 +439,7 @@ namespace Light.Easy.Ds.BusinessLogic
                     case Easy.Domain.Common.Enums.EActivationType.belatedPorting:
                         if (cr == ECreditDebitType.prepaid)
                             dd.Identifier = EConfirmDocumentIdentifier.EPOS_CALLYA_PORTING.ToString();
-                        else 
+                        else
                             dd.Identifier = EConfirmDocumentIdentifier.EPOS_PORTING.ToString();
 
                         break;

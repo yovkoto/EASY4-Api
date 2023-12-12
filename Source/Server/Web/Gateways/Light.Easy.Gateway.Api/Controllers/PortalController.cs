@@ -24,7 +24,7 @@
         [HttpPost("login")]
         public async Task Login(OperationContextTyped<CustomerLogin> context)
         {
-            //CustomerLogin
+            // CustomerLogin
             string authorizationHeader = this.Request.Headers[HeaderNames.Authorization];
             string accessToken = null;
 
@@ -37,19 +37,19 @@
             await this.bus.Publish(context);
         }
 
-/*        [HttpPost("[action]")]
-        public async Task Initiate([FromBody] OperationContextTyped<OrderInitiateDTO> context)
-        {
-            string authorizationHeader = this.Request.Headers[HeaderNames.Authorization];
-            string accessToken = null;
+        /*        [HttpPost("[action]")]
+                public async Task Initiate([FromBody] OperationContextTyped<OrderInitiateDTO> context)
+                {
+                    string authorizationHeader = this.Request.Headers[HeaderNames.Authorization];
+                    string accessToken = null;
 
-            if (!string.IsNullOrEmpty(authorizationHeader) && authorizationHeader.StartsWith("Bearer "))
-            {
-                accessToken = authorizationHeader["Bearer ".Length..].Trim();
-            }
+                    if (!string.IsNullOrEmpty(authorizationHeader) && authorizationHeader.StartsWith("Bearer "))
+                    {
+                        accessToken = authorizationHeader["Bearer ".Length..].Trim();
+                    }
 
-            context.Token = accessToken;
-            await this.bus.Publish(context);
-        }*/
+                    context.Token = accessToken;
+                    await this.bus.Publish(context);
+                }*/
     }
 }

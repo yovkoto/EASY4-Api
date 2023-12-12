@@ -30,11 +30,20 @@
 
         public IEnumerable<ValidationResult> Results => this.results;
 
-        public CompositeValidationResult(string errorMessage) : base(errorMessage) { }
+        public CompositeValidationResult(string errorMessage)
+            : base(errorMessage)
+        {
+        }
 
-        public CompositeValidationResult(string errorMessage, IEnumerable<string> memberNames) : base(errorMessage, memberNames) { }
+        public CompositeValidationResult(string errorMessage, IEnumerable<string> memberNames)
+            : base(errorMessage, memberNames)
+        {
+        }
 
-        protected CompositeValidationResult(ValidationResult validationResult) : base(validationResult) { }
+        protected CompositeValidationResult(ValidationResult validationResult)
+            : base(validationResult)
+        {
+        }
 
         public void AddResult(ValidationResult validationResult) => this.results.Add(validationResult);
     }

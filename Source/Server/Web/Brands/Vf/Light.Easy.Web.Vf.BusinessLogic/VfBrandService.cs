@@ -1,6 +1,6 @@
 ﻿namespace Light.Easy.Web.Vf.BusinessLogic
 {
-    using Booking.DataAccess.Abstractions;
+    using Light.Easy.Booking.DataAccess.Abstractions;
     using System;
     using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;

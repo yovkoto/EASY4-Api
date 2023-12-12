@@ -24,12 +24,12 @@ namespace Light.Easy.EposParser.BusinessLogic
     using Light.Easy.Epos.Domain.Messaging;
     using Light.Easy.Gateway.Domain.PortalHub;
     using Light.Easy.Models.DTO.Booking;
+    using Light.Easy.Web.Vf.Domain.Xml.Subhandy.Errors;
     using Light.Easy.Web.Vf.Domain.Xml.SubHandyResponse;
     using Light.Easy.Web.Vf.Domain.Xml.SyncRetrieveGroupInformation;
     using MassTransit;
     using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
-    using Web.Vf.Domain.Xml.Subhandy.Errors;
     using static Light.Easy.Domain.Common.Constants;
 
     internal class ParserService : Abstractions.IParserService, IDisposable
@@ -135,9 +135,8 @@ namespace Light.Easy.EposParser.BusinessLogic
                     portalError.AntwortenForSubError = secondErrorTry;
                 }
 
-                //maybe i need to delete logindata from the cache when catch error
-                //await this.cache.RemoveAsync("LoginData");
-
+                // maybe i need to delete logindata from the cache when catch error
+                // await this.cache.RemoveAsync("LoginData");
                 await this.bus.Publish(portalError);
             }
             finally

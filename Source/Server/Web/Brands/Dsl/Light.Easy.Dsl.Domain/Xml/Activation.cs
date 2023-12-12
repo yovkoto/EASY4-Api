@@ -32,7 +32,9 @@
 
     [Serializable]
     [XmlRoot("fixedNetOrderStatusHistory")]
-    public class ResponseOrderStatusHistoryC : OrderStatusHistory { }
+    public class ResponseOrderStatusHistoryC : OrderStatusHistory
+    {
+    }
 
     [Serializable]
     [XmlRoot(ElementName = "responses")]
@@ -253,11 +255,15 @@
 
     [Serializable]
     [XmlRoot("fixedNetOrder")]
-    public class ActivationDslC : Activation { }
+    public class ActivationDslC : Activation
+    {
+    }
 
     [Serializable]
     [XmlRoot("fixedNetOrderChange")]
-    public class ActivationDslCombinedExisting : ExistingActivation { }
+    public class ActivationDslCombinedExisting : ExistingActivation
+    {
+    }
 
     [Serializable]
     [XmlRoot(ElementName = "requests")]

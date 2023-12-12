@@ -5,7 +5,10 @@
 
     public class UnescapedXmlTextWriter : XmlTextWriter
     {
-        public UnescapedXmlTextWriter(TextWriter writer) : base(writer) { }
+        public UnescapedXmlTextWriter(TextWriter writer)
+            : base(writer)
+        {
+        }
 
         public override void WriteString(string text)
         {
@@ -13,7 +16,7 @@
                 text.Contains("&#228;") || text.Contains("&#246;") || text.Contains("&#252;"))
             {
                 // Write raw HTML codes without escaping
-                WriteRaw(text);
+                this.WriteRaw(text);
             }
             else
             {

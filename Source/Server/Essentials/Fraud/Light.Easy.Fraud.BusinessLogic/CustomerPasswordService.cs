@@ -14,7 +14,7 @@
 
         private static int MaxTry = 6;
 
-        private static char Mask = '*'; 
+        private static char Mask = '*';
 
         public CustomerPasswordService() { }
 

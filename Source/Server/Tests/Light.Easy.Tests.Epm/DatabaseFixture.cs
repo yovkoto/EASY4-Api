@@ -25,7 +25,7 @@
 
             // Build the configuration
             IConfigurationBuilder configBuilder = new ConfigurationBuilder()
-                .SetBasePath(targetDirectory) 
+                .SetBasePath(targetDirectory)
                 .AddJsonFile("appsettings.json");
 
             Configuration = configBuilder.Build();

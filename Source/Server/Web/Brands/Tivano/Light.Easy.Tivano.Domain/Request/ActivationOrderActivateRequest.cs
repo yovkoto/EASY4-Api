@@ -18,7 +18,7 @@
             XmlSerializerNamespaces ns = new XmlSerializerNamespaces();
             ns.Add(string.Empty, string.Empty);
             xmlData = request.Serialize<Light.Easy.Tivano.Domain.XMLrequests.ActivationOrderActivateRequest>(ns);
-        
+
             this.Model = xmlData;
             this.Headers.Add(HttpHeaders.ContentType, HttpContentType.ApplicationXML);
             this.Url = "orderstatus/" + context.Principal.VoId + "/" + externalId;
@@ -26,9 +26,9 @@
 
             this.SuccessCodes = new List<int>()
             {
-                (int) HttpStatusCode.OK,
-                (int) HttpStatusCode.NotAcceptable,
-                (int) HttpStatusCode.RedirectMethod
+                (int)HttpStatusCode.OK,
+                (int)HttpStatusCode.NotAcceptable,
+                (int)HttpStatusCode.RedirectMethod
             };
         }
     }

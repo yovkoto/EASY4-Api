@@ -192,7 +192,7 @@ namespace Light.Easy.Osf.Api.Controllers
             var query = string.Empty;
             var jsonPostModel = JsonConvert.SerializeObject(postModel);
 
-            if (!string.IsNullOrEmpty(model.Value))  // for header params model
+            if (!string.IsNullOrEmpty(model.Value)) // for header params model
             {
                 var fields = model.Value.Split(';');
                 var fd = new Dictionary<string, string>();
@@ -293,7 +293,7 @@ namespace Light.Easy.Osf.Api.Controllers
             var correlationId = model.CorrelationId;
             var query = string.Empty;
 
-            if (!string.IsNullOrEmpty(model.Value))  // for header params model
+            if (!string.IsNullOrEmpty(model.Value)) // for header params model
             {
                 var fields = model.Value.Split(';');
                 var fd = new Dictionary<string, string>();

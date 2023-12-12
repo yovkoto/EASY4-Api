@@ -94,7 +94,7 @@
         [HttpPost("[action]")]
         public async Task<ActionResult<ConfirmSummaryResponseModel>> Confirm(OperationContextTyped<ConfirmSummaryRequestModel> req)
         {
-            var csEntity = await this.contractSummaryRepository.GetByKey(req.GetModel().ContractSummaryId) 
+            var csEntity = await this.contractSummaryRepository.GetByKey(req.GetModel().ContractSummaryId)
                 ?? throw new Easy.Domain.Shared.Error.EasyException(ErrorCodes.Container.Osf.OsfContractSummaryNotFoundInDb);
 
             // ContractSummaryCache csCache = mapper.Map<ContractSummaryCache>(csEntity);

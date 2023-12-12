@@ -34,7 +34,6 @@
         private readonly ILogger logger;
         private readonly ICustomerRepository customerRepository;
         // readonly DealerCache dealerCache;
-
         public CustomerService(
             IContractCancellationService contractCancellationService,
             ICustomerRepository customerRepository,

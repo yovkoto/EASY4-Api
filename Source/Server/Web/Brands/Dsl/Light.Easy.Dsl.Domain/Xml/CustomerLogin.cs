@@ -29,11 +29,15 @@
 
     [Serializable]
     [XmlRoot(ElementName = "Antworten")]
-    public class CustomerLoginResponseDe : CustomerLoginResponse { }
+    public class CustomerLoginResponseDe : CustomerLoginResponse
+    {
+    }
 
     [Serializable]
     [XmlRoot(ElementName = "responses")]
-    public class CustomerLoginResponseEn : CustomerLoginResponse { }
+    public class CustomerLoginResponseEn : CustomerLoginResponse
+    {
+    }
 
     [Serializable]
     public class CustomerLoginResponse // : ResponseItem, IAutoParsed
@@ -325,10 +329,14 @@
     }
 
     [Serializable]
-    public class CustomerDataFound { }
+    public class CustomerDataFound
+    {
+    }
 
     [Serializable]
-    public class CustomerDataNotFound { }
+    public class CustomerDataNotFound
+    {
+    }
 
     [Serializable]
     public class CustomerInformation

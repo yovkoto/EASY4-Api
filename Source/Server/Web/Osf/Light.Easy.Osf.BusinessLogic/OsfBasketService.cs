@@ -307,7 +307,7 @@
                 {
                     List<string> hardcoded = "VFAIO2MRK;KVFAIO2MRK;KVFGSAIOHKaDV_4_2017;KVFGSAIOHKaDV_8_4034".Split(';').ToList();
                     product.Options = product.Options.Where(x => !hardcoded.Contains(x.Id)).ToList();
-                }         
+                }
             }
         }
 

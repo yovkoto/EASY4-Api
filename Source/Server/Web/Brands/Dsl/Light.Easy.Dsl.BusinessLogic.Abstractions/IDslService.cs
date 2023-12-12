@@ -6,8 +6,7 @@
 
     public interface IDslService
     {
-        //Task<string> LoginCustomer(OperationContextTyped<CustomerLogin> message);
-
+        // Task<string> LoginCustomer(OperationContextTyped<CustomerLogin> message);
         Task<EposRequestItem> GetModelAsync(EasyOperationService service);
     }
 }

@@ -34,7 +34,6 @@
 
         public string Key => $"{ContainerContext.Current.Configuration.AppKey}:dealer#{this.principal.VoId}";
 
-
         public DealerCache(
             IBrandApiService brandApiService,
             IStoreWebService storeWebService,
@@ -80,8 +79,7 @@
 
             this.tariffs = new List<ProductDTO>();
 
-            //this.AddTariffsToBookable(EMarket.PUC, this.tariffs, prodRemotePUC.Data.Tariffs);
-
+            // this.AddTariffsToBookable(EMarket.PUC, this.tariffs, prodRemotePUC.Data.Tariffs);
             this.cache.SetObjectAsync(this, Easy.Domain.Common.Defaults.DefaultCacheLifetime).GetAwaiter().GetResult();
         }
 

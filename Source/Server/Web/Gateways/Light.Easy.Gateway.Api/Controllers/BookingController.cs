@@ -2,9 +2,9 @@
 {
     using System;
     using System.Threading.Tasks;
-    using Brand.Abstractions;
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Booking.Domain.Filter;
+    using Light.Easy.Brand.Abstractions;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Data.DTO;
@@ -57,7 +57,7 @@
 
                     context.GetModel().Creator = context.Principal.Username;
 
-                    var process = context.GetModel(HttpContext);
+                    var process = context.GetModel(this.HttpContext);
 
                     var res = await this.bookingService.Auto(process);
 

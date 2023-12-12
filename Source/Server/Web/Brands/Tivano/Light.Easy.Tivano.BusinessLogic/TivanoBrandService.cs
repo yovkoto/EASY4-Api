@@ -137,14 +137,12 @@
                 throw new EasyException(ErrorCodes.Booking.OrderNotExist);
             }
 
-            IApiResponse<ActivationOrderActivateResponseRaw> res = await this.brandApiService.RunAsync<ActivationOrderActivateResponse, ActivationOrderActivateResponseRaw>
-               (this.PrepareRequest(new ActivationOrderActivateRequest(context, order.Contract.ExternalId)));
-
+            IApiResponse<ActivationOrderActivateResponseRaw> res = await this.brandApiService.RunAsync<ActivationOrderActivateResponse, ActivationOrderActivateResponseRaw>(
+               this.PrepareRequest(new ActivationOrderActivateRequest(context, order.Contract.ExternalId)));
 
             // in tivano the contracts is activate upon our easy step print actually
             // in step activate it is basically the same response like step print sadly, or an error for cleared order
-
-            if (res.Data != null && res.Data.OrderStatus != null && !String.IsNullOrEmpty(res.Data.OrderStatus.ExternalId))
+            if (res.Data != null && res.Data.OrderStatus != null && !string.IsNullOrEmpty(res.Data.OrderStatus.ExternalId))
             {
                 res.Data.ExternalId = order.Contract.ExternalId;
                 res.Data.ContractId = order.Contract.ContractId;
@@ -228,7 +226,6 @@
                 Text = text
             });
         }
-
 
     }
 }

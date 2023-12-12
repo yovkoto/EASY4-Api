@@ -29,9 +29,8 @@
         [JsonProperty(PropertyName = "m", NullValueHandling = NullValueHandling.Ignore)]
         public int? Mandatory { get; set; }
 
-        //[JsonProperty(PropertyName = "f", NullValueHandling = NullValueHandling.Ignore)]
-        //public Fee Fee { get; set; }
-
+        // [JsonProperty(PropertyName = "f", NullValueHandling = NullValueHandling.Ignore)]
+        // public Fee Fee { get; set; }
         [JsonProperty(PropertyName = "act")]
         public int ActivationType { get; set; }
     }
