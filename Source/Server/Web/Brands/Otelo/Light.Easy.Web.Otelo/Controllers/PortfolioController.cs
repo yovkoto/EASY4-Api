@@ -7,6 +7,7 @@
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Web.Otelo.BusinessLogic;
@@ -16,6 +17,7 @@
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
+    using static Light.Easy.Domain.Common.Constants;
 
     [Authorize(Policy = Policies.Authenticated)]
     public class PortfolioController : EasyBaseController
@@ -38,11 +40,28 @@
         [Route("bookable-products")]
         public async Task<IActionResult> GetBookableProducts(string market)
         {
+            //dm logic , keep it dont delete! commented by v.g. on 20231214
+            //return await EasyWrapper<BookableProducts>.RunAutoAsync<BookableProducts, OperationContext>(
+            //    () =>
+            //{
+            //    return Task.FromResult(Enum.Parse<EMarket>(market) == EMarket.PUC ? this.brandCache.Data.TarifsPUC : this.brandCache.Data.TarifsPUA);
+            //}, null);
+
             return await EasyWrapper<BookableProducts>.RunAutoAsync<BookableProducts, OperationContext>(
-                () =>
-            {
-                return Task.FromResult(Enum.Parse<EMarket>(market) == EMarket.PUC ? this.brandCache.Data.TarifsPUC : this.brandCache.Data.TarifsPUA);
-            }, null);
+               async () =>
+               {
+                   OperationContext oc = OperationContext.CreateInstanceFromHttp(this.HttpContext, c =>
+                   {
+                       c.Model = new Portfolio()
+                       {
+                           Market = Enum.Parse<EMarket>(market)
+                       };
+                   });
+
+                   var res = await ((OteloBrandService)this.brandService).GetBookableProductsAsync(oc);
+
+                   return res;
+                }, null);
         }
 
         [HttpGet]
@@ -80,30 +99,62 @@
                 return this.brandCache.Data;
             },
                 null, null);
+
         }
 
         [HttpGet]
         [Route("promotions")]
         public async Task<IActionResult> GetPromotions(string market, string retailer, string promocode)
         {
+            //d.m. logic , keep it dont delete! commented by v.g. on 20231214
+            //return await EasyWrapper<List>.RunAuto<List, object>(
+            //    () =>
+            //{
+            //    return this.brandCache.Data.Promotions;
+            //},
+            //    null, null);
             return await EasyWrapper<List>.RunAuto<List, object>(
-                () =>
-            {
-                return this.brandCache.Data.Promotions;
-            },
-                null, null);
+               () =>
+               {
+                   return ((OteloBrandService)this.brandService).GetPromotionsAsync(OperationContext.CreateInstanceFromHttp(this.HttpContext, c =>
+                   {
+                       try
+                       {
+                           c.Model = new Portfolio()
+                           {
+                               Market = (EMarket)Enum.Parse(typeof(EMarket), market),
+                               PromoCode = string.IsNullOrEmpty(promocode) ? null : promocode
+                           };
+                       }
+                       catch (Exception ex)
+                       {
+                           throw new EasyException(ErrorCodes.Container.Otelo.OteloInvalidMarket, ex);
+                       }
+                   })).GetAwaiter().GetResult();
+               },
+               null, null);
         }
 
         [HttpGet]
         [Route("mnp-providers")]
         public async Task<IActionResult> GetMnpProviders()
         {
+            //dm logic , keep it dont delete! commented by v.g. on 20231214
+            //return await EasyWrapper<MnpProviderDTO>.RunAuto<MnpProviderDTO, object>(
+            //    () =>
+            //{
+            //    return this.brandCache.Data.MnpProviders;
+            //},
+            //    null, null);
             return await EasyWrapper<MnpProviderDTO>.RunAuto<MnpProviderDTO, object>(
-                () =>
-            {
-                return this.brandCache.Data.MnpProviders;
-            },
-                null, null);
+               () =>
+               {
+                   return ((OteloBrandService)this.brandService)
+                        .GetMnpProvidersAsync(OperationContext.CreateInstanceFromHttp(this.HttpContext))
+                        .GetAwaiter()
+                        .GetResult();
+               },
+               null, null);
         }
     }
 }

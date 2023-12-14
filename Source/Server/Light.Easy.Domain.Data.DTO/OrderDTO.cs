@@ -59,6 +59,11 @@
         public string ProcessContext { get; set; }
 
         /// <summary>
+        /// 2023-12-12 sm: Represents the CS id from LIG. It will be filled in booking/order/get.
+        /// </summary>
+        public string ContractSummaryId { get; set; }
+
+        /// <summary>
         /// The category of the booked product <see cref="CatKeys"/>.
         /// </summary>
         public string CatId { get; set; }

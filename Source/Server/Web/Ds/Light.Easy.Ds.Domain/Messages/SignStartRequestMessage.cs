@@ -19,6 +19,15 @@
             public string Tag { get; set; } = "X _______________________________________";
         }
 
+        public class CableStamping
+        {
+            public int OffsetPosX { get; set; } = 65;
+
+            public int OffsetPosY { get; set; } = -45;
+
+            public string Tag { get; set; } = "Unterschrift Auftraggeber";
+        }
+
         public const string VfCustomer = "$#Customer#$";
 
         public const string VfConsent = "$#Vertriebsorganisation";
@@ -56,6 +65,10 @@
             if (this.Brand == BrandKeys.Vodafone || this.Brand == BrandKeys.Dsl)
             {
                 return this.GetTagsEpos();
+            }
+            else if (this.Brand == BrandKeys.Cable || this.Brand == BrandKeys.Cable2)
+            {
+                return new object[] { new CableStamping() };
             }
             else if (this.Brand == BrandKeys.Otelo)
             {

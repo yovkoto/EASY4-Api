@@ -26,6 +26,10 @@
 
         public int? CustomerId { get; set; }
 
+        public string CsInitiateId { get; set; }
+
+        public string CsConfirmId { get; set; }
+
         public virtual Customer Customer { get; set; }
     }
 }
