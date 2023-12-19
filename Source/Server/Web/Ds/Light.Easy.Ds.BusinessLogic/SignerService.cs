@@ -350,7 +350,7 @@ namespace Light.Easy.Ds.BusinessLogic
                 {
                     ch.Session.Params.Add(new ConfirmSessionParam() { 
                         Key = EConfirmParamKey.CONTRACT_SUMMARY_ID.ToString(),
-                        Value = order.ContractSummaryId
+                        Value = order.ProcessContext
                     });
                 }
             }
