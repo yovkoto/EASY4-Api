@@ -40,7 +40,7 @@
         [Route("bookable-products")]
         public async Task<IActionResult> GetBookableProducts(string market)
         {
-            //dm logic , keep it dont delete! commented by v.g. on 20231214
+            //d.k. logic , keep it dont delete! commented by v.g. on 20231214
             //return await EasyWrapper<BookableProducts>.RunAutoAsync<BookableProducts, OperationContext>(
             //    () =>
             //{
@@ -106,7 +106,7 @@
         [Route("promotions")]
         public async Task<IActionResult> GetPromotions(string market, string retailer, string promocode)
         {
-            //d.m. logic , keep it dont delete! commented by v.g. on 20231214
+            //d.k. logic , keep it dont delete! commented by v.g. on 20231214
             //return await EasyWrapper<List>.RunAuto<List, object>(
             //    () =>
             //{
@@ -139,7 +139,7 @@
         [Route("mnp-providers")]
         public async Task<IActionResult> GetMnpProviders()
         {
-            //dm logic , keep it dont delete! commented by v.g. on 20231214
+            //d.k. logic , keep it dont delete! commented by v.g. on 20231214
             //return await EasyWrapper<MnpProviderDTO>.RunAuto<MnpProviderDTO, object>(
             //    () =>
             //{
