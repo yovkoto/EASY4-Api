@@ -408,8 +408,8 @@
                 .Select(x => new { Creator = x.Creator, ProcessId = x.Id, CsInitiateId = x.CsInitiateId })
                 .FirstOrDefaultAsync();
 
-            // sm 2023-12-12 recheck with ml.
-            // sm 2023-12-19 switched to processId
+            // 2023-12-12 sm: recheck with ml.
+            // 2023-12-19 sm: switched to processId
             oo.ContractSummaryId = pp.ProcessId.ToString();
 
             // 2023-08-30 sm => fix in navigation property above solves the problem with missing contract. As fallback leave the code.
