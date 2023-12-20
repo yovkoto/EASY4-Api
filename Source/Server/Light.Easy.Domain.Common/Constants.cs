@@ -513,6 +513,11 @@
             public const string InvalidMsisdn = "Die MSISDN  ist ungültig.";
         }
 
+        public static class Separators
+        {
+            public const string DsDefaultSeparator = "<->";
+        }
+
         public static class General
         {
             public static string NA = "k.A.";
