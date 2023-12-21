@@ -1,6 +1,6 @@
 ﻿namespace Light.Easy.Domain.Common.Enums
 {
-    class EDeliveryType
+    internal class EDeliveryType
     {
     }
 }

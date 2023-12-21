@@ -32,7 +32,7 @@ k config use-context k8s-prod # Redis is separate Azure Service
 # Start powershell / terminal
 
 # Download the ca cert used by all Azure Redis cache instances
-curl -o BaltimoreCyberTrustRoot.crt.pem https://www.digicert.com/CACerts/BaltimoreCyberTrustRoot.crt.pem
+curl -o BaltimoreCyberTrustRoot.crt.pem https://cacerts.digicert.com/BaltimoreCyberTrustRoot.crt.pem
 
 # Run a redis-cli via your local docker to connect to 
 # the Redis Server via TLS secure connection via --tls --cacert args

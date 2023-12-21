@@ -110,7 +110,7 @@
             }
         }
 
-        async Task MapChild(
+        private async Task MapChild(
             ProductDTO target,
             CsTree current,
             bool isHardware,

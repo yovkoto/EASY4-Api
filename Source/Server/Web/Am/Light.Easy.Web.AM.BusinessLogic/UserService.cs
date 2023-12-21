@@ -18,6 +18,7 @@
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Models.Filter;
+    using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Web.Am.Abstractions;
     using Light.Easy.Web.AM.Abstractions;
     using Light.Easy.Web.Am.Domain;
@@ -26,11 +27,10 @@
     using Light.Easy.Web.AM.Domain.Models;
     using MassTransit;
     using Microsoft.EntityFrameworkCore;
+    using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
     using static Light.Easy.Domain.Common.Constants;
     using static Light.Easy.Shop.Domain.Types;
-    using Microsoft.Extensions.Logging;
-    using Light.Easy.Domain.Shared.Utils;
 
     public class UserService : IUserService
     {

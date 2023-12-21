@@ -1,7 +1,5 @@
 ﻿namespace Light.Easy.Fraud.BusinessLogic
 {
-    using Light.Easy.Domain.Common.Extensions;
-    using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Services.Mapping;
@@ -10,9 +8,6 @@
     using Light.Easy.Fraud.Abstractions;
     using Light.Easy.Fraud.Domain.Model;
     using Light.Easy.Fraud.Domain.Mongo;
-    using System;
-    using System.Collections.Generic;
-    using System.Text;
     using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
 
@@ -29,7 +24,8 @@
         {
             var model = context.GetModel();
 
-            return await BaseWrapperResponse.CreateAsync(context, async (c) => {
+            return await BaseWrapperResponse.CreateAsync(context, async (c) =>
+            {
                 var item = MappingProfile.MapperInstance.Map<PasswordMaskCreate, CustomerPassword>(model);
 
                 CustomerPasswordMG mg = await CustomerPasswordMG.LoadAsync(this.mongo, model.Key);
@@ -52,7 +48,8 @@
         {
             var model = context.GetModel();
 
-            return await BaseWrapperResponse.CreateAsync(context, async (c) => {
+            return await BaseWrapperResponse.CreateAsync(context, async (c) =>
+            {
                 await CustomerPasswordMG.RemoveAsync(this.mongo, model.Key);
 
                 return "";
@@ -70,7 +67,8 @@
 
             var mg = await CustomerPasswordMG.LoadAsync(this.mongo, model.Key);
 
-            return await BaseWrapperResponse.CreateAsync(context, async (c) => {
+            return await BaseWrapperResponse.CreateAsync(context, async (c) =>
+            {
                 if (mg.Model.Validate(model.Input))
                 {
                     await CustomerPasswordMG.RemoveAsync(this.mongo, model.Key);
@@ -87,9 +85,13 @@
 
                     if (mg.Model.IsBlocked)
                     {
-                        throw new EasyException(ErrorCodes.Fraud.Blocked, new ApiError() { Detail = new ApiErrorDetail() { 
-                            Text = "Blocked"
-                        }});
+                        throw new EasyException(ErrorCodes.Fraud.Blocked, new ApiError()
+                        {
+                            Detail = new ApiErrorDetail()
+                            {
+                                Text = "Blocked"
+                            }
+                        });
                     }
                 }
 
@@ -120,7 +122,8 @@
                 return BaseWrapperResponse.Ok(new { });
             }
 
-            return await BaseWrapperResponse.CreateAsync(context, async (c) => {
+            return await BaseWrapperResponse.CreateAsync(context, async (c) =>
+            {
                 if (mg.Model.IsBlocked)
                 {
                     throw new EasyException(ErrorCodes.Fraud.CanNotLogin);

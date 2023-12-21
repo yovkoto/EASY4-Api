@@ -4,7 +4,6 @@
     using System.Linq;
     using AutoMapper;
     using Light.Easy.Booking.Domain;
-    using Light.Easy.Booking.Domain.Filter;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Services.Mapping;

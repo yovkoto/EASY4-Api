@@ -3,9 +3,6 @@
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Fraud.Domain.Mongo;
     using System;
-    using System.Collections.Generic;
-    using System.ComponentModel.DataAnnotations;
-    using System.Text;
 
     public class PasswordMask : FraudEntity, IOperationOffspring
     {

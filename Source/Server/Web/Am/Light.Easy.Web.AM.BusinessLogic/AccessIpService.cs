@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Web.AM.BusinessLogic
 {
+    using System;
     using System.Collections.Generic;
     using System.Linq;
     using System.Threading.Tasks;
@@ -12,7 +13,6 @@
     using Light.Easy.Web.Am.Domain;
     using Microsoft.EntityFrameworkCore;
     using static Light.Easy.Domain.Common.Constants;
-    using System;
 
     public class AccessIpService : IAccessIpService
     {

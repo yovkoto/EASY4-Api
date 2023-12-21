@@ -114,7 +114,7 @@
 
             // get token
             // gp: added client password and login type if present in order to be able to authenticate user in front of magma if no cache is stored
-            var token = await this.tokenRepository.Get(context.Clone(new CustomerLogin() 
+            var token = await this.tokenRepository.Get(context.Clone(new CustomerLogin()
             {
                 Username = context.ClientContext.ClientId,
                 Password = context.ClientContext.ClientPass,

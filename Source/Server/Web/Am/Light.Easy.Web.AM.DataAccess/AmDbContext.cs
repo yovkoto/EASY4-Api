@@ -11,7 +11,9 @@
         public static string DefaultSchema = "am";
         private readonly string connectionString;
 
-        public AmDbContext() { }
+        public AmDbContext()
+        {
+        }
 
         public AmDbContext(IConfiguration configuration)
             : base(configuration)

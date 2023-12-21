@@ -21,7 +21,9 @@
             ContractResolver = new MongoLogResolver(),
         };
 
-        public SqlServerDbContext() { }
+        public SqlServerDbContext()
+        {
+        }
 
         public SqlServerDbContext(IConfiguration configuration)
         {

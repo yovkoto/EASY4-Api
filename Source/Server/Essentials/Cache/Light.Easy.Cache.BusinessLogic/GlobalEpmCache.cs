@@ -1,22 +1,19 @@
 ﻿namespace Light.Easy.Cache.BusinessLogic
 {
-    using Light.Easy.Domain.Common.Configuration;
-    using Light.Easy.Domain.Common.Context;
-    using System;
     using System.Collections.Generic;
-    using System.Text;
     using System.Linq;
+    using System.Net;
+    using System.Net.Http;
     using System.Threading.Tasks;
     using Light.Easy.Cache.Redis;
-    using Light.Easy.Domain.Common;
-    using Light.Easy.Domain.Shared.Utils;
-    using Light.Easy.Domain.Security;
-    using System.Net.Http;
-    using static Light.Easy.Domain.Common.Constants;
-    using System.Net;
     using Light.Easy.Domain.Abstractions;
-    using Newtonsoft.Json;
+    using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Configuration;
+    using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Utils;
+    using Light.Easy.Domain.Security;
+    using Newtonsoft.Json;
+    using static Light.Easy.Domain.Common.Constants;
 
     public class GlobalEpmCache
     {

@@ -2,28 +2,19 @@
 {
     using Light.Easy.Cache.BusinessLogic;
     using Light.Easy.Domain.Common.Enums;
-    using Light.Easy.Domain.Security;
-    using Light.Easy.Domain.Shared.Error;
-    using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Osf.BusinessLogic;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
     using Light.Easy.Osf.Domain.Common.Interfaces;
     using Light.Easy.Osf.Domain.Customer;
     using Light.Easy.Osf.Domain.CustomerSearchModels;
     using Light.Easy.Osf.Domain.Settings;
-    using MassTransit;
-    using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
     using Moq;
     using Newtonsoft.Json;
-    using System;
     using System.Collections.Generic;
-    using System.Net.Http;
-    using System.Text;
     using System.Threading.Tasks;
     using Xunit;
-    using static Light.Easy.Domain.Common.Constants;
 
     public class CustomerServiceTests
     {
@@ -77,7 +68,7 @@
             this.customerService = new OsfCustomerService(logMock.Object, httpHelperMock.Object, settingsMock.Object, dealerMock.Object);
         }
 
-     
+
         [Fact]
         public async Task GetCustomerByMSISDN_Null_ThrowsException()
         {

@@ -1,23 +1,18 @@
 ﻿namespace Light.Easy.Ds.Api.Controllers
 {
-    using System;
-    using System.Collections.Generic;
     using System.Threading.Tasks;
+    using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Ds.BusinessLogic.Abstractions;
     using Light.Easy.Ds.Domain.Dtos;
     using Light.Easy.Ds.Domain.Messages;
     using Light.Easy.Ds.Domain.Settings;
-    using Light.Easy.Domain.Common;
-    using Light.Easy.Domain.Services.Mapping;
-    using Light.Easy.Domain.Shared.Models;
-    using Light.Easy.Domain.Shared.Utils;
-    using Light.Easy.Domain.Web.Mvc;
-    using Light.Easy.Models.DTO.Booking;
     using MassTransit;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
+    using static Light.Easy.Domain.Common.Constants;
 
     [Route("[controller]")]
     [Authorize(Policy = Policies.Authenticated)]
@@ -30,7 +25,7 @@
 
         public SignerController(
             IOptions<DsSettings> settings,
-            IBus bus, 
+            IBus bus,
             ILogger<SignerController> logger,
             ISignerService signerService)
         {
@@ -45,9 +40,10 @@
         {
             this.logger.LogInformation($"Signer Initiate called: {request.OrderId}");
 
+            request.FileCollection = string.Join(Separators.DsDefaultSeparator, request.Files);
             var client = this.bus.CreateRequestClient<SignStartRequestMessage>();
 
-            using (var req = client.Create(new { request.OrderId, request.Email, request.Gender, request.Firstname, request.Surname, request.Username, request.Pdf, request.Callback, request.Consent, request.Brand }, timeout: RequestTimeout.None))
+            using (var req = client.Create(new { request.OrderId, request.Email, request.Gender, request.Firstname, request.Surname, request.Username, request.FileCollection, request.Callback, request.Consent, request.Brand }, timeout: RequestTimeout.None))
             {
                 var response = await req.GetResponse<SignStartResponse>();
                 return this.Ok(response.Message);
@@ -61,7 +57,7 @@
             this.logger.LogInformation($"Signer OnFinal: {orderId} {@ref}");
 
             await this.bus.Publish<ISignCallbackMessage>(new { Ref = @ref });
-
+            // todo: (sm 2023-11-27) -> kp: ok is not ok if ref not found - pls 404
             return this.Ok();
         }
 

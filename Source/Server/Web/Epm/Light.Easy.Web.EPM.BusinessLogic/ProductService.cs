@@ -138,7 +138,6 @@
             //        CmKey = x.ProductHardware.Where(p => p.ProductId == x.Id).FirstOrDefault().CmKey
             //    })
             //    .ToListAsync();
-
             var vfHardwares = await this.dbContext.Hardware
                 .Where(x => x.BrandId == 1)
                 .Select(x => new VfCmSupport

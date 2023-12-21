@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Web.Log.Domain
 {
-    using System.Collections.Generic;
     using Light.Easy.Domain.Data.Base;
 
     public class MonitoringStatusType : BaseEntityName<int>

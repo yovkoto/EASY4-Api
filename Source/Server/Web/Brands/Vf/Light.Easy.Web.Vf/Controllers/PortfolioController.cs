@@ -3,8 +3,6 @@
     using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Data.DTO;
-    using Light.Easy.Domain.Messaging;
-    using Light.Easy.Domain.Messaging.Requests;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Web.Mvc;

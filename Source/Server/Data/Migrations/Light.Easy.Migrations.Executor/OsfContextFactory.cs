@@ -5,7 +5,7 @@
     using Microsoft.EntityFrameworkCore.Design;
     using Microsoft.Extensions.Configuration;
 
-    class OsfContextFactory : IDesignTimeDbContextFactory<OsfDbContext>
+    internal class OsfContextFactory : IDesignTimeDbContextFactory<OsfDbContext>
     {
         public OsfDbContext CreateDbContext(string[] args)
         {

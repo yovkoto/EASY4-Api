@@ -5,9 +5,9 @@
     using Light.Easy.Tools.App.Base;
     using Serilog;
 
-    class Program
+    internal class Program
     {
-        static void Main(string[] args) => MainAsync(args).Wait();
+        private static void Main(string[] args) => MainAsync(args).Wait();
 
         private static async Task MainAsync(string[] args)
         {

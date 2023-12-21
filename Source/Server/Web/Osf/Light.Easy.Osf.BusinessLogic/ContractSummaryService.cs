@@ -142,7 +142,7 @@
             return this.result;
         }
 
-        CsProcess FilterOrders(CsProcess process)
+        private CsProcess FilterOrders(CsProcess process)
         {
             // a Vf customer can start crosseliing but it's not a crosseslling
             if (process.HasBrandOnly(BrandKeys.Vodafone) && process.IsCrossSelling)
@@ -159,7 +159,7 @@
             return process;
         }
 
-        void SplitOrders(ref CsProcess process)
+        private void SplitOrders(ref CsProcess process)
         {
             for (int i = 0; i < process.Orders.Count; i++)
             {
@@ -192,7 +192,7 @@
             }
         }
 
-        void ApplyCableTv(ref CsProcess process)
+        private void ApplyCableTv(ref CsProcess process)
         {
             // 2023-05-17 sm + fk -> disabled because of https://lightds.atlassian.net/jira/software/projects/EO/boards/31?selectedIssue=EO-2676
             return;
@@ -224,7 +224,7 @@
             }
         }
 
-        void ApplyCustomerType(KommunikationsAuftrag data, OrderDTO order)
+        private void ApplyCustomerType(KommunikationsAuftrag data, OrderDTO order)
         {
             EContractSummaryCustomerType type = EContractSummaryCustomerType.NULL;
 
@@ -246,7 +246,7 @@
             data.MasterData.DispatchInfo.Receiver.Kundenklasse = "KDR"; // KAD ist kein CommonLayout zugeordnet. v.g.
         }
 
-        async Task<ProductInventory> LoadCustomerFromCustomerSearchAndInstallBase(CustomerDTO customer, Guid mainOperationId, string brandKey = null)
+        private async Task<ProductInventory> LoadCustomerFromCustomerSearchAndInstallBase(CustomerDTO customer, Guid mainOperationId, string brandKey = null)
         {
             try
             {
@@ -356,7 +356,7 @@
             }
         }
 
-        async Task<List<IEnumerable<ProductDTO>>> LoadGigakombiEligibility(CustomerDTO customer, List<IEnumerable<ProductDTO>> contracts, Guid mainOperationId)
+        private async Task<List<IEnumerable<ProductDTO>>> LoadGigakombiEligibility(CustomerDTO customer, List<IEnumerable<ProductDTO>> contracts, Guid mainOperationId)
         {
             try
             {
@@ -508,7 +508,7 @@
             }
         }
 
-        IOsfContainer InitializeContainer(CsOrder order)
+        private IOsfContainer InitializeContainer(CsOrder order)
         {
             switch (order.BrandId)
             {
@@ -533,7 +533,7 @@
         /// </summary>
         /// <param name="container"></param>
         /// <returns></returns>
-        IOsfProduct InitializeProduct(IOsfContainer container) =>
+        private IOsfProduct InitializeProduct(IOsfContainer container) =>
             container.GetContainerType() switch
             {
                 EOsfContainerType.Cable => new CableContractTypeTariff(),
@@ -542,7 +542,7 @@
                 _ => throw new EasyException(ErrorCodes.Internal.UnknownError)
             };
 
-        IOsfHardware InitializeHardware(IOsfContainer container) =>
+        private IOsfHardware InitializeHardware(IOsfContainer container) =>
             container.GetContainerType() switch
             {
                 EOsfContainerType.Cable => new MobileContractTypeHardware(),
@@ -551,7 +551,7 @@
                 _ => throw new EasyException(ErrorCodes.Internal.UnknownError)
             };
 
-        object InitializeBandwidth(IOsfContainer container) =>
+        private object InitializeBandwidth(IOsfContainer container) =>
            container.GetContainerType() switch
            {
                // EOsfContainerType.Cable => new MobileContractTypeHardware(),
@@ -560,7 +560,7 @@
                _ => throw new EasyException(ErrorCodes.Internal.UnknownError)
            };
 
-        IOsfOption InitializeOption(IOsfContainer container) =>
+        private IOsfOption InitializeOption(IOsfContainer container) =>
             container.GetContainerType() switch
             {
                 EOsfContainerType.Cable => new CableProductType(),
@@ -658,7 +658,7 @@
             string test = sb.ToString();
         }
 
-        async Task<IOsfHardware> TryAddHardware(
+        private async Task<IOsfHardware> TryAddHardware(
             int indexProduct,
             IOsfContainer container,
             CsOrder order,
@@ -736,7 +736,7 @@
         /// <param name="csOrder"></param>
         /// <param name="csProduct"></param>
         /// <returns></returns>
-        async Task ApplyMaps(
+        private async Task ApplyMaps(
             ProductDTO product,
             CsOrder order,
             IOsfContainer container,
@@ -892,7 +892,7 @@
                     if (m.TargetId != "KONENUMBERrc1_5")
                     {
                         if ((m.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelected || m.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelectedLeaveAsOption)
-                        && !inOptions)  // s.m. not in the options list and type needs to be selected
+                        && !inOptions) // s.m. not in the options list and type needs to be selected
                         {
                             return;
                         }
@@ -915,7 +915,7 @@
         /// <param name="target">Temp array of maps</param>
         /// <param name="selection">OsfKeys to be checked</param>
         /// <returns></returns>
-        List<OsfPropertyMap> FilterMaps(
+        private List<OsfPropertyMap> FilterMaps(
             List<OsfPropertyMap> target,
             List<string> selection)
         {
@@ -950,7 +950,7 @@
         /// </summary>
         /// <param name="parent"></param>
         /// <returns></returns>
-        List<OsfPropertyMap> FilterMapsError(ProductDTO parent, string brand)
+        private List<OsfPropertyMap> FilterMapsError(ProductDTO parent, string brand)
         {
             // return this.containerCache.Maps;
             var dynamickeys = new Tuple<string, string>("dynamic", "d");
@@ -999,8 +999,7 @@
                           (m.TargetId != null || m.SourceId != null)
                           &&
                           (result_p != null || result_o != null || result_oo != null)
-
-                         select new
+                    select new
                          {
                              maps = m,
                              Pr = result_p != null ? frecur(new List<OsfPropertyMap>() { m }) : null,
@@ -1810,16 +1809,16 @@
 
     public class DiscountMapper
     {
-        EOsfContainerType type;
+        private EOsfContainerType type;
 
-        int period;
+        private int period;
 
-        decimal value;
+        private decimal value;
 
-        ContractSummaryModel model;
+        private ContractSummaryModel model;
 
-        bool isPercent;
-        bool isSliding;
+        private bool isPercent;
+        private bool isSliding;
 
         public DiscountMapper(
             ContractSummaryModel model,
@@ -1829,7 +1828,7 @@
             this.type = type;
         }
 
-        void Prepare(
+        private void Prepare(
             Domain.PCat.Product target,
             Domain.PCat.Product source,
             OsfPropertyMap map)
@@ -2261,7 +2260,7 @@
         /// </summary>
         /// <param name="pcat"></param>
         /// <param name="item"></param>
-        static void AddMapOverwritePrice(Domain.PCat.Product pcat, IOsfProduct product, IOsfWithPrice target)
+        private static void AddMapOverwritePrice(Domain.PCat.Product pcat, IOsfProduct product, IOsfWithPrice target)
         {
             try
             {
@@ -2348,7 +2347,7 @@
             }
         }
 
-        void InitOnetime(IOsfWithPrice item)
+        private void InitOnetime(IOsfWithPrice item)
         {
             if (item.PriceInfo == null)
             {
@@ -2359,7 +2358,7 @@
             }
         }
 
-        void InitMonthly(IOsfWithPrice item, int period)
+        private void InitMonthly(IOsfWithPrice item, int period)
         {
             if (item.PriceInfo == null)
             {
@@ -2375,7 +2374,7 @@
             }
         }
 
-        void ApplyOption(IOsfOption option, Domain.PCat.Product pcat)
+        private void ApplyOption(IOsfOption option, Domain.PCat.Product pcat)
         {
             if (pcat.IsOptionDiscountSliding)
             {
@@ -2384,7 +2383,7 @@
             }
         }
 
-        void ApplyOptionDiscountMonthly(IOsfWithPrice option, Domain.PCat.Product pcat)
+        private void ApplyOptionDiscountMonthly(IOsfWithPrice option, Domain.PCat.Product pcat)
         {
             for (int i = 0; i < pcat.SlidingCalculatorNumber; i++)
             {

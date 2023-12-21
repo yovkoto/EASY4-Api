@@ -401,6 +401,7 @@
 
         public static class Containers
         {
+            public const string Storage = "storage";
             public const string Store = "store";
             public const string Booking = "booking";
             public const string Epm = "epm";
@@ -502,6 +503,19 @@
             {
                 { ContractManager, "cm" },
             };
+        }
+
+        public static class ValidationMessages
+        {
+            public const string MsisdnTooShort = "Die MSISDN ist zu kurz.";
+            public const string InvalidPrefix = "Prefix ist ungültig.";
+            public const string MsisdnNotNumeric = "Die MSISDN muss numerisch sein.";
+            public const string InvalidMsisdn = "Die MSISDN  ist ungültig.";
+        }
+
+        public static class Separators
+        {
+            public const string DsDefaultSeparator = "<->";
         }
 
         public static class General

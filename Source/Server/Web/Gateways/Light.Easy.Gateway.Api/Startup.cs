@@ -110,18 +110,12 @@
                     builder =>
                     {
                         builder
-                            //.WithOrigins("https://easy4-ui-local.tradelight.net:5173")
+                            // .WithOrigins("https://easy4-ui-local.tradelight.net:5173")
                             .AllowAnyHeader()
                             .AllowAnyMethod()
                             .SetIsOriginAllowed((host) => true)
                             .AllowCredentials();
                     });
-            });
-
-            BsonClassMap.RegisterClassMap<CustomerPassword>(cm =>
-            {
-                cm.AutoMap();
-                cm.SetDiscriminator("CustomerPassword");
             });
 
             Console.WriteLine($"Sys token: {EasyPrincipal.GetToken(EasyPrincipal.GetSystem())}");

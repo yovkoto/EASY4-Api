@@ -1,22 +1,12 @@
-﻿using Light.Easy.Domain.Common.Models;
-using Light.Easy.Domain.Security;
-using Light.Easy.Domain.Shared.Error;
+﻿using Light.Easy.Domain.Security;
 using Light.Easy.Domain.Shared.Utils;
 using Light.Easy.Domain.Shared.Utils.Mongo;
 using Light.Easy.Domain.Web.Mvc;
 using Light.Easy.Fraud.Abstractions;
 using Light.Easy.Fraud.Domain.Model;
-using Light.Easy.Gateway.Domain.Support.RequestsBasic;
-using Light.Easy.Models.DTO.Booking;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
-using MongoDB.Driver;
-using Newtonsoft.Json;
-using System;
-using System.Net;
 using System.Threading.Tasks;
-using static Light.Easy.Domain.Common.Constants;
 
 namespace Light.Easy.Gateway.Api.Controllers
 {
@@ -103,4 +93,4 @@ namespace Light.Easy.Gateway.Api.Controllers
                 null);
         }
     }
- }
+}

@@ -2,7 +2,6 @@
 {
     using System;
     using System.Collections.Generic;
-    using System.Linq;
     using System.Xml.Serialization;
 
     [Serializable]
@@ -15,7 +14,9 @@
 
     [Serializable]
     [XmlRoot("print")]
-    public class ActivationDslPrintC : ActivationDoAnswerInner { }
+    public class ActivationDslPrintC : ActivationDoAnswerInner
+    {
+    }
 
     [Serializable]
     [XmlRoot("responses")]
@@ -113,7 +114,9 @@
     }
 
     [Serializable]
-    public class confirmation { }
+    public class confirmation
+    {
+    }
 
     [Serializable]
     public class Print

@@ -17,6 +17,10 @@
 
         public EBusinessCase BusinessCase { get; set; }
 
+        public string CsInitiateId { get; set; }
+
+        public string CsConfirmId { get; set; }
+
         public List<OrderDTO> Orders { get; set; }
 
         public CustomerDTO Customer { get; set; }

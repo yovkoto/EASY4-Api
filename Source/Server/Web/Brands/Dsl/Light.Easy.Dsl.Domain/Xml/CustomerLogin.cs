@@ -1,11 +1,8 @@
 ﻿namespace Light.Easy.Dsl.Domain.Xml
 {
-    using Light.Easy.Epos.BusinessLogic;
-    using Light.Easy.Epos.BusinessLogic.Abstractions;
     using Light.Easy.Essentials.Epos.Domain.Shared;
     using System;
     using System.Collections.Generic;
-    using System.Linq;
     using System.Xml.Serialization;
 
     [Serializable]
@@ -32,11 +29,15 @@
 
     [Serializable]
     [XmlRoot(ElementName = "Antworten")]
-    public class CustomerLoginResponseDe : CustomerLoginResponse { }
+    public class CustomerLoginResponseDe : CustomerLoginResponse
+    {
+    }
 
     [Serializable]
     [XmlRoot(ElementName = "responses")]
-    public class CustomerLoginResponseEn : CustomerLoginResponse { }
+    public class CustomerLoginResponseEn : CustomerLoginResponse
+    {
+    }
 
     [Serializable]
     public class CustomerLoginResponse // : ResponseItem, IAutoParsed
@@ -328,10 +329,14 @@
     }
 
     [Serializable]
-    public class CustomerDataFound { }
+    public class CustomerDataFound
+    {
+    }
 
     [Serializable]
-    public class CustomerDataNotFound { }
+    public class CustomerDataNotFound
+    {
+    }
 
     [Serializable]
     public class CustomerInformation

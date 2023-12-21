@@ -2,19 +2,19 @@
 {
     using System;
     using System.Collections.Generic;
+    using System.Net;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Shared.Error;
-    using Light.Easy.Domain.Common.Extensions;
     using MassTransit;
     using Microsoft.AspNetCore.Http;
     using MongoDB.Bson.Serialization.Attributes;
     using Newtonsoft.Json;
-    using System.Net;
 
     public enum EOperationResponse
     {
@@ -84,7 +84,7 @@
         }
 
         public static async Task<BaseWrapperResponse> CreateAsync<T>(
-            OperationContextTyped<T> context, 
+            OperationContextTyped<T> context,
             Func<OperationContextTyped<T>, Task<object>> func,
             HttpStatusCode status = HttpStatusCode.OK)
             where T : class, new()
@@ -219,7 +219,18 @@
         public ClientContext ClientContext { get; set; }
 
         // todo: (sm 2023-10-14) extract creator from context
-        public string Creator { get { var p = this.GetPrincipal(); return p == null ? null : p.Username; } set { } }
+        public string Creator
+        {
+            get
+            {
+                var p = this.GetPrincipal();
+                return p == null ? null : p.Username;
+            }
+
+            set
+            {
+            }
+        }
 
         /// <summary>
         /// 2023-10-14 sm.

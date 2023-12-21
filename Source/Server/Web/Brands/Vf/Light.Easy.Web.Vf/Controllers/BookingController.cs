@@ -1,10 +1,10 @@
 ﻿namespace Light.Easy.Web.Vf.Controllers
 {
     using System.Threading.Tasks;
-    using Easy.Domain.Shared.Controllers;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Controllers;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Models.DTO.Booking;
     using Microsoft.AspNetCore.Authorization;

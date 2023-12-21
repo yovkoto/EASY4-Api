@@ -5,7 +5,7 @@
     using Microsoft.EntityFrameworkCore.Design;
     using Microsoft.Extensions.Configuration;
 
-    class LogContextFactory : IDesignTimeDbContextFactory<LogDbContext>
+    internal class LogContextFactory : IDesignTimeDbContextFactory<LogDbContext>
     {
         public LogDbContext CreateDbContext(string[] args)
         {

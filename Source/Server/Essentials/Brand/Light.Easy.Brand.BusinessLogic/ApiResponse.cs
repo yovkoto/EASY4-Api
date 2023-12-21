@@ -7,7 +7,6 @@
     using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Shared.Error;
-    using Light.Easy.Domain.Shared.Utils;
 
     /// <summary>
     /// This class is used to manage the responses from remote apis.

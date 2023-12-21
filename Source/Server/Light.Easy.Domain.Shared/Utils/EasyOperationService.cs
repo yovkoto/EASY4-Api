@@ -21,7 +21,10 @@
             this.operation = operation;
         }
 
-        public OperationContext Current { get { return this.operation; } }
+        public OperationContext Current
+        {
+            get { return this.operation; }
+        }
 
         public static EasyOperationService FromDatabase(
             IMongoService mongo,

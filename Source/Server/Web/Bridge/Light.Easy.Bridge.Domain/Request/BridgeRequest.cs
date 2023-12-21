@@ -8,7 +8,6 @@
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Error;
-    using Light.Easy.Domain.Shared.Utils;
     using static Light.Easy.Bridge.Domain.Request.BridgeBaseRequst;
     using static Light.Easy.Domain.Common.Constants;
 

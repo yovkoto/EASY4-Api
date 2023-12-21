@@ -13,10 +13,10 @@
 
     public class ConditionMapper
     {
-        List<Condition> Conditions { get; set; }
+        private List<Condition> Conditions { get; set; }
 
-        CsOrder order;
-        IOsfBasketService basket;
+        private CsOrder order;
+        private IOsfBasketService basket;
 
         public ConditionMapper(
             IOsfBasketService basket,
@@ -64,7 +64,7 @@
         /// <param name="condition"></param>
         /// <returns></returns>
         /// <exception cref="EasyException"></exception>
-        object GetActions(Condition condition)
+        private object GetActions(Condition condition)
         {
             if (condition == null || condition.Main == null)
             {
@@ -104,7 +104,7 @@
             return this.GetActions(condition.FalsePart);
         }
 
-        bool CheckCondition(Condition condition)
+        private bool CheckCondition(Condition condition)
         {
             var result = this.CheckConditionSimple(condition);
 
@@ -133,7 +133,7 @@
             return result;
         }
 
-        bool CheckConditionSimple(Condition condition)
+        private bool CheckConditionSimple(Condition condition)
         {
             var sa = condition.Main.SourceId.Split(Defaults.DefaultListSeparator[0]);
 
@@ -188,7 +188,7 @@
             return false;
         }
 
-        void PrepareCondition(Condition container, List<OsfPropertyMap> source)
+        private void PrepareCondition(Condition container, List<OsfPropertyMap> source)
         {
             var mt = source.Where(x => x.IsCondition && !x.Linked && x.ParentId.HasValue && x.ParentId.Value == container.Main.Id && x.TargetBoolean).FirstOrDefault();
 
@@ -230,7 +230,7 @@
             }
         }
 
-        void GetIds(List<int> target, Condition x)
+        private void GetIds(List<int> target, Condition x)
         {
             target.Add(x.Main.Id);
 

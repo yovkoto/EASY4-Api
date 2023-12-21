@@ -9,7 +9,6 @@
     using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Shared.Messaging;
-    using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Web.Log.Abstractions;
     using Light.Easy.Web.Log.Domain;
     using MassTransit;

@@ -1,16 +1,10 @@
 ﻿namespace Light.Easy.Web.Log.Messaging
 {
     using System;
-    using System.Collections.Generic;
     using System.Threading.Tasks;
-    using AutoMapper;
     using Light.Easy.Domain.Common;
-    using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Extensions;
-    using Light.Easy.Domain.Shared.Messaging;
-    using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Web.Log.Abstractions;
-    using Light.Easy.Web.Log.Domain;
     using Light.Easy.Web.Log.Domain.Models;
     using MassTransit;
     using Microsoft.Extensions.Logging;

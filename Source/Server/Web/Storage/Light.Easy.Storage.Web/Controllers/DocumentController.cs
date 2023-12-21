@@ -3,7 +3,7 @@
     using System.Threading.Tasks;
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Core.Storage.Azure.BusinessLogic.Abstractions;
-    using Light.Easy.Domain.Common;
+    using Light.Easy.Core.Storage.Azure.Domain;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Controllers;
@@ -13,6 +13,8 @@
 
     public class DocumentController : ApiController
     {
+        private const string OteloGlobalBlobFileName = "otelo-global.json";
+
         private readonly IDocumentRepository documentRepository;
         private readonly ILogger<DocumentController> logger;
         private readonly IStorageService storageService;
@@ -50,6 +52,18 @@
 
                 return res;
             },
+                null,
+                null);
+        }
+
+        [HttpGet("otelo/global")]
+        public async Task<IActionResult> GetStaticOteloGlobal()
+        {
+            return await EasyWrapper<BaseBlobResponse>.RunAutoAsync<BaseBlobResponse, OperationContext>(
+                async () =>
+                {
+                    return await this.storageService.GetByName(OteloGlobalBlobFileName, Core.Storage.Azure.Domain.Constants.BlobContainerNames.OteloGlobal);
+                },
                 null,
                 null);
         }

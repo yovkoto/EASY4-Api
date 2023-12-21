@@ -5,7 +5,7 @@
     using Microsoft.EntityFrameworkCore.Design;
     using Microsoft.Extensions.Configuration;
 
-    class EpmContextFactory : IDesignTimeDbContextFactory<EpmDbContext>
+    internal class EpmContextFactory : IDesignTimeDbContextFactory<EpmDbContext>
     {
         public EpmDbContext CreateDbContext(string[] args)
         {

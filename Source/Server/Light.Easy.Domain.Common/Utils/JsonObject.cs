@@ -1,11 +1,9 @@
 ﻿namespace Light.Easy.Domain.Common.Utils
 {
     using System;
-    using System.Collections.Generic;
-    using Light.Easy.Domain.Common.Extensions;
-    using Newtonsoft.Json;
     using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Common.Interfaces;
+    using Newtonsoft.Json;
 
     public class JsonObject
     {
@@ -21,10 +19,10 @@
         /// <returns>String containing the type and the data of the object serailized as json.</returns>
         public static string ToString(object model, JsonSerializerSettings jsonSettings = null) => JsonHelper.Serialize(
             new JsonObject()
-        {
-            Type = model.GetType().GetShortTypeName(),
-            Data = model
-        }, jsonSettings ?? JsonHelper.Default);
+            {
+                Type = model.GetType().GetShortTypeName(),
+                Data = model
+            }, jsonSettings ?? JsonHelper.Default);
 
         public static T Parse<T>(string data) => JsonHelper.Deserialize<T>(data);
 
@@ -43,7 +41,9 @@
         }
     }
 
-    public class JsonLogAttribute : Attribute { }
+    public class JsonLogAttribute : Attribute
+    {
+    }
 
     public interface IJsonLog : IHasProperties
     {

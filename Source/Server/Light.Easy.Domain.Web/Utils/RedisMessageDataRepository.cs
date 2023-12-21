@@ -16,32 +16,31 @@
         private readonly IDatabase db;
         private Timer cleanupTimer;
 
-        public RedisMessageDataRepository(string connectionString)
+        public RedisMessageDataRepository(string connectionString, EasyCleanUp easyCleanUpConfig)
         {
             ConnectionMultiplexer redis = ConnectionMultiplexer.Connect(connectionString);
 
             this.db = redis.GetDatabase();
         }
 
-        //public RedisMessageDataRepository(string connectionString, EasyCleanUp easyCleanUpConfig)
-        //{
+        // public RedisMessageDataRepository(string connectionString, EasyCleanUp easyCleanUpConfig)
+        // {
         //    ConnectionMultiplexer redis = ConnectionMultiplexer.Connect(connectionString);
         //    var server = redis.GetServer(connectionString);
 
-        //    this.db = redis.GetDatabase();
+        // this.db = redis.GetDatabase();
 
-        //    if (easyCleanUpConfig == null || easyCleanUpConfig.KeyPattern == null)
+        // if (easyCleanUpConfig == null || easyCleanUpConfig.KeyPattern == null)
         //    {
         //        // No clean up setup provided
         //        return;
         //    }
 
-        //    var keys = server.Keys(pattern: easyCleanUpConfig.KeyPattern);
+        // var keys = server.Keys(pattern: easyCleanUpConfig.KeyPattern);
 
-        //    // Should be set to property in order not to be disposed and stop working
+        // // Should be set to property in order not to be disposed and stop working
         //    this.cleanupTimer = this.InitTimer(keys, easyCleanUpConfig.DaysToLive, easyCleanUpConfig.CleanUpFrequencyInDays);
-        //}
-
+        // }
         public async Task<Stream> Get(Uri address, CancellationToken cancellationToken = default)
         {
             string id = address.ToString();

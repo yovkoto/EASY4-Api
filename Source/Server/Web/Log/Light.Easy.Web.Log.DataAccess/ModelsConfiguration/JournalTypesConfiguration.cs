@@ -5,9 +5,6 @@
     using Light.Easy.Web.Log.Domain;
     using Microsoft.EntityFrameworkCore;
     using Microsoft.EntityFrameworkCore.Metadata.Builders;
-    using System;
-    using System.Collections.Generic;
-    using System.Text;
 
     public class JournalTypesConfiguration : IEntityTypeConfiguration<JournalType>
     {
@@ -23,8 +20,7 @@
                 new JournalType { Id = (int)EJournalType.Login, Name = EJournalType.Login.ToString() },
                 new JournalType { Id = (int)EJournalType.Exception, Name = EJournalType.Exception.ToString() },
                 new JournalType { Id = (int)EJournalType.AddAccountFromProvis, Name = EJournalType.AddAccountFromProvis.ToString() },
-                new JournalType { Id = (int)EJournalType.NewUserAdded, Name = EJournalType.NewUserAdded.ToString() }
-                );
+                new JournalType { Id = (int)EJournalType.NewUserAdded, Name = EJournalType.NewUserAdded.ToString() });
         }
     }
 }

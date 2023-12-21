@@ -2,7 +2,6 @@
 {
     using Light.Easy.Web.Am.DataAccess;
     using Microsoft.EntityFrameworkCore;
-    using Microsoft.Extensions.Configuration;
 
     public class TestAmDbContext : AmDbContext
     {

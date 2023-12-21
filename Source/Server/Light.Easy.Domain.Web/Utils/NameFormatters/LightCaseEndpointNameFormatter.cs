@@ -15,10 +15,10 @@
     public class LightCaseEndpointNameFormatter :
         IEndpointNameFormatter
     {
-        static readonly char[] RemoveChars = { '.', '+' };
+        private static readonly char[] RemoveChars = { '.', '+' };
 
-        readonly bool includeNamespace;
-        readonly string prefix;
+        private readonly bool includeNamespace;
+        private readonly string prefix;
 
         /// <summary>
         /// Default endpoint formatter, which does not have a separator between words
@@ -124,7 +124,7 @@
             return name.ToLower();
         }
 
-        string GetConsumerName<T>()
+        private string GetConsumerName<T>()
         {
             if (typeof(T).IsGenericType)
             {
@@ -138,7 +138,7 @@
             return this.SanitizeName(consumerName);
         }
 
-        string GetMessageName(Type type)
+        private string GetMessageName(Type type)
         {
             if (type.IsGenericType)
             {
@@ -150,7 +150,7 @@
             return this.SanitizeName(messageName);
         }
 
-        string GetSagaName<T>()
+        private string GetSagaName<T>()
         {
             const string saga = "Saga";
 
@@ -164,7 +164,7 @@
             return this.SanitizeName(sagaName);
         }
 
-        string GetActivityName<T>()
+        private string GetActivityName<T>()
         {
             const string activity = "Activity";
 
@@ -178,7 +178,7 @@
             return this.SanitizeName(activityName);
         }
 
-        string FormatName(Type type)
+        private string FormatName(Type type)
         {
             var name = this.includeNamespace
                 ? string.Join(".", TypeMetadataCache.GetShortName(type).Split(RemoveChars))

@@ -6,10 +6,7 @@
     using MongoDB.Driver;
     using System;
     using System.Collections.Generic;
-    using System.Text;
     using Light.Easy.Domain.Common.Extensions;
-    using Light.Easy.Domain.Shared.Error;
-    using static Light.Easy.Domain.Common.Constants;
     using MongoDB.Bson.Serialization.Attributes;
     using MongoDB.Bson.Serialization;
     using Light.Easy.Domain.Common;
@@ -17,8 +14,7 @@
     using Light.Easy.Domain.Common.Vodafone;
     using MongoDB.Bson;
 
-    [BsonDiscriminator("CustomerPassword")]
-    public class CustomerPassword : PasswordMask, IHasCreator, IHasId, IHasVoid
+    public class CustomerPassword : PasswordMask, IHasCreator, IHasId, IHasVoid, IMongoIndexedCollection<CustomerPassword>
     {
         private static int MinInputLenght = 3;
 
@@ -57,7 +53,7 @@
         {
             var s = this.Mask;
 
-            for(int i = 0; i < s.Length - 1; i++)
+            for (int i = 0; i < s.Length - 1; i++)
             {
                 if (s[i] != MaskChar)
                 {
@@ -78,7 +74,7 @@
                 throw new ArgumentException("Password length.");
             }
 
-            for (int i = 0; i < MaskLength; )
+            for (int i = 0; i < MaskLength;)
             {
                 var next = NumericExtensions.RandomInRange(0, input.Length - 1);
 
@@ -100,7 +96,7 @@
             // 1 to 1 validation
             if (input.Contains(CustomerPassword.MaskChar))
             {
-                for(int i = 0; i < this.Mask.Length - 1; i ++)
+                for (int i = 0; i < this.Mask.Length - 1; i++)
                 {
                     if (this.Mask[i] != CustomerPassword.MaskChar && this.Mask[i] != input[i])
                     {
@@ -151,7 +147,7 @@
 
         public string GetConfirmToken()
         {
-            var s = $"{(new DateTime(CustomerPassword.YearToken, DateTime.Now.Month, DateTime.Now.Day)).ToString(Defaults.DateTimePlain)}{this.Username.Substring(3,3)}";
+            var s = $"{(new DateTime(CustomerPassword.YearToken, DateTime.Now.Month, DateTime.Now.Day)).ToString(Defaults.DateTimePlain)}{this.Username.Substring(3, 3)}";
 
             return PasswordManager.CreateHash(s);
         }
@@ -162,13 +158,6 @@
 
             return this;
         }
-    }
-
-    public class CustomerPasswordMG : EntityMG<CustomerPasswordMG, CustomerPassword>, IMongoBase, IHasVoid, IHasId, IMongoIndexedCollection<CustomerPassword>
-    {
-        [BsonElement("_void")]
-        [BsonRepresentation(BsonType.String)]
-        public string Void { get; set; }
 
         public IEnumerable<CreateIndexModel<CustomerPassword>> GetIndexes()
         {
@@ -193,6 +182,13 @@
 
             return res;
         }
+    }
+
+    public class CustomerPasswordMG : EntityMG<CustomerPasswordMG, CustomerPassword>, IMongoBase, IHasVoid, IHasId
+    {
+        [BsonElement("_void")]
+        [BsonRepresentation(BsonType.String)]
+        public string Void { get; set; }
 
         public override void Apply<TSource, TTarget>(TSource wrapper, TTarget target)
         {
@@ -210,6 +206,7 @@
         public CustomerPasswordMap()
         {
             this.AutoMap();
+            this.SetDiscriminator("CustomerPassword");
         }
     }
 }

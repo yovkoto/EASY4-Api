@@ -10,7 +10,6 @@
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
-    using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Store.Web;
     using Light.Easy.Web.Vf.Domain.Model;
 
@@ -34,7 +33,6 @@
         public PromotionList promotions { get; set; }
 
         public string Key => $"{ContainerContext.Current.Configuration.AppKey}:dealer#{this.principal.VoId}";
-
 
         public DealerCache(
             IBrandApiService brandApiService,
@@ -69,7 +67,7 @@
             }
         }
 
-        void Refresh()
+        private void Refresh()
         {
             this.epmPortfolio = this.storeWebService.GetBrandPortfolio(ContainerContext.Current.Configuration.AppKey);
 
@@ -81,8 +79,7 @@
 
             this.tariffs = new List<ProductDTO>();
 
-            //this.AddTariffsToBookable(EMarket.PUC, this.tariffs, prodRemotePUC.Data.Tariffs);
-
+            // this.AddTariffsToBookable(EMarket.PUC, this.tariffs, prodRemotePUC.Data.Tariffs);
             this.cache.SetObjectAsync(this, Easy.Domain.Common.Defaults.DefaultCacheLifetime).GetAwaiter().GetResult();
         }
 

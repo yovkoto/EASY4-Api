@@ -3,34 +3,20 @@
     using System.Collections.Generic;
     using System.Linq;
     using System.Threading.Tasks;
-    using GreenPipes;
     using Light.Easy.Cache.BusinessLogic;
-    using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Enums;
-    using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Domain.Shared.Messaging.Consumers;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Gateway.Domain.Support.Messages;
     using Light.Easy.Store.Web;
     using Light.Easy.Web.EPM.Domain;
     using MassTransit;
-    using MassTransit.ConsumeConfigurators;
 
-    public class GetBrandsCacheConsumerVFDefinition : MassTransit.Definition.ConsumerDefinition<GetBrandsCacheConsumerVF>
+    public class GetBrandsCacheConsumerVFDefinition : BaseConsumerDefinition<GetBrandsCacheConsumerVF>
     {
-        const int RetryCount = 3;
-        const int RetryInterval = 3_000;
-        const int ThreadsCount = 3;
-
         public GetBrandsCacheConsumerVFDefinition()
+            : base("get-brand-cache-vf")
         {
-            this.EndpointName = "get-brand-cache-vf";
-            this.ConcurrentMessageLimit = ThreadsCount;
-        }
-
-        protected override void ConfigureConsumer(IReceiveEndpointConfigurator endpointConfigurator, IConsumerConfigurator<GetBrandsCacheConsumerVF> consumerConfigurator)
-        {
-            endpointConfigurator.UseMessageRetry(r => r.Interval(RetryCount, RetryInterval));
-            base.ConfigureConsumer(endpointConfigurator, consumerConfigurator);
         }
     }
 

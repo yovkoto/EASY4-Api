@@ -5,7 +5,7 @@
     using Microsoft.EntityFrameworkCore.Design;
     using Microsoft.Extensions.Configuration;
 
-    class IoContextFactory : IDesignTimeDbContextFactory<IoDbContext>
+    internal class IoContextFactory : IDesignTimeDbContextFactory<IoDbContext>
     {
         public IoDbContext CreateDbContext(string[] args)
         {

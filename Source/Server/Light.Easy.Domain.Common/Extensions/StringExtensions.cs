@@ -114,7 +114,7 @@
             return s;
         }
 
-        const string HTML_TAG_PATTERN = "<.*?>";
+        private const string HTML_TAG_PATTERN = "<.*?>";
 
         public static string StripHTML(string inputString)
         {

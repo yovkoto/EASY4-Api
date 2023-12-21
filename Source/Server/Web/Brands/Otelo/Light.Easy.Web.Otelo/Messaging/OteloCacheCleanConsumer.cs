@@ -6,11 +6,8 @@ namespace Light.Easy.Web.Otelo.Messaging
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Messaging.CacheClean;
+    using Light.Easy.Domain.Shared.Messaging.Consumers;
     using MassTransit;
-    using MassTransit.ConsumeConfigurators;
-    using MassTransit.Definition;
-    using MassTransit.RabbitMqTransport;
-    using RabbitMQ.Client;
 
     public class OteloCacheCleanConsumer : IConsumer<ICacheCleanRequest>
     {
@@ -27,14 +24,11 @@ namespace Light.Easy.Web.Otelo.Messaging
         }
     }
 
-    public class OteloCacheCleanConsumerDefinition : ConsumerDefinition<OteloCacheCleanConsumer>
+    public class OteloCacheCleanConsumerDefinition : BaseConsumerDefinition<OteloCacheCleanConsumer>
     {
-        protected override void ConfigureConsumer(IReceiveEndpointConfigurator endpointConfigurator, IConsumerConfigurator<OteloCacheCleanConsumer> consumerConfigurator)
+        public OteloCacheCleanConsumerDefinition()
+            : base(null, 1)
         {
-            if (endpointConfigurator is IRabbitMqReceiveEndpointConfigurator rabbit)
-            {
-                rabbit.ExchangeType = ExchangeType.Topic;
-            }
         }
     }
 }

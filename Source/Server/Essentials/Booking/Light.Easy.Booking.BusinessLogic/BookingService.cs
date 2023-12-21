@@ -6,15 +6,12 @@
     using System.IO.Compression;
     using System.Linq;
     using System.Reflection;
-    using System.Text;
     using System.Threading.Tasks;
-    using Amazon.Runtime.Internal.Auth;
     using AutoMapper;
     using Light.Easy.Booking.DataAccess;
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Booking.Domain;
     using Light.Easy.Booking.Domain.Filter;
-    using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Extensions;
@@ -28,7 +25,6 @@
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Models.Filter;
-    using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Domain.Web.Attributes;
     using Light.Easy.Models.DTO.Booking;
@@ -37,7 +33,6 @@
     using Microsoft.Extensions.Configuration;
     using MongoDB.Driver;
     using Newtonsoft.Json;
-    using static Light.Easy.Core.Storage.Azure.Domain.Constants;
     using static Light.Easy.Domain.Common.Constants;
 
     public class BookingService : IBookingService
@@ -171,7 +166,7 @@
             return res;
         }
 
-        bool Work(string prop, object o)
+        private bool Work(string prop, object o)
         {
             // if ("Products".Split(';').Contains(prop))
             //    return false;
@@ -408,8 +403,14 @@
 
             var oo = MappingProfile.MapperInstance.Map<OrderDTO>(o);
 
-            oo.Creator = await this.bookingDbContext.Process
-                .Where(x => x.Id == o.ProcessId).Select(x => x.Creator).FirstOrDefaultAsync();
+            var pp = await this.bookingDbContext.Process
+                .Where(x => x.Id == o.ProcessId)
+                .Select(x => new { Creator = x.Creator, ProcessId = x.Id, CsInitiateId = x.CsInitiateId })
+                .FirstOrDefaultAsync();
+
+            // 2023-12-12 sm: recheck with ml.
+            // 2023-12-19 sm: switched to processId
+            oo.ContractSummaryId = pp.ProcessId.ToString();
 
             // 2023-08-30 sm => fix in navigation property above solves the problem with missing contract. As fallback leave the code.
             if (o.Contract == null)
@@ -772,11 +773,10 @@
         private List<object> ApplySelection(List<object> forRemoval, ProcessDTO source, Process target)
         {
             // how it used to be vg 2023012
-            //if (source.BusinessCase == Easy.Domain.Common.Enums.EBusinessCase.login || source.BusinessCase == Easy.Domain.Common.Enums.EBusinessCase.bookService)
-            //{
+            // if (source.BusinessCase == Easy.Domain.Common.Enums.EBusinessCase.login || source.BusinessCase == Easy.Domain.Common.Enums.EBusinessCase.bookService)
+            // {
             //    return null;
-            //}
-
+            // }
             if (source.BusinessCase == Easy.Domain.Common.Enums.EBusinessCase.login)
             {
                 return null;

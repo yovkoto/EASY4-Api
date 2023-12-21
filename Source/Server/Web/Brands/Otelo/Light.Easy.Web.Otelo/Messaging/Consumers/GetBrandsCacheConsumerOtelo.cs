@@ -1,39 +1,24 @@
 ﻿namespace Light.Easy.Web.Otelo.Messaging.Consumers
 {
-    using GreenPipes;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Abstractions;
-    using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Messaging.Consumers;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Gateway.Domain.Support.Messages;
     using Light.Easy.Store.Web;
     using Light.Easy.Web.EPM.Domain;
     using Light.Easy.Web.Otelo.BusinessLogic;
     using MassTransit;
-    using MassTransit.ConsumeConfigurators;
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Threading.Tasks;
 
-
-    public class GetBrandsCacheConsumerOteloDefinition : MassTransit.Definition.ConsumerDefinition<GetBrandsCacheConsumerOtelo>
+    public class GetBrandsCacheConsumerOteloDefinition : BaseConsumerDefinition<GetBrandsCacheConsumerOtelo>
     {
-        const int RetryCount = 3;
-        const int RetryInterval = 3_000;
-        const int ThreadsCount = 3;
-
         public GetBrandsCacheConsumerOteloDefinition()
+            : base("get-brand-cache-otelo")
         {
-            this.EndpointName = "get-brand-cache-otelo";
-            this.ConcurrentMessageLimit = ThreadsCount;
-        }
-
-        protected override void ConfigureConsumer(IReceiveEndpointConfigurator endpointConfigurator, IConsumerConfigurator<GetBrandsCacheConsumerOtelo> consumerConfigurator)
-        {
-            endpointConfigurator.UseMessageRetry(r => r.Interval(RetryCount, RetryInterval));
-            base.ConfigureConsumer(endpointConfigurator, consumerConfigurator);
         }
     }
 
@@ -42,7 +27,7 @@
         private readonly BrandCache brandCache;
         private DealerCache dealerCache;
 
-        public GetBrandsCacheConsumerOtelo(BrandCache brandCache, IBrandApiService brandApiService, ICache cache, IStoreWebService storeWebService) 
+        public GetBrandsCacheConsumerOtelo(BrandCache brandCache, IBrandApiService brandApiService, ICache cache, IStoreWebService storeWebService)
         {
             this.brandCache = brandCache;
             this.dealerCache = new DealerCache(brandApiService, storeWebService, cache);
@@ -64,8 +49,7 @@
                 p.Hardware = new List<ActivationProductSubJson>();
                 p.CatKey = "otelo";
 
-                //product business cases and activationtypes needs to be polished
-
+                // product business cases and activationtypes needs to be polished
                 var prod = this.dealerCache.tariffs.Where(x => x.Id == p.Id).FirstOrDefault();
                 ActivationProductSubJson hw = new ActivationProductSubJson();
                 if (prod == null)

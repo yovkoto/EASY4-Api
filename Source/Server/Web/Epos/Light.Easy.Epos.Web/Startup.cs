@@ -1,6 +1,5 @@
 namespace Light.Easy.Epos.Web
 {
-    using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Web;
     using Light.Easy.Epos.BusinessLogic;
@@ -32,17 +31,23 @@ namespace Light.Easy.Epos.Web
                 .AddSingleton<BsonClassMap<EposState>, EposStateClassMap>()
                 .AddHostedService<Messaging.Consumers.EposCheckHostedService>();
 
-            BsonClassMap.RegisterClassMap<OperationContext>(cm =>
+            if (!BsonClassMap.IsClassMapRegistered(typeof(OperationContext)))
             {
-                cm.AutoMap();
-                cm.SetDiscriminator("OperationContext");
-            });
+                BsonClassMap.RegisterClassMap<OperationContext>(cm =>
+                {
+                    cm.AutoMap();
+                    cm.SetDiscriminator("OperationContext");
+                });
+            }
 
-            BsonClassMap.RegisterClassMap<ProcessDTO>(cm =>
+            if (!BsonClassMap.IsClassMapRegistered(typeof(ProcessDTO)))
             {
-                cm.AutoMap();
-                cm.SetDiscriminator("ProcessDTO");
-            });
+                BsonClassMap.RegisterClassMap<ProcessDTO>(cm =>
+                {
+                    cm.AutoMap();
+                    cm.SetDiscriminator("ProcessDTO");
+                });
+            }
         }
 
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)

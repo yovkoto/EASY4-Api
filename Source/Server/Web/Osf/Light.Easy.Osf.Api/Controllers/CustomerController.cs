@@ -9,7 +9,7 @@
 
     public class CustomerController : ApiController
     {
-        IOsfCustomerService customerService;
+        private IOsfCustomerService customerService;
 
         public CustomerController(IOsfCustomerService customerService)
         {

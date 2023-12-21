@@ -1,7 +1,6 @@
 ﻿namespace Light.Easy.Domain.Common
 {
     using Light.Easy.Domain.Common.Extensions;
-    using System;
 
     public class VodafoneId
     {
@@ -9,13 +8,19 @@
 
         private int? _employeeId;
 
-        public static int LengthEmployeeId { get { return 3; } }
+        public static int LengthEmployeeId
+        {
+            get { return 3; }
+        }
 
         public string VoId => this._void;
 
         public bool IsValid => !string.IsNullOrEmpty(this._void) && this._employeeId.HasValue;
 
-        public int EmployeeId { get { return this._employeeId ?? 0; } }
+        public int EmployeeId
+        {
+            get { return this._employeeId ?? 0; }
+        }
 
         public VodafoneId()
         {
@@ -23,7 +28,8 @@
             this._employeeId = 0;
         }
 
-        public VodafoneId(string Id) : this()
+        public VodafoneId(string Id)
+            : this()
         {
             VodafoneId o = Parse(Id);
             this._void = o._void;

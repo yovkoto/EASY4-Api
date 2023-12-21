@@ -6,10 +6,8 @@
     using Light.Easy.Ds.BusinessLogic.Abstractions;
     using Light.Easy.Ds.Domain.Dtos;
     using Light.Easy.Ds.Domain.Messages;
-    using Light.Easy.Domain.Data.DTO;
     using MassTransit;
     using Microsoft.Extensions.Logging;
-    using static Light.Easy.Domain.Common.Constants;
 
     public class SignStartRequestConsumer : IConsumer<SignStartRequestMessage>
     {
@@ -20,7 +18,7 @@
 
         public SignStartRequestConsumer(
             ISignerService signerService,
-            IQrCodeGeneratorService qrCodeService, 
+            IQrCodeGeneratorService qrCodeService,
             IEasyHelperService easyService,
             ILogger<SignStartRequestConsumer> logger)
         {

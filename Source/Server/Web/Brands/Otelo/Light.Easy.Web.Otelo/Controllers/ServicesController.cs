@@ -15,7 +15,7 @@
     [Authorize(Policy = Policies.Authenticated)]
     public class ServicesController : EasyBaseController
     {
-        IBrandContainerService brandService;
+        private IBrandContainerService brandService;
         private readonly ILogger<CustomerController> logger;
 
         public ServicesController(

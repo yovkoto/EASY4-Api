@@ -9,6 +9,7 @@
     using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Models.DTO.Booking;
     using Microsoft.Extensions.Configuration;
+    using MongoDB.Driver;
     using static Light.Easy.Domain.Common.Constants;
 
     public class CmSupportCache : ICacheable, ICmSupportCache
@@ -90,26 +91,33 @@
 
                 await this.cache.HashSetAsync(this.Key, data.ToDictionary(k => k.HashKey, v => v));
             }
-            catch (Exception e)
+            catch
             {
             }
         }
 
-        async Task Check(CmSupportEntity item)
+        private async Task Check(CmSupportEntity item)
         {
             var fromCache = await this.cache.HashGetAsync<CmSupportEntity>(this.Key, item.HashKey);
+            var colleciton = await this.mongoService.GetCollectionAsync<CmSupportEntity>();
 
             if (fromCache == null)
             {
+                // Entity not found in cache, add it and insert into the database
                 await this.cache.HashSetAsync(this.Key, item.HashKey, item);
-
                 await this.mongoService.AddAsync<CmSupportEntity>(item);
             }
             else if (fromCache.OsfKey != item.OsfKey)
             {
+                // If the osfKey is changed we update it in mongo and add it in cache
                 await this.cache.HashSetAsync(this.Key, item.HashKey, item);
 
-                await this.mongoService.AddAsync(item);
+                var filter = Builders<CmSupportEntity>.Filter.And(
+                   Builders<CmSupportEntity>.Filter.Eq(x => x.Key, item.Key),
+                   Builders<CmSupportEntity>.Filter.Eq(x => x.Brand, item.Brand));
+                var updateOsfKey = Builders<CmSupportEntity>.Update.Set("_osfKey", item.OsfKey);
+
+                colleciton.UpdateOne(filter, updateOsfKey);
             }
         }
         */

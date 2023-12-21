@@ -5,8 +5,6 @@
     using System.Collections.Generic;
     using System.Linq;
     using System.Threading.Tasks;
-    using System.Web;
-    using System.Xml;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Configuration;
@@ -133,7 +131,7 @@
 
             if (netRequest.ContentType == HttpContentType.ApplicationXML)
             {
-                //v.g. 20230920 kibana/ELS is not very happy when we have an xml string in a json
+                // v.g. 20230920 kibana/ELS is not very happy when we have an xml string in a json
                 log.Request = XmlSerializerExtensions.RemoveXmlDeclaration(request.Model as string);
             }
 

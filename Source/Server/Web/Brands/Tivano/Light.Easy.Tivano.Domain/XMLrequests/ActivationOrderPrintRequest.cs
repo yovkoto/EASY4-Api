@@ -72,7 +72,9 @@
             activationOrderPrintRequest.Customer.Birthday = process.Customer.Birthday?.ToString(Defaults.DefaultDateFormatIso);
             activationOrderPrintRequest.Customer.Keyword = process.Customer.Password;
             activationOrderPrintRequest.Installation = new Installation();
-            activationOrderPrintRequest.Installation.HomeId = order.InstallationSite.HomeId;
+            if (order.InstallationSite.HomeId != string.Empty)
+                activationOrderPrintRequest.Installation.HomeId = order.InstallationSite.HomeId;
+
             activationOrderPrintRequest.Installation.Address = new Address()
             {
                 Zip = process.Customer.Address.Zip,
@@ -80,6 +82,7 @@
                 Street = process.Customer.Address.Street.ReplaceUmlauts(),
                 StrNr = process.Customer.Address.Nr + process.Customer.Address.Nre
             };
+
             activationOrderPrintRequest.Installation.LocationDetails = new LocationDetails()
             {
                 BuildingType = order.InstallationSite.HomeType == (int)EHomeType.AppartmentHouse ? EHomeTypeDefault.Apartment : EHomeTypeDefault.House
@@ -102,7 +105,7 @@
 
             if (order.ActivationType == EActivationType.portDefault)
             {
-                activationOrderPrintRequest.Installation.Provider = order.Config[0].Provider; //????
+                activationOrderPrintRequest.Installation.Provider = order.Config[0].Provider; // ????
                 var splitted = order.Config[0].Msisdn.Split("-");
                 activationOrderPrintRequest.Installation.PortingNumber = new ContactPhone()
                 {
@@ -110,7 +113,7 @@
                     Number = splitted[1]
                 };
             }
-            
+
             return activationOrderPrintRequest;
         }
 

@@ -7,7 +7,7 @@
 
     public interface ICustomerService
     {
-        public Task<AuthToken> GetToken(OperationContext context,bool forceNew);
+        public Task<AuthToken> GetToken(OperationContext context, bool forceNew);
         public Task<ProcessDTO> GetCustomerAsync(OperationContext operation);
     }
 }

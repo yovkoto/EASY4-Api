@@ -13,7 +13,7 @@
     [Route("[controller]")]
     public class BookingController : Controller
     {
-        IBrandContainerService brandService;
+        private IBrandContainerService brandService;
         private readonly ILogger<BookingController> logger;
 
         public BookingController(IBrandContainerService brandService, ILogger<BookingController> logger)
@@ -33,7 +33,6 @@
             if (response.Error != null)
             {
                 // usually the code is (int) HttpStatusCode.NotAcceptable
-
                 if (response.Error.ErrorCode == ErrorCodes.Internal.ApiError)
                 {
                     return this.StatusCode(404, response.Error);

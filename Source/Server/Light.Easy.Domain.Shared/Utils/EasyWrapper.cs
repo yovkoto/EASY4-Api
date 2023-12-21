@@ -4,7 +4,6 @@
     using System.IO;
     using System.Net;
     using System.Threading.Tasks;
-    using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Common.Interfaces;
@@ -166,7 +165,7 @@
             return wrap.data;
         }
 
-        ContentResult GetResult()
+        private ContentResult GetResult()
         {
             var e = this.data as IContainsError;
 
@@ -178,7 +177,7 @@
             };
         }
 
-        static IActionResult GetResult(object data)
+        private static IActionResult GetResult(object data)
         {
             var e = data as IContainsError;
             var output = data;

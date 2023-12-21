@@ -82,7 +82,7 @@
             }
         }
 
-        static object GetDateTime(string value, CsvMapAttribute attrib)
+        private static object GetDateTime(string value, CsvMapAttribute attrib)
         {
             var s = attrib != null && attrib.Trunkate > 0 ? value.Substring(0, attrib.Trunkate) : value;
 

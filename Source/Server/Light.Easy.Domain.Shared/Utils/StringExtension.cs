@@ -7,10 +7,10 @@
         public static string TransformUmlautsToUnicodeHex(this string input)
         {
             string pattern = "[äöüÄÖÜß]";
-            string transformedString = Regex.Replace(input, pattern,  match =>
-            {
-                return "\\u" + ((int)match.Value[0]).ToString("X4");
-            });
+            string transformedString = Regex.Replace(input, pattern, match =>
+           {
+               return "\\u" + ((int)match.Value[0]).ToString("X4");
+           });
             return transformedString;
         }
 

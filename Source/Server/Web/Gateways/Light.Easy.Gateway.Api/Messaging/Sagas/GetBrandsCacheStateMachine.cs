@@ -4,7 +4,6 @@
     using System.Collections.Generic;
     using System.Linq;
     using Automatonymous;
-    using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Gateway.Domain.Support.Messages;
     using Light.Easy.Web.EPM.Domain;
     using MassTransit;
@@ -149,7 +148,7 @@
                 this.ResponsesRecieved,
                 this.When(this.ResponsesRecieved.Enter).Then(async x =>
                 {
-                    
+
                     x.Instance.GetBrandsCacheResponse.Brands = this.Response;
 
                     // check this endpoint carefully
@@ -160,7 +159,6 @@
                 })
                 .Finalize());
 
-            
             this.SetCompletedWhenFinalized();
         }
 
