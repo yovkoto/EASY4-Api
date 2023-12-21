@@ -24,6 +24,4 @@
     <ProjectReference Include="..\..\..\Store\Light.Easy.Store.Web\Light.Easy.Store.Web.csproj" />
     <ProjectReference Include="..\Light.Easy.Cable.BusinessLogic\Light.Easy.Cable.BusinessLogic.csproj" />
   </ItemGroup>
-
-
 </Project>

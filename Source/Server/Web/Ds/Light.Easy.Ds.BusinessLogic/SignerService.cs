@@ -88,7 +88,7 @@ namespace Light.Easy.Ds.BusinessLogic
         {
             var tags = signStartRequest.GetTags();
 
-            var pdfData = await signStartRequest.Pdf.Value;
+            var pdfsData = (await signStartRequest.FileCollection.Value).Split(Separators.DsDefaultSeparator);
 
             var modelToSend = new
             {
@@ -120,18 +120,19 @@ namespace Light.Easy.Ds.BusinessLogic
                     Surname = signStartRequest.Surname,
                     CollectedBy = $"{signStartRequest.Username}{signStartRequest.Firstname}{signStartRequest.Surname}" // Collected by is the name of the dealer (VOID (Username) First Name Lastname).
                 },
-                eSignPDF = new[]
-                {
-                    new
-                    {
-                        Data = pdfData,
-                        Filename = $"{signStartRequest.OrderId}-contract.pdf",
-                        // 2023-10-19 sm: for otelo we have an object.
-                        // 2023-12-12 sm: cable added
-                        Stamping = signStartRequest.Brand == BrandKeys.Vodafone || signStartRequest.Brand == BrandKeys.Dsl ?
-                            ((IEnumerable<string>)tags).Select(x => new { Tag = x }).ToArray() : signStartRequest.GetTags()
-                    }
-                }
+                eSignPDF = pdfsData
+                    .Select((p, i) =>
+                        new
+                        {
+                            Data = p,
+                            Filename = $"{signStartRequest.OrderId}-contract-{i + 1}.pdf",
+
+                            // 2023-10-19 sm: for otelo we have an object.
+                            // 2023-12-12 sm: cable added
+                            Stamping = signStartRequest.Brand == BrandKeys.Vodafone || signStartRequest.Brand == BrandKeys.Dsl ?
+                                    ((IEnumerable<string>)tags).Select(x => new { Tag = x }).ToArray() : signStartRequest.GetTags()
+                        })
+                    .ToList()
             };
 
             this.logger.LogInformation("Configuration:" + JsonConvert.SerializeObject(modelToSend.eSignPDF[0].Stamping, Easy.Domain.Common.Extensions.JsonHelper.RawIndented));
@@ -348,9 +349,10 @@ namespace Light.Easy.Ds.BusinessLogic
             {
                 if (!string.IsNullOrEmpty(order.ContractSummaryId))
                 {
-                    ch.Session.Params.Add(new ConfirmSessionParam() { 
+                    ch.Session.Params.Add(new ConfirmSessionParam()
+                    {
                         Key = EConfirmParamKey.CONTRACT_SUMMARY_ID.ToString(),
-                        Value = order.ContractSummaryId
+                        Value = order.ProcessContext
                     });
                 }
             }

@@ -12,6 +12,7 @@
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
+    using static Light.Easy.Domain.Common.Constants;
 
     [Route("[controller]")]
     [Authorize(Policy = Policies.Authenticated)]
@@ -39,9 +40,10 @@
         {
             this.logger.LogInformation($"Signer Initiate called: {request.OrderId}");
 
+            request.FileCollection = string.Join(Separators.DsDefaultSeparator, request.Files);
             var client = this.bus.CreateRequestClient<SignStartRequestMessage>();
 
-            using (var req = client.Create(new { request.OrderId, request.Email, request.Gender, request.Firstname, request.Surname, request.Username, request.Pdf, request.Callback, request.Consent, request.Brand }, timeout: RequestTimeout.None))
+            using (var req = client.Create(new { request.OrderId, request.Email, request.Gender, request.Firstname, request.Surname, request.Username, request.FileCollection, request.Callback, request.Consent, request.Brand }, timeout: RequestTimeout.None))
             {
                 var response = await req.GetResponse<SignStartResponse>();
                 return this.Ok(response.Message);

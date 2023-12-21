@@ -55,7 +55,7 @@
 
         public bool Consent { get; set; }
 
-        public MessageData<string> Pdf { get; set; } // base64 pdf as string the pdf for signing
+        public MessageData<string> FileCollection { get; set; } // base64 pdf as string the pdf for signing
 
         [Required]
         public string Callback { get; set; } // to return there the signed base64 pdf as Ok(new { SignedPdf = "asdada.."  });
