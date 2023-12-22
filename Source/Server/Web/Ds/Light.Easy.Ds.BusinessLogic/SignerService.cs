@@ -365,7 +365,7 @@ namespace Light.Easy.Ds.BusinessLogic
                     throw new EasyException(ErrorCodes.Container.Ds.MissingCustomer);
                 }
 
-                ch.Session.Params.Add(new ConfirmSessionParam() { Key = EConfirmParamKey.BAN.ToString(), Value = order.Contract.Customer.CustomerId });
+                ch.Session.Params.Add(new ConfirmSessionParam() { Key = EConfirmParamKey.BAN.ToString(), Value = order.Contract.RemoteCustomerId});
 
                 foreach (var c in order.Config)
                 {

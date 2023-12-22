@@ -45,7 +45,7 @@
                     ReferenceLoopHandling = ReferenceLoopHandling.Ignore,
                     NullValueHandling = NullValueHandling.Ignore,
                     Formatting = Formatting.Indented,
-                    ContractResolver = new OurContractResolver()
+                    ContractResolver = new LogReducedResolver()
                 };
             }
         }
@@ -118,6 +118,22 @@
         }
     }
 
+    public class LogReducedResolver : CamelCasePropertyNamesContractResolver
+    {
+        public LogReducedResolver()
+            : base()
+        {
+            this.NamingStrategy = new OurNamingStrategy();
+        }
+
+        protected override JsonProperty CreateProperty(MemberInfo member, MemberSerialization memberSerialization)
+        {
+            var prop = base.CreateProperty(member, memberSerialization);
+            prop.ValueProvider = new LengthRestrictionValueProvider(prop.ValueProvider, prop.PropertyName);
+            return prop;
+        }
+    }
+
     public class OurContractResolver : CamelCasePropertyNamesContractResolver
     {
         public OurContractResolver()
@@ -129,7 +145,7 @@
         protected override JsonProperty CreateProperty(MemberInfo member, MemberSerialization memberSerialization)
         {
             var prop = base.CreateProperty(member, memberSerialization);
-            prop.ValueProvider = new LengthRestrictionValueProvider(prop.ValueProvider, prop.PropertyName);
+
             return prop;
         }
     }
