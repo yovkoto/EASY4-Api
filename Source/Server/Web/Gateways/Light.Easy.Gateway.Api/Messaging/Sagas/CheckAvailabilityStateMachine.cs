@@ -14,6 +14,7 @@
     using Newtonsoft.Json;
     using Light.Easy.Gateway.Api.Hubs;
     using Microsoft.AspNetCore.SignalR;
+    using Light.Easy.Domain.Common.Enums;
 
     public class CheckAvailabilityState : SagaStateMachineInstance, ISagaVersion
     {
@@ -34,6 +35,7 @@
     public class CheckAvailabilityStateMachine : MassTransitStateMachine<CheckAvailabilityState>
     {
         private readonly IHubContext<PortalHub> portalHub;
+
         public CheckAvailabilityStateMachine(IHubContext<PortalHub> portalHub)
         {
             this.portalHub = portalHub;
@@ -52,7 +54,7 @@
 
                      var messageKabel = new KabelAvailabilityRequestSAGA() { AddressId = context.Data.Address.AddressId, CorrelationId = context.Instance.CorrelationId };
                      await context.Publish(messageKabel);
-                     var kabel = new AvailabilityCombinedBrand() { Status = EAvailabilityRequestStatus.Running, Key = BrandKeys.Cable };
+                     var kabel = new AvailabilityCombinedBrand() { Status = ERequestStatus.Running, Key = BrandKeys.Cable };
                      this.AvailabilityFinal.Brands.Add(kabel);
 
                      var messageTivano = new TivanoAvailabilityRequestSAGA()
@@ -68,7 +70,7 @@
                          CorrelationId = context.Instance.CorrelationId
                      };
                      await context.Publish(messageTivano);
-                     var tivano = new AvailabilityCombinedBrand() { Status = EAvailabilityRequestStatus.Running, Key = BrandKeys.Tivano };
+                     var tivano = new AvailabilityCombinedBrand() { Status = ERequestStatus.Running, Key = BrandKeys.Tivano };
                      this.AvailabilityFinal.Brands.Add(tivano);
 
                      //var messageDSL = new DslAvailabilityRequestSAGA()
@@ -116,7 +118,7 @@
                      })
                      .If(
                         x =>
-                      this.AvailabilityFinal.Brands.Count(b => b.Status != EAvailabilityRequestStatus.Running) == 2, v => v.TransitionTo(this.SagaCompleted)));
+                      this.AvailabilityFinal.Brands.Count(b => b.Status != ERequestStatus.Running) == 2, v => v.TransitionTo(this.SagaCompleted)));
             //this.AvailabilityFinal.Brands.Any(b => b.Status == EAvailabilityRequestStatus.Done), v => v.TransitionTo(this.SagaCompleted)));
 
             this.During(

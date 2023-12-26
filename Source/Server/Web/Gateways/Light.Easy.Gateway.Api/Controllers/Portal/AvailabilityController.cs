@@ -2,6 +2,7 @@
 {
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Models.CheckAvailability;
+    using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Gateway.Domain.Address.Messages;
     using MassTransit;
     using Microsoft.AspNetCore.Authorization;
@@ -11,11 +12,10 @@
     using System.Linq;
     using System.Threading.Tasks;
 
-
     [ApiController]
-    [Route("[controller]")]
+    [Route("portal/[controller]")]
     [Authorize]
-    public class AvailabilityController : ControllerBase
+    public class AvailabilityController : EasyBaseController
     {
         private readonly IBus bus;
 

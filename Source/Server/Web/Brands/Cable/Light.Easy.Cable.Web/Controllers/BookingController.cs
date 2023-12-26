@@ -15,11 +15,12 @@
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
     using System;
+    using Light.Easy.Domain.Web.Mvc;
 
     [ApiController]
     [Route("[controller]")]
     [Authorize(Policy = Policies.Authenticated)]
-    public class BookingController : ApiController
+    public class BookingController : EasyBaseController
     {
         private readonly IBrandContainerService brandService;
         private readonly ILogger logger;

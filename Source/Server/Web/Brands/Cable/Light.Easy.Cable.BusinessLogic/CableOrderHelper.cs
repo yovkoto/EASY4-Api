@@ -223,7 +223,7 @@
                 result.Brands = new List<AvailabilityCombinedBrand>();
                 var brand = new AvailabilityCombinedBrand();
                 brand.Products = new List<AvailabilityProduct>();
-                brand.Status = EAvailabilityRequestStatus.Done;
+                brand.Status = ERequestStatus.Done;
 
                 brand.Products = availabilityGetResponse.Selection.Portfolio.Cable
                           .Select(x => new AvailabilityProduct()
