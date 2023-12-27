@@ -25,7 +25,6 @@
                 .GetProperty(this.propName, BindingFlags.DeclaredOnly | BindingFlags.Instance | BindingFlags.Public | BindingFlags.IgnoreCase)?
                 .GetCustomAttribute(typeof(LogReduceAttribute), false);
 
-            this.
             if (attribute != null && (attribute as LogReduceAttribute).LogLength)
             {
                 value = $"length:{value.ToString().Length}";
