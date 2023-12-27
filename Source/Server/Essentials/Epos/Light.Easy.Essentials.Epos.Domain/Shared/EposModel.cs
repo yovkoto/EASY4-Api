@@ -7,7 +7,7 @@
     using System.Xml.Serialization;
     using Light.Easy.Domain.Common.Extensions;
 
-    [XmlInclude(typeof(Dsl.CustomerLogin))]
+    [XmlInclude(typeof(Dsl.CustomerLoginRequest))]
     public class EposModel : IEposModel
     {
     }

@@ -9,6 +9,7 @@ namespace Light.Easy.Dsl.Web.Controllers
     using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Brand;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Shared.Utils.Mongo;
@@ -56,9 +57,9 @@ namespace Light.Easy.Dsl.Web.Controllers
                 Url = "queue:" + typeof(EposResponseConsumer).FullName
             })))
             {
-                ctx.Current.Model = EasyProcessService.CreateLogin(ctx.Current);
+                ctx.Current.Model = EasyProcessService.CreateAvailability(ctx.Current);
 
-                await this.bus.Publish<EposRequestItem>(await this.service.GetModelAsync(ctx));
+                await this.bus.Publish<EposRequestItem>(await this.service.GetModelAsync(EEposRequestType.DslAvailability, ctx));
 
                 return Ok();
             }

@@ -9,9 +9,9 @@
     [Serializable]
     [XmlRoot(ElementName = "requests")]
     // [ApiXmlNamespace(namespaces = "xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\";xsi:noNamespaceSchemaLocation=\"ENG_SYNC_FIXEDNET_CUSTDATA_REQ_2011_002.xsd\"")]
-    public class CustomerLogin : EposModel
+    public class CustomerLoginRequest : DslEposModel
     {
-        public CustomerLogin()
+        public CustomerLoginRequest()
         {
             this.NoNamespaceSchemaLocation = Constants.XmlNamespaces.CustomerLoginRequestType;
         }
@@ -25,15 +25,13 @@
         {
             return this.syncFixedNetGetCustomerData.orderId;
         }
+
+        public override IBaseInner GetInner() => this.syncFixedNetGetCustomerData;
     }
 
     [Serializable]
-    public class FixedNetGetCustomerData
+    public class FixedNetGetCustomerData : BaseInner
     {
-        public string orderId { get; set; }
-
-        public string voId { get; set; }
-
         public object customerInformation { get; set; }
 
         public string requestType { get; set; }

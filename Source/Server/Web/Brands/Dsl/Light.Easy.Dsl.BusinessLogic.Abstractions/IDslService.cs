@@ -3,6 +3,7 @@
     using System.Threading.Tasks;
     using Light.Easy.Booking.BusinessLogic;
     using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Brand;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Epos.BusinessLogic;
@@ -13,6 +14,6 @@
     {
         //Task<string> LoginCustomer(OperationContextTyped<CustomerLogin> message);
 
-        Task<EposRequestItem> GetModelAsync(EasyOperationService service);
+        Task<EposRequestItem> GetModelAsync(EEposRequestType type, EasyOperationService service);
     }
 }

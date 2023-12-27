@@ -57,7 +57,7 @@ namespace Light.Easy.Web.Vf.BusinessLogic
                 OperationId = context.Current.Id,
                 Request = new EposCacheItem.EposContent()
                 {
-                    Model = new Essentials.Epos.Domain.Dsl.CustomerLogin
+                    Model = new Essentials.Epos.Domain.Dsl.CustomerLoginRequest
                     {
                         syncFixedNetGetCustomerData = new Essentials.Epos.Domain.Dsl.FixedNetGetCustomerData()
                         {

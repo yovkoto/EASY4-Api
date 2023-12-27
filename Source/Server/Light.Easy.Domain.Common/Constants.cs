@@ -77,6 +77,8 @@
             public static class App
             {
                 public const string CustomerProductMissing = "Ex200019";
+
+                public const string UnsupportedModel = "Ex200019";
             }
 
             public static class Brand
@@ -149,6 +151,11 @@
 
                 public static class Tivano
                 {
+                }
+
+                public static class Dsl
+                {
+                    public const string UnknwoModel = "7x0300001-400";
                 }
 
                 public static class Maps

@@ -1,0 +1,47 @@
+﻿namespace Light.Easy.Essentials.Epos.Domain.Dsl
+{
+    using System;
+    using System.Collections.Generic;
+    using System.Text;
+    using System.Xml.Serialization;
+
+    [Serializable()]
+    [XmlRoot(ElementName = "requests")]
+    //[ApiXmlNamespace(namespaces = "xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\";xsi:noNamespaceSchemaLocation=\"ENG_ASYNC_DSL_AVAILABILITY_REQ_2011_001.xsd\"")]
+    public class AvailabilityRequest : DslEposModel
+    {
+        public AvailabilityRequest()
+        {
+            this.NoNamespaceSchemaLocation = Constants.XmlNamespaces.AvailabilityRequestType;
+        }
+
+        [XmlAttribute(AttributeName = "noNamespaceSchemaLocation", Namespace = Constants.XmlNamespaces.DefaultXmlSchema)]
+        public string NoNamespaceSchemaLocation { get; set; }
+
+        public Availability dslAvailability { get; set; }
+
+        public override IBaseInner GetInner() => this.dslAvailability;
+    }
+
+    [Serializable()]
+    public class Availability : BaseInner
+    {
+        public AvailabilityAddress dslCustomerAddress { get; set; }
+    }
+
+    [Serializable]
+    public class AvailabilityAddress
+    {
+        [XmlElement("postcode")]
+        public string Zip { get; set; }
+
+        [XmlElement("city")]
+        public string City { get; set; }
+
+        [XmlElement("street")]
+        public string Street { get; set; }
+
+        [XmlElement("housenumber")]
+        public string Nr { get; set; }
+    }
+}

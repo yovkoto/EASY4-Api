@@ -66,10 +66,17 @@
             return proc;
         }
 
-        //public static ProcessDTO CreateAvailability(OperationContext context)
-        //{
-        //    var proc = EasyProcessService.Create(context, EBusinessCase.undefined, EActivationType.undefined);
-        //}
+        public static ProcessDTO CreateAvailability(OperationContext context)
+        {
+            var proc = EasyProcessService.Create(context, EBusinessCase.availability, EActivationType.undefined);
+
+            proc.Customer = new CustomerDTO()
+            {
+                Address = (Address)context.GetInitialModel()
+            };
+
+            return proc;
+        }
 
         /// <summary>
         /// Will store the data inside mongo.
