@@ -7,9 +7,9 @@
 
     public class EposConsumerBase
     {
-        private readonly ICache cache;
-        private readonly IMongoService mongo;
-        private readonly IBus bus;
+        protected readonly ICache cache;
+        protected readonly IMongoService mongo;
+        protected readonly IBus bus;
 
         public EposConsumerBase(IBus bus, ICache cache, IMongoService mongo)
         {

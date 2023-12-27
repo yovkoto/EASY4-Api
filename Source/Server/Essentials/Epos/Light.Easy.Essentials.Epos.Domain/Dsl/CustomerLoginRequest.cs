@@ -8,7 +8,7 @@
 
     [Serializable]
     [XmlRoot(ElementName = "requests")]
-    // [ApiXmlNamespace(namespaces = "xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\";xsi:noNamespaceSchemaLocation=\"ENG_SYNC_FIXEDNET_CUSTDATA_REQ_2011_002.xsd\"")]
+    
     public class CustomerLoginRequest : DslEposModel
     {
         public CustomerLoginRequest()
@@ -22,6 +22,11 @@
         public FixedNetGetCustomerData syncFixedNetGetCustomerData { get; set; }
 
         public override IBaseInner GetInner() => this.syncFixedNetGetCustomerData;
+
+        public override EposResult Parse(EposCacheItem item)
+        {
+            throw new NotImplementedException();
+        }
     }
 
     [Serializable]

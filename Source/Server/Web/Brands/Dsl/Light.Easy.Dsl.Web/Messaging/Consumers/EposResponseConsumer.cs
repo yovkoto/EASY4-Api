@@ -4,6 +4,7 @@
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Epos.BusinessLogic;
+    using Light.Easy.Essentials.Epos.BusinessLogic;
     using Light.Easy.Essentials.Epos.Domain.Shared;
     using MassTransit;
     using System.Threading.Tasks;
@@ -24,9 +25,11 @@
 
             try
             {
-                using (var svc = EasyOperationService.FromDatabase(this.Mongo, context.Data.OperationId))
+                using (var svc = EasyOperationService.FromDatabase(this.mongo, context.Message.OperationId))
                 {
-                    await svc.Current.ReactAsync(this.Bus, context.Data);
+                    var data = Parser.Process(context.Message);
+
+                    await svc.Current.ReactAsync(this.bus, data);
                 }
             }
             catch (System.Exception)

@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Essentials.Epos.Domain.Dsl
 {
+    using Light.Easy.Essentials.Epos.Domain.Shared;
     using System;
     using System.Collections.Generic;
     using System.Text;
@@ -21,6 +22,11 @@
         public Availability dslAvailability { get; set; }
 
         public override IBaseInner GetInner() => this.dslAvailability;
+
+        public override EposResult Parse(EposCacheItem item)
+        {
+            throw new NotImplementedException();
+        }
     }
 
     [Serializable()]

@@ -6,15 +6,36 @@
     using System.Text;
     using System.Xml.Serialization;
     using Light.Easy.Domain.Common.Extensions;
+    using Light.Easy.Domain.Common.Models;
 
     [XmlInclude(typeof(Dsl.CustomerLoginRequest))]
-    public class EposModel : IEposModel
+    [XmlInclude(typeof(Dsl.AvailabilityRequest))]
+    public abstract class EposModel : IEposModel
     {
+        // every object which is initator of an epos operation has to implement this method
+        // - it should return success data as object
+        // - or ApiError
+        public abstract EposResult Parse(EposCacheItem item);
+
+        /// <summary>
+        /// 
+        /// </summary>
+        public Type Target { get; }
     }
 
     public interface IEposModel
     {
-        //Stream XmlToStream();
+        EposResult Parse(EposCacheItem item);
+    }
+
+    /// <summary>
+    /// Every epos request will result in one of the following states - error or success. In case of error the ApiError object should be filled with some usefull information, otherwise extract usefull data in Data.
+    /// </summary>
+    public class EposResult
+    { 
+        public ApiError Error { get; set; }
+
+        public object Data { get; set; }
     }
 
     public static class EposModelExtensions
