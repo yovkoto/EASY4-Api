@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Dsl.Web.Messaging.Consumers
 {
     using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Epos.BusinessLogic;
     using Light.Easy.Essentials.Epos.Domain.Shared;
@@ -10,15 +11,29 @@
     public class EposResponseConsumer : EposConsumerBase, IConsumer<EposDslCacheItem>
     {
         public EposResponseConsumer(
+            IBus bus,
             ICache cache,
             IMongoService mongo)
-            : base(cache, mongo)
+            : base(bus, cache, mongo)
         {
         }
 
         public async Task Consume(ConsumeContext<EposDslCacheItem> context)
         {
             System.Diagnostics.Trace.WriteLine("Consume dsl epos callback: " + context.Message.TaskId);
+
+            try
+            {
+                using (var svc = EasyOperationService.FromDatabase(this.Mongo, context.Data.OperationId))
+                {
+                    await svc.Current.ReactAsync(this.Bus, context.Data);
+                }
+            }
+            catch (System.Exception)
+            {
+
+                throw;
+            }
         }
     }
 }
