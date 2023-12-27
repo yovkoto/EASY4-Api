@@ -7,7 +7,7 @@
 
     public interface IEposClientService
     {
-        Task<EposResponse<Stream>> MakeRequest(Stream xmlStream);
+        Task<EposResponse<Stream>> MakeRequest(Stream xmlStream, string taskId = null);
 
         Task<EposResponse<Stream>> CheckForResponse();
 

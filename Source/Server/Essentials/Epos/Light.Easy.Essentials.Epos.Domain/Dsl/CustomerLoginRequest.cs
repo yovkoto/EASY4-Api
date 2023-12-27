@@ -21,11 +21,6 @@
 
         public FixedNetGetCustomerData syncFixedNetGetCustomerData { get; set; }
 
-        public string GetContractRequestId()
-        {
-            return this.syncFixedNetGetCustomerData.orderId;
-        }
-
         public override IBaseInner GetInner() => this.syncFixedNetGetCustomerData;
     }
 

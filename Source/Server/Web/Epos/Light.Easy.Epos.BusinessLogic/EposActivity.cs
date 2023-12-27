@@ -90,7 +90,7 @@
 
             await this.EposCache.Save<EposRequestItem>(context.Data);
 
-            await this.Epos.MakeRequest(context.Data.Request.GetStream());
+            await this.Epos.MakeRequest(context.Data.Request.GetStream(), context.Data.TaskId);
 
             await next.Execute(context);
         }

@@ -17,7 +17,7 @@ $filename = 'request-'.gmdate('YMdHis').'.xml';
 $contents = $_POST['test']; 
 */
 // for real calls
-
+/**/
 $filename = $_FILES["formXmlFile"]['name'];
 $contents = binaryToString( file_get_contents( $_FILES['formXmlFile']['tmp_name'] ));
 

@@ -90,7 +90,7 @@
                 this.When(this.ExpirationSchedule.Received)
                     .Then(x =>
                     {
-                        this.logger.LogWarning("epos saga expired");
+                        this.logger.LogWarning("epos saga expired " + x.Data.CorrelationId);
 
                         // todo: (sm 2023-10-16) mark expiration and notify UI if needed.
                     })

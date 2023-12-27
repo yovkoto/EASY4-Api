@@ -114,11 +114,12 @@ namespace Light.Easy.Dsl.BusinessLogic
 
         private void AssingDefault(object model, string task, EasyOperationService context)
         {
-            if (model is IBaseInner)
+            if (model is DslEposModel)
             {
-                var inner = model as IBaseInner;
+                var inner = (model as DslEposModel).GetInner();
 
                 inner.OrderId = task;
+
                 inner.Void = context.Current.GetPrincipal().VoId;
             }
             else

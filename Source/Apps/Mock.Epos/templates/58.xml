@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <responses>
   <dslAvailability>
-    <orderId responseId="100000000594590620">@orderId</orderId>
+    <orderId responseId="100000000594590620">$orderId</orderId>
     <responseStatus>
       <dslAvailabilityCheckResult>
         <available />

@@ -58,7 +58,7 @@ namespace Light.Easy.Dsl.Web.Controllers
             {
                 ctx.Current.Model = EasyProcessService.CreateLogin(ctx.Current);
 
-                await this.bus.Publish<EposRequestItem>(await this.service.GetModelAsync(ctx));
+                await this.bus.Publish<EposRequestItem>(await this.service.GetModelAsync(Easy.Domain.Shared.Brand.EEposRequestType.DslLogin, ctx));
 
                 return Ok();
             }

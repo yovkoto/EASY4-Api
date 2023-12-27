@@ -31,6 +31,7 @@ class Epos {
 		$this->templates = array(
 			"1"  => array( "answer" => '01.xml', "pdf"=> 2),	// vf print
 			"57" => array( "answer" => '57.xml', "pdf"=> 0),	// dsl login
+			"58" => array( "answer" => '58.xml', "pdf"=> 0),	// dsl avl
 		);
 	}
 
@@ -120,7 +121,7 @@ class Epos {
 		}
 
 		$files = glob($output . '\\*.xml');
-		
+
 		if(sizeof($files)) {
 			usort($files, function($a, $b) {
 				return filemtime($b) - filemtime($a);
