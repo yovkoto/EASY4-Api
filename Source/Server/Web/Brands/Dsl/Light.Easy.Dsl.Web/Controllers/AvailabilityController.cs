@@ -45,12 +45,12 @@ namespace Light.Easy.Dsl.Web.Controllers
         }
 
         [HttpPost("check")]
-        public async Task<IActionResult> GetAvailability(OperationContextTyped<Easy.Domain.Shared.Models.Address> context)
+        public async Task<IActionResult> GetAvailability(OperationContextTyped<Address> context)
         {
             using (var ctx = new EasyOperationService(this.mongo, EasyOperationService.Wrap(context.Unwrap(), new OperationReaction
             {
                 //Type = EOperationResponse.Callback,
-                //Url = NetPath.Combine(ContainerContext.Current.Url, "customer/callback")
+                //Url = NetPath.Combine(ContainerContext.Current.Url, "availability/callback")
                 Type = EOperationResponse.Bus,
                 TypeConsumer = typeof(EposDslCacheItem).GetShortTypeName(),
                 Url = "queue:" + typeof(EposResponseConsumer).FullName

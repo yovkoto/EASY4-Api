@@ -20,11 +20,12 @@ namespace Light.Easy.Dsl.Web.Controllers
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Light.Easy.Essentials.Epos.Domain.Shared;
+    using Light.Easy.Domain.Web.Mvc;
 
     [ApiController]
     [Route("[controller]")]
     [Authorize(Policy = Policies.Authenticated)]
-    public class CustomerController : ControllerBase
+    public class CustomerController : EasyBaseController
     {
         private readonly IBus bus;
         private readonly ICache cache;
