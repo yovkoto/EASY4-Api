@@ -579,6 +579,14 @@
 
             await this.ExecutePreLoginChecks(user, model.Password);
 
+            if (user.PwChangedDate.HasValue)
+            {
+                if ((DateTime.Now.Date - user.PwChangedDate.Value.Date).TotalDays > Defaults.PASSWORD_LIFETIME)
+                {
+                    user.Status = EUserStatus.passwordExpired;
+                }
+            }
+
             var res = MappingProfile.MapperInstance.Map<UserLoginDTO>(MappingProfile.MapperInstance.Map<UserDTO>(user));
 
             await this.mainRepository.Update(user);
@@ -1130,14 +1138,6 @@
             {
                 throw new Exception(ErrorCodes.Container.Am.NoRolesAssigned);
             }
-
-            //if (user.PwChangedDate.HasValue)
-            //{
-            //    if ((DateTime.Now.Date - user.PwChangedDate.Value.Date).TotalDays > Defaults.PASSWORD_LIFETIME)
-            //    {
-            //        user.Status = EUserStatus.passwordExpired;
-            //    }
-            //}
 
             user.LastLoginDate = DateTime.Now;
 
