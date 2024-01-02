@@ -31,6 +31,10 @@
     using Newtonsoft.Json;
     using static Light.Easy.Domain.Common.Constants;
     using static Light.Easy.Shop.Domain.Types;
+    using System.IdentityModel.Tokens.Jwt;
+    using Microsoft.IdentityModel.Tokens;
+    using System.Security.Claims;
+    using Light.Easy.Domain.Infrastructure;
 
     public class UserService : IUserService
     {
@@ -509,6 +513,42 @@
             // 2023-03-06 sm disabeld, first TAN
             // await this.ActivateSendMail(u, EUserStatus.resetPassword);
             return MappingProfile.MapperInstance.Map<User, UserResetPasswordDTO>(u);
+        }
+
+        public async Task<string> LoginDirect(UserLoginRequest model)
+        {
+            // No need for null check because GetByUserName will throw EasyException if user does not exist
+            var user = await this.GetByUsername(model.Username);
+
+            if (!PasswordManager.ValidatePassword(model.Password, user.Password))
+            {
+                await this.SetPenalties(user);
+                throw EasyException.WithSupport(ErrorCodes.Container.Am.PasswordWrong, user.GetPenalty());
+            }
+
+            var dealer = await this.accountService.GetDealer(user.Void);
+            if (dealer == null)
+            {
+                throw new EasyException(ErrorCodes.Container.Am.DealerNotFound);
+            }
+
+            var claims = new List<Claim>()
+            {
+                new Claim(ClaimsIdentity.DefaultNameClaimType, user.Username),
+                new Claim(EasyClaimTypes.Dealer.RetailerName, "lightds"),
+                new Claim(EasyClaimTypes.Dealer.Void, dealer.Void),
+                new Claim(EasyClaimTypes.Dealer.Vpkn, dealer.Vpkn),
+                new Claim(EasyClaimTypes.Dealer.FnVoid, dealer.Fnvoid),
+            };
+
+            foreach (var role in user.Memberships.Select(x => x.Role))
+            {
+                claims.Add(new Claim(ClaimTypes.Role, role.Name));
+            }
+
+            var principal = EasyPrincipal.GetNew(claims);
+
+            return EasyPrincipal.GetToken(principal);
         }
 
         // todo: (sm 2023-01-01) -> operationContext

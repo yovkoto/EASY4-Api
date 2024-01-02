@@ -22,6 +22,8 @@
 
         Task<UserLoginDTO> Login(UserLoginRequest model);
 
+        Task<string> LoginDirect(UserLoginRequest model);
+
         Task<SessionDTO> LoginComplete(Guid sessionId);
 
         Task<SessionDTO> Logout(Guid sessionId);

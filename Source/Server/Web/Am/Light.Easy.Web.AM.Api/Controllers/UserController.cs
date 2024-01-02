@@ -394,6 +394,14 @@
                 null, null);
         }
 
+        [HttpPost]
+        [AllowAnonymous]
+        public async Task<IActionResult> LoginDirect([FromBody] UserLoginRequest model)
+        {
+            var token = await this.userService.LoginDirect(model);
+            return Ok(token);
+        }
+
         [AllowAnonymous]
         [HttpPost]
         [Route("~/[controller]/{sessionId}/[action]")]
