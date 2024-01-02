@@ -9,7 +9,6 @@
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Data.DTO.Base;
     using Light.Easy.Domain.Shared.Attributes;
-    using Light.Easy.Domain.Shared.Interfaces;
     using Light.Easy.Domain.Shared.Models;
     using Newtonsoft.Json;
 
@@ -145,9 +144,9 @@
         public bool NbaAllowed { get; set; }
 
         /// <summary>
-        /// if true one can sign a document digitally in frontend.
+        /// If set the DS is allowed per brand, enum settings <see cref="EDigitalSign"/>.
         /// </summary>
-        public bool DigitalSignAllowed { get; set; }
+        public int DigitalSignAllowed { get; set; }
 
         public bool BookVfBusinessBrand { get; set; }
 

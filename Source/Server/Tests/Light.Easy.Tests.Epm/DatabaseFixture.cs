@@ -1,7 +1,6 @@
 ﻿namespace Light.Easy.Tests.Epm
 {
     using Microsoft.Extensions.Configuration;
-    using Microsoft.IdentityModel.Protocols;
     using System;
     using System.IO;
 
@@ -26,7 +25,7 @@
 
             // Build the configuration
             IConfigurationBuilder configBuilder = new ConfigurationBuilder()
-                .SetBasePath(targetDirectory) 
+                .SetBasePath(targetDirectory)
                 .AddJsonFile("appsettings.json");
 
             Configuration = configBuilder.Build();

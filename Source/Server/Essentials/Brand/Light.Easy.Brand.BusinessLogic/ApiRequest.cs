@@ -11,7 +11,6 @@
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Security;
-    using Light.Easy.Domain.Shared.Utils;
     using Newtonsoft.Json;
 
     public class ApiRequest : IApiRequest

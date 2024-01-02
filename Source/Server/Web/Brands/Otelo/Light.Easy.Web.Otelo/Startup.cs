@@ -5,6 +5,8 @@
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Brand.BusinessLogic;
+    using Light.Easy.Core.Storage.Azure.BusinessLogic;
+    using Light.Easy.Core.Storage.Azure.BusinessLogic.Abstractions;
     using Light.Easy.Domain.Web;
     using Light.Easy.Domain.Web.Extensions;
     using Light.Easy.Store.Web;
@@ -32,6 +34,9 @@
         {
             this.ConfigureServicesBase(services);
 
+            services.Configure<StaticOteloGlobal>(this.configuration.GetSection(nameof(StaticOteloGlobal)));
+
+            services.AddScoped<IStorageService, StorageService>();
             services.AddScoped<IPortfolioService, PortfolioService>();
             services.AddScoped<IBrandContainerService, OteloBrandService>();
 

@@ -3,8 +3,6 @@
     using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Fraud.Abstractions;
     using System;
-    using System.Collections.Generic;
-    using System.Text;
 
     public class CustomerPasswordService : ICustomerPasswordService
     {
@@ -16,7 +14,7 @@
 
         private static int MaxTry = 6;
 
-        private static char Mask = '*'; 
+        private static char Mask = '*';
 
         public CustomerPasswordService() { }
 

@@ -2,8 +2,6 @@
 {
     using Light.Easy.Essentials.Epos.Domain.Shared;
     using System;
-    using System.Collections.Generic;
-    using System.Text;
     using System.Xml.Serialization;
 
     [Serializable]

@@ -2,9 +2,6 @@
 {
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Utils;
-    using Light.Easy.Domain.Shared.Utils;
-    using System.Net;
-    using System.Net.Http;
     using Xunit;
 
     public class NetHelperTests

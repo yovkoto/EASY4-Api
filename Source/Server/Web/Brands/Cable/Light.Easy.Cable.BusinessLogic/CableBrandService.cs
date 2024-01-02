@@ -15,7 +15,6 @@
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Extensions;
-    using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Messaging.Abstractions;
     using Light.Easy.Domain.Messaging.Services;
@@ -378,7 +377,7 @@
             return result;
         }
 
-        OrderBase PrepareOrder(ProcessDTO process, EasyPrincipal principal)
+        private OrderBase PrepareOrder(ProcessDTO process, EasyPrincipal principal)
         {
             if (string.IsNullOrEmpty(process.Customer.Address.AddressId))
             {

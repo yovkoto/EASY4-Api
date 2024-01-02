@@ -2,7 +2,6 @@
 {
     using System;
     using System.Collections.Generic;
-    using System.Text;
     using System.Xml.Serialization;
     using Light.Easy.Domain.Common.Extensions;
 
@@ -24,7 +23,8 @@
         ORDER_ID,
         BAN,
         NDC_MSISDN,
-        ARCNUMBER
+        ARCNUMBER,
+        CONTRACT_SUMMARY_ID
     }
 
     public enum EConfirmDocumentStatus

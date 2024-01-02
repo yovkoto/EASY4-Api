@@ -271,7 +271,7 @@
 
     public class CustomerOptionsRequest : OteloBaseRequest
     {
-        string retailerId;
+        private string retailerId;
 
         public CustomerOptionsRequest(OperationContext context)
             : base(context)
@@ -285,7 +285,7 @@
 
     public class CustomerPaymentRequest : OteloBaseRequest
     {
-        string retailerId;
+        private string retailerId;
 
         public CustomerPaymentRequest(OperationContext context)
             : base(context)
@@ -299,7 +299,7 @@
 
     public class CustomerPromotionsRequest : OteloBaseRequest
     {
-        string retailerId;
+        private string retailerId;
 
         public CustomerPromotionsRequest(OperationContext context)
             : base(context)

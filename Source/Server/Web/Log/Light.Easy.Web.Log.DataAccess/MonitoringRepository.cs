@@ -1,17 +1,17 @@
 ﻿namespace Light.Easy.Web.Log.DataAccess
 {
-    using Light.Easy.Domain.Common.Enums;
-    using Light.Easy.Domain.DataAccess;
-    using Light.Easy.Domain.Shared.Models.Filter;
-    using Light.Easy.Domain.Shared.Models;
-    using Light.Easy.Web.Log.Abstractions;
-    using Light.Easy.Web.Log.Domain;
-    using Light.Easy.Web.Log.Domain.Filter;
     using System.Collections.Generic;
     using System.Linq;
     using System.Threading.Tasks;
-    using Microsoft.EntityFrameworkCore;
+    using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.DataAccess;
     using Light.Easy.Domain.Services.Mapping;
+    using Light.Easy.Domain.Shared.Models;
+    using Light.Easy.Domain.Shared.Models.Filter;
+    using Light.Easy.Web.Log.Abstractions;
+    using Light.Easy.Web.Log.Domain;
+    using Light.Easy.Web.Log.Domain.Filter;
+    using Microsoft.EntityFrameworkCore;
 
     public class MonitoringRepository : EntityFrameworkReadWriteRepository<MonitoringEntity, LogDbContext>, IMonitoringRepository
     {

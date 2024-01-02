@@ -1,20 +1,16 @@
 ﻿namespace Light.Easy.Web.IO.Api.Controllers
 {
-    using Light.Easy.Core.Storage.Azure.Domain.Messaging;
+    using System.Text;
+    using System.Threading.Tasks;
     using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Web.Mvc;
+    using Light.Easy.Web.IO.Abstractions;
+    using MassTransit;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
-    using System.Collections.Generic;
-    using System;
-    using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
-    using MassTransit;
-    using Light.Easy.Domain.Common;
-    using Light.Easy.Web.IO.Abstractions;
-    using System.Text;
 
     [ApiController]
     [AllowAnonymous]
@@ -39,8 +35,7 @@
             string data = Encoding.UTF8.GetString(content);
             await this.exchangeService.ImportEmailBlackList(data, file.FileName);
 
-            //await this.Upload(content, file.FileName);
-
+            // await this.Upload(content, file.FileName);
             return this.Ok();
         }
 
@@ -61,11 +56,11 @@
             return this.Ok();
         }
 
-        //private async Task<string> Upload(byte[] data, string name)
-        //{
+        // private async Task<string> Upload(byte[] data, string name)
+        // {
         //    var client = this.bus.CreateRequestClient<IBlobFileUploadRequest>();
 
-        //    using var request = client.Create(new
+        // using var request = client.Create(new
         //    {
         //        ContainerName = Core.Storage.Azure.Domain.Constants.BlobContainerNames.CsvTemoUctDialer,
         //        BlobName = name,
@@ -78,9 +73,9 @@
         //        }
         //    });
 
-        //    var response = await request.GetResponse<IBlobFileUploadResponse<string>>();
+        // var response = await request.GetResponse<IBlobFileUploadResponse<string>>();
 
-        //    return response.Message.Id;
-        //}
+        // return response.Message.Id;
+        // }
     }
 }

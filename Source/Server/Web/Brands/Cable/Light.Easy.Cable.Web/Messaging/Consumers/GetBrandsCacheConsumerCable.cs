@@ -1,46 +1,33 @@
 ﻿namespace Light.Easy.Cable.Web.Messaging.Consumers
 {
-    using GreenPipes;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Cable.BusinessLogic;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Domain.Shared.Messaging.Consumers;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Gateway.Domain.Support.Messages;
     using Light.Easy.Web.EPM.Domain;
     using MassTransit;
-    using MassTransit.ConsumeConfigurators;
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Threading.Tasks;
     using static Light.Easy.Cable.Domain.Model.OrderBase;
 
-    public class GetBrandsCacheConsumerCableDefinition : MassTransit.Definition.ConsumerDefinition<GetBrandsCacheConsumerCable>
+    public class GetBrandsCacheConsumerCableDefinition : BaseConsumerDefinition<GetBrandsCacheConsumerCable>
     {
-        const int RetryCount = 3;
-        const int RetryInterval = 3_000;
-        const int ThreadsCount = 3;
-
         public GetBrandsCacheConsumerCableDefinition()
+            : base("get-brand-cache-cable")
         {
-            this.EndpointName = "get-brand-cache-cable";
-            this.ConcurrentMessageLimit = ThreadsCount;
-        }
-
-        protected override void ConfigureConsumer(IReceiveEndpointConfigurator endpointConfigurator, IConsumerConfigurator<GetBrandsCacheConsumerCable> consumerConfigurator)
-        {
-            endpointConfigurator.UseMessageRetry(r => r.Interval(RetryCount, RetryInterval));
-            base.ConfigureConsumer(endpointConfigurator, consumerConfigurator);
         }
     }
 
     public class GetBrandsCacheConsumerCable : IConsumer<GetBrandsCacheRequest>
     {
-        readonly ICache cache;
+        private readonly ICache cache;
         private readonly CableCache brandCache;
-        readonly IBrandApiService brandApiService;
+        private readonly IBrandApiService brandApiService;
 
         public GetBrandsCacheConsumerCable(IBrandApiService brandApiService,
             ICache cache)
@@ -126,7 +113,6 @@
                             });
                         }
                     }
-
 
                     foreach (var el in p.elements.Where(x => x.ElementType == EElementType.Optionen))
                     {

@@ -2,10 +2,10 @@
 {
     using System.Collections.Generic;
     using System.Threading.Tasks;
+    using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Ds.Domain.Dtos;
     using Light.Easy.Ds.Domain.Messages;
     using Light.Easy.Ds.Domain.Model;
-    using Light.Easy.Domain.Shared.Models;
 
     public interface ISignerService
     {

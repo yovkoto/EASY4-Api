@@ -1,7 +1,5 @@
 namespace Light.Easy.Tests.Domain.Shared
 {
-    using Light.Easy.Domain.Shared.Brand;
-    using System;
     using Xunit;
     using Xunit.Abstractions;
 

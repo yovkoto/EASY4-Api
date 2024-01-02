@@ -20,8 +20,7 @@
                 new MonitoringStatusType { Id = (int)EMonitoringType.Info, Name = EMonitoringType.Info.ToString() },
                 new MonitoringStatusType { Id = (int)EMonitoringType.Status, Name = EMonitoringType.Status.ToString() },
                 new MonitoringStatusType { Id = (int)EMonitoringType.Login, Name = EMonitoringType.Login.ToString() },
-                new MonitoringStatusType { Id = (int)EMonitoringType.Booking, Name = EMonitoringType.Booking.ToString() }
-            );
+                new MonitoringStatusType { Id = (int)EMonitoringType.Booking, Name = EMonitoringType.Booking.ToString() });
         }
     }
 }

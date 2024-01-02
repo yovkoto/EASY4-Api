@@ -103,6 +103,7 @@
                       }
                       else if (x.Data.ApiKey == EApiKeyType.tivano || x.Data.ApiKey == EApiKeyType.papi)
                       {
+                          //endpoint = x.GetSendEndpoint(new Uri("queue:validate-address-cable?type=topic")).GetAwaiter().GetResult();
                           endpoint = x.GetSendEndpoint(new Uri("queue:validate-address-cable")).GetAwaiter().GetResult();
                       }
                       else if (x.Data.ApiKey == EApiKeyType.google)

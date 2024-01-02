@@ -1,16 +1,6 @@
 ﻿
 namespace Light.Easy.Dsl.Web.Messaging.StateMachines
 {
-    using System;
-    using Automatonymous;
-    using Light.Easy.Domain.Common;
-    using Light.Easy.Domain.Security;
-    using Light.Easy.Dsl.Domain.Dtos.Responses;
-    using Light.Easy.Dsl.Web.Messaging.Activities;
-    using Light.Easy.Models.DTO.Booking;
-    using MassTransit;
-    using MassTransit.Saga;
-    using Microsoft.Extensions.Logging;
 
     // todo: (sm 2023-10-14) maybe not needed
     /*

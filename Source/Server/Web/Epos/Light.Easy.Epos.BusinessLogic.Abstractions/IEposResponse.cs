@@ -1,9 +1,5 @@
 ﻿namespace Light.Easy.Epos.BusinessLogic.Abstractions
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Text;
-
     /// <summary>
     /// Use this interface to communicate between EPOS MS and EPOS user(eg. vf dsl).
     /// </summary>

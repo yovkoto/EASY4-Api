@@ -280,7 +280,7 @@
             }, null, null);
         }
 
-        //await this.userService.Update(m);
+        // await this.userService.Update(m);
         [HttpDelete("~/[controller]/{username}/deletesoft")]
         [AuthorizeRoles(Roles.PortalAdministrator, Roles.ShopManager, Roles.UserManager)]
         public async Task<IActionResult> DeleteSoft(string username)

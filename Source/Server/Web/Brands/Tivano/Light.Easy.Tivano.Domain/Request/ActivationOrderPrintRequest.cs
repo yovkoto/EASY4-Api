@@ -32,9 +32,9 @@
 
             this.SuccessCodes = new List<int>()
             {
-                (int) HttpStatusCode.OK,
-                (int) HttpStatusCode.NotAcceptable,
-                (int) HttpStatusCode.RedirectMethod
+                (int)HttpStatusCode.OK,
+                (int)HttpStatusCode.NotAcceptable,
+                (int)HttpStatusCode.RedirectMethod
             };
         }
     }

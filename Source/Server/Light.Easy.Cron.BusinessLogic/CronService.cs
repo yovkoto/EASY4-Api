@@ -251,7 +251,7 @@
             notNeeded = 3
         }
 
-        async Task<bool> SendMail(List<LogData> logData, DateTime executed, Guid processId)
+        private async Task<bool> SendMail(List<LogData> logData, DateTime executed, Guid processId)
         {
             try
             {
@@ -335,7 +335,7 @@
                         {
                                 new Email
                                         {
-                                           Properties = new Dictionary<string, string>() { { "raw", html }},
+                                           Properties = new Dictionary<string, string>() { { "raw", html } },
                                            Target = "vf.support@lightds.de",
                                            Template = TemplateNames.Raw
                                         }

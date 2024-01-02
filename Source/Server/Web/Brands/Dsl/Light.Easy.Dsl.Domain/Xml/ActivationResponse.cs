@@ -2,7 +2,6 @@
 {
     using System;
     using System.Collections.Generic;
-    using System.Linq;
     using System.Xml.Serialization;
 
     [Serializable]
@@ -115,7 +114,7 @@
         //            item.TargetStatus = EActivationRequestStatus.failedProcess;
         //        }
         //        /*
-        //        else 
+        //        else
         //        {
         //            item.TargetStatus = EActivationRequestStatus.inProcess;
         //        }
@@ -162,7 +161,7 @@
         //        else
         //            throw new Exception("unknown document");
         //    }
-        //    // 2022-08-25 sm fallback 
+        //    // 2022-08-25 sm fallback
         //    else
         //    {
         //        this.ParseSuccess(item, this.GetListData(item.Data).First());
@@ -177,40 +176,40 @@
         [XmlElement("fixedNetOrderChange")]
         public List<ExistingActivation> ExistingActivation { get; set; }
 
-        //public List<object> GetListData(string input)
-        //{
+        // public List<object> GetListData(string input)
+        // {
         //    var a = input.Deserialize<ExistingActivationResponse>();
         //    this.ExistingActivation = a.ExistingActivation;
         //    return this.ExistingActivation.Select(x => (object)x).ToList();
-        //}
+        // }
 
-        //public void ParseSingle(ArchiveItem item, object what)
-        //{
+        // public void ParseSingle(ArchiveItem item, object what)
+        // {
         //    ArchiveItem i = item.Clone<ArchiveItem>();
 
-        //    if (i.Type == EArchiveItemType.error)
+        // if (i.Type == EArchiveItemType.error)
         //        ParseError(i, what);
         //    else
         //        ParseSuccess(i, what);
 
-        //    item.children.Add(i);
-        //}
+        // item.children.Add(i);
+        // }
 
-        //void ParseSuccess(ArchiveItem item, object what)
-        //{
+        // void ParseSuccess(ArchiveItem item, object what)
+        // {
         //    ExistingActivation data = what as ExistingActivation;
 
-        //    // ArchiveItem i = item.Clone<ArchiveItem>();
+        // // ArchiveItem i = item.Clone<ArchiveItem>();
 
-        //    item.InResponseTo = data.orderId + ".xml";
+        // item.InResponseTo = data.orderId + ".xml";
 
-        //    var ah = OrderHistoryBase.Extract(data.responseStatus);
+        // var ah = OrderHistoryBase.Extract(data.responseStatus);
 
-        //    if (data.responseStatus != null && data.responseStatus.validationError != null)
+        // if (data.responseStatus != null && data.responseStatus.validationError != null)
         //    {
         //        item.Type = EArchiveItemType.validationError;
 
-        //        item.Message = JsonConvert.SerializeObject(new AnswerInfo()
+        // item.Message = JsonConvert.SerializeObject(new AnswerInfo()
         //        {
         //            ResponseId = data.orderId,
         //            Id = data.orderId,
@@ -224,7 +223,7 @@
         //    {
         //        item.Type = EArchiveItemType.validationError;
 
-        //        item.Message = JsonConvert.SerializeObject(new AnswerInfo()
+        // item.Message = JsonConvert.SerializeObject(new AnswerInfo()
         //        {
         //            ResponseId = data.orderId,
         //            Id = data.orderId,
@@ -238,25 +237,25 @@
         //    {
         //        ah.ResponseObject = data.responseStatus.milestone.identifier;
 
-        //        ah.IsFinal = data.responseStatus.milestone.isFinal;
+        // ah.IsFinal = data.responseStatus.milestone.isFinal;
         //        ah.Answer = data.responseStatus.milestone.shortDescription;
         //        ah.Details = data.responseStatus.milestone.description;
 
-        //        var p = data.backendOrder.orderItem.productOfferingOccurrenceToBe;
+        // var p = data.backendOrder.orderItem.productOfferingOccurrenceToBe;
 
-        //        if (p.internetFlat_ProductOfferingOccurrence != null
+        // if (p.internetFlat_ProductOfferingOccurrence != null
         //            && p.internetFlat_ProductOfferingOccurrence.internet_Product != null)
         //        {
         //            if (p.internetFlat_ProductOfferingOccurrence.internet_Product.plannedInstallationDate.HasValue)
         //                ah.Details += " (geplantes Installationsdatum " + p.internetFlat_ProductOfferingOccurrence.internet_Product.plannedInstallationDate.Value.ToString(Defaults.DefaultDateFormatUI) + ")";
 
-        //            if (p.internetFlat_ProductOfferingOccurrence.internet_Product.confirmedInstallationDate.HasValue)
+        // if (p.internetFlat_ProductOfferingOccurrence.internet_Product.confirmedInstallationDate.HasValue)
         //                ah.Details += " (bestätigtes Installationsdatum " + p.internetFlat_ProductOfferingOccurrence.internet_Product.confirmedInstallationDate.Value.ToString(Defaults.DefaultDateFormatUI) + ")";
         //        }
 
-        //        item.TargetStatus = EActivationRequestStatus.inProcess;
+        // item.TargetStatus = EActivationRequestStatus.inProcess;
 
-        //        if (data.responseStatus.milestone.status == "green_reached")
+        // if (data.responseStatus.milestone.status == "green_reached")
         //        {
         //            if (data.responseStatus.milestone.isFinal)
         //                item.TargetStatus = EActivationRequestStatus.done;
@@ -266,15 +265,15 @@
         //            item.TargetStatus = EActivationRequestStatus.failedProcess;
         //        }
         //        /*
-        //        else 
+        //        else
         //        {
         //            item.TargetStatus = EActivationRequestStatus.inProcess;
         //        }
         //        */
 
-        //        item.Type = EArchiveItemType.success;
+        // item.Type = EArchiveItemType.success;
 
-        //        item.Message = JsonConvert.SerializeObject(new AnswerInfo()
+        // item.Message = JsonConvert.SerializeObject(new AnswerInfo()
         //        {
         //            ResponseId = data.orderId,
         //            Id = data.orderId,
@@ -287,14 +286,14 @@
         //        item.Message = JsonConvert.SerializeObject(data.GetInfo());
         //    }
 
-        //    item.AdditionalInfo = ah;
-        //}
+        // item.AdditionalInfo = ah;
+        // }
 
-        //void ParseError(ArchiveItem item, object what)
-        //{
+        // void ParseError(ArchiveItem item, object what)
+        // {
         //    var xml = item.Data.Deserialize<ResponseDslCombinedExisting>();
 
-        //    if (xml != null)
+        // if (xml != null)
         //    {
         //        if (xml.ExistingActivation.responseStatus != null
         //            && xml.ExistingActivation.responseStatus.validationError != null
@@ -309,9 +308,9 @@
         //            item.InResponseTo = xml.ExistingActivation.orderId + ".xml";
         //        }
 
-        //        else
+        // else
         //            throw new Exception("unknown document");
         //    }
-        //}
+        // }
     }
 }

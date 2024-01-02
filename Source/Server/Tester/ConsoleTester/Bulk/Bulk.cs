@@ -135,9 +135,9 @@
     public class DbTable<T>
     {
         // public List<T> Modieifed { get; private set; }
-        List<string> updates = new List<string>();
+        private List<string> updates = new List<string>();
 
-        List<string> inserts = new List<string>();
+        private List<string> inserts = new List<string>();
 
         public List<string> Scripts
         {
@@ -194,7 +194,7 @@
             return $"CREATE TABLE [${(string.IsNullOrEmpty(allias) ? this.Name : allias)}] (${string.Join(",", this.Columns.Select(x => x.ToString()))});";
         }
 
-        string GetSqlInsert(T data, string allias = null)
+        private string GetSqlInsert(T data, string allias = null)
         {
             var props = data.ToListOfPropertyNames<T>();
 
@@ -214,7 +214,7 @@
             return sql;
         }
 
-        string GetSqlUpdate(DbContext context, EntityEntry entry, string allias = null)
+        private string GetSqlUpdate(DbContext context, EntityEntry entry, string allias = null)
         {
             T obj = (T)entry.Entity;
 
@@ -282,7 +282,7 @@
             }
         }
 
-        void ApplyValues(T data, ref string sql)
+        private void ApplyValues(T data, ref string sql)
         {
             var values = data.ToDictionaryOfStrings<T>();
 
@@ -303,7 +303,7 @@
 
     public class DbColumn
     {
-        IProperty property;
+        private IProperty property;
 
         public DbColumn(IProperty property)
         {

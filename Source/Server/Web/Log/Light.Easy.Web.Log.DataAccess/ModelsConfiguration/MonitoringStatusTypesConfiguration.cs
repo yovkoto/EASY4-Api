@@ -21,8 +21,7 @@
                 new MonitoringStatusType { Id = (int)EMonitoringStatus.Warning, Name = EMonitoringStatus.Warning.ToString() },
                 new MonitoringStatusType { Id = (int)EMonitoringStatus.Error, Name = EMonitoringStatus.Error.ToString() },
                 new MonitoringStatusType { Id = (int)EMonitoringStatus.Info, Name = EMonitoringStatus.Info.ToString() },
-                new MonitoringStatusType { Id = (int)EMonitoringStatus.Json, Name = EMonitoringStatus.Json.ToString() }
-            );
+                new MonitoringStatusType { Id = (int)EMonitoringStatus.Json, Name = EMonitoringStatus.Json.ToString() });
         }
     }
 }

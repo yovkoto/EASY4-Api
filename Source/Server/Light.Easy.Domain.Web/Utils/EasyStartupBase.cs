@@ -257,7 +257,7 @@
                                   builder.AllowAnyMethod()
                                   .AllowAnyHeader()
                                   .SetIsOriginAllowed((origin) => true);
-                              })) 
+                              }))
             .AddHttpContextAccessor()
             .AddControllers(options =>
             {
@@ -302,6 +302,10 @@
             }
 
             services.AddHealthChecks().AddCheck<Utils.HealthChecks.RedisHealthCheck>("redis_health_check");
+
+            var serviceProvider = services.BuildServiceProvider();
+            var mongoService = serviceProvider.GetRequiredService<IMongoService>();
+            mongoService.CreateIndexesAuto().GetAwaiter().GetResult();
         }
 
         public void AddMessaging(IServiceCollection services)
@@ -336,7 +340,7 @@
 
                     if (ContainerContext.Current.Configuration.Global.Bus.MessageData.Type == EMessageDataType.InMemory)
                     {
-                        messageDataRepository = new RedisMessageDataRepository(ContainerContext.Current.Configuration.Global.Cache.Connection.Url, ContainerContext.Current.Configuration.Global.Cache.CleanUp);
+                        messageDataRepository = new RedisMessageDataRepository(ContainerContext.Current.Configuration.Global.Cache.Connection.Url, null);
                     }
                     else if (ContainerContext.Current.Configuration.Global.Bus.MessageData.Type == EMessageDataType.AzureBlob)
                     {
@@ -379,8 +383,12 @@
 
         private void AddSupport(IServiceCollection services)
         {
-            services
-                .AddSingleton<IMongoService, MongoService>();
+            var a = ContainerContext.Current.Configuration;
+            if (ContainerContext.Current.Configuration.Global.Bus.Repository.Type == EBusRepositoryType.Mongo)
+            {
+                services
+                    .AddSingleton<IMongoService, MongoService>(provider => new MongoService(ContainerContext.Current.Configuration.Global.Bus.Repository.Url));
+            }
         }
 
         private IBusControl ConfigureBus(IServiceCollection services, IBusRegistrationContext context)

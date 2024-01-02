@@ -1,31 +1,17 @@
 ﻿namespace Light.Easy.Tivano.Web.Messaging
 {
-    using GreenPipes;
+    using System.Collections.Generic;
+    using System.Threading.Tasks;
+    using Light.Easy.Domain.Shared.Messaging.Consumers;
     using Light.Easy.Gateway.Domain.Support.Messages;
     using Light.Easy.Web.EPM.Domain;
     using MassTransit;
-    using MassTransit.ConsumeConfigurators;
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Threading.Tasks;
 
-    public class GetBrandsCacheConsumerTivanoDefinition : MassTransit.Definition.ConsumerDefinition<GetBrandsCacheConsumerTivano>
+    public class GetBrandsCacheConsumerTivanoDefinition : BaseConsumerDefinition<GetBrandsCacheConsumerTivano>
     {
-        const int RetryCount = 3;
-        const int RetryInterval = 3_000;
-        const int ThreadsCount = 3;
-
         public GetBrandsCacheConsumerTivanoDefinition()
+            : base("get-brand-cache-tivano")
         {
-            this.EndpointName = "get-brand-cache-tivano";
-            this.ConcurrentMessageLimit = ThreadsCount;
-        }
-
-        protected override void ConfigureConsumer(IReceiveEndpointConfigurator endpointConfigurator, IConsumerConfigurator<GetBrandsCacheConsumerTivano> consumerConfigurator)
-        {
-            endpointConfigurator.UseMessageRetry(r => r.Interval(RetryCount, RetryInterval));
-            base.ConfigureConsumer(endpointConfigurator, consumerConfigurator);
         }
     }
 

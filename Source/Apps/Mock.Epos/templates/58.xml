@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <responses>
   <dslAvailability>
-    <orderId responseId="100000000594590620">$orderId</orderId>
+    <orderId responseId="100000000598428448">$orderId</orderId>
     <responseStatus>
       <dslAvailabilityCheckResult>
         <available />
@@ -15,18 +15,18 @@
     </responseStatus>
     <voId>99999999</voId>
     <dslCustomerAddress>
-      <postcode>27232</postcode>
-      <city>Sulingen</city>
-      <street>Schwafördener Weg</street>
-      <housenumber>32</housenumber>
+      <postcode>66113</postcode>
+      <city>Saarbrücken</city>
+      <street>Schillstr.</street>
+      <housenumber>3</housenumber>
     </dslCustomerAddress>
     <availablePackages>
       <package>
         <packageId>PK_INTP_DSL100_1016</packageId>
         <bandwidthList>
           <bandwidthItem>
-            <technology>IP-Bitstream VDSL</technology>
-            <accessTechnology>VDSL</accessTechnology>
+            <technology>L2-BSA VDSL</technology>
+            <accessTechnology>VDSL-L2</accessTechnology>
             <isNGN>false</isNGN>
             <bandwidth>V018N</bandwidth>
             <talOrNonTal>
@@ -34,88 +34,28 @@
             </talOrNonTal>
             <connectionTypes>
               <connectionType>
-                <connectionType>basic</connectionType>
-                <tvCenter>
-                  <tvCenterProduct>TV-Center</tvCenterProduct>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>HDOPT</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>THEMBUNDLEHD</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>THEMBUNDLE</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>BASISTV</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>PREMIUMTV</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>SVOD</tvCenterOptionKey>
-                    <tvCenterOptionValue>true</tvCenterOptionValue>
-                  </tvCenterOptions>
-                </tvCenter>
-              </connectionType>
-              <connectionType>
                 <connectionType>basic_Regio</connectionType>
                 <tvCenter>
-                  <tvCenterProduct>TV-Center</tvCenterProduct>
+                  <tvCenterProduct>IPTV</tvCenterProduct>
                   <tvCenterOptions>
                     <tvCenterOptionKey>HDOPT</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>THEMBUNDLEHD</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>THEMBUNDLE</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>BASISTV</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>PREMIUMTV</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>SVOD</tvCenterOptionKey>
                     <tvCenterOptionValue>true</tvCenterOptionValue>
                   </tvCenterOptions>
-                </tvCenter>
-              </connectionType>
-              <connectionType>
-                <connectionType>comfortPlus</connectionType>
-                <tvCenter>
-                  <tvCenterProduct>TV-Center</tvCenterProduct>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>HDOPT</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
                   <tvCenterOptions>
                     <tvCenterOptionKey>THEMBUNDLEHD</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
+                    <tvCenterOptionValue>true</tvCenterOptionValue>
                   </tvCenterOptions>
                   <tvCenterOptions>
                     <tvCenterOptionKey>THEMBUNDLE</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
+                    <tvCenterOptionValue>true</tvCenterOptionValue>
                   </tvCenterOptions>
                   <tvCenterOptions>
                     <tvCenterOptionKey>BASISTV</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
+                    <tvCenterOptionValue>true</tvCenterOptionValue>
                   </tvCenterOptions>
                   <tvCenterOptions>
                     <tvCenterOptionKey>PREMIUMTV</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
+                    <tvCenterOptionValue>true</tvCenterOptionValue>
                   </tvCenterOptions>
                   <tvCenterOptions>
                     <tvCenterOptionKey>SVOD</tvCenterOptionKey>
@@ -126,26 +66,26 @@
               <connectionType>
                 <connectionType>comfortPlus_Regio</connectionType>
                 <tvCenter>
-                  <tvCenterProduct>TV-Center</tvCenterProduct>
+                  <tvCenterProduct>IPTV</tvCenterProduct>
                   <tvCenterOptions>
                     <tvCenterOptionKey>HDOPT</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
+                    <tvCenterOptionValue>true</tvCenterOptionValue>
                   </tvCenterOptions>
                   <tvCenterOptions>
                     <tvCenterOptionKey>THEMBUNDLEHD</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
+                    <tvCenterOptionValue>true</tvCenterOptionValue>
                   </tvCenterOptions>
                   <tvCenterOptions>
                     <tvCenterOptionKey>THEMBUNDLE</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
+                    <tvCenterOptionValue>true</tvCenterOptionValue>
                   </tvCenterOptions>
                   <tvCenterOptions>
                     <tvCenterOptionKey>BASISTV</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
+                    <tvCenterOptionValue>true</tvCenterOptionValue>
                   </tvCenterOptions>
                   <tvCenterOptions>
                     <tvCenterOptionKey>PREMIUMTV</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
+                    <tvCenterOptionValue>true</tvCenterOptionValue>
                   </tvCenterOptions>
                   <tvCenterOptions>
                     <tvCenterOptionKey>SVOD</tvCenterOptionKey>
@@ -156,7 +96,7 @@
             </connectionTypes>
             <vectoringIndicator>true</vectoringIndicator>
             <unicastIndicator>false</unicastIndicator>
-            <layer2Indicator>false</layer2Indicator>
+            <layer2Indicator>true</layer2Indicator>
             <presalesIndicator>false</presalesIndicator>
           </bandwidthItem>
         </bandwidthList>
@@ -165,8 +105,8 @@
         <packageId>PK_INTP_DSL16_1016</packageId>
         <bandwidthList>
           <bandwidthItem>
-            <technology>IP-Bitstream VDSL</technology>
-            <accessTechnology>VDSL</accessTechnology>
+            <technology>L2-BSA VDSL</technology>
+            <accessTechnology>VDSL-L2</accessTechnology>
             <isNGN>false</isNGN>
             <bandwidth>V018C</bandwidth>
             <talOrNonTal>
@@ -174,88 +114,28 @@
             </talOrNonTal>
             <connectionTypes>
               <connectionType>
-                <connectionType>basic</connectionType>
-                <tvCenter>
-                  <tvCenterProduct>TV-Center</tvCenterProduct>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>HDOPT</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>THEMBUNDLEHD</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>THEMBUNDLE</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>BASISTV</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>PREMIUMTV</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>SVOD</tvCenterOptionKey>
-                    <tvCenterOptionValue>true</tvCenterOptionValue>
-                  </tvCenterOptions>
-                </tvCenter>
-              </connectionType>
-              <connectionType>
                 <connectionType>basic_Regio</connectionType>
                 <tvCenter>
-                  <tvCenterProduct>TV-Center</tvCenterProduct>
+                  <tvCenterProduct>IPTV</tvCenterProduct>
                   <tvCenterOptions>
                     <tvCenterOptionKey>HDOPT</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>THEMBUNDLEHD</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>THEMBUNDLE</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>BASISTV</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>PREMIUMTV</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>SVOD</tvCenterOptionKey>
                     <tvCenterOptionValue>true</tvCenterOptionValue>
                   </tvCenterOptions>
-                </tvCenter>
-              </connectionType>
-              <connectionType>
-                <connectionType>comfortPlus</connectionType>
-                <tvCenter>
-                  <tvCenterProduct>TV-Center</tvCenterProduct>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>HDOPT</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
                   <tvCenterOptions>
                     <tvCenterOptionKey>THEMBUNDLEHD</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
+                    <tvCenterOptionValue>true</tvCenterOptionValue>
                   </tvCenterOptions>
                   <tvCenterOptions>
                     <tvCenterOptionKey>THEMBUNDLE</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
+                    <tvCenterOptionValue>true</tvCenterOptionValue>
                   </tvCenterOptions>
                   <tvCenterOptions>
                     <tvCenterOptionKey>BASISTV</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
+                    <tvCenterOptionValue>true</tvCenterOptionValue>
                   </tvCenterOptions>
                   <tvCenterOptions>
                     <tvCenterOptionKey>PREMIUMTV</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
+                    <tvCenterOptionValue>true</tvCenterOptionValue>
                   </tvCenterOptions>
                   <tvCenterOptions>
                     <tvCenterOptionKey>SVOD</tvCenterOptionKey>
@@ -266,26 +146,26 @@
               <connectionType>
                 <connectionType>comfortPlus_Regio</connectionType>
                 <tvCenter>
-                  <tvCenterProduct>TV-Center</tvCenterProduct>
+                  <tvCenterProduct>IPTV</tvCenterProduct>
                   <tvCenterOptions>
                     <tvCenterOptionKey>HDOPT</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
+                    <tvCenterOptionValue>true</tvCenterOptionValue>
                   </tvCenterOptions>
                   <tvCenterOptions>
                     <tvCenterOptionKey>THEMBUNDLEHD</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
+                    <tvCenterOptionValue>true</tvCenterOptionValue>
                   </tvCenterOptions>
                   <tvCenterOptions>
                     <tvCenterOptionKey>THEMBUNDLE</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
+                    <tvCenterOptionValue>true</tvCenterOptionValue>
                   </tvCenterOptions>
                   <tvCenterOptions>
                     <tvCenterOptionKey>BASISTV</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
+                    <tvCenterOptionValue>true</tvCenterOptionValue>
                   </tvCenterOptions>
                   <tvCenterOptions>
                     <tvCenterOptionKey>PREMIUMTV</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
+                    <tvCenterOptionValue>true</tvCenterOptionValue>
                   </tvCenterOptions>
                   <tvCenterOptions>
                     <tvCenterOptionKey>SVOD</tvCenterOptionKey>
@@ -296,147 +176,7 @@
             </connectionTypes>
             <vectoringIndicator>true</vectoringIndicator>
             <unicastIndicator>false</unicastIndicator>
-            <layer2Indicator>false</layer2Indicator>
-            <presalesIndicator>false</presalesIndicator>
-          </bandwidthItem>
-        </bandwidthList>
-      </package>
-      <package>
-        <packageId>PK_INTP_DSL250_1016</packageId>
-        <bandwidthList>
-          <bandwidthItem>
-            <technology>IP-Bitstream VDSL</technology>
-            <accessTechnology>VDSL</accessTechnology>
-            <isNGN>false</isNGN>
-            <bandwidth>V018V</bandwidth>
-            <talOrNonTal>
-              <nonTal />
-            </talOrNonTal>
-            <connectionTypes>
-              <connectionType>
-                <connectionType>basic</connectionType>
-                <tvCenter>
-                  <tvCenterProduct>TV-Center</tvCenterProduct>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>HDOPT</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>THEMBUNDLEHD</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>THEMBUNDLE</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>BASISTV</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>PREMIUMTV</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>SVOD</tvCenterOptionKey>
-                    <tvCenterOptionValue>true</tvCenterOptionValue>
-                  </tvCenterOptions>
-                </tvCenter>
-              </connectionType>
-              <connectionType>
-                <connectionType>basic_Regio</connectionType>
-                <tvCenter>
-                  <tvCenterProduct>TV-Center</tvCenterProduct>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>HDOPT</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>THEMBUNDLEHD</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>THEMBUNDLE</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>BASISTV</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>PREMIUMTV</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>SVOD</tvCenterOptionKey>
-                    <tvCenterOptionValue>true</tvCenterOptionValue>
-                  </tvCenterOptions>
-                </tvCenter>
-              </connectionType>
-              <connectionType>
-                <connectionType>comfortPlus</connectionType>
-                <tvCenter>
-                  <tvCenterProduct>TV-Center</tvCenterProduct>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>HDOPT</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>THEMBUNDLEHD</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>THEMBUNDLE</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>BASISTV</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>PREMIUMTV</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>SVOD</tvCenterOptionKey>
-                    <tvCenterOptionValue>true</tvCenterOptionValue>
-                  </tvCenterOptions>
-                </tvCenter>
-              </connectionType>
-              <connectionType>
-                <connectionType>comfortPlus_Regio</connectionType>
-                <tvCenter>
-                  <tvCenterProduct>TV-Center</tvCenterProduct>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>HDOPT</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>THEMBUNDLEHD</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>THEMBUNDLE</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>BASISTV</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>PREMIUMTV</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>SVOD</tvCenterOptionKey>
-                    <tvCenterOptionValue>true</tvCenterOptionValue>
-                  </tvCenterOptions>
-                </tvCenter>
-              </connectionType>
-            </connectionTypes>
-            <vectoringIndicator>false</vectoringIndicator>
-            <unicastIndicator>false</unicastIndicator>
-            <layer2Indicator>false</layer2Indicator>
+            <layer2Indicator>true</layer2Indicator>
             <presalesIndicator>false</presalesIndicator>
           </bandwidthItem>
         </bandwidthList>
@@ -445,8 +185,8 @@
         <packageId>PK_INTP_DSL50_1016</packageId>
         <bandwidthList>
           <bandwidthItem>
-            <technology>IP-Bitstream VDSL</technology>
-            <accessTechnology>VDSL</accessTechnology>
+            <technology>L2-BSA VDSL</technology>
+            <accessTechnology>VDSL-L2</accessTechnology>
             <isNGN>false</isNGN>
             <bandwidth>V018H</bandwidth>
             <talOrNonTal>
@@ -454,88 +194,28 @@
             </talOrNonTal>
             <connectionTypes>
               <connectionType>
-                <connectionType>basic</connectionType>
-                <tvCenter>
-                  <tvCenterProduct>TV-Center</tvCenterProduct>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>HDOPT</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>THEMBUNDLEHD</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>THEMBUNDLE</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>BASISTV</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>PREMIUMTV</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>SVOD</tvCenterOptionKey>
-                    <tvCenterOptionValue>true</tvCenterOptionValue>
-                  </tvCenterOptions>
-                </tvCenter>
-              </connectionType>
-              <connectionType>
                 <connectionType>basic_Regio</connectionType>
                 <tvCenter>
-                  <tvCenterProduct>TV-Center</tvCenterProduct>
+                  <tvCenterProduct>IPTV</tvCenterProduct>
                   <tvCenterOptions>
                     <tvCenterOptionKey>HDOPT</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>THEMBUNDLEHD</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>THEMBUNDLE</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>BASISTV</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>PREMIUMTV</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>SVOD</tvCenterOptionKey>
                     <tvCenterOptionValue>true</tvCenterOptionValue>
                   </tvCenterOptions>
-                </tvCenter>
-              </connectionType>
-              <connectionType>
-                <connectionType>comfortPlus</connectionType>
-                <tvCenter>
-                  <tvCenterProduct>TV-Center</tvCenterProduct>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>HDOPT</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
                   <tvCenterOptions>
                     <tvCenterOptionKey>THEMBUNDLEHD</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
+                    <tvCenterOptionValue>true</tvCenterOptionValue>
                   </tvCenterOptions>
                   <tvCenterOptions>
                     <tvCenterOptionKey>THEMBUNDLE</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
+                    <tvCenterOptionValue>true</tvCenterOptionValue>
                   </tvCenterOptions>
                   <tvCenterOptions>
                     <tvCenterOptionKey>BASISTV</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
+                    <tvCenterOptionValue>true</tvCenterOptionValue>
                   </tvCenterOptions>
                   <tvCenterOptions>
                     <tvCenterOptionKey>PREMIUMTV</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
+                    <tvCenterOptionValue>true</tvCenterOptionValue>
                   </tvCenterOptions>
                   <tvCenterOptions>
                     <tvCenterOptionKey>SVOD</tvCenterOptionKey>
@@ -546,26 +226,26 @@
               <connectionType>
                 <connectionType>comfortPlus_Regio</connectionType>
                 <tvCenter>
-                  <tvCenterProduct>TV-Center</tvCenterProduct>
+                  <tvCenterProduct>IPTV</tvCenterProduct>
                   <tvCenterOptions>
                     <tvCenterOptionKey>HDOPT</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
+                    <tvCenterOptionValue>true</tvCenterOptionValue>
                   </tvCenterOptions>
                   <tvCenterOptions>
                     <tvCenterOptionKey>THEMBUNDLEHD</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
+                    <tvCenterOptionValue>true</tvCenterOptionValue>
                   </tvCenterOptions>
                   <tvCenterOptions>
                     <tvCenterOptionKey>THEMBUNDLE</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
+                    <tvCenterOptionValue>true</tvCenterOptionValue>
                   </tvCenterOptions>
                   <tvCenterOptions>
                     <tvCenterOptionKey>BASISTV</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
+                    <tvCenterOptionValue>true</tvCenterOptionValue>
                   </tvCenterOptions>
                   <tvCenterOptions>
                     <tvCenterOptionKey>PREMIUMTV</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
+                    <tvCenterOptionValue>true</tvCenterOptionValue>
                   </tvCenterOptions>
                   <tvCenterOptions>
                     <tvCenterOptionKey>SVOD</tvCenterOptionKey>
@@ -576,7 +256,7 @@
             </connectionTypes>
             <vectoringIndicator>true</vectoringIndicator>
             <unicastIndicator>false</unicastIndicator>
-            <layer2Indicator>false</layer2Indicator>
+            <layer2Indicator>true</layer2Indicator>
             <presalesIndicator>false</presalesIndicator>
           </bandwidthItem>
         </bandwidthList>
@@ -585,8 +265,8 @@
         <packageId>PK_INT_DSL100_1016</packageId>
         <bandwidthList>
           <bandwidthItem>
-            <technology>IP-Bitstream VDSL</technology>
-            <accessTechnology>VDSL</accessTechnology>
+            <technology>L2-BSA VDSL</technology>
+            <accessTechnology>VDSL-L2</accessTechnology>
             <isNGN>false</isNGN>
             <bandwidth>V018N</bandwidth>
             <talOrNonTal>
@@ -594,88 +274,28 @@
             </talOrNonTal>
             <connectionTypes>
               <connectionType>
-                <connectionType>basic</connectionType>
-                <tvCenter>
-                  <tvCenterProduct>TV-Center</tvCenterProduct>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>HDOPT</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>THEMBUNDLEHD</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>THEMBUNDLE</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>BASISTV</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>PREMIUMTV</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>SVOD</tvCenterOptionKey>
-                    <tvCenterOptionValue>true</tvCenterOptionValue>
-                  </tvCenterOptions>
-                </tvCenter>
-              </connectionType>
-              <connectionType>
                 <connectionType>basic_Regio</connectionType>
                 <tvCenter>
-                  <tvCenterProduct>TV-Center</tvCenterProduct>
+                  <tvCenterProduct>IPTV</tvCenterProduct>
                   <tvCenterOptions>
                     <tvCenterOptionKey>HDOPT</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>THEMBUNDLEHD</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>THEMBUNDLE</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>BASISTV</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>PREMIUMTV</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>SVOD</tvCenterOptionKey>
                     <tvCenterOptionValue>true</tvCenterOptionValue>
                   </tvCenterOptions>
-                </tvCenter>
-              </connectionType>
-              <connectionType>
-                <connectionType>comfortPlus</connectionType>
-                <tvCenter>
-                  <tvCenterProduct>TV-Center</tvCenterProduct>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>HDOPT</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
                   <tvCenterOptions>
                     <tvCenterOptionKey>THEMBUNDLEHD</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
+                    <tvCenterOptionValue>true</tvCenterOptionValue>
                   </tvCenterOptions>
                   <tvCenterOptions>
                     <tvCenterOptionKey>THEMBUNDLE</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
+                    <tvCenterOptionValue>true</tvCenterOptionValue>
                   </tvCenterOptions>
                   <tvCenterOptions>
                     <tvCenterOptionKey>BASISTV</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
+                    <tvCenterOptionValue>true</tvCenterOptionValue>
                   </tvCenterOptions>
                   <tvCenterOptions>
                     <tvCenterOptionKey>PREMIUMTV</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
+                    <tvCenterOptionValue>true</tvCenterOptionValue>
                   </tvCenterOptions>
                   <tvCenterOptions>
                     <tvCenterOptionKey>SVOD</tvCenterOptionKey>
@@ -686,26 +306,26 @@
               <connectionType>
                 <connectionType>comfortPlus_Regio</connectionType>
                 <tvCenter>
-                  <tvCenterProduct>TV-Center</tvCenterProduct>
+                  <tvCenterProduct>IPTV</tvCenterProduct>
                   <tvCenterOptions>
                     <tvCenterOptionKey>HDOPT</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
+                    <tvCenterOptionValue>true</tvCenterOptionValue>
                   </tvCenterOptions>
                   <tvCenterOptions>
                     <tvCenterOptionKey>THEMBUNDLEHD</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
+                    <tvCenterOptionValue>true</tvCenterOptionValue>
                   </tvCenterOptions>
                   <tvCenterOptions>
                     <tvCenterOptionKey>THEMBUNDLE</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
+                    <tvCenterOptionValue>true</tvCenterOptionValue>
                   </tvCenterOptions>
                   <tvCenterOptions>
                     <tvCenterOptionKey>BASISTV</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
+                    <tvCenterOptionValue>true</tvCenterOptionValue>
                   </tvCenterOptions>
                   <tvCenterOptions>
                     <tvCenterOptionKey>PREMIUMTV</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
+                    <tvCenterOptionValue>true</tvCenterOptionValue>
                   </tvCenterOptions>
                   <tvCenterOptions>
                     <tvCenterOptionKey>SVOD</tvCenterOptionKey>
@@ -716,7 +336,7 @@
             </connectionTypes>
             <vectoringIndicator>true</vectoringIndicator>
             <unicastIndicator>false</unicastIndicator>
-            <layer2Indicator>false</layer2Indicator>
+            <layer2Indicator>true</layer2Indicator>
             <presalesIndicator>false</presalesIndicator>
           </bandwidthItem>
         </bandwidthList>
@@ -725,8 +345,8 @@
         <packageId>PK_INT_DSL16_1016</packageId>
         <bandwidthList>
           <bandwidthItem>
-            <technology>IP-Bitstream VDSL</technology>
-            <accessTechnology>VDSL</accessTechnology>
+            <technology>L2-BSA VDSL</technology>
+            <accessTechnology>VDSL-L2</accessTechnology>
             <isNGN>false</isNGN>
             <bandwidth>V018C</bandwidth>
             <talOrNonTal>
@@ -734,88 +354,28 @@
             </talOrNonTal>
             <connectionTypes>
               <connectionType>
-                <connectionType>basic</connectionType>
-                <tvCenter>
-                  <tvCenterProduct>TV-Center</tvCenterProduct>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>HDOPT</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>THEMBUNDLEHD</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>THEMBUNDLE</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>BASISTV</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>PREMIUMTV</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>SVOD</tvCenterOptionKey>
-                    <tvCenterOptionValue>true</tvCenterOptionValue>
-                  </tvCenterOptions>
-                </tvCenter>
-              </connectionType>
-              <connectionType>
                 <connectionType>basic_Regio</connectionType>
                 <tvCenter>
-                  <tvCenterProduct>TV-Center</tvCenterProduct>
+                  <tvCenterProduct>IPTV</tvCenterProduct>
                   <tvCenterOptions>
                     <tvCenterOptionKey>HDOPT</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>THEMBUNDLEHD</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>THEMBUNDLE</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>BASISTV</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>PREMIUMTV</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>SVOD</tvCenterOptionKey>
                     <tvCenterOptionValue>true</tvCenterOptionValue>
                   </tvCenterOptions>
-                </tvCenter>
-              </connectionType>
-              <connectionType>
-                <connectionType>comfortPlus</connectionType>
-                <tvCenter>
-                  <tvCenterProduct>TV-Center</tvCenterProduct>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>HDOPT</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
                   <tvCenterOptions>
                     <tvCenterOptionKey>THEMBUNDLEHD</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
+                    <tvCenterOptionValue>true</tvCenterOptionValue>
                   </tvCenterOptions>
                   <tvCenterOptions>
                     <tvCenterOptionKey>THEMBUNDLE</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
+                    <tvCenterOptionValue>true</tvCenterOptionValue>
                   </tvCenterOptions>
                   <tvCenterOptions>
                     <tvCenterOptionKey>BASISTV</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
+                    <tvCenterOptionValue>true</tvCenterOptionValue>
                   </tvCenterOptions>
                   <tvCenterOptions>
                     <tvCenterOptionKey>PREMIUMTV</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
+                    <tvCenterOptionValue>true</tvCenterOptionValue>
                   </tvCenterOptions>
                   <tvCenterOptions>
                     <tvCenterOptionKey>SVOD</tvCenterOptionKey>
@@ -826,26 +386,26 @@
               <connectionType>
                 <connectionType>comfortPlus_Regio</connectionType>
                 <tvCenter>
-                  <tvCenterProduct>TV-Center</tvCenterProduct>
+                  <tvCenterProduct>IPTV</tvCenterProduct>
                   <tvCenterOptions>
                     <tvCenterOptionKey>HDOPT</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
+                    <tvCenterOptionValue>true</tvCenterOptionValue>
                   </tvCenterOptions>
                   <tvCenterOptions>
                     <tvCenterOptionKey>THEMBUNDLEHD</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
+                    <tvCenterOptionValue>true</tvCenterOptionValue>
                   </tvCenterOptions>
                   <tvCenterOptions>
                     <tvCenterOptionKey>THEMBUNDLE</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
+                    <tvCenterOptionValue>true</tvCenterOptionValue>
                   </tvCenterOptions>
                   <tvCenterOptions>
                     <tvCenterOptionKey>BASISTV</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
+                    <tvCenterOptionValue>true</tvCenterOptionValue>
                   </tvCenterOptions>
                   <tvCenterOptions>
                     <tvCenterOptionKey>PREMIUMTV</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
+                    <tvCenterOptionValue>true</tvCenterOptionValue>
                   </tvCenterOptions>
                   <tvCenterOptions>
                     <tvCenterOptionKey>SVOD</tvCenterOptionKey>
@@ -856,147 +416,7 @@
             </connectionTypes>
             <vectoringIndicator>true</vectoringIndicator>
             <unicastIndicator>false</unicastIndicator>
-            <layer2Indicator>false</layer2Indicator>
-            <presalesIndicator>false</presalesIndicator>
-          </bandwidthItem>
-        </bandwidthList>
-      </package>
-      <package>
-        <packageId>PK_INT_DSL250_1016</packageId>
-        <bandwidthList>
-          <bandwidthItem>
-            <technology>IP-Bitstream VDSL</technology>
-            <accessTechnology>VDSL</accessTechnology>
-            <isNGN>false</isNGN>
-            <bandwidth>V018V</bandwidth>
-            <talOrNonTal>
-              <nonTal />
-            </talOrNonTal>
-            <connectionTypes>
-              <connectionType>
-                <connectionType>basic</connectionType>
-                <tvCenter>
-                  <tvCenterProduct>TV-Center</tvCenterProduct>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>HDOPT</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>THEMBUNDLEHD</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>THEMBUNDLE</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>BASISTV</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>PREMIUMTV</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>SVOD</tvCenterOptionKey>
-                    <tvCenterOptionValue>true</tvCenterOptionValue>
-                  </tvCenterOptions>
-                </tvCenter>
-              </connectionType>
-              <connectionType>
-                <connectionType>basic_Regio</connectionType>
-                <tvCenter>
-                  <tvCenterProduct>TV-Center</tvCenterProduct>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>HDOPT</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>THEMBUNDLEHD</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>THEMBUNDLE</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>BASISTV</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>PREMIUMTV</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>SVOD</tvCenterOptionKey>
-                    <tvCenterOptionValue>true</tvCenterOptionValue>
-                  </tvCenterOptions>
-                </tvCenter>
-              </connectionType>
-              <connectionType>
-                <connectionType>comfortPlus</connectionType>
-                <tvCenter>
-                  <tvCenterProduct>TV-Center</tvCenterProduct>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>HDOPT</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>THEMBUNDLEHD</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>THEMBUNDLE</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>BASISTV</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>PREMIUMTV</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>SVOD</tvCenterOptionKey>
-                    <tvCenterOptionValue>true</tvCenterOptionValue>
-                  </tvCenterOptions>
-                </tvCenter>
-              </connectionType>
-              <connectionType>
-                <connectionType>comfortPlus_Regio</connectionType>
-                <tvCenter>
-                  <tvCenterProduct>TV-Center</tvCenterProduct>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>HDOPT</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>THEMBUNDLEHD</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>THEMBUNDLE</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>BASISTV</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>PREMIUMTV</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>SVOD</tvCenterOptionKey>
-                    <tvCenterOptionValue>true</tvCenterOptionValue>
-                  </tvCenterOptions>
-                </tvCenter>
-              </connectionType>
-            </connectionTypes>
-            <vectoringIndicator>false</vectoringIndicator>
-            <unicastIndicator>false</unicastIndicator>
-            <layer2Indicator>false</layer2Indicator>
+            <layer2Indicator>true</layer2Indicator>
             <presalesIndicator>false</presalesIndicator>
           </bandwidthItem>
         </bandwidthList>
@@ -1005,8 +425,8 @@
         <packageId>PK_INT_DSL50_1016</packageId>
         <bandwidthList>
           <bandwidthItem>
-            <technology>IP-Bitstream VDSL</technology>
-            <accessTechnology>VDSL</accessTechnology>
+            <technology>L2-BSA VDSL</technology>
+            <accessTechnology>VDSL-L2</accessTechnology>
             <isNGN>false</isNGN>
             <bandwidth>V018H</bandwidth>
             <talOrNonTal>
@@ -1014,88 +434,28 @@
             </talOrNonTal>
             <connectionTypes>
               <connectionType>
-                <connectionType>basic</connectionType>
-                <tvCenter>
-                  <tvCenterProduct>TV-Center</tvCenterProduct>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>HDOPT</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>THEMBUNDLEHD</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>THEMBUNDLE</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>BASISTV</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>PREMIUMTV</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>SVOD</tvCenterOptionKey>
-                    <tvCenterOptionValue>true</tvCenterOptionValue>
-                  </tvCenterOptions>
-                </tvCenter>
-              </connectionType>
-              <connectionType>
                 <connectionType>basic_Regio</connectionType>
                 <tvCenter>
-                  <tvCenterProduct>TV-Center</tvCenterProduct>
+                  <tvCenterProduct>IPTV</tvCenterProduct>
                   <tvCenterOptions>
                     <tvCenterOptionKey>HDOPT</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>THEMBUNDLEHD</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>THEMBUNDLE</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>BASISTV</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>PREMIUMTV</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>SVOD</tvCenterOptionKey>
                     <tvCenterOptionValue>true</tvCenterOptionValue>
                   </tvCenterOptions>
-                </tvCenter>
-              </connectionType>
-              <connectionType>
-                <connectionType>comfortPlus</connectionType>
-                <tvCenter>
-                  <tvCenterProduct>TV-Center</tvCenterProduct>
-                  <tvCenterOptions>
-                    <tvCenterOptionKey>HDOPT</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
-                  </tvCenterOptions>
                   <tvCenterOptions>
                     <tvCenterOptionKey>THEMBUNDLEHD</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
+                    <tvCenterOptionValue>true</tvCenterOptionValue>
                   </tvCenterOptions>
                   <tvCenterOptions>
                     <tvCenterOptionKey>THEMBUNDLE</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
+                    <tvCenterOptionValue>true</tvCenterOptionValue>
                   </tvCenterOptions>
                   <tvCenterOptions>
                     <tvCenterOptionKey>BASISTV</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
+                    <tvCenterOptionValue>true</tvCenterOptionValue>
                   </tvCenterOptions>
                   <tvCenterOptions>
                     <tvCenterOptionKey>PREMIUMTV</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
+                    <tvCenterOptionValue>true</tvCenterOptionValue>
                   </tvCenterOptions>
                   <tvCenterOptions>
                     <tvCenterOptionKey>SVOD</tvCenterOptionKey>
@@ -1106,26 +466,26 @@
               <connectionType>
                 <connectionType>comfortPlus_Regio</connectionType>
                 <tvCenter>
-                  <tvCenterProduct>TV-Center</tvCenterProduct>
+                  <tvCenterProduct>IPTV</tvCenterProduct>
                   <tvCenterOptions>
                     <tvCenterOptionKey>HDOPT</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
+                    <tvCenterOptionValue>true</tvCenterOptionValue>
                   </tvCenterOptions>
                   <tvCenterOptions>
                     <tvCenterOptionKey>THEMBUNDLEHD</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
+                    <tvCenterOptionValue>true</tvCenterOptionValue>
                   </tvCenterOptions>
                   <tvCenterOptions>
                     <tvCenterOptionKey>THEMBUNDLE</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
+                    <tvCenterOptionValue>true</tvCenterOptionValue>
                   </tvCenterOptions>
                   <tvCenterOptions>
                     <tvCenterOptionKey>BASISTV</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
+                    <tvCenterOptionValue>true</tvCenterOptionValue>
                   </tvCenterOptions>
                   <tvCenterOptions>
                     <tvCenterOptionKey>PREMIUMTV</tvCenterOptionKey>
-                    <tvCenterOptionValue>false</tvCenterOptionValue>
+                    <tvCenterOptionValue>true</tvCenterOptionValue>
                   </tvCenterOptions>
                   <tvCenterOptions>
                     <tvCenterOptionKey>SVOD</tvCenterOptionKey>
@@ -1136,7 +496,7 @@
             </connectionTypes>
             <vectoringIndicator>true</vectoringIndicator>
             <unicastIndicator>false</unicastIndicator>
-            <layer2Indicator>false</layer2Indicator>
+            <layer2Indicator>true</layer2Indicator>
             <presalesIndicator>false</presalesIndicator>
           </bandwidthItem>
         </bandwidthList>
@@ -1171,11 +531,11 @@
       </availabilityMessages>
       <availabilityMessages>
         <item>Vodafone DSL</item>
-        <message>&lt;td width=5 class="variable-green"&gt;&lt;/td&gt;&lt;td width=100% class="information"&gt;16000&lt;i&gt; (Hinweis: Regio-Zuschlag)&lt;/i&gt;,50000,100000,250000 mit Anschlussarten Basis-Anschluss, Komfort-Anschluss verfügbar.&lt;/td&gt;</message>
+        <message>&lt;td width=5 class="variable-green"&gt;&lt;/td&gt;&lt;td width=100% class="information"&gt;16000&lt;i&gt; (Hinweis: Regio-Zuschlag)&lt;/i&gt;,50000,100000 mit Anschlussarten Basis-Anschluss, Komfort-Anschluss verfügbar.&lt;/td&gt;</message>
       </availabilityMessages>
       <availabilityMessages>
         <item>Vodafone TV für DSL</item>
-        <message>&lt;td colspan="2" class="information"&gt;&lt;i&gt;Achtung! Das Produkt kann nur an Privatkunden verkauft werden.&lt;/i&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td width=5 class="variable-yellow"&gt;&lt;/td&gt;&lt;td width=100% class="information"&gt;Mit Bandbreite 16000,50000,100000,250000: Videothek-Pakete, Sky (via SAT).&lt;/td&gt;</message>
+        <message>&lt;td colspan="2" class="information"&gt;&lt;i&gt;Achtung! Das Produkt kann nur an Privatkunden verkauft werden.&lt;/i&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td width=5 class="variable-green"&gt;&lt;/td&gt;&lt;td width=100% class="information"&gt;Mit Bandbreite 16000,50000,100000: HD-Option, Free TV via DSL, Themen-Pakete, TV-Pakete, Videothek-Pakete, Sky-Pakete, Sky-HD. Ob IPTV/HD in Kombination mit dem ausgewählten DSL-Paket verfügbar ist, prüfen Sie bitte unbedingt unter Optionen.&lt;/td&gt;</message>
       </availabilityMessages>
       <availabilityMessages>
         <item>Vodafone LTE</item>
@@ -1209,15 +569,15 @@
           </bandwidthItem>
         </lteRadio>
       </radioAvailability>
-      <areaCode>4271</areaCode>
-      <asb>1</asb>
+      <areaCode>681</areaCode>
+      <asb>71</asb>
       <hvtInformation>
         <cableType>CuDa</cableType>
         <hvtTnb>Arcor</hvtTnb>
-        <hvtRegion>Nord</hvtRegion>
-        <hvtPostcode>27232</hvtPostcode>
-        <hvtCity>Sulingen</hvtCity>
-        <hvtStreet>Obere Str. 6</hvtStreet>
+        <hvtRegion>Rhein-Main</hvtRegion>
+        <hvtPostcode>66113</hvtPostcode>
+        <hvtCity>Saarbrücken</hvtCity>
+        <hvtStreet>Dresdener Str. 16</hvtStreet>
       </hvtInformation>
       <maxLTEBandwidthAvailable>50000</maxLTEBandwidthAvailable>
     </availablePackages>

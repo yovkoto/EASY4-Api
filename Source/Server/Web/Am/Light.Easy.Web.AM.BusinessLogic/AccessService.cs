@@ -4,20 +4,15 @@
     using System.Collections.Generic;
     using System.Linq;
     using System.Net;
-    using System.Net.Http;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Web.Am.Abstractions;
-    using Light.Easy.Web.Am.DataAccess;
-    using Light.Easy.Web.Am.Domain;
     using Light.Easy.Web.AM.Abstractions;
+    using Light.Easy.Web.Am.Domain;
     using Light.Easy.Web.AM.Domain;
-    using Microsoft.AspNetCore.Http;
     using Microsoft.EntityFrameworkCore;
-    using Microsoft.EntityFrameworkCore.Metadata.Internal;
-    using MongoDB.Driver.Core.Misc;
     using MongoDB.Driver.Linq;
     using static Light.Easy.Domain.Common.Constants;
 
@@ -112,9 +107,18 @@
                 userToken = userToken.Substring("Bearer ".Length);
             }
 
-            var accountId = appType.AccessTokens
-                .FirstOrDefault(x => x.Token == userToken && x.ApplicationId == appType.Id)
-                .AccountId ?? throw new EasyException(ErrorCodes.Container.Am.AccountNotFound);
+            var token = appType.AccessTokens
+                .FirstOrDefault(x => x.Token == userToken && x.ApplicationId == appType.Id);
+
+            string accountId;
+            if (token == null || !string.IsNullOrEmpty(token.AccountId))
+            {
+                throw new EasyException(ErrorCodes.Container.Am.AccountNotFound);
+            }
+            else
+            {
+                accountId = token.AccountId;
+            }
 
             var isTokenValid = await this.tokenService.TokenIsValidByAccountId(accountId, userToken, appKey);
 

@@ -15,8 +15,8 @@
 
     public class OrderRequest : OteloBaseRequest
     {
-        BrandDTO epmPortfolio;
-        CustomerDTO customer;
+        private BrandDTO epmPortfolio;
+        private CustomerDTO customer;
 
         public OrderRequest(
             OperationContext operation,
@@ -33,7 +33,7 @@
             this.Model = this.PrepareModel();
         }
 
-        Order PrepareModel()
+        private Order PrepareModel()
         {
             OrderDTO data = this.Operation.Model as OrderDTO;
 
@@ -238,7 +238,7 @@
             return order;
         }
 
-        void ApplySelection(
+        private void ApplySelection(
             OrderDTO order,
             Model.Store.Product target,
             Tree tree)
@@ -246,20 +246,20 @@
             Tree options = null;
 
             // how it used to be v.g. 20231012
-            //if (order.ActivationType == EActivationType.bookService
+            // if (order.ActivationType == EActivationType.bookService
             //    || order.ActivationType == EActivationType.removeService)
-            //{
+            // {
             //    // directly
             //    options = tree;
-            //}
-            //else
-            //{
+            // }
+            // else
+            // {
             //    // product/hardware
             //    options = tree.Children[0].Children[0];
 
-            //    target.Id = int.Parse(tree.Children[0].Id);
+            // target.Id = int.Parse(tree.Children[0].Id);
 
-            //    if (tree.Children[0].Children[0].Id != HardwareClasses.SIMONLY)
+            // if (tree.Children[0].Children[0].Id != HardwareClasses.SIMONLY)
             //    {
             //        target.HardwareInfo = new Model.Store.Hardware()
             //        {
@@ -267,10 +267,10 @@
             //            Imei = order.Config.First().Imei
             //        };
             //    }
-            //}
+            // }
 
             //------------
-            //v.g. the upper part is how it used to be in otelo book service we were not saving the selected option upon sync process in db
+            // v.g. the upper part is how it used to be in otelo book service we were not saving the selected option upon sync process in db
             // if we dont comment the first book service if later here var epm = this.epmPortfolio.Options.Where(x => x.Id == o.Id) we will check by productid
             // product/hardware
             options = tree.Children[0].Children[0];
@@ -285,7 +285,6 @@
                     Imei = order.Config.First().Imei
                 };
             }
-
 
             target.PromoCode = order.PromoCode != null ? order.PromoCode : null;
 
@@ -325,7 +324,7 @@
             }
         }
 
-        EMarket GetMarket(string id)
+        private EMarket GetMarket(string id)
         {
             var prod = this.epmPortfolio.Products
                 .Where(x => x.Id == id)

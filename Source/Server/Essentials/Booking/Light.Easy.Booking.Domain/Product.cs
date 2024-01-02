@@ -44,7 +44,7 @@
             return t;
         }
 
-        Tree GetOptionTree(Option current)
+        private Tree GetOptionTree(Option current)
         {
             var t = new Tree(current.OptionId);
 

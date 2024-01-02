@@ -37,7 +37,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
         private readonly ICache cache;
         private readonly IBrandApiService brandApiService;
         private readonly IStoreWebService storeWebService;
-        EasyPrincipal principal;
+        private EasyPrincipal principal;
 
         public DealerCache(
             IBrandApiService brandApiService,
@@ -74,7 +74,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             }
         }
 
-        void Refresh()
+        private void Refresh()
         {
             this.epmPortfolio = this.storeWebService.GetBrandPortfolio(ContainerContext.Current.Configuration.AppKey);
 
@@ -112,7 +112,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             this.cache.SetObjectAsync(this, Easy.Domain.Common.Defaults.DefaultCacheLifetime).GetAwaiter().GetResult();
         }
 
-        void AddPromotionsToTarrifs(Light.Easy.Web.Otelo.Domain.Model.List promotions, List<ProductDTO> target)
+        private void AddPromotionsToTarrifs(Light.Easy.Web.Otelo.Domain.Model.List promotions, List<ProductDTO> target)
         {
             foreach (var promo in promotions.Bookable)
             {
@@ -152,7 +152,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                             Id = promo.Id.ToString(),
                             Type = EServiceType.promotion,
                             Name = promo.Incentives.Count > 0 ? promo.Incentives[0].Title : promo.Name,
-                           // Tooltip = new TooltipDTO() { Text = promo.Incentives.Count > 0 ? promo.Incentives[0].Description : string.Empty },
+                            // Tooltip = new TooltipDTO() { Text = promo.Incentives.Count > 0 ? promo.Incentives[0].Description : string.Empty },
                             ActivationFee = epmPromo.ActivationFee,
                             Mandatory = mandatory,
                             Excludes = promo.NotBookableWith.Select(nb => nb?.ToString())
@@ -165,8 +165,6 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             {
                 promo.CriteriaTariffIdentifiers.ToList().ForEach(cti =>
                 {
-                    
-
 
                     var targetIndex = target.FindIndex(t => t.Id == cti);
                     if (targetIndex > -1 && target[targetIndex].Hardware != null)
@@ -180,7 +178,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                                     Id = promo.Id.ToString(),
                                     Type = EServiceType.option,
                                     Name = promo.Incentives.Count > 0 ? promo.Incentives[0].Title : promo.Name,
-                                   // Tooltip = new TooltipDTO() { Text = promo.Incentives.Count > 0 ? promo.Incentives[0].Description : string.Empty },
+                                    // Tooltip = new TooltipDTO() { Text = promo.Incentives.Count > 0 ? promo.Incentives[0].Description : string.Empty },
                                     ActivationFee = epmPromo.ActivationFee,
                                     Mandatory = mandatory,
                                     Excludes = promo.NotBookableWith.Select(nb => nb?.ToString())
@@ -197,7 +195,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                                         Id = promo.Id.ToString(),
                                         Type = EServiceType.option,
                                         Name = promo.Incentives.Count > 0 ? promo.Incentives[0].Title : promo.Name,
-                                      //  Tooltip = new TooltipDTO() { Text = promo.Incentives.Count > 0 ? promo.Incentives[0].Description : string.Empty },
+                                        // Tooltip = new TooltipDTO() { Text = promo.Incentives.Count > 0 ? promo.Incentives[0].Description : string.Empty },
                                         ActivationFee = epmPromo.ActivationFee,
                                         Mandatory = mandatory,
                                         Excludes = promo.NotBookableWith.Select(nb => nb?.ToString())
@@ -375,7 +373,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 Id = option.Id,
                 Type = EServiceType.option,
                 Name = option.Name,
-               // Tooltip = new TooltipDTO() { Text = option.Tooltip },
+                // Tooltip = new TooltipDTO() { Text = option.Tooltip },
                 MonthlyFee = new FeeDTO() { Price = (int)option.Price, Type = EFeeType.activation, Unit = "€" },
                 Excludes = option.Excludes
             };
@@ -509,7 +507,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
         /// </summary>
         /// <param name="contract"></param>
         /// <returns></returns>
-        ContractConfiguration GetConfiguration(ContractDTO contract)
+        private ContractConfiguration GetConfiguration(ContractDTO contract)
         {
             var bookable = contract.BookableProducts.Select(x => MappingProfile.MapperInstance.Map<BookableTariff>(x)).ToList();
             var booked = MappingProfile.MapperInstance.Map<BookedTariff>(contract.BookedProduct);
@@ -691,7 +689,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             return contract;
         }
 
-        void AddPromotionsToBookable(
+        private void AddPromotionsToBookable(
             List<ProductDTO> bookableProducts,
             List<Promotion> promotions)
         {

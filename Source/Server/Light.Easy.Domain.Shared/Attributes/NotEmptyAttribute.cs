@@ -1,9 +1,7 @@
 ﻿namespace Light.Easy.Domain.Shared.Attributes
 {
     using System;
-    using System.Collections.Generic;
     using System.ComponentModel.DataAnnotations;
-    using System.Text;
 
     public class NotEmptyAttribute : ValidationAttribute
     {

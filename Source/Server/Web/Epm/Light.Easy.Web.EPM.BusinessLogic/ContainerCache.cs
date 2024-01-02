@@ -36,7 +36,7 @@
             }
         }
 
-        async Task Load()
+        private async Task Load()
         {
             this.Data = new EpmCacheDTO
             {

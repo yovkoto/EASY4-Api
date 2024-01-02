@@ -83,7 +83,7 @@
         }
 
         [HttpPost("get/all/kibana")]
-        public async Task<IActionResult> GetRenderedMessagesForKibana([FromBody]KibanaRequestModel model)
+        public async Task<IActionResult> GetRenderedMessagesForKibana([FromBody] KibanaRequestModel model)
         {
             var searchDescriptor = new SearchDescriptor<object>()
                 .From(model.Paging.Start)
@@ -93,10 +93,7 @@
                     .Bool(b => b
                         .Should(
                             sh => sh.MatchPhrase(m => m.Field("e.RenderedMessage").Query("Kibana")),
-                            sh => sh.MatchPhrase(m => m.Field("e.RenderedMessage").Query("Kibana id"))
-                        )
-                    )
-                );
+                            sh => sh.MatchPhrase(m => m.Field("e.RenderedMessage").Query("Kibana id")))));
 
             if (!string.IsNullOrEmpty(model.Level))
             {
@@ -111,9 +108,7 @@
                 searchDescriptor.Query(q => q
                     .Bool(b => b
                         .Should(
-                            sh => sh.MatchPhrase(m => m.Field("e.RenderedMessage").Query(model.Needle))
-                        )
-                    ));
+                            sh => sh.MatchPhrase(m => m.Field("e.RenderedMessage").Query(model.Needle)))));
             }
 
             var searchResponse = await this.elasticClient.SearchAsync<object>(searchDescriptor);

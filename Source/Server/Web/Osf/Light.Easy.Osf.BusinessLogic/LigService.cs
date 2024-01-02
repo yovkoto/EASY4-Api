@@ -508,7 +508,7 @@
             return null;
         }
 
-        enum EXmlDocumentType
+        private enum EXmlDocumentType
         {
             CsRequest = 1,
             CsResponse = 2,
@@ -855,7 +855,7 @@
 
     public class CustomerMapper
     {
-        bool inConfirmation;
+        private bool inConfirmation;
 
         public void Apply(
             KommunikationsAuftrag ka,
@@ -873,7 +873,7 @@
             }
         }
 
-        void ApplyCustomerNumber(
+        private void ApplyCustomerNumber(
             KommunikationsAuftrag kommunikationsAuftrag,
             CsProcess process,
             ConfirmSummaryRequestModel confirm = null)
@@ -900,7 +900,7 @@
             }
         }
 
-        bool NeedsCustomerId(CsProcess process)
+        private bool NeedsCustomerId(CsProcess process)
         {
             if (process.HasActivationTypeOnly(EActivationType.bookService)
                 || process.HasActivationTypeOnly(EActivationType.updateContract)
@@ -937,7 +937,7 @@
             return type.ToString();
         }
 
-        void ApplyOrderNumber(
+        private void ApplyOrderNumber(
             cs cs,
             CsProcess process = null,
             ConfirmSummaryRequestModel confirm = null)

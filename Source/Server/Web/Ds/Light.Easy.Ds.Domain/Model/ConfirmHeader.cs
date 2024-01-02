@@ -1,7 +1,6 @@
 ﻿namespace Light.Easy.Ds.Domain.Model
 {
     using System;
-    using System.Collections.Generic;
     using System.Text;
     using System.Xml.Serialization;
     using Light.Easy.Domain.Common.Utils;

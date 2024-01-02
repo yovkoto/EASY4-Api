@@ -15,7 +15,7 @@
     /// </summary>
     public class ConfigMapFileProvider : IFileProvider
     {
-        ConcurrentDictionary<string, ConfigMapFileProviderChangeToken> watchers;
+        private ConcurrentDictionary<string, ConfigMapFileProviderChangeToken> watchers;
 
         public static IFileProvider FromRelativePath(string subPath)
         {

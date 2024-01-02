@@ -90,7 +90,7 @@
             {
                 Brands = res.Brands,
                 Token = this.HttpContext.Request.Headers[Security.Token].ToString(),
-                VoId = user.VoId, // check if not dealer 
+                VoId = user.VoId, // check if not dealer
             });
 
             var response = await req.GetResponse<GetBrandsCacheResponse>();

@@ -3,9 +3,7 @@
     using System;
     using System.Collections.Generic;
     using System.ComponentModel.DataAnnotations;
-    using Light.Easy.Ds.Domain.Dtos;
     using Light.Easy.Domain.Common.Interfaces;
-    using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Error;
     using MassTransit;
     using static Light.Easy.Domain.Common.Constants;
@@ -14,11 +12,20 @@
     {
         public class OteloStamping
         {
-            public int OffsetPosX { get; set;  } = 0;
+            public int OffsetPosX { get; set; } = 0;
 
             public int OffsetPosY { get; set; } = -60;
 
             public string Tag { get; set; } = "X _______________________________________";
+        }
+
+        public class CableStamping
+        {
+            public int OffsetPosX { get; set; } = 65;
+
+            public int OffsetPosY { get; set; } = -45;
+
+            public string Tag { get; set; } = "Unterschrift Auftraggeber";
         }
 
         public const string VfCustomer = "$#Customer#$";
@@ -48,7 +55,7 @@
 
         public bool Consent { get; set; }
 
-        public MessageData<string> Pdf { get; set; } // base64 pdf as string the pdf for signing
+        public MessageData<string> FileCollection { get; set; } // base64 pdf as string the pdf for signing
 
         [Required]
         public string Callback { get; set; } // to return there the signed base64 pdf as Ok(new { SignedPdf = "asdada.."  });
@@ -59,18 +66,22 @@
             {
                 return this.GetTagsEpos();
             }
+            else if (this.Brand == BrandKeys.Cable || this.Brand == BrandKeys.Cable2)
+            {
+                return new object[] { new CableStamping() };
+            }
             else if (this.Brand == BrandKeys.Otelo)
             {
                 return new object[] { new OteloStamping() };
-                //return new object[]
-                //{
+                // return new object[]
+                // {
                 //    new
                 //    {
                 //        OffsetPosX = 0,
                 //        OffsetPosY = -60,
                 //        Tag = "X _______________________________________"
                 //    }
-                //};
+                // };
             }
             else
             {

@@ -6,12 +6,11 @@
     using System.Security.Principal;
     using System.Threading.Tasks;
     using Light.Easy.Cache.Domain;
-    using Light.Easy.Domain.Common.Extensions;
+    using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Error;
-    using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Models.Filter;
     using Light.Easy.Web.Am.Abstractions;
     using Light.Easy.Web.Am.DataAccess;
@@ -51,7 +50,7 @@
 
             try
             {
-                accountFound.FraudCounter = 0;
+                accountFound.FraudCounter = Defaults.DefaultFraudNumber;
                 await this.propertiesRepository.Update(accountFound);
                 return true;
             }
@@ -69,8 +68,7 @@
         public async Task<AccountPropertiesDTO> UpdateAccountProperty(string @void)
         {
             IEnumerable<AccountProperties> accountProperties = await this.propertiesRepository.Get();
-            AccountProperties accountProperty = accountProperties.First(x => x.Id == @void)
-                ?? throw new EasyException("Invalid Void");
+            AccountProperties accountProperty = accountProperties.First(x => x.Id == @void);
 
             try
             {
@@ -346,7 +344,7 @@
         /// </summary>
         /// <param name="model"></param>
         /// <returns></returns>
-        async Task<AccountFilterResponse> PrepareFilterData(AccountFilterResponse model)
+        private async Task<AccountFilterResponse> PrepareFilterData(AccountFilterResponse model)
         {
             var ids = model.TempSet.Select(x => x.Id).ToList();
 
@@ -378,7 +376,7 @@
         /// </summary>
         /// <param name="model"></param>
         /// <returns></returns>
-        async Task<AccountQueryResponse> PrepareQueryMtanAuthData(AccountQueryResponse model)
+        private async Task<AccountQueryResponse> PrepareQueryMtanAuthData(AccountQueryResponse model)
         {
             var ids = model.TempSet.Select(x => x.Id).ToList();
 

@@ -4,13 +4,9 @@
     using Light.Easy.Domain.Web.Utils;
     using Light.Easy.EPM.BusinessLogic;
     using Light.Easy.Web.EPM.DataAccess;
-    using System;
-    using System.Collections.Generic;
-    using System.Text;
     using Xunit;
     using Xunit.Abstractions;
     using System.Threading.Tasks;
-    using Light.Easy.Domain.Abstractions;
 
     [Collection("Database collection")]
     public class OptionServiceTest

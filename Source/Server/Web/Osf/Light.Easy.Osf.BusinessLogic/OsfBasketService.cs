@@ -29,11 +29,11 @@
         private readonly IPCatService pcatService;
         private readonly ICache cache;
 
-        OperationContext context;
-        CustomerResultModel customerData;
-        ContainerCache containerCache;
+        private OperationContext context;
+        private CustomerResultModel customerData;
+        private ContainerCache containerCache;
 
-        OsfSettings settings;
+        private OsfSettings settings;
 
         public OsfBasketService(
             IBus bus,
@@ -130,7 +130,7 @@
             return null;
         }
 
-        async Task<IEnumerable<KeyValuePair<Guid, ProductDTO>>> Compile()
+        private async Task<IEnumerable<KeyValuePair<Guid, ProductDTO>>> Compile()
         {
             List<KeyValuePair<Guid, ProductDTO>> result = new List<KeyValuePair<Guid, ProductDTO>>();
 
@@ -217,7 +217,7 @@
             return result;
         }
 
-        async Task<ProductDTO> GetBookedFromInstalled(CustomerResultModel crm)
+        private async Task<ProductDTO> GetBookedFromInstalled(CustomerResultModel crm)
         {
             var result = new ProductDTO()
             {
@@ -267,13 +267,13 @@
             return result;
         }
 
-        async Task RemoveServicesNBA(ProductDTO product, CsOrder order)
+        private async Task RemoveServicesNBA(ProductDTO product, CsOrder order)
         {
             List<string> hardcodedSocs = this.settings.NBAsocs.Split(';').ToList();
             product.Options = product.Options.Where(x => !hardcodedSocs.Contains(x.Id)).ToList();
         }
 
-        async Task RemoveServices(ProductDTO product, CsOrder order)
+        private async Task RemoveServices(ProductDTO product, CsOrder order)
         {
             // 2022-02-14 sm no need for these brands
             if (order.BrandId == BrandKeys.Cable || order.BrandId == BrandKeys.Unity)
@@ -307,11 +307,11 @@
                 {
                     List<string> hardcoded = "VFAIO2MRK;KVFAIO2MRK;KVFGSAIOHKaDV_4_2017;KVFGSAIOHKaDV_8_4034".Split(';').ToList();
                     product.Options = product.Options.Where(x => !hardcoded.Contains(x.Id)).ToList();
-                }         
+                }
             }
         }
 
-        async Task LoadCustomer(CsProcess process)
+        private async Task LoadCustomer(CsProcess process)
         {
             var parent = process.GetParent();
 
@@ -329,7 +329,7 @@
             }
         }
 
-        async Task Filter(ProductDTO product, CsOrder order, CsOrder vvlOrder)
+        private async Task Filter(ProductDTO product, CsOrder order, CsOrder vvlOrder)
         {
             List<OptionDTO> options = new List<OptionDTO>();
 
@@ -359,7 +359,11 @@
                     }
                 }
 
-                if (pcat != null && epm)
+                if (pcat != null && (order.BrandId == BrandKeys.Cable || order.BrandId == BrandKeys.Unity || order.BrandId.ToLower() == "kabel"))
+                {
+                    options.Add(o);
+                }
+                else if (pcat != null && epm)
                 {
                     if (subServiceVVLCheckNeeded)
                     {
@@ -407,7 +411,7 @@
             product.Options = options;
         }
 
-        void MapServices(ProductDTO product, CustomerResultModel crm)
+        private void MapServices(ProductDTO product, CustomerResultModel crm)
         {
             if (crm == null || crm.ProductInventory == null)
             {
@@ -460,7 +464,7 @@
             return false;
         }
 
-        void AppendFromInstalled(
+        private void AppendFromInstalled(
             ref ProductDTO product,
             CustomerResultModel crm)
         {
@@ -534,7 +538,7 @@
             }
         }
 
-        void AppendFromEpos(
+        private void AppendFromEpos(
             ref ProductDTO product,
             CsProcess process)
         {
@@ -543,6 +547,7 @@
                 if (process != null && process.Customer != null && process.Customer.Contracts != null)
                 {
                     var p = process.Orders.Where(x => x.Id == Guid.Empty).FirstOrDefault();
+                    var nbaSOCS = this.settings.NBAsocs.Split(';').ToList();
 
                     if (product != null
                         && product.Options != null
@@ -554,7 +559,7 @@
                     {
                         foreach (var o in p.Selection.Children[0].Children[0].Children)
                         {
-                            if (!product.Options.Select(x => x.Id).Contains(o.Id))
+                            if (!product.Options.Select(x => x.Id).Contains(o.Id) && !nbaSOCS.Contains(o.Id))
                             {
                                 product.Options.Add(new OptionDTO() { Id = o.Id });
                             }
@@ -567,7 +572,7 @@
             }
         }
 
-        string NormalizeVodafoneKey(string key)
+        private string NormalizeVodafoneKey(string key)
         {
             if (key != null)
             {
@@ -580,7 +585,7 @@
             return key;
         }
 
-        bool ValidateWithEpm(Domain.InstalledBaseModels.Product product)
+        private bool ValidateWithEpm(Domain.InstalledBaseModels.Product product)
         {
             if (this.containerCache.Options.Select(x => x.Id).Contains(product.id))
             {
@@ -615,7 +620,7 @@
             return false;
         }
 
-        ProductDTO ProductDTOFromInstalled(Domain.InstalledBaseModels.Product product)
+        private ProductDTO ProductDTOFromInstalled(Domain.InstalledBaseModels.Product product)
         {
             var ph = VodafoneProductHardware.Parse(product.productOffering.id);
 
@@ -635,7 +640,7 @@
             };
         }
 
-        void AppendFromParent(CsOrder order, CsProcess process)
+        private void AppendFromParent(CsOrder order, CsProcess process)
         {
             var parent = process.Orders.Where(x => x.Id == Guid.Empty).First();
 
@@ -648,7 +653,7 @@
             }
         }
 
-        async Task<ProductDTO> LoadOsfKeys(CsOrder order)
+        private async Task<ProductDTO> LoadOsfKeys(CsOrder order)
         {
             // 2022-02-14 sm cable&unity are being directly transformed to ProductDTO
             if (order.IsCableUnity)
@@ -675,7 +680,7 @@
         /// </summary>
         /// <param name="order"></param>
         /// <returns></returns>
-        async Task<ProductDTO> LoadOsfKeysCable(CsOrder order)
+        private async Task<ProductDTO> LoadOsfKeysCable(CsOrder order)
         {
             ProductDTO product = new ProductDTO()
             {
@@ -690,7 +695,7 @@
             return product;
         }
 
-        async Task AddOsfKeysCable(ProductDTO product, List<CsTree> children)
+        private async Task AddOsfKeysCable(ProductDTO product, List<CsTree> children)
         {
             var hw = this.containerCache.Hardware.Select(x => x.Id).ToList();
 

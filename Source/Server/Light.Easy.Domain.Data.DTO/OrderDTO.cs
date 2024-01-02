@@ -19,7 +19,7 @@
         public List<DocumentDTO> Documents { get; set; }
 
         /// <summary>
-        /// Will deliver the newst document by type. 
+        /// Will deliver the newst document by type.
         /// </summary>
         /// <returns>List<see cref="DocumentDTO"/>.</returns>
         public List<DocumentDTO> GetActual()
@@ -57,6 +57,11 @@
         public string Key { get; set; }
 
         public string ProcessContext { get; set; }
+
+        /// <summary>
+        /// 2023-12-12 sm: Represents the CS id from LIG. It will be filled in booking/order/get.
+        /// </summary>
+        public string ContractSummaryId { get; set; }
 
         /// <summary>
         /// The category of the booked product <see cref="CatKeys"/>.

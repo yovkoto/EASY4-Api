@@ -6,11 +6,9 @@
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Interfaces;
-    using Light.Easy.Domain.Common.Utils.Password.Policy;
     using Light.Easy.Domain.Data.Base;
     using Light.Easy.Domain.Data.DTO.Base;
     using Light.Easy.Domain.Shared;
-    using Light.Easy.Domain.Shared.Attributes;
     using Light.Easy.Domain.Shared.Models;
     using Newtonsoft.Json;
 
@@ -134,7 +132,7 @@
         public string Email { get; set; }
 
         [Required]
-        [ValidateMsisdn(Type = EMsisdnValidationType.All)]
+        //[ValidateMsisdn(Type = EMsisdnValidationType.All)]
         public string Mobile { get; set; }
 
         public string PositionText { get; set; }
@@ -200,7 +198,7 @@
 
         public string Email { get; set; }
 
-        [ValidateMsisdn(Type = EMsisdnValidationType.All)]
+        //[ValidateMsisdn(Type = EMsisdnValidationType.All)]
         public string Mobile { get; set; }
 
         public DateTime? BirthDate { get; set; }

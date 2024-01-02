@@ -4,8 +4,6 @@
     using System.Threading.Tasks;
     using Automatonymous;
     using GreenPipes;
-    using Light.Easy.Domain.Security;
-    using Light.Easy.Domain.Shared;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Epos.BusinessLogic.Abstractions;

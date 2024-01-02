@@ -43,7 +43,7 @@
 
         public SignStateMachine(ILogger<SignStateMachine> logger)
         {
-           this.logger = logger;
+            this.logger = logger;
 
             this.InstanceState(x => x.CurrentState, this.WaitForSigning, this.Signed);
 

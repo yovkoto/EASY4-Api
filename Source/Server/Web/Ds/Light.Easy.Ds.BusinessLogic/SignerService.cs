@@ -14,11 +14,6 @@ namespace Light.Easy.Ds.BusinessLogic
     using Light.Easy.Brand.BusinessLogic;
     using Light.Easy.Cache.BusinessLogic;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
-    using Light.Easy.Ds.BusinessLogic.Abstractions;
-    using Light.Easy.Ds.Domain.Dtos;
-    using Light.Easy.Ds.Domain.Messages;
-    using Light.Easy.Ds.Domain.Model;
-    using Light.Easy.Ds.Domain.Settings;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Configuration;
@@ -28,10 +23,13 @@ namespace Light.Easy.Ds.BusinessLogic
     using Light.Easy.Domain.Common.Vodafone;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
-    using Light.Easy.Domain.Shared.Brand;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Models;
-    using Light.Easy.Domain.Shared.Utils;
+    using Light.Easy.Ds.BusinessLogic.Abstractions;
+    using Light.Easy.Ds.Domain.Dtos;
+    using Light.Easy.Ds.Domain.Messages;
+    using Light.Easy.Ds.Domain.Model;
+    using Light.Easy.Ds.Domain.Settings;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Web.EPM.Domain;
     using MassTransit;
@@ -90,7 +88,7 @@ namespace Light.Easy.Ds.BusinessLogic
         {
             var tags = signStartRequest.GetTags();
 
-            var pdfData = await signStartRequest.Pdf.Value;
+            var pdfsData = (await signStartRequest.FileCollection.Value).Split(Separators.DsDefaultSeparator);
 
             var modelToSend = new
             {
@@ -122,16 +120,19 @@ namespace Light.Easy.Ds.BusinessLogic
                     Surname = signStartRequest.Surname,
                     CollectedBy = $"{signStartRequest.Username}{signStartRequest.Firstname}{signStartRequest.Surname}" // Collected by is the name of the dealer (VOID (Username) First Name Lastname).
                 },
-                eSignPDF = new[]
-                {
-                    new
-                    {
-                        Data = pdfData,
-                        Filename = $"{signStartRequest.OrderId}-contract.pdf",
-                        // 2023-10-19 sm for otelo we have an object
-                        Stamping = signStartRequest.Brand == BrandKeys.Otelo ? signStartRequest.GetTags() : ((IEnumerable<string>)tags).Select(x => new { Tag = x }).ToArray()
-                    }
-                }
+                eSignPDF = pdfsData
+                    .Select((p, i) =>
+                        new
+                        {
+                            Data = p,
+                            Filename = $"{signStartRequest.OrderId}-contract-{i + 1}.pdf",
+
+                            // 2023-10-19 sm: for otelo we have an object.
+                            // 2023-12-12 sm: cable added
+                            Stamping = signStartRequest.Brand == BrandKeys.Vodafone || signStartRequest.Brand == BrandKeys.Dsl ?
+                                    ((IEnumerable<string>)tags).Select(x => new { Tag = x }).ToArray() : signStartRequest.GetTags()
+                        })
+                    .ToList()
             };
 
             this.logger.LogInformation("Configuration:" + JsonConvert.SerializeObject(modelToSend.eSignPDF[0].Stamping, Easy.Domain.Common.Extensions.JsonHelper.RawIndented));
@@ -241,7 +242,7 @@ namespace Light.Easy.Ds.BusinessLogic
             }
 
             var docs = order.Data.GetActual()
-                .Where(x => x.Type == Easy.Domain.Common.Enums.EDocumentType.IdCardFront || x.Type == Easy.Domain.Common.Enums.EDocumentType.IdCardBack || x.Type == Easy.Domain.Common.Enums.EDocumentType.IdCardResidence || x.Type == Easy.Domain.Common.Enums.EDocumentType.IdSignedContract)
+                .Where(x => x.Type == EDocumentType.IdCardFront || x.Type == EDocumentType.IdCardBack || x.Type == Easy.Domain.Common.Enums.EDocumentType.IdCardResidence || x.Type == EDocumentType.IdSignedContract)
                 .ToList();
 
             await this.Load(docs);
@@ -331,10 +332,30 @@ namespace Light.Easy.Ds.BusinessLogic
                 SessionDate = archive.Timestamp.ToString(Defaults.ParesSessionDate),
                 Params = new List<ConfirmSessionParam>()
                 {
-                    new ConfirmSessionParam() { Key = EConfirmParamKey.ORDER_ID.ToString(), Value = this.GetOrderId(order.Created, order.Creator) },
+                    new ConfirmSessionParam()
+                    {
+                        Key = EConfirmParamKey.ORDER_ID.ToString(),
+                        Value = this.GetOrderId(order.Created, order.Creator)
+                    },
                 },
                 Documents = new List<ConfirmSessionDocument>()
             };
+
+            // EPS-1019.
+            if (order.BrandId == BrandKeys.Vodafone
+                || order.BrandId == BrandKeys.Dsl
+                || order.BrandId == BrandKeys.Cable
+                || order.BrandId == BrandKeys.Cable2)
+            {
+                if (!string.IsNullOrEmpty(order.ContractSummaryId))
+                {
+                    ch.Session.Params.Add(new ConfirmSessionParam()
+                    {
+                        Key = EConfirmParamKey.CONTRACT_SUMMARY_ID.ToString(),
+                        Value = order.ContractSummaryId
+                    });
+                }
+            }
 
             if (order.BrandId == BrandKeys.Vodafone)
             {
@@ -344,7 +365,7 @@ namespace Light.Easy.Ds.BusinessLogic
                     throw new EasyException(ErrorCodes.Container.Ds.MissingCustomer);
                 }
 
-                ch.Session.Params.Add(new ConfirmSessionParam() { Key = EConfirmParamKey.BAN.ToString(), Value = order.Contract.Customer.CustomerId });
+                ch.Session.Params.Add(new ConfirmSessionParam() { Key = EConfirmParamKey.BAN.ToString(), Value = order.Contract.RemoteCustomerId});
 
                 foreach (var c in order.Config)
                 {
@@ -431,9 +452,9 @@ namespace Light.Easy.Ds.BusinessLogic
 
                         break;
                     case Easy.Domain.Common.Enums.EActivationType.actDefault:
-                        if(cr == ECreditDebitType.prepaid)
+                        if (cr == ECreditDebitType.prepaid)
                             dd.Identifier = EConfirmDocumentIdentifier.EPOS_CALLYA_REG.ToString();
-                        else 
+                        else
                             dd.Identifier = EConfirmDocumentIdentifier.EPOS_ACTIVATION.ToString();
 
                         break;
@@ -441,7 +462,7 @@ namespace Light.Easy.Ds.BusinessLogic
                     case Easy.Domain.Common.Enums.EActivationType.belatedPorting:
                         if (cr == ECreditDebitType.prepaid)
                             dd.Identifier = EConfirmDocumentIdentifier.EPOS_CALLYA_PORTING.ToString();
-                        else 
+                        else
                             dd.Identifier = EConfirmDocumentIdentifier.EPOS_PORTING.ToString();
 
                         break;

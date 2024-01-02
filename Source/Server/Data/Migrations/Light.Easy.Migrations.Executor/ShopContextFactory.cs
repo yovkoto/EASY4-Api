@@ -5,7 +5,7 @@
     using Microsoft.EntityFrameworkCore.Design;
     using Microsoft.Extensions.Configuration;
 
-    class ShopContextFactory : IDesignTimeDbContextFactory<ShopDbContext>
+    internal class ShopContextFactory : IDesignTimeDbContextFactory<ShopDbContext>
     {
         public ShopDbContext CreateDbContext(string[] args)
         {

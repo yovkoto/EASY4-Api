@@ -5,7 +5,7 @@
     using Microsoft.EntityFrameworkCore.Design;
     using Microsoft.Extensions.Configuration;
 
-    class AmContextFactory : IDesignTimeDbContextFactory<AmDbContext>
+    internal class AmContextFactory : IDesignTimeDbContextFactory<AmDbContext>
     {
         public AmDbContext CreateDbContext(string[] args)
         {

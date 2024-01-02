@@ -10,7 +10,9 @@
 
         private readonly string connectionString;
 
-        public OsfDbContext() { }
+        public OsfDbContext()
+        {
+        }
 
         public OsfDbContext(IConfiguration configuration)
             : base(configuration)

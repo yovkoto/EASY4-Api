@@ -150,7 +150,7 @@
             return lstresp;
         }
 
-        IApiRequest PrepareRequest(IApiRequest request)
+        private IApiRequest PrepareRequest(IApiRequest request)
         {
             return request;
         }

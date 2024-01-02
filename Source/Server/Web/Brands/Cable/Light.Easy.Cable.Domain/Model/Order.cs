@@ -144,9 +144,9 @@
             {
                 get
                 {
-                    if (BillingFrequency == EPriceType.MONTHLY.ToString())
+                    if (this.BillingFrequency == EPriceType.MONTHLY.ToString())
                         return EPriceType.MONTHLY;
-                    if (BillingFrequency == EPriceType.ONCE.ToString())
+                    if (this.BillingFrequency == EPriceType.ONCE.ToString())
                         return EPriceType.ONCE;
 
                     return EPriceType.undefined;

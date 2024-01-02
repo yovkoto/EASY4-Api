@@ -4,8 +4,8 @@
     using System.Collections.Generic;
     using System.Linq;
     using Light.Easy.Domain.Common.Configuration;
-    using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Common.Utils;
+    using Light.Easy.Domain.Shared.Error;
     using Serilog;
     using static Light.Easy.Domain.Common.Constants;
 

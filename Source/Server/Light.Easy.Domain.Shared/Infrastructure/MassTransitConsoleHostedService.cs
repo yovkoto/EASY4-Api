@@ -8,7 +8,7 @@
     public class MassTransitConsoleHostedService :
         IHostedService
     {
-        readonly IBusControl bus;
+        private readonly IBusControl bus;
 
         public MassTransitConsoleHostedService(IBusControl bus)
         {

@@ -5,11 +5,10 @@
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using MassTransit;
     using static Light.Easy.Core.Storage.Azure.Domain.Constants;
-    using static Light.Easy.Domain.Common.Constants;
 
     public class StorageTester : TesterBase
     {
-        const string FilePath = "./Data/Storage/test.txt";
+        private const string FilePath = "./Data/Storage/test.txt";
         private readonly IBus bus;
 
         public StorageTester(IBus bus, IMapper mapper)

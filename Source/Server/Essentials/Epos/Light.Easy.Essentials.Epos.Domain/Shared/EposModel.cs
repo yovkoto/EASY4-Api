@@ -1,9 +1,6 @@
 ﻿namespace Light.Easy.Essentials.Epos.Domain.Shared
 {
-    using System;
-    using System.Collections.Generic;
     using System.IO;
-    using System.Text;
     using System.Xml.Serialization;
     using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Common.Models;

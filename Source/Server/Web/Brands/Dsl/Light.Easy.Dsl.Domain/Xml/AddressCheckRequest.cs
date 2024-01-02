@@ -6,7 +6,7 @@
 
     [Serializable]
     [XmlRoot(ElementName = "requests")]
-    //[ApiXmlNamespace(namespaces = "xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\";xsi:noNamespaceSchemaLocation=\"ENG_ASYNC_ADDRESS_CHECK_REQ_2011_001.xsd\"")]
+    // [ApiXmlNamespace(namespaces = "xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\";xsi:noNamespaceSchemaLocation=\"ENG_ASYNC_ADDRESS_CHECK_REQ_2011_001.xsd\"")]
     public class AddressCheckRequest
     {
         public AddressCheck addressCheck { get; set; }

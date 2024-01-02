@@ -138,7 +138,6 @@
             //        CmKey = x.ProductHardware.Where(p => p.ProductId == x.Id).FirstOrDefault().CmKey
             //    })
             //    .ToListAsync();
-
             var vfHardwares = await this.dbContext.Hardware
                 .Where(x => x.BrandId == 1)
                 .Select(x => new VfCmSupport
@@ -227,7 +226,7 @@
         public IEnumerable<ProductProperty> GetProductProperties(int id)
             => this.dbContext.ProductProperty.Where(x => x.ProductId == id).ToList();
 
-        public async Task<Product> GetCached(string key) => await this.mainRepository.GetCached(key);
+        public async Task<Product> GetCached(string key) => await this.mainRepository.GetCachedAsync(key);
 
         public async Task<LinqFilterResponse> LinqFilter(ProductFilterCriteria model)
         {

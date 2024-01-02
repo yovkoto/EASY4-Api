@@ -1,7 +1,6 @@
 ﻿namespace Light.Easy.Web.Log.Abstractions
 {
     using Light.Easy.Domain.DataAccess.Abstractions;
-    using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Models.Filter;
     using Light.Easy.Web.Log.Domain;
     using Light.Easy.Web.Log.Domain.Filter;

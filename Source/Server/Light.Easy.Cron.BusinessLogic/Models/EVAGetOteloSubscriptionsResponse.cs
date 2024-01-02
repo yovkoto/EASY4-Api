@@ -7,7 +7,6 @@
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Common.Utils;
-    using Light.Easy.Domain.Shared.Utils;
     using Newtonsoft.Json;
 
     public class EVAGetOteloSubscriptionsResponse : Base, IApiResponse<DataRaw>

@@ -3,9 +3,9 @@
     using System;
     using System.Linq;
     using System.Threading.Tasks;
+    using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Ds.BusinessLogic.Abstractions;
     using Light.Easy.Ds.Domain.Messages;
-    using Light.Easy.Domain.Shared.Error;
     using MassTransit;
     using Microsoft.Extensions.Logging;
     using static Light.Easy.Domain.Common.Constants;

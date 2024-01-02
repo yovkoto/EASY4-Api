@@ -67,7 +67,7 @@
 
         public bool ShouldSerializemasteredInAO()
         {
-            return masteredInAO == null ? false : true;
+            return this.masteredInAO == null ? false : true;
         }
 
         public string contractDurationEnd { get; set; }
@@ -115,7 +115,7 @@
 
         public bool ShouldSerializeresetContractStartDate() // v.g. prevent unwanted bool xml props from serialization, an alternative to IsNullable = false
         {
-            return resetContractStartDate == null ? false : true;
+            return this.resetContractStartDate == null ? false : true;
         }
 
     }
@@ -193,7 +193,7 @@
 
         public bool ShouldSerializedetails()
         {
-            return !string.IsNullOrEmpty(details);
+            return !string.IsNullOrEmpty(this.details);
         }
     }
 
@@ -284,22 +284,22 @@
 
         public bool ShouldSerializeplannedInstallationDate()
         {
-            return plannedInstallationDate.HasValue;
+            return this.plannedInstallationDate.HasValue;
         }
 
         public bool ShouldSerializecommittedInstallationDate()
         {
-            return committedInstallationDate.HasValue;
+            return this.committedInstallationDate.HasValue;
         }
 
         public bool ShouldSerializeconfirmedInstallationDate()
         {
-            return confirmedInstallationDate.HasValue;
+            return this.confirmedInstallationDate.HasValue;
         }
 
         public bool ShouldSerializepaperFlag()
         {
-            return paperFlag == null ? false : true;
+            return this.paperFlag == null ? false : true;
         }
     }
 
@@ -359,7 +359,7 @@
 
         public bool ShouldSerializeclir() // v.g. prevent unwanted bool xml props from serialization, an alternative to IsNullable = false
         {
-            return clir == null ? false : true;
+            return this.clir == null ? false : true;
         }
 
         [XmlElement(ElementName = "block0900", IsNullable = false)]
@@ -374,14 +374,14 @@
         /// <summary>
         /// areacode aus Verfügbarkeitsabfrage.
         /// </summary>
-        /// 
+        ///
         [XmlElement(ElementName = "localAreaCode", IsNullable = false)]
         public string localAreaCode { get; set; }
 
         /// <summary>
         /// asb aus Verfügbarkeitsabfrage.
         /// </summary>
-        /// 
+        ///
         [XmlElement(ElementName = "accessAreaCode", IsNullable = false)]
         public string accessAreaCode { get; set; }
 
@@ -426,7 +426,6 @@
     // [XmlElement("accessNumber")]
     //    public List<DslNumber> accessNumber { get; set; }
     // }
-
     [Serializable]
     public class DslNumber
     {

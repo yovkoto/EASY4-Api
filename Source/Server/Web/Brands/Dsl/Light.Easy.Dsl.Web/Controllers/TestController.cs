@@ -2,16 +2,11 @@
 namespace Light.Easy.Dsl.Web.Controllers
 {
     using System.Threading.Tasks;
-    using Light.Easy.Booking.BusinessLogic;
-    using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Security;
-    using Light.Easy.Domain.Shared.Models;
-    using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Models.DTO.Booking;
     using MassTransit;
-    using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
 
     [ApiController]
@@ -50,7 +45,6 @@ namespace Light.Easy.Dsl.Web.Controllers
             context.Unwrap();
 
             // await this.bus.Publish(context);
-
             var requestClient = this.bus.CreateRequestClient<OperationContextTyped<CustomerDTO>>();
             var response = await requestClient.GetResponse<ProcessDTO>(context, default, RequestTimeout.None);
             return this.Ok(response.Message);
