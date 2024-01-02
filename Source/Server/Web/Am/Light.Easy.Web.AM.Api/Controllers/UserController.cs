@@ -398,8 +398,15 @@
         [AllowAnonymous]
         public async Task<IActionResult> LoginDirect([FromBody] UserLoginRequest model)
         {
-            var token = await this.userService.LoginDirect(model);
-            return Ok(token);
+            return await EasyWrapper<LoginDirectDTO>.RunAutoAsync<LoginDirectDTO, object>(
+                async () =>
+                {
+                    var token = await this.userService.LoginDirect(model);
+
+                    this.logger.LogInformation($"User: {model.Username} logged in successfully");
+                    return new LoginDirectDTO { Token = token };
+                },
+                null, null);
         }
 
         [AllowAnonymous]

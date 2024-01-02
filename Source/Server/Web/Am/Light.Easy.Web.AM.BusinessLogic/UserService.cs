@@ -519,12 +519,7 @@
         {
             // No need for null check because GetByUserName will throw EasyException if user does not exist
             var user = await this.GetByUsername(model.Username);
-
-            if (!PasswordManager.ValidatePassword(model.Password, user.Password))
-            {
-                await this.SetPenalties(user);
-                throw EasyException.WithSupport(ErrorCodes.Container.Am.PasswordWrong, user.GetPenalty());
-            }
+            await this.ExecutePreLoginChecks(user, model.Password);
 
             var dealer = await this.accountService.GetDealer(user.Void);
             if (dealer == null)
@@ -556,56 +551,12 @@
         {
             var user = await this.GetByUsername(model.Username);
 
-            if (!await this.mainRepository.IsPortalAccessRulesFollowed(user))
-            {
-                throw new EasyException(ErrorCodes.Container.Am.PortalNotInWorkingHours);
-            }
-
             if (model.Details == null)
             {
                 throw new Exception(ErrorCodes.Container.Am.DetailsMissing);
             }
 
-            if (user.Status == EUserStatus.blockedPw)
-            {
-                throw new EasyException(ErrorCodes.Container.Am.UserBlockedPassword);
-            }
-
-            if (user.Status == EUserStatus.blockedFraud)
-            {
-                throw new EasyException(ErrorCodes.Container.Am.UserBlockedFraud);
-            }
-
-            // new users and active are allowed
-            if (user.Status != EUserStatus.active
-                && user.Status != EUserStatus.@new
-                && user.Status != EUserStatus.passwordExpired)
-            {
-                throw new EasyException(ErrorCodes.Container.Am.UserStatusError);
-            }
-
-            if (!PasswordManager.ValidatePassword(model.Password, user.Password))
-            {
-                await this.SetPenalties(user);
-                throw EasyException.WithSupport(ErrorCodes.Container.Am.PasswordWrong, user.GetPenalty());
-            }
-
-            if (user.Memberships == null || user.Memberships.Count() == 0)
-            {
-                throw new Exception(ErrorCodes.Container.Am.NoRolesAssigned);
-            }
-
-            if (user.PwChangedDate.HasValue)
-            {
-                if ((DateTime.Now.Date - user.PwChangedDate.Value.Date).TotalDays > Defaults.PASSWORD_LIFETIME)
-                {
-                    user.Status = EUserStatus.passwordExpired;
-                }
-            }
-
-            user.LastLoginDate = DateTime.Now;
-
-            user.ResetPenalty();
+            await this.ExecutePreLoginChecks(user, model.Password);
 
             var res = MappingProfile.MapperInstance.Map<UserLoginDTO>(MappingProfile.MapperInstance.Map<UserDTO>(user));
 
@@ -1121,6 +1072,55 @@
         public async Task ApplyGdpr()
         {
             await this.mainRepository.ApplyGdpr();
+        }
+
+        private async Task ExecutePreLoginChecks(User user, string password)
+        {
+            if (!await this.mainRepository.IsPortalAccessRulesFollowed(user))
+            {
+                throw new EasyException(ErrorCodes.Container.Am.PortalNotInWorkingHours);
+            }
+
+            if (user.Status == EUserStatus.blockedPw)
+            {
+                throw new EasyException(ErrorCodes.Container.Am.UserBlockedPassword);
+            }
+
+            if (user.Status == EUserStatus.blockedFraud)
+            {
+                throw new EasyException(ErrorCodes.Container.Am.UserBlockedFraud);
+            }
+
+            // new users and active are allowed
+            if (user.Status != EUserStatus.active
+                && user.Status != EUserStatus.@new
+                && user.Status != EUserStatus.passwordExpired)
+            {
+                throw new EasyException(ErrorCodes.Container.Am.UserStatusError);
+            }
+
+            if (!PasswordManager.ValidatePassword(password, user.Password))
+            {
+                await this.SetPenalties(user);
+                throw EasyException.WithSupport(ErrorCodes.Container.Am.PasswordWrong, user.GetPenalty());
+            }
+
+            if (user.Memberships == null || user.Memberships.Count() == 0)
+            {
+                throw new Exception(ErrorCodes.Container.Am.NoRolesAssigned);
+            }
+
+            //if (user.PwChangedDate.HasValue)
+            //{
+            //    if ((DateTime.Now.Date - user.PwChangedDate.Value.Date).TotalDays > Defaults.PASSWORD_LIFETIME)
+            //    {
+            //        user.Status = EUserStatus.passwordExpired;
+            //    }
+            //}
+
+            user.LastLoginDate = DateTime.Now;
+
+            user.ResetPenalty();
         }
     }
 }
