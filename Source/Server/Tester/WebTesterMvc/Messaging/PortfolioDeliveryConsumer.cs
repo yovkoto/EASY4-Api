@@ -9,6 +9,7 @@
     public class PortfolioDeliveryConsumer : IConsumer<IPortfolioDelivery>
     {
         private readonly IBus bus;
+
         private readonly IHubContext<StoreHub> hubStore;
 
         public PortfolioDeliveryConsumer(

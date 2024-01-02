@@ -28,6 +28,8 @@
         {
             return this.syncFixedNetGetCustomerData.orderId;
         }
+
+        public override EposResult Parse(EposCacheItem item) => null;
     }
 
     [Serializable]

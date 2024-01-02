@@ -25,7 +25,9 @@
         private readonly IBus bus;
         private readonly IHubContext<DefConHub, IDefConHub> hubContext;
 
-        public DefConController(IBus bus, IHubContext<DefConHub, IDefConHub> hubContext)
+        public DefConController(
+            IBus bus,
+            IHubContext<DefConHub, IDefConHub> hubContext)
         {
             this.bus = bus;
             this.hubContext = hubContext;
