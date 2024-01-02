@@ -22,7 +22,7 @@
 
         Task<UserLoginDTO> Login(UserLoginRequest model);
 
-        Task<string> LoginDirect(UserLoginRequest model);
+        Task<string> LoginDirect(UserLoginRequest model, string applicationKey, string ip);
 
         Task<SessionDTO> LoginComplete(Guid sessionId);
 

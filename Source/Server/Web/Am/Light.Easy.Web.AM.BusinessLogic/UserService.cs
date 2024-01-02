@@ -3,6 +3,7 @@
     using System;
     using System.Collections.Generic;
     using System.Linq;
+    using System.Security.Claims;
     using System.Security.Principal;
     using System.Threading.Tasks;
     using Light.Easy.Bridge.Abstractions;
@@ -20,9 +21,9 @@
     using Light.Easy.Domain.Shared.Models.Filter;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Web.Am.Abstractions;
-    using Light.Easy.Web.AM.Abstractions;
     using Light.Easy.Web.Am.Domain;
     using Light.Easy.Web.Am.Domain.DTO;
+    using Light.Easy.Web.AM.Abstractions;
     using Light.Easy.Web.AM.Domain.Filter;
     using Light.Easy.Web.AM.Domain.Models;
     using MassTransit;
@@ -31,10 +32,6 @@
     using Newtonsoft.Json;
     using static Light.Easy.Domain.Common.Constants;
     using static Light.Easy.Shop.Domain.Types;
-    using System.IdentityModel.Tokens.Jwt;
-    using Microsoft.IdentityModel.Tokens;
-    using System.Security.Claims;
-    using Light.Easy.Domain.Infrastructure;
 
     public class UserService : IUserService
     {
@@ -45,6 +42,8 @@
         private readonly IMembershipRepository membershipRepository;
         private readonly IBus bus;
         private readonly ILogger<UserService> logger;
+        private readonly IAccessIpService ipService;
+        private readonly IApplicationTypeRepository typeRepository;
 
         public UserService(
             IUserRepository userRepository,
@@ -53,7 +52,9 @@
             IRoleRepository roleRepository,
             IMembershipRepository membershipRepository,
             IBus bus,
-            ILogger<UserService> logger)
+            ILogger<UserService> logger,
+            IAccessIpService ipService,
+            IApplicationTypeRepository typeRepository)
         {
             this.mainRepository = userRepository;
             this.accountService = accountService;
@@ -62,6 +63,8 @@
             this.membershipRepository = membershipRepository;
             this.bus = bus;
             this.logger = logger;
+            this.ipService = ipService;
+            this.typeRepository = typeRepository;
         }
 
         public async Task<UserDTO> Add(UserDTO model)
@@ -515,10 +518,28 @@
             return MappingProfile.MapperInstance.Map<User, UserResetPasswordDTO>(u);
         }
 
-        public async Task<string> LoginDirect(UserLoginRequest model)
+        public async Task<string> LoginDirect(UserLoginRequest model, string applicationKey, string ip)
         {
             // No need for null check because GetByUserName will throw EasyException if user does not exist
             var user = await this.GetByUsername(model.Username);
+
+            var accessIp = await this.ipService.GetByIp(ip);
+
+            if (accessIp.UserId != user.Id)
+            {
+                throw new EasyException(ErrorCodes.Container.Am.UserDoesNotMatchIp, "User does not match the ip address");
+            }
+
+            var applicationType = await this.typeRepository
+                .Query()
+                .FirstOrDefaultAsync(a => a.Key == applicationKey)
+                ?? throw new EasyException(ErrorCodes.Container.Am.ApplicationTypeNotFound, "Application type was not found");
+
+            if (accessIp.ApplicationId != applicationType.Id)
+            {
+                throw new EasyException(ErrorCodes.Container.Am.AppTypeDoesNotMatchIp, "Application type does not match the one in ip");
+            }
+
             await this.ExecutePreLoginChecks(user, model.Password);
 
             var dealer = await this.accountService.GetDealer(user.Void);

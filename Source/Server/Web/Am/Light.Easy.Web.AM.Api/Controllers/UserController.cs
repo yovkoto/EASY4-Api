@@ -394,14 +394,21 @@
                 null, null);
         }
 
-        [HttpPost]
+        [HttpPost("{applicationKey}")]
         [AllowAnonymous]
-        public async Task<IActionResult> LoginDirect([FromBody] UserLoginRequest model)
+        public async Task<IActionResult> LoginDirect([FromBody] UserLoginRequest model, string applicationKey)
         {
             return await EasyWrapper<LoginDirectDTO>.RunAutoAsync<LoginDirectDTO, object>(
                 async () =>
                 {
-                    var token = await this.userService.LoginDirect(model);
+                    var connectionIp = this.HttpContext.Connection.RemoteIpAddress;
+
+                    if (connectionIp == null)
+                    {
+                        throw new EasyException(ErrorCodes.Container.Am.IpNotFound, "Ip was not provided in the request");
+                    }
+
+                    var token = await this.userService.LoginDirect(model, applicationKey, connectionIp.MapToIPv4().ToString());
 
                     this.logger.LogInformation($"User: {model.Username} logged in successfully");
                     return new LoginDirectDTO { Token = token };
