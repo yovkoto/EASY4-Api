@@ -3,6 +3,7 @@
     using System;
     using System.Collections.Generic;
     using System.Linq;
+    using System.Security.Claims;
     using System.Security.Principal;
     using System.Threading.Tasks;
     using Light.Easy.Bridge.Abstractions;
@@ -20,9 +21,9 @@
     using Light.Easy.Domain.Shared.Models.Filter;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Web.Am.Abstractions;
-    using Light.Easy.Web.AM.Abstractions;
     using Light.Easy.Web.Am.Domain;
     using Light.Easy.Web.Am.Domain.DTO;
+    using Light.Easy.Web.AM.Abstractions;
     using Light.Easy.Web.AM.Domain.Filter;
     using Light.Easy.Web.AM.Domain.Models;
     using MassTransit;
@@ -41,6 +42,8 @@
         private readonly IMembershipRepository membershipRepository;
         private readonly IBus bus;
         private readonly ILogger<UserService> logger;
+        private readonly IAccessIpService ipService;
+        private readonly IApplicationTypeRepository typeRepository;
 
         public UserService(
             IUserRepository userRepository,
@@ -49,7 +52,9 @@
             IRoleRepository roleRepository,
             IMembershipRepository membershipRepository,
             IBus bus,
-            ILogger<UserService> logger)
+            ILogger<UserService> logger,
+            IAccessIpService ipService,
+            IApplicationTypeRepository typeRepository)
         {
             this.mainRepository = userRepository;
             this.accountService = accountService;
@@ -58,6 +63,8 @@
             this.membershipRepository = membershipRepository;
             this.bus = bus;
             this.logger = logger;
+            this.ipService = ipService;
+            this.typeRepository = typeRepository;
         }
 
         public async Task<UserDTO> Add(UserDTO model)
@@ -511,49 +518,66 @@
             return MappingProfile.MapperInstance.Map<User, UserResetPasswordDTO>(u);
         }
 
+        public async Task<string> LoginDirect(UserLoginRequest model, string applicationKey, string ip)
+        {
+            // No need for null check because GetByUserName will throw EasyException if user does not exist
+            var user = await this.GetByUsername(model.Username);
+
+            var accessIp = await this.ipService.GetByIp(ip);
+
+            if (accessIp.UserId != user.Id)
+            {
+                throw new EasyException(ErrorCodes.Container.Am.UserDoesNotMatchIp, "User does not match the ip address");
+            }
+
+            var applicationType = await this.typeRepository
+                .Query()
+                .FirstOrDefaultAsync(a => a.Key == applicationKey)
+                ?? throw new EasyException(ErrorCodes.Container.Am.ApplicationTypeNotFound, "Application type was not found");
+
+            if (accessIp.ApplicationId != applicationType.Id)
+            {
+                throw new EasyException(ErrorCodes.Container.Am.AppTypeDoesNotMatchIp, "Application type does not match the one in ip");
+            }
+
+            await this.ExecutePreLoginChecks(user, model.Password);
+
+            var dealer = await this.accountService.GetDealer(user.Void);
+            if (dealer == null)
+            {
+                throw new EasyException(ErrorCodes.Container.Am.DealerNotFound);
+            }
+
+            var claims = new List<Claim>()
+            {
+                new Claim(ClaimsIdentity.DefaultNameClaimType, user.Username),
+                new Claim(EasyClaimTypes.Dealer.RetailerName, "lightds"),
+                new Claim(EasyClaimTypes.Dealer.Void, dealer.Void),
+                new Claim(EasyClaimTypes.Dealer.Vpkn, dealer.Vpkn),
+                new Claim(EasyClaimTypes.Dealer.FnVoid, dealer.Fnvoid),
+            };
+
+            foreach (var role in user.Memberships.Select(x => x.Role))
+            {
+                claims.Add(new Claim(ClaimTypes.Role, role.Name));
+            }
+
+            var principal = EasyPrincipal.GetNew(claims);
+
+            return EasyPrincipal.GetToken(principal);
+        }
+
         // todo: (sm 2023-01-01) -> operationContext
         public async Task<UserLoginDTO> Login(UserLoginRequest model)
         {
             var user = await this.GetByUsername(model.Username);
-
-            if (!await this.mainRepository.IsPortalAccessRulesFollowed(user))
-            {
-                throw new EasyException(ErrorCodes.Container.Am.PortalNotInWorkingHours);
-            }
 
             if (model.Details == null)
             {
                 throw new Exception(ErrorCodes.Container.Am.DetailsMissing);
             }
 
-            if (user.Status == EUserStatus.blockedPw)
-            {
-                throw new EasyException(ErrorCodes.Container.Am.UserBlockedPassword);
-            }
-
-            if (user.Status == EUserStatus.blockedFraud)
-            {
-                throw new EasyException(ErrorCodes.Container.Am.UserBlockedFraud);
-            }
-
-            // new users and active are allowed
-            if (user.Status != EUserStatus.active
-                && user.Status != EUserStatus.@new
-                && user.Status != EUserStatus.passwordExpired)
-            {
-                throw new EasyException(ErrorCodes.Container.Am.UserStatusError);
-            }
-
-            if (!PasswordManager.ValidatePassword(model.Password, user.Password))
-            {
-                await this.SetPenalties(user);
-                throw EasyException.WithSupport(ErrorCodes.Container.Am.PasswordWrong, user.GetPenalty());
-            }
-
-            if (user.Memberships == null || user.Memberships.Count() == 0)
-            {
-                throw new Exception(ErrorCodes.Container.Am.NoRolesAssigned);
-            }
+            await this.ExecutePreLoginChecks(user, model.Password);
 
             if (user.PwChangedDate.HasValue)
             {
@@ -562,10 +586,6 @@
                     user.Status = EUserStatus.passwordExpired;
                 }
             }
-
-            user.LastLoginDate = DateTime.Now;
-
-            user.ResetPenalty();
 
             var res = MappingProfile.MapperInstance.Map<UserLoginDTO>(MappingProfile.MapperInstance.Map<UserDTO>(user));
 
@@ -1081,6 +1101,47 @@
         public async Task ApplyGdpr()
         {
             await this.mainRepository.ApplyGdpr();
+        }
+
+        private async Task ExecutePreLoginChecks(User user, string password)
+        {
+            if (!await this.mainRepository.IsPortalAccessRulesFollowed(user))
+            {
+                throw new EasyException(ErrorCodes.Container.Am.PortalNotInWorkingHours);
+            }
+
+            if (user.Status == EUserStatus.blockedPw)
+            {
+                throw new EasyException(ErrorCodes.Container.Am.UserBlockedPassword);
+            }
+
+            if (user.Status == EUserStatus.blockedFraud)
+            {
+                throw new EasyException(ErrorCodes.Container.Am.UserBlockedFraud);
+            }
+
+            // new users and active are allowed
+            if (user.Status != EUserStatus.active
+                && user.Status != EUserStatus.@new
+                && user.Status != EUserStatus.passwordExpired)
+            {
+                throw new EasyException(ErrorCodes.Container.Am.UserStatusError);
+            }
+
+            if (!PasswordManager.ValidatePassword(password, user.Password))
+            {
+                await this.SetPenalties(user);
+                throw EasyException.WithSupport(ErrorCodes.Container.Am.PasswordWrong, user.GetPenalty());
+            }
+
+            if (user.Memberships == null || user.Memberships.Count() == 0)
+            {
+                throw new Exception(ErrorCodes.Container.Am.NoRolesAssigned);
+            }
+
+            user.LastLoginDate = DateTime.Now;
+
+            user.ResetPenalty();
         }
     }
 }
