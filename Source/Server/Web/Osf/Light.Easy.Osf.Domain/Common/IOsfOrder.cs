@@ -61,7 +61,7 @@
         string TechType { get; set; }
     }
 
-    public interface IOsfHardware : IOsfItem, IOsfWithPrice, IOsfTechType
+    public interface IOsfHardware : IOsfItem, IOsfWithPrice, IOsfTechType, IOsfWithRuntime
     {
         // string ItemNo { get; set; }
     }
@@ -84,6 +84,11 @@
         string[] Feature { get; set; }
     }
 
+    public interface IOsfWithRuntime
+    {
+        RuntimeType MinimumRuntime { get; set; }
+    }
+
     public interface IOsfWithPrice : IOsfTechType
     {
         PriceInfoType PriceInfo { get; set; }
@@ -102,10 +107,8 @@
     {
     }
 
-    public interface IOsfProduct : IOsfItemWithFeature, IOsfWithPrice, IOsfTechType
+    public interface IOsfProduct : IOsfItemWithFeature, IOsfWithPrice, IOsfTechType, IOsfWithRuntime
     {
-        RuntimeType MinimumRuntime { get; set; }
-
         RuntimeType CancellationPeriod { get; set; }
 
         void AddOption(IOsfOption option);
