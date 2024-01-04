@@ -47,6 +47,9 @@
 
             public string Filename { get; set; }
 
+            /// <summary>
+            /// For epos responses it will contain a byte array for the pdf or the xml file itself.
+            /// </summary>
             public object Model
             {
                 get

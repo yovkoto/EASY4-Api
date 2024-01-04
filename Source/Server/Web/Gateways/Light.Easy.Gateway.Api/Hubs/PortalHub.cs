@@ -5,6 +5,7 @@
     using System.Threading.Tasks;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.SignalR;
+    using Newtonsoft.Json;
 
     [Authorize]
     public class PortalHub : Hub
@@ -25,7 +26,10 @@
                 WindowId = WindowId()
             };
 
+            System.Diagnostics.Trace.WriteLine("hub connected: " + JsonConvert.SerializeObject(userInfo));
+
             userHandler.AddOrUpdateUser(userInfo);
+
             await base.OnConnectedAsync();
         }
 
@@ -42,6 +46,7 @@
         public async Task SendMessageToSpecificUser(string username, string windowId, string message, string method)
         {
             var user = userHandler.GetUser(username, windowId);
+
             if (user != null)
                 await Clients.Client(user.ConnectionId).SendAsync(method, message);
         }

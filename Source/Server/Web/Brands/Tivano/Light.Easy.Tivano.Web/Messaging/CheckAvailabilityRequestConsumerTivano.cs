@@ -2,6 +2,7 @@
 {
     using AutoMapper;
     using Light.Easy.Brand.Abstractions;
+    using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Models.CheckAvailability;
     using Light.Easy.Gateway.Domain.Address.Messages;
@@ -37,7 +38,7 @@
 
             var res = await ((TivanoBrandService)this.brandService).GetAvailabilityAsync(operationContext);
             AvailabilityCombinedBrand availabilityCombinedBrand = new AvailabilityCombinedBrand();
-            availabilityCombinedBrand.Status = EAvailabilityRequestStatus.Done;
+            availabilityCombinedBrand.Status = ERequestStatus.Done;
             availabilityCombinedBrand.Key = BrandKeys.Tivano;
             availabilityCombinedBrand.Products = new List<AvailabilityProduct>();
             availabilityCombinedBrand.Products = res.productsWithDetails

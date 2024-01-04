@@ -157,7 +157,7 @@
     }
 
     /// <summary>
-    /// This activity will take care of thi final operations and transportation of the response.
+    /// This activity will take care of the final operations and transportation of the response.
     /// </summary>
     public class EposFinalizeActivity : EposActivity<EposState, EposDoneItem>
     {

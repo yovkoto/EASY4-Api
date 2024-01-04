@@ -4,6 +4,7 @@
     using System;
     using System.Collections.Generic;
     using System.Text;
+    using System.Threading.Tasks;
     using System.Xml.Serialization;
 
     [Serializable()]
@@ -21,11 +22,13 @@
 
         public Availability dslAvailability { get; set; }
 
+        public override Type Target => typeof(AvailabilityResponse);
+
         public override IBaseInner GetInner() => this.dslAvailability;
 
-        public override EposResult Parse(EposCacheItem item)
+        public override Task<EposResult> Parse(EposCacheItem item)
         {
-            throw new NotImplementedException();
+            base.Parse(item);
         }
     }
 

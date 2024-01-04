@@ -1,6 +1,8 @@
 ﻿namespace Light.Easy.Essentials.Epos.Domain.Shared
 {
+    using System;
     using System.IO;
+    using System.Threading.Tasks;
     using System.Xml.Serialization;
     using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Common.Models;
@@ -12,17 +14,22 @@
         // every object which is initator of an epos operation has to implement this method
         // - it should return success data as object
         // - or ApiError
-        public abstract EposResult Parse(EposCacheItem item);
+        public abstract Task<EposResult> Parse<T>(EposCacheItem item);
 
         /// <summary>
         /// 
         /// </summary>
-        public Type Target { get; }
+        public abstract Type Target { get; }
     }
 
     public interface IEposModel
     {
-        EposResult Parse(EposCacheItem item);
+        Task<EposResult> Parse<T>(EposCacheItem item);
+    }
+
+    public interface IEposResponse
+    { 
+        
     }
 
     /// <summary>
@@ -33,6 +40,8 @@
         public ApiError Error { get; set; }
 
         public object Data { get; set; }
+
+        public bool Ok => Error == null;
     }
 
     public static class EposModelExtensions

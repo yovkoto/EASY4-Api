@@ -20,6 +20,7 @@
     using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Roles;
     using Microsoft.AspNetCore.SignalR;
+    using Light.Easy.Gateway.Api.Hubs;
 
     [ApiController]
     [Route("internal/[controller]")]
@@ -45,8 +46,13 @@
         {
             using (var scope = this.services.CreateScope())
             {
-                var v = scope.ServiceProvider.GetServices<Hub>();
-                //.GetRequiredService<IEposClientService>();
+                var hh = scope.ServiceProvider.GetServices<Hub>();
+
+                foreach (var h in hh)
+                {
+                    if(h is PortalHub)
+                        await ((PortalHub) h).SendMessageToSpecificUser(model.Username, model.WindowId, "{\"ok\": true}" , "sendAvailabilityResponse");
+                }
             }
 
             return null;
@@ -54,10 +60,8 @@
     }
 
     public class ReactionHub
-    { 
-        public string ConnectionId { get; set; }
-
-        public string Name { get; set; }
+    {
+        public string WindowId { get; set; }
 
         public string Username { get; set; }
 

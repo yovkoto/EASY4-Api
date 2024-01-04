@@ -159,7 +159,6 @@
 
                                 await this.bus.Publish<EposResponseItem>(new EposResponseItem
                                 {
-
                                     TaskId = orderId,
                                     Content = new EposCacheItem.EposContent()
                                     {

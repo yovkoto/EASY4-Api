@@ -16,6 +16,30 @@
     {
         private static Random random = new Random();
 
+        public static string StripHTML(this string htmlString, int maxLength = int.MaxValue, bool newLineBlanks = false)
+        {
+            if (string.IsNullOrEmpty(htmlString))
+            {
+                return htmlString;
+            }
+
+            if (newLineBlanks)
+            {
+                htmlString = htmlString.Replace("<br/>", " ").Replace("<BR/>", " ");
+            }
+
+            string pattern = @"<(.|\n)*?>";
+
+            string s = Regex.Replace(htmlString, pattern, string.Empty);
+
+            if (s.Length >= maxLength)
+            {
+                s = s.Substring(0, maxLength - 1);
+            }
+
+            return s;
+        }
+
         public static string RandomString(int length = 16)
         {
             const string chars = "abcdef0123456789";

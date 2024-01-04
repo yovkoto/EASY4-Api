@@ -62,6 +62,7 @@
                 public const string NotImplemented = "0x0000008-400";
                 public const string InvalidTel = "0x0000009-500";
                 public const string ContainerApiNotConfigured = "0x0000010-500";
+                public const string NotSupported = "0x0000011-500";
 
                 public static class Database
                 {
@@ -200,6 +201,8 @@
                     public const string EposModelTypeNotConfigured = "7x1200001-500";
                     public const string EposCacheItemNotFound = "7x1200002-500";
                     public const string EposCacheItemNotLoaded = "7x1200003-500";
+
+                    public const string EposResponseEmpty = "7x1200004-500";
                 }
 
                 public static class Gateway

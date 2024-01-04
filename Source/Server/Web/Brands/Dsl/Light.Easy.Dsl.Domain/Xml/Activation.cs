@@ -344,13 +344,7 @@
         public Error error { get; set; }
     }
 
-    [Serializable]
-    public class Error
-    {
-        public string errorNumber { get; set; }
 
-        public string errorText { get; set; }
-    }
 
     [Serializable]
     public class ValidationError

@@ -80,10 +80,11 @@
 
         public static readonly int FalseInt = 0;
 
-        ///<summary>
+        public static readonly System.Text.Encoding DefaultEncoding = System.Text.Encoding.UTF8;
+
+        /// <summary>
         /// Fraud Constants
         /// </summary>
-        ///
         public const int DefaultFraudNumber = 2000;
     }
 }
