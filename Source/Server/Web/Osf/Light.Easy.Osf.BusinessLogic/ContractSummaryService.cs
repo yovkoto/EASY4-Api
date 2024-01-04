@@ -1999,7 +1999,7 @@
                 {
                     TechType = source.Sku,
                     Name = source.Name,
-                    Feature = new string[] { Light.Easy.Domain.Common.Extensions.StringExtensions.StripHTML(source.ServiceDescription ?? source.DisplayNameCart) },
+                    Feature = new string[] { StringExtensions.StripHTML(source.ServiceDescription ?? source.DisplayNameCart) },
                     PriceInfo = priceInfo,
                     Prices = new PriceArray(p.Prices.Period)
                 });

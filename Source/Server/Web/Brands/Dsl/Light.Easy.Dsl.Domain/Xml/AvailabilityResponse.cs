@@ -5,7 +5,7 @@
     using System.Linq;
     using System.Text.RegularExpressions;
     using System.Xml.Serialization;
-    using Light.Easy.Dsl.Domain.Extensions;
+    using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Essentials.Epos.Domain.Dsl;
 
     [Serializable]
@@ -203,8 +203,7 @@
             StatusItem si = new StatusItem()
             {
                 title = msg.item,
-                description = msg.message.StripHTML()
-                .StripHTML()
+                description = StringExtensions.StripHTML(msg.message)
             };
 
             if (msg.message.Contains("variable-green"))
