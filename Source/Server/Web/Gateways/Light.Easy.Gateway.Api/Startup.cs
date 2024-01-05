@@ -48,9 +48,13 @@
 
             app.UseCors("AllowAllOrigins");
 
+            app.UseEndpoints(endpoints =>
+            {
+                endpoints.MapHub<PortalHub>("/hubs/portal").RequireCors("AllowAllOrigins");
+            });
+
             app.UseEndpoints(builder =>
             {
-                builder.MapHub<PortalHub>("/hubs/portal").RequireCors("AllowAllOrigins");
                 builder.MapHub<DefConHub>("/hubs/defcon").RequireCors("AllowAllOrigins");
             });
         }
@@ -97,11 +101,9 @@
                         .ServerCertificateValidationCallback((sender, certificate, chain, sslPolicyErrors) => true)
                         .BasicAuthentication(elasticsearchSettings.Username, elasticsearchSettings.Password);
                     return new ElasticClient(settings);
-                }).
-                AddSignalR().AddHubOptions<PortalHub>(hubOptions =>
-                {
-                    hubOptions.EnableDetailedErrors = true;
-                });
+                })
+                .AddSingleton<UserHandler>()
+                .AddSignalR(x => x.EnableDetailedErrors = true);
 
             services.AddCors(options =>
             {
@@ -109,11 +111,15 @@
                     "AllowAllOrigins",
                     builder =>
                     {
-                        builder
-                            // .WithOrigins("https://easy4-ui-local.tradelight.net:5173")
+                        builder.WithOrigins(
+                                "http://127.0.0.1",
+                                "https://127.0.0.1",
+                                "https://easy4-ui-local.tradelight.net:5173",
+                                "https://localhost:5173",
+                                "http://localhost:5173")
                             .AllowAnyHeader()
                             .AllowAnyMethod()
-                            .SetIsOriginAllowed((host) => true)
+                            .SetIsOriginAllowed(host => true)
                             .AllowCredentials();
                     });
             });
