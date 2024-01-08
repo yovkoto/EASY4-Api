@@ -381,7 +381,6 @@
 
         [HttpGet]
         [Route("~/[controller]/session/{sessionId}")]
-        [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
         public async Task<IActionResult> GetBySessionId(Guid sessionId)
         {
             return await EasyWrapper<UserIdDTO>.RunAutoAsync<UserIdDTO, object>(
