@@ -379,6 +379,20 @@
                 null, null);
         }
 
+        [HttpGet]
+        [Route("~/[controller]/session/{sessionId}")]
+        [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
+        public async Task<IActionResult> GetBySessionId(Guid sessionId)
+        {
+            return await EasyWrapper<UserIdDTO>.RunAutoAsync<UserIdDTO, object>(
+                async () =>
+                {
+                    var id = await this.userService.GetUserIdBySessionId(sessionId);
+                    return new UserIdDTO { Id = id };
+                },
+                null, null);
+        }
+
         [HttpPost]
         [AllowAnonymous]
         [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]

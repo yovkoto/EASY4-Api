@@ -1103,6 +1103,12 @@
             await this.mainRepository.ApplyGdpr();
         }
 
+        public async Task<Guid> GetUserIdBySessionId(Guid sessionId)
+        {
+            var session = await this.sessionService.GetByKey(sessionId);
+            return session.UserId;
+        }
+
         private async Task ExecutePreLoginChecks(User user, string password)
         {
             if (!await this.mainRepository.IsPortalAccessRulesFollowed(user))
