@@ -375,7 +375,7 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Fraud.Abstractio
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Fraud.Domain", "Essentials\Fraud\Light.Easy.Fraud.Domain\Light.Easy.Fraud.Domain.csproj", "{07C74FFA-7F83-45A3-8D4A-19BAFADA65B8}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Essentials.Epos.BusinessLogic", "Essentials\Epos\Light.Easy.Essentials.Epos.BusinessLogic\Light.Easy.Essentials.Epos.BusinessLogic.csproj", "{82B965ED-9246-482A-B107-27247B16A5C7}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Essentials.Epos.BusinessLogic", "Essentials\Epos\Light.Easy.Essentials.Epos.BusinessLogic\Light.Easy.Essentials.Epos.BusinessLogic.csproj", "{82B965ED-9246-482A-B107-27247B16A5C7}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

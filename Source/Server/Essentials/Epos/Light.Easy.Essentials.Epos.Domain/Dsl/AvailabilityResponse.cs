@@ -13,7 +13,7 @@
     public class AvailabilityResponse : IEposResponse
     {
         [XmlElement("dslAvailability")]
-        public List<AvailabiltyData> dslAvailability { get; set; }
+        public AvailabiltyData dslAvailability { get; set; }
     }
 
     public class AvailabilityPackageInfo

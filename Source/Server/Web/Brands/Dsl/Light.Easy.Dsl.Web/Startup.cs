@@ -18,20 +18,19 @@ namespace Light.Easy.Dsl.Web
         {
         }
 
+        public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
+        {
+            this.ConfigureBase(app, env);
+        }
+
         public void ConfigureServices(IServiceCollection services)
         {
-            // this.ConfigureServicesBase(services, profileAssemblyMarkerTypes: typeof(AvailabilityProfile));
             this.ConfigureServicesBase(services);
 
             services
                 .AddScoped<IDslService, DslService>()
                 .AddScoped<IBrandApiService, BrandApiService>()
                 .AddScoped<IStoreWebService, StoreWebService>();
-        }
-
-        public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
-        {
-            this.ConfigureBase(app, env);
         }
     }
 }

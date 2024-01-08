@@ -16,6 +16,20 @@
     {
         private static Random random = new Random();
 
+        public static string SafeUtf8BOM(this string xml)
+        {
+            string temp = xml;
+
+            string byteOrderMarkUtf8 = Encoding.UTF8.GetString(Encoding.UTF8.GetPreamble());
+
+            if (temp.StartsWith(byteOrderMarkUtf8))
+            {
+                temp = temp.Remove(0, byteOrderMarkUtf8.Length);
+            }
+
+            return temp;
+        }
+
         public static string StripHTML(this string htmlString, int maxLength = int.MaxValue, bool newLineBlanks = false)
         {
             if (string.IsNullOrEmpty(htmlString))

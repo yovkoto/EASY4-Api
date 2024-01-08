@@ -27,7 +27,7 @@
             {
                 using (var svc = EasyOperationService.FromDatabase(this.mongo, context.Message.OperationId))
                 {
-                    var data = Parser.Process(context.Message);
+                    var data = await Parser.Process(context.Message);
 
                     await svc.Current.ReactAsync(this.bus, data);
                 }

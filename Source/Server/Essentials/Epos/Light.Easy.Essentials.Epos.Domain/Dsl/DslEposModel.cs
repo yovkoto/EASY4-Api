@@ -25,15 +25,17 @@
         {
             EposResult res = new EposResult();
 
-            if (item.Responses.First().Model != null)
+            if (item.Responses.First().Model == null)
             {
                 throw new EasyException(ErrorCodes.Container.Epos.EposResponseEmpty);
             }
 
-            var temp = Defaults.DefaultEncoding.GetString((byte[])item.Responses.First().Model);
+            var temp = item.Responses.First().Model.GetType() == typeof(string) ? Convert.FromBase64String((string)item.Responses.First().Model) : (byte[])item.Responses.First().Model;
+
+            var data = Defaults.DefaultEncoding.GetString(temp);
 
             // todo: check xml for format errors
-            res.Data = temp.DeserializeFromXmlString(this.TargetType);
+            res.Data = data.SafeUtf8BOM().DeserializeFromXmlString(this.TargetType);
 
             // todo: check for epos errors
 
