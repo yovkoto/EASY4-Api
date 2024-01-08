@@ -19,6 +19,8 @@
 
         public FixedNetGetCustomerData syncFixedNetGetCustomerData { get; set; }
 
+        public override Type TargetType => typeof(FixedNetGetCustomerData);
+
         public override IBaseInner GetInner() => this.syncFixedNetGetCustomerData;
 
         public override EposResult Parse(EposCacheItem item)

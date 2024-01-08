@@ -16,7 +16,7 @@
 
             if (initiator is IEposModel)
             {
-                return await ((IEposModel)initiator).Parse(item);
+                return ((IEposModel)initiator).Parse(item);
             }
             else
             {

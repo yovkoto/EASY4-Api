@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Dsl.Domain.Xml
 {
+    using Light.Easy.Essentials.Epos.Domain.Dsl;
     using System;
     using System.Collections.Generic;
     using System.Xml;
@@ -343,8 +344,6 @@
 
         public Error error { get; set; }
     }
-
-
 
     [Serializable]
     public class ValidationError

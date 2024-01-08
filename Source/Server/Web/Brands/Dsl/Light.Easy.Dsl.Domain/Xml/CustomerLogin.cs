@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Dsl.Domain.Xml
 {
+    using Light.Easy.Essentials.Epos.Domain.Dsl;
     using Light.Easy.Essentials.Epos.Domain.Shared;
     using System;
     using System.Collections.Generic;
@@ -12,6 +13,8 @@
     // [ApiXmlNamespace(namespaces = "xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\";xsi:noNamespaceSchemaLocation=\"ENG_SYNC_FIXEDNET_CUSTDATA_REQ_2011_002.xsd\"")]
     public class CustomerLogin : EposModel
     {
+        public override Type TargetType => typeof(CustomerLoginResponseEn);
+
         public CustomerLogin()
         {
             this.NoNamespaceSchemaLocation = Essentials.Epos.Domain.Dsl.Constants.XmlNamespaces.CustomerLoginRequestType;
@@ -27,9 +30,9 @@
             return this.syncFixedNetGetCustomerData.orderId;
         }
 
-        public override async Task<EposResult> Parse(EposCacheItem item)
-        { 
-            
+        public override EposResult Parse(EposCacheItem item)
+        {
+            return null;
         }
     }
 

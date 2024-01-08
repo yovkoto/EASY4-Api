@@ -22,13 +22,13 @@
 
         public Availability dslAvailability { get; set; }
 
-        public override Type Target => typeof(AvailabilityResponse);
+        public override Type TargetType => typeof(AvailabilityResponse);
 
         public override IBaseInner GetInner() => this.dslAvailability;
 
-        public override Task<EposResult> Parse(EposCacheItem item)
+        public override EposResult Parse(EposCacheItem item)
         {
-            base.Parse(item);
+            return base.Parse(item);
         }
     }
 

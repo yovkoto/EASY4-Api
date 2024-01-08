@@ -21,8 +21,10 @@
         /// </summary>
         /// <param name="item"></param>
         /// <returns></returns>
-        public override Task<EposResult> Parse<Т>(EposCacheItem item)
+        public override EposResult Parse(EposCacheItem item)
         {
+            EposResult res = new EposResult();
+
             if (item.Responses.First().Model != null)
             {
                 throw new EasyException(ErrorCodes.Container.Epos.EposResponseEmpty);
@@ -30,7 +32,13 @@
 
             var temp = Defaults.DefaultEncoding.GetString((byte[])item.Responses.First().Model);
 
-            var data = temp.DeserializeFromXmlString<Т>();
+            // todo: check xml for format errors
+            res.Data = temp.DeserializeFromXmlString(this.TargetType);
+
+            // todo: check for epos errors
+
+            
+            return res;
         }
     }
 
