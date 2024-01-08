@@ -2,17 +2,14 @@
 {
     using System;
     using System.Collections.Generic;
-    using System.Data;
     using System.Linq;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Data;
-    using Light.Easy.Domain.Shared.DataAccess;
     using Light.Easy.EPM.DataAccess.Abstractions;
     using Light.Easy.Web.EPM.BusinessLogic;
     using Light.Easy.Web.EPM.DataAccess;
     using Light.Easy.Web.EPM.Domain;
-    using Light.Easy.Web.Vf.Domain.Xml.SubHandyResponse.CustomerUi.Constants;
     using Microsoft.EntityFrameworkCore;
 
     public class BrandService : IBrandService
