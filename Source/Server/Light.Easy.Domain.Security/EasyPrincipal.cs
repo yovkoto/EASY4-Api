@@ -228,6 +228,11 @@
                 }));
         }
 
+        public static EasyPrincipal GetNew(List<Claim> claims)
+        {
+            return new EasyPrincipal(new EasyIdentity(claims));
+        }
+
         public string GetEmployeeNameForEpos()
         {
             var s = $"{this.Firstname.Trim()} {this.Surname.Trim()}".Trim();

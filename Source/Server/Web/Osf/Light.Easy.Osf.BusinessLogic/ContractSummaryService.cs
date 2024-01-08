@@ -56,6 +56,8 @@
         private readonly IBus bus;
         private readonly IOsfBasketService basketService;
 
+        public static readonly int DefaultRuntime = 24;
+
         public ContractSummaryService(
             IPCatService pcatService,
             ICache cache,
@@ -604,8 +606,6 @@
             if (container.GetContainerType() == EOsfContainerType.Mobile && order.ActivationType == EActivationType.updateContract)
             {
                 new OptionMapper().Apply(order, this.containerCache, product);
-
-                // await this.ApplyOptionMapping(product);
             }
 
             if (product.Options != null)
@@ -716,8 +716,8 @@
                 {
                     throw new EasyException(ErrorCodes.Container.Osf.OsfMinRunitimeMissingInPCAT);
                 }
-
-                await csHardware.ApplyPcat(indexProduct, csOrder, product.Hardware[0], this.pcatService, csProduct.MinimumRuntime.Runtime, null, false, null);
+                
+                await csHardware.ApplyPcat(indexProduct, csOrder, product.Hardware[0], this.pcatService, csProduct.MinimumRuntime.Runtime, null, false, null, this.containerCache);
             }
             else
             {
@@ -1901,7 +1901,7 @@
             // 2021-12-13 sm,js,ng - hürth - if period 0 then hard on 24, DSL Gigakombi discount
             if (this.period == 0)
             {
-                this.period = 24;
+                this.period = ContractSummaryService.DefaultRuntime;
             }
 
             for (int i = 0; i < this.period; i++)
@@ -1999,7 +1999,7 @@
                 {
                     TechType = source.Sku,
                     Name = source.Name,
-                    Feature = new string[] { Light.Easy.Domain.Common.Extensions.StringExtensions.StripHTML(source.ServiceDescription ?? source.DisplayNameCart) },
+                    Feature = new string[] { StringExtensions.StripHTML(source.ServiceDescription ?? source.DisplayNameCart) },
                     PriceInfo = priceInfo,
                     Prices = new PriceArray(p.Prices.Period)
                 });
@@ -2018,7 +2018,8 @@
             int runtime = 0,
             CsOrder orderDTO = null,
             bool isService = false,
-            IOsfContainer container = null)
+            IOsfContainer container = null,
+            ContainerCache cache = null)
         {
             string osfKey = null;
 
@@ -2148,7 +2149,7 @@
                         {
                         }
 
-                        // for cable we add sliding prices fomr other source
+                        // for cable we add sliding prices from other source
                         ContractSummaryExtensions.AddMapOverwritePrice(pcat, i, i as IOsfWithPrice);
                     }
 
@@ -2205,6 +2206,20 @@
                         i.PriceInfo.Type = EPriceType.Monthly;
                         i.Prices = new PriceArray(runtime, pcat.Maf);
                     }
+
+                    // 2023-01-04 sm EO-3545 - prefer slidingprices before maf 
+                    if (container.GetContainerType() == EOsfContainerType.Cable && i is IOsfHardware)
+                    {
+                        if (cache.Maps != null && cache.Maps.Where(x => x.ContractSummaryType == EOsfContractSummaryType.PreferSlidingPrice && x.TargetId == i.TechType).Count() > 0)
+                        {
+                            if (pcat.PriceSliding != null)
+                            {
+                                // reset current prices - it wilbe recreated below
+                                i.Prices = null;
+                                ContractSummaryExtensions.AddMapOverwritePrice(pcat, i as IOsfWithRuntime, i as IOsfWithPrice);
+                            }
+                        }
+                    }
                 }
 
                 if (item is IOsfOption &&
@@ -2256,20 +2271,24 @@
         }
 
         /// <summary>
-        /// will overwrite the prices for cable depending ont specified fields in pcat
+        /// Will overwrite the prices for cable depending on specified fields in pcat.
         /// </summary>
-        /// <param name="pcat"></param>
-        /// <param name="item"></param>
-        private static void AddMapOverwritePrice(Domain.PCat.Product pcat, IOsfProduct product, IOsfWithPrice target)
+        /// <param name="pcat">Info from PCAT.</param>
+        /// <param name="runtimeItem">Item with runtime.</param>
+        /// <param name="target">Target object to get the prices.</param>
+        private static void AddMapOverwritePrice(Domain.PCat.Product pcat, IOsfWithRuntime runtimeItem, IOsfWithPrice target)
         {
             try
             {
                 int[] months = new int[0];
+
                 decimal[] prices = new decimal[0];
+
+                int runtime = GetRuntime(pcat, runtimeItem);
 
                 if (pcat.PriceSliding == null)
                 {
-                    months = new int[1] { int.Parse(product.MinimumRuntime.Amount) };
+                    months = new int[1] { runtime };
 
                     prices = new decimal[1] { ParsePCatNumber(pcat.PriceRepeated) };
                 }
@@ -2280,7 +2299,12 @@
                     prices = pcat.PriceRepeated.Split(':').Select(x => string.IsNullOrEmpty(x) ? 0 : ParsePCatNumber(x)).ToArray();
                 }
 
-                PriceArray arr = new PriceArray(int.Parse(product.MinimumRuntime.Amount));
+                PriceArray arr = new PriceArray(runtime);
+
+                if (target.Prices == null)
+                {
+                    target.Prices = arr;
+                }
 
                 Func<int, int> getIndex = (check) =>
                 {
@@ -2300,13 +2324,24 @@
                     int j = getIndex(i);
 
                     target.Prices.Values[i] = prices[j];
-
-                    // arr.Values[i] = prices[j];
                 }
             }
             catch
             {
                 // todo: (sm 2021-01-01) add log
+            }
+        }
+
+        private static int GetRuntime(Domain.PCat.Product pcat, IOsfWithRuntime runtimeItem)
+        {
+            // default case - item has its own runtime.
+            if (runtimeItem != null && runtimeItem.MinimumRuntime != null && runtimeItem.MinimumRuntime.IsNumeric())
+            {
+                return int.Parse(runtimeItem.MinimumRuntime.Amount);
+            }
+            else
+            {
+                return ContractSummaryService.DefaultRuntime;
             }
         }
 

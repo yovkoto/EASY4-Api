@@ -7,7 +7,7 @@
     using Microsoft.AspNetCore.SignalR;
 
     [Authorize]
-    public class PortalHub : Hub
+    public sealed class PortalHub : Hub
     {
         private readonly UserHandler userHandler;
 
@@ -46,7 +46,7 @@
                 await Clients.Client(user.ConnectionId).SendAsync(method, message);
         }
 
-        private string ConnectionId() => this.Context.ConnectionId;
+        public string ConnectionId() => this.Context.ConnectionId;
 
         private string Username() => Context.User?.Identity?.Name;
 

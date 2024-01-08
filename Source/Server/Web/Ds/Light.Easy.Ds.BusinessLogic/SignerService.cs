@@ -242,7 +242,7 @@ namespace Light.Easy.Ds.BusinessLogic
             }
 
             var docs = order.Data.GetActual()
-                .Where(x => x.Type == Easy.Domain.Common.Enums.EDocumentType.IdCardFront || x.Type == Easy.Domain.Common.Enums.EDocumentType.IdCardBack || x.Type == Easy.Domain.Common.Enums.EDocumentType.IdCardResidence || x.Type == Easy.Domain.Common.Enums.EDocumentType.IdSignedContract)
+                .Where(x => x.Type == EDocumentType.IdCardFront || x.Type == EDocumentType.IdCardBack || x.Type == Easy.Domain.Common.Enums.EDocumentType.IdCardResidence || x.Type == EDocumentType.IdSignedContract)
                 .ToList();
 
             await this.Load(docs);
@@ -352,7 +352,7 @@ namespace Light.Easy.Ds.BusinessLogic
                     ch.Session.Params.Add(new ConfirmSessionParam()
                     {
                         Key = EConfirmParamKey.CONTRACT_SUMMARY_ID.ToString(),
-                        Value = order.ProcessContext
+                        Value = order.ContractSummaryId
                     });
                 }
             }
@@ -365,7 +365,7 @@ namespace Light.Easy.Ds.BusinessLogic
                     throw new EasyException(ErrorCodes.Container.Ds.MissingCustomer);
                 }
 
-                ch.Session.Params.Add(new ConfirmSessionParam() { Key = EConfirmParamKey.BAN.ToString(), Value = order.Contract.Customer.CustomerId });
+                ch.Session.Params.Add(new ConfirmSessionParam() { Key = EConfirmParamKey.BAN.ToString(), Value = order.Contract.RemoteCustomerId});
 
                 foreach (var c in order.Config)
                 {
