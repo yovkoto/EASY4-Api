@@ -51,11 +51,7 @@
             app.UseEndpoints(endpoints =>
             {
                 endpoints.MapHub<PortalHub>("/hubs/portal").RequireCors("AllowAllOrigins");
-            });
-
-            app.UseEndpoints(builder =>
-            {
-                builder.MapHub<DefConHub>("/hubs/defcon").RequireCors("AllowAllOrigins");
+                endpoints.MapHub<DefConHub>("/hubs/defcon").RequireCors("AllowAllOrigins");
             });
         }
 

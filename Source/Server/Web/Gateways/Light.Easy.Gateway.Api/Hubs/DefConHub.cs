@@ -8,7 +8,7 @@
         Task DefConEdited();
     }
 
-    public class DefConHub : Hub<IDefConHub>
+    public abstract class DefConHub : Hub<IDefConHub>
     {
     }
 }

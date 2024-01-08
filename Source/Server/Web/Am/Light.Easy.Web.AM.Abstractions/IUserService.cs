@@ -120,5 +120,7 @@
         Task<LinqFilterResponse> LinqFilter(IPrincipal principal, UserFilterCriteria model);
 
         Task ApplyGdpr();
+
+        Task<Guid> GetUserIdBySessionId(Guid sessionId);
     }
 }

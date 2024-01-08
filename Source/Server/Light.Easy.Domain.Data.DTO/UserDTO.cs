@@ -102,6 +102,11 @@
         public IEnumerable<RoleDTO> RoleDTOs { get; set; }
     }
 
+    public class UserIdDTO
+    {
+        public Guid Id { get; set; }
+    }
+
     public class UserDTO : BaseModelSessionContext<Guid>, IContainsError
     {
         public DateTime? Birthdate { get; set; }
