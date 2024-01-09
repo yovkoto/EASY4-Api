@@ -16,7 +16,7 @@
     using Microsoft.AspNetCore.SignalR;
     using Light.Easy.Domain.Common.Enums;
 
-    public class CheckAvailabilityState : SagaStateMachineInstance, ISagaVersion
+    public class AvailabilityState : SagaStateMachineInstance, ISagaVersion
     {
         public int Version { get; set; }
 
@@ -32,11 +32,11 @@
     }
 
 
-    public class CheckAvailabilityStateMachine : MassTransitStateMachine<CheckAvailabilityState>
+    public class AvailabilityStateMachine : MassTransitStateMachine<AvailabilityState>
     {
         private readonly IHubContext<PortalHub> portalHub;
 
-        public CheckAvailabilityStateMachine(IHubContext<PortalHub> portalHub)
+        public AvailabilityStateMachine(IHubContext<PortalHub> portalHub)
         {
             this.portalHub = portalHub;
             this.InstanceState(x => x.CurrentState);
@@ -59,14 +59,7 @@
 
                      var messageTivano = new TivanoAvailabilityRequestSAGA()
                      {
-                         Address = new Address()
-                         {
-                             Zip = context.Data.Address.Zip,
-                             City = context.Data.Address.City,
-                             Street = context.Data.Address.Street,
-                             Nr = context.Data.Address.Nr,
-                             Void = context.Data.Address.Void
-                         },
+                         Address = context.Data.Address,
                          CorrelationId = context.Instance.CorrelationId
                      };
                      await context.Publish(messageTivano);
@@ -90,7 +83,7 @@
                      //var dsl = new AvailabilityCombinedBrand() { Status = EAvailabilityRequestStatus.Running, Key = BrandKeys.Dsl };
                      //this.AvailabilityFinal.Brands.Add(dsl);
 
-                     if (!context.TryGetPayload(out SagaConsumeContext<CheckAvailabilityState, CheckAvailabilityRequest> payload))
+                     if (!context.TryGetPayload(out SagaConsumeContext<AvailabilityState, CheckAvailabilityRequest> payload))
                      {
                          throw new Exception("Unable to retrieve required payload for callback data.");
                      }
@@ -137,12 +130,6 @@
 
         public State RequestsSent { get; private set; }
 
-        //public State DslResponseReceived { get; private set; }
-
-        //public State KabelResponseReceived { get; private set; }
-
-        //public State TivanoResponseReceived { get; private set; }
-
         public State CheckingResponses { get; private set; }
 
         public State SagaCompleted { get; private set; }
@@ -155,9 +142,9 @@
 
         private CheckAvailabilityResponse AvailabilityFinal { get; set; }
 
-        public class AllResponsesReceived
+        private void Run()
         {
-            public Guid CorrelationId { get; set; }
+        
         }
     }
 }

@@ -47,5 +47,9 @@
     <ProjectReference Include="..\Light.Easy.Gateway.Abstractions\Light.Easy.Gateway.Abstractions.csproj" />
     <ProjectReference Include="..\Light.Easy.Gateway.Domain\Light.Easy.Gateway.Domain.csproj" />
   </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Messaging\Activity\" />
+  </ItemGroup>
   
 </Project>
