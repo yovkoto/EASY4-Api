@@ -379,6 +379,19 @@
                 null, null);
         }
 
+        [HttpGet]
+        [Route("~/[controller]/session/{sessionId}")]
+        public async Task<IActionResult> GetBySessionId(Guid sessionId)
+        {
+            return await EasyWrapper<UserIdDTO>.RunAutoAsync<UserIdDTO, object>(
+                async () =>
+                {
+                    var id = await this.userService.GetUserIdBySessionId(sessionId);
+                    return new UserIdDTO { Id = id };
+                },
+                null, null);
+        }
+
         [HttpPost]
         [AllowAnonymous]
         [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
@@ -391,6 +404,28 @@
                 this.logger.LogInformation($"User: {model.Username} logged in successfully");
                 return loginDto;
             },
+                null, null);
+        }
+
+        [HttpPost("{applicationKey}")]
+        [AllowAnonymous]
+        public async Task<IActionResult> LoginDirect([FromBody] UserLoginRequest model, string applicationKey)
+        {
+            return await EasyWrapper<LoginDirectDTO>.RunAutoAsync<LoginDirectDTO, object>(
+                async () =>
+                {
+                    var connectionIp = this.HttpContext.Connection.RemoteIpAddress;
+
+                    if (connectionIp == null)
+                    {
+                        throw new EasyException(ErrorCodes.Container.Am.IpNotFound, "Ip was not provided in the request");
+                    }
+
+                    var token = await this.userService.LoginDirect(model, applicationKey, connectionIp.MapToIPv4().ToString());
+
+                    this.logger.LogInformation($"User: {model.Username} logged in successfully");
+                    return new LoginDirectDTO { Token = token };
+                },
                 null, null);
         }
 

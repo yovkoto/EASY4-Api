@@ -4,14 +4,15 @@
     using System.Collections.Concurrent;
     using System.Threading.Tasks;
     using Microsoft.AspNetCore.Authorization;
+    using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.SignalR;
 
     [Authorize]
-    public class PortalHub : Hub
+    public abstract class PortalHub : Hub
     {
         private readonly UserHandler userHandler;
 
-        public PortalHub(UserHandler userHandler)
+        protected PortalHub(UserHandler userHandler)
         {
             this.userHandler = userHandler;
         }
@@ -31,11 +32,10 @@
 
         public override async Task OnDisconnectedAsync(Exception exception)
         {
-            var username = Username();
-            var windowId = WindowId();
+            string username = Username();
+            string windowId = WindowId();
 
             userHandler.RemoveUser(username, windowId);
-
             await base.OnDisconnectedAsync(exception);
         }
 
@@ -52,7 +52,7 @@
 
         private string WindowId()
         {
-            var httpContext = Context.GetHttpContext();
+            HttpContext httpContext = Context.GetHttpContext();
             return httpContext.Request.Query["windowId"].ToString();
         }
     }

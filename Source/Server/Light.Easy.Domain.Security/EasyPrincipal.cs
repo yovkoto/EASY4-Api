@@ -125,9 +125,16 @@
             var token = new JwtSecurityTokenHandler().ReadJwtToken(input);
 
             var nameClaim = token.Claims.FirstOrDefault(x => x.Type == ClaimsIdentity.DefaultNameClaimType);
-            nameClaim ??= token.Claims.FirstOrDefault(x => x.Type == "unique_name");
 
-            EasyPrincipal p = new EasyPrincipal(new EasyIdentity(token.Claims));
+            // g.p. When we use principal's username it is null without this operation
+            var claims = token.Claims.ToList();
+            if (nameClaim == null)
+            {
+                var uniqueNameClaim = token.Claims.FirstOrDefault(x => x.Type == "unique_name");
+                claims.Add(new Claim(ClaimsIdentity.DefaultNameClaimType, uniqueNameClaim.Value));
+            }
+
+            EasyPrincipal p = new EasyPrincipal(new EasyIdentity(claims));
 
             // {
             //     identity = new EasyIdentity()
@@ -226,6 +233,11 @@
                     new Claim(EasyClaimTypes.Dealer.FnVoid, "99999999"),
                     new Claim(ClaimTypes.Role, Roles.PortalAdministrator),
                 }));
+        }
+
+        public static EasyPrincipal GetNew(List<Claim> claims)
+        {
+            return new EasyPrincipal(new EasyIdentity(claims));
         }
 
         public string GetEmployeeNameForEpos()

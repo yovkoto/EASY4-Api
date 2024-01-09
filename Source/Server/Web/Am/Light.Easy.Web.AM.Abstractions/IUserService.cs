@@ -22,6 +22,8 @@
 
         Task<UserLoginDTO> Login(UserLoginRequest model);
 
+        Task<string> LoginDirect(UserLoginRequest model, string applicationKey, string ip);
+
         Task<SessionDTO> LoginComplete(Guid sessionId);
 
         Task<SessionDTO> Logout(Guid sessionId);
@@ -118,5 +120,7 @@
         Task<LinqFilterResponse> LinqFilter(IPrincipal principal, UserFilterCriteria model);
 
         Task ApplyGdpr();
+
+        Task<Guid> GetUserIdBySessionId(Guid sessionId);
     }
 }

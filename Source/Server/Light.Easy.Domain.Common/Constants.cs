@@ -252,6 +252,7 @@
                     public const string AppTypeDoesNotMatchIp = "7x0900043-400";
                     public const string PortalNotInWorkingHours = "7x0900044-403";
                     public const string RuleIdNotFound = "7x0900045-404";
+                    public const string DealerNotFound = "7x0900046-404";
                 }
             }
 

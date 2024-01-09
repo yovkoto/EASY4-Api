@@ -209,6 +209,11 @@
         DiscountAsOption = 304,
 
         /// <summary>
+        /// In the cases where Maf > 0 but the slidingPrice has highr priority => slidingprices will be taken for the CS.
+        /// </summary>
+        PreferSlidingPrice = 305,
+
+        /// <summary>
         /// Add discount to xml
         /// </summary>
         DiscountAsDiscount = 404,

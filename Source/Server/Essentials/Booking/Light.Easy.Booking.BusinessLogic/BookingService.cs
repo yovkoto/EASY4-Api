@@ -408,6 +408,9 @@
                 .Select(x => new { Creator = x.Creator, ProcessId = x.Id, CsInitiateId = x.CsInitiateId })
                 .FirstOrDefaultAsync();
 
+            // 2023-12-21 sm: creator
+            oo.Creator = pp.Creator;
+
             // 2023-12-12 sm: recheck with ml.
             // 2023-12-19 sm: switched to processId
             oo.ContractSummaryId = pp.ProcessId.ToString();
