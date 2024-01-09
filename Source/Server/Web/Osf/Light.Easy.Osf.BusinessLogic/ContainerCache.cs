@@ -17,6 +17,18 @@
 
     public class ContainerCache : ICacheable
     {
+        private readonly ICache cache;
+
+        public ContainerCache(ICache cache)
+        {
+            this.cache = cache;
+
+            if (this.cache != null)
+            {
+                this.Init();
+            }
+        }
+
         public string Key
         {
             get { return $"{ContainerContext.Current.Configuration.AppKey.GlobalClean()}"; }
@@ -31,18 +43,6 @@
         public List<OptionDTO> Options { get; set; }
 
         public List<ProductHardwareOption> OptionMaps { get; set; }
-
-        private readonly ICache cache;
-
-        public ContainerCache(ICache cache)
-        {
-            this.cache = cache;
-
-            if (this.cache != null)
-            {
-                this.Init();
-            }
-        }
 
         private void Init()
         {
