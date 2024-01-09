@@ -11,14 +11,14 @@
     public class CheckAvailabilityRequestConsumer : IConsumer<KabelAvailabilityRequestSAGA>
     {
         private readonly ICableService cableService;
-        private readonly IBus bus;
-        private readonly IMapper mapper;
 
-        public CheckAvailabilityRequestConsumer(ICableService cableService, IBus bus, IMapper mapper)
+        private readonly IBus bus;
+
+        public CheckAvailabilityRequestConsumer(ICableService cableService, IBus bus)
         {
             this.cableService = cableService;
+
             this.bus = bus;
-            this.mapper = mapper;
         }
 
         public async Task Consume(ConsumeContext<KabelAvailabilityRequestSAGA> context)

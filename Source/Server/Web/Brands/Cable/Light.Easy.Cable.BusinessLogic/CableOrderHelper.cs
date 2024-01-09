@@ -220,15 +220,15 @@
             {
                 //var availabilityGetResponse = JsonConvert.DeserializeObject<AvailabilityResponse>(res.Raw);
                 var availabilityGetResponse = JsonConvert.DeserializeObject<AvailabilityPutResponse>(res.Raw);
-                result.Brands = new List<AvailabilityCombinedBrand>();
-                var brand = new AvailabilityCombinedBrand();
+                result.Brands = new List<AvailabilityBrand>();
+                var brand = new AvailabilityBrand();
                 brand.Products = new List<AvailabilityProduct>();
                 brand.Status = ERequestStatus.Done;
 
                 brand.Products = availabilityGetResponse.Selection.Portfolio.Cable
                           .Select(x => new AvailabilityProduct()
                           {
-                              ProductId = x.id,
+                              Id = x.id,
                               KabelProperties = new Light.Easy.Cable.Domain.Model.Element()
                               {
                                   productId = x.id,
@@ -244,7 +244,7 @@
 
                 brand.Products.ForEach(x =>
                 {
-                    var portfolioProduct = portfolio.Portfolio.Cable.Where(p => p.id == x.ProductId).First();
+                    var portfolioProduct = portfolio.Portfolio.Cable.Where(p => p.id == x.Id).First();
                     Type type = x.KabelProperties.GetType();
                     PropertyInfo property = type.GetProperty("elements");
 

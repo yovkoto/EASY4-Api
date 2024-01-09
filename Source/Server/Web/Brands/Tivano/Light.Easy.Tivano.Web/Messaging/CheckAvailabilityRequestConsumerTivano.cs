@@ -37,14 +37,14 @@
             operationContext.Id = Guid.NewGuid();
 
             var res = await ((TivanoBrandService)this.brandService).GetAvailabilityAsync(operationContext);
-            AvailabilityCombinedBrand availabilityCombinedBrand = new AvailabilityCombinedBrand();
+            AvailabilityBrand availabilityCombinedBrand = new AvailabilityBrand();
             availabilityCombinedBrand.Status = ERequestStatus.Done;
             availabilityCombinedBrand.Key = BrandKeys.Tivano;
             availabilityCombinedBrand.Products = new List<AvailabilityProduct>();
             availabilityCombinedBrand.Products = res.productsWithDetails
                     .Select(x => new AvailabilityProduct()
                     {
-                        ProductId = x.id,
+                        Id = x.id,
                         TivanoProperties = x
                     }).ToList();
 

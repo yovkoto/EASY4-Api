@@ -50,11 +50,11 @@
                  .Then(async context =>
                  {
                      this.AvailabilityFinal = new CheckAvailabilityResponse();
-                     this.AvailabilityFinal.Brands = new System.Collections.Generic.List<AvailabilityCombinedBrand>();
+                     this.AvailabilityFinal.Brands = new System.Collections.Generic.List<AvailabilityBrand>();
 
                      var messageKabel = new KabelAvailabilityRequestSAGA() { AddressId = context.Data.Address.AddressId, CorrelationId = context.Instance.CorrelationId };
                      await context.Publish(messageKabel);
-                     var kabel = new AvailabilityCombinedBrand() { Status = ERequestStatus.Running, Key = BrandKeys.Cable };
+                     var kabel = new AvailabilityBrand() { Status = ERequestStatus.Running, Key = BrandKeys.Cable };
                      this.AvailabilityFinal.Brands.Add(kabel);
 
                      var messageTivano = new TivanoAvailabilityRequestSAGA()
@@ -63,7 +63,7 @@
                          CorrelationId = context.Instance.CorrelationId
                      };
                      await context.Publish(messageTivano);
-                     var tivano = new AvailabilityCombinedBrand() { Status = ERequestStatus.Running, Key = BrandKeys.Tivano };
+                     var tivano = new AvailabilityBrand() { Status = ERequestStatus.Running, Key = BrandKeys.Tivano };
                      this.AvailabilityFinal.Brands.Add(tivano);
 
                      //var messageDSL = new DslAvailabilityRequestSAGA()
@@ -101,10 +101,10 @@
                      .Then(context =>
                      {
                          var index = this.AvailabilityFinal.Brands.FindIndex(x => x.Key == context.Data.Microservice);
-                       
+
                          if (index > -1)
                          {
-                             this.AvailabilityFinal.Brands[index] = JsonConvert.DeserializeObject<AvailabilityCombinedBrand>(context.Data.ResponseData.ToString());
+                             this.AvailabilityFinal.Brands[index] = JsonConvert.DeserializeObject<AvailabilityBrand>(context.Data.ResponseData.ToString());
                              //keep very important will notify the ui
                              //this.portalHub.Clients.All.SendAsync("SendAvailabilityResponse", this.AvailabilityFinal);
                          }

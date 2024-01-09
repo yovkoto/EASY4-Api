@@ -1,18 +1,19 @@
 ﻿namespace Light.Easy.Domain.Shared.Models.CheckAvailability
 {
     using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Shared.Models.Base;
     using System;
     using System.Collections.Generic;
     using System.Text;
 
     public class CheckAvailabilityResponse
     {
-        public List<AvailabilityCombinedBrand> Brands { get; set; }
+        public List<AvailabilityBrand> Brands { get; set; }
 
-        public Light.Easy.Domain.Shared.Models.Address Address { get; set; }
+        public Address Address { get; set; }
     }
 
-    public class AvailabilityCombinedBrand
+    public class AvailabilityBrand
     {
         public string Key { get; set; }
 
@@ -28,17 +29,37 @@
         public object AdditionalConfig { get; set; }
     }
 
-
-    // since refference to other projects is not possible  we cant do  Light.Easy.Cable.Domain.Model.Element this is not possible
-    // and code duplication of the same classes is not okay the response will be prepared in each MS and saga will fill in object data
-    public class AvailabilityProduct
+    /// <summary>
+    /// Base class for all availability products.
+    /// </summary>
+    public class AvailabilityProduct : BaseModel<string>
     {
-        public string ProductId { get; set; }
+        public Dictionary<string, object> Properties { get; set; }
 
-        public object DSLProperties { get; set; }
+        public List<AvailabilityElement> Elements { get; set; }
+    }
 
-        public object KabelProperties { get; set; }
+    /// <summary>
+    /// Converged class for cable.
+    /// </summary>
+    public class AvailabilityElement : BaseModel<string>
+    {
+        /// <summary>
+        /// If an option is clicked in the UI it will get this value in Selected. Not allways true. Used for cable.
+        /// </summary>
+        public static readonly string SelectedUser = "user";
 
-        public object TivanoProperties { get; set; }
+        /// <summary>
+        /// Represents an option sleected automatically by the remote system.
+        /// </summary>
+        public static readonly string SelectedSystem = "system";
+
+        public List<AvailabilityElement> Elements { get; set; }
+
+        public string Selected { get; set; }
+
+        public bool? Available { get; set; }
+
+        public bool? Mandatory { get; set; }
     }
 }

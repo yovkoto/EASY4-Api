@@ -6,7 +6,7 @@
 
     public class DslAvailabilityRequestSAGA
     {
-        public Easy.Domain.Shared.Models.Address Address { get; set; }
+        public Address Address { get; set; }
 
         public Guid CorrelationId { get; set; }
     }
