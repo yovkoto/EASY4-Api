@@ -43,10 +43,10 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="../../Light.Easy.Domain.Common/Light.Easy.Domain.Common.csproj" />
-    <ProjectReference Include="../../Light.Easy.Domain.Security/Light.Easy.Domain.Security.csproj" />
-    <ProjectReference Include="..\..\Light.Easy.Domain.Data.DTO\Light.Easy.Domain.Data.DTO.csproj" />
-    <ProjectReference Include="..\..\Web\Am\Light.Easy.Web.AM.Domain\Light.Easy.Web.AM.Domain.csproj" />
+    <ProjectReference Include="..\..\..\Light.Easy.Domain.Data.DTO\Light.Easy.Domain.Data.DTO.csproj" />
+    <ProjectReference Include="..\..\..\Light.Easy.Domain.Security\Light.Easy.Domain.Security.csproj" />
+    <ProjectReference Include="..\..\..\Light.Easy.Domain.Shared\Light.Easy.Domain.Shared.csproj" />
+    <ProjectReference Include="..\..\..\Web\Am\Light.Easy.Web.AM.Domain\Light.Easy.Web.AM.Domain.csproj" />
   </ItemGroup>
 
 </Project>

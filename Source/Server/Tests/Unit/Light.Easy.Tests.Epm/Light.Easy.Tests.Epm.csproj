@@ -25,11 +25,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\Light.Easy.Domain.Web\Light.Easy.Domain.Web.csproj" />
-    <ProjectReference Include="..\..\Web\Epm\Light.Easy.Web.EPM.Abstractions\Light.Easy.Web.EPM.Abstractions.csproj" />
-    <ProjectReference Include="..\..\Web\Epm\Light.Easy.Web.EPM.BusinessLogic\Light.Easy.Web.EPM.BusinessLogic.csproj" />
-    <ProjectReference Include="..\..\Web\Epm\Light.Easy.Web.EPM.DataAccess\Light.Easy.Web.EPM.DataAccess.csproj" />
-    <ProjectReference Include="..\..\Web\Epm\Light.Easy.Web.EPM.Domain\Light.Easy.Web.EPM.Domain.csproj" />
+    <ProjectReference Include="..\..\..\Light.Easy.Domain.Web\Light.Easy.Domain.Web.csproj" />
+    <ProjectReference Include="..\..\..\Web\Epm\Light.Easy.Web.EPM.BusinessLogic\Light.Easy.Web.EPM.BusinessLogic.csproj" />
+    <ProjectReference Include="..\..\..\Web\Epm\Light.Easy.Web.EPM.DataAccess\Light.Easy.Web.EPM.DataAccess.csproj" />
   </ItemGroup>
 
 </Project>

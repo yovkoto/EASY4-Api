@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>netcoreapp3.1</TargetFramework>
@@ -42,13 +42,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\Web\Osf\Light.Easy.Osf.Domain\Light.Easy.Osf.Domain.csproj" />
-    
-    <ProjectReference Include="..\..\Web\Osf\Light.Easy.Osf.DataAccess.Abstractions\Light.Easy.Osf.DataAccess.Abstractions.csproj" />
-    <ProjectReference Include="..\..\Web\Osf\Light.Easy.Osf.DataAccess\Light.Easy.Osf.DataAccess.csproj" />
-    
-    <ProjectReference Include="..\..\Web\Osf\Light.Easy.Osf.BusinessLogic.Abstractions\Light.Easy.Osf.BusinessLogic.Abstractions.csproj" />
-    <ProjectReference Include="..\..\Web\Osf\Light.Easy.Osf.BusinessLogic\Light.Easy.Osf.BusinessLogic.csproj" />
+    <ProjectReference Include="..\..\..\Web\Osf\Light.Easy.Osf.BusinessLogic\Light.Easy.Osf.BusinessLogic.csproj" />
+    <ProjectReference Include="..\..\..\Web\Osf\Light.Easy.Osf.DataAccess\Light.Easy.Osf.DataAccess.csproj" />
   </ItemGroup>
 
 </Project>
