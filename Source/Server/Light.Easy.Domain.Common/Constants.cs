@@ -63,6 +63,7 @@
                 public const string InvalidTel = "0x0000009-500";
                 public const string ContainerApiNotConfigured = "0x0000010-500";
                 public const string NotSupported = "0x0000011-500";
+                public const string AvailabilityFailed = "0x0000012-500";
 
                 public static class Database
                 {

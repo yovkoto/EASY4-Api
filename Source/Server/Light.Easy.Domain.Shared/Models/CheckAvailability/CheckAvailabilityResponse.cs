@@ -13,15 +13,20 @@
         public Address Address { get; set; }
     }
 
-    public class AvailabilityBrand
+    public class AvailabilityBrand : BaseModelWithError<string>
     {
-        public string Key { get; set; }
+        public AvailabilityBrand(string id)
+        {
+            this.Id = id;
 
-        public Guid Id { get; set; }
+            this.Status = ERequestStatus.Running;
+        }
 
         public ERequestStatus Status { get; set; }
 
         public List<AvailabilityProduct> Products { get; set; }
+
+        public Guid CorrelationId { get; set; }
 
         /// <summary>
         /// Additional information such as : marketability, avilabilityMessages and so on.

@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Cable.Web.Messaging.Consumers
 {
+    using System.Linq;
     using System.Threading.Tasks;
-    using AutoMapper;
     using Light.Easy.Cable.BusinessLogic.Abstractions;
     using Light.Easy.Domain.Shared.Models.CheckAvailability;
     using Light.Easy.Gateway.Domain.Address.Messages;
@@ -23,16 +23,24 @@
 
         public async Task Consume(ConsumeContext<KabelAvailabilityRequestSAGA> context)
         {
-            var res = this.cableService.AvailabilityGetSync(context.Message.AddressId);
-            res.Brands[0].Key = BrandKeys.Cable;
-            var message = new AvailabilityGetSingleResponse()
+            AvailabilityBrand result = new AvailabilityBrand(BrandKeys.Cable)
             {
                 CorrelationId = context.Message.CorrelationId,
-                Microservice = BrandKeys.Cable,
-                ResponseData = res.Brands[0]
             };
 
-            await this.bus.Publish(message);
+            try
+            {
+                var temp = this.cableService.AvailabilityGetSync(context.Message.AddressId);
+
+                // todo: (2024-01-10) sm: assign with check if there is an error.
+                result.Products = temp.Brands.First().Products;
+            }
+            catch (System.Exception ex)
+            {
+                result.Error = new Easy.Domain.Shared.Error.EasyException(ErrorCodes.Internal.AvailabilityFailed, ex);
+            }
+
+            await this.bus.Publish(result);
         }
     }
 }

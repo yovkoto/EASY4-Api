@@ -17,9 +17,14 @@
 
     public class AvailabilityResponseRaw : IContainsError
     {
-        public List<ProductsWithDetail> productsWithDetails { get; set; }
+        public List<ProductsWithDetail> ProductsWithDetails { get; set; }
 
         public EasyException Error { get; set; }
+
+        public Dictionary<string, object> Properties
+        {
+            
+        }
 
         public object Context { get; set; }
 
@@ -31,7 +36,7 @@
 
     public class ProductsWithDetail
     {
-        public string sku { get; set; }
+        public string Sku { get; set; }
 
         public string address { get; set; }
 

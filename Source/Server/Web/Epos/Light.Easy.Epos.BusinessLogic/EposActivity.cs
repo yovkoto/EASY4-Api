@@ -16,7 +16,7 @@
     {
         public EposActivity(
             IEposClientService epos,
-            ILogger<EposResponseActivity> logger,
+            ILogger<EposActivity<TState, T>> logger,
             IEposCacheService eposCache,
             IBus bus,
             IMongoService mongo)
@@ -50,7 +50,7 @@
 
         protected IEposClientService Epos { get; set; }
 
-        protected ILogger<EposResponseActivity> Logger { get; set; }
+        protected ILogger<EposActivity<TState, T>> Logger { get; set; }
 
         protected IEposCacheService EposCache { get; set; }
 
@@ -62,10 +62,9 @@
     /// </summary>
     public class EposRequestActivity : EposActivity<EposState, EposRequestItem>
     {
-
         public EposRequestActivity(
             IEposClientService epos,
-            ILogger<EposResponseActivity> logger,
+            ILogger<EposActivity<EposState, EposRequestItem>> logger,
             IEposCacheService eposCache,
             IBus bus)
             : base(epos, logger, eposCache, bus, null)
@@ -108,7 +107,7 @@
     {
         public EposResponseActivity(
             IEposClientService epos,
-            ILogger<EposResponseActivity> logger,
+            ILogger<EposActivity<EposState, EposResponseItem>> logger,
             IEposCacheService eposCache,
             IBus bus)
             : base(epos, logger, eposCache, bus, null)
@@ -163,7 +162,7 @@
     {
         public EposFinalizeActivity(
             IEposClientService epos,
-            ILogger<EposResponseActivity> logger,
+            ILogger<EposActivity<EposState, EposDoneItem>> logger,
             IEposCacheService eposCache,
             IBus bus,
             IMongoService mongo)

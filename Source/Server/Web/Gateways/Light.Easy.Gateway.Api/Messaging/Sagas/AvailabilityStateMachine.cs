@@ -15,6 +15,10 @@
     using Light.Easy.Gateway.Api.Hubs;
     using Microsoft.AspNetCore.SignalR;
     using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Security;
+    using Light.Easy.Gateway.Api.Messaging.Activity;
+    using Microsoft.Extensions.Logging;
 
     public class AvailabilityState : SagaStateMachineInstance, ISagaVersion
     {
@@ -26,76 +30,94 @@
 
         public Guid? RequestId { get; set; }
 
-        public Uri ResponseAddress { get; set; }
+        public Guid? ExpirationId { get; set; }
 
-        public CheckAvailabilityRequest GatewayRequest { get; set; }
+        public OperationContext Context { get; set; }
+
+        public CheckAvailabilityResponse Response { get; set; }
     }
-
 
     public class AvailabilityStateMachine : MassTransitStateMachine<AvailabilityState>
     {
         private readonly IHubContext<PortalHub> portalHub;
 
-        public AvailabilityStateMachine(IHubContext<PortalHub> portalHub)
+        private readonly ILogger<AvailabilityStateMachine> logger;
+
+        public AvailabilityStateMachine(
+            ILogger<AvailabilityStateMachine> logger,
+            IHubContext<PortalHub> portalHub)
         {
             this.portalHub = portalHub;
+
+            this.logger = logger;
+
             this.InstanceState(x => x.CurrentState);
 
-            this.Event(() => this.StartSagaEvent, x => x.CorrelateById(context => context.Message.CorrelationId));
-            this.Event(() => this.ResponseReceivedEvent, x => x.CorrelateById(context => context.Message.CorrelationId));
-            this.Event(() => this.AllResponsesReceivedEvent, x => x.CorrelateById(context => context.Message.CorrelationId));
+            this.Event(() => this.RequestEvent, x => x.CorrelateById(context => context.Message.CorrelationId));
+
+            this.Event(() => this.ResponseEvent, x => x.CorrelateById(context => context.Message.CorrelationId));
+
+            this.Event(() => this.DoneEvent, x => x.CorrelateById(context => context.Message.CorrelationId));
+
+            this.Schedule(() => this.ExpirationSchedule, instance => instance.ExpirationId, cfg =>
+            {
+                cfg.Delay = TimeSpan.FromMinutes(Defaults.EposRequestTimeout);
+
+                cfg.Received = e => e.CorrelateById(c => c.Message.CorrelationId);
+            });
 
             this.Initially(
-             this.When(this.StartSagaEvent)
-                 .Then(async context =>
-                 {
-                     this.AvailabilityFinal = new CheckAvailabilityResponse();
-                     this.AvailabilityFinal.Brands = new System.Collections.Generic.List<AvailabilityBrand>();
-
-                     var messageKabel = new KabelAvailabilityRequestSAGA() { AddressId = context.Data.Address.AddressId, CorrelationId = context.Instance.CorrelationId };
-                     await context.Publish(messageKabel);
-                     var kabel = new AvailabilityBrand() { Status = ERequestStatus.Running, Key = BrandKeys.Cable };
-                     this.AvailabilityFinal.Brands.Add(kabel);
-
-                     var messageTivano = new TivanoAvailabilityRequestSAGA()
-                     {
-                         Address = context.Data.Address,
-                         CorrelationId = context.Instance.CorrelationId
-                     };
-                     await context.Publish(messageTivano);
-                     var tivano = new AvailabilityBrand() { Status = ERequestStatus.Running, Key = BrandKeys.Tivano };
-                     this.AvailabilityFinal.Brands.Add(tivano);
-
-                     //var messageDSL = new DslAvailabilityRequestSAGA()
-                     //{
-                     //    Address = new Address()
-                     //    {
-                     //        Zip = context.Data.Address.Zip,
-                     //        City = context.Data.Address.City,
-                     //        Street = context.Data.Address.Street,
-                     //        Nr = context.Data.Address.Nr,
-                     //        Void = context.Data.Address.Void
-                     //    },
-                     //    CorrelationId = context.Instance.CorrelationId
-                     //};
-
-                     //await context.Publish(messageDSL);
-                     //var dsl = new AvailabilityCombinedBrand() { Status = EAvailabilityRequestStatus.Running, Key = BrandKeys.Dsl };
-                     //this.AvailabilityFinal.Brands.Add(dsl);
-
-                     if (!context.TryGetPayload(out SagaConsumeContext<AvailabilityState, CheckAvailabilityRequest> payload))
-                     {
-                         throw new Exception("Unable to retrieve required payload for callback data.");
-                     }
-
-                     context.Instance.RequestId = payload.RequestId;
-                     context.Instance.ResponseAddress = payload.ResponseAddress;
-
-                 })
-                 .TransitionTo(this.CheckingResponses));
+                this.When(this.RequestEvent)
+                .Then(x =>
+                {
+                    x.Instance.TaskId = x.Data.TaskId;
+                })
+                .IfElse(
+                    x => { return false; }, // dummy check
+                    x => x.Then(x =>
+                    {
+                        this.logger.LogWarning("usefull information");
+                    }).Finalize(),
+                    (x) =>
+                    {
+                        return x.Schedule(this.ExpirationSchedule, context => context.Init<EposTimeout>(new { context.CorrelationId }))
+                            .Activity(a => a.OfType<AvailabilityRequestActivity>())
+                            .TransitionTo(this.Initialized);
+                    }));
 
             this.During(
-                this.CheckingResponses,
+                 this.Initialized,
+                 this.When(this.RequestEvent)
+                 .IfElse(
+                     x => { return false; }, // dummy check
+                     x => x.Then(x =>
+                     {
+                         this.logger.LogWarning("usefull information");
+                     }).Finalize(),
+                     (x) => x.Schedule(this.ExpirationSchedule, context => context.Init<AvailabilityTimeout>(new { context.CorrelationId }))
+                             .Activity(a => a.OfType<AvailabilityRequestActivity>()))
+                             .TransitionTo(this.Running),
+                 this.When(this.ResponseEvent)
+                 .IfElse(
+                     x => { return false; }, // dummy check
+                     x => x.Then(x =>
+                     {
+                         this.logger.LogWarning("usefull information");
+                     }).Finalize(),
+                     (x) =>
+                         x.Schedule(this.ExpirationSchedule, context => context.Init<EposTimeout>(new { context.CorrelationId }))
+                             .Activity(a => a.OfType<EposResponseActivity>())));
+
+            this.During(
+                this.Running,
+                this.When(this.ResponseEvent)
+                .If(
+                    x => { return true; },
+                    (x) => x.Schedule(this.ExpirationSchedule, context => context.Init<EposTimeout>(new { context.CorrelationId }))
+                        .Activity(a => a.OfType<EposResponseActivity>())));
+
+            this.During(
+                this.Running,
                 this.When(
                      this.ResponseReceivedEvent)
                      .Then(context =>
@@ -114,37 +136,44 @@
                       this.AvailabilityFinal.Brands.Count(b => b.Status != ERequestStatus.Running) == 2, v => v.TransitionTo(this.SagaCompleted)));
             //this.AvailabilityFinal.Brands.Any(b => b.Status == EAvailabilityRequestStatus.Done), v => v.TransitionTo(this.SagaCompleted)));
 
-            this.During(
-              this.SagaCompleted,
-              this.When(this.SagaCompleted.Enter).Then(async x =>
-              {
-                  var endpoint = await x.GetSendEndpoint(x.Instance.ResponseAddress);
-                  await endpoint.Send(
-                   this.AvailabilityFinal,
-                   r => r.RequestId = x.Instance.RequestId);
-              })
-              .Finalize());
+            this.DuringAny(
+                this.When(this.ExpirationSchedule.Received)
+                    .Then(x =>
+                    {
+                        this.logger.LogWarning("epos saga expired " + x.Data.CorrelationId);
+
+                        // todo: (sm 2023-10-16) mark expiration and notify UI if needed.
+                    })
+                    .Finalize(),
+                this.When(this.DoneEvent)
+                    .If(
+                        x => { return true; },
+                        (x) => x.Schedule(this.ExpirationSchedule, context => context.Init<AvailabilityTimeout>(new { context.CorrelationId }))
+                            .Activity(a => a.OfType<AvailabilityFinalizeActivity>()))
+                            .Finalize());
 
             this.SetCompletedWhenFinalized();
         }
 
-        public State RequestsSent { get; private set; }
+        public State Initialized { get; private set; }
 
-        public State CheckingResponses { get; private set; }
+        public State Running { get; private set; }
 
-        public State SagaCompleted { get; private set; }
+        public State Done { get; private set; }
 
-        public Event<CheckAvailabilityRequest> StartSagaEvent { get; private set; }
+        public Event<CheckAvailabilityRequest> RequestEvent { get; private set; }
 
-        public Event<AvailabilityGetSingleResponse> ResponseReceivedEvent { get; private set; }
+        public Event<AvailabilityGetSingleResponse> ResponseEvent { get; private set; }
 
-        public Event<AllResponsesReceived> AllResponsesReceivedEvent { get; private set; }
+        public Event<AllResponsesReceived> DoneEvent { get; private set; }
+
+        public Schedule<AvailabilityState, AvailabilityTimeout> ExpirationSchedule { get; private set; }
 
         private CheckAvailabilityResponse AvailabilityFinal { get; set; }
+    }
 
-        private void Run()
-        {
-        
-        }
+    public class AvailabilityTimeout
+    {
+        public Guid CorrelationId { get; set; }
     }
 }

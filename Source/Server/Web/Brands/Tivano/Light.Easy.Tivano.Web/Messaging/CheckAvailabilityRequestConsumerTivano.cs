@@ -32,31 +32,29 @@
 
         public async Task Consume(ConsumeContext<TivanoAvailabilityRequestSAGA> context)
         {
-            OperationContext operationContext = new OperationContext();
-            operationContext.Model = context.Message.Address;
-            operationContext.Id = Guid.NewGuid();
+            AvailabilityBrand brand = new AvailabilityBrand(BrandKeys.Tivano);
 
-            var res = await ((TivanoBrandService)this.brandService).GetAvailabilityAsync(operationContext);
-            AvailabilityBrand availabilityCombinedBrand = new AvailabilityBrand();
-            availabilityCombinedBrand.Status = ERequestStatus.Done;
-            availabilityCombinedBrand.Key = BrandKeys.Tivano;
-            availabilityCombinedBrand.Products = new List<AvailabilityProduct>();
-            availabilityCombinedBrand.Products = res.productsWithDetails
+            try
+            {
+                OperationContext operationContext = new OperationContext();
+                operationContext.Model = context.Message.Address;
+                operationContext.Id = Guid.NewGuid();
+
+                var res = await ((TivanoBrandService)this.brandService).GetAvailabilityAsync(operationContext);
+
+                brand.Products = res.ProductsWithDetails
                     .Select(x => new AvailabilityProduct()
                     {
                         Id = x.id,
-                        TivanoProperties = x
+                        Properties = x
                     }).ToList();
-
-
-            var message = new AvailabilityGetSingleResponse()
+            }
+            catch (Exception ex)
             {
-                CorrelationId = context.Message.CorrelationId,
-                Microservice = BrandKeys.Tivano,
-                ResponseData = availabilityCombinedBrand
-            };
+                brand.Error = new Easy.Domain.Shared.Error.EasyException(ErrorCodes.Internal.AvailabilityFailed, ex);
+            }
 
-            await this.bus.Publish(message);
+            await this.bus.Publish(brand);
         }
     }
 }
