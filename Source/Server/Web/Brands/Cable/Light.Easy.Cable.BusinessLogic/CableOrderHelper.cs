@@ -225,6 +225,13 @@
                 brand.Products = new List<AvailabilityProduct>();
                 brand.Status = ERequestStatus.Done;
 
+                availabilityGetResponse.Selection.Portfolio.Cable.ForEach(x =>
+                {
+                    var portfolioProduct = portfolio.Portfolio.Cable.Where(p => p.id == x.id).First();
+
+                    ApplyTypes(portfolioProduct, x.elements);
+                });
+
                 brand.Products = availabilityGetResponse.Selection.Portfolio.Cable
                           .Select(x => new AvailabilityProduct()
                           {
@@ -235,17 +242,6 @@
                               IsAllowedByPreconditions = x.isAllowedByPreconditions,
                               Elements = x.GetBusElements()
                           }).ToList();
-
-                brand.Products.ForEach(x =>
-                {
-                    var portfolioProduct = portfolio.Portfolio.Cable.Where(p => p.id == x.Id).First();
-
-                    Type type = x.KabelProperties.GetType();
-
-                    PropertyInfo property = type.GetProperty("elements");
-
-                    ApplyTypes(portfolioProduct, (List<OrderBase.Element>)property.GetValue(x.KabelProperties));
-                });
 
                 result.Collect(brand);
             }

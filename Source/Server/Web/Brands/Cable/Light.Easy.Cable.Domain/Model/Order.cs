@@ -196,6 +196,10 @@
 
         public class Element
         {
+            /// <summary>
+            /// Gets the type of an element according to <see cref="PortfolioProperty.PropertyCostSheetTm"/>.
+            /// </summary>
+            /// <returns>devices or options.</returns>
             public string GetelementType()
             {
                 var p = this.GetProperty(PortfolioProperty.PropertyCostSheetTm);
