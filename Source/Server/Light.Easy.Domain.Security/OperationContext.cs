@@ -3,6 +3,7 @@
     using System;
     using System.Collections.Generic;
     using System.Net;
+    using System.Reflection;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Enums;
@@ -15,6 +16,8 @@
     using Microsoft.AspNetCore.Http;
     using MongoDB.Bson.Serialization.Attributes;
     using Newtonsoft.Json;
+    using System.Linq;
+    using System.Data;
 
     public enum EOperationResponse
     {
@@ -212,8 +215,6 @@
 
         public EasyPrincipal Principal { get; set; }
 
-        public PrincipalDTO PrincipalDTO { get; set; }
-
         public OperationReaction Reaction { get; set; }
 
         public ClientContext ClientContext { get; set; }
@@ -344,6 +345,35 @@
 
                 return res;
             }
+            else if (this.Reaction.Type == EOperationResponse.Hub)
+            {
+                // in the reaction there is property Hub
+                // there is a property string Hub that we use to locate the Hub we want to use via reflection
+                // without using dependency injections
+                string hubName = Reaction.Hub.HubName;
+                Assembly targetAssembly = Assembly.Load("Light.Easy.Gateway.Api");
+
+                if (targetAssembly == null)
+                    return null;
+
+                Type[] types = targetAssembly.GetTypes();
+                string desiredNamespace = "Light.Easy.Gateway.Api.Hubs";
+
+                foreach (Type type in types)
+                {
+                    if (type.Namespace != desiredNamespace)
+                        continue;
+
+                    if (type.Name != hubName)
+                        continue;
+
+                    object hubInstance = Activator.CreateInstance(type);
+
+                    Type hubType = hubInstance.GetType();
+                    MethodInfo hubMethod = hubType.GetMethod(Reaction.Hub.MethodName, new[] { typeof(string), typeof(string), typeof(string) });
+                    hubMethod.Invoke(hubInstance, new[] { Principal.Identity.Name, "9395eee1-94e3-c5ed-34ff-0d5da47073f7", data });
+                }
+            }
             else
             {
                 ISendEndpoint ep = await bus.GetSendEndpoint(new Uri(this.Reaction.Url.ToLower()));
@@ -394,11 +424,11 @@
 
     public class OperationHub
     {
-        public string Hub { get; set; }
+        public string HubName { get; set; }
 
-        public string ConnectionId { get; set; }
+        public string MethodName { get; set; }
 
-        public string WindowId { get; set; }
+        public UserInfo UserInfo { get; set; }
     }
 
     public class OperationBus
