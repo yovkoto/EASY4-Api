@@ -137,7 +137,7 @@
         public string Email { get; set; }
 
         [Required]
-        //[ValidateMsisdn(Type = EMsisdnValidationType.All)]
+        [ValidateMsisdn(Type = EMsisdnValidationType.All)]
         public string Mobile { get; set; }
 
         public string PositionText { get; set; }
@@ -203,7 +203,7 @@
 
         public string Email { get; set; }
 
-        //[ValidateMsisdn(Type = EMsisdnValidationType.All)]
+        [ValidateMsisdn(Type = EMsisdnValidationType.All)]
         public string Mobile { get; set; }
 
         public DateTime? BirthDate { get; set; }

@@ -131,7 +131,11 @@
             if (nameClaim == null)
             {
                 var uniqueNameClaim = token.Claims.FirstOrDefault(x => x.Type == "unique_name");
-                claims.Add(new Claim(ClaimsIdentity.DefaultNameClaimType, uniqueNameClaim.Value));
+
+                if (uniqueNameClaim != null)
+                {
+                    claims.Add(new Claim(ClaimsIdentity.DefaultNameClaimType, uniqueNameClaim.Value));
+                }
             }
 
             EasyPrincipal p = new EasyPrincipal(new EasyIdentity(claims));
