@@ -4,6 +4,7 @@
     using System.Collections.Generic;
     using System.Linq;
     using System.Threading.Tasks;
+    using Light.Easy.Booking.BusinessLogic;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Models.Base;
     using Light.Easy.Domain.Shared.Models.CheckAvailability;
@@ -38,8 +39,11 @@
             // context.reaction should contain the hub configuration to push the response to.
             using (var ctx = new EasyOperationService(this.mongo, EasyOperationService.Wrap(context.Unwrap(), context.Reaction)))
             {
-                // publish request to start the saga.
-                await this.bus.Publish<AvailabilityRequest>(context.GetModel());
+                // create process and assign to context.
+                ctx.Current.Model = EasyProcessService.CreateAvailability(ctx.Current);
+
+                // publish request to start the saga. OperationId is assigned inside of getmodel.
+                await this.bus.Publish<AvailabilityRequest>((AvailabilityRequest)ctx.Current.GetInitialModel());
 
                 // return an dummy result with the same id.
                 return this.Ok(new OperationContextResponse(context.Id));

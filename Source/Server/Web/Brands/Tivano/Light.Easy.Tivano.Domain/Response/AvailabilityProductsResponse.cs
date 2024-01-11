@@ -21,11 +21,6 @@
 
         public EasyException Error { get; set; }
 
-        public Dictionary<string, object> Properties
-        {
-            
-        }
-
         public object Context { get; set; }
 
         public void AppendError(EasyException error)
@@ -36,6 +31,17 @@
 
     public class ProductsWithDetail
     {
+        public Dictionary<string, object> Properties
+        {
+            get
+            {
+                return new Dictionary<string, object>()
+                {
+                    { nameof(this.Sku), this.Sku }
+                };
+            }
+        }
+
         public string Sku { get; set; }
 
         public string address { get; set; }

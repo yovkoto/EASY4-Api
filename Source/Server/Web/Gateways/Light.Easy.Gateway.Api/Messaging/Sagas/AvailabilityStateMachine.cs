@@ -19,6 +19,7 @@
     using Light.Easy.Domain.Security;
     using Light.Easy.Gateway.Api.Messaging.Activity;
     using Microsoft.Extensions.Logging;
+    using Light.Easy.Domain.Messaging.Responses;
 
     public class AvailabilityState : SagaStateMachineInstance, ISagaVersion
     {
@@ -71,6 +72,9 @@
                 .Then(x =>
                 {
                     x.Instance.CorrelationId = x.Data.CorrelationId;
+
+                    // store the operation id from the context issued the request.
+                    x.Instance.OperationId = x.Data.OperationId;
                 })
                 .IfElse(
                     x => { return false; },
@@ -99,7 +103,7 @@
                              .TransitionTo(this.Running),
                  this.When(this.ResponseEvent)
                  .IfElse(
-                     x => { return false; }, 
+                     x => { return false; },
                      x => x.Then(x =>
                      {
                          this.logger.LogDebug(Defaults.WarningLogMissing);

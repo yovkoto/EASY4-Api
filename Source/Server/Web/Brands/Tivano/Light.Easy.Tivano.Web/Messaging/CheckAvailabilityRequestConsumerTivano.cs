@@ -3,6 +3,7 @@
     using AutoMapper;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Messaging.Responses;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Models.CheckAvailability;
     using Light.Easy.Gateway.Domain.Address.Messages;
@@ -46,7 +47,7 @@
                     .Select(x => new AvailabilityProduct()
                     {
                         Id = x.id,
-                        Properties = x
+                        Properties = x.Properties
                     }).ToList();
             }
             catch (Exception ex)

@@ -3,6 +3,7 @@
     using System.Linq;
     using System.Threading.Tasks;
     using Light.Easy.Cable.BusinessLogic.Abstractions;
+    using Light.Easy.Domain.Messaging.Responses;
     using Light.Easy.Domain.Shared.Models.CheckAvailability;
     using Light.Easy.Gateway.Domain.Address.Messages;
     using MassTransit;
@@ -33,7 +34,7 @@
                 var temp = this.cableService.AvailabilityGetSync(context.Message.AddressId);
 
                 // todo: (2024-01-10) sm: assign with check if there is an error.
-                result.Products = temp.Brands.First().Products;
+                result.Products = temp.Products;
             }
             catch (System.Exception ex)
             {

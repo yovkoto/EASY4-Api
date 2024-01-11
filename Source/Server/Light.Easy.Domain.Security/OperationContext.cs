@@ -308,12 +308,24 @@
         {
             var c = source ?? this;
 
+            object o = null;
+
             if (c.Child != null)
             {
-                return this.GetInitialModel(c.Child);
+                o = this.GetInitialModel(c.Child);
+            }
+            else
+            {
+                o = c.Model;
             }
 
-            return c.Model;
+            // if model participates in some bus operation assign the id of current.
+            if (o is IOperationOffspring)
+            {
+                (o as IOperationOffspring).OperationId = this.Id;
+            }
+
+            return o;
         }
 
         public OperationContext UnwrapClient(HttpContext http, string msisdn)

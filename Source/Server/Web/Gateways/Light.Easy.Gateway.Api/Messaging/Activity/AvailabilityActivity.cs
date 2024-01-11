@@ -13,6 +13,7 @@
     using System.Threading.Tasks;
     using System.Linq;
     using Light.Easy.Epos.BusinessLogic.Abstractions;
+    using Light.Easy.Domain.Shared.Utils;
 
     public abstract class AvailabilityActivity<TState, T> : Activity<TState, T>
     {
@@ -52,6 +53,13 @@
         {
             System.Diagnostics.Trace.WriteLine("Hit: " + this.GetType().Name);
         }
+
+        protected async Task React(AvailabilityState state, AvailabilityResponse data)
+        {
+            var ctx = EasyOperationService.FromDatabase(this.Mongo, state.OperationId);
+
+            await ctx.Current.ReactAsync(this.Bus, data);
+        }
     }
 
     /// <summary>
@@ -79,17 +87,18 @@
         {
             this.Hit();
 
-            if (context.TryGetPayload(out SagaConsumeContext<AvailabilityState, EposCacheItem> payload))
+            if (context.TryGetPayload(out SagaConsumeContext<AvailabilityState, AvailabilityRequest> payload))
             {
-                this.Logger.LogInformation(Light.Easy.Domain.Common.Messages.Log.GetActivity(context.Data.TaskId));
+                this.Logger.LogInformation(Light.Easy.Domain.Common.Messages.Log.GetActivity(context.Data.OperationId.ToString()));
             }
 
-            await this.Epos.MakeRequest(context.Data.Request.GetStream(), context.Data.TaskId);
+            this.Run(context.Instance, context.Data);
+            //await this.Epos.MakeRequest(context.Data.Request.GetStream(), context.Data.TaskId);
 
             await next.Execute(context);
         }
 
-        public override Task Faulted<TException>(BehaviorExceptionContext<AvailabilityState, EposRequestItem, TException> context, Behavior<AvailabilityState, EposRequestItem> next)
+        public override Task Faulted<TException>(BehaviorExceptionContext<AvailabilityState, AvailabilityRequest, TException> context, Behavior<AvailabilityState, AvailabilityRequest> next)
         {
             return next.Faulted(context);
         }
@@ -99,9 +108,9 @@
             throw new NotImplementedException();
         }
 
-        private void Run(AvailabilityState state)
+        private void Run(AvailabilityState state, AvailabilityRequest request)
         {
-            state.Response = this.Prepare(state);
+            state.Response = this.Prepare(request);
 
             //this.AvailabilityFinal = new AvailabilityResponse();
             //this.AvailabilityFinal.Brands = new System.Collections.Generic.List<AvailabilityBrand>();
@@ -138,15 +147,13 @@
             //this.AvailabilityFinal.Brands.Add(dsl);
         }
 
-        private AvailabilityResponse Prepare(AvailabilityState state)
+        private AvailabilityResponse Prepare(AvailabilityRequest request)
         {
-            var request = state.Context.Model as AvailabilityRequest;
-
-            return new Easy.Domain.Shared.Models.CheckAvailability.AvailabilityResponse()
+            return new AvailabilityResponse()
             {
-                Brands = request.Brands
-                    .Select(x => new Easy.Domain.Shared.Models.CheckAvailability.AvailabilityBrand(x))
-                    .ToList()
+                Collection = request.Brands
+                    .Select(x => new AvailabilityBrand(x))
+                    .ToDictionary(k => k.Id, v => v)
             };
         }
     }
@@ -165,27 +172,30 @@
         {
         }
 
-        public override async Task Execute(BehaviorContext<AvailabilityState, AvailabilityBrand> context, Behavior<AvailabilityState, EposResponseItem> next)
+        public override async Task Execute(BehaviorContext<AvailabilityState, AvailabilityBrand> context, Behavior<AvailabilityState, AvailabilityBrand> next)
         {
             this.Hit();
 
             if (context.TryGetPayload(out SagaConsumeContext<AvailabilityState, AvailabilityBrand> payload))
             {
-                this.Logger.LogInformation(Light.Easy.Domain.Common.Messages.Log.GetActivity(context.Data.TaskId));
+                this.Logger.LogInformation(Light.Easy.Domain.Common.Messages.Log.GetActivity(context.Data.Id.ToString()));
             }
 
-            // collect responses
-            var item = await this.EposCache.Auto<EposCacheItem>(context.Data.TaskId, (x) =>
-            {
-                x.Collect(context.Data);
-            });
+            // log the brand id which was delivered.
+            this.Logger.LogDebug(Light.Easy.Domain.Common.Messages.Log.GetActivity(" arrived for " + context.Data.Id));
 
-            await this.EposCache.Save(item);
+            // collect responses with status.
+            context.Instance.Response.Collect(context.Data.AutoStatus());
 
-            // notify saga
-            if (item.IsDone)
+            // notify saga if final.
+            if (context.Instance.Response.IsDone)
             {
-                await this.Bus.Publish<EposDoneItem>(item);
+                await this.Bus.Publish<AvailabilityResponse>(context.Instance.Response);
+            }
+            else
+            {
+                // notify the issuer.
+                await this.React(context.Instance, context.Instance.Response);
             }
 
             await next.Execute(context);
@@ -202,8 +212,44 @@
         }
     }
 
-    public class AvailabilityFinalizeActivity
+    public class AvailabilityFinalizeActivity : AvailabilityActivity<AvailabilityState, AvailabilityResponse>
     {
-    
+        public AvailabilityFinalizeActivity(
+            IEposClientService epos,
+            ILogger<AvailabilityActivity<AvailabilityState, AvailabilityResponse>> logger,
+            IBus bus)
+            : base(epos, logger, bus, null)
+        {
+        }
+
+        public override void Accept(StateMachineVisitor visitor)
+        {
+        }
+
+        public override async Task Execute(BehaviorContext<AvailabilityState, AvailabilityResponse> context, Behavior<AvailabilityState, AvailabilityResponse> next)
+        {
+            this.Hit();
+
+            if (context.TryGetPayload(out SagaConsumeContext<AvailabilityState, AvailabilityBrand> payload))
+            {
+                this.Logger.LogInformation(Light.Easy.Domain.Common.Messages.Log.GetActivity(context.Data.CorrelationId.ToString()));
+            }
+
+            // notify the issuer.
+            await this.React(context.Instance, context.Instance.Response);
+
+            await next.Execute(context);
+        }
+
+        public override Task Faulted<TException>(BehaviorExceptionContext<AvailabilityState, AvailabilityResponse, TException> context, Behavior<AvailabilityState, AvailabilityResponse> next)
+        {
+            return next.Faulted(context);
+        }
+
+        public override void Probe(ProbeContext context)
+        {
+            throw new NotImplementedException();
+        }
     }
+
 }

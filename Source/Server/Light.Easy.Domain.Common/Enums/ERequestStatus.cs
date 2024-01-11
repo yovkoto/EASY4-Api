@@ -25,4 +25,9 @@
         /// </summary>
         WithoutStatusDetails = 2048
     }
+
+    public interface IHasRequestStatus
+    {
+        ERequestStatus Status { get; }
+    }
 }

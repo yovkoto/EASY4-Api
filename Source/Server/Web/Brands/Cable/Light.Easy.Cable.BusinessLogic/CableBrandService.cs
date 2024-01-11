@@ -17,6 +17,7 @@
     using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Messaging.Abstractions;
+    using Light.Easy.Domain.Messaging.Responses;
     using Light.Easy.Domain.Messaging.Services;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Error;
@@ -307,10 +308,10 @@
             };
         }
 
-        public Easy.Domain.Shared.Models.CheckAvailability.AvailabilityResponse AvailabilityGetSync(string addressId)
+        public AvailabilityBrand AvailabilityGetSync(string addressId)
         {
             var availabilityResponse = CableOrderHelper.AvailabilityGet(this, this.brandCache.Data.ApiPortfolio, addressId);
-            return availabilityResponse;
+            return availabilityResponse.Collection.First().Value;
         }
 
         public async Task<ContractDTO> ConfirmAsync(OperationContext context)

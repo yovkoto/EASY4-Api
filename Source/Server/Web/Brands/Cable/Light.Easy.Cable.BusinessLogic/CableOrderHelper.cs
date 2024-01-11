@@ -11,6 +11,7 @@
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Extensions;
+    using Light.Easy.Domain.Messaging.Responses;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Models;
@@ -210,18 +211,17 @@
             ApplyElements(order, process, availability, portfolio);
         }
 
-        public static Easy.Domain.Shared.Models.CheckAvailability.AvailabilityResponse AvailabilityGet(ICableService cableService, ApiPortfolio portfolio, string addressId)
+        public static Easy.Domain.Messaging.Responses.AvailabilityResponse AvailabilityGet(ICableService cableService, ApiPortfolio portfolio, string addressId)
         {
             OperationContext oc = new OperationContext() { Model = new AvailabilityGetRequest(addressId) };
             var res = cableService.GetAvailability(oc);
-            var result = new Easy.Domain.Shared.Models.CheckAvailability.AvailabilityResponse();
+            var result = new Easy.Domain.Messaging.Responses.AvailabilityResponse();
 
             if (res != null && res.Raw != null)
             {
-                //var availabilityGetResponse = JsonConvert.DeserializeObject<AvailabilityResponse>(res.Raw);
                 var availabilityGetResponse = JsonConvert.DeserializeObject<AvailabilityPutResponse>(res.Raw);
-                result.Brands = new List<AvailabilityBrand>();
-                var brand = new AvailabilityBrand();
+
+                var brand = new AvailabilityBrand(BrandKeys.Cable);
                 brand.Products = new List<AvailabilityProduct>();
                 brand.Status = ERequestStatus.Done;
 
@@ -229,29 +229,25 @@
                           .Select(x => new AvailabilityProduct()
                           {
                               Id = x.id,
-                              KabelProperties = new Light.Easy.Cable.Domain.Model.Element()
-                              {
-                                  productId = x.id,
-                                  prices = x.prices,
-                                  available = x.available,
-                                  elements = x.elements,
-                                  selected = x.selected,
-                                  businessUnitId = x.businessUnitId,
-                                  productCode = x.productCode,
-                                  isAllowedByPreconditions = x.isAllowedByPreconditions
-                              }
+                              Selected = x.selected,
+                              BusinessUnitId = x.businessUnitId,
+                              ProductCode = x.productCode,
+                              IsAllowedByPreconditions = x.isAllowedByPreconditions,
+                              Elements = x.GetBusElements()
                           }).ToList();
 
                 brand.Products.ForEach(x =>
                 {
                     var portfolioProduct = portfolio.Portfolio.Cable.Where(p => p.id == x.Id).First();
+
                     Type type = x.KabelProperties.GetType();
+
                     PropertyInfo property = type.GetProperty("elements");
 
                     ApplyTypes(portfolioProduct, (List<OrderBase.Element>)property.GetValue(x.KabelProperties));
                 });
 
-                result.Brands.Add(brand);
+                result.Collect(brand);
             }
 
             return result;
@@ -303,7 +299,7 @@
                 var availabilityPutResponse = JsonConvert.DeserializeObject<AvailabilityPutResponse>(res.Raw);
 
                 answerAvailability.products = availabilityPutResponse.Selection.Portfolio.Cable
-                          .Select(x => new Light.Easy.Cable.Domain.Model.Element()
+                          .Select(x => new Domain.Model.Element()
                           {
                               productId = x.id,
                               prices = x.prices,
@@ -495,6 +491,7 @@
             foreach (var e in elements)
             {
                 OrderBase.Element el = null;
+
                 if (parent.GetType() == typeof(PortfolioProduct))
                 {
                     var pp = parent as PortfolioProduct;
