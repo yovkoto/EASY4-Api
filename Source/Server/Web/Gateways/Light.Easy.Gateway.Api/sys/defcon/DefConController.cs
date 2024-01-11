@@ -23,9 +23,9 @@
     {
         private const string DefConFileName = "defcon.json";
         private readonly IBus bus;
-        private readonly IHubContext<DefConHub, IDefConHub> hubContext;
+        private readonly IHubContext<DefConHub> hubContext;
 
-        public DefConController(IBus bus, IHubContext<DefConHub, IDefConHub> hubContext)
+        public DefConController(IBus bus, IHubContext<DefConHub> hubContext)
         {
             this.bus = bus;
             this.hubContext = hubContext;
@@ -65,7 +65,7 @@
             }, null, null);
         }
 
-        [HttpPut]
+        /*[HttpPut]
         [AuthorizeRoles(Roles.PortalAdministrator)]
         public async Task<IActionResult> Edit(DefCon model)
         {
@@ -102,6 +102,6 @@
                 await this.hubContext.Clients.All.DefConEdited();
                 return new VoidResponseDTO();
             }, null, null);
-        }
+        }*/
     }
 }

@@ -40,7 +40,7 @@ namespace Light.Easy.Dsl.Web.Controllers
                 IsDealer = principal.IsDealer,
                 IdentityName = principal.Identity.Name
             };
-            context.PrincipalDTO = serializedPrincipal;
+            //context.PrincipalDTO = serializedPrincipal;
             context.Unwrap();
 
             // await this.bus.Publish(context);
