@@ -7,6 +7,9 @@
     using Light.Easy.Brand.BusinessLogic;
     using Light.Easy.Cable.BusinessLogic;
     using Light.Easy.Cable.BusinessLogic.Abstractions;
+    using Light.Easy.Cable.Web.Messaging.Consumers;
+    using Light.Easy.Domain.Common.Context;
+    using Light.Easy.Domain.Messaging.Tools;
     using Light.Easy.Domain.Web;
     using Light.Easy.Domain.Web.Extensions;
     using Light.Easy.Store.Web;
@@ -14,6 +17,7 @@
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
+    using static Light.Easy.Domain.Common.Constants;
 
     public class Startup : EasyStartupBase
     {
@@ -50,6 +54,8 @@
                 .AddScoped<IPaymentRepository, PaymentRepository>()
 
                 .AddSqlServerDb<BookingDbContext, BookingDbContext>();
+
+            MessagePool.RegisterEndpoint(new MessageEndpoint() { Id = MessagePools.Availability, Container = ContainerContext.Current.Configuration.AppKey, Url = "queue:" + typeof(AvailabilityRequestConsumer).FullName });
         }
     }
 }

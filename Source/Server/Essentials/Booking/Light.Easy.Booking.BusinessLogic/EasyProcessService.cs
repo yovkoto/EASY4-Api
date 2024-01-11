@@ -8,6 +8,7 @@
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Brand;
     using Light.Easy.Domain.Shared.Models;
+    using Light.Easy.Domain.Shared.Models.CheckAvailability;
     using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Models.DTO.Booking;
 
@@ -73,7 +74,7 @@
 
             proc.Customer = new CustomerDTO()
             {
-                Address = (Address)context.GetInitialModel()
+                Address = ((AvailabilityRequest)context.GetInitialModel()).Address
             };
 
             return proc;

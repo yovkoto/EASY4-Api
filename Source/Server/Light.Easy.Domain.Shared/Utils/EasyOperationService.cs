@@ -19,6 +19,8 @@
             this.mongo = mongo;
 
             this.operation = operation;
+
+            OperationMG.AutoAsync(this.mongo, this.operation).Wait();
         }
 
         public OperationContext Current
@@ -63,7 +65,7 @@
             OperationReaction reaction,
             Guid? id = null)
         {
-            var o = EasyOperationService.Wrap(child, id);
+            var o = EasyOperationService.Wrap(child, id ?? Guid.NewGuid());
 
             o.Reaction = reaction;
 

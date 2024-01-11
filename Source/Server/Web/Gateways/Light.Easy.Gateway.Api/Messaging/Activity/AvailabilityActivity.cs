@@ -14,17 +14,17 @@
     using System.Linq;
     using Light.Easy.Epos.BusinessLogic.Abstractions;
     using Light.Easy.Domain.Shared.Utils;
+    using Light.Easy.Domain.Messaging.Tools;
+    using static Light.Easy.Domain.Common.Constants;
+    using Light.Easy.Domain.Common;
 
     public abstract class AvailabilityActivity<TState, T> : Activity<TState, T>
     {
         public AvailabilityActivity(
-            IEposClientService epos,
             ILogger<AvailabilityActivity<TState, T>> logger,
             IBus bus,
             IMongoService mongo)
         {
-            this.Epos = epos;
-
             this.Logger = logger;
 
             this.Bus = bus;
@@ -33,8 +33,6 @@
         }
 
         protected IBus Bus { get; set; }
-
-        protected IEposClientService Epos { get; set; }
 
         protected ILogger<AvailabilityActivity<TState, T>> Logger { get; set; }
 
@@ -68,11 +66,10 @@
     public class AvailabilityRequestActivity : AvailabilityActivity<AvailabilityState, AvailabilityRequest>
     {
         public AvailabilityRequestActivity(
-            IEposClientService epos,
             ILogger<AvailabilityActivity<AvailabilityState, AvailabilityRequest>> logger,
             IBus bus,
             IMongoService mongo)
-            : base(epos, logger, bus, null)
+            : base(logger, bus, null)
         {
         }
 
@@ -92,7 +89,7 @@
                 this.Logger.LogInformation(Light.Easy.Domain.Common.Messages.Log.GetActivity(context.Data.OperationId.ToString()));
             }
 
-            this.Run(context.Instance, context.Data);
+            await this.Run(context.Instance, context.Data);
             //await this.Epos.MakeRequest(context.Data.Request.GetStream(), context.Data.TaskId);
 
             await next.Execute(context);
@@ -108,9 +105,15 @@
             throw new NotImplementedException();
         }
 
-        private void Run(AvailabilityState state, AvailabilityRequest request)
+        private async Task Run(AvailabilityState state, AvailabilityRequest request)
         {
             state.Response = this.Prepare(request);
+
+            var ep = MessagePool.Get(BrandKeys.Cable, Constants.MessagePools.Availability);
+
+            ISendEndpoint send = await this.Bus.GetSendEndpoint(new Uri(ep.Url.ToLower()));
+
+            await send.Send(request, typeof(AvailabilityRequest));
 
             //this.AvailabilityFinal = new AvailabilityResponse();
             //this.AvailabilityFinal.Brands = new System.Collections.Generic.List<AvailabilityBrand>();
@@ -151,6 +154,7 @@
         {
             return new AvailabilityResponse()
             {
+                Address = request.Address,
                 Collection = request.Brands
                     .Select(x => new AvailabilityBrand(x))
                     .ToDictionary(k => k.Id, v => v)
@@ -161,10 +165,9 @@
     public class AvailabilityResponseActivity : AvailabilityActivity<AvailabilityState, AvailabilityBrand>
     {
         public AvailabilityResponseActivity(
-            IEposClientService epos,
             ILogger<AvailabilityActivity<AvailabilityState, AvailabilityBrand>> logger,
             IBus bus)
-            : base(epos, logger, bus, null)
+            : base(logger, bus, null)
         {
         }
 
@@ -215,10 +218,9 @@
     public class AvailabilityFinalizeActivity : AvailabilityActivity<AvailabilityState, AvailabilityResponse>
     {
         public AvailabilityFinalizeActivity(
-            IEposClientService epos,
             ILogger<AvailabilityActivity<AvailabilityState, AvailabilityResponse>> logger,
             IBus bus)
-            : base(epos, logger, bus, null)
+            : base(logger, bus, null)
         {
         }
 

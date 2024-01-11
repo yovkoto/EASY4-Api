@@ -50,8 +50,6 @@ namespace Light.Easy.Dsl.Web.Controllers
         {
             using (var ctx = new EasyOperationService(this.mongo, EasyOperationService.Wrap(context.Unwrap(), new OperationReaction
             {
-                //Type = EOperationResponse.Callback,
-                //Url = NetPath.Combine(ContainerContext.Current.Url, "availability/callback")
                 Type = EOperationResponse.Bus,
                 TypeConsumer = typeof(EposDslCacheItem).GetShortTypeName(),
                 Url = "queue:" + typeof(EposResponseConsumer).FullName

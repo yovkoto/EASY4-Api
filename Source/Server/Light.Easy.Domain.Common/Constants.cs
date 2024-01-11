@@ -64,6 +64,8 @@
                 public const string ContainerApiNotConfigured = "0x0000010-500";
                 public const string NotSupported = "0x0000011-500";
                 public const string AvailabilityFailed = "0x0000012-500";
+                public const string EndpointAlreadyRegistered = "0x0000013-500";
+                public const string EndpointNotRegistered = "0x0000014-500";
 
                 public static class Database
                 {
@@ -388,6 +390,12 @@
             {
                 Vodafone, Otelo, Cable, Dsl, Unity
             };
+        }
+
+        public static class MessagePools
+        {
+            public const string Availability = "avl";
+            public const string AvailabilityResponse = "avl-res";
         }
 
         public static class Brands
