@@ -7,6 +7,8 @@
         /// </summary>
         public static string DefaultDateFormatIso = "yyyy-MM-dd";
 
+        public const string WarningLogMissing = "!!!No Log!!!";
+
         /// <summary>
         /// yyyyMMdd
         /// </summary>

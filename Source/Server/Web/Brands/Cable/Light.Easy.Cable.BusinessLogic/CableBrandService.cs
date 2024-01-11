@@ -307,7 +307,7 @@
             };
         }
 
-        public CheckAvailabilityResponse AvailabilityGetSync(string addressId)
+        public Easy.Domain.Shared.Models.CheckAvailability.AvailabilityResponse AvailabilityGetSync(string addressId)
         {
             var availabilityResponse = CableOrderHelper.AvailabilityGet(this, this.brandCache.Data.ApiPortfolio, addressId);
             return availabilityResponse;

@@ -57,14 +57,14 @@
     /// <summary>
     /// Will take care of issuing the availability requests.
     /// </summary>
-    public class AvailabilityRequestActivity : AvailabilityActivity<AvailabilityState, CheckAvailabilityRequest>
+    public class AvailabilityRequestActivity : AvailabilityActivity<AvailabilityState, AvailabilityRequest>
     {
         public AvailabilityRequestActivity(
             IEposClientService epos,
-            ILogger<AvailabilityActivity<AvailabilityState, CheckAvailabilityRequest>> logger,
+            ILogger<AvailabilityActivity<AvailabilityState, AvailabilityRequest>> logger,
             IBus bus,
             IMongoService mongo)
-            : base(logger, bus, null)
+            : base(epos, logger, bus, null)
         {
         }
 
@@ -74,8 +74,8 @@
         }
 
         public override async Task Execute(
-            BehaviorContext<AvailabilityState, CheckAvailabilityRequest> context,
-            Behavior<AvailabilityState, CheckAvailabilityRequest> next)
+            BehaviorContext<AvailabilityState, AvailabilityRequest> context,
+            Behavior<AvailabilityState, AvailabilityRequest> next)
         {
             this.Hit();
 
@@ -101,26 +101,24 @@
 
         private void Run(AvailabilityState state)
         {
-            var request = state.Context.Model as CheckAvailabilityRequest;
-
             state.Response = this.Prepare(state);
 
-            this.AvailabilityFinal = new CheckAvailabilityResponse();
-            this.AvailabilityFinal.Brands = new System.Collections.Generic.List<AvailabilityBrand>();
+            //this.AvailabilityFinal = new AvailabilityResponse();
+            //this.AvailabilityFinal.Brands = new System.Collections.Generic.List<AvailabilityBrand>();
 
-            var messageKabel = new KabelAvailabilityRequestSAGA() { AddressId = context.Data.Address.AddressId, CorrelationId = context.Instance.CorrelationId };
-            await context.Publish(messageKabel);
-            var kabel = new AvailabilityBrand() { Status = ERequestStatus.Running, Key = BrandKeys.Cable };
-            this.AvailabilityFinal.Brands.Add(kabel);
+            //var messageKabel = new KabelAvailabilityRequestSAGA() { AddressId = context.Data.Address.AddressId, CorrelationId = context.Instance.CorrelationId };
+            //await context.Publish(messageKabel);
+            //var kabel = new AvailabilityBrand() { Status = ERequestStatus.Running, Key = BrandKeys.Cable };
+            //this.AvailabilityFinal.Brands.Add(kabel);
 
-            var messageTivano = new TivanoAvailabilityRequestSAGA()
-            {
-                Address = context.Data.Address,
-                CorrelationId = context.Instance.CorrelationId
-            };
-            await context.Publish(messageTivano);
-            var tivano = new AvailabilityBrand() { Status = ERequestStatus.Running, Key = BrandKeys.Tivano };
-            this.AvailabilityFinal.Brands.Add(tivano);
+            //var messageTivano = new TivanoAvailabilityRequestSAGA()
+            //{
+            //    Address = context.Data.Address,
+            //    CorrelationId = context.Instance.CorrelationId
+            //};
+            //await context.Publish(messageTivano);
+            //var tivano = new AvailabilityBrand() { Status = ERequestStatus.Running, Key = BrandKeys.Tivano };
+            //this.AvailabilityFinal.Brands.Add(tivano);
 
             //var messageDSL = new DslAvailabilityRequestSAGA()
             //{
@@ -140,11 +138,11 @@
             //this.AvailabilityFinal.Brands.Add(dsl);
         }
 
-        private CheckAvailabilityResponse Prepare(AvailabilityState state)
+        private AvailabilityResponse Prepare(AvailabilityState state)
         {
-            var request = state.Context.Model as CheckAvailabilityRequest;
+            var request = state.Context.Model as AvailabilityRequest;
 
-            return new Easy.Domain.Shared.Models.CheckAvailability.CheckAvailabilityResponse()
+            return new Easy.Domain.Shared.Models.CheckAvailability.AvailabilityResponse()
             {
                 Brands = request.Brands
                     .Select(x => new Easy.Domain.Shared.Models.CheckAvailability.AvailabilityBrand(x))
@@ -156,9 +154,10 @@
     public class AvailabilityResponseActivity : AvailabilityActivity<AvailabilityState, AvailabilityBrand>
     {
         public AvailabilityResponseActivity(
+            IEposClientService epos,
             ILogger<AvailabilityActivity<AvailabilityState, AvailabilityBrand>> logger,
             IBus bus)
-            : base(logger, bus, null)
+            : base(epos, logger, bus, null)
         {
         }
 
@@ -192,7 +191,7 @@
             await next.Execute(context);
         }
 
-        public override Task Faulted<TException>(BehaviorExceptionContext<AvailabilityState, EposResponseItem, TException> context, Behavior<AvailabilityState, EposResponseItem> next)
+        public override Task Faulted<TException>(BehaviorExceptionContext<AvailabilityState, AvailabilityBrand, TException> context, Behavior<AvailabilityState, AvailabilityBrand> next)
         {
             return next.Faulted(context);
         }

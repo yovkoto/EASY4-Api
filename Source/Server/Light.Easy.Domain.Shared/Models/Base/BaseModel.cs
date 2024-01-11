@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Domain.Shared.Models.Base
 {
+    using System;
     using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Shared.Error;
 
@@ -17,5 +18,16 @@
     public class BaseModelWithError<T> : BaseModel<T>
     {
         public EasyException Error { get; set; }
+    }
+
+    /// <summary>
+    /// Response model for all long running tasks which are issued by a OperaitonContext.
+    /// </summary>
+    public class OperationContextResponse : BaseModel<Guid>
+    {
+        public OperationContextResponse(Guid id)
+        {
+            this.Id = id;
+        }
     }
 }

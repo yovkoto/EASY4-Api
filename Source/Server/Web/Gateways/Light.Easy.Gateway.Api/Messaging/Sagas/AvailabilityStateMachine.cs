@@ -32,9 +32,9 @@
 
         public Guid? ExpirationId { get; set; }
 
-        public OperationContext Context { get; set; }
+        public Guid OperationId { get; set; }
 
-        public CheckAvailabilityResponse Response { get; set; }
+        public AvailabilityResponse Response { get; set; }
     }
 
     public class AvailabilityStateMachine : MassTransitStateMachine<AvailabilityState>
@@ -70,17 +70,17 @@
                 this.When(this.RequestEvent)
                 .Then(x =>
                 {
-                    x.Instance.TaskId = x.Data.TaskId;
+                    x.Instance.CorrelationId = x.Data.CorrelationId;
                 })
                 .IfElse(
-                    x => { return false; }, // dummy check
+                    x => { return false; },
                     x => x.Then(x =>
                     {
-                        this.logger.LogWarning("usefull information");
+                        this.logger.LogDebug(Defaults.WarningLogMissing);
                     }).Finalize(),
                     (x) =>
                     {
-                        return x.Schedule(this.ExpirationSchedule, context => context.Init<EposTimeout>(new { context.CorrelationId }))
+                        return x.Schedule(this.ExpirationSchedule, context => context.Init<AvailabilityTimeout>(new { context.CorrelationId }))
                             .Activity(a => a.OfType<AvailabilityRequestActivity>())
                             .TransitionTo(this.Initialized);
                     }));
@@ -89,52 +89,32 @@
                  this.Initialized,
                  this.When(this.RequestEvent)
                  .IfElse(
-                     x => { return false; }, // dummy check
+                     x => { return false; },
                      x => x.Then(x =>
                      {
-                         this.logger.LogWarning("usefull information");
+                         this.logger.LogDebug(Defaults.WarningLogMissing);
                      }).Finalize(),
                      (x) => x.Schedule(this.ExpirationSchedule, context => context.Init<AvailabilityTimeout>(new { context.CorrelationId }))
                              .Activity(a => a.OfType<AvailabilityRequestActivity>()))
                              .TransitionTo(this.Running),
                  this.When(this.ResponseEvent)
                  .IfElse(
-                     x => { return false; }, // dummy check
+                     x => { return false; }, 
                      x => x.Then(x =>
                      {
-                         this.logger.LogWarning("usefull information");
+                         this.logger.LogDebug(Defaults.WarningLogMissing);
                      }).Finalize(),
                      (x) =>
-                         x.Schedule(this.ExpirationSchedule, context => context.Init<EposTimeout>(new { context.CorrelationId }))
-                             .Activity(a => a.OfType<EposResponseActivity>())));
+                         x.Schedule(this.ExpirationSchedule, context => context.Init<AvailabilityTimeout>(new { context.CorrelationId }))
+                             .Activity(a => a.OfType<AvailabilityResponseActivity>())));
 
             this.During(
                 this.Running,
                 this.When(this.ResponseEvent)
                 .If(
                     x => { return true; },
-                    (x) => x.Schedule(this.ExpirationSchedule, context => context.Init<EposTimeout>(new { context.CorrelationId }))
-                        .Activity(a => a.OfType<EposResponseActivity>())));
-
-            this.During(
-                this.Running,
-                this.When(
-                     this.ResponseReceivedEvent)
-                     .Then(context =>
-                     {
-                         var index = this.AvailabilityFinal.Brands.FindIndex(x => x.Key == context.Data.Microservice);
-
-                         if (index > -1)
-                         {
-                             this.AvailabilityFinal.Brands[index] = JsonConvert.DeserializeObject<AvailabilityBrand>(context.Data.ResponseData.ToString());
-                             //keep very important will notify the ui
-                             //this.portalHub.Clients.All.SendAsync("SendAvailabilityResponse", this.AvailabilityFinal);
-                         }
-                     })
-                     .If(
-                        x =>
-                      this.AvailabilityFinal.Brands.Count(b => b.Status != ERequestStatus.Running) == 2, v => v.TransitionTo(this.SagaCompleted)));
-            //this.AvailabilityFinal.Brands.Any(b => b.Status == EAvailabilityRequestStatus.Done), v => v.TransitionTo(this.SagaCompleted)));
+                    (x) => x.Schedule(this.ExpirationSchedule, context => context.Init<AvailabilityTimeout>(new { context.CorrelationId }))
+                        .Activity(a => a.OfType<AvailabilityResponseActivity>())));
 
             this.DuringAny(
                 this.When(this.ExpirationSchedule.Received)
@@ -161,15 +141,15 @@
 
         public State Done { get; private set; }
 
-        public Event<CheckAvailabilityRequest> RequestEvent { get; private set; }
+        public Event<AvailabilityRequest> RequestEvent { get; private set; }
 
-        public Event<AvailabilityGetSingleResponse> ResponseEvent { get; private set; }
+        public Event<AvailabilityBrand> ResponseEvent { get; private set; }
 
-        public Event<AllResponsesReceived> DoneEvent { get; private set; }
+        public Event<AvailabilityResponse> DoneEvent { get; private set; }
 
         public Schedule<AvailabilityState, AvailabilityTimeout> ExpirationSchedule { get; private set; }
 
-        private CheckAvailabilityResponse AvailabilityFinal { get; set; }
+        private AvailabilityResponse AvailabilityFinal { get; set; }
     }
 
     public class AvailabilityTimeout

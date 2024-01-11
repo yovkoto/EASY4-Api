@@ -27,7 +27,7 @@
 
         IApiResponse<OrderResponse> GetDocuments(OperationContext context);
 
-        CheckAvailabilityResponse AvailabilityGetSync(string addressId);
+        Easy.Domain.Shared.Models.CheckAvailability.AvailabilityResponse AvailabilityGetSync(string addressId);
 
         Task PublishJournalAsync(
             Guid contextId,

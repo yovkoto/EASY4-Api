@@ -183,7 +183,7 @@
         public static void PrepareOrderSelectionPortfolio(
             OrderBase order,
             ProcessDTO process,
-            AvailabilityResponse availability,
+            Domain.Response.AvailabilityResponse availability,
             ApiPortfolio portfolio)
         {
             var sel = process.Current.Selection;
@@ -210,11 +210,11 @@
             ApplyElements(order, process, availability, portfolio);
         }
 
-        public static CheckAvailabilityResponse AvailabilityGet(ICableService cableService, ApiPortfolio portfolio, string addressId)
+        public static Easy.Domain.Shared.Models.CheckAvailability.AvailabilityResponse AvailabilityGet(ICableService cableService, ApiPortfolio portfolio, string addressId)
         {
             OperationContext oc = new OperationContext() { Model = new AvailabilityGetRequest(addressId) };
             var res = cableService.GetAvailability(oc);
-            var result = new CheckAvailabilityResponse();
+            var result = new Easy.Domain.Shared.Models.CheckAvailability.AvailabilityResponse();
 
             if (res != null && res.Raw != null)
             {
@@ -257,14 +257,14 @@
             return result;
         }
 
-        public static AvailabilityResponse SyncAvailability(
+        public static Domain.Response.AvailabilityResponse SyncAvailability(
             ProcessDTO process,
             ICableService cableService,
             ApiPortfolio portfolio)
         {
             var pprod = GetProducts(process.Current.Selection, portfolio);
 
-            var answerAvailability = new AvailabilityResponse();
+            var answerAvailability = new Domain.Response.AvailabilityResponse();
 
             Reset(pprod);
 
@@ -329,7 +329,7 @@
         public static void ApplyElements(
             OrderBase order,
             ProcessDTO process,
-            AvailabilityResponse availability,
+            Domain.Response.AvailabilityResponse availability,
             ApiPortfolio portfolio)
         {
             var sel = process.Orders[0].Selection;
@@ -379,7 +379,7 @@
         /// <param name="model">Selected products in the UI</param>
         /// <param name="availability">Result from the availability check with curtrent basket. </param>
         /// <returns>true if one of the selected products in the basket has the unity flag in the businessUnitId. </returns>
-        public static bool HasUnity(Tree model, AvailabilityResponse availability) => availability.products.Where(x => x.selected == Constants.Properties.User && model.Children.Select(y => y.Id).ToList().Contains(x.productId))
+        public static bool HasUnity(Tree model, Domain.Response.AvailabilityResponse availability) => availability.products.Where(x => x.selected == Constants.Properties.User && model.Children.Select(y => y.Id).ToList().Contains(x.productId))
                 .Where(x => !string.IsNullOrEmpty(x.businessUnitId) && x.businessUnitId.StartsWith(Brands.UnityMediaKey))
                 .Count() > 0;
 

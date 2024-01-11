@@ -1,16 +1,18 @@
 ﻿namespace Light.Easy.Gateway.Api.Controllers
 {
-    using Light.Easy.Domain.Security;
-    using Light.Easy.Domain.Shared.Models.CheckAvailability;
-    using Light.Easy.Domain.Web.Mvc;
-    using Light.Easy.Gateway.Domain.Address.Messages;
-    using MassTransit;
-    using Microsoft.AspNetCore.Authorization;
-    using Microsoft.AspNetCore.Mvc;
     using System;
     using System.Collections.Generic;
     using System.Linq;
     using System.Threading.Tasks;
+    using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Models.Base;
+    using Light.Easy.Domain.Shared.Models.CheckAvailability;
+    using Light.Easy.Domain.Shared.Utils;
+    using Light.Easy.Domain.Shared.Utils.Mongo;
+    using Light.Easy.Domain.Web.Mvc;
+    using MassTransit;
+    using Microsoft.AspNetCore.Authorization;
+    using Microsoft.AspNetCore.Mvc;
 
     [ApiController]
     [Route("portal/[controller]")]
@@ -19,30 +21,29 @@
     {
         private readonly IBus bus;
 
-        public AvailabilityController(IBus bus)
+        private readonly IMongoService mongo;
+
+        public AvailabilityController(
+            IBus bus,
+            IMongoService mongo)
         {
             this.bus = bus;
+
+            this.mongo = mongo;
         }
 
-
         [HttpPost("[action]")]
-        public async Task<CheckAvailabilityResponse> Check(OperationContextTyped<CheckAvailabilityRequest> request)
+        public async Task<IActionResult> Check(OperationContextTyped<AvailabilityRequest> context)
         {
-            request.Unwrap();
-
-            var model = request.GetModel();
-            model.Address.Void = "40860099";
-            var client = this.bus.CreateRequestClient<CheckAvailabilityRequest>();
-
-            using var req = client.Create(new CheckAvailabilityRequest
+            // context.reaction should contain the hub configuration to push the response to.
+            using (var ctx = new EasyOperationService(this.mongo, EasyOperationService.Wrap(context.Unwrap(), context.Reaction)))
             {
-                Address = model.Address,
-                CorrelationId = Guid.NewGuid()
-            });
+                // publish request to start the saga.
+                await this.bus.Publish<AvailabilityRequest>(context.GetModel());
 
-            var response = await req.GetResponse<CheckAvailabilityResponse>();
-
-            return response.Message;
+                // return an dummy result with the same id.
+                return this.Ok(new OperationContextResponse(context.Id));
+            }
         }
     }
 }
