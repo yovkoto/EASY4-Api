@@ -10,13 +10,7 @@
     using Light.Easy.Dsl.BusinessLogic.Abstractions;
     using Light.Easy.Essentials.Epos.Domain.Shared;
     using MassTransit;
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
     using System.Threading.Tasks;
-    using Light.Easy.Domain.Common.Extensions;
-    using Light.Easy.Domain.Messaging.Tools;
-    using Light.Easy.Domain.Common;
 
     public class AvailabilityRequestConsumer : IConsumer<AvailabilityRequest>
     {

@@ -3,7 +3,6 @@ namespace Light.Easy.Dsl.Web
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Brand.BusinessLogic;
     using Light.Easy.Domain.Common.Context;
-    using Light.Easy.Domain.Messaging.Tools;
     using Light.Easy.Domain.Web;
     using Light.Easy.Dsl.BusinessLogic;
     using Light.Easy.Dsl.BusinessLogic.Abstractions;
@@ -35,8 +34,6 @@ namespace Light.Easy.Dsl.Web
                 .AddScoped<IDslService, DslService>()
                 .AddScoped<IBrandApiService, BrandApiService>()
                 .AddScoped<IStoreWebService, StoreWebService>();
-
-            MessagePool.RegisterEndpoint(new MessageEndpoint() { Id = MessagePools.Availability, Container = ContainerContext.Current.Configuration.AppKey, Url = "queue:" + typeof(AvailabilityRequestConsumer).FullName });
         }
     }
 }

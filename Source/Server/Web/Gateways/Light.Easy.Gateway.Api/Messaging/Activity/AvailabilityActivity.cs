@@ -14,9 +14,10 @@
     using System.Linq;
     using Light.Easy.Epos.BusinessLogic.Abstractions;
     using Light.Easy.Domain.Shared.Utils;
-    using Light.Easy.Domain.Messaging.Tools;
     using static Light.Easy.Domain.Common.Constants;
     using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Context;
+    using Light.Easy.Domain.Shared.Error;
 
     public abstract class AvailabilityActivity<TState, T> : Activity<TState, T>
     {
@@ -109,45 +110,19 @@
         {
             state.Response = this.Prepare(request);
 
-            var ep = MessagePool.Get(BrandKeys.Cable, Constants.MessagePools.Availability);
+            foreach (var b in request.Brands)
+            {
+                var ep = ContainerContext.Current.Configuration.Messaging.Get(b, Constants.MessagePools.Availability);
 
-            ISendEndpoint send = await this.Bus.GetSendEndpoint(new Uri(ep.Url.ToLower()));
+                if (ep == null)
+                {
+                    throw new EasyException(ErrorCodes.Internal.EndpointNotRegistered, "endpoint " + b);
+                }
 
-            await send.Send(request, typeof(AvailabilityRequest));
+                ISendEndpoint send = await this.Bus.GetSendEndpoint(new Uri(ep.Url.ToLower()));
 
-            //this.AvailabilityFinal = new AvailabilityResponse();
-            //this.AvailabilityFinal.Brands = new System.Collections.Generic.List<AvailabilityBrand>();
-
-            //var messageKabel = new KabelAvailabilityRequestSAGA() { AddressId = context.Data.Address.AddressId, CorrelationId = context.Instance.CorrelationId };
-            //await context.Publish(messageKabel);
-            //var kabel = new AvailabilityBrand() { Status = ERequestStatus.Running, Key = BrandKeys.Cable };
-            //this.AvailabilityFinal.Brands.Add(kabel);
-
-            //var messageTivano = new TivanoAvailabilityRequestSAGA()
-            //{
-            //    Address = context.Data.Address,
-            //    CorrelationId = context.Instance.CorrelationId
-            //};
-            //await context.Publish(messageTivano);
-            //var tivano = new AvailabilityBrand() { Status = ERequestStatus.Running, Key = BrandKeys.Tivano };
-            //this.AvailabilityFinal.Brands.Add(tivano);
-
-            //var messageDSL = new DslAvailabilityRequestSAGA()
-            //{
-            //    Address = new Address()
-            //    {
-            //        Zip = context.Data.Address.Zip,
-            //        City = context.Data.Address.City,
-            //        Street = context.Data.Address.Street,
-            //        Nr = context.Data.Address.Nr,
-            //        Void = context.Data.Address.Void
-            //    },
-            //    CorrelationId = context.Instance.CorrelationId
-            //};
-
-            //await context.Publish(messageDSL);
-            //var dsl = new AvailabilityCombinedBrand() { Status = EAvailabilityRequestStatus.Running, Key = BrandKeys.Dsl };
-            //this.AvailabilityFinal.Brands.Add(dsl);
+                await send.Send(request, typeof(AvailabilityRequest));
+            }
         }
 
         private AvailabilityResponse Prepare(AvailabilityRequest request)
@@ -235,6 +210,15 @@
             if (context.TryGetPayload(out SagaConsumeContext<AvailabilityState, AvailabilityBrand> payload))
             {
                 this.Logger.LogInformation(Light.Easy.Domain.Common.Messages.Log.GetActivity(context.Data.CorrelationId.ToString()));
+            }
+
+            // set proper status for requests which are neither done not failed.
+            foreach (var b in context.Instance.Response.Collection)
+            {
+                if (b.Value.Status == Easy.Domain.Common.Enums.ERequestStatus.Running)
+                {
+                    b.Value.Status = Easy.Domain.Common.Enums.ERequestStatus.Timeout;
+                }
             }
 
             // notify the issuer.

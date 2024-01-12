@@ -9,7 +9,6 @@
     using Light.Easy.Cable.BusinessLogic.Abstractions;
     using Light.Easy.Cable.Web.Messaging.Consumers;
     using Light.Easy.Domain.Common.Context;
-    using Light.Easy.Domain.Messaging.Tools;
     using Light.Easy.Domain.Web;
     using Light.Easy.Domain.Web.Extensions;
     using Light.Easy.Store.Web;
@@ -52,10 +51,7 @@
                 .AddScoped<IOrderRepository, OrderRepository>()
                 .AddScoped<IOrderConfigRepository, OrderConfigRepository>()
                 .AddScoped<IPaymentRepository, PaymentRepository>()
-
                 .AddSqlServerDb<BookingDbContext, BookingDbContext>();
-
-            MessagePool.RegisterEndpoint(new MessageEndpoint() { Id = MessagePools.Availability, Container = ContainerContext.Current.Configuration.AppKey, Url = "queue:" + typeof(AvailabilityRequestConsumer).FullName });
         }
     }
 }
