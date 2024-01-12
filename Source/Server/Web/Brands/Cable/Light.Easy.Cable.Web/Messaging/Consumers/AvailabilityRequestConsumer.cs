@@ -24,7 +24,7 @@
 
         public async Task Consume(ConsumeContext<AvailabilityRequest> context)
         {
-            AvailabilityBrand result = new AvailabilityBrand(BrandKeys.Cable)
+            AvailabilityBrand result = new AvailabilityBrand(BrandKeys.Cable2)
             {
                 CorrelationId = context.Message.CorrelationId,
             };

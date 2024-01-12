@@ -91,7 +91,6 @@
             }
 
             await this.Run(context.Instance, context.Data);
-            //await this.Epos.MakeRequest(context.Data.Request.GetStream(), context.Data.TaskId);
 
             await next.Execute(context);
         }

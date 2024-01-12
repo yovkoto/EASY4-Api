@@ -24,5 +24,17 @@
 
             return await request.GetResponse<TResponse>();
         }
+
+        //public static async Task<Response<IBridgeResponse>> SendMessage<T>(this IBus bus, T message)
+        //{
+        //    var client = bus.CreateRequestClient<IBridgeSmsRequest>();
+
+        //    using var request = client.Create(new
+        //    {
+        //        CorrelationId = Guid.NewGuid(),
+        //        Model = new List<T> { message }
+        //    });
+        //    return await request.GetResponse<IBridgeResponse>();
+        //}
     }
 }

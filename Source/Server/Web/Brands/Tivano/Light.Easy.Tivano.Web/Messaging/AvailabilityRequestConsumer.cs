@@ -17,13 +17,13 @@
     using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
 
-    public class CheckAvailabilityRequestConsumerTivano : IConsumer<TivanoAvailabilityRequestSAGA>
+    public class AvailabilityRequestConsumer : IConsumer<AvailabilityRequest>
     {
         private readonly IBrandContainerService brandService;
         private readonly IBus bus;
         private readonly IMapper mapper;
 
-        public CheckAvailabilityRequestConsumerTivano(IBrandContainerService brandService, IBus bus, IMapper mapper)
+        public AvailabilityRequestConsumer(IBrandContainerService brandService, IBus bus, IMapper mapper)
         {
             this.brandService = brandService;
             this.bus = bus;
@@ -31,7 +31,7 @@
         }
 
 
-        public async Task Consume(ConsumeContext<TivanoAvailabilityRequestSAGA> context)
+        public async Task Consume(ConsumeContext<AvailabilityRequest> context)
         {
             AvailabilityBrand brand = new AvailabilityBrand(BrandKeys.Tivano);
 
