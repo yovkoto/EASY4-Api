@@ -4,25 +4,25 @@
 
     public static class UserHandler
     {
-        private static readonly ConcurrentDictionary<(string Username, string WindowId), UserInfo> users = new ConcurrentDictionary<(string, string), UserInfo>();
+        private static readonly ConcurrentDictionary<(string Username, string WindowId), UserInfo> Users = new ConcurrentDictionary<(string, string), UserInfo>();
 
         public static void AddOrUpdateUser(UserInfo user)
         {
             var key = (user.Username, user.WindowId);
-            users.AddOrUpdate(key, user, (k, oldValue) => user);
+            Users.AddOrUpdate(key, user, (k, oldValue) => user);
         }
 
         public static UserInfo GetUser(string username, string windowId)
         {
             var key = (username, windowId);
-            users.TryGetValue(key, out var user);
+            Users.TryGetValue(key, out var user);
             return user;
         }
 
         public static void RemoveUser(string username, string windowId)
         {
             var key = (username, windowId);
-            users.TryRemove(key, out _);
+            Users.TryRemove(key, out _);
         }
     }
 }
