@@ -8,7 +8,6 @@
 
     public class BaseHub : Hub
     {
-
         public override async Task OnConnectedAsync()
         {
             UserInfo userInfo = new UserInfo
