@@ -7,9 +7,9 @@
     [Authorize]
     public class PortalHub : BaseHub
     {
-        public async Task SendMessage(string username, string windowId, string data)
+        public async Task SomeHubMethod(string message, string windowId, string connectionId, string username)
         {
-            await SendMessageToSpecificUser(username, windowId, data, "ReceiveMessage");
+            await SendMessageToSpecificUser(username, windowId, message, "ReceiveMessage");
         }
     }
 }
