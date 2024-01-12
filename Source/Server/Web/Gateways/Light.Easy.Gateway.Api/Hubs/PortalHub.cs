@@ -2,7 +2,6 @@
 {
     using System.Threading.Tasks;
     using Microsoft.AspNetCore.Authorization;
-    using Microsoft.AspNetCore.SignalR;
 
     [Authorize]
     public class PortalHub : BaseHub
@@ -11,5 +10,5 @@
         {
             await SendMessageToSpecificUser(username, windowId, message, "ReceiveMessage");
         }
-    }
+    }   
 }

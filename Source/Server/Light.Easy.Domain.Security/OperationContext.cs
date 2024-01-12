@@ -1,23 +1,23 @@
 ﻿namespace Light.Easy.Domain.Security
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Net;
-    using System.Reflection;
-    using System.Threading.Tasks;
-    using Light.Easy.Domain.Common;
-    using Light.Easy.Domain.Common.Enums;
-    using Light.Easy.Domain.Common.Extensions;
-    using Light.Easy.Domain.Common.Interfaces;
-    using Light.Easy.Domain.Common.Models;
-    using Light.Easy.Domain.Common.Utils;
-    using Light.Easy.Domain.Shared.Error;
+    using Common;
+    using Common.Enums;
+    using Common.Extensions;
+    using Common.Interfaces;
+    using Common.Models;
+    using Common.Utils;
     using MassTransit;
     using Microsoft.AspNetCore.Http;
     using MongoDB.Bson.Serialization.Attributes;
     using Newtonsoft.Json;
-    using System.Linq;
-    using System.Data;
+    using Newtonsoft.Json.Linq;
+    using Shared.Error;
+    using System;
+    using System.Collections.Generic;
+    using System.Net;
+    using System.Net.Http;
+    using System.Reflection;
+    using System.Threading.Tasks;
 
     public enum EOperationResponse
     {
@@ -83,7 +83,7 @@
         public void Run<T>(OperationContextTyped<T> context, Func<OperationContextTyped<T>, object> func)
             where T : class, new()
         {
-            this.Data = func.Invoke(context);
+            Data = func.Invoke(context);
         }
 
         public static async Task<BaseWrapperResponse> CreateAsync<T>(
@@ -91,7 +91,7 @@
             Func<OperationContextTyped<T>, Task<object>> func,
             HttpStatusCode status = HttpStatusCode.OK)
             where T : class, new()
-            => new BaseWrapperResponse()
+            => new BaseWrapperResponse
             {
                 Data = await func.Invoke(context),
                 Status = status
@@ -99,7 +99,7 @@
 
         public static BaseWrapperResponse Create<T>(OperationContextTyped<T> context, Func<OperationContextTyped<T>, object> func)
             where T : class, new()
-            => new BaseWrapperResponse()
+            => new BaseWrapperResponse
             {
                 Data = func.Invoke(context)
             };
@@ -107,7 +107,7 @@
         public async Task RunAsync<T>(OperationContextTyped<T> context, Func<OperationContextTyped<T>, Task<object>> func)
             where T : class, new()
         {
-            this.Data = await func.Invoke(context);
+            Data = await func.Invoke(context);
         }
 
         public void Apply<T>(OperationContextTyped<T> context, Action<OperationContextTyped<T>> apply)
@@ -120,9 +120,9 @@
     public class OperationContextTyped<T> : OperationContext, IOperationContextTyped
         where T : class, new()
     {
-        public T GetModel() => this.Extract() as T;
+        public T GetModel() => Extract() as T;
 
-        public T GetModel(HttpContext http) => this.Extract(http) as T;
+        public T GetModel(HttpContext http) => Extract(http) as T;
 
         public OperationContext Unwrap()
         {
@@ -133,14 +133,14 @@
                 o.Id = Guid.NewGuid();
             }
 
-            this.Extract();
+            Extract();
 
             return o;
         }
 
         public OperationContext Unwrap(HttpContext http)
         {
-            var o = this.Unwrap();
+            var o = Unwrap();
             o.Principal = EasyPrincipal.FromContext(http);
             return o;
         }
@@ -148,13 +148,13 @@
         // gp: added client password and login type if present in order to be able to authenticate user in front of magma if no cache is stored
         public OperationContext UnwrapTypedClient(HttpContext http, string msisdn)
         {
-            var o = this.Unwrap();
+            var o = Unwrap();
             o.Principal = EasyPrincipal.FromContext(http);
-            o.ClientContext = new ClientContext()
+            o.ClientContext = new ClientContext
             {
                 ClientId = msisdn,
-                ClientPass = this.ClientContext.ClientPass,
-                LoginType = this.ClientContext.LoginType,
+                ClientPass = ClientContext.ClientPass,
+                LoginType = ClientContext.LoginType,
             };
             return o;
         }
@@ -163,38 +163,38 @@
         /// Will try to cast the delivered JObject (from api-call) to the typed param T.
         /// </summary>
         /// <returns> Model as T.</returns>
-        public object Extract() => this.Extract(null);
+        public object Extract() => Extract(null);
 
         public object Extract(HttpContext http)
         {
-            if (this.Model != null && this.Model.GetType() == typeof(Newtonsoft.Json.Linq.JObject))
+            if (Model != null && Model.GetType() == typeof(JObject))
             {
-                var m = JsonConvert.DeserializeObject<T>(this.Model.ToString());
+                var m = JsonConvert.DeserializeObject<T>(Model.ToString());
 
                 if (m != null)
                 {
-                    this.Model = m;
+                    Model = m;
                 }
             }
 
             // 2023-11-11 sm assign the operationId to the model.
-            if (this.Model is IOperationOffspring)
+            if (Model is IOperationOffspring)
             {
-                (this.Model as IOperationOffspring).OperationId = this.Id;
+                (Model as IOperationOffspring).OperationId = Id;
             }
 
             // 2023-10-03 sm auto extract creator if needed
-            if (http != null && this.Model is IHasCreator)
+            if (http != null && Model is IHasCreator)
             {
-                if (string.IsNullOrEmpty((this.Model as IHasCreator).Creator))
+                if (string.IsNullOrEmpty((Model as IHasCreator).Creator))
                 {
                     var p = EasyPrincipal.FromContext(http);
 
-                    (this.Model as IHasCreator).Creator = p.Username;
+                    (Model as IHasCreator).Creator = p.Username;
                 }
             }
 
-            return this.Model;
+            return Model;
         }
     }
 
@@ -224,7 +224,7 @@
         {
             get
             {
-                var p = this.GetPrincipal();
+                var p = GetPrincipal();
                 return p == null ? null : p.Username;
             }
 
@@ -245,28 +245,26 @@
 
         public string Token { get; set; } = string.Empty;
 
-        public OperationContext Clone(object newModel) => new OperationContext()
+        public OperationContext Clone(object newModel) => new OperationContext
         {
-            KId = this.KId,
-            Id = this.Id,
-            ParentId = this.ParentId,
-            Principal = this.Principal,
-            Compatibility = this.Compatibility,
-            Reaction = this.Reaction,
-            Data = this.Data,
+            KId = KId,
+            Id = Id,
+            ParentId = ParentId,
+            Principal = Principal,
+            Compatibility = Compatibility,
+            Reaction = Reaction,
+            Data = Data,
             Model = newModel
         };
 
         protected void LoadPrincipal(HttpContext httpContext)
         {
-            this.Principal = EasyPrincipal.FromContext(httpContext);
+            Principal = EasyPrincipal.FromContext(httpContext);
         }
 
         public static OperationContext CreateInstanceFromHttp(HttpContext httpContext, Action<OperationContext> apply = null)
         {
-            OperationContext ctx = new OperationContext();
-
-            ctx.Principal = EasyPrincipal.FromContext(httpContext);
+            OperationContext ctx = new OperationContext { Principal = EasyPrincipal.FromContext(httpContext) };
 
             if (httpContext.Request.Headers.ContainsKey(Constants.Security.EasyContext))
             {
@@ -280,7 +278,7 @@
 
         public void SetPrincipal(HttpContext httpContext)
         {
-            this.Principal = EasyPrincipal.FromContext(httpContext);
+            Principal = EasyPrincipal.FromContext(httpContext);
         }
 
         /// <summary>
@@ -294,7 +292,7 @@
 
             if (c.Child != null)
             {
-                return this.GetPrincipal(c.Child);
+                return GetPrincipal(c.Child);
             }
 
             return c.Principal;
@@ -311,7 +309,7 @@
 
             if (c.Child != null)
             {
-                return this.GetInitialModel(c.Child);
+                return GetInitialModel(c.Child);
             }
 
             return c.Model;
@@ -321,7 +319,7 @@
         {
             var o = this;
             o.Principal = EasyPrincipal.FromContext(http);
-            o.ClientContext = new ClientContext()
+            o.ClientContext = new ClientContext
             {
                 ClientId = msisdn
             };
@@ -330,61 +328,67 @@
 
         public async Task<NetResult> ReactAsync(IBus bus, object data)
         {
-            if (this.Reaction.Type == EOperationResponse.Callback)
+            switch (Reaction.Type)
             {
-                var res = NetHelper.Run(new NetRequest()
-                {
-                    Method = System.Net.Http.HttpMethod.Post,
-                    Url = this.Reaction.Url,
-                    Data = JsonConvert.SerializeObject(data),
-                    Headers = new Dictionary<string, string>()
+                case EOperationResponse.Callback:
                     {
-                      { "content-type", Constants.HttpContentType.ApplicationJson }
+                        var res = NetHelper.Run(new NetRequest
+                        {
+                            Method = HttpMethod.Post,
+                            Url = Reaction.Url,
+                            Data = JsonConvert.SerializeObject(data),
+                            Headers = new Dictionary<string, string>
+                            {
+                                { "content-type", Constants.HttpContentType.ApplicationJson }
+                            }
+                        });
+
+                        return res;
                     }
-                });
+                case EOperationResponse.Hub:
+                    {
+                        // in the reaction there is property Hub
+                        // there is a property string Hub that we use to locate the Hub we want to use via reflection
+                        // without using dependency injections
+                        string hubName = Reaction.Hub.HubName;
+                        Assembly targetAssembly = Assembly.Load("Light.Easy.Gateway.Api");
 
-                return res;
-            }
-            else if (this.Reaction.Type == EOperationResponse.Hub)
-            {
-                // in the reaction there is property Hub
-                // there is a property string Hub that we use to locate the Hub we want to use via reflection
-                // without using dependency injections
-                string hubName = Reaction.Hub.HubName;
-                Assembly targetAssembly = Assembly.Load("Light.Easy.Gateway.Api");
+                        if (targetAssembly == null)
+                            return null;
 
-                if (targetAssembly == null)
-                    return null;
+                        Type[] types = targetAssembly.GetTypes();
+                        string desiredNamespace = "Light.Easy.Gateway.Api.Hubs";
+                        UserInfo user = Reaction.Hub.UserInfo;
+                        foreach (Type type in types)
+                        {
+                            if (type.Namespace != desiredNamespace)
+                                continue;
 
-                Type[] types = targetAssembly.GetTypes();
-                string desiredNamespace = "Light.Easy.Gateway.Api.Hubs";
+                            if (type.Name != hubName)
+                                continue;
 
-                foreach (Type type in types)
-                {
-                    if (type.Namespace != desiredNamespace)
-                        continue;
+                            object hubInstance = Activator.CreateInstance(type);
 
-                    if (type.Name != hubName)
-                        continue;
+                            Type hubType = hubInstance.GetType();
+                            MethodInfo hubMethod = hubType.GetMethod(Reaction.Hub.MethodName, new[] { typeof(string), typeof(string), typeof(string), typeof(string) });
+                            hubMethod.Invoke(hubInstance, new[] { data, user.WindowId, user.ConnectionId, user.Username });
+                        }
 
-                    object hubInstance = Activator.CreateInstance(type);
-
-                    Type hubType = hubInstance.GetType();
-                    MethodInfo hubMethod = hubType.GetMethod(Reaction.Hub.MethodName, new[] { typeof(string), typeof(string), typeof(string) });
-                    hubMethod.Invoke(hubInstance, new[] { Principal.Identity.Name, "9395eee1-94e3-c5ed-34ff-0d5da47073f7", data });
-                }
-            }
-            else
-            {
-                ISendEndpoint ep = await bus.GetSendEndpoint(new Uri(this.Reaction.Url.ToLower()));
-                var t = System.Type.GetType(this.Reaction.TypeConsumer);
-                await ep.Send(data.CastJson(t), t);
+                        break;
+                    }
+                default:
+                    {
+                        ISendEndpoint ep = await bus.GetSendEndpoint(new Uri(Reaction.Url.ToLower()));
+                        var t = System.Type.GetType(Reaction.TypeConsumer);
+                        await ep.Send(data.CastJson(t), t);
+                        break;
+                    }
             }
 
             return null;
         }
 
-        public object GetId() => this.Id;
+        public object GetId() => Id;
     }
 
     // gp: added client password and login type if present in order to be able to authenticate user in front of magma if no cache is stored
@@ -460,11 +464,11 @@
         {
             if (this is IContainsError)
             {
-                this.Error = error;
+                Error = error;
             }
             else
             {
-                throw new ArgumentException("Object should implement " + typeof(IContainsError).ToString());
+                throw new ArgumentException("Object should implement " + typeof(IContainsError));
             }
         }
     }
