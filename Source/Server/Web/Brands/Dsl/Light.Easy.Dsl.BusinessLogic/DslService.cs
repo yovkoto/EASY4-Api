@@ -54,7 +54,7 @@ namespace Light.Easy.Dsl.BusinessLogic
                 {
                     orderId = orderId,
                     requestType = "CustomerAndProductData",
-                    voId = dto.PrincipalDTO.VoId,
+                    //voId = dto.PrincipalDTO.VoId,
                     privateCustomerData = new Domain.Xml.PrivateCustomerData()
                     {
                         birthdate = dto.GetModel().Birthday?.ToString("yyyy-MM-dd")

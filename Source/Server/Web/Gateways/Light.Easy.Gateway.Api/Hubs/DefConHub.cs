@@ -1,14 +1,9 @@
 ﻿namespace Light.Easy.Gateway.Api.Hubs
 {
-    using System.Threading.Tasks;
-    using Microsoft.AspNetCore.SignalR;
+    using Microsoft.AspNetCore.Authorization;
 
-    public interface IDefConHub
-    {
-        Task DefConEdited();
-    }
-
-    public abstract class DefConHub : Hub<IDefConHub>
+    [Authorize]
+    public class DefConHub : BaseHub
     {
     }
 }

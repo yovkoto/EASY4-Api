@@ -51,6 +51,10 @@
             app.UseEndpoints(endpoints =>
             {
                 endpoints.MapHub<PortalHub>("/hubs/portal").RequireCors("AllowAllOrigins");
+            });
+
+            app.UseEndpoints(endpoints =>
+            {
                 endpoints.MapHub<DefConHub>("/hubs/defcon").RequireCors("AllowAllOrigins");
             });
         }
@@ -90,7 +94,8 @@
                 .AddSingleton<IAuthorizationHandler, SmsSenderAuthorizationHandler>()
                 .AddSingleton<IElasticClient>(sp =>
                 {
-                    ElasticsearchSettings elasticsearchSettings = this.configuration.GetSection("Elasticsearch").Get<ElasticsearchSettings>();
+                    ElasticsearchSettings elasticsearchSettings =
+                        this.configuration.GetSection("Elasticsearch").Get<ElasticsearchSettings>();
 
                     ConnectionSettings settings = new ConnectionSettings(new Uri(elasticsearchSettings.Uri))
                         .DefaultIndex(KibanaIndexPatterns.Logstatsh)
@@ -98,7 +103,6 @@
                         .BasicAuthentication(elasticsearchSettings.Username, elasticsearchSettings.Password);
                     return new ElasticClient(settings);
                 })
-                .AddSingleton<UserHandler>()
                 .AddSignalR(x => x.EnableDetailedErrors = true);
 
             services.AddCors(options =>
