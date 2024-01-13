@@ -80,6 +80,19 @@
             this.InnerException = err;
         }
 
+        public ApiError ToApiError()
+        {
+            return new ApiError()
+            {
+                Status = this.GetStatusCodeFromException(),
+                Detail = new ApiErrorDetail()
+                {
+                    Code = this.ErrorCode,
+                    Text = this.Message
+                }
+            };
+        }
+
         public object Item { get; set; }
 
         public object Info { get; set; }

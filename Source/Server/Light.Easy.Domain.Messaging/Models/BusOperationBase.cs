@@ -1,0 +1,12 @@
+﻿namespace Light.Easy.Domain.Messaging.Models
+{
+    using System;
+    using Light.Easy.Domain.Common.Interfaces;
+
+    public class BusOperationBase : IOperationOffspring
+    {
+        public Guid OperationId { get; set; }
+
+        public Guid CorrelationId { get; set; }
+    }
+}

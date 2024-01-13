@@ -1,15 +1,13 @@
 ﻿namespace Light.Easy.Domain.Abstractions
 {
+    using System.Collections.Generic;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Interfaces;
+    using MongoDB.Bson.Serialization.Attributes;
     using Newtonsoft.Json;
-    using System;
-    using System.Collections.Generic;
-    using System.Text;
 
     public interface ICollectable<T>
     {
-        [JsonIgnore]
         Dictionary<string, T> Collection { get; set; }
 
         void Collect(T item);

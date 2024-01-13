@@ -18,6 +18,7 @@
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Shared.Error;
+    using Light.Easy.Domain.Messaging.Requests;
 
     public abstract class AvailabilityActivity<TState, T> : Activity<TState, T>
     {
@@ -120,7 +121,7 @@
 
                 ISendEndpoint send = await this.Bus.GetSendEndpoint(new Uri(ep.Url.ToLower()));
 
-                await send.Send(request, typeof(AvailabilityRequest));
+                await send.Send(AvailabilityRequestHook.FromParent(request), typeof(AvailabilityRequestHook));
             }
         }
 
@@ -129,6 +130,7 @@
             return new AvailabilityResponse()
             {
                 Address = request.Address,
+                CorrelationId = request.CorrelationId,
                 Collection = request.Brands
                     .Select(x => new AvailabilityBrand(x))
                     .ToDictionary(k => k.Id, v => v)
@@ -140,8 +142,9 @@
     {
         public AvailabilityResponseActivity(
             ILogger<AvailabilityActivity<AvailabilityState, AvailabilityBrand>> logger,
-            IBus bus)
-            : base(logger, bus, null)
+            IBus bus,
+            IMongoService mongo)
+            : base(logger, bus, mongo)
         {
         }
 
@@ -164,6 +167,8 @@
             // collect responses with status.
             context.Instance.Response.Collect(context.Data.AutoStatus());
 
+            await next.Execute(context);
+
             // notify saga if final.
             if (context.Instance.Response.IsDone)
             {
@@ -174,8 +179,6 @@
                 // notify the issuer.
                 await this.React(context.Instance, context.Instance.Response);
             }
-
-            await next.Execute(context);
         }
 
         public override Task Faulted<TException>(BehaviorExceptionContext<AvailabilityState, AvailabilityBrand, TException> context, Behavior<AvailabilityState, AvailabilityBrand> next)
@@ -193,8 +196,9 @@
     {
         public AvailabilityFinalizeActivity(
             ILogger<AvailabilityActivity<AvailabilityState, AvailabilityResponse>> logger,
-            IBus bus)
-            : base(logger, bus, null)
+            IBus bus,
+            IMongoService mongo)
+            : base(logger, bus, mongo)
         {
         }
 
@@ -212,7 +216,7 @@
             }
 
             // set proper status for requests which are neither done not failed.
-            foreach (var b in context.Instance.Response.Collection)
+            foreach (var b in context.Data.Collection)
             {
                 if (b.Value.Status == Easy.Domain.Common.Enums.ERequestStatus.Running)
                 {
@@ -221,7 +225,7 @@
             }
 
             // notify the issuer.
-            await this.React(context.Instance, context.Instance.Response);
+            await this.React(context.Instance, context.Data);
 
             await next.Execute(context);
         }

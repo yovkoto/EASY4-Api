@@ -20,6 +20,8 @@
     using Light.Easy.Gateway.Api.Messaging.Activity;
     using Microsoft.Extensions.Logging;
     using Light.Easy.Domain.Messaging.Responses;
+    using Light.Easy.Domain.Messaging.Requests;
+    using MongoDB.Bson.Serialization.Attributes;
 
     public class AvailabilityState : SagaStateMachineInstance, ISagaVersion
     {
@@ -71,6 +73,8 @@
                 this.When(this.RequestEvent)
                 .Then(x =>
                 {
+                    this.logger.LogDebug($"init: {x.Data.CorrelationId}");
+
                     x.Instance.CorrelationId = x.Data.CorrelationId;
 
                     // store the operation id from the context issued the request.
@@ -80,7 +84,7 @@
                     x => { return false; },
                     x => x.Then(x =>
                     {
-                        this.logger.LogDebug(Defaults.WarningLogMissing);
+                        this.logger.LogDebug($"{nameof(this.RequestEvent)}: {x.Data.CorrelationId}");
                     }).Finalize(),
                     (x) =>
                     {
@@ -106,7 +110,7 @@
                      x => { return false; },
                      x => x.Then(x =>
                      {
-                         this.logger.LogDebug(Defaults.WarningLogMissing);
+                         this.logger.LogDebug($"{nameof(this.ResponseEvent)}: {x.Data.CorrelationId}");
                      }).Finalize(),
                      (x) =>
                          x.Schedule(this.ExpirationSchedule, context => context.Init<AvailabilityTimeout>(new { context.CorrelationId }))
@@ -124,14 +128,19 @@
                 this.When(this.ExpirationSchedule.Received)
                     .Then(x =>
                     {
-                        this.logger.LogWarning("epos saga expired " + x.Data.CorrelationId);
+                        this.logger.LogDebug($"{nameof(this.ExpirationSchedule)}: {x.Data.CorrelationId}");
 
                         // todo: (sm 2023-10-16) mark expiration and notify UI if needed.
                     })
                     .Finalize(),
                 this.When(this.DoneEvent)
                     .If(
-                        x => { return true; },
+                        x =>
+                        {
+                            this.logger.LogDebug($"{nameof(this.DoneEvent)}: {x.Data.CorrelationId}");
+
+                            return true;
+                        },
                         (x) => x.Schedule(this.ExpirationSchedule, context => context.Init<AvailabilityTimeout>(new { context.CorrelationId }))
                             .Activity(a => a.OfType<AvailabilityFinalizeActivity>()))
                             .Finalize());

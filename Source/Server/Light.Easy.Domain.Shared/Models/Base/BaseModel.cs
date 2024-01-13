@@ -4,6 +4,8 @@
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Shared.Error;
+    using MongoDB.Bson.Serialization.Attributes;
+    using Newtonsoft.Json;
 
     /// <summary>
     /// Id + Name model.
@@ -18,14 +20,14 @@
         public object GetId() => this.Id.ToString();
     }
 
-    public class BaseModelWithError<T> : BaseModel<T>, IHasException
+    public class BaseModelWithError<T> : BaseModel<T>, IHasError
     {
-        public EasyException Error { get; set; }
+        public ApiError Error { get; set; }
     }
 
-    public interface IHasException
-    { 
-        EasyException Error { get; }
+    public interface IHasError
+    {
+        ApiError Error { get; }
     }
 
     /// <summary>

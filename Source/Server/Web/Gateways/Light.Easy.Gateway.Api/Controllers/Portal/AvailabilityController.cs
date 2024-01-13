@@ -5,15 +5,19 @@
     using System.Linq;
     using System.Threading.Tasks;
     using Light.Easy.Booking.BusinessLogic;
+    using Light.Easy.Domain.Messaging.Requests;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Models.Base;
     using Light.Easy.Domain.Shared.Models.CheckAvailability;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Domain.Web.Mvc;
+    using Light.Easy.Domain.Shared.Extensions;
     using MassTransit;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
+    using Light.Easy.Domain.Common.Context;
+    using Light.Easy.Domain.Common;
 
     [ApiController]
     [Route("portal/[controller]")]
@@ -43,6 +47,7 @@
                 ctx.Current.Model = EasyProcessService.CreateAvailability(ctx.Current);
 
                 // publish request to start the saga. OperationId is assigned inside of getmodel.
+                // await this.bus.PublishToEndpoint<AvailabilityRequest>(ContainerContext.Current.FindEndpoint(Constants.MessagePools.Availability), (AvailabilityRequest)ctx.Current.GetInitialModel());
                 await this.bus.Publish<AvailabilityRequest>((AvailabilityRequest)ctx.Current.GetInitialModel());
 
                 // return an dummy result with the same id.

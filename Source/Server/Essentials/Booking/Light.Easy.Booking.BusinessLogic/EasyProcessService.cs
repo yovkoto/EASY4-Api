@@ -5,6 +5,7 @@
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.DTO.Mongo;
+    using Light.Easy.Domain.Messaging.Requests;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Brand;
     using Light.Easy.Domain.Shared.Models;
@@ -74,7 +75,7 @@
 
             proc.Customer = new CustomerDTO()
             {
-                Address = ((AvailabilityRequest)context.GetInitialModel()).Address
+                Address = ((Light.Easy.Domain.Messaging.Requests.AvailabilityRequest)context.GetInitialModel()).Address
             };
 
             return proc;
