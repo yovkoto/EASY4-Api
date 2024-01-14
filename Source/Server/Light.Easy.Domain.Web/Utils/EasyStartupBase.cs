@@ -15,6 +15,8 @@
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Messaging.Filters;
+    using Light.Easy.Domain.Messaging.Requests;
+    using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Models.Auth;
     using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Domain.Web.Extensions;
@@ -24,6 +26,7 @@
     using Light.Easy.Domain.Web.Mvc.Controllers;
     using Light.Easy.Domain.Web.Utils;
     using Light.Easy.Domain.Web.Utils.NameFormatters;
+    using Light.Easy.Models.DTO.Booking;
     using MassTransit;
     using MassTransit.Azure.ServiceBus.Core.Configurators;
     using MassTransit.Azure.Storage.MessageData;
@@ -94,6 +97,8 @@
                     };
 
             this.InitContainer(this.env);
+
+            this.ConfigureBson();
 
             var ipSafeListConfig = this.configuration.GetSection("Easy:Auth:IpSafeList").Get<IpSafeList>();
 
@@ -565,6 +570,45 @@
                 {
                     ContainerContext.Current.Configuration.Mode = EMode.staging;
                 }
+            }
+        }
+
+        private void ConfigureBson()
+        {
+            if (!BsonClassMap.IsClassMapRegistered(typeof(EasyPrincipal)))
+            {
+                BsonClassMap.RegisterClassMap<EasyPrincipal>(cm =>
+                {
+                    cm.AutoMap();
+                    cm.SetDiscriminator("EasyPrincipal");
+                });
+            }
+
+            if (!BsonClassMap.IsClassMapRegistered(typeof(OperationContext)))
+            {
+                BsonClassMap.RegisterClassMap<OperationContext>(cm =>
+                {
+                    cm.AutoMap();
+                    cm.SetDiscriminator("OperationContext");
+                });
+            }
+
+            if (!BsonClassMap.IsClassMapRegistered(typeof(ProcessDTO)))
+            {
+                BsonClassMap.RegisterClassMap<ProcessDTO>(cm =>
+                {
+                    cm.AutoMap();
+                    cm.SetDiscriminator("ProcessDTO");
+                });
+            }
+
+            if (!BsonClassMap.IsClassMapRegistered(typeof(AvailabilityRequest)))
+            {
+                BsonClassMap.RegisterClassMap<AvailabilityRequest>(cm =>
+                {
+                    cm.AutoMap();
+                    cm.SetDiscriminator("AvailabilityRequest");
+                });
             }
         }
     }

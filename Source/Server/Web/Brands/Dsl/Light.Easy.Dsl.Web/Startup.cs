@@ -38,34 +38,6 @@ namespace Light.Easy.Dsl.Web
                 .AddScoped<IDslService, DslService>()
                 .AddScoped<IBrandApiService, BrandApiService>()
                 .AddScoped<IStoreWebService, StoreWebService>();
-
-            // todo: (2024-01-13) sm: move to global 
-            if (!BsonClassMap.IsClassMapRegistered(typeof(OperationContext)))
-            {
-                BsonClassMap.RegisterClassMap<OperationContext>(cm =>
-                {
-                    cm.AutoMap();
-                    cm.SetDiscriminator("OperationContext");
-                });
-            }
-
-            if (!BsonClassMap.IsClassMapRegistered(typeof(ProcessDTO)))
-            {
-                BsonClassMap.RegisterClassMap<ProcessDTO>(cm =>
-                {
-                    cm.AutoMap();
-                    cm.SetDiscriminator("ProcessDTO");
-                });
-            }
-
-            if (!BsonClassMap.IsClassMapRegistered(typeof(AvailabilityRequest)))
-            {
-                BsonClassMap.RegisterClassMap<AvailabilityRequest>(cm =>
-                {
-                    cm.AutoMap();
-                    cm.SetDiscriminator("AvailabilityRequest");
-                });
-            }
         }
     }
 }
