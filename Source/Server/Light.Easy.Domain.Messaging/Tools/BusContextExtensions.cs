@@ -45,7 +45,7 @@
         /// <typeparam name="T"><see cref="T"/>.</typeparam>
         /// <param name="context">Current consumeContext of masstrnasit.</param>
         /// <param name="child">Initial <see cref="OperationContext"/>.</param>
-        /// <param name="reaction">Desired reaction.</param>
+        /// <param name="reaction">Desired reaction e.g. where should the response being delivbered to.</param>
         /// <param name="id">Options GUID.</param>
         /// <returns>A new <see cref="OperationContext"/>.</returns>
         public static OperationContext PrepareOperation<T>(
@@ -55,7 +55,7 @@
             Guid? id = null)
             where T : class
         {
-            var o = EasyOperationService.Wrap(child, id ?? Guid.NewGuid());
+            var o = EasyOperationService.Wrap(child, reaction, id ?? Guid.NewGuid());
 
             o.Principal = context.GetPrincipal();
 

@@ -1,11 +1,14 @@
 ﻿namespace Light.Easy.Essentials.Epos.Domain.Dsl
 {
+    using Light.Easy.Domain.Messaging.Responses;
     using Light.Easy.Essentials.Epos.Domain.Shared;
     using System;
+    using System.Linq;
     using System.Collections.Generic;
     using System.Text;
     using System.Threading.Tasks;
     using System.Xml.Serialization;
+    using static Light.Easy.Domain.Common.Constants;
 
     [Serializable()]
     [XmlRoot(ElementName = "requests")]
@@ -28,7 +31,18 @@
 
         public override EposResult Parse(EposCacheItem item)
         {
-            return base.Parse(item);
+            var temp = base.Parse(item);
+
+            temp.Result = new AvailabilityBrand(BrandKeys.Dsl)
+            {
+                Products = ((AvailabilityResponse)temp.Data).dslAvailability.packages
+                    .Select(x => new AvailabilityProduct()
+                    {
+                        Id = x.packageId
+                    }).ToList()
+            };
+
+            return temp;
         }
     }
 

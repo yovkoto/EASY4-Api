@@ -15,8 +15,9 @@
     using System.Threading.Tasks;
     using Microsoft.Extensions.Logging;
     using Light.Easy.Domain.Messaging.Tools;
+    using Light.Easy.Essentials.Epos.BusinessLogic;
 
-    public class AvailabilityRequestConsumer : RequestConsumerBase<AvailabilityRequestHook>, IConsumer<AvailabilityRequestHook>
+    public class AvailabilityRequestConsumer : EposRequestConsumerBase<AvailabilityRequestHook>, IConsumer<AvailabilityRequestHook>
     {
         private readonly IBus bus;
         private readonly ICache cache;
@@ -39,14 +40,17 @@
             this.logger = logger;
         }
 
-        public new async Task Consume(ConsumeContext<AvailabilityRequestHook> context)
+        public override async Task Consume(ConsumeContext<AvailabilityRequestHook> context)
         {
             this.Log(context);
 
             // load operation by id.
             var parent = EasyOperationService.FromDatabase(this.mongo, context.Message.OperationId);
 
-            using (var ctx = new EasyOperationService(this.mongo, context.PrepareOperation(parent.Current, parent.Current.Reaction)))
+            // new operation with reaction -> EposResponseConsumer
+            using (var ctx = new EasyOperationService(
+                this.mongo,
+                context.PrepareOperation(parent.Current, this.CreateReaction<EposDslCacheItem, EposResponseConsumer>())))
             {
                 ctx.Current.Model = EasyProcessService.CreateAvailability(ctx.Current);
 

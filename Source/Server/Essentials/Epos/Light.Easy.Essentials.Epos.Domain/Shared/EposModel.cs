@@ -54,6 +54,11 @@
         /// </summary>
         public object Data { get; set; }
 
+        /// <summary>
+        /// Should containe the desired result after modifications.
+        /// </summary>
+        public object Result { get; set; }
+
         [JsonIgnore]
         public bool Ok => Error == null;
     }

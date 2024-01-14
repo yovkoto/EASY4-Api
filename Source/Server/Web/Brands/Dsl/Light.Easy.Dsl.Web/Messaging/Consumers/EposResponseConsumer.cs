@@ -29,7 +29,7 @@
                 {
                     var data = await Parser.Process(context.Message);
 
-                    await svc.Current.ReactAsync(this.bus, data);
+                    await svc.Current.ReactAsync(this.bus, data.Result);
                 }
             }
             catch (System.Exception)

@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Tivano.Web.Messaging
+﻿namespace Light.Easy.Tivano.Web.Messaging.Consumers
 {
     using AutoMapper;
     using Light.Easy.Brand.Abstractions;
