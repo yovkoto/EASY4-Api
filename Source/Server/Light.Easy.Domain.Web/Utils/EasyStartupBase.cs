@@ -14,6 +14,7 @@
     using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Extensions;
+    using Light.Easy.Domain.Messaging.Filters;
     using Light.Easy.Domain.Shared.Models.Auth;
     using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Domain.Web.Extensions;
@@ -394,6 +395,7 @@
         private IBusControl ConfigureBus(IServiceCollection services, IBusRegistrationContext context)
         {
             IBusControl bus = null;
+
             if (ContainerContext.Current.Configuration.Global.Bus.BrokerType == EBrokerType.Rabbit)
             {
                 bus = Bus.Factory.CreateUsingRabbitMq(rmq =>
@@ -420,6 +422,13 @@
                     rmq.UseInMemoryOutbox();
 
                     rmq.ConfigureEndpoints(context);
+
+                    rmq.UseConsumeFilter(typeof(ConsumeAuthHeaderFilter<>), context);
+
+                    rmq.UsePublishFilter(typeof(PublishAuthHeaderFilter<>), context);
+
+                    rmq.UseSendFilter(typeof(SendAuthHeaderFilter<>), context);
+
                     rmq.ConnectConsumeObserver(new ConsumeObserver());
                 });
             }
@@ -460,20 +469,10 @@
                     // cfg.UseConsumeFilter(typeof(ConsumerAuthHeaderFilter<>), context);
                     asb.UseHealthCheck(context);
 
-                    // if (consumers != null)
-                    // {
-                    //    consumers.ForEach(consumer => asb.ReceiveEndpoint(consumer.FullName, endpoint =>
-                    //    {
-                    //        // endpoint.UseRawJsonSerializer(); // not working please remove this line
-
-                    // endpoint.RethrowFaultedMessages();
-
-                    // endpoint.ConfigureConsumer(context, consumer);
-                    //    }));
-                    // }
                     asb.UseServiceBusMessageScheduler();
 
                     asb.UseInMemoryOutbox();
+
                     asb.ConfigureEndpoints(context);
                 });
             }

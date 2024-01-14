@@ -19,6 +19,7 @@
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Messaging.Requests;
+    using Light.Easy.Domain.Messaging.Tools;
 
     public abstract class AvailabilityActivity<TState, T> : Activity<TState, T>
     {
@@ -121,7 +122,7 @@
 
                 ISendEndpoint send = await this.Bus.GetSendEndpoint(new Uri(ep.Url.ToLower()));
 
-                await send.Send(AvailabilityRequestHook.FromParent(request), typeof(AvailabilityRequestHook));
+                await send.Send(AvailabilityRequestHook.FromParent(request), typeof(AvailabilityRequestHook), context => { context.SetPrincipal(request.pr)});
             }
         }
 

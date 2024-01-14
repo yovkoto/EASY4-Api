@@ -18,6 +18,7 @@
     using Microsoft.AspNetCore.Mvc;
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Messaging.Tools;
 
     [ApiController]
     [Route("portal/[controller]")]
@@ -48,7 +49,7 @@
 
                 // publish request to start the saga. OperationId is assigned inside of getmodel.
                 // await this.bus.PublishToEndpoint<AvailabilityRequest>(ContainerContext.Current.FindEndpoint(Constants.MessagePools.Availability), (AvailabilityRequest)ctx.Current.GetInitialModel());
-                await this.bus.Publish<AvailabilityRequest>((AvailabilityRequest)ctx.Current.GetInitialModel());
+                await this.bus.Publish<AvailabilityRequest>((AvailabilityRequest)ctx.Current.GetInitialModel(), context => { context.SetPrincipal(this.Principal); });
 
                 // return an dummy result with the same id.
                 return this.Ok(new OperationContextResponse(context.Id));

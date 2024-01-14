@@ -37,6 +37,8 @@
 
         public Guid OperationId { get; set; }
 
+        public EasyPrincipal Principal { get; set; }
+
         public AvailabilityResponse Response { get; set; }
     }
 

@@ -356,6 +356,10 @@
 
                 return res;
             }
+            else if (this.Reaction.Type == EOperationResponse.Hub)
+            { 
+                
+            }
             else
             {
                 ISendEndpoint ep = await bus.GetSendEndpoint(new Uri(this.Reaction.Url.ToLower()));

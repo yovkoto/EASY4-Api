@@ -77,6 +77,8 @@
 
         public string UnitySalesId => this.GetClaimValue(EasyClaimTypes.Dealer.UnitySalesId);
 
+        public string OrignalToken { get; private set; }
+
         public bool IsDealer
         {
             get
@@ -125,20 +127,11 @@
             var token = new JwtSecurityTokenHandler().ReadJwtToken(input);
 
             var nameClaim = token.Claims.FirstOrDefault(x => x.Type == ClaimsIdentity.DefaultNameClaimType);
+
             nameClaim ??= token.Claims.FirstOrDefault(x => x.Type == "unique_name");
 
             EasyPrincipal p = new EasyPrincipal(new EasyIdentity(token.Claims));
 
-            // {
-            //     identity = new EasyIdentity()
-            //     {
-            //         Name = nameClaim?.Value,
-            //         IsAuthenticated = nameClaim != null
-            //     },
-            //     Claims = token.Claims,
-            // };
-            // var ci = new ClaimsIdentity(p.Claims); // .Where(claimType => claimType.Type == ClaimTypes.Role));
-            // p.AddIdentity(ci);
             return p;
         }
 
