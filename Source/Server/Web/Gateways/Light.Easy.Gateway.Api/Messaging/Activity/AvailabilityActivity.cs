@@ -48,7 +48,10 @@
         public abstract Task Faulted<TException>(BehaviorExceptionContext<TState, T, TException> context, Behavior<TState, T> next)
             where TException : Exception;
 
-        public abstract void Probe(ProbeContext context);
+        public virtual void Probe(ProbeContext context)
+        { 
+        
+        }
 
         protected void Hit()
         {
@@ -92,7 +95,7 @@
                 this.Logger.LogInformation(Light.Easy.Domain.Common.Messages.Log.GetActivity(context.Data.OperationId.ToString()));
             }
 
-            await this.Run(context.Instance, context.Data);
+            await this.Run(payload, context.Instance, context.Data);
 
             await next.Execute(context);
         }
@@ -102,12 +105,12 @@
             return next.Faulted(context);
         }
 
-        public override void Probe(ProbeContext context)
-        {
-            throw new NotImplementedException();
-        }
+        public override void Probe(ProbeContext context) => base.Probe(context);
 
-        private async Task Run(AvailabilityState state, AvailabilityRequest request)
+        private async Task Run(
+            SagaConsumeContext<AvailabilityState, AvailabilityRequest> payload,
+            AvailabilityState state,
+            AvailabilityRequest request)
         {
             state.Response = this.Prepare(request);
 
@@ -122,7 +125,7 @@
 
                 ISendEndpoint send = await this.Bus.GetSendEndpoint(new Uri(ep.Url.ToLower()));
 
-                await send.Send(AvailabilityRequestHook.FromParent(request), typeof(AvailabilityRequestHook), context => { context.SetPrincipal(request.pr)});
+                await send.Send(AvailabilityRequestHook.FromParent(request), typeof(AvailabilityRequestHook), context => { context.SetPrincipal(payload.GetPrincipal()); });
             }
         }
 
@@ -187,10 +190,7 @@
             return next.Faulted(context);
         }
 
-        public override void Probe(ProbeContext context)
-        {
-            throw new NotImplementedException();
-        }
+        public override void Probe(ProbeContext context) => base.Probe(context);
     }
 
     public class AvailabilityFinalizeActivity : AvailabilityActivity<AvailabilityState, AvailabilityResponse>
@@ -236,10 +236,7 @@
             return next.Faulted(context);
         }
 
-        public override void Probe(ProbeContext context)
-        {
-            throw new NotImplementedException();
-        }
+        public override void Probe(ProbeContext context) => base.Probe(context);
     }
 
 }

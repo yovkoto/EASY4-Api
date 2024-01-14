@@ -291,7 +291,8 @@
         {
             var c = source ?? this;
 
-            if (c.Child != null)
+            // search whithin childs if princiapl is null.
+            if (c.Child != null && c.Principal == null)
             {
                 return this.GetPrincipal(c.Child);
             }

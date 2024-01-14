@@ -5,6 +5,7 @@
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Utils.Mongo;
+    using MassTransit;
 
     public class EasyOperationService : IDisposable
     {
@@ -68,6 +69,24 @@
             var o = EasyOperationService.Wrap(child, id ?? Guid.NewGuid());
 
             o.Reaction = reaction;
+
+            return o;
+        }
+
+        /// <summary>
+        /// Will wrap the given OC and create a new one with the delivered reaction.
+        /// </summary>
+        /// <param name="child">The child OC.</param>
+        /// <param name="reaction">Where and how should be the result delivered.</param>
+        /// <param name="id">Optional ID for the new OC.</param>
+        /// <returns>A new OC.</returns>
+        public static OperationContext Wrap(
+            ConsumeContext consumer,
+            OperationContext child,
+            OperationReaction reaction,
+            Guid? id = null)
+        {
+            var o = EasyOperationService.Wrap(child, reaction, id);
 
             return o;
         }

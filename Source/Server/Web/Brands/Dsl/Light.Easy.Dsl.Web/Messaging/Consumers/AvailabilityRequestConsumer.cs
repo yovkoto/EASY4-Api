@@ -14,6 +14,7 @@
     using MassTransit;
     using System.Threading.Tasks;
     using Microsoft.Extensions.Logging;
+    using Light.Easy.Domain.Messaging.Tools;
 
     public class AvailabilityRequestConsumer : RequestConsumerBase<AvailabilityRequestHook>, IConsumer<AvailabilityRequestHook>
     {
@@ -45,7 +46,7 @@
             // load operation by id.
             var parent = EasyOperationService.FromDatabase(this.mongo, context.Message.OperationId);
 
-            using (var ctx = new EasyOperationService(this.mongo, EasyOperationService.Wrap(parent.Current, parent.Current.Reaction)))
+            using (var ctx = new EasyOperationService(this.mongo, context.PrepareOperation(parent.Current, parent.Current.Reaction)))
             {
                 ctx.Current.Model = EasyProcessService.CreateAvailability(ctx.Current);
 
