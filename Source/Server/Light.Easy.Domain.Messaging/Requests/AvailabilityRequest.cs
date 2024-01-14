@@ -1,8 +1,10 @@
 ﻿namespace Light.Easy.Domain.Messaging.Requests
 {
+    using System;
     using System.Collections.Generic;
     using Light.Easy.Domain.Messaging.Models;
     using Light.Easy.Domain.Shared.Models;
+    using MassTransit;
     using Newtonsoft.Json;
 
     public class AvailabilityRequest : BusOperationBase
@@ -17,6 +19,13 @@
 
     public class AvailabilityRequestHook : AvailabilityRequest
     {
-        public static AvailabilityRequestHook FromParent(AvailabilityRequest parent) => JsonConvert.DeserializeObject<AvailabilityRequestHook>(JsonConvert.SerializeObject(parent));
+        public static AvailabilityRequestHook FromParent(AvailabilityRequest parent, Guid? correlationId)
+        {
+            var data = JsonConvert.DeserializeObject<AvailabilityRequestHook>(JsonConvert.SerializeObject(parent));
+
+            data.CorrelationId = correlationId ?? Guid.Empty;
+
+            return data;
+        }
     }
 }

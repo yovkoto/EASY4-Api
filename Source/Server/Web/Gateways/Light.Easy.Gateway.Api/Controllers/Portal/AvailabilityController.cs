@@ -19,6 +19,8 @@
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Messaging.Tools;
+    using Light.Easy.Domain.Messaging.Responses;
+    using Light.Easy.Domain.Common.Extensions;
 
     [ApiController]
     [Route("portal/[controller]")]
@@ -42,7 +44,13 @@
         public async Task<IActionResult> Check(OperationContextTyped<AvailabilityRequest> context)
         {
             // context.reaction should contain the hub configuration to push the response to.
-            using (var ctx = new EasyOperationService(this.mongo, EasyOperationService.Wrap(context.Unwrap(), context.Reaction)))
+            // thew new operation contains the destination where the results should be delivered
+            using (var ctx = new EasyOperationService(this.mongo, EasyOperationService.Wrap(context.Unwrap(), new OperationReaction()
+            {
+                Type = EOperationResponse.Bus,
+                Url = ContainerContext.Current.FindEndpoint(Constants.MessageEndpoints.AvailabilityResponse).Url,
+                TypeConsumer = typeof(AvailabilityBrand).GetShortTypeName(),
+            })))
             {
                 // create process and assign to context.
                 ctx.Current.Model = EasyProcessService.CreateAvailability(ctx.Current);

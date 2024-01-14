@@ -62,7 +62,8 @@
         {
             var ctx = EasyOperationService.FromDatabase(this.Mongo, state.OperationId);
 
-            await ctx.Current.ReactAsync(this.Bus, data);
+            // the target of the operation is within the Child operation.
+            await ctx.Current.Child.ReactAsync(this.Bus, data);
         }
     }
 
@@ -116,7 +117,7 @@
 
             foreach (var b in request.Brands)
             {
-                var ep = ContainerContext.Current.Configuration.Messaging.Get(b, Constants.MessagePools.Availability);
+                var ep = ContainerContext.Current.Configuration.Messaging.Get(b, Constants.MessageEndpoints.Availability);
 
                 if (ep == null)
                 {
@@ -125,7 +126,7 @@
 
                 ISendEndpoint send = await this.Bus.GetSendEndpoint(new Uri(ep.Url.ToLower()));
 
-                await send.Send(AvailabilityRequestHook.FromParent(request), typeof(AvailabilityRequestHook), context => { context.SetPrincipal(payload.GetPrincipal()); });
+                await send.Send(AvailabilityRequestHook.FromParent(request, payload.CorrelationId), typeof(AvailabilityRequestHook), context => { context.SetPrincipal(payload.GetPrincipal()); });
             }
         }
 

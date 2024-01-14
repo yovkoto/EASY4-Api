@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Dsl.Web.Messaging.Consumers
 {
     using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Messaging.Models;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Epos.BusinessLogic;
@@ -29,7 +30,11 @@
                 {
                     var data = await Parser.Process(context.Message);
 
-                    await svc.Current.ReactAsync(this.bus, data.Result);
+                    // todo: (2024-01-14) sm: stupid as fuck link int better
+                    (data.Result as IBusCorrelation).CorrelationId = (svc.Current.Child.Child.Model as IBusCorrelation).CorrelationId;
+
+                    await this.bus.Publish(data.Result);
+                    //await svc.Current.Child.ReactAsync(this.bus, data.Result);
                 }
             }
             catch (System.Exception)

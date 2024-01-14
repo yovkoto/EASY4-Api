@@ -392,7 +392,7 @@
             };
         }
 
-        public static class MessagePools
+        public static class MessageEndpoints
         {
             public const string Availability = "avl";
             public const string AvailabilityResponse = "avl-res";

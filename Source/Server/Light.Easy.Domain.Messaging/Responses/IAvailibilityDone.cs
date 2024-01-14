@@ -8,6 +8,7 @@
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Models.Base;
+    using Light.Easy.Domain.Messaging.Models;
 
     public class AvailabilityResponse : Collectable<AvailabilityBrand>
     {
@@ -29,7 +30,7 @@
         }
     }
 
-    public class AvailabilityBrand : BaseModelWithError<string>, IHasRequestStatus
+    public class AvailabilityBrand : BaseModelWithError<string>, IBusCorrelation
     {
         public AvailabilityBrand(string id)
         {
