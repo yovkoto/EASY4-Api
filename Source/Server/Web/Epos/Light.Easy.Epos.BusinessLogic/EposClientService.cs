@@ -49,19 +49,27 @@
             this.logger = logger;
         }
 
-        public async Task<EposResponse<Stream>> MakeRequest(Stream xmlStream)
+        public async Task<EposResponse<Stream>> MakeRequest(Stream xmlStream, string taskId = null)
         {
-            var res = await this.MakeRequestInternal(xmlStream, Guid.NewGuid().ToString() + ".xml");
+            if (taskId == null)
+            {
+                taskId = Guid.NewGuid().ToString();
+            }
+
+            taskId += ".xml";
+
+            var res = await this.MakeRequestInternal(xmlStream, taskId);
 
             if (res.IsSuccessStatusCode)
             {
                 if (this.HasContent(res))
                 {
+                    var data = await res.Content.ReadAsStreamAsync();
                     return new EposResponse<Stream>()
                     {
                         IsPdf = this.IsPdf(res.Headers),
                         EposServerStatus = int.Parse(this.GetFirstHeaderValue(res.Headers, "eposServerStatus")),
-                        Xml = await res.Content.ReadAsStreamAsync()
+                        Xml = data
                     };
                 }
             }
@@ -182,6 +190,7 @@
                         try
                         {
                             var resp = await httpClient.SendAsync(request);
+                            System.Diagnostics.Trace.WriteLine("RES:" + await resp.Content.ReadAsStringAsync());
                             return resp;
                         }
                         catch (Exception ex)

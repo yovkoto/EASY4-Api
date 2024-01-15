@@ -3,6 +3,7 @@
     using System.Collections.Generic;
     using System.Linq;
     using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Messaging.Responses;
     using Light.Easy.Domain.Shared.Utils;
     using Newtonsoft.Json;
 
@@ -73,6 +74,16 @@
         {
             var p = this.GetProperty(PortfolioProperty.PropertyCostSheetTm);
             return p == null ? Defaults.NA : p.value.ToString();
+        }
+
+        public List<AvailabilityElement> GetBusElements()
+        {
+            return this.elements.Select(x => new AvailabilityElement()
+            {
+                Id = x.Metaname,
+                Selected = x.Selected,
+                IsAllowedByPreconditions = x.IsAllowedByPreconditions
+            }).ToList();
         }
     }
 }

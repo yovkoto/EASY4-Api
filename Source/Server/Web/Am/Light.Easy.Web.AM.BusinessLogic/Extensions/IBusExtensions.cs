@@ -6,6 +6,7 @@
     using Light.Easy.Bridge.Abstractions;
     using MassTransit;
 
+    // todo: (2024-01-12) sm: merge with the other IBusExtensions.
     public static class IBusExtensions
     {
         public static async Task<Response<IBridgeResponse>> SendMessage<T>(this IBus bus, T message)

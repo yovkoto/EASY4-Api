@@ -100,6 +100,7 @@
                 {
                     wrap.data = new T();
                 }
+
                 ((IContainsError)wrap.data).AppendError(e);
             }
 

@@ -3,6 +3,7 @@
     using System;
     using System.Collections.Generic;
     using System.Linq;
+    using System.Reflection;
     using Light.Easy.Cable.BusinessLogic.Abstractions;
     using Light.Easy.Cable.Domain.Model;
     using Light.Easy.Cable.Domain.Request;
@@ -10,9 +11,11 @@
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Extensions;
+    using Light.Easy.Domain.Messaging.Responses;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Models;
+    using Light.Easy.Domain.Shared.Models.CheckAvailability;
     using Light.Easy.Models.DTO.Booking;
     using Newtonsoft.Json;
     using static Light.Easy.Cable.Domain.Model.OrderBase;
@@ -181,7 +184,7 @@
         public static void PrepareOrderSelectionPortfolio(
             OrderBase order,
             ProcessDTO process,
-            AvailabilityResponse availability,
+            Domain.Response.AvailabilityResponse availability,
             ApiPortfolio portfolio)
         {
             var sel = process.Current.Selection;
@@ -208,14 +211,52 @@
             ApplyElements(order, process, availability, portfolio);
         }
 
-        public static AvailabilityResponse SyncAvailability(
+        public static Easy.Domain.Messaging.Responses.AvailabilityResponse AvailabilityGet(ICableService cableService, ApiPortfolio portfolio, string addressId)
+        {
+            OperationContext oc = new OperationContext() { Model = new AvailabilityGetRequest(addressId) };
+            var res = cableService.GetAvailability(oc);
+            var result = new Easy.Domain.Messaging.Responses.AvailabilityResponse();
+
+            if (res != null && res.Raw != null)
+            {
+                var availabilityGetResponse = JsonConvert.DeserializeObject<AvailabilityPutResponse>(res.Raw);
+
+                var brand = new AvailabilityBrand(BrandKeys.Cable);
+                brand.Products = new List<AvailabilityProduct>();
+                brand.Status = ERequestStatus.Done;
+
+                availabilityGetResponse.Selection.Portfolio.Cable.ForEach(x =>
+                {
+                    var portfolioProduct = portfolio.Portfolio.Cable.Where(p => p.id == x.id).First();
+
+                    ApplyTypes(portfolioProduct, x.elements);
+                });
+
+                brand.Products = availabilityGetResponse.Selection.Portfolio.Cable
+                          .Select(x => new AvailabilityProduct()
+                          {
+                              Id = x.id,
+                              Selected = x.selected,
+                              BusinessUnitId = x.businessUnitId,
+                              ProductCode = x.productCode,
+                              IsAllowedByPreconditions = x.isAllowedByPreconditions,
+                              Elements = x.GetBusElements()
+                          }).ToList();
+
+                result.Collect(brand);
+            }
+
+            return result;
+        }
+
+        public static Domain.Response.AvailabilityResponse SyncAvailability(
             ProcessDTO process,
             ICableService cableService,
             ApiPortfolio portfolio)
         {
             var pprod = GetProducts(process.Current.Selection, portfolio);
 
-            var answerAvailability = new AvailabilityResponse();
+            var answerAvailability = new Domain.Response.AvailabilityResponse();
 
             Reset(pprod);
 
@@ -254,7 +295,7 @@
                 var availabilityPutResponse = JsonConvert.DeserializeObject<AvailabilityPutResponse>(res.Raw);
 
                 answerAvailability.products = availabilityPutResponse.Selection.Portfolio.Cable
-                          .Select(x => new Light.Easy.Cable.Domain.Model.Element()
+                          .Select(x => new Domain.Model.Element()
                           {
                               productId = x.id,
                               prices = x.prices,
@@ -280,7 +321,7 @@
         public static void ApplyElements(
             OrderBase order,
             ProcessDTO process,
-            AvailabilityResponse availability,
+            Domain.Response.AvailabilityResponse availability,
             ApiPortfolio portfolio)
         {
             var sel = process.Orders[0].Selection;
@@ -330,7 +371,7 @@
         /// <param name="model">Selected products in the UI</param>
         /// <param name="availability">Result from the availability check with curtrent basket. </param>
         /// <returns>true if one of the selected products in the basket has the unity flag in the businessUnitId. </returns>
-        public static bool HasUnity(Tree model, AvailabilityResponse availability) => availability.products.Where(x => x.selected == Constants.Properties.User && model.Children.Select(y => y.Id).ToList().Contains(x.productId))
+        public static bool HasUnity(Tree model, Domain.Response.AvailabilityResponse availability) => availability.products.Where(x => x.selected == Constants.Properties.User && model.Children.Select(y => y.Id).ToList().Contains(x.productId))
                 .Where(x => !string.IsNullOrEmpty(x.businessUnitId) && x.businessUnitId.StartsWith(Brands.UnityMediaKey))
                 .Count() > 0;
 
@@ -446,6 +487,7 @@
             foreach (var e in elements)
             {
                 OrderBase.Element el = null;
+
                 if (parent.GetType() == typeof(PortfolioProduct))
                 {
                     var pp = parent as PortfolioProduct;

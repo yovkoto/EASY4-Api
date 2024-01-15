@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Dsl.Domain.Xml
+﻿namespace Light.Easy.Essentials.Epos.Domain.Dsl
 {
     using System;
     using System.Collections.Generic;
@@ -10,24 +10,10 @@
 
     [Serializable]
     [XmlRoot(ElementName = "responses")]
-    public class AvailabilityDslC
+    public class AvailabilityResponse : IEposResponse
     {
         [XmlElement("dslAvailability")]
-        public AvailabilityResponseC availability { get; set; }
-    }
-
-    [Serializable]
-    [XmlRoot("dslAvailability")]
-    public class AvailabilityResponseC : AvailabiltyData
-    {
-    }
-
-    [Serializable]
-    [XmlRoot(ElementName = "responses")]
-    public class AvailabilityResponse // : ResponseItem, IAutoParsed // <AvailabilityResponse, AvailabiltyData>
-    {
-        [XmlElement("dslAvailability")]
-        public List<AvailabiltyData> dslAvailability { get; set; }
+        public AvailabiltyData dslAvailability { get; set; }
     }
 
     public class AvailabilityPackageInfo

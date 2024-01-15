@@ -7,6 +7,8 @@
     using Light.Easy.Brand.BusinessLogic;
     using Light.Easy.Cable.BusinessLogic;
     using Light.Easy.Cable.BusinessLogic.Abstractions;
+    using Light.Easy.Cable.Web.Messaging.Consumers;
+    using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Web;
     using Light.Easy.Domain.Web.Extensions;
     using Light.Easy.Store.Web;
@@ -14,6 +16,7 @@
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
+    using static Light.Easy.Domain.Common.Constants;
 
     public class Startup : EasyStartupBase
     {
@@ -48,7 +51,6 @@
                 .AddScoped<IOrderRepository, OrderRepository>()
                 .AddScoped<IOrderConfigRepository, OrderConfigRepository>()
                 .AddScoped<IPaymentRepository, PaymentRepository>()
-
                 .AddSqlServerDb<BookingDbContext, BookingDbContext>();
         }
     }

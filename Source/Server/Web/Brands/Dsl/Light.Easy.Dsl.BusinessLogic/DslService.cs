@@ -14,15 +14,21 @@ namespace Light.Easy.Dsl.BusinessLogic
     using Light.Easy.Booking.BusinessLogic;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Brand;
+    using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Dsl.BusinessLogic.Abstractions;
+    using Light.Easy.Epos.BusinessLogic;
+    using Light.Easy.Epos.Domain.Messaging;
+    using Light.Easy.Essentials.Epos.Domain.Dsl;
     using Light.Easy.Essentials.Epos.Domain.Shared;
     using Light.Easy.Models.DTO.Booking;
     using MassTransit;
     using Microsoft.Extensions.Logging;
+    using static Light.Easy.Domain.Common.Constants;
 
     internal class DslService : IDslService
     {
@@ -85,30 +91,15 @@ namespace Light.Easy.Dsl.BusinessLogic
             return ms;
         }
 
-        // public async Task<string> LoginCustomer(OperationContextTyped<CustomerLogin> context)
-        // {
-        //    using (var proc = new EasyProcessService(this.mongo, this.cache, EasyProcessService.CreateLogin(context)))
-        //    {
-        //        string orderId = await EposContractId.GetNext(this.cache, proc.Process.Current.EposId, EEposRequestType.DslLogin);
-
-        // var ms = ToXmlStream(context, orderId);
-
-        // await this.bus.Publish<IInitialEposRequestMessage>(new
-        //        {
-        //            FileName = orderId,
-        //            Requestor = "TODO",
-        //            Xml = ms,
-        //            InputCreated = DateTime.Now,
-        //        });
-
-        // return orderId;
-        //    }
-        // }
-        public async Task<EposRequestItem> GetModelAsync(EasyOperationService context)
+        public async Task<EposRequestItem> GetModelAsync(EEposRequestType type, EasyOperationService context)
         {
             var process = context.Current.Model as ProcessDTO;
 
-            string task = await EposContractId.GetNext(this.cache, process.Current.EposId, EEposRequestType.DslLogin);
+            string task = await EposContractId.GetNext(this.cache, process.Current.EposId, type);
+
+            var m = this.PrepareModel(task, process, type);
+
+            this.AssingDefault(m, task, context);
 
             return new EposRequestItem()
             {
@@ -116,22 +107,58 @@ namespace Light.Easy.Dsl.BusinessLogic
                 OperationId = context.Current.Id,
                 Request = new EposCacheItem.EposContent()
                 {
-                    Model = new Essentials.Epos.Domain.Dsl.CustomerLogin
+                    Model = m
+                }
+            };
+        }
+
+        private void AssingDefault(object model, string task, EasyOperationService context)
+        {
+            if (model is DslEposModel)
+            {
+                var inner = (model as DslEposModel).GetInner();
+
+                inner.OrderId = task;
+
+                inner.Void = context.Current.GetPrincipal().VoId;
+            }
+            else
+            {
+                throw new EasyException(ErrorCodes.App.UnsupportedModel);
+            }
+        }
+
+        private object PrepareModel(
+            string task,
+            ProcessDTO process,
+            EEposRequestType type)
+        {
+            switch (type)
+            {
+                case EEposRequestType.DslLogin:
+                    return new Essentials.Epos.Domain.Dsl.CustomerLoginRequest
                     {
                         syncFixedNetGetCustomerData = new Essentials.Epos.Domain.Dsl.FixedNetGetCustomerData()
                         {
-                            orderId = task,
                             requestType = "CustomerAndProductData",
-                            voId = context.Current.GetPrincipal().VoId,
                             privateCustomerData = new Essentials.Epos.Domain.Dsl.PrivateCustomerData()
                             {
                                 birthdate = process.Customer.Login.Birthday?.ToString("yyyy-MM-dd")
                             },
                             fixedNetPhoneNumber = Essentials.Epos.Domain.Dsl.FixedNetPhoneNumber.Parse(process.Customer.Login.Username)
                         }
-                    }
-                }
-            };
+                    };
+                case EEposRequestType.DslAvailability:
+                    return new Essentials.Epos.Domain.Dsl.AvailabilityRequest
+                    {
+                        dslAvailability = new Essentials.Epos.Domain.Dsl.Availability
+                        {
+                            dslCustomerAddress = MappingProfile.MapperInstance.Map<AvailabilityAddress>(process.Customer.Address)
+                        }
+                    };
+                default:
+                    throw new EasyException(ErrorCodes.Container.Dsl.UnknwoModel);
+            }
         }
     }
 }

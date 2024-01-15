@@ -290,7 +290,8 @@
         {
             var c = source ?? this;
 
-            if (c.Child != null)
+            // search whithin childs if princiapl is null.
+            if (c.Child != null && c.Principal == null)
             {
                 return GetPrincipal(c.Child);
             }
@@ -307,12 +308,24 @@
         {
             var c = source ?? this;
 
+            object o = null;
+
             if (c.Child != null)
             {
-                return GetInitialModel(c.Child);
+                o = this.GetInitialModel(c.Child);
+            }
+            else
+            {
+                o = c.Model;
             }
 
-            return c.Model;
+            // if model participates in some bus operation assign the id of current.
+            if (o is IOperationOffspring)
+            {
+                (o as IOperationOffspring).OperationId = this.Id;
+            }
+
+            return o;
         }
 
         public OperationContext UnwrapClient(HttpContext http, string msisdn)

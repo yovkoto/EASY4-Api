@@ -4,6 +4,7 @@ namespace Light.Easy.Dsl.Web.Controllers
     using System.Threading.Tasks;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Utils.Mongo;
+    using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Models.DTO.Booking;
     using MassTransit;
     using Microsoft.AspNetCore.Mvc;
@@ -11,7 +12,7 @@ namespace Light.Easy.Dsl.Web.Controllers
     [ApiController]
     [Route("[controller]")]
     // [Authorize(Policy = Policies.Authenticated)]
-    public class TestController : ControllerBase
+    public class TestController : EasyBaseController
     {
         private readonly IBus bus;
         private readonly IMongoService mongo;

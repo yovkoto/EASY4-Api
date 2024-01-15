@@ -62,6 +62,10 @@
                 public const string NotImplemented = "0x0000008-400";
                 public const string InvalidTel = "0x0000009-500";
                 public const string ContainerApiNotConfigured = "0x0000010-500";
+                public const string NotSupported = "0x0000011-500";
+                public const string AvailabilityFailed = "0x0000012-500";
+                public const string EndpointAlreadyRegistered = "0x0000013-500";
+                public const string EndpointNotRegistered = "0x0000014-500";
 
                 public static class Database
                 {
@@ -77,6 +81,8 @@
             public static class App
             {
                 public const string CustomerProductMissing = "Ex200019";
+
+                public const string UnsupportedModel = "Ex200019";
             }
 
             public static class Brand
@@ -151,6 +157,11 @@
                 {
                 }
 
+                public static class Dsl
+                {
+                    public const string UnknwoModel = "7x0300001-400";
+                }
+
                 public static class Maps
                 {
                     public const string MapsValidateAddressFailed = "7x0800003-400";
@@ -193,6 +204,8 @@
                     public const string EposModelTypeNotConfigured = "7x1200001-500";
                     public const string EposCacheItemNotFound = "7x1200002-500";
                     public const string EposCacheItemNotLoaded = "7x1200003-500";
+
+                    public const string EposResponseEmpty = "7x1200004-500";
                 }
 
                 public static class Gateway
@@ -378,6 +391,12 @@
             {
                 Vodafone, Otelo, Cable, Dsl, Unity
             };
+        }
+
+        public static class MessageEndpoints
+        {
+            public const string Availability = "avl";
+            public const string AvailabilityResponse = "avl-res";
         }
 
         public static class Brands

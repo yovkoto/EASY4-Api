@@ -48,13 +48,13 @@ namespace Light.Easy.Web.Vf.BusinessLogic
                 OperationId = context.Current.Id,
                 Request = new EposCacheItem.EposContent()
                 {
-                    Model = new Essentials.Epos.Domain.Dsl.CustomerLogin
+                    Model = new Essentials.Epos.Domain.Dsl.CustomerLoginRequest
                     {
                         syncFixedNetGetCustomerData = new Essentials.Epos.Domain.Dsl.FixedNetGetCustomerData()
                         {
-                            orderId = task,
+                            OrderId = task,
                             requestType = "CustomerAndProductData",
-                            voId = context.Current.GetPrincipal().VoId,
+                            Void = context.Current.GetPrincipal().VoId,
                             privateCustomerData = new Essentials.Epos.Domain.Dsl.PrivateCustomerData()
                             {
                                 birthdate = process.Customer.Login.Birthday?.ToString("yyyy-MM-dd")

@@ -30,24 +30,6 @@ namespace Light.Easy.Epos.Web
                 .AddScoped<IEposCacheService, EposCacheService>()
                 .AddSingleton<BsonClassMap<EposState>, EposStateClassMap>()
                 .AddHostedService<Messaging.Consumers.EposCheckHostedService>();
-
-            if (!BsonClassMap.IsClassMapRegistered(typeof(OperationContext)))
-            {
-                BsonClassMap.RegisterClassMap<OperationContext>(cm =>
-                {
-                    cm.AutoMap();
-                    cm.SetDiscriminator("OperationContext");
-                });
-            }
-
-            if (!BsonClassMap.IsClassMapRegistered(typeof(ProcessDTO)))
-            {
-                BsonClassMap.RegisterClassMap<ProcessDTO>(cm =>
-                {
-                    cm.AutoMap();
-                    cm.SetDiscriminator("ProcessDTO");
-                });
-            }
         }
 
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)

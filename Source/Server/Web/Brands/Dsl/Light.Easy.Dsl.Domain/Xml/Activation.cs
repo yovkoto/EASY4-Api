@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Dsl.Domain.Xml
 {
+    using Light.Easy.Essentials.Epos.Domain.Dsl;
     using System;
     using System.Collections.Generic;
     using System.Xml;
@@ -342,14 +343,6 @@
         public BackendHint backendHint { get; set; }
 
         public Error error { get; set; }
-    }
-
-    [Serializable]
-    public class Error
-    {
-        public string errorNumber { get; set; }
-
-        public string errorText { get; set; }
     }
 
     [Serializable]
