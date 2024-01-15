@@ -44,16 +44,11 @@
 
     public class AvailabilityStateMachine : MassTransitStateMachine<AvailabilityState>
     {
-        private readonly IHubContext<PortalHub> portalHub;
-
         private readonly ILogger<AvailabilityStateMachine> logger;
 
         public AvailabilityStateMachine(
-            ILogger<AvailabilityStateMachine> logger,
-            IHubContext<PortalHub> portalHub)
+            ILogger<AvailabilityStateMachine> logger)
         {
-            this.portalHub = portalHub;
-
             this.logger = logger;
 
             this.InstanceState(x => x.CurrentState);

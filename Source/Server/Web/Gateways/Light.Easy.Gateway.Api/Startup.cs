@@ -27,6 +27,7 @@
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
+    using Microsoft.AspNetCore.SignalR;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
     using MongoDB.Bson.Serialization;
@@ -92,9 +93,12 @@
                 .AddScoped<Shop.Abstractions.IOrderRepository, Shop.DataAccess.OrderRepository>()
                 .AddScoped<Vf.BusinessLogic.Abstractions.ICustomerService, CustomerService>()
                 .AddSingleton<IAuthorizationHandler, SmsSenderAuthorizationHandler>()
+                //.AddScoped<IPortalHub, PortalHub>()
+                //.AddScoped<IBaseHub, DefConHub>()
+                //.AddScoped<IBaseHub, BaseHub>()
                 .AddSingleton<IElasticClient>(sp =>
                 {
-                    ElasticsearchSettings elasticsearchSettings =
+                    ElasticsearchSettings elasticsearchSettings =   
                         this.configuration.GetSection("Elasticsearch").Get<ElasticsearchSettings>();
 
                     ConnectionSettings settings = new ConnectionSettings(new Uri(elasticsearchSettings.Uri))

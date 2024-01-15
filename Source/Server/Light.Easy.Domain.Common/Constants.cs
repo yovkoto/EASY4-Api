@@ -373,6 +373,7 @@
             public const string No = "no";
             public const string Error = "error";
             public const string ErrorU = "Error";
+            public const string WindowId = "windowId";
         }
 
         public static class BrandKeys

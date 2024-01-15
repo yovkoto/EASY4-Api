@@ -33,5 +33,13 @@
             var key = (username, windowId);
             Users.TryRemove(key, out _);
         }
+
+        public static int Count
+        {
+            get
+            {
+                return UserHandler.Users == null ? 0 : UserHandler.Users.Count;
+            }
+        }
     }
 }

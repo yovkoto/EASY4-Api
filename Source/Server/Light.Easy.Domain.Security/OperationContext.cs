@@ -370,7 +370,7 @@
                         // 2024-01-15 sm: only the gateway has hubs so the reaction should be transferred to the gateway.
                         if (ContainerContext.Current.Configuration.AppKey != Constants.Containers.Gateway)
                         {
-                            var model = ContainerContextBridge.CreateInstance(this);
+                            var model = ContainerContextBridge.CreateInstance(this, data);
 
                             await bus.Publish(model);
 
@@ -428,13 +428,15 @@
 
     public class ContainerContextBridge
     {
-        public OperationContext Data { get; set; }
+        public OperationContext Operation { get; set; }
+
+        public object Data { get; set; }
 
         public string Sender { get; set; }
 
         public Guid CorrelationId { get; set; }
 
-        public static ContainerContextBridge CreateInstance(OperationContext ctx) => new ContainerContextBridge() { CorrelationId = Guid.NewGuid(), Data = ctx, Sender = ContainerContext.Current.Configuration.AppKey };
+        public static ContainerContextBridge CreateInstance(OperationContext ctx, object data) => new ContainerContextBridge() { CorrelationId = Guid.NewGuid(), Data = data, Operation = ctx, Sender = ContainerContext.Current.Configuration.AppKey };
     }
 
     // gp: added client password and login type if present in order to be able to authenticate user in front of magma if no cache is stored
@@ -477,6 +479,8 @@
         public string HubName { get; set; }
 
         public string MethodName { get; set; }
+
+        public Guid WindowId { get; set; }
 
         public UserInfo UserInfo { get; set; }
     }

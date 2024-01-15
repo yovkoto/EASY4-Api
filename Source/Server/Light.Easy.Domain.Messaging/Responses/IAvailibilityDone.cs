@@ -75,7 +75,7 @@
     {
         public Dictionary<string, object> Properties { get; set; }
 
-        public List<AvailabilityElement> Elements { get; set; }
+        public new List<AvailabilityElement> Elements { get; set; }
     }
 
     /// <summary>

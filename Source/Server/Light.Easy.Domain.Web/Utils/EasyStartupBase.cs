@@ -60,6 +60,8 @@
         protected IConfiguration configuration;
         private readonly IWebHostEnvironment env;
 
+        public static IServiceCollection Services { get; private set; }
+
         public EasyStartupBase(
             IConfiguration configuration,
             IWebHostEnvironment env)
@@ -70,6 +72,9 @@
 
         protected void ConfigureServicesBase(IServiceCollection services, params Type[] profileAssemblyMarkerTypes)
         {
+            // 2024-01-15 sm: needed for the auto hubs in static methods.
+            EasyStartupBase.Services = services;
+
             // inject the configuration directly
             services.AddSingleton(this.configuration);
 
