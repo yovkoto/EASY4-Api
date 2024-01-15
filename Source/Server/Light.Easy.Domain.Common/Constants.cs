@@ -404,6 +404,13 @@
             public const string UnityMediaKey = "UME";
         }
 
+        public static class Hubs
+        {
+            public const string Portal = "portal";
+
+            public const string DefCon = "defcon";
+        }
+
         public static class CatKeys
         {
             public const string Vodafone = "vf";
