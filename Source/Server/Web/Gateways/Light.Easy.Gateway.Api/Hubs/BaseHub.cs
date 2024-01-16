@@ -11,6 +11,7 @@
     using Microsoft.AspNetCore.SignalR;
     using Microsoft.Extensions.DependencyInjection;
     using Microsoft.Extensions.Logging;
+    using Newtonsoft.Json;
 
     public class BaseHub<T> : Hub, IBaseHub<T>
         where T : Hub
@@ -79,7 +80,7 @@
         {
             UserInfo userInfo = new UserInfo
             {
-                ConnectionId = this.GetConnectionId(),
+                ConnectionId = this.ConnectionId(),
                 Username = this.Username(),
                 WindowId = this.WindowId()
             };
@@ -112,7 +113,7 @@
                 await this.Clients.Client(user.ConnectionId).SendAsync(method, message);
         }
 
-        public string GetConnectionId() => this.Context.ConnectionId;
+        public string ConnectionId() => this.Context.ConnectionId;
 
         public string Username() => this.Context.User?.Identity?.Name;
 

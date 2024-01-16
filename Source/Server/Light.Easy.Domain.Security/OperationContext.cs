@@ -251,23 +251,6 @@
 
         public string Token { get; set; } = string.Empty;
 
-        public OperationContext Clone(object newModel) => new OperationContext
-        {
-            KId = KId,
-            Id = Id,
-            ParentId = ParentId,
-            Principal = Principal,
-            Compatibility = Compatibility,
-            Reaction = Reaction,
-            Data = Data,
-            Model = newModel
-        };
-
-        protected void LoadPrincipal(HttpContext httpContext)
-        {
-            Principal = EasyPrincipal.FromContext(httpContext);
-        }
-
         public static OperationContext CreateInstanceFromHttp(HttpContext httpContext, Action<OperationContext> apply = null)
         {
             OperationContext ctx = new OperationContext { Principal = EasyPrincipal.FromContext(httpContext) };
@@ -282,15 +265,27 @@
             return ctx;
         }
 
+        public OperationContext Clone(object newModel) => new OperationContext
+        {
+            KId = KId,
+            Id = Id,
+            ParentId = ParentId,
+            Principal = Principal,
+            Compatibility = Compatibility,
+            Reaction = Reaction,
+            Data = Data,
+            Model = newModel
+        };
+
         public void SetPrincipal(HttpContext httpContext)
         {
-            Principal = EasyPrincipal.FromContext(httpContext);
+            this.Principal = EasyPrincipal.FromContext(httpContext);
         }
 
         /// <summary>
         /// Will find the initial principal and return its model since this is the one sent by user.
         /// </summary>
-        /// <param name="source">A object to start from <see cref="OperationContext"/></param>
+        /// <param name="source">A object to start from <see cref="OperationContext"/>.</param>
         /// <returns>The inital operation model.</returns>
         public EasyPrincipal GetPrincipal(OperationContext source = null)
         {
@@ -423,7 +418,12 @@
             return null;
         }
 
-        public object GetId() => Id;
+        public object GetId() => this.Id;
+
+        protected void LoadPrincipal(HttpContext httpContext)
+        {
+            Principal = EasyPrincipal.FromContext(httpContext);
+        }
     }
 
     public class ContainerContextBridge

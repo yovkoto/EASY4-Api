@@ -74,8 +74,6 @@
     public class AvailabilityProduct : AvailabilityEntity<string>
     {
         public Dictionary<string, object> Properties { get; set; }
-
-        public new List<AvailabilityElement> Elements { get; set; }
     }
 
     /// <summary>
