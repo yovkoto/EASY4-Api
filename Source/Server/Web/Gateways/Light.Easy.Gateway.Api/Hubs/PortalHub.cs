@@ -15,12 +15,7 @@
             ILogger<PortalHub> logger,
             IServiceScopeFactory resolver)
             : base(services, logger, resolver)
-        public async Task SomeHubMethod(string message, string windowId, string connectionId, string username)
-        {
-            await SendMessageToSpecificUser(username, windowId, message, "ReceiveMessage");
-        }
-    }   
-        }
+        { }
 
         public override object GetId() => Constants.Hubs.Portal;
 

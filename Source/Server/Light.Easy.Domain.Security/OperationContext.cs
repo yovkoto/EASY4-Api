@@ -253,13 +253,13 @@
 
         public OperationContext Clone(object newModel) => new OperationContext
         {
-            KId = KId,
-            Id = Id,
-            ParentId = ParentId,
-            Principal = Principal,
-            Compatibility = Compatibility,
-            Reaction = Reaction,
-            Data = Data,
+            KId = this.KId,
+            Id = this.Id,
+            ParentId = this.ParentId,
+            Principal = this.Principal,
+            Compatibility = this.Compatibility,
+            Reaction = this.Reaction,
+            Data = this.Data,
             Model = newModel
         };
 
@@ -281,18 +281,6 @@
 
             return ctx;
         }
-
-        public OperationContext Clone(object newModel) => new OperationContext
-        {
-            KId = KId,
-            Id = Id,
-            ParentId = ParentId,
-            Principal = Principal,
-            Compatibility = Compatibility,
-            Reaction = Reaction,
-            Data = Data,
-            Model = newModel
-        };
 
         public void SetPrincipal(HttpContext httpContext)
         {
@@ -436,11 +424,6 @@
         }
 
         public object GetId() => this.Id;
-
-        protected void LoadPrincipal(HttpContext httpContext)
-        {
-            Principal = EasyPrincipal.FromContext(httpContext);
-        }
     }
 
     public class ContainerContextBridge
