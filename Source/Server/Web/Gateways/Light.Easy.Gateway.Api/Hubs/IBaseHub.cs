@@ -12,6 +12,6 @@
 
         Task PushToAll (string method, object message);
 
-        Task Push(OperationHub hub, object message);
+        Task PushToAllUsers(OperationHub hub, object message);
     }
 }
