@@ -34,7 +34,7 @@
 
             var data = this.mapper.Map<AvailabilityBrand>(res);
 
-            await this.bus.Publish<IAvailibilityDone>(new { Data = data, context.Message.CorrelationId });
+            await this.bus.Publish<AvailabilityBrand>(new { Data = data, context.Message.CorrelationId });
         }
     }
 }

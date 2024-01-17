@@ -6,6 +6,7 @@
     using Common.Interfaces;
     using Common.Models;
     using Common.Utils;
+    using Light.Easy.Domain.Common.Context;
     using MassTransit;
     using Microsoft.AspNetCore.Http;
     using MongoDB.Bson.Serialization.Attributes;
@@ -201,6 +202,11 @@
     [BsonDiscriminator("OperationContext")]
     public class OperationContext : IOperationContext, IHasCreator, IHasId
     {
+        /// <summary>
+        /// A static bridge to the. It will be set in BaseHub.
+        /// </summary>
+        public static Action<OperationHub, object> HubBridge { get; set; }
+
         public Guid? KId { get; set; }
 
         public Guid Id { get; set; }
@@ -247,13 +253,13 @@
 
         public OperationContext Clone(object newModel) => new OperationContext
         {
-            KId = KId,
-            Id = Id,
-            ParentId = ParentId,
-            Principal = Principal,
-            Compatibility = Compatibility,
-            Reaction = Reaction,
-            Data = Data,
+            KId = this.KId,
+            Id = this.Id,
+            ParentId = this.ParentId,
+            Principal = this.Principal,
+            Compatibility = this.Compatibility,
+            Reaction = this.Reaction,
+            Data = this.Data,
             Model = newModel
         };
 
@@ -284,13 +290,14 @@
         /// <summary>
         /// Will find the initial principal and return its model since this is the one sent by user.
         /// </summary>
-        /// <param name="source">A object to start from <see cref="OperationContext"/></param>
+        /// <param name="source">A object to start from <see cref="OperationContext"/>.</param>
         /// <returns>The inital operation model.</returns>
         public EasyPrincipal GetPrincipal(OperationContext source = null)
         {
             var c = source ?? this;
 
-            if (c.Child != null)
+            // search whithin childs if princiapl is null.
+            if (c.Child != null && c.Principal == null)
             {
                 return GetPrincipal(c.Child);
             }
@@ -307,12 +314,24 @@
         {
             var c = source ?? this;
 
+            object o = null;
+
             if (c.Child != null)
             {
-                return GetInitialModel(c.Child);
+                o = this.GetInitialModel(c.Child);
+            }
+            else
+            {
+                o = c.Model;
             }
 
-            return c.Model;
+            // if model participates in some bus operation assign the id of current.
+            if (o is IOperationOffspring)
+            {
+                (o as IOperationOffspring).OperationId = this.Id;
+            }
+
+            return o;
         }
 
         public OperationContext UnwrapClient(HttpContext http, string msisdn)
@@ -328,14 +347,14 @@
 
         public async Task<NetResult> ReactAsync(IBus bus, object data)
         {
-            switch (Reaction.Type)
+            switch (this.Reaction.Type)
             {
                 case EOperationResponse.Callback:
                     {
                         var res = NetHelper.Run(new NetRequest
                         {
                             Method = HttpMethod.Post,
-                            Url = Reaction.Url,
+                            Url = this.Reaction.Url,
                             Data = JsonConvert.SerializeObject(data),
                             Headers = new Dictionary<string, string>
                             {
@@ -345,40 +364,56 @@
 
                         return res;
                     }
+
                 case EOperationResponse.Hub:
                     {
-                        // in the reaction there is property Hub
-                        // there is a property string Hub that we use to locate the Hub we want to use via reflection
-                        // without using dependency injections
-                        string hubName = Reaction.Hub.HubName;
-                        Assembly targetAssembly = Assembly.Load("Light.Easy.Gateway.Api");
-
-                        if (targetAssembly == null)
-                            return null;
-
-                        Type[] types = targetAssembly.GetTypes();
-                        string desiredNamespace = "Light.Easy.Gateway.Api.Hubs";
-                        UserInfo user = Reaction.Hub.UserInfo;
-                        foreach (Type type in types)
+                        // 2024-01-15 sm: only the gateway has hubs so the reaction should be transferred to the gateway.
+                        if (ContainerContext.Current.Configuration.AppKey != Constants.Containers.Gateway)
                         {
-                            if (type.Namespace != desiredNamespace)
-                                continue;
+                            var model = ContainerContextBridge.CreateInstance(this, data);
 
-                            if (type.Name != hubName)
-                                continue;
+                            await bus.Publish(model);
 
-                            object hubInstance = Activator.CreateInstance(type);
-
-                            Type hubType = hubInstance.GetType();
-                            MethodInfo hubMethod = hubType.GetMethod(Reaction.Hub.MethodName, new[] { typeof(string), typeof(string), typeof(string), typeof(string) });
-                            hubMethod.Invoke(hubInstance, new[] { data, user.WindowId, user.ConnectionId, user.Username });
+                            // send back the model with th correlationid. Maybe needed later.
+                            return new NetResult() { Request = new NetRequest() { Data = model } };
                         }
+                        else
+                        {
+                            OperationContext.HubBridge.Invoke(this.Reaction.Hub, data);
+                        }
+                        //// in the reaction there is property Hub
+                        //// there is a property string Hub that we use to locate the Hub we want to use via reflection
+                        //// without using dependency injections
+                        //string hubName = Reaction.Hub.HubName;
+                        //Assembly targetAssembly = Assembly.Load("Light.Easy.Gateway.Api");
+
+                        //if (targetAssembly == null)
+                        //    return null;
+
+                        //Type[] types = targetAssembly.GetTypes();
+                        //string desiredNamespace = "Light.Easy.Gateway.Api.Hubs";
+                        //UserInfo user = Reaction.Hub.UserInfo;
+                        //foreach (Type type in types)
+                        //{
+                        //    if (type.Namespace != desiredNamespace)
+                        //        continue;
+
+                        //    if (type.Name != hubName)
+                        //        continue;
+
+                        //    object hubInstance = Activator.CreateInstance(type);
+
+                        //    Type hubType = hubInstance.GetType();
+                        //    MethodInfo hubMethod = hubType.GetMethod(Reaction.Hub.MethodName, new[] { typeof(string), typeof(string), typeof(string), typeof(string) });
+                        //    hubMethod.Invoke(hubInstance, new[] { data, user.WindowId, user.ConnectionId, user.Username });
+                        //}
 
                         break;
                     }
+
                 default:
                     {
-                        ISendEndpoint ep = await bus.GetSendEndpoint(new Uri(Reaction.Url.ToLower()));
+                        ISendEndpoint ep = await bus.GetSendEndpoint(new Uri(this.Reaction.Url.ToLower()));
                         var t = System.Type.GetType(Reaction.TypeConsumer);
                         await ep.Send(data.CastJson(t), t);
                         break;
@@ -388,7 +423,20 @@
             return null;
         }
 
-        public object GetId() => Id;
+        public object GetId() => this.Id;
+    }
+
+    public class ContainerContextBridge
+    {
+        public OperationContext Operation { get; set; }
+
+        public object Data { get; set; }
+
+        public string Sender { get; set; }
+
+        public Guid CorrelationId { get; set; }
+
+        public static ContainerContextBridge CreateInstance(OperationContext ctx, object data) => new ContainerContextBridge() { CorrelationId = Guid.NewGuid(), Data = data, Operation = ctx, Sender = ContainerContext.Current.Configuration.AppKey };
     }
 
     // gp: added client password and login type if present in order to be able to authenticate user in front of magma if no cache is stored
@@ -431,6 +479,8 @@
         public string HubName { get; set; }
 
         public string MethodName { get; set; }
+
+        public Guid WindowId { get; set; }
 
         public UserInfo UserInfo { get; set; }
     }

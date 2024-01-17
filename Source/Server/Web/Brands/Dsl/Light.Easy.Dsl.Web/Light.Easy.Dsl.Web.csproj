@@ -7,6 +7,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\..\Essentials\Brand\Light.Easy.Brand.Abstractions\Light.Easy.Brand.Abstractions.csproj" />
+    <ProjectReference Include="..\..\..\..\Essentials\Epos\Light.Easy.Essentials.Epos.BusinessLogic\Light.Easy.Essentials.Epos.BusinessLogic.csproj" />
     <ProjectReference Include="..\..\..\..\Light.Easy.Domain.Web\Light.Easy.Domain.Web.csproj" />
     <ProjectReference Include="..\..\..\Epos\Light.Easy.Epos.BusinessLogic.Abstractions\Light.Easy.Epos.BusinessLogic.Abstractions.csproj" />
     <ProjectReference Include="..\..\..\Epos\Light.Easy.Epos.BusinessLogic\Light.Easy.Epos.BusinessLogic.csproj" />

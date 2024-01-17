@@ -102,7 +102,7 @@
                 return (TEntity)source.Data;
             }
 
-            return default(TEntity);
+            return (TEntity)source.Data ?? default(TEntity);
         }
     }
 }

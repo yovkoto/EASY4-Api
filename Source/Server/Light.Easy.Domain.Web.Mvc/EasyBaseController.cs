@@ -3,6 +3,7 @@
     using System.IO;
     using System.Text;
     using System.Threading.Tasks;
+    using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Web.Mvc.Extensions;
     using Microsoft.AspNetCore.Http;
@@ -17,6 +18,14 @@
         public const string PathSeparator = "/";
 
         public const string Id = "{id}";
+
+        public EasyPrincipal Principal
+        {
+            get
+            {
+                return EasyPrincipal.FromContext(this.HttpContext);
+            }
+        }
 
         public EasyBaseController()
         {

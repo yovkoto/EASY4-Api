@@ -35,6 +35,8 @@
 
         public ContainerSecurtity Security { get; set; }
 
+        public ContainerMessaging Messaging { get; set; }
+
         public ContainerUsers Users { get; set; }
 
         public ContainerConfiguration Global { get; set; }

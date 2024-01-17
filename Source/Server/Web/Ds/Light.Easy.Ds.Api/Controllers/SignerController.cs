@@ -60,6 +60,7 @@
             this.logger.LogInformation($"Signer OnFinal: {orderId} {@ref}");
 
             await this.bus.Publish<ISignCallbackMessage>(new { Ref = @ref });
+
             // todo: (sm 2023-11-27) -> kp: ok is not ok if ref not found - pls 404
             return this.Ok();
         }
