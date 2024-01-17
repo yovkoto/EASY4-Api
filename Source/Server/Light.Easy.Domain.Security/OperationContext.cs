@@ -251,6 +251,23 @@
 
         public string Token { get; set; } = string.Empty;
 
+        public OperationContext Clone(object newModel) => new OperationContext
+        {
+            KId = KId,
+            Id = Id,
+            ParentId = ParentId,
+            Principal = Principal,
+            Compatibility = Compatibility,
+            Reaction = Reaction,
+            Data = Data,
+            Model = newModel
+        };
+
+        protected void LoadPrincipal(HttpContext httpContext)
+        {
+            Principal = EasyPrincipal.FromContext(httpContext);
+        }
+
         public static OperationContext CreateInstanceFromHttp(HttpContext httpContext, Action<OperationContext> apply = null)
         {
             OperationContext ctx = new OperationContext { Principal = EasyPrincipal.FromContext(httpContext) };
@@ -279,7 +296,7 @@
 
         public void SetPrincipal(HttpContext httpContext)
         {
-            this.Principal = EasyPrincipal.FromContext(httpContext);
+            Principal = EasyPrincipal.FromContext(httpContext);
         }
 
         /// <summary>

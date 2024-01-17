@@ -2,6 +2,8 @@
 {
     using System.Threading.Tasks;
     using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Configuration;
+    using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Ds.BusinessLogic.Abstractions;
     using Light.Easy.Ds.Domain.Dtos;
@@ -51,6 +53,7 @@
         }
 
         [AllowAnonymous]
+        [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
         [HttpGet("[action]")]
         public async Task<IActionResult> OnFinal(string orderId, string @ref)
         {

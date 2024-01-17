@@ -98,7 +98,7 @@
                 //.AddScoped<IBaseHub, BaseHub>()
                 .AddSingleton<IElasticClient>(sp =>
                 {
-                    ElasticsearchSettings elasticsearchSettings =   
+                    ElasticsearchSettings elasticsearchSettings =
                         this.configuration.GetSection("Elasticsearch").Get<ElasticsearchSettings>();
 
                     ConnectionSettings settings = new ConnectionSettings(new Uri(elasticsearchSettings.Uri))

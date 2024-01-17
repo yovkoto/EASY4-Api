@@ -1,9 +1,11 @@
 ﻿namespace Light.Easy.Domain.Common.Configuration
 {
+    using System;
     using System.Collections.Generic;
     using System.Linq;
     using System.Net;
     using System.Net.Sockets;
+    using Light.Easy.Domain.Common.Extensions;
 
     public class ContainerSecurtity
     {
@@ -12,19 +14,6 @@
 
     public class SecurityRuleIp
     {
-        public static class Rules
-        {
-            /// <summary>
-            /// for internal light network access
-            /// </summary>
-            public const string Light = "light";
-
-            /// <summary>
-            /// for alle anonymous partner api calls e.g. temo
-            /// </summary>
-            public const string AllPartner = "allpartner";
-        }
-
         public string Key { get; set; }
 
         public string Desctiption { get; set; }
@@ -49,13 +38,15 @@
 
                 // if one of them is valid then return true
                 if (b)
+                {
                     return true;
+                }
             }
 
             return false;
         }
 
-        public bool ValidateInner(string ip)
+        private bool ValidateInner(string ip)
         {
             if (this.Type == EIpRuleType.single)
             {
@@ -63,7 +54,7 @@
             }
             else if (this.Type == EIpRuleType.range)
             {
-                return this.ValidateRange(ip);
+                return this.ValidateRange(ip, this.From, this.To);
             }
 
             return false;
@@ -109,12 +100,14 @@
                     var sb = s.Split(Defaults.DefaultRangeSeparator[0]);
 
                     if (sb.Length > 0)
+                    {
                         res.Add(new SecurityRuleIp()
                         {
                             From = sb[0],
                             To = sb[1],
                             Type = EIpRuleType.range
                         });
+                    }
                 }
                 else
                 {
@@ -143,7 +136,7 @@
                 {
                     var sa = s.Split('-');
 
-                    if (SecurityRuleIp.ValidateRange(ip, sa[0], sa[1]))
+                    if (this.ValidateRange(ip, sa[0], sa[1]))
                     {
                         return true;
                     }
@@ -153,7 +146,7 @@
             return false;
         }
 
-        private static bool ValidateRange(string ip, string ipFrom, string ipTo)
+        private bool ValidateRange(string ip, string ipFrom, string ipTo)
         {
             IPAddress from, to, check;
 
@@ -167,9 +160,17 @@
             return false;
         }
 
-        private bool ValidateRange(string ip)
+        public static class Rules
         {
-            return SecurityRuleIp.ValidateRange(ip, this.From, this.To);
+            /// <summary>
+            /// for internal light network access.
+            /// </summary>
+            public const string Light = "light";
+
+            /// <summary>
+            /// for alle anonymous partner api calls e.g. temo.
+            /// </summary>
+            public const string AllPartner = "allpartner";
         }
     }
 
