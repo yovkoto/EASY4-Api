@@ -3,8 +3,6 @@
     using System.Collections.Generic;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Interfaces;
-    using MongoDB.Bson.Serialization.Attributes;
-    using Newtonsoft.Json;
 
     public interface ICollectable<T>
     {
