@@ -36,7 +36,7 @@
 
     //    public async Task Consume(ConsumeContext<ContainerContextBridge> context)
     //    {
-    //        this.portalHub.Push(context.Message.Operation.Reaction.Hub, context.Message.Data);
+    //        this.portalHub.PushToAllUsers(context.Message.Operation.Reaction.Hub, context.Message.Data);
     //    }
     //}
 }
