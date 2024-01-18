@@ -6,6 +6,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+      <PackageReference Include="EPPlus" Version="7.0.6" />
       <PackageReference Include="StyleCop.Analyzers" Version="1.1.118">
         <PrivateAssets>all</PrivateAssets>
         <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
@@ -28,6 +29,7 @@
     <ProjectReference Include="..\..\Epm\Light.Easy.Web.EPM.Domain\Light.Easy.Web.EPM.Domain.csproj" />
     <ProjectReference Include="..\Light.Easy.Osf.BusinessLogic.Abstractions\Light.Easy.Osf.BusinessLogic.Abstractions.csproj" />
     <ProjectReference Include="..\Light.Easy.Osf.DataAccess.Abstractions\Light.Easy.Osf.DataAccess.Abstractions.csproj" />
+    <ProjectReference Include="..\Light.Easy.Osf.DataAccess\Light.Easy.Osf.DataAccess.csproj" />
     <ProjectReference Include="..\Light.Easy.Osf.Domain\Light.Easy.Osf.Domain.csproj" />
   </ItemGroup>
 
