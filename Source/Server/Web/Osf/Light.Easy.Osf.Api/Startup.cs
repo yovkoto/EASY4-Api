@@ -47,6 +47,7 @@
                     .AddScoped<IOsfCustomerService, OsfCustomerService>()
                     .AddScoped<IOsfBasketService, OsfBasketService>()
                     .AddScoped<IAddressService, AddressService>()
+                    .AddScoped<IImportVVLService, ImportVVLService>()
                     .AddScoped<Cache.BusinessLogic.IDealerCache, DealerCache>();
 
             services.Configure<OsfSettings>(this.configuration.GetSection(nameof(OsfSettings)));
