@@ -429,15 +429,14 @@
 
                     rmq.Lazy = true;
 
+                    rmq.UseMessageScope(services.BuildServiceProvider());
+
                     rmq.UseInMemoryOutbox();
 
                     rmq.ConfigureEndpoints(context);
 
                     /* 2024-01-19 sm: disabled due errors IServiceProvider disposed (https://github.com/MassTransit/MassTransit/issues/1978)
                     rmq.UseConsumeFilter(typeof(ConsumeAuthHeaderFilter<>), context);
-
-                    rmq.UsePublishFilter(typeof(PublishAuthHeaderFilter<>), context);
-
                     rmq.UseSendFilter(typeof(SendAuthHeaderFilter<>), context);
                     */
 
@@ -482,6 +481,8 @@
                     asb.UseHealthCheck(context);
 
                     asb.UseServiceBusMessageScheduler();
+
+                    asb.UseMessageScope(services.BuildServiceProvider());
 
                     asb.UseInMemoryOutbox();
 

@@ -4,7 +4,7 @@
     using System.Collections.Generic;
     using Light.Easy.Web.EPM.Domain;
 
-    public class GetBrandsCacheRequest
+    public class GetBrandsCacheShared
     {
         public Guid CorrelationId { get; set; }
 
@@ -18,5 +18,13 @@
 
         // public EasyPrincipal Principal { get; set; }
         public string Token { get; set; }
+    }
+
+    public class GetBrandsCacheInitialRequest : GetBrandsCacheShared
+    {
+    }
+
+    public class GetBrandsCacheRequest : GetBrandsCacheShared
+    {
     }
 }
