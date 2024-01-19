@@ -8,6 +8,6 @@
 
         public string Outcome { get; set; }
 
-        public List<RankedNbaResult> RankedResults { get; set; }
+        public List<NbaRankedResult> RankedResults { get; set; }
     }
 }
