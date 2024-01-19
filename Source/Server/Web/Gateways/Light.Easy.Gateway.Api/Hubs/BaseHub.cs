@@ -13,19 +13,15 @@
     public class BaseHub<T> : Hub, IBaseHub<T>
         where T : Hub
     {
-        protected readonly IServiceProvider services;
         private readonly ILogger<T> logger;
         private readonly IServiceScopeFactory resolver;
 
         IHubClients IHubContext<T>.Clients => (IHubClients)Clients;
 
         protected BaseHub(
-            IServiceProvider services,
             ILogger<T> logger,
             IServiceScopeFactory resolver)
         {
-            this.services = services;
-
             this.logger = logger;
 
             this.resolver = resolver;

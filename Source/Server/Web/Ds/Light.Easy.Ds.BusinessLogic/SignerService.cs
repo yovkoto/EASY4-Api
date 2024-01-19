@@ -86,9 +86,11 @@ namespace Light.Easy.Ds.BusinessLogic
 
         public async Task<SignStartResponse> SendSignRequest(SignStartRequestMessage signStartRequest)
         {
-            var tags = signStartRequest.GetTags();
+            var pdfs = JsonConvert.DeserializeObject<List<DocumentDTO>>(await signStartRequest.FileCollection.Value);
 
-            var pdfsData = (await signStartRequest.FileCollection.Value).Split(Separators.DsDefaultSeparator);
+            var tags = signStartRequest.GetTags(pdfs);
+
+            var pdfsData = pdfs.Select(x => x.Content).ToArray();
 
             var modelToSend = new
             {
@@ -130,7 +132,7 @@ namespace Light.Easy.Ds.BusinessLogic
                             // 2023-10-19 sm: for otelo we have an object.
                             // 2023-12-12 sm: cable added
                             Stamping = signStartRequest.Brand == BrandKeys.Vodafone || signStartRequest.Brand == BrandKeys.Dsl ?
-                                    ((IEnumerable<string>)tags).Select(x => new { Tag = x }).ToArray() : signStartRequest.GetTags()
+                                    ((IEnumerable<string>)tags).Select(x => new { Tag = x }).ToArray() : signStartRequest.GetTags(pdfs)
                         })
                     .ToList()
             };

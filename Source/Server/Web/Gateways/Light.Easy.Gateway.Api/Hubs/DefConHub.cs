@@ -10,10 +10,9 @@
     public class DefConHub : BaseHub<DefConHub>
     {
         public DefConHub(
-            IServiceProvider services,
             ILogger<DefConHub> logger,
             IServiceScopeFactory resolver)
-            : base(services, logger, resolver)
+            : base(logger, resolver)
         {
         }
 
