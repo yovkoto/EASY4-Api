@@ -1,6 +1,8 @@
-﻿namespace Light.Easy.Osf.Domain.Entities.Nba
+﻿namespace Light.Easy.Osf.Domain.GetNBAModels
 {
-    public class NbaRankedResult
+    using Light.Easy.Osf.Domain.getNBAModels;
+
+    public class RankedResultResponse
     {
         public string CustomerId { get; set; }
 
@@ -20,12 +22,12 @@
 
         public string InteractionId { get; set; }
 
-        public int ComissionPoints { get; set; }
+        public int CommissionPoints { get; set; }
 
         public string Void { get; set; }
 
-        public string NBAOfferID { get; set; }
+        public string NbaOfferId { get; set; }
 
-        public NbaAccountInfo OriginAccount { get; set; }
+        public OriginAccount OriginAccount { get; set; }
     }
 }

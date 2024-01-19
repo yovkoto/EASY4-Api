@@ -107,6 +107,23 @@
             }
         }
 
+        public async Task<TEntity> FindByIndexAsync<TEntity, TIndex>(string indexName, TIndex indexValue)
+            where TEntity : class, new()
+        {
+            try
+            {
+                var collection = await this.GetCollectionAsync<TEntity>();
+
+                var filter = Builders<TEntity>.Filter.Eq(indexName, indexValue);
+
+                return await collection.FindSync<TEntity>(filter).FirstOrDefaultAsync();
+            }
+            catch (Exception e)
+            {
+                throw e;
+            }
+        }
+
         public async Task<IList<T>> FilterAsync<T>(string field, string value)
             where T : class, new()
         {

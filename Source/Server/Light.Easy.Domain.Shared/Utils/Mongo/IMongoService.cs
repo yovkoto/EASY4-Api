@@ -33,6 +33,9 @@
         Task<T> FindAsync<T>(string id)
             where T : class, IHasId, new();
 
+        Task<TEntity> FindByIndexAsync<TEntity, TIndex>(string indexName, TIndex indexValue)
+            where TEntity : class, new();
+
         Task<IMongoCollection<T>> GetCollectionAsync<T>()
             where T : class, new();
 

@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Osf.Domain.Entities.Nba
+﻿namespace Light.Easy.Osf.Domain.GetNBAModels
 {
     using System.Collections.Generic;
 
@@ -8,6 +8,6 @@
 
         public string Outcome { get; set; }
 
-        public List<NbaRankedResult> RankedResults { get; set; }
+        public List<RankedResultResponse> RankedResults { get; set; }
     }
 }

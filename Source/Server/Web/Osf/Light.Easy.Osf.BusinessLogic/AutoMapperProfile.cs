@@ -2,13 +2,14 @@
 {
     using System.Linq;
     using AutoMapper;
-    using Light.Easy.Osf.Domain.Entities.Nba;
+    using Light.Easy.Osf.Domain.getNBAModels;
+    using Light.Easy.Osf.Domain.GetNBAModels;
 
     public class AutoMapperProfile : Profile
     {
         public AutoMapperProfile()
         {
-            this.CreateMap<NbaAnswer, NbaRankedResult>()
+            this.CreateMap<RankedResult, RankedResultResponse>()
                 .ForMember(dest => dest.ContainerName, opt => opt.MapFrom(src => "NBA_OSF"))
                 .ForMember(dest => dest.OriginAccount, opt => opt.MapFrom(src => src.Packages.FirstOrDefault() != null ? src.Packages.FirstOrDefault().Account : null));
         }

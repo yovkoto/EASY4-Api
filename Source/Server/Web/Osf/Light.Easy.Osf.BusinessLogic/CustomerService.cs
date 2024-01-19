@@ -10,6 +10,7 @@
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Utils;
+    using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
     using Light.Easy.Osf.Domain.Common.Interfaces;
@@ -30,16 +31,19 @@
         private readonly IDealerCache dealerCache;
         private readonly ILogger<OsfCustomerService> logger;
         private readonly IHttpHelperService httpHelperService;
+        private readonly IMongoService mongoService;
 
         public OsfCustomerService(
             ILogger<OsfCustomerService> logger,
             IHttpHelperService httpHelperService,
-            IOptionsMonitor<OsfSettings> settings, IDealerCache dealerCache)
+            IOptionsMonitor<OsfSettings> settings, IDealerCache dealerCache,
+            IMongoService mongoService)
         {
             this.httpHelperService = httpHelperService;
             this.logger = logger;
             this.settings = settings.CurrentValue ?? throw new ArgumentNullException(nameof(settings));
             this.dealerCache = dealerCache;
+            this.mongoService = mongoService;
         }
 
         public async Task<CustomerResultModel> Load(string brand, OperationContext context)
@@ -255,7 +259,13 @@
                 var respNBA = await this.httpHelperService.MakeRequest<GetNBAResponseModel>(modelNBA, this.settings.GetNBA, endPoint, modelNBA, default(Easy.Domain.Common.Enums.ECashType), false, serializerSettings);
 
                 if (respNBA.Ok)
+                {
                     model.TariffTips = JsonConvert.DeserializeObject<GetNBAResponseModel>(respNBA.Data.ToString());
+                    foreach (var result in model.TariffTips.RankedResults)
+                    {
+                        await this.mongoService.AddAsync(result);
+                    }
+                }
                 else
                     model.TariffTips.GetNBAResponseModelError = new GetNBAResponseModelError
                     {
