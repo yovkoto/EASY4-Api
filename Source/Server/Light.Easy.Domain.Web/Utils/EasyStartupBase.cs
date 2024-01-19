@@ -429,14 +429,14 @@
 
                     rmq.Lazy = true;
 
+                    rmq.UseMessageScope(services.BuildServiceProvider());
+
                     rmq.UseInMemoryOutbox();
 
                     rmq.ConfigureEndpoints(context);
 
-                    rmq.UseConsumeFilter(typeof(ConsumeAuthHeaderFilter<>), context);
-
                     rmq.UsePublishFilter(typeof(PublishAuthHeaderFilter<>), context);
-
+                    rmq.UseConsumeFilter(typeof(ConsumeAuthHeaderFilter<>), context);
                     rmq.UseSendFilter(typeof(SendAuthHeaderFilter<>), context);
 
                     rmq.ConnectConsumeObserver(new ConsumeObserver());
@@ -480,6 +480,8 @@
                     asb.UseHealthCheck(context);
 
                     asb.UseServiceBusMessageScheduler();
+
+                    asb.UseMessageScope(services.BuildServiceProvider());
 
                     asb.UseInMemoryOutbox();
 

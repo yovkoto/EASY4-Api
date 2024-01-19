@@ -22,31 +22,32 @@
 
         public Uri ResponseAddress { get; set; }
 
-        public Domain.Support.Messages.GetBrandsCacheResponse GetBrandsCacheResponse { get; set; }
+        public int BrandsFromDBCount { get; set; }
+
+        public GetBrandsCacheResponse GetBrandsCacheResponse { get; set; }
     }
 
     public class GetBrandsCacheStateMachine : MassTransitStateMachine<GetBrandsCacheState>
     {
-        public List<BrandEPM> Response { get; set; }
-        public int brandsFromDBCount { get; set; }
-
         public GetBrandsCacheStateMachine()
         {
-            this.InstanceState(x => x.CurrentState, this.PendingResponses, this.ResponsesRecieved);
-            this.Event(() => this.GetBrandsCacheRequest, x => x.CorrelateById(c => c.Message.CorrelationId).SelectId(c => NewId.NextGuid()));
-            this.Event(() => this.GetBrandsCacheResponse);
-
             this.Response = new List<BrandEPM>();
 
+            this.InstanceState(x => x.CurrentState, this.PendingResponses, this.ResponsesRecieved);
+            this.Event(() => this.GetBrandsCacheInitialRequest, x => x.CorrelateById(c => c.Message.CorrelationId).SelectId(c => NewId.NextGuid()));
+            this.Event(() => this.GetBrandsCacheResponse);
+
             this.Initially(
-            this.When(this.GetBrandsCacheRequest).Then(x =>
+            this.When(this.GetBrandsCacheInitialRequest).Then(x =>
             {
-                x.Instance.GetBrandsCacheResponse = new Domain.Support.Messages.GetBrandsCacheResponse();
-                x.Instance.GetBrandsCacheResponse.Brands = new List<BrandEPM>();
+                x.Instance.GetBrandsCacheResponse = new GetBrandsCacheResponse
+                {
+                    Brands = new List<BrandEPM>()
+                };
             })
             .Then(x =>
             {
-                if (!x.TryGetPayload(out SagaConsumeContext<GetBrandsCacheState, GetBrandsCacheRequest> payload))
+                if (!x.TryGetPayload(out SagaConsumeContext<GetBrandsCacheState, GetBrandsCacheInitialRequest> payload))
                 {
                     throw new Exception("Unable to retrieve required payload for callback data.");
                 }
@@ -58,6 +59,7 @@
             {
                 ISendEndpoint endpointVF = null;
                 ISendEndpoint endpointKabel = null;
+
                 ISendEndpoint endpointOtelo = null;
                 ISendEndpoint endpointDSL = null;
                 ISendEndpoint endpoinTivano = null;
@@ -67,16 +69,17 @@
                 endpointOtelo = await x.GetSendEndpoint(new Uri("queue:get-brand-cache-otelo"));
                 endpointDSL = await x.GetSendEndpoint(new Uri("queue:get-brand-cache-dsl"));
                 endpoinTivano = await x.GetSendEndpoint(new Uri("queue:get-brand-cache-tivano"));
-                this.brandsFromDBCount = x.Data.Brands.Count();
+
+                x.Instance.BrandsFromDBCount = x.Data.Brands.Count();
 
                 if (endpointVF != null)
                 {
                     await endpointVF.Send<GetBrandsCacheRequest>(new
                     {
-                        CorrelationId = x.Instance.CorrelationId,
+                        x.Instance.CorrelationId,
                         Brand = x.Data.Brands.Where(x => x.Id == BrandKeys.Vodafone).FirstOrDefault(),
                         Void = x.Data.VoId,
-                        Token = x.Data.Token,
+                        x.Data.Token,
                         Brands = new List<BrandEPM>()
                     });
                 }
@@ -85,9 +88,9 @@
                 {
                     await endpointKabel.Send<GetBrandsCacheRequest>(new
                     {
-                        CorrelationId = x.Instance.CorrelationId,
+                        x.Instance.CorrelationId,
                         Void = x.Data.VoId,
-                        Token = x.Data.Token,
+                        x.Data.Token,
                         Brand = x.Data.Brands.Where(x => x.Id == BrandKeys.Cable2).FirstOrDefault()
                     });
                 }
@@ -96,9 +99,9 @@
                 {
                     await endpointOtelo.Send<GetBrandsCacheRequest>(new
                     {
-                        CorrelationId = x.Instance.CorrelationId,
+                        x.Instance.CorrelationId,
                         Void = x.Data.VoId,
-                        Token = x.Data.Token,
+                        x.Data.Token,
                         Brand = x.Data.Brands.Where(x => x.Id == BrandKeys.Otelo).FirstOrDefault()
                     });
                 }
@@ -107,9 +110,9 @@
                 {
                     await endpointDSL.Send<GetBrandsCacheRequest>(new
                     {
-                        CorrelationId = x.Instance.CorrelationId,
+                        x.Instance.CorrelationId,
                         Void = x.Data.VoId,
-                        Token = x.Data.Token,
+                        x.Data.Token,
                         Brand = x.Data.Brands.Where(x => x.Id == BrandKeys.Dsl).FirstOrDefault()
                     });
                 }
@@ -118,9 +121,9 @@
                 {
                     await endpoinTivano.Send<GetBrandsCacheRequest>(new
                     {
-                        CorrelationId = x.Instance.CorrelationId,
+                        x.Instance.CorrelationId,
                         Void = x.Data.VoId,
-                        Token = x.Data.Token,
+                        x.Data.Token,
                         Brand = x.Data.Brands.Where(x => x.Id == BrandKeys.Tivano).FirstOrDefault()
                     });
                 }
@@ -148,12 +151,11 @@
                 this.ResponsesRecieved,
                 this.When(this.ResponsesRecieved.Enter).Then(async x =>
                 {
-
                     x.Instance.GetBrandsCacheResponse.Brands = this.Response;
 
                     // check this endpoint carefully
                     var endpoint = await x.GetSendEndpoint(x.Instance.ResponseAddress);
-                    await endpoint.Send<GetBrandsCacheResponse>(
+                    await endpoint.Send(
                      x.Instance.GetBrandsCacheResponse,
                      r => r.RequestId = x.Instance.RequestId);
                 })
@@ -162,12 +164,14 @@
             this.SetCompletedWhenFinalized();
         }
 
+        public List<BrandEPM> Response { get; set; }
+
         public State PendingResponses { get; private set; }
 
         public State ResponsesRecieved { get; private set; }
 
-        public Event<GetBrandsCacheRequest> GetBrandsCacheRequest { get; private set; }
+        public Event<GetBrandsCacheInitialRequest> GetBrandsCacheInitialRequest { get; private set; }
 
-        public Event<Domain.Support.Messages.IGetBrandsCacheResponse> GetBrandsCacheResponse { get; private set; }
+        public Event<IGetBrandsCacheResponse> GetBrandsCacheResponse { get; private set; }
     }
 }
