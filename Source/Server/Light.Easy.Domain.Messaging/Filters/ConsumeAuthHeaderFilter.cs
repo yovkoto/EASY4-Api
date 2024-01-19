@@ -1,22 +1,30 @@
 ﻿namespace Light.Easy.Domain.Messaging.Filters
 {
+    using System;
     using System.Threading.Tasks;
     using GreenPipes;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Security;
     using MassTransit;
+    using Microsoft.Extensions.Logging;
 
     public class ConsumeAuthHeaderFilter<T> : IFilter<ConsumeContext<T>>
         where T : class
     {
-        public ConsumeAuthHeaderFilter()
-        {
+        private readonly ILogger<ConsumeAuthHeaderFilter<T>> logger;
+        private readonly IServiceProvider serviceProvider;
 
+        public ConsumeAuthHeaderFilter(ILogger<ConsumeAuthHeaderFilter<T>> logger, IServiceProvider serviceProvider)
+        {
+            this.logger = logger;
+
+            this.serviceProvider = serviceProvider;
         }
 
         public void Probe(ProbeContext context)
         {
-            context.CreateFilterScope("contextheader");
+            //context.CreateFilterScope("contextheader");
+            context.CreateScope(nameof(ConsumeAuthHeaderFilter<T>));
         }
 
         /// <summary>

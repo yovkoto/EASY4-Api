@@ -18,6 +18,8 @@
         IdCardFront = 11,
         IdCardBack = 12,
         IdCardResidence = 13,
-        IdQrCode = 14
+        IdQrCode = 14,
+
+        sepa = 15
     }
 }

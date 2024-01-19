@@ -11,10 +11,9 @@
     public class PortalHub : BaseHub<PortalHub>
     {
         public PortalHub(
-            IServiceProvider services,
             ILogger<PortalHub> logger,
             IServiceScopeFactory resolver)
-            : base(services, logger, resolver)
+            : base(logger, resolver)
         { }
 
         public override object GetId() => Constants.Hubs.Portal;
