@@ -2,6 +2,8 @@
 {
     using System.Linq;
     using System.Threading.Tasks;
+    using Light.Easy.Domain.Common.Configuration;
+    using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Controllers;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
     using Microsoft.AspNetCore.Authorization;
@@ -19,8 +21,8 @@
             this.importVVLService = _importVVLService;
         }
 
-        [AllowAnonymous]
         [HttpPost("[action]")]
+        [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
         public async Task<IActionResult> ImportVVLExcelFile([FromForm] IFormFile file)
         {
             if (file == null || file.Length == 0)
