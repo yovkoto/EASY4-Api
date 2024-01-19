@@ -73,7 +73,7 @@
 
         public object GetTags(IList<DocumentDTO> files)
         {
-            if (this.Brand == BrandKeys.Vodafone || this.Brand == BrandKeys.Dsl)
+            if (this.Brand == BrandKeys.Vodafone || this.Brand == BrandKeys.VodafoneBusiness || this.Brand == BrandKeys.Dsl)
             {
                 return this.GetTagsEpos();
             }
@@ -110,7 +110,7 @@
 
         public IEnumerable<string> GetTagsEpos()
         {
-            if (this.Brand == BrandKeys.Vodafone || this.Brand == BrandKeys.Dsl)
+            if (this.Brand == BrandKeys.Vodafone || this.Brand == BrandKeys.VodafoneBusiness || this.Brand == BrandKeys.Dsl)
             {
                 yield return VfCustomer;
             }

@@ -131,7 +131,7 @@ namespace Light.Easy.Ds.BusinessLogic
 
                             // 2023-10-19 sm: for otelo we have an object.
                             // 2023-12-12 sm: cable added
-                            Stamping = signStartRequest.Brand == BrandKeys.Vodafone || signStartRequest.Brand == BrandKeys.Dsl ?
+                            Stamping = signStartRequest.Brand == BrandKeys.Vodafone || signStartRequest.Brand == BrandKeys.VodafoneBusiness || signStartRequest.Brand == BrandKeys.Dsl ?
                                     ((IEnumerable<string>)tags).Select(x => new { Tag = x }).ToArray() : signStartRequest.GetTags(pdfs)
                         })
                     .ToList()
