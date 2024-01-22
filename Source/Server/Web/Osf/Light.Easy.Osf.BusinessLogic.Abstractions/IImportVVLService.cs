@@ -8,5 +8,7 @@
     public interface IVVLService
     {
         Task ImportVVL(List<ExcelRangeBase> records);
+
+        Task<List<ImportVVL>> GetVVLData();
     }
 }

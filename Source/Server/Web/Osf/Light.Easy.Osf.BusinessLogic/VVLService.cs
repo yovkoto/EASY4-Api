@@ -6,6 +6,7 @@
     using Light.Easy.Osf.BusinessLogic.Abstractions;
     using Light.Easy.Osf.DataAccess;
     using Light.Easy.Osf.Domain.VVL;
+    using Microsoft.EntityFrameworkCore;
     using OfficeOpenXml;
 
     public class VVLService : IVVLService
@@ -16,6 +17,8 @@
         {
             this.dbContext = dbContext;
         }
+
+        public async Task<List<ImportVVL>> GetVVLData() => await this.dbContext.ImportVVLs.Where(x => x.IsActive == true).ToListAsync();
 
         public async Task ImportVVL(List<ExcelRangeBase> records)
         {
@@ -37,7 +40,7 @@
                 values.Add(record.Value?.ToString());
                 if (values.Count <= 5) continue;
 
-                var importVVL = new VVLModel
+                var importVVL = new ImportVVL
                 {
                     Cellcode = values[0],
                     TariffOption = values[1],

@@ -44,5 +44,8 @@
                 return this.Ok();
             }
         }
+
+        [HttpGet("[action]")]
+        public async Task<IActionResult> GetVVLData() => this.Ok(await this.vvlService.GetVVLData());
     }
 }
