@@ -96,13 +96,20 @@
 
         private static TEntity Extract(T source)
         {
-            if (source != null && source.Data.GetType() == typeof(Newtonsoft.Json.Linq.JObject))
+            if (source != null)
             {
-                source.Data = JsonConvert.DeserializeObject<TEntity>(JsonConvert.SerializeObject(source.Data));
-                return (TEntity)source.Data;
+                if (source.Data.GetType() == typeof(Newtonsoft.Json.Linq.JObject))
+                {
+                    source.Data = JsonConvert.DeserializeObject<TEntity>(JsonConvert.SerializeObject(source.Data));
+                    return (TEntity)source.Data;
+                }
+                else
+                {
+                    return (TEntity)source.Data ?? default;
+                }
             }
 
-            return (TEntity)source.Data ?? default(TEntity);
+            return default;
         }
     }
 }
