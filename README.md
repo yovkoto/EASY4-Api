@@ -2,8 +2,6 @@
 
 [![Build status](https://dev.azure.com/lightds/Easy4/_apis/build/status/Easy4-Test)](https://dev.azure.com/lightds/Easy4/_build/latest?definitionId=9)
 
-[![Quality Gate Status](http://83.169.48.73:9000/api/project_badges/measure?project=Easy4_Api_AYllqwBE_GqxX3cqoSdB&metric=alert_status&token=sqb_13c49211ae2c7362dc8a998b739d11439f55201c)](http://83.169.48.73:9000/dashboard?id=Easy4_Api_AYllqwBE_GqxX3cqoSdB)
-
 ---
 
 ## Runing on localhost (needs docker for win with linux containers) 
