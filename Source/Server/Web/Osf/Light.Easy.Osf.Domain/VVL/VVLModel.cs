@@ -2,7 +2,7 @@
 {
     using Light.Easy.Domain.Data.Base;
 
-    public class ImportVVL : BaseEntityCreated<int>
+    public class VVLModel : BaseEntityCreated<int>
     {
         public string Cellcode { get; set; }
 

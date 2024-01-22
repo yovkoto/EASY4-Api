@@ -4,11 +4,11 @@
     using Microsoft.EntityFrameworkCore;
     using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-    public class ImportVVLConfiguration : IEntityTypeConfiguration<ImportVVL>
+    public class ImportVVLConfiguration : IEntityTypeConfiguration<VVLModel>
     {
-        public void Configure(EntityTypeBuilder<ImportVVL> builder)
+        public void Configure(EntityTypeBuilder<VVLModel> builder)
         {
-            builder.ToTable(nameof(ImportVVL), OsfDbContext.DefaultSchema)
+            builder.ToTable(nameof(VVLModel), OsfDbContext.DefaultSchema)
                 .HasKey(x => x.Id);
 
             builder.Property(x => x.Id).ValueGeneratedOnAdd();

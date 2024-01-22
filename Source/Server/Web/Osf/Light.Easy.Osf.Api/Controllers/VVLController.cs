@@ -12,13 +12,13 @@
     using OfficeOpenXml;
 
     [Microsoft.AspNetCore.Components.Route("[controller]")]
-    public class ImportVVLController : ApiController
+    public class VVLController : ApiController
     {
-        private readonly IImportVVLService importVVLService;
+        private readonly IVVLService vvlService;
 
-        public ImportVVLController(IImportVVLService _importVVLService)
+        public VVLController(IVVLService vvlService)
         {
-            this.importVVLService = _importVVLService;
+            this.vvlService = vvlService;
         }
 
         [HttpPost("[action]")]
@@ -39,7 +39,7 @@
                 var worksheet = package.Workbook.Worksheets[0];
 
                 var cellValues = worksheet.Cells.Skip(6).ToList();
-                var s = this.importVVLService.ImportVVL(cellValues);
+                var s = this.vvlService.ImportVVL(cellValues);
 
                 return this.Ok();
             }

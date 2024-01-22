@@ -8,11 +8,11 @@
     using Light.Easy.Osf.Domain.VVL;
     using OfficeOpenXml;
 
-    public class ImportVVLService : IImportVVLService
+    public class VVLService : IVVLService
     {
         private readonly OsfDbContext dbContext;
 
-        public ImportVVLService(OsfDbContext dbContext)
+        public VVLService(OsfDbContext dbContext)
         {
             this.dbContext = dbContext;
         }
@@ -37,7 +37,7 @@
                 values.Add(record.Value?.ToString());
                 if (values.Count <= 5) continue;
 
-                var importVVL = new ImportVVL
+                var importVVL = new VVLModel
                 {
                     Cellcode = values[0],
                     TariffOption = values[1],
