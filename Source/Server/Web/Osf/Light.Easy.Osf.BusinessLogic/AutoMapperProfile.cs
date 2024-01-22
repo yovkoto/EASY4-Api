@@ -12,6 +12,8 @@
             this.CreateMap<RankedResult, RankedResultResponse>()
                 .ForMember(dest => dest.ContainerName, opt => opt.MapFrom(src => "NBA_OSF"))
                 .ForMember(dest => dest.OriginAccount, opt => opt.MapFrom(src => src.Packages.FirstOrDefault() != null ? src.Packages.FirstOrDefault().Account : null));
+
+            this.CreateMap<Account, OriginAccount>().ReverseMap();
         }
     }
 }

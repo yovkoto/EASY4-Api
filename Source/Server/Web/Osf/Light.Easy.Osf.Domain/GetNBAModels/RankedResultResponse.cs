@@ -4,7 +4,7 @@
 
     public class RankedResultResponse
     {
-        public string CustomerId { get; set; }
+        public string CustomerID { get; set; }
 
         public string ContainerName { get; set; }
 
@@ -18,15 +18,15 @@
 
         public string Group { get; set; }
 
-        public string CampaignId { get; set; }
+        public string CampaignID { get; set; }
 
-        public string InteractionId { get; set; }
+        public string InteractionID { get; set; }
 
         public int CommissionPoints { get; set; }
 
-        public string Void { get; set; }
+        public string VOID { get; set; }
 
-        public string NbaOfferId { get; set; }
+        public string NbaOfferID { get; set; }
 
         public OriginAccount OriginAccount { get; set; }
     }

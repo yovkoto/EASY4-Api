@@ -9,6 +9,7 @@
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Shared.Error;
     using Microsoft.Extensions.Configuration;
+    using MongoDB.Bson;
     using MongoDB.Driver;
     using static Light.Easy.Domain.Common.Constants;
 
@@ -113,6 +114,7 @@
             try
             {
                 var collection = await this.GetCollectionAsync<TEntity>();
+                var a = await collection.Find(new BsonDocument()).FirstOrDefaultAsync();
 
                 var filter = Builders<TEntity>.Filter.Eq(indexName, indexValue);
 

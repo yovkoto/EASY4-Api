@@ -4,7 +4,7 @@
 
     public class NbaResult
     {
-        public string OrderId { get; set; }
+        public string OrderID { get; set; }
 
         public string Outcome { get; set; }
 
