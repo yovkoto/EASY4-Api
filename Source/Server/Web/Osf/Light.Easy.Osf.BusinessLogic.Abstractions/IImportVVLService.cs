@@ -5,8 +5,10 @@
     using Light.Easy.Osf.Domain.VVL;
     using OfficeOpenXml;
 
-    public interface IImportVVLService
+    public interface IVVLService
     {
         Task ImportVVL(List<ExcelRangeBase> records);
+
+        Task<List<ImportVVL>> GetVVLData();
     }
 }

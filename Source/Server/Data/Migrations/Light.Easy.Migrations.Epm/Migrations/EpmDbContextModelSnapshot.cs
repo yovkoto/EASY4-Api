@@ -579,6 +579,27 @@ namespace Light.Easy.Migrations.Epm.Migrations
                     b.ToTable("PropertyType", "epm");
                 });
 
+            modelBuilder.Entity("Light.Easy.Web.EPM.Domain.Blacklist", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .UseIdentityColumn();
+
+                    b.Property<string>("BrandId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Key")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("TypeId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Blacklist", "epm");
+                });
+
             modelBuilder.Entity("Light.Easy.Domain.Data.Hardware", b =>
                 {
                     b.HasOne("Light.Easy.Domain.Data.Brand", "Brand")
