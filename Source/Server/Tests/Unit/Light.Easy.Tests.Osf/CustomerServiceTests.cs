@@ -65,7 +65,7 @@
 
             settingsMock.Setup(x => x.CurrentValue).Returns(dummySettings);
             var options = settingsMock.Object.CurrentValue;
-            this.customerService = new OsfCustomerService(logMock.Object, httpHelperMock.Object, settingsMock.Object, dealerMock.Object);
+            //this.customerService = new OsfCustomerService(logMock.Object, httpHelperMock.Object, settingsMock.Object, dealerMock.Object);
         }
 
 

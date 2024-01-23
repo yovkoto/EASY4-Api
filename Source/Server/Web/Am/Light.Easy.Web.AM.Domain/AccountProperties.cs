@@ -6,5 +6,7 @@
     public class AccountProperties : AccountPropertiesDTO, ILogHistory // , ILogModifiedOnly
     {
         public virtual Account Account { get; set; }
+
+        public int NbaSource { get; set; }
     }
 }
