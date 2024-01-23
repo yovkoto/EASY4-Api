@@ -8,6 +8,7 @@
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Controllers;
+    using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Osf.Domain.getNBAModels;
@@ -50,7 +51,19 @@
                 async () =>
                 {
                     var entity = await this.mongoService.FindByIndexAsync<RankedResult, string>(nameof(RankedResult.NBAOfferID), nbaId);
+
+                    if (entity == null)
+                    {
+                        throw new EasyException(ErrorCodes.Container.Osf.OsfNbaMongoEntityNotFound);
+                    }
+
                     var rankedResult = MappingProfile.MapperInstance.Map<RankedResultResponse>(entity);
+
+                    if (rankedResult == null)
+                    {
+                        throw new EasyException(ErrorCodes.Container.Osf.OsfNbaMongoEntityMappingError);
+                    }
+
                     rankedResult.VOID = "99999999";
                     rankedResult.InteractionID = "123456";
 

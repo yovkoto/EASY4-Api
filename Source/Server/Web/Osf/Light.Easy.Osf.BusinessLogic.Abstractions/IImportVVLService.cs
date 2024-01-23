@@ -10,5 +10,7 @@
         Task ImportVVL(List<ExcelRangeBase> records);
 
         Task<List<ImportVVL>> GetVVLData();
+
+        Task<ImportVVL> GetVVLData(string cellCode);
     }
 }

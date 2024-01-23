@@ -142,6 +142,9 @@
 
                     public const string OsfSourceNotFoundInPCAT = "7x0600029-500";
                     public const string OsfMinRunitimeMissingInPCAT = "7x0600030-500";
+
+                    public const string OsfNbaMongoEntityNotFound = "7x0600031-404";
+                    public const string OsfNbaMongoEntityMappingError = "7x0600031-400";
                 }
 
                 public static class Ds

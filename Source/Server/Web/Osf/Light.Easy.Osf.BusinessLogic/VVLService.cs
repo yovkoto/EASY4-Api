@@ -20,6 +20,9 @@
 
         public async Task<List<ImportVVL>> GetVVLData() => await this.dbContext.ImportVVLs.Where(x => x.IsActive == true).ToListAsync();
 
+        public async Task<ImportVVL> GetVVLData(string cellCode)
+            => await this.dbContext.ImportVVLs.FirstOrDefaultAsync(x => x.IsActive == true && x.Cellcode == cellCode);
+
         public async Task ImportVVL(List<ExcelRangeBase> records)
         {
             List<string?> values = new List<string?>();
@@ -57,6 +60,5 @@
                 values.Clear();
             }
         }
-
     }
 }

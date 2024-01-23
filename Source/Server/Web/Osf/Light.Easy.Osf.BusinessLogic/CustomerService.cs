@@ -3,6 +3,7 @@
     using System;
     using System.IO;
     using System.Linq;
+    using System.Net.Http;
     using System.Threading.Tasks;
     using Light.Easy.Cache.BusinessLogic;
     using Light.Easy.Domain.Common.Enums;
@@ -19,6 +20,9 @@
     using Light.Easy.Osf.Domain.getNBAModels;
     using Light.Easy.Osf.Domain.InstalledBaseModels;
     using Light.Easy.Osf.Domain.Settings;
+    using Light.Easy.Web.Vf.Domain.Xml.SubHandyResponse;
+    using MassTransit.Initializers;
+    using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
     using Newtonsoft.Json;
@@ -32,18 +36,24 @@
         private readonly ILogger<OsfCustomerService> logger;
         private readonly IHttpHelperService httpHelperService;
         private readonly IMongoService mongoService;
+        private readonly IVVLService vvLService;
+        private readonly IConfiguration config;
 
         public OsfCustomerService(
             ILogger<OsfCustomerService> logger,
             IHttpHelperService httpHelperService,
             IOptionsMonitor<OsfSettings> settings, IDealerCache dealerCache,
-            IMongoService mongoService)
+            IMongoService mongoService,
+            IVVLService vvLService,
+            IConfiguration config)
         {
             this.httpHelperService = httpHelperService;
             this.logger = logger;
             this.settings = settings.CurrentValue ?? throw new ArgumentNullException(nameof(settings));
             this.dealerCache = dealerCache;
             this.mongoService = mongoService;
+            this.vvLService = vvLService;
+            this.config = config;
         }
 
         public async Task<CustomerResultModel> Load(string brand, OperationContext context)
@@ -54,8 +64,10 @@
             // {
             //    return JsonConvert.DeserializeObject<CustomerResultModel>(File.ReadAllText(f));
             // }
+            
 #endif
             var customer = context.Model as CustomerDTO;
+
 
             CustomerResultModel res = await this.LoadCustomer(brand, customer);
 
@@ -73,7 +85,7 @@
                 await this.LoadProducts(brand, res);
 
                 if (brand == BrandKeys.Vodafone)
-                    await this.LoadNBA(brand, res, context.Principal.VoId);
+                    await this.LoadNBA(brand, res, context.Principal.VoId, context.Principal);
             }
 
             return res;
@@ -209,7 +221,7 @@
             }
         }
 
-        private async Task<object> LoadNBA(string brand, CustomerResultModel model, string contextDealerVoid)
+        private async Task<object> LoadNBA(string brand, CustomerResultModel model, string contextDealerVoid, EasyPrincipal principal)
         {
             string endPoint = string.Empty;
             model.TariffTips = new GetNBAResponseModel();
@@ -263,15 +275,32 @@
                     model.TariffTips = JsonConvert.DeserializeObject<GetNBAResponseModel>(respNBA.Data.ToString());
                     foreach (var result in model.TariffTips.RankedResults)
                     {
+                        var vvlData = await this.vvLService.GetVVLData(result.NBAOfferID);
+                        var productSub = VodafoneProductSub.Parse(vvlData.TariffOption);
+                        var productUrl = this.config.GetValue<string>("OsfSettings:GetEpmProduct:Url");
+                        var token = EasyPrincipal.GetAuthorizationToken(principal);
+                        NetHelper.Run(new NetRequest
+                        {
+                            Method = HttpMethod.Get,
+                            Url = productUrl + $"/{productSub.Id}",
+                            ContentType = "application/json",
+                            Headers =
+                            {
+                                {HttpHeaders.Authorization,  token}
+                            }
+                        });
+
                         await this.mongoService.AddAsync(result);
                     }
                 }
                 else
+                {
                     model.TariffTips.GetNBAResponseModelError = new GetNBAResponseModelError
                     {
                         Error = respNBA.Error.Detail.Text,
                         Code = respNBA.Error.Status
                     };
+                }
 
                 return model;
             }
