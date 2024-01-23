@@ -1,5 +1,7 @@
 ﻿namespace Light.Easy.Osf.Domain.getNBAModels
 {
+    using Light.Easy.Domain.Shared.Utils.Mongo;
+    using MongoDB.Driver;
     using System.Collections.Generic;
 
     public class GetNBAResponseModelError
@@ -20,7 +22,7 @@
         public GetNBAResponseModelError GetNBAResponseModelError { get; set; }
     }
 
-    public class RankedResult
+    public class RankedResult : MongoBase, IMongoIndexedCollection<RankedResult>
     {
         public string Group { get; set; }
 
@@ -53,6 +55,34 @@
         public int CommissionPoints { get; set; }
 
         public string ChannelRemarks { get; set; }
+
+        public IEnumerable<CreateIndexModel<RankedResult>> GetIndexes()
+        {
+            var res = new List<CreateIndexModel<RankedResult>>
+            {
+                new CreateIndexModel<RankedResult>(
+                 new IndexKeysDefinitionBuilder<RankedResult>()
+                    .Ascending(x => x.Name),
+                 new CreateIndexOptions() { }),
+
+                new CreateIndexModel<RankedResult>(
+                 new IndexKeysDefinitionBuilder<RankedResult>()
+                    .Ascending(x => x.Timestamp),
+                 new CreateIndexOptions() { }),
+
+                new CreateIndexModel<RankedResult>(
+                 new IndexKeysDefinitionBuilder<RankedResult>()
+                    .Ascending(x => x.CustomerID),
+                 new CreateIndexOptions() { }),
+
+                new CreateIndexModel<RankedResult>(
+                 new IndexKeysDefinitionBuilder<RankedResult>()
+                    .Ascending(x => x.NBAOfferID),
+                 new CreateIndexOptions() { })
+            };
+
+            return res;
+        }
     }
 
     public class OriginAccount
