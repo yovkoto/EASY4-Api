@@ -1,0 +1,242 @@
+﻿namespace Light.Easy.Gateway.Api.Messaging.Activity
+{
+    using Automatonymous;
+    using GreenPipes;
+    using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Context;
+    using Light.Easy.Domain.Messaging.Requests;
+    using Light.Easy.Domain.Shared.Error;
+    using Light.Easy.Domain.Shared.Utils.Mongo;
+    using MassTransit;
+    using Microsoft.Extensions.Logging;
+    using System;
+    using System.Linq;
+    using System.Threading.Tasks;
+    using static Light.Easy.Domain.Common.Constants;
+    using static Light.Easy.Gateway.Api.Messaging.Sagas.PortfolioStateMachine;
+    using Light.Easy.Domain.Messaging.Tools;
+    using Light.Easy.Domain.Messaging.Responses;
+    using Light.Easy.Domain.Shared.Utils;
+    using Light.Easy.Gateway.Api.Messaging.Sagas;
+
+    public abstract class PortfolioActivity<TState, T> : Activity<TState, T>
+    {
+        public PortfolioActivity(
+            ILogger<PortfolioActivity<TState, T>> logger,
+            IBus bus,
+            IMongoService mongo)
+        {
+            this.Logger = logger;
+
+            this.Bus = bus;
+
+            this.Mongo = mongo;
+        }
+
+        protected IBus Bus { get; set; }
+
+        protected ILogger<PortfolioActivity<TState, T>> Logger { get; set; }
+
+        protected IMongoService Mongo { get; set; }
+
+        public abstract void Accept(StateMachineVisitor visitor);
+
+        public abstract Task Execute(BehaviorContext<TState, T> context, Behavior<TState, T> next);
+
+        public abstract Task Faulted<TException>(BehaviorExceptionContext<TState, T, TException> context, Behavior<TState, T> next)
+            where TException : Exception;
+
+        public virtual void Probe(ProbeContext context)
+        {
+        }
+
+        protected void Hit()
+        {
+            System.Diagnostics.Trace.WriteLine("Hit: " + this.GetType().Name);
+        }
+
+        protected async Task React(PortfolioState state, PortfolioResponse data)
+        {
+            var ctx = EasyOperationService.FromDatabase(this.Mongo, state.OperationId);
+
+            // the target of the operation is within the Child operation.
+            await ctx.Current.Child.ReactAsync(this.Bus, data);
+        }
+    }
+
+    /// <summary>
+    /// Will take care of issuing the portfolio requests.
+    /// </summary>
+    public class PortfolioRequestActivity : PortfolioActivity<PortfolioState, PortfolioRequest>
+    {
+        public PortfolioRequestActivity(
+            ILogger<PortfolioActivity<PortfolioState, PortfolioRequest>> logger,
+            IBus bus,
+            IMongoService mongo)
+            : base(logger, bus, mongo)
+        {
+        }
+
+        public override void Accept(StateMachineVisitor visitor)
+        {
+
+        }
+
+        public override async Task Execute(
+            BehaviorContext<PortfolioState, PortfolioRequest> context,
+            Behavior<PortfolioState, PortfolioRequest> next)
+        {
+            this.Hit();
+
+            if (context.TryGetPayload(out SagaConsumeContext<PortfolioState, PortfolioRequest> payload))
+            {
+                this.Logger.LogInformation(Light.Easy.Domain.Common.Messages.Log.GetActivity(context.Data.OperationId.ToString()));
+            }
+
+            await this.Run(payload, context.Instance, context.Data);
+
+            await next.Execute(context);
+        }
+
+        public override Task Faulted<TException>(BehaviorExceptionContext<PortfolioState, PortfolioRequest, TException> context, Behavior<PortfolioState, PortfolioRequest> next)
+        {
+            return next.Faulted(context);
+        }
+
+        public override void Probe(ProbeContext context) => base.Probe(context);
+
+        private async Task Run(
+            SagaConsumeContext<PortfolioState, PortfolioRequest> payload,
+            PortfolioState state,
+            PortfolioRequest request)
+        {
+            state.Response = this.Prepare(request);
+
+            foreach (var b in request.Brands)
+            {
+                var ep = ContainerContext.Current.Configuration.Messaging.Get(b, Constants.MessageEndpoints.Portfolio);
+
+                if (ep == null)
+                {
+                    throw new EasyException(ErrorCodes.Internal.EndpointNotRegistered, "endpoint " + b);
+                }
+
+                ISendEndpoint send = await this.Bus.GetSendEndpoint(new Uri(ep.Url.ToLower()));
+
+                await send.Send(
+                    PortfolioRequestHook.FromParent(request, payload.CorrelationId),
+                    typeof(PortfolioRequestHook),
+                    context => { context.SetPrincipal(payload.GetPrincipal()); });
+            }
+        }
+
+        private PortfolioResponse Prepare(PortfolioRequest request)
+        {
+            return new PortfolioResponse()
+            {
+                CorrelationId = request.CorrelationId,
+
+                Collection = request.Brands
+                    .Select(x => new PortfolioBrand(x))
+                    .ToDictionary(k => k.Id, v => v)
+            };
+        }
+    }
+
+    public class PortfolioResponseActivity : PortfolioActivity<PortfolioState, PortfolioBrand>
+    {
+        public PortfolioResponseActivity(
+            ILogger<PortfolioActivity<PortfolioState, PortfolioBrand>> logger,
+            IBus bus,
+            IMongoService mongo)
+            : base(logger, bus, mongo)
+        {
+        }
+
+        public override void Accept(StateMachineVisitor visitor)
+        {
+        }
+
+        public override async Task Execute(BehaviorContext<PortfolioState, PortfolioBrand> context, Behavior<PortfolioState, PortfolioBrand> next)
+        {
+            this.Hit();
+
+            if (context.TryGetPayload(out SagaConsumeContext<PortfolioState, PortfolioBrand> payload))
+            {
+                this.Logger.LogInformation(Light.Easy.Domain.Common.Messages.Log.GetActivity(context.Data.Id.ToString()));
+            }
+
+            // log the brand id which was delivered.
+            this.Logger.LogDebug(Light.Easy.Domain.Common.Messages.Log.GetActivity(" arrived for " + context.Data.Id));
+
+            // collect responses with status.
+            //context.Instance.Response.Collect(context.Data.AutoStatus());
+
+            await next.Execute(context);
+
+            // notify saga if final.
+            if (context.Instance.Response.IsDone)
+            {
+                await this.Bus.Publish<PortfolioResponse>(context.Instance.Response);
+            }
+            else
+            {
+                // notify the issuer.
+                await this.React(context.Instance, context.Instance.Response);
+            }
+        }
+
+        public override Task Faulted<TException>(BehaviorExceptionContext<PortfolioState, PortfolioBrand, TException> context, Behavior<PortfolioState, PortfolioBrand> next)
+        {
+            return next.Faulted(context);
+        }
+
+        public override void Probe(ProbeContext context) => base.Probe(context);
+    }
+
+    public class PortfolioFinalizeActivity : PortfolioActivity<PortfolioState, PortfolioResponse>
+    {
+        public PortfolioFinalizeActivity(
+            ILogger<PortfolioActivity<PortfolioState, PortfolioResponse>> logger,
+            IBus bus,
+            IMongoService mongo)
+            : base(logger, bus, mongo)
+        {
+        }
+
+        public override void Accept(StateMachineVisitor visitor)
+        {
+        }
+
+        public override async Task Execute(BehaviorContext<PortfolioState, PortfolioResponse> context, Behavior<PortfolioState, PortfolioResponse> next)
+        {
+            this.Hit();
+
+            if (context.TryGetPayload(out SagaConsumeContext<PortfolioState, PortfolioBrand> payload))
+            {
+                this.Logger.LogInformation(Light.Easy.Domain.Common.Messages.Log.GetActivity(context.Data.CorrelationId.ToString()));
+            }
+
+            // set proper status for requests which are neither done not failed.
+            foreach (var b in context.Data.Collection)
+            {
+                if (b.Value.Status == Easy.Domain.Common.Enums.ERequestStatus.Running)
+                {
+                    b.Value.Status = Easy.Domain.Common.Enums.ERequestStatus.Timeout;
+                }
+            }
+
+            // notify the issuer.
+            await this.React(context.Instance, context.Data);
+
+            await next.Execute(context);
+        }
+
+        public override Task Faulted<TException>(BehaviorExceptionContext<PortfolioState, PortfolioResponse, TException> context, Behavior<PortfolioState, PortfolioResponse> next)
+        {
+            return next.Faulted(context);
+        }
+
+        public override void Probe(ProbeContext context) => base.Probe(context);
+    }
+}

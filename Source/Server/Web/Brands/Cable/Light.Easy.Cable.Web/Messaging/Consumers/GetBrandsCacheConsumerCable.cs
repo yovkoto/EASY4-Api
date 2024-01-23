@@ -8,42 +8,44 @@
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Domain.Messaging.Requests;
+    using Light.Easy.Domain.Messaging.Responses;
     using Light.Easy.Domain.Shared.Messaging.Consumers;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Gateway.Domain.Support.Messages;
     using Light.Easy.Web.EPM.Domain;
     using MassTransit;
     using static Light.Easy.Cable.Domain.Model.OrderBase;
+    using static Light.Easy.Domain.Common.Constants;
 
-    public class GetBrandsCacheConsumerCableDefinition : BaseConsumerDefinition<GetBrandsCacheConsumerCable>
+    public class PortfolioConsumerDefinition : BaseConsumerDefinition<PortfolioConsumer>
     {
-        public GetBrandsCacheConsumerCableDefinition()
-            : base("get-brand-cache-cable")
+        public PortfolioConsumerDefinition()
+            : base()
         {
         }
     }
 
-    public class GetBrandsCacheConsumerCable : IConsumer<GetBrandsCacheRequest>
+    public class PortfolioConsumer : IConsumer<PortfolioRequestHook>
     {
         private readonly ICache cache;
+
         private readonly CableCache brandCache;
+
         private readonly IBrandApiService brandApiService;
 
-        public GetBrandsCacheConsumerCable(IBrandApiService brandApiService,
+        public PortfolioConsumer(
+            IBrandApiService brandApiService,
             ICache cache)
         {
             this.brandApiService = brandApiService;
+
             this.brandCache = new CableCache(this.brandApiService, cache);
         }
 
-        public async Task Consume(ConsumeContext<GetBrandsCacheRequest> context)
+        public async Task Consume(ConsumeContext<PortfolioRequestHook> context)
         {
-            if (context.Message.Brand == null)
-            {
-                return;
-            }
-
-            var dataFromExportBrands = context.Message.Brand;
+            var dataFromExportBrands = context.Message.Epm;
 
             if (this.brandCache.Data.ApiPortfolio == null)
             {
@@ -148,16 +150,13 @@
                 }
             }
 
-            dataFromExportBrands.Filtered = true;
-
-            await context.RespondAsync<IGetBrandsCacheResponse>(new
+            await context.RespondAsync<PortfolioResponse>(new
             {
                 context.Message.CorrelationId,
                 RequestId = context.Message.CorrelationId,
-                ResponseBrandsCacheFromService = new GetBrandsCacheResponse
+                ResponseBrandsCacheFromService = new PortfolioBrand(BrandKeys.Cable2)
                 {
-                    Brand = dataFromExportBrands,
-                    Brands = new List<BrandEPM>(),
+                    Data = dataFromExportBrands
                 },
             });
         }

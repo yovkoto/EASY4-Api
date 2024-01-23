@@ -5,6 +5,8 @@
     using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Messaging.Requests;
+    using Light.Easy.Domain.Messaging.Responses;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Messaging.Consumers;
     using Light.Easy.Domain.Shared.Models;
@@ -13,38 +15,39 @@
     using Light.Easy.Web.EPM.Domain;
     using Light.Easy.Web.Otelo.BusinessLogic;
     using MassTransit;
+    using static Light.Easy.Domain.Common.Constants;
+    using Light.Easy.Domain.Messaging.Tools;
 
-    public class GetBrandsCacheConsumerOteloDefinition : BaseConsumerDefinition<GetBrandsCacheConsumerOtelo>
+    public class PortfolioRequestConsumerDefinition : BaseConsumerDefinition<PortfolioRequestConsumer>
     {
-        public GetBrandsCacheConsumerOteloDefinition()
-            : base("get-brand-cache-otelo")
+        public PortfolioRequestConsumerDefinition()
+            : base()
         {
         }
     }
 
-    public class GetBrandsCacheConsumerOtelo : IConsumer<GetBrandsCacheRequest>
+    public class PortfolioRequestConsumer : IConsumer<PortfolioRequestHook>
     {
         private readonly BrandCache brandCache;
+
         private DealerCache dealerCache;
 
-        public GetBrandsCacheConsumerOtelo(BrandCache brandCache, IBrandApiService brandApiService, ICache cache, IStoreWebService storeWebService)
+        public PortfolioRequestConsumer(BrandCache brandCache, IBrandApiService brandApiService, ICache cache, IStoreWebService storeWebService)
         {
             this.brandCache = brandCache;
+
             this.dealerCache = new DealerCache(brandApiService, storeWebService, cache);
         }
 
-        public async Task Consume(ConsumeContext<GetBrandsCacheRequest> context)
+        public async Task Consume(ConsumeContext<PortfolioRequestHook> context)
         {
-            if (context.Message.Brand == null)
-            {
-                return;
-            }
+            var principal = context.GetPrincipal();
 
-            var principal = EasyPrincipal.FromToken(context.Message.Token);
             await this.dealerCache.Init(principal);
-            var dataFromExportBrands = context.Message.Brand;
 
-            foreach (var p in context.Message.Brand.Products)
+            var dataFromExportBrands = context.Message.Epm;
+
+            foreach (var p in context.Message.Epm.Products)
             {
                 p.Hardware = new List<ActivationProductSubJson>();
                 p.CatKey = "otelo";
@@ -76,15 +79,13 @@
                 });
             }
 
-            dataFromExportBrands.Filtered = true;
-            await context.RespondAsync<IGetBrandsCacheResponse>(new
+            await context.RespondAsync<PortfolioResponse>(new
             {
                 context.Message.CorrelationId,
                 RequestId = context.Message.CorrelationId,
-                ResponseBrandsCacheFromService = new GetBrandsCacheResponse
+                ResponseBrandsCacheFromService = new PortfolioBrand(BrandKeys.Otelo)
                 {
-                    Brand = dataFromExportBrands,
-                    Brands = new List<BrandEPM>(),
+                    Data = dataFromExportBrands
                 },
             });
         }

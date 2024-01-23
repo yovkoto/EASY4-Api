@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Domain.Abstractions
 {
     using System.Collections.Generic;
+    using System.Linq;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Interfaces;
     using MongoDB.Bson.Serialization.Attributes;
@@ -11,6 +12,25 @@
         Dictionary<string, T> Collection { get; set; }
 
         void Collect(T item);
+    }
+
+    public class CollectableResponse<T> : Collectable<T>
+        where T : IHasId, IHasRequestStatus
+    {
+        public bool IsDone
+        {
+            get
+            {
+                if (this.Collection != null)
+                {
+                    return this.Collection.Count == this.Collection
+                        .Where(x => x.Value.Status == ERequestStatus.Failed || x.Value.Status == ERequestStatus.Done)
+                        .Count();
+                }
+
+                return false;
+            }
+        }
     }
 
     public class Collectable<T> : ICollectable<T>

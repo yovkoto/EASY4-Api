@@ -2,46 +2,40 @@
 {
     using System.Collections.Generic;
     using System.Threading.Tasks;
+    using Light.Easy.Domain.Messaging.Requests;
+    using Light.Easy.Domain.Messaging.Responses;
     using Light.Easy.Domain.Shared.Messaging.Consumers;
     using Light.Easy.Gateway.Domain.Support.Messages;
     using Light.Easy.Web.EPM.Domain;
     using MassTransit;
+    using static Light.Easy.Domain.Common.Constants;
 
-    public class GetBrandsCacheConsumerTivanoDefinition : BaseConsumerDefinition<GetBrandsCacheConsumerTivano>
+    public class PortfolioRequestConsumerDefinition : BaseConsumerDefinition<PortfolioRequestConsumer>
     {
-        public GetBrandsCacheConsumerTivanoDefinition()
+        public PortfolioRequestConsumerDefinition()
             : base("get-brand-cache-tivano")
         {
         }
     }
 
-    public class GetBrandsCacheConsumerTivano : IConsumer<GetBrandsCacheRequest>
+    public class PortfolioRequestConsumer : IConsumer<PortfolioRequestHook>
     {
-        public GetBrandsCacheConsumerTivano()
+        public PortfolioRequestConsumer()
         {
 
         }
 
-        public async Task Consume(ConsumeContext<GetBrandsCacheRequest> context)
+        public async Task Consume(ConsumeContext<PortfolioRequestHook> context)
         {
-            if (context.Message.VoId == null || context.Message.Brand == null)
-            {
-                return;
-            }
-
-            context.Message.Brand.Filtered = true;
-
-            await context.RespondAsync<IGetBrandsCacheResponse>(new
+            await context.RespondAsync<PortfolioResponse>(new
             {
                 context.Message.CorrelationId,
                 RequestId = context.Message.CorrelationId,
-                ResponseBrandsCacheFromService = new GetBrandsCacheResponse
+                ResponseBrandsCacheFromService = new PortfolioBrand(BrandKeys.Tivano)
                 {
-                    Brand = context.Message.Brand,
-                    Brands = new List<BrandEPM>()
+                    Data = context.Message.Epm
                 },
             });
         }
     }
 }
-

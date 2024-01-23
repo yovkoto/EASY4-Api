@@ -4,49 +4,41 @@
     using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Messaging.Requests;
+    using Light.Easy.Domain.Messaging.Responses;
     using Light.Easy.Domain.Shared.Messaging.Consumers;
     using Light.Easy.Gateway.Domain.Support.Messages;
     using Light.Easy.Store.Web;
     using Light.Easy.Web.EPM.Domain;
     using MassTransit;
+    using static Light.Easy.Domain.Common.Constants;
 
-    public class GetBrandsCacheConsumerDSLDefinition : BaseConsumerDefinition<GetBrandsCacheConsumerDSL>
+    public class PortfolioRequestConsumerDefinition : BaseConsumerDefinition<PortfolioRequestConsumer>
     {
-        public GetBrandsCacheConsumerDSLDefinition()
-            : base("get-brand-cache-dsl")
+        public PortfolioRequestConsumerDefinition()
+            : base()
         {
         }
     }
 
-    public class GetBrandsCacheConsumerDSL : IConsumer<GetBrandsCacheRequest>
+    public class PortfolioRequestConsumer : IConsumer<PortfolioRequest>
     {
-        private readonly IStoreWebService storeWebService;
-
-        public GetBrandsCacheConsumerDSL(IBrandApiService brandApiService, ICache cache, IStoreWebService storeWebService)
+        public PortfolioRequestConsumer()
         {
-            this.storeWebService = storeWebService;
         }
 
-        public async Task Consume(ConsumeContext<GetBrandsCacheRequest> context)
+        public async Task Consume(ConsumeContext<PortfolioRequest> context)
         {
-            if (context.Message.Brand == null)
-            {
-                return;
-            }
+            var dataFromExportBrands = context.Message.Epm;
 
-            // var data = this.storeWebService.GetBrandPortfolio(ContainerContext.Current.Configuration.AppKey);
-            var dataFromExportBrands = context.Message.Brand;
-
-            dataFromExportBrands.Filtered = true;
-            await context.RespondAsync<IGetBrandsCacheResponse>(new
+            await context.RespondAsync<PortfolioResponse>(new
             {
                 context.Message.CorrelationId,
                 RequestId = context.Message.CorrelationId,
-                ResponseBrandsCacheFromService = new GetBrandsCacheResponse
+                ResponseBrandsCacheFromService = new PortfolioBrand(BrandKeys.Dsl)
                 {
-                    Brand = dataFromExportBrands,
-                    Brands = new List<BrandEPM>()
-                },
+                    Data = dataFromExportBrands
+                }
             });
         }
     }

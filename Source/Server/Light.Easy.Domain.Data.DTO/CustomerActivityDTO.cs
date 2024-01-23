@@ -21,51 +21,13 @@
         public List<ProductDTO> Products { get; set; }
     }
 
-    // public class CustomerActionProduct
-    // {
-    //    public EBusinessCase bc { get; set; }
-
-    // public ECreditDebitType creditDebitType { get; set; }
-
-    // public bool hashw { get; set; }
-
-    // public string id { get; set; }
-
-    // public List<ActivationProductSubJson> subs { get; set; }
-    // }
-
-    // public class ActivationProductSubJson
-    // {
-    //    public string id { get; set; }
-
-    // [JsonProperty(PropertyName = "b")]
-    //    public EBusinessCase businessCase { get; set; }
-
-    // [JsonProperty(PropertyName = "u")]
-    //    public int ultracard { get; set; }
-
-    // [JsonProperty(PropertyName = "sl")]
-    //    public List<ActivationProductSubServiceJson> services { get; set; }
-    // }
-
-    // public class ActivationProductSubServiceJson
-    // {
-    //    [JsonProperty(PropertyName = "id")]
-    //    public string service_id { get; set; }
-
-    // [JsonProperty(PropertyName = "m", NullValueHandling = NullValueHandling.Ignore)]
-    //    public int? mandatory { get; set; }
-
-    // [JsonProperty(PropertyName = "f", NullValueHandling = NullValueHandling.Ignore)]
-    //    public FeeDTO fee { get; set; }
-    // }
     public class CustomerNba
     {
-        public int nbaId { get; set; }
+        public int NbaId { get; set; }
 
-        public string product { get; set; }
+        public string Product { get; set; }
 
-        public string sub { get; set; }
+        public string Sub { get; set; }
 
         // activation type
         public int at { get; set; }
@@ -81,9 +43,21 @@
 
     public enum ENbaCategory
     {
-        undefined = 0,
-        high = 1,
-        low = 2
+        /// <summary>
+        /// Blue
+        /// </summary>
+        High = 1,
+
+        /// <summary>
+        /// Gray
+        /// </summary>
+        Low = 2,
+
+        /// <summary>
+        /// Orange
+        /// </summary>
+        Hot = 0
+
     }
 
     public enum ECustomerActionType

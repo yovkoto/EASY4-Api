@@ -1,0 +1,33 @@
+﻿namespace Light.Easy.Domain.Messaging.Responses
+{
+    using System;
+    using System.Linq;
+    using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Messaging.Models;
+    using Light.Easy.Domain.Shared.Models.Base;
+    using Light.Easy.Web.EPM.Domain;
+
+    // todo: (2024-01-22) sm: need refactoring EPM models should be global.
+    public class PortfolioResponse : CollectableResponse<PortfolioBrand>
+    {
+        public Guid CorrelationId { get; set; }
+    }
+
+    /// <summary>
+    /// The main object wich contain the information nedded in UI to manage/book a brand tarifs etc.
+    /// </summary>
+    public class PortfolioBrand : BaseModelWithError<string>, IBusCorrelation, IHasRequestStatus
+    {
+        public PortfolioBrand(string id)
+        {
+            this.Id = id;
+        }
+
+        public Guid CorrelationId { get; set; }
+
+        public ERequestStatus Status { get; set; }
+
+        public BrandEPM Data { get; set; }
+    }
+}

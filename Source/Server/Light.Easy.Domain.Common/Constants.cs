@@ -398,6 +398,8 @@
         {
             public const string Availability = "avl";
             public const string AvailabilityResponse = "avl-res";
+
+            public const string Portfolio = "portfolio";
         }
 
         public static class Brands

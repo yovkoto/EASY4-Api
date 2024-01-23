@@ -8,9 +8,12 @@
     public class BaseConsumerDefinition<T> : ConsumerDefinition<T>
         where T : class, IConsumer
     {
+        public BaseConsumerDefinition() : this(typeof(T).AssemblyQualifiedName) { }
+
         public BaseConsumerDefinition(string endpointName, int threadsCount = 3)
         {
             this.EndpointName = endpointName;
+
             this.ConcurrentMessageLimit = threadsCount;
         }
 

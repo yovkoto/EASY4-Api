@@ -4,15 +4,14 @@
     using System.Collections.Generic;
     using System.Linq;
     using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Data;
     using Light.Easy.Domain.Data.DTO;
     using Newtonsoft.Json;
 
-    public class BrandEPM : BaseEpmModel
+    public class BrandEPM : BaseEpmModel, IHasId
     {
         private Brand brand;
-
-        public bool Filtered { get; set; }
 
         public List<ProductEPM> Products { get; set; }
 
@@ -164,10 +163,15 @@
                 .ToList();
 
             this.Products.ForEach(x => PropertyTreeJson.Apply(x));
+
             this.Options.ForEach(x => PropertyTreeJson.Apply(x));
+
             this.Hardware.ForEach(x => PropertyTreeJson.Apply(x));
 
             return this;
         }
+
+
+        public object GetId() => this.Id;
     }
 }
