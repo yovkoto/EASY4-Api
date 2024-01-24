@@ -18,19 +18,27 @@
     using Light.Easy.Domain.Messaging.Responses;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Gateway.Api.Messaging.Sagas;
+    using Light.Easy.Domain.Common.Utils;
+    using System.Net.Http;
+    using Light.Easy.Web.EPM.Domain;
+    using Light.Easy.Domain.Abstractions;
+    using System.Collections.Generic;
 
     public abstract class PortfolioActivity<TState, T> : Activity<TState, T>
     {
         public PortfolioActivity(
             ILogger<PortfolioActivity<TState, T>> logger,
             IBus bus,
-            IMongoService mongo)
+            IMongoService mongo,
+            ICache cache)
         {
             this.Logger = logger;
 
             this.Bus = bus;
 
             this.Mongo = mongo;
+
+            this.Cache = cache;
         }
 
         protected IBus Bus { get; set; }
@@ -38,6 +46,8 @@
         protected ILogger<PortfolioActivity<TState, T>> Logger { get; set; }
 
         protected IMongoService Mongo { get; set; }
+
+        protected ICache Cache { get; set; }
 
         public abstract void Accept(StateMachineVisitor visitor);
 
@@ -78,8 +88,9 @@
         public PortfolioRequestActivity(
             ILogger<PortfolioActivity<PortfolioState, PortfolioRequest>> logger,
             IBus bus,
-            IMongoService mongo)
-            : base(logger, bus, mongo)
+            IMongoService mongo,
+            ICache cache)
+            : base(logger, bus, mongo, cache)
         {
         }
 
@@ -118,8 +129,12 @@
         {
             state.Response = this.Prepare(request);
 
+            var epm = await this.GetEpm();
+
             foreach (var b in request.Brands)
             {
+                this.Logger.LogDebug("Run portfolio for " + b);
+
                 var ep = ContainerContext.Current.Configuration.Messaging.Get(b, Constants.MessageEndpoints.Portfolio);
 
                 if (ep == null)
@@ -129,11 +144,26 @@
 
                 ISendEndpoint send = await this.Bus.GetSendEndpoint(new Uri(ep.Url.ToLower()));
 
+                this.Logger.LogDebug("Send it to " + ep.Url);
+
                 await send.Send(
-                    PortfolioRequestHook.FromParent(request, payload.CorrelationId),
+                    PortfolioRequestHook.FromParent(request, epm.Where(x => x.Id == b).FirstOrDefault()),
                     typeof(PortfolioRequestHook),
-                    context => { context.SetPrincipal(payload.GetPrincipal()); });
+                    context => { context.SetAuth(state.Token); });
             }
+        }
+
+        private async Task<IEnumerable<BrandEPM>> GetEpm()
+        {
+            // todo: (2024-01-24) sm: Epm models should go to Essentials.
+            var res = await this.Cache.GetObjectAsync<EpmCache>("epm::global");
+
+            if (res == null)
+            {
+                throw new EasyException(ErrorCodes.Container.Gateway.EpmCacheMissing);
+            }
+
+            return res.Brands;
         }
 
         private PortfolioResponse Prepare(PortfolioRequest request)
@@ -154,8 +184,9 @@
         public PortfolioResponseActivity(
             ILogger<PortfolioActivity<PortfolioState, PortfolioBrand>> logger,
             IBus bus,
-            IMongoService mongo)
-            : base(logger, bus, mongo)
+            IMongoService mongo,
+            ICache cache)
+            : base(logger, bus, mongo, cache)
         {
         }
 
@@ -169,27 +200,16 @@
 
             if (context.TryGetPayload(out SagaConsumeContext<PortfolioState, PortfolioBrand> payload))
             {
-                this.Logger.LogInformation(Light.Easy.Domain.Common.Messages.Log.GetActivity(context.Data.Id.ToString()));
+                this.Logger.LogInformation(Messages.Log.GetActivity(context.Data.Id.ToString()));
             }
 
             // log the brand id which was delivered.
-            this.Logger.LogDebug(Light.Easy.Domain.Common.Messages.Log.GetActivity(" arrived for " + context.Data.Id));
+            this.Logger.LogDebug(Messages.Log.GetActivity(" arrived for " + context.Data.Id));
 
             // collect responses with status.
-            //context.Instance.Response.Collect(context.Data.AutoStatus());
+            context.Instance.Response.Collect(context.Data.AutoStatus());
 
             await next.Execute(context);
-
-            // notify saga if final.
-            if (context.Instance.Response.IsDone)
-            {
-                await this.Bus.Publish<PortfolioResponse>(context.Instance.Response);
-            }
-            else
-            {
-                // notify the issuer.
-                await this.React(context.Instance, context.Instance.Response);
-            }
         }
 
         public override Task Faulted<TException>(BehaviorExceptionContext<PortfolioState, PortfolioBrand, TException> context, Behavior<PortfolioState, PortfolioBrand> next)
@@ -205,8 +225,9 @@
         public PortfolioFinalizeActivity(
             ILogger<PortfolioActivity<PortfolioState, PortfolioResponse>> logger,
             IBus bus,
-            IMongoService mongo)
-            : base(logger, bus, mongo)
+            IMongoService mongo,
+            ICache cache)
+            : base(logger, bus, mongo, cache)
         {
         }
 
@@ -217,7 +238,7 @@
         public override async Task Execute(BehaviorContext<PortfolioState, PortfolioResponse> context, Behavior<PortfolioState, PortfolioResponse> next)
         {
             this.Hit();
-            
+
             if (context.TryGetPayload(out SagaConsumeContext<PortfolioState, PortfolioBrand> payload))
             {
                 this.Logger.LogInformation(Light.Easy.Domain.Common.Messages.Log.GetActivity(context.Data.CorrelationId.ToString()));
@@ -234,8 +255,6 @@
 
             // notify the issuer.
             await this.React(context.Instance, context.Data);
-
-
 
             await next.Execute(context);
         }

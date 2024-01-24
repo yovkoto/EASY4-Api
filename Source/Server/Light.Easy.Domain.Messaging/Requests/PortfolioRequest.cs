@@ -10,7 +10,7 @@
     using Newtonsoft.Json;
     using static Light.Easy.Domain.Common.Constants;
 
-    public class PortfolioRequest : BusOperationBase, IHasReaction
+    public class PortfolioRequest : BusOperationBase, IHasReaction, IHasToken
     {
         public PortfolioRequest() { }
 
@@ -28,22 +28,23 @@
         /// The brands which will be asced for check.
         /// </summary>
         public IEnumerable<string> Brands { get; set; }
+    }
 
+    public class PortfolioRequestHook : BusOperationBase
+    {
         /// <summary>
         /// Will contain the base EPM data for the brand.
         /// </summary>
         public BrandEPM Epm { get; set; }
-    }
 
-    public class PortfolioRequestHook : PortfolioRequest
-    {
-        public static PortfolioRequestHook FromParent(PortfolioRequest parent, Guid? correlationId)
+        public static PortfolioRequestHook FromParent(PortfolioRequest parent, BrandEPM epm)
         {
-            var data = JsonConvert.DeserializeObject<PortfolioRequestHook>(JsonConvert.SerializeObject(parent));
-
-            data.CorrelationId = correlationId ?? Guid.Empty;
-
-            return data;
+            // todo: (2024-01-24) sm: do with automapper.
+            return new PortfolioRequestHook()
+            {
+                CorrelationId = parent.CorrelationId,
+                Epm = epm
+            };
         }
     }
 }

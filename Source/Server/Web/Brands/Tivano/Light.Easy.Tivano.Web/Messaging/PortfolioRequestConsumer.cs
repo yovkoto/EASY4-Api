@@ -10,13 +10,13 @@
     using MassTransit;
     using static Light.Easy.Domain.Common.Constants;
 
-    public class PortfolioRequestConsumerDefinition : BaseConsumerDefinition<PortfolioRequestConsumer>
-    {
-        public PortfolioRequestConsumerDefinition()
-            : base("get-brand-cache-tivano")
-        {
-        }
-    }
+    //public class PortfolioRequestConsumerDefinition : BaseConsumerDefinition<PortfolioRequestConsumer>
+    //{
+    //    public PortfolioRequestConsumerDefinition()
+    //        : base("get-brand-cache-tivano")
+    //    {
+    //    }
+    //}
 
     public class PortfolioRequestConsumer : IConsumer<PortfolioRequestHook>
     {
@@ -27,14 +27,10 @@
 
         public async Task Consume(ConsumeContext<PortfolioRequestHook> context)
         {
-            await context.RespondAsync<PortfolioResponse>(new
+            await context.RespondAsync<PortfolioBrand>(new PortfolioBrand(BrandKeys.Tivano)
             {
-                context.Message.CorrelationId,
-                RequestId = context.Message.CorrelationId,
-                ResponseBrandsCacheFromService = new PortfolioBrand(BrandKeys.Tivano)
-                {
-                    Data = context.Message.Epm
-                },
+                CorrelationId = context.CorrelationId.Value,
+                Data = context.Message.Epm
             });
         }
     }

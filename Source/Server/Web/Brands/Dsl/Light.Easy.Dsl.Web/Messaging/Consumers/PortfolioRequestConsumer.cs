@@ -4,6 +4,7 @@
     using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Messaging.Requests;
     using Light.Easy.Domain.Messaging.Responses;
     using Light.Easy.Domain.Shared.Messaging.Consumers;
@@ -13,32 +14,27 @@
     using MassTransit;
     using static Light.Easy.Domain.Common.Constants;
 
-    public class PortfolioRequestConsumerDefinition : BaseConsumerDefinition<PortfolioRequestConsumer>
-    {
-        public PortfolioRequestConsumerDefinition()
-            : base()
-        {
-        }
-    }
+    //public class PortfolioRequestConsumerDefinition : BaseConsumerDefinition<PortfolioRequestConsumer>
+    //{
+    //    public PortfolioRequestConsumerDefinition()
+    //        : base()
+    //    {
+    //    }
+    //}
 
-    public class PortfolioRequestConsumer : IConsumer<PortfolioRequest>
+    public class PortfolioRequestConsumer : IConsumer<PortfolioRequestHook>
     {
         public PortfolioRequestConsumer()
         {
         }
 
-        public async Task Consume(ConsumeContext<PortfolioRequest> context)
+        public async Task Consume(ConsumeContext<PortfolioRequestHook> context)
         {
-            var dataFromExportBrands = context.Message.Epm;
-
-            await context.RespondAsync<PortfolioResponse>(new
+            await context.RespondAsync<PortfolioBrand>(new PortfolioBrand(BrandKeys.Dsl)
             {
-                context.Message.CorrelationId,
-                RequestId = context.Message.CorrelationId,
-                ResponseBrandsCacheFromService = new PortfolioBrand(BrandKeys.Dsl)
-                {
-                    Data = dataFromExportBrands
-                }
+                Id = ContainerContext.Current.Configuration.AppKey,
+                CorrelationId = context.CorrelationId.Value,
+                Data = context.Message.Epm
             });
         }
     }

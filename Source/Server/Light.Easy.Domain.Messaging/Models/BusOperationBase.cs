@@ -8,6 +8,8 @@
         public Guid OperationId { get; set; }
 
         public Guid CorrelationId { get; set; }
+
+        public string Token { get; set; }
     }
 
     public interface IBusCorrelation

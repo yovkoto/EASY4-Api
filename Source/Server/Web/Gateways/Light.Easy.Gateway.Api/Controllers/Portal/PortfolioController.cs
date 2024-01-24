@@ -76,12 +76,15 @@
                 {
                     var request = new PortfolioRequest("dsl;cable".Split(";")) //PortfolioRequest.AllBrands)
                     {
+                        CorrelationId = Guid.NewGuid(),
                         Reaction = new OperationReaction()
                         {
                             Type = EOperationResponse.Return
-                        }
+                        },
+                        Token = EasyPrincipal.GetAuth(this.HttpContext)
                     };
 
+                    // todo: (2024-01-24) sm: append autorization.
                     var client = this.bus.CreateRequestClient<PortfolioRequest>();
 
                     var response = await client.GetResponse<PortfolioResponse>(request, default, RequestTimeout.None);

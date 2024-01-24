@@ -24,7 +24,9 @@
 
             public Guid? ExpirationId { get; set; }
 
-            public PortfolioRequest Request { get; set; }
+            public string Token { get; set; }
+
+            //public PortfolioRequest Request { get; set; }
 
             public PortfolioResponse Response { get; set; }
         }
@@ -60,7 +62,7 @@
 
                     x.Instance.CorrelationId = x.Data.CorrelationId;
 
-                    x.Instance.Request = x.Data;
+                    x.Instance.Token = x.Data.Token;
                 })
                 .IfElse(
                     x => { return false; },

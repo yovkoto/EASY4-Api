@@ -16,13 +16,13 @@
     using Light.Easy.Domain.Messaging.Responses;
     using static Light.Easy.Domain.Common.Constants;
 
-    public class PortfolioRequestConsumerDefinition : BaseConsumerDefinition<PortfolioRequestConsumer>
-    {
-        public PortfolioRequestConsumerDefinition()
-            : base("get-brand-cache-vf")
-        {
-        }
-    }
+    //public class PortfolioRequestConsumerDefinition : BaseConsumerDefinition<PortfolioRequestConsumer>
+    //{
+    //    public PortfolioRequestConsumerDefinition()
+    //        : base("get-brand-cache-vf")
+    //    {
+    //    }
+    //}
 
     public class PortfolioRequestConsumer : IConsumer<PortfolioRequestHook>
     {
@@ -63,7 +63,7 @@
 
                 context.Message.Epm.Options = filteredServices;
 
-                await context.RespondAsync<PortfolioResponse>(new
+                await context.RespondAsync<PortfolioBrand>(new
                 {
                     context.Message.CorrelationId,
                     RequestId = context.Message.CorrelationId,

@@ -6,6 +6,7 @@
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Cable.BusinessLogic;
     using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Messaging.Requests;
@@ -18,15 +19,15 @@
     using static Light.Easy.Cable.Domain.Model.OrderBase;
     using static Light.Easy.Domain.Common.Constants;
 
-    public class PortfolioConsumerDefinition : BaseConsumerDefinition<PortfolioConsumer>
-    {
-        public PortfolioConsumerDefinition()
-            : base()
-        {
-        }
-    }
+    //public class PortfolioRequestConsumerDefinition : BaseConsumerDefinition<PortfolioRequestConsumer>
+    //{
+    //    public PortfolioRequestConsumerDefinition()
+    //        : base()
+    //    {
+    //    }
+    //}
 
-    public class PortfolioConsumer : IConsumer<PortfolioRequestHook>
+    public class PortfolioRequestConsumer : IConsumer<PortfolioRequestHook>
     {
         private readonly ICache cache;
 
@@ -34,7 +35,7 @@
 
         private readonly IBrandApiService brandApiService;
 
-        public PortfolioConsumer(
+        public PortfolioRequestConsumer(
             IBrandApiService brandApiService,
             ICache cache)
         {
@@ -150,14 +151,11 @@
                 }
             }
 
-            await context.RespondAsync<PortfolioResponse>(new
+            await context.RespondAsync<PortfolioBrand>(new PortfolioBrand(BrandKeys.Cable2)
             {
-                context.Message.CorrelationId,
-                RequestId = context.Message.CorrelationId,
-                ResponseBrandsCacheFromService = new PortfolioBrand(BrandKeys.Cable2)
-                {
-                    Data = dataFromExportBrands
-                },
+                Id = ContainerContext.Current.Configuration.AppKey,
+                CorrelationId = context.CorrelationId.Value,
+                Data = dataFromExportBrands
             });
         }
     }

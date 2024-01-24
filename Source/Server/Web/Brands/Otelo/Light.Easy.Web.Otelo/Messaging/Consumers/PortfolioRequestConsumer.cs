@@ -18,13 +18,13 @@
     using static Light.Easy.Domain.Common.Constants;
     using Light.Easy.Domain.Messaging.Tools;
 
-    public class PortfolioRequestConsumerDefinition : BaseConsumerDefinition<PortfolioRequestConsumer>
-    {
-        public PortfolioRequestConsumerDefinition()
-            : base()
-        {
-        }
-    }
+    //public class PortfolioRequestConsumerDefinition : BaseConsumerDefinition<PortfolioRequestConsumer>
+    //{
+    //    public PortfolioRequestConsumerDefinition()
+    //        : base()
+    //    {
+    //    }
+    //}
 
     public class PortfolioRequestConsumer : IConsumer<PortfolioRequestHook>
     {
@@ -79,7 +79,7 @@
                 });
             }
 
-            await context.RespondAsync<PortfolioResponse>(new
+            await context.RespondAsync<PortfolioBrand>(new
             {
                 context.Message.CorrelationId,
                 RequestId = context.Message.CorrelationId,
