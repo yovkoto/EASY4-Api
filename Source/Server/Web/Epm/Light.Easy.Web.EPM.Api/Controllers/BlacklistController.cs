@@ -1,11 +1,11 @@
 ﻿namespace Light.Easy.Web.EPM.Api.Controllers
 {
+    using System.Threading.Tasks;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Web.EPM.Abstractions;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
-    using System.Threading.Tasks;
 
     [Route("[controller]")]
     [Authorize(Policy = Policies.Authenticated)]
