@@ -73,7 +73,9 @@
         public Dealer GetDealer(string id)
         {
             var dealers = this.CacheDealers();
+
             Dealer dealer = dealers.Result.Where(d => d.Id == id).FirstOrDefault();
+
             return dealer;
         }
 

@@ -57,10 +57,16 @@
 
         protected async Task React(PortfolioState state, PortfolioResponse data)
         {
-            var ctx = EasyOperationService.FromDatabase(this.Mongo, state.OperationId);
+            // check this endpoint carefully
+            //var endpoint = await x.GetSendEndpoint(x.Instance.ResponseAddress);
+            //await endpoint.Send(
+            // x.Instance.GetBrandsCacheResponse,
+            // r => r.RequestId = x.Instance.RequestId);
 
-            // the target of the operation is within the Child operation.
-            await ctx.Current.Child.ReactAsync(this.Bus, data);
+            //var ctx = EasyOperationService.FromDatabase(this.Mongo, state.OperationId);
+
+            //// the target of the operation is within the Child operation.
+            //await ctx.Current.Child.ReactAsync(this.Bus, data);
         }
     }
 
@@ -211,7 +217,7 @@
         public override async Task Execute(BehaviorContext<PortfolioState, PortfolioResponse> context, Behavior<PortfolioState, PortfolioResponse> next)
         {
             this.Hit();
-
+            
             if (context.TryGetPayload(out SagaConsumeContext<PortfolioState, PortfolioBrand> payload))
             {
                 this.Logger.LogInformation(Light.Easy.Domain.Common.Messages.Log.GetActivity(context.Data.CorrelationId.ToString()));
@@ -228,6 +234,8 @@
 
             // notify the issuer.
             await this.React(context.Instance, context.Data);
+
+
 
             await next.Execute(context);
         }

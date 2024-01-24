@@ -6,6 +6,7 @@
     using Light.Easy.Domain.Messaging.Requests;
     using Light.Easy.Domain.Messaging.Responses;
     using Light.Easy.Domain.Messaging.State;
+    using Light.Easy.Domain.Security;
     using Light.Easy.Gateway.Api.Messaging.Activity;
     using MassTransit;
     using MassTransit.Saga;
@@ -23,7 +24,7 @@
 
             public Guid? ExpirationId { get; set; }
 
-            public Guid OperationId { get; set; }
+            public PortfolioRequest Request { get; set; }
 
             public PortfolioResponse Response { get; set; }
         }
@@ -59,7 +60,7 @@
 
                     x.Instance.CorrelationId = x.Data.CorrelationId;
 
-                    x.Instance.OperationId = x.Data.OperationId;
+                    x.Instance.Request = x.Data;
                 })
                 .IfElse(
                     x => { return false; },

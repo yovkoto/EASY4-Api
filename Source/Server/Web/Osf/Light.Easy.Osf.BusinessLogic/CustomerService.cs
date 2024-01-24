@@ -221,10 +221,8 @@
                 return model;
             }
 
-            // if (ContainerContext.Current.Configuration.Mode == Easy.Domain.Common.Configuration.EMode.prod)
-            // {
             string channel = currentDealer.AccountTypeId == (int)EDealerType.Fachhanedler ? "FH_S_EASY" : "FH_O_EASY";
-            // }
+
             var modelNBA = new GetNBARequestModel
             {
                 Accounts = new NBAAccount[]
@@ -255,13 +253,17 @@
                 var respNBA = await this.httpHelperService.MakeRequest<GetNBAResponseModel>(modelNBA, this.settings.GetNBA, endPoint, modelNBA, default(Easy.Domain.Common.Enums.ECashType), false, serializerSettings);
 
                 if (respNBA.Ok)
+                {
                     model.TariffTips = JsonConvert.DeserializeObject<GetNBAResponseModel>(respNBA.Data.ToString());
+                }
                 else
+                {
                     model.TariffTips.GetNBAResponseModelError = new GetNBAResponseModelError
                     {
                         Error = respNBA.Error.Detail.Text,
                         Code = respNBA.Error.Status
                     };
+                }
 
                 return model;
             }
