@@ -1,12 +1,16 @@
 ﻿namespace Light.Easy.Osf.BusinessLogic
 {
     using System;
+    using System.Collections.Generic;
     using System.IO;
     using System.Linq;
+    using System.Net.Http;
     using System.Threading.Tasks;
     using Light.Easy.Cache.BusinessLogic;
+    using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Utils;
+    using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Utils;
@@ -19,6 +23,9 @@
     using Light.Easy.Osf.Domain.getNBAModels;
     using Light.Easy.Osf.Domain.InstalledBaseModels;
     using Light.Easy.Osf.Domain.Settings;
+    using Light.Easy.Web.Vf.Domain.Xml.SubHandyResponse;
+    using MassTransit.Initializers;
+    using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
     using Newtonsoft.Json;
@@ -32,18 +39,29 @@
         private readonly ILogger<OsfCustomerService> logger;
         private readonly IHttpHelperService httpHelperService;
         private readonly IMongoService mongoService;
+        private readonly IVVLService vvLService;
+        private readonly IConfiguration config;
+        private readonly ICache cache;
+        private readonly ContainerCache containerCache;
 
         public OsfCustomerService(
             ILogger<OsfCustomerService> logger,
             IHttpHelperService httpHelperService,
             IOptionsMonitor<OsfSettings> settings, IDealerCache dealerCache,
-            IMongoService mongoService)
+            IMongoService mongoService,
+            IVVLService vvLService,
+            IConfiguration config,
+            ICache cache)
         {
             this.httpHelperService = httpHelperService;
             this.logger = logger;
             this.settings = settings.CurrentValue ?? throw new ArgumentNullException(nameof(settings));
             this.dealerCache = dealerCache;
             this.mongoService = mongoService;
+            this.vvLService = vvLService;
+            this.config = config;
+            this.cache = cache;
+            this.containerCache = new ContainerCache(this.cache);
         }
 
         public async Task<CustomerResultModel> Load(string brand, OperationContext context)
@@ -54,8 +72,10 @@
             // {
             //    return JsonConvert.DeserializeObject<CustomerResultModel>(File.ReadAllText(f));
             // }
+
 #endif
             var customer = context.Model as CustomerDTO;
+
 
             CustomerResultModel res = await this.LoadCustomer(brand, customer);
 
@@ -73,7 +93,7 @@
                 await this.LoadProducts(brand, res);
 
                 if (brand == BrandKeys.Vodafone)
-                    await this.LoadNBA(brand, res, context.Principal.VoId);
+                    await this.LoadNBA(brand, res, context.Principal.VoId, context.Principal);
             }
 
             return res;
@@ -209,10 +229,10 @@
             }
         }
 
-        private async Task<object> LoadNBA(string brand, CustomerResultModel model, string contextDealerVoid)
+        private async Task<object> LoadNBA(string brand, CustomerResultModel model, string contextDealerVoid, EasyPrincipal principal)
         {
             string endPoint = string.Empty;
-            model.TariffTips = new GetNBAResponseModel();
+            model.TariffTips = new List<GetNbaResponseModelModified>();
             Cache.Domain.Dealer currentDealer;
 
             try
@@ -225,10 +245,7 @@
                 return model;
             }
 
-            // if (ContainerContext.Current.Configuration.Mode == Easy.Domain.Common.Configuration.EMode.prod)
-            // {
-            string channel = currentDealer.AccountTypeId == (int)EDealerType.Fachhanedler ? "FH_S_EASY" : "FH_O_EASY";
-            // }
+            string channel = (currentDealer.AccountTypeId & (int)EDealerType.Fachhanedler) == (int)EDealerType.Fachhanedler ? "FH_S_EASY" : "FH_O_EASY";
             var modelNBA = new GetNBARequestModel
             {
                 Accounts = new NBAAccount[]
@@ -260,18 +277,59 @@
 
                 if (respNBA.Ok)
                 {
-                    model.TariffTips = JsonConvert.DeserializeObject<GetNBAResponseModel>(respNBA.Data.ToString());
-                    foreach (var result in model.TariffTips.RankedResults)
+                    var tariffTips = JsonConvert.DeserializeObject<GetNBAResponseModel>(respNBA.Data.ToString());
+                    foreach (var result in tariffTips.RankedResults)
                     {
+                        var vvlData = await this.vvLService.GetVVLData(result.NBAOfferID);
+                        if (vvlData == null)
+                        {
+                            continue;
+                        }
+
+                        var productSub = VodafoneProductSub.Parse(vvlData.TariffOption);
+                        var product = this.containerCache.Products.FirstOrDefault(x => x.Id == productSub.Id);
+
+                        if (product == null)
+                        {
+                            continue;
+                        }
+
+                        var hardware = this.containerCache.Hardware.FirstOrDefault(x => x.OsfKey == productSub.Sub);
+
+                        if (hardware == null)
+                        {
+                            continue;
+                        }
+
+                        var phMap = this.containerCache.OptionMaps.FirstOrDefault(x => x.ProductKey == productSub.Id && x.HardwareKey == productSub.Sub);
+
+                        if (phMap == null)
+                        {
+                            continue;
+                        }
+
+                        model.TariffTips.Add(new GetNbaResponseModelModified
+                        {
+                            NbaId = result.NBAOfferID,
+                            Product = productSub.Id,
+                            Sub = productSub.Sub,
+                            Category = result.CommissionPoints,
+                            Services = vvlData.RabattSOC != null ? new List<string> { vvlData.RabattSOC } : null,
+                            Title = vvlData.TippText,
+                            UiHint = vvlData.TippText
+                        });
+
                         await this.mongoService.AddAsync(result);
                     }
                 }
                 else
-                    model.TariffTips.GetNBAResponseModelError = new GetNBAResponseModelError
+                {
+                    model.TariffTipsError = new GetNBAResponseModelError
                     {
                         Error = respNBA.Error.Detail.Text,
                         Code = respNBA.Error.Status
                     };
+                }
 
                 return model;
             }
