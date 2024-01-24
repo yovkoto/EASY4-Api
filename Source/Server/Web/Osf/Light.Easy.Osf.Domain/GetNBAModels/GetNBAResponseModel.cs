@@ -22,6 +22,23 @@
         public GetNBAResponseModelError GetNBAResponseModelError { get; set; }
     }
 
+    public class GetNbaResponseModelModified
+    {
+        public string NbaId { get; set; }
+
+        public string Product { get; set; }
+
+        public string Sub { get; set; }
+
+        public List<string> Services { get; set; }
+
+        public string Title { get; set; }
+
+        public string UiHint { get; set; }
+
+        public int Category { get; set; }
+    }
+
     public class RankedResult : MongoBase, IMongoIndexedCollection<RankedResult>
     {
         public string Group { get; set; }

@@ -1,13 +1,16 @@
 ﻿namespace Light.Easy.Osf.BusinessLogic
 {
     using System;
+    using System.Collections.Generic;
     using System.IO;
     using System.Linq;
     using System.Net.Http;
     using System.Threading.Tasks;
     using Light.Easy.Cache.BusinessLogic;
+    using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Utils;
+    using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Utils;
@@ -38,6 +41,8 @@
         private readonly IMongoService mongoService;
         private readonly IVVLService vvLService;
         private readonly IConfiguration config;
+        private readonly ICache cache;
+        private readonly ContainerCache containerCache;
 
         public OsfCustomerService(
             ILogger<OsfCustomerService> logger,
@@ -45,7 +50,8 @@
             IOptionsMonitor<OsfSettings> settings, IDealerCache dealerCache,
             IMongoService mongoService,
             IVVLService vvLService,
-            IConfiguration config)
+            IConfiguration config,
+            ICache cache)
         {
             this.httpHelperService = httpHelperService;
             this.logger = logger;
@@ -54,6 +60,8 @@
             this.mongoService = mongoService;
             this.vvLService = vvLService;
             this.config = config;
+            this.cache = cache;
+            this.containerCache = new ContainerCache(this.cache);
         }
 
         public async Task<CustomerResultModel> Load(string brand, OperationContext context)
@@ -64,7 +72,7 @@
             // {
             //    return JsonConvert.DeserializeObject<CustomerResultModel>(File.ReadAllText(f));
             // }
-            
+
 #endif
             var customer = context.Model as CustomerDTO;
 
@@ -224,7 +232,7 @@
         private async Task<object> LoadNBA(string brand, CustomerResultModel model, string contextDealerVoid, EasyPrincipal principal)
         {
             string endPoint = string.Empty;
-            model.TariffTips = new GetNBAResponseModel();
+            model.TariffTips = new List<GetNbaResponseModelModified>();
             Cache.Domain.Dealer currentDealer;
 
             try
@@ -237,10 +245,7 @@
                 return model;
             }
 
-            // if (ContainerContext.Current.Configuration.Mode == Easy.Domain.Common.Configuration.EMode.prod)
-            // {
-            string channel = currentDealer.AccountTypeId == (int)EDealerType.Fachhanedler ? "FH_S_EASY" : "FH_O_EASY";
-            // }
+            string channel = (currentDealer.AccountTypeId & (int)EDealerType.Fachhanedler) == (int)EDealerType.Fachhanedler ? "FH_S_EASY" : "FH_O_EASY";
             var modelNBA = new GetNBARequestModel
             {
                 Accounts = new NBAAccount[]
@@ -272,22 +277,46 @@
 
                 if (respNBA.Ok)
                 {
-                    model.TariffTips = JsonConvert.DeserializeObject<GetNBAResponseModel>(respNBA.Data.ToString());
-                    foreach (var result in model.TariffTips.RankedResults)
+                    var tariffTips = JsonConvert.DeserializeObject<GetNBAResponseModel>(respNBA.Data.ToString());
+                    foreach (var result in tariffTips.RankedResults)
                     {
                         var vvlData = await this.vvLService.GetVVLData(result.NBAOfferID);
-                        var productSub = VodafoneProductSub.Parse(vvlData.TariffOption);
-                        var productUrl = this.config.GetValue<string>("OsfSettings:GetEpmProduct:Url");
-                        var token = EasyPrincipal.GetAuthorizationToken(principal);
-                        NetHelper.Run(new NetRequest
+                        if (vvlData == null)
                         {
-                            Method = HttpMethod.Get,
-                            Url = productUrl + $"/{productSub.Id}",
-                            ContentType = "application/json",
-                            Headers =
-                            {
-                                {HttpHeaders.Authorization,  token}
-                            }
+                            continue;
+                        }
+
+                        var productSub = VodafoneProductSub.Parse(vvlData.TariffOption);
+                        var product = this.containerCache.Products.FirstOrDefault(x => x.Id == productSub.Id);
+
+                        if (product == null)
+                        {
+                            continue;
+                        }
+
+                        var hardware = this.containerCache.Hardware.FirstOrDefault(x => x.OsfKey == productSub.Sub);
+
+                        if (hardware == null)
+                        {
+                            continue;
+                        }
+
+                        var phMap = this.containerCache.OptionMaps.FirstOrDefault(x => x.ProductKey == productSub.Id && x.HardwareKey == productSub.Sub);
+
+                        if (phMap == null)
+                        {
+                            continue;
+                        }
+
+                        model.TariffTips.Add(new GetNbaResponseModelModified
+                        {
+                            NbaId = result.NBAOfferID,
+                            Product = productSub.Id,
+                            Sub = productSub.Sub,
+                            Category = result.CommissionPoints,
+                            Services = vvlData.RabattSOC != null ? new List<string> { vvlData.RabattSOC } : null,
+                            Title = vvlData.TippText,
+                            UiHint = vvlData.TippText
                         });
 
                         await this.mongoService.AddAsync(result);
@@ -295,7 +324,7 @@
                 }
                 else
                 {
-                    model.TariffTips.GetNBAResponseModelError = new GetNBAResponseModelError
+                    model.TariffTipsError = new GetNBAResponseModelError
                     {
                         Error = respNBA.Error.Detail.Text,
                         Code = respNBA.Error.Status
