@@ -642,3 +642,36 @@ Full reset na docker redis node (Trie sve) via powershell
 docker exec -it redis redis-cli flushall
  
 docker exec -it redis redis-cli -c keys *
+
+
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+Prereq: 
+Azure CLI installed on machine
+kubectl -> az aks install-cli
+ 
+And u can login to obtain credentials to Kubernetes cluster: 
+ 
+az login --use-device-code --tenant 47268b01-9439-4202-a7c9-7978674507ec
+ 
+az aks get-credentials --resource-group k8s-int --name k8s-int
+ 
+kubectl get po -n easy4 | grep mongo
+ 
+ 
+Now each time to connect u need leave terminal open:
+ 
+kubectl config use-context k8s-int
+ 
+kubectl port-forward svc/mongodb 27017:27017 -n easy4
+ 
+Now the traffic that goes to localhost:27017 goes to mongo on the Test - cluster and vice versa
+ 
+Connection string:
+mongodb://mongoadmin:m%25HeJwR%402!cudB%265@localhost:27017/transactions_manager?authSource=admin
+ 
+ 
+A notice from tomasz.szmandra (Guest) was that the pass is encoded html chars and the raw password is: m%HeJwR@2!cudB&5
+ 
+So u can try both ways for MongoDb Compass works with the first con string
+ 

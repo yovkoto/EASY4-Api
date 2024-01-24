@@ -66,6 +66,7 @@
                 public const string AvailabilityFailed = "0x0000012-500";
                 public const string EndpointAlreadyRegistered = "0x0000013-500";
                 public const string EndpointNotRegistered = "0x0000014-500";
+                public const string PrincipalMissing = "0x0000015-500";
 
                 public static class Database
                 {

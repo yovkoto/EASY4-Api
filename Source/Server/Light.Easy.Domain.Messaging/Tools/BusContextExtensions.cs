@@ -7,6 +7,7 @@
     using Light.Easy.Domain.Shared.Utils;
     using MassTransit;
     using MassTransit.Saga;
+    using static Light.Easy.Domain.Common.Constants;
 
     public static class BusContextExtensions
     {
@@ -64,6 +65,11 @@
 
         public static void SetPrincipal(this SendContext context, EasyPrincipal principal)
         {
+            if (principal == null)
+            {
+                throw new Exception(ErrorCodes.Internal.PrincipalMissing);
+            }
+
             context.Headers.Set(Constants.Security.Token, principal.GetToken());
         }
 
