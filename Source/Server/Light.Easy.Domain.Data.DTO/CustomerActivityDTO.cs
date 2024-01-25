@@ -81,9 +81,10 @@
 
     public enum ENbaCategory
     {
-        undefined = 0,
-        high = 1,
-        low = 2
+        hot = 0,    // oragne
+        high = 1,   // blue
+        low = 2,    // gray
+        undefined = 999
     }
 
     public enum ECustomerActionType
