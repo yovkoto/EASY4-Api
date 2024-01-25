@@ -31,12 +31,15 @@
 
         public APIsSettings GetNBA { get; set; }
 
+        public APIsSettings ProcessFeedback { get; set; }
+
         public string NBAsocs { get; set; }
 
         public override string ToString() => $"Lig: {this.Lig?.LigUrl}, {this.Lig?.CallbackUrl}\n" +
             $"Pcat: {this.PcatExport?.Url}\n" +
             $"InstalledBase: {this.InstalledBase?.Url}\n" +
             $"CustomerSearch: {this.CustomerSearch?.Url}\n" +
-            $"GetNBA:{this.GetNBA?.Url}";
+            $"GetNBA:{this.GetNBA?.Url}\n +" +
+            $"ProcessFeedback:{this.ProcessFeedback?.Url}";
     }
 }

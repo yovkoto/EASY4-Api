@@ -1,44 +1,37 @@
 ﻿namespace Light.Easy.Osf.Api.Controllers
 {
-    using Amazon.Runtime.Internal.Transform;
-    using Azure.Core;
-    using Light.Easy.Domain;
+    using System;
+    using System.Collections.Generic;
+    using System.IO;
+    using System.Net;
+    using System.Threading.Tasks;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Controllers;
-    using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Osf.Domain;
     using Light.Easy.Osf.Domain.getNBAModels;
     using Light.Easy.Osf.Domain.GetNBAModels;
-    using Light.Easy.Web.Otelo.Domain.Model.Base;
-    using Microsoft.AspNetCore.Authorization;
+    using Light.Easy.Osf.Domain.Settings;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
+    using Microsoft.Extensions.Configuration;
+    using Microsoft.Extensions.Options;
     using Newtonsoft.Json;
     using Newtonsoft.Json.Serialization;
-    using System;
-    using System.Collections.Generic;
-    using System.IO;
-    using System.Linq;
-    using System.Net;
-    using System.Net.Http;
-    using System.Security.Cryptography.Xml;
-    using System.Text;
-    using System.Text.Json;
-    using System.Threading.Tasks;
-    using static Light.Easy.Domain.Common.Constants;
 
     public class NbaController : ApiController
     {
+        private readonly OsfSettings settings;
         private readonly IMongoService mongoService;
 
-        public NbaController(IMongoService mongoService)
+        public NbaController(IMongoService mongoService, IOptionsMonitor<OsfSettings> settings)
         {
             this.mongoService = mongoService;
+            this.settings = settings.CurrentValue ?? throw new ArgumentNullException(nameof(settings));
         }
 
         // g.p. may need to receive more info from body and make the method post
@@ -73,19 +66,18 @@
                             NamingStrategy = new PascalCaseNamingStrategy()
                         }
                     });
-                    var endpoint = "https://proxy.vf-easy.de:8000/ligproxy/nba/prod/vf/de/lig3/eecc/pega/ProcessFeedback";
 
                     // g.p. not using NetHelper because it causes problems with this request
-                    var request = (HttpWebRequest)WebRequest.Create(endpoint);
+                    var request = (HttpWebRequest)WebRequest.Create(this.settings.ProcessFeedback.Url);
                     request.Method = HttpMethods.Post;
                     request.Accept = "*/*";
                     request.ContentType = "application/json; charset=utf-8";
-                    request.Headers.Add("Accept-Encoding", "gzip, deflate, br");
-                    request.Headers.Add("X-MCCM-CorrelationID", Guid.NewGuid().ToString());
-                    request.Headers.Add("X-Request-Id", Guid.NewGuid().ToString());
                     request.Headers.Add("Content-Length", json.Length.ToString());
-                    request.Headers.Add("X-MCCM-UseCase", "OSF_ProcessFeedback");
-                    request.Headers.Add("Host", "proxy.vf-easy.de:8000");
+
+                    foreach (var header in this.settings.ProcessFeedback.Headers)
+                    {
+                        request.Headers.Add(header.Key, header.Value);
+                    }
 
                     var sw = new StreamWriter(request.GetRequestStream());
                     await sw.WriteAsync(json);
