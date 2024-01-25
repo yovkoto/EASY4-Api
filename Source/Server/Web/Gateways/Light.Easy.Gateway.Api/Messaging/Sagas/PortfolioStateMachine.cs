@@ -64,10 +64,12 @@
                 {
                     this.logger.LogDebug($"init: {x.Data.CorrelationId}");
 
-                    x.Instance.CorrelationId = x.Data.CorrelationId;
+                    x.Instance.RequestId = x.Data.CorrelationId;
+
+                    x.Instance.CorrelationId = x.Data.CorrelationId = Guid.NewGuid();
 
                     x.Instance.Token = x.Data.Token;
-                    x.Instance.Dummy = x.Data.CorrelationId.ToString();
+                    x.Instance.Dummy = x.Instance.CorrelationId.ToString();
                     x.Instance.Reaction = x.Data.Reaction;
                 })
                 .IfElse(
@@ -86,35 +88,27 @@
             this.During(
                     this.Initialized,
                     this.When(this.RequestEvent)
-                    .IfElse(
-                        x => { return false; },
-                        x => x.Then(x =>
-                        {
-                            this.logger.LogDebug(Defaults.WarningLogMissing);
-                        }).Finalize(),
-                        (x) => x.Schedule(this.ExpirationSchedule, context => context.Init<PortfolioTimeout>(new { context.Instance.CorrelationId }))
-                                .Activity(a => a.OfType<PortfolioRequestActivity>()))
-                                .TransitionTo(this.Running),
-                    this.When(this.ResponseEvent)
-                    .IfElse(
-                        x => { return false; },
-                        x => x.Then(x =>
-                        {
-                            this.logger.LogDebug($"{nameof(this.ResponseEvent)}: {x.Data.CorrelationId}");
-                        }).Finalize(),
-                        (x) =>
-                            x.Schedule(this.ExpirationSchedule, context => context.Init<PortfolioTimeout>(new { context.Instance.CorrelationId }))
-                                .Activity(a => a.OfType<PortfolioResponseActivity>())));
-
-            this.During(
-                this.Running,
-                this.When(this.ResponseEvent)
-                .If(
-                    x => { return true; },
-                    (x) => x.Schedule(this.ExpirationSchedule, context => context.Init<PortfolioTimeout>(new { context.Instance.CorrelationId }))
-                        .Activity(a => a.OfType<PortfolioResponseActivity>())));
+                        .Activity(a => a.OfType<PortfolioRequestActivity>()));
 
             this.DuringAny(
+                this.When(this.ResponseEvent)
+                    .Activity(a => a.OfType<PortfolioResponseActivity>())
+                    .If(
+                        x => { return x.Instance.Response.IsDone; },
+                        x => x.Then(async x =>
+                        {
+                            this.logger.LogDebug($"{nameof(this.ResponseEvent)}: done {x.Data.CorrelationId}");
+
+                            // raise the event manually.
+                            //await x.Publish(x.Instance.Response);
+
+                            var endpoint = await x.GetSendEndpoint(x.Instance.Reaction.Address);
+
+                            //var data = x.Instance.Response.JsonCast<PortfolioResponse, PortfolioResult>();
+
+                            await endpoint.Send<PortfolioResponse>(x.Instance.Response, r => r.RequestId = x.Instance.RequestId);
+                            //await this.RaiseEvent(x.Instance, this.DoneEvent, x.Instance.Response);
+                        })),
                 this.When(this.ExpirationSchedule.Received)
                     .Then(x =>
                     {
@@ -129,8 +123,6 @@
         }
 
         public State Initialized { get; private set; }
-
-        public State Running { get; private set; }
 
         public State Done { get; private set; }
 

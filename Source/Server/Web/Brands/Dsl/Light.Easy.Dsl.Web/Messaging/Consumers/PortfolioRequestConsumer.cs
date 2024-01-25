@@ -37,7 +37,7 @@
         {
             this.logger.LogInformation($"{typeof(PortfolioRequestConsumer).FullName} {ContainerContext.Current.Configuration.AppKey} {context.Message.CorrelationId}");
 
-            await context.RespondAsync<PortfolioBrand>(new PortfolioBrand(BrandKeys.Dsl)
+            await context.RespondAsync<PortfolioBrand>(new PortfolioBrand()
             {
                 Id = ContainerContext.Current.Configuration.AppKey,
                 CorrelationId = context.CorrelationId.Value,

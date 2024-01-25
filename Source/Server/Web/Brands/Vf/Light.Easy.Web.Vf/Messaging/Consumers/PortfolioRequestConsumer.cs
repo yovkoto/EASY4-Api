@@ -16,14 +16,16 @@
     using Light.Easy.Domain.Messaging.Responses;
     using static Light.Easy.Domain.Common.Constants;
     using Newtonsoft.Json;
+    using Microsoft.Extensions.Logging;
+    using Light.Easy.Domain.Common.Context;
 
-    //public class PortfolioRequestConsumerDefinition : BaseConsumerDefinition<PortfolioRequestConsumer>
-    //{
-    //    public PortfolioRequestConsumerDefinition()
-    //        : base("get-brand-cache-vf")
-    //    {
-    //    }
-    //}
+    public class PortfolioRequestConsumerDefinition : BaseConsumerDefinition<PortfolioRequestConsumer>
+    {
+        public PortfolioRequestConsumerDefinition()
+            : base()
+        {
+        }
+    }
 
     public class PortfolioRequestConsumer : IConsumer<PortfolioRequestHook>
     {
@@ -31,17 +33,24 @@
 
         private readonly IDealerCache dealerCache;
 
+        private readonly ILogger<PortfolioRequestConsumer> logger;
+
         public PortfolioRequestConsumer(
+            ILogger<PortfolioRequestConsumer> logger,
             IStoreWebService storeWebService,
             IDealerCache dealerCache)
         {
             this.storeWebService = storeWebService;
 
             this.dealerCache = dealerCache;
+            
+            this.logger = logger;
         }
 
         public async Task Consume(ConsumeContext<PortfolioRequestHook> context)
         {
+            this.logger.LogDebug($"{typeof(PortfolioRequestConsumer).FullName} {ContainerContext.Current.Configuration.AppKey} {context.Message.CorrelationId}");
+
             var user = context.GetPrincipal();
 
             if (user == null)
@@ -63,13 +72,14 @@
                 }).ToList();
 
                 context.Message.Epm.Options = filteredServices;
-
-                await context.RespondAsync<PortfolioBrand>(new PortfolioBrand(BrandKeys.Vodafone)
-                {
-                    CorrelationId = context.Message.CorrelationId,
-                    Raw = JsonConvert.SerializeObject(context.Message.Epm)
-                });
             }
+
+            await context.RespondAsync<PortfolioBrand>(new PortfolioBrand()
+            {
+                Id = BrandKeys.Vodafone,
+                CorrelationId = context.Message.CorrelationId,
+                Raw = JsonConvert.SerializeObject(context.Message.Epm)
+            });
         }
     }
 }

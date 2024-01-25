@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Domain.Common.Extensions
 {
+    using System;
     using System.Linq;
     using System.Reflection;
     using Light.Easy.Domain.Common.Utils.ValueProviders;
@@ -175,6 +176,24 @@
             return JsonConvert.DeserializeObject<T>(data);
         }
 
+        public static T JsonClone<T>(this T obj, Action<T> apply)
+        {
+            var o = obj.JsonClone<T>();
+
+            apply?.Invoke(o);
+
+            return o;
+        }
+
         public static TTarget JsonCast<TSource, TTarget>(this TSource obj) => JsonConvert.DeserializeObject<TTarget>(JsonConvert.SerializeObject(obj));
+
+        public static TTarget JsonCast<TSource, TTarget>(this TSource obj, Action<TTarget> apply)
+        {
+            var o = JsonConvert.DeserializeObject<TTarget>(JsonConvert.SerializeObject(obj));
+
+            apply?.Invoke(o);
+
+            return o;
+        }
     }
 }

@@ -20,7 +20,7 @@
             this.Brands = brands;
         }
 
-        public static string[] AllBrands { get { return new string[] { BrandKeys.Vodafone, BrandKeys.Otelo, BrandKeys.Dsl, BrandKeys.Cable, BrandKeys.Tivano }; } }
+        public static string[] AllBrands { get { return new string[] { BrandKeys.Vodafone, BrandKeys.Otelo, BrandKeys.Dsl, BrandKeys.Cable2, BrandKeys.Tivano }; } }
 
         public OperationReaction Reaction { get; set; }
 

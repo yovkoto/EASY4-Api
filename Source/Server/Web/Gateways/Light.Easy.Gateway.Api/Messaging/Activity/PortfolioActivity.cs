@@ -68,9 +68,9 @@
 
         protected async Task React(BehaviorContext<PortfolioState, PortfolioResponse> context)
         {
-            var endpoint = await context.GetSendEndpoint(context.Instance.Reaction.Address);
+            //var endpoint = await context.GetSendEndpoint(context.Instance.Reaction.Address);
 
-            await endpoint.Send<PortfolioResponse>(context.Instance.Response);
+            //await endpoint.Send<PortfolioResponse>(context.Instance.Response, r => r.RequestId = context.Instance.RequestId);
         }
     }
 
@@ -104,6 +104,7 @@
                 this.Logger.LogInformation(Light.Easy.Domain.Common.Messages.Log.GetActivity(context.Data.CorrelationId.ToString()));
             }
 
+            context.Instance.RequestId = payload.RequestId;
             context.Instance.Reaction.Address = payload.ResponseAddress;
 
             await this.Run(payload, context.Instance, context.Data);
@@ -206,10 +207,12 @@
             context.Instance.Response.Collect(context.Data.AutoStatus());
 
             // notify saga if final.
+            /*
             if (context.Instance.Response.IsDone)
             {
                 await this.Bus.Publish<PortfolioResponse>(context.Instance.Response);
             }
+            */
 
             await next.Execute(context);
         }

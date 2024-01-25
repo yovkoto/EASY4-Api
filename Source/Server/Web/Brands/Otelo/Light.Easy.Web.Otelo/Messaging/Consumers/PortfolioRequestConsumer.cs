@@ -18,14 +18,16 @@
     using static Light.Easy.Domain.Common.Constants;
     using Light.Easy.Domain.Messaging.Tools;
     using Newtonsoft.Json;
+    using Microsoft.Extensions.Logging;
+    using Light.Easy.Domain.Common.Context;
 
-    //public class PortfolioRequestConsumerDefinition : BaseConsumerDefinition<PortfolioRequestConsumer>
-    //{
-    //    public PortfolioRequestConsumerDefinition()
-    //        : base()
-    //    {
-    //    }
-    //}
+    public class PortfolioRequestConsumerDefinition : BaseConsumerDefinition<PortfolioRequestConsumer>
+    {
+        public PortfolioRequestConsumerDefinition()
+            : base()
+        {
+        }
+    }
 
     public class PortfolioRequestConsumer : IConsumer<PortfolioRequestHook>
     {
@@ -33,15 +35,26 @@
 
         private DealerCache dealerCache;
 
-        public PortfolioRequestConsumer(BrandCache brandCache, IBrandApiService brandApiService, ICache cache, IStoreWebService storeWebService)
+        private readonly ILogger<PortfolioRequestConsumer> logger;
+
+        public PortfolioRequestConsumer(
+            ILogger<PortfolioRequestConsumer> logger,
+            BrandCache brandCache, 
+            IBrandApiService brandApiService, 
+            ICache cache, 
+            IStoreWebService storeWebService)
         {
             this.brandCache = brandCache;
+
+            this.logger = logger;
 
             this.dealerCache = new DealerCache(brandApiService, storeWebService, cache);
         }
 
         public async Task Consume(ConsumeContext<PortfolioRequestHook> context)
         {
+            this.logger.LogDebug($"{typeof(PortfolioRequestConsumer).FullName} {ContainerContext.Current.Configuration.AppKey} {context.Message.CorrelationId}");
+
             var principal = context.GetPrincipal();
 
             await this.dealerCache.Init(principal);
@@ -80,14 +93,11 @@
                 });
             }
 
-            await context.RespondAsync<PortfolioBrand>(new
+            await context.RespondAsync<PortfolioBrand>(new PortfolioBrand()
             {
-                context.Message.CorrelationId,
-                RequestId = context.Message.CorrelationId,
-                ResponseBrandsCacheFromService = new PortfolioBrand(BrandKeys.Otelo)
-                {
-                    Raw = JsonConvert.SerializeObject(dataFromExportBrands)
-                },
+                Id = BrandKeys.Otelo,
+                CorrelationId = context.Message.CorrelationId,
+                Raw = JsonConvert.SerializeObject(dataFromExportBrands)
             });
         }
     }

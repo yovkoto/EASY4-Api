@@ -7,6 +7,7 @@
     using Light.Easy.Domain.Messaging.Models;
     using Light.Easy.Domain.Shared.Models.Base;
     using Light.Easy.Web.EPM.Domain;
+    using MassTransit;
 
     // todo: (2024-01-22) sm: need refactoring EPM models should be global.
     public class PortfolioResponse : CollectableResponse<PortfolioBrand>
@@ -19,6 +20,8 @@
     /// </summary>
     public class PortfolioBrand : BaseModelWithError<string>, IBusCorrelation, IHasRequestStatus
     {
+        public PortfolioBrand() { }
+
         public PortfolioBrand(string id)
         {
             this.Id = id;
@@ -28,8 +31,9 @@
 
         public ERequestStatus Status { get; set; }
 
-        //public BrandEPM Data { get; set; }
+        public BrandEPM Data { get; set; }
 
+        //public MessageData<string> Raw { get; set; }
         public string Raw { get; set; }
 
         // todo: (2024-01-24) sm: merge with Availability - never multiply code :)

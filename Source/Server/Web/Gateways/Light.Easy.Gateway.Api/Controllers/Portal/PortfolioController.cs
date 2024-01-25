@@ -21,6 +21,8 @@
     using Light.Easy.Domain.Messaging.Tools;
     using Light.Easy.Domain.Messaging.Responses;
     using Light.Easy.Domain.Common.Extensions;
+    using Newtonsoft.Json;
+    using Light.Easy.Web.EPM.Domain;
 
     [ApiController]
     [Route("portal/[controller]")]
@@ -74,7 +76,7 @@
             return await EasyWrapper<PortfolioResponse>.RunAutoAsync<PortfolioResponse, object>(
                 async () =>
                 {
-                    var request = new PortfolioRequest("dsl;cable".Split(";")) //PortfolioRequest.AllBrands)
+                    var request = new PortfolioRequest(PortfolioRequest.AllBrands)
                     {
                         CorrelationId = Guid.NewGuid(),
                         Reaction = new OperationReaction()
@@ -87,7 +89,14 @@
                     // todo: (2024-01-24) sm: append autorization.
                     var client = this.bus.CreateRequestClient<PortfolioRequest>();
 
-                    var response = await client.GetResponse<PortfolioResponse>(request);
+                    Response<PortfolioResponse> response = await client.GetResponse<PortfolioResponse>(request, default, RequestTimeout.None);
+
+                    foreach (var v in response.Message.Collection.Values)
+                    {
+                        v.Data = JsonConvert.DeserializeObject<BrandEPM>(v.Raw);
+
+                        v.Raw = null;
+                    }
 
                     return response.Message;
                 },
