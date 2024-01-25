@@ -110,4 +110,11 @@
         gruen = 3,
         addedRuntime = 4
     }
+
+    public enum ENbaSource
+    {
+        undefined = 0,
+        XML = 1,
+        DXL = 2,
+    }
 }
