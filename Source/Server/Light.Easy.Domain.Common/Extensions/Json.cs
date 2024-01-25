@@ -165,4 +165,16 @@
             return propertyName;
         }
     }
+
+    public static class JsonExtensions
+    {
+        public static T JsonClone<T>(this T obj)
+        {
+            string data = JsonConvert.SerializeObject(obj);
+
+            return JsonConvert.DeserializeObject<T>(data);
+        }
+
+        public static TTarget JsonCast<TSource, TTarget>(this TSource obj) => JsonConvert.DeserializeObject<TTarget>(JsonConvert.SerializeObject(obj));
+    }
 }

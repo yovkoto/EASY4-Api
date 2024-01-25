@@ -28,18 +28,20 @@
 
         public ERequestStatus Status { get; set; }
 
-        public BrandEPM Data { get; set; }
+        //public BrandEPM Data { get; set; }
+
+        public string Raw { get; set; }
 
         // todo: (2024-01-24) sm: merge with Availability - never multiply code :)
         public PortfolioBrand AutoStatus()
         {
-            if (this.Status == ERequestStatus.Running)
+            if (this.Status == ERequestStatus.Running || this.Status == ERequestStatus.Undefined)
             {
                 if (this.Error != null)
                 {
                     this.Status = ERequestStatus.Failed;
                 }
-                else if (this.Data != null)
+                else if (this.Raw != null)
                 {
                     this.Status = ERequestStatus.Done;
                 }

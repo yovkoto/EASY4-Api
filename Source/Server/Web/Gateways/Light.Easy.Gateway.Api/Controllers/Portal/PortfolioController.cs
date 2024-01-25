@@ -87,7 +87,7 @@
                     // todo: (2024-01-24) sm: append autorization.
                     var client = this.bus.CreateRequestClient<PortfolioRequest>();
 
-                    var response = await client.GetResponse<PortfolioResponse>(request, default, RequestTimeout.None);
+                    var response = await client.GetResponse<PortfolioResponse>(request);
 
                     return response.Message;
                 },

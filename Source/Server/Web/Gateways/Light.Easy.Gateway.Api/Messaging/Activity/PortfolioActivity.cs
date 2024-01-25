@@ -23,6 +23,7 @@
     using Light.Easy.Web.EPM.Domain;
     using Light.Easy.Domain.Abstractions;
     using System.Collections.Generic;
+    using Light.Easy.Domain.Common.Extensions;
 
     public abstract class PortfolioActivity<TState, T> : Activity<TState, T>
     {
@@ -65,18 +66,11 @@
             System.Diagnostics.Trace.WriteLine("Hit: " + this.GetType().Name);
         }
 
-        protected async Task React(PortfolioState state, PortfolioResponse data)
+        protected async Task React(BehaviorContext<PortfolioState, PortfolioResponse> context)
         {
-            // check this endpoint carefully
-            //var endpoint = await x.GetSendEndpoint(x.Instance.ResponseAddress);
-            //await endpoint.Send(
-            // x.Instance.GetBrandsCacheResponse,
-            // r => r.RequestId = x.Instance.RequestId);
+            var endpoint = await context.GetSendEndpoint(context.Instance.Reaction.Address);
 
-            //var ctx = EasyOperationService.FromDatabase(this.Mongo, state.OperationId);
-
-            //// the target of the operation is within the Child operation.
-            //await ctx.Current.Child.ReactAsync(this.Bus, data);
+            await endpoint.Send<PortfolioResponse>(context.Instance.Response);
         }
     }
 
@@ -107,8 +101,10 @@
 
             if (context.TryGetPayload(out SagaConsumeContext<PortfolioState, PortfolioRequest> payload))
             {
-                this.Logger.LogInformation(Light.Easy.Domain.Common.Messages.Log.GetActivity(context.Data.OperationId.ToString()));
+                this.Logger.LogInformation(Light.Easy.Domain.Common.Messages.Log.GetActivity(context.Data.CorrelationId.ToString()));
             }
+
+            context.Instance.Reaction.Address = payload.ResponseAddress;
 
             await this.Run(payload, context.Instance, context.Data);
 
@@ -173,7 +169,7 @@
                 CorrelationId = request.CorrelationId,
 
                 Collection = request.Brands
-                    .Select(x => new PortfolioBrand(x))
+                    .Select(x => new PortfolioBrand(x) { Status = Easy.Domain.Common.Enums.ERequestStatus.Running })
                     .ToDictionary(k => k.Id, v => v)
             };
         }
@@ -204,10 +200,16 @@
             }
 
             // log the brand id which was delivered.
-            this.Logger.LogDebug(Messages.Log.GetActivity(" arrived for " + context.Data.Id));
+            this.Logger.LogDebug(Messages.Log.GetActivity($"arrived for {context.Data.Id} {context.Data.CorrelationId}"));
 
             // collect responses with status.
             context.Instance.Response.Collect(context.Data.AutoStatus());
+
+            // notify saga if final.
+            if (context.Instance.Response.IsDone)
+            {
+                await this.Bus.Publish<PortfolioResponse>(context.Instance.Response);
+            }
 
             await next.Execute(context);
         }
@@ -239,7 +241,7 @@
         {
             this.Hit();
 
-            if (context.TryGetPayload(out SagaConsumeContext<PortfolioState, PortfolioBrand> payload))
+            if (context.TryGetPayload(out SagaConsumeContext<PortfolioState, PortfolioResponse> payload))
             {
                 this.Logger.LogInformation(Light.Easy.Domain.Common.Messages.Log.GetActivity(context.Data.CorrelationId.ToString()));
             }
@@ -254,7 +256,7 @@
             }
 
             // notify the issuer.
-            await this.React(context.Instance, context.Data);
+            await this.React(context);
 
             await next.Execute(context);
         }

@@ -461,11 +461,13 @@
     public class OperationReaction
     {
         /// <summary>
-        /// How should be the response delivered
+        /// How should be the response delivered.
         /// </summary>
         public EOperationResponse Type { get; set; } = EOperationResponse.Return;
 
         public string Url { get; set; }
+
+        public Uri Address { get; set; }
 
         public string TypeConsumer { get; set; }
 

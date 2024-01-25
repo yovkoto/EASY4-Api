@@ -10,7 +10,7 @@
         where T : class, IConsumer
     {
         public BaseConsumerDefinition()
-            : this(typeof(T).FullName) { }
+            : this(typeof(T).FullName.ToLower()) { }
 
         public BaseConsumerDefinition(string endpointName, int threadsCount = 3)
         {

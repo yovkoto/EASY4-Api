@@ -236,13 +236,6 @@
                     .Select(x => x.GetValue(o))
                     .Any(x => x != null);
         }
-
-        public static T CloneJson<T>(this T obj)
-        {
-            string data = JsonConvert.SerializeObject(obj);
-
-            return JsonConvert.DeserializeObject<T>(data);
-        }
     }
 
     /// <summary>

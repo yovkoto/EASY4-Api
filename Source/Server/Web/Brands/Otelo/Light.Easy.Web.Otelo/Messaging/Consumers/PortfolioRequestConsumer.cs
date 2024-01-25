@@ -17,6 +17,7 @@
     using MassTransit;
     using static Light.Easy.Domain.Common.Constants;
     using Light.Easy.Domain.Messaging.Tools;
+    using Newtonsoft.Json;
 
     //public class PortfolioRequestConsumerDefinition : BaseConsumerDefinition<PortfolioRequestConsumer>
     //{
@@ -85,7 +86,7 @@
                 RequestId = context.Message.CorrelationId,
                 ResponseBrandsCacheFromService = new PortfolioBrand(BrandKeys.Otelo)
                 {
-                    Data = dataFromExportBrands
+                    Raw = JsonConvert.SerializeObject(dataFromExportBrands)
                 },
             });
         }

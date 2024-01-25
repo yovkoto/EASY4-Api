@@ -16,36 +16,45 @@
     using Light.Easy.Gateway.Domain.Support.Messages;
     using Light.Easy.Web.EPM.Domain;
     using MassTransit;
+    using Microsoft.Extensions.Logging;
+    using Newtonsoft.Json;
     using static Light.Easy.Cable.Domain.Model.OrderBase;
     using static Light.Easy.Domain.Common.Constants;
 
-    //public class PortfolioRequestConsumerDefinition : BaseConsumerDefinition<PortfolioRequestConsumer>
-    //{
-    //    public PortfolioRequestConsumerDefinition()
-    //        : base()
-    //    {
-    //    }
-    //}
+    public class PortfolioRequestConsumerDefinition : BaseConsumerDefinition<PortfolioRequestConsumer>
+    {
+        public PortfolioRequestConsumerDefinition()
+            : base()
+        {
+        }
+    }
 
     public class PortfolioRequestConsumer : IConsumer<PortfolioRequestHook>
     {
         private readonly ICache cache;
 
-        private readonly CableCache brandCache;
+        private readonly BrandCache brandCache;
 
         private readonly IBrandApiService brandApiService;
 
+        private readonly ILogger<PortfolioRequestConsumer> logger;
+
         public PortfolioRequestConsumer(
+            ILogger<PortfolioRequestConsumer> logger,
             IBrandApiService brandApiService,
             ICache cache)
         {
+            this.logger = logger;
+
             this.brandApiService = brandApiService;
 
-            this.brandCache = new CableCache(this.brandApiService, cache);
+            this.brandCache = new BrandCache(this.brandApiService, cache);
         }
 
         public async Task Consume(ConsumeContext<PortfolioRequestHook> context)
         {
+            this.logger.LogInformation($"{typeof(PortfolioRequestConsumer).FullName} {ContainerContext.Current.Configuration.AppKey} {context.Message.CorrelationId}");
+
             var dataFromExportBrands = context.Message.Epm;
 
             if (this.brandCache.Data.ApiPortfolio == null)
@@ -155,7 +164,7 @@
             {
                 Id = ContainerContext.Current.Configuration.AppKey,
                 CorrelationId = context.CorrelationId.Value,
-                Data = dataFromExportBrands
+                Raw = JsonConvert.SerializeObject(dataFromExportBrands)
             });
         }
     }

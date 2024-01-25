@@ -12,29 +12,36 @@
     using Light.Easy.Store.Web;
     using Light.Easy.Web.EPM.Domain;
     using MassTransit;
+    using Microsoft.Extensions.Logging;
+    using Newtonsoft.Json;
     using static Light.Easy.Domain.Common.Constants;
 
-    //public class PortfolioRequestConsumerDefinition : BaseConsumerDefinition<PortfolioRequestConsumer>
-    //{
-    //    public PortfolioRequestConsumerDefinition()
-    //        : base()
-    //    {
-    //    }
-    //}
+    public class PortfolioRequestConsumerDefinition : BaseConsumerDefinition<PortfolioRequestConsumer>
+    {
+        public PortfolioRequestConsumerDefinition()
+            : base()
+        {
+        }
+    }
 
     public class PortfolioRequestConsumer : IConsumer<PortfolioRequestHook>
     {
-        public PortfolioRequestConsumer()
+        private readonly ILogger<PortfolioRequestConsumer> logger;
+
+        public PortfolioRequestConsumer(ILogger<PortfolioRequestConsumer> logger)
         {
+            this.logger = logger;
         }
 
         public async Task Consume(ConsumeContext<PortfolioRequestHook> context)
         {
+            this.logger.LogInformation($"{typeof(PortfolioRequestConsumer).FullName} {ContainerContext.Current.Configuration.AppKey} {context.Message.CorrelationId}");
+
             await context.RespondAsync<PortfolioBrand>(new PortfolioBrand(BrandKeys.Dsl)
             {
                 Id = ContainerContext.Current.Configuration.AppKey,
                 CorrelationId = context.CorrelationId.Value,
-                Data = context.Message.Epm
+                Raw = JsonConvert.SerializeObject(context.Message.Epm)
             });
         }
     }

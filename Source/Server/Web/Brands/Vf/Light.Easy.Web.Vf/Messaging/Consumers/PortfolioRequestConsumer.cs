@@ -15,6 +15,7 @@
     using Light.Easy.Domain.Messaging.Tools;
     using Light.Easy.Domain.Messaging.Responses;
     using static Light.Easy.Domain.Common.Constants;
+    using Newtonsoft.Json;
 
     //public class PortfolioRequestConsumerDefinition : BaseConsumerDefinition<PortfolioRequestConsumer>
     //{
@@ -63,14 +64,10 @@
 
                 context.Message.Epm.Options = filteredServices;
 
-                await context.RespondAsync<PortfolioBrand>(new
+                await context.RespondAsync<PortfolioBrand>(new PortfolioBrand(BrandKeys.Vodafone)
                 {
-                    context.Message.CorrelationId,
-                    RequestId = context.Message.CorrelationId,
-                    ResponseBrandsCacheFromService = new PortfolioBrand(BrandKeys.Vodafone)
-                    {
-                        Data = context.Message.Epm
-                    },
+                    CorrelationId = context.Message.CorrelationId,
+                    Raw = JsonConvert.SerializeObject(context.Message.Epm)
                 });
             }
         }

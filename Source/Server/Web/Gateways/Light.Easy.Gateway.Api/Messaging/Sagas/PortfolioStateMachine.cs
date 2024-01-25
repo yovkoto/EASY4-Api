@@ -11,25 +11,29 @@
     using MassTransit;
     using MassTransit.Saga;
     using Microsoft.Extensions.Logging;
+    using Light.Easy.Domain.Common.Extensions;
+    using System.Threading.Tasks;
 
     public class PortfolioState : SagaStateMachineInstance, ISagaVersion
-        {
-            public int Version { get; set; }
+    {
+        public int Version { get; set; }
 
-            public Guid CorrelationId { get; set; }
+        public Guid CorrelationId { get; set; }
 
-            public int CurrentState { get; set; }
+        public string Dummy { get; set; }
 
-            public Guid? RequestId { get; set; }
+        public int CurrentState { get; set; }
 
-            public Guid? ExpirationId { get; set; }
+        public Guid? RequestId { get; set; }
 
-            public string Token { get; set; }
+        public Guid? ExpirationId { get; set; }
 
-            //public PortfolioRequest Request { get; set; }
+        public string Token { get; set; }
 
-            public PortfolioResponse Response { get; set; }
-        }
+        public OperationReaction Reaction { get; set; }
+
+        public PortfolioResponse Response { get; set; }
+    }
 
     public class PortfolioStateMachine : MassTransitStateMachine<PortfolioState>
     {
@@ -63,6 +67,8 @@
                     x.Instance.CorrelationId = x.Data.CorrelationId;
 
                     x.Instance.Token = x.Data.Token;
+                    x.Instance.Dummy = x.Data.CorrelationId.ToString();
+                    x.Instance.Reaction = x.Data.Reaction;
                 })
                 .IfElse(
                     x => { return false; },
@@ -72,7 +78,7 @@
                     }).Finalize(),
                     (x) =>
                     {
-                        return x.Schedule(this.ExpirationSchedule, context => context.Init<PortfolioTimeout>(new { context.CorrelationId }))
+                        return x.Schedule(this.ExpirationSchedule, context => context.Init<PortfolioTimeout>(new { context.Instance.CorrelationId }))
                             .Activity(a => a.OfType<PortfolioRequestActivity>())
                             .TransitionTo(this.Initialized);
                     }));
@@ -86,7 +92,7 @@
                         {
                             this.logger.LogDebug(Defaults.WarningLogMissing);
                         }).Finalize(),
-                        (x) => x.Schedule(this.ExpirationSchedule, context => context.Init<PortfolioTimeout>(new { context.CorrelationId }))
+                        (x) => x.Schedule(this.ExpirationSchedule, context => context.Init<PortfolioTimeout>(new { context.Instance.CorrelationId }))
                                 .Activity(a => a.OfType<PortfolioRequestActivity>()))
                                 .TransitionTo(this.Running),
                     this.When(this.ResponseEvent)
@@ -97,7 +103,7 @@
                             this.logger.LogDebug($"{nameof(this.ResponseEvent)}: {x.Data.CorrelationId}");
                         }).Finalize(),
                         (x) =>
-                            x.Schedule(this.ExpirationSchedule, context => context.Init<PortfolioTimeout>(new { context.CorrelationId }))
+                            x.Schedule(this.ExpirationSchedule, context => context.Init<PortfolioTimeout>(new { context.Instance.CorrelationId }))
                                 .Activity(a => a.OfType<PortfolioResponseActivity>())));
 
             this.During(
@@ -105,7 +111,7 @@
                 this.When(this.ResponseEvent)
                 .If(
                     x => { return true; },
-                    (x) => x.Schedule(this.ExpirationSchedule, context => context.Init<PortfolioTimeout>(new { context.CorrelationId }))
+                    (x) => x.Schedule(this.ExpirationSchedule, context => context.Init<PortfolioTimeout>(new { context.Instance.CorrelationId }))
                         .Activity(a => a.OfType<PortfolioResponseActivity>())));
 
             this.DuringAny(
@@ -113,21 +119,11 @@
                     .Then(x =>
                     {
                         this.logger.LogDebug($"{nameof(this.ExpirationSchedule)}: {x.Data.CorrelationId}");
-
-                    // todo: (sm 2023-10-16) mark expiration and notify UI if needed.
-                })
+                    })
                     .Finalize(),
                 this.When(this.DoneEvent)
-                    .If(
-                        x =>
-                        {
-                            this.logger.LogDebug($"{nameof(this.DoneEvent)}: {x.Data.CorrelationId}");
-
-                            return true;
-                        },
-                        (x) => x.Schedule(this.ExpirationSchedule, context => context.Init<PortfolioTimeout>(new { context.CorrelationId }))
-                            .Activity(a => a.OfType<PortfolioFinalizeActivity>()))
-                            .Finalize());
+                    .Activity(a => a.OfType<PortfolioFinalizeActivity>())
+                    .Finalize());
 
             this.SetCompletedWhenFinalized();
         }
@@ -145,10 +141,7 @@
         public Event<PortfolioResponse> DoneEvent { get; private set; }
 
         public Schedule<PortfolioState, PortfolioTimeout> ExpirationSchedule { get; private set; }
-
-        private PortfolioResponse PortfolioFinal { get; set; }
     }
 
     public class PortfolioTimeout : StateMachineTimeout { }
-
 }

@@ -8,6 +8,7 @@
     using Light.Easy.Gateway.Domain.Support.Messages;
     using Light.Easy.Web.EPM.Domain;
     using MassTransit;
+    using Newtonsoft.Json;
     using static Light.Easy.Domain.Common.Constants;
 
     //public class PortfolioRequestConsumerDefinition : BaseConsumerDefinition<PortfolioRequestConsumer>
@@ -29,8 +30,9 @@
         {
             await context.RespondAsync<PortfolioBrand>(new PortfolioBrand(BrandKeys.Tivano)
             {
+                Id = BrandKeys.Tivano,
                 CorrelationId = context.CorrelationId.Value,
-                Data = context.Message.Epm
+                Raw = JsonConvert.SerializeObject(context.Message.Epm)
             });
         }
     }
