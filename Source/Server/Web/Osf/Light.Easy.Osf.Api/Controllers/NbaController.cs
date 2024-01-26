@@ -45,6 +45,8 @@
                 async () =>
                 {
                     var principal = EasyPrincipal.FromContext(this.HttpContext);
+                    //msisdn+nbaofferid+void
+                    
                     var entity = await this.mongoService.FindByIndexAsync<RankedResult, string>(nameof(RankedResult.NBAOfferID), model.NbaId);
                     var rankedResult = MappingProfile.MapperInstance.Map<RankedResultResponse>(entity);
                     rankedResult.VOID = principal.VoId;
