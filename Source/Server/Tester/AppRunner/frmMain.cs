@@ -12,17 +12,45 @@ using System.Windows.Forms;
 
 namespace AppRunner
 {
-    public partial class Form1 : Form
+
+    public partial class frmMain : Form
     {
         Dictionary<string, Process> processes = new Dictionary<string, Process>();
 
-        public Form1()
+        Dictionary<string, AppCtrl> controls = new Dictionary<string, AppCtrl>();
+
+        System.Timers.Timer timer = null;
+
+        public frmMain()
         {
             InitializeComponent();
 
             createButtons();
 
             this.TopMost = true;
+
+            this.timer = new System.Timers.Timer()
+            {
+                Interval = 500,
+                Enabled = true,
+            };
+
+            this.timer.Elapsed += (o, e) => {
+                foreach (var k in this.controls)
+                {
+                    var p = AppUtils.Find(k.Value.ProcessName);
+
+                    if (p == null)
+                    {
+                        if (k.Value.State.HasFlag(EAppState.running))
+                            k.Value.Switch(~EAppState.running);
+                    }
+                    else
+                    {
+                        k.Value.Switch(EAppState.running);
+                    }
+                }
+            };
         }
 
         private void createButtons() {
@@ -32,6 +60,13 @@ namespace AppRunner
             {
                 if (!k.StartsWith("msapp")) continue;
 
+                var c = new AppCtrl(new KeyValuePair<string, string>(k, ConfigurationManager.AppSettings[k])) { };
+
+                this.controls.Add(k, c);
+
+                lvButtons.Controls.Add(c);
+
+                /*
                 Button b = new Button()
                 {
                     Text = "start "  + k.Replace("msapp:", ""),
@@ -88,18 +123,36 @@ namespace AppRunner
                         }
                     }
                 };
+                
                 lvButtons.Controls.Add(b);
+                */
             }
         }
 
-        private void appWrapper1_Click(object sender, EventArgs e)
+        public bool IsProcessOpen(string name)
         {
-
-        }
-
-        private void button1_Click(object sender, EventArgs e)
-        {
-
+            //here we're going to get a list of all running processes on
+            //the computer
+            foreach (Process clsProcess in Process.GetProcesses())
+            {
+                //now we're going to see if any of the running processes
+                //match the currently running processes. Be sure to not
+                //add the .exe to the name you provide, i.e: NOTEPAD,
+                //not NOTEPAD.EXE or false is always returned even if
+                //notepad is running.
+                //Remember, if you have the process running more than once, 
+                //say IE open 4 times the loop thr way it is now will close all 4,
+                //if you want it to just close the first one it finds
+                //then add a return; after the Kill
+                if (clsProcess.ProcessName.Contains(name))
+                {
+                    //if the process is found to be running then we
+                    //return a true
+                    return true;
+                }
+            }
+            //otherwise we return a false
+            return false;
         }
     }
 }
