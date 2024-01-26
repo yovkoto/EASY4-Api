@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Web.EPM.Domain
+﻿namespace Light.Easy.Domain.Data
 {
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.Base;

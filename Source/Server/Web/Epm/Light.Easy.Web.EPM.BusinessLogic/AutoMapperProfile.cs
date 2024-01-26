@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Web.EPM.BusinessLogic
 {
+    using System.Collections.Generic;
     using System.Linq;
     using AutoMapper;
     using Light.Easy.Domain.Data;
@@ -70,6 +71,11 @@
             this.CreateMap<Product, LinqProductFilterModel>()
                 .ForMember(t => t.Id, s => s.MapFrom(d => d.Key))
                 .ForMember(t => t.BrandName, s => s.MapFrom(d => d.Brand.Name));
+
+            this.CreateMap<Blacklist, LinqBlacklistFilterModel>();
+
+            this.CreateMap<Brand, BrandDTO>()
+                .ForMember(t => t.KeyBrand, s => s.MapFrom(d => d.Key));
 
             // .ForMember(t => t.CategoryId, s => s.MapFrom(d => d.CategoryId))
             // .ForPath(t => t.Config.Family, s => s.MapFrom(d => d.Family));
