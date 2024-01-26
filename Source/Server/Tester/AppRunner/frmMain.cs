@@ -27,7 +27,7 @@ namespace AppRunner
 
             createButtons();
 
-            this.TopMost = true;
+            //this.TopMost = true;
 
             this.timer = new System.Timers.Timer()
             {
@@ -47,7 +47,8 @@ namespace AppRunner
                     }
                     else
                     {
-                        k.Value.Switch(EAppState.running);
+                        if (!k.Value.State.HasFlag(EAppState.running))
+                            k.Value.Switch(EAppState.running);
                     }
                 }
             };
@@ -60,7 +61,7 @@ namespace AppRunner
             {
                 if (!k.StartsWith("msapp")) continue;
 
-                var c = new AppCtrl(new KeyValuePair<string, string>(k, ConfigurationManager.AppSettings[k])) { };
+                var c = new AppCtrl(this, new KeyValuePair<string, string>(k, ConfigurationManager.AppSettings[k])) { };
 
                 this.controls.Add(k, c);
 

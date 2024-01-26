@@ -21,11 +21,17 @@
     {
         KeyValuePair<string, string> config;
 
+        frmConsole console;
+
+        Form parent;
+
         public EAppState State { get; private set; }
 
-        public AppCtrl(KeyValuePair<string, string> config)
+        public AppCtrl(Form parent, KeyValuePair<string, string> config)
         {
             InitializeComponent();
+
+            this.parent = parent;
 
             this.HandleCreated += (oh, eh) => {
                 this.config = config;
@@ -107,8 +113,21 @@
 
         void Launch()
         {
+            this.Start();
+
+            this.Switch(EAppState.running);
+        }
+
+        public void Start()
+        {
             try
             {
+                this.console = new frmConsole(this.ProcessName);
+
+                this.console.Show();
+
+                System.Threading.Thread.Sleep(1000);
+
                 Process process = new Process();
 
                 var exeFile = System.IO.Path.Combine(System.IO.Path.GetFullPath(System.IO.Path.GetDirectoryName(this.MicroserviceDir)),
@@ -117,12 +136,51 @@
                 process.StartInfo.FileName = exeFile;
                 process.StartInfo.Arguments = "-n --environment=Development --urls=" + this.MicroserviceUrl;
                 process.StartInfo.WorkingDirectory = System.IO.Path.GetDirectoryName(this.MicroserviceDir);
-                process.StartInfo.WindowStyle = ProcessWindowStyle.Normal;
-                process.Start();
+                process.StartInfo.WindowStyle = ProcessWindowStyle.Hidden;
+                process.StartInfo.UseShellExecute = false;
+                process.StartInfo.RedirectStandardOutput = true;
+                process.StartInfo.RedirectStandardError = true;
+                process.StartInfo.CreateNoWindow = true;
 
-                this.Switch(EAppState.running);
+                process.OutputDataReceived += (sender, e) =>
+                {
+                    if (e.Data != null)
+                    {
+                        try
+                        {
+                            this.BeginInvoke(new Action<string>(this.console.Append), new object[] { $"{e.Data}" });
+
+                            //this.BeginInvoke(() => {
+                            //    this.console.Append($"Output: {e.Data}");
+                            //    //this.console.Invoke<frmConsole>(() => this.console.Append($"Output: {e.Data}"));
+                            //});
+                            //System.Diagnostics.Trace.WriteLine($"Output: {e.Data}");
+                        }
+                        catch (Exception ex)
+                        {
+                            System.Diagnostics.Trace.WriteLine(ex);
+                        }
+                    }
+                };
+
+                process.ErrorDataReceived += (sender, e) =>
+                {
+                    if (e.Data != null)
+                    {
+                        this.console.Append($"{e.Data}");
+                    }
+                };
+
+                process.Start();
+                process.BeginOutputReadLine();
+                process.BeginErrorReadLine();
+
+                //process.WaitForExit();
             }
-            finally { }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Trace.WriteLine(ex);
+            }
         }
 
         void ReDraw()
