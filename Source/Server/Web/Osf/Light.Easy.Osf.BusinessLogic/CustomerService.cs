@@ -337,7 +337,7 @@
                         NbaId = result.NBAOfferID,
                         Product = productSub.Id,
                         Sub = productSub.Sub,
-                        Category = result.CommissionPoints,
+                        Category = result.CommissionPoints == (int)ENbaCategory.highEasy4 ? (int)ENbaCategory.high : result.CommissionPoints,
                         Services = vvlData.RabattSOC != null ? new List<string> { vvlData.RabattSOC } : null,
                         Title = vvlData.TippText,
                         UiHint = vvlData.TippText

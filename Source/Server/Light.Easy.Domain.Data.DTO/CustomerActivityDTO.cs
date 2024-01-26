@@ -82,8 +82,9 @@
     public enum ENbaCategory
     {
         hot = 0,    // oragne
-        high = 1,   // blue
+        high = 1,   // blue in easy3 trasnlation is made in easy4 based on commusionPointsValue 4
         low = 2,    // gray
+        highEasy4 = 4,
         undefined = 999
     }
 
