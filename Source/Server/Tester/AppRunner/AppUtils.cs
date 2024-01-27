@@ -48,6 +48,15 @@
         private static extern int EnumWindows(EnumWindowsCallback callPtr, int lParam);
         [System.Runtime.InteropServices.DllImport("User32.dll", SetLastError = true)]
         internal static extern bool MoveWindow(IntPtr hWnd, int X, int Y, int nWidth, int nHeight, bool bRepaint);
+        private enum ProcessDPIAwareness
+        {
+            ProcessDPIUnaware = 0,
+            ProcessSystemDPIAware = 1,
+            ProcessPerMonitorDPIAware = 2
+        }
+
+        [System.Runtime.InteropServices.DllImport("shcore.dll", SetLastError = true)]
+        private static extern int SetProcessDpiAwareness(ProcessDPIAwareness value);
 
         [Flags]
         public enum ProcessAccessFlags : uint
@@ -70,6 +79,20 @@
         [System.Runtime.InteropServices.DllImport("kernel32.dll", SetLastError = true)]
         public static extern IntPtr OpenProcess(ProcessAccessFlags processAccess, bool bInheritHandle, int processId);
 
+        public static void SetDpiAwareness()
+        {
+            try
+            {
+                if (Environment.OSVersion.Version.Major >= 6)
+                {
+                    SetProcessDpiAwareness(ProcessDPIAwareness.ProcessPerMonitorDPIAware);
+                }
+            }
+            catch (EntryPointNotFoundException)//this exception occures if OS does not implement this API, just ignore it.
+            {
+            }
+        }
+
         public static Process Find(string name)
         {
             //here we're going to get a list of all running processes on
@@ -89,7 +112,7 @@
                 //if you want it to just close the first one it finds
                 //then add a return; after the Kill
 
-                System.Diagnostics.Trace.WriteLine("Running: " + clsProcess.ProcessName);
+                //System.Diagnostics.Trace.WriteLine("Running: " + clsProcess.ProcessName);
 
                 if (clsProcess.ProcessName.Contains(name.Replace(".exe", "")))
                 {
@@ -108,30 +131,30 @@
 
         public static void Focus(Process process)
         {
-            var hProc = OpenProcess(ProcessAccessFlags.All, false, process.Id);
+            //var hProc = OpenProcess(ProcessAccessFlags.All, false, process.Id);
 
-            SetForegroundWindow(hProc);
+            //SetForegroundWindow(hProc);
 
-            ShowWindow(hProc, SW_RESTORE);
+            //ShowWindow(hProc, SW_RESTORE);
 
-            return;
-            // Have to declare a delegate so that a thunk is created, so that win32 may call us back.
-            EnumWindowsCallback callBackFn = new EnumWindowsCallback(ReportWindow);
+            //return;
+            //// Have to declare a delegate so that a thunk is created, so that win32 may call us back.
+            //EnumWindowsCallback callBackFn = new EnumWindowsCallback(ReportWindow);
 
-            EnumWindows(callBackFn, 0);
+            //EnumWindows(callBackFn, 0);
 
             
 
-            //https://stackoverflow.com/questions/1277563/how-do-i-get-the-handle-of-a-console-applications-window
-            System.Threading.Thread.Sleep(100);
+            ////https://stackoverflow.com/questions/1277563/how-do-i-get-the-handle-of-a-console-applications-window
+            //System.Threading.Thread.Sleep(100);
 
-            process.Refresh();
+            //process.Refresh();
 
-            var ip = FindWindowByCaption(IntPtr.Zero, process.ProcessName);
+            //var ip = FindWindowByCaption(IntPtr.Zero, process.ProcessName);
 
-            SetForegroundWindow(process.Handle);
+            //SetForegroundWindow(process.Handle);
 
-            ShowWindow(process.Handle, SW_RESTORE);
+            //ShowWindow(process.Handle, SW_RESTORE);
         }
 
         public static void Launch(string dir, string url)

@@ -16,9 +16,9 @@
         {
             InitializeComponent();
 
-            this.Text = app;
+            this.Location = frmMain.Screen.WorkingArea.Location;
 
-            this.ActiveControl = this.txtOutput;
+            this.Text = app;
             //this.FormClosing += (o, e) =>
             //{
             //    System.Diagnostics.Trace.WriteLine("close");
@@ -31,7 +31,16 @@
             {
                 this.Invoke(new MethodInvoker(delegate ()
                 {
-                    this.txtOutput.AppendText(text);
+                    var c = Color.PaleTurquoise;
+
+                    if (text.ToLower().IndexOf("exception") > 0)
+                        c = Color.OrangeRed;
+                    else if (text.Contains(" INF"))
+                        c = Color.PaleTurquoise;
+                    else if (text.Contains("DEBUG"))
+                        c = Color.Violet;
+
+                    this.box.AppendText("\r\n\r\n" + text, c);
                     //this.txtOutput.Text = this.txtOutput.Text + "\r\n" + text;
 
                     this.Refresh();

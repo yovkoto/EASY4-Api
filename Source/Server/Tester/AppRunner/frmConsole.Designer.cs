@@ -28,39 +28,40 @@
         /// </summary>
         private void InitializeComponent()
         {
-            this.txtOutput = new System.Windows.Forms.TextBox();
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(frmConsole));
+            this.box = new System.Windows.Forms.RichTextBox();
             this.SuspendLayout();
             // 
-            // txtOutput
+            // box
             // 
-            this.txtOutput.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
+            this.box.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
             | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
-            this.txtOutput.BackColor = System.Drawing.SystemColors.Desktop;
-            this.txtOutput.Font = new System.Drawing.Font("Courier New", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.txtOutput.ForeColor = System.Drawing.SystemColors.GradientActiveCaption;
-            this.txtOutput.Location = new System.Drawing.Point(12, 12);
-            this.txtOutput.Multiline = true;
-            this.txtOutput.Name = "txtOutput";
-            this.txtOutput.ScrollBars = System.Windows.Forms.ScrollBars.Both;
-            this.txtOutput.Size = new System.Drawing.Size(1253, 749);
-            this.txtOutput.TabIndex = 0;
+            this.box.BackColor = System.Drawing.SystemColors.InfoText;
+            this.box.Font = new System.Drawing.Font("Ebrima", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.box.ForeColor = System.Drawing.Color.PaleTurquoise;
+            this.box.Location = new System.Drawing.Point(12, 12);
+            this.box.Name = "box";
+            this.box.ReadOnly = true;
+            this.box.Size = new System.Drawing.Size(1253, 776);
+            this.box.TabIndex = 0;
+            this.box.Text = "Starting ...";
             // 
             // frmConsole
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(9F, 20F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(1277, 800);
-            this.Controls.Add(this.txtOutput);
+            this.Controls.Add(this.box);
+            this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.Name = "frmConsole";
             this.Text = "frmConsole";
             this.ResumeLayout(false);
-            this.PerformLayout();
 
         }
 
         #endregion
 
-        private System.Windows.Forms.TextBox txtOutput;
+        private System.Windows.Forms.RichTextBox box;
     }
 }

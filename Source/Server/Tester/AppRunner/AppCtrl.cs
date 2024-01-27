@@ -19,57 +19,39 @@
 
     public partial class AppCtrl : UserControl
     {
+        public const int OffsetForm = 10;
+
         KeyValuePair<string, string> config;
 
         frmConsole console;
 
         Form parent;
 
+        int index;
+
         public EAppState State { get; private set; }
 
-        public AppCtrl(Form parent, KeyValuePair<string, string> config)
+        public AppCtrl(Form parent, KeyValuePair<string, string> config, int index)
         {
             InitializeComponent();
 
             this.parent = parent;
+
+            this.index = index;
 
             this.HandleCreated += (oh, eh) => {
                 this.config = config;
 
                 this.btnLaunch.Text = config.Key.Replace("msapp:", "");
 
-                this.btnLaunch.Click += (o, e) => {
-                    var current = o as Button;
+                //this.btnFind.Click += (o, e) => {
+                //    var p = AppUtils.Find(this.ProcessName);
 
-                    if (!this.State.HasFlag(EAppState.running))
-                    {
-                        this.Launch();
-                    }
-                    else
-                    {
-                        var process = AppUtils.Find(this.ProcessName);
-
-                        if (process != null)
-                        {
-                            try
-                            {
-                                process.Kill();
-
-                                this.Switch(~EAppState.running);
-                            }
-                            catch { }
-                        }
-                    }
-                };
-
-                this.btnFind.Click += (o, e) => {
-                    var p = AppUtils.Find(this.ProcessName);
-
-                    if (p != null)
-                    {
-                        AppUtils.Focus(p);
-                    }
-                };
+                //    if (p != null)
+                //    {
+                //        AppUtils.Focus(p);
+                //    }
+                //};
 
                 this.ReDraw();
             };
@@ -123,8 +105,16 @@
             try
             {
                 this.console = new frmConsole(this.ProcessName);
-
                 this.console.Show();
+                this.console.Left = this.index * AppCtrl.OffsetForm ;
+                this.console.Top = this.index * AppCtrl.OffsetForm;
+
+                this.console.FormClosed += (o, e) =>
+                {
+                    this.console = null;
+
+                    this.btnLaunch_Click(null, null);
+                };
 
                 System.Threading.Thread.Sleep(1000);
 
@@ -148,7 +138,10 @@
                     {
                         try
                         {
-                            this.BeginInvoke(new Action<string>(this.console.Append), new object[] { $"{e.Data}" });
+                            if (this.console != null)
+                            {
+                                this.BeginInvoke(new Action<string>(this.console.Append), new object[] { $"{e.Data}" });
+                            }
 
                             //this.BeginInvoke(() => {
                             //    this.console.Append($"Output: {e.Data}");
@@ -210,6 +203,82 @@
                 {
                     this.Refresh();
                 }));
+            }
+        }
+
+        public void SetConsoleState(FormWindowState state)
+        {
+            if (this.console == null) return;
+
+            this.console.WindowState = state;
+        }
+
+        public void ShowConsole()
+        {
+            this.SetConsoleState(FormWindowState.Normal);
+
+            this.console.BringToFront();
+        }
+
+        public void SetConsolePosition(Screen screen, System.Drawing.Rectangle rect)
+        {
+            if (this.console == null) return;
+
+            System.Diagnostics.Trace.WriteLine($"Repos {this.config.Key} {rect.Left}, {rect.Top}, {rect.Width}, {rect.Height}");
+
+            this.console.Location = screen.WorkingArea.Location;
+            this.console.Left = rect.Left;
+            this.console.Top = rect.Top;
+            this.console.Size = new System.Drawing.Size(rect.Width, rect.Height);
+            this.Refresh();
+        }
+
+        private void btnFind_Click(object sender, EventArgs e)
+        {
+            this.SetConsoleState(FormWindowState.Normal);
+
+            this.console.BringToFront();
+        }
+
+        private void btnMin_Click(object sender, EventArgs e)
+        {
+            this.SetConsoleState(FormWindowState.Minimized);
+        }
+
+        private void btnMax_Click(object sender, EventArgs e)
+        {
+            this.SetConsoleState(FormWindowState.Normal);
+        }
+
+        public void Close()
+        {
+            this.btnLaunch_Click(null, null);
+        }
+
+
+        private void btnLaunch_Click(object sender, EventArgs e)
+        {
+            if (!this.State.HasFlag(EAppState.running))
+            {
+                this.Launch();
+            }
+            else
+            {
+                var process = AppUtils.Find(this.ProcessName);
+
+                if (process != null)
+                {
+                    try
+                    {
+                        process.Kill();
+
+                        if(this.console != null)
+                            this.console.Close();
+
+                        this.Switch(~EAppState.running);
+                    }
+                    catch { }
+                }
             }
         }
     }

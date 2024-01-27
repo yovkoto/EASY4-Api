@@ -15,19 +15,39 @@ namespace AppRunner
 
     public partial class frmMain : Form
     {
+        public static int Offset = 10;
+        public static int Height = 200;
+
         Dictionary<string, Process> processes = new Dictionary<string, Process>();
 
         Dictionary<string, AppCtrl> controls = new Dictionary<string, AppCtrl>();
 
         System.Timers.Timer timer = null;
 
+        System.Windows.Forms.FlowLayoutPanel lvButtons;
+
+        int previous = -1;
+        static int current = -1;
+
         public frmMain()
         {
             InitializeComponent();
 
+            CreateComponents();
+
             createButtons();
 
-            //this.TopMost = true;
+            //AppUtils.SetDpiAwareness();
+
+            this.Move += (o, e) =>
+            {
+                bool changed = CheckScreenChanged();
+
+                if (changed == true)
+                {
+                    ScreenChanged();
+                }
+            };
 
             this.timer = new System.Timers.Timer()
             {
@@ -54,80 +74,66 @@ namespace AppRunner
             };
         }
 
+        private bool CheckScreenChanged()
+        {
+            bool changed = false;
+            current = GetScreenIndex();
+
+            if (current != -1 && previous != -1 && current != previous) // form changed screen.
+            {
+                changed = true;
+            }
+
+            previous = current;
+
+            return changed;
+        }
+
+        private int GetScreenIndex()
+        {
+            return Array.IndexOf(Screen.AllScreens, Screen.FromControl(this));
+        }
+
+        private void ScreenChanged()
+        {
+            System.Diagnostics.Trace.WriteLine("Screen " + current.ToString());
+        }
+
         private void createButtons() {
             lvButtons.Controls.Clear();
+
+            int i = 0;
 
             foreach (var k in ConfigurationManager.AppSettings.AllKeys)
             {
                 if (!k.StartsWith("msapp")) continue;
 
-                var c = new AppCtrl(this, new KeyValuePair<string, string>(k, ConfigurationManager.AppSettings[k])) { };
+                var c = new AppCtrl(this, new KeyValuePair<string, string>(k, ConfigurationManager.AppSettings[k]), i) { };
 
                 this.controls.Add(k, c);
 
                 lvButtons.Controls.Add(c);
 
-                /*
-                Button b = new Button()
-                {
-                    Text = "start "  + k.Replace("msapp:", ""),
-                    Tag = k,
-                    BackColor = Color.Green,
-                    ForeColor= Color.White,
-                    Visible = true,
-                    Width = 200,
-                    IsAccessible = true,
-                    Margin = new Padding(5)
-                };
-
-                b.Click += (o, e) => {
-                    if (o != null)
-                    {
-                        var current = o as Button;
-                        var config = ConfigurationManager.AppSettings[current.Tag.ToString()];
-
-                        if (current.Text.StartsWith("start"))
-                        {
-                            current.BackColor = Color.Blue;
-                            current.Text = "stop " + current.Tag.ToString().Replace("msapp:", "");
-                            Process process = new Process();
-                            var sa = config.Split(';');
-
-
-                            var exeFile = System.IO.Path.Combine(System.IO.Path.GetFullPath(System.IO.Path.GetDirectoryName(sa[0])),
-                                System.IO.Path.GetFileName(sa[0]));
-
-                            process.StartInfo.FileName = exeFile;
-                            process.StartInfo.Arguments = "-n"  + (sa.Length == 0 ? "" : " --environment=Development --urls=" + sa[1]);
-                            process.StartInfo.WorkingDirectory = System.IO.Path.GetDirectoryName(sa[0]);
-                            process.StartInfo.WindowStyle = ProcessWindowStyle.Normal;
-                            process.Start();
-
-                            this.processes.Add(current.Tag.ToString(), process);
-                        }
-                        else
-                        {
-                            var process = this.processes.Where(x => x.Key == current.Tag.ToString()).FirstOrDefault();
-
-                            if (process.Value != null)
-                            {
-
-                                current.Text = "start " + current.Tag.ToString().Replace("msapp:", "");
-                                current.BackColor = Color.Green;
-                                this.processes.Remove(process.Key);
-                                try
-                                {
-                                    process.Value.Kill();
-                                }
-                                catch { }
-                            }
-                        }
-                    }
-                };
-                
-                lvButtons.Controls.Add(b);
-                */
+                i++;
             }
+        }
+
+        void CreateComponents()
+        {
+            this.lvButtons = new System.Windows.Forms.FlowLayoutPanel();
+
+            this.lvButtons.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom)
+            | System.Windows.Forms.AnchorStyles.Left)
+            | System.Windows.Forms.AnchorStyles.Right)));
+            this.lvButtons.Location = new System.Drawing.Point(frmMain.Offset, frmMain.Offset);
+            this.lvButtons.Name = "lvButtons";
+            this.lvButtons.Size = new Size(100, 100);
+            this.lvButtons.TabIndex = 1;
+
+            // 
+            // splitContainer.Panel1
+            // 
+            this.tableMain.Controls.Add(this.lvButtons, 0, 0);
         }
 
         public bool IsProcessOpen(string name)
@@ -154,6 +160,127 @@ namespace AppRunner
             }
             //otherwise we return a false
             return false;
+        }
+
+        private void btnHide_Click(object sender, EventArgs e)
+        {
+            foreach (var c in this.controls)
+            {
+                if (c.Value.State.HasFlag(EAppState.running))
+                {
+                    c.Value.SetConsoleState(FormWindowState.Minimized);
+                }
+            }
+        }
+
+        private int CountRunning()
+        {
+            int i = 0;
+
+            foreach (var c in this.controls)
+                if (c.Value.State.HasFlag(EAppState.running))
+                    i++;
+
+            return i;
+        }
+
+        public static Screen Screen
+        {
+            get
+            {
+                return Screen.AllScreens[frmMain.current];
+            }
+        }
+
+        public static int ConsoleWidth
+        {
+            get
+            {
+                Screen screen = Screen.AllScreens[frmMain.current];
+
+                return (screen.Bounds.Width / 2);
+            }
+        }
+
+        public static int ConsoleHeight
+        {
+            get
+            {
+                Screen screen = Screen.AllScreens[frmMain.current];
+
+                return 400;
+            }
+        }
+
+        private void btnArrangeCells_Click(object sender, EventArgs e)
+        {
+            this.Arrange(false);
+        }
+
+        private void btnClose_Click(object sender, EventArgs e)
+        {
+            Process p = null;
+
+            foreach (var app in this.controls)
+            {
+                if(app.Value.State.HasFlag(EAppState.running))
+                    app.Value.Close();
+                //do
+                //{
+                //    p = AppUtils.Find(app.Value.ProcessName);
+
+                //    if (p != null)
+                //    {
+                //        try
+                //        {
+                //            p.Kill();
+
+                //            p = null;
+                //        }
+                //        finally { }
+                //    }
+
+                //} while (p != null);
+            }
+        }
+
+        private void Arrange(bool oneColumn)
+        {
+            int running = this.CountRunning();
+
+            if (running == 0) return;
+
+            Screen primary = Screen.AllScreens.Where(x => x.Primary).First();
+
+            Screen screen = frmMain.current > 0 ? Screen.AllScreens[frmMain.current] : Screen.FromControl(this);
+
+            int i = 0, j = 0, r = 0, c = 0;
+            int offsetX = primary.DeviceName == screen.DeviceName ? 0 : primary.Bounds.Width;
+
+            int cols = oneColumn ? 1 : 2;
+
+            int w =  (screen.Bounds.Width / cols);
+            int h = (screen.Bounds.Height / (int)(Math.Ceiling((decimal) running/ cols)));
+
+            foreach (var app in this.controls)
+            {
+                if (app.Value.State.HasFlag(EAppState.running))
+                {
+                    r = oneColumn ? i : i / 2;
+                    c = oneColumn ? 0 : (i == 0 || i % 2 == 0) ? 0 : 1;
+
+                    app.Value.SetConsolePosition(screen, new Rectangle(c * w + offsetX, r * h, w, h));
+
+                    app.Value.SetConsoleState(FormWindowState.Normal);
+
+                    i++;
+                }
+            }
+        }
+
+        private void btnArrangeRows_Click(object sender, EventArgs e)
+        {
+            this.Arrange(true);
         }
     }
 }
