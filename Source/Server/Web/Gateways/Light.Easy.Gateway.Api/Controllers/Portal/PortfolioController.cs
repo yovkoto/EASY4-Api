@@ -48,7 +48,7 @@
             // todo: (2024-01-28) sm: validate reaction settings.
 
             // publish request to start the saga.
-            await this.bus.Publish<PortfolioResponse>(
+            await this.bus.Publish<PortfolioRequest>(
                 context.Model,
                 context => { context.SetPrincipal(this.Principal); });
 
