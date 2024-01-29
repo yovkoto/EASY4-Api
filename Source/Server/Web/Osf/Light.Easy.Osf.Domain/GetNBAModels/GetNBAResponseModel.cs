@@ -73,6 +73,10 @@
 
         public string ChannelRemarks { get; set; }
 
+        public string Msisdn { get; set; }
+
+        public string Void { get; set; }
+
         public IEnumerable<CreateIndexModel<RankedResult>> GetIndexes()
         {
             var res = new List<CreateIndexModel<RankedResult>>
@@ -95,7 +99,12 @@
                 new CreateIndexModel<RankedResult>(
                  new IndexKeysDefinitionBuilder<RankedResult>()
                     .Ascending(x => x.NBAOfferID),
-                 new CreateIndexOptions() { })
+                 new CreateIndexOptions() { }),
+
+                new CreateIndexModel<RankedResult>(
+                 new IndexKeysDefinitionBuilder<RankedResult>()
+                    .Ascending(x => x.Void),
+                 new CreateIndexOptions() { }),
             };
 
             return res;

@@ -114,7 +114,6 @@
             try
             {
                 var collection = await this.GetCollectionAsync<TEntity>();
-                var a = await collection.Find(new BsonDocument()).FirstOrDefaultAsync();
 
                 var filter = Builders<TEntity>.Filter.Eq(indexName, indexValue);
 
