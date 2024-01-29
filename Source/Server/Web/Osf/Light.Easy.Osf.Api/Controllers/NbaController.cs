@@ -6,6 +6,7 @@
     using System.Linq;
     using System.Net;
     using System.Threading.Tasks;
+    using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
@@ -30,10 +31,15 @@
     {
         private readonly OsfSettings settings;
         private readonly IMongoService mongoService;
+        private readonly IBrandApiService brandApiService;
 
-        public NbaController(IMongoService mongoService, IOptionsMonitor<OsfSettings> settings)
+        public NbaController(
+            IMongoService mongoService,
+            IOptionsMonitor<OsfSettings> settings,
+            IBrandApiService brandApiService)
         {
             this.mongoService = mongoService;
+            this.brandApiService = brandApiService;
             this.settings = settings.CurrentValue ?? throw new ArgumentNullException(nameof(settings));
         }
 
@@ -41,14 +47,11 @@
         public async Task<IActionResult> ProcessFeedback(NbaProcessFeedbackRequest model)
         {
             // Outcome - > Accepted, ContractSummary, SubmitOrder
-
             return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(
                 async () =>
                 {
                     model.Msisdn = MsisdnHelper.ToGermanMobile(model.Msisdn);
                     var principal = EasyPrincipal.FromContext(this.HttpContext);
-
-                    // BrandApiHelper logging
 
                     var mongoFilter = Builders<RankedResult>.Filter.Eq(nameof(RankedResult.NBAOfferID), model.NbaId) &
                         Builders<RankedResult>.Filter.Eq(nameof(RankedResult.Msisdn), model.Msisdn) &
@@ -92,15 +95,8 @@
                         request.Headers.Add(header.Key, header.Value);
                     }
 
-                    var sw = new StreamWriter(request.GetRequestStream());
-                    await sw.WriteAsync(json);
-                    sw.Close();
-                    var res = await request.GetResponseAsync();
-
-                    using var sr = new StreamReader(res.GetResponseStream());
-                    var raw = sr.ReadToEnd();
-
-                    sr.Close();
+                    // Execute request with logging
+                    var response = await this.brandApiService.RunAsync(request, json, principal);
 
                     return new VoidResponseDTO();
 
