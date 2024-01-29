@@ -3,6 +3,7 @@
     using System;
     using System.Collections.Generic;
     using System.IO;
+    using System.Linq;
     using System.Net;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Common.Utils;
@@ -10,6 +11,7 @@
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Controllers;
+    using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Osf.Domain;
@@ -18,10 +20,11 @@
     using Light.Easy.Osf.Domain.Settings;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
-    using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Options;
+    using MongoDB.Driver;
     using Newtonsoft.Json;
     using Newtonsoft.Json.Serialization;
+    using static Light.Easy.Domain.Common.Constants;
 
     public class NbaController : ApiController
     {
@@ -34,23 +37,31 @@
             this.settings = settings.CurrentValue ?? throw new ArgumentNullException(nameof(settings));
         }
 
-        // g.p. may need to receive more info from body and make the method post
         [HttpPost("[action]")]
         public async Task<IActionResult> ProcessFeedback(NbaProcessFeedbackRequest model)
         {
             // Outcome - > Accepted, ContractSummary, SubmitOrder
 
-            // void response for now. Should be changed when vf's response is correct
             return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(
                 async () =>
                 {
+                    model.Msisdn = MsisdnHelper.ToGermanMobile(model.Msisdn);
                     var principal = EasyPrincipal.FromContext(this.HttpContext);
-                    //msisdn+nbaofferid+void
-                    
-                    var entity = await this.mongoService.FindByIndexAsync<RankedResult, string>(nameof(RankedResult.NBAOfferID), model.NbaId);
+
+                    // BrandApiHelper logging
+
+                    var mongoFilter = Builders<RankedResult>.Filter.Eq(nameof(RankedResult.NBAOfferID), model.NbaId) &
+                        Builders<RankedResult>.Filter.Eq(nameof(RankedResult.Msisdn), model.Msisdn) &
+                        Builders<RankedResult>.Filter.Eq(nameof(RankedResult.Void), principal.VoId);
+
+                    var entity = (await this.mongoService.FilterAsync(mongoFilter)).FirstOrDefault();
+
+                    if (entity == null)
+                    {
+                        throw new EasyException(ErrorCodes.Mongo.EntityNotFound);
+                    }
+
                     var rankedResult = MappingProfile.MapperInstance.Map<RankedResultResponse>(entity);
-                    rankedResult.VOID = principal.VoId;
-                    rankedResult.InteractionID = "123456";
 
                     var data = new NbaResult
                     {
@@ -72,9 +83,9 @@
                     // g.p. not using NetHelper because it causes problems with this request
                     var request = (HttpWebRequest)WebRequest.Create(this.settings.ProcessFeedback.Url);
                     request.Method = HttpMethods.Post;
-                    request.Accept = "*/*";
-                    request.ContentType = "application/json; charset=utf-8";
-                    request.Headers.Add("Content-Length", json.Length.ToString());
+                    request.Accept = HttpContentType.Any;
+                    request.ContentType = HttpContentType.ApplicationJsonUTF;
+                    request.Headers.Add(HttpHeaders.ContentLength, json.Length.ToString());
 
                     foreach (var header in this.settings.ProcessFeedback.Headers)
                     {

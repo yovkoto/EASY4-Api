@@ -340,8 +340,11 @@
                         Category = result.CommissionPoints == (int)ENbaCategory.highEasy4 ? (int)ENbaCategory.high : result.CommissionPoints,
                         Services = vvlData.RabattSOC != null ? new List<string> { vvlData.RabattSOC } : null,
                         Title = vvlData.TippText,
-                        UiHint = vvlData.TippText
+                        UiHint = vvlData.TippText,
                     });
+
+                    result.Void = currentDealer.Id;
+                    result.Msisdn = model.Msisdn;
 
                     await this.mongoService.AddAsync(result);
                 }
