@@ -4,15 +4,18 @@
     using System.Linq;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Messaging.Models;
     using Light.Easy.Domain.Shared.Models.Base;
     using Light.Easy.Web.EPM.Domain;
     using MassTransit;
 
     // todo: (2024-01-22) sm: need refactoring EPM models should be global.
-    public class PortfolioResponse : CollectableResponse<PortfolioBrand>
+    public class PortfolioResponse : CollectableResponse<PortfolioBrand>, IHasError
     {
         public Guid CorrelationId { get; set; }
+
+        public ApiError Error { get; set; }
     }
 
     /// <summary>

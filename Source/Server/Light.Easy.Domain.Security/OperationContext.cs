@@ -40,7 +40,12 @@
         /// <summary>
         /// Result will be dleivered directly over the Hub to UI
         /// </summary>
-        Hub = 8
+        Hub = 8,
+
+        /// <summary>
+        /// Result is being directly published to an awaitable request.
+        /// </summary>
+        BusResponse = 16
     }
 
     public interface IOperationContextTyped : IOperationContext

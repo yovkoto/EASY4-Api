@@ -24,6 +24,7 @@
     using Light.Easy.Domain.Abstractions;
     using System.Collections.Generic;
     using Light.Easy.Domain.Common.Extensions;
+    using Light.Easy.Domain.Security;
 
     public abstract class PortfolioActivity<TState, T> : Activity<TState, T>
     {
@@ -68,9 +69,15 @@
 
         protected async Task React(BehaviorContext<PortfolioState, PortfolioResponse> context)
         {
-            //var endpoint = await context.GetSendEndpoint(context.Instance.Reaction.Address);
+            // in this case ther is no context => create virtual one just to use the React method.
+            var ctx = new OperationContext()
+            {
+                Reaction = context.Instance.Reaction,
+                Principal = EasyPrincipal.FromToken(context.Instance.Token)
+            };
 
-            //await endpoint.Send<PortfolioResponse>(context.Instance.Response, r => r.RequestId = context.Instance.RequestId);
+            // In response we have the collected data.
+            await ctx.ReactAsync(this.Bus, context.Instance.Response);
         }
     }
 
@@ -258,8 +265,11 @@
                 }
             }
 
-            // notify the issuer.
-            await this.React(context);
+            // BusResponse are being ansewered directly in the statemachine.
+            if (context.Instance.Reaction.Type != EOperationResponse.BusResponse)
+            {
+                await this.React(context);
+            }
 
             await next.Execute(context);
         }

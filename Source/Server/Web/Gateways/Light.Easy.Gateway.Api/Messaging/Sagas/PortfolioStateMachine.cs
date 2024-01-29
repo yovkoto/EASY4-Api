@@ -13,6 +13,7 @@
     using Microsoft.Extensions.Logging;
     using Light.Easy.Domain.Common.Extensions;
     using System.Threading.Tasks;
+    using Light.Easy.Domain.Messaging.Tools;
 
     public class PortfolioState : SagaStateMachineInstance, ISagaVersion
     {
@@ -99,15 +100,24 @@
                         {
                             this.logger.LogDebug($"{nameof(this.ResponseEvent)}: done {x.Data.CorrelationId}");
 
-                            // raise the event manually.
-                            //await x.Publish(x.Instance.Response);
+                            // publich response immediatelly since it wont work in the reaction itself.
+                            if (x.Instance.Reaction.Type == EOperationResponse.BusResponse)
+                            {
+                                var endpoint = await x.GetSendEndpoint(x.Instance.Reaction.Address);
 
-                            var endpoint = await x.GetSendEndpoint(x.Instance.Reaction.Address);
+                                await endpoint.Send<PortfolioResponse>(
+                                    x.Instance.Response,
+                                    r =>
+                                    {
+                                        r.RequestId = x.Instance.RequestId;
+                                        r.SetAuth(x.Instance.Token);
+                                    });
 
-                            //var data = x.Instance.Response.JsonCast<PortfolioResponse, PortfolioResult>();
-
-                            await endpoint.Send<PortfolioResponse>(x.Instance.Response, r => r.RequestId = x.Instance.RequestId);
-                            //await this.RaiseEvent(x.Instance, this.DoneEvent, x.Instance.Response);
+                                // raise the event manually.
+                                // await this.RaiseEvent(x.Instance, this.DoneEvent, x.Instance.Response);
+                                // raise the event manually.
+                                // await x.Publish(x.Instance.Response);
+                            }
                         })),
                 this.When(this.ExpirationSchedule.Received)
                     .Then(x =>
