@@ -5,6 +5,7 @@
     using Light.Easy.Domain.Shared.Controllers;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
+    using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
 
     public class CustomerController : ApiController
@@ -18,6 +19,7 @@
 
         [HttpPost]
         [Route("[action]/{brand}")]
+        [AllowAnonymous]
         public async Task<IActionResult> Load(string brand, OperationContextTyped<CustomerDTO> context)
         {
             context.Principal = EasyPrincipal.FromContext(this.HttpContext);

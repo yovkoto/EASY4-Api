@@ -17,7 +17,7 @@ namespace Light.Easy.Migrations.Am.Migrations
             modelBuilder
                 .UseIdentityColumns()
                 .HasAnnotation("Relational:MaxIdentifierLength", 128)
-                .HasAnnotation("ProductVersion", "5.0.1");
+                .HasAnnotation("ProductVersion", "5.0.10");
 
             modelBuilder.Entity("Light.Easy.Web.AM.Domain.PortalAccessRoles", b =>
                 {
@@ -435,6 +435,9 @@ namespace Light.Easy.Migrations.Am.Migrations
 
                     b.Property<bool>("NbaAllowed")
                         .HasColumnType("bit");
+
+                    b.Property<int>("NbaSource")
+                        .HasColumnType("int");
 
                     b.Property<bool>("ParkingEnabled")
                         .HasColumnType("bit");

@@ -23,7 +23,9 @@
 
         public string BrandId { get; set; }
 
-        public GetNBAResponseModel TariffTips { get; set; }
+        public List<GetNbaResponseModelModified> TariffTips { get; set; }
+
+        public GetNBAResponseModelError TariffTipsError { get; set; }
 
         [JsonIgnore]
         public List<ProductInventory> ProductInventory { get; set; }

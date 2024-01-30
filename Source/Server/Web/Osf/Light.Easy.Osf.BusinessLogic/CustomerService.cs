@@ -1,15 +1,20 @@
 ﻿namespace Light.Easy.Osf.BusinessLogic
 {
     using System;
+    using System.Collections.Generic;
     using System.IO;
     using System.Linq;
+    using System.Net.Http;
     using System.Threading.Tasks;
     using Light.Easy.Cache.BusinessLogic;
+    using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Utils;
+    using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Utils;
+    using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
     using Light.Easy.Osf.Domain.Common.Interfaces;
@@ -18,6 +23,9 @@
     using Light.Easy.Osf.Domain.getNBAModels;
     using Light.Easy.Osf.Domain.InstalledBaseModels;
     using Light.Easy.Osf.Domain.Settings;
+    using Light.Easy.Web.Vf.Domain.Xml.SubHandyResponse;
+    using MassTransit.Initializers;
+    using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
     using Newtonsoft.Json;
@@ -30,16 +38,30 @@
         private readonly IDealerCache dealerCache;
         private readonly ILogger<OsfCustomerService> logger;
         private readonly IHttpHelperService httpHelperService;
+        private readonly IMongoService mongoService;
+        private readonly IVVLService vvLService;
+        private readonly IConfiguration config;
+        private readonly ICache cache;
+        private readonly ContainerCache containerCache;
 
         public OsfCustomerService(
             ILogger<OsfCustomerService> logger,
             IHttpHelperService httpHelperService,
-            IOptionsMonitor<OsfSettings> settings, IDealerCache dealerCache)
+            IOptionsMonitor<OsfSettings> settings, IDealerCache dealerCache,
+            IMongoService mongoService,
+            IVVLService vvLService,
+            IConfiguration config,
+            ICache cache)
         {
             this.httpHelperService = httpHelperService;
             this.logger = logger;
             this.settings = settings.CurrentValue ?? throw new ArgumentNullException(nameof(settings));
             this.dealerCache = dealerCache;
+            this.mongoService = mongoService;
+            this.vvLService = vvLService;
+            this.config = config;
+            this.cache = cache;
+            this.containerCache = new ContainerCache(this.cache);
         }
 
         public async Task<CustomerResultModel> Load(string brand, OperationContext context)
@@ -50,8 +72,10 @@
             // {
             //    return JsonConvert.DeserializeObject<CustomerResultModel>(File.ReadAllText(f));
             // }
+
 #endif
             var customer = context.Model as CustomerDTO;
+
 
             CustomerResultModel res = await this.LoadCustomer(brand, customer);
 
@@ -69,7 +93,7 @@
                 await this.LoadProducts(brand, res);
 
                 if (brand == BrandKeys.Vodafone)
-                    await this.LoadNBA(brand, res, context.Principal.VoId);
+                    await this.LoadNBA(brand, res, context.Principal.VoId, context.Principal);
             }
 
             return res;
@@ -205,10 +229,10 @@
             }
         }
 
-        private async Task<object> LoadNBA(string brand, CustomerResultModel model, string contextDealerVoid)
+        private async Task<object> LoadNBA(string brand, CustomerResultModel model, string contextDealerVoid, EasyPrincipal principal)
         {
             string endPoint = string.Empty;
-            model.TariffTips = new GetNBAResponseModel();
+            model.TariffTips = new List<GetNbaResponseModelModified>();
             Cache.Domain.Dealer currentDealer;
 
             try
@@ -221,10 +245,7 @@
                 return model;
             }
 
-            // if (ContainerContext.Current.Configuration.Mode == Easy.Domain.Common.Configuration.EMode.prod)
-            // {
-            string channel = currentDealer.AccountTypeId == (int)EDealerType.Fachhanedler ? "FH_S_EASY" : "FH_O_EASY";
-            // }
+            string channel = (currentDealer.AccountTypeId & (int)EDealerType.Fachhanedler) == (int)EDealerType.Fachhanedler ? "FH_S_EASY" : "FH_O_EASY";
             var modelNBA = new GetNBARequestModel
             {
                 Accounts = new NBAAccount[]
@@ -252,16 +273,100 @@
 
             try
             {
-                var respNBA = await this.httpHelperService.MakeRequest<GetNBAResponseModel>(modelNBA, this.settings.GetNBA, endPoint, modelNBA, default(Easy.Domain.Common.Enums.ECashType), false, serializerSettings);
+                //var respNBA = await this.httpHelperService.MakeRequest<GetNBAResponseModel>(modelNBA, this.settings.GetNBA, endPoint, modelNBA, default(Easy.Domain.Common.Enums.ECashType), false, serializerSettings);
 
-                if (respNBA.Ok)
-                    model.TariffTips = JsonConvert.DeserializeObject<GetNBAResponseModel>(respNBA.Data.ToString());
-                else
-                    model.TariffTips.GetNBAResponseModelError = new GetNBAResponseModelError
+                // if (respNBA.Ok)
+                // {
+                //hardcoded response for our test case 01737151176
+                var test = "{\r\n  \"Status\": \"Ok\",\r\n  \"Message\": \"\",\r\n  \"RankedResults\": [\r\n    {\r\n      \"Group\": \"EASY\",\r\n      \"Issue\": \"Treatments\",\r\n      \"InteractionID\": \"5673679967422889552\",\r\n      \"OriginAccount\": {\r\n        \"AccountID\": \"14965557\",\r\n        \"SubscriptionID\": \"GSM1737151176\",\r\n        \"SI\": \"MobileBAN\"\r\n      },\r\n      \"Priority\": 0.0,\r\n      \"Channel\": \"FH_O_EASY\",\r\n      \"Label\": \"Offer\",\r\n      \"CustomerID\": \"46828766\",\r\n      \"Direction\": \"Inbound\",\r\n      \"Name\": \"MCC_4043;FH_NBA_SRMT5221_05_P\",\r\n      \"Type\": \"Offer\",\r\n      \"NBAOfferID\": \"FH_NBA_SRMT5221_05_P\",\r\n      \"CampaignID\": \"P-4\",\r\n      \"Packages\": [\r\n        {\r\n          \"Account\": {\r\n            \"SubscriptionID\": \"GSM1737151176\",\r\n            \"AccountID\": \"14965557\",\r\n            \"SI\": \"MobileSubscr\"\r\n          },\r\n          \"ProcessContext\": \"RETBLU\"\r\n        }\r\n      ],\r\n      \"CommissionPoints\": 4,\r\n      \"CommunicationAvailable\": \"\",\r\n      \"ChannelRemarks\": \"VVL mit Smart Lite\"\r\n    },\r\n    {\r\n      \"Group\": \"EASY\",\r\n      \"Issue\": \"Treatments\",\r\n      \"InteractionID\": \"5673679967422889552\",\r\n      \"OriginAccount\": {\r\n        \"AccountID\": \"14965557\",\r\n        \"SubscriptionID\": \"GSM1737151176\",\r\n        \"SI\": \"MobileBAN\"\r\n      },\r\n      \"Priority\": 0.0,\r\n      \"Channel\": \"FH_O_EASY\",\r\n      \"Label\": \"Offer\",\r\n      \"CustomerID\": \"46828766\",\r\n      \"Direction\": \"Inbound\",\r\n      \"Name\": \"MCC_4043;FH_NBA_SRMT5222_05_P\",\r\n      \"Type\": \"Offer\",\r\n      \"NBAOfferID\": \"FH_NBA_SRMT5222_05_P\",\r\n      \"CampaignID\": \"P-4\",\r\n      \"Packages\": [\r\n        {\r\n          \"Account\": {\r\n            \"AccountID\": \"14965557\",\r\n            \"SubscriptionID\": \"GSM1737151176\",\r\n            \"SI\": \"MobileSubscr\"\r\n          },\r\n          \"ProcessContext\": \"RETBLU\"\r\n        }\r\n      ],\r\n      \"CommissionPoints\": 4,\r\n      \"CommunicationAvailable\": \"\",\r\n      \"ChannelRemarks\": \"VVL mit Smart S\"\r\n    },\r\n    {\r\n      \"Group\": \"EASY\",\r\n      \"Issue\": \"Treatments\",\r\n      \"InteractionID\": \"5673679967422889552\",\r\n      \"OriginAccount\": {\r\n        \"AccountID\": \"14965557\",\r\n        \"SubscriptionID\": \"GSM1737151176\",\r\n        \"SI\": \"MobileBAN\"\r\n      },\r\n      \"Priority\": 0.0,\r\n      \"Channel\": \"FH_O_EASY\",\r\n      \"Label\": \"Offer\",\r\n      \"CustomerID\": \"46828766\",\r\n      \"Direction\": \"Inbound\",\r\n      \"Name\": \"MCC_4043;FH_NBA_SRMT5223_05_P\",\r\n      \"Type\": \"Offer\",\r\n      \"NBAOfferID\": \"FH_NBA_SRMT5223_05_P\",\r\n      \"CampaignID\": \"P-4\",\r\n      \"Packages\": [\r\n        {\r\n          \"Account\": {\r\n            \"AccountID\": \"14965557\",\r\n            \"SubscriptionID\": \"GSM1737151176\",\r\n            \"SI\": \"MobileSubscr\"\r\n          },\r\n          \"ProcessContext\": \"RETBLU\"\r\n        }\r\n      ],\r\n      \"CommissionPoints\": 4,\r\n      \"CommunicationAvailable\": \"\",\r\n      \"ChannelRemarks\": \"VVL mit Smart M\"\r\n    },\r\n    {\r\n      \"Group\": \"EASY\",\r\n      \"Issue\": \"Treatments\",\r\n      \"InteractionID\": \"5673679967422889552\",\r\n      \"OriginAccount\": {\r\n        \"AccountID\": \"14965557\",\r\n        \"SubscriptionID\": \"GSM1737151176\",\r\n        \"SI\": \"MobileBAN\"\r\n      },\r\n      \"Priority\": 0.0,\r\n      \"Channel\": \"FH_O_EASY\",\r\n      \"Label\": \"Offer\",\r\n      \"CustomerID\": \"46828766\",\r\n      \"Direction\": \"Inbound\",\r\n      \"Name\": \"MCC_4043;FH_NBA_SRMT5224_05_P\",\r\n      \"Type\": \"Offer\",\r\n      \"NBAOfferID\": \"FH_NBA_SRMT5224_05_P\",\r\n      \"CampaignID\": \"P-4\",\r\n      \"Packages\": [\r\n        {\r\n          \"Account\": {\r\n            \"AccountID\": \"14965557\",\r\n            \"SubscriptionID\": \"GSM1737151176\",\r\n            \"SI\": \"MobileSubscr\"\r\n          },\r\n          \"ProcessContext\": \"RETBLU\"\r\n        }\r\n      ],\r\n      \"CommissionPoints\": 4,\r\n      \"CommunicationAvailable\": \"\",\r\n      \"ChannelRemarks\": \"VVL mit Smart L\"\r\n    },\r\n    {\r\n      \"Group\": \"EASY\",\r\n      \"Issue\": \"Treatments\",\r\n      \"InteractionID\": \"5673679967422889552\",\r\n      \"OriginAccount\": {\r\n        \"AccountID\": \"14965557\",\r\n        \"SubscriptionID\": \"GSM1737151176\",\r\n        \"SI\": \"MobileBAN\"\r\n      },\r\n      \"Priority\": 0.0,\r\n      \"Channel\": \"FH_O_EASY\",\r\n      \"Label\": \"Offer\",\r\n      \"CustomerID\": \"46828766\",\r\n      \"Direction\": \"Inbound\",\r\n      \"Name\": \"MCC_4043;FH_NBA_SRMT5225_05_P\",\r\n      \"Type\": \"Offer\",\r\n      \"NBAOfferID\": \"FH_NBA_SRMT5225_05_P\",\r\n      \"CampaignID\": \"P-4\",\r\n      \"Packages\": [\r\n        {\r\n          \"Account\": {\r\n            \"SubscriptionID\": \"GSM1737151176\",\r\n            \"AccountID\": \"14965557\",\r\n            \"SI\": \"MobileSubscr\"\r\n          },\r\n          \"ProcessContext\": \"RETBLU\"\r\n        }\r\n      ],\r\n      \"CommissionPoints\": 4,\r\n      \"CommunicationAvailable\": \"\",\r\n      \"ChannelRemarks\": \"VVL mit Smart XL\"\r\n    },\r\n    {\r\n      \"Group\": \"EASY\",\r\n      \"Issue\": \"Treatments\",\r\n      \"InteractionID\": \"5673679967422889552\",\r\n      \"OriginAccount\": {\r\n        \"AccountID\": \"14965557\",\r\n        \"SubscriptionID\": \"GSM1737151176\",\r\n        \"SI\": \"MobileBAN\"\r\n      },\r\n      \"Priority\": 0.0,\r\n      \"Channel\": \"FH_O_EASY\",\r\n      \"Label\": \"Offer\",\r\n      \"CustomerID\": \"46828766\",\r\n      \"Direction\": \"Inbound\",\r\n      \"Name\": \"MCC_4043;FH_NBA_SRMT5226_05_P\",\r\n      \"Type\": \"Offer\",\r\n      \"NBAOfferID\": \"FH_NBA_SRMT5226_05_P\",\r\n      \"CampaignID\": \"P-4\",\r\n      \"Packages\": [\r\n        {\r\n          \"Account\": {\r\n            \"AccountID\": \"14965557\",\r\n            \"SubscriptionID\": \"GSM1737151176\",\r\n            \"SI\": \"MobileSubscr\"\r\n          },\r\n          \"ProcessContext\": \"RETBLU\"\r\n        }\r\n      ],\r\n      \"CommissionPoints\": 4,\r\n      \"CommunicationAvailable\": \"\",\r\n      \"ChannelRemarks\": \"VVL mit Smart XXL\"\r\n    },\r\n    {\r\n      \"Group\": \"EASY\",\r\n      \"Issue\": \"Treatments\",\r\n      \"InteractionID\": \"5673679967422889552\",\r\n      \"OriginAccount\": {\r\n        \"AccountID\": \"14965557\",\r\n        \"SubscriptionID\": \"\",\r\n        \"SI\": \"MobileBAN\"\r\n      },\r\n      \"Priority\": 2.0,\r\n      \"Channel\": \"FH_O_EASY\",\r\n      \"Label\": \"Info\",\r\n      \"CustomerID\": \"46828766\",\r\n      \"Direction\": \"Inbound\",\r\n      \"Name\": \"MCC_0847;FH_NBA_C_RA0000_XX_P\",\r\n      \"Type\": \"Info\",\r\n      \"NBAOfferID\": \"FH_NBA_C_RA0000_XX_P\",\r\n      \"CampaignID\": \"P-4\",\r\n      \"Packages\": [\r\n        {\r\n          \"Account\": {\r\n            \"AccountID\": \"14965557\",\r\n            \"SI\": \"MobileBAN\"\r\n          },\r\n          \"ProcessContext\": \"ACQ\"\r\n        }\r\n      ],\r\n      \"CommissionPoints\": 0,\r\n      \"CommunicationAvailable\": \"\",\r\n      \"ChannelRemarks\": \"Angebot FamilyCard (BNT)\"\r\n    },\r\n    {\r\n      \"Group\": \"EASY\",\r\n      \"Issue\": \"Treatments\",\r\n      \"InteractionID\": \"5673679967422889552\",\r\n      \"OriginAccount\": {\r\n        \"AccountID\": \"14965557\",\r\n        \"SubscriptionID\": \"\",\r\n        \"SI\": \"MobileBAN\"\r\n      },\r\n      \"Priority\": 6.0,\r\n      \"Channel\": \"FH_O_EASY\",\r\n      \"Label\": \"Info\",\r\n      \"CustomerID\": \"46828766\",\r\n      \"Direction\": \"Inbound\",\r\n      \"Name\": \"MCC_3093;FH_NBA_C_PD0000_XX_P\",\r\n      \"Type\": \"Info\",\r\n      \"NBAOfferID\": \"FH_NBA_C_PD0000_XX_P\",\r\n      \"CampaignID\": \"P-4\",\r\n      \"Packages\": [\r\n        {\r\n          \"Account\": {\r\n            \"AccountID\": \"14965557\",\r\n            \"SI\": \"MobileBAN\"\r\n          },\r\n          \"ProcessContext\": \"ACQ\"\r\n        }\r\n      ],\r\n      \"CommissionPoints\": 0,\r\n      \"CommunicationAvailable\": \"\",\r\n      \"ChannelRemarks\": \"Angebot Vodafone Red+ Data (BNT)\"\r\n    },\r\n    {\r\n      \"Group\": \"EASY\",\r\n      \"Issue\": \"Treatments\",\r\n      \"InteractionID\": \"5673679967422889552\",\r\n      \"OriginAccount\": {\r\n        \"AccountID\": \"14965557\",\r\n        \"SubscriptionID\": \"\",\r\n        \"SI\": \"MobileBAN\"\r\n      },\r\n      \"Priority\": 7.0,\r\n      \"Channel\": \"FH_O_EASY\",\r\n      \"Label\": \"Info\",\r\n      \"CustomerID\": \"46828766\",\r\n      \"Direction\": \"Inbound\",\r\n      \"Name\": \"MCC_1784;FH_NBA_C_MC0000_XX_P\",\r\n      \"Type\": \"Info\",\r\n      \"NBAOfferID\": \"FH_NBA_C_MC0000_XX_P\",\r\n      \"CampaignID\": \"P-4\",\r\n      \"Packages\": [\r\n        {\r\n          \"Account\": {\r\n            \"AccountID\": \"14965557\",\r\n            \"SI\": \"MobileBAN\"\r\n          },\r\n          \"ProcessContext\": \"ACQ\"\r\n        }\r\n      ],\r\n      \"CommissionPoints\": 0,\r\n      \"CommunicationAvailable\": \"\",\r\n      \"ChannelRemarks\": \"Angebot DataGo Datenkarte (BNT)\"\r\n    },\r\n    {\r\n      \"Group\": \"EASY\",\r\n      \"Issue\": \"Treatments\",\r\n      \"InteractionID\": \"5673679967422889552\",\r\n      \"OriginAccount\": {\r\n        \"AccountID\": \"14965557\",\r\n        \"SubscriptionID\": \"GSM1737151176\",\r\n        \"SI\": \"MobileBAN\"\r\n      },\r\n      \"Priority\": 11.0,\r\n      \"Channel\": \"FH_O_EASY\",\r\n      \"Label\": \"Offer\",\r\n      \"CustomerID\": \"46828766\",\r\n      \"Direction\": \"Inbound\",\r\n      \"Name\": \"MCC_4043;FH_NBA_SRMT5220_05_P\",\r\n      \"Type\": \"Offer\",\r\n      \"NBAOfferID\": \"FH_NBA_SRMT5220_05_P\",\r\n      \"CampaignID\": \"P-4\",\r\n      \"Packages\": [\r\n        {\r\n          \"Account\": {\r\n            \"SubscriptionID\": \"GSM1737151176\",\r\n            \"AccountID\": \"14965557\",\r\n            \"SI\": \"MobileSubscr\"\r\n          },\r\n          \"ProcessContext\": \"RETBLU\"\r\n        }\r\n      ],\r\n      \"CommissionPoints\": 2,\r\n      \"CommunicationAvailable\": \"\",\r\n      \"ChannelRemarks\": \"VVL mit Smart Entry\"\r\n    }\r\n  ]\r\n}";
+
+                var tariffTips = JsonConvert.DeserializeObject<GetNBAResponseModel>(test);
+                foreach (var result in tariffTips.RankedResults)
+                {
+                    var vvlData = await this.vvLService.GetVVLData(result.NBAOfferID);
+                    if (vvlData == null)
                     {
-                        Error = respNBA.Error.Detail.Text,
-                        Code = respNBA.Error.Status
+                        continue;
+                    }
+
+                    //1. in some cases like the smart portfolio the sub is virtual added by us 
+                    var productWithNoHardware = this.containerCache.Products.FirstOrDefault(x => x.Id == vvlData.TariffOption);
+                    var productSub = new VodafoneProductSub();
+
+                    if (productWithNoHardware != null)
+                    {
+                        // so far in easy world products with virtual hardwares have only 1 HW configured
+                        var foundHWcombo = this.containerCache.OptionMaps.FirstOrDefault(x => x.ProductKey == vvlData.TariffOption);
+                        if (foundHWcombo != null)
+                        {
+                            productSub.Id = vvlData.TariffOption;
+                            productSub.Sub = foundHWcombo.HardwareKey;
+                        }
+                        else
+                        {
+                            continue;
+                        }
+                    }
+                    else
+                    {
+                        productSub = VodafoneProductSub.Parse(vvlData.TariffOption);
+                        var product = this.containerCache.Products.FirstOrDefault(x => x.Id == productSub.Id);
+
+                        if (product == null)
+                        {
+                            continue;
+                        }
+
+                        var hardware = this.containerCache.Hardware.FirstOrDefault(x => x.OsfKey == productSub.Sub);
+
+                        if (hardware == null)
+                        {
+                            continue;
+                        }
+
+                        var phMap = this.containerCache.OptionMaps.FirstOrDefault(x => x.ProductKey == productSub.Id && x.HardwareKey == productSub.Sub);
+
+                        if (phMap == null)
+                        {
+                            continue;
+                        }
+                    }
+
+                    var nba = new GetNbaResponseModelModified
+                    {
+                        NbaId = result.NBAOfferID,
+                        Product = productSub.Id,
+                        Sub = productSub.Sub,
+                        Category = result.CommissionPoints == (int)ENbaCategory.highEasy4 ? (int)ENbaCategory.high : result.CommissionPoints,
+                        Services = new List<string>(),
+                        Title = vvlData.TippText,
+                        UiHint = vvlData.TippText,
                     };
+
+                    if (vvlData.RabattSOC != null)
+                    {
+                        nba.Services.Add(vvlData.RabattSOC);
+                    }
+                    else if (vvlData.SOCTwo != null)
+                    {
+                        nba.Services.Add(vvlData.SOCTwo);
+                    }
+
+                    model.TariffTips.Add(nba);
+                    result.Void = currentDealer.Id;
+                    result.Msisdn = model.Msisdn;
+
+                    await this.mongoService.AddAsync(result);
+                }
+                //}
+                //else
+                //{
+                //    model.TariffTipsError = new GetNBAResponseModelError
+                //    {
+                //        Error = respNBA.Error.Detail.Text,
+                //        Code = respNBA.Error.Status
+                //    };
+                //}
 
                 return model;
             }

@@ -2,6 +2,7 @@
 {
     using Light.Easy.Domain.Data;
     using Light.Easy.Domain.DataAccess;
+    using Light.Easy.Web.EPM.Domain;
     using Microsoft.EntityFrameworkCore;
     using Microsoft.Extensions.Configuration;
 
@@ -59,6 +60,8 @@
         public DbSet<ProductHardware> ProductHardware { get; set; }
 
         public DbSet<OptionGroup> OptionGroup { get; set; }
+
+        public DbSet<Blacklist> Blacklists { get; set; }
 
         public DbSet<OptionOptionGroup> OptionOptionGroup { get; set; }
 

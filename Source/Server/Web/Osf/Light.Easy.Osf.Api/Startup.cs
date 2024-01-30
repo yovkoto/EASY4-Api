@@ -3,6 +3,8 @@
     using System.Net.Http;
     using System.Net.Security;
     using System.Security.Cryptography.X509Certificates;
+    using Light.Easy.Brand.Abstractions;
+    using Light.Easy.Brand.BusinessLogic;
     using Light.Easy.Cache.BusinessLogic;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common.Enums;
@@ -47,7 +49,8 @@
                     .AddScoped<IOsfCustomerService, OsfCustomerService>()
                     .AddScoped<IOsfBasketService, OsfBasketService>()
                     .AddScoped<IAddressService, AddressService>()
-                    .AddScoped<IImportVVLService, ImportVVLService>()
+                    .AddScoped<IVVLService, VVLService>()
+                    .AddScoped<IBrandApiService, BrandApiService>()
                     .AddScoped<Cache.BusinessLogic.IDealerCache, DealerCache>();
 
             services.Configure<OsfSettings>(this.configuration.GetSection(nameof(OsfSettings)));

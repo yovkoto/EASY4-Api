@@ -3,8 +3,12 @@
     using System;
     using System.Collections.Concurrent;
     using System.Collections.Generic;
+    using System.IO;
     using System.Linq;
+    using System.Net;
+    using System.Text;
     using System.Threading.Tasks;
+    using Amazon.Runtime;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Configuration;
@@ -146,6 +150,46 @@
             response.Result = nr;
 
             return response;
+        }
+
+        public async Task<HttpWebResponseWithBody> RunAsync(HttpWebRequest request, string serializedRequestBody, EasyPrincipal principal)
+        {
+            var sw = new StreamWriter(request.GetRequestStream());
+            await sw.WriteAsync(serializedRequestBody);
+            sw.Close();
+
+            var res = (HttpWebResponse)await request.GetResponseAsync();
+            using var sr = new StreamReader(res.GetResponseStream());
+            var raw = await sr.ReadToEndAsync();
+            sr.Close();
+
+            var log = new LogWebRequest
+            {
+                Url = request.RequestUri.ToString(),
+                Container = ContainerContext.Current.Configuration.AppKey,
+                Username = principal.Username,
+                ResponseHeaders = res.Headers.GetHeadersString(),
+                RequestHeaders = request.Headers.GetHeadersString(),
+                Request = serializedRequestBody,
+                Response = raw, // we log here the raw response from the api
+                Ended = DateTime.Now,
+                HttpCode = (int)res.StatusCode,
+                Method = request.Method.ToString()
+            };
+
+            this.bus.Publish(log.MeasureAndTruncateObject(), x =>
+            {
+                if (principal != null)
+                {
+                    x.Headers.Set(Security.Token, EasyPrincipal.GetToken(principal));
+                }
+            }).Wait();
+
+            return new HttpWebResponseWithBody
+            {
+                Response = res,
+                RawBody = raw,
+            };
         }
 
         private NetRequest PrepareRequest(IApiRequest request)

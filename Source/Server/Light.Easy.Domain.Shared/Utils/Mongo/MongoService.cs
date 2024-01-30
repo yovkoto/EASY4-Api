@@ -9,6 +9,7 @@
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Shared.Error;
     using Microsoft.Extensions.Configuration;
+    using MongoDB.Bson;
     using MongoDB.Driver;
     using static Light.Easy.Domain.Common.Constants;
 
@@ -100,6 +101,23 @@
                 var filter = Builders<T>.Filter.Eq(nameof(MongoBase.Id), id);
 
                 return await collection.FindSync<T>(filter).FirstOrDefaultAsync();
+            }
+            catch (Exception e)
+            {
+                throw e;
+            }
+        }
+
+        public async Task<TEntity> FindByIndexAsync<TEntity, TIndex>(string indexName, TIndex indexValue)
+            where TEntity : class, new()
+        {
+            try
+            {
+                var collection = await this.GetCollectionAsync<TEntity>();
+
+                var filter = Builders<TEntity>.Filter.Eq(indexName, indexValue);
+
+                return await collection.FindSync<TEntity>(filter).FirstOrDefaultAsync();
             }
             catch (Exception e)
             {

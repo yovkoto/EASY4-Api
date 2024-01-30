@@ -198,6 +198,11 @@
         /// 2023-11-08 sm - replacement for CustomerLoginNoPass.
         /// </summary>
         public int FraudRules { get; set; }
+
+        /// <summary>
+        /// 2024-01-25 vg -> this column will chnage the source for tarifftips(nba) type ENbaSource.
+        /// </summary>
+        public int NbaSource { get; set; }
     }
 
     public class AccountAddressDTO : AccountBaseDTO

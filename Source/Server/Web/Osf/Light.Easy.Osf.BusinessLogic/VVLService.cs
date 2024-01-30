@@ -6,16 +6,22 @@
     using Light.Easy.Osf.BusinessLogic.Abstractions;
     using Light.Easy.Osf.DataAccess;
     using Light.Easy.Osf.Domain.VVL;
+    using Microsoft.EntityFrameworkCore;
     using OfficeOpenXml;
 
-    public class ImportVVLService : IImportVVLService
+    public class VVLService : IVVLService
     {
         private readonly OsfDbContext dbContext;
 
-        public ImportVVLService(OsfDbContext dbContext)
+        public VVLService(OsfDbContext dbContext)
         {
             this.dbContext = dbContext;
         }
+
+        public async Task<List<ImportVVL>> GetVVLData() => await this.dbContext.ImportVVLs.Where(x => x.IsActive == true).ToListAsync();
+
+        public async Task<ImportVVL> GetVVLData(string cellCode)
+            => await this.dbContext.ImportVVLs.FirstOrDefaultAsync(x => x.IsActive == true && x.Cellcode == cellCode);
 
         public async Task ImportVVL(List<ExcelRangeBase> records)
         {
@@ -54,6 +60,5 @@
                 values.Clear();
             }
         }
-
     }
 }

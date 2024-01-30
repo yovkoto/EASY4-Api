@@ -7,7 +7,7 @@
     public class MongoBase : IMongoBase
     {
         [BsonElement("_id")]
-        [BsonRepresentation(BsonType.String)]
+        [BsonRepresentation(BsonType.ObjectId)]
         public string Id { get; set; }
 
         [BsonElement("_username")]
