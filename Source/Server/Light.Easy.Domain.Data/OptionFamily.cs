@@ -7,6 +7,8 @@
     {
         public int? Sort { get; set; }
 
+        public string BrandId { get; set; }
+
         public ICollection<Option> Options { get; set; }
     }
 }
