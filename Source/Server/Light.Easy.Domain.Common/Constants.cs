@@ -464,6 +464,7 @@
         public static class HttpContentType
         {
             public const string ApplicationJson = "application/json";
+            public const string ApplicationJsonUTF = "application/json; charset=utf-8";
             public const string ApplicationFormUrlEncoded = "application/x-www-form-urlencoded";
             public const string ApplicationPdf = "application/pdf";
             public const string ApplicationPdfUTF = "application/pdf; charset=UTF-8";
@@ -471,6 +472,7 @@
             public const string ApplicationCsv = "application/csv";
             public const string ApplicationZip = "application/zip";
             public const string ImageJpeg = "image/jpeg";
+            public const string Any = "*/*";
         }
 
         public static class HttpHeaders
@@ -481,6 +483,7 @@
             public const string CorrelationId = "x-correlation-id";
             public const string ContentType = "Content-Type";
             public const string Accept = "Accept";
+            public const string ContentLength = "Content-Length";
 
             public static string UserAgent = "User-Agent";
         }
