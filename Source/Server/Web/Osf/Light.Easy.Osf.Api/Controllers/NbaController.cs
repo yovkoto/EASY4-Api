@@ -7,6 +7,7 @@
     using System.Net;
     using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;
+    using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
@@ -21,6 +22,7 @@
     using Light.Easy.Osf.Domain.Settings;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
+    using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
     using MongoDB.Driver;
     using Newtonsoft.Json;
@@ -32,14 +34,17 @@
         private readonly OsfSettings settings;
         private readonly IMongoService mongoService;
         private readonly IBrandApiService brandApiService;
+        private readonly ILogger<NbaController> logger;
 
         public NbaController(
             IMongoService mongoService,
             IOptionsMonitor<OsfSettings> settings,
-            IBrandApiService brandApiService)
+            IBrandApiService brandApiService,
+            ILogger<NbaController> logger)
         {
             this.mongoService = mongoService;
             this.brandApiService = brandApiService;
+            this.logger = logger;
             this.settings = settings.CurrentValue ?? throw new ArgumentNullException(nameof(settings));
         }
 
@@ -95,8 +100,12 @@
                         request.Headers.Add(header.Key, header.Value);
                     }
 
+                    // Logging request and response to the console because kibana is not working at the moment
+                    this.logger.LogInformation($"ProcessFeedback request: {request.GetRequestInfo(json)}");
+
                     // Execute request with logging
                     var response = await this.brandApiService.RunAsync(request, json, principal);
+                    this.logger.LogInformation($"ProcessFeedback response: {response.GetResponseInfo()}");
 
                     return new VoidResponseDTO();
 

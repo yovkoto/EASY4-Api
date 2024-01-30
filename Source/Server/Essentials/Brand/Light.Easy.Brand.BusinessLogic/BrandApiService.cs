@@ -152,7 +152,7 @@
             return response;
         }
 
-        public async Task<WebResponse> RunAsync(HttpWebRequest request, string serializedRequestBody, EasyPrincipal principal)
+        public async Task<HttpWebResponseWithBody> RunAsync(HttpWebRequest request, string serializedRequestBody, EasyPrincipal principal)
         {
             var sw = new StreamWriter(request.GetRequestStream());
             await sw.WriteAsync(serializedRequestBody);
@@ -168,8 +168,8 @@
                 Url = request.RequestUri.ToString(),
                 Container = ContainerContext.Current.Configuration.AppKey,
                 Username = principal.Username,
-                ResponseHeaders = this.GetHeaders(res.Headers),
-                RequestHeaders = this.GetHeaders(request.Headers),
+                ResponseHeaders = res.Headers.GetHeadersString(),
+                RequestHeaders = request.Headers.GetHeadersString(),
                 Request = serializedRequestBody,
                 Response = raw, // we log here the raw response from the api
                 Ended = DateTime.Now,
@@ -185,7 +185,11 @@
                 }
             }).Wait();
 
-            return res;
+            return new HttpWebResponseWithBody
+            {
+                Response = res,
+                RawBody = raw,
+            };
         }
 
         private NetRequest PrepareRequest(IApiRequest request)
@@ -404,28 +408,6 @@
             }
 
             return null;
-        }
-
-        private string GetHeaders(WebHeaderCollection headers)
-        {
-            if (headers.Count == 0)
-            {
-                return null;
-            }
-
-            var builder = new StringBuilder();
-
-            for (int i = 0; i < headers.Count; i++)
-            {
-                string header = headers.GetKey(i);
-                foreach (string value in headers.GetValues(i))
-                {
-                    builder.Append($"{header}={value}");
-                    builder.Append(Defaults.DefaultListSeparator);
-                }
-            }
-
-            return builder.ToString();
         }
     }
 }
