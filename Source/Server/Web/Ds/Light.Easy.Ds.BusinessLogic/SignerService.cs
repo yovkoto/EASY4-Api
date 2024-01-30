@@ -212,10 +212,10 @@ namespace Light.Easy.Ds.BusinessLogic
                     ContentType = file.ContentType,
                     Data = Convert.FromBase64String(file.Content),
                     Tags = new Dictionary<string, string>()
-                {
+                    {
                         { Core.Storage.Azure.Domain.Constants.BlobTags.Name, externalOrderId },
                         { Core.Storage.Azure.Domain.Constants.BlobTags.Date, DateTime.Now.ToString(Defaults.DefaultDateTimeFormatIso) }
-                }
+                    }
                 });
 
                 var response = await request.GetResponse<IBlobFileUploadResponse<string>>();
@@ -569,6 +569,8 @@ namespace Light.Easy.Ds.BusinessLogic
 
                 if (responseJson.PDFs != null && responseJson.PDFs.Length > 0)
                 {
+                    this.logger.LogInformation($"DownloadSignedBase64Pdf {responseJson.PDFs[0].Filename} {responseJson.PDFs[0].Base64Data.Length}");
+
                     return new Document()
                     {
                         ContentType = Constants.HttpContentType.ApplicationPdf,
@@ -607,6 +609,11 @@ namespace Light.Easy.Ds.BusinessLogic
 
                 if (responseJson.Images != null)
                 {
+                    foreach (var i in responseJson.Images)
+                    {
+                        this.logger.LogInformation($"DownloadImagesBase64 {i.Filename} {i.Image.Length}");
+                    }
+
                     return responseJson
                         .Images.Select(x => x.ToDocument())
                         .ToList();
