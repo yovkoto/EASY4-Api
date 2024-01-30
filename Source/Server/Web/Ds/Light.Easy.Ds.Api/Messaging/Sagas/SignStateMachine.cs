@@ -3,11 +3,13 @@
     using System;
     using System.Net.Http;
     using System.Text;
-    using Automatonymous;
     using Light.Easy.Ds.Domain.Dtos;
     using Light.Easy.Ds.Domain.Messages;
     using MassTransit;
+    using MassTransit.Definition;
     using MassTransit.Saga;
+    using Automatonymous;
+    using GreenPipes;
     using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
 
@@ -35,6 +37,23 @@
         public Guid? ExpireTokenId { get; set; }
 
         public string ExternalOrderId { get; internal set; }
+    }
+
+    public sealed class SignStateMachineDefinition : SagaDefinition<SignState>
+    {
+        private const int ConcurrencyLimit = 20; // this can go up, depending upon the database capacity
+
+        public SignStateMachineDefinition()
+        {
+        }
+
+        protected override void ConfigureSaga(IReceiveEndpointConfigurator endpointConfigurator, ISagaConfigurator<SignState> sagaConfigurator)
+        {
+            endpointConfigurator.UseMessageRetry(r => r.Interval(5, 1000));
+            endpointConfigurator.UseInMemoryOutbox();
+            var partition = endpointConfigurator.CreatePartitioner(ConcurrencyLimit);
+            //sagaConfigurator.Message<IValidateAddressResponse>(x => x.UsePartitioner(partition, m => m.Message.Index));
+        }
     }
 
     public class SignStateMachine : MassTransitStateMachine<SignState>

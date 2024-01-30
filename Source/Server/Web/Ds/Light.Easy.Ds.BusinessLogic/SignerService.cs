@@ -203,6 +203,8 @@ namespace Light.Easy.Ds.BusinessLogic
 
             foreach (var file in res)
             {
+                this.logger.LogDebug($"Upload {idnowOrderId} {file.Name}");
+
                 var client = this.bus.CreateRequestClient<IBlobFileUploadRequest>();
 
                 using var request = client.Create(new
