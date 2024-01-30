@@ -82,6 +82,8 @@
                 .Schedule(this.SignCompletionTimeout, context => context.Init<IExpiredSign>(new { CorrelationId = context.CorrelationId }))
                 .ThenAsync(async x =>
                 {
+                    this.logger.LogInformation($"Confirm initiate {x.Instance.ExternalOrderId} for order {x.Instance.OrderId}");
+
                     x.Instance.ExternalOrderId = x.Data.ExternalOrderId;
 
                     var endpoint = await x.GetSendEndpoint(x.Instance.ResponseAddress);
