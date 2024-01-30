@@ -332,17 +332,27 @@
                         }
                     }
 
-                    model.TariffTips.Add(new GetNbaResponseModelModified
+                    var nba = new GetNbaResponseModelModified
                     {
                         NbaId = result.NBAOfferID,
                         Product = productSub.Id,
                         Sub = productSub.Sub,
                         Category = result.CommissionPoints == (int)ENbaCategory.highEasy4 ? (int)ENbaCategory.high : result.CommissionPoints,
-                        Services = vvlData.RabattSOC != null ? new List<string> { vvlData.RabattSOC } : null,
+                        Services = new List<string>(),
                         Title = vvlData.TippText,
                         UiHint = vvlData.TippText,
-                    });
+                    };
 
+                    if (vvlData.RabattSOC != null)
+                    {
+                        nba.Services.Add(vvlData.RabattSOC);
+                    }
+                    else if (vvlData.SOCTwo != null)
+                    {
+                        nba.Services.Add(vvlData.SOCTwo);
+                    }
+
+                    model.TariffTips.Add(nba);
                     result.Void = currentDealer.Id;
                     result.Msisdn = model.Msisdn;
 
