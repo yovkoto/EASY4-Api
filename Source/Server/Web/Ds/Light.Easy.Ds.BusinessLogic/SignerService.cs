@@ -88,10 +88,6 @@ namespace Light.Easy.Ds.BusinessLogic
         {
             var pdfs = JsonConvert.DeserializeObject<List<DocumentDTO>>(await signStartRequest.FileCollection.Value);
 
-            var tags = signStartRequest.GetTags(pdfs);
-
-            var pdfsData = pdfs.Select(x => x.Content).ToArray();
-
             var modelToSend = new
             {
                 Ref = signStartRequest.OrderId,
@@ -122,22 +118,13 @@ namespace Light.Easy.Ds.BusinessLogic
                     Surname = signStartRequest.Surname,
                     CollectedBy = $"{signStartRequest.Username}{signStartRequest.Firstname}{signStartRequest.Surname}" // Collected by is the name of the dealer (VOID (Username) First Name Lastname).
                 },
-                eSignPDF = pdfsData
-                    .Select((p, i) =>
-                        new
-                        {
-                            Data = p,
-                            Filename = $"{signStartRequest.OrderId}-contract-{i + 1}.pdf",
-
-                            // 2023-10-19 sm: for otelo we have an object.
-                            // 2023-12-12 sm: cable added
-                            Stamping = signStartRequest.Brand == BrandKeys.Vodafone || signStartRequest.Brand == BrandKeys.VodafoneBusiness || signStartRequest.Brand == BrandKeys.Dsl ?
-                                    ((IEnumerable<string>)tags).Select(x => new { Tag = x }).ToArray() : signStartRequest.GetTags(pdfs)
-                        })
-                    .ToList()
+                eSignPDF = this.ApplyStamping(signStartRequest, pdfs)
             };
 
-            this.logger.LogInformation("Configuration:" + JsonConvert.SerializeObject(modelToSend.eSignPDF[0].Stamping, Easy.Domain.Common.Extensions.JsonHelper.RawIndented));
+            foreach (var f in modelToSend.eSignPDF)
+            {
+                this.logger.LogInformation($"Stamping {f.Filename}:" + JsonConvert.SerializeObject(f.Stamping, Easy.Domain.Common.Extensions.JsonHelper.RawIndented));
+            }
 
             if (!this.httpClient.DefaultRequestHeaders.Contains("Authorization"))
             {
@@ -187,6 +174,41 @@ namespace Light.Easy.Ds.BusinessLogic
 
                 throw new EasyException(Constants.ErrorCodes.PdfSigner.InitialCallToRegisterPdfForSigningFailed, errorString);
             }
+        }
+
+        /// <summary>
+        /// Prepares the pdf + stmaping for all files included in the request.
+        /// </summary>
+        /// <param name="signStartRequest">Initiator of the process <see cref="SignStartRequestMessage"/>.</param>
+        /// <param name="pdfs">Delivered base64 files with type <see cref="DocumentDTO"/>.</param>
+        /// <returns>An enumareable with the data needed.</returns>
+        private SignPdf[] ApplyStamping(
+            SignStartRequestMessage signStartRequest,
+            List<DocumentDTO> pdfs)
+        {
+            var res = new List<SignPdf>();
+
+            foreach (var f in pdfs)
+            {
+                var pdf = new SignPdf()
+                {
+                    Filename = f.Name,
+                    Data = f.Content
+                };
+
+                if (signStartRequest.Brand == BrandKeys.Vodafone || signStartRequest.Brand == BrandKeys.VodafoneBusiness || signStartRequest.Brand == BrandKeys.Dsl)
+                {
+                    pdf.Stamping = ((IEnumerable<string>)signStartRequest.GetTags(f)).Select(x => new { Tag = x }).ToArray();
+                }
+                else
+                {
+                    pdf.Stamping = signStartRequest.GetTags(f);
+                }
+
+                res.Add(pdf);
+            }
+
+            return res.ToArray();
         }
 
         /// <summary>
@@ -659,5 +681,14 @@ namespace Light.Easy.Ds.BusinessLogic
                 throw new EasyException(Constants.ErrorCodes.PdfSigner.DownloadCallImageForSigningFailed);
             }
         }
+    }
+
+    internal class SignPdf
+    {
+        public string Data { get; set; }
+
+        public string Filename { get; set; }
+
+        public object Stamping { get; set; }
     }
 }

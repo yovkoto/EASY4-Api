@@ -71,7 +71,7 @@
         [Required]
         public string Callback { get; set; } // to return there the signed base64 pdf as Ok(new { SignedPdf = "asdada.."  });
 
-        public object GetTags(IList<DocumentDTO> files)
+        public object GetTags(DocumentDTO file)
         {
             if (this.Brand == BrandKeys.Vodafone || this.Brand == BrandKeys.VodafoneBusiness || this.Brand == BrandKeys.Dsl)
             {
@@ -79,10 +79,9 @@
             }
             else if (this.Brand == BrandKeys.Cable || this.Brand == BrandKeys.Cable2)
             {
-                // if the set of documents contains Sepa mandat then we should include an additional stamping
-                if (files.Where(x => x.Type == Easy.Domain.Common.Enums.EDocumentType.sepa).Count() > 0)
+                if (file.Type == Easy.Domain.Common.Enums.EDocumentType.sepa)
                 {
-                    return new object[] { new CableStamping(), new CableStampingSepa() };
+                    return new object[] { new CableStampingSepa() };
                 }
                 else
                 {
@@ -92,15 +91,6 @@
             else if (this.Brand == BrandKeys.Otelo)
             {
                 return new object[] { new OteloStamping() };
-                // return new object[]
-                // {
-                //    new
-                //    {
-                //        OffsetPosX = 0,
-                //        OffsetPosY = -60,
-                //        Tag = "X _______________________________________"
-                //    }
-                // };
             }
             else
             {
