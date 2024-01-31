@@ -429,7 +429,8 @@
 
                     rmq.Lazy = true;
 
-                    rmq.UseMessageScope(services.BuildServiceProvider());
+                    // 2024-01-31 sm: disabled due INlobUploadRequest timeouts.
+                    // rmq.UseMessageScope(services.BuildServiceProvider());
 
                     rmq.UseInMemoryOutbox();
 
@@ -482,7 +483,8 @@
 
                     asb.UseServiceBusMessageScheduler();
 
-                    asb.UseMessageScope(services.BuildServiceProvider());
+                    // 2024-01-31 sm: disabled due INlobUploadRequest timeouts.
+                    // asb.UseMessageScope(services.BuildServiceProvider());
 
                     asb.UseInMemoryOutbox();
 
