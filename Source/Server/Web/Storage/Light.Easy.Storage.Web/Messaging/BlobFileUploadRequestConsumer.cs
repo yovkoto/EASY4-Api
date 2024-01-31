@@ -4,6 +4,7 @@
     using System.Threading.Tasks;
     using Light.Easy.Core.Storage.Azure.BusinessLogic.Abstractions;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
+    using Light.Easy.Domain.Shared.Messaging.Consumers;
     using MassTransit;
     using Microsoft.Extensions.Logging;
 

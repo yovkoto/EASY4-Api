@@ -27,7 +27,9 @@
         {
         }
 
-        protected override void ConfigureSaga(IReceiveEndpointConfigurator endpointConfigurator, ISagaConfigurator<ValidateAddressesState> sagaConfigurator)
+        protected override void ConfigureSaga(
+            IReceiveEndpointConfigurator endpointConfigurator,
+            ISagaConfigurator<ValidateAddressesState> sagaConfigurator)
         {
             endpointConfigurator.UseMessageRetry(r => r.Interval(5, 1000));
             endpointConfigurator.UseInMemoryOutbox();

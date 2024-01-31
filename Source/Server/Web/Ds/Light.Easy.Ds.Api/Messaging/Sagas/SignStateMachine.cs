@@ -3,11 +3,13 @@
     using System;
     using System.Net.Http;
     using System.Text;
-    using Automatonymous;
     using Light.Easy.Ds.Domain.Dtos;
     using Light.Easy.Ds.Domain.Messages;
     using MassTransit;
+    using MassTransit.Definition;
     using MassTransit.Saga;
+    using Automatonymous;
+    using GreenPipes;
     using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
 
@@ -36,6 +38,7 @@
 
         public string ExternalOrderId { get; internal set; }
     }
+
 
     public class SignStateMachine : MassTransitStateMachine<SignState>
     {
