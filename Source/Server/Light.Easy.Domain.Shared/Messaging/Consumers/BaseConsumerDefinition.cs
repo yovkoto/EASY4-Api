@@ -11,6 +11,7 @@
         public BaseConsumerDefinition(string endpointName, int threadsCount = 3)
         {
             this.EndpointName = endpointName;
+
             this.ConcurrentMessageLimit = threadsCount;
         }
 

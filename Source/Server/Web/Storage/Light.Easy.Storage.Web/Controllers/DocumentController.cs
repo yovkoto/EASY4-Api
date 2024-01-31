@@ -4,6 +4,7 @@
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Core.Storage.Azure.BusinessLogic.Abstractions;
     using Light.Easy.Core.Storage.Azure.Domain;
+    using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Controllers;
@@ -54,6 +55,16 @@
             },
                 null,
                 null);
+        }
+
+        [HttpPost("[action]")]
+        public async Task<IActionResult> Upload(IBlobFileUploadRequest model)
+        {
+            this.logger.LogInformation($"Try to upload {model.BlobName}/{model.Data.ToString().Length} -> {model.ContainerName} ");
+
+            await this.storageService.Save(model.BlobName, model.ContainerName, await model.Data.Value, model.ContentType, model.Tags);
+
+            return Ok(new { Id = model.BlobName });
         }
 
         [HttpGet("otelo/global")]
