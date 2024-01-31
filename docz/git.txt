@@ -3,6 +3,8 @@
 
 #EF
 EntityFrameworkCore\add-migration mailLog -context LogDbContext
+EntityFrameworkCore\remove-migration -context EpmDbContext
+EntityFrameworkCore\update-database -context EpmDbContext
 
 Startup: Executor
 Default: Migrations.Booking
