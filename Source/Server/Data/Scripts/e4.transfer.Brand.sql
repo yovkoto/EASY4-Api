@@ -82,9 +82,9 @@ where
 */
 if 1 = 0 
 begin 
-	select * from otelo_raw..epm_act_sub;
+	--select * from otelo_raw..epm_act_sub;
 
-	select * from [easy4prod].[easy4_prod].epm.[hardware];
+	--select * from [easy4prod].[easy4_prod].epm.[hardware];
 
 	update h set 
 		h.hardwareoptions = isnull(s.l_key_necessary, 0)
@@ -121,10 +121,10 @@ begin
 	delete from [easy4prod].[easy4_prod].epm.[optionoptiongroup];
 
 	declare @p	varchar(100), 
-			@b	int, 
+			@b	int			, 
 			@s	varchar(100), 
 			@h	varchar(100), 
-			@t	int, 
+			@t	int			, 
 			@sv varchar(100),
 			@bc	int, 
 			@at	int,
