@@ -7,6 +7,8 @@
     {
         public int? Sort { get; set; }
 
+        public int VvlHardware { get; set; }
+
         public ICollection<Product> Products { get; set; }
     }
 }

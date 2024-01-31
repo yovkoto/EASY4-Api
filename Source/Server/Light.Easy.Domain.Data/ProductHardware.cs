@@ -16,6 +16,11 @@
         /// </summary>
         public string CmKey { get; set; }
 
+        /// <summary>
+        /// Represents the old combine_prod_sub_keys.
+        /// </summary>
+        public int CombineKeys { get; set; }
+
         public virtual Hardware Hardware { get; set; }
 
         public ICollection<OptionMap> OptionMaps { get; set; }

@@ -17,7 +17,7 @@
 
         public string Name { get; set; }
 
-        public object GetId() => this.Id.ToString();
+        public object GetId() => this.Id == null ? null : this.Id.ToString();
     }
 
     public class BaseModelWithError<T> : BaseModel<T>, IHasError
