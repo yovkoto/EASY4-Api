@@ -39,7 +39,7 @@ namespace Light.Easy.Web.EPM.Api.Controllers
         [HttpGet("list")]
         public async Task<IActionResult> List()
         {
-            var data = (await this.blacklistService.Get()).Select(x => MappingProfile.MapperInstance.Map<BlacklistDTO>(x).BrandId.Distinct()).ToList();
+            var data = (await this.blacklistService.Get()).Select(x => MappingProfile.MapperInstance.Map<Blacklist>(x)).ToList();
             return this.Ok(data);
         }
 
@@ -48,15 +48,15 @@ namespace Light.Easy.Web.EPM.Api.Controllers
         {
             var blacklist = MappingProfile.MapperInstance.Map<Blacklist>(model);
 
-            blacklist = await this.blacklistService.Add(blacklist);
+            this.blacklistService.Create(blacklist);
 
-            return this.StatusCode(StatusCodes.Status201Created, blacklist.Id);
+            return this.Ok();
         }
 
         [HttpPut]
         public async Task<IActionResult> Update(BlacklistDTO model)
         {
-            await this.blacklistService.Update(MappingProfile.MapperInstance.Map<Blacklist>(model));
+            await this.blacklistService.UpdateItem(MappingProfile.MapperInstance.Map<Blacklist>(model));
 
             return this.Ok();
         }
@@ -64,7 +64,7 @@ namespace Light.Easy.Web.EPM.Api.Controllers
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(string id)
         {
-            await this.blacklistService.RemoveByKey(id);
+            await this.blacklistService.DeleteItem(id);
 
             return this.Ok();
         }
