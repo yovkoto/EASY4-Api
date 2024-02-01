@@ -12,5 +12,11 @@
         Task<Blacklist> GetCached(string key);
 
         Task<LinqFilterResponse> LinqFilter(BlacklistFilterCriteria model);
+
+        Blacklist Create(Blacklist entity);
+
+        Task UpdateItem(Blacklist entity);
+
+        Task DeleteItem(string id);
     }
 }

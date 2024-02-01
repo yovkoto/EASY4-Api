@@ -16,6 +16,8 @@
 
         public async Task<Blacklist> Add(Blacklist entity) => await this.mainRepository.Add(entity);
 
+        public Blacklist Create(Blacklist entity) => this.mainRepository.Create(entity);
+
         public async Task<IEnumerable<Blacklist>> AddRange(IEnumerable<Blacklist> entities) => await this.mainRepository.AddRange(entities);
 
         public void Clear()
@@ -46,21 +48,24 @@
             await this.mainRepository.Remove(existing);
         }
 
-        public async Task Update(Blacklist entity)
+        public async Task DeleteItem(string id)
         {
-            var existing = await this.mainRepository.GetByKey(entity.Key);
+            await this.mainRepository.DeleteItem(id);
+        }
 
-            if (existing == null)
-            {
-                throw new ArgumentNullException("Hardware does not exist!");
-            }
-
-            await this.mainRepository.Update(entity);
+        public async Task UpdateItem(Blacklist entity)
+        {
+            await this.mainRepository.UpdateItem(entity);
         }
 
         public async Task<LinqFilterResponse> LinqFilter(BlacklistFilterCriteria model)
         {
             return await this.mainRepository.LinqFilter(model);
+        }
+
+        public Task Update(Blacklist entity)
+        {
+            throw new NotImplementedException();
         }
     }
 }

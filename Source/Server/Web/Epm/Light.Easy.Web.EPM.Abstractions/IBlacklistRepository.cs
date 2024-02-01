@@ -10,5 +10,11 @@
     public interface IBlacklistRepository : IReadWriteRepository<Blacklist>
     {
         Task<LinqFilterResponse> LinqFilter(BlacklistFilterCriteria model);
+
+        Blacklist Create(Blacklist entity);
+
+        Task<Blacklist> UpdateItem(Blacklist entity);
+
+        Task<Blacklist> DeleteItem(string id);
     }
 }
