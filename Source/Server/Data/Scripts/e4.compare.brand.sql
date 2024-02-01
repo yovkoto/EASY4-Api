@@ -15,7 +15,7 @@ use otelo_dev;
 	-- azure backup
 	create schema bak;
 	select * from bak.epm_product;
-
+	
 	if not object_id('bak.epm_product') is null drop table bak.epm_product;
 	if not object_id('bak.epm_hardware') is null drop table bak.epm_hardware;
 	if not object_id('bak.epm_option') is null drop table bak.epm_option;
@@ -29,6 +29,7 @@ use otelo_dev;
 	select * into bak.epm_option			from epm.[option];
 	select * into bak.epm_optionexclude		from epm.optionexclude;
 	select * into bak.epm_ProductFamily		from epm.ProductFamily;
+	select * into bak.OptionFamily			from epm.OptionFamily;
 	select * into bak.epm_Producthardware	from epm.Producthardware;
 	select * into bak.epm_optionmap			from epm.optionmap;
 	!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
@@ -324,16 +325,18 @@ set @step = 1	/*recreate*/
 if @step & 2 = 2
 begin 
 	print 'correct types'
-	select * from [easy4int].[easy4_test].epm.ProductFamily;
-	insert into [easy4int].[easy4_test].epm.ProductFamily(name) values('dummy 1');
-	insert into [easy4int].[easy4_test].epm.ProductFamily(name) values('dummy 2');
-	insert into [easy4int].[easy4_test].epm.ProductFamily(name) values('dummy 3');
+	select * from [easy4prod].[easy4_prod].epm.ProductFamily;
+	select * from epm.ProductFamily;
+	select * from otelo_Raw..epm_act_productfamily;
+	insert into [easy4prod].[easy4_prod].epm.ProductFamily(name) values('dummy 1');
+	insert into [easy4prod].[easy4_prod].epm.ProductFamily(name) values('dummy 2');
+	insert into [easy4prod].[easy4_prod].epm.ProductFamily(name) values('dummy 3');
 
 	update t set 
 		t.vvlHardware	= d.vvl_vfhardware,
 		t.sort			= d.sort,
 		t.name			= d.name
-	from [easy4int].[easy4_test].epm.ProductFamily t
+	from [easy4prod].[easy4_prod].epm.ProductFamily t
 	inner join
 	(
 		select 
@@ -390,19 +393,19 @@ begin
 	insert into epm.ProductFamily(id, sort, name, vvlhardware) values(33, '1001', 'Glasfaser Bitstream (DTAG)', 0);
 	set identity_insert epm.ProductFamily off;
 
-	select * from [easy4int].[easy4_test].epm.OptionFamily;
+	select * from [easy4prod].[easy4_prod].epm.OptionFamily;
 	select * from otelo_Raw..epm_act_servicefamily;
 
-	insert into [easy4int].[easy4_test].epm.ProductCategory(sort, name) values(0, 'something unknown');
+	insert into [easy4prod].[easy4_prod].epm.ProductCategory(sort, name) values(0, 'something unknown');
 
-	select * from [easy4int].[easy4_test].epm.ProductCategory;
+	select * from [easy4prod].[easy4_prod].epm.ProductCategory;
 	select distinct cat_id from otelo_raw..epm_act_product;
 	select * from otelo_raw..epm_act_product_category;
 	select * from otelo_raw..epm_act_product where cat_id = 5;
 	--select 'insert into epm.ProductFamily(id, sort, name, vvlhardware) values(' + convert(varchar, l_id) + ', ''' + convert(varchar, sort) + ''', ''' + name + ''', ' + convert(varchar, vvl_vfhardware) + ');' from otelo_raw..epm_act_productfamily;
 	select 'insert into epm.OptionFamily(id, sort, name, brandId) values(' + convert(varchar, l_id) + ', ''' + convert(varchar, sort) + ''', ''' + name + ''', ''' + isnull(brand_key, '') +''' );' from otelo_raw..epm_act_servicefamily;
 
-	select * from [easy4int].[easy4_test].epm.OptionFamily;
+	select * from epm.OptionFamily;
 	select distinct family_id from otelo_raw..epm_act_service order by family_id;
 	select * from otelo_raw..epm_act_servicefamily;
 
@@ -461,19 +464,19 @@ begin
 	print 'p.family'
 	update t set 
 		t.familyid = s.family_id
-	from [easy4int].[easy4_test].epm.Product t 
+	from [easy4prod].[easy4_prod].epm.Product t 
 	inner join otelo_raw..epm_act_product s on s.l_key = t.[key] and s.brand_id = t.brandid
 	where t.familyid <> s.family_id;
 
 	update t set 
 		t.categoryId = s.cat_id
-	from [easy4int].[easy4_test].epm.Product t 
+	from [easy4prod].[easy4_prod].epm.Product t 
 	inner join otelo_raw..epm_act_product s on s.l_key = t.[key] and s.brand_id = t.brandid
 	where t.categoryId <> s.cat_id;
 
 	update t set 
 		t.familyid = s.family_id
-	from [easy4int].[easy4_test].epm.[Option] t 
+	from [easy4prod].[easy4_prod].epm.[Option] t 
 	inner join otelo_raw..epm_act_service s on s.l_key = t.[key] and s.brand_id = t.brandid
 	where t.familyid <> s.family_id;
 end
@@ -484,7 +487,7 @@ begin
 	print 'add missing'
 
 	print 'product'
-	insert into [easy4int].[easy4_test].epm.Product(brandId, [key],name,activationFee,monthlyFee, osfKey,familyId,businessCases,creditDebitType,changed, ActiveStatus,categoryId,ActivationTypeId,AgeValidation,CustomerTypeId, Sort,SortFocus)
+	insert into [easy4prod].[easy4_prod].epm.Product(brandId, [key],name,activationFee,monthlyFee, osfKey,familyId,businessCases,creditDebitType,changed, ActiveStatus,categoryId,ActivationTypeId,AgeValidation,CustomerTypeId, Sort,SortFocus)
 	select 
 		s.brand_id, s.l_key, s.name, s.activation_fee, s.monthly_fee,
 		s.osf_id, pft.id, s.businesscase_id, s.CreditDebit_id, getdate(),
@@ -492,53 +495,53 @@ begin
 		s.sort, s.sort_focus
 	from otelo_raw..epm_act_product s
 	inner join otelo_raw..epm_act_productfamily pfs on pfs.l_id = s.family_id
-	inner join [easy4int].[easy4_test].epm.ProductFamily pft on pft.name = pfs.name and pft.sort = pfs.sort
-	left outer join [easy4int].[easy4_test].epm.Product t on t.[key] = s.l_key
+	inner join [easy4prod].[easy4_prod].epm.ProductFamily pft on pft.name = pfs.name and pft.sort = pfs.sort
+	left outer join [easy4prod].[easy4_prod].epm.Product t on t.[key] = s.l_key
 	where 
 			1 = 1 
 		and t.id is null
 		and s.brand_id < 100;
 	
 	print 'hardware'
-	insert into [easy4int].[easy4_test].epm.Hardware(brandId,[key],name,activationFee,monthlyFee, osfKey,ActiveStatus,Sort,HardwareOptions)
+	insert into [easy4prod].[easy4_prod].epm.Hardware(brandId,[key],name,activationFee,monthlyFee, osfKey,ActiveStatus,Sort,HardwareOptions)
 	select 
 		s.brand_id, s.l_key, s.name, s.activation_fee, s.monthly_fee,
 		s.osf_id, 1, s.sort, isnull(s.l_key_necessary, 0)
 	from otelo_raw..epm_act_sub s
-	left outer join [easy4int].[easy4_test].epm.Hardware t on t.[key] = s.l_key
+	left outer join [easy4prod].[easy4_prod].epm.Hardware t on t.[key] = s.l_key
 	where t.id is null;
 	
 	select count(*), l_key from otelo_raw..epm_act_service group by l_key having count(*) > 1;
 	select * from otelo_Raw..epm_act_service where l_key = 'MAILBOX';
 
 	print 'option'
-	insert into [easy4int].[easy4_test].epm.[Option](brandId,[key],name,activationFee,monthlyFee, osfKey,context,type,ActiveStatus,FamilyId, AgeValidation,Sort,RetailChannelId)
+	insert into [easy4prod].[easy4_prod].epm.[Option](brandId,[key],name,activationFee,monthlyFee, osfKey,context,type,ActiveStatus,FamilyId, AgeValidation,Sort,RetailChannelId)
 	select 
 		s.brand_id, s.l_key, s.name, s.activation_fee, s.monthly_fee,
 		s.osf_id, null, s.type_id, 1, s.family_id, 
 		s.age_validation, s.sort, s.retailchannel_id
 	from otelo_raw..epm_act_service s
-	left outer join [easy4int].[easy4_test].epm.[Option] t on t.[key] = s.l_key and t.brandid = s.brand_id
+	left outer join [easy4prod].[easy4_prod].epm.[Option] t on t.[key] = s.l_key and t.brandid = s.brand_id
 	where 
 			1 = 1 
 		and t.id is null
 		and s.brand_id < 100
 	;
 
-	select * from [easy4int].[easy4_test].epm.[Option] order by id desc;
+	select * from [easy4prod].[easy4_prod].epm.[Option] order by id desc;
 
 	print 'optionexclude'
-	insert into [easy4int].[easy4_test].epm.optionexclude(optionid, excludeid)
+	insert into [easy4prod].[easy4_prod].epm.optionexclude(optionid, excludeid)
 	select distinct
 		os.id, oe.id
 	from otelo_raw..epm_act_service_exclude as e with(nolock)
 	inner join otelo_raw..epm_act_service as ss on ss.l_id = e.service_id
 	inner join otelo_raw..epm_act_service as se on se.l_id = e.exclude_service_id
-	inner join [easy4int].[easy4_test].epm.[Option] as os on os.[key] = ss.l_key and os.brandid = ss.brand_id
-	inner join [easy4int].[easy4_test].epm.[Option] as oe on oe.[key] = se.l_key and oe.brandid = se.brand_id
+	inner join [easy4prod].[easy4_prod].epm.[Option] as os on os.[key] = ss.l_key and os.brandid = ss.brand_id
+	inner join [easy4prod].[easy4_prod].epm.[Option] as oe on oe.[key] = se.l_key and oe.brandid = se.brand_id
 	left outer join 
 	(
-		select optionId, excludeId from [easy4int].[easy4_test].epm.optionexclude
+		select optionId, excludeId from [easy4prod].[easy4_prod].epm.optionexclude
 	) as src on src.optionId = os.id and src.excludeid = oe.id
 	where 
 				1 = 1
@@ -549,10 +552,17 @@ begin
 	select * from az_optionexclude where optionid = 254;
 	select * from otelo_raw..epm_act_service_exclude where service_id = 7;
 	select * from otelo_Raw..epm_act_service where l_key = 'PAMUSIC';
+
+	select * from [type].[businessCase]
+	select distinct businessCaseId from [epm].[producthardware] where not businessCaseId in (select id from [type].[businessCase]);
+	select distinct businessCaseId from [epm].[optionmap] where not businessCaseId in (select id from [type].[businessCase]);
+
+	insert into [type].[businessCase](id, name) values(129, 'bnt + cdChange');
+	insert into [type].[businessCase](id, name) values(67 , 'bnt + vvl + bookService');
 	*/
 
 	print 'producthardware'
-	insert into [easy4int].[easy4_test].epm.producthardware(productId, hardwareId, activationTypeId, businessCaseId, CombineKeys) 
+	insert into [easy4prod].[easy4_prod].epm.producthardware(productId, hardwareId, activationTypeId, businessCaseId, CombineKeys) 
 	select 
 		pt.id,
 		st.id,
@@ -562,11 +572,11 @@ begin
 	from otelo_raw..epm_act_product_sub s with(nolock)
 	inner join otelo_raw..epm_act_product ps on ps.l_id = s.product_id 
 	inner join otelo_raw..epm_act_sub ss on ss.l_id = s.sub_id
-	inner join [easy4int].[easy4_test].epm.[Product] pt on pt.[key] = ps.l_key collate database_Default and pt.brandid = ps.brand_id
-	inner join [easy4int].[easy4_test].epm.[Hardware] st on st.[key] = ss.l_key collate database_Default and st.brandid = ps.brand_id
+	inner join [easy4prod].[easy4_prod].epm.[Product] pt on pt.[key] = ps.l_key collate database_Default and pt.brandid = ps.brand_id
+	inner join [easy4prod].[easy4_prod].epm.[Hardware] st on st.[key] = ss.l_key collate database_Default and st.brandid = ps.brand_id
 	left outer join
 	(
-		select productId, hardwareId, activationTypeId, businessCaseId from [easy4int].[easy4_test].epm.producthardware
+		select productId, hardwareId, activationTypeId, businessCaseId from [easy4prod].[easy4_prod].epm.producthardware
 	) as src on src.productId = pt.id and src.hardwareId = st.id and src.activationTypeId = s.activationtype_id and src.businessCaseId = s.businesscase_id
 	where 
 			1 = 1 
@@ -579,7 +589,7 @@ begin
 	*/
 
 	print 'ph option'
-	insert into [easy4int].[easy4_test].epm.optionmap (productHardwareId, optionId, activationtypeId, businesscaseId, mandatory)
+	insert into [easy4prod].[easy4_prod].epm.optionmap (productHardwareId, optionId, activationtypeId, businesscaseId, mandatory)
 	select distinct 
 		h.id, ot.id, pss.activationtype_id, pss.businesscase_id, pss.mandatory_id
 	--select count(*)
@@ -588,13 +598,13 @@ begin
 	inner join otelo_raw..epm_act_product		ps on ps.l_id = x.product_id 
 	inner join otelo_raw..epm_act_sub			ss on ss.l_id = x.sub_id 
 	inner join otelo_raw..epm_act_service		os on os.l_id = pss.service_id
-	inner join [easy4int].[easy4_test].epm.[Product]						pt on pt.[key] = ps.l_key collate database_Default and pt.brandid = ps.brand_id
-	inner join [easy4int].[easy4_test].epm.[Hardware]						st on st.[key] = ss.l_key collate database_Default and st.brandid = ps.brand_id
-	inner join [easy4int].[easy4_test].epm.[Option]						ot on ot.[key] = os.l_key collate database_Default  and ot.brandid = ps.brand_id
-	inner join [easy4int].[easy4_test].epm.[ProductHardware]				 h on h.productId = pt.id and h.hardwareId = st.id
+	inner join [easy4prod].[easy4_prod].epm.[Product]						pt on pt.[key] = ps.l_key collate database_Default and pt.brandid = ps.brand_id
+	inner join [easy4prod].[easy4_prod].epm.[Hardware]						st on st.[key] = ss.l_key collate database_Default and st.brandid = ps.brand_id
+	inner join [easy4prod].[easy4_prod].epm.[Option]						ot on ot.[key] = os.l_key collate database_Default  and ot.brandid = ps.brand_id
+	inner join [easy4prod].[easy4_prod].epm.[ProductHardware]				 h on h.productId = pt.id and h.hardwareId = st.id
 	left outer join 
 	(
-		select productHardwareId, optionId, activationtypeId, businesscaseId, mandatory from [easy4int].[easy4_test].epm.optionmap
+		select productHardwareId, optionId, activationtypeId, businesscaseId, mandatory from [easy4prod].[easy4_prod].epm.optionmap
 	) as src on src.productHardwareId = h.id and src.optionid = ot.id and src.activationtypeid = pss.activationtype_id and src.businesscaseid = pss.businesscase_id and src.mandatory = pss.mandatory_id
 	where 
 			1 = 1 
@@ -603,7 +613,9 @@ begin
 end
 
 
-
+create UNIQUE NONCLUSTERED index udx_option_key_brnd on epm.[option]([key], [brandid]);
+alter table epm.optionmap add constraint fk_optionmap_businessCase foreign key(businesscaseId) references [type].[BusinessCase];
+alter table epm.producthardware add constraint fk_producthardware_businessCase foreign key(businesscaseId) references [type].[BusinessCase];
 
 
 select t.* from [easy4prod].[easy4_prod].epm.product	t left outer join otelo_Raw..epm_act_product	s on s.l_key = t.[key]	where s.l_key is null;

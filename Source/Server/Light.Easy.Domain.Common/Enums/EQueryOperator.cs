@@ -7,6 +7,7 @@
         notequal = 2,
         like = 4,
         greaterThen = 8,
-        lowerThen = 16
+        lowerThen = 16,
+        @in = 32
     }
 }
