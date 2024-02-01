@@ -257,7 +257,7 @@
                         new Query()
                         {
                             // todo: (2024-02-01) sm tbd with tg
-                            Field = "FraudRules", Operator = Easy.Domain.Common.Enums.EQueryOperator.greaterThen, Value = 384 //Defaults.TrueInt
+                            Field = "FraudRules", Operator = Easy.Domain.Common.Enums.EQueryOperator.equal, Value = 384 //Defaults.TrueInt
                         }
                     }
                 };
