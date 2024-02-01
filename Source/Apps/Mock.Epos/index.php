@@ -17,11 +17,9 @@ $filename = 'request-'.gmdate('YMdHis').'.xml';
 $contents = $_POST['test']; 
 */
 // for real calls
-
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-	$filename = $_FILES["formXmlFile"]['name'];
-	$contents = binaryToString( file_get_contents( $_FILES['formXmlFile']['tmp_name'] ));
-}
+/**/
+$filename = $_FILES["formXmlFile"]['name'];
+$contents = binaryToString( file_get_contents( $_FILES['formXmlFile']['tmp_name'] ));
 
 // for dev
 /*
@@ -33,14 +31,8 @@ try {
 			// do nothing
 		} else if ($filename == 'ResponseRequest.xml') {
 			$epos->runResponse($contents);
-		} else if ($contents != null) {
+		} else {
 			$epos->runRequest($filename, $contents);
-		} 
-	} else {
-		echo 'epos.mock version 1.0 (sm-20231124: initial)';
-		echo '<br>Templates configured:';
-		foreach($epos->templates as $k=>$v) {
-			echo '<li>['.$k.'] = '.$v['answer'].' ('.$v['pdf'].')</li>';
 		}
 	}
 } catch (Exception $e) {

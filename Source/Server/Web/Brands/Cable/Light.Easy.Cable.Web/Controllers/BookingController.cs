@@ -4,6 +4,7 @@
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Cable.BusinessLogic;
     using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Controllers;
@@ -13,11 +14,13 @@
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
+    using System;
+    using Light.Easy.Domain.Web.Mvc;
 
     [ApiController]
     [Route("[controller]")]
     [Authorize(Policy = Policies.Authenticated)]
-    public class BookingController : ApiController
+    public class BookingController : EasyBaseController
     {
         private readonly IBrandContainerService brandService;
         private readonly ILogger logger;

@@ -27,6 +27,7 @@
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
+    using Microsoft.AspNetCore.SignalR;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
     using MongoDB.Bson.Serialization;
@@ -51,6 +52,10 @@
             app.UseEndpoints(endpoints =>
             {
                 endpoints.MapHub<PortalHub>("/hubs/portal").RequireCors("AllowAllOrigins");
+            });
+
+            app.UseEndpoints(endpoints =>
+            {
                 endpoints.MapHub<DefConHub>("/hubs/defcon").RequireCors("AllowAllOrigins");
             });
         }
@@ -88,9 +93,13 @@
                 .AddScoped<Shop.Abstractions.IOrderRepository, Shop.DataAccess.OrderRepository>()
                 .AddScoped<Vf.BusinessLogic.Abstractions.ICustomerService, CustomerService>()
                 .AddSingleton<IAuthorizationHandler, SmsSenderAuthorizationHandler>()
+                //.AddScoped<IPortalHub, PortalHub>()
+                //.AddScoped<IBaseHub, DefConHub>()
+                //.AddScoped<IBaseHub, BaseHub>()
                 .AddSingleton<IElasticClient>(sp =>
                 {
-                    ElasticsearchSettings elasticsearchSettings = this.configuration.GetSection("Elasticsearch").Get<ElasticsearchSettings>();
+                    ElasticsearchSettings elasticsearchSettings =
+                        this.configuration.GetSection("Elasticsearch").Get<ElasticsearchSettings>();
 
                     ConnectionSettings settings = new ConnectionSettings(new Uri(elasticsearchSettings.Uri))
                         .DefaultIndex(KibanaIndexPatterns.Logstatsh)
@@ -98,7 +107,6 @@
                         .BasicAuthentication(elasticsearchSettings.Username, elasticsearchSettings.Password);
                     return new ElasticClient(settings);
                 })
-                .AddSingleton<UserHandler>()
                 .AddSignalR(x => x.EnableDetailedErrors = true);
 
             services.AddCors(options =>

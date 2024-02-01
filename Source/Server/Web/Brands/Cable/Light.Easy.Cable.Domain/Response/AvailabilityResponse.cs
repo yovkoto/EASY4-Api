@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Cable.Domain.Response
 {
+    using System;
     using System.Collections.Generic;
     using Light.Easy.Domain.Shared.Models;
 

@@ -62,6 +62,10 @@
                 public const string NotImplemented = "0x0000008-400";
                 public const string InvalidTel = "0x0000009-500";
                 public const string ContainerApiNotConfigured = "0x0000010-500";
+                public const string NotSupported = "0x0000011-500";
+                public const string AvailabilityFailed = "0x0000012-500";
+                public const string EndpointAlreadyRegistered = "0x0000013-500";
+                public const string EndpointNotRegistered = "0x0000014-500";
 
                 public static class Database
                 {
@@ -77,6 +81,8 @@
             public static class App
             {
                 public const string CustomerProductMissing = "Ex200019";
+
+                public const string UnsupportedModel = "Ex200019";
             }
 
             public static class Brand
@@ -136,6 +142,9 @@
 
                     public const string OsfSourceNotFoundInPCAT = "7x0600029-500";
                     public const string OsfMinRunitimeMissingInPCAT = "7x0600030-500";
+
+                    public const string OsfNbaMongoEntityNotFound = "7x0600031-404";
+                    public const string OsfNbaMongoEntityMappingError = "7x0600031-400";
                 }
 
                 public static class Ds
@@ -145,10 +154,16 @@
                     public const string MissingCustomer = "7x1600003-500";
                     public const string MissingContract = "7x1600004-500";
                     public const string MissingCreator = "7x1600005-500";
+                    public const string UploadFailed = "7x1600006-500";
                 }
 
                 public static class Tivano
                 {
+                }
+
+                public static class Dsl
+                {
+                    public const string UnknwoModel = "7x0300001-400";
                 }
 
                 public static class Maps
@@ -193,6 +208,8 @@
                     public const string EposModelTypeNotConfigured = "7x1200001-500";
                     public const string EposCacheItemNotFound = "7x1200002-500";
                     public const string EposCacheItemNotLoaded = "7x1200003-500";
+
+                    public const string EposResponseEmpty = "7x1200004-500";
                 }
 
                 public static class Gateway
@@ -360,6 +377,7 @@
             public const string No = "no";
             public const string Error = "error";
             public const string ErrorU = "Error";
+            public const string WindowId = "windowId";
         }
 
         public static class BrandKeys
@@ -380,9 +398,22 @@
             };
         }
 
+        public static class MessageEndpoints
+        {
+            public const string Availability = "avl";
+            public const string AvailabilityResponse = "avl-res";
+        }
+
         public static class Brands
         {
             public const string UnityMediaKey = "UME";
+        }
+
+        public static class Hubs
+        {
+            public const string Portal = "portal";
+
+            public const string DefCon = "defcon";
         }
 
         public static class CatKeys
@@ -434,6 +465,7 @@
         public static class HttpContentType
         {
             public const string ApplicationJson = "application/json";
+            public const string ApplicationJsonUTF = "application/json; charset=utf-8";
             public const string ApplicationFormUrlEncoded = "application/x-www-form-urlencoded";
             public const string ApplicationPdf = "application/pdf";
             public const string ApplicationPdfUTF = "application/pdf; charset=UTF-8";
@@ -441,6 +473,7 @@
             public const string ApplicationCsv = "application/csv";
             public const string ApplicationZip = "application/zip";
             public const string ImageJpeg = "image/jpeg";
+            public const string Any = "*/*";
         }
 
         public static class HttpHeaders
@@ -451,6 +484,7 @@
             public const string CorrelationId = "x-correlation-id";
             public const string ContentType = "Content-Type";
             public const string Accept = "Accept";
+            public const string ContentLength = "Content-Length";
 
             public static string UserAgent = "User-Agent";
         }

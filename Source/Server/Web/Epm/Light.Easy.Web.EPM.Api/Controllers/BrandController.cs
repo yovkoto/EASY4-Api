@@ -50,7 +50,7 @@
             return EasyWrapper<List<BrandDTO>>.RunInner<List<BrandDTO>>(
                 () =>
             {
-                return brands.Select(brand => brand.To<BrandDTO>()).ToList();
+                return MappingProfile.MapperInstance.Map<List<BrandDTO>>(brands);
             }, null);
         }
 

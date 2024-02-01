@@ -7,6 +7,8 @@
         /// </summary>
         public static string DefaultDateFormatIso = "yyyy-MM-dd";
 
+        public const string WarningLogMissing = "!!!No Log!!!";
+
         /// <summary>
         /// yyyyMMdd
         /// </summary>
@@ -80,10 +82,11 @@
 
         public static readonly int FalseInt = 0;
 
-        ///<summary>
+        public static readonly System.Text.Encoding DefaultEncoding = System.Text.Encoding.UTF8;
+
+        /// <summary>
         /// Fraud Constants
         /// </summary>
-        ///
         public const int DefaultFraudNumber = 2000;
     }
 }

@@ -40,6 +40,11 @@
         /// <summary>
         /// 128
         /// </summary>
-        cdChange = 128
+        cdChange = 128,
+
+        /// <summary>
+        /// 256
+        /// </summary>
+        availability = 256
     }
 }

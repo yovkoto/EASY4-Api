@@ -3,6 +3,8 @@
 
 #EF
 EntityFrameworkCore\add-migration mailLog -context LogDbContext
+EntityFrameworkCore\remove-migration -context EpmDbContext
+EntityFrameworkCore\update-database -context EpmDbContext
 
 Startup: Executor
 Default: Migrations.Booking
@@ -622,3 +624,23 @@ k delete pod easy4-sso-1 --grace-period=0 --force
 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # show the config
 k exec easy4-ds-0 -it -- bash -c "cat ./Data/appsettings.Overrides.json"
+
+
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+rabbitmqctl stop_app
+rabbitmqctl reset
+rabbitmqctl start_app
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Full reset na docker rabbitmq node (Trie vsichki queta + Exchanges) via powershell
+Pri startup na microservices te bi trqbvalo da se registrirat otnovo (queues + exchanges)
+docker exec -it rabbit bash -c "rabbitmqctl stop_app; rabbitmqctl reset; rabbitmqctl start_app"
+ 
+Full reset na docker mongo node (Dropi baazata) via powershell
+docker exec -it mongo bash -c 'echo "db.dropDatabase()" | mongosh "mongodb://local:1234@localhost:27017/easy4_local?authSource=admin"'
+ 
+Full reset na docker redis node (Trie sve) via powershell
+docker exec -it redis redis-cli flushall
+ 
+docker exec -it redis redis-cli -c keys *

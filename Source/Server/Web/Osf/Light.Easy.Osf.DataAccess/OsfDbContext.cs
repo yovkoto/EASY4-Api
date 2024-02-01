@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Osf.DataAccess
 {
     using Light.Easy.Domain.DataAccess;
+    using Light.Easy.Osf.Domain.VVL;
     using Microsoft.EntityFrameworkCore;
     using Microsoft.Extensions.Configuration;
 
@@ -25,6 +26,8 @@
         public override string ConnectionString => this.connectionString;
 
         public DbSet<Osf.Domain.Entities.ContractSummary> ContractSummaries { get; set; }
+
+        public DbSet<ImportVVL> ImportVVLs { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

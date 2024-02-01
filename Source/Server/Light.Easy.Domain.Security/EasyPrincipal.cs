@@ -77,6 +77,8 @@
 
         public string UnitySalesId => this.GetClaimValue(EasyClaimTypes.Dealer.UnitySalesId);
 
+        public string OrignalToken { get; private set; }
+
         public bool IsDealer
         {
             get
@@ -140,16 +142,6 @@
 
             EasyPrincipal p = new EasyPrincipal(new EasyIdentity(claims));
 
-            // {
-            //     identity = new EasyIdentity()
-            //     {
-            //         Name = nameClaim?.Value,
-            //         IsAuthenticated = nameClaim != null
-            //     },
-            //     Claims = token.Claims,
-            // };
-            // var ci = new ClaimsIdentity(p.Claims); // .Where(claimType => claimType.Type == ClaimTypes.Role));
-            // p.AddIdentity(ci);
             return p;
         }
 

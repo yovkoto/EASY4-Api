@@ -23,6 +23,8 @@
             var order = await this.Query()
                     .Include(x => x.Documents)
                     .Include(x => x.Contract)
+                    .Include(x => x.Products)
+                        .ThenInclude(x => x.Options)
                     .FirstOrDefaultAsync(x => x.Id == orderId);
 
             if (order != null)

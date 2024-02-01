@@ -40,6 +40,8 @@
 
         public bool Filtered { get; set; }
 
+        public string KeyBrand { get; set; }
+
         // public List<OptionActionDTO> OptionActions { get; set; }
 
         // public List<OptionRuleDTO> OptionRules { get; set; }

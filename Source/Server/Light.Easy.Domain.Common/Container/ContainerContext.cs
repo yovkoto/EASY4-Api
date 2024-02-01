@@ -24,6 +24,21 @@
         public static ContainerContext Current { get; set; }
 
         /// <summary>
+        /// Deliversz all available endpoints part of the current container.
+        /// </summary>
+        private IEnumerable<MessageEndpoint> Endpoints => this.Configuration.Messaging.Endpoints.Where(x => x.Container == this.Configuration.AppKey).ToList();
+
+        public MessageEndpoint FindEndpoint(string id)
+        {
+            if (this.Configuration.Messaging != null && this.Configuration.Messaging.Endpoints != null)
+            {
+                return this.Endpoints.Where(x => x.Id == id).FirstOrDefault();
+            }
+
+            return null;
+        }
+
+        /// <summary>
         /// Will return the url of the current container. If not configured then null.
         /// </summary>
         public string Url

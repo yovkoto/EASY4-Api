@@ -15,7 +15,7 @@
     public class GetBrandsCacheConsumerVFDefinition : BaseConsumerDefinition<GetBrandsCacheConsumerVF>
     {
         public GetBrandsCacheConsumerVFDefinition()
-            : base("get-brand-cache-vf")
+    : base("get-brand-cache-vf")
         {
         }
     }

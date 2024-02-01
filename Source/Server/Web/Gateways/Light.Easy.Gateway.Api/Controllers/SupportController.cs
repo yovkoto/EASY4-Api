@@ -66,6 +66,7 @@
                     return savedBrandsFromJSON;
             }
 #endif
+
             var savedBrands = await this.cache.GetObjectAsync<GetBrandsCacheResponse>(this.PortfolioBrands);
 
             if (savedBrands != null)
@@ -84,18 +85,18 @@
             }
 
             var user = EasyPrincipal.FromContext(this.HttpContext);
-            var client = this.bus.CreateRequestClient<GetBrandsCacheRequest>();
+            var client = this.bus.CreateRequestClient<GetBrandsCacheInitialRequest>();
 
-            using var req = client.Create(new GetBrandsCacheRequest
-            {
-                Brands = res.Brands,
-                Token = this.HttpContext.Request.Headers[Security.Token].ToString(),
-                VoId = user.VoId, // check if not dealer
-            });
-
-            var response = await req.GetResponse<GetBrandsCacheResponse>();
+            var response = await client.GetResponse<GetBrandsCacheResponse>(
+                new GetBrandsCacheInitialRequest
+                {
+                    Brands = res.Brands,
+                    Token = this.HttpContext.Request.Headers[Security.Token].ToString(),
+                    VoId = user.VoId, // check if not dealer
+                }, default, RequestTimeout.None);
 
             await this.cache.SetObjectAsync(this.PortfolioBrands, response.Message);
+
             return response.Message;
         }
     }

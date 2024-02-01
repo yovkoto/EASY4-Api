@@ -50,6 +50,7 @@
 
             settings.Headers[HttpHeaders.Authorization] = token.ToString();
             settings.Headers[HttpHeaders.CorrelationId] = model.operationId.ToString();
+
             var req = new NetRequest
             {
                 Method = data == null ? HttpMethod.Get : HttpMethod.Post,

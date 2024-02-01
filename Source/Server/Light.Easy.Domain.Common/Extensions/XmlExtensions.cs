@@ -60,5 +60,19 @@
                 throw;
             }
         }
+
+        public static object DeserializeFromXmlString(this string xmlText, Type target)
+        {
+            try
+            {
+                var stringReader = new System.IO.StringReader(xmlText);
+                var serializer = new XmlSerializer(target);
+                return serializer.Deserialize(stringReader);
+            }
+            catch
+            {
+                throw;
+            }
+        }
     }
 }

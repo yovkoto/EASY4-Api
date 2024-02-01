@@ -53,28 +53,48 @@
     <Compile Include="AppConsole.Designer.cs">
       <DependentUpon>AppConsole.cs</DependentUpon>
     </Compile>
+    <Compile Include="AppCtrl.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="AppCtrl.Designer.cs">
+      <DependentUpon>AppCtrl.cs</DependentUpon>
+    </Compile>
+    <Compile Include="AppUtils.cs" />
     <Compile Include="AppWrapper.cs">
       <SubType>Component</SubType>
     </Compile>
     <Compile Include="AppWrapper.Designer.cs">
       <DependentUpon>AppWrapper.cs</DependentUpon>
     </Compile>
-    <Compile Include="Form1.cs">
+    <Compile Include="Extensions.cs" />
+    <Compile Include="frmConsole.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="Form1.Designer.cs">
-      <DependentUpon>Form1.cs</DependentUpon>
+    <Compile Include="frmConsole.Designer.cs">
+      <DependentUpon>frmConsole.cs</DependentUpon>
+    </Compile>
+    <Compile Include="frmMain.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="frmMain.Designer.cs">
+      <DependentUpon>frmMain.cs</DependentUpon>
     </Compile>
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <EmbeddedResource Include="AppConsole.resx">
       <DependentUpon>AppConsole.cs</DependentUpon>
     </EmbeddedResource>
+    <EmbeddedResource Include="AppCtrl.resx">
+      <DependentUpon>AppCtrl.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="AppWrapper.resx">
       <DependentUpon>AppWrapper.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="Form1.resx">
-      <DependentUpon>Form1.cs</DependentUpon>
+    <EmbeddedResource Include="frmConsole.resx">
+      <DependentUpon>frmConsole.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="frmMain.resx">
+      <DependentUpon>frmMain.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Properties\Resources.resx">
       <Generator>ResXFileCodeGenerator</Generator>

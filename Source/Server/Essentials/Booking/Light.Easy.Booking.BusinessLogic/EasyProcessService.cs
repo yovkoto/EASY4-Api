@@ -5,9 +5,11 @@
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.DTO.Mongo;
+    using Light.Easy.Domain.Messaging.Requests;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Brand;
     using Light.Easy.Domain.Shared.Models;
+    using Light.Easy.Domain.Shared.Models.CheckAvailability;
     using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Models.DTO.Booking;
 
@@ -62,6 +64,18 @@
             proc.Customer = new CustomerDTO()
             {
                 Login = (CustomerLogin)context.GetInitialModel()
+            };
+
+            return proc;
+        }
+
+        public static ProcessDTO CreateAvailability(OperationContext context)
+        {
+            var proc = EasyProcessService.Create(context, EBusinessCase.availability, EActivationType.undefined);
+
+            proc.Customer = new CustomerDTO()
+            {
+                Address = ((Light.Easy.Domain.Messaging.Requests.AvailabilityRequest)context.GetInitialModel()).Address
             };
 
             return proc;

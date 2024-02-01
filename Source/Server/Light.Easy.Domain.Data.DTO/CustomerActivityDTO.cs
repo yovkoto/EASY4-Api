@@ -81,9 +81,11 @@
 
     public enum ENbaCategory
     {
-        undefined = 0,
-        high = 1,
-        low = 2
+        hot = 0,    // oragne
+        high = 1,   // blue in easy3 trasnlation is made in easy4 based on commusionPointsValue 4
+        low = 2,    // gray
+        highEasy4 = 4,
+        undefined = 999
     }
 
     public enum ECustomerActionType
@@ -108,5 +110,12 @@
         gelb = 2,
         gruen = 3,
         addedRuntime = 4
+    }
+
+    public enum ENbaSource
+    {
+        undefined = 0,
+        XML = 1,
+        DXL = 2,
     }
 }

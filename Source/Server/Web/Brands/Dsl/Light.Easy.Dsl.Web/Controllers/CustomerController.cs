@@ -5,23 +5,27 @@ namespace Light.Easy.Dsl.Web.Controllers
     using Light.Easy.Booking.BusinessLogic;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common;
-    using Light.Easy.Domain.Common.Extensions;
+    using Light.Easy.Domain.Common.Context;
+    using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Dsl.BusinessLogic.Abstractions;
     using Light.Easy.Dsl.Web.Messaging.Consumers;
-    using Light.Easy.Essentials.Epos.Domain.Shared;
+    using Light.Easy.Epos.BusinessLogic;
     using Light.Easy.Models.DTO.Booking;
+    using Light.Easy.Domain.Common.Extensions;
     using MassTransit;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
+    using Light.Easy.Essentials.Epos.Domain.Shared;
+    using Light.Easy.Domain.Web.Mvc;
 
     [ApiController]
     [Route("[controller]")]
     [Authorize(Policy = Policies.Authenticated)]
-    public class CustomerController : ControllerBase
+    public class CustomerController : EasyBaseController
     {
         private readonly IBus bus;
         private readonly ICache cache;
@@ -45,8 +49,8 @@ namespace Light.Easy.Dsl.Web.Controllers
         {
             using (var ctx = new EasyOperationService(this.mongo, EasyOperationService.Wrap(context.Unwrap(), new OperationReaction
             {
-                // Type = EOperationResponse.Callback,
-                // Url = NetPath.Combine(ContainerContext.Current.Url, "customer/callback")
+                //Type = EOperationResponse.Callback,
+                //Url = NetPath.Combine(ContainerContext.Current.Url, "customer/callback")
                 Type = EOperationResponse.Bus,
                 TypeConsumer = typeof(EposDslCacheItem).GetShortTypeName(),
                 Url = "queue:" + typeof(EposResponseConsumer).FullName
@@ -54,9 +58,9 @@ namespace Light.Easy.Dsl.Web.Controllers
             {
                 ctx.Current.Model = EasyProcessService.CreateLogin(ctx.Current);
 
-                await this.bus.Publish<EposRequestItem>(await this.service.GetModelAsync(ctx));
+                await this.bus.Publish<EposRequestItem>(await this.service.GetModelAsync(Easy.Domain.Shared.Brand.EEposRequestType.DslLogin, ctx));
 
-                return this.Ok();
+                return Ok();
             }
         }
 
