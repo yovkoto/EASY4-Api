@@ -72,7 +72,12 @@
                 .ForMember(t => t.Id, s => s.MapFrom(d => d.Key))
                 .ForMember(t => t.BrandName, s => s.MapFrom(d => d.Brand.Name));
 
-            this.CreateMap<Blacklist, LinqBlacklistFilterModel>();
+            this.CreateMap<Blacklist, LinqBlacklistFilterModel>()
+                .ForMember(t => t.Key, s => s.MapFrom(d => d.Key));
+
+            this.CreateMap<Blacklist, BlacklistDTO>();
+            this.CreateMap<BlacklistDTO, Blacklist>()
+                .ForMember(t => t.Key, s => s.MapFrom(d => d.Key));
 
             this.CreateMap<Brand, BrandDTO>()
                 .ForMember(t => t.KeyBrand, s => s.MapFrom(d => d.Key));

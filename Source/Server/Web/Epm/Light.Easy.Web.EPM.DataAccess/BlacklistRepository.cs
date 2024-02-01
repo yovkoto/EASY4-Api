@@ -25,6 +25,50 @@
             this.dbContext = dbContext;
         }
 
+        public Blacklist Create (Blacklist entity)
+        {
+            this.dbContext.Add<Blacklist>(entity);
+            this.dbContext.SaveChanges();
+
+            return entity;
+        }
+
+        public async Task<Blacklist> UpdateItem (Blacklist entity)
+        {
+            EpmDbContext dbContext = this.dbContext as EpmDbContext;
+
+            var existing = await dbContext.Blacklists.FirstOrDefaultAsync(x => x.Id == entity.Id);
+
+            if (existing == null)
+            {
+                throw new ArgumentNullException("Blacklist item does not exist!");
+            }
+            existing.Key = entity.Key;
+            existing.BrandId = entity.BrandId;
+            existing.TypeId = entity.TypeId;
+
+            await this.dbContext.SaveChangesAsync();
+
+            return entity;
+        }
+
+        public async Task<Blacklist> DeleteItem(string id)
+        {
+            EpmDbContext dbContext = this.dbContext as EpmDbContext;
+
+            var existing = await dbContext.Blacklists.FirstOrDefaultAsync(x => x.Id == int.Parse(id));
+
+            if (existing == null)
+            {
+                throw new ArgumentNullException("Blacklist item does not exist!");
+            }
+            dbContext.Remove<Blacklist>(existing);
+
+            await this.dbContext.SaveChangesAsync();
+
+            return existing;
+        }
+
         public Blacklist Deserialize(object serialized) => throw new NotImplementedException();
 
         public Task<Blacklist> GetCachedAsync(string key) => throw new NotImplementedException();
