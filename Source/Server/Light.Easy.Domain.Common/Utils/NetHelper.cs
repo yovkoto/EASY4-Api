@@ -202,6 +202,7 @@
             };
 
             var url = new Uri(net.Url);
+
             foreach (var h in net.Headers)
             {
                 if (client.DefaultRequestHeaders.Contains(h.Key))
@@ -250,6 +251,7 @@
             if (response.IsSuccessStatusCode)
             {
                 res.StatusCode = response.StatusCode;
+
                 if (net.ReturnStream)
                 {
                     res.Stream = await response.Content.ReadAsStreamAsync();
@@ -363,8 +365,6 @@
                                            .GetBytes(this.Username + ":" + this.Password));
 
             return encoded;
-
-            // httpWebRequest.Headers.Add("Authorization", "Basic " + encoded);
         }
     }
 

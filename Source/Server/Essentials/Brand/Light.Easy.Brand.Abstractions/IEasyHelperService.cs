@@ -10,6 +10,8 @@
     {
         Task<IApiResponse<OrderDTO>> AddDocumentsToOrderSysAsync(Guid orderId, List<DocumentDTO> documents);
 
+        Task<IApiResponse<OrderDTO>> PublishOrderHistory(OrderHistoryDTO item);
+
         Task<IApiResponse<OrderDTO>> GetOrder(Guid orderID);
     }
 }

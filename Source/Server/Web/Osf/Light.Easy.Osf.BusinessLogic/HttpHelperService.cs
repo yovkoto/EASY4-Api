@@ -49,6 +49,7 @@
             var token = await this.service.FindSession(uid);
 
             settings.Headers[HttpHeaders.Authorization] = token.ToString();
+
             settings.Headers[HttpHeaders.CorrelationId] = model.operationId.ToString();
 
             var req = new NetRequest
@@ -81,7 +82,9 @@
             log.ParentId = model.parentOperationId;
             log.Container = ContainerContext.Current.Configuration.AppKey;
             log.Username = this.httpContextAccessor.HttpContext.User?.Identity?.Name;
+
             var urlsReturnFiles = new List<string> { "/catalog" };
+
             if (response.Data is Stream)
             {
                 if (urlsReturnFiles.Contains(sharedUrl))

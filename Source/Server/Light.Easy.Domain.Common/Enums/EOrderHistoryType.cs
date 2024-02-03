@@ -37,6 +37,11 @@
         /// <summary>
         /// For DSL activation checks
         /// </summary>
-        Status = 11
+        Status = 11,
+
+        /// <summary>
+        /// will be issued in DS saga.
+        /// </summary>
+        DigitalSignInitiated = 12
     }
 }

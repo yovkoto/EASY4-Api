@@ -155,6 +155,7 @@
                     public const string MissingContract = "7x1600004-500";
                     public const string MissingCreator = "7x1600005-500";
                     public const string UploadFailed = "7x1600006-500";
+                    public const string LoadOrderFailed = "7x1600007-500";
                 }
 
                 public static class Tivano

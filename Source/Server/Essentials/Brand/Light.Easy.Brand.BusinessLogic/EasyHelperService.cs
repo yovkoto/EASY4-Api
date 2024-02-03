@@ -11,6 +11,7 @@
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Models.DTO.Booking;
+    using MassTransit;
 
     /// <summary>
     /// Author: sm.
@@ -20,11 +21,16 @@
     {
         private readonly IBrandApiService apiService;
 
+        private readonly IBus bus;
+
         private readonly EasyContainer gate;
 
-        public EasyHelperService(IBrandApiService apiService)
+        public EasyHelperService(IBrandApiService apiService,
+            IBus bus)
         {
             this.apiService = apiService;
+
+            this.bus = bus;
 
             this.gate = ContainerContext.Current.GetContainer(Light.Easy.Domain.Common.Constants.Containers.Gateway);
         }
@@ -65,5 +71,10 @@
                 }
             }
         });
+
+        public Task<IApiResponse<OrderDTO>> AddOrderHistory(OrderHistoryDTO item)
+        {
+            this.bus.Publish<>
+        }
     }
 }
