@@ -627,6 +627,18 @@ select * from [easy4int].[easy4_test].am.[accountproperties] where id = '9999999
 
 update [easy4int].[easy4_test].am.[accountproperties]  set FraudCounter = 2 where id = '99999999';
 
+alter table epm.[producthardware] alter column CombineKeys int not null default(0);
+
+select 
+	count(*),
+	[key]
+from epm.[option]
+group by [key]
+having count(*) > 1
+
+select * from epm.[option] where [key] in ('MAILBOX','MESSAGE','NRDEFJA','SO_SO');
+
+update epm.[option] set [key] = [key] + '!vfb' where [key] in ('MAILBOX','MESSAGE','NRDEFJA','SO_SO') and brandid = 7;
 
 /*
 select * from az_product;
@@ -660,15 +672,26 @@ alter table epm.productfamily add vvlHardware int not null default(0);
 */
 
 /*
+	select * from epm.[option];
+	select * from epm.[producthardware];
 	removal
-	alter table az_option drop column service_type_id;
-	alter table az_producthardware drop coulmn businessCases;
-	alter table az_producthardware drop coulmn activationType;
-
+	alter table epm.[option] drop column service_type_id;
+	alter table epm.[producthardware] drop constraint [DF__ProductHa__busin__3D2915A8];
+	alter table epm.[producthardware] drop constraint [DF__ProductHa__activ__3E1D39E1];
+	alter table epm.[producthardware] drop column businessCases;
+	alter table epm.[producthardware] drop column activationType;
+	alter table epm.[producthardware] alter column CombineKeys int not null default(0);
 	--addition
 	alter table epm.ProductHardware add CombineKeys int not null default (0);
 	alter table epm.ProductFamily add VvlHardware int not null default (0);
 */
+
+select * from [easy4prod].[easy4_prod].osf.[ImportVVL]
+insert into [easy4prod].[easy4_prod].osf.[ImportVVL](cellcode, tariffoption, rabattsoc, soctwo, tipptext, mtid, created, isactive)
+select 
+	cellcode, tariffoption, rabattsoc, soctwo, tipptext, mtid, created, isactive
+from [easy4int].[easy4_test].osf.[ImportVVL] where isactive = 1;
+
 
 
 /*
