@@ -17,9 +17,10 @@
     using static Light.Easy.Domain.Common.Constants;
 
     /// <summary>
+    /// Author: sm.
     /// This object will handle automatic api-calls and logs.
     /// </summary>
-    public class LogApiService
+    public class LogApiService : ILogApiService
     {
         private readonly IBus bus;
 
@@ -36,7 +37,7 @@
 
         public async Task<NetResult> RunAsync(
             NetRequest request,
-            OperationContext operation)
+            OperationContext operation = null)
         {
             // 2023-10-01 sm add the model, since it may be changed during PrepareRequest
             var log = new LogWebRequest()
@@ -49,8 +50,15 @@
                 Request = request
             };
 
+            HttpResponseMessage response = null;
+
             try
             {
+                operation ??= new OperationContext()
+                {
+                    Id = Guid.Empty
+                };
+
                 log.KId = operation.KId;
                 log.Url = request.Url;
                 log.OperationId = operation.Id;
@@ -68,9 +76,16 @@
                     httpClient.DefaultRequestHeaders.TryAddWithoutValidation(Constants.Security.Authorization, operation.Principal?.GetToken());
                 }
 
-                var content = request.HasContent ? new StringContent(JsonConvert.SerializeObject(request.Data, JsonHelper.RawIndented), Encoding.UTF8, request.ContentType) : null;
+                // append other headers aswell.
+                if (request.Headers != null)
+                {
+                    foreach (var h in request.Headers)
+                    {
+                        httpClient.DefaultRequestHeaders.TryAddWithoutValidation(h.Key, h.Value);
+                    }
+                }
 
-                HttpResponseMessage response = null;
+                var content = request.HasContent ? new StringContent(JsonConvert.SerializeObject(request.Data, JsonHelper.RawIndented), Encoding.UTF8, request.ContentType) : null;
 
                 if (request.Method == HttpMethod.Post)
                 {
@@ -93,6 +108,8 @@
                     throw new EasyException(ErrorCodes.App.NotImplemented);
                 }
 
+                response.EnsureSuccessStatusCode();
+
                 log.Response = await response.Content.ReadAsStringAsync();
 
                 result.StatusCode = response.StatusCode;
@@ -107,7 +124,16 @@
             {
                 this.logger.LogError(ex, $"{this.GetCurrentMethod()} failed");
 
-                log.Response = ex.ToDetailedString();
+                string errorString = $"{ex.ToDetailedString()}{Environment.NewLine}";
+
+                if (response != null)
+                {
+                    errorString += $"{(int)response.StatusCode} {response.ReasonPhrase}{Environment.NewLine}";
+                    string respContent = await response.Content?.ReadAsStringAsync();
+                    errorString += $"{respContent}{Environment.NewLine}";
+                }
+
+                log.Response = errorString;
             }
 
             log.Ended = DateTime.Now;
@@ -134,5 +160,10 @@
 
             return string.Join(Defaults.DefaultListSeparator, res);
         }
+    }
+
+    public interface ILogApiService
+    {
+        Task<NetResult> RunAsync(NetRequest request, OperationContext operation = null);
     }
 }

@@ -29,6 +29,10 @@
     using Newtonsoft.Json.Linq;
     using static Light.Easy.Domain.Common.Constants;
 
+    /// <summary>
+    /// Author: sm
+    /// Will provide an unambiguously way to create request and responses which are bieng automatically logged. 
+    /// </summary>
     public class BrandApiService : IBrandApiService
     {
         private readonly IBus bus;

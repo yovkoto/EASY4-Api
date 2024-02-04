@@ -2,6 +2,7 @@ namespace Light.Easy.Ds.Api
 {
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Brand.BusinessLogic;
+    using Light.Easy.Domain.Common.Services;
     using Light.Easy.Domain.Web;
     using Light.Easy.Ds.Api.Messaging.Sagas;
     using Light.Easy.Ds.BusinessLogic;
@@ -28,6 +29,7 @@ namespace Light.Easy.Ds.Api
 
             services
                 .AddSingleton<BsonClassMap<SignState>, SignStateClassMap>()
+                .AddScoped<ILogApiService, LogApiService>()
                 .AddScoped<IQrCodeGeneratorService, QrCodeGeneratorService>()
                 .AddScoped<IBrandApiService, BrandApiService>()
                 .AddScoped<ISignerService, SignerService>()

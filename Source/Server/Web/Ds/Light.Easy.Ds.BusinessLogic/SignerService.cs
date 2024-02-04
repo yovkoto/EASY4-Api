@@ -19,6 +19,8 @@ namespace Light.Easy.Ds.BusinessLogic
     using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Common.Extensions;
+    using Light.Easy.Domain.Common.Services;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Common.Vodafone;
     using Light.Easy.Domain.Data.DTO;
@@ -29,7 +31,7 @@ namespace Light.Easy.Ds.BusinessLogic
     using Light.Easy.Ds.Domain.Dtos;
     using Light.Easy.Ds.Domain.Messages;
     using Light.Easy.Ds.Domain.Model;
-    using Light.Easy.Ds.Domain.Settings;
+    using Light.Easy.Ds.Domain.Settings    
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Web.EPM.Domain;
     using MassTransit;
@@ -47,16 +49,17 @@ namespace Light.Easy.Ds.BusinessLogic
         private readonly IEasyHelperService easyService;
         private readonly ICache cache;
         private readonly EasyContainer gate;
+        private readonly ILogApiService logApiService;
         private readonly GlobalEpmCache epmCache;
         private readonly ILogger<SignerService> logger;
 
         public SignerService(
             IOptions<DsSettings> options,
             IBus bus,
-            IBrandApiService apiService,
             IEasyHelperService easyService,
             ICache cache,
-            ILogger<SignerService> logger)
+            ILogger<SignerService> logger,
+            ILogApiService logApiService)
         {
             this.logger = logger;
 
@@ -64,9 +67,9 @@ namespace Light.Easy.Ds.BusinessLogic
 
             this.bus = bus;
 
-            this.apiService = apiService;
-
             this.easyService = easyService;
+
+            this.logApiService = logApiService;
 
             this.cache = cache;
 
@@ -123,64 +126,47 @@ namespace Light.Easy.Ds.BusinessLogic
 
             foreach (var f in modelToSend.eSignPDF)
             {
-                this.logger.LogInformation($"Stamping {f.Filename}:" + JsonConvert.SerializeObject(f.Stamping, Easy.Domain.Common.Extensions.JsonHelper.RawIndented));
+                this.logger.LogDebug($"Stamping {f.Filename}:" + JsonConvert.SerializeObject(f.Stamping, Easy.Domain.Common.Extensions.JsonHelper.RawIndented));
             }
 
-            if (!this.httpClient.DefaultRequestHeaders.Contains("Authorization"))
-            {
-                this.httpClient.DefaultRequestHeaders.TryAddWithoutValidation("Authorization", this.options.AuthAttribute);
-            }
-
-            var content = new StringContent(JsonConvert.SerializeObject(modelToSend, Easy.Domain.Common.Extensions.JsonHelper.RawIndented), Encoding.UTF8, "application/json");
-
-            HttpResponseMessage response = null;
+            NetResult response = null;
 
             try
             {
-                /*
-                var res = NetHelper.Run(new NetRequest()
+                response = await this.logApiService.RunAsync(new NetRequest()
                 {
                     Url = $"{this.options.ExternalSignerUrl}/putOrder",
-                    ContentType = HttpContentType.ApplicationJson,
+                    Data = modelToSend,
+                    ContentType = Constants.HttpContentType.ApplicationJson,
                     Method = HttpMethod.Put,
-                    Data = JsonConvert.SerializeObject(modelToSend, Easy.Domain.Common.Extensions.JsonHelper.Raw), //System.IO.File.ReadAllText("d:\\idnow.json"), //
                     Headers = new Dictionary<string, string>()
                     {
-                        { Constants.Security.Authorization,  this.options.AuthAttribute}
+                        { Constants.Security.Authorization, this.options.AuthAttribute }
                     }
                 });
-                */
 
-                response = await this.httpClient.PutAsync($"{this.options.ExternalSignerUrl}/putOrder", content);
-
-                response.EnsureSuccessStatusCode();
-
-                string jsonResponseStr = await response.Content.ReadAsStringAsync();
-
-                var responseJson = JsonConvert.DeserializeObject<Domain.Dtos.IdNow.SignStartResponse>(jsonResponseStr);
-
-                // add an entry for the logging.
-                await this.easyService.PublishOrderHistory(new OrderHistoryDTO()
+                if (response.StatusCode == System.Net.HttpStatusCode.OK)
                 {
-                    Type = EOrderHistoryType.DigitalSignInitiated,
-                    OrderId = Guid.Parse(signStartRequest.OrderId),
-                    Text = responseJson.OrderID
-                });
+                    var responseJson = JsonConvert.DeserializeObject<Domain.Dtos.IdNow.SignStartResponse>(response.Raw);
 
-                return new SignStartResponse() { ExternalOrderId = responseJson.OrderID };
+                    // add an entry for the logging.
+                    await this.easyService.PublishOrderHistory(new OrderHistoryDTO()
+                    {
+                        Type = EOrderHistoryType.DigitalSignInitiated,
+                        OrderId = Guid.Parse(signStartRequest.OrderId),
+                        Text = responseJson.OrderID
+                    });
+
+                    return new SignStartResponse() { ExternalOrderId = responseJson.OrderID };
+                }
+                else
+                {
+                    throw new Exception(response.Raw);
+                }
             }
             catch (Exception ex)
             {
-                string errorString = ex.ToString() + Environment.NewLine;
-
-                if (response != null)
-                {
-                    errorString += $"{(int)response.StatusCode} {response.ReasonPhrase}{Environment.NewLine}";
-                    string respContent = await response.Content?.ReadAsStringAsync();
-                    errorString += $"{respContent}{Environment.NewLine}";
-                }
-
-                throw new EasyException(Constants.ErrorCodes.PdfSigner.InitialCallToRegisterPdfForSigningFailed, errorString);
+                throw new EasyException(Constants.ErrorCodes.PdfSigner.InitialCallToRegisterPdfForSigningFailed, ex.ToDetailedString());
             }
         }
 
