@@ -6,6 +6,7 @@
     using System.Net;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Security;
 
     public interface IBrandApiService
@@ -23,5 +24,7 @@
         Task<ConcurrentBag<IApiResponse<D>>> RunParallelAsync<T, D>(List<IApiRequest> request)
             where T : IApiResponse<D>, new()
             where D : class, new();
+
+        Task<NetResult> RunLogAsync(NetRequest request, OperationContext operation = null);
     }
 }

@@ -6,6 +6,7 @@
     using System.IO;
     using System.Linq;
     using System.Net;
+    using System.Net.Http;
     using System.Text;
     using System.Threading.Tasks;
     using Amazon.Runtime;
@@ -195,6 +196,120 @@
                 Response = res,
                 RawBody = raw,
             };
+        }
+
+        /// <summary>
+        /// Will execute the <see cref="NetRequest"/> on the <see cref="HttpClient"/> and will publish a <see cref="LogWebRequest"/> to the consumer.
+        /// </summary>
+        /// <param name="request">Request <see cref="NetRequest"/>.</param>
+        /// <param name="operation">Context if possible <see cref="OperationContext"/>.</param>
+        /// <returns>Object of type <see cref="NetResult"/>.</returns>
+        public async Task<NetResult> RunLogAsync(
+            NetRequest request,
+            OperationContext operation = null)
+        {
+            // 2023-10-01 sm add the model, since it may be changed during PrepareRequest
+            var log = new LogWebRequest()
+            {
+                Request = request.Data == null ? null : JsonHelper.Serialize(request.Data, JsonHelper.LogReduced)
+            };
+
+            NetResult result = new NetResult()
+            {
+                Request = request
+            };
+
+            HttpResponseMessage response = null;
+
+            try
+            {
+                operation ??= new OperationContext()
+                {
+                    Id = Guid.Empty
+                };
+
+                log.KId = operation.KId;
+                log.Url = request.Url;
+                log.OperationId = operation.Id;
+                log.ParentId = operation.ParentId;
+                log.Container = ContainerContext.Current.Configuration.AppKey;
+                log.Username = operation.Principal?.Identity.Name;
+                log.Method = request.Method.ToString();
+                log.RequestHeaders = request.GetHeaders();
+                log.Request = request.Data == null ? null : JsonConvert.SerializeObject(request.Data);
+
+                var httpClient = new HttpClient();
+
+                if (operation.Principal != null)
+                {
+                    httpClient.DefaultRequestHeaders.TryAddWithoutValidation(Constants.Security.Authorization, operation.Principal?.GetToken());
+                }
+
+                // append other headers aswell.
+                if (request.Headers != null)
+                {
+                    foreach (var h in request.Headers)
+                    {
+                        httpClient.DefaultRequestHeaders.TryAddWithoutValidation(h.Key, h.Value);
+                    }
+                }
+
+                var content = request.HasContent ? new StringContent(JsonConvert.SerializeObject(request.Data, JsonHelper.RawIndented), Encoding.UTF8, request.ContentType) : null;
+
+                if (request.Method == HttpMethod.Post)
+                {
+                    response = await httpClient.PostAsync(request.Url, content);
+                }
+                else if (request.Method == HttpMethod.Put)
+                {
+                    response = await httpClient.PutAsync(request.Url, content);
+                }
+                else if (request.Method == HttpMethod.Patch)
+                {
+                    response = await httpClient.PatchAsync(request.Url, content);
+                }
+                else if (request.Method == HttpMethod.Get)
+                {
+                    response = await httpClient.GetAsync(request.Url);
+                }
+                else
+                {
+                    throw new EasyException(ErrorCodes.App.NotImplemented);
+                }
+
+                response.EnsureSuccessStatusCode();
+
+                log.Response = await response.Content.ReadAsStringAsync();
+
+                result.StatusCode = response.StatusCode;
+
+                log.HttpCode = (int)response.StatusCode;
+
+                log.ResponseHeaders = this.GetResponseHeaders(response);
+
+                result.Raw = log.Response;
+            }
+            catch (Exception ex)
+            {
+                this.logger.LogError(ex, $"{this.GetCurrentMethod()} failed");
+
+                string errorString = $"{ex.ToDetailedString()}{Environment.NewLine}";
+
+                if (response != null)
+                {
+                    errorString += $"{(int)response.StatusCode} {response.ReasonPhrase}{Environment.NewLine}";
+                    string respContent = await response.Content?.ReadAsStringAsync();
+                    errorString += $"{respContent}{Environment.NewLine}";
+                }
+
+                log.Response = errorString;
+            }
+
+            log.Ended = DateTime.Now;
+
+            await this.bus.Publish<LogWebRequest>(log);
+
+            return result;
         }
 
         private NetRequest PrepareRequest(IApiRequest request)
@@ -413,6 +528,24 @@
             }
 
             return null;
+        }
+
+        private string GetResponseHeaders(HttpResponseMessage response)
+        {
+            List<string> res = new List<string>();
+
+            if (response.Headers != null)
+            {
+                foreach (var h in response.Headers)
+                {
+                    if (h.Value != null)
+                    {
+                        res.Add($"{h.Key}={string.Join(Defaults.DefaultValueSeparator, h.Value)}");
+                    }
+                }
+            }
+
+            return string.Join(Defaults.DefaultListSeparator, res);
         }
     }
 }

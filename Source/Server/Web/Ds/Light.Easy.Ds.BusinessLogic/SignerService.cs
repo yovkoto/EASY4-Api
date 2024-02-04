@@ -20,7 +20,6 @@ namespace Light.Easy.Ds.BusinessLogic
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Extensions;
-    using Light.Easy.Domain.Common.Services;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Common.Vodafone;
     using Light.Easy.Domain.Data.DTO;
@@ -31,7 +30,7 @@ namespace Light.Easy.Ds.BusinessLogic
     using Light.Easy.Ds.Domain.Dtos;
     using Light.Easy.Ds.Domain.Messages;
     using Light.Easy.Ds.Domain.Model;
-    using Light.Easy.Ds.Domain.Settings    
+    using Light.Easy.Ds.Domain.Settings;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Web.EPM.Domain;
     using MassTransit;
@@ -49,7 +48,6 @@ namespace Light.Easy.Ds.BusinessLogic
         private readonly IEasyHelperService easyService;
         private readonly ICache cache;
         private readonly EasyContainer gate;
-        private readonly ILogApiService logApiService;
         private readonly GlobalEpmCache epmCache;
         private readonly ILogger<SignerService> logger;
 
@@ -58,8 +56,7 @@ namespace Light.Easy.Ds.BusinessLogic
             IBus bus,
             IEasyHelperService easyService,
             ICache cache,
-            ILogger<SignerService> logger,
-            ILogApiService logApiService)
+            ILogger<SignerService> logger)
         {
             this.logger = logger;
 
@@ -68,8 +65,6 @@ namespace Light.Easy.Ds.BusinessLogic
             this.bus = bus;
 
             this.easyService = easyService;
-
-            this.logApiService = logApiService;
 
             this.cache = cache;
 
@@ -133,7 +128,7 @@ namespace Light.Easy.Ds.BusinessLogic
 
             try
             {
-                response = await this.logApiService.RunAsync(new NetRequest()
+                response = await this.apiService.RunLogAsync(new NetRequest()
                 {
                     Url = $"{this.options.ExternalSignerUrl}/putOrder",
                     Data = modelToSend,
