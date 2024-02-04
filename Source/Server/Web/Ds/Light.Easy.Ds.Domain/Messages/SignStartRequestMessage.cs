@@ -49,7 +49,7 @@
         /// The original orderId in the UI.
         /// </summary>
         [Required]
-        public Guid OrderId { get; set; }
+        public string OrderId { get; set; }
 
         public string Email { get; set; }
 

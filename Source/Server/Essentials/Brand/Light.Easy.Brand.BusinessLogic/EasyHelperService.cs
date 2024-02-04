@@ -25,7 +25,8 @@
 
         private readonly EasyContainer gate;
 
-        public EasyHelperService(IBrandApiService apiService,
+        public EasyHelperService(
+            IBrandApiService apiService,
             IBus bus)
         {
             this.apiService = apiService;
@@ -72,9 +73,10 @@
             }
         });
 
-        public Task<IApiResponse<OrderDTO>> AddOrderHistory(OrderHistoryDTO item)
+        public Task<IApiResponse<OrderDTO>> PublishOrderHistory(OrderHistoryDTO item)
         {
-            this.bus.Publish<>
+            return null;
+           // await this.bus.Publish<>();
         }
     }
 }

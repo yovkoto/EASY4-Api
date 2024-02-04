@@ -269,6 +269,16 @@
         }
 
         /// <summary>
+        /// Will return the name of the current class and method.
+        /// </summary>
+        /// <typeparam name="T">The object <see cref="T"/>.</typeparam>
+        /// <param name="ob">The object <see cref="T"/>.</param>
+        /// <returns>String {class}:{method}.</returns>
+        public static string GetCurrentMethod<T>(this T ob)
+            where T : class 
+            => $"{ob.GetType().Name}:{System.Reflection.MethodBase.GetCurrentMethod().Name}";
+
+        /// <summary>
         /// Perform a deep Copy of the object.
         /// </summary>
         /// <typeparam name="T">The type of object being copied.</typeparam>

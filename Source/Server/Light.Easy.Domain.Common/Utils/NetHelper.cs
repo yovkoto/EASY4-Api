@@ -342,6 +342,14 @@
 
         public JsonSerializerSettings SerializerSettings { get; set; }
 
+        public bool HasContent
+        {
+            get
+            {
+                return this.Data != null;
+            }
+        }
+
         public string GetHeaders()
         {
             if (this.Headers == null)

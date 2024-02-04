@@ -75,7 +75,7 @@
 
         protected static bool ServerCertificateCustomValidation(HttpRequestMessage requestMessage, X509Certificate2 certificate, X509Chain chain, SslPolicyErrors sslErrors)
         {
-            // todo: (2024-02-03) sm : move configurable
+            // todo: (sm 2024-02-03) make it move configurable
             if (requestMessage.RequestUri.Host.StartsWith("83.169."))
             {
                 return true;

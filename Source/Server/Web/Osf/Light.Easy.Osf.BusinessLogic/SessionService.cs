@@ -19,7 +19,7 @@
     using static Light.Easy.Osf.Domain.Common.OsfConstants;
 
     /// <summary>
-    /// todo: (2024-02-03) sm: discover - Maybe a class from SH which handles the asw token.
+    /// todo: (sm 2024-02-03) discover - Maybe a class from SH which handles the asw token.
     /// </summary>
     internal class SessionService : ISessionService
     {

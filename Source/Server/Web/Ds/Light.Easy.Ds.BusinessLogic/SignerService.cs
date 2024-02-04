@@ -163,7 +163,7 @@ namespace Light.Easy.Ds.BusinessLogic
                 await this.easyService.PublishOrderHistory(new OrderHistoryDTO()
                 {
                     Type = EOrderHistoryType.DigitalSignInitiated,
-                    OrderId = signStartRequest.OrderId,
+                    OrderId = Guid.Parse(signStartRequest.OrderId),
                     Text = responseJson.OrderID
                 });
 
