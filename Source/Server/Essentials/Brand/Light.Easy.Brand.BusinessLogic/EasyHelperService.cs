@@ -73,10 +73,6 @@
             }
         });
 
-        public Task<IApiResponse<OrderDTO>> PublishOrderHistory(OrderHistoryDTO item)
-        {
-            return null;
-           // await this.bus.Publish<>();
-        }
+        public async Task PublishOrderHistory(OrderHistoryDTO item) => await this.bus.Publish<OrderHistoryDTO>(item);
     }
 }
