@@ -152,7 +152,8 @@ namespace Light.Easy.Ds.BusinessLogic
                     {
                         Type = EOrderHistoryType.DigitalSignInitiated,
                         OrderId = Guid.Parse(signStartRequest.OrderId),
-                        Text = JsonObject.ToString(responseJson)
+                        Text = Messages.Main.Initiated,
+                        Details = JsonObject.ToString(responseJson)
                     });
 
                     return new SignStartResponse() { ExternalOrderId = responseJson.OrderID };
@@ -326,7 +327,8 @@ namespace Light.Easy.Ds.BusinessLogic
                 {
                     Type = EOrderHistoryType.DigitalSignConfirmed,
                     OrderId = Guid.Parse(externalOrderId),
-                    Text = JsonObject.ToString(archive)
+                    Text = Messages.Main.Confirmed,
+                    Details = JsonObject.ToString(archive)
                 });
 
                 //this.apiService.Run<ApiResponse<OrderDTO>, OrderDTO>(new ApiRequest()
