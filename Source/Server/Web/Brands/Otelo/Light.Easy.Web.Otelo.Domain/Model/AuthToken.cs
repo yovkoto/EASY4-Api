@@ -80,7 +80,7 @@
         {
             AuthTokenRequest r = new AuthTokenRequest() { Operation = context };
 
-            EasyConnection config = ContainerContext.Current.Configuration.Local.Interfaces.Where(x => x.Id == InterfaceKeys.ApiBrand).First();
+            EasyConnection config = ContainerContext.Current.Configuration.Local.Interfaces.First(x => x.Id == InterfaceKeys.ApiBrand);
 
             if (string.IsNullOrEmpty(this.customer.Password))
             {
