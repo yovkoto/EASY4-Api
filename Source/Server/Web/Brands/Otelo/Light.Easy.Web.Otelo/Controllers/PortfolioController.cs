@@ -14,6 +14,7 @@
     using Light.Easy.Web.Otelo.Domain.Model;
     using Light.Easy.Web.Otelo.Domain.Model.Consent;
     using Light.Easy.Web.Otelo.Domain.Model.Customer;
+    using Light.Easy.Web.Otelo.Domain.Model.Store;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
@@ -41,9 +42,15 @@
         public async Task<IActionResult> GetBookableProducts(string market)
         {
             return await EasyWrapper<BookableProducts>.RunAutoAsync<BookableProducts, OperationContext>(
-                () =>
+            () =>
             {
-                return Task.FromResult(Enum.Parse<EMarket>(market) == EMarket.PUC ? this.brandCache.Data.TarifsPUC : this.brandCache.Data.TarifsPUA);
+                BookableProducts result = Enum.Parse<EMarket>(market) switch
+                {
+                    EMarket.PUC => this.brandCache.Data.TarifsPUC,
+                    EMarket.PUA => this.brandCache.Data.TarifsPUA,
+                    _ => throw new ArgumentException("Invalid market value")
+                };
+                return Task.FromResult(result);
             }, null);
 
             /* return await EasyWrapper<BookableProducts>.RunAutoAsync<BookableProducts, OperationContext>(
