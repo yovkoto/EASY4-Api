@@ -14,6 +14,7 @@
     using Light.Easy.Web.Otelo.Domain.Model;
     using Light.Easy.Web.Otelo.Domain.Model.Consent;
     using Light.Easy.Web.Otelo.Domain.Model.Customer;
+    using Light.Easy.Web.Otelo.Domain.Model.Store;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
@@ -40,12 +41,11 @@
         [Route("bookable-products")]
         public async Task<IActionResult> GetBookableProducts(string market)
         {
-            //d.k. logic , keep it dont delete! commented by v.g. on 20231214
-            //return await EasyWrapper<BookableProducts>.RunAutoAsync<BookableProducts, OperationContext>(
-            //    () =>
-            //{
-            //    return Task.FromResult(Enum.Parse<EMarket>(market) == EMarket.PUC ? this.brandCache.Data.TarifsPUC : this.brandCache.Data.TarifsPUA);
-            //}, null);
+            return await EasyWrapper<BookableProducts>.RunAutoAsync<BookableProducts, OperationContext>(
+                () =>
+            {
+                return Task.FromResult(Enum.Parse<EMarket>(market) == EMarket.PUC ? this.brandCache.Data.TarifsPUC : this.brandCache.Data.TarifsPUA);
+            }, null);
 
             return await EasyWrapper<BookableProducts>.RunAutoAsync<BookableProducts, OperationContext>(
                async () =>
