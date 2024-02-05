@@ -18,6 +18,7 @@
     using Light.Easy.Osf.Domain.Settings;
     using Light.Easy.Web.EPM.Domain.Messages;
     using MassTransit;
+    using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
     using Newtonsoft.Json;
     using static Light.Easy.Domain.Common.Constants;
@@ -28,6 +29,7 @@
         private readonly IOsfCustomerService customerService;
         private readonly IPCatService pcatService;
         private readonly ICache cache;
+        private readonly ILogger<OsfBasketService> logger;
 
         private OperationContext context;
         private CustomerResultModel customerData;
@@ -40,13 +42,15 @@
             IOsfCustomerService customerService,
             IPCatService pcatService,
             ICache cache,
-            IOptionsMonitor<OsfSettings> settings)
+            IOptionsMonitor<OsfSettings> settings,
+            ILogger<OsfBasketService> logger)
         {
             this.bus = bus;
             this.customerService = customerService;
             this.pcatService = pcatService;
             this.cache = cache;
             this.settings = settings.CurrentValue ?? throw new ArgumentNullException(nameof(settings));
+            this.logger = logger;
 
             this.containerCache = new ContainerCache(this.cache);
         }
@@ -473,6 +477,8 @@
             // 2022-11-30 sm https://lightds.atlassian.net/jira/software/projects/EO/boards/31?selectedIssue=EO-2121
             if (current == null)
             {
+                this.logger.LogInformation($"No tarif for {crm.Msisdn}");
+
                 return;
             }
 
