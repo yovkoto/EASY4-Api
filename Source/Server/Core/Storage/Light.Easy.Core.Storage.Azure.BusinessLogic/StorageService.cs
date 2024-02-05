@@ -88,7 +88,9 @@
             var res = await this.CreateBlobContainerClient(containerName)
                 .GetBlobClient(blobName)
                 .DownloadAsync();
+
             using var mem = new MemoryStream();
+
             await res.Value.Content.CopyToAsync(mem);
 
             return new BaseBlobResponse(mem.ToArray(), res.Value.ContentType);

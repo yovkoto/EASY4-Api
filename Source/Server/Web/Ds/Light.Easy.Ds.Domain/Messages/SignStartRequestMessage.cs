@@ -45,6 +45,9 @@
 
         public Guid CorrelationId { get; set; }
 
+        /// <summary>
+        /// The original orderId in the UI.
+        /// </summary>
         [Required]
         public string OrderId { get; set; }
 

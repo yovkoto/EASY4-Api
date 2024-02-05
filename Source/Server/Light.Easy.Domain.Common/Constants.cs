@@ -80,9 +80,11 @@
 
             public static class App
             {
-                public const string CustomerProductMissing = "Ex200019";
+                public const string CustomerProductMissing = "99x0000001-500";
 
-                public const string UnsupportedModel = "Ex200019";
+                public const string UnsupportedModel = "99x0000002-500";
+
+                public const string NotImplemented = "99x0000003-500";
             }
 
             public static class Brand
@@ -155,6 +157,7 @@
                     public const string MissingContract = "7x1600004-500";
                     public const string MissingCreator = "7x1600005-500";
                     public const string UploadFailed = "7x1600006-500";
+                    public const string LoadOrderFailed = "7x1600007-500";
                 }
 
                 public static class Tivano

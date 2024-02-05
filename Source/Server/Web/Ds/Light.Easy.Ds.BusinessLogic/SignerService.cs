@@ -19,6 +19,7 @@ namespace Light.Easy.Ds.BusinessLogic
     using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Common.Vodafone;
     using Light.Easy.Domain.Data.DTO;
@@ -53,7 +54,6 @@ namespace Light.Easy.Ds.BusinessLogic
         public SignerService(
             IOptions<DsSettings> options,
             IBus bus,
-            IBrandApiService apiService,
             IEasyHelperService easyService,
             ICache cache,
             ILogger<SignerService> logger)
@@ -63,8 +63,6 @@ namespace Light.Easy.Ds.BusinessLogic
             this.options = options.Value;
 
             this.bus = bus;
-
-            this.apiService = apiService;
 
             this.easyService = easyService;
 
@@ -123,56 +121,47 @@ namespace Light.Easy.Ds.BusinessLogic
 
             foreach (var f in modelToSend.eSignPDF)
             {
-                this.logger.LogInformation($"Stamping {f.Filename}:" + JsonConvert.SerializeObject(f.Stamping, Easy.Domain.Common.Extensions.JsonHelper.RawIndented));
+                this.logger.LogDebug($"Stamping {f.Filename}:" + JsonConvert.SerializeObject(f.Stamping, Easy.Domain.Common.Extensions.JsonHelper.RawIndented));
             }
 
-            if (!this.httpClient.DefaultRequestHeaders.Contains("Authorization"))
-            {
-                this.httpClient.DefaultRequestHeaders.TryAddWithoutValidation("Authorization", this.options.AuthAttribute);
-            }
-
-            var content = new StringContent(JsonConvert.SerializeObject(modelToSend, Easy.Domain.Common.Extensions.JsonHelper.RawIndented), Encoding.UTF8, "application/json");
-
-            HttpResponseMessage response = null;
+            NetResult response = null;
 
             try
             {
-                /*
-                var res = NetHelper.Run(new NetRequest()
+                response = await this.apiService.RunLogAsync(new NetRequest()
                 {
                     Url = $"{this.options.ExternalSignerUrl}/putOrder",
-                    ContentType = HttpContentType.ApplicationJson,
+                    Data = modelToSend,
+                    ContentType = Constants.HttpContentType.ApplicationJson,
                     Method = HttpMethod.Put,
-                    Data = JsonConvert.SerializeObject(modelToSend, Easy.Domain.Common.Extensions.JsonHelper.Raw), //System.IO.File.ReadAllText("d:\\idnow.json"), //
                     Headers = new Dictionary<string, string>()
                     {
-                        { Constants.Security.Authorization,  this.options.AuthAttribute}
+                        { Constants.Security.Authorization, this.options.AuthAttribute }
                     }
                 });
-                */
 
-                response = await this.httpClient.PutAsync($"{this.options.ExternalSignerUrl}/putOrder", content);
+                if (response.StatusCode == System.Net.HttpStatusCode.OK)
+                {
+                    var responseJson = JsonConvert.DeserializeObject<Domain.Dtos.IdNow.SignStartResponse>(response.Raw);
 
-                response.EnsureSuccessStatusCode();
+                    // add an entry for the logging.
+                    await this.easyService.PublishOrderHistory(new OrderHistoryDTO()
+                    {
+                        Type = EOrderHistoryType.DigitalSignInitiated,
+                        OrderId = Guid.Parse(signStartRequest.OrderId),
+                        Text = responseJson.OrderID
+                    });
 
-                string jsonResponseStr = await response.Content.ReadAsStringAsync();
-
-                var responseJson = JsonConvert.DeserializeObject<Domain.Dtos.IdNow.SignStartResponse>(jsonResponseStr);
-
-                return new SignStartResponse() { ExternalOrderId = responseJson.OrderID };
+                    return new SignStartResponse() { ExternalOrderId = responseJson.OrderID };
+                }
+                else
+                {
+                    throw new Exception(response.Raw);
+                }
             }
             catch (Exception ex)
             {
-                string errorString = ex.ToString() + Environment.NewLine;
-
-                if (response != null)
-                {
-                    errorString += $"{(int)response.StatusCode} {response.ReasonPhrase}{Environment.NewLine}";
-                    string respContent = await response.Content?.ReadAsStringAsync();
-                    errorString += $"{respContent}{Environment.NewLine}";
-                }
-
-                throw new EasyException(Constants.ErrorCodes.PdfSigner.InitialCallToRegisterPdfForSigningFailed, errorString);
+                throw new EasyException(Constants.ErrorCodes.PdfSigner.InitialCallToRegisterPdfForSigningFailed, ex.ToDetailedString());
             }
         }
 
@@ -227,35 +216,6 @@ namespace Light.Easy.Ds.BusinessLogic
             {
                 this.logger.LogDebug($"Upload {idnowOrderId} {file.Name}");
 
-                /*
-                var response = NetHelper.Run(new NetRequest()
-                {
-                    Url = NetPath.Combine(ContainerContext.Current.Configuration.Global.Containers.Where(x => x.Key == Constants.Containers.Storage).First().Url, "document/upload"),
-                    Method = HttpMethod.Post,
-                    Data = new
-                    {
-                        ContainerName = Core.Storage.Azure.Domain.Constants.BlobContainerNames.IdNow,
-                        BlobName = file.Name,
-                        ContentType = file.ContentType,
-                        Data = Convert.FromBase64String(file.Content),
-                        Tags = new Dictionary<string, string>()
-                        {
-                            { Core.Storage.Azure.Domain.Constants.BlobTags.Name, externalOrderId },
-                            { Core.Storage.Azure.Domain.Constants.BlobTags.Date, DateTime.Now.ToString(Defaults.DefaultDateTimeFormatIso) }
-                        }
-                    },
-                    Headers = new Dictionary<string, string>()
-                    {
-                        { Security.Authorization, EasyPrincipal.GetSystem().GetToken() }
-                    }
-                });
-
-                if (response.StatusCode != System.Net.HttpStatusCode.OK)
-                {
-                    throw new EasyException(response.StatusCode, ErrorCodes.Container.Ds.UploadFailed, $"failed {file.Name}");
-                }
-                */
-
                 var client = this.bus.CreateRequestClient<IBlobFileUploadRequest>();
 
                 using var request = client.Create(new
@@ -290,6 +250,14 @@ namespace Light.Easy.Ds.BusinessLogic
         public async Task<Archive> GetArchive(string externalOrderId)
         {
             var order = await this.easyService.GetOrder(Guid.Parse(externalOrderId));
+
+            if (!order.Ok)
+            {
+                if (order.Error != null)
+                {
+                    throw new EasyException(ErrorCodes.Container.Ds.LoadOrderFailed, order.Error);
+                }
+            }
 
             if (string.IsNullOrEmpty(order.Data.Creator))
             {
@@ -477,6 +445,42 @@ namespace Light.Easy.Ds.BusinessLogic
         }
 
         private string GetOrderId(DateTime date, string username) => $"{date.ToString(Defaults.EposOrderDate)}{username.Replace("-", string.Empty)}";
+
+        /// <summary>
+        /// Fallback function to handle direct uploads and not a bus push.
+        /// </summary>
+        /// <param name="file"><see cref="Document"/>.</param>
+        /// <exception cref="EasyException"><see cref="EasyException"/>.</exception>
+        private void UploadFile(string externalOrderId, Document file)
+        {
+            var response = NetHelper.Run(new NetRequest()
+            {
+                Url = NetPath.Combine(ContainerContext.Current.Configuration.Global.Containers.Where(x => x.Key == Constants.Containers.Storage).First().Url, "document/upload"),
+                Method = HttpMethod.Post,
+                Data = new
+                {
+                    ContainerName = Core.Storage.Azure.Domain.Constants.BlobContainerNames.IdNow,
+                    BlobName = file.Name,
+                    ContentType = file.ContentType,
+                    Data = Convert.FromBase64String(file.Content),
+                    Tags = new Dictionary<string, string>()
+                    {
+                        { Core.Storage.Azure.Domain.Constants.BlobTags.Name, externalOrderId },
+                        { Core.Storage.Azure.Domain.Constants.BlobTags.Date, DateTime.Now.ToString(Defaults.DefaultDateTimeFormatIso) }
+                    }
+                },
+                Headers = new Dictionary<string, string>()
+                {
+                    { Security.Authorization, EasyPrincipal.GetSystem().GetToken() }
+                }
+            });
+
+            if (response.StatusCode != System.Net.HttpStatusCode.OK)
+            {
+                throw new EasyException(response.StatusCode, ErrorCodes.Container.Ds.UploadFailed, $"failed {file.Name}");
+            }
+
+        }
 
         private async Task<ECreditDebitType> GetDebitType(OrderDTO order)
         {

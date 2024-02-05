@@ -3,6 +3,7 @@
     using System;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Common.Extensions;
+    using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Web.Log.Domain;
     using MassTransit;
     using Microsoft.Extensions.Logging;
@@ -20,7 +21,9 @@
         public Task Consume(ConsumeContext<LogWebRequest> context)
         {
             this.logger.LogDebug($"Logger:WebRequest for {context.Message.Username}");
+
             this.logger.LogDebug($"MessageId: {context.MessageId}");
+
             try
             {
                 this.logger.LogInformation(JsonConvert.SerializeObject(context.Message));

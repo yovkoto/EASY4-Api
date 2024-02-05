@@ -10,6 +10,7 @@
     using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Shared.Error;
+    using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
     using Light.Easy.Osf.Domain.Common.Interfaces;
     using Light.Easy.Osf.Domain.Settings;
@@ -49,6 +50,7 @@
             var token = await this.service.FindSession(uid);
 
             settings.Headers[HttpHeaders.Authorization] = token.ToString();
+
             settings.Headers[HttpHeaders.CorrelationId] = model.operationId.ToString();
 
             var req = new NetRequest
@@ -81,7 +83,9 @@
             log.ParentId = model.parentOperationId;
             log.Container = ContainerContext.Current.Configuration.AppKey;
             log.Username = this.httpContextAccessor.HttpContext.User?.Identity?.Name;
+
             var urlsReturnFiles = new List<string> { "/catalog" };
+
             if (response.Data is Stream)
             {
                 if (urlsReturnFiles.Contains(sharedUrl))

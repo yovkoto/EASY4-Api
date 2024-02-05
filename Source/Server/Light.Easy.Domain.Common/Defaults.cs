@@ -50,6 +50,8 @@
         /// </summary>
         public static string DefaultListSeparator = ";";
 
+        public static string DefaultValueSeparator = ",";
+
         public static string DefaultKeySeparator = "#";
 
         public static string DefaultSqlSeparator = ",";
