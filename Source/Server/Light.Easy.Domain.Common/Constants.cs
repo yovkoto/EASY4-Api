@@ -85,6 +85,10 @@
                 public const string UnsupportedModel = "99x0000002-500";
 
                 public const string NotImplemented = "99x0000003-500";
+
+                public const string UnsupportedType = "99x0000004-500";
+
+                public const string InvalidApiResponse = "99d0000005-{0}";
             }
 
             public static class Brand

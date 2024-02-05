@@ -42,6 +42,11 @@
         /// <summary>
         /// will be issued in DS saga.
         /// </summary>
-        DigitalSignInitiated = 12
+        DigitalSignInitiated = 12,
+
+        /// <summary>
+        /// will be issued in DS saga.
+        /// </summary>
+        DigitalSignConfirmed = 13
     }
 }
