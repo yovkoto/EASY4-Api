@@ -145,11 +145,16 @@
 
         public ProductInventory GetCurrentProduct()
         {
+            // 2024-02-05 at check ProductInventory if its null https://lightds.atlassian.net/jira/software/projects/LDEV/boards/49?assignee=6305faf79278161d1937a5d3%2C712020%3A64a0a322-84cb-4126-80c7-d524649f8baf&selectedIssue=LDEV-329
             // 2022-11-21 sm check for null added https://lightds.atlassian.net/jira/software/projects/EO/boards/31?selectedIssue=EO-2084
-            return this.ProductInventory
-                .Where(x => x.id != null)
-                .Where(x => MsisdnHelper.ToGermanMobile(x.id) == MsisdnHelper.ToGermanMobile(this.Msisdn))
-                .FirstOrDefault();
+            var product = this.ProductInventory != null
+                ? this.ProductInventory
+                    .Where(x => x.id != null)
+                    .Where(x => MsisdnHelper.ToGermanMobile(x.id) == MsisdnHelper.ToGermanMobile(this.Msisdn))
+                    .FirstOrDefault()
+                : null;
+
+            return product;
         }
 
         public ProductInventory GetCurrentProductDSL()

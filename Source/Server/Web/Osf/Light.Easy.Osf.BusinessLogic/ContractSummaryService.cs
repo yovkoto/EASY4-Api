@@ -692,7 +692,8 @@
 
                 hwKey += article.Id;
 
-                await csHardware.ApplyPcat(indexProduct, csOrder, "S" + hwKey, this.pcatService, csProduct.MinimumRuntime.Runtime, null, false, null);
+                // 2024-02-05 at passed cache instead of null in ApplyCat
+                await csHardware.ApplyPcat(indexProduct, csOrder, "S" + hwKey, this.pcatService, csProduct.MinimumRuntime.Runtime, null, false, container);
 
                 csHardware.PriceInfo.Type = EPriceType.OneTime;
                 csHardware.PriceInfo.OneTimeTotalIncTax = decimal.Parse(article.NetoPrice) * (decimal)1.19 / 100;
