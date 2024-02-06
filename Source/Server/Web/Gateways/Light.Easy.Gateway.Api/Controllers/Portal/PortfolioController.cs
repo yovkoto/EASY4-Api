@@ -47,6 +47,10 @@
         {
             // todo: (2024-01-28) sm: validate reaction settings.
 
+            // todo: (2024-02-06) sm: do smarter :)
+            var model = (PortfolioRequest)context.Model;
+            model.Reaction = context.Reaction;
+
             // publish request to start the saga.
             await this.bus.Publish<PortfolioRequest>(
                 context.Model,
