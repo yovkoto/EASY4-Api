@@ -47,7 +47,7 @@
                 return Task.FromResult(Enum.Parse<EMarket>(market) == EMarket.PUC ? this.brandCache.Data.TarifsPUC : this.brandCache.Data.TarifsPUA);
             }, null);
 
-            return await EasyWrapper<BookableProducts>.RunAutoAsync<BookableProducts, OperationContext>(
+            /*return await EasyWrapper<BookableProducts>.RunAutoAsync<BookableProducts, OperationContext>(
                async () =>
                {
                    OperationContext oc = OperationContext.CreateInstanceFromHttp(this.HttpContext, c =>
@@ -61,7 +61,7 @@
                    var res = await ((OteloBrandService)this.brandService).GetBookableProductsAsync(oc);
 
                    return res;
-                }, null);
+                }, null);*/
         }
 
         [HttpGet]
@@ -106,14 +106,13 @@
         [Route("promotions")]
         public async Task<IActionResult> GetPromotions(string market, string retailer, string promocode)
         {
-            //d.k. logic , keep it dont delete! commented by v.g. on 20231214
-            //return await EasyWrapper<List>.RunAuto<List, object>(
-            //    () =>
-            //{
-            //    return this.brandCache.Data.Promotions;
-            //},
-            //    null, null);
             return await EasyWrapper<List>.RunAuto<List, object>(
+                () =>
+            {
+                return this.brandCache.Data.Promotions;
+            },
+                null, null);
+            /*return await EasyWrapper<List>.RunAuto<List, object>(
                () =>
                {
                    return ((OteloBrandService)this.brandService).GetPromotionsAsync(OperationContext.CreateInstanceFromHttp(this.HttpContext, c =>
@@ -132,21 +131,20 @@
                        }
                    })).GetAwaiter().GetResult();
                },
-               null, null);
+               null, null);*/
         }
 
         [HttpGet]
         [Route("mnp-providers")]
         public async Task<IActionResult> GetMnpProviders()
         {
-            //d.k. logic , keep it dont delete! commented by v.g. on 20231214
-            //return await EasyWrapper<MnpProviderDTO>.RunAuto<MnpProviderDTO, object>(
-            //    () =>
-            //{
-            //    return this.brandCache.Data.MnpProviders;
-            //},
-            //    null, null);
             return await EasyWrapper<MnpProviderDTO>.RunAuto<MnpProviderDTO, object>(
+                () =>
+            {
+                return this.brandCache.Data.MnpProviders;
+            },
+                null, null);
+            /*return await EasyWrapper<MnpProviderDTO>.RunAuto<MnpProviderDTO, object>(
                () =>
                {
                    return ((OteloBrandService)this.brandService)
@@ -154,7 +152,7 @@
                         .GetAwaiter()
                         .GetResult();
                },
-               null, null);
+               null, null);*/
         }
     }
 }
