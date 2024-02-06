@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Gateway.Domain.Messages
+﻿namespace Light.Easy.Domain.Messaging.Abstractions
 {
     using Light.Easy.Domain.Data.DTO;
 

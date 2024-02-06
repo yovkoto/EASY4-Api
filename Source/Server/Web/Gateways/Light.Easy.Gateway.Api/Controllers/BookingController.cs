@@ -8,13 +8,13 @@
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Domain.Messaging.Abstractions;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Models.Base;
     using Light.Easy.Domain.Shared.Models.Filter;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Web.Attributes;
     using Light.Easy.Domain.Web.Mvc;
-    using Light.Easy.Gateway.Domain.Messages;
     using Light.Easy.Models.DTO.Booking;
     using MassTransit;
     using Microsoft.AspNetCore.Mvc;

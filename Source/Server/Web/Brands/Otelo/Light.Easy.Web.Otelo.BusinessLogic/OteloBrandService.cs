@@ -295,7 +295,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             context.KId = Guid.NewGuid();
 
             IApiResponse<OrderConfirmed> resultConfirm = this.ActivationConfirm(context.Clone(confirm));
-            await this.bookingService.AddOrderHistory(new OrderHistoryDTO
+            await this.bookingService.AddOrderHistoryAsync(new OrderHistoryDTO
             {
                 OrderId = model.OrderId,
                 Type = EOrderHistoryType.RemoteFinalized,
