@@ -66,7 +66,7 @@
             return await EasyWrapper<PortfolioResponse>.RunAutoAsync<PortfolioResponse, object>(
                 async () =>
                 {
-                    var request = new PortfolioRequest(PortfolioRequest.AllBrands)
+                    var request = new PortfolioRequest("otelo,dsl".Split(',').ToArray())
                     {
                         CorrelationId = Guid.NewGuid(),
                         Reaction = new OperationReaction()
