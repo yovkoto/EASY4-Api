@@ -87,7 +87,7 @@
             return t;
         }
 
-        public IApiResponse<D> Run<T, D>(IApiRequest request, Guid? KId = null)
+        public IApiResponse<D> Run<T, D>(IApiRequest request, Guid? kid = null)
             where T : IApiResponse<D>, new()
             where D : class, new()
         {

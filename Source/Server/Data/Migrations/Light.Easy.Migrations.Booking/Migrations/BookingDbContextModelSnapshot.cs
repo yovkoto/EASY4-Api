@@ -776,6 +776,9 @@ namespace Light.Easy.Migrations.Booking.Migrations
                     b.Property<DateTime?>("Changed")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("Details")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<Guid?>("KId")
                         .HasColumnType("uniqueidentifier");
 

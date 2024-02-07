@@ -25,6 +25,11 @@
 
         public string Text { get; set; }
 
+        /// <summary>
+        /// Text field will be used for exchange with TM, so we will store here the complete details.
+        /// </summary>
+        public string Details { get; set; }
+
         [NotMapped]
         public EOrderHistoryType Type
         {

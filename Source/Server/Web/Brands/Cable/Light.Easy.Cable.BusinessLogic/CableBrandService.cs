@@ -338,7 +338,7 @@
                 };
 
                 IApiResponse<OrderResponse> res = this.CreateOrder(ctx);
-                await this.bookingService.AddOrderHistory(new OrderHistoryDTO
+                await this.bookingService.AddOrderHistoryAsync(new OrderHistoryDTO
                 {
                     OrderId = model.OrderId,
                     Type = EOrderHistoryType.RemoteFinalized,

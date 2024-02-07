@@ -5,6 +5,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Light.Easy.Domain.Data.DTO\Light.Easy.Domain.Data.DTO.csproj" />
     <ProjectReference Include="..\Web\Log\Light.Easy.Web.Log.Domain\Light.Easy.Web.Log.Domain.csproj" />
   </ItemGroup>
 
