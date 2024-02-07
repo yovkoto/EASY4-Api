@@ -60,7 +60,7 @@
 
         public Task StartAsync(CancellationToken stoppingToken)
         {
-            return Task.Run(() => this.DoWork());
+            return Task.Run(this.DoWork, stoppingToken);
         }
 
         public Task StopAsync(CancellationToken stoppingToken)
@@ -78,7 +78,7 @@
             while (this.options.CurrentValue.IsMasterNode)
             {
                 watch.Restart();
-                this.logger.LogDebug($"Make check to epos");
+                this.logger.LogDebug("Make check to epos");
                 using (var scope = this.services.CreateScope())
                 {
                     IEposClientService eposClientService = scope.ServiceProvider.GetRequiredService<IEposClientService>();
@@ -132,7 +132,7 @@
                                     byte[] pdfBytes = xmlItem.ExtractPdfFromXmlResponse();
 
                                     // inject the pdf into the saga.
-                                    await this.bus.Publish<EposResponseItem>(new EposResponseItem
+                                    await this.bus.Publish(new EposResponseItem
                                     {
                                         TaskId = orderId,
                                         Content = new EposCacheItem.EposContent()
@@ -157,7 +157,7 @@
 
                                 var bytes = ms.ToArray();
 
-                                await this.bus.Publish<EposResponseItem>(new EposResponseItem
+                                await this.bus.Publish(new EposResponseItem
                                 {
                                     TaskId = orderId,
                                     Content = new EposCacheItem.EposContent()
@@ -202,14 +202,7 @@
 
         private string GetFilename(bool hasError, string orderId, int index)
         {
-            if (hasError)
-            {
-                return $"{DateTime.Now}:{Constants.EposFileDate}-{orderId}.xml";
-            }
-            else
-            {
-                return $"{DateTime.Now}:{Constants.EposFileDate}-ResponseRequest.xml.combined.{index}";
-            }
+            return hasError ? $"{DateTime.Now}:{Constants.EposFileDate}-{orderId}.xml" : $"{DateTime.Now}:{Constants.EposFileDate}-ResponseRequest.xml.combined.{index}";
         }
 
         private async Task DoWorkKyci()

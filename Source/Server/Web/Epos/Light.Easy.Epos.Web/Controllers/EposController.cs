@@ -10,8 +10,8 @@
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
 
-    [Route("[controller]")]
     [ApiController]
+    [Route("[controller]")]
     public class EposController : ControllerBase
     {
         private readonly IBus bus;
@@ -29,13 +29,15 @@
         public async Task MakeRequest(IFormFile file)
         {
             if (file == null || file.Length == 0 || string.IsNullOrEmpty(file.FileName) || !file.FileName.EndsWith(".xml"))
+            {
                 throw new ArgumentException("Invalid file (Missing filename or file size is 0 or is not .xml extension");
+            }
 
             string requestor = this.Request.Headers["X-Forwarded-For"].ToString();
 
-            this.logger.LogInformation($"Recieved input file from: {requestor}");
+            this.logger.LogInformation($"Received input file from: {requestor}");
 
-            string orderId = file.FileName.Split(new char[] { '-' }, StringSplitOptions.RemoveEmptyEntries)[0];
+            string orderId = file.FileName.Split(new char[] { '_' }, StringSplitOptions.RemoveEmptyEntries)[0];
             string key = $"{ContainerContext.Current.Configuration.AppKey}:requests:{orderId}";
             string cacheObj = await this.cache.GetObjectAsync<string>(key);
             if (cacheObj != null) // route to the same pod used last time

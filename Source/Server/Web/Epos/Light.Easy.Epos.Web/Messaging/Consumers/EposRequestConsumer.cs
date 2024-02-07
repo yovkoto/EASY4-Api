@@ -33,7 +33,7 @@
         private IRedisDatabase cacheInternalDb;
         private ILogger logger;
 
-        public EposRequestConsumerBase(IEposClientService eposClientService, ICache cache, IRedisDatabase cacheInternalDb, ILogger<EposRequestConsumer> logger)
+        protected EposRequestConsumerBase(IEposClientService eposClientService, ICache cache, IRedisDatabase cacheInternalDb, ILogger<EposRequestConsumer> logger)
         {
             this.eposClientService = eposClientService;
             this.cache = cache;
@@ -41,7 +41,7 @@
             this.logger = logger;
         }
 
-        public virtual async Task Consume(ConsumeContext<IEposRequestBasicMessage> context)
+        protected async Task Consume(ConsumeContext<IEposRequestBasicMessage> context)
         {
             Stream tt = await context.Message.Xml.Value;
             MemoryStream stream = new MemoryStream();
@@ -107,14 +107,7 @@
                         do
                         {
                             DateTime now = DateTime.Now;
-                            if (hasError)
-                            {
-                                fileName = $"{now:yyyy-MM-dd-hh-mm-ss}-{orderId}.xml";
-                            }
-                            else
-                            {
-                                fileName = $"{now:yyyy-MM-dd-hh-mm-ss}-ResponseRequest.xml.combined.{i + j++}";
-                            }
+                            fileName = hasError ? $"{now:yyyy-MM-dd-hh-mm-ss}-{orderId}.xml" : $"{now:yyyy-MM-dd-hh-mm-ss}-ResponseRequest.xml.combined.{i + j++}";
 
                             var myDistributedLock = new RedisDistributedLock(fileName, this.cacheInternalDb.Database);
                             distributedLockHandle = await myDistributedLock.TryAcquireAsync();
@@ -175,40 +168,16 @@
         }
     }
 
-    /*public class EposOutputConsumer : EposRequestConsumerBase, IConsumer<IEposOutputMessage>, IDisposable
+    public class EposOutputConsumer : EposRequestConsumerBase, IConsumer<IEposOutputMessage>
     {
-        private readonly ICache cache;
-        private readonly IBus bus;
-        private readonly SemaphoreSlim messageSemaphore = new SemaphoreSlim(1);
-
-        public EposOutputConsumer(IEposClientService eposClientService, ICache cache, IRedisDatabase cacheInternalDb, ILogger<EposOutputConsumer> logger, IBus bus)
-            : base(eposClientService, cache, cacheInternalDb, logger, bus)
+        public EposOutputConsumer(IEposClientService eposClientService, ICache cache, IRedisDatabase cacheInternalDb, ILogger<EposRequestConsumer> logger)
+            : base(eposClientService, cache, cacheInternalDb, logger)
         {
-            this.cache = cache;
-            this.bus = bus;
         }
 
         public async Task Consume(ConsumeContext<IEposOutputMessage> context)
         {
-            await this.messageSemaphore.WaitAsync(); // Wait for semaphore to be available
-
-            try
-            {
-                byte[] xml = await context.Message.Xml.Value;
-                OperationContextTyped<CustomerDTO> customerData = await this.cache.GetObjectAsync<OperationContextTyped<CustomerDTO>>("LoginData");
-                string serializedDTOData = JsonConvert.SerializeObject(customerData);
-                await this.bus.Publish(new EposOutputMessage()
-                {
-                    UpdatedLoginData = serializedDTOData,
-                    XML = xml,
-                });
-            }
-            finally
-            {
-                this.messageSemaphore.Release();
-            }
+            _ = await context.Message.Xml.Value;
         }
-
-        public void Dispose() => this.messageSemaphore?.Dispose();
-    }*/
+    }
 }

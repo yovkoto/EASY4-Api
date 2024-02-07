@@ -1,12 +1,10 @@
 namespace Light.Easy.Epos.Web
 {
-    using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Web;
     using Light.Easy.Epos.BusinessLogic;
     using Light.Easy.Epos.BusinessLogic.Abstractions;
     using Light.Easy.Epos.Domain.Configuration;
     using Light.Easy.Epos.Domain.Model;
-    using Light.Easy.Models.DTO.Booking;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
