@@ -53,6 +53,7 @@
     using MongoDB.Bson.Serialization.Serializers;
     using Newtonsoft.Json;
     using Newtonsoft.Json.Converters;
+    using Sentry;
     using Serilog;
     using StackExchange.Redis.Extensions.Core.Configuration;
     using StackExchange.Redis.Extensions.Newtonsoft;
@@ -196,7 +197,7 @@
                 x.TokenValidationParameters = new TokenValidationParameters
                 {
                     ValidateIssuerSigningKey = true,
-                    IssuerSigningKey = new SymmetricSecurityKey(System.Text.Encoding.UTF8.GetBytes(Constants.Security.JwtKey)),
+                    IssuerSigningKey = new SymmetricSecurityKey(System.Text.Encoding.UTF8.GetBytes(Common.Constants.Security.JwtKey)),
 
                     ValidateIssuer = false,
                     ValidateAudience = false,
@@ -536,6 +537,10 @@
             app.UseExceptionMiddleware();
 
             app.UseRouting();
+
+            app.UseSentryTracing();
+
+            SentrySdk.CaptureMessage("Hello Sentry");
 
             app.UseCors(this.MyAllowSpecificOrigins);
 
