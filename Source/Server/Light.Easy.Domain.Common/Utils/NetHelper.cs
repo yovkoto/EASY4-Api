@@ -10,6 +10,7 @@
     using System.Text;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Shared.Error;
     using Newtonsoft.Json;
     using static Light.Easy.Domain.Common.Constants;
 
@@ -399,5 +400,44 @@
         public Dictionary<string, string> Headers { get; set; } = new Dictionary<string, string>();
 
         public Stream Stream { get; internal set; }
+
+        /// <summary>
+        /// Will check the statusCode of current request.
+        /// </summary>
+        /// <param name="throwable">If true an exception will be thrown.</param>
+        /// <returns>True on success.</returns>
+        /// <exception cref="EasyException"><see cref="EasyException"/>.</exception>
+        public bool EnsureSuccessStatusThrowable(bool throwable = false)
+        {
+            if ((int)this.StatusCode < 200 || (int)this.StatusCode > 300)
+            {
+                if (throwable)
+                {
+                    throw new EasyException(string.Format(ErrorCodes.App.InvalidApiResponse, (int)this.StatusCode));
+                }
+                else
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        public void Assign(object response)
+        {
+            if (response.GetType() == typeof(HttpResponseMessage))
+            {
+                this.ResponseClient = (HttpResponseMessage)response;
+            }
+            else if (response.GetType() == typeof(HttpWebResponse))
+            {
+                this.Response = (HttpWebResponse)response;
+            }
+            else
+            {
+                throw new EasyException(ErrorCodes.App.UnsupportedType);
+            }
+        }
     }
 }

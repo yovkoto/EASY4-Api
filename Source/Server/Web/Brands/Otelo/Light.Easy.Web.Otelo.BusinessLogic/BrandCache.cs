@@ -170,7 +170,7 @@
 
             if (resPUC.Ok && resPUC.Data != null)
             {
-                this.OteloInitialResponses.TarifsPUC = resPUA.Data;
+                this.OteloInitialResponses.TarifsPUC = resPUC.Data;
             }
 
             var reqPromotions = new OperationContext()

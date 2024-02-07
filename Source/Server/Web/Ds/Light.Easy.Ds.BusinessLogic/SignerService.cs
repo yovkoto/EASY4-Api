@@ -54,7 +54,6 @@ namespace Light.Easy.Ds.BusinessLogic
         public SignerService(
             IOptions<DsSettings> options,
             IBus bus,
-            IEasyHelperService easyService,
             ICache cache,
             ILogger<SignerService> logger,
             IBrandApiService apiService)
@@ -66,6 +65,8 @@ namespace Light.Easy.Ds.BusinessLogic
             this.bus = bus;
 
             this.easyService = easyService;
+
+            this.apiService = apiService;
 
             this.cache = cache;
 
@@ -143,7 +144,7 @@ namespace Light.Easy.Ds.BusinessLogic
                     }
                 });
 
-                if (response.StatusCode == System.Net.HttpStatusCode.OK || response.StatusCode == System.Net.HttpStatusCode.Accepted)
+                if (response.EnsureSuccessStatusThrowable())
                 {
                     var responseJson = JsonConvert.DeserializeObject<Domain.Dtos.IdNow.SignStartResponse>(response.Raw);
 
@@ -152,7 +153,8 @@ namespace Light.Easy.Ds.BusinessLogic
                     {
                         Type = EOrderHistoryType.DigitalSignInitiated,
                         OrderId = Guid.Parse(signStartRequest.OrderId),
-                        Text = responseJson.OrderID
+                        Text = Messages.Main.Initiated,
+                        Details = JsonObject.ToString(responseJson)
                     });
 
                     return new SignStartResponse() { ExternalOrderId = responseJson.OrderID };
@@ -311,7 +313,7 @@ namespace Light.Easy.Ds.BusinessLogic
                 Url = this.options.ArchiveUrl,
                 Method = HttpMethod.Post,
                 NoBrandRelatedRequest = true,
-                SerializerSettings = Easy.Domain.Common.Extensions.JsonHelper.DefaultPreserveJsonProps,
+                SerializerSettings = JsonHelper.DefaultPreserveJsonProps,
                 Model = model,
                 Headers = new Dictionary<string, string>()
                 {
@@ -322,24 +324,32 @@ namespace Light.Easy.Ds.BusinessLogic
 
             if (archive.Ok)
             {
-                this.apiService.Run<ApiResponse<OrderDTO>, OrderDTO>(new ApiRequest()
+                await this.easyService.PublishOrderHistory(new OrderHistoryDTO()
                 {
-                    Url = NetPath.Combine(this.gate.Url, "booking/order/history/"),
-                    Method = HttpMethod.Put,
-                    NoBrandRelatedRequest = true,
-                    Headers = EasyPrincipal.GetAuthorization(EasyPrincipal.GetSystem()),
-                    Model = new OperationContext()
-                    {
-                        Id = Guid.NewGuid(),
-                        Model = new OrderHistoryDTO()
-                        {
-                            OrderId = Guid.Parse(externalOrderId),
-                            Type = EOrderHistoryType.Archive,
-                            Changed = DateTime.Now,
-                            Text = JsonObject.ToString(model.GetProperties())
-                        }
-                    }
+                    Type = EOrderHistoryType.DigitalSignConfirmed,
+                    OrderId = Guid.Parse(externalOrderId),
+                    Text = Messages.Main.Confirmed,
+                    Details = JsonObject.ToString(archive)
                 });
+
+                //this.apiService.Run<ApiResponse<OrderDTO>, OrderDTO>(new ApiRequest()
+                //{
+                //    Url = NetPath.Combine(this.gate.Url, "booking/order/history/"),
+                //    Method = HttpMethod.Put,
+                //    NoBrandRelatedRequest = true,
+                //    Headers = EasyPrincipal.GetAuthorization(EasyPrincipal.GetSystem()),
+                //    Model = new OperationContext()
+                //    {
+                //        Id = Guid.NewGuid(),
+                //        Model = new OrderHistoryDTO()
+                //        {
+                //            OrderId = Guid.Parse(externalOrderId),
+                //            Type = EOrderHistoryType.DigitalSignConfirmed,
+                //            Changed = DateTime.Now,
+                //            Text = JsonObject.ToString(model.GetProperties())
+                //        }
+                //    }
+                //});
             }
 
             return archive;

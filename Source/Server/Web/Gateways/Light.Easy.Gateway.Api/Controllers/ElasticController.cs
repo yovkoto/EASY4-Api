@@ -21,6 +21,22 @@
             this.elasticClient = elasticClient;
         }
 
+        [HttpGet("get/osf-logs")]
+        public async Task<IEnumerable<object>> GetOsfLogs(int size = 10)
+        {
+            var searchDescriptor = new SearchDescriptor<object>()
+                .Size(size)
+                .Sort(sort => sort.Descending("@timestamp"))
+                .Query(q => q
+                    .Wildcard(w => w
+                        .Field("e.Properties.MachineName")
+                        .Value("*osf*")));
+
+            var searchResponse = await this.elasticClient.SearchAsync<object>(searchDescriptor);
+
+            return searchResponse.Documents;
+        }
+
         [HttpGet("gets/{operationId}")]
         public async Task<IEnumerable<object>> GetRenderedMessage(
             string operationId,

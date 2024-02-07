@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Gateway.Api.Messaging.Consumers
 {
     using Light.Easy.Booking.DataAccess.Abstractions;
-    using Light.Easy.Gateway.Domain.Messages;
+    using Light.Easy.Domain.Messaging.Abstractions;
     using MassTransit;
     using Microsoft.Extensions.Logging;
     using System;
@@ -24,7 +24,7 @@
         {
             try
             {
-                var orderHistory = this.bookingService.AddOrderHistory(context.Message.OrderHistory);
+                var orderHistory = await this.bookingService.AddOrderHistoryAsync(context.Message.OrderHistory);
 
                 await context.RespondAsync<IOrderHistoryRequestResponse>(new
                 {
