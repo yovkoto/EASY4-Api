@@ -281,82 +281,86 @@
                     //var test = "{\r\n  \"Status\": \"Ok\",\r\n  \"Message\": \"\",\r\n  \"RankedResults\": [\r\n    {\r\n      \"Group\": \"EASY\",\r\n      \"Issue\": \"Treatments\",\r\n      \"InteractionID\": \"5673679967422889552\",\r\n      \"OriginAccount\": {\r\n        \"AccountID\": \"14965557\",\r\n        \"SubscriptionID\": \"GSM1737151176\",\r\n        \"SI\": \"MobileBAN\"\r\n      },\r\n      \"Priority\": 0.0,\r\n      \"Channel\": \"FH_O_EASY\",\r\n      \"Label\": \"Offer\",\r\n      \"CustomerID\": \"46828766\",\r\n      \"Direction\": \"Inbound\",\r\n      \"Name\": \"MCC_4043;FH_NBA_SRMT5221_05_P\",\r\n      \"Type\": \"Offer\",\r\n      \"NBAOfferID\": \"FH_NBA_SRMT5221_05_P\",\r\n      \"CampaignID\": \"P-4\",\r\n      \"Packages\": [\r\n        {\r\n          \"Account\": {\r\n            \"SubscriptionID\": \"GSM1737151176\",\r\n            \"AccountID\": \"14965557\",\r\n            \"SI\": \"MobileSubscr\"\r\n          },\r\n          \"ProcessContext\": \"RETBLU\"\r\n        }\r\n      ],\r\n      \"CommissionPoints\": 4,\r\n      \"CommunicationAvailable\": \"\",\r\n      \"ChannelRemarks\": \"VVL mit Smart Lite\"\r\n    },\r\n    {\r\n      \"Group\": \"EASY\",\r\n      \"Issue\": \"Treatments\",\r\n      \"InteractionID\": \"5673679967422889552\",\r\n      \"OriginAccount\": {\r\n        \"AccountID\": \"14965557\",\r\n        \"SubscriptionID\": \"GSM1737151176\",\r\n        \"SI\": \"MobileBAN\"\r\n      },\r\n      \"Priority\": 0.0,\r\n      \"Channel\": \"FH_O_EASY\",\r\n      \"Label\": \"Offer\",\r\n      \"CustomerID\": \"46828766\",\r\n      \"Direction\": \"Inbound\",\r\n      \"Name\": \"MCC_4043;FH_NBA_SRMT5222_05_P\",\r\n      \"Type\": \"Offer\",\r\n      \"NBAOfferID\": \"FH_NBA_SRMT5222_05_P\",\r\n      \"CampaignID\": \"P-4\",\r\n      \"Packages\": [\r\n        {\r\n          \"Account\": {\r\n            \"AccountID\": \"14965557\",\r\n            \"SubscriptionID\": \"GSM1737151176\",\r\n            \"SI\": \"MobileSubscr\"\r\n          },\r\n          \"ProcessContext\": \"RETBLU\"\r\n        }\r\n      ],\r\n      \"CommissionPoints\": 4,\r\n      \"CommunicationAvailable\": \"\",\r\n      \"ChannelRemarks\": \"VVL mit Smart S\"\r\n    },\r\n    {\r\n      \"Group\": \"EASY\",\r\n      \"Issue\": \"Treatments\",\r\n      \"InteractionID\": \"5673679967422889552\",\r\n      \"OriginAccount\": {\r\n        \"AccountID\": \"14965557\",\r\n        \"SubscriptionID\": \"GSM1737151176\",\r\n        \"SI\": \"MobileBAN\"\r\n      },\r\n      \"Priority\": 0.0,\r\n      \"Channel\": \"FH_O_EASY\",\r\n      \"Label\": \"Offer\",\r\n      \"CustomerID\": \"46828766\",\r\n      \"Direction\": \"Inbound\",\r\n      \"Name\": \"MCC_4043;FH_NBA_SRMT5223_05_P\",\r\n      \"Type\": \"Offer\",\r\n      \"NBAOfferID\": \"FH_NBA_SRMT5223_05_P\",\r\n      \"CampaignID\": \"P-4\",\r\n      \"Packages\": [\r\n        {\r\n          \"Account\": {\r\n            \"AccountID\": \"14965557\",\r\n            \"SubscriptionID\": \"GSM1737151176\",\r\n            \"SI\": \"MobileSubscr\"\r\n          },\r\n          \"ProcessContext\": \"RETBLU\"\r\n        }\r\n      ],\r\n      \"CommissionPoints\": 4,\r\n      \"CommunicationAvailable\": \"\",\r\n      \"ChannelRemarks\": \"VVL mit Smart M\"\r\n    },\r\n    {\r\n      \"Group\": \"EASY\",\r\n      \"Issue\": \"Treatments\",\r\n      \"InteractionID\": \"5673679967422889552\",\r\n      \"OriginAccount\": {\r\n        \"AccountID\": \"14965557\",\r\n        \"SubscriptionID\": \"GSM1737151176\",\r\n        \"SI\": \"MobileBAN\"\r\n      },\r\n      \"Priority\": 0.0,\r\n      \"Channel\": \"FH_O_EASY\",\r\n      \"Label\": \"Offer\",\r\n      \"CustomerID\": \"46828766\",\r\n      \"Direction\": \"Inbound\",\r\n      \"Name\": \"MCC_4043;FH_NBA_SRMT5224_05_P\",\r\n      \"Type\": \"Offer\",\r\n      \"NBAOfferID\": \"FH_NBA_SRMT5224_05_P\",\r\n      \"CampaignID\": \"P-4\",\r\n      \"Packages\": [\r\n        {\r\n          \"Account\": {\r\n            \"AccountID\": \"14965557\",\r\n            \"SubscriptionID\": \"GSM1737151176\",\r\n            \"SI\": \"MobileSubscr\"\r\n          },\r\n          \"ProcessContext\": \"RETBLU\"\r\n        }\r\n      ],\r\n      \"CommissionPoints\": 4,\r\n      \"CommunicationAvailable\": \"\",\r\n      \"ChannelRemarks\": \"VVL mit Smart L\"\r\n    },\r\n    {\r\n      \"Group\": \"EASY\",\r\n      \"Issue\": \"Treatments\",\r\n      \"InteractionID\": \"5673679967422889552\",\r\n      \"OriginAccount\": {\r\n        \"AccountID\": \"14965557\",\r\n        \"SubscriptionID\": \"GSM1737151176\",\r\n        \"SI\": \"MobileBAN\"\r\n      },\r\n      \"Priority\": 0.0,\r\n      \"Channel\": \"FH_O_EASY\",\r\n      \"Label\": \"Offer\",\r\n      \"CustomerID\": \"46828766\",\r\n      \"Direction\": \"Inbound\",\r\n      \"Name\": \"MCC_4043;FH_NBA_SRMT5225_05_P\",\r\n      \"Type\": \"Offer\",\r\n      \"NBAOfferID\": \"FH_NBA_SRMT5225_05_P\",\r\n      \"CampaignID\": \"P-4\",\r\n      \"Packages\": [\r\n        {\r\n          \"Account\": {\r\n            \"SubscriptionID\": \"GSM1737151176\",\r\n            \"AccountID\": \"14965557\",\r\n            \"SI\": \"MobileSubscr\"\r\n          },\r\n          \"ProcessContext\": \"RETBLU\"\r\n        }\r\n      ],\r\n      \"CommissionPoints\": 4,\r\n      \"CommunicationAvailable\": \"\",\r\n      \"ChannelRemarks\": \"VVL mit Smart XL\"\r\n    },\r\n    {\r\n      \"Group\": \"EASY\",\r\n      \"Issue\": \"Treatments\",\r\n      \"InteractionID\": \"5673679967422889552\",\r\n      \"OriginAccount\": {\r\n        \"AccountID\": \"14965557\",\r\n        \"SubscriptionID\": \"GSM1737151176\",\r\n        \"SI\": \"MobileBAN\"\r\n      },\r\n      \"Priority\": 0.0,\r\n      \"Channel\": \"FH_O_EASY\",\r\n      \"Label\": \"Offer\",\r\n      \"CustomerID\": \"46828766\",\r\n      \"Direction\": \"Inbound\",\r\n      \"Name\": \"MCC_4043;FH_NBA_SRMT5226_05_P\",\r\n      \"Type\": \"Offer\",\r\n      \"NBAOfferID\": \"FH_NBA_SRMT5226_05_P\",\r\n      \"CampaignID\": \"P-4\",\r\n      \"Packages\": [\r\n        {\r\n          \"Account\": {\r\n            \"AccountID\": \"14965557\",\r\n            \"SubscriptionID\": \"GSM1737151176\",\r\n            \"SI\": \"MobileSubscr\"\r\n          },\r\n          \"ProcessContext\": \"RETBLU\"\r\n        }\r\n      ],\r\n      \"CommissionPoints\": 4,\r\n      \"CommunicationAvailable\": \"\",\r\n      \"ChannelRemarks\": \"VVL mit Smart XXL\"\r\n    },\r\n    {\r\n      \"Group\": \"EASY\",\r\n      \"Issue\": \"Treatments\",\r\n      \"InteractionID\": \"5673679967422889552\",\r\n      \"OriginAccount\": {\r\n        \"AccountID\": \"14965557\",\r\n        \"SubscriptionID\": \"\",\r\n        \"SI\": \"MobileBAN\"\r\n      },\r\n      \"Priority\": 2.0,\r\n      \"Channel\": \"FH_O_EASY\",\r\n      \"Label\": \"Info\",\r\n      \"CustomerID\": \"46828766\",\r\n      \"Direction\": \"Inbound\",\r\n      \"Name\": \"MCC_0847;FH_NBA_C_RA0000_XX_P\",\r\n      \"Type\": \"Info\",\r\n      \"NBAOfferID\": \"FH_NBA_C_RA0000_XX_P\",\r\n      \"CampaignID\": \"P-4\",\r\n      \"Packages\": [\r\n        {\r\n          \"Account\": {\r\n            \"AccountID\": \"14965557\",\r\n            \"SI\": \"MobileBAN\"\r\n          },\r\n          \"ProcessContext\": \"ACQ\"\r\n        }\r\n      ],\r\n      \"CommissionPoints\": 0,\r\n      \"CommunicationAvailable\": \"\",\r\n      \"ChannelRemarks\": \"Angebot FamilyCard (BNT)\"\r\n    },\r\n    {\r\n      \"Group\": \"EASY\",\r\n      \"Issue\": \"Treatments\",\r\n      \"InteractionID\": \"5673679967422889552\",\r\n      \"OriginAccount\": {\r\n        \"AccountID\": \"14965557\",\r\n        \"SubscriptionID\": \"\",\r\n        \"SI\": \"MobileBAN\"\r\n      },\r\n      \"Priority\": 6.0,\r\n      \"Channel\": \"FH_O_EASY\",\r\n      \"Label\": \"Info\",\r\n      \"CustomerID\": \"46828766\",\r\n      \"Direction\": \"Inbound\",\r\n      \"Name\": \"MCC_3093;FH_NBA_C_PD0000_XX_P\",\r\n      \"Type\": \"Info\",\r\n      \"NBAOfferID\": \"FH_NBA_C_PD0000_XX_P\",\r\n      \"CampaignID\": \"P-4\",\r\n      \"Packages\": [\r\n        {\r\n          \"Account\": {\r\n            \"AccountID\": \"14965557\",\r\n            \"SI\": \"MobileBAN\"\r\n          },\r\n          \"ProcessContext\": \"ACQ\"\r\n        }\r\n      ],\r\n      \"CommissionPoints\": 0,\r\n      \"CommunicationAvailable\": \"\",\r\n      \"ChannelRemarks\": \"Angebot Vodafone Red+ Data (BNT)\"\r\n    },\r\n    {\r\n      \"Group\": \"EASY\",\r\n      \"Issue\": \"Treatments\",\r\n      \"InteractionID\": \"5673679967422889552\",\r\n      \"OriginAccount\": {\r\n        \"AccountID\": \"14965557\",\r\n        \"SubscriptionID\": \"\",\r\n        \"SI\": \"MobileBAN\"\r\n      },\r\n      \"Priority\": 7.0,\r\n      \"Channel\": \"FH_O_EASY\",\r\n      \"Label\": \"Info\",\r\n      \"CustomerID\": \"46828766\",\r\n      \"Direction\": \"Inbound\",\r\n      \"Name\": \"MCC_1784;FH_NBA_C_MC0000_XX_P\",\r\n      \"Type\": \"Info\",\r\n      \"NBAOfferID\": \"FH_NBA_C_MC0000_XX_P\",\r\n      \"CampaignID\": \"P-4\",\r\n      \"Packages\": [\r\n        {\r\n          \"Account\": {\r\n            \"AccountID\": \"14965557\",\r\n            \"SI\": \"MobileBAN\"\r\n          },\r\n          \"ProcessContext\": \"ACQ\"\r\n        }\r\n      ],\r\n      \"CommissionPoints\": 0,\r\n      \"CommunicationAvailable\": \"\",\r\n      \"ChannelRemarks\": \"Angebot DataGo Datenkarte (BNT)\"\r\n    },\r\n    {\r\n      \"Group\": \"EASY\",\r\n      \"Issue\": \"Treatments\",\r\n      \"InteractionID\": \"5673679967422889552\",\r\n      \"OriginAccount\": {\r\n        \"AccountID\": \"14965557\",\r\n        \"SubscriptionID\": \"GSM1737151176\",\r\n        \"SI\": \"MobileBAN\"\r\n      },\r\n      \"Priority\": 11.0,\r\n      \"Channel\": \"FH_O_EASY\",\r\n      \"Label\": \"Offer\",\r\n      \"CustomerID\": \"46828766\",\r\n      \"Direction\": \"Inbound\",\r\n      \"Name\": \"MCC_4043;FH_NBA_SRMT5220_05_P\",\r\n      \"Type\": \"Offer\",\r\n      \"NBAOfferID\": \"FH_NBA_SRMT5220_05_P\",\r\n      \"CampaignID\": \"P-4\",\r\n      \"Packages\": [\r\n        {\r\n          \"Account\": {\r\n            \"SubscriptionID\": \"GSM1737151176\",\r\n            \"AccountID\": \"14965557\",\r\n            \"SI\": \"MobileSubscr\"\r\n          },\r\n          \"ProcessContext\": \"RETBLU\"\r\n        }\r\n      ],\r\n      \"CommissionPoints\": 2,\r\n      \"CommunicationAvailable\": \"\",\r\n      \"ChannelRemarks\": \"VVL mit Smart Entry\"\r\n    }\r\n  ]\r\n}";
 
                     var tariffTips = JsonConvert.DeserializeObject<GetNBAResponseModel>(respNBA.Data.ToString());
-                    foreach (var result in tariffTips.RankedResults)
+
+                    if (tariffTips.RankedResults != null)
                     {
-                        var vvlData = await this.vvLService.GetVVLData(result.NBAOfferID);
-                        if (vvlData == null)
+                        foreach (var result in tariffTips.RankedResults)
                         {
-                            continue;
-                        }
-
-                        //1. in some cases like the smart portfolio the sub is virtual added by us 
-                        var productWithNoHardware = this.containerCache.Products.FirstOrDefault(x => x.Id == vvlData.TariffOption);
-                        var productSub = new VodafoneProductSub();
-
-                        if (productWithNoHardware != null)
-                        {
-                            // so far in easy world products with virtual hardwares have only 1 HW configured
-                            var foundHWcombo = this.containerCache.OptionMaps.FirstOrDefault(x => x.ProductKey == vvlData.TariffOption);
-                            if (foundHWcombo != null)
+                            var vvlData = await this.vvLService.GetVVLData(result.NBAOfferID);
+                            if (vvlData == null)
                             {
-                                productSub.Id = vvlData.TariffOption;
-                                productSub.Sub = foundHWcombo.HardwareKey;
+                                continue;
+                            }
+
+                            //1. in some cases like the smart portfolio the sub is virtual added by us 
+                            var productWithNoHardware = this.containerCache.Products.FirstOrDefault(x => x.Id == vvlData.TariffOption);
+                            var productSub = new VodafoneProductSub();
+
+                            if (productWithNoHardware != null)
+                            {
+                                // so far in easy world products with virtual hardwares have only 1 HW configured
+                                var foundHWcombo = this.containerCache.OptionMaps.FirstOrDefault(x => x.ProductKey == vvlData.TariffOption);
+                                if (foundHWcombo != null)
+                                {
+                                    productSub.Id = vvlData.TariffOption;
+                                    productSub.Sub = foundHWcombo.HardwareKey;
+                                }
+                                else
+                                {
+                                    continue;
+                                }
                             }
                             else
                             {
-                                continue;
-                            }
-                        }
-                        else
-                        {
-                            productSub = VodafoneProductSub.Parse(vvlData.TariffOption);
-                            var product = this.containerCache.Products.FirstOrDefault(x => x.Id == productSub.Id);
+                                productSub = VodafoneProductSub.Parse(vvlData.TariffOption);
+                                var product = this.containerCache.Products.FirstOrDefault(x => x.Id == productSub.Id);
 
-                            if (product == null)
+                                if (product == null)
+                                {
+                                    continue;
+                                }
+
+                                var hardware = this.containerCache.Hardware.FirstOrDefault(x => x.OsfKey == productSub.Sub);
+
+                                if (hardware == null)
+                                {
+                                    continue;
+                                }
+
+                                var phMap = this.containerCache.OptionMaps.FirstOrDefault(x => x.ProductKey == productSub.Id && x.HardwareKey == productSub.Sub);
+
+                                if (phMap == null)
+                                {
+                                    continue;
+                                }
+                            }
+
+                            var nba = new GetNbaResponseModelModified
                             {
-                                continue;
-                            }
+                                NbaId = result.NBAOfferID,
+                                Product = productSub.Id,
+                                Sub = productSub.Sub,
+                                Category = result.CommissionPoints == (int)ENbaCategory.highEasy4 ? (int)ENbaCategory.high : result.CommissionPoints,
+                                Services = new List<string>(),
+                                Title = vvlData.TippText,
+                                UiHint = vvlData.TippText,
+                            };
 
-                            var hardware = this.containerCache.Hardware.FirstOrDefault(x => x.OsfKey == productSub.Sub);
-
-                            if (hardware == null)
+                            if (vvlData.RabattSOC != null)
                             {
-                                continue;
+                                nba.Services.Add(vvlData.RabattSOC);
                             }
-
-                            var phMap = this.containerCache.OptionMaps.FirstOrDefault(x => x.ProductKey == productSub.Id && x.HardwareKey == productSub.Sub);
-
-                            if (phMap == null)
+                            else if (vvlData.SOCTwo != null)
                             {
-                                continue;
+                                nba.Services.Add(vvlData.SOCTwo);
                             }
+
+                            model.TariffTips.Add(nba);
+                            result.Void = currentDealer.Id;
+                            result.Msisdn = model.Msisdn;
+
+                            await this.mongoService.AddAsync(result);
                         }
-
-                        var nba = new GetNbaResponseModelModified
-                        {
-                            NbaId = result.NBAOfferID,
-                            Product = productSub.Id,
-                            Sub = productSub.Sub,
-                            Category = result.CommissionPoints == (int)ENbaCategory.highEasy4 ? (int)ENbaCategory.high : result.CommissionPoints,
-                            Services = new List<string>(),
-                            Title = vvlData.TippText,
-                            UiHint = vvlData.TippText,
-                        };
-
-                        if (vvlData.RabattSOC != null)
-                        {
-                            nba.Services.Add(vvlData.RabattSOC);
-                        }
-                        else if (vvlData.SOCTwo != null)
-                        {
-                            nba.Services.Add(vvlData.SOCTwo);
-                        }
-
-                        model.TariffTips.Add(nba);
-                        result.Void = currentDealer.Id;
-                        result.Msisdn = model.Msisdn;
-
-                        await this.mongoService.AddAsync(result);
                     }
                 }
                 else
