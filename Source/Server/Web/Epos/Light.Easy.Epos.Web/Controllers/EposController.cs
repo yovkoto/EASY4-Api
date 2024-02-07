@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Epos.Web.Controllers
 {
+    using k8s;
     using System;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Abstractions;
@@ -9,6 +10,7 @@
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
+    using System.Linq;
 
     [ApiController]
     [Route("[controller]")]
@@ -28,6 +30,12 @@
         [HttpPost]
         public async Task MakeRequest(IFormFile file)
         {
+            //create queue with the name of the pod in masstransit
+            /*var config = KubernetesClientConfiguration.BuildConfigFromConfigFile();
+            var client = new Kubernetes(config);
+            var pods = await client.ListNamespacedPodAsync("easy4");
+            var targetPods = pods.Items.Where(p => p.Metadata.Name.StartsWith("easy4-epos"));*/
+
             if (file == null || file.Length == 0 || string.IsNullOrEmpty(file.FileName) || !file.FileName.EndsWith(".xml"))
             {
                 throw new ArgumentException("Invalid file (Missing filename or file size is 0 or is not .xml extension");
