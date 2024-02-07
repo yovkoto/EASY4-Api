@@ -111,7 +111,19 @@
                         var content = new StringContent(JsonConvert.SerializeObject(modelToSend), Encoding.UTF8, "application/json");
                         HttpResponseMessage response = await client.PostAsync(x.Instance.CallbackPostUrl, content);
                     }
+                }),
+                this.When(this.SignCallbackEvent)
+                .ThenAsync(async x =>
+                {
+                    this.logger.LogInformation($"Confirm initiate {x.Instance.ExternalOrderId} for order {x.Instance.OrderId}");
+
+                    x.Instance.ExternalOrderId = x.Instance.ExternalOrderId;
+
+                    var endpoint = await x.GetSendEndpoint(x.Instance.ResponseAddress);
+
+                    await endpoint.Send<SignStartResponse>(x.Data, r => r.RequestId = x.Instance.RequestId);
                 })
+                .TransitionTo(this.WaitForSigning)
                 .Finalize());
 
             this.DuringAny(

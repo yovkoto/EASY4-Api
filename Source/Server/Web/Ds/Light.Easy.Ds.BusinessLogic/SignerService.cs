@@ -56,7 +56,8 @@ namespace Light.Easy.Ds.BusinessLogic
             IBus bus,
             IEasyHelperService easyService,
             ICache cache,
-            ILogger<SignerService> logger)
+            ILogger<SignerService> logger,
+            IBrandApiService apiService)
         {
             this.logger = logger;
 
@@ -80,6 +81,8 @@ namespace Light.Easy.Ds.BusinessLogic
             {
                 throw new EasyException(ErrorCodes.Internal.ContainerApiNotConfigured);
             }
+
+            this.apiService = apiService;
         }
 
         public async Task<SignStartResponse> SendSignRequest(SignStartRequestMessage signStartRequest)
@@ -140,7 +143,7 @@ namespace Light.Easy.Ds.BusinessLogic
                     }
                 });
 
-                if (response.StatusCode == System.Net.HttpStatusCode.OK)
+                if (response.StatusCode == System.Net.HttpStatusCode.OK || response.StatusCode == System.Net.HttpStatusCode.Accepted)
                 {
                     var responseJson = JsonConvert.DeserializeObject<Domain.Dtos.IdNow.SignStartResponse>(response.Raw);
 
