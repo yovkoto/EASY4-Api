@@ -30,9 +30,11 @@
 
         public async Task Consume(ConsumeContext<IInitialEposRequestMessage> context)
         {
-            string orderId = context.Message.FileName;
+            //save the machine name 
+            //k8s pod on int or prod with Enviroment.MachineName
+            string orderId = context.Message.FileName.Split(new char[] { '_' }, StringSplitOptions.RemoveEmptyEntries)[0]; ;
             string key = $"{ContainerContext.Current.Configuration.AppKey}:requests:{orderId}";
-            await this.cache.SetObjectAsync(key, $"epos-request-{Environment.MachineName}", (int)(DateTime.Today.AddHours(24) - System.DateTime.Now).TotalMinutes);
+            await this.cache.SetObjectAsync(key, $"epos-request-{Environment.MachineName}", (int)(DateTime.Today.AddHours(24) - DateTime.Now).TotalMinutes);
             await base.Consume(context);
         }
     }

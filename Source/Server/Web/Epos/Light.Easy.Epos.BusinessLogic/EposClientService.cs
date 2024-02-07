@@ -51,11 +51,7 @@
 
         public async Task<EposResponse<Stream>> MakeRequest(Stream xmlStream, string taskId = null)
         {
-            if (taskId == null)
-            {
-                taskId = Guid.NewGuid().ToString();
-            }
-
+            taskId ??= Guid.NewGuid().ToString();
             taskId += ".xml";
 
             var res = await this.MakeRequestInternal(xmlStream, taskId);
