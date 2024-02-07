@@ -12,6 +12,7 @@
     using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
+    using Sentry;
 
     public static class ExceptionMiddlewareExtensions
     {
@@ -23,33 +24,43 @@
     {
         private readonly RequestDelegate next;
 
-        // private readonly AppConfig config;
+        private readonly IHub sentryHub;
+
         private readonly ILogger logger;
 
         public ExceptionMiddleware(
             RequestDelegate next,
-            ILogger<ExceptionMiddleware> logger)
+            ILogger<ExceptionMiddleware> logger,
+            IHub sentryHub)
         {
             this.logger = logger;
+
             this.next = next;
 
-            // this.config = config;
+            this.sentryHub = sentryHub;
         }
 
         public async Task InvokeAsync(HttpContext httpContext)
         {
+            SentrySdk.CaptureMessage($"Invoke: {httpContext.Request.Path}");
+
             try
             {
                 httpContext.User = EasyPrincipal.FromContext(httpContext);
+
                 if (httpContext.Request.Path != "/health")
                 {
                     this.logger.LogDebug("Request (" + EasyPrincipal.ToString(httpContext.User) + "): " + httpContext.Request.Path);
                 }
+
                 await this.next(httpContext);
             }
             catch (Exception e)
             {
+                SentrySdk.CaptureException(e);
+
                 this.logger.LogError(e, "{type} - {message}\n{stackTrace} ", e.GetType().Name, e.Message, e.StackTrace);
+
                 await this.HandleExceptionAsync(httpContext, e);
             }
         }
