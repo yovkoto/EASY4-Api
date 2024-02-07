@@ -42,14 +42,14 @@
 
         public async Task InvokeAsync(HttpContext httpContext)
         {
-            SentrySdk.CaptureMessage($"Invoke: {httpContext.Request.Path}");
-
             try
             {
                 httpContext.User = EasyPrincipal.FromContext(httpContext);
 
                 if (httpContext.Request.Path != "/health")
                 {
+                    SentrySdk.CaptureMessage($"Invoke: {ContainerContext.Current.Configuration.AppKey} {httpContext.Request.Path}");
+
                     this.logger.LogDebug("Request (" + EasyPrincipal.ToString(httpContext.User) + "): " + httpContext.Request.Path);
                 }
 
