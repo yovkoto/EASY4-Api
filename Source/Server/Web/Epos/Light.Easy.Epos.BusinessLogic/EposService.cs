@@ -1,29 +1,33 @@
-﻿namespace Light.Easy.Epos.Web
+﻿namespace Light.Easy.Epos.BusinessLogic
 {
-    using System;
-    using System.Collections.Concurrent;
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Abstractions;
     using MassTransit;
+    using System;
+    using System.Collections.Concurrent;
+    using System.Collections.Generic;
+    using System.Threading.Tasks;
 
-    public class EposManager
+    public class EposService
     {
         private static readonly ConcurrentQueue<object> Queue = new ConcurrentQueue<object>();
-        private readonly RedisDictionaryService redisDictionaryService;
+        private readonly EposLoadService eposLoadManager;
         private readonly IBus bus;
         private readonly ICache cache;
 
-        public EposManager(IBus bus, ICache cache)
+        public EposService(IBus bus, ICache cache)
         {
             this.bus = bus;
-            this.redisDictionaryService = new RedisDictionaryService(cache);
+            this.cache = cache;
+            this.eposLoadManager = new EposLoadService(cache);
         }
 
         public async void Push(object item)
         {
             Queue.Enqueue(item);
             this.PublishQueueUpdatedEvent("Pushed");
-            await redisDictionaryService.IncrementKeyValue("easy4-epos-0");
+
+            KeyValuePair<string, int> eposWithLeastLoad = await eposLoadManager.GetEposClientWithLeastLoad();
+            await eposLoadManager.IncrementKeyValue(eposWithLeastLoad.Key);
         }
 
         public async void Pop()
@@ -32,7 +36,9 @@
                 return;
 
             this.PublishQueueUpdatedEvent("Popped");
-            await redisDictionaryService.DecrementKeyValue("easy4-epos-0");
+
+            KeyValuePair<string, int> eposClient = await eposLoadManager.KeyValue("easy-epos-0");
+            await eposLoadManager.DecrementKeyValue(eposClient.Key);
         }
 
         private async void PublishQueueUpdatedEvent(string operation)
@@ -50,19 +56,20 @@
 
     public class QueueUpdatedEvent
     {
-        public string MachineName { get; set; }
+        public string MachineName { get; set; } // Enviroment.MachineName
 
-        public int QueueLength { get; set; }
+        public int QueueLength { get; set; } // Length of each queue in the pod
 
         public string Operation { get; set; } // "Pushed" or "Popped"
     }
 
     public class QueueUpdatedEventConsumer : IConsumer<QueueUpdatedEvent>
     {
-        public async Task Consume(ConsumeContext<QueueUpdatedEvent> context)
+        public Task Consume(ConsumeContext<QueueUpdatedEvent> context)
         {
-            var eventMessage = context.Message;
+            QueueUpdatedEvent eventMessage = context.Message;
             System.Diagnostics.Debug.Write($"Operation: {eventMessage.Operation}, MachineName: {eventMessage.MachineName}, QueueLength: {eventMessage.QueueLength}");
+            return Task.CompletedTask;
         }
     }
 }

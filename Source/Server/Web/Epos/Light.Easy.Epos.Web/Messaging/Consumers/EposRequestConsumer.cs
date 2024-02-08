@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Epos.Web.Messaging.Consumers
 {
+    using BusinessLogic;
     using System;
     using System.Collections.Generic;
     using System.IO;
@@ -132,7 +133,7 @@
                             context.Message.InputCreated,
                         });
 
-                        EposManager eposManager = new EposManager(this.bus, this.cache);
+                        EposService eposManager = new EposService(this.bus, this.cache);
                         eposManager.Push(new
                         {
                             res.IsPdf,
