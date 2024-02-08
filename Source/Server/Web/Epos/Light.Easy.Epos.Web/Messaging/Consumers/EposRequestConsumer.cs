@@ -32,13 +32,15 @@
         private IEposClientService eposClientService;
         private IRedisDatabase cacheInternalDb;
         private ILogger logger;
+        private IBus bus;
 
-        protected EposRequestConsumerBase(IEposClientService eposClientService, ICache cache, IRedisDatabase cacheInternalDb, ILogger<EposRequestConsumer> logger)
+        protected EposRequestConsumerBase(IEposClientService eposClientService, ICache cache, IRedisDatabase cacheInternalDb, ILogger<EposRequestConsumer> logger, IBus bus)
         {
             this.eposClientService = eposClientService;
             this.cache = cache;
             this.cacheInternalDb = cacheInternalDb;
             this.logger = logger;
+            this.bus = bus;
         }
 
         protected async Task Consume(ConsumeContext<IEposRequestBasicMessage> context)
@@ -130,6 +132,19 @@
                             context.Message.InputCreated,
                         });
 
+                        EposManager eposManager = new EposManager(this.bus, this.cache);
+                        eposManager.Push(new
+                        {
+                            res.IsPdf,
+                            context.Message.Requestor,
+                            HasError = hasError,
+                            OrderId = orderId,
+                            FileName = fileName,
+                            Xml = bytes,
+                            OutputRecieved = DateTime.Now,
+                            context.Message.InputCreated,
+                        });
+
                         //// save to blob based on if is pdf or if it has error or just its output file etc
                         // await context.Publish<IBlobFileUploadRequest>(new
                         // {
@@ -157,8 +172,8 @@
 
     public class EposRequestConsumer : EposRequestConsumerBase, IConsumer<IEposRequestMessage>
     {
-        public EposRequestConsumer(IEposClientService eposClientService, ICache cache, IRedisDatabase cacheInternalDb, ILogger<EposRequestConsumer> logger)
-            : base(eposClientService, cache, cacheInternalDb, logger)
+        public EposRequestConsumer(IEposClientService eposClientService, ICache cache, IRedisDatabase cacheInternalDb, ILogger<EposRequestConsumer> logger, IBus bus)
+            : base(eposClientService, cache, cacheInternalDb, logger, bus)
         {
         }
 
@@ -170,8 +185,8 @@
 
     public class EposOutputConsumer : EposRequestConsumerBase, IConsumer<IEposOutputMessage>
     {
-        public EposOutputConsumer(IEposClientService eposClientService, ICache cache, IRedisDatabase cacheInternalDb, ILogger<EposRequestConsumer> logger)
-            : base(eposClientService, cache, cacheInternalDb, logger)
+        public EposOutputConsumer(IEposClientService eposClientService, ICache cache, IRedisDatabase cacheInternalDb, ILogger<EposRequestConsumer> logger, IBus bus)
+            : base(eposClientService, cache, cacheInternalDb, logger, bus)
         {
         }
 
