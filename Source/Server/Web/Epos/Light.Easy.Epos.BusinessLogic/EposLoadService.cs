@@ -1,9 +1,10 @@
 ﻿namespace Light.Easy.Epos.BusinessLogic
 {
-    using Light.Easy.Domain.Abstractions;
+    using System;
     using System.Collections.Generic;
     using System.Linq;
     using System.Threading.Tasks;
+    using Light.Easy.Domain.Abstractions;
 
     public class EposLoadService
     {
@@ -13,9 +14,11 @@
         public EposLoadService(ICache cache)
         {
             this.cache = cache;
-            for (int i = 0; i < 6; i++)
+            var allEposClients = this.AllKeyValues().Result;
+
+            if (allEposClients.All(x => x.Key != Environment.MachineName))
             {
-                cache.HashSetAsync(DictKey, $"easy4-epos-{i}", 0).Wait();
+                cache.HashSetAsync(DictKey, Environment.MachineName, 0).Wait();
             }
         }
 

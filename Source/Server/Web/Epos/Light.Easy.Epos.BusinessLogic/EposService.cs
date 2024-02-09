@@ -1,14 +1,15 @@
 ﻿namespace Light.Easy.Epos.BusinessLogic
 {
-    using Light.Easy.Domain.Abstractions;
-    using MassTransit;
     using System;
     using System.Collections.Concurrent;
     using System.Collections.Generic;
     using System.Threading.Tasks;
+    using Light.Easy.Domain.Abstractions;
+    using MassTransit;
 
     public class EposService
     {
+
         private static readonly ConcurrentQueue<object> Queue = new ConcurrentQueue<object>();
         private readonly EposLoadService eposLoadManager;
         private readonly IBus bus;
@@ -56,7 +57,7 @@
 
     public class QueueUpdatedEvent
     {
-        public string MachineName { get; set; } // Enviroment.MachineName
+        public string MachineName { get; set; } // Environment.MachineName
 
         public int QueueLength { get; set; } // Length of each queue in the pod
 
