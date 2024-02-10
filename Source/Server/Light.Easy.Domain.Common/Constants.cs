@@ -218,6 +218,7 @@
                     public const string BridgesIsNull = "7x0500004-400";
                     public const string CustomerLoginIsBlocked = "7x0500005-400";
                     public const string EpmCacheMissing = "7x0500006-500";
+                    public const string HubNotRegistered = "7x0500007-500";
                 }
 
                 public static class Am

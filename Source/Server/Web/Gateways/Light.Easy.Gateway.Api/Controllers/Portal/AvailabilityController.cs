@@ -41,7 +41,7 @@
         }
 
         [HttpPost("[action]")]
-        public async Task<IActionResult> Check(OperationContextTyped<AvailabilityRequest> context)
+        public async Task<IActionResult> Deliver(OperationContextTyped<AvailabilityRequest> context)
         {
             // context.reaction should contain the hub configuration to push the response to.
             // thew new operation contains the destination where the results should be delivered

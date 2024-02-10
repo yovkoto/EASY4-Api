@@ -208,7 +208,7 @@
     public class OperationContext : IOperationContext, IHasCreator, IHasId
     {
         /// <summary>
-        /// A static bridge to the. It will be set in BaseHub.
+        /// A static bridge to the hubs. It will be set in BaseHub.
         /// </summary>
         public static Action<OperationHub, object> HubBridge { get; set; }
 

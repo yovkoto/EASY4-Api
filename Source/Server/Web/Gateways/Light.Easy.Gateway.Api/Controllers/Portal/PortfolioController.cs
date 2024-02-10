@@ -50,6 +50,7 @@
             // todo: (2024-02-06) sm: do smarter :)
             var model = (PortfolioRequest)context.Model;
             model.Reaction = context.Reaction;
+            model.Token = EasyPrincipal.GetAuth(this.HttpContext);
 
             // publish request to start the saga.
             await this.bus.Publish<PortfolioRequest>(

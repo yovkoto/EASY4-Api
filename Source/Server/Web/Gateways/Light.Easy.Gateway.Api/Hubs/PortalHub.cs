@@ -4,6 +4,7 @@
     using System.Threading.Tasks;
     using Light.Easy.Domain.Common;
     using Microsoft.AspNetCore.Authorization;
+    using Microsoft.AspNetCore.SignalR;
     using Microsoft.Extensions.DependencyInjection;
     using Microsoft.Extensions.Logging;
 
@@ -12,9 +13,11 @@
     {
         public PortalHub(
             ILogger<PortalHub> logger,
-            IServiceScopeFactory resolver)
-            : base(logger, resolver)
-        { }
+            IServiceScopeFactory resolver,
+            IHubContext<PortalHub> hubContext)
+            : base(logger, resolver, hubContext)
+        {
+        }
 
         public override object GetId() => Constants.Hubs.Portal;
 

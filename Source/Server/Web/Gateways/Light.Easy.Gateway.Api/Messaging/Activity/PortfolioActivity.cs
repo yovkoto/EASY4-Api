@@ -214,12 +214,10 @@
             context.Instance.Response.Collect(context.Data.AutoStatus());
 
             // notify saga if final.
-            /*
-            if (context.Instance.Response.IsDone)
+            if (context.Instance.Reaction.Type == EOperationResponse.Hub && context.Instance.Response.IsDone)
             {
                 await this.Bus.Publish<PortfolioResponse>(context.Instance.Response);
             }
-            */
 
             await next.Execute(context);
         }

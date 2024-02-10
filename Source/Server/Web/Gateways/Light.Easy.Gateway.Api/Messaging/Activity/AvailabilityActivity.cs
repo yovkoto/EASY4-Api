@@ -123,6 +123,8 @@
                     throw new EasyException(ErrorCodes.Internal.EndpointNotRegistered, "endpoint " + b);
                 }
 
+                this.Logger.LogDebug(Light.Easy.Domain.Common.Messages.Log.GetActivity("request " + b));
+
                 ISendEndpoint send = await this.Bus.GetSendEndpoint(new Uri(ep.Url.ToLower()));
 
                 await send.Send(
