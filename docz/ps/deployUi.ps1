@@ -1,0 +1,66 @@
+﻿param(
+  [Parameter(Mandatory=$true)] [string] $env
+)
+
+if($env -eq $null)
+{
+    Write-Error "Environemnt missing"
+    return
+}
+
+$start = [System.DateTime]::Now
+
+$src = ""
+$dest = "";
+$server = "";
+
+if($env.EndsWith("sm.int"))
+{
+    $src = "D:\prj\vf\easy3\Easy3.Ui\build";
+}
+
+if($env.EndsWith(".int"))
+{
+    $server = "vm-int-easy5"
+    $dest   = "\\83.169.48.84\c$\inetpub\easy3.tradelight.net"
+    $remote = "c:\inetpub\easy3.tradelight.net";
+}
+elseif($env.EndsWith(".int"))
+{
+    $dest = "\\83.169.48.76\c$\inetpub\vf-easy.de"
+}
+
+$remoteUi  = [System.IO.Path]::Combine($remote, "ui")
+$remoteZip = [System.IO.Path]::Combine($remote, "bak") + '\ui.' + ([System.DateTime]::Now).ToString("yyyyMMddHHmm") + ".zip"
+$destUi    = [System.IO.Path]::Combine($dest  , "ui")
+
+Write-Host $server
+Write-Host $env
+Write-Host "Source $src"
+Write-Host "Dest: $dest"
+Write-Host "Remote UI: $remoteUi"
+Write-Host "Remote zip: $remoteZip"
+
+#Set-Item WSMan:\localhost\Client\TrustedHosts -Value $server
+
+Invoke-Command -ComputerName $server {
+    param([String]$src, [String]$dest)
+
+    $compress = @{
+        Path = $src
+        CompressionLevel = 'Fastest'
+        DestinationPath = $dest
+    }
+
+    Compress-Archive @compress
+
+} -ArgumentList $remoteUi, $remoteZip
+
+
+Remove-Item -recurse $destUi -force -Verbose -exclude web.config, index.php, logout.php, logout.js
+
+Copy-Item -Path $src\* -Destination $destUi -recurse -Force -Verbose
+
+$end = [System.DateTime]::Now 
+
+Write-Host "done $start - $end"
