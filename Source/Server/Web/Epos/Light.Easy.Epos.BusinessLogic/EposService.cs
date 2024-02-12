@@ -40,7 +40,7 @@
             await this.eposLoadManager.DecrementKeyValue(eposClient.Key);
         }
 
-        private async void PublishQueueUpdatedEvent(string operation)
+        private async Task PublishQueueUpdatedEvent(string operation)
         {
             QueueUpdatedEvent queueUpdatedEvent = new QueueUpdatedEvent
             {
