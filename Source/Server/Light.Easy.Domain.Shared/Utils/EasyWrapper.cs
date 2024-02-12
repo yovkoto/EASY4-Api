@@ -14,6 +14,7 @@
     using Light.Easy.Domain.Shared.Models;
     using Microsoft.AspNetCore.Mvc;
     using Newtonsoft.Json;
+    using Sentry;
     using static Light.Easy.Domain.Common.Constants;
 
     public enum EStatus
@@ -161,6 +162,8 @@
                 {
                     wrap.data = wrap.data.AppendProperty<T>(Properties.ErrorU, e.GetError());
                 }
+
+                SentrySdk.CaptureException(e);
             }
 
             return wrap.data;

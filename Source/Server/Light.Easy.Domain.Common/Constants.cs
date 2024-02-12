@@ -374,6 +374,11 @@
             public const string Context = "context";
         }
 
+        public static class ConfigKeys
+        {
+            public static readonly string Tools = "Tools";
+        }
+
         public static class Properties
         {
             public const string Msisdn = "msisdn";
