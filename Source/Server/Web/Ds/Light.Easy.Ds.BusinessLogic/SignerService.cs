@@ -55,9 +55,8 @@ namespace Light.Easy.Ds.BusinessLogic
             IOptions<DsSettings> options,
             IBus bus,
             ICache cache,
-            IEasyHelperService easyService,
-            IBrandApiService apiService,
-            ILogger<SignerService> logger)
+            ILogger<SignerService> logger,
+            IBrandApiService apiService)
         {
             this.logger = logger;
 
@@ -83,6 +82,8 @@ namespace Light.Easy.Ds.BusinessLogic
             {
                 throw new EasyException(ErrorCodes.Internal.ContainerApiNotConfigured);
             }
+
+            this.apiService = apiService;
         }
 
         public async Task<SignStartResponse> SendSignRequest(SignStartRequestMessage signStartRequest)
