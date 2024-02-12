@@ -23,19 +23,24 @@
 
     public class EposInitialRequestConsumer : EposRequestConsumerBase, IConsumer<IInitialEposRequestMessage>
     {
-        public EposInitialRequestConsumer(IEposClientService eposClientService, ICache cache, IRedisDatabase cacheInternalDb, ILogger<EposRequestConsumer> logger, IBus bus)
-            : base(eposClientService, cache, cacheInternalDb, logger, bus)
+        public EposInitialRequestConsumer(
+            IEposClientService eposClientService,
+            ICache cache,
+            IRedisDatabase cacheInternalDb,
+            ILogger<EposRequestConsumer> logger,
+            IEposService eposService,
+            IBus bus)
+            : base(eposClientService, cache, cacheInternalDb, logger, eposService, bus)
         {
         }
 
         public async Task Consume(ConsumeContext<IInitialEposRequestMessage> context)
         {
-            //save the machine name 
-            //k8s pod on int or prod with Enviroment.MachineName
-            string orderId = context.Message.FileName.Split(new char[] { '_' }, StringSplitOptions.RemoveEmptyEntries)[0]; ;
-            string key = $"{ContainerContext.Current.Configuration.AppKey}:requests:{orderId}";
-            await this.cache.SetObjectAsync(key, $"epos-request-{Environment.MachineName}", (int)(DateTime.Today.AddHours(24) - DateTime.Now).TotalMinutes);
-            await base.Consume(context);
+            string orderId = context.Message.FileName.Split(new[] { '_' }, StringSplitOptions.RemoveEmptyEntries)[0]; ;
+            string key = $"{Environment.MachineName}:requests:{orderId}";
+            string endpointName = $"epos-request-{Environment.MachineName}";
+            await cache.SetObjectAsync(key, endpointName, (int)(DateTime.Today.AddHours(24) - DateTime.Now).TotalMinutes);
+            await base.Consume(context, endpointName);
         }
     }
 }

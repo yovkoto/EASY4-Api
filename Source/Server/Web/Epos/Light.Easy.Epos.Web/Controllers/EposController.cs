@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Epos.Web.Controllers
 {
-    using k8s;
     using System;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Abstractions;
@@ -10,7 +9,6 @@
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
-    using System.Linq;
 
     [ApiController]
     [Route("[controller]")]
@@ -30,12 +28,6 @@
         [HttpPost]
         public async Task MakeRequest(IFormFile file)
         {
-            //create queue with the name of the pod in masstransit
-            var config = KubernetesClientConfiguration.BuildConfigFromConfigFile();
-            var client = new Kubernetes(config);
-            var pods = await client.ListNamespacedPodAsync("easy4");
-            var targetPods = pods.Items.Where(p => p.Metadata.Name.StartsWith("easy4-epos"));
-            
             if (file == null || file.Length == 0 || string.IsNullOrEmpty(file.FileName) || !file.FileName.EndsWith(".xml"))
             {
                 throw new ArgumentException("Invalid file (Missing filename or file size is 0 or is not .xml extension");
@@ -45,12 +37,12 @@
 
             this.logger.LogInformation($"Received input file from: {requestor}");
 
-            string orderId = file.FileName.Split(new char[] { '_' }, StringSplitOptions.RemoveEmptyEntries)[0];
-            string key = $"{ContainerContext.Current.Configuration.AppKey}:requests:{orderId}";
-            string cacheObj = await this.cache.GetObjectAsync<string>(key);
-            if (cacheObj != null) // route to the same pod used last time
+            string orderId = file.FileName.Split(new[] { '_' }, StringSplitOptions.RemoveEmptyEntries)[0];
+            string key = $"{Environment.MachineName}:requests:{orderId}";
+            string endpointName = await cache.GetObjectAsync<string>(key);
+            if (endpointName != null) // route to the same pod used last time
             {
-                ISendEndpoint sendEndpoint = await this.bus.GetSendEndpoint(new Uri($"queue:{cacheObj}"));
+                ISendEndpoint sendEndpoint = await this.bus.GetSendEndpoint(new Uri($"queue:{endpointName}"));
                 await sendEndpoint.Send<IEposRequestMessage>(new
                 {
                     file.FileName,

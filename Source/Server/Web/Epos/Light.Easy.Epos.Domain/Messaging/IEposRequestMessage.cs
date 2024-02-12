@@ -13,7 +13,7 @@
 
         public MessageData<Stream> Xml { get; set; }
 
-        DateTime InputCreated { get; set; }
+        public DateTime InputCreated { get; set; }
     }
 
     public interface IEposRequestMessage : IEposRequestBasicMessage

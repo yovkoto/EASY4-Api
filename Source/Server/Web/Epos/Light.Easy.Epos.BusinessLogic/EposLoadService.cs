@@ -4,9 +4,10 @@
     using System.Collections.Generic;
     using System.Linq;
     using System.Threading.Tasks;
+    using Abstractions;
     using Light.Easy.Domain.Abstractions;
 
-    public class EposLoadService
+    public class EposLoadService : IEposLoadService
     {
         private const string DictKey = "epos-load";
         private readonly ICache cache;
@@ -22,25 +23,13 @@
             }
         }
 
-        public async Task SetKeyValue(string key, int value)
-        {
-            await cache.HashSetAsync(DictKey, key, value);
-        }
+        public async Task SetKeyValue(string key, int value) => await cache.HashSetAsync(DictKey, key, value);
 
-        public async Task<KeyValuePair<string, int>> KeyValue(string key)
-        {
-            return await cache.HashGetAsync<KeyValuePair<string, int>>(DictKey, key);
-        }
+        public async Task<KeyValuePair<string, int>> KeyValue(string key) => await cache.HashGetAsync<KeyValuePair<string, int>>(DictKey, key);
 
-        public async Task IncrementKeyValue(string key)
-        {
-            await cache.HashIncrementAsync(DictKey, key, 1);
-        }
+        public async Task IncrementKeyValue(string key) => await cache.HashIncrementAsync(DictKey, key, 1);
 
-        public async Task DecrementKeyValue(string key)
-        {
-            await cache.HashIncrementAsync(DictKey, key, -1);
-        }
+        public async Task DecrementKeyValue(string key) => await cache.HashIncrementAsync(DictKey, key, -1);
 
         public async Task<KeyValuePair<string, int>> GetEposClientWithLeastLoad()
         {
@@ -48,9 +37,6 @@
             return eposClientsLoad.OrderBy(x => x.Value).First();
         }
 
-        private async Task<IDictionary<string, int>> AllKeyValues()
-        {
-            return await cache.HashGetAllAsync<int>(DictKey);
-        }
+        private async Task<IDictionary<string, int>> AllKeyValues() => await cache.HashGetAllAsync<int>(DictKey);
     }
 }
