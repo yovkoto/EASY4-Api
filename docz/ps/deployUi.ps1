@@ -14,9 +14,14 @@ $src = ""
 $dest = "";
 $server = "";
 
-if($env.EndsWith("sm.int"))
+if($env -eq "sm.int")
 {
     $src = "D:\prj\vf\easy3\Easy3.Ui\build";
+}
+else 
+{
+    Write-Error "Environemnt invalid"
+    return
 }
 
 if($env.EndsWith(".int"))
@@ -55,7 +60,6 @@ Invoke-Command -ComputerName $server {
     Compress-Archive @compress
 
 } -ArgumentList $remoteUi, $remoteZip
-
 
 Remove-Item -recurse $destUi -force -Verbose -exclude web.config, index.php, logout.php, logout.js
 
