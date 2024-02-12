@@ -3,7 +3,6 @@
     using System;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Abstractions;
-    using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Shared.Messaging.Consumers;
     using Light.Easy.Epos.BusinessLogic.Abstractions;
     using Light.Easy.Epos.Domain.Messaging;
@@ -28,19 +27,30 @@
             ICache cache,
             IRedisDatabase cacheInternalDb,
             ILogger<EposRequestConsumer> logger,
-            IEposService eposService,
+            IEposLoadService loadService,
             IBus bus)
-            : base(eposClientService, cache, cacheInternalDb, logger, eposService, bus)
+            : base(eposClientService, cache, cacheInternalDb, logger, loadService, bus)
         {
         }
 
+        /// <summary>
+        /// Take the initial request from Epos
+        /// Find the pod with the least traffic in the bus queue
+        /// forward traffic to the queue and save the request to redis
+        /// </summary>
+        /// <param name="context"></param>
+        /// <returns></returns>
         public async Task Consume(ConsumeContext<IInitialEposRequestMessage> context)
         {
+            var eposClient = await this.loadService.GetEposClientWithLeastLoad();
+
             string orderId = context.Message.FileName.Split(new[] { '_' }, StringSplitOptions.RemoveEmptyEntries)[0]; ;
-            string key = $"{Environment.MachineName}:requests:{orderId}";
-            string endpointName = $"epos-request-{Environment.MachineName}";
+            string key = $"{eposClient.Key}:requests:{orderId}";
+            string endpointName = $"epos-request-{eposClient.Key}";
+
             await cache.SetObjectAsync(key, endpointName, (int)(DateTime.Today.AddHours(24) - DateTime.Now).TotalMinutes);
             await base.Consume(context, endpointName);
+            await this.loadService.IncrementKeyValue(eposClient.Key);
         }
     }
 }

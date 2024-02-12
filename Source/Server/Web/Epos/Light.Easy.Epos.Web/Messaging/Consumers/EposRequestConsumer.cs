@@ -16,14 +16,20 @@
             ICache cache,
             IRedisDatabase cacheInternalDb,
             ILogger<EposRequestConsumer> logger,
-            IEposService eposService,
+            IEposLoadService loadService,
             IBus bus)
-            : base(eposClientService, cache, cacheInternalDb, logger, eposService, bus)
+            : base(eposClientService, cache, cacheInternalDb, logger, loadService, bus)
         {
         }
 
         public async Task Consume(ConsumeContext<IEposRequestMessage> context)
         {
+            // this logic here is not needed because in the EposController when we find the request message from redis we directly send the message
+
+            /*string orderId = context.Message.FileName.Split(new[] { '_' }, StringSplitOptions.RemoveEmptyEntries)[0]; ;
+            string key = $"{Environment.MachineName}:requests:{orderId}";
+            string endpointName = await cache.GetObjectAsync<string>(key);*/
+
             await base.Consume(context, string.Empty);
         }
     }
@@ -35,27 +41,15 @@
             ICache cache,
             IRedisDatabase cacheInternalDb,
             ILogger<EposRequestConsumer> logger,
-            IEposService eposService,
+            IEposLoadService loadService,
             IBus bus)
-            : base(eposClientService, cache, cacheInternalDb, logger, eposService, bus)
+            : base(eposClientService, cache, cacheInternalDb, logger, loadService, bus)
         {
         }
 
-        public Task Consume(ConsumeContext<IEposOutputMessage> context)
+        public async Task Consume(ConsumeContext<IEposOutputMessage> context)
         {
-            eposService.Push(new
-            {
-                context.Message.IsPdf,
-                context.Message.Requestor,
-                context.Message.HasError,
-                context.Message.OrderId,
-                context.Message.FileName,
-                Xml = context.Message.Xml.Value,
-                OutputRecieved = DateTime.Now,
-                context.Message.InputCreated,
-            });
-
-            return Task.CompletedTask;
+            _ = await context.Message.Xml.Value;
         }
     }
 }

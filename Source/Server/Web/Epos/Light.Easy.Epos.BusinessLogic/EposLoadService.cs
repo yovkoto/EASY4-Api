@@ -15,11 +15,16 @@
         public EposLoadService(ICache cache)
         {
             this.cache = cache;
-            var allEposClients = this.AllKeyValues().Result;
+            InitializeAsync().ConfigureAwait(false);
+        }
+
+        private async Task InitializeAsync()
+        {
+            var allEposClients = await AllKeyValues();
 
             if (allEposClients.All(x => x.Key != Environment.MachineName))
             {
-                cache.HashSetAsync(DictKey, Environment.MachineName, 0).Wait();
+                await cache.HashSetAsync(DictKey, Environment.MachineName, 0);
             }
         }
 
@@ -35,6 +40,20 @@
         {
             IDictionary<string, int> eposClientsLoad = await AllKeyValues();
             return eposClientsLoad.OrderBy(x => x.Value).First();
+        }
+
+        public async Task<string> CheckEachEposClient(string orderId)
+        {
+            IDictionary<string, int> allClients = await AllKeyValues();
+            foreach (KeyValuePair<string, int> client in allClients)
+            {
+                string key = $"{client.Key}:requests:{orderId}";
+                string endpointName = await cache.GetObjectAsync<string>(key);
+                if (endpointName != null)
+                    return endpointName;
+            }
+
+            return null;
         }
 
         private async Task<IDictionary<string, int>> AllKeyValues() => await cache.HashGetAllAsync<int>(DictKey);

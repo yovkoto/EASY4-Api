@@ -2,8 +2,8 @@
 {
     using System;
     using System.Threading.Tasks;
+    using BusinessLogic.Abstractions;
     using Light.Easy.Domain.Abstractions;
-    using Light.Easy.Domain.Common.Context;
     using Light.Easy.Epos.Domain.Messaging;
     using MassTransit;
     using Microsoft.AspNetCore.Http;
@@ -17,12 +17,14 @@
         private readonly IBus bus;
         private readonly ICache cache;
         private readonly ILogger<EposController> logger;
+        private readonly IEposLoadService loadService;
 
-        public EposController(IBus bus, ILogger<EposController> logger, ICache cache)
+        public EposController(IBus bus, ILogger<EposController> logger, ICache cache, IEposLoadService loadService)
         {
             this.bus = bus;
             this.logger = logger;
             this.cache = cache;
+            this.loadService = loadService;
         }
 
         [HttpPost]
@@ -34,12 +36,10 @@
             }
 
             string requestor = this.Request.Headers["X-Forwarded-For"].ToString();
-
             this.logger.LogInformation($"Received input file from: {requestor}");
 
             string orderId = file.FileName.Split(new[] { '_' }, StringSplitOptions.RemoveEmptyEntries)[0];
-            string key = $"{Environment.MachineName}:requests:{orderId}";
-            string endpointName = await cache.GetObjectAsync<string>(key);
+            string endpointName = await this.loadService.CheckEachEposClient(orderId);
             if (endpointName != null) // route to the same pod used last time
             {
                 ISendEndpoint sendEndpoint = await this.bus.GetSendEndpoint(new Uri($"queue:{endpointName}"));
@@ -50,6 +50,8 @@
                     Xml = file.OpenReadStream(),
                     InputCreated = DateTime.Now,
                 });
+
+                await this.loadService.IncrementKeyValue(Environment.MachineName);
             }
             else
             {

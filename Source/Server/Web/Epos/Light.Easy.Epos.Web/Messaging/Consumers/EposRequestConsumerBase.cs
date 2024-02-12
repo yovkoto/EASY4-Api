@@ -5,10 +5,10 @@
     using System.IO;
     using System.Threading.Tasks;
     using System.Xml.Linq;
-    using BusinessLogic.Xml.Extensions;
-    using Easy.Domain.Abstractions;
-    using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using BusinessLogic.Abstractions;
+    using BusinessLogic.Xml.Extensions;
+    using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.Epos.Domain.Messaging;
     using MassTransit;
     using Medallion.Threading.Redis;
@@ -22,16 +22,22 @@
         private readonly ILogger logger;
         private readonly IBus bus;
 
-        protected readonly IEposService eposService;
+        protected readonly IEposLoadService loadService;
         protected readonly ICache cache;
 
-        protected EposRequestConsumerBase(IEposClientService eposClientService, ICache cache, IRedisDatabase cacheInternalDb, ILogger<EposRequestConsumer> logger, IEposService eposService, IBus bus)
+        protected EposRequestConsumerBase(
+            IEposClientService eposClientService,
+            ICache cache,
+            IRedisDatabase cacheInternalDb,
+            ILogger<EposRequestConsumer> logger,
+            IEposLoadService loadService,
+            IBus bus)
         {
-            this.eposService = eposService;
             this.eposClientService = eposClientService;
             this.cache = cache;
             this.cacheInternalDb = cacheInternalDb;
             this.logger = logger;
+            this.loadService = loadService;
             this.bus = bus;
         }
 

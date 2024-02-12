@@ -14,5 +14,7 @@
         Task DecrementKeyValue(string key);
 
         Task<KeyValuePair<string, int>> GetEposClientWithLeastLoad();
+
+        Task<string> CheckEachEposClient(string orderId);
     }
 }
