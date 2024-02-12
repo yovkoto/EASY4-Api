@@ -25,14 +25,7 @@ namespace Light.Easy.Cache.Redis
 
         public override Task<bool> UpdateExpiryAsync(string key, int minutesExpiration = 0)
         {
-            if (minutesExpiration == 0)
-            {
-                return this.cache.UpdateExpiryAsync(key, TimeSpan.FromMinutes(Defaults.DefaultCacheLifetime));
-            }
-            else
-            {
-                return this.cache.UpdateExpiryAsync(key, TimeSpan.FromMinutes(minutesExpiration));
-            }
+            return this.cache.UpdateExpiryAsync(key, minutesExpiration == 0 ? TimeSpan.FromMinutes(Defaults.DefaultCacheLifetime) : TimeSpan.FromMinutes(minutesExpiration));
         }
 
         public override async Task<T> GetObjectAsync<T>(ICacheable item)
@@ -116,9 +109,9 @@ namespace Light.Easy.Cache.Redis
 
         public override Task<Dictionary<string, T>> HashGetAsync<T>(string hashKey, IList<string> keys) => this.cache.HashGetAsync<T>(hashKey, keys);
 
-        public override Task<double> HashIncerementByAsync(string hashKey, string key, double value) => this.cache.HashIncerementByAsync(hashKey, key, value);
+        public override Task<double> HashIncrementAsync(string hashKey, string key, double value) => this.cache.HashIncerementByAsync(hashKey, key, value);
 
-        public override Task<long> HashIncerementByAsync(string hashKey, string key, long value) => this.cache.HashIncerementByAsync(hashKey, key, value);
+        public override Task<long> HashIncrementAsync(string hashKey, string key, long value) => this.cache.HashIncerementByAsync(hashKey, key, value);
 
         public override Task<IEnumerable<string>> HashKeysAsync(string hashKey) => this.cache.HashKeysAsync(hashKey);
 

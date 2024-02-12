@@ -3,7 +3,6 @@
     using System;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Abstractions;
-    using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Shared.Messaging.Consumers;
     using Light.Easy.Epos.BusinessLogic.Abstractions;
     using Light.Easy.Epos.Domain.Messaging;
@@ -23,17 +22,35 @@
 
     public class EposInitialRequestConsumer : EposRequestConsumerBase, IConsumer<IInitialEposRequestMessage>
     {
-        public EposInitialRequestConsumer(IEposClientService eposClientService, ICache cache, IRedisDatabase cacheInternalDb, ILogger<EposRequestConsumer> logger)
-            : base(eposClientService, cache, cacheInternalDb, logger)
+        public EposInitialRequestConsumer(
+            IEposClientService eposClientService,
+            ICache cache,
+            IRedisDatabase cacheInternalDb,
+            ILogger<EposRequestConsumer> logger,
+            IEposLoadService loadService,
+            IBus bus)
+            : base(eposClientService, cache, cacheInternalDb, logger, loadService, bus)
         {
         }
 
+        /// <summary>
+        /// Take the initial request from Epos
+        /// Find the pod with the least traffic in the bus queue
+        /// forward traffic to the queue and save the request to redis
+        /// </summary>
+        /// <param name="context"></param>
+        /// <returns></returns>
         public async Task Consume(ConsumeContext<IInitialEposRequestMessage> context)
         {
-            string orderId = context.Message.FileName;
-            string key = $"{ContainerContext.Current.Configuration.AppKey}:requests:{orderId}";
-            await this.cache.SetObjectAsync(key, $"epos-request-{Environment.MachineName}", (int)(DateTime.Today.AddHours(24) - System.DateTime.Now).TotalMinutes);
-            await base.Consume(context);
+            var eposClient = await this.LoadService.GetEposClientWithLeastLoad();
+            await this.LoadService.IncrementKeyValue(eposClient.Key);
+
+            string orderId = context.Message.FileName.Split(new[] { '_' }, StringSplitOptions.RemoveEmptyEntries)[0]; ;
+            string key = $"{eposClient.Key}:requests:{orderId}";
+            string endpointName = $"epos-request-{eposClient.Key}";
+
+            await Cache.SetObjectAsync(key, endpointName, (int)(DateTime.Today.AddHours(24) - DateTime.Now).TotalMinutes);
+            await base.Consume(context, endpointName);
         }
     }
 }

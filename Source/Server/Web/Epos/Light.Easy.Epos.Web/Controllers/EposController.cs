@@ -2,45 +2,52 @@
 {
     using System;
     using System.Threading.Tasks;
+    using Light.Easy.Epos.BusinessLogic.Abstractions;
     using Light.Easy.Domain.Abstractions;
-    using Light.Easy.Domain.Common.Context;
     using Light.Easy.Epos.Domain.Messaging;
     using MassTransit;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
 
-    [Route("[controller]")]
     [ApiController]
+    [Route("[controller]")]
     public class EposController : ControllerBase
     {
         private readonly IBus bus;
         private readonly ICache cache;
         private readonly ILogger<EposController> logger;
+        private readonly IEposLoadService loadService;
 
-        public EposController(IBus bus, ILogger<EposController> logger, ICache cache)
+        public EposController(IBus bus, ILogger<EposController> logger, ICache cache, IEposLoadService loadService)
         {
             this.bus = bus;
             this.logger = logger;
             this.cache = cache;
+            this.loadService = loadService;
         }
 
         [HttpPost]
         public async Task MakeRequest(IFormFile file)
         {
             if (file == null || file.Length == 0 || string.IsNullOrEmpty(file.FileName) || !file.FileName.EndsWith(".xml"))
+            {
                 throw new ArgumentException("Invalid file (Missing filename or file size is 0 or is not .xml extension");
+            }
 
             string requestor = this.Request.Headers["X-Forwarded-For"].ToString();
+            this.logger.LogInformation($"Received input file from: {requestor}");
 
-            this.logger.LogInformation($"Recieved input file from: {requestor}");
+            string orderId = file.FileName.Split(new[] { '_' }, StringSplitOptions.RemoveEmptyEntries)[0];
+            var eposClient = await this.loadService.CheckEachEposClient(orderId);
 
-            string orderId = file.FileName.Split(new char[] { '-' }, StringSplitOptions.RemoveEmptyEntries)[0];
-            string key = $"{ContainerContext.Current.Configuration.AppKey}:requests:{orderId}";
-            string cacheObj = await this.cache.GetObjectAsync<string>(key);
-            if (cacheObj != null) // route to the same pod used last time
+            string key = $"{eposClient.Key}:requests:{orderId}";
+            string endpointName = await cache.GetObjectAsync<string>(key);
+
+            if (endpointName != null) // route to the same pod used last time
             {
-                ISendEndpoint sendEndpoint = await this.bus.GetSendEndpoint(new Uri($"queue:{cacheObj}"));
+                await this.loadService.IncrementKeyValue(eposClient.Key);
+                ISendEndpoint sendEndpoint = await this.bus.GetSendEndpoint(new Uri($"queue:{endpointName}"));
                 await sendEndpoint.Send<IEposRequestMessage>(new
                 {
                     file.FileName,
