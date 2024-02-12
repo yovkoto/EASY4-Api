@@ -5,7 +5,8 @@
     using System.IO;
     using System.Threading.Tasks;
     using System.Xml.Linq;
-    using Light.Easy.Epos.BusinessLogic.Abstractions;
+    using BusinessLogic.Abstractions;
+    using Domain;
     using Light.Easy.Epos.BusinessLogic.Xml.Extensions;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.Domain.Abstractions;
@@ -70,7 +71,7 @@
                 Data = stream.ToArray(),
             });
 
-            var res = await this.eposClientService.MakeRequest(stream);
+            var res = await eposClientService.MakeRequest(stream);
             if (res != null)
             {
                 var doc = XDocument.Load(res.Xml);
@@ -102,24 +103,23 @@
                         ms.Seek(0, SeekOrigin.Begin);
 
                         RedisDistributedLockHandle distributedLockHandle;
-                        string fileName = await this.AcquireDistributedLockWithRetry(hasError, orderId, i, ref j);
+                        string fileName;
+
+                        do
+                        {
+                            DateTime now = DateTime.Now;
+                            fileName = hasError ? $"{now:yyyy-MM-dd-hh-mm-ss}-{orderId}.xml" : $"{now:yyyy-MM-dd-hh-mm-ss}-ResponseRequest.xml.combined.{i + j++}";
+
+                            var myDistributedLock = new RedisDistributedLock(fileName, this.cacheInternalDb.Database);
+                            distributedLockHandle = await myDistributedLock.TryAcquireAsync();
+                        }
+                        while (distributedLockHandle == null);
 
                         logger.LogDebug($"Response from epos: IsPdf: {res.IsPdf}, HasError: {hasError}, {{OrderId}} {{FileName}} {{Xml}}", orderId, fileName, doc.ToString());
 
                         var bytes = ms.ToArray();
 
-                        ISendEndpoint sendEndpoint = await this.bus.GetSendEndpoint(new Uri($"queue:{endpointName}"));
-                        await sendEndpoint.Send<IEposOutputMessage>(new
-                        {
-                            res.IsPdf,
-                            context.Message.Requestor,
-                            HasError = hasError,
-                            OrderId = orderId,
-                            FileName = fileName,
-                            Xml = bytes,
-                            OutputRecieved = DateTime.Now,
-                            context.Message.InputCreated,
-                        });
+                        await this.SendMessageToEposClient(context, endpointName, res, hasError, orderId, fileName, bytes);
                     }
 
                     string respId = resp.GetResponseIdFromDocument();
@@ -136,21 +136,27 @@
             }
         }
 
-        private async Task<string> AcquireDistributedLockWithRetry(bool hasError, string orderId, int i, ref int j)
+        private async Task SendMessageToEposClient(
+            ConsumeContext<IEposRequestBasicMessage> context,
+            string endpointName,
+            EposResponse<Stream> res,
+            bool hasError,
+            string orderId,
+            string fileName,
+            byte[] bytes)
         {
-            string fileName;
-            RedisDistributedLockHandle distributedLockHandle;
-            do
+            ISendEndpoint sendEndpoint = await this.bus.GetSendEndpoint(new Uri($"queue:{endpointName}"));
+            await sendEndpoint.Send<IEposOutputMessage>(new
             {
-                DateTime now = DateTime.Now;
-                fileName = hasError ? $"{now:yyyy-MM-dd-hh-mm-ss}-{orderId}.xml" : $"{now:yyyy-MM-dd-hh-mm-ss}-ResponseRequest.xml.combined.{i + j++}";
-
-                var myDistributedLock = new RedisDistributedLock(fileName, this.cacheInternalDb.Database);
-                distributedLockHandle = await myDistributedLock.TryAcquireAsync();
-            }
-            while (distributedLockHandle == null);
-
-            return fileName;
+                res.IsPdf,
+                context.Message.Requestor,
+                HasError = hasError,
+                OrderId = orderId,
+                FileName = fileName,
+                Xml = bytes,
+                OutputRecieved = DateTime.Now,
+                context.Message.InputCreated,
+            });
         }
     }
 
