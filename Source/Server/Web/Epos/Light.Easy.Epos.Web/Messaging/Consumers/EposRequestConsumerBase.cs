@@ -41,7 +41,7 @@
             this.bus = bus;
         }
 
-        protected async Task Consume(ConsumeContext<IEposRequestBasicMessage> context, string endpointName)
+        protected async Task Consume(ConsumeContext<IEposRequestBasicMessage> context, string endpointName = "")
         {
             Stream tt = await context.Message.Xml.Value;
             MemoryStream stream = new MemoryStream();

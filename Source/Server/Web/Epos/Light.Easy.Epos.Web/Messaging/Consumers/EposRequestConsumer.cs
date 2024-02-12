@@ -30,7 +30,7 @@
             string key = $"{Environment.MachineName}:requests:{orderId}";
             string endpointName = await cache.GetObjectAsync<string>(key);*/
 
-            await base.Consume(context, string.Empty);
+            await base.Consume(context);
         }
     }
 

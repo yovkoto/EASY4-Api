@@ -40,14 +40,12 @@
 
         private readonly EposSettings settings;
         private readonly ILogger<EposClientService> logger;
-        private readonly IEposService eposService;
 
-        public EposClientService(IOptionsMonitor<EposSettings> settings, ILogger<EposClientService> logger, IEposService eposService)
+        public EposClientService(IOptionsMonitor<EposSettings> settings, ILogger<EposClientService> logger)
         {
             Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
             this.settings = settings.CurrentValue;
             this.logger = logger;
-            this.eposService = eposService;
         }
 
         public async Task<EposResponse<Stream>> MakeRequest(Stream xmlStream, string taskId = null)
@@ -186,9 +184,6 @@
             {
                 var resp = await httpClient.SendAsync(request);
                 System.Diagnostics.Trace.WriteLine("RES:" + await resp.Content.ReadAsStringAsync());
-
-                //here pop the message from the queue
-                eposService.Pop("DESKTOP-J8RERSF");
                 return resp;
             }
             catch (Exception ex)
