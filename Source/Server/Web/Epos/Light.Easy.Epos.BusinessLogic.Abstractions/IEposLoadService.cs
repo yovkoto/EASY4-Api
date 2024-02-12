@@ -15,6 +15,6 @@
 
         Task<KeyValuePair<string, int>> GetEposClientWithLeastLoad();
 
-        Task<string> CheckEachEposClient(string orderId);
+        Task<KeyValuePair<string, int>> CheckEachEposClient(string orderId);
     }
 }

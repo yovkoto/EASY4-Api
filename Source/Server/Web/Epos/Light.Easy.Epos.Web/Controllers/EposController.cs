@@ -1,14 +1,16 @@
 ﻿namespace Light.Easy.Epos.Web.Controllers
 {
+    using BusinessLogic.Abstractions;
     using System;
     using System.Threading.Tasks;
-    using BusinessLogic.Abstractions;
     using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Common.Context;
     using Light.Easy.Epos.Domain.Messaging;
     using MassTransit;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
+    using System.Collections.Generic;
 
     [ApiController]
     [Route("[controller]")]
@@ -39,9 +41,14 @@
             this.logger.LogInformation($"Received input file from: {requestor}");
 
             string orderId = file.FileName.Split(new[] { '_' }, StringSplitOptions.RemoveEmptyEntries)[0];
-            string endpointName = await this.loadService.CheckEachEposClient(orderId);
+            var eposClient = await this.loadService.CheckEachEposClient(orderId);
+
+            string key = $"{eposClient.Key}:requests:{orderId}";
+            string endpointName = await cache.GetObjectAsync<string>(key);
+
             if (endpointName != null) // route to the same pod used last time
             {
+                await this.loadService.IncrementKeyValue(eposClient.Key);
                 ISendEndpoint sendEndpoint = await this.bus.GetSendEndpoint(new Uri($"queue:{endpointName}"));
                 await sendEndpoint.Send<IEposRequestMessage>(new
                 {
@@ -50,8 +57,6 @@
                     Xml = file.OpenReadStream(),
                     InputCreated = DateTime.Now,
                 });
-
-                await this.loadService.IncrementKeyValue(Environment.MachineName);
             }
             else
             {

@@ -42,7 +42,7 @@
             return eposClientsLoad.OrderBy(x => x.Value).First();
         }
 
-        public async Task<string> CheckEachEposClient(string orderId)
+        public async Task<KeyValuePair<string, int>> CheckEachEposClient(string orderId)
         {
             IDictionary<string, int> allClients = await AllKeyValues();
             foreach (KeyValuePair<string, int> client in allClients)
@@ -50,10 +50,10 @@
                 string key = $"{client.Key}:requests:{orderId}";
                 string endpointName = await cache.GetObjectAsync<string>(key);
                 if (endpointName != null)
-                    return endpointName;
+                    return client;
             }
 
-            return null;
+            return default;
         }
 
         private async Task<IDictionary<string, int>> AllKeyValues() => await cache.HashGetAllAsync<int>(DictKey);
