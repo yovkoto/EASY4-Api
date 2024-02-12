@@ -275,14 +275,15 @@
             // services.AddAuthorization(options => options.AddPolicy("AllowedIpsPolicy", policy => policy.Requirements.Add(new ClientIpRequirement()))); // TODO IP AUTH
             var globalControllers = Assembly.GetAssembly(typeof(ContainerController));
             services
-            .AddCors(options => options.AddPolicy(
-                name: this.MyAllowSpecificOrigins,
-                builder =>
-                              {
-                                  builder.AllowAnyMethod()
-                                  .AllowAnyHeader()
-                                  .SetIsOriginAllowed((origin) => true);
-                              }))
+
+            // .AddCors(options => options.AddPolicy(
+            //     name: this.MyAllowSpecificOrigins,
+            //     builder =>
+            //                   {
+            //                       builder.AllowAnyMethod()
+            //                       .AllowAnyHeader()
+            //                       .SetIsOriginAllowed((origin) => true);
+            //                   }))
             .AddHttpContextAccessor()
             .AddControllers(options =>
             {
@@ -537,8 +538,7 @@
 
             app.UseRouting();
 
-            app.UseCors(this.MyAllowSpecificOrigins);
-
+            // app.UseCors(this.MyAllowSpecificOrigins);
             app.UseAuthentication(); // 1 order is important
             app.UseAuthorization();  // 2 order is important
 
