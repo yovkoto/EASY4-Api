@@ -1,10 +1,10 @@
 namespace Light.Easy.Epos.Web
 {
     using Light.Easy.Domain.Web;
-    using BusinessLogic;
-    using BusinessLogic.Abstractions;
-    using Domain.Configuration;
-    using Domain.Model;
+    using Light.Easy.Epos.BusinessLogic;
+    using Light.Easy.Epos.BusinessLogic.Abstractions;
+    using Light.Easy.Epos.Domain.Configuration;
+    using Light.Easy.Epos.Domain.Model;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
@@ -20,9 +20,9 @@ namespace Light.Easy.Epos.Web
 
         public void ConfigureServices(IServiceCollection services)
         {
-            ConfigureServicesBase(services);
+            this.ConfigureServicesBase(services);
 
-            services.Configure<EposSettings>(configuration.GetSection(nameof(EposSettings)));
+            services.Configure<EposSettings>(this.configuration.GetSection(nameof(EposSettings)));
 
             services.AddScoped<IEposClientService, EposClientService>()
                 .AddScoped<IEposCacheService, EposCacheService>()

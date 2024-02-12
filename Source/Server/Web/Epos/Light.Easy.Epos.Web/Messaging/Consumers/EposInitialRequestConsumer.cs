@@ -42,14 +42,14 @@
         /// <returns></returns>
         public async Task Consume(ConsumeContext<IInitialEposRequestMessage> context)
         {
-            var eposClient = await this.loadService.GetEposClientWithLeastLoad();
-            await this.loadService.IncrementKeyValue(eposClient.Key);
+            var eposClient = await this.LoadService.GetEposClientWithLeastLoad();
+            await this.LoadService.IncrementKeyValue(eposClient.Key);
 
             string orderId = context.Message.FileName.Split(new[] { '_' }, StringSplitOptions.RemoveEmptyEntries)[0]; ;
             string key = $"{eposClient.Key}:requests:{orderId}";
             string endpointName = $"epos-request-{eposClient.Key}";
 
-            await cache.SetObjectAsync(key, endpointName, (int)(DateTime.Today.AddHours(24) - DateTime.Now).TotalMinutes);
+            await Cache.SetObjectAsync(key, endpointName, (int)(DateTime.Today.AddHours(24) - DateTime.Now).TotalMinutes);
             await base.Consume(context, endpointName);
         }
     }

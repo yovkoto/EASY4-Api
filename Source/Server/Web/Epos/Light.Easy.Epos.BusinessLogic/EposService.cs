@@ -4,7 +4,7 @@
     using System.Collections.Concurrent;
     using System.Collections.Generic;
     using System.Threading.Tasks;
-    using Abstractions;
+    using Light.Easy.Epos.BusinessLogic.Abstractions;
     using Light.Easy.Domain.Abstractions;
     using MassTransit;
 
@@ -17,16 +17,16 @@
         public EposService(IBus bus, ICache cache)
         {
             this.bus = bus;
-            eposLoadManager = new EposLoadService(cache);
+            this.eposLoadManager = new EposLoadService(cache);
         }
 
         public async void Push(object item)
         {
             Queue.Enqueue(item);
-            PublishQueueUpdatedEvent("Pushed");
+            this.PublishQueueUpdatedEvent("Pushed");
 
-            KeyValuePair<string, int> eposWithLeastLoad = await eposLoadManager.GetEposClientWithLeastLoad();
-            await eposLoadManager.IncrementKeyValue(eposWithLeastLoad.Key);
+            KeyValuePair<string, int> eposWithLeastLoad = await this.eposLoadManager.GetEposClientWithLeastLoad();
+            await this.eposLoadManager.IncrementKeyValue(eposWithLeastLoad.Key);
         }
 
         public async void Pop(string eposClientName)
@@ -36,8 +36,8 @@
 
             PublishQueueUpdatedEvent("Popped");
 
-            KeyValuePair<string, int> eposClient = await eposLoadManager.KeyValue(eposClientName);
-            await eposLoadManager.DecrementKeyValue(eposClient.Key);
+            KeyValuePair<string, int> eposClient = await this.eposLoadManager.KeyValue(eposClientName);
+            await this.eposLoadManager.DecrementKeyValue(eposClient.Key);
         }
 
         private async void PublishQueueUpdatedEvent(string operation)
@@ -49,7 +49,7 @@
                 Operation = operation
             };
 
-            await bus.Publish(queueUpdatedEvent);
+            await this.bus.Publish(queueUpdatedEvent);
         }
     }
 

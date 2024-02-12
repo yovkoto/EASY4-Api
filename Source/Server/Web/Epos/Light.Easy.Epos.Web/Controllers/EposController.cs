@@ -1,16 +1,14 @@
 ﻿namespace Light.Easy.Epos.Web.Controllers
 {
-    using BusinessLogic.Abstractions;
     using System;
     using System.Threading.Tasks;
+    using Light.Easy.Epos.BusinessLogic.Abstractions;
     using Light.Easy.Domain.Abstractions;
-    using Light.Easy.Domain.Common.Context;
     using Light.Easy.Epos.Domain.Messaging;
     using MassTransit;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
-    using System.Collections.Generic;
 
     [ApiController]
     [Route("[controller]")]
