@@ -279,6 +279,12 @@ services:
       backend:
     ports:
       - "27017:27017"
+    healthcheck:
+      test: echo 'db.runCommand("ping").ok' | mongosh localhost:27017/test --quiet
+      interval: 10s
+      timeout: 2s
+      retries: 5
+  
   redis:
     image: redis:6.2.4
     ports:
@@ -288,21 +294,31 @@ services:
       backend:
     ports:
       - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "--raw", "incr", "ping" ]
+      interval: 10s
+      timeout: 2s
+      retries: 5
 
   rabbit: 
       image: rabbitmq:3-management
-      ports:
-        - "5672:5672"
-        - "15672:15672"
+      hostname: rabbit
       container_name: rabbit
       networks:
         backend:
       ports:
         - "5672:5672"
+        - "15672:15672"
+      healthcheck:
+        test: rabbitmq-diagnostics -q ping
+        interval: 10s
+        timeout: 2s
+        retries: 5
+
 
   easy4-epos:
     image: easy4-epos
-    # container_name: easy4-epos # if we want replicas we need comment this
+    # container_name: easy4-epos # if we want > 1 replicas we need to comment this
     build:
       context: .
       dockerfile: ./Web/Epos/Light.Easy.Epos.Web/Dockerfile.local
@@ -311,9 +327,20 @@ services:
     networks:
       backend:
     ports:
-      - "5012"
+      - "5012" # 5012:5012 wont work for > 1 replicas
     deploy:
-      replicas: 2
+      replicas: 1
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbit:
+        condition: service_healthy
+    links: 
+        - mongodb
+        - redis
+        - rabbit
     volumes:
        - C:\Users\krastanp\appsettings.Shared.json:/root/appsettings.Shared.json
        - C:\Users\krastanp\AppData\Roaming\Microsoft\UserSecrets\epos\secrets.json:/root/.microsoft/usersecrets/epos/secrets.json
