@@ -269,6 +269,12 @@ services:
     ports:
       - "27017:27017"
     container_name: mongodb
+    hostname: mongodb
+    restart: on-failure
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=local
+      - MONGO_INITDB_ROOT_PASSWORD=1234
+      - MONGO_INITDB_DATABASE=easy4_local
     networks:
       backend:
     ports:
@@ -296,6 +302,7 @@ services:
 
   easy4-epos:
     image: easy4-epos
+    # container_name: easy4-epos # if we want replicas we need comment this
     build:
       context: .
       dockerfile: ./Web/Epos/Light.Easy.Epos.Web/Dockerfile.local
@@ -304,8 +311,9 @@ services:
     networks:
       backend:
     ports:
-      - "5012:5012"
-    # replicas: 2
+      - "5012"
+    deploy:
+      replicas: 2
     volumes:
        - C:\Users\krastanp\appsettings.Shared.json:/root/appsettings.Shared.json
        - C:\Users\krastanp\AppData\Roaming\Microsoft\UserSecrets\epos\secrets.json:/root/.microsoft/usersecrets/epos/secrets.json
