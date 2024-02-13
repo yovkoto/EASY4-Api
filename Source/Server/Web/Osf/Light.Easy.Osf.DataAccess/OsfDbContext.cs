@@ -29,6 +29,8 @@
 
         public DbSet<ImportVVL> ImportVVLs { get; set; }
 
+        public DbSet<ImportTipp> ImportTipps { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.ApplyConfigurationsFromAssembly(typeof(OsfDbContext).Assembly);
