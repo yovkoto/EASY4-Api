@@ -16,7 +16,7 @@ FROM mcr.microsoft.com/dotnet/aspnet:3.1-bullseye-slim AS base
 # ref: https://blog.azureinfra.com/2016/07/09/azure-3rd-party-firewalls-and-vpn/
 
 RUN apt update -y \
-  && apt install xl2tpd libreswan iproute2 libnss3-tools -y \
+  && apt install xl2tpd iputils-ping libreswan iproute2 libnss3-tools -y \
   && ipsec initnss \
   && mkdir -p /run/pluto \
   && mkdir -p /var/run/xl2tpd
