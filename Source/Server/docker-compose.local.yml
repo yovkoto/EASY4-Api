@@ -1,6 +1,6 @@
-version: "3.8"
+version: "3.2"
 
-services:
+# services:
 #   easy4-storage:
 #     image: localhost:5000/easy4-storage:latest
 #     build:
@@ -10,7 +10,7 @@ services:
 #         - BuildPathSuffix=./Web/Storage/Light.Easy.Storage.Web/bin/Release/netcoreapp3.1
 #     container_name: "easy4-storage"
 #     networks:
-#       - backend
+#       backend:
 #     ports:
 #       - "5010"
 #     labels:
@@ -40,7 +40,7 @@ services:
 #         - BuildPathSuffix=./Web/Store/Light.Easy.Web.Store/bin/Release/netcoreapp3.1
 #     container_name: "easy4-store"
 #     networks:
-#       - backend
+#       backend:
 #     ports:
 #       - "5002"
 #     labels:
@@ -72,7 +72,7 @@ services:
 #     container_name: "easy4-osf"
 #     restart: "always"
 #     networks:
-#       - backend
+#       backend:
 #     ports:
 #       - "5006"
 #     labels:
@@ -100,7 +100,7 @@ services:
 #         - BuildPathSuffix=./Web/Brands/Dsl/Light.Easy.Dsl.Web/bin/Release/netcoreapp3.1
 #     container_name: "easy4-dsl"
 #     networks:
-#       - backend
+#       backend:
 #     ports:
 #       - "5011"
 #     labels:
@@ -128,7 +128,7 @@ services:
 #         - BuildPathSuffix=./Web/Brands/Cable/Light.Easy.Cable.Web/bin/Release/netcoreapp3.1
 #     container_name: "easy4-cable"
 #     networks:
-#       - backend
+#       backend:
 #     ports:
 #       - "5008"
 #     labels:
@@ -158,7 +158,7 @@ services:
 #         - BuildPathSuffix=./Web/Brands/Vf/Light.Easy.Web.Vf/bin/Release/netcoreapp3.1
 #     container_name: "easy4-vf"
 #     networks:
-#       - backend
+#       backend:
 #     ports:
 #       - "5004"
 #     labels:
@@ -186,7 +186,7 @@ services:
 #         - BuildPathSuffix=./Web/Brands/Otelo/Light.Easy.Web.Otelo/bin/Release/netcoreapp3.1
 #     container_name: "easy4-otelo"
 #     networks:
-#       - backend
+#       backend:
 #     ports:
 #       - "5003"
 #     labels:
@@ -217,7 +217,7 @@ services:
 #       args:
 #         - BuildPathSuffix=./Web/Gateways/Light.Easy.Gateway.Api/bin/Release/netcoreapp3.1
 #     networks:
-#       - backend
+#       backend:
 #     ports:
 #       - "5005"
 #     labels:
@@ -245,7 +245,7 @@ services:
 #       args:
 #         - BuildPathSuffix=./Web/Epm/Light.Easy.Web.EPM.Api/bin/Release/netcoreapp3.1
 #     networks:
-#       - backend
+#       backend:
 #     ports:
 #       - "5001"
 #     labels:
@@ -264,209 +264,35 @@ services:
 #       - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
 #       - Easy__Global__Cache__Connection__Url=${CACHE_URL}
 #       - ConnectionStrings__EpmDbContext=${ConnectionStrings__EpmDbContext}
-  mongodb:
-    image: mongo:6.0
-    ports:
-      - "27017:27017"
-    container_name: mongodb
-    hostname: mongodb
-    restart: on-failure
-    environment:
-      - MONGO_INITDB_ROOT_USERNAME=local
-      - MONGO_INITDB_ROOT_PASSWORD=1234
-      - MONGO_INITDB_DATABASE=easy4_local
-    networks:
-      - backend
-    healthcheck:
-      test: echo 'db.runCommand("ping").ok' | mongosh localhost:27017/test --quiet
-      interval: 10s
-      timeout: 2s
-      retries: 5
+
+#   # easy4-epos:
+#   #   image: localhost:5000/easy4-epos:latest
+#   #   container_name: easy4-epos
+#   #   build:
+#   #     context: .
+#   #     dockerfile: ./Web/Epos/Light.Easy.Epos.Web/Dockerfile
+#   #     args:
+#   #       - BuildPathSuffix=./Web/Epos/Light.Easy.Epos.Web/bin/Release/netcoreapp3.1
+#   #   networks:
+#   #     backend:
+#   #   ports:
+#   #     - "5012"
+#   #   labels:
+#   #     kompose.image-pull-policy: Always
+#   #     co.elastic.logs/json.keys_under_root: 'true'
+#   #   environment:
+#   #     - ASPNETCORE_ENVIRONMENT=Test
+#   #     - ASPNETCORE_URLS=http://+:5012
+#   #     - Easy__Global__Bus__BrokerType=AzureServiceBus
+#   #     - Easy__Global__Bus__MessageData__Type=InMemory
+#   #     - Easy__Global__Bus__MessageData__ConString=${BUS_MSGDATA_CONSTR}
+#   #     - Easy__Global__Bus__MessageData__ContainerName=${BUS_MSGDATA_CONTAINERNAME}
+#   #     - Easy__Global__Bus__Connection__Url=${BUS_URL}
+#   #     - Easy__Global__Bus__Connection__TenantId=${BUS_TENANT_ID}
+#   #     - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
+#   #     - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
+#   #     - Easy__Global__Cache__Connection__Url=${CACHE_URL}
   
-  redis:
-    image: redis:6.2.4
-    ports:
-      - "6379:6379"
-    container_name: redis
-    networks:
-      - backend
-    healthcheck:
-      test: ["CMD", "redis-cli", "--raw", "incr", "ping" ]
-      interval: 10s
-      timeout: 2s
-      retries: 5
-
-  rabbit: 
-    image: rabbitmq:3-management
-    hostname: rabbit
-    container_name: rabbit
-    networks:
-      - backend
-    ports:
-      - "5672:5672"
-      - "15672:15672"
-    healthcheck:
-      test: rabbitmq-diagnostics -q ping
-      interval: 10s
-      timeout: 2s
-      retries: 5
-
-  easy4-epos-1:
-    image: easy4-epos
-    # container_name: easy4-epos # if we want > 1 replicas we need to comment this
-    user: root
-    restart: always
-    build:
-      context: .
-      dockerfile: ./Web/Epos/Light.Easy.Epos.Web/Dockerfile
-      args:
-        - BuildPathSuffix=./Web/Epos/Light.Easy.Epos.Web/bin/Debug/netcoreapp3.1
-    networks:
-      - backend
-    ports:
-     - 5012
-      # - "5012" # 5012:5012 wont work for > 1 replicas
-    # deploy:
-    #   replicas: 2
-    #   mode: replicated
-    #   endpoint_mode: dnsrr
-    #   update_config:
-    #     parallelism: 1
-    #     delay: 5s
-    depends_on:
-      mongodb:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-      rabbit:
-        condition: service_healthy
-    links: 
-        - mongodb
-        - redis
-        - rabbit
-    volumes:
-       - $userprofile/appsettings.Shared.json:/root/appsettings.Shared.json
-       - $appdata/Microsoft/UserSecrets/epos/secrets.json:/root/.microsoft/usersecrets/epos/secrets.json
-
-       # Vpn Configs
-       - $appdata/Microsoft/UserSecrets/epos/vpn-data/voda.conf:/etc/ipsec.d/voda.conf
-       - $appdata/Microsoft/UserSecrets/epos/vpn-data/xl2tpd.sh:/etc/xl2tpd/xl2tpd.sh
-       - $appdata/Microsoft/UserSecrets/epos/vpn-data/xl2tpd.conf:/etc/xl2tpd/xl2tpd.conf
-       - $appdata/Microsoft/UserSecrets/epos/vpn-data/ip-up:/etc/ppp/ip-up
-       - $appdata/Microsoft/UserSecrets/epos/vpn-data/ppp-options.voda:/etc/ppp/ppp-options.voda
-       # Certs
-       -  $appdata/Microsoft/UserSecrets/epos/vpn-data/ffmcspeipsec10.pem:/etc/ipsec.d/cacerts/ffmcspeipsec10.pem
-       -  $appdata/Microsoft/UserSecrets/epos/vpn-data/vodafone.ca.pem:/etc/ipsec.d/cacerts/vodafone.ca.pem
-       -  $appdata/Microsoft/UserSecrets/epos/vpn-data/vodafone.user.pem:/etc/ipsec.d/certs/vodafone.user.pem
-       -  $appdata/Microsoft/UserSecrets/epos/vpn-data/vodafonekey.pem:/etc/ipsec.d/private/vodafonekey.pem
-    labels:
-      kompose.image-pull-policy: Always
-      co.elastic.logs/json.keys_under_root: 'true'
-    environment:
-      - ASPNETCORE_ENVIRONMENT=Development
-      - ASPNETCORE_URLS=http://+:5012
-
-  easy4-epos-2:
-    image: easy4-epos
-    # container_name: easy4-epos # if we want > 1 replicas we need to comment this
-    user: root
-    restart: always
-    build:
-      context: .
-      dockerfile: ./Web/Epos/Light.Easy.Epos.Web/Dockerfile
-      args:
-        - BuildPathSuffix=./Web/Epos/Light.Easy.Epos.Web/bin/Debug/netcoreapp3.1
-    networks:
-      - backend
-    ports:
-     - 5012
-      # - "5012" # 5012:5012 wont work for > 1 replicas
-    depends_on:
-      mongodb:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-      rabbit:
-        condition: service_healthy
-    links: 
-        - mongodb
-        - redis
-        - rabbit
-    volumes:
-       - $userprofile/appsettings.Shared.json:/root/appsettings.Shared.json
-       - $appdata/Microsoft/UserSecrets/epos2/secrets.json:/root/.microsoft/usersecrets/epos/secrets.json
-
-       # Vpn Configs
-       - $appdata/Microsoft/UserSecrets/epos2/vpn-data/voda.conf:/etc/ipsec.d/voda.conf
-       - $appdata/Microsoft/UserSecrets/epos2/vpn-data/xl2tpd.sh:/etc/xl2tpd/xl2tpd.sh
-       - $appdata/Microsoft/UserSecrets/epos2/vpn-data/xl2tpd.conf:/etc/xl2tpd/xl2tpd.conf
-       - $appdata/Microsoft/UserSecrets/epos2/vpn-data/ip-up:/etc/ppp/ip-up
-       - $appdata/Microsoft/UserSecrets/epos2/vpn-data/ppp-options.voda:/etc/ppp/ppp-options.voda
-       # Certs
-       -  $appdata/Microsoft/UserSecrets/epos2/vpn-data/ffmcspeipsec10.pem:/etc/ipsec.d/cacerts/ffmcspeipsec10.pem
-       -  $appdata/Microsoft/UserSecrets/epos2/vpn-data/vodafone.ca.pem:/etc/ipsec.d/cacerts/vodafone.ca.pem
-       -  $appdata/Microsoft/UserSecrets/epos2/vpn-data/vodafone.user.pem:/etc/ipsec.d/certs/vodafone.user.pem
-       -  $appdata/Microsoft/UserSecrets/epos2/vpn-data/vodafonekey.pem:/etc/ipsec.d/private/vodafonekey.pem
-
-    labels:
-      kompose.image-pull-policy: Always
-      co.elastic.logs/json.keys_under_root: 'true'
-    environment:
-      - ASPNETCORE_ENVIRONMENT=Development
-      - ASPNETCORE_URLS=http://+:5012
-
-  easy4-epos-nginx:
-    image: nginx:alpine
-    restart: on-failure # cause if all upstreams are down it will be killed until they are up
-    # volumes:
-    #   - ./nginx.conf:/etc/nginx/nginx.conf:ro # Remove this line if you're not using an external NGINX config
-    ports:
-      - "5012:5012"
-    networks:
-      - backend
-    command: >
-      /bin/sh -c "echo '
-      user  nginx;
-      worker_processes  1;
-
-      error_log   /var/log/nginx/error.log warn;
-
-      pid         /var/run/nginx.pid;
-      
-      events {
-          worker_connections  1024;
-      }
-
-      http {
-          include       /etc/nginx/mime.types;
-          default_type  application/octet-stream;
-          access_log  /var/log/nginx/access.log;
-          sendfile        on;
-          #tcp_nopush     on;
-          keepalive_timeout  65;
-
-          #gzip  on;
-
-          include /etc/nginx/conf.d/*.conf;
-          
-          upstream easy4-epos {
-              least_conn;
-              server easy4-epos-1:5012;
-              server easy4-epos-2:5012;
-          }
-
-          server {
-              listen       5012;
-              location / {
-                  proxy_pass http://easy4-epos;
-                  proxy_set_header Host $$http_host; # use http_host instead of host as will always include the port
-                  proxy_set_header X-Real-IP $$remote_addr;
-                  proxy_set_header X-Forwarded-For $$proxy_add_x_forwarded_for;
-                  proxy_set_header X-Forwarded-Proto $$scheme;
-              }
-          }
-      }' > /etc/nginx/nginx.conf && nginx -g 'daemon off;'"
-      
 #   easy4-tivano:
 #     image: localhost:5000/easy4-tivano:latest
 #     build:
@@ -476,7 +302,7 @@ services:
 #         - BuildPathSuffix=./Web/Brands/Tivano/Light.Easy.Tivano.Web/bin/Release/netcoreapp3.1
 #     container_name: "easy4-tivano"
 #     networks:
-#       - backend
+#       backend:
 #     ports:
 #       - "5014"
 #     labels:
@@ -495,38 +321,37 @@ services:
 #       - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
 #       - Easy__Global__Cache__Connection__Url=${CACHE_URL}
 
-#  easy4-log:
-#    image: localhost:5000/easy4-log
-#    container_name: easy4-log
-#    build:
-#      context: .
-#      dockerfile: ./Web/Log/Light.Easy.Web.Log/Dockerfile
-#      args:
-#        - BuildPathSuffix=./Web/Log/Light.Easy.Web.Log/bin/Release/netcoreapp3.1
-#    networks:
-#      - backend
-#    ports:
-#      - "5007"
-#    labels:
-#      kompose.image-pull-policy: Always
-#      co.elastic.logs/json.keys_under_root: 'true'
-#    environment:
-#      - ASPNETCORE_ENVIRONMENT=Test
-#      - ASPNETCORE_URLS=http://+:5007
-#      - Easy__Global__Bus__BrokerType=AzureServiceBus
-#      - Easy__Global__Bus__MessageData__Type=InMemory
-#      - Easy__Global__Bus__MessageData__ConString=${BUS_MSGDATA_CONSTR}
-#      - Easy__Global__Bus__MessageData__ContainerName=${BUS_MSGDATA_CONTAINERNAME}
-#      - Easy__Global__Bus__Connection__Url=${BUS_URL}
-#      - Easy__Global__Bus__Connection__TenantId=${BUS_TENANT_ID}
-#      - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
-#      - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
-#      - Easy__Global__Cache__Connection__Url=${CACHE_URL}
-#      - ConnectionStrings__LogDbContext=${ConnectionStrings__LogDbContext}
+  easy4-log:
+    image: localhost:5000/easy4-log
+    container_name: easy4-log
+    build:
+      context: .
+      dockerfile: ./Web/Log/Light.Easy.Web.Log/Dockerfile
+      args:
+        - BuildPathSuffix=./Web/Log/Light.Easy.Web.Log/bin/Release/netcoreapp3.1
+    networks:
+      backend:
+    ports:
+      - "5007"
+    labels:
+      kompose.image-pull-policy: Always
+      co.elastic.logs/json.keys_under_root: 'true'
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Test
+      - ASPNETCORE_URLS=http://+:5007
+      - Easy__Global__Bus__BrokerType=AzureServiceBus
+      - Easy__Global__Bus__MessageData__Type=InMemory
+      - Easy__Global__Bus__MessageData__ConString=${BUS_MSGDATA_CONSTR}
+      - Easy__Global__Bus__MessageData__ContainerName=${BUS_MSGDATA_CONTAINERNAME}
+      - Easy__Global__Bus__Connection__Url=${BUS_URL}
+      - Easy__Global__Bus__Connection__TenantId=${BUS_TENANT_ID}
+      - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
+      - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
+      - Easy__Global__Cache__Connection__Url=${CACHE_URL}
+      - ConnectionStrings__LogDbContext=${ConnectionStrings__LogDbContext}
 
 networks:
   backend:
     driver: bridge
   load:
     driver: bridge
-    
