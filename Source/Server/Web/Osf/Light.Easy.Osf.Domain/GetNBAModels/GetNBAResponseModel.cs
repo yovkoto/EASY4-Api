@@ -42,6 +42,10 @@
 
         public string CampCode { get; set; }
 
+        public string BrandKey { get; set; }
+
+        public string CatKey { get; set; }
+
         public GetNbaCrossSellProductFamily ProductFamilyIdsAndNames { get; set; }
     }
 
