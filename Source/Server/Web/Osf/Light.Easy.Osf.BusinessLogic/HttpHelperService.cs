@@ -147,6 +147,7 @@
             if (result.StatusCode == System.Net.HttpStatusCode.OK)
             {
                 response.Ok = true;
+
                 if (typeof(T) == typeof(Stream))
                 {
                     response.Data = result.Stream;
@@ -155,7 +156,7 @@
                 {
                     response.Data = result.Response switch
                     {
-                        null => JsonConvert.DeserializeObject(result.Raw),
+                        null => JsonConvert.DeserializeObject<T>(result.Raw),
                         _ => JsonConvert.DeserializeObject<T>(result.Raw)
                     };
                 }

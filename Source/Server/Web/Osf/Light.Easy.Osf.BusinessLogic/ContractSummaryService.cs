@@ -286,26 +286,26 @@
 
                     if (brandKey != null && brandKey == BrandKeys.Dsl)
                     {
-                        customerFromCustomerSearch = respModel.customers.FirstOrDefault(x => x.account.ToList()[0].name == "Fixed");
+                        customerFromCustomerSearch = respModel.Customers.FirstOrDefault(x => x.Account.ToList()[0].Name == "Fixed");
 
                         if (string.IsNullOrEmpty(customer.CustomerId) && customerFromCustomerSearch != null)
                         {
-                            customer.CustomerId = customerFromCustomerSearch.id.ToNummericString();
+                            customer.CustomerId = customerFromCustomerSearch.Id.ToNummericString();
                         }
                     }
                     else
                     {
-                        customerFromCustomerSearch = respModel.customers.FirstOrDefault(x => x.account.ToList()[0].name == "Mobile");
+                        customerFromCustomerSearch = respModel.Customers.FirstOrDefault(x => x.Account.ToList()[0].Name == "Mobile");
                     }
 
-                    if (customerFromCustomerSearch != null && customerFromCustomerSearch.contactMedium != null)
+                    if (customerFromCustomerSearch != null && customerFromCustomerSearch.ContactMedium != null)
                     {
-                        var addressFromCustomerSearch = customerFromCustomerSearch.contactMedium.FirstOrDefault(x => x.mediumType == "Address");
+                        var addressFromCustomerSearch = customerFromCustomerSearch.ContactMedium.FirstOrDefault(x => x.MediumType == "Address");
 
                         if (addressFromCustomerSearch != null)
                         {
-                            customer.Address.Id = addressFromCustomerSearch.characteristic.ToList().Select(x => x.id).First();
-                            osfCustomerId = customerFromCustomerSearch.id;
+                            customer.Address.Id = addressFromCustomerSearch.Characteristic.ToList().Select(x => x.Id).First();
+                            osfCustomerId = customerFromCustomerSearch.Id;
                             processedEndPoint = 1;
                         }
                     }
