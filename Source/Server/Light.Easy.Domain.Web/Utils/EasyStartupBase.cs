@@ -575,6 +575,7 @@
                 ContainerContext.Current = new ContainerContext(config);
 
                 var cfg = JsonConvert.SerializeObject(ContainerContext.Current);
+                Console.WriteLine(cfg);
 
                 Log.Logger.Information($"Inited container: {config.AppKey} -> {cfg}");
                 ContainerContext.Current.Logger = Log.Logger;
