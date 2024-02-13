@@ -266,24 +266,30 @@ services:
 #       - ConnectionStrings__EpmDbContext=${ConnectionStrings__EpmDbContext}
   mongodb:
     image: mongo:6.0
+    ports:
+      - "27017:27017"
     container_name: mongodb
     networks:
       backend:
   redis:
     image: redis:6.2.4
+    ports:
+      - "6379:6379"
     container_name: redis
     networks:
       backend:
 
   rabbit: 
       image: rabbitmq:3-management
+      ports:
+        - "5672:5672"
+        - "15672:15672"
       container_name: rabbit
       networks:
         backend:
 
   easy4-epos:
     image: easy4-epos
-    container_name: easy4-epos
     build:
       context: .
       dockerfile: ./Web/Epos/Light.Easy.Epos.Web/Dockerfile.local
@@ -293,22 +299,23 @@ services:
       backend:
     ports:
       - "5012"
-    # replicas: 2
+    deploy:  # Add this section
+      replicas: 2
     volumes:
-       - C:\Users\krastanp\appsettings.Shared.json:/root/appsettings.Shared.json
-       - C:\Users\krastanp\AppData\Roaming\Microsoft\UserSecrets\epos\secrets.json:/root/.microsoft/usersecrets/secrets.json
+       - C:\Users\Dimitark\appsettings.Shared.json:/root/appsettings.Shared.json
+       - C:\Users\Dimitark\AppData\Roaming\Microsoft\UserSecrets\epos\secrets.json:/root/.microsoft/usersecrets/secrets.json
 
        # Vpn Configs
-       - C:\Users\krastanp\Downloads\vpn-data\voda.conf:/etc/ipsec.d/voda.conf
-       - C:\Users\krastanp\Downloads\vpn-data\xl2tpd.sh:/etc/xl2tpd/xl2tpd.sh
-       - C:\Users\krastanp\Downloads\vpn-data\xl2tpd.conf:/etc/xl2tpd/xl2tpd.conf
-       - C:\Users\krastanp\Downloads\vpn-data\ip-up:/etc/ppp/ip-up
-       - C:\Users\krastanp\Downloads\vpn-data\ppp-options.voda:/etc/ppp/ppp-options.voda
+       - C:\Users\Dimitark\Desktop\vpn-data\voda.conf:/etc/ipsec.d/voda.conf
+       - C:\Users\Dimitark\Desktop\vpn-data\xl2tpd.sh:/etc/xl2tpd/xl2tpd.sh
+       - C:\Users\Dimitark\Desktop\vpn-data\xl2tpd.conf:/etc/xl2tpd/xl2tpd.conf
+       - C:\Users\Dimitark\Desktop\vpn-data\ip-up:/etc/ppp/ip-up
+       - C:\Users\Dimitark\Desktop\vpn-data\ppp-options.voda:/etc/ppp/ppp-options.voda
        # Certs
-       - C:\Users\krastanp\Downloads\vpn-data\ffmcspeipsec10.pem:/etc/ipsec.d/cacerts/ffmcspeipsec10.pem
-       - C:\Users\krastanp\Downloads\vpn-data\vodafone.ca.pem:/etc/ipsec.d/cacerts/vodafone.ca.pem
-       - C:\Users\krastanp\Downloads\vpn-data\vodafone.user.pem:/etc/ipsec.d/certs/vodafone.user.pem
-       - C:\Users\krastanp\Downloads\vpn-data\vodafonekey.pem:/etc/ipsec.d/private/vodafonekey.pem
+       - C:\Users\Dimitark\Desktop\vpn-data\ffmcspeipsec10.pem:/etc/ipsec.d/cacerts/ffmcspeipsec10.pem
+       - C:\Users\Dimitark\Desktop\vpn-data\vodafone.ca.pem:/etc/ipsec.d/cacerts/vodafone.ca.pem
+       - C:\Users\Dimitark\Desktop\vpn-data\vodafone.user.pem:/etc/ipsec.d/certs/vodafone.user.pem
+       - C:\Users\Dimitark\Desktop\vpn-data\vodafonekey.pem:/etc/ipsec.d/private/vodafonekey.pem
 
     labels:
       kompose.image-pull-policy: Always
