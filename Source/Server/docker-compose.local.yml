@@ -271,6 +271,8 @@ services:
     container_name: mongodb
     networks:
       backend:
+    ports:
+      - "27017:27017"
   redis:
     image: redis:6.2.4
     ports:
@@ -278,6 +280,8 @@ services:
     container_name: redis
     networks:
       backend:
+    ports:
+      - "6379:6379"
 
   rabbit: 
       image: rabbitmq:3-management
@@ -287,6 +291,8 @@ services:
       container_name: rabbit
       networks:
         backend:
+      ports:
+        - "5672:5672"
 
   easy4-epos:
     image: easy4-epos
@@ -298,12 +304,11 @@ services:
     networks:
       backend:
     ports:
-      - "5012"
-    deploy:  # Add this section
-      replicas: 2
+      - "5012:5012"
+    # replicas: 2
     volumes:
-       - C:\Users\Dimitark\appsettings.Shared.json:/root/appsettings.Shared.json
-       - C:\Users\Dimitark\AppData\Roaming\Microsoft\UserSecrets\epos\secrets.json:/root/.microsoft/usersecrets/secrets.json
+       - C:\Users\krastanp\appsettings.Shared.json:/root/appsettings.Shared.json
+       - C:\Users\krastanp\AppData\Roaming\Microsoft\UserSecrets\epos\secrets.json:/root/.microsoft/usersecrets/epos/secrets.json
 
        # Vpn Configs
        - C:\Users\Dimitark\Desktop\vpn-data\voda.conf:/etc/ipsec.d/voda.conf
