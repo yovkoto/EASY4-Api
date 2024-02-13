@@ -1,6 +1,6 @@
 version: "3.2"
 
-# services:
+services:
 #   easy4-storage:
 #     image: localhost:5000/easy4-storage:latest
 #     build:
@@ -264,34 +264,67 @@ version: "3.2"
 #       - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
 #       - Easy__Global__Cache__Connection__Url=${CACHE_URL}
 #       - ConnectionStrings__EpmDbContext=${ConnectionStrings__EpmDbContext}
+  mongodb:
+    image: mongo:6.0
+    container_name: mongodb
+    networks:
+      backend:
+  redis:
+    image: redis:6.2.4
+    container_name: redis
+    networks:
+      backend:
 
-#   # easy4-epos:
-#   #   image: localhost:5000/easy4-epos:latest
-#   #   container_name: easy4-epos
-#   #   build:
-#   #     context: .
-#   #     dockerfile: ./Web/Epos/Light.Easy.Epos.Web/Dockerfile
-#   #     args:
-#   #       - BuildPathSuffix=./Web/Epos/Light.Easy.Epos.Web/bin/Release/netcoreapp3.1
-#   #   networks:
-#   #     backend:
-#   #   ports:
-#   #     - "5012"
-#   #   labels:
-#   #     kompose.image-pull-policy: Always
-#   #     co.elastic.logs/json.keys_under_root: 'true'
-#   #   environment:
-#   #     - ASPNETCORE_ENVIRONMENT=Test
-#   #     - ASPNETCORE_URLS=http://+:5012
-#   #     - Easy__Global__Bus__BrokerType=AzureServiceBus
-#   #     - Easy__Global__Bus__MessageData__Type=InMemory
-#   #     - Easy__Global__Bus__MessageData__ConString=${BUS_MSGDATA_CONSTR}
-#   #     - Easy__Global__Bus__MessageData__ContainerName=${BUS_MSGDATA_CONTAINERNAME}
-#   #     - Easy__Global__Bus__Connection__Url=${BUS_URL}
-#   #     - Easy__Global__Bus__Connection__TenantId=${BUS_TENANT_ID}
-#   #     - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
-#   #     - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
-#   #     - Easy__Global__Cache__Connection__Url=${CACHE_URL}
+  rabbit: 
+      image: rabbitmq:3-management
+      container_name: rabbit
+      networks:
+        backend:
+
+  easy4-epos:
+    image: easy4-epos
+    container_name: easy4-epos
+    build:
+      context: .
+      dockerfile: ./Web/Epos/Light.Easy.Epos.Web/Dockerfile.local
+      args:
+        - BuildPathSuffix=./Web/Epos/Light.Easy.Epos.Web/bin/Debug/netcoreapp3.1
+    networks:
+      backend:
+    ports:
+      - "5012"
+    # replicas: 2
+    volumes:
+       - C:\Users\krastanp\appsettings.Shared.json:/root/appsettings.Shared.json
+       - C:\Users\krastanp\AppData\Roaming\Microsoft\UserSecrets\epos\secrets.json:/root/.microsoft/usersecrets/secrets.json
+
+       # Vpn Configs
+       - C:\Users\krastanp\Downloads\vpn-data\voda.conf:/etc/ipsec.d/voda.conf
+       - C:\Users\krastanp\Downloads\vpn-data\xl2tpd.sh:/etc/xl2tpd/xl2tpd.sh
+       - C:\Users\krastanp\Downloads\vpn-data\xl2tpd.conf:/etc/xl2tpd/xl2tpd.conf
+       - C:\Users\krastanp\Downloads\vpn-data\ip-up:/etc/ppp/ip-up
+       - C:\Users\krastanp\Downloads\vpn-data\ppp-options.voda:/etc/ppp/ppp-options.voda
+       # Certs
+       - C:\Users\krastanp\Downloads\vpn-data\ffmcspeipsec10.pem:/etc/ipsec.d/cacerts/ffmcspeipsec10.pem
+       - C:\Users\krastanp\Downloads\vpn-data\vodafone.ca.pem:/etc/ipsec.d/cacerts/vodafone.ca.pem
+       - C:\Users\krastanp\Downloads\vpn-data\vodafone.user.pem:/etc/ipsec.d/certs/vodafone.user.pem
+       - C:\Users\krastanp\Downloads\vpn-data\vodafonekey.pem:/etc/ipsec.d/private/vodafonekey.pem
+
+    labels:
+      kompose.image-pull-policy: Always
+      co.elastic.logs/json.keys_under_root: 'true'
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:5012
+      # - Easy__Global__Bus__BrokerType=AzureServiceBus
+      # - Easy__Global__Bus__MessageData__Type=InMemory
+      # - Easy__Global__Bus__MessageData__ConString=${BUS_MSGDATA_CONSTR}
+      # - Easy__Global__Bus__MessageData__ContainerName=${BUS_MSGDATA_CONTAINERNAME}
+      # - Easy__Global__Bus__Connection__Url=${BUS_URL}
+      # - Easy__Global__Bus__Connection__TenantId=${BUS_TENANT_ID}
+      # - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
+      # - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
+      # - Easy__Global__Cache__Connection__Url=${CACHE_URL}
   
 #   easy4-tivano:
 #     image: localhost:5000/easy4-tivano:latest
@@ -321,34 +354,34 @@ version: "3.2"
 #       - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
 #       - Easy__Global__Cache__Connection__Url=${CACHE_URL}
 
-  easy4-log:
-    image: localhost:5000/easy4-log
-    container_name: easy4-log
-    build:
-      context: .
-      dockerfile: ./Web/Log/Light.Easy.Web.Log/Dockerfile
-      args:
-        - BuildPathSuffix=./Web/Log/Light.Easy.Web.Log/bin/Release/netcoreapp3.1
-    networks:
-      backend:
-    ports:
-      - "5007"
-    labels:
-      kompose.image-pull-policy: Always
-      co.elastic.logs/json.keys_under_root: 'true'
-    environment:
-      - ASPNETCORE_ENVIRONMENT=Test
-      - ASPNETCORE_URLS=http://+:5007
-      - Easy__Global__Bus__BrokerType=AzureServiceBus
-      - Easy__Global__Bus__MessageData__Type=InMemory
-      - Easy__Global__Bus__MessageData__ConString=${BUS_MSGDATA_CONSTR}
-      - Easy__Global__Bus__MessageData__ContainerName=${BUS_MSGDATA_CONTAINERNAME}
-      - Easy__Global__Bus__Connection__Url=${BUS_URL}
-      - Easy__Global__Bus__Connection__TenantId=${BUS_TENANT_ID}
-      - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
-      - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
-      - Easy__Global__Cache__Connection__Url=${CACHE_URL}
-      - ConnectionStrings__LogDbContext=${ConnectionStrings__LogDbContext}
+#  easy4-log:
+#    image: localhost:5000/easy4-log
+#    container_name: easy4-log
+#    build:
+#      context: .
+#      dockerfile: ./Web/Log/Light.Easy.Web.Log/Dockerfile
+#      args:
+#        - BuildPathSuffix=./Web/Log/Light.Easy.Web.Log/bin/Release/netcoreapp3.1
+#    networks:
+#      backend:
+#    ports:
+#      - "5007"
+#    labels:
+#      kompose.image-pull-policy: Always
+#      co.elastic.logs/json.keys_under_root: 'true'
+#    environment:
+#      - ASPNETCORE_ENVIRONMENT=Test
+#      - ASPNETCORE_URLS=http://+:5007
+#      - Easy__Global__Bus__BrokerType=AzureServiceBus
+#      - Easy__Global__Bus__MessageData__Type=InMemory
+#      - Easy__Global__Bus__MessageData__ConString=${BUS_MSGDATA_CONSTR}
+#      - Easy__Global__Bus__MessageData__ContainerName=${BUS_MSGDATA_CONTAINERNAME}
+#      - Easy__Global__Bus__Connection__Url=${BUS_URL}
+#      - Easy__Global__Bus__Connection__TenantId=${BUS_TENANT_ID}
+#      - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
+#      - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
+#      - Easy__Global__Cache__Connection__Url=${CACHE_URL}
+#      - ConnectionStrings__LogDbContext=${ConnectionStrings__LogDbContext}
 
 networks:
   backend:

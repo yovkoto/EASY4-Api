@@ -65,6 +65,7 @@
 
         public EasyContainer GetContainer(string key)
         {
+            Console.WriteLine("GetContainer: " + key);
             var cont = this.Configuration.Global.Containers.Where(x => x.Key == key).FirstOrDefault()
                 ?? throw new EasyException(ErrorCodes.Internal.ContainerApiNotConfigured, $"Missing: {key}");
 

@@ -44,18 +44,24 @@
             Host.CreateDefaultBuilder(args)
                 .ConfigureAppConfiguration((hostingContext, config) =>
                 {
+                    string sharedPath = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "appsettings.Shared.json");
+
+                    Console.WriteLine($"sharedPath: {sharedPath}");
                     if (hostingContext.HostingEnvironment.IsDevelopment())
                     {
+                        Console.WriteLine("IsDevelopment is true");
+
                         config
 
                             // .SetBasePath(env.ContentRootPath) // dont set the base path if we want to have *.json in parent directories
                             .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
                             .AddJsonFile($"appsettings.{hostingContext.HostingEnvironment.EnvironmentName}.json", optional: true, reloadOnChange: true)
-                            .AddJsonFile(System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "appsettings.Shared.json"), optional: true, reloadOnChange: true)
+                            .AddJsonFile(sharedPath, optional: true, reloadOnChange: true)
                             .AddUserSecrets(Assembly.GetEntryAssembly(), true, true);
                     }
                     else
                     {
+                        Console.WriteLine("IsDevelopment is false");
                         config
                             .SetBasePath(hostingContext.HostingEnvironment.ContentRootPath)
                             .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
