@@ -21,9 +21,12 @@
     using Light.Easy.Osf.Domain.Customer;
     using Light.Easy.Osf.Domain.CustomerSearchModels;
     using Light.Easy.Osf.Domain.getNBAModels;
+    using Light.Easy.Osf.Domain.GetNBAModels;
     using Light.Easy.Osf.Domain.InstalledBaseModels;
     using Light.Easy.Osf.Domain.Settings;
+    using Light.Easy.Osf.Domain.VVL;
     using Light.Easy.Web.Vf.Domain.Xml.SubHandyResponse;
+    using LigReference;
     using MassTransit.Initializers;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Logging;
@@ -40,6 +43,7 @@
         private readonly IHttpHelperService httpHelperService;
         private readonly IMongoService mongoService;
         private readonly IVVLService vvLService;
+        private readonly ITippService tippService;
         private readonly IConfiguration config;
         private readonly ICache cache;
         private readonly ContainerCache containerCache;
@@ -50,6 +54,7 @@
             IOptionsMonitor<OsfSettings> settings, IDealerCache dealerCache,
             IMongoService mongoService,
             IVVLService vvLService,
+            ITippService tippService,
             IConfiguration config,
             ICache cache)
         {
@@ -60,6 +65,7 @@
             this.mongoService = mongoService;
             this.vvLService = vvLService;
             this.config = config;
+            this.tippService = tippService;
             this.cache = cache;
             this.containerCache = new ContainerCache(this.cache);
         }
@@ -233,6 +239,7 @@
         {
             string endPoint = string.Empty;
             model.TariffTips = new List<GetNbaResponseModelModified>();
+            model.TariffTipsCrossSelling = new List<GetNbaResponseModelModified>();
             Cache.Domain.Dealer currentDealer;
 
             try
@@ -284,77 +291,103 @@
                         foreach (var result in tariffTips.RankedResults)
                         {
                             var vvlData = await this.vvLService.GetVVLData(result.NBAOfferID);
+                            var tippData = await this.tippService.GetTippCellcode(result.NBAOfferID);
+
                             if (vvlData == null)
                             {
-                                continue;
-                            }
-
-                            //1. in some cases like the smart portfolio the sub is virtual added by us 
-                            var productWithNoHardware = this.containerCache.Products.FirstOrDefault(x => x.Id == vvlData.TariffOption);
-                            var productSub = new VodafoneProductSub();
-
-                            if (productWithNoHardware != null)
-                            {
-                                // so far in easy world products with virtual hardwares have only 1 HW configured
-                                var foundHWcombo = this.containerCache.OptionMaps.FirstOrDefault(x => x.ProductKey == vvlData.TariffOption);
-                                if (foundHWcombo != null)
+                                var nbaCrossSell = new GetNbaResponseModelModified
                                 {
-                                    productSub.Id = vvlData.TariffOption;
-                                    productSub.Sub = foundHWcombo.HardwareKey;
-                                }
-                                else
+                                    NbaId = tippData.CellCode,
+                                    CampCode = tippData.CampCode,
+                                    Title = tippData.Beschreibung,
+                                    Services = new List<string>(),
+                                    ProductFamilyIdsAndNames = new GetNbaCrossSellProductFamily
+                                    {
+                                        Ids = tippData.ProductFamilyIds
+                                            .Split(';')
+                                            .Select(int.Parse)
+                                            .ToList(),
+                                        Name = tippData.ProductFamilyName
+                                    }
+                                };
+
+                                if (tippData.SOC != null)
                                 {
-                                    continue;
+                                    nbaCrossSell.Services.Add(tippData.SOC);
                                 }
+
+                                model.TariffTipsCrossSelling.Add(nbaCrossSell);
                             }
                             else
                             {
-                                productSub = VodafoneProductSub.Parse(vvlData.TariffOption);
-                                var product = this.containerCache.Products.FirstOrDefault(x => x.Id == productSub.Id);
+                                //1. in some cases like the smart portfolio the sub is virtual added by us 
+                                var productWithNoHardware = this.containerCache.Products.FirstOrDefault(x => x.Id == vvlData.TariffOption);
+                                var productSub = new VodafoneProductSub();
 
-                                if (product == null)
+                                if (productWithNoHardware != null)
                                 {
-                                    continue;
+                                    // so far in easy world products with virtual hardwares have only 1 HW configured
+                                    var foundHWcombo = this.containerCache.OptionMaps.FirstOrDefault(x => x.ProductKey == vvlData.TariffOption);
+                                    if (foundHWcombo != null)
+                                    {
+                                        productSub.Id = vvlData.TariffOption;
+                                        productSub.Sub = foundHWcombo.HardwareKey;
+                                    }
+                                    else
+                                    {
+                                        continue;
+                                    }
+                                }
+                                else
+                                {
+                                    productSub = VodafoneProductSub.Parse(vvlData.TariffOption);
+                                    var product = this.containerCache.Products.FirstOrDefault(x => x.Id == productSub.Id);
+
+                                    if (product == null)
+                                    {
+                                        continue;
+                                    }
+
+                                    var hardware = this.containerCache.Hardware.FirstOrDefault(x => x.OsfKey == productSub.Sub);
+
+                                    if (hardware == null)
+                                    {
+                                        continue;
+                                    }
+
+                                    var phMap = this.containerCache.OptionMaps.FirstOrDefault(x => x.ProductKey == productSub.Id && x.HardwareKey == productSub.Sub);
+
+                                    if (phMap == null)
+                                    {
+                                        continue;
+                                    }
                                 }
 
-                                var hardware = this.containerCache.Hardware.FirstOrDefault(x => x.OsfKey == productSub.Sub);
-
-                                if (hardware == null)
+                                var nba = new GetNbaResponseModelModified
                                 {
-                                    continue;
+                                    NbaId = result.NBAOfferID,
+                                    Product = productSub.Id,
+                                    Sub = productSub.Sub,
+                                    Category = result.CommissionPoints == (int)ENbaCategory.highEasy4 ? (int)ENbaCategory.high : result.CommissionPoints,
+                                    Services = new List<string>(),
+                                    Title = vvlData.TippText,
+                                    UiHint = vvlData.TippText,
+                                };
+
+                                if (vvlData.RabattSOC != null)
+                                {
+                                    nba.Services.Add(vvlData.RabattSOC);
+                                }
+                                else if (vvlData.SOCTwo != null)
+                                {
+                                    nba.Services.Add(vvlData.SOCTwo);
                                 }
 
-                                var phMap = this.containerCache.OptionMaps.FirstOrDefault(x => x.ProductKey == productSub.Id && x.HardwareKey == productSub.Sub);
+                                model.TariffTips.Add(nba);
+                                result.Void = currentDealer.Id;
+                                result.Msisdn = model.Msisdn;
 
-                                if (phMap == null)
-                                {
-                                    continue;
-                                }
                             }
-
-                            var nba = new GetNbaResponseModelModified
-                            {
-                                NbaId = result.NBAOfferID,
-                                Product = productSub.Id,
-                                Sub = productSub.Sub,
-                                Category = result.CommissionPoints == (int)ENbaCategory.highEasy4 ? (int)ENbaCategory.high : result.CommissionPoints,
-                                Services = new List<string>(),
-                                Title = vvlData.TippText,
-                                UiHint = vvlData.TippText,
-                            };
-
-                            if (vvlData.RabattSOC != null)
-                            {
-                                nba.Services.Add(vvlData.RabattSOC);
-                            }
-                            else if (vvlData.SOCTwo != null)
-                            {
-                                nba.Services.Add(vvlData.SOCTwo);
-                            }
-
-                            model.TariffTips.Add(nba);
-                            result.Void = currentDealer.Id;
-                            result.Msisdn = model.Msisdn;
 
                             await this.mongoService.AddAsync(result);
                         }
