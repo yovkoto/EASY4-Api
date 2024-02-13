@@ -299,7 +299,7 @@
                             var vvlData = await this.vvLService.GetVVLData(result.NBAOfferID);
                             var tippData = await this.tippService.GetTippCellcode(result.NBAOfferID);
 
-                            if (vvlData == null)
+                            if (tippData != null)
                             {
                                 var nbaCrossSell = new GetNbaResponseModelModified
                                 {
@@ -307,12 +307,14 @@
                                     CampCode = tippData.CampCode,
                                     Title = tippData.Beschreibung,
                                     Services = new List<string>(),
+                                    BrandKey = tippData.BrandKey,
+                                    CatKey = tippData.CatKey,
                                     ProductFamilyIdsAndNames = new GetNbaCrossSellProductFamily
                                     {
                                         Ids = tippData.ProductFamilyIds
-                                            .Split(';')
-                                            .Select(int.Parse)
-                                            .ToList(),
+                                           .Split(';')
+                                           .Select(int.Parse)
+                                           .ToList(),
                                         Name = tippData.ProductFamilyName
                                     }
                                 };
@@ -324,7 +326,8 @@
 
                                 model.TariffTipsCrossSelling.Add(nbaCrossSell);
                             }
-                            else
+
+                            if (vvlData != null)
                             {
                                 //1. in some cases like the smart portfolio the sub is virtual added by us 
                                 var productWithNoHardware = this.containerCache.Products.FirstOrDefault(x => x.Id == vvlData.TariffOption);
@@ -392,9 +395,8 @@
                                 model.TariffTips.Add(nba);
                                 result.Void = currentDealer.Id;
                                 result.Msisdn = model.Msisdn;
-
                             }
-
+                       
                             await this.mongoService.AddAsync(result);
                         }
                     }
