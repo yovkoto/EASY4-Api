@@ -5,18 +5,16 @@
     using System.IO;
     using System.Threading.Tasks;
     using System.Xml.Linq;
-    using BusinessLogic.Abstractions;
-    using Domain;
-    using Light.Easy.Epos.BusinessLogic.Xml.Extensions;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Epos.BusinessLogic.Abstractions;
+    using Light.Easy.Epos.BusinessLogic.Xml.Extensions;
+    using Light.Easy.Epos.Domain;
     using Light.Easy.Epos.Domain.Messaging;
     using MassTransit;
     using Medallion.Threading.Redis;
     using Microsoft.Extensions.Logging;
     using StackExchange.Redis.Extensions.Core.Abstractions;
-    using static Light.Easy.Domain.Common.Constants.ErrorCodes.Container;
-    using System.Linq;
 
     public class EposRequestConsumerBase
     {
@@ -27,7 +25,6 @@
         private readonly IEposClientService eposClientService;
         private readonly IRedisDatabase cacheInternalDb;
         private readonly IBus bus;
-
 
         protected EposRequestConsumerBase(
             IEposClientService eposClientService,
@@ -45,7 +42,7 @@
             this.bus = bus;
         }
 
-        protected async Task Consume(ConsumeContext<IEposRequestBasicMessage> context, string endpointName = "")
+        protected async Task Consume(ConsumeContext<IEposRequestBasicMessage> context, string endpointName)
         {
             Stream tt = await context.Message.Xml.Value;
             MemoryStream stream = new MemoryStream();
@@ -118,7 +115,7 @@
 
                         this.logger.LogDebug($"Response from epos: IsPdf: {res.IsPdf}, HasError: {hasError}, {{OrderId}} {{FileName}} {{Xml}}", orderId, fileName, doc.ToString());
 
-                        var machineName = endpointName.Split('-').Last();
+                        var machineName = endpointName.Split('-')[^1];
                         await this.LoadService.DecrementKeyValue(machineName);
                         this.logger.LogDebug($"Decremented value for epos client: ${machineName}");
 
@@ -159,7 +156,6 @@
                 OutputRecieved = DateTime.Now,
                 context.Message.InputCreated,
             });
-
 
             this.logger.LogInformation($"{endpointName} received the request");
         }

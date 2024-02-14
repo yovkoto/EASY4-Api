@@ -2,8 +2,8 @@
 {
     using System;
     using System.Threading.Tasks;
-    using BusinessLogic.Abstractions;
     using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Epos.BusinessLogic.Abstractions;
     using Light.Easy.Epos.Domain.Messaging;
     using MassTransit;
     using Microsoft.Extensions.Logging;

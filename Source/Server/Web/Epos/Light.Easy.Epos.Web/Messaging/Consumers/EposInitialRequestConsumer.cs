@@ -45,7 +45,6 @@
             var eposClient = await this.LoadService.GetEposClientWithLeastLoad();
             await this.LoadService.IncrementKeyValue(eposClient.Key);
 
-
             string orderId = context.Message.FileName.Split(new[] { '_' }, StringSplitOptions.RemoveEmptyEntries)[0];
             string key = $"{eposClient.Key}:requests:{orderId}";
             string endpointName = $"epos-request-{eposClient.Key}";
