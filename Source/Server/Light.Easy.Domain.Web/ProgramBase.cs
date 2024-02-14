@@ -46,7 +46,6 @@
                 {
                     string sharedPath = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "appsettings.Shared.json");
 
-                    Console.WriteLine($"sharedPath: {sharedPath}");
                     if (hostingContext.HostingEnvironment.IsDevelopment())
                     {
                         config
