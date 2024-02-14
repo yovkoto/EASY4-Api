@@ -4,9 +4,13 @@
     using System.Collections.Generic;
     using System.ComponentModel.DataAnnotations.Schema;
     using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Common.Utils.Password;
     using Light.Easy.Domain.Data.Base;
+    using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Shared.Interfaces;
+    using Light.Easy.Web.AM.Domain;
+    using Newtonsoft.Json;
 
     public class User : BaseEntityCreatedChanged<Guid>, ILogHistory
     {
@@ -64,29 +68,34 @@
         public bool? IsSuperuser { get; set; }
 
         /// <summary>
-        /// contains the count of unsuccessfull login attepmts
+        /// contains the count of unsuccessfull login attepmts.
         /// </summary>
         public int PwTryCounter { get; set; }
 
         /// <summary>
-        /// contains the time for which a user is blocked
+        /// contains the time for which a user is blocked.
         /// </summary>
         public int PwTryBlocked { get; set; }
 
         /// <summary>
-        /// blocked until
+        /// blocked until.
         /// </summary>
         public DateTime? PwTryBlockedTime { get; set; }
 
         /// <summary>
-        /// used for vf employees
+        /// used for vf employees.
         /// </summary>
         public string ControllerId { get; set; }
+
+        /// <summary>
+        /// Json object of type <see cref="UserConfig"/>.
+        /// </summary>
+        public string Config { get; set; }
 
         public ICollection<Membership> Memberships { get; set; }
 
         /// <summary>
-        /// used for google authenticator
+        /// used for google authenticator.
         /// </summary>
         public string TotpSecret { get; set; }
 
@@ -105,6 +114,19 @@
 
         [InverseProperty("Target")]
         public virtual ICollection<UserSubstitution> UserSubstitutionTargets { get; set; }
+
+        [NotMapped]
+        public UserConfig UserConfig
+        {
+            get
+            {
+                UserConfig target = new UserConfig();
+
+                JsonHelper.TryDeserialize<UserConfig>(this.Config, out target);
+
+                return target;
+            }
+        }
 
         public Penalty GetPenalty()
         {
