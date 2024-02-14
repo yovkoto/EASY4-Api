@@ -522,7 +522,7 @@
             this.Configure(app, env);
         }
 
-        private void Configure(IApplicationBuilder app, IWebHostEnvironment env, IServer server)
+        private void Configure(IApplicationBuilder app, IWebHostEnvironment env)
         {
             if (env.IsDevelopment())
             {
@@ -547,7 +547,7 @@
 
             if (env.IsDevelopment() || env.IsEnvironment("Test"))
             {
-                app.SetupSwaggerUi(this.configuration, this.env, server);
+                app.SetupSwaggerUi(this.configuration, this.env);
             }
 
             app.UseEndpoints(endpoints =>

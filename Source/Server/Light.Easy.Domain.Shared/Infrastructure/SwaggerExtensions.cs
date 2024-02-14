@@ -132,33 +132,33 @@
             return services;
         }
 
-        public static void SetupSwaggerUi(this IApplicationBuilder app, IConfiguration config, IHostEnvironment hostingEnvironment, IServer server)
+        public static void SetupSwaggerUi(this IApplicationBuilder app, IConfiguration config, IHostEnvironment hostingEnvironment)
         {
             var settings = GetSwaggerSettings(config);
             if (settings.Version != null)
             {
-                string basePath = config.GetValue<string>("Swagger:BasePath") ?? string.Empty;
-                if (!basePath.StartsWith('/'))
-                {
-                    basePath = '/' + basePath;
-                }
-
                 app.UseSwagger(options =>
                 {
                     options.PreSerializeFilters.Add((swagger, httpReq) =>
                     {
-                        string scheme = httpReq.Host.Host.StartsWith("localhost", StringComparison.OrdinalIgnoreCase) ? "http" : "https";
-
-                        var addresses = server.Features.Get<IServerAddressesFeature>().Addresses;
-
-                        string port = string.Empty;
-                        if ((scheme == "https" && httpReq.Host.Port.HasValue && httpReq.Host.Port.Value != 443)
-                        || (scheme == "http" && httpReq.Host.Port.HasValue && httpReq.Host.Port.Value != 80))
+                        if (hostingEnvironment.IsDevelopment()) 
                         {
-                            port = $":{httpReq.Host.Port.Value}";
+                            var server = app.ApplicationServices.GetRequiredService<IServer>();
+                            var addresses = server.Features.Get<IServerAddressesFeature>().Addresses;
+                            swagger.Servers = new List<OpenApiServer>() { new OpenApiServer() { Url = $"{addresses.FirstOrDefault()}" } };
                         }
+                        else
+                        {
+                            string scheme = httpReq.Host.Host.StartsWith("localhost", StringComparison.OrdinalIgnoreCase) ? "http" : "https";
+                            string basePath = config.GetValue<string>("Swagger:BasePath") ?? string.Empty;
 
-                        swagger.Servers = new List<OpenApiServer>() { new OpenApiServer() { Url = $"{addresses.FirstOrDefault()}" } };
+                            if (!basePath.StartsWith('/'))
+                            {
+                                basePath = '/' + basePath;
+                            }
+
+                            swagger.Servers = new List<OpenApiServer>() { new OpenApiServer() { Url = $"{scheme}://{httpReq.Host}{basePath}" } };
+                        }
                     });
                 });
 
