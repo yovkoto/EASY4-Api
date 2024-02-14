@@ -192,6 +192,8 @@
 
                 var endPoint = brand == BrandKeys.Vodafone ? "/search/legacy/mobile" : "/search";
 
+                this.settings.CustomerSearch.Url = this.settings.CustomerSearch.Url.Replace("{brand}", brand);
+
                 var resp = await this.httpHelperService.MakeRequest<CustomerResponseModel>(modelCS, this.settings.CustomerSearch, endPoint);
 
                 // 2022-08-02 try again over /search

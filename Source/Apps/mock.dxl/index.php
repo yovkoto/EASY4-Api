@@ -3,16 +3,2839 @@
 error_reporting(E_ERROR);
 
 $path = explode('/', $_SERVER['REQUEST_URI']);
-#var_dump($path);
+//var_dump($path);
 header('Content-type: application/json');
 
 if($path[2] == 'dxlproxy') {
 	//https://proxy.vf-easy.de:8000/dxlproxy/prod/osfcustomersearch/v3/search/legacy/mobile?originator=easyportal&subscriberNumber=01741817253
 	if($path[4] == 'osfcustomersearch') {
-		echo '{"customers":[{"id":"KS_116972444","account":[{"id":"KS_116972444","name":"Mobile","accountType":"Soho","state":"Open"}],"contactMedium":[{"mediumType":"Address","characteristic":[{"city":"Hofheim","postCode":"65719","street1":"Am Kellersberg","street2":"9","id":"KS_116972444"}]},{"mediumType":"PhoneNumber","characteristic":[{"phoneNumber":"00491721234567","id":"KS_116972444"}]}],"engagedParty":[{"organization":{"id":"KS_116972444","partyCharacteristic":[{"name":"full name","value":"Richi Sambora"},{"name":"birthDate","value":"1995-12-19"}]}]}]}';
+		if($path[6] == 'dsl') {
+			echo '{
+			   "customers":[
+				  {
+					 "id":"KS_116933534",
+					 "account":[
+						{
+						   "id":"KS_116933534",
+						   "name":"Mobile",
+						   "accountType":"Soho",
+						   "state":"Open"
+						}
+					 ],
+					 "contactMedium":[
+						{
+						   "mediumType":"Address",
+						   "characteristic":[
+							  {
+								 "city":"Schwarzatal OT Oberwei\u00dfb",
+								 "postCode":"98744",
+								 "street1":"Lichtenhainer Str.",
+								 "street2":"8\/9",
+								 "id":"KS_116933534"
+							  }
+						   ]
+						},
+						{
+						   "mediumType":"PhoneNumber",
+						   "characteristic":[
+							  {
+								 "phoneNumber":"CLEARED",
+								 "id":"KS_116933534"
+							  }
+						   ]
+						}
+					 ],
+					 "engagedParty":[
+						{
+							
+						   "organization":{
+							  "id":"KS_116933534",
+							  "partyCharacteristic":[
+								 {
+									"name":"full name",
+									"value":"Fleischrind GmbH Oberwei\u00dfbach"
+								 }
+							  ]
+						   }
+						}
+					 ]
+				  }
+			   ]
+			}';
+		} else {
+			echo '{
+    "customers": [
+        {
+            "id": "KS_108715971",
+            "account": [
+                {
+                    "id": "KS_108715971",
+                    "name": "Mobile",
+                    "accountType": "Private",
+                    "state": "Open"
+                }
+            ],
+            "contactMedium": [
+                {
+                    "mediumType": "Address",
+                    "characteristic": [
+                        {
+                            "city": "Brühl",
+                            "postCode": "50321",
+                            "street1": "Pingsdorferstr.",
+                            "street2": "108",
+                            "id": "KS_108715971"
+                        }
+                    ]
+                },
+                {
+                    "mediumType": "PhoneNumber",
+                    "characteristic": [
+                        {
+                            "phoneNumber": "04901712270611",
+                            "id": "KS_108715971"
+                        }
+                    ]
+                }
+            ],
+            "engagedParty": [
+                {
+                    "individual": {
+                        "id": "KS_108715971",
+                        "birthDate": "1966-06-28",
+                        "familyName": "Seidel",
+                        "givenName": "Jens"
+                    }
+                }
+            ]
+        }
+    ]
+}';
+		}
 	//https://proxy.vf-easy.de:8000/dxlproxy/prod/osfinstalledbase/v3/installedbase?originator=easyportal&osfCustomerId=KS_105783468&phoneNumber=01729066688
 	} else if ($path[4] == 'osfinstalledbase') {
-		echo '{"customer":{"id":"KS_105783468","account":[{"id":"105783468","name":"Mobile","accountType":"Private","state":"O","paymentStatus":"NO_DUNNING","billingDetails":{"lastBillAmount":"79.98","lastBillDueAmount":"79.98","lastBillBackoutAmount":"0.0","dunningLetterAmount":"0.0","arBalance":"79.98"},"billingAccountDetails":[{"accountNumber":"DE13805501011401204291","BIC":"NOLADE21WBL","owner":"Gunter Dautz","bank":"Sparkasse Wittenberg","bankNumber":"80550101","paymentMethod":"Direct Debit"}]}],"engagedParty":[{"individual":{"id":"105783468","birthDate":"1950-01-24","familyName":"Dautz","givenName":"Gunter"}}]},"productInventory":[{"id":"GSM1729066688","partyId":"105783468","productLineCategory":"Mobile_Postpaid","startDate":"2023-03-26","agreement":[{"id":"GSM1729066688","activationDate":"2015-04-01","possibleCancellationDate":"2025-03-25","cancellationNoticePeriod":"M","cancellationNoticeUnit":"MONTH","lastNotificationDate":"2025-02-25","valueIndicator":"B","simNumber":"25195101440180","lastSubsidyDate":"2023-03-26","actualMonthOfContract":"10","activeZuhauseIndicator":"N","phoneNumber":"491729066688"}],"products":[{"id":"SMART3LI","name":"Smart Lite","description":"VF Smart Lite","category":"Tariff","productSerialNumber":"KSMART3LI","agreement":[{"agreementSOC":"SMART3LI","agreementSOCDescription":"VF Smart Lite","agreementServiceType":"P","agreementEffectiveDate":"2022-12-19","agreementTariffOption":"SMART3LI","initialPeriod":"0","additionalPeriod":"0","initialCNLNoticePeriod":"0","initialCNLNoticeUnit":"MONTH","additionalCNLNoticePeriod":"0","additionalCNLNoticeUnit":"MONTH"}],"characteristic":[{"name":"tariff","value":"SMART3"},{"name":"tariffDescription","value":"Tariff SOC SMART3"}],"productOffering":{"id":"KSMART3LI","name":"Vodafone Smart Lite","category":"Tariff","attributeSet":"Mobile_Voice_Data_Tariff","packageTypeId":"Mobile","vat":19,"stack":"Mobile","status":"Enabled","contractSummaryVisibility":true,"summaryText":"Telefonie-Flat in alle deutschen Netze und beim EU-Roaming. SMS-Flat in alle deutschen Mobilfunknetze und beim EU-Roaming. Datenvolumen: 20 GB surfen mit 4G|LTE Max inklusive GigaDepot in Deutschland und beim EU-Roaming","minimumContractPeriod":"24","minimumContractPeriodUnits":"MONTH","noticePeriod":"1","noticeUnits":"MONTH","bandwidthUpstreamMax":"100.0000","bandwidthDownstreamMax":"300.0000","bandwidthUnit":"Mbit\/s","throttleUpstreamMax":"32.0000","throttleDownstreamMax":"32.0000","throttleBandwidthUnit":"kbit\/s","productPrice":[{"price":39.99,"tax":19,"priceType":"REC","billingFrequency":"MONTHLY","startPeriod":1}],"characteristic":[{"name":"service_description","value":"<ul><li>Telefonie in dt. Netze & SMS in dt. Mobilfunknetze<\/li><li>20 GB mit 4G\/LTE Max, an einigen Standorten mit 5G. <\/li><li>GigaDepot: Datenvolumen verbraucht? Sie nutzen das Rest-Volumen des vorigen Rechnungszeitraums. <\/li><li>SpeedGo: Datenvolumen verbraucht? Wir schalten bis 3x 250 MB f\u00fcr je 3 EUR frei. Sie k\u00f6nnen per SMS ablehnen. Dann surfen Sie mit 32 kbit\/s. <\/li><li>EU-Roaming<\/li><\/ul>"},{"name":"effective_date","value":"2022-07-16 00:00:00"},{"name":"maf","value":"39.99"},{"name":"price","value":"0"},{"name":"sorting","value":"3704"},{"name":"initial_selectable","value":"1"},{"name":"redplus_role","value":"owner"},{"name":"display_name_inventory","value":"Smart Lite"},{"name":"display_name_configurator","value":"Smart Lite"},{"name":"display_name_cart","value":"Smart Lite"},{"name":"display_name_communication","value":"Vodafone Smart Lite"},{"name":"hierarchy_value","value":"50"},{"name":"contract_value","value":"35"},{"name":"product_family_id","value":"VOICE-DATA"},{"name":"product_version_id","value":"20220801"},{"name":"lifecycle_status","value":"live"},{"name":"additional_period","value":"0"},{"name":"bandwidth_throttle_upstream_max","value":"32.0000"},{"name":"bandwidth_throttle_downstream_max","value":"32.0000"},{"name":"bandwidth_throttle_unit","value":"kbit\/s"},{"name":"sliding_calculator","value":"24"}],"productVisibility":["Inventory","Configurator","Shopping cart","Extended shopping cart","Order overview","Voice log","Offer PDF","Call summary","Contract summary"]},{"id":"CFD_SMS","name":"AnrufInfo bei Nichterreichbar","description":"AnrufInfo bei Nichterreichbar","category":"Option","productSerialNumber":"KCFD_SMS","agreement":[{"agreementSOC":"CFD_SMS","agreementSOCDescription":"AnrufInfo bei Nichterreichbar","agreementServiceType":"R","agreementEffectiveDate":"2022-12-19","agreementTariffOption":"SMART3LI","initialPeriod":"0","additionalPeriod":"0","initialCNLNoticePeriod":"0","initialCNLNoticeUnit":"MONTH","additionalCNLNoticePeriod":"0","additionalCNLNoticeUnit":"MONTH"}],"productOffering":{"id":"KCFD_SMS","name":"Vodafone Anruf-Info bei Nichterreichbarkeit","category":"Option","attributeSet":"Mobile_Additional_Service","packageTypeId":"Mobile","vat":19,"stack":"Mobile","status":"Enabled","contractSummaryVisibility":false,"productPrice":[{"price":0,"tax":19,"priceType":"REC","billingFrequency":"MONTHLY","startPeriod":1}],"characteristic":[{"name":"effective_date","value":"2007-07-22 00:00:00"},{"name":"expiration_date","value":"2099-12-31 00:00:00"},{"name":"maf","value":"0"},{"name":"price","value":"0"},{"name":"initial_selectable","value":"1"},{"name":"redplus_role","value":"none"},{"name":"display_name_inventory","value":"AnrufInfo bei Nichterreichbar"},{"name":"display_name_configurator","value":"AnrufInfo bei Nichterreichbar"},{"name":"display_name_cart","value":"AnrufInfo bei Nichterreichbar"},{"name":"display_name_communication","value":"Vodafone Anruf-Info bei Nichterreichbarkeit"},{"name":"product_version_id","value":"0"},{"name":"lifecycle_status","value":"live"}],"productVisibility":["Inventory"]},{"id":"ROAMMRK","name":"ET und RPW Roaming Base 2023","description":"ET und RPW Roaming Base 2023","category":"Option","productSerialNumber":"KROAMMRK","agreement":[{"agreementSOC":"ROAMMRK","agreementSOCDescription":"ET und RPW Roaming Base 2023","agreementServiceType":"R","agreementEffectiveDate":"2023-06-01","agreementTariffOption":"000000000","initialPeriod":"0","additionalPeriod":"0","initialCNLNoticePeriod":"0","initialCNLNoticeUnit":"MONTH","additionalCNLNoticePeriod":"0","additionalCNLNoticeUnit":"MONTH"}],"productOffering":{"id":"KROAMMRK","name":"EasyTravel und ReisePaket World Base 2023","category":"Option","attributeSet":"Mobile_Additional_Service","packageTypeId":"Mobile","vat":19,"stack":"Mobile","status":"Enabled","contractSummaryVisibility":false,"productPrice":[{"price":0,"tax":19,"priceType":"REC","billingFrequency":"MONTHLY","startPeriod":1}],"characteristic":[{"name":"effective_date","value":"2023-05-17 00:00:00"},{"name":"expiration_date","value":"2023-06-30 00:00:00"},{"name":"maf","value":"0"},{"name":"price","value":"0"},{"name":"initial_selectable","value":"1"},{"name":"redplus_role","value":"none"},{"name":"display_name_inventory","value":"ET und RPW Roaming Base 2023"},{"name":"display_name_configurator","value":"ET und RPW Roaming Base 2023"},{"name":"display_name_cart","value":"ET und RPW Roaming Base 2023"},{"name":"display_name_communication","value":"EasyTravel und ReisePaket World Base 2023"},{"name":"product_version_id","value":"0"},{"name":"lifecycle_status","value":"legacy"}],"productVisibility":["Inventory"]},{"id":"LTEDEF","name":"LTE Default Profil","description":"LTE Default Profil","category":"Option","productSerialNumber":"KLTEDEF","agreement":[{"agreementSOC":"LTEDEF","agreementSOCDescription":"LTE Default Profil","agreementServiceType":"R","agreementEffectiveDate":"2022-12-19","agreementTariffOption":"SMART3LI","initialPeriod":"0","additionalPeriod":"0","initialCNLNoticePeriod":"0","initialCNLNoticeUnit":"MONTH","additionalCNLNoticePeriod":"0","additionalCNLNoticeUnit":"MONTH"}],"productOffering":{"id":"KLTEDEF","name":"LTE Default Profil","category":"Option","attributeSet":"Mobile_Additional_Service","packageTypeId":"Mobile","vat":19,"stack":"Mobile","status":"Enabled","contractSummaryVisibility":false,"productPrice":[{"price":0,"tax":19,"priceType":"REC","billingFrequency":"MONTHLY","startPeriod":1}],"characteristic":[{"name":"effective_date","value":"2013-03-15 00:00:00"},{"name":"expiration_date","value":"2099-12-31 00:00:00"},{"name":"maf","value":"0"},{"name":"price","value":"0"},{"name":"initial_selectable","value":"1"},{"name":"redplus_role","value":"none"},{"name":"display_name_inventory","value":"LTE Default Profil"},{"name":"display_name_configurator","value":"LTE Default Profil"},{"name":"display_name_cart","value":"LTE Default Profil"},{"name":"display_name_communication","value":"LTE Default Profil"},{"name":"product_version_id","value":"0"},{"name":"lifecycle_status","value":"live"}],"productVisibility":["Inventory"]},{"id":"VF_DASRP","name":"ReisePaket Data","description":"ReisePaket Data","category":"Option","productSerialNumber":"KVF_DASRP","agreement":[{"agreementSOC":"VF_DASRP","agreementSOCDescription":"ReisePaket Data","agreementServiceType":"R","agreementEffectiveDate":"2022-12-19","agreementTariffOption":"SMART3LI","initialPeriod":"0","additionalPeriod":"0","initialCNLNoticePeriod":"0","initialCNLNoticeUnit":"MONTH","additionalCNLNoticePeriod":"0","additionalCNLNoticeUnit":"MONTH"}],"productOffering":{"id":"KVF_DASRP","name":"ReisePaket Data","category":"Option","attributeSet":"Mobile_Additional_Service","packageTypeId":"Mobile","vat":19,"stack":"Mobile","status":"Enabled","contractSummaryVisibility":false,"productPrice":[{"price":0,"tax":19,"priceType":"REC","billingFrequency":"MONTHLY","startPeriod":1}],"characteristic":[{"name":"effective_date","value":"2018-09-06 00:00:00"},{"name":"expiration_date","value":"2099-12-31 00:00:00"},{"name":"maf","value":"0"},{"name":"price","value":"0"},{"name":"initial_selectable","value":"1"},{"name":"redplus_role","value":"none"},{"name":"display_name_inventory","value":"ReisePaket Data"},{"name":"display_name_configurator","value":"ReisePaket Data"},{"name":"display_name_cart","value":"ReisePaket Data"},{"name":"display_name_communication","value":"ReisePaket Data"},{"name":"product_version_id","value":"0"},{"name":"lifecycle_status","value":"live"}],"productVisibility":["Inventory"]},{"id":"DASROW1D","name":"ReisePaket World Tag","description":"ReisePaket World Tag","category":"Option","productSerialNumber":"KDASROW1D","agreement":[{"agreementSOC":"DASROW1D","agreementSOCDescription":"ReisePaket World Tag","agreementServiceType":"R","agreementEffectiveDate":"2022-12-19","agreementTariffOption":"SMART3LI","initialPeriod":"0","additionalPeriod":"0","initialCNLNoticePeriod":"0","initialCNLNoticeUnit":"MONTH","additionalCNLNoticePeriod":"0","additionalCNLNoticeUnit":"MONTH"}],"productOffering":{"id":"KDASROW1D","name":"ReisePaket World Tag","category":"Option","attributeSet":"Mobile_Additional_Service","packageTypeId":"Mobile","vat":19,"stack":"Mobile","status":"Enabled","contractSummaryVisibility":false,"productPrice":[{"price":0,"tax":19,"priceType":"REC","billingFrequency":"MONTHLY","startPeriod":1}],"characteristic":[{"name":"effective_date","value":"2022-03-01 00:00:00"},{"name":"expiration_date","value":"2099-12-31 00:00:00"},{"name":"maf","value":"0"},{"name":"price","value":"0"},{"name":"initial_selectable","value":"1"},{"name":"redplus_role","value":"none"},{"name":"display_name_inventory","value":"ReisePaket World Tag"},{"name":"display_name_configurator","value":"ReisePaket World Tag"},{"name":"display_name_cart","value":"ReisePaket World Tag"},{"name":"display_name_communication","value":"ReisePaket World Tag"},{"name":"product_version_id","value":"0"},{"name":"lifecycle_status","value":"live"}],"productVisibility":["Inventory","Configurator"]},{"id":"RFLATEUUS","name":"Roaming EU + TRUSCHCAN","description":"Roaming EU + TRUSCHCAN","category":"Option","productSerialNumber":"KRFLATEUUS","agreement":[{"agreementSOC":"RFLATEUUS","agreementSOCDescription":"Roaming EU + TRUSCHCAN","agreementServiceType":"R","agreementEffectiveDate":"2022-12-19","agreementTariffOption":"SMART3LI","initialPeriod":"0","additionalPeriod":"0","initialCNLNoticePeriod":"0","initialCNLNoticeUnit":"MONTH","additionalCNLNoticePeriod":"0","additionalCNLNoticeUnit":"MONTH"}],"productOffering":{"id":"KRFLATEUUS","name":"EasyTravel Tag (au\u00dferhalb EU)","category":"Option","attributeSet":"Mobile_Additional_Service","packageTypeId":"Mobile","vat":19,"stack":"Mobile","status":"Enabled","contractSummaryVisibility":false,"summaryText":"Den Smartphone-Tarif in den L\u00e4ndern Schweiz, T\u00fcrkei, USA und Kanada ganz einfach f\u00fcr einen Tag wie zuhause nutzen. Das gilt f\u00fcr ankommende und abgehende Anrufe im Reiseland und nach Deutschland, f\u00fcr SMS und f\u00fcrs Surfen. EasyTravel Tag wird automatisch aktiviert, sobald das Handy aktiv im EasyTravel-Reiseland genutzt wird. Z.B. durch Telefonie, SMS Versand oder Nutzung der mobilen Datenverbindung","productPrice":[{"price":0,"tax":19,"priceType":"REC","billingFrequency":"MONTHLY","startPeriod":1}],"characteristic":[{"name":"effective_date","value":"2020-12-01 00:00:00"},{"name":"expiration_date","value":"2099-12-31 00:00:00"},{"name":"maf","value":"0"},{"name":"price","value":"0"},{"name":"initial_selectable","value":"1"},{"name":"redplus_role","value":"none"},{"name":"display_name_inventory","value":"Roaming EU + TRUSCHCAN"},{"name":"display_name_configurator","value":"Roaming EU + TRUSCHCAN"},{"name":"display_name_cart","value":"Roaming EU + TRUSCHCAN"},{"name":"display_name_communication","value":"EasyTravel Tag (au\u00dferhalb EU)"},{"name":"product_version_id","value":"0"},{"name":"lifecycle_status","value":"live"}],"productVisibility":["Inventory"]},{"id":"SMARNOVAL","name":"Smart Standard","description":"Smart Standard","category":"Option","productSerialNumber":"KSMARNOVAL","agreement":[{"agreementSOC":"SMARNOVAL","agreementSOCDescription":"Smart Standard","agreementServiceType":"R","agreementEffectiveDate":"2022-12-19","agreementTariffOption":"SMART3LI","initialPeriod":"0","additionalPeriod":"0","initialCNLNoticePeriod":"0","initialCNLNoticeUnit":"MONTH","additionalCNLNoticePeriod":"0","additionalCNLNoticeUnit":"MONTH"}],"productOffering":{"id":"KSMARNOVAL","name":"Smart Standard","category":"Option","attributeSet":"Mobile_Additional_Service","packageTypeId":"Mobile","vat":19,"stack":"Mobile","status":"Enabled","contractSummaryVisibility":false,"productPrice":[{"price":0,"tax":19,"priceType":"REC","billingFrequency":"MONTHLY","startPeriod":1}],"characteristic":[{"name":"effective_date","value":"2017-07-26 00:00:00"},{"name":"expiration_date","value":"2099-12-31 00:00:00"},{"name":"maf","value":"0"},{"name":"price","value":"0"},{"name":"initial_selectable","value":"1"},{"name":"redplus_role","value":"none"},{"name":"display_name_inventory","value":"Smart Standard"},{"name":"display_name_configurator","value":"Smart Standard"},{"name":"display_name_cart","value":"Smart Standard"},{"name":"display_name_communication","value":"Smart Standard"},{"name":"product_version_id","value":"0"},{"name":"lifecycle_status","value":"live"}],"productVisibility":["Inventory"]},{"id":"M3PBARR","name":"Sperren Vodafone Mob. Bezahlen","description":"Sperren Vodafone Mob. Bezahlen","category":"Option","productSerialNumber":"KM3PBARR","agreement":[{"agreementSOC":"M3PBARR","agreementSOCDescription":"Sperren Vodafone Mob. Bezahlen","agreementServiceType":"R","agreementEffectiveDate":"2015-04-13","agreementTariffOption":"000000000","initialPeriod":"0","additionalPeriod":"0","initialCNLNoticePeriod":"0","initialCNLNoticeUnit":"MONTH","additionalCNLNoticePeriod":"0","additionalCNLNoticeUnit":"MONTH"}],"productOffering":{"id":"KM3PBARR","name":"Sperren Vodafone Mobiles Bezahlen","category":"Option","attributeSet":"Mobile_Additional_Service","packageTypeId":"Mobile","vat":0,"stack":"Mobile","status":"Enabled","contractSummaryVisibility":false,"productPrice":[{"price":0,"tax":0,"priceType":"REC","billingFrequency":"MONTHLY","startPeriod":1}],"characteristic":[{"name":"effective_date","value":"2019-12-01 00:00:00"},{"name":"expiration_date","value":"2099-12-31 00:00:00"},{"name":"maf","value":"0"},{"name":"price","value":"0"},{"name":"initial_selectable","value":"1"},{"name":"redplus_role","value":"none"},{"name":"display_name_inventory","value":"Sperren Vodafone Mob. Bezahlen"},{"name":"display_name_configurator","value":"Sperren Vodafone Mob. Bezahlen"},{"name":"display_name_cart","value":"Sperren Vodafone Mob. Bezahlen"},{"name":"display_name_communication","value":"Sperren Vodafone Mobiles Bezahlen"},{"name":"product_version_id","value":"0"},{"name":"lifecycle_status","value":"live"}],"productVisibility":["Inventory"]},{"id":"VOLTE","name":"VoLTE Basic","description":"VoLTE Basic","category":"Option","productSerialNumber":"KVOLTE","agreement":[{"agreementSOC":"VOLTE","agreementSOCDescription":"VoLTE Basic","agreementServiceType":"R","agreementEffectiveDate":"2022-12-19","agreementTariffOption":"SMART3LI","initialPeriod":"0","additionalPeriod":"0","initialCNLNoticePeriod":"0","initialCNLNoticeUnit":"MONTH","additionalCNLNoticePeriod":"0","additionalCNLNoticeUnit":"MONTH"}],"productOffering":{"id":"KVOLTE","name":"Vodafone VoLTE Basic","category":"Option","attributeSet":"Mobile_Additional_Service","packageTypeId":"Mobile","vat":19,"stack":"Mobile","status":"Enabled","contractSummaryVisibility":false,"productPrice":[{"price":0,"tax":19,"priceType":"REC","billingFrequency":"MONTHLY","startPeriod":1}],"characteristic":[{"name":"effective_date","value":"2014-09-05 00:00:00"},{"name":"expiration_date","value":"2099-12-31 00:00:00"},{"name":"maf","value":"0"},{"name":"price","value":"0"},{"name":"initial_selectable","value":"1"},{"name":"redplus_role","value":"none"},{"name":"display_name_inventory","value":"VoLTE Basic"},{"name":"display_name_configurator","value":"VoLTE Basic"},{"name":"display_name_cart","value":"VoLTE Basic"},{"name":"display_name_communication","value":"Vodafone VoLTE Basic"},{"name":"product_version_id","value":"0"},{"name":"lifecycle_status","value":"live"}],"productVisibility":["Inventory"]},{"id":"MESSAGE","name":"Vodafone-Message","description":"Vodafone-Message","category":"Option","productSerialNumber":"KMESSAGE","agreement":[{"agreementSOC":"MESSAGE","agreementSOCDescription":"Vodafone-Message","agreementServiceType":"R","agreementEffectiveDate":"2015-04-13","agreementTariffOption":"000000000","initialPeriod":"0","additionalPeriod":"0","initialCNLNoticePeriod":"0","initialCNLNoticeUnit":"MONTH","additionalCNLNoticePeriod":"0","additionalCNLNoticeUnit":"MONTH"}],"productOffering":{"id":"KMESSAGE","name":"Vodafone-Message","category":"Option","attributeSet":"Mobile_Additional_Service","packageTypeId":"Mobile","vat":19,"stack":"Mobile","status":"Enabled","contractSummaryVisibility":false,"productPrice":[{"price":0,"tax":19,"priceType":"REC","billingFrequency":"MONTHLY","startPeriod":1}],"characteristic":[{"name":"effective_date","value":"2004-03-16 00:00:00"},{"name":"expiration_date","value":"2099-12-31 00:00:00"},{"name":"maf","value":"0"},{"name":"price","value":"0"},{"name":"sorting","value":"16000"},{"name":"initial_selectable","value":"1"},{"name":"redplus_role","value":"none"},{"name":"display_name_inventory","value":"Vodafone-SMS"},{"name":"display_name_configurator","value":"Vodafone-SMS"},{"name":"display_name_cart","value":"VF-SMS"},{"name":"display_name_communication","value":"Vodafone-Message"},{"name":"product_version_id","value":"0"},{"name":"lifecycle_status","value":"live"}],"productVisibility":["Inventory"]},{"id":"ADD_ART","name":"Vorzeitige VVL ohne Zuzahlung","description":"Vorzeitige VVL ohne Zuzahlung","category":"Option","productSerialNumber":"KADD_ART","agreement":[{"agreementSOC":"ADD_ART","agreementSOCDescription":"Vorzeitige VVL ohne Zuzahlung","agreementServiceType":"R","agreementEffectiveDate":"2022-12-19","agreementExpirationDate":"2025-03-25","agreementTariffOption":"000000000","initialPeriod":"0","additionalPeriod":"0","initialCNLNoticePeriod":"0","initialCNLNoticeUnit":"MONTH","additionalCNLNoticePeriod":"0","additionalCNLNoticeUnit":"MONTH"}],"productOffering":{"id":"KADD_ART","name":"Vorzeitige Vertragsverl\u00e4ngerung","category":"Option","attributeSet":"Mobile_Additional_Service","packageTypeId":"Mobile","vat":19,"stack":"Mobile","status":"Enabled","contractSummaryVisibility":true,"summaryText":"Zusatzinformation: Die neue Mindestlaufzeit beginnt erst nach Ablauf der Mindestlaufzeit des bisherigen Tarifs.","productPrice":[{"price":0,"tax":19,"priceType":"REC","billingFrequency":"MONTHLY","startPeriod":1}],"characteristic":[{"name":"effective_date","value":"2015-10-11 00:00:00"},{"name":"expiration_date","value":"2099-12-31 00:00:00"},{"name":"maf","value":"0"},{"name":"price","value":"0"},{"name":"sorting","value":"25000"},{"name":"initial_selectable","value":"1"},{"name":"redplus_role","value":"none"},{"name":"display_name_inventory","value":"Vorzeitige Vertragsverl\u00e4ngerung"},{"name":"display_name_configurator","value":"Vorzeitige Vertragsverl\u00e4ngerung"},{"name":"display_name_cart","value":"Vorzeitige Vertragsverl\u00e4ngerung"},{"name":"display_name_communication","value":"Vorzeitige Vertragsverl\u00e4ngerung"},{"name":"product_version_id","value":"0"},{"name":"lifecycle_status","value":"live"}],"productVisibility":["Inventory","Shopping cart","Extended shopping cart","Order overview","Voice log","Offer PDF","Call summary"]},{"id":"VOWIFREEC","name":"WiFi Calling Inklusivleistung","description":"WiFi Calling Inklusivleistung","category":"Option","productSerialNumber":"KVOWIFREEC","agreement":[{"agreementSOC":"VOWIFREEC","agreementSOCDescription":"WiFi Calling Inklusivleistung","agreementServiceType":"R","agreementEffectiveDate":"2022-12-19","agreementTariffOption":"SMART3LI","initialPeriod":"0","additionalPeriod":"0","initialCNLNoticePeriod":"0","initialCNLNoticeUnit":"MONTH","additionalCNLNoticePeriod":"0","additionalCNLNoticeUnit":"MONTH"}],"productOffering":{"id":"KVOWIFREEC","name":"Vodafone WiFi Calling","category":"Option","attributeSet":"Mobile_Additional_Service","packageTypeId":"Mobile","vat":19,"stack":"Mobile","status":"Enabled","contractSummaryVisibility":false,"productPrice":[{"price":0,"tax":19,"priceType":"REC","billingFrequency":"MONTHLY","startPeriod":1}],"characteristic":[{"name":"effective_date","value":"2016-09-07 00:00:00"},{"name":"expiration_date","value":"2099-12-31 00:00:00"},{"name":"maf","value":"0"},{"name":"price","value":"0"},{"name":"initial_selectable","value":"1"},{"name":"redplus_role","value":"none"},{"name":"display_name_inventory","value":"WiFi Calling Inklusivleistung"},{"name":"display_name_configurator","value":"WiFi Calling Inklusivleistung"},{"name":"display_name_cart","value":"WiFi Calling Inklusivleistung"},{"name":"display_name_communication","value":"Vodafone WiFi Calling"},{"name":"product_version_id","value":"0"},{"name":"lifecycle_status","value":"live"}],"productVisibility":["Inventory"]},{"id":"BAR900","name":"Sperr. 0900 Sonderrufnum","description":"Sperr. 0900 Sonderrufnum","category":"Option","productSerialNumber":"KBAR900","agreement":[{"agreementSOC":"BAR900","agreementSOCDescription":"Sperr. 0900 Sonderrufnum","agreementServiceType":"R","agreementEffectiveDate":"2015-04-13","agreementTariffOption":"000000000","initialPeriod":"0","additionalPeriod":"0","initialCNLNoticePeriod":"0","initialCNLNoticeUnit":"MONTH","additionalCNLNoticePeriod":"0","additionalCNLNoticeUnit":"MONTH"}],"productOffering":{"id":"KBAR900","name":"CL Sperrung privater Sonderrufnummern","category":"Option","attributeSet":"Mobile_Additional_Service","packageTypeId":"Mobile","vat":19,"stack":"Mobile","status":"Enabled","contractSummaryVisibility":false,"productPrice":[{"price":0,"tax":19,"priceType":"REC","billingFrequency":"MONTHLY","startPeriod":1}],"characteristic":[{"name":"effective_date","value":"2014-09-23 00:00:00"},{"name":"expiration_date","value":"2099-12-31 00:00:00"},{"name":"maf","value":"0"},{"name":"price","value":"0"},{"name":"sorting","value":"14250"},{"name":"initial_selectable","value":"1"},{"name":"redplus_role","value":"none"},{"name":"display_name_inventory","value":"Sperr. 0900 Sonderrufnummern"},{"name":"display_name_configurator","value":"Sperr. 0900 Sonderrufnummern"},{"name":"display_name_cart","value":"Sperr. 0900 Sonderrufnr."},{"name":"display_name_communication","value":"CL Sperrung privater Sonderrufnummern"},{"name":"product_version_id","value":"0"},{"name":"lifecycle_status","value":"live"}],"productVisibility":["Inventory"]},{"id":"SO_SO","name":"Sperr. Priv. Sonderrufnr.","description":"Sperr. Priv. Sonderrufnr.","category":"Option","productSerialNumber":"KSO_SO","agreement":[{"agreementSOC":"SO_SO","agreementSOCDescription":"Sperr. Priv. Sonderrufnr.","agreementServiceType":"R","agreementEffectiveDate":"2015-04-13","agreementTariffOption":"000000000","initialPeriod":"0","additionalPeriod":"0","initialCNLNoticePeriod":"0","initialCNLNoticeUnit":"MONTH","additionalCNLNoticePeriod":"0","additionalCNLNoticeUnit":"MONTH"}],"productOffering":{"id":"KSO_SO","name":"Sperrung privater Sonderrufnummern","category":"Option","attributeSet":"Mobile_Additional_Service","packageTypeId":"Mobile","vat":19,"stack":"Mobile","status":"Enabled","contractSummaryVisibility":false,"productPrice":[{"price":0,"tax":19,"priceType":"REC","billingFrequency":"MONTHLY","startPeriod":1}],"characteristic":[{"name":"effective_date","value":"2014-10-22 00:00:00"},{"name":"expiration_date","value":"2099-12-31 00:00:00"},{"name":"maf","value":"0"},{"name":"price","value":"0"},{"name":"sorting","value":"14200"},{"name":"initial_selectable","value":"1"},{"name":"redplus_role","value":"none"},{"name":"display_name_inventory","value":"Anrufe zum Service 137x"},{"name":"display_name_configurator","value":"Anrufe zum Service 137x"},{"name":"display_name_cart","value":"Sperrung privater Sonderrufnummern"},{"name":"display_name_communication","value":"Sperrung privater Sonderrufnummern"},{"name":"product_version_id","value":"0"},{"name":"lifecycle_status","value":"live"}],"productVisibility":["Inventory"]},{"id":"MAILBOX","name":"Vodafone-Mailbox","description":"Vodafone-Mailbox","category":"Option","productSerialNumber":"KMAILBOX","agreement":[{"agreementSOC":"MAILBOX","agreementSOCDescription":"Vodafone-Mailbox","agreementServiceType":"R","agreementEffectiveDate":"2015-04-13","agreementTariffOption":"000000000","initialPeriod":"0","additionalPeriod":"0","initialCNLNoticePeriod":"0","initialCNLNoticeUnit":"MONTH","additionalCNLNoticePeriod":"0","additionalCNLNoticeUnit":"MONTH"}],"productOffering":{"id":"KMAILBOX","name":"Vodafone-Mailbox","category":"Option","attributeSet":"Mobile_Additional_Service","packageTypeId":"Mobile","vat":19,"stack":"Mobile","status":"Enabled","contractSummaryVisibility":false,"productPrice":[{"price":0,"tax":19,"priceType":"REC","billingFrequency":"MONTHLY","startPeriod":1}],"characteristic":[{"name":"service_description","value":"<ul><li>Mobiler Anrufbeantworter mit pers\u00f6nlicher Begr\u00fc\u00dfung. <\/li><li>SMS- oder Anrufbenachrichtigung.<\/li><\/ul>"},{"name":"effective_date","value":"2004-03-16 00:00:00"},{"name":"expiration_date","value":"2099-12-31 00:00:00"},{"name":"maf","value":"0"},{"name":"price","value":"0"},{"name":"sorting","value":"13150"},{"name":"initial_selectable","value":"1"},{"name":"redplus_role","value":"none"},{"name":"display_name_inventory","value":"Standard-Mailbox"},{"name":"display_name_configurator","value":"Standard-Mailbox"},{"name":"display_name_cart","value":"Vodafone-Mailbox"},{"name":"display_name_communication","value":"Vodafone-Mailbox"},{"name":"product_version_id","value":"0"},{"name":"lifecycle_status","value":"live"}],"productVisibility":["Inventory"]},{"id":"NRDEFJA","name":"Unterdr. Rufnr. def. erlaubt","description":"Unterdr. Rufnr. def. erlaubt","category":"Option","productSerialNumber":"KNRDEFJA","agreement":[{"agreementSOC":"NRDEFJA","agreementSOCDescription":"Unterdr. Rufnr. def. erlaubt","agreementServiceType":"R","agreementEffectiveDate":"2015-04-13","agreementTariffOption":"000000000","initialPeriod":"0","additionalPeriod":"0","initialCNLNoticePeriod":"0","initialCNLNoticeUnit":"MONTH","additionalCNLNoticePeriod":"0","additionalCNLNoticeUnit":"MONTH"}],"productOffering":{"id":"KNRDEFJA","name":"Unterdr. Rufnr. def. erlaubt","category":"Option","attributeSet":"Mobile_Additional_Service","packageTypeId":"Mobile","vat":19,"stack":"Mobile","status":"Enabled","contractSummaryVisibility":false,"productPrice":[{"price":0,"tax":19,"priceType":"REC","billingFrequency":"MONTHLY","startPeriod":1}],"characteristic":[{"name":"effective_date","value":"2004-03-16 00:00:00"},{"name":"expiration_date","value":"2099-12-31 00:00:00"},{"name":"maf","value":"0"},{"name":"price","value":"0"},{"name":"sorting","value":"21200"},{"name":"initial_selectable","value":"1"},{"name":"redplus_role","value":"none"},{"name":"display_name_inventory","value":"ein, fallweise aus"},{"name":"display_name_configurator","value":"ein, fallweise aus"},{"name":"display_name_cart","value":"Unterdr. Rufnr. def. erlaubt"},{"name":"display_name_communication","value":"Unterdr. Rufnr. def. erlaubt"},{"name":"product_version_id","value":"0"},{"name":"lifecycle_status","value":"live"}],"productVisibility":["Inventory"]},{"id":"5GFREE","name":"5G-Option (kostenfrei)","description":"5G-Option (kostenfrei)","category":"Option","productSerialNumber":"K5GFREE","agreement":[{"agreementSOC":"5GFREE","agreementSOCDescription":"5G-Option (kostenfrei)","agreementServiceType":"R","agreementEffectiveDate":"2022-12-19","agreementTariffOption":"SMART3LI","initialPeriod":"0","additionalPeriod":"0","initialCNLNoticePeriod":"0","initialCNLNoticeUnit":"MONTH","additionalCNLNoticePeriod":"0","additionalCNLNoticeUnit":"MONTH"}],"productOffering":{"id":"K5GFREE","name":"5G-Option (kostenfrei)","category":"Option","attributeSet":"Mobile_Additional_Service","packageTypeId":"Mobile","vat":19,"stack":"Mobile","status":"Enabled","contractSummaryVisibility":false,"productPrice":[{"price":0,"tax":19,"priceType":"REC","billingFrequency":"MONTHLY","startPeriod":1}],"characteristic":[{"name":"effective_date","value":"2019-06-26 00:00:00"},{"name":"expiration_date","value":"2099-12-31 00:00:00"},{"name":"maf","value":"0"},{"name":"price","value":"0"},{"name":"sorting","value":"22222"},{"name":"initial_selectable","value":"1"},{"name":"redplus_role","value":"none"},{"name":"display_name_inventory","value":"5G kostenlos"},{"name":"display_name_configurator","value":"5G kostenlos"},{"name":"display_name_cart","value":"5G kostenlos"},{"name":"display_name_communication","value":"5G-Option (kostenfrei)"},{"name":"product_version_id","value":"0"},{"name":"lifecycle_status","value":"live"}],"productVisibility":["Inventory"]},{"id":"5GSADEV","name":"Marker Giga 5G+ f\u00fcr Android","description":"Marker Giga 5G+ f\u00fcr Android","category":"Option","productSerialNumber":"K5GSADEV","agreement":[{"agreementSOC":"5GSADEV","agreementSOCDescription":"Marker Giga 5G+ f\u00fcr Android","agreementServiceType":"R","agreementEffectiveDate":"2022-12-24","agreementTariffOption":"000000000","initialPeriod":"0","additionalPeriod":"0","initialCNLNoticePeriod":"0","initialCNLNoticeUnit":"MONTH","additionalCNLNoticePeriod":"0","additionalCNLNoticeUnit":"MONTH"}],"productOffering":{"id":"K5GSADEV","name":"Marker Giga 5G+ f\u00fcr Android","category":"Option","attributeSet":"Mobile_Additional_Service","packageTypeId":"Mobile","vat":19,"stack":"Mobile","status":"Enabled","contractSummaryVisibility":false,"productPrice":[{"price":0,"tax":19,"priceType":"REC","billingFrequency":"MONTHLY","startPeriod":1}],"characteristic":[{"name":"effective_date","value":"2021-04-01 00:00:00"},{"name":"expiration_date","value":"2099-12-31 00:00:00"},{"name":"maf","value":"0"},{"name":"price","value":"0"},{"name":"sorting","value":"22223"},{"name":"initial_selectable","value":"1"},{"name":"redplus_role","value":"none"},{"name":"display_name_inventory","value":"Marker Giga 5G+ f\u00fcr Android"},{"name":"display_name_configurator","value":"Marker Giga 5G+ f\u00fcr Android"},{"name":"display_name_cart","value":"Marker Giga 5G+ f\u00fcr Android"},{"name":"display_name_communication","value":"Marker Giga 5G+ f\u00fcr Android"},{"name":"product_version_id","value":"0"},{"name":"lifecycle_status","value":"live"}],"productVisibility":["Inventory"]},{"description":"VF Smart Lite","agreement":[{"agreementTariffOption":"SMART3LI","initialCNLNoticeUnit":"MONTH","additionalCNLNoticeUnit":"MONTH"}],"characteristic":[{"name":"tariff","value":"SMART3"},{"name":"tariffDescription","value":"Tariff SOC SMART3"}]},{"id":"CCSMARK00","name":"CCS Marker SOC F2","description":"CCS Marker SOC F2","category":"Option","agreement":[{"agreementSOC":"CCSMARK00","agreementSOCDescription":"CCS Marker SOC F2","agreementServiceType":"R","agreementEffectiveDate":"2022-12-19","agreementTariffOption":"SMART3LI","initialPeriod":"0","additionalPeriod":"0","initialCNLNoticePeriod":"0","initialCNLNoticeUnit":"MONTH","additionalCNLNoticePeriod":"0","additionalCNLNoticeUnit":"MONTH"}]},{"id":"SM2NOYDD","name":"Dummy SOC No Young Benefit","description":"Dummy SOC No Young Benefit","category":"Option","agreement":[{"agreementSOC":"SM2NOYDD","agreementSOCDescription":"Dummy SOC No Young Benefit","agreementServiceType":"R","agreementEffectiveDate":"2020-12-14","agreementTariffOption":"000000000","initialPeriod":"0","additionalPeriod":"0","initialCNLNoticePeriod":"0","initialCNLNoticeUnit":"MONTH","additionalCNLNoticePeriod":"0","additionalCNLNoticeUnit":"MONTH"}]},{"id":"PPECONT01","name":"FreeContent Marker- nicht l\u00f6sc","description":"FreeContent Marker- nicht l\u00f6sc","category":"Option","agreement":[{"agreementSOC":"PPECONT01","agreementSOCDescription":"FreeContent Marker- nicht l\u00f6sc","agreementServiceType":"R","agreementEffectiveDate":"2022-12-19","agreementTariffOption":"SMART3LI","initialPeriod":"0","additionalPeriod":"0","initialCNLNoticePeriod":"0","initialCNLNoticeUnit":"MONTH","additionalCNLNoticePeriod":"0","additionalCNLNoticeUnit":"MONTH"}]},{"id":"GPRSDEF","name":"GPRS Default","description":"GPRS Default","category":"Option","agreement":[{"agreementSOC":"GPRSDEF","agreementSOCDescription":"GPRS Default","agreementServiceType":"R","agreementEffectiveDate":"2022-12-19","agreementTariffOption":"SMART3LI","initialPeriod":"0","additionalPeriod":"0","initialCNLNoticePeriod":"0","initialCNLNoticeUnit":"MONTH","additionalCNLNoticePeriod":"0","additionalCNLNoticeUnit":"MONTH"}]},{"id":"MWD_003","name":"Mehrwertd. Vodafone-Tarife","description":"Mehrwertd. Vodafone-Tarife","category":"Option","agreement":[{"agreementSOC":"MWD_003","agreementSOCDescription":"Mehrwertd. Vodafone-Tarife","agreementServiceType":"R","agreementEffectiveDate":"2022-12-19","agreementTariffOption":"SMART3LI","initialPeriod":"0","additionalPeriod":"0","initialCNLNoticePeriod":"0","initialCNLNoticeUnit":"MONTH","additionalCNLNoticePeriod":"0","additionalCNLNoticeUnit":"MONTH"}]},{"id":"NRANZEIGE","name":"Rufnummernanzeige","description":"Rufnummernanzeige","category":"Option","agreement":[{"agreementSOC":"NRANZEIGE","agreementSOCDescription":"Rufnummernanzeige","agreementServiceType":"R","agreementEffectiveDate":"2022-12-19","agreementTariffOption":"SMART3LI","initialPeriod":"0","additionalPeriod":"0","initialCNLNoticePeriod":"0","initialCNLNoticeUnit":"MONTH","additionalCNLNoticePeriod":"0","additionalCNLNoticeUnit":"MONTH"}]},{"id":"SM3DATLI","name":"SMART3 Lite Data","description":"SMART3 Lite Data","category":"Option","agreement":[{"agreementSOC":"SM3DATLI","agreementSOCDescription":"SMART3 Lite Data","agreementServiceType":"R","agreementEffectiveDate":"2022-12-19","agreementTariffOption":"SMART3LI","initialPeriod":"0","additionalPeriod":"0","initialCNLNoticePeriod":"0","initialCNLNoticeUnit":"MONTH","additionalCNLNoticePeriod":"0","additionalCNLNoticeUnit":"MONTH"}]},{"id":"MESS_FLAT","name":"SMS+MMS nat. Flat","description":"SMS+MMS nat. Flat","category":"Option","agreement":[{"agreementSOC":"MESS_FLAT","agreementSOCDescription":"SMS+MMS nat. Flat","agreementServiceType":"R","agreementEffectiveDate":"2022-12-19","agreementTariffOption":"SMART3LI","initialPeriod":"0","additionalPeriod":"0","initialCNLNoticePeriod":"0","initialCNLNoticeUnit":"MONTH","additionalCNLNoticePeriod":"0","additionalCNLNoticeUnit":"MONTH"}]},{"id":"HLR_DEF1","name":"Standarddienste","description":"Standarddienste","category":"Option","agreement":[{"agreementSOC":"HLR_DEF1","agreementSOCDescription":"Standarddienste","agreementServiceType":"R","agreementEffectiveDate":"2022-12-19","agreementTariffOption":"SMART3LI","initialPeriod":"0","additionalPeriod":"0","initialCNLNoticePeriod":"0","initialCNLNoticeUnit":"MONTH","additionalCNLNoticePeriod":"0","additionalCNLNoticeUnit":"MONTH"}]},{"id":"VFGROUP","name":"VF Group","description":"VF Group","category":"Option","agreement":[{"agreementSOC":"VFGROUP","agreementSOCDescription":"VF Group","agreementServiceType":"R","agreementEffectiveDate":"2017-02-02","agreementTariffOption":"000000000","initialPeriod":"0","additionalPeriod":"0","initialCNLNoticePeriod":"0","initialCNLNoticeUnit":"MONTH","additionalCNLNoticePeriod":"0","additionalCNLNoticeUnit":"MONTH"}]},{"id":"VODAFONE","name":"Vodafone World","description":"Vodafone World","category":"Option","agreement":[{"agreementSOC":"VODAFONE","agreementSOCDescription":"Vodafone World","agreementServiceType":"R","agreementEffectiveDate":"2022-12-19","agreementTariffOption":"SMART3LI","initialPeriod":"0","additionalPeriod":"0","initialCNLNoticePeriod":"0","initialCNLNoticeUnit":"MONTH","additionalCNLNoticePeriod":"0","additionalCNLNoticeUnit":"MONTH"}]},{"id":"ELIGMULTI","name":"eligible to book MultiSIM","description":"eligible to book MultiSIM","category":"Option","agreement":[{"agreementSOC":"ELIGMULTI","agreementSOCDescription":"eligible to book MultiSIM","agreementServiceType":"R","agreementEffectiveDate":"2022-12-19","agreementTariffOption":"SMART3LI","initialPeriod":"0","additionalPeriod":"0","initialCNLNoticePeriod":"0","initialCNLNoticeUnit":"MONTH","additionalCNLNoticePeriod":"0","additionalCNLNoticeUnit":"MONTH"}]}],"bundleEntitles":["GigaKombi"]},{"id":"GSM1729066553","partyId":"105783468","productLineCategory":"Mobile_Postpaid","startDate":"2023-03-26","agreement":[{"id":"GSM1729066553","activationDate":"2015-04-01","possibleCancellationDate":"2025-03-25","cancellationNoticePeriod":"M","cancellationNoticeUnit":"MONTH","lastNotificationDate":"2025-02-25","valueIndicator":"B","simNumber":"24186037954445","lastSubsidyDate":"2023-03-26","actualMonthOfContract":"10","activeZuhauseIndicator":"N","phoneNumber":"491729066553"}],"products":[{"id":"SMART3S","name":"Smart S","description":"VF Smart S","category":"Tariff","productSerialNumber":"KSMART3S","agreement":[{"agreementSOC":"SMART3S","agreementSOCDescription":"VF Smart S","agreementServiceType":"P","agreementEffectiveDate":"2022-12-19","agreementTariffOption":"SMART3S","initialPeriod":"0","additionalPeriod":"0","initialCNLNoticePeriod":"0","initialCNLNoticeUnit":"MONTH","additionalCNLNoticePeriod":"0","additionalCNLNoticeUnit":"MONTH"}],"characteristic":[{"name":"tariff","value":"SMART3"},{"name":"tariffDescription","value":"Tariff SOC SMART3"}],"productOffering":{"id":"KSMART3S","name":"Vodafone Smart S","category":"Tariff","attributeSet":"Mobile_Voice_Data_Tariff","packageTypeId":"Mobile","vat":19,"stack":"Mobile","status":"Enabled","contractSummaryVisibility":true,"summaryText":"Telefonie-Flat in alle deutschen Netze und beim EU-Roaming. SMS-Flat in alle deutschen Mobilfunknetze und beim EU-Roaming. Datenvolumen: 30 GB surfen mit 4G|LTE Max inklusive GigaDepot in Deutschland und beim EU-Roaming","minimumContractPeriod":"24","minimumContractPeriodUnits":"MONTH","noticePeriod":"1","noticeUnits":"MONTH","bandwidthUpstreamMax":"100.0000","bandwidthDownstreamMax":"300.0000","bandwidthUnit":"Mbit\/s","throttleUpstreamMax":"32.0000","throttleDownstreamMax":"32.0000","throttleBandwidthUnit":"kbit\/s","productPrice":[{"price":44.99,"tax":19,"priceType":"REC","billingFrequency":"MONTHLY","startPeriod":1}],"characteristic":[{"name":"service_description","value":"<ul><li>Telefonie in dt. Netze & SMS in dt. Mobilfunknetze<\/li><li>30 GB mit 4G\/LTE Max, an einigen Standorten mit 5G. <\/li><li>GigaDepot: Datenvolumen verbraucht? Sie nutzen das Rest-Volumen des vorigen Rechnungszeitraums. <\/li><li>SpeedGo: Datenvolumen verbraucht? Wir schalten bis 3x 250 MB f\u00fcr je 3 EUR frei. Sie k\u00f6nnen per SMS ablehnen. Dann surfen Sie mit 32 kbit\/s. <\/li><li>EU-Roaming<\/li><\/ul>"},{"name":"effective_date","value":"2022-07-16 00:00:00"},{"name":"maf","value":"44.99"},{"name":"price","value":"0"},{"name":"sorting","value":"3705"},{"name":"initial_selectable","value":"1"},{"name":"redplus_role","value":"owner"},{"name":"display_name_inventory","value":"Smart S"},{"name":"display_name_configurator","value":"Smart S"},{"name":"display_name_cart","value":"Smart S"},{"name":"display_name_communication","value":"Vodafone Smart S"},{"name":"hierarchy_value","value":"50"},{"name":"contract_value","value":"40"},{"name":"product_family_id","value":"VOICE-DATA"},{"name":"product_version_id","value":"20220801"},{"name":"lifecycle_status","value":"live"},{"name":"additional_period","value":"0"},{"name":"bandwidth_throttle_upstream_max","value":"32.0000"},{"name":"bandwidth_throttle_downstream_max","value":"32.0000"},{"name":"bandwidth_throttle_unit","value":"kbit\/s"},{"name":"sliding_calculator","value":"24"}],"productVisibility":["Inventory","Configurator","Shopping cart","Extended shopping cart","Order overview","Voice log","Offer PDF","Call summary","Contract summary"]},{"id":"MAILBOX","name":"Vodafone-Mailbox","description":"Vodafone-Mailbox","category":"Option","productSerialNumber":"KMAILBOX","agreement":[{"agreementSOC":"MAILBOX","agreementSOCDescription":"Vodafone-Mailbox","agreementServiceType":"R","agreementEffectiveDate":"2015-04-13","agreementTariffOption":"000000000","initialPeriod":"0","additionalPeriod":"0","initialCNLNoticePeriod":"0","initialCNLNoticeUnit":"MONTH","additionalCNLNoticePeriod":"0","additionalCNLNoticeUnit":"MONTH"}],"productOffering":{"id":"KMAILBOX","name":"Vodafone-Mailbox","category":"Option","attributeSet":"Mobile_Additional_Service","packageTypeId":"Mobile","vat":19,"stack":"Mobile","status":"Enabled","contractSummaryVisibility":false,"productPrice":[{"price":0,"tax":19,"priceType":"REC","billingFrequency":"MONTHLY","startPeriod":1}],"characteristic":[{"name":"service_description","value":"<ul><li>Mobiler Anrufbeantworter mit pers\u00f6nlicher Begr\u00fc\u00dfung. <\/li><li>SMS- oder Anrufbenachrichtigung.<\/li><\/ul>"},{"name":"effective_date","value":"2004-03-16 00:00:00"},{"name":"expiration_date","value":"2099-12-31 00:00:00"},{"name":"maf","value":"0"},{"name":"price","value":"0"},{"name":"sorting","value":"13150"},{"name":"initial_selectable","value":"1"},{"name":"redplus_role","value":"none"},{"name":"display_name_inventory","value":"Standard-Mailbox"},{"name":"display_name_configurator","value":"Standard-Mailbox"},{"name":"display_name_cart","value":"Vodafone-Mailbox"},{"name":"display_name_communication","value":"Vodafone-Mailbox"},{"name":"product_version_id","value":"0"},{"name":"lifecycle_status","value":"live"}],"productVisibility":["Inventory"]},{"id":"BAR900","name":"Sperr. 0900 Sonderrufnum","description":"Sperr. 0900 Sonderrufnum","category":"Option","productSerialNumber":"KBAR900","agreement":[{"agreementSOC":"BAR900","agreementSOCDescription":"Sperr. 0900 Sonderrufnum","agreementServiceType":"R","agreementEffectiveDate":"2015-04-13","agreementTariffOption":"000000000","initialPeriod":"0","additionalPeriod":"0","initialCNLNoticePeriod":"0","initialCNLNoticeUnit":"MONTH","additionalCNLNoticePeriod":"0","additionalCNLNoticeUnit":"MONTH"}],"productOffering":{"id":"KBAR900","name":"CL Sperrung privater Sonderrufnummern","category":"Option","attributeSet":"Mobile_Additional_Service","packageTypeId":"Mobile","vat":19,"stack":"Mobile","status":"Enabled","contractSummaryVisibility":false,"productPrice":[{"price":0,"tax":19,"priceType":"REC","billingFrequency":"MONTHLY","startPeriod":1}],"characteristic":[{"name":"effective_date","value":"2014-09-23 00:00:00"},{"name":"expiration_date","value":"2099-12-31 00:00:00"},{"name":"maf","value":"0"},{"name":"price","value":"0"},{"name":"sorting","value":"14250"},{"name":"initial_selectable","value":"1"},{"name":"redplus_role","value":"none"},{"name":"display_name_inventory","value":"Sperr. 0900 Sonderrufnummern"},{"name":"display_name_configurator","value":"Sperr. 0900 Sonderrufnummern"},{"name":"display_name_cart","value":"Sperr. 0900 Sonderrufnr."},{"name":"display_name_communication","value":"CL Sperrung privater Sonderrufnummern"},{"name":"product_version_id","value":"0"},{"name":"lifecycle_status","value":"live"}],"productVisibility":["Inventory"]},{"id":"SO_SO","name":"Sperr. Priv. Sonderrufnr.","description":"Sperr. Priv. Sonderrufnr.","category":"Option","productSerialNumber":"KSO_SO","agreement":[{"agreementSOC":"SO_SO","agreementSOCDescription":"Sperr. Priv. Sonderrufnr.","agreementServiceType":"R","agreementEffectiveDate":"2015-04-13","agreementTariffOption":"000000000","initialPeriod":"0","additionalPeriod":"0","initialCNLNoticePeriod":"0","initialCNLNoticeUnit":"MONTH","additionalCNLNoticePeriod":"0","additionalCNLNoticeUnit":"MONTH"}],"productOffering":{"id":"KSO_SO","name":"Sperrung privater Sonderrufnummern","category":"Option","attributeSet":"Mobile_Additional_Service","packageTypeId":"Mobile","vat":19,"stack":"Mobile","status":"Enabled","contractSummaryVisibility":false,"productPrice":[{"price":0,"tax":19,"priceType":"REC","billingFrequency":"MONTHLY","startPeriod":1}],"characteristic":[{"name":"effective_date","value":"2014-10-22 00:00:00"},{"name":"expiration_date","value":"2099-12-31 00:00:00"},{"name":"maf","value":"0"},{"name":"price","value":"0"},{"name":"sorting","value":"14200"},{"name":"initial_selectable","value":"1"},{"name":"redplus_role","value":"none"},{"name":"display_name_inventory","value":"Anrufe zum Service 137x"},{"name":"display_name_configurator","value":"Anrufe zum Service 137x"},{"name":"display_name_cart","value":"Sperrung privater Sonderrufnummern"},{"name":"display_name_communication","value":"Sperrung privater Sonderrufnummern"},{"name":"product_version_id","value":"0"},{"name":"lifecycle_status","value":"live"}],"productVisibility":["Inventory"]},{"id":"CFD_SMS","name":"AnrufInfo bei Nichterreichbar","description":"AnrufInfo bei Nichterreichbar","category":"Option","productSerialNumber":"KCFD_SMS","agreement":[{"agreementSOC":"CFD_SMS","agreementSOCDescription":"AnrufInfo bei Nichterreichbar","agreementServiceType":"R","agreementEffectiveDate":"2022-12-19","agreementTariffOption":"SMART3S","initialPeriod":"0","additionalPeriod":"0","initialCNLNoticePeriod":"0","initialCNLNoticeUnit":"MONTH","additionalCNLNoticePeriod":"0","additionalCNLNoticeUnit":"MONTH"}],"productOffering":{"id":"KCFD_SMS","name":"Vodafone Anruf-Info bei Nichterreichbarkeit","category":"Option","attributeSet":"Mobile_Additional_Service","packageTypeId":"Mobile","vat":19,"stack":"Mobile","status":"Enabled","contractSummaryVisibility":false,"productPrice":[{"price":0,"tax":19,"priceType":"REC","billingFrequency":"MONTHLY","startPeriod":1}],"characteristic":[{"name":"effective_date","value":"2007-07-22 00:00:00"},{"name":"expiration_date","value":"2099-12-31 00:00:00"},{"name":"maf","value":"0"},{"name":"price","value":"0"},{"name":"initial_selectable","value":"1"},{"name":"redplus_role","value":"none"},{"name":"display_name_inventory","value":"AnrufInfo bei Nichterreichbar"},{"name":"display_name_configurator","value":"AnrufInfo bei Nichterreichbar"},{"name":"display_name_cart","value":"AnrufInfo bei Nichterreichbar"},{"name":"display_name_communication","value":"Vodafone Anruf-Info bei Nichterreichbarkeit"},{"name":"product_version_id","value":"0"},{"name":"lifecycle_status","value":"live"}],"productVisibility":["Inventory"]},{"id":"ROAMMRK","name":"ET und RPW Roaming Base 2023","description":"ET und RPW Roaming Base 2023","category":"Option","productSerialNumber":"KROAMMRK","agreement":[{"agreementSOC":"ROAMMRK","agreementSOCDescription":"ET und RPW Roaming Base 2023","agreementServiceType":"R","agreementEffectiveDate":"2023-06-01","agreementTariffOption":"000000000","initialPeriod":"0","additionalPeriod":"0","initialCNLNoticePeriod":"0","initialCNLNoticeUnit":"MONTH","additionalCNLNoticePeriod":"0","additionalCNLNoticeUnit":"MONTH"}],"productOffering":{"id":"KROAMMRK","name":"EasyTravel und ReisePaket World Base 2023","category":"Option","attributeSet":"Mobile_Additional_Service","packageTypeId":"Mobile","vat":19,"stack":"Mobile","status":"Enabled","contractSummaryVisibility":false,"productPrice":[{"price":0,"tax":19,"priceType":"REC","billingFrequency":"MONTHLY","startPeriod":1}],"characteristic":[{"name":"effective_date","value":"2023-05-17 00:00:00"},{"name":"expiration_date","value":"2023-06-30 00:00:00"},{"name":"maf","value":"0"},{"name":"price","value":"0"},{"name":"initial_selectable","value":"1"},{"name":"redplus_role","value":"none"},{"name":"display_name_inventory","value":"ET und RPW Roaming Base 2023"},{"name":"display_name_configurator","value":"ET und RPW Roaming Base 2023"},{"name":"display_name_cart","value":"ET und RPW Roaming Base 2023"},{"name":"display_name_communication","value":"EasyTravel und ReisePaket World Base 2023"},{"name":"product_version_id","value":"0"},{"name":"lifecycle_status","value":"legacy"}],"productVisibility":["Inventory"]},{"id":"GKMOBDATA","name":"GigaKombi - Datenvorteil","description":"GigaKombi - Datenvorteil","category":"Option","productSerialNumber":"KGKMOBDATA","agreement":[{"agreementSOC":"GKMOBDATA","agreementSOCDescription":"GigaKombi - Datenvorteil","agreementServiceType":"R","agreementEffectiveDate":"2022-12-19","agreementTariffOption":"000000000","initialPeriod":"0","additionalPeriod":"0","initialCNLNoticePeriod":"0","initialCNLNoticeUnit":"MONTH","additionalCNLNoticePeriod":"0","additionalCNLNoticeUnit":"MONTH"}],"productOffering":{"id":"KGKMOBDATA","name":"GigaKombi - Datenvorteil","category":"Option","attributeSet":"Mobile_Additional_Service","packageTypeId":"Mobile","vat":19,"stack":"Mobile","status":"Enabled","contractSummaryVisibility":true,"summaryText":"Unlimitierte Daten mit GigaMobil M-L \/ Red 2020 M-L, 50% mehr Datenvolumen mit GigaMobil XS-S \/ Red 2020 XS-S \/ Smart 2022, \u00a05GB extra in allen anderen Red, Young und Smart Tarifen (nicht bei bereits vorher unlimitiertem Datenvolumen). GigaKombi Festnetz-Vorteile: Gratis MobileundEuro Flat (plus). Die Vorteile greifen sobald und solange alle Vertr\u00e4ge aktiv sind.","productPrice":[{"price":0,"tax":19,"priceType":"REC","billingFrequency":"MONTHLY","startPeriod":1}],"characteristic":[{"name":"service_description","value":"<ul><li>zus\u00e4tzliches Datenvolumen im Rahmen von GigaKombi<\/li><\/ul>"},{"name":"effective_date","value":"2022-07-01 00:00:00"},{"name":"expiration_date","value":"2099-12-31 00:00:00"},{"name":"maf","value":"0"},{"name":"price","value":"0"},{"name":"initial_selectable","value":"1"},{"name":"redplus_role","value":"none"},{"name":"display_name_inventory","value":"GigaKombi - Datenvorteil"},{"name":"display_name_configurator","value":"GigaKombi - Datenvorteil"},{"name":"display_name_cart","value":"GigaKombi - Datenvorteil"},{"name":"display_name_communication","value":"GigaKombi - Datenvorteil"},{"name":"product_version_id","value":"0"},{"name":"lifecycle_status","value":"live"}],"productVisibility":["Inventory","Shopping cart","Extended shopping cart","Order overview","Voice log","Offer PDF","Call summary"]},{"id":"LTEDEF","name":"LTE Default Profil","description":"LTE Default Profil","category":"Option","productSerialNumber":"KLTEDEF","agreement":[{"agreementSOC":"LTEDEF","agreementSOCDescription":"LTE Default Profil","agreementServiceType":"R","agreementEffectiveDate":"2022-12-19","agreementTariffOption":"SMART3S","initialPeriod":"0","additionalPeriod":"0","initialCNLNoticePeriod":"0","initialCNLNoticeUnit":"MONTH","additionalCNLNoticePeriod":"0","additionalCNLNoticeUnit":"MONTH"}],"productOffering":{"id":"KLTEDEF","name":"LTE Default Profil","category":"Option","attributeSet":"Mobile_Additional_Service","packageTypeId":"Mobile","vat":19,"stack":"Mobile","status":"Enabled","contractSummaryVisibility":false,"productPrice":[{"price":0,"tax":19,"priceType":"REC","billingFrequency":"MONTHLY","startPeriod":1}],"characteristic":[{"name":"effective_date","value":"2013-03-15 00:00:00"},{"name":"expiration_date","value":"2099-12-31 00:00:00"},{"name":"maf","value":"0"},{"name":"price","value":"0"},{"name":"initial_selectable","value":"1"},{"name":"redplus_role","value":"none"},{"name":"display_name_inventory","value":"LTE Default Profil"},{"name":"display_name_configurator","value":"LTE Default Profil"},{"name":"display_name_cart","value":"LTE Default Profil"},{"name":"display_name_communication","value":"LTE Default Profil"},{"name":"product_version_id","value":"0"},{"name":"lifecycle_status","value":"live"}],"productVisibility":["Inventory"]},{"id":"VF_DASRP","name":"ReisePaket Data","description":"ReisePaket Data","category":"Option","productSerialNumber":"KVF_DASRP","agreement":[{"agreementSOC":"VF_DASRP","agreementSOCDescription":"ReisePaket Data","agreementServiceType":"R","agreementEffectiveDate":"2022-12-19","agreementTariffOption":"SMART3S","initialPeriod":"0","additionalPeriod":"0","initialCNLNoticePeriod":"0","initialCNLNoticeUnit":"MONTH","additionalCNLNoticePeriod":"0","additionalCNLNoticeUnit":"MONTH"}],"productOffering":{"id":"KVF_DASRP","name":"ReisePaket Data","category":"Option","attributeSet":"Mobile_Additional_Service","packageTypeId":"Mobile","vat":19,"stack":"Mobile","status":"Enabled","contractSummaryVisibility":false,"productPrice":[{"price":0,"tax":19,"priceType":"REC","billingFrequency":"MONTHLY","startPeriod":1}],"characteristic":[{"name":"effective_date","value":"2018-09-06 00:00:00"},{"name":"expiration_date","value":"2099-12-31 00:00:00"},{"name":"maf","value":"0"},{"name":"price","value":"0"},{"name":"initial_selectable","value":"1"},{"name":"redplus_role","value":"none"},{"name":"display_name_inventory","value":"ReisePaket Data"},{"name":"display_name_configurator","value":"ReisePaket Data"},{"name":"display_name_cart","value":"ReisePaket Data"},{"name":"display_name_communication","value":"ReisePaket Data"},{"name":"product_version_id","value":"0"},{"name":"lifecycle_status","value":"live"}],"productVisibility":["Inventory"]},{"id":"DASROW1D","name":"ReisePaket World Tag","description":"ReisePaket World Tag","category":"Option","productSerialNumber":"KDASROW1D","agreement":[{"agreementSOC":"DASROW1D","agreementSOCDescription":"ReisePaket World Tag","agreementServiceType":"R","agreementEffectiveDate":"2022-12-19","agreementTariffOption":"SMART3S","initialPeriod":"0","additionalPeriod":"0","initialCNLNoticePeriod":"0","initialCNLNoticeUnit":"MONTH","additionalCNLNoticePeriod":"0","additionalCNLNoticeUnit":"MONTH"}],"productOffering":{"id":"KDASROW1D","name":"ReisePaket World Tag","category":"Option","attributeSet":"Mobile_Additional_Service","packageTypeId":"Mobile","vat":19,"stack":"Mobile","status":"Enabled","contractSummaryVisibility":false,"productPrice":[{"price":0,"tax":19,"priceType":"REC","billingFrequency":"MONTHLY","startPeriod":1}],"characteristic":[{"name":"effective_date","value":"2022-03-01 00:00:00"},{"name":"expiration_date","value":"2099-12-31 00:00:00"},{"name":"maf","value":"0"},{"name":"price","value":"0"},{"name":"initial_selectable","value":"1"},{"name":"redplus_role","value":"none"},{"name":"display_name_inventory","value":"ReisePaket World Tag"},{"name":"display_name_configurator","value":"ReisePaket World Tag"},{"name":"display_name_cart","value":"ReisePaket World Tag"},{"name":"display_name_communication","value":"ReisePaket World Tag"},{"name":"product_version_id","value":"0"},{"name":"lifecycle_status","value":"live"}],"productVisibility":["Inventory","Configurator"]},{"id":"RFLATEUUS","name":"Roaming EU + TRUSCHCAN","description":"Roaming EU + TRUSCHCAN","category":"Option","productSerialNumber":"KRFLATEUUS","agreement":[{"agreementSOC":"RFLATEUUS","agreementSOCDescription":"Roaming EU + TRUSCHCAN","agreementServiceType":"R","agreementEffectiveDate":"2022-12-19","agreementTariffOption":"SMART3S","initialPeriod":"0","additionalPeriod":"0","initialCNLNoticePeriod":"0","initialCNLNoticeUnit":"MONTH","additionalCNLNoticePeriod":"0","additionalCNLNoticeUnit":"MONTH"}],"productOffering":{"id":"KRFLATEUUS","name":"EasyTravel Tag (au\u00dferhalb EU)","category":"Option","attributeSet":"Mobile_Additional_Service","packageTypeId":"Mobile","vat":19,"stack":"Mobile","status":"Enabled","contractSummaryVisibility":false,"summaryText":"Den Smartphone-Tarif in den L\u00e4ndern Schweiz, T\u00fcrkei, USA und Kanada ganz einfach f\u00fcr einen Tag wie zuhause nutzen. Das gilt f\u00fcr ankommende und abgehende Anrufe im Reiseland und nach Deutschland, f\u00fcr SMS und f\u00fcrs Surfen. EasyTravel Tag wird automatisch aktiviert, sobald das Handy aktiv im EasyTravel-Reiseland genutzt wird. Z.B. durch Telefonie, SMS Versand oder Nutzung der mobilen Datenverbindung","productPrice":[{"price":0,"tax":19,"priceType":"REC","billingFrequency":"MONTHLY","startPeriod":1}],"characteristic":[{"name":"effective_date","value":"2020-12-01 00:00:00"},{"name":"expiration_date","value":"2099-12-31 00:00:00"},{"name":"maf","value":"0"},{"name":"price","value":"0"},{"name":"initial_selectable","value":"1"},{"name":"redplus_role","value":"none"},{"name":"display_name_inventory","value":"Roaming EU + TRUSCHCAN"},{"name":"display_name_configurator","value":"Roaming EU + TRUSCHCAN"},{"name":"display_name_cart","value":"Roaming EU + TRUSCHCAN"},{"name":"display_name_communication","value":"EasyTravel Tag (au\u00dferhalb EU)"},{"name":"product_version_id","value":"0"},{"name":"lifecycle_status","value":"live"}],"productVisibility":["Inventory"]},{"id":"SMARNOVAL","name":"Smart Standard","description":"Smart Standard","category":"Option","productSerialNumber":"KSMARNOVAL","agreement":[{"agreementSOC":"SMARNOVAL","agreementSOCDescription":"Smart Standard","agreementServiceType":"R","agreementEffectiveDate":"2022-12-19","agreementTariffOption":"SMART3S","initialPeriod":"0","additionalPeriod":"0","initialCNLNoticePeriod":"0","initialCNLNoticeUnit":"MONTH","additionalCNLNoticePeriod":"0","additionalCNLNoticeUnit":"MONTH"}],"productOffering":{"id":"KSMARNOVAL","name":"Smart Standard","category":"Option","attributeSet":"Mobile_Additional_Service","packageTypeId":"Mobile","vat":19,"stack":"Mobile","status":"Enabled","contractSummaryVisibility":false,"productPrice":[{"price":0,"tax":19,"priceType":"REC","billingFrequency":"MONTHLY","startPeriod":1}],"characteristic":[{"name":"effective_date","value":"2017-07-26 00:00:00"},{"name":"expiration_date","value":"2099-12-31 00:00:00"},{"name":"maf","value":"0"},{"name":"price","value":"0"},{"name":"initial_selectable","value":"1"},{"name":"redplus_role","value":"none"},{"name":"display_name_inventory","value":"Smart Standard"},{"name":"display_name_configurator","value":"Smart Standard"},{"name":"display_name_cart","value":"Smart Standard"},{"name":"display_name_communication","value":"Smart Standard"},{"name":"product_version_id","value":"0"},{"name":"lifecycle_status","value":"live"}],"productVisibility":["Inventory"]},{"id":"M3PBARR","name":"Sperren Vodafone Mob. Bezahlen","description":"Sperren Vodafone Mob. Bezahlen","category":"Option","productSerialNumber":"KM3PBARR","agreement":[{"agreementSOC":"M3PBARR","agreementSOCDescription":"Sperren Vodafone Mob. Bezahlen","agreementServiceType":"R","agreementEffectiveDate":"2015-04-13","agreementTariffOption":"000000000","initialPeriod":"0","additionalPeriod":"0","initialCNLNoticePeriod":"0","initialCNLNoticeUnit":"MONTH","additionalCNLNoticePeriod":"0","additionalCNLNoticeUnit":"MONTH"}],"productOffering":{"id":"KM3PBARR","name":"Sperren Vodafone Mobiles Bezahlen","category":"Option","attributeSet":"Mobile_Additional_Service","packageTypeId":"Mobile","vat":0,"stack":"Mobile","status":"Enabled","contractSummaryVisibility":false,"productPrice":[{"price":0,"tax":0,"priceType":"REC","billingFrequency":"MONTHLY","startPeriod":1}],"characteristic":[{"name":"effective_date","value":"2019-12-01 00:00:00"},{"name":"expiration_date","value":"2099-12-31 00:00:00"},{"name":"maf","value":"0"},{"name":"price","value":"0"},{"name":"initial_selectable","value":"1"},{"name":"redplus_role","value":"none"},{"name":"display_name_inventory","value":"Sperren Vodafone Mob. Bezahlen"},{"name":"display_name_configurator","value":"Sperren Vodafone Mob. Bezahlen"},{"name":"display_name_cart","value":"Sperren Vodafone Mob. Bezahlen"},{"name":"display_name_communication","value":"Sperren Vodafone Mobiles Bezahlen"},{"name":"product_version_id","value":"0"},{"name":"lifecycle_status","value":"live"}],"productVisibility":["Inventory"]},{"id":"VOLTE","name":"VoLTE Basic","description":"VoLTE Basic","category":"Option","productSerialNumber":"KVOLTE","agreement":[{"agreementSOC":"VOLTE","agreementSOCDescription":"VoLTE Basic","agreementServiceType":"R","agreementEffectiveDate":"2022-12-19","agreementTariffOption":"SMART3S","initialPeriod":"0","additionalPeriod":"0","initialCNLNoticePeriod":"0","initialCNLNoticeUnit":"MONTH","additionalCNLNoticePeriod":"0","additionalCNLNoticeUnit":"MONTH"}],"productOffering":{"id":"KVOLTE","name":"Vodafone VoLTE Basic","category":"Option","attributeSet":"Mobile_Additional_Service","packageTypeId":"Mobile","vat":19,"stack":"Mobile","status":"Enabled","contractSummaryVisibility":false,"productPrice":[{"price":0,"tax":19,"priceType":"REC","billingFrequency":"MONTHLY","startPeriod":1}],"characteristic":[{"name":"effective_date","value":"2014-09-05 00:00:00"},{"name":"expiration_date","value":"2099-12-31 00:00:00"},{"name":"maf","value":"0"},{"name":"price","value":"0"},{"name":"initial_selectable","value":"1"},{"name":"redplus_role","value":"none"},{"name":"display_name_inventory","value":"VoLTE Basic"},{"name":"display_name_configurator","value":"VoLTE Basic"},{"name":"display_name_cart","value":"VoLTE Basic"},{"name":"display_name_communication","value":"Vodafone VoLTE Basic"},{"name":"product_version_id","value":"0"},{"name":"lifecycle_status","value":"live"}],"productVisibility":["Inventory"]},{"id":"MESSAGE","name":"Vodafone-Message","description":"Vodafone-Message","category":"Option","productSerialNumber":"KMESSAGE","agreement":[{"agreementSOC":"MESSAGE","agreementSOCDescription":"Vodafone-Message","agreementServiceType":"R","agreementEffectiveDate":"2015-04-13","agreementTariffOption":"000000000","initialPeriod":"0","additionalPeriod":"0","initialCNLNoticePeriod":"0","initialCNLNoticeUnit":"MONTH","additionalCNLNoticePeriod":"0","additionalCNLNoticeUnit":"MONTH"}],"productOffering":{"id":"KMESSAGE","name":"Vodafone-Message","category":"Option","attributeSet":"Mobile_Additional_Service","packageTypeId":"Mobile","vat":19,"stack":"Mobile","status":"Enabled","contractSummaryVisibility":false,"productPrice":[{"price":0,"tax":19,"priceType":"REC","billingFrequency":"MONTHLY","startPeriod":1}],"characteristic":[{"name":"effective_date","value":"2004-03-16 00:00:00"},{"name":"expiration_date","value":"2099-12-31 00:00:00"},{"name":"maf","value":"0"},{"name":"price","value":"0"},{"name":"sorting","value":"16000"},{"name":"initial_selectable","value":"1"},{"name":"redplus_role","value":"none"},{"name":"display_name_inventory","value":"Vodafone-SMS"},{"name":"display_name_configurator","value":"Vodafone-SMS"},{"name":"display_name_cart","value":"VF-SMS"},{"name":"display_name_communication","value":"Vodafone-Message"},{"name":"product_version_id","value":"0"},{"name":"lifecycle_status","value":"live"}],"productVisibility":["Inventory"]},{"id":"ADD_ART","name":"Vorzeitige VVL ohne Zuzahlung","description":"Vorzeitige VVL ohne Zuzahlung","category":"Option","productSerialNumber":"KADD_ART","agreement":[{"agreementSOC":"ADD_ART","agreementSOCDescription":"Vorzeitige VVL ohne Zuzahlung","agreementServiceType":"R","agreementEffectiveDate":"2022-12-19","agreementExpirationDate":"2025-03-25","agreementTariffOption":"000000000","initialPeriod":"0","additionalPeriod":"0","initialCNLNoticePeriod":"0","initialCNLNoticeUnit":"MONTH","additionalCNLNoticePeriod":"0","additionalCNLNoticeUnit":"MONTH"}],"productOffering":{"id":"KADD_ART","name":"Vorzeitige Vertragsverl\u00e4ngerung","category":"Option","attributeSet":"Mobile_Additional_Service","packageTypeId":"Mobile","vat":19,"stack":"Mobile","status":"Enabled","contractSummaryVisibility":true,"summaryText":"Zusatzinformation: Die neue Mindestlaufzeit beginnt erst nach Ablauf der Mindestlaufzeit des bisherigen Tarifs.","productPrice":[{"price":0,"tax":19,"priceType":"REC","billingFrequency":"MONTHLY","startPeriod":1}],"characteristic":[{"name":"effective_date","value":"2015-10-11 00:00:00"},{"name":"expiration_date","value":"2099-12-31 00:00:00"},{"name":"maf","value":"0"},{"name":"price","value":"0"},{"name":"sorting","value":"25000"},{"name":"initial_selectable","value":"1"},{"name":"redplus_role","value":"none"},{"name":"display_name_inventory","value":"Vorzeitige Vertragsverl\u00e4ngerung"},{"name":"display_name_configurator","value":"Vorzeitige Vertragsverl\u00e4ngerung"},{"name":"display_name_cart","value":"Vorzeitige Vertragsverl\u00e4ngerung"},{"name":"display_name_communication","value":"Vorzeitige Vertragsverl\u00e4ngerung"},{"name":"product_version_id","value":"0"},{"name":"lifecycle_status","value":"live"}],"productVisibility":["Inventory","Shopping cart","Extended shopping cart","Order overview","Voice log","Offer PDF","Call summary"]},{"id":"VOWIFREEC","name":"WiFi Calling Inklusivleistung","description":"WiFi Calling Inklusivleistung","category":"Option","productSerialNumber":"KVOWIFREEC","agreement":[{"agreementSOC":"VOWIFREEC","agreementSOCDescription":"WiFi Calling Inklusivleistung","agreementServiceType":"R","agreementEffectiveDate":"2022-12-19","agreementTariffOption":"SMART3S","initialPeriod":"0","additionalPeriod":"0","initialCNLNoticePeriod":"0","initialCNLNoticeUnit":"MONTH","additionalCNLNoticePeriod":"0","additionalCNLNoticeUnit":"MONTH"}],"productOffering":{"id":"KVOWIFREEC","name":"Vodafone WiFi Calling","category":"Option","attributeSet":"Mobile_Additional_Service","packageTypeId":"Mobile","vat":19,"stack":"Mobile","status":"Enabled","contractSummaryVisibility":false,"productPrice":[{"price":0,"tax":19,"priceType":"REC","billingFrequency":"MONTHLY","startPeriod":1}],"characteristic":[{"name":"effective_date","value":"2016-09-07 00:00:00"},{"name":"expiration_date","value":"2099-12-31 00:00:00"},{"name":"maf","value":"0"},{"name":"price","value":"0"},{"name":"initial_selectable","value":"1"},{"name":"redplus_role","value":"none"},{"name":"display_name_inventory","value":"WiFi Calling Inklusivleistung"},{"name":"display_name_configurator","value":"WiFi Calling Inklusivleistung"},{"name":"display_name_cart","value":"WiFi Calling Inklusivleistung"},{"name":"display_name_communication","value":"Vodafone WiFi Calling"},{"name":"product_version_id","value":"0"},{"name":"lifecycle_status","value":"live"}],"productVisibility":["Inventory"]},{"id":"NRDEFJA","name":"Unterdr. Rufnr. def. erlaubt","description":"Unterdr. Rufnr. def. erlaubt","category":"Option","productSerialNumber":"KNRDEFJA","agreement":[{"agreementSOC":"NRDEFJA","agreementSOCDescription":"Unterdr. Rufnr. def. erlaubt","agreementServiceType":"R","agreementEffectiveDate":"2015-04-13","agreementTariffOption":"000000000","initialPeriod":"0","additionalPeriod":"0","initialCNLNoticePeriod":"0","initialCNLNoticeUnit":"MONTH","additionalCNLNoticePeriod":"0","additionalCNLNoticeUnit":"MONTH"}],"productOffering":{"id":"KNRDEFJA","name":"Unterdr. Rufnr. def. erlaubt","category":"Option","attributeSet":"Mobile_Additional_Service","packageTypeId":"Mobile","vat":19,"stack":"Mobile","status":"Enabled","contractSummaryVisibility":false,"productPrice":[{"price":0,"tax":19,"priceType":"REC","billingFrequency":"MONTHLY","startPeriod":1}],"characteristic":[{"name":"effective_date","value":"2004-03-16 00:00:00"},{"name":"expiration_date","value":"2099-12-31 00:00:00"},{"name":"maf","value":"0"},{"name":"price","value":"0"},{"name":"sorting","value":"21200"},{"name":"initial_selectable","value":"1"},{"name":"redplus_role","value":"none"},{"name":"display_name_inventory","value":"ein, fallweise aus"},{"name":"display_name_configurator","value":"ein, fallweise aus"},{"name":"display_name_cart","value":"Unterdr. Rufnr. def. erlaubt"},{"name":"display_name_communication","value":"Unterdr. Rufnr. def. erlaubt"},{"name":"product_version_id","value":"0"},{"name":"lifecycle_status","value":"live"}],"productVisibility":["Inventory"]},{"id":"VFAIO2MRK","name":"GigaKombi","description":"GigaKombi","category":"Option","productSerialNumber":"KVFAIO2MRK","agreement":[{"agreementSOC":"VFAIO2MRK","agreementSOCDescription":"GigaKombi","agreementServiceType":"R","agreementEffectiveDate":"2020-12-15","agreementTariffOption":"000000000","initialPeriod":"0","additionalPeriod":"0","initialCNLNoticePeriod":"0","initialCNLNoticeUnit":"MONTH","additionalCNLNoticePeriod":"0","additionalCNLNoticeUnit":"MONTH"}],"productOffering":{"id":"KVFAIO2MRK","name":"GigaKombi","category":"Option","attributeSet":"Mobile_Additional_Service","packageTypeId":"Mobile","vat":19,"stack":"Mobile","status":"Enabled","contractSummaryVisibility":true,"summaryText":"Der Vorteil f\u00fcr Kunden mit Mobilfunk- und Festnetzvertrag besteht aus dem monatlichen Rabatt auf die Mobilfunk-Rechnung sowie der kostenlosen Mobile & Euro-Flat f\u00fcr den Festnetz-Vertrag. Die GigaKombi-Vorteile werden gew\u00e4hrt, wenn und solange die vertraglich vereinbarten Voraussetzungen daf\u00fcr erf\u00fcllt sind.","productPrice":[{"price":0,"tax":19,"priceType":"REC","billingFrequency":"MONTHLY","startPeriod":1}],"characteristic":[{"name":"service_description","value":"Monatliche GigaKombi Vorteile: 10EUR Rabatt mit GigaMobil(-Young), Red und Young Tarifen (au\u00dfer Young XS), 5EUR Rabatt mit Smart Tarifen. Unlimitierte Daten mit GigaMobil M-L \/ Red 2020 M-L, 50% mehr Datenvolumen mit GigaMobil XS-S \/ Red 2020 XS-S \/ Smart 2022,  5GB extra in allen anderen Red, Young und Smart Tarifen (nicht bei bereits vorher unlimitiertem Datenvolumen). GigaKombi Festnetz-Vorteile: Gratis Mobile&Euro Flat (plus). Die Vorteile greifen sobald und solange alle Vertr\u00e4ge aktiv sind."},{"name":"effective_date","value":"2016-02-14 00:00:00"},{"name":"expiration_date","value":"2099-12-31 00:00:00"},{"name":"maf","value":"0"},{"name":"price","value":"0"},{"name":"sorting","value":"1000"},{"name":"initial_selectable","value":"1"},{"name":"redplus_role","value":"none"},{"name":"display_name_inventory","value":"GigaKombi"},{"name":"display_name_configurator","value":"GigaKombi"},{"name":"display_name_cart","value":"GigaKombi"},{"name":"display_name_communication","value":"GigaKombi"},{"name":"product_version_id","value":"0"},{"name":"lifecycle_status","value":"live"}],"productVisibility":["Inventory","Shopping cart","Extended shopping cart","Order overview","Voice log","Offer PDF","Call summary"]},{"id":"5GFREE","name":"5G-Option (kostenfrei)","description":"5G-Option (kostenfrei)","category":"Option","productSerialNumber":"K5GFREE","agreement":[{"agreementSOC":"5GFREE","agreementSOCDescription":"5G-Option (kostenfrei)","agreementServiceType":"R","agreementEffectiveDate":"2022-12-19","agreementTariffOption":"SMART3S","initialPeriod":"0","additionalPeriod":"0","initialCNLNoticePeriod":"0","initialCNLNoticeUnit":"MONTH","additionalCNLNoticePeriod":"0","additionalCNLNoticeUnit":"MONTH"}],"productOffering":{"id":"K5GFREE","name":"5G-Option (kostenfrei)","category":"Option","attributeSet":"Mobile_Additional_Service","packageTypeId":"Mobile","vat":19,"stack":"Mobile","status":"Enabled","contractSummaryVisibility":false,"productPrice":[{"price":0,"tax":19,"priceType":"REC","billingFrequency":"MONTHLY","startPeriod":1}],"characteristic":[{"name":"effective_date","value":"2019-06-26 00:00:00"},{"name":"expiration_date","value":"2099-12-31 00:00:00"},{"name":"maf","value":"0"},{"name":"price","value":"0"},{"name":"sorting","value":"22222"},{"name":"initial_selectable","value":"1"},{"name":"redplus_role","value":"none"},{"name":"display_name_inventory","value":"5G kostenlos"},{"name":"display_name_configurator","value":"5G kostenlos"},{"name":"display_name_cart","value":"5G kostenlos"},{"name":"display_name_communication","value":"5G-Option (kostenfrei)"},{"name":"product_version_id","value":"0"},{"name":"lifecycle_status","value":"live"}],"productVisibility":["Inventory"]},{"id":"5GSADEV","name":"Marker Giga 5G+ f\u00fcr Android","description":"Marker Giga 5G+ f\u00fcr Android","category":"Option","productSerialNumber":"K5GSADEV","agreement":[{"agreementSOC":"5GSADEV","agreementSOCDescription":"Marker Giga 5G+ f\u00fcr Android","agreementServiceType":"R","agreementEffectiveDate":"2022-12-24","agreementTariffOption":"000000000","initialPeriod":"0","additionalPeriod":"0","initialCNLNoticePeriod":"0","initialCNLNoticeUnit":"MONTH","additionalCNLNoticePeriod":"0","additionalCNLNoticeUnit":"MONTH"}],"productOffering":{"id":"K5GSADEV","name":"Marker Giga 5G+ f\u00fcr Android","category":"Option","attributeSet":"Mobile_Additional_Service","packageTypeId":"Mobile","vat":19,"stack":"Mobile","status":"Enabled","contractSummaryVisibility":false,"productPrice":[{"price":0,"tax":19,"priceType":"REC","billingFrequency":"MONTHLY","startPeriod":1}],"characteristic":[{"name":"effective_date","value":"2021-04-01 00:00:00"},{"name":"expiration_date","value":"2099-12-31 00:00:00"},{"name":"maf","value":"0"},{"name":"price","value":"0"},{"name":"sorting","value":"22223"},{"name":"initial_selectable","value":"1"},{"name":"redplus_role","value":"none"},{"name":"display_name_inventory","value":"Marker Giga 5G+ f\u00fcr Android"},{"name":"display_name_configurator","value":"Marker Giga 5G+ f\u00fcr Android"},{"name":"display_name_cart","value":"Marker Giga 5G+ f\u00fcr Android"},{"name":"display_name_communication","value":"Marker Giga 5G+ f\u00fcr Android"},{"name":"product_version_id","value":"0"},{"name":"lifecycle_status","value":"live"}],"productVisibility":["Inventory"]},{"description":"VF Smart S","agreement":[{"agreementTariffOption":"SMART3S","initialCNLNoticeUnit":"MONTH","additionalCNLNoticeUnit":"MONTH"}],"characteristic":[{"name":"tariff","value":"SMART3"},{"name":"tariffDescription","value":"Tariff SOC SMART3"}]},{"id":"CCSMARK00","name":"CCS Marker SOC F2","description":"CCS Marker SOC F2","category":"Option","agreement":[{"agreementSOC":"CCSMARK00","agreementSOCDescription":"CCS Marker SOC F2","agreementServiceType":"R","agreementEffectiveDate":"2022-12-19","agreementTariffOption":"SMART3S","initialPeriod":"0","additionalPeriod":"0","initialCNLNoticePeriod":"0","initialCNLNoticeUnit":"MONTH","additionalCNLNoticePeriod":"0","additionalCNLNoticeUnit":"MONTH"}]},{"id":"SM2NOYDD","name":"Dummy SOC No Young Benefit","description":"Dummy SOC No Young Benefit","category":"Option","agreement":[{"agreementSOC":"SM2NOYDD","agreementSOCDescription":"Dummy SOC No Young Benefit","agreementServiceType":"R","agreementEffectiveDate":"2020-12-15","agreementTariffOption":"000000000","initialPeriod":"0","additionalPeriod":"0","initialCNLNoticePeriod":"0","initialCNLNoticeUnit":"MONTH","additionalCNLNoticePeriod":"0","additionalCNLNoticeUnit":"MONTH"}]},{"id":"PPECONT01","name":"FreeContent Marker- nicht l\u00f6sc","description":"FreeContent Marker- nicht l\u00f6sc","category":"Option","agreement":[{"agreementSOC":"PPECONT01","agreementSOCDescription":"FreeContent Marker- nicht l\u00f6sc","agreementServiceType":"R","agreementEffectiveDate":"2022-12-19","agreementTariffOption":"SMART3S","initialPeriod":"0","additionalPeriod":"0","initialCNLNoticePeriod":"0","initialCNLNoticeUnit":"MONTH","additionalCNLNoticePeriod":"0","additionalCNLNoticeUnit":"MONTH"}]},{"id":"GPRSDEF","name":"GPRS Default","description":"GPRS Default","category":"Option","agreement":[{"agreementSOC":"GPRSDEF","agreementSOCDescription":"GPRS Default","agreementServiceType":"R","agreementEffectiveDate":"2022-12-19","agreementTariffOption":"SMART3S","initialPeriod":"0","additionalPeriod":"0","initialCNLNoticePeriod":"0","initialCNLNoticeUnit":"MONTH","additionalCNLNoticePeriod":"0","additionalCNLNoticeUnit":"MONTH"}]},{"id":"MWD_003","name":"Mehrwertd. Vodafone-Tarife","description":"Mehrwertd. Vodafone-Tarife","category":"Option","agreement":[{"agreementSOC":"MWD_003","agreementSOCDescription":"Mehrwertd. Vodafone-Tarife","agreementServiceType":"R","agreementEffectiveDate":"2022-12-19","agreementTariffOption":"SMART3S","initialPeriod":"0","additionalPeriod":"0","initialCNLNoticePeriod":"0","initialCNLNoticeUnit":"MONTH","additionalCNLNoticePeriod":"0","additionalCNLNoticeUnit":"MONTH"}]},{"id":"NRANZEIGE","name":"Rufnummernanzeige","description":"Rufnummernanzeige","category":"Option","agreement":[{"agreementSOC":"NRANZEIGE","agreementSOCDescription":"Rufnummernanzeige","agreementServiceType":"R","agreementEffectiveDate":"2022-12-19","agreementTariffOption":"SMART3S","initialPeriod":"0","additionalPeriod":"0","initialCNLNoticePeriod":"0","initialCNLNoticeUnit":"MONTH","additionalCNLNoticePeriod":"0","additionalCNLNoticeUnit":"MONTH"}]},{"id":"SM3DATS","name":"SMART3 S Data","description":"SMART3 S Data","category":"Option","agreement":[{"agreementSOC":"SM3DATS","agreementSOCDescription":"SMART3 S Data","agreementServiceType":"R","agreementEffectiveDate":"2022-12-19","agreementTariffOption":"SMART3S","initialPeriod":"0","additionalPeriod":"0","initialCNLNoticePeriod":"0","initialCNLNoticeUnit":"MONTH","additionalCNLNoticePeriod":"0","additionalCNLNoticeUnit":"MONTH"}]},{"id":"MESS_FLAT","name":"SMS+MMS nat. Flat","description":"SMS+MMS nat. Flat","category":"Option","agreement":[{"agreementSOC":"MESS_FLAT","agreementSOCDescription":"SMS+MMS nat. Flat","agreementServiceType":"R","agreementEffectiveDate":"2022-12-19","agreementTariffOption":"SMART3S","initialPeriod":"0","additionalPeriod":"0","initialCNLNoticePeriod":"0","initialCNLNoticeUnit":"MONTH","additionalCNLNoticePeriod":"0","additionalCNLNoticeUnit":"MONTH"}]},{"id":"HLR_DEF1","name":"Standarddienste","description":"Standarddienste","category":"Option","agreement":[{"agreementSOC":"HLR_DEF1","agreementSOCDescription":"Standarddienste","agreementServiceType":"R","agreementEffectiveDate":"2022-12-19","agreementTariffOption":"SMART3S","initialPeriod":"0","additionalPeriod":"0","initialCNLNoticePeriod":"0","initialCNLNoticeUnit":"MONTH","additionalCNLNoticePeriod":"0","additionalCNLNoticeUnit":"MONTH"}]},{"id":"TRIGGER05","name":"Trigger SOC for CPI","description":"Trigger SOC for CPI","category":"Option","agreement":[{"agreementSOC":"TRIGGER05","agreementSOCDescription":"Trigger SOC for CPI","agreementServiceType":"R","agreementEffectiveDate":"2020-12-18","agreementTariffOption":"000000000","initialPeriod":"0","additionalPeriod":"0","initialCNLNoticePeriod":"0","initialCNLNoticeUnit":"MONTH","additionalCNLNoticePeriod":"0","additionalCNLNoticeUnit":"MONTH"}]},{"id":"VFGROUP","name":"VF Group","description":"VF Group","category":"Option","agreement":[{"agreementSOC":"VFGROUP","agreementSOCDescription":"VF Group","agreementServiceType":"R","agreementEffectiveDate":"2016-04-03","agreementTariffOption":"000000000","initialPeriod":"0","additionalPeriod":"0","initialCNLNoticePeriod":"0","initialCNLNoticeUnit":"MONTH","additionalCNLNoticePeriod":"0","additionalCNLNoticeUnit":"MONTH"}]},{"id":"VODAFONE","name":"Vodafone World","description":"Vodafone World","category":"Option","agreement":[{"agreementSOC":"VODAFONE","agreementSOCDescription":"Vodafone World","agreementServiceType":"R","agreementEffectiveDate":"2022-12-19","agreementTariffOption":"SMART3S","initialPeriod":"0","additionalPeriod":"0","initialCNLNoticePeriod":"0","initialCNLNoticeUnit":"MONTH","additionalCNLNoticePeriod":"0","additionalCNLNoticeUnit":"MONTH"}]},{"id":"ELIGMULTI","name":"eligible to book MultiSIM","description":"eligible to book MultiSIM","category":"Option","agreement":[{"agreementSOC":"ELIGMULTI","agreementSOCDescription":"eligible to book MultiSIM","agreementServiceType":"R","agreementEffectiveDate":"2022-12-19","agreementTariffOption":"SMART3S","initialPeriod":"0","additionalPeriod":"0","initialCNLNoticePeriod":"0","initialCNLNoticeUnit":"MONTH","additionalCNLNoticePeriod":"0","additionalCNLNoticeUnit":"MONTH"}]},{"id":"VFGSAIOHK","name":"GigaKombi Gutschrift","description":"GigaKombi Gutschrift","category":"Discount","productSerialNumber":"KVFGSAIOHK","agreement":[{"agreementSOC":"VFGSAIOHK","agreementSOCDescription":"GigaKombi Gutschrift","agreementServiceType":"R","agreementEffectiveDate":"2020-12-18","agreementTariffOption":"000000000","initialPeriod":"0","additionalPeriod":"0","initialCNLNoticePeriod":"0","initialCNLNoticeUnit":"MONTH","additionalCNLNoticePeriod":"0","additionalCNLNoticeUnit":"MONTH"}],"productOffering":{"id":"KVFGSAIOHK","name":"GigaKombi Gutschrift","category":"Discount","attributeSet":"Mobile_Additional_Service","packageTypeId":"Mobile","vat":19,"stack":"Mobile","status":"Enabled","contractSummaryVisibility":false,"productPrice":[{"price":0,"tax":19,"priceType":"REC","billingFrequency":"MONTHLY","startPeriod":1}],"characteristic":[{"name":"service_description","value":"Gut zu wissen: Ihre GigaKombi Festnetz-Vorteile finden Sie auf Ihrer Festnetzrechnung."},{"name":"effective_date","value":"2015-10-11 00:00:00"},{"name":"expiration_date","value":"2099-12-31 00:00:00"},{"name":"maf","value":"0"},{"name":"price","value":"0"},{"name":"initial_selectable","value":"1"},{"name":"redplus_role","value":"none"},{"name":"display_name_inventory","value":"GigaKombi Gutschrift"},{"name":"display_name_configurator","value":"GigaKombi Gutschrift"},{"name":"display_name_cart","value":"GigaKombi Gutschrift"},{"name":"display_name_communication","value":"GigaKombi Gutschrift"},{"name":"product_version_id","value":"0"},{"name":"lifecycle_status","value":"live"}],"productVisibility":["Inventory"]},{"id":"VFGSAIOHK","name":"GigaKombi Gutschrift","description":"GigaKombi Gutschrift","category":"Discount","productSerialNumber":"KVFGSAIOHKaDV_4_2017","agreement":[{"agreementSOC":"VFGSAIOHK","agreementSOCDescription":"GigaKombi Gutschrift","agreementServiceType":"R","agreementEffectiveDate":"2020-12-18","agreementTariffOption":"000000000","initialPeriod":"0","additionalPeriod":"0","initialCNLNoticePeriod":"0","initialCNLNoticeUnit":"MONTH","additionalCNLNoticePeriod":"0","additionalCNLNoticeUnit":"MONTH"}],"productOffering":{"id":"KVFGSAIOHKaDV_4_2017","name":"GigaKombi Gutschrift","category":"Discount","attributeSet":"Mobile_Additional_Service","packageTypeId":"Mobile","vat":19,"stack":"Mobile","status":"Enabled","contractSummaryVisibility":true,"productPrice":[{"price":-5,"tax":19,"priceType":"REC","billingFrequency":"MONTHLY","startPeriod":1}],"characteristic":[{"name":"service_description","value":"Gut zu wissen: Ihre GigaKombi Festnetz-Vorteile finden Sie auf Ihrer Festnetzrechnung."},{"name":"effective_date","value":"2015-10-11 00:00:00"},{"name":"expiration_date","value":"2099-12-31 00:00:00"},{"name":"maf","value":"-5"},{"name":"price","value":"0"},{"name":"initial_selectable","value":"1"},{"name":"redplus_role","value":"none"},{"name":"display_name_inventory","value":"GigaKombi Gutschrift"},{"name":"display_name_configurator","value":"GigaKombi Gutschrift"},{"name":"display_name_cart","value":"GigaKombi Gutschrift"},{"name":"display_name_communication","value":"GigaKombi Gutschrift"},{"name":"product_version_id","value":"0"},{"name":"lifecycle_status","value":"live"},{"name":"maf_discount","value":"5"}],"productVisibility":["Shopping cart","Extended shopping cart","Order overview","Voice log","Offer PDF","Call summary"]}],"productRelationship":[{"relationshipType":"GigaKombi"}]}]}';
+		echo '{
+    "customer": {
+        "id": "KS_108715971",
+        "account": [
+            {
+                "id": "108715971",
+                "name": "Mobile",
+                "accountType": "Private",
+                "state": "O",
+                "accountRelationShip": [
+                    {
+                        "id": "500000005307063",
+                        "relationshipType": "DS_NS",
+                        "status": "I",
+                        "name": "light ds GmbH",
+                        "startDate": "2020-01-15",
+                        "numberOfOwner": "1",
+                        "numberOfMember": "0"
+                    }
+                ],
+                "paymentStatus": "NO_DUNNING",
+                "billingDetails": {
+                    "lastBillAmount": "37.77",
+                    "lastBillDueAmount": "37.77",
+                    "lastBillBackoutAmount": "0.0",
+                    "dunningLetterAmount": "0.0",
+                    "arBalance": "0.0"
+                },
+                "billingAccountDetails": [
+                    {
+                        "accountNumber": "DE24300700100113212500",
+                        "BIC": "DEUTDEDDXXX",
+                        "owner": "Light It Solutions Gmbh",
+                        "bank": "Deutsche Bank",
+                        "bankNumber": "30070010",
+                        "paymentMethod": "Direct Debit"
+                    }
+                ]
+            }
+        ],
+        "engagedParty": [
+            {
+                "individual": {
+                    "id": "108715971",
+                    "birthDate": "1966-06-28",
+                    "familyName": "Seidel",
+                    "givenName": "Jens"
+                }
+            }
+        ]
+    },
+    "productInventory": [
+        {
+            "id": "GSM1712270611",
+            "partyId": "108715971",
+            "productLineCategory": "Mobile_Postpaid",
+            "startDate": "2019-12-19",
+            "agreement": [
+                {
+                    "id": "GSM1712270611",
+                    "activationDate": "2017-01-01",
+                    "possibleCancellationDate": "2024-03-14",
+                    "cancellationNoticePeriod": "M",
+                    "cancellationNoticeUnit": "MONTH",
+                    "lastNotificationDate": "2024-02-14",
+                    "valueIndicator": "S",
+                    "simNumber": "99166034483093",
+                    "lastSubsidyDate": "2018-12-10",
+                    "actualMonthOfContract": "49",
+                    "activeZuhauseIndicator": "N",
+                    "phoneNumber": "491712270611"
+                }
+            ],
+            "products": [
+                {
+                    "id": "RED5LOS",
+                    "name": "Vodafone Red 2019 L ohne Smartphone",
+                    "description": "Red 2019 L SIM only",
+                    "category": "Tariff",
+                    "productSerialNumber": "KRED5LOS",
+                    "agreement": [
+                        {
+                            "agreementSOC": "RED5LOS",
+                            "agreementSOCDescription": "VF Red L SIM only",
+                            "agreementServiceType": "P",
+                            "agreementEffectiveDate": "2019-12-19",
+                            "agreementTariffOption": "RED5LOS",
+                            "initialPeriod": "0",
+                            "additionalPeriod": "0",
+                            "initialCNLNoticePeriod": "0",
+                            "initialCNLNoticeUnit": "MONTH",
+                            "additionalCNLNoticePeriod": "0",
+                            "additionalCNLNoticeUnit": "MONTH"
+                        }
+                    ],
+                    "characteristic": [
+                        {
+                            "name": "tariff",
+                            "value": "RED5"
+                        },
+                        {
+                            "name": "tariffDescription",
+                            "value": "Red 5 Tariff 2018"
+                        }
+                    ],
+                    "productOffering": {
+                        "id": "KRED5LOS",
+                        "name": "Vodafone Red 2019 L ohne Smartphone",
+                        "category": "Tariff",
+                        "attributeSet": "Mobile_Voice_Data_Tariff",
+                        "packageTypeId": "Mobile",
+                        "vat": 19,
+                        "stack": "Mobile",
+                        "status": "Enabled",
+                        "contractSummaryVisibility": true,
+                        "summaryText": "Telefonie Flatrate in alle deutschen Netze, SMS Flatrate in alle deutschen Mobilfunknetze und beim EU-Roaming, Daten Inklusivvolumen: 32 GB surfen mit 4G/LTE Max. inkl. GigaDepot in Deutschland und beim EU-Roaming. Eine Vodafone OneNumber MultiSIM ist kostenlos zubuchbar.",
+                        "minimumContractPeriod": "24",
+                        "minimumContractPeriodUnits": "MONTH",
+                        "noticePeriod": "1",
+                        "noticeUnits": "MONTH",
+                        "bandwidthUpstreamMax": "100.0000",
+                        "bandwidthDownstreamMax": "300.0000",
+                        "bandwidthUnit": "Mbit/s",
+                        "throttleUpstreamMax": "32.0000",
+                        "throttleDownstreamMax": "32.0000",
+                        "throttleBandwidthUnit": "kbit/s",
+                        "productPrice": [
+                            {
+                                "price": 59.99,
+                                "tax": 19,
+                                "priceType": "REC",
+                                "billingFrequency": "MONTHLY",
+                                "startPeriod": 1
+                            }
+                        ],
+                        "characteristic": [
+                            {
+                                "name": "service_description",
+                                "value": "<ul><li>Telefon in alle dt. Netze, SMS in alle dt. Mobilfunknetze</li><li>32 GB surfen mit 4G/LTE Max inkl. GigaDepot, an ersten Standorten mit 5G. Danach schalten wir bis zu 3x weitere 250 MB für je 3 EUR frei. Sie werden vorher informiert & können per SMS ablehnen. Dann surfen Sie mit bis zu 32 kbit/s.</li><li>EU-Roaming inklusive</li></ul>"
+                            },
+                            {
+                                "name": "effective_date",
+                                "value": "2019-05-21 00:00:00"
+                            },
+                            {
+                                "name": "expiration_date",
+                                "value": "2020-12-02 00:00:00"
+                            },
+                            {
+                                "name": "maf",
+                                "value": "59.99"
+                            },
+                            {
+                                "name": "price",
+                                "value": "0"
+                            },
+                            {
+                                "name": "sorting",
+                                "value": "2074"
+                            },
+                            {
+                                "name": "initial_selectable",
+                                "value": "1"
+                            },
+                            {
+                                "name": "redplus_role",
+                                "value": "owner"
+                            },
+                            {
+                                "name": "display_name_inventory",
+                                "value": "Vodafone Red 2019 L ohne Smartphone"
+                            },
+                            {
+                                "name": "display_name_configurator",
+                                "value": "Vodafone Red 2019 L ohne Smartphone"
+                            },
+                            {
+                                "name": "display_name_cart",
+                                "value": "VF Red 2019 L ohne Smartphone"
+                            },
+                            {
+                                "name": "display_name_communication",
+                                "value": "Vodafone Red 2019 L ohne Smartphone"
+                            },
+                            {
+                                "name": "hierarchy_value",
+                                "value": "0"
+                            },
+                            {
+                                "name": "contract_value",
+                                "value": "60"
+                            },
+                            {
+                                "name": "product_family_id",
+                                "value": "VOICE-DATA"
+                            },
+                            {
+                                "name": "product_version_id",
+                                "value": "20190521"
+                            },
+                            {
+                                "name": "lifecycle_status",
+                                "value": "legacy"
+                            },
+                            {
+                                "name": "sim_only",
+                                "value": "1"
+                            },
+                            {
+                                "name": "additional_period",
+                                "value": "0"
+                            },
+                            {
+                                "name": "bandwidth_throttle_upstream_max",
+                                "value": "32.0000"
+                            },
+                            {
+                                "name": "bandwidth_throttle_downstream_max",
+                                "value": "32.0000"
+                            },
+                            {
+                                "name": "bandwidth_throttle_unit",
+                                "value": "kbit/s"
+                            },
+                            {
+                                "name": "sliding_calculator",
+                                "value": "24"
+                            }
+                        ],
+                        "productVisibility": [
+                            "Inventory",
+                            "Configurator",
+                            "Shopping cart",
+                            "Extended shopping cart",
+                            "Order overview",
+                            "Voice log",
+                            "Offer PDF",
+                            "Call summary",
+                            "Contract summary"
+                        ]
+                    }
+                },
+                {
+                    "id": "ONENUMBER",
+                    "name": "Vodafone OneNumber",
+                    "description": "Vodafone OneNumber",
+                    "category": "Option",
+                    "productSerialNumber": "KONENUMBERrc1_5",
+                    "agreement": [
+                        {
+                            "agreementSOC": "ONENUMBER",
+                            "agreementSOCDescription": "Vodafone OneNumber",
+                            "agreementServiceType": "R",
+                            "agreementEffectiveDate": "2021-12-30",
+                            "agreementTariffOption": "000000000",
+                            "initialPeriod": "0",
+                            "additionalPeriod": "0",
+                            "initialCNLNoticePeriod": "0",
+                            "initialCNLNoticeUnit": "MONTH",
+                            "additionalCNLNoticePeriod": "0",
+                            "additionalCNLNoticeUnit": "MONTH"
+                        }
+                    ],
+                    "productOffering": {
+                        "id": "KONENUMBERrc1_5",
+                        "name": "Vodafone OneNumberRC product",
+                        "category": "Option",
+                        "attributeSet": "Mobile_Additional_Service",
+                        "packageTypeId": "Mobile",
+                        "vat": 19,
+                        "stack": "Mobile",
+                        "status": "Enabled",
+                        "contractSummaryVisibility": true,
+                        "summaryText": "Mobilfunk-Rufnummer auf bis zu 10 Geräten nutzbar. Pro Rufnummer sind max. 9 MultiSIMs buchbar. Bis zu 10 GB Datenvolumen je MultiSIM nutzbar.",
+                        "productPrice": [
+                            {
+                                "price": 5,
+                                "tax": 19,
+                                "priceType": "REC",
+                                "billingFrequency": "MONTHLY",
+                                "startPeriod": 1
+                            }
+                        ],
+                        "characteristic": [
+                            {
+                                "name": "service_description",
+                                "value": "<ul><li>Rufnummer und Datenvolumen auf bis zu 10 Geräten nutzen.</li><li>Pro Rufnummer max. 9 MultiSIMs buchbar, je 10 EUR mtl., einmal 39,99 EUR Anschlussgebühr und jederzeit kündbar.</li><li>Datennutzung bis max. 10 GB pro Karte</li><li>Bei Smart Tech OneNumber ist 1 MultiSIM entgeltfrei enthalten.</li><li>Im GigaMobil XL, GigaMobil Young XL, Smart XL/XXL ab 11.08.22, Red XL ab 03.11.20, Young XL ab 08.02.21 entfällt für 1 MultiSIM der Basispreis, Anschlussgebühr für diese Karte wird gutgeschrieben.</li></ul>"
+                            },
+                            {
+                                "name": "effective_date",
+                                "value": "2021-03-20 00:00:00"
+                            },
+                            {
+                                "name": "expiration_date",
+                                "value": "2099-12-31 00:00:00"
+                            },
+                            {
+                                "name": "maf",
+                                "value": "5"
+                            },
+                            {
+                                "name": "price",
+                                "value": "0"
+                            },
+                            {
+                                "name": "initial_selectable",
+                                "value": "1"
+                            },
+                            {
+                                "name": "redplus_role",
+                                "value": "none"
+                            },
+                            {
+                                "name": "display_name_inventory",
+                                "value": "Vodafone OneNumber"
+                            },
+                            {
+                                "name": "display_name_configurator",
+                                "value": "Vodafone OneNumber, 1 Karte(n)"
+                            },
+                            {
+                                "name": "display_name_cart",
+                                "value": "Vodafone OneNumber"
+                            },
+                            {
+                                "name": "display_name_communication",
+                                "value": "Vodafone OneNumber"
+                            },
+                            {
+                                "name": "product_version_id",
+                                "value": "0"
+                            },
+                            {
+                                "name": "lifecycle_status",
+                                "value": "live"
+                            },
+                            {
+                                "name": "ucpo_code",
+                                "value": "MULTISIM"
+                            }
+                        ],
+                        "productVisibility": [
+                            "Inventory",
+                            "Shopping cart",
+                            "Extended shopping cart",
+                            "Order overview",
+                            "Voice log",
+                            "Offer PDF",
+                            "Call summary"
+                        ]
+                    }
+                },
+                {
+                    "id": "GIGABONUS",
+                    "name": "1GB Datenvolumen (on Top)",
+                    "description": "1GB Datenvolumen (on Top)",
+                    "category": "Option",
+                    "productSerialNumber": "KGIGABONUS",
+                    "agreement": [
+                        {
+                            "agreementSOC": "GIGABONUS",
+                            "agreementSOCDescription": "1GB Datenvolumen (on Top)",
+                            "agreementServiceType": "R",
+                            "agreementEffectiveDate": "2023-07-14",
+                            "agreementTariffOption": "000000000",
+                            "initialPeriod": "0",
+                            "additionalPeriod": "0",
+                            "initialCNLNoticePeriod": "0",
+                            "initialCNLNoticeUnit": "MONTH",
+                            "additionalCNLNoticePeriod": "0",
+                            "additionalCNLNoticeUnit": "MONTH"
+                        }
+                    ],
+                    "productOffering": {
+                        "id": "KGIGABONUS",
+                        "name": "1GB Datenvolumen (on Top)",
+                        "category": "Option",
+                        "attributeSet": "Mobile_Additional_Service",
+                        "packageTypeId": "Mobile",
+                        "vat": 19,
+                        "stack": "Mobile",
+                        "status": "Enabled",
+                        "contractSummaryVisibility": true,
+                        "summaryText": "Zusätzliches Datenvolumen zum Bestandstarif",
+                        "productPrice": [
+                            {
+                                "price": 0,
+                                "tax": 19,
+                                "priceType": "REC",
+                                "billingFrequency": "MONTHLY",
+                                "startPeriod": 1
+                            }
+                        ],
+                        "characteristic": [
+                            {
+                                "name": "effective_date",
+                                "value": "2018-01-12 00:00:00"
+                            },
+                            {
+                                "name": "expiration_date",
+                                "value": "2099-12-31 00:00:00"
+                            },
+                            {
+                                "name": "maf",
+                                "value": "0"
+                            },
+                            {
+                                "name": "price",
+                                "value": "0"
+                            },
+                            {
+                                "name": "initial_selectable",
+                                "value": "1"
+                            },
+                            {
+                                "name": "redplus_role",
+                                "value": "none"
+                            },
+                            {
+                                "name": "display_name_inventory",
+                                "value": "1GB Datenvolumen (on Top)"
+                            },
+                            {
+                                "name": "display_name_configurator",
+                                "value": "1GB Datenvolumen (on Top)"
+                            },
+                            {
+                                "name": "display_name_cart",
+                                "value": "1GB Datenvolumen (on Top)"
+                            },
+                            {
+                                "name": "display_name_communication",
+                                "value": "1GB Datenvolumen (on Top)"
+                            },
+                            {
+                                "name": "product_version_id",
+                                "value": "0"
+                            },
+                            {
+                                "name": "lifecycle_status",
+                                "value": "live"
+                            }
+                        ],
+                        "productVisibility": [
+                            "Inventory",
+                            "Shopping cart",
+                            "Extended shopping cart",
+                            "Order overview",
+                            "Voice log",
+                            "Offer PDF",
+                            "Call summary"
+                        ]
+                    }
+                },
+                {
+                    "id": "PYPCOMP30",
+                    "name": "30 GB Highspeedvolumen",
+                    "description": "30 GB Highspeedvolumen",
+                    "category": "Option",
+                    "productSerialNumber": "KPYPCOMP30",
+                    "agreement": [
+                        {
+                            "agreementSOC": "PYPCOMP30",
+                            "agreementSOCDescription": "30 GB Highspeedvolumen",
+                            "agreementServiceType": "R",
+                            "agreementEffectiveDate": "2023-03-10",
+                            "agreementTariffOption": "000000000",
+                            "initialPeriod": "0",
+                            "additionalPeriod": "0",
+                            "initialCNLNoticePeriod": "0",
+                            "initialCNLNoticeUnit": "MONTH",
+                            "additionalCNLNoticePeriod": "0",
+                            "additionalCNLNoticeUnit": "MONTH"
+                        }
+                    ],
+                    "productOffering": {
+                        "id": "KPYPCOMP30",
+                        "name": "30 GB zusätzliches Datenvolumen zum Bestandstarif",
+                        "category": "Option",
+                        "attributeSet": "Mobile_Additional_Service",
+                        "packageTypeId": "Mobile",
+                        "vat": 19,
+                        "stack": "Mobile",
+                        "status": "Enabled",
+                        "contractSummaryVisibility": true,
+                        "summaryText": "30 GB zusätzliches Datenvolumen zum Bestandstarif",
+                        "productPrice": [
+                            {
+                                "price": 0,
+                                "tax": 19,
+                                "priceType": "REC",
+                                "billingFrequency": "MONTHLY",
+                                "startPeriod": 1
+                            }
+                        ],
+                        "characteristic": [
+                            {
+                                "name": "service_description",
+                                "value": "30 GB zusätzliches Datenvolumen zum Bestandstarif"
+                            },
+                            {
+                                "name": "effective_date",
+                                "value": "2023-02-01 00:00:00"
+                            },
+                            {
+                                "name": "expiration_date",
+                                "value": "2023-06-01 00:00:00"
+                            },
+                            {
+                                "name": "maf",
+                                "value": "0"
+                            },
+                            {
+                                "name": "price",
+                                "value": "0"
+                            },
+                            {
+                                "name": "initial_selectable",
+                                "value": "1"
+                            },
+                            {
+                                "name": "redplus_role",
+                                "value": "none"
+                            },
+                            {
+                                "name": "display_name_inventory",
+                                "value": "30 GB Highspeedvolumen"
+                            },
+                            {
+                                "name": "display_name_configurator",
+                                "value": "30 GB Highspeedvolumen"
+                            },
+                            {
+                                "name": "display_name_cart",
+                                "value": "30 GB Highspeedvolumen"
+                            },
+                            {
+                                "name": "display_name_communication",
+                                "value": "30 GB zusätzliches Datenvolumen zum Bestandstarif"
+                            },
+                            {
+                                "name": "product_version_id",
+                                "value": "0"
+                            },
+                            {
+                                "name": "lifecycle_status",
+                                "value": "legacy"
+                            }
+                        ],
+                        "productVisibility": [
+                            "Inventory",
+                            "Shopping cart",
+                            "Extended shopping cart",
+                            "Order overview",
+                            "Voice log",
+                            "Offer PDF",
+                            "Call summary"
+                        ]
+                    }
+                },
+                {
+                    "id": "CFD_SMS",
+                    "name": "AnrufInfo bei Nichterreichbar",
+                    "description": "AnrufInfo bei Nichterreichbar",
+                    "category": "Option",
+                    "productSerialNumber": "KCFD_SMS",
+                    "agreement": [
+                        {
+                            "agreementSOC": "CFD_SMS",
+                            "agreementSOCDescription": "AnrufInfo bei Nichterreichbar",
+                            "agreementServiceType": "R",
+                            "agreementEffectiveDate": "2019-12-19",
+                            "agreementTariffOption": "RED5LOS",
+                            "initialPeriod": "0",
+                            "additionalPeriod": "0",
+                            "initialCNLNoticePeriod": "0",
+                            "initialCNLNoticeUnit": "MONTH",
+                            "additionalCNLNoticePeriod": "0",
+                            "additionalCNLNoticeUnit": "MONTH"
+                        }
+                    ],
+                    "productOffering": {
+                        "id": "KCFD_SMS",
+                        "name": "Vodafone Anruf-Info bei Nichterreichbarkeit",
+                        "category": "Option",
+                        "attributeSet": "Mobile_Additional_Service",
+                        "packageTypeId": "Mobile",
+                        "vat": 19,
+                        "stack": "Mobile",
+                        "status": "Enabled",
+                        "contractSummaryVisibility": false,
+                        "productPrice": [
+                            {
+                                "price": 0,
+                                "tax": 19,
+                                "priceType": "REC",
+                                "billingFrequency": "MONTHLY",
+                                "startPeriod": 1
+                            }
+                        ],
+                        "characteristic": [
+                            {
+                                "name": "effective_date",
+                                "value": "2007-07-22 00:00:00"
+                            },
+                            {
+                                "name": "expiration_date",
+                                "value": "2099-12-31 00:00:00"
+                            },
+                            {
+                                "name": "maf",
+                                "value": "0"
+                            },
+                            {
+                                "name": "price",
+                                "value": "0"
+                            },
+                            {
+                                "name": "initial_selectable",
+                                "value": "1"
+                            },
+                            {
+                                "name": "redplus_role",
+                                "value": "none"
+                            },
+                            {
+                                "name": "display_name_inventory",
+                                "value": "AnrufInfo bei Nichterreichbar"
+                            },
+                            {
+                                "name": "display_name_configurator",
+                                "value": "AnrufInfo bei Nichterreichbar"
+                            },
+                            {
+                                "name": "display_name_cart",
+                                "value": "AnrufInfo bei Nichterreichbar"
+                            },
+                            {
+                                "name": "display_name_communication",
+                                "value": "Vodafone Anruf-Info bei Nichterreichbarkeit"
+                            },
+                            {
+                                "name": "product_version_id",
+                                "value": "0"
+                            },
+                            {
+                                "name": "lifecycle_status",
+                                "value": "live"
+                            }
+                        ],
+                        "productVisibility": [
+                            "Inventory"
+                        ]
+                    }
+                },
+                {
+                    "id": "CPD2M100",
+                    "name": "Drive2Store 100GB Marker",
+                    "description": "Drive2Store 100GB Marker",
+                    "category": "Option",
+                    "productSerialNumber": "KCPD2M100",
+                    "agreement": [
+                        {
+                            "agreementSOC": "CPD2M100",
+                            "agreementSOCDescription": "Drive2Store 100GB Marker",
+                            "agreementServiceType": "R",
+                            "agreementEffectiveDate": "2023-04-21",
+                            "agreementExpirationDate": "2024-08-20",
+                            "agreementTariffOption": "000000000",
+                            "initialPeriod": "0",
+                            "additionalPeriod": "0",
+                            "initialCNLNoticePeriod": "0",
+                            "initialCNLNoticeUnit": "MONTH",
+                            "additionalCNLNoticePeriod": "0",
+                            "additionalCNLNoticeUnit": "MONTH"
+                        }
+                    ],
+                    "productOffering": {
+                        "id": "KCPD2M100",
+                        "name": "Drive2Store 100GB Marker",
+                        "category": "Option",
+                        "attributeSet": "Mobile_Additional_Service",
+                        "packageTypeId": "Mobile",
+                        "vat": 19,
+                        "stack": "Mobile",
+                        "status": "Enabled",
+                        "contractSummaryVisibility": false,
+                        "productPrice": [
+                            {
+                                "price": 0,
+                                "tax": 19,
+                                "priceType": "REC",
+                                "billingFrequency": "MONTHLY",
+                                "startPeriod": 1,
+                                "endPeriod": 16
+                            },
+                            {
+                                "price": 0,
+                                "tax": 19,
+                                "priceType": "REC",
+                                "billingFrequency": "MONTHLY",
+                                "startPeriod": 17
+                            }
+                        ],
+                        "characteristic": [
+                            {
+                                "name": "effective_date",
+                                "value": "2023-03-20 00:00:00"
+                            },
+                            {
+                                "name": "expiration_date",
+                                "value": "2023-07-19 00:00:00"
+                            },
+                            {
+                                "name": "maf",
+                                "value": "0"
+                            },
+                            {
+                                "name": "price",
+                                "value": "0"
+                            },
+                            {
+                                "name": "initial_selectable",
+                                "value": "1"
+                            },
+                            {
+                                "name": "redplus_role",
+                                "value": "none"
+                            },
+                            {
+                                "name": "display_name_inventory",
+                                "value": "Drive2Store 100GB Marker"
+                            },
+                            {
+                                "name": "display_name_configurator",
+                                "value": "Drive2Store 100GB Marker"
+                            },
+                            {
+                                "name": "display_name_cart",
+                                "value": "Drive2Store 100GB Marker"
+                            },
+                            {
+                                "name": "display_name_communication",
+                                "value": "Drive2Store 100GB Marker"
+                            },
+                            {
+                                "name": "product_version_id",
+                                "value": "0"
+                            },
+                            {
+                                "name": "lifecycle_status",
+                                "value": "legacy"
+                            },
+                            {
+                                "name": "sliding_calculator",
+                                "value": "16"
+                            }
+                        ],
+                        "productVisibility": [
+                            "Inventory"
+                        ]
+                    }
+                },
+                {
+                    "id": "ROAMMRK",
+                    "name": "ET und RPW Roaming Base 2023",
+                    "description": "ET und RPW Roaming Base 2023",
+                    "category": "Option",
+                    "productSerialNumber": "KROAMMRK",
+                    "agreement": [
+                        {
+                            "agreementSOC": "ROAMMRK",
+                            "agreementSOCDescription": "ET und RPW Roaming Base 2023",
+                            "agreementServiceType": "R",
+                            "agreementEffectiveDate": "2023-06-02",
+                            "agreementTariffOption": "000000000",
+                            "initialPeriod": "0",
+                            "additionalPeriod": "0",
+                            "initialCNLNoticePeriod": "0",
+                            "initialCNLNoticeUnit": "MONTH",
+                            "additionalCNLNoticePeriod": "0",
+                            "additionalCNLNoticeUnit": "MONTH"
+                        }
+                    ],
+                    "productOffering": {
+                        "id": "KROAMMRK",
+                        "name": "EasyTravel und ReisePaket World Base 2023",
+                        "category": "Option",
+                        "attributeSet": "Mobile_Additional_Service",
+                        "packageTypeId": "Mobile",
+                        "vat": 19,
+                        "stack": "Mobile",
+                        "status": "Enabled",
+                        "contractSummaryVisibility": false,
+                        "productPrice": [
+                            {
+                                "price": 0,
+                                "tax": 19,
+                                "priceType": "REC",
+                                "billingFrequency": "MONTHLY",
+                                "startPeriod": 1
+                            }
+                        ],
+                        "characteristic": [
+                            {
+                                "name": "effective_date",
+                                "value": "2023-05-17 00:00:00"
+                            },
+                            {
+                                "name": "expiration_date",
+                                "value": "2023-06-30 00:00:00"
+                            },
+                            {
+                                "name": "maf",
+                                "value": "0"
+                            },
+                            {
+                                "name": "price",
+                                "value": "0"
+                            },
+                            {
+                                "name": "initial_selectable",
+                                "value": "1"
+                            },
+                            {
+                                "name": "redplus_role",
+                                "value": "none"
+                            },
+                            {
+                                "name": "display_name_inventory",
+                                "value": "ET und RPW Roaming Base 2023"
+                            },
+                            {
+                                "name": "display_name_configurator",
+                                "value": "ET und RPW Roaming Base 2023"
+                            },
+                            {
+                                "name": "display_name_cart",
+                                "value": "ET und RPW Roaming Base 2023"
+                            },
+                            {
+                                "name": "display_name_communication",
+                                "value": "EasyTravel und ReisePaket World Base 2023"
+                            },
+                            {
+                                "name": "product_version_id",
+                                "value": "0"
+                            },
+                            {
+                                "name": "lifecycle_status",
+                                "value": "legacy"
+                            }
+                        ],
+                        "productVisibility": [
+                            "Inventory"
+                        ]
+                    }
+                },
+                {
+                    "id": "DSGOWNER",
+                    "name": "Identifier SOC Group Owner",
+                    "description": "Identifier SOC Group Owner",
+                    "category": "Option",
+                    "productSerialNumber": "KDSGOWNER",
+                    "agreement": [
+                        {
+                            "agreementSOC": "DSGOWNER",
+                            "agreementSOCDescription": "Identifier SOC Group Owner",
+                            "agreementServiceType": "R",
+                            "agreementEffectiveDate": "2020-01-15",
+                            "agreementTariffOption": "000000000",
+                            "initialPeriod": "0",
+                            "additionalPeriod": "0",
+                            "initialCNLNoticePeriod": "0",
+                            "initialCNLNoticeUnit": "MONTH",
+                            "additionalCNLNoticePeriod": "0",
+                            "additionalCNLNoticeUnit": "MONTH"
+                        }
+                    ],
+                    "productOffering": {
+                        "id": "KDSGOWNER",
+                        "name": "Vodafone Group Owner",
+                        "category": "Option",
+                        "attributeSet": "Mobile_Additional_Service",
+                        "packageTypeId": "Mobile",
+                        "vat": 19,
+                        "stack": "Mobile",
+                        "status": "Enabled",
+                        "contractSummaryVisibility": false,
+                        "productPrice": [
+                            {
+                                "price": 0,
+                                "tax": 19,
+                                "priceType": "REC",
+                                "billingFrequency": "MONTHLY",
+                                "startPeriod": 1
+                            }
+                        ],
+                        "characteristic": [
+                            {
+                                "name": "effective_date",
+                                "value": "2014-10-12 00:00:00"
+                            },
+                            {
+                                "name": "expiration_date",
+                                "value": "2099-12-31 00:00:00"
+                            },
+                            {
+                                "name": "maf",
+                                "value": "0"
+                            },
+                            {
+                                "name": "price",
+                                "value": "0"
+                            },
+                            {
+                                "name": "initial_selectable",
+                                "value": "1"
+                            },
+                            {
+                                "name": "redplus_role",
+                                "value": "none"
+                            },
+                            {
+                                "name": "display_name_inventory",
+                                "value": "Identifier SOC Group Owner"
+                            },
+                            {
+                                "name": "display_name_configurator",
+                                "value": "Identifier SOC Group Owner"
+                            },
+                            {
+                                "name": "display_name_cart",
+                                "value": "Identifier SOC Group Owner"
+                            },
+                            {
+                                "name": "display_name_communication",
+                                "value": "Vodafone Group Owner"
+                            },
+                            {
+                                "name": "product_version_id",
+                                "value": "0"
+                            },
+                            {
+                                "name": "lifecycle_status",
+                                "value": "live"
+                            }
+                        ],
+                        "productVisibility": [
+                            "Inventory"
+                        ]
+                    }
+                },
+                {
+                    "id": "LTEDEF",
+                    "name": "LTE Default Profil",
+                    "description": "LTE Default Profil",
+                    "category": "Option",
+                    "productSerialNumber": "KLTEDEF",
+                    "agreement": [
+                        {
+                            "agreementSOC": "LTEDEF",
+                            "agreementSOCDescription": "LTE Default Profil",
+                            "agreementServiceType": "R",
+                            "agreementEffectiveDate": "2022-12-07",
+                            "agreementTariffOption": "RED5LOS",
+                            "initialPeriod": "0",
+                            "additionalPeriod": "0",
+                            "initialCNLNoticePeriod": "0",
+                            "initialCNLNoticeUnit": "MONTH",
+                            "additionalCNLNoticePeriod": "0",
+                            "additionalCNLNoticeUnit": "MONTH"
+                        }
+                    ],
+                    "productOffering": {
+                        "id": "KLTEDEF",
+                        "name": "LTE Default Profil",
+                        "category": "Option",
+                        "attributeSet": "Mobile_Additional_Service",
+                        "packageTypeId": "Mobile",
+                        "vat": 19,
+                        "stack": "Mobile",
+                        "status": "Enabled",
+                        "contractSummaryVisibility": false,
+                        "productPrice": [
+                            {
+                                "price": 0,
+                                "tax": 19,
+                                "priceType": "REC",
+                                "billingFrequency": "MONTHLY",
+                                "startPeriod": 1
+                            }
+                        ],
+                        "characteristic": [
+                            {
+                                "name": "effective_date",
+                                "value": "2013-03-15 00:00:00"
+                            },
+                            {
+                                "name": "expiration_date",
+                                "value": "2099-12-31 00:00:00"
+                            },
+                            {
+                                "name": "maf",
+                                "value": "0"
+                            },
+                            {
+                                "name": "price",
+                                "value": "0"
+                            },
+                            {
+                                "name": "initial_selectable",
+                                "value": "1"
+                            },
+                            {
+                                "name": "redplus_role",
+                                "value": "none"
+                            },
+                            {
+                                "name": "display_name_inventory",
+                                "value": "LTE Default Profil"
+                            },
+                            {
+                                "name": "display_name_configurator",
+                                "value": "LTE Default Profil"
+                            },
+                            {
+                                "name": "display_name_cart",
+                                "value": "LTE Default Profil"
+                            },
+                            {
+                                "name": "display_name_communication",
+                                "value": "LTE Default Profil"
+                            },
+                            {
+                                "name": "product_version_id",
+                                "value": "0"
+                            },
+                            {
+                                "name": "lifecycle_status",
+                                "value": "live"
+                            }
+                        ],
+                        "productVisibility": [
+                            "Inventory"
+                        ]
+                    }
+                },
+                {
+                    "id": "POTVIEWER",
+                    "name": "Potenzial Viewer Akquise",
+                    "description": "Potenzial Viewer Akquise",
+                    "category": "Option",
+                    "productSerialNumber": "KPOTVIEWER",
+                    "agreement": [
+                        {
+                            "agreementSOC": "POTVIEWER",
+                            "agreementSOCDescription": "Potenzial Viewer Akquise",
+                            "agreementServiceType": "R",
+                            "agreementEffectiveDate": "2019-03-15",
+                            "agreementTariffOption": "000000000",
+                            "initialPeriod": "0",
+                            "additionalPeriod": "0",
+                            "initialCNLNoticePeriod": "0",
+                            "initialCNLNoticeUnit": "MONTH",
+                            "additionalCNLNoticePeriod": "0",
+                            "additionalCNLNoticeUnit": "MONTH"
+                        }
+                    ],
+                    "productOffering": {
+                        "id": "KPOTVIEWER",
+                        "name": "Potenzial Viewer Akquise",
+                        "category": "Option",
+                        "attributeSet": "Mobile_Additional_Service",
+                        "packageTypeId": "Mobile",
+                        "vat": 19,
+                        "stack": "Mobile",
+                        "status": "Enabled",
+                        "contractSummaryVisibility": false,
+                        "productPrice": [
+                            {
+                                "price": 0,
+                                "tax": 19,
+                                "priceType": "REC",
+                                "billingFrequency": "MONTHLY",
+                                "startPeriod": 1
+                            }
+                        ],
+                        "characteristic": [
+                            {
+                                "name": "effective_date",
+                                "value": "2017-10-15 00:00:00"
+                            },
+                            {
+                                "name": "expiration_date",
+                                "value": "2022-07-26 23:59:59"
+                            },
+                            {
+                                "name": "maf",
+                                "value": "0"
+                            },
+                            {
+                                "name": "price",
+                                "value": "0"
+                            },
+                            {
+                                "name": "sorting",
+                                "value": "20000"
+                            },
+                            {
+                                "name": "initial_selectable",
+                                "value": "1"
+                            },
+                            {
+                                "name": "redplus_role",
+                                "value": "none"
+                            },
+                            {
+                                "name": "display_name_inventory",
+                                "value": "Potenzial Viewer Akquise"
+                            },
+                            {
+                                "name": "display_name_configurator",
+                                "value": "Potenzial Viewer Akquise"
+                            },
+                            {
+                                "name": "display_name_cart",
+                                "value": "Potenzial Viewer Akquise"
+                            },
+                            {
+                                "name": "display_name_communication",
+                                "value": "Potenzial Viewer Akquise"
+                            },
+                            {
+                                "name": "product_version_id",
+                                "value": "0"
+                            },
+                            {
+                                "name": "lifecycle_status",
+                                "value": "legacy"
+                            }
+                        ],
+                        "productVisibility": [
+                            "Inventory"
+                        ]
+                    }
+                },
+                {
+                    "id": "VF_DASRP",
+                    "name": "ReisePaket Data",
+                    "description": "ReisePaket Data",
+                    "category": "Option",
+                    "productSerialNumber": "KVF_DASRP",
+                    "agreement": [
+                        {
+                            "agreementSOC": "VF_DASRP",
+                            "agreementSOCDescription": "ReisePaket Data",
+                            "agreementServiceType": "R",
+                            "agreementEffectiveDate": "2019-12-19",
+                            "agreementTariffOption": "RED5LOS",
+                            "initialPeriod": "0",
+                            "additionalPeriod": "0",
+                            "initialCNLNoticePeriod": "0",
+                            "initialCNLNoticeUnit": "MONTH",
+                            "additionalCNLNoticePeriod": "0",
+                            "additionalCNLNoticeUnit": "MONTH"
+                        }
+                    ],
+                    "productOffering": {
+                        "id": "KVF_DASRP",
+                        "name": "ReisePaket Data",
+                        "category": "Option",
+                        "attributeSet": "Mobile_Additional_Service",
+                        "packageTypeId": "Mobile",
+                        "vat": 19,
+                        "stack": "Mobile",
+                        "status": "Enabled",
+                        "contractSummaryVisibility": false,
+                        "productPrice": [
+                            {
+                                "price": 0,
+                                "tax": 19,
+                                "priceType": "REC",
+                                "billingFrequency": "MONTHLY",
+                                "startPeriod": 1
+                            }
+                        ],
+                        "characteristic": [
+                            {
+                                "name": "effective_date",
+                                "value": "2018-09-06 00:00:00"
+                            },
+                            {
+                                "name": "expiration_date",
+                                "value": "2099-12-31 00:00:00"
+                            },
+                            {
+                                "name": "maf",
+                                "value": "0"
+                            },
+                            {
+                                "name": "price",
+                                "value": "0"
+                            },
+                            {
+                                "name": "initial_selectable",
+                                "value": "1"
+                            },
+                            {
+                                "name": "redplus_role",
+                                "value": "none"
+                            },
+                            {
+                                "name": "display_name_inventory",
+                                "value": "ReisePaket Data"
+                            },
+                            {
+                                "name": "display_name_configurator",
+                                "value": "ReisePaket Data"
+                            },
+                            {
+                                "name": "display_name_cart",
+                                "value": "ReisePaket Data"
+                            },
+                            {
+                                "name": "display_name_communication",
+                                "value": "ReisePaket Data"
+                            },
+                            {
+                                "name": "product_version_id",
+                                "value": "0"
+                            },
+                            {
+                                "name": "lifecycle_status",
+                                "value": "live"
+                            }
+                        ],
+                        "productVisibility": [
+                            "Inventory"
+                        ]
+                    }
+                },
+                {
+                    "id": "DASROW1D",
+                    "name": "ReisePaket World Tag",
+                    "description": "ReisePaket World Tag",
+                    "category": "Option",
+                    "productSerialNumber": "KDASROW1D",
+                    "agreement": [
+                        {
+                            "agreementSOC": "DASROW1D",
+                            "agreementSOCDescription": "ReisePaket World Tag",
+                            "agreementServiceType": "R",
+                            "agreementEffectiveDate": "2019-12-19",
+                            "agreementTariffOption": "RED5LOS",
+                            "initialPeriod": "0",
+                            "additionalPeriod": "0",
+                            "initialCNLNoticePeriod": "0",
+                            "initialCNLNoticeUnit": "MONTH",
+                            "additionalCNLNoticePeriod": "0",
+                            "additionalCNLNoticeUnit": "MONTH"
+                        }
+                    ],
+                    "productOffering": {
+                        "id": "KDASROW1D",
+                        "name": "ReisePaket World Tag",
+                        "category": "Option",
+                        "attributeSet": "Mobile_Additional_Service",
+                        "packageTypeId": "Mobile",
+                        "vat": 19,
+                        "stack": "Mobile",
+                        "status": "Enabled",
+                        "contractSummaryVisibility": false,
+                        "productPrice": [
+                            {
+                                "price": 0,
+                                "tax": 19,
+                                "priceType": "REC",
+                                "billingFrequency": "MONTHLY",
+                                "startPeriod": 1
+                            }
+                        ],
+                        "characteristic": [
+                            {
+                                "name": "effective_date",
+                                "value": "2022-03-01 00:00:00"
+                            },
+                            {
+                                "name": "expiration_date",
+                                "value": "2099-12-31 00:00:00"
+                            },
+                            {
+                                "name": "maf",
+                                "value": "0"
+                            },
+                            {
+                                "name": "price",
+                                "value": "0"
+                            },
+                            {
+                                "name": "initial_selectable",
+                                "value": "1"
+                            },
+                            {
+                                "name": "redplus_role",
+                                "value": "none"
+                            },
+                            {
+                                "name": "display_name_inventory",
+                                "value": "ReisePaket World Tag"
+                            },
+                            {
+                                "name": "display_name_configurator",
+                                "value": "ReisePaket World Tag"
+                            },
+                            {
+                                "name": "display_name_cart",
+                                "value": "ReisePaket World Tag"
+                            },
+                            {
+                                "name": "display_name_communication",
+                                "value": "ReisePaket World Tag"
+                            },
+                            {
+                                "name": "product_version_id",
+                                "value": "0"
+                            },
+                            {
+                                "name": "lifecycle_status",
+                                "value": "live"
+                            }
+                        ],
+                        "productVisibility": [
+                            "Inventory",
+                            "Configurator"
+                        ]
+                    }
+                },
+                {
+                    "id": "RFLATEUUS",
+                    "name": "Roaming EU + TRUSCHCAN",
+                    "description": "Roaming EU + TRUSCHCAN",
+                    "category": "Option",
+                    "productSerialNumber": "KRFLATEUUS",
+                    "agreement": [
+                        {
+                            "agreementSOC": "RFLATEUUS",
+                            "agreementSOCDescription": "Roaming EU + TRUSCHCAN",
+                            "agreementServiceType": "R",
+                            "agreementEffectiveDate": "2019-12-19",
+                            "agreementTariffOption": "RED5LOS",
+                            "initialPeriod": "0",
+                            "additionalPeriod": "0",
+                            "initialCNLNoticePeriod": "0",
+                            "initialCNLNoticeUnit": "MONTH",
+                            "additionalCNLNoticePeriod": "0",
+                            "additionalCNLNoticeUnit": "MONTH"
+                        }
+                    ],
+                    "productOffering": {
+                        "id": "KRFLATEUUS",
+                        "name": "EasyTravel Tag (außerhalb EU)",
+                        "category": "Option",
+                        "attributeSet": "Mobile_Additional_Service",
+                        "packageTypeId": "Mobile",
+                        "vat": 19,
+                        "stack": "Mobile",
+                        "status": "Enabled",
+                        "contractSummaryVisibility": false,
+                        "summaryText": "Den Smartphone-Tarif in den Ländern Schweiz, Türkei, USA und Kanada ganz einfach für einen Tag wie zuhause nutzen. Das gilt für ankommende und abgehende Anrufe im Reiseland und nach Deutschland, für SMS und fürs Surfen. EasyTravel Tag wird automatisch aktiviert, sobald das Handy aktiv im EasyTravel-Reiseland genutzt wird. Z.B. durch Telefonie, SMS Versand oder Nutzung der mobilen Datenverbindung",
+                        "productPrice": [
+                            {
+                                "price": 0,
+                                "tax": 19,
+                                "priceType": "REC",
+                                "billingFrequency": "MONTHLY",
+                                "startPeriod": 1
+                            }
+                        ],
+                        "characteristic": [
+                            {
+                                "name": "effective_date",
+                                "value": "2020-12-01 00:00:00"
+                            },
+                            {
+                                "name": "expiration_date",
+                                "value": "2099-12-31 00:00:00"
+                            },
+                            {
+                                "name": "maf",
+                                "value": "0"
+                            },
+                            {
+                                "name": "price",
+                                "value": "0"
+                            },
+                            {
+                                "name": "initial_selectable",
+                                "value": "1"
+                            },
+                            {
+                                "name": "redplus_role",
+                                "value": "none"
+                            },
+                            {
+                                "name": "display_name_inventory",
+                                "value": "Roaming EU + TRUSCHCAN"
+                            },
+                            {
+                                "name": "display_name_configurator",
+                                "value": "Roaming EU + TRUSCHCAN"
+                            },
+                            {
+                                "name": "display_name_cart",
+                                "value": "Roaming EU + TRUSCHCAN"
+                            },
+                            {
+                                "name": "display_name_communication",
+                                "value": "EasyTravel Tag (außerhalb EU)"
+                            },
+                            {
+                                "name": "product_version_id",
+                                "value": "0"
+                            },
+                            {
+                                "name": "lifecycle_status",
+                                "value": "live"
+                            }
+                        ],
+                        "productVisibility": [
+                            "Inventory"
+                        ]
+                    }
+                },
+                {
+                    "id": "ULTRACARD",
+                    "name": "Ultracard",
+                    "description": "Ultracard",
+                    "category": "Option",
+                    "productSerialNumber": "KULTRACARD",
+                    "agreement": [
+                        {
+                            "agreementSOC": "ULTRACARD",
+                            "agreementSOCDescription": "Ultracard",
+                            "agreementServiceType": "R",
+                            "agreementEffectiveDate": "2021-12-30",
+                            "agreementTariffOption": "000000000",
+                            "initialPeriod": "0",
+                            "additionalPeriod": "0",
+                            "initialCNLNoticePeriod": "0",
+                            "initialCNLNoticeUnit": "MONTH",
+                            "additionalCNLNoticePeriod": "0",
+                            "additionalCNLNoticeUnit": "MONTH"
+                        }
+                    ],
+                    "productOffering": {
+                        "id": "KULTRACARD",
+                        "name": "Ultracard",
+                        "category": "Option",
+                        "attributeSet": "Mobile_Additional_Service",
+                        "packageTypeId": "Mobile",
+                        "vat": 19,
+                        "stack": "Mobile",
+                        "status": "Enabled",
+                        "contractSummaryVisibility": false,
+                        "summaryText": "Bis zu 3 Vodafone-Karten gleichzeitig nutzen, mit einer Rufnummer, einer Rechnung, einem Tarif und einer Vodafone Mailbox.",
+                        "productPrice": [
+                            {
+                                "price": 0,
+                                "tax": 19,
+                                "priceType": "REC",
+                                "billingFrequency": "MONTHLY",
+                                "startPeriod": 1
+                            }
+                        ],
+                        "characteristic": [
+                            {
+                                "name": "effective_date",
+                                "value": "2008-07-20 00:00:00"
+                            },
+                            {
+                                "name": "expiration_date",
+                                "value": "2099-12-31 00:00:00"
+                            },
+                            {
+                                "name": "maf",
+                                "value": "0"
+                            },
+                            {
+                                "name": "price",
+                                "value": "0"
+                            },
+                            {
+                                "name": "initial_selectable",
+                                "value": "1"
+                            },
+                            {
+                                "name": "redplus_role",
+                                "value": "none"
+                            },
+                            {
+                                "name": "display_name_inventory",
+                                "value": "Ultracard"
+                            },
+                            {
+                                "name": "display_name_configurator",
+                                "value": "Ultracard"
+                            },
+                            {
+                                "name": "display_name_cart",
+                                "value": "Ultracard"
+                            },
+                            {
+                                "name": "display_name_communication",
+                                "value": "Ultracard"
+                            },
+                            {
+                                "name": "product_version_id",
+                                "value": "0"
+                            },
+                            {
+                                "name": "lifecycle_status",
+                                "value": "live"
+                            }
+                        ],
+                        "productVisibility": [
+                            "not shown"
+                        ]
+                    }
+                },
+                {
+                    "id": "VOLTE",
+                    "name": "VoLTE Basic",
+                    "description": "VoLTE Basic",
+                    "category": "Option",
+                    "productSerialNumber": "KVOLTE",
+                    "agreement": [
+                        {
+                            "agreementSOC": "VOLTE",
+                            "agreementSOCDescription": "VoLTE Basic",
+                            "agreementServiceType": "R",
+                            "agreementEffectiveDate": "2020-01-08",
+                            "agreementTariffOption": "RED5LOS",
+                            "initialPeriod": "0",
+                            "additionalPeriod": "0",
+                            "initialCNLNoticePeriod": "0",
+                            "initialCNLNoticeUnit": "MONTH",
+                            "additionalCNLNoticePeriod": "0",
+                            "additionalCNLNoticeUnit": "MONTH"
+                        }
+                    ],
+                    "productOffering": {
+                        "id": "KVOLTE",
+                        "name": "Vodafone VoLTE Basic",
+                        "category": "Option",
+                        "attributeSet": "Mobile_Additional_Service",
+                        "packageTypeId": "Mobile",
+                        "vat": 19,
+                        "stack": "Mobile",
+                        "status": "Enabled",
+                        "contractSummaryVisibility": false,
+                        "productPrice": [
+                            {
+                                "price": 0,
+                                "tax": 19,
+                                "priceType": "REC",
+                                "billingFrequency": "MONTHLY",
+                                "startPeriod": 1
+                            }
+                        ],
+                        "characteristic": [
+                            {
+                                "name": "effective_date",
+                                "value": "2014-09-05 00:00:00"
+                            },
+                            {
+                                "name": "expiration_date",
+                                "value": "2099-12-31 00:00:00"
+                            },
+                            {
+                                "name": "maf",
+                                "value": "0"
+                            },
+                            {
+                                "name": "price",
+                                "value": "0"
+                            },
+                            {
+                                "name": "initial_selectable",
+                                "value": "1"
+                            },
+                            {
+                                "name": "redplus_role",
+                                "value": "none"
+                            },
+                            {
+                                "name": "display_name_inventory",
+                                "value": "VoLTE Basic"
+                            },
+                            {
+                                "name": "display_name_configurator",
+                                "value": "VoLTE Basic"
+                            },
+                            {
+                                "name": "display_name_cart",
+                                "value": "VoLTE Basic"
+                            },
+                            {
+                                "name": "display_name_communication",
+                                "value": "Vodafone VoLTE Basic"
+                            },
+                            {
+                                "name": "product_version_id",
+                                "value": "0"
+                            },
+                            {
+                                "name": "lifecycle_status",
+                                "value": "live"
+                            }
+                        ],
+                        "productVisibility": [
+                            "Inventory"
+                        ]
+                    }
+                },
+                {
+                    "id": "ONENUMBER",
+                    "name": "Vodafone OneNumber",
+                    "description": "Vodafone OneNumber",
+                    "category": "Option",
+                    "productSerialNumber": "KONENUMBER",
+                    "agreement": [
+                        {
+                            "agreementSOC": "ONENUMBER",
+                            "agreementSOCDescription": "Vodafone OneNumber",
+                            "agreementServiceType": "R",
+                            "agreementEffectiveDate": "2021-12-30",
+                            "agreementTariffOption": "000000000",
+                            "initialPeriod": "0",
+                            "additionalPeriod": "0",
+                            "initialCNLNoticePeriod": "0",
+                            "initialCNLNoticeUnit": "MONTH",
+                            "additionalCNLNoticePeriod": "0",
+                            "additionalCNLNoticeUnit": "MONTH"
+                        }
+                    ],
+                    "productOffering": {
+                        "id": "KONENUMBER",
+                        "name": "Vodafone OneNumber",
+                        "category": "Option",
+                        "attributeSet": "Mobile_Additional_Service",
+                        "packageTypeId": "Mobile",
+                        "vat": 19,
+                        "stack": "Mobile",
+                        "status": "Enabled",
+                        "contractSummaryVisibility": false,
+                        "summaryText": "Mobilfunk-Rufnummer auf bis zu 10 Geräten nutzbar. Pro Rufnummer sind max. 9 MultiSIMs buchbar. Bis zu 10 GB Datenvolumen je MultiSIM nutzbar.",
+                        "productPrice": [
+                            {
+                                "price": 0,
+                                "tax": 19,
+                                "priceType": "REC",
+                                "billingFrequency": "MONTHLY",
+                                "startPeriod": 1
+                            }
+                        ],
+                        "characteristic": [
+                            {
+                                "name": "service_description",
+                                "value": "<ul><li>Rufnummer und Datenvolumen auf bis zu 10 Geräten nutzen.</li><li>Pro Rufnummer max. 9 MultiSIMs buchbar, je 10 EUR mtl., einmal 39,99 EUR Anschlussgebühr und jederzeit kündbar.</li><li>Datennutzung bis max. 10 GB pro Karte</li><li>Bei Smart Tech OneNumber ist 1 MultiSIM entgeltfrei enthalten.</li><li>Im GigaMobil XL, GigaMobil Young XL, Smart XL/XXL ab 11.08.22, Red XL ab 03.11.20, Young XL ab 08.02.21 entfällt für 1 MultiSIM der Basispreis, Anschlussgebühr für diese Karte wird gutgeschrieben.</li></ul>"
+                            },
+                            {
+                                "name": "effective_date",
+                                "value": "2021-03-20 00:00:00"
+                            },
+                            {
+                                "name": "expiration_date",
+                                "value": "2099-12-31 00:00:00"
+                            },
+                            {
+                                "name": "maf",
+                                "value": "0"
+                            },
+                            {
+                                "name": "price",
+                                "value": "0"
+                            },
+                            {
+                                "name": "initial_selectable",
+                                "value": "1"
+                            },
+                            {
+                                "name": "redplus_role",
+                                "value": "none"
+                            },
+                            {
+                                "name": "display_name_inventory",
+                                "value": "Vodafone OneNumber"
+                            },
+                            {
+                                "name": "display_name_configurator",
+                                "value": "Vodafone OneNumber"
+                            },
+                            {
+                                "name": "display_name_cart",
+                                "value": "Vodafone OneNumber"
+                            },
+                            {
+                                "name": "display_name_communication",
+                                "value": "Vodafone OneNumber"
+                            },
+                            {
+                                "name": "product_version_id",
+                                "value": "0"
+                            },
+                            {
+                                "name": "lifecycle_status",
+                                "value": "live"
+                            },
+                            {
+                                "name": "total_max_no_of_slots",
+                                "value": "9"
+                            },
+                            {
+                                "name": "ucpo_code",
+                                "value": "MULTISIM"
+                            }
+                        ],
+                        "productVisibility": [
+                            "Configurator"
+                        ]
+                    }
+                },
+                {
+                    "id": "MESSAGE",
+                    "name": "Vodafone-Message",
+                    "description": "Vodafone-Message",
+                    "category": "Option",
+                    "productSerialNumber": "KMESSAGE",
+                    "agreement": [
+                        {
+                            "agreementSOC": "MESSAGE",
+                            "agreementSOCDescription": "Vodafone-Message",
+                            "agreementServiceType": "R",
+                            "agreementEffectiveDate": "2017-01-16",
+                            "agreementTariffOption": "000000000",
+                            "initialPeriod": "0",
+                            "additionalPeriod": "0",
+                            "initialCNLNoticePeriod": "0",
+                            "initialCNLNoticeUnit": "MONTH",
+                            "additionalCNLNoticePeriod": "0",
+                            "additionalCNLNoticeUnit": "MONTH"
+                        }
+                    ],
+                    "productOffering": {
+                        "id": "KMESSAGE",
+                        "name": "Vodafone-Message",
+                        "category": "Option",
+                        "attributeSet": "Mobile_Additional_Service",
+                        "packageTypeId": "Mobile",
+                        "vat": 19,
+                        "stack": "Mobile",
+                        "status": "Enabled",
+                        "contractSummaryVisibility": false,
+                        "productPrice": [
+                            {
+                                "price": 0,
+                                "tax": 19,
+                                "priceType": "REC",
+                                "billingFrequency": "MONTHLY",
+                                "startPeriod": 1
+                            }
+                        ],
+                        "characteristic": [
+                            {
+                                "name": "effective_date",
+                                "value": "2004-03-16 00:00:00"
+                            },
+                            {
+                                "name": "expiration_date",
+                                "value": "2099-12-31 00:00:00"
+                            },
+                            {
+                                "name": "maf",
+                                "value": "0"
+                            },
+                            {
+                                "name": "price",
+                                "value": "0"
+                            },
+                            {
+                                "name": "sorting",
+                                "value": "16000"
+                            },
+                            {
+                                "name": "initial_selectable",
+                                "value": "1"
+                            },
+                            {
+                                "name": "redplus_role",
+                                "value": "none"
+                            },
+                            {
+                                "name": "display_name_inventory",
+                                "value": "Vodafone-SMS"
+                            },
+                            {
+                                "name": "display_name_configurator",
+                                "value": "Vodafone-SMS"
+                            },
+                            {
+                                "name": "display_name_cart",
+                                "value": "VF-SMS"
+                            },
+                            {
+                                "name": "display_name_communication",
+                                "value": "Vodafone-Message"
+                            },
+                            {
+                                "name": "product_version_id",
+                                "value": "0"
+                            },
+                            {
+                                "name": "lifecycle_status",
+                                "value": "live"
+                            }
+                        ],
+                        "productVisibility": [
+                            "Inventory"
+                        ]
+                    }
+                },
+                {
+                    "id": "VOWIFREEC",
+                    "name": "WiFi Calling Inklusivleistung",
+                    "description": "WiFi Calling Inklusivleistung",
+                    "category": "Option",
+                    "productSerialNumber": "KVOWIFREEC",
+                    "agreement": [
+                        {
+                            "agreementSOC": "VOWIFREEC",
+                            "agreementSOCDescription": "WiFi Calling Inklusivleistung",
+                            "agreementServiceType": "R",
+                            "agreementEffectiveDate": "2020-01-08",
+                            "agreementTariffOption": "RED5LOS",
+                            "initialPeriod": "0",
+                            "additionalPeriod": "0",
+                            "initialCNLNoticePeriod": "0",
+                            "initialCNLNoticeUnit": "MONTH",
+                            "additionalCNLNoticePeriod": "0",
+                            "additionalCNLNoticeUnit": "MONTH"
+                        }
+                    ],
+                    "productOffering": {
+                        "id": "KVOWIFREEC",
+                        "name": "Vodafone WiFi Calling",
+                        "category": "Option",
+                        "attributeSet": "Mobile_Additional_Service",
+                        "packageTypeId": "Mobile",
+                        "vat": 19,
+                        "stack": "Mobile",
+                        "status": "Enabled",
+                        "contractSummaryVisibility": false,
+                        "productPrice": [
+                            {
+                                "price": 0,
+                                "tax": 19,
+                                "priceType": "REC",
+                                "billingFrequency": "MONTHLY",
+                                "startPeriod": 1
+                            }
+                        ],
+                        "characteristic": [
+                            {
+                                "name": "effective_date",
+                                "value": "2016-09-07 00:00:00"
+                            },
+                            {
+                                "name": "expiration_date",
+                                "value": "2099-12-31 00:00:00"
+                            },
+                            {
+                                "name": "maf",
+                                "value": "0"
+                            },
+                            {
+                                "name": "price",
+                                "value": "0"
+                            },
+                            {
+                                "name": "initial_selectable",
+                                "value": "1"
+                            },
+                            {
+                                "name": "redplus_role",
+                                "value": "none"
+                            },
+                            {
+                                "name": "display_name_inventory",
+                                "value": "WiFi Calling Inklusivleistung"
+                            },
+                            {
+                                "name": "display_name_configurator",
+                                "value": "WiFi Calling Inklusivleistung"
+                            },
+                            {
+                                "name": "display_name_cart",
+                                "value": "WiFi Calling Inklusivleistung"
+                            },
+                            {
+                                "name": "display_name_communication",
+                                "value": "Vodafone WiFi Calling"
+                            },
+                            {
+                                "name": "product_version_id",
+                                "value": "0"
+                            },
+                            {
+                                "name": "lifecycle_status",
+                                "value": "live"
+                            }
+                        ],
+                        "productVisibility": [
+                            "Inventory"
+                        ]
+                    }
+                },
+                {
+                    "id": "NRDEFJA",
+                    "name": "Unterdr. Rufnr. def. erlaubt",
+                    "description": "Unterdr. Rufnr. def. erlaubt",
+                    "category": "Option",
+                    "productSerialNumber": "KNRDEFJA",
+                    "agreement": [
+                        {
+                            "agreementSOC": "NRDEFJA",
+                            "agreementSOCDescription": "Unterdr. Rufnr. def. erlaubt",
+                            "agreementServiceType": "R",
+                            "agreementEffectiveDate": "2017-01-16",
+                            "agreementTariffOption": "000000000",
+                            "initialPeriod": "0",
+                            "additionalPeriod": "0",
+                            "initialCNLNoticePeriod": "0",
+                            "initialCNLNoticeUnit": "MONTH",
+                            "additionalCNLNoticePeriod": "0",
+                            "additionalCNLNoticeUnit": "MONTH"
+                        }
+                    ],
+                    "productOffering": {
+                        "id": "KNRDEFJA",
+                        "name": "Unterdr. Rufnr. def. erlaubt",
+                        "category": "Option",
+                        "attributeSet": "Mobile_Additional_Service",
+                        "packageTypeId": "Mobile",
+                        "vat": 19,
+                        "stack": "Mobile",
+                        "status": "Enabled",
+                        "contractSummaryVisibility": false,
+                        "productPrice": [
+                            {
+                                "price": 0,
+                                "tax": 19,
+                                "priceType": "REC",
+                                "billingFrequency": "MONTHLY",
+                                "startPeriod": 1
+                            }
+                        ],
+                        "characteristic": [
+                            {
+                                "name": "effective_date",
+                                "value": "2004-03-16 00:00:00"
+                            },
+                            {
+                                "name": "expiration_date",
+                                "value": "2099-12-31 00:00:00"
+                            },
+                            {
+                                "name": "maf",
+                                "value": "0"
+                            },
+                            {
+                                "name": "price",
+                                "value": "0"
+                            },
+                            {
+                                "name": "sorting",
+                                "value": "21200"
+                            },
+                            {
+                                "name": "initial_selectable",
+                                "value": "1"
+                            },
+                            {
+                                "name": "redplus_role",
+                                "value": "none"
+                            },
+                            {
+                                "name": "display_name_inventory",
+                                "value": "ein, fallweise aus"
+                            },
+                            {
+                                "name": "display_name_configurator",
+                                "value": "ein, fallweise aus"
+                            },
+                            {
+                                "name": "display_name_cart",
+                                "value": "Unterdr. Rufnr. def. erlaubt"
+                            },
+                            {
+                                "name": "display_name_communication",
+                                "value": "Unterdr. Rufnr. def. erlaubt"
+                            },
+                            {
+                                "name": "product_version_id",
+                                "value": "0"
+                            },
+                            {
+                                "name": "lifecycle_status",
+                                "value": "live"
+                            }
+                        ],
+                        "productVisibility": [
+                            "Inventory"
+                        ]
+                    }
+                },
+                {
+                    "id": "5GFREE",
+                    "name": "5G-Option (kostenfrei)",
+                    "description": "5G-Option (kostenfrei)",
+                    "category": "Option",
+                    "productSerialNumber": "K5GFREE",
+                    "agreement": [
+                        {
+                            "agreementSOC": "5GFREE",
+                            "agreementSOCDescription": "5G-Option (kostenfrei)",
+                            "agreementServiceType": "R",
+                            "agreementEffectiveDate": "2019-12-19",
+                            "agreementTariffOption": "RED5LOS",
+                            "initialPeriod": "0",
+                            "additionalPeriod": "0",
+                            "initialCNLNoticePeriod": "0",
+                            "initialCNLNoticeUnit": "MONTH",
+                            "additionalCNLNoticePeriod": "0",
+                            "additionalCNLNoticeUnit": "MONTH"
+                        }
+                    ],
+                    "productOffering": {
+                        "id": "K5GFREE",
+                        "name": "5G-Option (kostenfrei)",
+                        "category": "Option",
+                        "attributeSet": "Mobile_Additional_Service",
+                        "packageTypeId": "Mobile",
+                        "vat": 19,
+                        "stack": "Mobile",
+                        "status": "Enabled",
+                        "contractSummaryVisibility": false,
+                        "productPrice": [
+                            {
+                                "price": 0,
+                                "tax": 19,
+                                "priceType": "REC",
+                                "billingFrequency": "MONTHLY",
+                                "startPeriod": 1
+                            }
+                        ],
+                        "characteristic": [
+                            {
+                                "name": "effective_date",
+                                "value": "2019-06-26 00:00:00"
+                            },
+                            {
+                                "name": "expiration_date",
+                                "value": "2099-12-31 00:00:00"
+                            },
+                            {
+                                "name": "maf",
+                                "value": "0"
+                            },
+                            {
+                                "name": "price",
+                                "value": "0"
+                            },
+                            {
+                                "name": "sorting",
+                                "value": "22222"
+                            },
+                            {
+                                "name": "initial_selectable",
+                                "value": "1"
+                            },
+                            {
+                                "name": "redplus_role",
+                                "value": "none"
+                            },
+                            {
+                                "name": "display_name_inventory",
+                                "value": "5G kostenlos"
+                            },
+                            {
+                                "name": "display_name_configurator",
+                                "value": "5G kostenlos"
+                            },
+                            {
+                                "name": "display_name_cart",
+                                "value": "5G kostenlos"
+                            },
+                            {
+                                "name": "display_name_communication",
+                                "value": "5G-Option (kostenfrei)"
+                            },
+                            {
+                                "name": "product_version_id",
+                                "value": "0"
+                            },
+                            {
+                                "name": "lifecycle_status",
+                                "value": "live"
+                            }
+                        ],
+                        "productVisibility": [
+                            "Inventory"
+                        ]
+                    }
+                },
+                {
+                    "description": "Red 2019 L SIM only",
+                    "agreement": [
+                        {
+                            "agreementTariffOption": "RED5LOS",
+                            "initialCNLNoticeUnit": "MONTH",
+                            "additionalCNLNoticeUnit": "MONTH"
+                        }
+                    ],
+                    "characteristic": [
+                        {
+                            "name": "tariff",
+                            "value": "RED5"
+                        },
+                        {
+                            "name": "tariffDescription",
+                            "value": "Red 5 Tariff 2018"
+                        }
+                    ]
+                },
+                {
+                    "id": "CCSMARK00",
+                    "name": "CCS Marker SOC F2",
+                    "description": "CCS Marker SOC F2",
+                    "category": "Option",
+                    "agreement": [
+                        {
+                            "agreementSOC": "CCSMARK00",
+                            "agreementSOCDescription": "CCS Marker SOC F2",
+                            "agreementServiceType": "R",
+                            "agreementEffectiveDate": "2019-12-19",
+                            "agreementTariffOption": "RED5LOS",
+                            "initialPeriod": "0",
+                            "additionalPeriod": "0",
+                            "initialCNLNoticePeriod": "0",
+                            "initialCNLNoticeUnit": "MONTH",
+                            "additionalCNLNoticePeriod": "0",
+                            "additionalCNLNoticeUnit": "MONTH"
+                        }
+                    ]
+                },
+                {
+                    "id": "RED5DATL",
+                    "name": "Data Red 5 L",
+                    "description": "Data Red 5 L",
+                    "category": "Option",
+                    "agreement": [
+                        {
+                            "agreementSOC": "RED5DATL",
+                            "agreementSOCDescription": "Data Red 5 L",
+                            "agreementServiceType": "R",
+                            "agreementEffectiveDate": "2019-12-19",
+                            "agreementTariffOption": "RED5LOS",
+                            "initialPeriod": "0",
+                            "additionalPeriod": "0",
+                            "initialCNLNoticePeriod": "0",
+                            "initialCNLNoticeUnit": "MONTH",
+                            "additionalCNLNoticePeriod": "0",
+                            "additionalCNLNoticeUnit": "MONTH"
+                        }
+                    ]
+                },
+                {
+                    "id": "PPECONT01",
+                    "name": "FreeContent Marker- nicht lösc",
+                    "description": "FreeContent Marker- nicht lösc",
+                    "category": "Option",
+                    "agreement": [
+                        {
+                            "agreementSOC": "PPECONT01",
+                            "agreementSOCDescription": "FreeContent Marker- nicht lösc",
+                            "agreementServiceType": "R",
+                            "agreementEffectiveDate": "2019-12-19",
+                            "agreementTariffOption": "RED5LOS",
+                            "initialPeriod": "0",
+                            "additionalPeriod": "0",
+                            "initialCNLNoticePeriod": "0",
+                            "initialCNLNoticeUnit": "MONTH",
+                            "additionalCNLNoticePeriod": "0",
+                            "additionalCNLNoticeUnit": "MONTH"
+                        }
+                    ]
+                },
+                {
+                    "id": "GPRSDEF",
+                    "name": "GPRS Default",
+                    "description": "GPRS Default",
+                    "category": "Option",
+                    "agreement": [
+                        {
+                            "agreementSOC": "GPRSDEF",
+                            "agreementSOCDescription": "GPRS Default",
+                            "agreementServiceType": "R",
+                            "agreementEffectiveDate": "2019-12-19",
+                            "agreementTariffOption": "RED5LOS",
+                            "initialPeriod": "0",
+                            "additionalPeriod": "0",
+                            "initialCNLNoticePeriod": "0",
+                            "initialCNLNoticeUnit": "MONTH",
+                            "additionalCNLNoticePeriod": "0",
+                            "additionalCNLNoticeUnit": "MONTH"
+                        }
+                    ]
+                },
+                {
+                    "id": "MWD_003",
+                    "name": "Mehrwertd. Vodafone-Tarife",
+                    "description": "Mehrwertd. Vodafone-Tarife",
+                    "category": "Option",
+                    "agreement": [
+                        {
+                            "agreementSOC": "MWD_003",
+                            "agreementSOCDescription": "Mehrwertd. Vodafone-Tarife",
+                            "agreementServiceType": "R",
+                            "agreementEffectiveDate": "2019-12-19",
+                            "agreementTariffOption": "RED5LOS",
+                            "initialPeriod": "0",
+                            "additionalPeriod": "0",
+                            "initialCNLNoticePeriod": "0",
+                            "initialCNLNoticeUnit": "MONTH",
+                            "additionalCNLNoticePeriod": "0",
+                            "additionalCNLNoticeUnit": "MONTH"
+                        }
+                    ]
+                },
+                {
+                    "id": "MYVFAPP2",
+                    "name": "Mein Vodafone App Pass SOC",
+                    "description": "Mein Vodafone App Pass SOC",
+                    "category": "Option",
+                    "agreement": [
+                        {
+                            "agreementSOC": "MYVFAPP2",
+                            "agreementSOCDescription": "Mein Vodafone App Pass SOC",
+                            "agreementServiceType": "R",
+                            "agreementEffectiveDate": "2019-12-19",
+                            "agreementTariffOption": "RED5LOS",
+                            "initialPeriod": "0",
+                            "additionalPeriod": "0",
+                            "initialCNLNoticePeriod": "0",
+                            "initialCNLNoticeUnit": "MONTH",
+                            "additionalCNLNoticePeriod": "0",
+                            "additionalCNLNoticeUnit": "MONTH"
+                        }
+                    ]
+                },
+                {
+                    "id": "NRANZEIGE",
+                    "name": "Rufnummernanzeige",
+                    "description": "Rufnummernanzeige",
+                    "category": "Option",
+                    "agreement": [
+                        {
+                            "agreementSOC": "NRANZEIGE",
+                            "agreementSOCDescription": "Rufnummernanzeige",
+                            "agreementServiceType": "R",
+                            "agreementEffectiveDate": "2019-12-19",
+                            "agreementTariffOption": "RED5LOS",
+                            "initialPeriod": "0",
+                            "additionalPeriod": "0",
+                            "initialCNLNoticePeriod": "0",
+                            "initialCNLNoticeUnit": "MONTH",
+                            "additionalCNLNoticePeriod": "0",
+                            "additionalCNLNoticeUnit": "MONTH"
+                        }
+                    ]
+                },
+                {
+                    "id": "MESS_FLAT",
+                    "name": "SMS+MMS nat. Flat",
+                    "description": "SMS+MMS nat. Flat",
+                    "category": "Option",
+                    "agreement": [
+                        {
+                            "agreementSOC": "MESS_FLAT",
+                            "agreementSOCDescription": "SMS+MMS nat. Flat",
+                            "agreementServiceType": "R",
+                            "agreementEffectiveDate": "2019-12-19",
+                            "agreementTariffOption": "RED5LOS",
+                            "initialPeriod": "0",
+                            "additionalPeriod": "0",
+                            "initialCNLNoticePeriod": "0",
+                            "initialCNLNoticeUnit": "MONTH",
+                            "additionalCNLNoticePeriod": "0",
+                            "additionalCNLNoticeUnit": "MONTH"
+                        }
+                    ]
+                },
+                {
+                    "id": "HLR_DEF1",
+                    "name": "Standarddienste",
+                    "description": "Standarddienste",
+                    "category": "Option",
+                    "agreement": [
+                        {
+                            "agreementSOC": "HLR_DEF1",
+                            "agreementSOCDescription": "Standarddienste",
+                            "agreementServiceType": "R",
+                            "agreementEffectiveDate": "2019-12-19",
+                            "agreementTariffOption": "RED5LOS",
+                            "initialPeriod": "0",
+                            "additionalPeriod": "0",
+                            "initialCNLNoticePeriod": "0",
+                            "initialCNLNoticeUnit": "MONTH",
+                            "additionalCNLNoticePeriod": "0",
+                            "additionalCNLNoticeUnit": "MONTH"
+                        }
+                    ]
+                },
+                {
+                    "id": "VFGROUP",
+                    "name": "VF Group",
+                    "description": "VF Group",
+                    "category": "Option",
+                    "agreement": [
+                        {
+                            "agreementSOC": "VFGROUP",
+                            "agreementSOCDescription": "VF Group",
+                            "agreementServiceType": "R",
+                            "agreementEffectiveDate": "2017-01-16",
+                            "agreementTariffOption": "000000000",
+                            "initialPeriod": "0",
+                            "additionalPeriod": "0",
+                            "initialCNLNoticePeriod": "0",
+                            "initialCNLNoticeUnit": "MONTH",
+                            "additionalCNLNoticePeriod": "0",
+                            "additionalCNLNoticeUnit": "MONTH"
+                        }
+                    ]
+                },
+                {
+                    "id": "VODAFONE",
+                    "name": "Vodafone World",
+                    "description": "Vodafone World",
+                    "category": "Option",
+                    "agreement": [
+                        {
+                            "agreementSOC": "VODAFONE",
+                            "agreementSOCDescription": "Vodafone World",
+                            "agreementServiceType": "R",
+                            "agreementEffectiveDate": "2019-12-19",
+                            "agreementTariffOption": "RED5LOS",
+                            "initialPeriod": "0",
+                            "additionalPeriod": "0",
+                            "initialCNLNoticePeriod": "0",
+                            "initialCNLNoticeUnit": "MONTH",
+                            "additionalCNLNoticePeriod": "0",
+                            "additionalCNLNoticeUnit": "MONTH"
+                        }
+                    ]
+                },
+                {
+                    "id": "ELIGMULTI",
+                    "name": "eligible to book MultiSIM",
+                    "description": "eligible to book MultiSIM",
+                    "category": "Option",
+                    "agreement": [
+                        {
+                            "agreementSOC": "ELIGMULTI",
+                            "agreementSOCDescription": "eligible to book MultiSIM",
+                            "agreementServiceType": "R",
+                            "agreementEffectiveDate": "2019-12-19",
+                            "agreementTariffOption": "RED5LOS",
+                            "initialPeriod": "0",
+                            "additionalPeriod": "0",
+                            "initialCNLNoticePeriod": "0",
+                            "initialCNLNoticeUnit": "MONTH",
+                            "additionalCNLNoticePeriod": "0",
+                            "additionalCNLNoticeUnit": "MONTH"
+                        }
+                    ]
+                },
+                {
+                    "id": "PROMO014",
+                    "name": "VF Promotion 014",
+                    "description": "VF Promotion 014",
+                    "category": "Discount",
+                    "productSerialNumber": "KPROMO014",
+                    "agreement": [
+                        {
+                            "agreementSOC": "PROMO014",
+                            "agreementSOCDescription": "VF Promotion 014",
+                            "agreementServiceType": "R",
+                            "agreementEffectiveDate": "2017-01-16",
+                            "agreementTariffOption": "000000000",
+                            "initialPeriod": "0",
+                            "additionalPeriod": "0",
+                            "initialCNLNoticePeriod": "0",
+                            "initialCNLNoticeUnit": "MONTH",
+                            "additionalCNLNoticePeriod": "0",
+                            "additionalCNLNoticeUnit": "MONTH"
+                        }
+                    ],
+                    "productOffering": {
+                        "id": "KPROMO014",
+                        "name": "PROMO014",
+                        "category": "Discount",
+                        "attributeSet": "Mobile_Additional_Service",
+                        "packageTypeId": "Mobile",
+                        "vat": 19,
+                        "stack": "Mobile",
+                        "status": "Enabled",
+                        "contractSummaryVisibility": false,
+                        "productPrice": [
+                            {
+                                "price": 0,
+                                "tax": 19,
+                                "priceType": "REC",
+                                "billingFrequency": "MONTHLY",
+                                "startPeriod": 1,
+                                "endPeriod": 1
+                            },
+                            {
+                                "price": 0,
+                                "tax": 19,
+                                "priceType": "REC",
+                                "billingFrequency": "MONTHLY",
+                                "startPeriod": 2
+                            }
+                        ],
+                        "characteristic": [
+                            {
+                                "name": "effective_date",
+                                "value": "2012-10-07 00:00:00"
+                            },
+                            {
+                                "name": "expiration_date",
+                                "value": "2099-12-31 00:00:00"
+                            },
+                            {
+                                "name": "maf",
+                                "value": "0"
+                            },
+                            {
+                                "name": "price",
+                                "value": "0"
+                            },
+                            {
+                                "name": "sorting",
+                                "value": "17500"
+                            },
+                            {
+                                "name": "initial_selectable",
+                                "value": "0"
+                            },
+                            {
+                                "name": "redplus_role",
+                                "value": "none"
+                            },
+                            {
+                                "name": "display_name_inventory",
+                                "value": "PROMO014"
+                            },
+                            {
+                                "name": "display_name_configurator",
+                                "value": "PROMO014"
+                            },
+                            {
+                                "name": "display_name_cart",
+                                "value": "PROMO014"
+                            },
+                            {
+                                "name": "display_name_communication",
+                                "value": "PROMO014"
+                            },
+                            {
+                                "name": "product_version_id",
+                                "value": "0"
+                            },
+                            {
+                                "name": "lifecycle_status",
+                                "value": "live"
+                            },
+                            {
+                                "name": "sliding_calculator",
+                                "value": "1"
+                            }
+                        ],
+                        "productVisibility": [
+                            "Inventory",
+                            "Configurator"
+                        ]
+                    }
+                },
+                {
+                    "id": "TELLYFR50",
+                    "name": "VF Tell your friend disc 50%",
+                    "description": "VF Tell your friend disc 50%",
+                    "category": "Discount",
+                    "productSerialNumber": "KTELLYFR50",
+                    "agreement": [
+                        {
+                            "agreementSOC": "TELLYFR50",
+                            "agreementSOCDescription": "VF Tell your friend disc 50%",
+                            "agreementServiceType": "R",
+                            "agreementEffectiveDate": "2017-01-16",
+                            "agreementTariffOption": "000000000",
+                            "initialPeriod": "0",
+                            "additionalPeriod": "0",
+                            "initialCNLNoticePeriod": "0",
+                            "initialCNLNoticeUnit": "MONTH",
+                            "additionalCNLNoticePeriod": "0",
+                            "additionalCNLNoticeUnit": "MONTH"
+                        }
+                    ],
+                    "productOffering": {
+                        "id": "KTELLYFR50",
+                        "name": "Ihr Vodafone Friends & Family Rabatt: 50 % Rabatt auf den monatlichen Basispreis",
+                        "category": "Discount",
+                        "attributeSet": "Mobile_Additional_Service",
+                        "packageTypeId": "Mobile",
+                        "vat": 19,
+                        "stack": "Mobile",
+                        "status": "Enabled",
+                        "contractSummaryVisibility": false,
+                        "productPrice": [
+                            {
+                                "price": 0,
+                                "tax": 19,
+                                "priceType": "REC",
+                                "billingFrequency": "MONTHLY",
+                                "startPeriod": 1
+                            }
+                        ],
+                        "characteristic": [
+                            {
+                                "name": "effective_date",
+                                "value": "2014-05-16 00:00:00"
+                            },
+                            {
+                                "name": "expiration_date",
+                                "value": "2099-12-31 00:00:00"
+                            },
+                            {
+                                "name": "maf",
+                                "value": "0"
+                            },
+                            {
+                                "name": "price",
+                                "value": "0"
+                            },
+                            {
+                                "name": "initial_selectable",
+                                "value": "1"
+                            },
+                            {
+                                "name": "redplus_role",
+                                "value": "none"
+                            },
+                            {
+                                "name": "display_name_inventory",
+                                "value": "VF Tell your friend disc 50%"
+                            },
+                            {
+                                "name": "display_name_configurator",
+                                "value": "VF Tell your friend disc 50%"
+                            },
+                            {
+                                "name": "display_name_cart",
+                                "value": "VF Tell your friend disc 50%"
+                            },
+                            {
+                                "name": "display_name_communication",
+                                "value": "Ihr Vodafone Friends & Family Rabatt: 50 % Rabatt auf den monatlichen Basispreis"
+                            },
+                            {
+                                "name": "product_version_id",
+                                "value": "0"
+                            },
+                            {
+                                "name": "lifecycle_status",
+                                "value": "live"
+                            }
+                        ],
+                        "productVisibility": [
+                            "Inventory"
+                        ]
+                    }
+                },
+                {
+                    "id": "TELLYFR50",
+                    "name": "VF Tell your friend disc 50%",
+                    "description": "VF Tell your friend disc 50%",
+                    "category": "Discount",
+                    "productSerialNumber": "KTELLYFR50dKRED5LOS",
+                    "agreement": [
+                        {
+                            "agreementSOC": "TELLYFR50",
+                            "agreementSOCDescription": "VF Tell your friend disc 50%",
+                            "agreementServiceType": "R",
+                            "agreementEffectiveDate": "2017-01-16",
+                            "agreementTariffOption": "000000000",
+                            "initialPeriod": "0",
+                            "additionalPeriod": "0",
+                            "initialCNLNoticePeriod": "0",
+                            "initialCNLNoticeUnit": "MONTH",
+                            "additionalCNLNoticePeriod": "0",
+                            "additionalCNLNoticeUnit": "MONTH"
+                        }
+                    ],
+                    "productOffering": {
+                        "id": "KTELLYFR50dKRED5LOS",
+                        "name": "Ihr Vodafone Friends & Family Rabatt",
+                        "category": "Discount",
+                        "attributeSet": "Mobile_Additional_Service",
+                        "packageTypeId": "Mobile",
+                        "vat": 19,
+                        "stack": "Mobile",
+                        "status": "Enabled",
+                        "contractSummaryVisibility": true,
+                        "productPrice": [
+                            {
+                                "price": -30,
+                                "tax": 19,
+                                "priceType": "REC_DISCOUNT_AMOUNT",
+                                "billingFrequency": "MONTHLY",
+                                "startPeriod": 1
+                            }
+                        ],
+                        "characteristic": [
+                            {
+                                "name": "effective_date",
+                                "value": "2014-05-16 00:00:00"
+                            },
+                            {
+                                "name": "expiration_date",
+                                "value": "2099-12-31 00:00:00"
+                            },
+                            {
+                                "name": "maf",
+                                "value": "0"
+                            },
+                            {
+                                "name": "price",
+                                "value": "0"
+                            },
+                            {
+                                "name": "initial_selectable",
+                                "value": "1"
+                            },
+                            {
+                                "name": "redplus_role",
+                                "value": "none"
+                            },
+                            {
+                                "name": "display_name_inventory",
+                                "value": "VF Tell your friend disc 50%"
+                            },
+                            {
+                                "name": "display_name_configurator",
+                                "value": "VF Tell your friend disc 50%"
+                            },
+                            {
+                                "name": "display_name_cart",
+                                "value": "VF Tell your friend disc 50%"
+                            },
+                            {
+                                "name": "display_name_communication",
+                                "value": "Ihr Vodafone Friends & Family Rabatt"
+                            },
+                            {
+                                "name": "product_version_id",
+                                "value": "0"
+                            },
+                            {
+                                "name": "lifecycle_status",
+                                "value": "live"
+                            },
+                            {
+                                "name": "maf_discount",
+                                "value": "30"
+                            }
+                        ],
+                        "productVisibility": [
+                            "Shopping cart",
+                            "Extended shopping cart",
+                            "Order overview",
+                            "Voice log",
+                            "Offer PDF",
+                            "Call summary"
+                        ]
+                    }
+                }
+            ],
+            "productRelationship": [
+                {
+                    "id": "500000005307063",
+                    "relationshipType": "Red Plus",
+                    "relationshipSubType": "O",
+                    "relationshipTariffType": "DSOWN",
+                    "tariff": "RED5LOS",
+                    "startDate": "2020-01-15"
+                }
+            ]
+        }
+    ]
+}';
 	}
 } else if($path[2] == 'ligproxy') {
 	if($path[10] == 'GetNBA') {

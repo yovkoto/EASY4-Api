@@ -156,7 +156,7 @@
                 {
                     response.Data = result.Response switch
                     {
-                        null => JsonConvert.DeserializeObject<T>(result.Raw),
+                        null => JsonConvert.DeserializeObject(result.Raw),
                         _ => JsonConvert.DeserializeObject<T>(result.Raw)
                     };
                 }
