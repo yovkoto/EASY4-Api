@@ -156,18 +156,26 @@
                 var product = await this.LoadOsfKeys(o);
 
                 // for parent only - unable to load from epm so get it from installed
-                if (o.Id == Guid.Empty && product == null)
+                //v.g. 20240214 !string.IsNullOrEmpty(this.customerData.CustomerId) this rule was added because of https://lightds.atlassian.net/browse/LDEV-307
+                if (o.Id == Guid.Empty && product == null && !string.IsNullOrEmpty(this.customerData.CustomerId))
                 {
                     product = await this.GetBookedFromInstalled(this.customerData);
+                }
+
+                //v.g. 20240214 the same code block we used to have on row 193 but after https://lightds.atlassian.net/browse/LDEV-307
+                // it will be the best to stop CS generate if we dont know the product in epm and we cant fetch it from INSTLB
+                if (product == null)
+                {
+                    throw new EasyException(ErrorCodes.Container.Osf.OsfBasketProductNull);
                 }
 
                 // append services from installed
                 // - cross selling -> add to parent
                 // - normal -> add to current
                 if (
-                        (model.IsCrossSelling && o.Id == Guid.Empty && this.NeedsInstalled(o))
+                        (model.IsCrossSelling && o.Id == Guid.Empty && this.NeedsInstalled(o) && !string.IsNullOrEmpty(this.customerData.CustomerId))
                         ||
-                        (o.Id != Guid.Empty && this.NeedsInstalled(o)))
+                        (o.Id != Guid.Empty && this.NeedsInstalled(o) && !string.IsNullOrEmpty(this.customerData.CustomerId)))
                 {
                     if (!this.settings.CanSkipOsf || (this.settings.CanSkipOsf && this.customerData.ProductInventory != null))
                     {
@@ -187,10 +195,10 @@
                 // {
                 //    this.SmartTechOneNumberCheck(product, this.customerData,o);
                 // }
-                if (product == null)
-                {
-                    throw new EasyException(ErrorCodes.Container.Osf.OsfBasketProductNull);
-                }
+                //if (product == null)
+                //{
+                //    throw new EasyException(ErrorCodes.Container.Osf.OsfBasketProductNull);
+                //}
 
                 // v.g. 20230721 if on depl day the HW logic for sogo and GK fails we can make isVVLThere = null and in the filter method nothing new will be done
                 var isVVLThere = model.Orders.Where(x => x.ActivationType == EActivationType.updateContract && x.BrandId == BrandKeys.Vodafone).FirstOrDefault();
