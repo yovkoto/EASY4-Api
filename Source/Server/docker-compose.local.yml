@@ -463,7 +463,7 @@ services:
               listen       5012;
               location / {
                   proxy_pass http://easy4-epos;
-                  proxy_set_header Host $$host;
+                  proxy_set_header Host $$http_host; # use http_host instead of host as will always include the port
                   proxy_set_header X-Real-IP $$remote_addr;
                   proxy_set_header X-Forwarded-For $$proxy_add_x_forwarded_for;
                   proxy_set_header X-Forwarded-Proto $$scheme;
