@@ -15,16 +15,19 @@
     using Medallion.Threading.Redis;
     using Microsoft.Extensions.Logging;
     using StackExchange.Redis.Extensions.Core.Abstractions;
+    using static Light.Easy.Domain.Common.Constants.ErrorCodes.Container;
+    using System.Linq;
 
     public class EposRequestConsumerBase
     {
-        private readonly IEposClientService eposClientService;
-        private readonly IRedisDatabase cacheInternalDb;
-        private readonly ILogger logger;
-        private readonly IBus bus;
-
+        protected readonly ILogger logger;
         protected readonly IEposLoadService LoadService;
         protected readonly ICache Cache;
+
+        private readonly IEposClientService eposClientService;
+        private readonly IRedisDatabase cacheInternalDb;
+        private readonly IBus bus;
+
 
         protected EposRequestConsumerBase(
             IEposClientService eposClientService,
@@ -49,9 +52,7 @@
             await tt.CopyToAsync(stream);
 
             if (stream.Position != 0)
-            {
                 stream.Seek(0, SeekOrigin.Begin);
-            }
 
             XDocument inputDoc = XDocument.Load(stream);
             string orderId = inputDoc.GetOrderIdFromDocument();
@@ -115,7 +116,11 @@
                         }
                         while (distributedLockHandle == null);
 
-                        logger.LogDebug($"Response from epos: IsPdf: {res.IsPdf}, HasError: {hasError}, {{OrderId}} {{FileName}} {{Xml}}", orderId, fileName, doc.ToString());
+                        this.logger.LogDebug($"Response from epos: IsPdf: {res.IsPdf}, HasError: {hasError}, {{OrderId}} {{FileName}} {{Xml}}", orderId, fileName, doc.ToString());
+
+                        var machineName = endpointName.Split('-').Last();
+                        await this.LoadService.DecrementKeyValue(machineName);
+                        this.logger.LogDebug($"Decremented value for epos client: ${machineName}");
 
                         var bytes = ms.ToArray();
 
@@ -124,15 +129,11 @@
 
                     string respId = resp.GetResponseIdFromDocument();
                     if (respId != null)
-                    {
                         respIds.Add(respId);
-                    }
                 }
 
                 if (respIds.Count > 0)
-                {
                     await this.eposClientService.AckResponses(respIds);
-                }
             }
         }
 
@@ -145,6 +146,7 @@
             string fileName,
             byte[] bytes)
         {
+            this.logger.LogInformation($"Sending request to {endpointName}");
             ISendEndpoint sendEndpoint = await this.bus.GetSendEndpoint(new Uri($"queue:{endpointName}"));
             await sendEndpoint.Send<IEposOutputMessage>(new
             {
@@ -157,6 +159,9 @@
                 OutputRecieved = DateTime.Now,
                 context.Message.InputCreated,
             });
+
+
+            this.logger.LogInformation($"{endpointName} received the request");
         }
     }
 
