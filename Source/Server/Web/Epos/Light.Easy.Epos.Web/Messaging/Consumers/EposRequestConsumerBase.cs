@@ -5,11 +5,11 @@
     using System.IO;
     using System.Threading.Tasks;
     using System.Xml.Linq;
-    using BusinessLogic.Abstractions;
-    using Domain;
-    using Light.Easy.Epos.BusinessLogic.Xml.Extensions;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Epos.BusinessLogic.Abstractions;
+    using Light.Easy.Epos.BusinessLogic.Xml.Extensions;
+    using Light.Easy.Epos.Domain;
     using Light.Easy.Epos.Domain.Messaging;
     using MassTransit;
     using Medallion.Threading.Redis;
@@ -18,13 +18,13 @@
 
     public class EposRequestConsumerBase
     {
-        private readonly IEposClientService eposClientService;
-        private readonly IRedisDatabase cacheInternalDb;
-        private readonly ILogger logger;
-        private readonly IBus bus;
-
+        protected readonly ILogger logger;
         protected readonly IEposLoadService LoadService;
         protected readonly ICache Cache;
+
+        private readonly IEposClientService eposClientService;
+        private readonly IRedisDatabase cacheInternalDb;
+        private readonly IBus bus;
 
         protected EposRequestConsumerBase(
             IEposClientService eposClientService,
@@ -42,16 +42,14 @@
             this.bus = bus;
         }
 
-        protected async Task Consume(ConsumeContext<IEposRequestBasicMessage> context, string endpointName = "")
+        protected async Task Consume(ConsumeContext<IEposRequestBasicMessage> context, string endpointName)
         {
             Stream tt = await context.Message.Xml.Value;
             MemoryStream stream = new MemoryStream();
             await tt.CopyToAsync(stream);
 
             if (stream.Position != 0)
-            {
                 stream.Seek(0, SeekOrigin.Begin);
-            }
 
             XDocument inputDoc = XDocument.Load(stream);
             string orderId = inputDoc.GetOrderIdFromDocument();
@@ -115,7 +113,11 @@
                         }
                         while (distributedLockHandle == null);
 
-                        logger.LogDebug($"Response from epos: IsPdf: {res.IsPdf}, HasError: {hasError}, {{OrderId}} {{FileName}} {{Xml}}", orderId, fileName, doc.ToString());
+                        this.logger.LogDebug($"Response from epos: IsPdf: {res.IsPdf}, HasError: {hasError}, {{OrderId}} {{FileName}} {{Xml}}", orderId, fileName, doc.ToString());
+
+                        var machineName = endpointName.Split('-')[^1];
+                        await this.LoadService.DecrementKeyValue(machineName);
+                        this.logger.LogDebug($"Decremented value for epos client: ${machineName}");
 
                         var bytes = ms.ToArray();
 
@@ -124,15 +126,11 @@
 
                     string respId = resp.GetResponseIdFromDocument();
                     if (respId != null)
-                    {
                         respIds.Add(respId);
-                    }
                 }
 
                 if (respIds.Count > 0)
-                {
                     await this.eposClientService.AckResponses(respIds);
-                }
             }
         }
 
@@ -145,6 +143,7 @@
             string fileName,
             byte[] bytes)
         {
+            this.logger.LogInformation($"Sending request to {endpointName}");
             ISendEndpoint sendEndpoint = await this.bus.GetSendEndpoint(new Uri($"queue:{endpointName}"));
             await sendEndpoint.Send<IEposOutputMessage>(new
             {
@@ -157,6 +156,8 @@
                 OutputRecieved = DateTime.Now,
                 context.Message.InputCreated,
             });
+
+            this.logger.LogInformation($"{endpointName} received the request");
         }
     }
 

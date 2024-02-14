@@ -55,6 +55,7 @@
                     Xml = file.OpenReadStream(),
                     InputCreated = DateTime.Now,
                 });
+                await this.loadService.DecrementKeyValue(eposClient.Key);
             }
             else
             {

@@ -27,7 +27,6 @@ namespace Light.Easy.Epos.Web
             services.AddScoped<IEposClientService, EposClientService>()
                 .AddScoped<IEposCacheService, EposCacheService>()
                 .AddScoped<IEposLoadService, EposLoadService>()
-                .AddScoped<IEposService, EposService>()
                 .AddSingleton<BsonClassMap<EposState>, EposStateClassMap>()
                 .AddHostedService<Messaging.Consumers.EposCheckHostedService>();
         }
