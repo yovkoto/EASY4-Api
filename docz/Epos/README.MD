@@ -10,7 +10,7 @@
  4086009833360-0006 | Tr1015    | 🟠Buggy - Falsches ePOS PW 
  4086009833360-0002 | !giga0419 | 🔴Working, used by: local development - ask Vladislav G
  4086009833360-0003 | Tr1015    | 🔴Working - vf-easy.de /.90 
- 4086009906331-0001 | !giga0419 | 🔴Working; DEV; Local Tillmann DEV
+ 4086009906331-0001 | !giga0419 | 🔴Working; DEV; Local DEV
  4086009906331-0002 | !giga0419 | 🔴Working - vf-easy.de /.91
  4086009906331-0003 | !giga0419 | 🔴Working - vf-easy.de /.121
  4086009906331-0004 | Tr1015    | 🟢Free
