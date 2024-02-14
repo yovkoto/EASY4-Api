@@ -48,8 +48,6 @@
 
                     if (hostingContext.HostingEnvironment.IsDevelopment())
                     {
-                        Console.WriteLine("IsDevelopment is true");
-
                         config
 
                             // .SetBasePath(env.ContentRootPath) // dont set the base path if we want to have *.json in parent directories
@@ -60,7 +58,6 @@
                     }
                     else
                     {
-                        Console.WriteLine("IsDevelopment is false");
                         config
                             .SetBasePath(hostingContext.HostingEnvironment.ContentRootPath)
                             .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)

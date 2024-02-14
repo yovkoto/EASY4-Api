@@ -522,7 +522,7 @@
             this.Configure(app, env);
         }
 
-        private void Configure(IApplicationBuilder app, IWebHostEnvironment env)
+        private void Configure(IApplicationBuilder app, IWebHostEnvironment env, IServer server)
         {
             if (env.IsDevelopment())
             {
@@ -547,7 +547,7 @@
 
             if (env.IsDevelopment() || env.IsEnvironment("Test"))
             {
-                app.SetupSwaggerUi(this.configuration, this.env);
+                app.SetupSwaggerUi(this.configuration, this.env, server);
             }
 
             app.UseEndpoints(endpoints =>
@@ -575,7 +575,6 @@
                 ContainerContext.Current = new ContainerContext(config);
 
                 var cfg = JsonConvert.SerializeObject(ContainerContext.Current);
-                Console.WriteLine(cfg);
 
                 Log.Logger.Information($"Inited container: {config.AppKey} -> {cfg}");
                 ContainerContext.Current.Logger = Log.Logger;

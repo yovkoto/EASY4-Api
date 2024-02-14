@@ -19,7 +19,8 @@ RUN apt update -y \
   && apt install xl2tpd iputils-ping libreswan iproute2 libnss3-tools -y \
   && ipsec initnss \
   && mkdir -p /run/pluto \
-  && mkdir -p /var/run/xl2tpd
+  && mkdir -p /var/run/xl2tpd \
+  && apt clean
 
 EXPOSE 500/udp 1701/udp 4500/udp 5012/tcp
 
