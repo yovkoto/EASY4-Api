@@ -970,6 +970,15 @@
         {
             var rules = (EFraudRules)user.Dealer.FraudRules;
 
+            if (user.UserConfig != null)
+            {
+                // 2024-02-14 sm: overwrite account settings.
+                if (user.UserConfig.FraudRules.HasValue)
+                {
+                    rules = (EFraudRules)user.UserConfig.FraudRules;
+                }
+            }
+
             if (user.Roles != null && user.Roles.Contains(Roles.Admin.EasyCustomerLogin))
             {
                 rules |= EFraudRules.Skip;

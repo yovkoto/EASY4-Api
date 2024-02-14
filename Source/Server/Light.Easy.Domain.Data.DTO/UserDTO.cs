@@ -191,6 +191,16 @@
         /// if true an email will be send upon add
         /// </summary>
         public bool? AutoActivate { get; set; }
+
+        public UserConfig UserConfig { get; set; }
+    }
+
+    /// <summary>
+    /// This class will hold personal configuration for a user. Eg. FraudRules which are currently per Account.
+    /// </summary>
+    public class UserConfig
+    {
+        public int? FraudRules { get; set; }
     }
 
     public class UserRequestResponse : BaseModelSessionContext<Guid>, IContainsError
