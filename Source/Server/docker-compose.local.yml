@@ -277,8 +277,6 @@ services:
       - MONGO_INITDB_DATABASE=easy4_local
     networks:
       - backend
-    ports:
-      - "27017:27017"
     healthcheck:
       test: echo 'db.runCommand("ping").ok' | mongosh localhost:27017/test --quiet
       interval: 10s
@@ -292,8 +290,6 @@ services:
     container_name: redis
     networks:
       - backend
-    ports:
-      - "6379:6379"
     healthcheck:
       test: ["CMD", "redis-cli", "--raw", "incr", "ping" ]
       interval: 10s
