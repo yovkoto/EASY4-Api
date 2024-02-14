@@ -36,21 +36,28 @@
         /// <summary>
         /// Take the initial request from Epos
         /// Find the pod with the least traffic in the bus queue
-        /// forward traffic to the queue and save the request to redis
+        /// forward traffic to the queue and save the request to redis.
         /// </summary>
-        /// <param name="context"></param>
-        /// <returns></returns>
+        /// <param name="context">Auto injected by masstransit.</param>
+        /// <returns>None just an async Task.</returns>
         public async Task Consume(ConsumeContext<IInitialEposRequestMessage> context)
         {
-            var eposClient = await this.LoadService.GetEposClientWithLeastLoad();
-            await this.LoadService.IncrementKeyValue(eposClient.Key);
+            if (context != null)
+            {
+                var eposClient = await this.LoadService.GetEposClientWithLeastLoad();
+                await this.LoadService.IncrementKeyValue(eposClient.Key);
 
-            string orderId = context.Message.FileName.Split(new[] { '_' }, StringSplitOptions.RemoveEmptyEntries)[0];
-            string key = $"{eposClient.Key}:requests:{orderId}";
-            string endpointName = $"epos-request-{eposClient.Key}";
+                string orderId = context.Message.FileName.Split(new[] { '_' }, StringSplitOptions.RemoveEmptyEntries)[0];
+                string key = $"{eposClient.Key}:requests:{orderId}";
+                string endpointName = $"epos-request-{eposClient.Key}";
 
-            await Cache.SetObjectAsync(key, endpointName, (int)(DateTime.Today.AddHours(24) - DateTime.Now).TotalMinutes);
-            await base.Consume(context, endpointName);
+                await this.Cache.SetObjectAsync(key, endpointName, (int)(DateTime.Today.AddHours(24) - DateTime.Now).TotalMinutes);
+                await this.Consume(context, endpointName);
+            }
+            else
+            {
+                throw new ArgumentNullException(nameof(context));
+            }
         }
     }
 }

@@ -2,7 +2,10 @@
 {
     using System;
     using System.Collections.Generic;
+    using System.Linq;
     using Microsoft.AspNetCore.Builder;
+    using Microsoft.AspNetCore.Hosting.Server;
+    using Microsoft.AspNetCore.Hosting.Server.Features;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
     using Microsoft.Extensions.Hosting;
@@ -129,7 +132,7 @@
             return services;
         }
 
-        public static void SetupSwaggerUi(this IApplicationBuilder app, IConfiguration config, IHostEnvironment hostingEnvironment)
+        public static void SetupSwaggerUi(this IApplicationBuilder app, IConfiguration config, IHostEnvironment hostingEnvironment, IServer server)
         {
             var settings = GetSwaggerSettings(config);
             if (settings.Version != null)
@@ -144,8 +147,18 @@
                 {
                     options.PreSerializeFilters.Add((swagger, httpReq) =>
                     {
-                        var scheme = httpReq.Host.Host.StartsWith("localhost", StringComparison.OrdinalIgnoreCase) ? "http" : "https";
-                        swagger.Servers = new List<OpenApiServer>() { new OpenApiServer() { Url = $"{scheme}://{httpReq.Host}{basePath}" } };
+                        string scheme = httpReq.Host.Host.StartsWith("localhost", StringComparison.OrdinalIgnoreCase) ? "http" : "https";
+
+                        var addresses = server.Features.Get<IServerAddressesFeature>().Addresses;
+
+                        string port = string.Empty;
+                        if ((scheme == "https" && httpReq.Host.Port.HasValue && httpReq.Host.Port.Value != 443)
+                        || (scheme == "http" && httpReq.Host.Port.HasValue && httpReq.Host.Port.Value != 80))
+                        {
+                            port = $":{httpReq.Host.Port.Value}";
+                        }
+
+                        swagger.Servers = new List<OpenApiServer>() { new OpenApiServer() { Url = $"{addresses.FirstOrDefault()}" } };
                     });
                 });
 
