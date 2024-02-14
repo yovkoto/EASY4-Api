@@ -581,7 +581,7 @@
 
             if (user.PwChangedDate.HasValue)
             {
-                if ((DateTime.Now.Date - user.PwChangedDate.Value.Date).TotalDays > Defaults.PASSWORD_LIFETIME)
+                if ((DateTime.Now.Date - user.PwChangedDate.Value.Date).TotalDays > Defaults.PasswordLifeTime)
                 {
                     user.Status = EUserStatus.passwordExpired;
                 }
@@ -934,7 +934,7 @@
 
         private async Task<IEnumerable<User>> FilterTargetsByNeedle(string needle)
         {
-            var timeBorder = DateTime.Now - TimeSpan.FromDays(Defaults.PASSWORD_LIFETIME);
+            var timeBorder = DateTime.Now - TimeSpan.FromDays(Defaults.PasswordLifeTime);
 
             return await this.mainRepository.Query()
                        .Where(u => u.Username.Contains(needle) &&
@@ -950,7 +950,7 @@
         {
             var accountLevel = await this.accountService.GetAccountLevel(userVoid);
             var filteredVoids = this.accountService.FilterByLevel(accountLevel).Select(a => a.Id);
-            var timeBorder = DateTime.Now - TimeSpan.FromDays(Defaults.PASSWORD_LIFETIME);
+            var timeBorder = DateTime.Now - TimeSpan.FromDays(Defaults.PasswordLifeTime);
 
             return await this.mainRepository.Query()
                         .Where(u => filteredVoids.Contains(u.Void) &&

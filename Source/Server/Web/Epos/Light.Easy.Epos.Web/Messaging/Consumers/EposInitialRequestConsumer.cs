@@ -3,12 +3,14 @@
     using System;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Shared.Messaging.Consumers;
     using Light.Easy.Epos.BusinessLogic.Abstractions;
     using Light.Easy.Epos.Domain.Messaging;
     using MassTransit;
     using Microsoft.Extensions.Logging;
     using StackExchange.Redis.Extensions.Core.Abstractions;
+    using static Light.Easy.Domain.Common.Constants.ErrorCodes.Container;
 
     public class EposInitialRequestConsumerDefinition : BaseConsumerDefinition<EposInitialRequestConsumer>
     {
@@ -51,7 +53,7 @@
                 string key = $"{eposClient.Key}:requests:{orderId}";
                 string endpointName = $"epos-request-{eposClient.Key}";
 
-                await this.Cache.SetObjectAsync(key, endpointName, (int)(DateTime.Today.AddHours(24) - DateTime.Now).TotalMinutes);
+                await this.Cache.SetObjectAsync(key, endpointName, Constants.CacheLifetimes.CacheOneDayMinutes);
                 await this.Consume(context, endpointName);
             }
             else
