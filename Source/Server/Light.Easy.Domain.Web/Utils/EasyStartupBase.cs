@@ -17,7 +17,6 @@
     using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Extensions;
-    using Light.Easy.Domain.Messaging.Filters;
     using Light.Easy.Domain.Messaging.Requests;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Models.Auth;

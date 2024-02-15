@@ -154,7 +154,7 @@
             {
                 var c = Math.Abs((int)(DateTime.Now.Date - (this.PwChangedDate ?? new DateTime())).TotalDays);
 
-                return c > Defaults.PASSWORD_LIFETIME ? 0 : Defaults.PASSWORD_LIFETIME - c;
+                return c > Defaults.PasswordLifeTime ? 0 : Defaults.PasswordLifeTime - c;
             }
         }
 
