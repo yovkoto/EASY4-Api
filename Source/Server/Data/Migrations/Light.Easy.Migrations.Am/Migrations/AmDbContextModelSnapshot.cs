@@ -643,6 +643,9 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.Property<DateTime?>("Changed")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("Config")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("ControllerId")
                         .HasColumnType("nvarchar(max)");
 

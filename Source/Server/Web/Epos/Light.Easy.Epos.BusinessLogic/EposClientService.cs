@@ -39,7 +39,6 @@
         private const int HttpTimeoutSecs = 10;
 
         private readonly EposSettings settings;
-
         private readonly ILogger<EposClientService> logger;
 
         public EposClientService(IOptionsMonitor<EposSettings> settings, ILogger<EposClientService> logger)
@@ -51,11 +50,7 @@
 
         public async Task<EposResponse<Stream>> MakeRequest(Stream xmlStream, string taskId = null)
         {
-            if (taskId == null)
-            {
-                taskId = Guid.NewGuid().ToString();
-            }
-
+            taskId ??= Guid.NewGuid().ToString();
             taskId += ".xml";
 
             var res = await this.MakeRequestInternal(xmlStream, taskId);
@@ -96,10 +91,8 @@
             }
             else
             {
-                using (HttpContent content = res.Content)
-                {
-                    var json = content.ReadAsStringAsync().GetAwaiter().GetResult();
-                }
+                using HttpContent content = res.Content;
+                var json = content.ReadAsStringAsync().GetAwaiter().GetResult();
             }
 
             return null;
@@ -136,8 +129,9 @@
 
         private async Task<HttpResponseMessage> MakeRequestInternal(Stream xmlStream, string fileName)
         {
-            var handler = new HttpClientHandler();
-            handler.ServerCertificateCustomValidationCallback =
+            var handler = new HttpClientHandler
+            {
+                ServerCertificateCustomValidationCallback =
                 (httpRequestMessage, cert, cetChain, policyErrors) =>
                 {
                     if (httpRequestMessage.RequestUri.DnsSafeHost == "139.7.254.5" || httpRequestMessage.RequestUri.DnsSafeHost == "mock.tradelight.net")
@@ -146,60 +140,56 @@
                     }
 
                     return policyErrors == System.Net.Security.SslPolicyErrors.None;
-                };
-
-            using (var httpClient = new HttpClient(handler))
-            {
-                httpClient.Timeout = TimeSpan.FromSeconds(HttpTimeoutSecs);
-
-                using (var ms = new MemoryStream())
-                {
-                    var content = new StreamContent(ms);
-
-                    await this.AddFormField(ms, "formSource", "VXIC");
-                    await this.AddFormField(ms, "formUserId", this.settings.UserId);
-                    await this.AddFormField(ms, "formPassword", this.settings.UserPassword);
-                    await this.AddFormField(ms, "formFileEncoding", this.settings.FileEncoding);
-                    await this.AddFormField(ms, "formContentZipped", this.settings.Compressed.ToString().ToLower());
-                    await this.AddFormField(ms, "clientSoftwareId", this.settings.ClientSoftwareId);
-                    await this.AddFormField(ms, "clientIp", this.settings.ClientIp);
-                    await this.AddFormField(ms, "clientMacAddress", this.settings.ClientMacAddress);
-
-                    // this.logger.LogInformation("EposRequest" + xmlStream);
-                    await this.AddFileField(ms, xmlStream, fileName);
-                    await this.AddRequestEof(ms);
-
-                    using (var request = new HttpRequestMessage(HttpMethod.Post, this.settings.ServerUrl) { Content = content })
-                    {
-                        request.Headers.Remove("Accept");
-                        request.Headers.Remove("Cache-Control");
-                        request.Headers.Remove("Pragma");
-                        request.Headers.Remove("User-Agent");
-                        request.Headers.Remove("Expect");
-
-                        request.Content.Headers.Remove("Content-Type");
-                        request.Content.Headers.TryAddWithoutValidation("Content-Type", $"multipart/form-data; boundary={BoundaryHeaderValue}");
-
-                        request.Headers.TryAddWithoutValidation("Cache-Control", "no-cache");
-                        request.Headers.TryAddWithoutValidation("Pragma", "no-cache");
-                        request.Headers.TryAddWithoutValidation("User-Agent", "Java/1.8.0_212");
-                        request.Headers.TryAddWithoutValidation("Accept", "text/html, image/gif, image/jpeg, *; q=.2, */*; q=.2");
-
-                        ms.Seek(0, SeekOrigin.Begin);
-
-                        try
-                        {
-                            var resp = await httpClient.SendAsync(request);
-                            System.Diagnostics.Trace.WriteLine("RES:" + await resp.Content.ReadAsStringAsync());
-                            return resp;
-                        }
-                        catch (Exception ex)
-                        {
-                            this.logger.LogError(ex.ToString());
-                            throw;
-                        }
-                    }
                 }
+            };
+
+            using var httpClient = new HttpClient(handler);
+            httpClient.Timeout = TimeSpan.FromSeconds(HttpTimeoutSecs);
+
+            using var ms = new MemoryStream();
+            var content = new StreamContent(ms);
+
+            await this.AddFormField(ms, "formSource", "VXIC");
+            await this.AddFormField(ms, "formUserId", this.settings.UserId);
+            await this.AddFormField(ms, "formPassword", this.settings.UserPassword);
+            await this.AddFormField(ms, "formFileEncoding", this.settings.FileEncoding);
+            await this.AddFormField(ms, "formContentZipped", this.settings.Compressed.ToString().ToLower());
+            await this.AddFormField(ms, "clientSoftwareId", this.settings.ClientSoftwareId);
+            await this.AddFormField(ms, "clientIp", this.settings.ClientIp);
+            await this.AddFormField(ms, "clientMacAddress", this.settings.ClientMacAddress);
+
+            // this.logger.LogInformation("EposRequest" + xmlStream);
+            await this.AddFileField(ms, xmlStream, fileName);
+            await this.AddRequestEof(ms);
+
+            using var request = new HttpRequestMessage(HttpMethod.Post, this.settings.ServerUrl);
+            request.Content = content;
+            request.Headers.Remove("Accept");
+            request.Headers.Remove("Cache-Control");
+            request.Headers.Remove("Pragma");
+            request.Headers.Remove("User-Agent");
+            request.Headers.Remove("Expect");
+
+            request.Content.Headers.Remove("Content-Type");
+            request.Content.Headers.TryAddWithoutValidation("Content-Type", $"multipart/form-data; boundary={BoundaryHeaderValue}");
+
+            request.Headers.TryAddWithoutValidation("Cache-Control", "no-cache");
+            request.Headers.TryAddWithoutValidation("Pragma", "no-cache");
+            request.Headers.TryAddWithoutValidation("User-Agent", "Java/1.8.0_212");
+            request.Headers.TryAddWithoutValidation("Accept", "text/html, image/gif, image/jpeg, *; q=.2, */*; q=.2");
+
+            ms.Seek(0, SeekOrigin.Begin);
+
+            try
+            {
+                var resp = await httpClient.SendAsync(request);
+                System.Diagnostics.Trace.WriteLine("RES:" + await resp.Content.ReadAsStringAsync());
+                return resp;
+            }
+            catch (Exception ex)
+            {
+                this.logger.LogError(ex.ToString());
+                throw;
             }
         }
 
@@ -272,13 +262,7 @@
 
         private string GetFirstHeaderValue(HttpHeaders headers, string headerName)
         {
-            IEnumerable<string> values;
-            if (headers.TryGetValues(headerName, out values))
-            {
-                return values.FirstOrDefault();
-            }
-
-            return null;
+            return headers.TryGetValues(headerName, out IEnumerable<string> values) ? values.FirstOrDefault() : null;
         }
 
         private bool IsPdf(HttpHeaders headers)

@@ -42,9 +42,9 @@
 
         Task<Dictionary<string, T>> HashGetAsync<T>(string hashKey, IList<string> keys);
 
-        Task<double> HashIncerementByAsync(string hashKey, string key, double value);
+        Task<double> HashIncrementAsync(string hashKey, string key, double value);
 
-        Task<long> HashIncerementByAsync(string hashKey, string key, long value);
+        Task<long> HashIncrementAsync(string hashKey, string key, long value);
 
         Task<IEnumerable<string>> HashKeysAsync(string hashKey);
 

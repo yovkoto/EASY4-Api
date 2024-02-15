@@ -40,6 +40,11 @@
             public const string MongoDefault = "MongoDefault";
         }
 
+        public static class CacheLifetimes
+        {
+            public const int CacheOneDayMinutes = 1440; // 60 minutes * 24 (1 day) hours = 1440 minutes
+        }
+
         public static class ErrorCodes
         {
             public static class Internal

@@ -3,13 +3,14 @@
     using System;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Abstractions;
-    using Light.Easy.Domain.Common.Context;
+    using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Shared.Messaging.Consumers;
     using Light.Easy.Epos.BusinessLogic.Abstractions;
     using Light.Easy.Epos.Domain.Messaging;
     using MassTransit;
     using Microsoft.Extensions.Logging;
     using StackExchange.Redis.Extensions.Core.Abstractions;
+    using static Light.Easy.Domain.Common.Constants.ErrorCodes.Container;
 
     public class EposInitialRequestConsumerDefinition : BaseConsumerDefinition<EposInitialRequestConsumer>
     {
@@ -23,17 +24,42 @@
 
     public class EposInitialRequestConsumer : EposRequestConsumerBase, IConsumer<IInitialEposRequestMessage>
     {
-        public EposInitialRequestConsumer(IEposClientService eposClientService, ICache cache, IRedisDatabase cacheInternalDb, ILogger<EposRequestConsumer> logger)
-            : base(eposClientService, cache, cacheInternalDb, logger)
+        public EposInitialRequestConsumer(
+            IEposClientService eposClientService,
+            ICache cache,
+            IRedisDatabase cacheInternalDb,
+            ILogger<EposRequestConsumer> logger,
+            IEposLoadService loadService,
+            IBus bus)
+            : base(eposClientService, cache, cacheInternalDb, logger, loadService, bus)
         {
         }
 
+        /// <summary>
+        /// Take the initial request from Epos
+        /// Find the pod with the least traffic in the bus queue
+        /// forward traffic to the queue and save the request to redis.
+        /// </summary>
+        /// <param name="context">Auto injected by masstransit.</param>
+        /// <returns>None just an async Task.</returns>
         public async Task Consume(ConsumeContext<IInitialEposRequestMessage> context)
         {
-            string orderId = context.Message.FileName;
-            string key = $"{ContainerContext.Current.Configuration.AppKey}:requests:{orderId}";
-            await this.cache.SetObjectAsync(key, $"epos-request-{Environment.MachineName}", (int)(DateTime.Today.AddHours(24) - System.DateTime.Now).TotalMinutes);
-            await base.Consume(context);
+            if (context != null)
+            {
+                var eposClient = await this.LoadService.GetEposClientWithLeastLoad();
+                await this.LoadService.IncrementKeyValue(eposClient.Key);
+
+                string orderId = context.Message.FileName.Split(new[] { '_' }, StringSplitOptions.RemoveEmptyEntries)[0];
+                string key = $"{eposClient.Key}:requests:{orderId}";
+                string endpointName = $"epos-request-{eposClient.Key}";
+
+                await this.Cache.SetObjectAsync(key, endpointName, Constants.CacheLifetimes.CacheOneDayMinutes);
+                await this.Consume(context, endpointName);
+            }
+            else
+            {
+                throw new ArgumentNullException(nameof(context));
+            }
         }
     }
 }

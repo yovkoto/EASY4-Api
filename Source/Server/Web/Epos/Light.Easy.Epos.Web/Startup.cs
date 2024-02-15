@@ -1,12 +1,10 @@
 namespace Light.Easy.Epos.Web
 {
-    using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Web;
     using Light.Easy.Epos.BusinessLogic;
     using Light.Easy.Epos.BusinessLogic.Abstractions;
     using Light.Easy.Epos.Domain.Configuration;
     using Light.Easy.Epos.Domain.Model;
-    using Light.Easy.Models.DTO.Booking;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
@@ -28,13 +26,14 @@ namespace Light.Easy.Epos.Web
 
             services.AddScoped<IEposClientService, EposClientService>()
                 .AddScoped<IEposCacheService, EposCacheService>()
+                .AddScoped<IEposLoadService, EposLoadService>()
                 .AddSingleton<BsonClassMap<EposState>, EposStateClassMap>()
                 .AddHostedService<Messaging.Consumers.EposCheckHostedService>();
         }
 
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
         {
-            this.ConfigureBase(app, env);
+            ConfigureBase(app, env);
         }
     }
 }

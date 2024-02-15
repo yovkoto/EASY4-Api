@@ -3,14 +3,14 @@
     public static class Defaults
     {
         /// <summary>
-        /// yyyy-MM-dd
+        /// yyyy-MM-dd.
         /// </summary>
-        public static string DefaultDateFormatIso = "yyyy-MM-dd";
+        public const string DefaultDateFormatIso = "yyyy-MM-dd";
 
         public const string WarningLogMissing = "!!!No Log!!!";
 
         /// <summary>
-        /// yyyyMMdd
+        /// yyyyMMdd.
         /// </summary>
         public const string DateTimePlain = "yyyyMMdd";
 
@@ -21,20 +21,20 @@
         public const string EposOrderDateTime = "yyMMddHHmmss";
 
         /// <summary>
-        /// yyyy-MM-ddTHH:mm:ss
+        /// yyyy-MM-ddTHH:mm:ss.
         /// </summary>
-        public static string DefaultDateTimeFormatIso = "yyyy-MM-ddTHH:mm:ss";
+        public const string DefaultDateTimeFormatIso = "yyyy-MM-ddTHH:mm:ss";
 
-        public static string ParesArchiveTimestamp = "yyyy-MM-ddTHHmmss";
+        public const string ParesArchiveTimestamp = "yyyy-MM-ddTHHmmss";
 
-        public static string ParesSessionDate = "dd.MM.yyyy HH:mm:ss";
+        public const string ParesSessionDate = "dd.MM.yyyy HH:mm:ss";
 
         /// <summary>
-        /// yyyyMMddHHmmss
+        /// yyyyMMddHHmmss.
         /// </summary>
-        public static string UniqueDateTime = "yyyyMMddHHmmss";
+        public const string UniqueDateTime = "yyyyMMddHHmmss";
 
-        public static string NA = "na";
+        public const string NA = "na";
 
         public const string EncodingGerman = "ISO-8859-1";
 
@@ -45,50 +45,47 @@
         /// </summary>
         public const int EposRequestTimeout = 3;
 
-        /// <summary>
-        /// ;
-        /// </summary>
-        public static string DefaultListSeparator = ";";
+        public const string DefaultListSeparator = ";";
 
-        public static string DefaultValueSeparator = ",";
+        public const string DefaultValueSeparator = ",";
 
-        public static string DefaultKeySeparator = "#";
+        public const string DefaultKeySeparator = "#";
 
-        public static string DefaultSqlSeparator = ",";
+        public const string DefaultSqlSeparator = ",";
 
-        public static string DefaultParentSeparator = ".";
+        public const string DefaultParentSeparator = ".";
 
-        public static string DefaultUrlSeparator = "/";
+        public const string DefaultUrlSeparator = "/";
 
-        public static string DefaultRangeSeparator = "-";
+        public const string DefaultRangeSeparator = "-";
 
-        public static int DefaultCacheLifetime = 30;
+        public const int DefaultCacheLifetime = 30;
 
         /// <summary>
         /// Lifetime of existing customer object inminutes.
         /// </summary>
-        public static int CustomerCacheLifetime = 60;
+        public const int CustomerCacheLifetime = 60;
 
-        public static string Male = "Herr";
-        public static string Female = "Frau";
+        public const string Male = "Herr";
+        public const string Female = "Frau";
 
-        public static string DefaultPassword = "<!--whatever--!>";
+        public const string DefaultPassword = "<!--whatever--!>";
 
-        public static string TanSm = "211276";
+        public const string TanSm = "211276";
 
-        public static readonly int PASSWORD_LIFETIME = 30;
+        public const int PasswordLifeTime = 30;
 
-        public static readonly string NULL = "{null}";
+        public const string NULL = "{null}";
 
-        public static readonly int TrueInt = 1;
+        public const int TrueInt = 1;
 
-        public static readonly int FalseInt = 0;
-
-        public static readonly System.Text.Encoding DefaultEncoding = System.Text.Encoding.UTF8;
+        public const int FalseInt = 0;
 
         /// <summary>
-        /// Fraud Constants
+        /// Fraud Constants.
         /// </summary>
         public const int DefaultFraudNumber = 2000;
+
+        public static System.Text.Encoding DefaultEncoding => System.Text.Encoding.UTF8;
     }
 }

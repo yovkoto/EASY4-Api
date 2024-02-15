@@ -79,6 +79,12 @@
 
             CustomerResultModel res = await this.LoadCustomer(brand, customer);
 
+            // v.g. 20240214 despite the rules for skipping we have based on https://lightds.atlassian.net/browse/LDEV-307
+            // we will skip CS and INSTL in VVL if they are broken and still generate a CS despite the fact we will have errors
+            if (string.IsNullOrEmpty(res.CustomerId)) {
+                return res;
+            }
+
             if (customer.SkipInstalledBase)
             {
                 return res;
