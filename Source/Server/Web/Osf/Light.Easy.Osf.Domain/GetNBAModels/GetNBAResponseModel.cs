@@ -24,6 +24,12 @@
         public GetNBAResponseModelError GetNBAResponseModelError { get; set; }
     }
 
+    public class CategoryNBA
+    {
+        public string Key { get; set; }
+        public List<GetNbaResponseModelModified> Nbas { get; set; }
+    }
+
     public class GetNbaResponseModelModified
     {
         public string NbaId { get; set; }

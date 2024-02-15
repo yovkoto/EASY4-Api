@@ -245,7 +245,7 @@
         {
             string endPoint = string.Empty;
             model.TariffTips = new List<GetNbaResponseModelModified>();
-            model.TariffTipsCrossSelling = new List<GetNbaResponseModelModified>();
+            model.TariffTipsCrossSelling = new List<CategoryNBA>();
             Cache.Domain.Dealer currentDealer;
 
             try
@@ -301,6 +301,10 @@
 
                             if (tippData != null)
                             {
+                                CategoryNBA categoryNBA = new CategoryNBA();
+                                categoryNBA.Key = tippData.CatKey;
+                                var index = model.TariffTipsCrossSelling.FindIndex(x => x.Key == categoryNBA.Key);
+
                                 var nbaCrossSell = new GetNbaResponseModelModified
                                 {
                                     NbaId = tippData.CellCode,
@@ -319,12 +323,20 @@
                                     }
                                 };
 
-                                if (tippData.SOC != null)
+                                if (index > -1)
                                 {
-                                    nbaCrossSell.Services.Add(tippData.SOC);
+                                    model.TariffTipsCrossSelling[index].Nbas.Add(nbaCrossSell);
                                 }
+                                else
+                                {
+                                    if (categoryNBA.Nbas == null)
+                                    {
+                                        categoryNBA.Nbas = new List<GetNbaResponseModelModified>();
+                                    }
 
-                                model.TariffTipsCrossSelling.Add(nbaCrossSell);
+                                    categoryNBA.Nbas.Add(nbaCrossSell);
+                                    model.TariffTipsCrossSelling.Add(categoryNBA);
+                                }
                             }
 
                             if (vvlData != null)
@@ -396,7 +408,7 @@
                                 result.Void = currentDealer.Id;
                                 result.Msisdn = model.Msisdn;
                             }
-                       
+
                             await this.mongoService.AddAsync(result);
                         }
                     }
