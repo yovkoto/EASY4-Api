@@ -579,12 +579,9 @@
 
             await this.ExecutePreLoginChecks(user, model.Password);
 
-            if (user.PwChangedDate.HasValue)
+            if (user.PwChangedDate.HasValue && (DateTime.Now.Date - user.PwChangedDate.Value.Date).TotalDays > Defaults.PasswordLifeTime)
             {
-                if ((DateTime.Now.Date - user.PwChangedDate.Value.Date).TotalDays > Defaults.PasswordLifeTime)
-                {
-                    user.Status = EUserStatus.passwordExpired;
-                }
+                user.Status = EUserStatus.passwordExpired;
             }
 
             var res = MappingProfile.MapperInstance.Map<UserLoginDTO>(MappingProfile.MapperInstance.Map<UserDTO>(user));
