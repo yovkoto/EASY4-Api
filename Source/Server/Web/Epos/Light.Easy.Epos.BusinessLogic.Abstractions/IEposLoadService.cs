@@ -11,6 +11,8 @@
 
         Task SetEposLoadData(string key, DateTime requestDateTime, DateTime responseDateTime, int numberOfFilesToIncrement = 0);
 
+        Task SetEposLoadData(string key, EposClientData data);
+
         Task<KeyValuePair<string, EposClientData>> GetEposClientWithLeastLoad();
 
         Task<KeyValuePair<string, EposClientData>> CheckEachEposClient(string orderId);

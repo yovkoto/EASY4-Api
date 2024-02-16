@@ -1,16 +1,16 @@
 ﻿namespace Light.Easy.Epos.Web.Controllers
 {
-    using Domain.Model;
     using System;
+    using System.Collections.Generic;
     using System.Threading.Tasks;
-    using Light.Easy.Epos.BusinessLogic.Abstractions;
     using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Epos.BusinessLogic.Abstractions;
     using Light.Easy.Epos.Domain.Messaging;
+    using Light.Easy.Epos.Domain.Model;
     using MassTransit;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
-    using System.Collections.Generic;
 
     [ApiController]
     [Route("[controller]")]
@@ -57,7 +57,6 @@
                     Xml = file.OpenReadStream(),
                     InputCreated = DateTime.Now,
                 });
-                // await this.loadService.DecrementKeyValue(eposClient.Key);
             }
             else
             {

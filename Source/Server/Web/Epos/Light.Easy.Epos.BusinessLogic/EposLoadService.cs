@@ -8,10 +8,13 @@
     using Light.Easy.Epos.BusinessLogic.Abstractions;
     using Light.Easy.Epos.Domain.Model;
     using Newtonsoft.Json;
+    using System.Threading;
 
     public class EposLoadService : IEposLoadService
     {
         private const string DictKey = "epos-load";
+        private const int FiveMinutes = 5;
+
         private readonly ICache cache;
 
         public EposLoadService(ICache cache)
@@ -77,6 +80,12 @@
             await this.cache.HashSetAsync(DictKey, key, data);
         }
 
+        public async Task SetEposLoadData(string key,EposClientData data)
+        {
+            string eposData = JsonConvert.SerializeObject(data);
+            await this.cache.HashSetAsync(DictKey, key, eposData);
+        }
+
         public async Task<KeyValuePair<string, EposClientData>> GetEposClientWithLeastLoad()
         {
             IDictionary<string, EposClientData> eposClientsLoad = await this.AllKeyValues();
@@ -85,15 +94,15 @@
 
         public async Task<bool> CheckIsEposClientFreezeForMoreThanFiveMinutes(string key)
         {
-            var eposClient = await this.GetEposClientData(key);
             await this.SetEposLoadData(key, default, DateTime.Now, 0);
 
             var updatedEposClient = await this.GetEposClientData(key);
-            TimeSpan? timeDifference = updatedEposClient.Value.ResponseDateTime - updatedEposClient.Value.RequestDateTime;
+            TimeSpan timeDifference = updatedEposClient.Value.ResponseDateTime - updatedEposClient.Value.RequestDateTime;
 
-            if (timeDifference.HasValue && timeDifference.Value.TotalMinutes > 5)
+            if (timeDifference.TotalMinutes > FiveMinutes)
             {
                 updatedEposClient.Value.IsEposClientUp = false;
+                await this.SetEposLoadData(key, updatedEposClient.Value);
                 return true;
             }
 
