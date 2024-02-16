@@ -72,7 +72,7 @@
         }
 
         [HttpGet]
-        [Route("/clients-down")]
+        [Route("clients-down")]
         public async Task<ICollection<KeyValuePair<string, EposClientData>>> GetEposClientsDown()
         {
             return await this.loadService.GetAllEposClientsDown();
