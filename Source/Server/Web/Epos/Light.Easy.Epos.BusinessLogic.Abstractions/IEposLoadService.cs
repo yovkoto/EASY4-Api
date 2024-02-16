@@ -1,20 +1,22 @@
 ﻿namespace Light.Easy.Epos.BusinessLogic.Abstractions
 {
+    using System;
     using System.Collections.Generic;
     using System.Threading.Tasks;
+    using Light.Easy.Epos.Domain.Model;
 
     public interface IEposLoadService
     {
-        Task SetKeyValue(string key, int value);
+        Task<KeyValuePair<string, EposClientData>> GetEposClientData(string key);
 
-        Task<KeyValuePair<string, int>> KeyValue(string key);
+        Task SetEposLoadData(string key, DateTime requestDateTime, DateTime responseDateTime, int numberOfFilesToIncrement = 0);
 
-        Task IncrementKeyValue(string key);
+        Task<KeyValuePair<string, EposClientData>> GetEposClientWithLeastLoad();
 
-        Task DecrementKeyValue(string key);
+        Task<KeyValuePair<string, EposClientData>> CheckEachEposClient(string orderId);
 
-        Task<KeyValuePair<string, int>> GetEposClientWithLeastLoad();
+        Task<bool> CheckIsEposClientFreezeForMoreThanFiveMinutes(string key);
 
-        Task<KeyValuePair<string, int>> CheckEachEposClient(string orderId);
+        Task<ICollection<KeyValuePair<string, EposClientData>>> GetAllEposClientsDown();
     }
 }

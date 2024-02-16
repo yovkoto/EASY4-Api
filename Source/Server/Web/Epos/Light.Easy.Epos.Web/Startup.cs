@@ -24,11 +24,13 @@ namespace Light.Easy.Epos.Web
 
             services.Configure<EposSettings>(this.configuration.GetSection(nameof(EposSettings)));
 
-            services.AddScoped<IEposClientService, EposClientService>()
+            services
+                .AddScoped<IEposClientService, EposClientService>()
                 .AddScoped<IEposCacheService, EposCacheService>()
                 .AddScoped<IEposLoadService, EposLoadService>()
                 .AddSingleton<BsonClassMap<EposState>, EposStateClassMap>()
-                .AddHostedService<Messaging.Consumers.EposCheckHostedService>();
+                .AddHostedService<Messaging.Consumers.EposCheckHostedService>()
+                .AddHealthChecks().AddCheck<EposHealthCheck>("epos-health-check");
         }
 
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
