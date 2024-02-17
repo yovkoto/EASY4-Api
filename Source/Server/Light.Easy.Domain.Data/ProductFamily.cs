@@ -21,7 +21,7 @@
         [NotMapped]
         public ETarifType TarifType
         {
-            get { return (ETarifType)this.TarifTypeId; } 
+            get { return (ETarifType)this.TarifTypeId; }
             set { this.TarifTypeId = (int)value; }
         }
     }

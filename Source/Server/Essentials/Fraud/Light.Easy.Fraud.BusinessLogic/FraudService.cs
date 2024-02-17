@@ -105,6 +105,12 @@
             });
         }
 
+        /// <summary>
+        /// Will validate if a given VOID can login the msisdn(model.Username) given.
+        /// </summary>
+        /// <param name="context">The operation which caused this request.</param>
+        /// <returns>Dummy <see cref="BaseWrapperResponse"/>.</returns>
+        /// <exception cref="EasyException"></exception>
         public async Task<BaseWrapperResponse> CanLoginAsync(OperationContextTyped<PasswordMaskValidate> context)
         {
             if (!context.Principal.FraudRules.HasFlag(Easy.Domain.Common.Enums.EFraudRules.Block))
@@ -131,6 +137,23 @@
 
                 return BaseWrapperResponse.Ok(new { });
             });
+        }
+
+        public async Task<BaseWrapperResponse> BlockMsisdnAsync(OperationContextTyped<MsisdnModel> context)
+        {
+            var model = context.GetModel();
+
+            var mg = await CustomerPasswordMG.LoadAsync(this.mongo, model.Key);
+
+            if (mg == null || mg.Data == null)
+            {
+                return BaseWrapperResponse.Ok(new { });
+            }
+        }
+
+        public async Task<BaseWrapperResponse> CanLoginMsisdnAsync(OperationContextTyped<MsisdnModel> context)
+        {
+            throw new System.NotImplementedException();
         }
     }
 }

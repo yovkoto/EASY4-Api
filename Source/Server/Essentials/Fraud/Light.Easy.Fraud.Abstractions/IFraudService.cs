@@ -13,5 +13,9 @@
         Task<BaseWrapperResponse> ValidateAsync(OperationContextTyped<PasswordMaskValidate> context);
 
         Task<BaseWrapperResponse> CanLoginAsync(OperationContextTyped<PasswordMaskValidate> context);
+
+        Task<BaseWrapperResponse> BlockMsisdnAsync(OperationContextTyped<MsisdnModel> context);
+
+        Task<BaseWrapperResponse> CanLoginMsisdnAsync(OperationContextTyped<MsisdnModel> context);
     }
 }
