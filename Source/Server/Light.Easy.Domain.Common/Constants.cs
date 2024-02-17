@@ -317,6 +317,7 @@
                 public const string CanNotLogin = "11x0000002-403";
                 public const string InvalidMask = "11x0000003-406";
                 public const string ItemExists = "11x0000004-400";
+                public const string MsisdnBlocked = "11x0000005-403";
             }
 
             public static class Storage

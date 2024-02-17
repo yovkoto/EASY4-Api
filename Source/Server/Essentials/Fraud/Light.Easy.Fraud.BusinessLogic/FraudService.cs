@@ -147,13 +147,31 @@
 
             if (mg == null || mg.Data == null)
             {
-                return BaseWrapperResponse.Ok(new { });
+                mg = await CustomerPasswordMG.AutoAsync(this.mongo, (CustomerPassword)context.Model);
             }
+
+            mg.Model.Blocked.Start();
+
+            return BaseWrapperResponse.Ok( new { });
         }
 
         public async Task<BaseWrapperResponse> CanLoginMsisdnAsync(OperationContextTyped<MsisdnModel> context)
         {
-            throw new System.NotImplementedException();
+            var model = context.GetModel();
+
+            var mg = await CustomerPasswordMG.LoadAsync(this.mongo, model.Key);
+
+            if (
+                mg == null 
+                || mg.Data == null
+                || (mg.Data != null && !mg.Model.IsBlocked))
+            {
+                return BaseWrapperResponse.Ok(new { });
+            }
+            else
+            {
+                throw new EasyException(ErrorCodes.Fraud.MsisdnBlocked);
+            }
         }
     }
 }
