@@ -212,7 +212,7 @@ spec:
         set $cors_cache "";
         set $itsCorsAndAllowed  1;
 
-        if ($http_origin ~* (.*\.tradelight.net|localhost)) {
+        if ($http_origin ~* ((https://easy4-sso\.tradelight\.net)|(https://easy4-ms\.tradelight\.net)|(https://easy4-ui\.tradelight\.net)|(https://bo3\.tradelight\.net)|(https://easy3\.tradelight\.net)|(https://base\.tradelight\.net))$ ) {
           set $cors_origin $http_origin;
         }
 
@@ -230,7 +230,9 @@ spec:
           set $cors_method $http_access_control_request_method;
           set $cors_cache 86400;
         }
-
+        
+        more_clear_headers Access-Control-Allow-Origin;
+        
         add_header Access-Control-Allow-Origin      $cors_origin;
         add_header Access-Control-Allow-Credentials $cors_cred;
         add_header Access-Control-Allow-Headers     $cors_header;

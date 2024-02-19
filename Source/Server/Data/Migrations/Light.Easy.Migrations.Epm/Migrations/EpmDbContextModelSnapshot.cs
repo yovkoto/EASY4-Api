@@ -521,6 +521,9 @@ namespace Light.Easy.Migrations.Epm.Migrations
                     b.Property<int?>("Sort")
                         .HasColumnType("int");
 
+                    b.Property<int>("TarifTypeId")
+                        .HasColumnType("int");
+
                     b.Property<int>("VvlHardware")
                         .HasColumnType("int");
 

@@ -1,10 +1,12 @@
 ﻿namespace Light.Easy.Epos.Web.Controllers
 {
     using System;
+    using System.Collections.Generic;
     using System.Threading.Tasks;
-    using Light.Easy.Epos.BusinessLogic.Abstractions;
     using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Epos.BusinessLogic.Abstractions;
     using Light.Easy.Epos.Domain.Messaging;
+    using Light.Easy.Epos.Domain.Model;
     using MassTransit;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
@@ -46,7 +48,7 @@
 
             if (endpointName != null) // route to the same pod used last time
             {
-                await this.loadService.IncrementKeyValue(eposClient.Key);
+                await this.loadService.SetEposLoadData(eposClient.Key, DateTime.Now, default, 1);
                 ISendEndpoint sendEndpoint = await this.bus.GetSendEndpoint(new Uri($"queue:{endpointName}"));
                 await sendEndpoint.Send<IEposRequestMessage>(new
                 {
@@ -55,7 +57,6 @@
                     Xml = file.OpenReadStream(),
                     InputCreated = DateTime.Now,
                 });
-                await this.loadService.DecrementKeyValue(eposClient.Key);
             }
             else
             {
@@ -67,6 +68,13 @@
                     InputCreated = DateTime.Now,
                 });
             }
+        }
+
+        [HttpGet]
+        [Route("clients-down")]
+        public async Task<ICollection<KeyValuePair<string, EposClientData>>> GetEposClientsDown()
+        {
+            return await this.loadService.GetAllEposClientsDown();
         }
 
         // [HttpPost("[action]")]

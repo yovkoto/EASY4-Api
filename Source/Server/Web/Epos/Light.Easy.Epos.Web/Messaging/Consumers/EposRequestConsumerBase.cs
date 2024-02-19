@@ -18,7 +18,7 @@
 
     public class EposRequestConsumerBase
     {
-        protected readonly ILogger logger;
+        protected readonly ILogger Logger;
         protected readonly IEposLoadService LoadService;
         protected readonly ICache Cache;
 
@@ -37,7 +37,7 @@
             this.eposClientService = eposClientService;
             this.Cache = cache;
             this.cacheInternalDb = cacheInternalDb;
-            this.logger = logger;
+            this.Logger = logger;
             this.LoadService = loadService;
             this.bus = bus;
         }
@@ -53,7 +53,7 @@
 
             XDocument inputDoc = XDocument.Load(stream);
             string orderId = inputDoc.GetOrderIdFromDocument();
-            logger.LogDebug("Make request to epos: {OrderId} {FileName} {Xml}", orderId, context.Message.FileName, inputDoc.ToString());
+            Logger.LogDebug("Make request to epos: {OrderId} {FileName} {Xml}", orderId, context.Message.FileName, inputDoc.ToString());
 
             if (!string.IsNullOrEmpty(orderId))
             {
@@ -106,18 +106,24 @@
                         do
                         {
                             DateTime now = DateTime.Now;
-                            fileName = hasError ? $"{now:yyyy-MM-dd-hh-mm-ss}-{orderId}.xml" : $"{now:yyyy-MM-dd-hh-mm-ss}-ResponseRequest.xml.combined.{i + j++}";
+                            fileName = hasError
+                                ? $"{now:yyyy-MM-dd-hh-mm-ss}-{orderId}.xml"
+                                : $"{now:yyyy-MM-dd-hh-mm-ss}-ResponseRequest.xml.combined.{i + j++}";
 
                             var myDistributedLock = new RedisDistributedLock(fileName, this.cacheInternalDb.Database);
                             distributedLockHandle = await myDistributedLock.TryAcquireAsync();
+                        } while (distributedLockHandle == null);
+
+                        this.Logger.LogDebug(
+                            $"Response from epos: IsPdf: {res.IsPdf}, HasError: {hasError}, {{OrderId}} {{FileName}} {{Xml}}",
+                            orderId, fileName, doc.ToString());
+
+                        int index = endpointName.IndexOf("epos-request-", StringComparison.Ordinal);
+                        if (index != -1)
+                        {
+                            string machineName = endpointName[(index + "epos-request-".Length)..];
+                            var isEposClientFreeze = await this.LoadService.CheckIsEposClientFreezeForMoreThanFiveMinutes(machineName);
                         }
-                        while (distributedLockHandle == null);
-
-                        this.logger.LogDebug($"Response from epos: IsPdf: {res.IsPdf}, HasError: {hasError}, {{OrderId}} {{FileName}} {{Xml}}", orderId, fileName, doc.ToString());
-
-                        var machineName = endpointName.Split('-')[^1];
-                        await this.LoadService.DecrementKeyValue(machineName);
-                        this.logger.LogDebug($"Decremented value for epos client: ${machineName}");
 
                         var bytes = ms.ToArray();
 
@@ -143,7 +149,7 @@
             string fileName,
             byte[] bytes)
         {
-            this.logger.LogInformation($"Sending request to {endpointName}");
+            this.Logger.LogInformation($"Sending request to {endpointName}");
             ISendEndpoint sendEndpoint = await this.bus.GetSendEndpoint(new Uri($"queue:{endpointName}"));
             await sendEndpoint.Send<IEposOutputMessage>(new
             {
@@ -157,7 +163,7 @@
                 context.Message.InputCreated,
             });
 
-            this.logger.LogInformation($"{endpointName} received the request");
+            this.Logger.LogInformation($"{endpointName} received the request");
         }
     }
 
