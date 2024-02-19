@@ -25,6 +25,8 @@
 
         public List<GetNbaResponseModelModified> TariffTips { get; set; }
 
+        public List<CategoryNBA> TariffTipsCrossSelling { get; set; }
+
         public GetNBAResponseModelError TariffTipsError { get; set; }
 
         [JsonIgnore]

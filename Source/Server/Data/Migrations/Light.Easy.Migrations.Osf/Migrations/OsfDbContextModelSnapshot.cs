@@ -64,6 +64,60 @@ namespace Light.Easy.Migrations.Osf.Migrations
                     b.ToTable("ContractSummary", "osf");
                 });
 
+            modelBuilder.Entity("Light.Easy.Osf.Domain.VVL.ImportTipp", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .UseIdentityColumn();
+
+                    b.Property<string>("Beschreibung")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("BrandKey")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CampCode")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CatKey")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CellCode")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("Created")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Ebene")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Hinweis")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ProductFamilyIds")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ProductFamilyName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SOC")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TariffOption")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TippType")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TransActionType")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ImportTipp", "osf");
+                });
+
             modelBuilder.Entity("Light.Easy.Osf.Domain.VVL.ImportVVL", b =>
                 {
                     b.Property<int>("Id")
