@@ -8,7 +8,6 @@
     using Light.Easy.Epos.BusinessLogic.Abstractions;
     using Light.Easy.Epos.Domain.Model;
     using Newtonsoft.Json;
-    using System.Threading;
 
     public class EposLoadService : IEposLoadService
     {
