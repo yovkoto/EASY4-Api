@@ -868,6 +868,10 @@
                 {
                     this.ApplyDiscount(container, csOrder, csProduct.Key, m, this.containerCache.Maps, null);
                 }
+                else if (m.ContractSummaryType == EOsfContractSummaryType.DiscountToHardware)
+                {
+                    this.ApplyDiscount(container, csOrder, csProduct.Key, m, this.containerCache.Maps, product);
+                }
                 else if (m.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelected
                     || m.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelectedLeaveAsOption
 
