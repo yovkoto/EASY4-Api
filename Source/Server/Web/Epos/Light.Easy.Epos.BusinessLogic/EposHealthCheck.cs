@@ -5,16 +5,13 @@
     using System.Threading.Tasks;
     using Light.Easy.Epos.BusinessLogic.Abstractions;
     using Microsoft.Extensions.Diagnostics.HealthChecks;
-    using Microsoft.Extensions.Logging;
 
     public class EposHealthCheck : IHealthCheck
     {
-        //private readonly ILogger logger;
         private readonly IEposLoadService loadService;
 
         public EposHealthCheck(IEposLoadService eposLoadService)
         {
-            //this.logger = logger;
             this.loadService = eposLoadService;
         }
 
@@ -32,8 +29,6 @@
             var downClientsString = string.Join(", ", eposClientsDown
                 .Where(client => client.Value.IsEposClientUp == false)
                 .Select(client => client.Value.EposClientName));
-
-            //this.logger.LogInformation($"Down EPOS clients number is {eposClientsDown.Count}\n Down EPOS clients names are {downClientsString}");
 
             return new HealthCheckResult(context.Registration.FailureStatus, $"Unhealthy result. Down EPOS clients: {downClientsString}.");
         }
