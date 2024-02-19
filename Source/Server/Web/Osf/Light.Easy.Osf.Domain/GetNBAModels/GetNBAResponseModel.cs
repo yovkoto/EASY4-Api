@@ -1,6 +1,8 @@
 ﻿namespace Light.Easy.Osf.Domain.getNBAModels
 {
+    using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Shared.Utils.Mongo;
+    using Light.Easy.Osf.Domain.GetNBAModels;
     using MongoDB.Driver;
     using System.Collections.Generic;
 
@@ -22,6 +24,12 @@
         public GetNBAResponseModelError GetNBAResponseModelError { get; set; }
     }
 
+    public class CategoryNBA
+    {
+        public string Key { get; set; }
+        public List<GetNbaResponseModelModified> Nbas { get; set; }
+    }
+
     public class GetNbaResponseModelModified
     {
         public string NbaId { get; set; }
@@ -37,6 +45,14 @@
         public string UiHint { get; set; }
 
         public int Category { get; set; }
+
+        public string CampCode { get; set; }
+
+        public string BrandKey { get; set; }
+
+        public string CatKey { get; set; }
+
+        public GetNbaCrossSellProductFamily ProductFamilyIdsAndNames { get; set; }
     }
 
     public class RankedResult : MongoBase, IMongoIndexedCollection<RankedResult>
