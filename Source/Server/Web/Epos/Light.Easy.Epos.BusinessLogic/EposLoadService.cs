@@ -127,7 +127,7 @@
         public async Task<ICollection<KeyValuePair<string, EposClientData>>> GetAllEposClientsDown()
         {
             IDictionary<string, EposClientData> allClients = await this.AllKeyValues();
-            return allClients.Where(client => client.Value.IsEposClientUp).ToList();
+            return allClients.Where(client => !client.Value.IsEposClientUp).ToList();
         }
 
         private async Task<IDictionary<string, EposClientData>> AllKeyValues()
