@@ -63,10 +63,10 @@
 
         public string Gender { get; set; }
 
-        [Required]
+        //[Required] <- g.p. 21/2/2024 comment required for firstname and lastname this is temp solution
         public string Firstname { get; set; }
 
-        [Required]
+        //[Required]
         public string Surname { get; set; }
 
         [Required]
