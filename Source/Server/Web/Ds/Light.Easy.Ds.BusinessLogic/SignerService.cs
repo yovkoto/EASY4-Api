@@ -190,7 +190,7 @@ namespace Light.Easy.Ds.BusinessLogic
                     Data = f.Content
                 };
 
-                if (signStartRequest.Brand == BrandKeys.Vodafone || signStartRequest.Brand == BrandKeys.VodafoneBusiness || signStartRequest.Brand == BrandKeys.Dsl)
+                if (signStartRequest.Brand == BrandKeys.Dsl)
                 {
                     pdf.Stamping = ((IEnumerable<string>)signStartRequest.GetTags(f)).Select(x => new { Tag = x }).ToArray();
                 }
