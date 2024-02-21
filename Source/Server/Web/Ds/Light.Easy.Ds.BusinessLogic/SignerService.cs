@@ -56,6 +56,7 @@ namespace Light.Easy.Ds.BusinessLogic
             IBus bus,
             ICache cache,
             ILogger<SignerService> logger,
+            IEasyHelperService easyService,
             IBrandApiService apiService)
         {
             this.logger = logger;
