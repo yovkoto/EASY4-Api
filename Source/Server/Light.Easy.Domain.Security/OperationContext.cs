@@ -154,8 +154,8 @@
             o.ClientContext = new ClientContext
             {
                 ClientId = msisdn,
-                ClientPass = ClientContext.ClientPass,
-                LoginType = ClientContext.LoginType,
+                ClientPass = this.ClientContext?.ClientPass,
+                LoginType = this.ClientContext != null ? this.ClientContext.LoginType : ECustomerLoginType.undefined,
             };
             return o;
         }
