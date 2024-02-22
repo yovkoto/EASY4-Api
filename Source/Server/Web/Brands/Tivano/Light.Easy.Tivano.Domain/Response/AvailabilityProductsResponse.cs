@@ -2,6 +2,7 @@
 {
     using System;
     using System.Collections.Generic;
+    using System.Xml.Serialization;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Shared.Error;
@@ -48,7 +49,7 @@
 
         public Bandwidth bandwidth { get; set; }
 
-        public BasePrice basePrice { get; set; }
+        //public BasePrice basePrice { get; set; }
 
         public ContractDuration contractDuration { get; set; }
 
@@ -59,6 +60,9 @@
         public List<Detail> details { get; set; }
 
         public DateTime expires { get; set; }
+
+        [XmlElement(ElementName = "base-price")]
+        public BasePrice basePrice { get; set; }
 
         public string id { get; set; }
 
@@ -88,6 +92,8 @@
         public decimal monthly { get; set; }
 
         public decimal onetime { get; set; }
+
+        public List<string> usedsku { get; set; }
 
         public List<PriceVariable> variables { get; set; }
     }
