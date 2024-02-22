@@ -324,6 +324,7 @@ namespace Light.Easy.Ds.BusinessLogic
 
             if (archive.Ok)
             {
+                /* todo: (sm 2024-02-22) -> sm crashing in azure because of size => do it with apicall
                 await this.easyService.PublishOrderHistory(new OrderHistoryDTO()
                 {
                     Type = EOrderHistoryType.DigitalSignConfirmed,
@@ -331,25 +332,26 @@ namespace Light.Easy.Ds.BusinessLogic
                     Text = Messages.Main.Confirmed,
                     Details = JsonObject.ToString(archive)
                 });
+                */
 
-                //this.apiService.Run<ApiResponse<OrderDTO>, OrderDTO>(new ApiRequest()
-                //{
-                //    Url = NetPath.Combine(this.gate.Url, "booking/order/history/"),
-                //    Method = HttpMethod.Put,
-                //    NoBrandRelatedRequest = true,
-                //    Headers = EasyPrincipal.GetAuthorization(EasyPrincipal.GetSystem()),
-                //    Model = new OperationContext()
-                //    {
-                //        Id = Guid.NewGuid(),
-                //        Model = new OrderHistoryDTO()
-                //        {
-                //            OrderId = Guid.Parse(externalOrderId),
-                //            Type = EOrderHistoryType.DigitalSignConfirmed,
-                //            Changed = DateTime.Now,
-                //            Text = JsonObject.ToString(model.GetProperties())
-                //        }
-                //    }
-                //});
+                this.apiService.Run<ApiResponse<OrderDTO>, OrderDTO>(new ApiRequest()
+                {
+                    Url = NetPath.Combine(this.gate.Url, "booking/order/history/"),
+                    Method = HttpMethod.Put,
+                    NoBrandRelatedRequest = true,
+                    Headers = EasyPrincipal.GetAuthorization(EasyPrincipal.GetSystem()),
+                    Model = new OperationContext()
+                    {
+                        Id = Guid.NewGuid(),
+                        Model = new OrderHistoryDTO()
+                        {
+                            OrderId = Guid.Parse(externalOrderId),
+                            Type = EOrderHistoryType.DigitalSignConfirmed,
+                            Changed = DateTime.Now,
+                            Text = JsonObject.ToString(model.GetProperties())
+                        }
+                    }
+                });
             }
 
             return archive;
