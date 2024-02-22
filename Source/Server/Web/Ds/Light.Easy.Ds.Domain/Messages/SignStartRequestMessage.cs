@@ -26,7 +26,16 @@
 
             public int OffsetPosY { get; set; } = -40;
 
-            public string Tag { get; set; } = "Customer";
+            public string Tag { get; set; } = VfCustomer;
+        }
+
+        public class VfStampingConsent
+        {
+            public int OffsetPosX { get; set; } = -40;
+
+            public int OffsetPosY { get; set; } = -40;
+
+            public string Tag { get; set; } = "CustomerOpt";
         }
 
         public class CableStamping
@@ -90,6 +99,10 @@
             }
             else if (this.Brand == BrandKeys.Vodafone || this.Brand == BrandKeys.VodafoneBusiness)
             {
+                if (this.Consent)
+                {
+                    return new object[] { new VfStamping(), new VfStampingConsent() };
+                }
                 return new object[] { new VfStamping() };
             }
             else if (this.Brand == BrandKeys.Cable || this.Brand == BrandKeys.Cable2)
