@@ -12,6 +12,7 @@
     public class Archive : IJsonLog
     {
         public static readonly string LobMobile = "VF-MF";
+
         public static readonly string LobBroadband = "VF-FN";
 
         public Archive()

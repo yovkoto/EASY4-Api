@@ -128,7 +128,6 @@
             log.Username = request.Operation.Principal?.Identity.Name;
             log.ResponseHeaders = response.GetHeaders();
             log.RequestHeaders = request.GetHeaders();
-            log.Request = request.Model == null ? null : JsonConvert.SerializeObject(request.Model);
             log.Response = nr.Raw; // we log here the raw response from the api
             log.Ended = DateTime.Now;
             log.HttpCode = (int)nr.StatusCode;
