@@ -215,7 +215,7 @@
 
         /// <summary>
         /// virtual Discount
-        /// VF will gift its new customers with free hardware for the first 6 months of the contract. This is why we add this discount to the summary.
+        /// VF will gift its new customers with free hardware for the first X months on pcat. This is why we add this discount to the summary.
         /// </summary>
         DiscountToHardware = 307,
 

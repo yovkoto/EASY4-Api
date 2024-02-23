@@ -92,5 +92,35 @@ namespace Light.Easy.Gateway.Api.Controllers
                 context,
                 null);
         }
+
+        [Route("msisdn/canlogin")]
+        [HttpPost]
+        public async Task<IActionResult> CanLoginMsisdn(OperationContextTyped<MsisdnModel> context)
+        {
+            return await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, OperationContextTyped<MsisdnModel>>(
+                async () =>
+                {
+                    this.logger.LogInformation($"Can login msisdn: {context.Principal.Identity.Name} {context.GetModel().Msisdn}");
+
+                    return await this.fraudService.CanLoginMsisdnAsync(context);
+                },
+                context,
+                null);
+        }
+
+        [Route("msisdn/block")]
+        [HttpPost]
+        public async Task<IActionResult> Block(OperationContextTyped<MsisdnModel> context)
+        {
+            return await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, OperationContextTyped<MsisdnModel>>(
+                async () =>
+                {
+                    this.logger.LogInformation($"Block msisdn: {context.Principal.Identity.Name} {context.GetModel().Msisdn}");
+
+                    return await this.fraudService.BlockMsisdnAsync(context);
+                },
+                context,
+                null);
+        }
     }
 }

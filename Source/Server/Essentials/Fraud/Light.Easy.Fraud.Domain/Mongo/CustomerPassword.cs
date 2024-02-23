@@ -64,6 +64,16 @@
             return s;
         }
 
+        public void Block()
+        {
+            if (this.Blocked == null)
+            {
+                this.Blocked = new Block();
+            }
+
+            this.Blocked.Start();
+        }
+
         public static string MaskPassword(string input)
         {
             string result = "".PadRight(CustomerPassword.MaxLength, CustomerPassword.MaskChar);

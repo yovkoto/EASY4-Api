@@ -147,6 +147,7 @@
             if (result.StatusCode == System.Net.HttpStatusCode.OK)
             {
                 response.Ok = true;
+
                 if (typeof(T) == typeof(Stream))
                 {
                     response.Data = result.Stream;
