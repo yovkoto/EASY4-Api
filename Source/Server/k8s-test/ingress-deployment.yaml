@@ -76,6 +76,16 @@ spec:
       nginx.ingress.kubernetes.io/ssl-redirect: "true"
       nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
       nginx.ingress.kubernetes.io/server-snippet: |
+
+        set $content_type2    "";
+
+        if ($host = "bo3.tradelight.net") {
+          # more_clear_headers Content-Type;
+          set $content_type2 "text/html; charset=UTF-8";
+        }
+
+        add_header "Content-Type" $content_type2;
+
         #if ($scheme = http) {
         #  return 496;
         #}
