@@ -51,6 +51,7 @@
                     .AddScoped<IAddressService, AddressService>()
                     .AddScoped<IVVLService, VVLService>()
                     .AddScoped<IBrandApiService, BrandApiService>()
+                    .AddScoped<ITippService, TippService>()
                     .AddScoped<IDealerCache, DealerCache>();
 
             services.Configure<OsfSettings>(this.configuration.GetSection(nameof(OsfSettings)));

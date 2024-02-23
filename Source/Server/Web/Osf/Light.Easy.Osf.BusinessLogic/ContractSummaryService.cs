@@ -717,7 +717,7 @@
                 {
                     throw new EasyException(ErrorCodes.Container.Osf.OsfMinRunitimeMissingInPCAT);
                 }
-                
+
                 await csHardware.ApplyPcat(indexProduct, csOrder, product.Hardware[0], this.pcatService, csProduct.MinimumRuntime.Runtime, null, false, null, this.containerCache);
             }
             else
@@ -868,6 +868,10 @@
                 {
                     this.ApplyDiscount(container, csOrder, csProduct.Key, m, this.containerCache.Maps, null);
                 }
+                else if (m.ContractSummaryType == EOsfContractSummaryType.DiscountToHardware)
+                {
+                    this.ApplyDiscount(container, csOrder, csProduct.Key, m, this.containerCache.Maps, null);
+                }
                 else if (m.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelected
                     || m.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelectedLeaveAsOption
 
@@ -1000,7 +1004,7 @@
                           (m.TargetId != null || m.SourceId != null)
                           &&
                           (result_p != null || result_o != null || result_oo != null)
-                    select new
+                         select new
                          {
                              maps = m,
                              Pr = result_p != null ? frecur(new List<OsfPropertyMap>() { m }) : null,
@@ -1737,6 +1741,24 @@
                 sourcePcat = this.pcatService.GetProductAsync(map.SourceId).Result;
 
                 targetPcat = this.pcatService.GetProductAsync(map.TargetId).Result;
+
+                //https://lightds.atlassian.net/jira/software/projects/LDEV/boards/49?assignee=5c4ddbfc69dc034ed80b68ce&selectedIssue=LDEV-405
+                if (map.ContractSummaryType == EOsfContractSummaryType.DiscountToHardware)
+                {
+                    foreach (var hardware in order.GetHardware())
+                    {
+                        var prices = hardware.Prices.Values;
+                        for (int i = 0; i < Math.Min(6, prices.Length); i++)
+                        {
+                            if (prices[i] > 0)
+                            {
+                                prices[i] = -prices[i];
+                            }
+                        }
+
+                        hardware.Prices.Values = prices;
+                    }
+                }
             }
 
             if (target != null)

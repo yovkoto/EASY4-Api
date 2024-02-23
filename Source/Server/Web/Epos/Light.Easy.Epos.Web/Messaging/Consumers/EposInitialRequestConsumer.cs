@@ -10,7 +10,6 @@
     using MassTransit;
     using Microsoft.Extensions.Logging;
     using StackExchange.Redis.Extensions.Core.Abstractions;
-    using static Light.Easy.Domain.Common.Constants.ErrorCodes.Container;
 
     public class EposInitialRequestConsumerDefinition : BaseConsumerDefinition<EposInitialRequestConsumer>
     {
@@ -40,14 +39,14 @@
         /// Find the pod with the least traffic in the bus queue
         /// forward traffic to the queue and save the request to redis.
         /// </summary>
-        /// <param name="context">Auto injected by masstransit.</param>
+        /// <param name="context">Auto-injected by masstransit.</param>
         /// <returns>None just an async Task.</returns>
         public async Task Consume(ConsumeContext<IInitialEposRequestMessage> context)
         {
             if (context != null)
             {
                 var eposClient = await this.LoadService.GetEposClientWithLeastLoad();
-                await this.LoadService.IncrementKeyValue(eposClient.Key);
+                await this.LoadService.SetEposLoadData(eposClient.Key, DateTime.Now, default, 1);
 
                 string orderId = context.Message.FileName.Split(new[] { '_' }, StringSplitOptions.RemoveEmptyEntries)[0];
                 string key = $"{eposClient.Key}:requests:{orderId}";
