@@ -56,7 +56,8 @@ namespace Light.Easy.Ds.BusinessLogic
             IBus bus,
             ICache cache,
             ILogger<SignerService> logger,
-            IBrandApiService apiService)
+            IBrandApiService apiService,
+            IEasyHelperService easyService)
         {
             this.logger = logger;
 
@@ -324,32 +325,32 @@ namespace Light.Easy.Ds.BusinessLogic
 
             if (archive.Ok)
             {
-                await this.easyService.PublishOrderHistory(new OrderHistoryDTO()
-                {
-                    Type = EOrderHistoryType.DigitalSignConfirmed,
-                    OrderId = Guid.Parse(externalOrderId),
-                    Text = Messages.Main.Confirmed,
-                    Details = JsonObject.ToString(archive)
-                });
-
-                //this.apiService.Run<ApiResponse<OrderDTO>, OrderDTO>(new ApiRequest()
+                //await this.easyService.PublishOrderHistory(new OrderHistoryDTO()
                 //{
-                //    Url = NetPath.Combine(this.gate.Url, "booking/order/history/"),
-                //    Method = HttpMethod.Put,
-                //    NoBrandRelatedRequest = true,
-                //    Headers = EasyPrincipal.GetAuthorization(EasyPrincipal.GetSystem()),
-                //    Model = new OperationContext()
-                //    {
-                //        Id = Guid.NewGuid(),
-                //        Model = new OrderHistoryDTO()
-                //        {
-                //            OrderId = Guid.Parse(externalOrderId),
-                //            Type = EOrderHistoryType.DigitalSignConfirmed,
-                //            Changed = DateTime.Now,
-                //            Text = JsonObject.ToString(model.GetProperties())
-                //        }
-                //    }
+                //    Type = EOrderHistoryType.DigitalSignConfirmed,
+                //    OrderId = Guid.Parse(externalOrderId),
+                //    Text = Messages.Main.Confirmed,
+                //    Details = JsonObject.ToString(archive)
                 //});
+
+                this.apiService.Run<ApiResponse<OrderDTO>, OrderDTO>(new ApiRequest()
+                {
+                    Url = NetPath.Combine(this.gate.Url, "booking/order/history/"),
+                    Method = HttpMethod.Put,
+                    NoBrandRelatedRequest = true,
+                    Headers = EasyPrincipal.GetAuthorization(EasyPrincipal.GetSystem()),
+                    Model = new OperationContext()
+                    {
+                        Id = Guid.NewGuid(),
+                        Model = new OrderHistoryDTO()
+                        {
+                            OrderId = Guid.Parse(externalOrderId),
+                            Type = EOrderHistoryType.DigitalSignConfirmed,
+                            Changed = DateTime.Now,
+                            Text = JsonObject.ToString(model.GetProperties())
+                        }
+                    }
+                });
             }
 
             return archive;
