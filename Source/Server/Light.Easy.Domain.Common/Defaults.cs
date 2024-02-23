@@ -61,6 +61,8 @@
 
         public const int DefaultCacheLifetime = 30;
 
+        public static string DummyVoid = new string('v', 8);
+
         /// <summary>
         /// Lifetime of existing customer object inminutes.
         /// </summary>

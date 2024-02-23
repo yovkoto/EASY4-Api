@@ -11,6 +11,11 @@ if($_SERVER['REQUEST_METHOD'] == 'POST') {
 
 $epos = new Epos($client);
 
+// 2024-02-15 sm: simulate epos constipatiion.
+if($client == '4086009906331-0012') {
+	return;
+}
+
 // for test
 /*
 $filename = 'request-'.gmdate('YMdHis').'.xml'; 
