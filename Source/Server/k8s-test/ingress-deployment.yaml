@@ -511,7 +511,7 @@ spec:
               pathType: Prefix
               backend:
                 service:
-                  name: bo3-service
+                  name: bo-service
                   port:
                     name: web
       
