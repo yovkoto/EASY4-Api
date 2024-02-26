@@ -126,10 +126,16 @@
 
             process.Orders[0].Selection.Children[0].Children[0].Children.ForEach(x =>
             {
+
                 var epmService = cache.Options.Where(s => s.Id == x.Id).FirstOrDefault();
+
                 if (epmService != null)
                 {
-                    req.Product.option.Add(new Option() { Value = x.Id, Id = epmService.Name });
+                    //v.g. because regio is type 3 and hard to exclude find a better way 20240226
+                    if (epmService.BrandId == 6 && !epmService.Id.StartsWith("RZG"))
+                    {
+                        req.Product.option.Add(new Option() { Value = x.Id, Id = epmService.Name });
+                    }
                 }
             });
 
