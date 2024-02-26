@@ -410,7 +410,7 @@
                                 result.Void = currentDealer.Id;
                                 result.Msisdn = model.Msisdn;
                             }
-
+                            result.Id = Guid.NewGuid().ToString();
                             await this.mongoService.AddAsync(result);
                         }
                     }
