@@ -163,6 +163,8 @@ namespace Light.Easy.Ds.BusinessLogic
                 }
                 else
                 {
+                    this.logger.LogError(JsonConvert.SerializeObject(response));
+
                     throw new Exception(response.Raw);
                 }
             }
@@ -402,7 +404,8 @@ namespace Light.Easy.Ds.BusinessLogic
             if (order.BrandId == BrandKeys.Vodafone
                 || order.BrandId == BrandKeys.Dsl
                 || order.BrandId == BrandKeys.Cable
-                || order.BrandId == BrandKeys.Cable2)
+                || order.BrandId == BrandKeys.Cable2
+                || order.BrandId == BrandKeys.Unity)
             {
                 if (!string.IsNullOrEmpty(order.ContractSummaryId))
                 {

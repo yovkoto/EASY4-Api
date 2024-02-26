@@ -105,7 +105,7 @@
                 }
                 return new object[] { new VfStamping() };
             }
-            else if (this.Brand == BrandKeys.Cable || this.Brand == BrandKeys.Cable2)
+            else if (this.Brand == BrandKeys.Cable || this.Brand == BrandKeys.Cable2 || this.Brand == BrandKeys.Unity)
             {
                 if (file.Type == Easy.Domain.Common.Enums.EDocumentType.sepa)
                 {
