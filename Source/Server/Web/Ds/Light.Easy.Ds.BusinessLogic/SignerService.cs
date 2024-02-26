@@ -16,6 +16,7 @@ namespace Light.Easy.Ds.BusinessLogic
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Attributes;
     using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Enums;
@@ -722,6 +723,7 @@ namespace Light.Easy.Ds.BusinessLogic
 
     internal class SignPdf
     {
+        [LogReduce(LogLength = true)]
         public string Data { get; set; }
 
         public string Filename { get; set; }
