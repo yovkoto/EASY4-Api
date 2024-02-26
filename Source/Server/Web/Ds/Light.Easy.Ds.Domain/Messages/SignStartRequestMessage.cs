@@ -56,6 +56,33 @@
             public string Tag { get; set; } = "Unterschrift Kontoinhaber";
         }
 
+        public class TivanoStamping1
+        {
+            public int OffsetPosX { get; set; } = 0;
+
+            public int OffsetPosY { get; set; } = -60;
+
+            public string Tag { get; set; } = "Unterschrift Kunde/Kontoinhaber";
+        }
+
+        public class TivanoStamping2
+        {
+            public int OffsetPosX { get; set; } = 60;
+
+            public int OffsetPosY { get; set; } = -20;
+
+            public string Tag { get; set; } = "Unterschrift des Kontoinhabers";
+        }
+
+        public class TivanoStampingConsent
+        {
+            public int OffsetPosX { get; set; } = 0;
+
+            public int OffsetPosY { get; set; } = -60;
+
+            public string Tag { get; set; } = "Unterschrift Beratungseinwilligung";
+        }
+
         public const string VfCustomer = "$#Customer#$";
 
         public const string VfConsent = "$#Vertriebsorganisation";
@@ -103,6 +130,7 @@
                 {
                     return new object[] { new VfStamping(), new VfStampingConsent() };
                 }
+
                 return new object[] { new VfStamping() };
             }
             else if (this.Brand == BrandKeys.Cable || this.Brand == BrandKeys.Cable2)
@@ -119,6 +147,15 @@
             else if (this.Brand == BrandKeys.Otelo)
             {
                 return new object[] { new OteloStamping() };
+            }
+            else if (this.Brand == BrandKeys.Tivano)
+            {
+                if (this.Consent)
+                {
+                    return new object[] { new TivanoStamping1(), new TivanoStamping2(), new TivanoStampingConsent() };
+                }
+
+                return new object[] { new TivanoStamping1(), new TivanoStamping2() };
             }
             else
             {
