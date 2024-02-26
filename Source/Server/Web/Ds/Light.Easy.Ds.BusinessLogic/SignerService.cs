@@ -194,14 +194,7 @@ namespace Light.Easy.Ds.BusinessLogic
                     Data = f.Content
                 };
 
-                if (signStartRequest.Brand == BrandKeys.Dsl)
-                {
-                    pdf.Stamping = ((IEnumerable<string>)signStartRequest.GetTags(f)).Select(x => new { Tag = x }).ToArray();
-                }
-                else
-                {
-                    pdf.Stamping = signStartRequest.GetTags(f);
-                }
+                pdf.Stamping = signStartRequest.GetTags(f);
 
                 res.Add(pdf);
             }
