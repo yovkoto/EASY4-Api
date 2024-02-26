@@ -210,6 +210,7 @@
             // 2023-10-01 sm add the model, since it may be changed during PrepareRequest
             var log = new LogWebRequest()
             {
+                // 2024-02-26 sm: logreduced otherwies bus crash
                 Request = request.Data == null ? null : JsonHelper.Serialize(request.Data, JsonHelper.LogReduced)
             };
 
@@ -235,8 +236,6 @@
                 log.Username = operation.Principal?.Identity.Name;
                 log.Method = request.Method.ToString();
                 log.RequestHeaders = request.GetHeaders();
-                // 2024-02-26 sm: logredused otherwies bus crash
-                log.Request = request.Data == null ? null : JsonHelper.Serialize(request.Data, JsonHelper.LogReduced);
 
                 var httpClient = new HttpClient();
 
