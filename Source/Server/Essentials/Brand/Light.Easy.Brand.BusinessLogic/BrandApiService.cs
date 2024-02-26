@@ -210,7 +210,6 @@
             // 2023-10-01 sm add the model, since it may be changed during PrepareRequest
             var log = new LogWebRequest()
             {
-                // 2024-02-26 sm: logreduced otherwies bus crash
                 Request = request.Data == null ? null : JsonHelper.Serialize(request.Data, JsonHelper.LogReduced)
             };
 
