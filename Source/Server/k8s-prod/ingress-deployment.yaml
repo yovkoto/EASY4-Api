@@ -61,7 +61,7 @@ spec:
   metadata:
     annotations:
       nginx.ingress.kubernetes.io/enable-cors: "true"
-      nginx.ingress.kubernetes.io/cors-allow-origin: "https://easy4-sso.vf-easy.de,https://vf-easy.de,https://www.vf-easy.de,https://bo.vf-easy.de,https://base.vf-easy.de"
+      nginx.ingress.kubernetes.io/cors-allow-origin: "https://easy4-sso.vf-easy.de,https://vf-easy.de,https://www.vf-easy.de,https://bo.vf-easy.de,https://base.vf-easy.de,https://log.vf-easy.de,https://gate.vf-easy.de,https://otelo.vf-easy.de"
       nginx.ingress.kubernetes.io/cors-allow-credentials: "true"
       nginx.ingress.kubernetes.io/cors-max-age: "1727000"
       
