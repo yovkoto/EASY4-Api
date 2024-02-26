@@ -5,7 +5,10 @@
     using System.IdentityModel.Tokens.Jwt;
     using System.Linq;
     using System.Net;
+    using System.Net.Http;
+    using System.Net.Security;
     using System.Reflection;
+    using System.Security.Cryptography.X509Certificates;
     using System.Threading.Tasks;
     using Light.Easy.Cache.Redis;
     using Light.Easy.Connectivity.Domain.ContractManager;
@@ -14,7 +17,6 @@
     using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Extensions;
-    using Light.Easy.Domain.Messaging.Filters;
     using Light.Easy.Domain.Messaging.Requests;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Models.Auth;
@@ -68,6 +70,17 @@
         {
             this.configuration = configuration;
             this.env = env;
+        }
+
+        protected static bool ServerCertificateCustomValidation(HttpRequestMessage requestMessage, X509Certificate2 certificate, X509Chain chain, SslPolicyErrors sslErrors)
+        {
+            // todo: (sm 2024-02-03) make it move configurable
+            if (requestMessage.RequestUri.Host.StartsWith("83.169."))
+            {
+                return true;
+            }
+
+            return sslErrors == SslPolicyErrors.None;
         }
 
         protected void ConfigureServicesBase(IServiceCollection services, params Type[] profileAssemblyMarkerTypes)
@@ -261,14 +274,15 @@
             // services.AddAuthorization(options => options.AddPolicy("AllowedIpsPolicy", policy => policy.Requirements.Add(new ClientIpRequirement()))); // TODO IP AUTH
             var globalControllers = Assembly.GetAssembly(typeof(ContainerController));
             services
-            .AddCors(options => options.AddPolicy(
-                name: this.MyAllowSpecificOrigins,
-                builder =>
-                              {
-                                  builder.AllowAnyMethod()
-                                  .AllowAnyHeader()
-                                  .SetIsOriginAllowed((origin) => true);
-                              }))
+
+            // .AddCors(options => options.AddPolicy(
+            //     name: this.MyAllowSpecificOrigins,
+            //     builder =>
+            //                   {
+            //                       builder.AllowAnyMethod()
+            //                       .AllowAnyHeader()
+            //                       .SetIsOriginAllowed((origin) => true);
+            //                   }))
             .AddHttpContextAccessor()
             .AddControllers(options =>
             {
@@ -523,8 +537,7 @@
 
             app.UseRouting();
 
-            app.UseCors(this.MyAllowSpecificOrigins);
-
+            // app.UseCors(this.MyAllowSpecificOrigins);
             app.UseAuthentication(); // 1 order is important
             app.UseAuthorization();  // 2 order is important
 
@@ -547,7 +560,7 @@
         }
 
         /// <summary>
-        /// Will get some basic settings from the gateway/router
+        /// Will get some basic settings from the gateway/router.
         /// </summary>
         private void InitContainer(IWebHostEnvironment env)
         {

@@ -214,6 +214,12 @@
         PreferSlidingPrice = 305,
 
         /// <summary>
+        /// virtual Discount
+        /// VF will gift its new customers with free hardware for the first X months on pcat. This is why we add this discount to the summary.
+        /// </summary>
+        DiscountToHardware = 307,
+
+        /// <summary>
         /// Add discount to xml
         /// </summary>
         DiscountAsDiscount = 404,

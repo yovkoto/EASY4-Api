@@ -154,8 +154,8 @@
             o.ClientContext = new ClientContext
             {
                 ClientId = msisdn,
-                ClientPass = ClientContext.ClientPass,
-                LoginType = ClientContext.LoginType,
+                ClientPass = this.ClientContext?.ClientPass,
+                LoginType = this.ClientContext != null ? this.ClientContext.LoginType : ECustomerLoginType.undefined,
             };
             return o;
         }
@@ -196,6 +196,21 @@
             }
 
             return Model;
+        }
+
+        /// <summary>
+        /// Will create a new operation context object with the target type.
+        /// </summary>
+        /// <typeparam name="TTarget">The target type of the model <see cref="TTarget"/>.</typeparam>
+        /// <returns>New operationcontext with the same id.</returns>
+        public OperationContextTyped<TTarget> Cast<TTarget>()
+            where TTarget : class, new()
+        {
+            var oc = JsonConvert.DeserializeObject<OperationContextTyped<TTarget>>(JsonConvert.SerializeObject(this));
+
+            oc.Model = JsonConvert.DeserializeObject<TTarget>(JsonConvert.SerializeObject(this.Model));
+
+            return oc;
         }
     }
 

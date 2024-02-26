@@ -524,6 +524,20 @@ k config use-context k8s-prod
 k port-forward svc/mongodb 27017:27017
 
 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+k apply -f D:\AzureDevOps\Easy4\Api\Source\Server\k8s-test\redis-deployment.yaml
+
+k exec redis-0 -it -- redis-cli
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+[12:47] Krastan Petrov
+curl -o BaltimoreCyberTrustRoot.crt.pem https://cacerts.digicert.com/BaltimoreCyberTrustRoot.crt.pem
+ 
+ 
+[12:47] Krastan Petrov
+docker run -it --rm -v ${PWD}/BaltimoreCyberTrustRoot.crt.pem:/certs/BaltimoreCyberTrustRoot.crt.pem redis redis-cli -h e4-prod.redis.cache.windows.net -p 6380 --tls --cacert /certs/BaltimoreCyberTrustRoot.crt.pem --insecure -a JTDdRUk1roDjdbZIt1relPl82Vh0cApk4AzCaOslQKg=
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #edit directly
 
 k exec -it easy4-sso-0 -- bash

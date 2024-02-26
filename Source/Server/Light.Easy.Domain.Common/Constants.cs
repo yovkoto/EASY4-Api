@@ -40,6 +40,11 @@
             public const string MongoDefault = "MongoDefault";
         }
 
+        public static class CacheLifetimes
+        {
+            public const int CacheOneDayMinutes = 1440; // 60 minutes * 24 (1 day) hours = 1440 minutes
+        }
+
         public static class ErrorCodes
         {
             public static class Internal
@@ -80,9 +85,15 @@
 
             public static class App
             {
-                public const string CustomerProductMissing = "Ex200019";
+                public const string CustomerProductMissing = "99x0000001-500";
 
-                public const string UnsupportedModel = "Ex200019";
+                public const string UnsupportedModel = "99x0000002-500";
+
+                public const string NotImplemented = "99x0000003-500";
+
+                public const string UnsupportedType = "99x0000004-500";
+
+                public const string InvalidApiResponse = "99d0000005-{0}";
             }
 
             public static class Brand
@@ -155,6 +166,7 @@
                     public const string MissingContract = "7x1600004-500";
                     public const string MissingCreator = "7x1600005-500";
                     public const string UploadFailed = "7x1600006-500";
+                    public const string LoadOrderFailed = "7x1600007-500";
                 }
 
                 public static class Tivano
@@ -310,6 +322,7 @@
                 public const string CanNotLogin = "11x0000002-403";
                 public const string InvalidMask = "11x0000003-406";
                 public const string ItemExists = "11x0000004-400";
+                public const string MsisdnBlocked = "11x0000005-403";
             }
 
             public static class Storage

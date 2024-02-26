@@ -42,26 +42,32 @@
         public async Task<IActionResult> GetBookableProducts(string market)
         {
             return await EasyWrapper<BookableProducts>.RunAutoAsync<BookableProducts, OperationContext>(
-                () =>
+            () =>
             {
-                return Task.FromResult(Enum.Parse<EMarket>(market) == EMarket.PUC ? this.brandCache.Data.TarifsPUC : this.brandCache.Data.TarifsPUA);
+                BookableProducts result = Enum.Parse<EMarket>(market) switch
+                {
+                    EMarket.PUC => this.brandCache.Data.TarifsPUC,
+                    EMarket.PUA => this.brandCache.Data.TarifsPUA,
+                    _ => throw new ArgumentException("Invalid market value")
+                };
+                return Task.FromResult(result);
             }, null);
 
-            /*return await EasyWrapper<BookableProducts>.RunAutoAsync<BookableProducts, OperationContext>(
-               async () =>
-               {
-                   OperationContext oc = OperationContext.CreateInstanceFromHttp(this.HttpContext, c =>
-                   {
-                       c.Model = new Portfolio()
-                       {
-                           Market = Enum.Parse<EMarket>(market)
-                       };
-                   });
+            /* return await EasyWrapper<BookableProducts>.RunAutoAsync<BookableProducts, OperationContext>(
+                async () =>
+                {
+                    OperationContext oc = OperationContext.CreateInstanceFromHttp(this.HttpContext, c =>
+                    {
+                        c.Model = new Portfolio()
+                        {
+                            Market = Enum.Parse<EMarket>(market)
+                        };
+                    });
 
-                   var res = await ((OteloBrandService)this.brandService).GetBookableProductsAsync(oc);
+                    var res = await ((OteloBrandService)this.brandService).GetBookableProductsAsync(oc);
 
-                   return res;
-                }, null);*/
+                    return res;
+                 }, null);*/
         }
 
         [HttpGet]
@@ -99,7 +105,6 @@
                 return this.brandCache.Data;
             },
                 null, null);
-
         }
 
         [HttpGet]
@@ -144,15 +149,15 @@
                 return this.brandCache.Data.MnpProviders;
             },
                 null, null);
-            /*return await EasyWrapper<MnpProviderDTO>.RunAuto<MnpProviderDTO, object>(
-               () =>
-               {
-                   return ((OteloBrandService)this.brandService)
-                        .GetMnpProvidersAsync(OperationContext.CreateInstanceFromHttp(this.HttpContext))
-                        .GetAwaiter()
-                        .GetResult();
-               },
-               null, null);*/
+            /*  return await EasyWrapper<MnpProviderDTO>.RunAuto<MnpProviderDTO, object>(
+                 () =>
+                 {
+                     return ((OteloBrandService)this.brandService)
+                          .GetMnpProvidersAsync(OperationContext.CreateInstanceFromHttp(this.HttpContext))
+                          .GetAwaiter()
+                          .GetResult();
+                 },
+                 null, null);*/
         }
     }
 }

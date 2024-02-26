@@ -17,6 +17,12 @@
             }
         }
 
+        public static class Main
+        {
+            public static readonly string Confirmed = "confirmed";
+            public static readonly string Initiated = "initiated";
+        }
+
         public static class Database
         {
             public static string CollectionNotFound = "Collection was not found";

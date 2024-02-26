@@ -37,7 +37,7 @@
                 else
                 {
                     // todo: (sm 2023-11-14) -> inc. counter and next
-                    //throw new EasyException(ErrorCodes.Fraud.ItemExists);
+                    // throw new EasyException(ErrorCodes.Fraud.ItemExists);
                 }
 
                 return MappingProfile.MapperInstance.Map<CustomerPassword, PasswordMaskResponse>(mg.Current);
@@ -58,11 +58,6 @@
 
         public async Task<BaseWrapperResponse> ValidateAsync(OperationContextTyped<PasswordMaskValidate> context)
         {
-            if (!context.Principal.FraudRules.HasFlag(Easy.Domain.Common.Enums.EFraudRules.Block))
-            {
-                return BaseWrapperResponse.Ok(new { });
-            }
-
             var model = context.GetModel();
 
             var mg = await CustomerPasswordMG.LoadAsync(this.mongo, model.Key);
@@ -105,13 +100,14 @@
             });
         }
 
+        /// <summary>
+        /// Will validate if a given VOID can login the msisdn(model.Username) given.
+        /// </summary>
+        /// <param name="context">The operation which caused this request.</param>
+        /// <returns>Dummy <see cref="BaseWrapperResponse"/>.</returns>
+        /// <exception cref="EasyException"></exception>
         public async Task<BaseWrapperResponse> CanLoginAsync(OperationContextTyped<PasswordMaskValidate> context)
         {
-            if (!context.Principal.FraudRules.HasFlag(Easy.Domain.Common.Enums.EFraudRules.Block))
-            {
-                return BaseWrapperResponse.Ok(new { });
-            }
-
             var model = context.GetModel();
 
             var mg = await CustomerPasswordMG.LoadAsync(this.mongo, model.Key);
@@ -131,6 +127,41 @@
 
                 return BaseWrapperResponse.Ok(new { });
             });
+        }
+
+        public async Task<BaseWrapperResponse> BlockMsisdnAsync(OperationContextTyped<MsisdnModel> context)
+        {
+            var model = context.GetModel();
+
+            var mg = await CustomerPasswordMG.LoadAsync(this.mongo, model.Key);
+
+            if (mg == null || mg.Data == null)
+            {
+                mg = await CustomerPasswordMG.AutoAsync(this.mongo, (CustomerPassword)context.Model);
+            }
+
+            mg.Model.Blocked.Start();
+
+            return BaseWrapperResponse.Ok( new { });
+        }
+
+        public async Task<BaseWrapperResponse> CanLoginMsisdnAsync(OperationContextTyped<MsisdnModel> context)
+        {
+            var model = context.GetModel();
+
+            var mg = await CustomerPasswordMG.LoadAsync(this.mongo, model.Key);
+
+            if (
+                mg == null 
+                || mg.Data == null
+                || (mg.Data != null && !mg.Model.IsBlocked))
+            {
+                return BaseWrapperResponse.Ok(new { });
+            }
+            else
+            {
+                throw new EasyException(ErrorCodes.Fraud.MsisdnBlocked);
+            }
         }
     }
 }

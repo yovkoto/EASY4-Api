@@ -4,6 +4,7 @@
     using System.Threading.Tasks;
     using Azure.Messaging.ServiceBus;
     using Light.Easy.Domain.Shared.Messaging;
+    using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Web.Log.Domain;
     using MassTransit;
     using Newtonsoft.Json;

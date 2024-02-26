@@ -56,8 +56,20 @@
 
         public override string ToString()
         {
-            // v0
-            return $"{this.Field} = {this.Value}";
+            if (this.Operator == EQueryOperator.equal)
+            {
+                return $"{this.Field} = {this.Value}";
+            }
+            else if (this.Operator == EQueryOperator.greaterThen)
+            {
+                return $"{this.Field} > {this.Value}";
+            }
+            else if (this.Operator == EQueryOperator.lowerThen)
+            {
+                return $"{this.Field} < {this.Value}";
+            }
+
+            return null;
         }
     }
 

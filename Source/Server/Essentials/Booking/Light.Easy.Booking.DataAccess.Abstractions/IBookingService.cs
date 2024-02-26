@@ -35,7 +35,7 @@
 
         Task<OrderDTO> GetOrderAsync(Guid id);
 
-        Task<OrderHistoryDTO> AddOrderHistory(OrderHistoryDTO orderHistory);
+        Task<OrderHistoryDTO> AddOrderHistoryAsync(OrderHistoryDTO orderHistory);
 
         Task<ProcessDTO> GetProcessAsync(Guid id);
 

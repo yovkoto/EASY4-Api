@@ -38,7 +38,7 @@
 
                 await context.Publish(new SignStartResponse()
                 {
-                    OrderId = context.Message.OrderId,
+                    OrderId = context.Message.OrderId.ToString(),
                     ExternalOrderId = response.ExternalOrderId,
                     QrCode = qrcode,
                     Status = 0,

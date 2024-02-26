@@ -82,6 +82,22 @@
 
         public static T Deserialize<T>(string data) => JsonConvert.DeserializeObject<T>(data);
 
+        public static bool TryDeserialize<T>(string data, out T target)
+        {
+            target = default;
+
+            try
+            {
+                target = JsonConvert.DeserializeObject<T>(data);
+
+                return true;
+            }
+            catch (System.Exception)
+            {
+                return false;
+            }
+        }
+
         public static JsonSerializerSettings GetDefault() => Default;
     }
 

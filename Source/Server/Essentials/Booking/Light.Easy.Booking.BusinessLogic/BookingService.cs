@@ -376,7 +376,7 @@
             }
         }
 
-        public async Task<OrderHistoryDTO> AddOrderHistory(OrderHistoryDTO orderHistory) =>
+        public async Task<OrderHistoryDTO> AddOrderHistoryAsync(OrderHistoryDTO orderHistory) =>
             MappingProfile.MapperInstance.Map<OrderHistoryDTO>(await this.orderHistoryRepository.Add(MappingProfile.MapperInstance.Map<OrderHistory>(orderHistory)));
 
         public async Task<OrderDTO> GetOrderAsync(Guid id)

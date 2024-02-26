@@ -117,5 +117,7 @@
         undefined = 0,
         XML = 1,
         DXL = 2,
+        XSell = 4,
+        DXLXSell = 6,
     }
 }

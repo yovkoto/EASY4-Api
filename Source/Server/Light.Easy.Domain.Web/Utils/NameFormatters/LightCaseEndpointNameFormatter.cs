@@ -45,8 +45,6 @@
             this.includeNamespace = false;
         }
 
-        public static IEndpointNameFormatter Instance { get; } = new LightCaseEndpointNameFormatter();
-
         public string TemporaryEndpoint(string tag)
         {
             if (string.IsNullOrWhiteSpace(tag))

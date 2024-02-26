@@ -31,10 +31,7 @@
         public static string GetResponseIdFromDocument(this XDocument doc)
         {
             string respId = doc.XPathSelectElement($"//*/*[@responseId]")?.Attribute("responseId").Value;
-            if (respId == null)
-            {
-                respId = doc.XPathSelectElement($"//*/*[@ResponseId]")?.Attribute("ResponseId").Value;
-            }
+            respId ??= doc.XPathSelectElement($"//*/*[@ResponseId]")?.Attribute("ResponseId").Value;
 
             return respId;
         }
@@ -53,10 +50,7 @@
         public static string GetOrderIdFromDocument(this XDocument doc)
         {
             string orderId = doc.XPathSelectElement($"//*/orderId")?.Value;
-            if (orderId == null)
-            {
-                orderId = doc.XPathSelectElement($"//*/AuftragsId")?.Value;
-            }
+            orderId ??= doc.XPathSelectElement($"//*/AuftragsId")?.Value;
 
             return orderId;
         }

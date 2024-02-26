@@ -51,7 +51,8 @@
                     .AddScoped<IAddressService, AddressService>()
                     .AddScoped<IVVLService, VVLService>()
                     .AddScoped<IBrandApiService, BrandApiService>()
-                    .AddScoped<Cache.BusinessLogic.IDealerCache, DealerCache>();
+                    .AddScoped<ITippService, TippService>()
+                    .AddScoped<IDealerCache, DealerCache>();
 
             services.Configure<OsfSettings>(this.configuration.GetSection(nameof(OsfSettings)));
 
@@ -63,26 +64,16 @@
                     });
 
             services.AddHttpClient<IHttpHelperService, HttpHelperService>()
-            .ConfigurePrimaryHttpMessageHandler(sp => new HttpClientHandler
-            {
-                ServerCertificateCustomValidationCallback = ServerCertificateCustomValidation
-            });
+                .ConfigurePrimaryHttpMessageHandler(sp => new HttpClientHandler
+                {
+                    ServerCertificateCustomValidationCallback = EasyStartupBase.ServerCertificateCustomValidation
+                });
 
             services.AddHttpClient<ISessionService, SessionService>()
-            .ConfigurePrimaryHttpMessageHandler(sp => new HttpClientHandler
-            {
-                ServerCertificateCustomValidationCallback = ServerCertificateCustomValidation
-            });
-        }
-
-        private static bool ServerCertificateCustomValidation(HttpRequestMessage requestMessage, X509Certificate2 certificate, X509Chain chain, SslPolicyErrors sslErrors)
-        {
-            if (requestMessage.RequestUri.Host.StartsWith("83.169."))
-            {
-                return true;
-            }
-
-            return sslErrors == SslPolicyErrors.None;
+                .ConfigurePrimaryHttpMessageHandler(sp => new HttpClientHandler
+                {
+                    ServerCertificateCustomValidationCallback = EasyStartupBase.ServerCertificateCustomValidation
+                });
         }
 
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env, IOptionsMonitor<OsfSettings> osfSettingsMonitor, ILogger<IOptionsMonitor<OsfSettings>> logger, ICache cache)
@@ -96,6 +87,7 @@
             cache.RemoveAsync($"{EContainerNames.osf}:{ECashType.awsAuthToken}");
 
             app.UseMiddleware<OsfRequestLoggingMiddleware>();
+
             this.ConfigureBase(app, env);
         }
     }

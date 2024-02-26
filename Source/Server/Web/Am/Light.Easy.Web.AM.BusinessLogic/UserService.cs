@@ -579,12 +579,9 @@
 
             await this.ExecutePreLoginChecks(user, model.Password);
 
-            if (user.PwChangedDate.HasValue)
+            if (user.PwChangedDate.HasValue && (DateTime.Now.Date - user.PwChangedDate.Value.Date).TotalDays > Defaults.PasswordLifeTime)
             {
-                if ((DateTime.Now.Date - user.PwChangedDate.Value.Date).TotalDays > Defaults.PASSWORD_LIFETIME)
-                {
-                    user.Status = EUserStatus.passwordExpired;
-                }
+                user.Status = EUserStatus.passwordExpired;
             }
 
             var res = MappingProfile.MapperInstance.Map<UserLoginDTO>(MappingProfile.MapperInstance.Map<UserDTO>(user));
@@ -934,7 +931,7 @@
 
         private async Task<IEnumerable<User>> FilterTargetsByNeedle(string needle)
         {
-            var timeBorder = DateTime.Now - TimeSpan.FromDays(Defaults.PASSWORD_LIFETIME);
+            var timeBorder = DateTime.Now - TimeSpan.FromDays(Defaults.PasswordLifeTime);
 
             return await this.mainRepository.Query()
                        .Where(u => u.Username.Contains(needle) &&
@@ -950,7 +947,7 @@
         {
             var accountLevel = await this.accountService.GetAccountLevel(userVoid);
             var filteredVoids = this.accountService.FilterByLevel(accountLevel).Select(a => a.Id);
-            var timeBorder = DateTime.Now - TimeSpan.FromDays(Defaults.PASSWORD_LIFETIME);
+            var timeBorder = DateTime.Now - TimeSpan.FromDays(Defaults.PasswordLifeTime);
 
             return await this.mainRepository.Query()
                         .Where(u => filteredVoids.Contains(u.Void) &&
@@ -969,6 +966,15 @@
         private void ApplyFraud(UserLoginDTO user)
         {
             var rules = (EFraudRules)user.Dealer.FraudRules;
+
+            if (user.UserConfig != null)
+            {
+                // 2024-02-14 sm: overwrite account settings.
+                if (user.UserConfig.FraudRules.HasValue)
+                {
+                    rules = (EFraudRules)user.UserConfig.FraudRules;
+                }
+            }
 
             if (user.Roles != null && user.Roles.Contains(Roles.Admin.EasyCustomerLogin))
             {

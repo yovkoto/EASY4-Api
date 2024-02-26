@@ -6,7 +6,6 @@
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Shared.Error;
-    using System.Linq;
     using MassTransit;
     using static Light.Easy.Domain.Common.Constants;
 
@@ -19,6 +18,24 @@
             public int OffsetPosY { get; set; } = -60;
 
             public string Tag { get; set; } = "X _______________________________________";
+        }
+
+        public class VfStamping
+        {
+            public int OffsetPosX { get; set; } = -40;
+
+            public int OffsetPosY { get; set; } = -40;
+
+            public string Tag { get; set; } = VfCustomer;
+        }
+
+        public class VfStampingConsent
+        {
+            public int OffsetPosX { get; set; } = -40;
+
+            public int OffsetPosY { get; set; } = -40;
+
+            public string Tag { get; set; } = "CustomerOpt";
         }
 
         public class CableStamping
@@ -45,6 +62,9 @@
 
         public Guid CorrelationId { get; set; }
 
+        /// <summary>
+        /// The original orderId in the UI.
+        /// </summary>
         [Required]
         public string OrderId { get; set; }
 
@@ -52,10 +72,10 @@
 
         public string Gender { get; set; }
 
-        [Required]
+        //[Required] <- g.p. 21/2/2024 comment required for firstname and lastname this is temp solution
         public string Firstname { get; set; }
 
-        [Required]
+        //[Required]
         public string Surname { get; set; }
 
         [Required]
@@ -73,9 +93,17 @@
 
         public object GetTags(DocumentDTO file)
         {
-            if (this.Brand == BrandKeys.Vodafone || this.Brand == BrandKeys.VodafoneBusiness || this.Brand == BrandKeys.Dsl)
+            if (this.Brand == BrandKeys.Dsl)
             {
                 return this.GetTagsEpos();
+            }
+            else if (this.Brand == BrandKeys.Vodafone || this.Brand == BrandKeys.VodafoneBusiness)
+            {
+                if (this.Consent)
+                {
+                    return new object[] { new VfStamping(), new VfStampingConsent() };
+                }
+                return new object[] { new VfStamping() };
             }
             else if (this.Brand == BrandKeys.Cable || this.Brand == BrandKeys.Cable2)
             {

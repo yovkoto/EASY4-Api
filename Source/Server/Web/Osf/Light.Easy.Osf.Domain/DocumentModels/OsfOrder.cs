@@ -109,7 +109,8 @@
             {
                 Name = hardware.Name,
                 PriceInfo = hardware.PriceInfo,
-                Prices = hardware.Prices
+                Prices = hardware.Prices,
+                TechType = hardware.TechType
             });
         }
 
