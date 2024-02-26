@@ -235,7 +235,8 @@
                 log.Username = operation.Principal?.Identity.Name;
                 log.Method = request.Method.ToString();
                 log.RequestHeaders = request.GetHeaders();
-                log.Request = request.Data == null ? null : JsonConvert.SerializeObject(request.Data);
+                // 2024-02-26 sm: logredused otherwies bus crash
+                log.Request = request.Data == null ? null : JsonHelper.Serialize(request.Data, JsonHelper.LogReduced);
 
                 var httpClient = new HttpClient();
 
