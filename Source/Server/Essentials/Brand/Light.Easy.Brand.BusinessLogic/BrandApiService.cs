@@ -235,7 +235,6 @@
                 log.Username = operation.Principal?.Identity.Name;
                 log.Method = request.Method.ToString();
                 log.RequestHeaders = request.GetHeaders();
-                log.Request = request.Data == null ? null : JsonConvert.SerializeObject(request.Data);
 
                 var httpClient = new HttpClient();
 

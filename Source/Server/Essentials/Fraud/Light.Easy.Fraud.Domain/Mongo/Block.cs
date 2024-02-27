@@ -26,8 +26,16 @@
 
             if (this.TryCounter >= Block.BlockTry && Block.AutoBlock)
             {
-                this.Unitil = DateTime.Now.AddMinutes(Block.BlockMinutes);
+                this.Start();
             }
+        }
+
+        /// <summary>
+        /// Will add the default minutes to the Unitl property.
+        /// </summary>
+        public void Start()
+        {
+            this.Unitil = DateTime.Now.AddMinutes(Block.BlockMinutes);
         }
     }
 }

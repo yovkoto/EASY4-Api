@@ -16,6 +16,7 @@ namespace Light.Easy.Ds.BusinessLogic
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Attributes;
     using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Enums;
@@ -162,6 +163,8 @@ namespace Light.Easy.Ds.BusinessLogic
                 }
                 else
                 {
+                    this.logger.LogError(JsonConvert.SerializeObject(response));
+
                     throw new Exception(response.Raw);
                 }
             }
@@ -191,14 +194,7 @@ namespace Light.Easy.Ds.BusinessLogic
                     Data = f.Content
                 };
 
-                if (signStartRequest.Brand == BrandKeys.Dsl)
-                {
-                    pdf.Stamping = ((IEnumerable<string>)signStartRequest.GetTags(f)).Select(x => new { Tag = x }).ToArray();
-                }
-                else
-                {
-                    pdf.Stamping = signStartRequest.GetTags(f);
-                }
+                pdf.Stamping = signStartRequest.GetTags(f);
 
                 res.Add(pdf);
             }
@@ -351,6 +347,25 @@ namespace Light.Easy.Ds.BusinessLogic
                         }
                     }
                 });
+
+                this.apiService.Run<ApiResponse<OrderDTO>, OrderDTO>(new ApiRequest()
+                {
+                    Url = NetPath.Combine(this.gate.Url, "booking/order/history/"),
+                    Method = HttpMethod.Put,
+                    NoBrandRelatedRequest = true,
+                    Headers = EasyPrincipal.GetAuthorization(EasyPrincipal.GetSystem()),
+                    Model = new OperationContext()
+                    {
+                        Id = Guid.NewGuid(),
+                        Model = new OrderHistoryDTO()
+                        {
+                            OrderId = Guid.Parse(externalOrderId),
+                            Type = EOrderHistoryType.DigitalSignConfirmed,
+                            Changed = DateTime.Now,
+                            Text = JsonObject.ToString(model.GetProperties())
+                        }
+                    }
+                });
             }
 
             return archive;
@@ -382,7 +397,8 @@ namespace Light.Easy.Ds.BusinessLogic
             if (order.BrandId == BrandKeys.Vodafone
                 || order.BrandId == BrandKeys.Dsl
                 || order.BrandId == BrandKeys.Cable
-                || order.BrandId == BrandKeys.Cable2)
+                || order.BrandId == BrandKeys.Cable2
+                || order.BrandId == BrandKeys.Unity)
             {
                 if (!string.IsNullOrEmpty(order.ContractSummaryId))
                 {
@@ -703,6 +719,7 @@ namespace Light.Easy.Ds.BusinessLogic
 
     internal class SignPdf
     {
+        [LogReduce(LogLength = true)]
         public string Data { get; set; }
 
         public string Filename { get; set; }

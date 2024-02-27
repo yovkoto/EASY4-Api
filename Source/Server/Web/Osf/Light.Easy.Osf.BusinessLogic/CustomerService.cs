@@ -140,38 +140,38 @@
                     // mistake number 2 -> presumambly in this case the response is 5 fn contracts and since we are taking the first fn we use the wrong one for INTSB
                     // we can use the cutsomerid from subhandy(epos) to filter the correct  contract
                     // ultimately we have decided to totally limit parent adding (easy3) in dsl login when we are doing crosseling with tv, for now .....
-                    customerFromCustomerSearch = respModel.customers.FirstOrDefault(x => x.account.ToList()[0].Type == EAccountType.Fixed);
+                    customerFromCustomerSearch = respModel.Customers.FirstOrDefault(x => x.Account.ToList()[0].Type == EAccountType.Fixed);
                 }
                 else if (brand == BrandKeys.Cable || brand == BrandKeys.Unity)
                 {
-                    customerFromCustomerSearch = respModel.customers.FirstOrDefault(x => x.account.ToList()[0].Type == EAccountType.Cable);
+                    customerFromCustomerSearch = respModel.Customers.FirstOrDefault(x => x.Account.ToList()[0].Type == EAccountType.Cable);
                 }
                 else
                 {
-                    customerFromCustomerSearch = respModel.customers.FirstOrDefault(x => x.account.ToList()[0].Type == EAccountType.Mobile);
+                    customerFromCustomerSearch = respModel.Customers.FirstOrDefault(x => x.Account.ToList()[0].Type == EAccountType.Mobile);
                 }
 
                 if (customerFromCustomerSearch != null)
                 {
-                    result.CustomerId = customerFromCustomerSearch.id;
+                    result.CustomerId = customerFromCustomerSearch.Id;
 
-                    if (customerFromCustomerSearch.contactMedium != null)
+                    if (customerFromCustomerSearch.ContactMedium != null)
                     {
-                        var addressFromCustomerSearch = customerFromCustomerSearch.contactMedium.FirstOrDefault(x => x.mediumType == "Address");
+                        var addressFromCustomerSearch = customerFromCustomerSearch.ContactMedium.FirstOrDefault(x => x.MediumType == "Address");
 
                         if (addressFromCustomerSearch != null)
                         {
-                            result.AddressId = addressFromCustomerSearch.characteristic.ToList().Select(x => x.id).First();
+                            result.AddressId = addressFromCustomerSearch.Characteristic.ToList().Select(x => x.Id).First();
                         }
                     }
 
-                    if (brand == BrandKeys.Dsl && customerFromCustomerSearch.engagedParty != null)
+                    if (brand == BrandKeys.Dsl && customerFromCustomerSearch.EngagedParty != null)
                     {
                         try
                         {
                             // v.g. there is no point of very deep check we might have many fixed accounts and sadly the msisdn that we entered is not inside in FN in mobile it is there
                             // var individual = customerFromCustomerSearch.engagedParty.ToList().FirstOrDefault(x => x.Individual.Id == customerFromCustomerSearch.account.ToList()[0].id);
-                            result.Birthday = customerFromCustomerSearch.engagedParty.ToList()[0].Individual.BirthDate;
+                            result.Birthday = customerFromCustomerSearch.EngagedParty.ToList()[0].Individual.BirthDate;
                         }
                         catch (Exception)
                         {
@@ -203,6 +203,8 @@
                 };
 
                 var endPoint = brand == BrandKeys.Vodafone ? "/search/legacy/mobile" : "/search";
+
+                this.settings.CustomerSearch.Url = this.settings.CustomerSearch.Url.Replace("{brand}", brand);
 
                 var resp = await this.httpHelperService.MakeRequest<CustomerResponseModel>(modelCS, this.settings.CustomerSearch, endPoint);
 
@@ -408,7 +410,7 @@
                                 result.Void = currentDealer.Id;
                                 result.Msisdn = model.Msisdn;
                             }
-
+                            result.Id = Guid.NewGuid().ToString();
                             await this.mongoService.AddAsync(result);
                         }
                     }

@@ -286,26 +286,26 @@
 
                     if (brandKey != null && brandKey == BrandKeys.Dsl)
                     {
-                        customerFromCustomerSearch = respModel.customers.FirstOrDefault(x => x.account.ToList()[0].name == "Fixed");
+                        customerFromCustomerSearch = respModel.Customers.FirstOrDefault(x => x.Account.ToList()[0].Name == "Fixed");
 
                         if (string.IsNullOrEmpty(customer.CustomerId) && customerFromCustomerSearch != null)
                         {
-                            customer.CustomerId = customerFromCustomerSearch.id.ToNummericString();
+                            customer.CustomerId = customerFromCustomerSearch.Id.ToNummericString();
                         }
                     }
                     else
                     {
-                        customerFromCustomerSearch = respModel.customers.FirstOrDefault(x => x.account.ToList()[0].name == "Mobile");
+                        customerFromCustomerSearch = respModel.Customers.FirstOrDefault(x => x.Account.ToList()[0].Name == "Mobile");
                     }
 
-                    if (customerFromCustomerSearch != null && customerFromCustomerSearch.contactMedium != null)
+                    if (customerFromCustomerSearch != null && customerFromCustomerSearch.ContactMedium != null)
                     {
-                        var addressFromCustomerSearch = customerFromCustomerSearch.contactMedium.FirstOrDefault(x => x.mediumType == "Address");
+                        var addressFromCustomerSearch = customerFromCustomerSearch.ContactMedium.FirstOrDefault(x => x.MediumType == "Address");
 
                         if (addressFromCustomerSearch != null)
                         {
-                            customer.Address.Id = addressFromCustomerSearch.characteristic.ToList().Select(x => x.id).First();
-                            osfCustomerId = customerFromCustomerSearch.id;
+                            customer.Address.Id = addressFromCustomerSearch.Characteristic.ToList().Select(x => x.Id).First();
+                            osfCustomerId = customerFromCustomerSearch.Id;
                             processedEndPoint = 1;
                         }
                     }
@@ -1746,39 +1746,44 @@
 
                 if (sourcePcat != null && targetPcat != null)
                 {
-                    var hardware = order.GetHardware()
-                        .Where(x => x.TechType == map.TargetId)
-                        .FirstOrDefault();
+                    var hw = order.GetHardware();
 
-                    if (hardware != null)
+                    if (hw != null)
                     {
-                        var option = this.InitializeOption(container);
+                        var hardware = hw
+                            .Where(x => x.TechType == map.TargetId)
+                            .FirstOrDefault();
 
-                        option.Name = sourcePcat.DisplayNameCommunication;
-                        option.TechType = map.SourceId;
-                        option.Prices = new PriceArray(prod[0].MinimumRuntime.Runtime);
-
-                        if (sourcePcat.SlidingCalculator != null && sourcePcat.SlidingCalculator.IsNumeric())
+                        if (hardware != null)
                         {
-                            for (int i = 0; i < int.Parse(sourcePcat.SlidingCalculator); i++)
+                            var option = this.InitializeOption(container);
+
+                            option.Name = sourcePcat.DisplayNameCommunication;
+                            option.TechType = map.SourceId;
+                            option.Prices = new PriceArray(prod[0].MinimumRuntime.Runtime);
+
+                            if (sourcePcat.SlidingCalculator != null && sourcePcat.SlidingCalculator.IsNumeric())
                             {
-                                option.Prices.Values[i] = ((decimal)sourcePcat.Maf) / 100;
+                                for (int i = 0; i < int.Parse(sourcePcat.SlidingCalculator); i++)
+                                {
+                                    option.Prices.Values[i] = ((decimal)sourcePcat.Maf) / 100;
+                                }
                             }
-                        }
-                        else
-                        {
-                            for (int i = 0; i < sourcePcat.DiscountPeriodAmount; i++)
+                            else
                             {
-                                option.Prices.Values[i] = (decimal)sourcePcat.Maf;
+                                for (int i = 0; i < sourcePcat.DiscountPeriodAmount; i++)
+                                {
+                                    option.Prices.Values[i] = (decimal)sourcePcat.Maf;
+                                }
                             }
+
+                            option.PriceInfo = new PriceInfoType()
+                            {
+                                Type = EPriceType.Monthly
+                            };
+
+                            prod[0].AddOption(option);
                         }
-
-                        option.PriceInfo = new PriceInfoType()
-                        {
-                            Type = EPriceType.Monthly
-                        };
-
-                        prod[0].AddOption(option);
                     }
                 }
             }

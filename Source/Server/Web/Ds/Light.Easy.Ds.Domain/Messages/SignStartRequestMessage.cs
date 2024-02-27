@@ -20,6 +20,15 @@
             public string Tag { get; set; } = "X _______________________________________";
         }
 
+        public class DslStamping
+        {
+            public int OffsetPosX { get; set; } = -40;
+
+            public int OffsetPosY { get; set; } = -40;
+
+            public string Tag { get; set; } = VfCustomer;
+        }
+
         public class VfStamping
         {
             public int OffsetPosX { get; set; } = -40;
@@ -95,7 +104,8 @@
         {
             if (this.Brand == BrandKeys.Dsl)
             {
-                return this.GetTagsEpos();
+                // prev: return this.GetTagsEpos();
+                return new object[] { new DslStamping() };
             }
             else if (this.Brand == BrandKeys.Vodafone || this.Brand == BrandKeys.VodafoneBusiness)
             {
@@ -103,9 +113,10 @@
                 {
                     return new object[] { new VfStamping(), new VfStampingConsent() };
                 }
+
                 return new object[] { new VfStamping() };
             }
-            else if (this.Brand == BrandKeys.Cable || this.Brand == BrandKeys.Cable2)
+            else if (this.Brand == BrandKeys.Cable || this.Brand == BrandKeys.Cable2 || this.Brand == BrandKeys.Unity)
             {
                 if (file.Type == Easy.Domain.Common.Enums.EDocumentType.sepa)
                 {
