@@ -201,6 +201,8 @@
     public class UserConfig
     {
         public int? FraudRules { get; set; }
+
+        public int? DigitalSignAllowed { get; set; }
     }
 
     public class UserRequestResponse : BaseModelSessionContext<Guid>, IContainsError

@@ -6,6 +6,9 @@ data:
   X-XSS-Protection: "0"
   X-Frame-Options: "SAMEORIGIN"
   Referrer-Policy: "no-referrer"
+  Cross-Origin-Opener-Policy: "unsafe-none"
+  Cross-Origin-Embedder-Policy: "same-site"
+  Cross-Origin-Resource-Policy: "same-site"
 kind: ConfigMap
 metadata:
   name: custom-headers
