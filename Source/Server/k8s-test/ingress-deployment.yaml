@@ -32,7 +32,7 @@ data:
 
   ssl-stapling: "true"
   enable-ocsp: "true"
-  # add-headers: "easy4/custom-headers"   
+  add-headers: "easy4/custom-headers"   
   # ssl-session-cache: "shared:ssl_session_cache:10m"  # about 40000 sessions
 
   http-snippets: |
@@ -74,7 +74,15 @@ spec:
   metadata:
     annotations:
       nginx.ingress.kubernetes.io/enable-cors: "true"
-      nginx.ingress.kubernetes.io/cors-allow-headers: "*"
+      nginx.ingress.kubernetes.io/cors-allow-origin: "https://easy4-sso.tradelight.net,https://easy3.tradelight.net,https://easy4-ms.tradelight.net,https://easy4-ui.tradelight.net,https://bo3.tradelight.net,https://base.tradelight.net"
+      nginx.ingress.kubernetes.io/cors-allow-credentials: "true"
+      nginx.ingress.kubernetes.io/cors-max-age: "1727000"      
+
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/configuration-snippet: |
+        more_clear_headers "Server";
+        more_clear_headers "X-Powered-By";
 
       nginx.ingress.kubernetes.io/server-snippet: |
 
