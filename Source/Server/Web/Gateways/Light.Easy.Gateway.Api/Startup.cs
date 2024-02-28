@@ -93,9 +93,6 @@
                 .AddScoped<Shop.Abstractions.IOrderRepository, Shop.DataAccess.OrderRepository>()
                 .AddScoped<Vf.BusinessLogic.Abstractions.ICustomerService, CustomerService>()
                 .AddSingleton<IAuthorizationHandler, SmsSenderAuthorizationHandler>()
-                //.AddScoped<IPortalHub, PortalHub>()
-                //.AddScoped<IBaseHub, DefConHub>()
-                //.AddScoped<IBaseHub, BaseHub>()
                 .AddSingleton<IElasticClient>(sp =>
                 {
                     ElasticsearchSettings elasticsearchSettings =
@@ -120,6 +117,7 @@
                                 "https://127.0.0.1",
                                 "https://easy4-ui-local.tradelight.net:5173",
                                 "https://localhost:5173",
+                                "https://bo33.tradelight.net:3000",
                                 "http://localhost:5173")
                             .AllowAnyHeader()
                             .AllowAnyMethod()

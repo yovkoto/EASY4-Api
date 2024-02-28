@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Domain.Web.Middleware
 {
     using System;
+    using System.Linq;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Extensions;
@@ -41,10 +42,22 @@
             try
             {
                 httpContext.User = EasyPrincipal.FromContext(httpContext);
+
                 if (httpContext.Request.Path != "/health")
                 {
-                    this.logger.LogDebug("Request (" + EasyPrincipal.ToString(httpContext.User) + "): " + httpContext.Request.Path);
+                    this.logger.LogDebug("Request (" + EasyPrincipal.ToString(httpContext.User) + ", " + httpContext.Request.Method + ": " + httpContext.Request.Headers["Origin"].FirstOrDefault() + "): " + httpContext.Request.Path);
                 }
+
+                httpContext.Response.Headers.Add("Access-Control-Allow-Origin", httpContext.Request.Headers["Origin"].FirstOrDefault());
+                httpContext.Response.Headers.Add("Access-Control-Allow-Methods", "GET,POST,DELETE,PUT,OPTIONS");
+                httpContext.Response.Headers.Add("Access-Control-Allow-Headers", "*"); // "Content-Type, Authorization, Origin, Accept, X-Requested-With, Content-Type, Access-Control-Request-Method, Access-Control-Request-Headers");
+
+                if (httpContext.Request.Method == "OPTIONS")
+                {
+                    httpContext.Response.StatusCode = (int)System.Net.HttpStatusCode.OK;
+                    return;
+                }
+
                 await this.next(httpContext);
             }
             catch (Exception e)
