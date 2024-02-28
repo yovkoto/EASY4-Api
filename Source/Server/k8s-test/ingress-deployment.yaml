@@ -73,10 +73,11 @@ spec:
   kind: Ingress
   metadata:
     annotations:
-      nginx.ingress.kubernetes.io/enable-cors: "false"
-      nginx.ingress.kubernetes.io/cors-allow-origin: "https://easy4-sso.tradelight.net,https://easy3.tradelight.net,https://easy4-ms.tradelight.net,https://easy4-ui.tradelight.net,https://bo3.tradelight.net,https://base.tradelight.net"
-      nginx.ingress.kubernetes.io/cors-allow-credentials: "true"
-      nginx.ingress.kubernetes.io/cors-max-age: "1727000"      
+      nginx.ingress.kubernetes.io/cors-allow-origin: "*"
+      nginx.ingress.kubernetes.io/cors-allow-methods: "GET, POST, PUT, DELETE, OPTIONS"
+      nginx.ingress.kubernetes.io/cors-allow-headers: "Authorization, Content-Type, Origin"
+      nginx.ingress.kubernetes.io/cors-expose-headers: "Content-Length, Content-Type"
+      nginx.ingress.kubernetes.io/enable-cors: "true"    
 
       nginx.ingress.kubernetes.io/ssl-redirect: "true"
       nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
