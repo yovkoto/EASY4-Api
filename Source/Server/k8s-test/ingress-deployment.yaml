@@ -8,7 +8,7 @@ data:
   Referrer-Policy: "no-referrer"
   Cross-Origin-Opener-Policy: "unsafe-none"
   Cross-Origin-Embedder-Policy: "unsafe-none"
-  Cross-Origin-Resource-Policy: "cross-origin"
+  Cross-Origin-Resource-Policy: "same-site"
 kind: ConfigMap
 metadata:
   name: custom-headers
