@@ -8,10 +8,10 @@
 
     public class MnpStatusCheckRequest : OteloBaseRequest
     {
-        public MnpStatusCheckRequest(OperationContext context, string msisdn)
+        public MnpStatusCheckRequest(OperationContext context, string msisdn, string brand = "otelo")
             : base(context)
         {
-            this.Url = $"/mnp-info/{msisdn}?channel={OteloBaseRequest.Channel}";
+            this.Url = $"/brands/{brand}/msisdn-info/{msisdn}/mnp-in-status?channel={OteloBaseRequest.Channel}";
             this.Method = HttpMethod.Get;
             this.IsLegacy = true;
             var model = context.Model as MnpInfo;
