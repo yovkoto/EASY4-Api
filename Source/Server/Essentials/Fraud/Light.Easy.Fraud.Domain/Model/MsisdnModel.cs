@@ -12,14 +12,16 @@
     {
         public string Msisdn { get { return this.Username; } }
 
+        public static readonly string BrandAll = "all";
+
         /// <summary>
         /// Will deliver uniqe mongo entity id e.g. void-vf-49123123.
         /// </summary>
-        public string Key
+        public new string Key
         {
             get
             {
-                return $"{Defaults.DummyVoid}{FraudEntity.Separator}{this.Brand}{FraudEntity.Separator}{MsisdnHelper.ToGermanMobile(this.Username)}";
+                return $"{Defaults.DummyVoid}{FraudEntity.Separator}{MsisdnModel.BrandAll}{FraudEntity.Separator}{MsisdnHelper.ToGermanMobile(this.Username)}";
             }
         }
     }

@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Fraud.Domain.Mongo
 {
+    using Light.Easy.Domain.Common.Context;
     using System;
 
     /// <summary>
@@ -7,11 +8,21 @@
     /// </summary>
     public class Block
     {
-        private static readonly int BlockMinutes = 10;
+        private static int BlockMinutes = 10;
 
-        private static readonly int BlockTry = 3;
+        private static int BlockTry = 3;
 
         public static readonly bool AutoBlock = true;
+
+        public Block()
+        {
+            if (ContainerContext.Current.Configuration.Fraud != null)
+            {
+                Block.BlockMinutes = ContainerContext.Current.Configuration.Fraud.MsisdnBlockTime;
+
+                Block.BlockTry = ContainerContext.Current.Configuration.Fraud.BlockTreshold;
+            }
+        }
 
         public int TryCounter { get; set; }
 
@@ -35,7 +46,7 @@
         /// </summary>
         public void Start()
         {
-            this.Unitil = DateTime.Now.AddMinutes(Block.BlockMinutes);
+            this.Unitil = DateTime.UtcNow.AddMinutes(Block.BlockMinutes);
         }
     }
 }

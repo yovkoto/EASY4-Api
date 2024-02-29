@@ -122,5 +122,28 @@ namespace Light.Easy.Gateway.Api.Controllers
                 context,
                 null);
         }
+
+        //[Route("msisdn/block/{msisdn}")]
+        //[HttpDelete]
+        //public async Task<IActionResult> UnBlock(string msisdn)
+        //{
+        //    var context = new OperationContext()
+        //    {
+        //        Model = new PasswordMaskCreate()
+        //        {
+        //            Username = msisdn
+        //        }
+        //    };
+
+        //    return await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, OperationContextTyped<MsisdnModel>>(
+        //        async () =>
+        //        {
+        //            this.logger.LogInformation($"Block msisdn: {context.Principal.Identity.Name} {context.GetModel().Msisdn}");
+
+        //            return await this.fraudService.RemoveAsync(context);
+        //        },
+        //        context,
+        //        null);
+        //}
     }
 }

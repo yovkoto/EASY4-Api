@@ -42,7 +42,7 @@
                 }
                 else
                 {
-                    return this.Blocked.Unitil > DateTime.Now;
+                    return this.Blocked.Unitil > DateTime.UtcNow;
                 }
             }
         }

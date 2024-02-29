@@ -67,6 +67,8 @@
             }
         }
 
+        public static async Task UpdateAsync(IMongoService mongo, T entity) => await mongo.UpdateAsync<T>(entity);
+
         public static async Task<T> LoadAsync(IMongoService mongo, Guid id)
         {
             var mg = await mongo.FindAsync<T>(id.ToString());
@@ -74,6 +76,7 @@
             if (mg != null)
             {
                 mg.Data = EntityMG<T, TEntity>.Extract(mg);
+
                 return mg;
             }
 

@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Fraud.BusinessLogic
 {
+    using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Services.Mapping;
@@ -58,6 +59,11 @@
 
         public async Task<BaseWrapperResponse> ValidateAsync(OperationContextTyped<PasswordMaskValidate> context)
         {
+            if (!ContainerContext.Current.Configuration.Fraud.Blocking)
+            {
+                return BaseWrapperResponse.Ok(new { });
+            }
+
             var model = context.GetModel();
 
             var mg = await CustomerPasswordMG.LoadAsync(this.mongo, model.Key);
@@ -137,10 +143,17 @@
 
             if (mg == null || mg.Data == null)
             {
-                mg = await CustomerPasswordMG.AutoAsync(this.mongo, (CustomerPassword)context.Model);
+                mg = await CustomerPasswordMG.AutoAsync(this.mongo, MappingProfile.MapperInstance.Map<MsisdnModel, CustomerPassword>(model));
+            }
+
+            if (mg.Model.Blocked == null)
+            {
+                mg.Model.Blocked = new Block();
             }
 
             mg.Model.Blocked.Start();
+
+            await CustomerPasswordMG.UpdateAsync(this.mongo, mg);
 
             return BaseWrapperResponse.Ok( new { });
         }
