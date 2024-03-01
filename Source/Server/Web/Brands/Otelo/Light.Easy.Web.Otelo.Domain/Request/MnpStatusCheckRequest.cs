@@ -8,12 +8,12 @@
 
     public class MnpStatusCheckRequest : OteloBaseRequest
     {
-        public MnpStatusCheckRequest(OperationContext context, string msisdn, string brand = "otelo")
+        public MnpStatusCheckRequest(OperationContext context, string porting_msisdn)
             : base(context)
         {
-            this.Url = $"/brands/{brand}/msisdn-info/{msisdn}/mnp-in-status?channel={OteloBaseRequest.Channel}";
+            this.Url = $"/msisdn-info/{porting_msisdn}/mnp-in-status?channel={Channel}";
             this.Method = HttpMethod.Get;
-            this.IsLegacy = true;
+            this.IsLegacy = false;
             var model = context.Model as MnpInfo;
 
             this.SuccessCodes = new List<int>()

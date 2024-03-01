@@ -10,10 +10,10 @@
 
     public class MnpStatusSummary : IContainsError
     {
-        private List<string> FinalStates = new List<string>() { "CPN", "CPL", "CAN", "400", "EIN" };
+        private readonly List<string> finalStates = new List<string>() { "CPN", "CPL", "CAN", "400", "EIN" };
 
-        [JsonProperty("mnp_state")]
-        public string State { get; set; }
+        [JsonProperty("mnp_status")]
+        public EMnpState State { get; set; }
 
         [JsonProperty("porting_date")]
         public DateTime? PortingDate { get; set; }
@@ -28,7 +28,7 @@
         public string Status => this.IsFinal ? Mnp.MnpStatusMap[MnpStatus.Final] : Mnp.MnpStatusMap[MnpStatus.Pending];
 
         [JsonProperty("is_final")]
-        public bool IsFinal => this.FinalStates.Contains(this.State);
+        public bool IsFinal => this.finalStates.Contains(this.State.ToString());
 
         public EasyException Error { get; set; }
 
