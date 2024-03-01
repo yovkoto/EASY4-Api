@@ -567,7 +567,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             {
                 Domain.Model.Document.Document resultDocument = res.Data;
                 resultDocument.Name = $"{ContainerContext.Current.Configuration.AppKey}-BEW_Selfcare-{operation.Principal.Identity.Name}-{DateTime.Now.ToString(Defaults.UniqueDateTime)}.pdf";
-                resultDocument.Type = EDocumentType.contract | EDocumentType.contractsummary;
+                resultDocument.Type = EDocumentType.bew;
 
                 IRequestClient<IBlobFileUploadRequest> client = this.bus.CreateRequestClient<IBlobFileUploadRequest>();
                 byte[] bytes = Convert.FromBase64String(resultDocument.Content);

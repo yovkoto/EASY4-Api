@@ -13,7 +13,7 @@
             : base(context)
         {
             this.Url = $"/customers/{msisdn}/documents/templates/BEW_Selfcare";
-            this.Method = HttpMethod.Get;
+            this.Method = HttpMethod.Post;
             this.IsLegacy = false;
             this.AuthRequired = true;
             var model = context.Model as BEWprintRequestModel;
