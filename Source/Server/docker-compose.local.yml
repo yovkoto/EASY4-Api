@@ -7,7 +7,7 @@ services:
 #       context: .
 #       dockerfile: ./Web/Storage/Light.Easy.Storage.Web/Dockerfile
 #       args:
-#         - BuildPathSuffix=./Web/Storage/Light.Easy.Storage.Web/bin/Release/netcoreapp3.1
+#         - BuildPathSuffix=./Web/Storage/Light.Easy.Storage.Web/bin/Release/net8.0
 #     container_name: "easy4-storage"
 #     networks:
 #       backend:
@@ -37,7 +37,7 @@ services:
 #       context: .
 #       dockerfile: ./Web/Store/Light.Easy.Web.Store/Dockerfile
 #       args:
-#         - BuildPathSuffix=./Web/Store/Light.Easy.Web.Store/bin/Release/netcoreapp3.1
+#         - BuildPathSuffix=./Web/Store/Light.Easy.Web.Store/bin/Release/net8.0
 #     container_name: "easy4-store"
 #     networks:
 #       backend:
@@ -68,7 +68,7 @@ services:
 #       context: .
 #       dockerfile: ./Web/Osf/Light.Easy.Osf.Api/Dockerfile
 #       args:
-#         - BuildPathSuffix=./Web/Osf/Light.Easy.Osf.Api/bin/Release/netcoreapp3.1
+#         - BuildPathSuffix=./Web/Osf/Light.Easy.Osf.Api/bin/Release/net8.0
 #     container_name: "easy4-osf"
 #     restart: "always"
 #     networks:
@@ -97,7 +97,7 @@ services:
 #       context: .
 #       dockerfile: ./Web/Brands/Dsl/Light.Easy.Dsl.Web/Dockerfile
 #       args:
-#         - BuildPathSuffix=./Web/Brands/Dsl/Light.Easy.Dsl.Web/bin/Release/netcoreapp3.1
+#         - BuildPathSuffix=./Web/Brands/Dsl/Light.Easy.Dsl.Web/bin/Release/net8.0
 #     container_name: "easy4-dsl"
 #     networks:
 #       backend:
@@ -125,7 +125,7 @@ services:
 #       context: .
 #       dockerfile: ./Web/Brands/Cable/Light.Easy.Cable.Web/Dockerfile
 #       args:
-#         - BuildPathSuffix=./Web/Brands/Cable/Light.Easy.Cable.Web/bin/Release/netcoreapp3.1
+#         - BuildPathSuffix=./Web/Brands/Cable/Light.Easy.Cable.Web/bin/Release/net8.0
 #     container_name: "easy4-cable"
 #     networks:
 #       backend:
@@ -155,7 +155,7 @@ services:
 #       context: .
 #       dockerfile: ./Web/Brands/Vf/Light.Easy.Web.Vf/Dockerfile
 #       args:
-#         - BuildPathSuffix=./Web/Brands/Vf/Light.Easy.Web.Vf/bin/Release/netcoreapp3.1
+#         - BuildPathSuffix=./Web/Brands/Vf/Light.Easy.Web.Vf/bin/Release/net8.0
 #     container_name: "easy4-vf"
 #     networks:
 #       backend:
@@ -183,7 +183,7 @@ services:
 #       context: .
 #       dockerfile: ./Web/Brands/Otelo/Light.Easy.Web.Otelo/Dockerfile
 #       args:
-#         - BuildPathSuffix=./Web/Brands/Otelo/Light.Easy.Web.Otelo/bin/Release/netcoreapp3.1
+#         - BuildPathSuffix=./Web/Brands/Otelo/Light.Easy.Web.Otelo/bin/Release/net8.0
 #     container_name: "easy4-otelo"
 #     networks:
 #       backend:
@@ -215,7 +215,7 @@ services:
 #       context: .
 #       dockerfile: ./Web/Gateways/Light.Easy.Gateway.Api/Dockerfile
 #       args:
-#         - BuildPathSuffix=./Web/Gateways/Light.Easy.Gateway.Api/bin/Release/netcoreapp3.1
+#         - BuildPathSuffix=./Web/Gateways/Light.Easy.Gateway.Api/bin/Release/net8.0
 #     networks:
 #       backend:
 #     ports:
@@ -243,7 +243,7 @@ services:
 #       context: .
 #       dockerfile: ./Web/Epm/Light.Easy.Web.EPM.Api/Dockerfile
 #       args:
-#         - BuildPathSuffix=./Web/Epm/Light.Easy.Web.EPM.Api/bin/Release/netcoreapp3.1
+#         - BuildPathSuffix=./Web/Epm/Light.Easy.Web.EPM.Api/bin/Release/net8.0
 #     networks:
 #       backend:
 #     ports:
@@ -294,7 +294,7 @@ services:
       context: .
       dockerfile: ./Web/Epos/Light.Easy.Epos.Web/Dockerfile.local
       args:
-        - BuildPathSuffix=./Web/Epos/Light.Easy.Epos.Web/bin/Debug/netcoreapp3.1
+        - BuildPathSuffix=./Web/Epos/Light.Easy.Epos.Web/bin/Debug/net8.0
     networks:
       backend:
     ports:
@@ -339,7 +339,7 @@ services:
 #       context: .
 #       dockerfile: ./Web/Brands/Tivano/Light.Easy.Tivano.Web/Dockerfile
 #       args:
-#         - BuildPathSuffix=./Web/Brands/Tivano/Light.Easy.Tivano.Web/bin/Release/netcoreapp3.1
+#         - BuildPathSuffix=./Web/Brands/Tivano/Light.Easy.Tivano.Web/bin/Release/net8.0
 #     container_name: "easy4-tivano"
 #     networks:
 #       backend:
@@ -368,7 +368,7 @@ services:
 #      context: .
 #      dockerfile: ./Web/Log/Light.Easy.Web.Log/Dockerfile
 #      args:
-#        - BuildPathSuffix=./Web/Log/Light.Easy.Web.Log/bin/Release/netcoreapp3.1
+#        - BuildPathSuffix=./Web/Log/Light.Easy.Web.Log/bin/Release/net8.0
 #    networks:
 #      backend:
 #    ports:
