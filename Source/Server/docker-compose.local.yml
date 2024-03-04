@@ -450,6 +450,7 @@ services:
           include /etc/nginx/conf.d/*.conf;
           
           upstream easy4-epos {
+              
               least_conn;
               server easy4-epos-1:5012;
               server easy4-epos-2:5012;
@@ -457,6 +458,8 @@ services:
 
           server {
               listen       5012;
+              resolver           8.8.8.8;
+              
               location / {
                   proxy_pass http://easy4-epos;
                   proxy_set_header Host $$http_host; # use http_host instead of host as will always include the port
