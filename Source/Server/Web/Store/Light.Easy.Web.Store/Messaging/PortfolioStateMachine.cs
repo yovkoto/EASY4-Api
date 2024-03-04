@@ -1,7 +1,6 @@
 ﻿namespace Light.Easy.Web.Store.Messaging
 {
     using System;
-    using Automatonymous;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Messaging.Abstractions;
     using Light.Easy.Domain.Messaging.Delivery;
@@ -10,29 +9,6 @@
 
     public class PortfolioStateMachine : MassTransitStateMachine<PortfolioBusRequest>
     {
-        public State Idle { get; }
-
-        public State Created { get; }
-
-        public State Listening { get; }
-
-        public Event<INotifyListener> Initialize { get; }
-
-        public Event<IPortfolioRequest> RequestSended { get; }
-
-        public Event<IPortfolioRequestAccepted> RequestAccepted { get; }
-
-        public Event<IPortfolioResponse> ResponseReceived { get; }
-
-        public Event<IPortfolioRequestExpired> RequestExpired { get; }
-
-        public Schedule<PortfolioBusRequest, IPortfolioRequestExpired> ProcessExpired { get; }
-
-        public class StateRequestExpired
-        {
-            public Guid ExpirationTokenId { get; set; }
-        }
-
         public PortfolioStateMachine()
         {
             this.InstanceState(x => x.CurrentState, this.Idle, this.Created, this.Listening);
@@ -56,15 +32,15 @@
                 this.When(this.Initialize)
                     .Then(x =>
                     {
-                        x.Instance.CorrelationId = x.Data.ListenerId;
-                        x.Instance.ExpirationTokenId = x.Data.ListenerId;
+                        x.Saga.CorrelationId = x.Message.ListenerId;
+                        x.Saga.ExpirationTokenId = x.Message.ListenerId;
                     })
                     .Schedule(
                         this.ProcessExpired,
                         context => context.Init<IPortfolioRequestExpired>(new
                         {
-                            ListenerId = context.Instance.CorrelationId,
-                            ExpirationTokenId = context.Instance.CorrelationId
+                            ListenerId = context.Saga.CorrelationId,
+                            ExpirationTokenId = context.Saga.CorrelationId
                         }))
                     .TransitionTo(this.Idle));
 
@@ -81,31 +57,26 @@
                 this.When(this.RequestAccepted)
                     .Then(x =>
                     {
-                        x.Instance.ApplyState(new BrandDTO() { Id = x.Data.RequestId, State = Domain.Common.Enums.ERequestState.running });
+                        x.Saga.ApplyState(new BrandDTO() { Id = x.Message.RequestId, State = Domain.Common.Enums.ERequestState.running });
                     }),
-
-                // When(this.RequestExpired)
-                //    .Then(x=>{
-                //        x.Instance.Finish();
-                //    }).Finalize(),
                 this.When(this.ResponseReceived)
                     .Then(x =>
                     {
-                        x.Instance.ApplyState(x.Data.Portfolio);
+                        x.Saga.ApplyState(x.Message.Portfolio);
                     })
-                    .If(x => x.Instance.Complete, y => y.Finalize()));
+                    .If(x => x.Saga.Complete, y => y.Finalize()));
 
             this.DuringAny(
                 this.When(this.RequestExpired)
                      .Then(x =>
                      {
-                         x.Instance.Finish();
+                         x.Saga.Finish();
                      })
                      .Finalize());
 
             this.Finally(x => x.PublishAsync(y => y.Init<IPortfolioDelivery>(new
             {
-                Result = y.Instance.GetResult()
+                Result = y.Saga.GetResult()
             })));
 
             // DuringAny(
@@ -128,6 +99,29 @@
             //    //     }))
             //    );
             this.SetCompletedWhenFinalized();
+        }
+
+        public State Idle { get; }
+
+        public State Created { get; }
+
+        public State Listening { get; }
+
+        public Event<INotifyListener> Initialize { get; }
+
+        public Event<IPortfolioRequest> RequestSended { get; }
+
+        public Event<IPortfolioRequestAccepted> RequestAccepted { get; }
+
+        public Event<IPortfolioResponse> ResponseReceived { get; }
+
+        public Event<IPortfolioRequestExpired> RequestExpired { get; }
+
+        public Schedule<PortfolioBusRequest, IPortfolioRequestExpired> ProcessExpired { get; }
+
+        public class StateRequestExpired
+        {
+            public Guid ExpirationTokenId { get; set; }
         }
     }
 }

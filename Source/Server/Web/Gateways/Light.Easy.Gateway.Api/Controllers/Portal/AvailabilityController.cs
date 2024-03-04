@@ -1,26 +1,21 @@
 ﻿namespace Light.Easy.Gateway.Api.Controllers
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
     using System.Threading.Tasks;
     using Light.Easy.Booking.BusinessLogic;
+    using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Context;
+    using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Messaging.Requests;
+    using Light.Easy.Domain.Messaging.Responses;
+    using Light.Easy.Domain.Messaging.Tools;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Models.Base;
-    using Light.Easy.Domain.Shared.Models.CheckAvailability;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Domain.Web.Mvc;
-    using Light.Easy.Domain.Shared.Extensions;
     using MassTransit;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
-    using Light.Easy.Domain.Common.Context;
-    using Light.Easy.Domain.Common;
-    using Light.Easy.Domain.Messaging.Tools;
-    using Light.Easy.Domain.Messaging.Responses;
-    using Light.Easy.Domain.Common.Extensions;
 
     [ApiController]
     [Route("portal/[controller]")]

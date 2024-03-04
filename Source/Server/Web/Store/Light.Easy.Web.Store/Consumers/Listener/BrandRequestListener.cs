@@ -2,10 +2,10 @@
 {
     using System;
     using System.Collections.Generic;
-    using Automatonymous;
     using Light.Easy.Domain.Data.DTO;
+    using MassTransit;
 
-    public class BrandRequestListener : SagaStateMachineInstance, MassTransit.Saga.ISagaVersion
+    public class BrandRequestListener : SagaStateMachineInstance, ISagaVersion
     {
         public int Version { get; set; }
 

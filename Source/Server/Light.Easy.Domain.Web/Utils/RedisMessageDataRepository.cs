@@ -7,7 +7,7 @@
     using System.Threading;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Common.Configuration;
-    using MassTransit.MessageData;
+    using MassTransit;
     using StackExchange.Redis;
 
     public class RedisMessageDataRepository : IMessageDataRepository
