@@ -1,4 +1,4 @@
-FROM mcr.microsoft.com/dotnet/aspnet:3.1 AS base
+FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS base
 
 WORKDIR /build2
 
@@ -7,7 +7,7 @@ COPY ${BuildPathSuffix} .
 
 ENTRYPOINT ["dotnet", "Light.Easy.Epos.Web.dll"]
 
-# FROM mcr.microsoft.com/dotnet/aspnet:3.1-bullseye-slim AS base
+# FROM mcr.microsoft.com/dotnet/aspnet:8.0-bullseye-slim AS base
 
 # # In order to allow ipsec (strongswan) via the default azure load balancer
 # # We need to create additonal nodepool (virtual machine scaleset "vmss")
