@@ -1,27 +1,13 @@
 ﻿namespace Light.Easy.Gateway.Api.Messaging.Sagas
 {
     using System;
-    using System.IO;
-    using Automatonymous;
-    using Light.Easy.Domain.Shared.Models;
-    using Light.Easy.Domain.Shared.Models.CheckAvailability;
-    using Light.Easy.Gateway.Domain.Address.Messages;
-    using MassTransit;
-    using MassTransit.Saga;
-    using static Light.Easy.Domain.Common.Constants;
-    using System.Reflection;
-    using System.Linq;
-    using Newtonsoft.Json;
-    using Light.Easy.Gateway.Api.Hubs;
-    using Microsoft.AspNetCore.SignalR;
-    using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Messaging.Requests;
+    using Light.Easy.Domain.Messaging.Responses;
     using Light.Easy.Domain.Security;
     using Light.Easy.Gateway.Api.Messaging.Activity;
+    using MassTransit;
     using Microsoft.Extensions.Logging;
-    using Light.Easy.Domain.Messaging.Responses;
-    using Light.Easy.Domain.Messaging.Requests;
-    using MongoDB.Bson.Serialization.Attributes;
 
     public class AvailabilityState : SagaStateMachineInstance, ISagaVersion
     {
@@ -70,18 +56,18 @@
                 this.When(this.RequestEvent)
                 .Then(x =>
                 {
-                    this.logger.LogDebug($"init: {x.Data.CorrelationId}");
+                    this.logger.LogDebug($"init: {x.Message.CorrelationId}");
 
-                    x.Instance.CorrelationId = x.Data.CorrelationId;
+                    x.Saga.CorrelationId = x.Message.CorrelationId;
 
                     // store the operation id from the context issued the request.
-                    x.Instance.OperationId = x.Data.OperationId;
+                    x.Saga.OperationId = x.Message.OperationId;
                 })
                 .IfElse(
                     x => { return false; },
                     x => x.Then(x =>
                     {
-                        this.logger.LogDebug($"{nameof(this.RequestEvent)}: {x.Data.CorrelationId}");
+                        this.logger.LogDebug($"{nameof(this.RequestEvent)}: {x.Message.CorrelationId}");
                     }).Finalize(),
                     (x) =>
                     {
@@ -107,7 +93,7 @@
                      x => { return false; },
                      x => x.Then(x =>
                      {
-                         this.logger.LogDebug($"{nameof(this.ResponseEvent)}: {x.Data.CorrelationId}");
+                         this.logger.LogDebug($"{nameof(this.ResponseEvent)}: {x.Message.CorrelationId}");
                      }).Finalize(),
                      (x) =>
                          x.Schedule(this.ExpirationSchedule, context => context.Init<AvailabilityTimeout>(new { context.CorrelationId }))
@@ -125,7 +111,7 @@
                 this.When(this.ExpirationSchedule.Received)
                     .Then(x =>
                     {
-                        this.logger.LogDebug($"{nameof(this.ExpirationSchedule)}: {x.Data.CorrelationId}");
+                        this.logger.LogDebug($"{nameof(this.ExpirationSchedule)}: {x.Message.CorrelationId}");
 
                         // todo: (sm 2023-10-16) mark expiration and notify UI if needed.
                     })
@@ -134,7 +120,7 @@
                     .If(
                         x =>
                         {
-                            this.logger.LogDebug($"{nameof(this.DoneEvent)}: {x.Data.CorrelationId}");
+                            this.logger.LogDebug($"{nameof(this.DoneEvent)}: {x.Message.CorrelationId}");
 
                             return true;
                         },

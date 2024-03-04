@@ -1,9 +1,6 @@
 ﻿namespace Light.Easy.Domain.Shared.Messaging.Consumers
 {
-    using GreenPipes;
     using MassTransit;
-    using MassTransit.ConsumeConfigurators;
-    using MassTransit.Definition;
 
     public class BaseConsumerDefinition<T> : ConsumerDefinition<T>
         where T : class, IConsumer

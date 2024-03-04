@@ -3,7 +3,6 @@
     using System;
     using System.Threading.Tasks;
     using Automatonymous;
-    using GreenPipes;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Epos.BusinessLogic.Abstractions;
@@ -12,7 +11,9 @@
     using MassTransit;
     using Microsoft.Extensions.Logging;
 
-    public abstract class EposActivity<TState, T> : Activity<TState, T>
+    public abstract class EposActivity<TState, T> : IStateMachineActivity<TState, T>
+        where TState : class, ISaga
+        where T : class
     {
         public EposActivity(
             IEposClientService epos,
@@ -34,9 +35,9 @@
 
         public abstract void Accept(StateMachineVisitor visitor);
 
-        public abstract Task Execute(BehaviorContext<TState, T> context, Behavior<TState, T> next);
+        public abstract Task Execute(BehaviorContext<TState, T> context, IBehavior<TState, T> next);
 
-        public abstract Task Faulted<TException>(BehaviorExceptionContext<TState, T, TException> context, Behavior<TState, T> next)
+        public abstract Task Faulted<TException>(BehaviorExceptionContext<TState, T, TException> context, IBehavior<TState, T> next)
             where TException : Exception;
 
         public abstract void Probe(ProbeContext context);
@@ -76,7 +77,7 @@
 
         }
 
-        public override async Task Execute(BehaviorContext<EposState, EposRequestItem> context, Behavior<EposState, EposRequestItem> next)
+        public override async Task Execute(BehaviorContext<EposState, EposRequestItem> context, IBehavior<EposState, EposRequestItem> next)
         {
             this.Hit();
 
@@ -92,7 +93,7 @@
             await next.Execute(context);
         }
 
-        public override Task Faulted<TException>(BehaviorExceptionContext<EposState, EposRequestItem, TException> context, Behavior<EposState, EposRequestItem> next)
+        public override Task Faulted<TException>(BehaviorExceptionContext<EposState, EposRequestItem, TException> context, IBehavior<EposState, EposRequestItem> next)
         {
             return next.Faulted(context);
         }
@@ -118,7 +119,7 @@
         {
         }
 
-        public override async Task Execute(BehaviorContext<EposState, EposResponseItem> context, Behavior<EposState, EposResponseItem> next)
+        public override async Task Execute(BehaviorContext<EposState, EposResponseItem> context, IBehavior<EposState, EposResponseItem> next)
         {
             this.Hit();
 
@@ -144,7 +145,7 @@
             await next.Execute(context);
         }
 
-        public override Task Faulted<TException>(BehaviorExceptionContext<EposState, EposResponseItem, TException> context, Behavior<EposState, EposResponseItem> next)
+        public override Task Faulted<TException>(BehaviorExceptionContext<EposState, EposResponseItem, TException> context, IBehavior<EposState, EposResponseItem> next)
         {
             return next.Faulted(context);
         }
@@ -174,7 +175,7 @@
         {
         }
 
-        public override async Task Execute(BehaviorContext<EposState, EposDoneItem> context, Behavior<EposState, EposDoneItem> next)
+        public override async Task Execute(BehaviorContext<EposState, EposDoneItem> context, IBehavior<EposState, EposDoneItem> next)
         {
             this.Hit();
 
@@ -191,7 +192,7 @@
             await next.Execute(context);
         }
 
-        public override Task Faulted<TException>(BehaviorExceptionContext<EposState, EposDoneItem, TException> context, Behavior<EposState, EposDoneItem> next)
+        public override Task Faulted<TException>(BehaviorExceptionContext<EposState, EposDoneItem, TException> context, IBehavior<EposState, EposDoneItem> next)
         {
             return next.Faulted(context);
         }
