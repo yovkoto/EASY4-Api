@@ -149,7 +149,7 @@
            .AddJwtBearer("SSO", options =>
             {
                 string authority = this.configuration.GetValue<string>("Easy:Auth:OpenIdConnect:DiscoveryDocument");
-
+                
                 // string clientId = this.configuration.GetValue<string>("Easy:Auth:OpenIdConnect:ClientId");
                 string[] audiences = this.configuration.GetSection("Easy:Auth:OpenIdConnect:Audiences").Get<string[]>();
 
@@ -167,7 +167,8 @@
 
                     RequireExpirationTime = true,
                     ValidateLifetime = true,
-                    RequireSignedTokens = true
+                    RequireSignedTokens = true,
+                    IssuerSigningKey = new SymmetricSecurityKey(System.Text.Encoding.UTF8.GetBytes("testungKyci"))
                 };
 
                 options.RequireHttpsMetadata = false;
