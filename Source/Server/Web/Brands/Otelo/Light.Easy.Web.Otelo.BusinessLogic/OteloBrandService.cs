@@ -144,7 +144,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 this.customerService.DeleteTopupAuto);
         }
 
-        public async Task<ImeiRegisterResult> ImeiRegister(OperationContext context)
+        public async Task<ImeiRegister> ImeiRegister(OperationContext context)
         {
             ImeiRegister res = new ImeiRegister();
 
@@ -152,7 +152,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             {
                 res = this.legacyService.ImeiRegister(context);
             });
-            return new ImeiRegisterResult { Data = res };
+            return res;
         }
 
         public async Task<TerminateContractGet> TerminateContractGet(OperationContext context)
