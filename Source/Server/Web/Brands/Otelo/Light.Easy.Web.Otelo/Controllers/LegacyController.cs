@@ -34,7 +34,7 @@
         [HttpPost("[action]")]
         public async Task<IActionResult> ImeiRegister(OperationContextTyped<ImeiRegistration> context)
         {
-            var a = await EasyWrapper<ImeiRegister>.RunAuto<ImeiRegister, OperationContextTyped<ImeiRegistration>>(
+            var a = await EasyWrapper<ImeiRegisterResult>.RunAuto<ImeiRegisterResult, OperationContextTyped<ImeiRegistration>>(
                 () =>
             {
                 context.Principal = EasyPrincipal.FromContext(this.HttpContext);

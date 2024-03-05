@@ -10,6 +10,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Messaging.Abstractions;
     using Light.Easy.Domain.Security;
@@ -144,7 +145,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 this.customerService.DeleteTopupAuto);
         }
 
-        public async Task<ImeiRegister> ImeiRegister(OperationContext context)
+        public async Task<ImeiRegisterResult> ImeiRegister(OperationContext context)
         {
             ImeiRegister res = new ImeiRegister();
 
@@ -152,7 +153,15 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             {
                 res = this.legacyService.ImeiRegister(context);
             });
-            return res;
+
+            if (res.Error != null)
+            {
+                throw EasyException.FromApi((ApiError)res.Error.ApiError);
+            }
+            else
+            {
+                return new ImeiRegisterResult { Data = res };
+            }
         }
 
         public async Task<TerminateContractGet> TerminateContractGet(OperationContext context)
