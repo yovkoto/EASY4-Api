@@ -70,7 +70,6 @@ services:
 #       args:
 #         - BuildPathSuffix=./Web/Osf/Light.Easy.Osf.Api/bin/Debug/net8.0
 #     container_name: "easy4-osf"
-#     restart: "always"
 #     networks:
 #       - backend
 #     ports:
@@ -299,6 +298,7 @@ services:
     ports:
       - "6379:6379"
     container_name: redis
+    restart: on-failure
     networks:
       - backend
     healthcheck:
@@ -311,6 +311,7 @@ services:
     image: rabbitmq:3-management
     hostname: rabbit
     container_name: rabbit
+    restart: on-failure
     networks:
       - backend
     ports:
@@ -326,7 +327,6 @@ services:
     image: easy4-epos
     # container_name: easy4-epos # if we want > 1 replicas we need to comment this
     user: root
-    restart: always
     build:
       context: .
       dockerfile: ./Web/Epos/Light.Easy.Epos.Web/Dockerfile
@@ -380,7 +380,6 @@ services:
     image: easy4-epos
     # container_name: easy4-epos # if we want > 1 replicas we need to comment this
     user: root
-    restart: always
     build:
       context: .
       dockerfile: ./Web/Epos/Light.Easy.Epos.Web/Dockerfile
@@ -427,7 +426,7 @@ services:
 
   easy4-epos-nginx:
     image: nginx:alpine
-    restart: on-failure # cause if all upstreams are down it will be killed until they are up
+    # restart: on-failure # cause if all upstreams are down it will be killed until they are up
     # volumes:
     #   - ./nginx.conf:/etc/nginx/nginx.conf:ro # Remove this line if you're not using an external NGINX config
     ports:
