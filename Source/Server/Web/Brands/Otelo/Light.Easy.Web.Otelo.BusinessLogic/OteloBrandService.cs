@@ -548,6 +548,52 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             return MnpStatusSummary.FromInfo(res.Data);
         }
 
+        public async Task<Domain.Model.Document.Document> PrintBEW(OperationContext operation, string msisdn)
+        {
+            AuthToken token = null;
+
+            Task<AuthToken> t = this.tokenRepository.Get(operation.Clone(new Light.Easy.Domain.Shared.Models.CustomerLogin() { Username = msisdn }));
+            t.Wait();
+            token = t.Result;
+
+            IApiResponse<Domain.Model.Document.Document> res = await this.brandApiService
+                .RunAsync<DocumentResponse, Domain.Model.Document.Document>(this.PrepareRequest(new BEWprintRequest(operation, msisdn), token));
+
+            if (res.Error != null)
+            {
+                throw EasyException.FromApi(res.Error);
+            }
+            else
+            {
+                Domain.Model.Document.Document resultDocument = res.Data;
+                resultDocument.Name = $"{ContainerContext.Current.Configuration.AppKey}-BEW_Selfcare-{operation.Principal.Identity.Name}-{DateTime.Now.ToString(Defaults.UniqueDateTime)}.pdf";
+                resultDocument.Type = EDocumentType.bew;
+
+                IRequestClient<IBlobFileUploadRequest> client = this.bus.CreateRequestClient<IBlobFileUploadRequest>();
+                byte[] bytes = Convert.FromBase64String(resultDocument.Content);
+
+                using RequestHandle<IBlobFileUploadRequest> request = client.Create(new
+                {
+                    ContainerName = Core.Storage.Azure.Domain.Constants.BlobContainerNames.Contracts,
+                    BlobName = resultDocument.Name,
+                    ContentType = "application/pdf",
+                    Data = bytes
+                });
+
+                try
+                {
+                    Response<IBlobFileUploadResponse<string>> response = await request.GetResponse<IBlobFileUploadResponse<string>>();
+                    string savedId = response.Message.Id;
+                }
+                catch (Exception e)
+                {
+                    this.logger.LogError(e.ToString());
+                }
+            }
+
+            return res.Data;
+        }
+
         public async Task<object> Test(object someData)
         {
             // var cnt = await this.bookingService.GetCountProcess();
