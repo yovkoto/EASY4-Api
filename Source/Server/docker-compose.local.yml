@@ -207,6 +207,39 @@ services:
 #       - BlobStorageSettings__BlobName=${STORAGE_BLOB_NAME}
 #       - BlobStorageSettings__BlobKey=${STORAGE_BLOB_KEY}
 
+  easy4-cable:
+    image: mcr.microsoft.com/dotnet/aspnet:8.0
+    working_dir: /build2
+    command: dotnet Light.Easy.Cable.Web.dll
+    container_name: easy4-cable
+    # build:
+      # context: .
+      # dockerfile: ./Web/Brands/Cable/Light.Easy.Cable.Web/Dockerfile
+      # args:
+      #   - BuildPathSuffix=./Web/Brands/Cable/Light.Easy.Cable.Web/bin/Debug/net8.0
+    networks:
+      - backend
+    ports:
+      - 5008:5008
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:5008
+    volumes:
+      - $userprofile/appsettings.Docker.Shared.json:/root/appsettings.Shared.json
+      - $appdata/Microsoft/UserSecrets/cable/secrets.json:/root/.microsoft/usersecrets/cable/secrets.json
+      - ./Web/Brands/Cable/Light.Easy.Cable.Web/bin/Debug/net8.0:/build2
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbit:
+        condition: service_healthy
+    links: 
+        - mongodb
+        - redis
+        - rabbit
+
   easy4-gateway:
     image: mcr.microsoft.com/dotnet/aspnet:8.0
     working_dir: /build2
@@ -241,7 +274,7 @@ services:
         - redis
         - rabbit
 
-  esy4-epm:
+  easy4-epm:
     image: mcr.microsoft.com/dotnet/aspnet:8.0
     working_dir: /build2
     command: dotnet Light.Easy.Web.EPM.Api.dll
@@ -308,7 +341,7 @@ services:
       retries: 5
 
   rabbit: 
-    image: rabbitmq:3-management
+    image: masstransit/rabbitmq
     hostname: rabbit
     container_name: rabbit
     restart: on-failure
