@@ -1,217 +1,47 @@
 version: "3.8"
 
 services:
-#   easy4-storage:
-#     image: localhost:5000/easy4-storage:latest
-#     build:
-#       context: .
-#       dockerfile: ./Web/Storage/Light.Easy.Storage.Web/Dockerfile
-#       args:
-#         - BuildPathSuffix=./Web/Storage/Light.Easy.Storage.Web/bin/Debug/net8.0
-#     container_name: "easy4-storage"
-#     networks:
-#       - backend
-#     ports:
-#       - "5010"
-#     labels:
-#       kompose.image-pull-policy: Always
-#       co.elastic.logs/json.keys_under_root: 'true'
-#     environment:
-#       - ASPNETCORE_ENVIRONMENT=Test
-#       - ASPNETCORE_URLS=http://+:5010
-#       - Easy__Global__Bus__BrokerType=AzureServiceBus
-#       - Easy__Global__Bus__MessageData__Type=InMemory
-#       - Easy__Global__Bus__MessageData__ConString=${BUS_MSGDATA_CONSTR}
-#       - Easy__Global__Bus__MessageData__ContainerName=${BUS_MSGDATA_CONTAINERNAME}
-#       - Easy__Global__Bus__Connection__Url=${BUS_URL}
-#       - Easy__Global__Bus__Connection__TenantId=${BUS_TENANT_ID}
-#       - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
-#       - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
-#       - Easy__Global__Cache__Connection__Url=${CACHE_URL}
-#       - BlobStorageSettings__BlobName=${STORAGE_BLOB_NAME}
-#       - BlobStorageSettings__BlobKey=${STORAGE_BLOB_KEY}
 
-#   easy4-store:
-#     image: localhost:5000/easy4-store:latest
-#     build:
-#       context: .
-#       dockerfile: ./Web/Store/Light.Easy.Web.Store/Dockerfile
-#       args:
-#         - BuildPathSuffix=./Web/Store/Light.Easy.Web.Store/bin/Debug/net8.0
-#     container_name: "easy4-store"
-#     networks:
-#       - backend
-#     ports:
-#       - "5002"
-#     labels:
-#       kompose.image-pull-policy: Always
-#       co.elastic.logs/json.keys_under_root: 'true'
-#     environment:
-#       - ASPNETCORE_ENVIRONMENT=Test
-#       - ASPNETCORE_URLS=http://+:5002
-#       - Easy__Global__Bus__BrokerType=AzureServiceBus
-#       - Easy__Global__Bus__MessageData__Type=InMemory
-#       - Easy__Global__Bus__MessageData__ConString=${BUS_MSGDATA_CONSTR}
-#       - Easy__Global__Bus__MessageData__ContainerName=${BUS_MSGDATA_CONTAINERNAME}
-#       - Easy__Global__Bus__Connection__Url=${BUS_URL}
-#       - Easy__Global__Bus__Connection__TenantId=${BUS_TENANT_ID}
-#       - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
-#       - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
-#       - Easy__Global__Cache__Connection__Url=${CACHE_URL}
-#       - BlobStorageSettings__BlobName=${STORAGE_BLOB_NAME}
-#       - BlobStorageSettings__BlobKey=${STORAGE_BLOB_KEY}
-#       - ConnectionStrings__BookingDbContext=${ConnectionStrings__BookingDbContext}
-
-#   easy4-osf:
-#     image: localhost:5000/easy4-osf:latest
-#     build:
-#       context: .
-#       dockerfile: ./Web/Osf/Light.Easy.Osf.Api/Dockerfile
-#       args:
-#         - BuildPathSuffix=./Web/Osf/Light.Easy.Osf.Api/bin/Debug/net8.0
-#     container_name: "easy4-osf"
-#     networks:
-#       - backend
-#     ports:
-#       - "5006"
-#     labels:
-#       kompose.image-pull-policy: Always
-#       co.elastic.logs/json.keys_under_root: 'true'
-#     environment:
-#       - ASPNETCORE_ENVIRONMENT=Test
-#       - ASPNETCORE_URLS=http://+:5006
-#       - Easy__Global__Bus__BrokerType=AzureServiceBus
-#       - Easy__Global__Bus__MessageData__Type=InMemory
-#       - Easy__Global__Bus__MessageData__ConString=${BUS_MSGDATA_CONSTR}
-#       - Easy__Global__Bus__MessageData__ContainerName=${BUS_MSGDATA_CONTAINERNAME}
-#       - Easy__Global__Bus__Connection__Url=${BUS_URL}
-#       - Easy__Global__Bus__Connection__TenantId=${BUS_TENANT_ID}
-#       - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
-#       - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
-#       - Easy__Global__Cache__Connection__Url=${CACHE_URL}
-
-#   easy4-dsl:
-#     image: localhost:5000/easy4-dsl:latest
-#     build:
-#       context: .
-#       dockerfile: ./Web/Brands/Dsl/Light.Easy.Dsl.Web/Dockerfile
-#       args:
-#         - BuildPathSuffix=./Web/Brands/Dsl/Light.Easy.Dsl.Web/bin/Debug/net8.0
-#     container_name: "easy4-dsl"
-#     networks:
-#       - backend
-#     ports:
-#       - "5011"
-#     labels:
-#       kompose.image-pull-policy: Always
-#       co.elastic.logs/json.keys_under_root: 'true'
-#     environment:
-#       - ASPNETCORE_ENVIRONMENT=Test
-#       - ASPNETCORE_URLS=http://+:5011
-#       - Easy__Global__Bus__BrokerType=AzureServiceBus
-#       - Easy__Global__Bus__MessageData__Type=InMemory
-#       - Easy__Global__Bus__MessageData__ConString=${BUS_MSGDATA_CONSTR}
-#       - Easy__Global__Bus__MessageData__ContainerName=${BUS_MSGDATA_CONTAINERNAME}
-#       - Easy__Global__Bus__Connection__Url=${BUS_URL}
-#       - Easy__Global__Bus__Connection__TenantId=${BUS_TENANT_ID}
-#       - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
-#       - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
-#       - Easy__Global__Cache__Connection__Url=${CACHE_URL}
-
-#   easy4-cable:
-#     image: localhost:5000/easy4-cable:latest
-#     build:
-#       context: .
-#       dockerfile: ./Web/Brands/Cable/Light.Easy.Cable.Web/Dockerfile
-#       args:
-#         - BuildPathSuffix=./Web/Brands/Cable/Light.Easy.Cable.Web/bin/Debug/net8.0
-#     container_name: "easy4-cable"
-#     networks:
-#       - backend
-#     ports:
-#       - "5008"
-#     labels:
-#       kompose.image-pull-policy: Always
-#       co.elastic.logs/json.keys_under_root: 'true'
-#     environment:
-#       - ASPNETCORE_ENVIRONMENT=Test
-#       - ASPNETCORE_URLS=http://+:5008
-#       - Easy__Global__Bus__BrokerType=AzureServiceBus
-#       - Easy__Global__Bus__MessageData__Type=InMemory
-#       - Easy__Global__Bus__MessageData__ConString=${BUS_MSGDATA_CONSTR}
-#       - Easy__Global__Bus__MessageData__ContainerName=${BUS_MSGDATA_CONTAINERNAME}
-#       - Easy__Global__Bus__Connection__Url=${BUS_URL}
-#       - Easy__Global__Bus__Connection__TenantId=${BUS_TENANT_ID}
-#       - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
-#       - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
-#       - Easy__Global__Cache__Connection__Url=${CACHE_URL}
-      
-
-
-#   easy4-vf:
-#     image: localhost:5000/easy4-vf:latest
-#     build:
-#       context: .
-#       dockerfile: ./Web/Brands/Vf/Light.Easy.Web.Vf/Dockerfile
-#       args:
-#         - BuildPathSuffix=./Web/Brands/Vf/Light.Easy.Web.Vf/bin/Debug/net8.0
-#     container_name: "easy4-vf"
-#     networks:
-#       - backend
-#     ports:
-#       - "5004"
-#     labels:
-#       kompose.image-pull-policy: Always
-#       co.elastic.logs/json.keys_under_root: 'true'
-#     environment:
-#       - ASPNETCORE_ENVIRONMENT=Test
-#       - ASPNETCORE_URLS=http://+:5004
-#       - Easy__Global__Bus__BrokerType=AzureServiceBus
-#       - Easy__Global__Bus__MessageData__Type=InMemory
-#       - Easy__Global__Bus__MessageData__ConString=${BUS_MSGDATA_CONSTR}
-#       - Easy__Global__Bus__MessageData__ContainerName=${BUS_MSGDATA_CONTAINERNAME}
-#       - Easy__Global__Bus__Connection__Url=${BUS_URL}
-#       - Easy__Global__Bus__Connection__TenantId=${BUS_TENANT_ID}
-#       - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
-#       - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
-#       - Easy__Global__Cache__Connection__Url=${CACHE_URL}
-
-#   easy4-otelo:
-#     image: localhost:5000/easy4-otelo:latest
-#     build:
-#       context: .
-#       dockerfile: ./Web/Brands/Otelo/Light.Easy.Web.Otelo/Dockerfile
-#       args:
-#         - BuildPathSuffix=./Web/Brands/Otelo/Light.Easy.Web.Otelo/bin/Debug/net8.0
-#     container_name: "easy4-otelo"
-#     networks:
-#       - backend
-#     ports:
-#       - "5003"
-#     labels:
-#       kompose.image-pull-policy: Always
-#       co.elastic.logs/json.keys_under_root: 'true'
-#     environment:
-#       - ASPNETCORE_ENVIRONMENT=Test
-#       - ASPNETCORE_URLS=http://+:5003
-#       - Easy__Global__Bus__BrokerType=AzureServiceBus
-#       - Easy__Global__Bus__MessageData__Type=InMemory
-#       - Easy__Global__Bus__MessageData__ConString=${BUS_MSGDATA_CONSTR}
-#       - Easy__Global__Bus__MessageData__ContainerName=${BUS_MSGDATA_CONTAINERNAME}
-#       - Easy__Global__Bus__Connection__Url=${BUS_URL}
-#       - Easy__Global__Bus__Connection__TenantId=${BUS_TENANT_ID}
-#       - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
-#       - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
-#       - Easy__Global__Cache__Connection__Url=${CACHE_URL}
-#       - ConnectionStrings__BookingDbContext=${ConnectionStrings__BookingDbContext}
-#       - BlobStorageSettings__BlobName=${STORAGE_BLOB_NAME}
-#       - BlobStorageSettings__BlobKey=${STORAGE_BLOB_KEY}
+  easy4-dsl:
+    image: mcr.microsoft.com/dotnet/aspnet:8.0
+    working_dir: /build2
+    command: dotnet Light.Easy.Dsl.Web.dll
+    container_name: easy4-dsl
+    user: app
+    # build:
+      # context: .
+      # dockerfile: ./Web/Brands/Dsl/Light.Easy.Dsl.Web/Dockerfile
+      # args:
+      #   - BuildPathSuffix=./Web/Brands/Dsl/Light.Easy.Dsl.Web/bin/Debug/net8.0
+    networks:
+      - backend
+    ports:
+      - 5011:5011
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:5011
+    volumes:
+      - $userprofile/appsettings.Docker.Shared.json:/home/app/appsettings.Shared.json
+      - $appdata/Microsoft/UserSecrets/dsl/secrets.json:/home/app/.microsoft/usersecrets/dsl/secrets.json
+      - ./Web/Brands/Dsl/Light.Easy.Dsl.Web/bin/Debug/net8.0:/build2
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbit:
+        condition: service_healthy
+    links: 
+        - mongodb
+        - redis
+        - rabbit
 
   easy4-cable:
     image: mcr.microsoft.com/dotnet/aspnet:8.0
     working_dir: /build2
     command: dotnet Light.Easy.Cable.Web.dll
     container_name: easy4-cable
+    user: app
     # build:
       # context: .
       # dockerfile: ./Web/Brands/Cable/Light.Easy.Cable.Web/Dockerfile
@@ -225,9 +55,111 @@ services:
       - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_URLS=http://+:5008
     volumes:
-      - $userprofile/appsettings.Docker.Shared.json:/root/appsettings.Shared.json
-      - $appdata/Microsoft/UserSecrets/cable/secrets.json:/root/.microsoft/usersecrets/cable/secrets.json
+      - $userprofile/appsettings.Docker.Shared.json:/home/app/appsettings.Shared.json
+      - $appdata/Microsoft/UserSecrets/cable/secrets.json:/home/app/.microsoft/usersecrets/cable/secrets.json
       - ./Web/Brands/Cable/Light.Easy.Cable.Web/bin/Debug/net8.0:/build2
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbit:
+        condition: service_healthy
+    links: 
+        - mongodb
+        - redis
+        - rabbit
+        
+  easy4-otelo:
+    image: mcr.microsoft.com/dotnet/aspnet:8.0
+    working_dir: /build2
+    command: dotnet Light.Easy.Web.Otelo.dll
+    container_name: easy4-otelo
+    user: app
+    # build:
+      # context: .
+      # dockerfile: ./Web/Brands/Otelo/Light.Easy.Web.Otelo/Dockerfile
+      # args:
+      #   - BuildPathSuffix=./Web/Brands/Otelo/Light.Easy.Web.Otelo/bin/Debug/net8.0
+    networks:
+      - backend
+    ports:
+      - 5003:5003
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:5003
+    volumes:
+      - $userprofile/appsettings.Docker.Shared.json:/home/app/appsettings.Shared.json
+      - $appdata/Microsoft/UserSecrets/otelo/secrets.json:/home/app/.microsoft/usersecrets/otelo/secrets.json
+      - ./Web/Brands/Otelo/Light.Easy.Web.Otelo/bin/Debug/net8.0:/build2
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbit:
+        condition: service_healthy
+    links: 
+        - mongodb
+        - redis
+        - rabbit
+  
+  easy4-vf:
+    image: mcr.microsoft.com/dotnet/aspnet:8.0
+    working_dir: /build2
+    command: dotnet Light.Easy.Web.Vf.dll
+    container_name: easy4-vf
+    user: app
+    # build:
+      # context: .
+      # dockerfile: ./Web/Brands/Vf/Light.Easy.Web.Vf/Dockerfile
+      # args:
+      #   - BuildPathSuffix=./Web/Brands/Vf/Light.Easy.Web.Vf/bin/Debug/net8.0
+    networks:
+      - backend
+    ports:
+      - 5004:5004
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:5004
+    volumes:
+      - $userprofile/appsettings.Docker.Shared.json:/home/app/appsettings.Shared.json
+      - $appdata/Microsoft/UserSecrets/vf/secrets.json:/home/app/.microsoft/usersecrets/vf/secrets.json
+      - ./Web/Brands/Vf/Light.Easy.Web.Vf/bin/Debug/net8.0:/build2
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbit:
+        condition: service_healthy
+    links: 
+        - mongodb
+        - redis
+        - rabbit
+
+  easy4-tivano:
+    image: mcr.microsoft.com/dotnet/aspnet:8.0
+    working_dir: /build2
+    command: dotnet Light.Easy.Tivano.Web.dll
+    container_name: easy4-tivano
+    user: app
+    # build:
+      # context: .
+      # dockerfile: ./Web/Brands/Tivano/Light.Easy.Tivano.Web/Dockerfile
+      # args:
+      #   - BuildPathSuffix=./Web/Brands/Tivano/Light.Easy.Tivano.Web/bin/Debug/net8.0
+    networks:
+      - backend
+    ports:
+      - 5014:5014
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:5014
+    volumes:
+      - $userprofile/appsettings.Docker.Shared.json:/home/app/appsettings.Shared.json
+      - $appdata/Microsoft/UserSecrets/tivano/secrets.json:/home/app/.microsoft/usersecrets/tivano/secrets.json
+      - ./Web/Brands/Tivano/Light.Easy.Tivano.Web/bin/Debug/net8.0:/build2
     depends_on:
       mongodb:
         condition: service_healthy
@@ -245,6 +177,7 @@ services:
     working_dir: /build2
     command: dotnet Light.Easy.Gateway.Api.dll
     container_name: easy4-gateway
+    user: app
     # build:
       # context: .
       # dockerfile: ./Web/Gateways/Light.Easy.Gateway.Api/Dockerfile
@@ -259,8 +192,8 @@ services:
       - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_URLS=http://+:5005
     volumes:
-      - $userprofile/appsettings.Docker.Shared.json:/root/appsettings.Shared.json
-      - $appdata/Microsoft/UserSecrets/gate/secrets.json:/root/.microsoft/usersecrets/gate/secrets.json
+      - $userprofile/appsettings.Docker.Shared.json:/home/app/appsettings.Shared.json
+      - $appdata/Microsoft/UserSecrets/gate/secrets.json:/home/app/.microsoft/usersecrets/gate/secrets.json
       - ./Web/Gateways/Light.Easy.Gateway.Api/bin/Debug/net8.0:/build2
     depends_on:
       mongodb:
@@ -279,6 +212,7 @@ services:
     working_dir: /build2
     command: dotnet Light.Easy.Web.EPM.Api.dll
     container_name: easy4-epm
+    user: app
     # build:
       # context: .
       # dockerfile: ./Web/Epm/Light.Easy.Web.EPM.Api/Dockerfile
@@ -292,9 +226,145 @@ services:
       - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_URLS=http://+:5001
     volumes:
-      - $userprofile/appsettings.Docker.Shared.json:/root/appsettings.Shared.json
-      - $appdata/Microsoft/UserSecrets/epm/secrets.json:/root/.microsoft/usersecrets/epm/secrets.json
+      - $userprofile/appsettings.Docker.Shared.json:/home/app/appsettings.Shared.json
+      - $appdata/Microsoft/UserSecrets/epm/secrets.json:/home/app/.microsoft/usersecrets/epm/secrets.json
       - ./Web/Epm/Light.Easy.Web.EPM.Api/bin/Debug/net8.0:/build2
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbit:
+        condition: service_healthy
+    links: 
+        - mongodb
+        - redis
+        - rabbit
+
+  easy4-osf:
+    image: mcr.microsoft.com/dotnet/aspnet:8.0
+    working_dir: /build2
+    command: dotnet Light.Easy.Osf.Api.dll
+    container_name: easy4-osf
+    user: app
+    # build:
+      # context: .
+      # dockerfile: ./Web/Osf/Light.Easy.Osf.Api/Dockerfile
+      # args:
+      #   - BuildPathSuffix=./Web/Osf/Light.Easy.Osf.Api/bin/Debug/net8.0
+    networks:
+      - backend
+    ports:
+      - 5006:5006
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:5006
+    volumes:
+      - $userprofile/appsettings.Docker.Shared.json:/home/app/appsettings.Shared.json
+      - $appdata/Microsoft/UserSecrets/osf/secrets.json:/home/app/.microsoft/usersecrets/osf/secrets.json
+      - ./Web/Osf/Light.Easy.Osf.Api/bin/Debug/net8.0:/build2
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbit:
+        condition: service_healthy
+    links: 
+        - mongodb
+        - redis
+        - rabbit
+
+  easy4-store:
+    image: mcr.microsoft.com/dotnet/aspnet:8.0
+    working_dir: /build2
+    command: dotnet Light.Easy.Web.Store.dll
+    container_name: easy4-store
+    user: app
+    # build:
+      # context: .
+      # dockerfile: ./Web/Store/Light.Easy.Web.Store/Dockerfile
+      # args:
+      #   - BuildPathSuffix=./Web/Store/Light.Easy.Web.Store/bin/Debug/net8.0
+    networks:
+      - backend
+    ports:
+      - 5002:5002
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:5002
+    volumes:
+      - $userprofile/appsettings.Docker.Shared.json:/home/app/appsettings.Shared.json
+      - $appdata/Microsoft/UserSecrets/store/secrets.json:/home/app/.microsoft/usersecrets/store/secrets.json
+      - ./Web/Store/Light.Easy.Web.Store/bin/Debug/net8.0:/build2
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbit:
+        condition: service_healthy
+    links: 
+        - mongodb
+        - redis
+        - rabbit
+
+  easy4-storage:
+    image: mcr.microsoft.com/dotnet/aspnet:8.0
+    working_dir: /build2
+    command: dotnet Light.Easy.Storage.Web.dll
+    container_name: easy4-storage
+    user: app
+    # build:
+      # context: .
+      # dockerfile: ./Web/Storage/Light.Easy.Storage.Web/Dockerfile
+      # args:
+      #   - BuildPathSuffix=./Web/Storage/Light.Easy.Storage.Web/bin/Debug/net8.0
+    networks:
+      - backend
+    ports:
+      - 5010:5010
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:5010
+    volumes:
+      - $userprofile/appsettings.Docker.Shared.json:/home/app/appsettings.Shared.json
+      - $appdata/Microsoft/UserSecrets/storage/secrets.json:/home/app/.microsoft/usersecrets/storage/secrets.json
+      - ./Web/Storage/Light.Easy.Storage.Web/bin/Debug/net8.0:/build2
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbit:
+        condition: service_healthy
+    links: 
+        - mongodb
+        - redis
+        - rabbit
+
+  easy4-log:
+    image: mcr.microsoft.com/dotnet/aspnet:8.0
+    working_dir: /build2
+    command: dotnet Light.Easy.Web.Log.dll
+    container_name: easy4-log
+    user: app
+    # build:
+      # context: .
+      # dockerfile: ./Web/Log/Light.Easy.Web.Log/Dockerfile
+      # args:
+      #   - BuildPathSuffix=./Web/Log/Light.Easy.Web.Log/bin/Debug/net8.0
+    networks:
+      - backend
+    ports:
+      - 5007:5007
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:5007
+    volumes:
+      - $userprofile/appsettings.Docker.Shared.json:/home/app/appsettings.Shared.json
+      - $appdata/Microsoft/UserSecrets/log/secrets.json:/home/app/.microsoft/usersecrets/log/secrets.json
+      - ./Web/Log/Light.Easy.Web.Log/bin/Debug/net8.0:/build2
     depends_on:
       mongodb:
         condition: service_healthy
@@ -403,8 +473,6 @@ services:
        -  $appdata/Microsoft/UserSecrets/epos/vpn-data/vodafone.ca.pem:/etc/ipsec.d/cacerts/vodafone.ca.pem
        -  $appdata/Microsoft/UserSecrets/epos/vpn-data/vodafone.user.pem:/etc/ipsec.d/certs/vodafone.user.pem
        -  $appdata/Microsoft/UserSecrets/epos/vpn-data/vodafonekey.pem:/etc/ipsec.d/private/vodafonekey.pem
-    labels:
-      kompose.image-pull-policy: Always
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_URLS=http://+:5012
@@ -449,16 +517,13 @@ services:
        -  $appdata/Microsoft/UserSecrets/epos2/vpn-data/vodafone.ca.pem:/etc/ipsec.d/cacerts/vodafone.ca.pem
        -  $appdata/Microsoft/UserSecrets/epos2/vpn-data/vodafone.user.pem:/etc/ipsec.d/certs/vodafone.user.pem
        -  $appdata/Microsoft/UserSecrets/epos2/vpn-data/vodafonekey.pem:/etc/ipsec.d/private/vodafonekey.pem
-
-    labels:
-      kompose.image-pull-policy: Always
-      co.elastic.logs/json.keys_under_root: 'true'
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_URLS=http://+:5012
 
   easy4-epos-nginx:
     image: nginx:alpine
+    
     # restart: on-failure # cause if all upstreams are down it will be killed until they are up
     # volumes:
     #   - ./nginx.conf:/etc/nginx/nginx.conf:ro # Remove this line if you're not using an external NGINX config
@@ -511,63 +576,6 @@ services:
               }
           }
       }' > /etc/nginx/nginx.conf && nginx -g 'daemon off;'"
-      
-#   easy4-tivano:
-#     image: localhost:5000/easy4-tivano:latest
-#     build:
-#       context: .
-#       dockerfile: ./Web/Brands/Tivano/Light.Easy.Tivano.Web/Dockerfile
-#       args:
-#         - BuildPathSuffix=./Web/Brands/Tivano/Light.Easy.Tivano.Web/bin/Debug/net8.0
-#     container_name: "easy4-tivano"
-#     networks:
-#       - backend
-#     ports:
-#       - "5014"
-#     labels:
-#       kompose.image-pull-policy: Always
-#       co.elastic.logs/json.keys_under_root: 'true'
-#     environment:
-#       - ASPNETCORE_ENVIRONMENT=Test
-#       - ASPNETCORE_URLS=http://+:5014
-#       - Easy__Global__Bus__BrokerType=AzureServiceBus
-#       - Easy__Global__Bus__MessageData__Type=InMemory
-#       - Easy__Global__Bus__MessageData__ConString=${BUS_MSGDATA_CONSTR}
-#       - Easy__Global__Bus__MessageData__ContainerName=${BUS_MSGDATA_CONTAINERNAME}
-#       - Easy__Global__Bus__Connection__Url=${BUS_URL}
-#       - Easy__Global__Bus__Connection__TenantId=${BUS_TENANT_ID}
-#       - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
-#       - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
-#       - Easy__Global__Cache__Connection__Url=${CACHE_URL}
-
-#  easy4-log:
-#    image: localhost:5000/easy4-log
-#    container_name: easy4-log
-#    build:
-#      context: .
-#      dockerfile: ./Web/Log/Light.Easy.Web.Log/Dockerfile
-#      args:
-#        - BuildPathSuffix=./Web/Log/Light.Easy.Web.Log/bin/Debug/net8.0
-#    networks:
-#      - backend
-#    ports:
-#      - "5007"
-#    labels:
-#      kompose.image-pull-policy: Always
-#      co.elastic.logs/json.keys_under_root: 'true'
-#    environment:
-#      - ASPNETCORE_ENVIRONMENT=Test
-#      - ASPNETCORE_URLS=http://+:5007
-#      - Easy__Global__Bus__BrokerType=AzureServiceBus
-#      - Easy__Global__Bus__MessageData__Type=InMemory
-#      - Easy__Global__Bus__MessageData__ConString=${BUS_MSGDATA_CONSTR}
-#      - Easy__Global__Bus__MessageData__ContainerName=${BUS_MSGDATA_CONTAINERNAME}
-#      - Easy__Global__Bus__Connection__Url=${BUS_URL}
-#      - Easy__Global__Bus__Connection__TenantId=${BUS_TENANT_ID}
-#      - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
-#      - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
-#      - Easy__Global__Cache__Connection__Url=${CACHE_URL}
-#      - ConnectionStrings__LogDbContext=${ConnectionStrings__LogDbContext}
 
 networks:
   backend:
