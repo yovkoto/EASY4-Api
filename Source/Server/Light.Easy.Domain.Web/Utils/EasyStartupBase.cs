@@ -58,7 +58,8 @@
 
     public class EasyStartupBase
     {
-        protected readonly string MyAllowSpecificOrigins = "_myAllowSpecificOrigins";
+        private const string CorsAllowAllOriginsPolicyName = "AllowAllOrigins";
+
         protected IConfiguration configuration;
         private readonly IWebHostEnvironment env;
 
@@ -272,6 +273,23 @@
                 });
 
             // services.AddAuthorization(options => options.AddPolicy("AllowedIpsPolicy", policy => policy.Requirements.Add(new ClientIpRequirement()))); // TODO IP AUTH
+            if (this.env.IsDevelopment())
+            {
+                services.AddCors(options =>
+                {
+                    options.AddPolicy(
+                        CorsAllowAllOriginsPolicyName,
+                        builder =>
+                        {
+                            builder
+                                .AllowAnyHeader()
+                                .AllowAnyMethod()
+                                .SetIsOriginAllowed(host => true)
+                                .AllowCredentials();
+                        });
+                });
+            }
+
             var globalControllers = Assembly.GetAssembly(typeof(ContainerController));
             services
 
@@ -537,7 +555,11 @@
 
             app.UseRouting();
 
-            // app.UseCors(this.MyAllowSpecificOrigins);
+            if (env.IsDevelopment())
+            {
+                app.UseCors(CorsAllowAllOriginsPolicyName);
+            }
+
             app.UseAuthentication(); // 1 order is important
             app.UseAuthorization();  // 2 order is important
 

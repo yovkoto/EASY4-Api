@@ -277,5 +277,20 @@
                 null,
                 null);
         }
+
+        [HttpPost("{msisdn}/bew-print")]
+        public async Task<IActionResult> PrintBEW(OperationContextTyped<BEWprintRequestModel> context, string msisdn)
+        {
+            return await EasyWrapper<object>.RunAuto<object, object>(
+                () =>
+                {
+                    var res = ((OteloBrandService)this.brandService)
+                        .PrintBEW(context, msisdn).GetAwaiter().GetResult();
+
+                    return res;
+                },
+                null,
+                null);
+        }
     }
 }

@@ -20,6 +20,7 @@
         IdCardResidence = 13,
         IdQrCode = 14,
 
-        sepa = 15
+        sepa = 15,
+        bew = 16
     }
 }
