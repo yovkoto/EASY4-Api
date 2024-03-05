@@ -11,6 +11,7 @@
         resetPassword = 6,
         blockedFraud = 7,
         passwordExpired = 8,
+        existingCustomer = 9
     }
 
     public enum EUserPosition

@@ -1,24 +1,25 @@
-﻿using Light.Easy.Domain.Security;
+﻿using Light.Easy.Domain.Data.DTO;
+using Light.Easy.Domain.Security;
 using Light.Easy.Domain.Shared.Utils;
 using Light.Easy.Domain.Shared.Utils.Mongo;
 using Light.Easy.Domain.Web.Mvc;
 using Light.Easy.Fraud.Abstractions;
 using Light.Easy.Fraud.Domain.Model;
+using Light.Easy.Web.AM.Abstractions;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using System.Threading.Tasks;
 
 namespace Light.Easy.Gateway.Api.Controllers
 {
+    using Easy.Domain.Common.Enums;
 
     [ApiController]
     [Route("portal/[controller]")]
     public class FraudController : EasyBaseController
     {
         private readonly IMongoService mongoService;
-
         private readonly ILogger<FraudController> logger;
-
         private readonly IFraudService fraudService;
 
         public FraudController(
@@ -27,9 +28,7 @@ namespace Light.Easy.Gateway.Api.Controllers
             IFraudService fraudService)
         {
             this.mongoService = mongoService;
-
             this.logger = logger;
-
             this.fraudService = fraudService;
         }
 
