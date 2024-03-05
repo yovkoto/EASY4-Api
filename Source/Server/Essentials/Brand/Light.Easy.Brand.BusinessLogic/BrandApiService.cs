@@ -377,12 +377,13 @@
 
             // result.StatusCode = System.Net.HttpStatusCode.OK;
             // result.Raw = "{\"orders\":{\"cable\":{\"id\":\"171627281\"}}}";
+
             try
             {
                 if (request.SuccessCodes.ToList().Contains((int)result.StatusCode))
                 {
                     // v.g. check if the second pdf check will not kill otelo
-                    if (result.StatusCode != System.Net.HttpStatusCode.NoContent)
+                    if (result.StatusCode != System.Net.HttpStatusCode.NoContent && !(response is IApiSkipDirectTypeSer))
                     {
                         if (result.Response == null || (result.Response != null && result.Response.ContentType != HttpContentType.ApplicationPdfUTF))
                         {

@@ -11,7 +11,7 @@
         {
             this.Method = System.Net.Http.HttpMethod.Get;
             var m = context.Model as Easy.Domain.Shared.Models.Address;
-            this.Url = $"/products-with-details/" + context.Principal.VoId + "/" + m.Zip + "/" + m.City + "/" + m.Street + "/" + m.Nr + m.Nre;
+            this.Url = $"/products-with-details/" + context.Principal.FnVoid + "/" + m.Zip + "/" + m.City + "/" + m.Street + "/" + m.Nr + m.Nre;
             this.Operation = context;
 
             this.SuccessCodes = new List<int>()
