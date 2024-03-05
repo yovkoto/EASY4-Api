@@ -168,7 +168,7 @@
                     RequireExpirationTime = true,
                     ValidateLifetime = true,
                     RequireSignedTokens = true,
-                    IssuerSigningKey = new SymmetricSecurityKey(System.Text.Encoding.UTF8.GetBytes("testungKyci"))
+                    // IssuerSigningKey = new SymmetricSecurityKey(System.Text.Encoding.UTF8.GetBytes("testungKyci"))
                 };
 
                 options.RequireHttpsMetadata = false;
