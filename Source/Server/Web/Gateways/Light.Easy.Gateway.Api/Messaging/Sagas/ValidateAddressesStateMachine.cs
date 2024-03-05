@@ -77,7 +77,7 @@
             this.Initially(
               this.When(this.ValidateAddressesRequest)
               .Schedule(this.ValidateTimeout, context => context.Init<IExpiredValidate>(new { CorrelationId = context.CorrelationId }))
-              .Then(x =>
+              .Then(async x =>
               {
                   x.Saga.AddressResponses = new SortedList<string, AddressResponse>(x.Message.Addresses.Count);
                   x.Saga.AddressesCount = x.Message.Addresses.Count;
@@ -98,16 +98,16 @@
 
                       if (a.Brand == BrandKeys.Otelo || x.Message.ApiKey == EApiKeyType.magma)
                       {
-                          endpoint = x.GetSendEndpoint(new Uri("queue:validate-address-otelo")).GetAwaiter().GetResult();
+                          endpoint = await x.GetSendEndpoint(new Uri("queue:validate-address-otelo"));
                       }
                       else if (x.Message.ApiKey == EApiKeyType.tivano || x.Message.ApiKey == EApiKeyType.papi)
                       {
-                          // endpoint = x.GetSendEndpoint(new Uri("queue:validate-address-cable?type=topic")).GetAwaiter().GetResult();
-                          endpoint = x.GetSendEndpoint(new Uri("queue:validate-address-cable")).GetAwaiter().GetResult();
+                          // endpoint = await x.GetSendEndpoint(new Uri("queue:validate-address-cable?type=topic"));
+                          endpoint = await x.GetSendEndpoint(new Uri("queue:validate-address-cable"));
                       }
                       else if (x.Message.ApiKey == EApiKeyType.google)
                       {
-                          endpoint = x.GetSendEndpoint(new Uri("queue:validate-address-google")).GetAwaiter().GetResult();
+                          endpoint = await x.GetSendEndpoint(new Uri("queue:validate-address-google"));
                       }
                       else
                       {
@@ -116,7 +116,7 @@
 
                       if (endpoint != null)
                       {
-                          endpoint.Send<ValidateAddressRequest>(new
+                          await endpoint.Send<ValidateAddressRequest>(new
                           {
                               x.Saga.CorrelationId,
                               Index = i,
@@ -132,7 +132,7 @@
                               x.Message.RetailerId,
                               x.Message.TariffIdentifier,
                               x.Message.Type
-                          }).GetAwaiter().GetResult();
+                          });
                       }
                   }
               }).TransitionTo(this.PendingResponses));
