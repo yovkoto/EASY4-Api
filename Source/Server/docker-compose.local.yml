@@ -208,39 +208,45 @@ services:
 #       - BlobStorageSettings__BlobName=${STORAGE_BLOB_NAME}
 #       - BlobStorageSettings__BlobKey=${STORAGE_BLOB_KEY}
 
-#   easy4-gateway:
-#     image: localhost:5000/easy4-gateway
-#     container_name: easy4-gateway
-#     build:
-#       context: .
-#       dockerfile: ./Web/Gateways/Light.Easy.Gateway.Api/Dockerfile
-#       args:
-#         - BuildPathSuffix=./Web/Gateways/Light.Easy.Gateway.Api/bin/Debug/net8.0
-#     networks:
-#       - backend
-#     ports:
-#       - "5005"
-#     labels:
-#       kompose.image-pull-policy: Always
-#       co.elastic.logs/json.keys_under_root: 'true'
-#     environment:
-#       - ASPNETCORE_ENVIRONMENT=Test
-#       - ASPNETCORE_URLS=http://+:5005
-#       - Easy__Global__Bus__BrokerType=AzureServiceBus
-#       - Easy__Global__Bus__MessageData__Type=InMemory
-#       - Easy__Global__Bus__MessageData__ConString=${BUS_MSGDATA_CONSTR}
-#       - Easy__Global__Bus__MessageData__ContainerName=${BUS_MSGDATA_CONTAINERNAME}
-#       - Easy__Global__Bus__Connection__Url=${BUS_URL}
-#       - Easy__Global__Bus__Connection__TenantId=${BUS_TENANT_ID}
-#       - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
-#       - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
-#       - Easy__Global__Cache__Connection__Url=${CACHE_URL}
+  easy4-gateway:
+    image: mcr.microsoft.com/dotnet/aspnet:8.0
+    working_dir: /build2
+    command: dotnet Light.Easy.Gateway.Api.dll
+    container_name: easy4-gateway
+    # build:
+      # context: .
+      # dockerfile: ./Web/Gateways/Light.Easy.Gateway.Api/Dockerfile
+      # args:
+        # - BuildPathSuffix=./Web/Gateways/Light.Easy.Gateway.Api/bin/Debug/net8.0
+
+    networks:
+      - backend
+    ports:
+      - 5005:5005
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:5005
+    volumes:
+      - $userprofile/appsettings.Docker.Shared.json:/root/appsettings.Shared.json
+      - $appdata/Microsoft/UserSecrets/gate/secrets.json:/root/.microsoft/usersecrets/gate/secrets.json
+      - ./Web/Gateways/Light.Easy.Gateway.Api/bin/Debug/net8.0:/build2
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbit:
+        condition: service_healthy
+    links: 
+        - mongodb
+        - redis
+        - rabbit
 
   esy4-epm:
     image: mcr.microsoft.com/dotnet/aspnet:8.0
-    container_name: easy4-epm
     working_dir: /build2
     command: dotnet Light.Easy.Web.EPM.Api.dll
+    container_name: easy4-epm
     # build:
       # context: .
       # dockerfile: ./Web/Epm/Light.Easy.Web.EPM.Api/Dockerfile
@@ -250,8 +256,6 @@ services:
       - backend
     ports:
       - 5001:5001
-    labels:
-      kompose.image-pull-policy: Always
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_URLS=http://+:5001
