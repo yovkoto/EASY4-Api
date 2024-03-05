@@ -27,4 +27,12 @@
     {
         void ApplyAfter(IApiRequest request);
     }
+
+    /// <summary>
+    /// Will be used to skip direct DeserializeObject by type in some funky cases
+    /// like in otelo api where we have different structures of api responses
+    /// </summary>
+    public interface IApiSkipDirectTypeSer
+    {
+    }
 }

@@ -21,7 +21,7 @@
 
             this.Model = xmlData;
             this.Headers.Add(HttpHeaders.ContentType, HttpContentType.ApplicationXML);
-            this.Url = "orderstatus/" + context.Principal.VoId + "/" + externalId;
+            this.Url = "orderstatus/" + context.Principal.FnVoid + "/" + externalId;
             this.Operation = context;
 
             this.SuccessCodes = new List<int>()
