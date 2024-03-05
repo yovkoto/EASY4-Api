@@ -45,6 +45,7 @@
     using Microsoft.Extensions.DependencyInjection;
     using Microsoft.Extensions.Hosting;
     using Microsoft.Identity.Client;
+    using Microsoft.IdentityModel.JsonWebTokens;
     using Microsoft.IdentityModel.Tokens;
     using MongoDB.Bson.Serialization;
     using MongoDB.Bson.Serialization.Serializers;
@@ -153,6 +154,7 @@
                 string[] audiences = this.configuration.GetSection("Easy:Auth:OpenIdConnect:Audiences").Get<string[]>();
 
                 options.Authority = authority;
+                options.UseSecurityTokenValidators = false;
 
                 options.TokenValidationParameters = new TokenValidationParameters()
                 {
@@ -226,12 +228,12 @@
                    if (!string.IsNullOrEmpty(authorization) && authorization.StartsWith("Bearer "))
                    {
                        var token = authorization.Substring("Bearer ".Length).Trim();
-                       var jwtHandler = new JwtSecurityTokenHandler();
-                       var jwtTokenRaw = jwtHandler.ReadJwtToken(token);
+                       var jwtHandler = new JsonWebTokenHandler();
 
-                       if (jwtHandler.CanReadToken(token) && !string.IsNullOrEmpty(jwtTokenRaw.Issuer))
+                       if (jwtHandler.CanReadToken(token))
                        {
-                           if (jwtTokenRaw.Issuer == this.configuration.GetValue<string>("Easy:Auth:OpenIdConnect:DiscoveryDocument"))
+                           var jwtTokenRaw = jwtHandler.ReadToken(token);
+                           if (!string.IsNullOrEmpty(jwtTokenRaw.Issuer) && jwtTokenRaw.Issuer == this.configuration.GetValue<string>("Easy:Auth:OpenIdConnect:DiscoveryDocument"))
                            {
                                return "SSO";
                            }
@@ -245,7 +247,7 @@
             services
                 .AddAuthorization(options =>
                 {
-                    options.DefaultPolicy = new Microsoft.AspNetCore.Authorization.AuthorizationPolicyBuilder()
+                    options.DefaultPolicy = new AuthorizationPolicyBuilder()
                         .RequireAuthenticatedUser()
                         .AddAuthenticationSchemes("SSO_OR_HARDCODED")
                         .Build();
