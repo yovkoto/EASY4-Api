@@ -10,7 +10,7 @@ services:
         - lightdsprod.azurecr.io/easy4-storage:latest
         - lightdsprod.azurecr.io/easy4-storage:${TAG}
       args:
-        - BuildPathSuffix=./Web/Storage/Light.Easy.Storage.Web/bin/Release/netcoreapp3.1
+        - BuildPathSuffix=./Web/Storage/Light.Easy.Storage.Web/bin/Release/net8.0
     container_name: "easy4-storage"
     networks:
       backend:
@@ -43,7 +43,7 @@ services:
         - lightdsprod.azurecr.io/easy4-store:latest
         - lightdsprod.azurecr.io/easy4-store:${TAG}
       args:
-        - BuildPathSuffix=./Web/Store/Light.Easy.Web.Store/bin/Release/netcoreapp3.1
+        - BuildPathSuffix=./Web/Store/Light.Easy.Web.Store/bin/Release/net8.0
     container_name: "easy4-store"
     networks:
       backend:
@@ -77,7 +77,7 @@ services:
         - lightdsprod.azurecr.io/easy4-osf:latest
         - lightdsprod.azurecr.io/easy4-osf:${TAG}
       args:
-        - BuildPathSuffix=./Web/Osf/Light.Easy.Osf.Api/bin/Release/netcoreapp3.1
+        - BuildPathSuffix=./Web/Osf/Light.Easy.Osf.Api/bin/Release/net8.0
     container_name: "easy4-osf"
     restart: "always"
     networks:
@@ -109,7 +109,7 @@ services:
          - lightdsprod.azurecr.io/easy4-tivano:latest
          - lightdsprod.azurecr.io/easy4-tivano:${TAG}
        args:
-         - BuildPathSuffix=./Web/Brands/Tivano/Light.Easy.Tivano.Web/bin/Release/netcoreapp3.1
+         - BuildPathSuffix=./Web/Brands/Tivano/Light.Easy.Tivano.Web/bin/Release/net8.0
      container_name: "easy4-tivano"
      networks:
        backend:
@@ -140,7 +140,7 @@ services:
         - lightdsprod.azurecr.io/easy4-cable:latest
         - lightdsprod.azurecr.io/easy4-cable:${TAG}
       args:
-        - BuildPathSuffix=./Web/Brands/Cable/Light.Easy.Cable.Web/bin/Release/netcoreapp3.1
+        - BuildPathSuffix=./Web/Brands/Cable/Light.Easy.Cable.Web/bin/Release/net8.0
     container_name: "easy4-cable"
     networks:
       backend:
@@ -171,7 +171,7 @@ services:
         - lightdsprod.azurecr.io/easy4-otelo:latest
         - lightdsprod.azurecr.io/easy4-otelo:${TAG}
       args:
-        - BuildPathSuffix=./Web/Brands/Otelo/Light.Easy.Web.Otelo/bin/Release/netcoreapp3.1
+        - BuildPathSuffix=./Web/Brands/Otelo/Light.Easy.Web.Otelo/bin/Release/net8.0
     container_name: "easy4-otelo"
     networks:
       backend:
@@ -206,7 +206,7 @@ services:
         - lightdsprod.azurecr.io/easy4-gateway:latest
         - lightdsprod.azurecr.io/easy4-gateway:${TAG}
       args:
-        - BuildPathSuffix=./Web/Gateways/Light.Easy.Gateway.Api/bin/Release/netcoreapp3.1
+        - BuildPathSuffix=./Web/Gateways/Light.Easy.Gateway.Api/bin/Release/net8.0
     networks:
       backend:
     ports:
@@ -237,7 +237,7 @@ services:
         - lightdsprod.azurecr.io/easy4-epm:latest
         - lightdsprod.azurecr.io/easy4-epm:${TAG}
       args:
-        - BuildPathSuffix=./Web/Epm/Light.Easy.Web.EPM.Api/bin/Release/netcoreapp3.1
+        - BuildPathSuffix=./Web/Epm/Light.Easy.Web.EPM.Api/bin/Release/net8.0
     networks:
       backend:
     ports:
@@ -269,7 +269,7 @@ services:
         - lightdsprod.azurecr.io/easy4-am:latest
         - lightdsprod.azurecr.io/easy4-am:${TAG}
       args:
-        - BuildPathSuffix=./Web/Am/Light.Easy.Web.AM.Api/bin/Release/netcoreapp3.1
+        - BuildPathSuffix=./Web/Am/Light.Easy.Web.AM.Api/bin/Release/net8.0
     networks:
       backend:
     ports:
@@ -301,7 +301,7 @@ services:
         - lightdsprod.azurecr.io/easy4-epos:latest
         - lightdsprod.azurecr.io/easy4-epos:${TAG}
       args:
-        - BuildPathSuffix=./Web/Epos/Light.Easy.Epos.Web/bin/Release/netcoreapp3.1
+        - BuildPathSuffix=./Web/Epos/Light.Easy.Epos.Web/bin/Release/net8.0
     networks:
       backend:
     ports:
@@ -332,7 +332,7 @@ services:
         - lightdsprod.azurecr.io/easy4-log:latest
         - lightdsprod.azurecr.io/easy4-log:${TAG}
       args:
-        - BuildPathSuffix=./Web/Log/Light.Easy.Web.Log/bin/Release/netcoreapp3.1
+        - BuildPathSuffix=./Web/Log/Light.Easy.Web.Log/bin/Release/net8.0
     networks:
       backend:
     ports:
@@ -364,7 +364,7 @@ services:
         - lightdsprod.azurecr.io/easy4-io:latest
         - lightdsprod.azurecr.io/easy4-io:${TAG}
       args:
-        - BuildPathSuffix=./Web/Io/Light.Easy.Web.IO.Api/bin/Release/netcoreapp3.1
+        - BuildPathSuffix=./Web/Io/Light.Easy.Web.IO.Api/bin/Release/net8.0
     networks:
       backend:
     ports:
@@ -396,7 +396,7 @@ services:
         - lightdsprod.azurecr.io/easy4-cron:latest
         - lightdsprod.azurecr.io/easy4-cron:${TAG}
         args:
-          - BuildPathSuffix=./Web/Cron/Light.Easy.Web.Cron.Api/bin/Release/netcoreapp3.1
+          - BuildPathSuffix=./Web/Cron/Light.Easy.Web.Cron.Api/bin/Release/net8.0
       networks:
         backend:
       ports:
@@ -427,7 +427,7 @@ services:
       - lightdsprod.azurecr.io/easy4-ds:latest
       - lightdsprod.azurecr.io/easy4-ds:${TAG}
       args:
-        - BuildPathSuffix=./Web/Ds/Light.Easy.Ds.Api/bin/Release/netcoreapp3.1
+        - BuildPathSuffix=./Web/Ds/Light.Easy.Ds.Api/bin/Release/net8.0
     networks:
       backend:
     ports:

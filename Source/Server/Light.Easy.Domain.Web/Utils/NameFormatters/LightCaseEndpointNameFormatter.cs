@@ -2,9 +2,7 @@
 {
     using System;
     using System.Text;
-    using MassTransit.Courier;
     using MassTransit.Metadata;
-    using MassTransit.Saga;
     using MassTransit.Util;
 
     /// <summary>
@@ -21,7 +19,8 @@
         private readonly string prefix;
 
         /// <summary>
-        /// Default endpoint formatter, which does not have a separator between words
+        /// Initializes a new instance of the <see cref="LightCaseEndpointNameFormatter"/> class.
+        /// Default endpoint formatter, which does not have a separator between words.
         /// </summary>
         /// <param name="includeNamespace">If true, the namespace is included in the name</param>
         public LightCaseEndpointNameFormatter(bool includeNamespace)
@@ -30,7 +29,8 @@
         }
 
         /// <summary>
-        /// Default endpoint formatter, which does not have a separator between words
+        /// Initializes a new instance of the <see cref="LightCaseEndpointNameFormatter"/> class.
+        /// Default endpoint formatter, which does not have a separator between words.
         /// </summary>
         /// <param name="prefix">Prefix to start the name, should match the casing of the formatter (such as Dev or PreProd)</param>
         /// <param name="includeNamespace">If true, the namespace is included in the name</param>
@@ -44,6 +44,8 @@
         {
             this.includeNamespace = false;
         }
+
+        public string Separator => ".";
 
         public string TemporaryEndpoint(string tag)
         {

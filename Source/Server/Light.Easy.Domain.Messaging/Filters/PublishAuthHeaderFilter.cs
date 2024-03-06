@@ -2,9 +2,7 @@
 {
     using System.Linq;
     using System.Threading.Tasks;
-    using GreenPipes;
     using Light.Easy.Domain.Common;
-    using Light.Easy.Domain.Security;
     using MassTransit;
 
     public class PublishAuthHeaderFilter<T> : IFilter<PublishContext<T>>
