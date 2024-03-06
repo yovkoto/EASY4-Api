@@ -1,9 +1,9 @@
 ﻿namespace Light.Easy.Web.Store.Consumers.Schedule
 {
     using System;
-    using MassTransit;
+    using Automatonymous;
 
-    public class ScheduleBrandRequest : SagaStateMachineInstance, ISagaVersion
+    public class ScheduleBrandRequest : SagaStateMachineInstance, MassTransit.Saga.ISagaVersion
     {
         public int Version { get; set; }
 

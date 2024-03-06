@@ -286,28 +286,25 @@
         /// <returns>The copied object.</returns>
         public static T Clone<T>(this T source)
         {
-            // if (!typeof(T).IsSerializable)
-            // {
-            //     throw new ArgumentException("The type must be serializable.", "source");
-            // }
+            if (!typeof(T).IsSerializable)
+            {
+                throw new ArgumentException("The type must be serializable.", "source");
+            }
 
             // Don't serialize a null object, simply return the default for that object
-            if (ReferenceEquals(source, null))
+            if (Object.ReferenceEquals(source, null))
             {
                 return default(T);
             }
 
-            string serialized = JsonConvert.SerializeObject(source);
-            return JsonConvert.DeserializeObject<T>(serialized);
-
-            // IFormatter formatter = new BinaryFormatter();
-            // Stream stream = new MemoryStream();
-            // using (stream)
-            // {
-            //     formatter.Serialize(stream, source);
-            //     stream.Seek(0, SeekOrigin.Begin);
-            //     return (T)formatter.Deserialize(stream);
-            // }
+            IFormatter formatter = new BinaryFormatter();
+            Stream stream = new MemoryStream();
+            using (stream)
+            {
+                formatter.Serialize(stream, source);
+                stream.Seek(0, SeekOrigin.Begin);
+                return (T)formatter.Deserialize(stream);
+            }
         }
 
         public static T Trim<T>(this T source)

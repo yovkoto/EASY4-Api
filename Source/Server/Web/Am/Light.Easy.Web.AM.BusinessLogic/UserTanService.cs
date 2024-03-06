@@ -16,6 +16,7 @@
     using Light.Easy.Web.Am.Domain;
     using MassTransit;
     using static Light.Easy.Domain.Common.Constants;
+    using Light.Easy.Domain.Shared.Extensions;
 
     public class UserTanService : IUserTanService
     {

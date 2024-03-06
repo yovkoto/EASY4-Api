@@ -2,6 +2,7 @@
 {
     using System;
     using System.Threading.Tasks;
+    using GreenPipes;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Security;
     using MassTransit;
@@ -22,7 +23,7 @@
 
         public void Probe(ProbeContext context)
         {
-            // context.CreateFilterScope("contextheader");
+            //context.CreateFilterScope("contextheader");
             context.CreateScope(nameof(ConsumeAuthHeaderFilter<T>));
         }
 

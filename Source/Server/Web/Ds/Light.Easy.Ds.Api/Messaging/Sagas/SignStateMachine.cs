@@ -6,6 +6,10 @@
     using Light.Easy.Ds.Domain.Dtos;
     using Light.Easy.Ds.Domain.Messages;
     using MassTransit;
+    using MassTransit.Definition;
+    using MassTransit.Saga;
+    using Automatonymous;
+    using GreenPipes;
     using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
 
@@ -35,6 +39,7 @@
         public string ExternalOrderId { get; internal set; }
     }
 
+
     public class SignStateMachine : MassTransitStateMachine<SignState>
     {
         private readonly ILogger logger;
@@ -62,16 +67,16 @@
             this.Initially(
               this.When(this.SignStartRequestEvent).Then(x =>
               {
-                  x.Saga.OrderId = x.Message.OrderId;
-                  x.Saga.CallbackPostUrl = x.Message.Callback;
+                  x.Instance.OrderId = x.Data.OrderId;
+                  x.Instance.CallbackPostUrl = x.Data.Callback;
 
                   if (!x.TryGetPayload(out SagaConsumeContext<SignState, SignStartRequestMessage> payload))
                   {
                       throw new Exception("Unable to retrieve required payload for callback data.");
                   }
 
-                  x.Saga.RequestId = payload.RequestId;
-                  x.Saga.ResponseAddress = payload.ResponseAddress;
+                  x.Instance.RequestId = payload.RequestId;
+                  x.Instance.ResponseAddress = payload.ResponseAddress;
               }).TransitionTo(this.WaitForSigning));
 
             this.During(
@@ -80,16 +85,16 @@
                 .Schedule(this.SignCompletionTimeout, context => context.Init<IExpiredSign>(new { CorrelationId = context.CorrelationId }))
                 .ThenAsync(async x =>
                 {
-                    this.logger.LogInformation($"Confirm initiate {x.Saga.ExternalOrderId} for order {x.Saga.OrderId}");
+                    this.logger.LogInformation($"Confirm initiate {x.Instance.ExternalOrderId} for order {x.Instance.OrderId}");
 
-                    x.Saga.ExternalOrderId = x.Message.ExternalOrderId;
+                    x.Instance.ExternalOrderId = x.Data.ExternalOrderId;
 
-                    var endpoint = await x.GetSendEndpoint(x.Saga.ResponseAddress);
+                    var endpoint = await x.GetSendEndpoint(x.Instance.ResponseAddress);
 
-                    await endpoint.Send<SignStartResponse>(x.Message, r => r.RequestId = x.Saga.RequestId);
+                    await endpoint.Send<SignStartResponse>(x.Data, r => r.RequestId = x.Instance.RequestId);
                 }),
                 this.When(this.SignCallbackEvent)
-                    .Publish<SignState, ISignCallbackMessage, DownloadSignedPdfRequest>(x => new DownloadSignedPdfRequest() { CorrelationId = x.Saga.CorrelationId, ExternalOderId = x.Saga.ExternalOrderId, Ref = x.Saga.OrderId })
+                    .Publish<SignState, ISignCallbackMessage, DownloadSignedPdfRequest>(x => new DownloadSignedPdfRequest() { CorrelationId = x.Instance.CorrelationId, ExternalOderId = x.Instance.ExternalOrderId, Ref = x.Instance.OrderId })
                     .TransitionTo(this.Signed));
 
             this.During(
@@ -97,24 +102,24 @@
                 this.When(this.DownloadSignedPdfResponseEvent)
                 .ThenAsync(async x =>
                 {
-                    // var signedPdf = await this.signerService.DownloadSignedBase64Pdf(x.Saga.ExternalOrderId);
+                    // var signedPdf = await this.signerService.DownloadSignedBase64Pdf(x.Instance.ExternalOrderId);
                     using (var client = new HttpClient())
                     {
-                        this.logger.LogInformation($"Sending callback to {x.Saga.CallbackPostUrl} for order {x.Saga.OrderId}");
+                        this.logger.LogInformation($"Sending callback to {x.Instance.CallbackPostUrl} for order {x.Instance.OrderId}");
 
-                        var modelToSend = new { Pdf = await x.Message.Base64PdfSigned.Value, OrderId = x.Saga.OrderId };
+                        var modelToSend = new { Pdf = await x.Data.Base64PdfSigned.Value, OrderId = x.Instance.OrderId };
                         var content = new StringContent(JsonConvert.SerializeObject(modelToSend), Encoding.UTF8, "application/json");
-                        HttpResponseMessage response = await client.PostAsync(x.Saga.CallbackPostUrl, content);
+                        HttpResponseMessage response = await client.PostAsync(x.Instance.CallbackPostUrl, content);
                     }
                 }),
                 this.When(this.SignCallbackEvent)
                 .ThenAsync(async x =>
                 {
-                    this.logger.LogInformation($"Confirm initiate {x.Saga.ExternalOrderId} for order {x.Saga.OrderId}");
+                    this.logger.LogInformation($"Confirm initiate {x.Instance.ExternalOrderId} for order {x.Instance.OrderId}");
 
-                    var endpoint = await x.GetSendEndpoint(x.Saga.ResponseAddress);
+                    var endpoint = await x.GetSendEndpoint(x.Instance.ResponseAddress);
 
-                    await endpoint.Send<SignStartResponse>(x.Message, r => r.RequestId = x.Saga.RequestId);
+                    await endpoint.Send<SignStartResponse>(x.Data, r => r.RequestId = x.Instance.RequestId);
                 })
                 .TransitionTo(this.WaitForSigning)
                 .Finalize());

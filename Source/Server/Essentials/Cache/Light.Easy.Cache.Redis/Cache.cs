@@ -2,7 +2,6 @@ namespace Light.Easy.Cache.Redis
 {
     using System;
     using System.Collections.Generic;
-    using System.Linq;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common;
@@ -12,8 +11,8 @@ namespace Light.Easy.Cache.Redis
     {
         private readonly IRedisDatabase cache;
 
-        public Cache(IRedisClient cache)
-            => this.cache = cache.GetDefaultDatabase();
+        public Cache(IRedisCacheClient cache)
+            => this.cache = cache.GetDbFromConfiguration();
 
         public Cache(IRedisDatabase db, bool dummy)
             => this.cache = db;
@@ -89,10 +88,7 @@ namespace Light.Easy.Cache.Redis
         {
             var allkeys = await this.cache.SearchKeysAsync(pattern);
 
-            if (allkeys != null && allkeys.Count() > 0)
-            {
-                await this.cache.RemoveAllAsync(allkeys.ToArray());
-            }
+            await this.cache.RemoveAllAsync(allkeys);
         }
 
         public override async Task<IEnumerable<string>> GetKeys(string pattern)
@@ -103,27 +99,19 @@ namespace Light.Easy.Cache.Redis
         #region Hashes
         public override Task<bool> HashDeleteAsync(string hashKey, string key) => this.cache.HashDeleteAsync(hashKey, key);
 
-        public override async Task<bool> HashDeleteAsync(string hashKey, IEnumerable<string> keys)
-        {
-            bool result = false;
-            foreach (string key in keys)
-            {
-                await this.cache.HashDeleteAsync(hashKey, key);
-                result = true;
-            }
-
-            return result;
-        }
+        public override Task<long> HashDeleteAsync(string hashKey, IEnumerable<string> keys) => this.cache.HashDeleteAsync(hashKey, keys);
 
         public override Task<bool> HashExistsAsync(string hashKey, string key) => this.cache.HashExistsAsync(hashKey, key);
 
-        public override Task<IDictionary<string, T>> HashGetAllAsync<T>(string hashKey) => this.cache.HashGetAllAsync<T>(hashKey);
+        public override Task<Dictionary<string, T>> HashGetAllAsync<T>(string hashKey) => this.cache.HashGetAllAsync<T>(hashKey);
 
         public override Task<T> HashGetAsync<T>(string hashKey, string key) => this.cache.HashGetAsync<T>(hashKey, key);
 
-        public override Task<double> HashIncrementByAsync(string hashKey, string key, double value) => this.cache.HashIncrementByAsync(hashKey, key, value);
+        public override Task<Dictionary<string, T>> HashGetAsync<T>(string hashKey, IList<string> keys) => this.cache.HashGetAsync<T>(hashKey, keys);
 
-        public override Task<long> HashIncrementByAsync(string hashKey, string key, long value) => this.cache.HashIncrementByAsync(hashKey, key, value);
+        public override Task<double> HashIncrementAsync(string hashKey, string key, double value) => this.cache.HashIncerementByAsync(hashKey, key, value);
+
+        public override Task<long> HashIncrementAsync(string hashKey, string key, long value) => this.cache.HashIncerementByAsync(hashKey, key, value);
 
         public override Task<IEnumerable<string>> HashKeysAsync(string hashKey) => this.cache.HashKeysAsync(hashKey);
 

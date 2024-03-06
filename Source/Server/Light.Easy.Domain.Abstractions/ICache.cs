@@ -32,17 +32,19 @@
         #region Hashes
         Task<bool> HashDeleteAsync(string hashKey, string key);
 
-        Task<bool> HashDeleteAsync(string hashKey, IEnumerable<string> keys);
+        Task<long> HashDeleteAsync(string hashKey, IEnumerable<string> keys);
 
         Task<bool> HashExistsAsync(string hashKey, string key);
 
-        Task<IDictionary<string, T>> HashGetAllAsync<T>(string hashKey);
+        Task<Dictionary<string, T>> HashGetAllAsync<T>(string hashKey);
 
         Task<T> HashGetAsync<T>(string hashKey, string key);
 
-        Task<double> HashIncrementByAsync(string hashKey, string key, double value);
+        Task<Dictionary<string, T>> HashGetAsync<T>(string hashKey, IList<string> keys);
 
-        Task<long> HashIncrementByAsync(string hashKey, string key, long value);
+        Task<double> HashIncrementAsync(string hashKey, string key, double value);
+
+        Task<long> HashIncrementAsync(string hashKey, string key, long value);
 
         Task<IEnumerable<string>> HashKeysAsync(string hashKey);
 
