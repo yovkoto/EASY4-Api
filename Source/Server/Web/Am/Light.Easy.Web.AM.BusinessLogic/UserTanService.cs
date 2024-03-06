@@ -11,12 +11,12 @@
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Error;
+    using Light.Easy.Domain.Shared.Extensions;
     using Light.Easy.Web.AM.Abstractions;
     using Light.Easy.Web.AM.BusinessLogic.Extensions;
     using Light.Easy.Web.Am.Domain;
     using MassTransit;
     using static Light.Easy.Domain.Common.Constants;
-    using Light.Easy.Domain.Shared.Extensions;
 
     public class UserTanService : IUserTanService
     {
@@ -25,7 +25,7 @@
         private readonly IBus bus;
 
         // in minutes
-        public static readonly int TanLifetime = 15;
+        private static readonly int TanLifetime = 15;
 
         public UserTanService(
             IUserTanRepository userRepository,
@@ -52,41 +52,41 @@
 
         public async Task<TanDTO> CreateTan(TanDTO model)
         {
-            User u;
+            User user;
 
             try
             {
-                u = await this.userService.GetByUsername(model.Username);
+                user = await this.userService.GetByUsername(model.Username);
             }
             catch (EasyException)
             {
                 throw new EasyException(ErrorCodes.Container.Am.UserforTanNotFound);
             }
 
-            var t = new UserTan()
+            var userTan = new UserTan()
             {
                 Tan = StringExtensions.RandomNumericString(),
-                UserId = u.Id,
+                UserId = user.Id,
                 TypeId = model.TypeId,
                 Created = DateTime.Now,
-                ValidUntil = DateTime.Now.AddMinutes(UserTanService.TanLifetime)
+                ValidUntil = DateTime.Now.AddMinutes(TanLifetime)
             };
 
             if (ContainerContext.Current.Configuration.Users != null && ContainerContext.Current.Configuration.Users.Has(model.Username))
             {
-                t.Tan = Defaults.TanSm;
+                userTan.Tan = Defaults.TanSm;
             }
 
-            await this.mainRepository.Add(t);
+            await this.mainRepository.Add(userTan);
 
-            if (t.Tan != Defaults.TanSm)
+            if (userTan.Tan != Defaults.TanSm)
             {
-                var msg = string.Format("Ihre aktuelle mTAN lautet: {0}\nBitte beachten Sie, dass diese mTAN nach 15 Min. verfällt.\nBenutzer: {1}", t.Tan, model.Username);
+                string msg = $"Ihre aktuelle mTAN lautet: {userTan.Tan}\nBitte beachten Sie, dass diese mTAN nach 15 Min. verfällt.\nBenutzer: {model.Username}";
 
-                await this.bus.SendMessage(new Sms() { Mobile = u.Mobile, Body = msg });
+                await this.bus.SendMessage(new Sms { Mobile = user.Mobile, Body = msg });
             }
 
-            return MappingProfile.MapperInstance.Map<UserTan, TanDTO>(t);
+            return MappingProfile.MapperInstance.Map<UserTan, TanDTO>(userTan);
         }
 
         public async Task<IEnumerable<TanDTO>> Get() =>
@@ -113,15 +113,8 @@
 
             if (t == null || !t.Used.HasValue || t.Used == false)
             {
-                // we set penalties only for login tans
-                // if (model.TypeId == (int)EUserStatus.active)
-                // {
                 await this.userService.SetPenalties(u);
                 throw EasyException.WithSupport(ErrorCodes.Container.Am.TanWrong, u.GetPenalty());
-
-                // }
-                // else
-                //    throw new EasyException(ErrorCodes.Container.Am.TanWrong);
             }
 
             return MappingProfile.MapperInstance.Map<UserTan, TanDTO>(t);

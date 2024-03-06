@@ -29,16 +29,16 @@
     //            When(this.StartScheduling)
     //                .Then(x =>
     //                {
-    //                    x.Instance.CorrelationId = x.Data.ScheduleId;
-    //                    x.Instance.RequestId = x.Data.RequestId;
-    //                    x.Instance.RequestListenerId = x.Data.RequestListenerId;
+    //                    x.Saga.CorrelationId = x.Message.ScheduleId;
+    //                    x.Saga.RequestId = x.Message.RequestId;
+    //                    x.Saga.RequestListenerId = x.Message.RequestListenerId;
     //                })
     //                .Schedule(this.BrandRequestExpired,
     //                        context => context.Init<IRequestExpired>(new
     //                        {
-    //                            ScheduleId = context.Instance.CorrelationId,
-    //                            context.Data.RequestId,
-    //                            context.Data.RequestListenerId
+    //                            ScheduleId = context.Saga.CorrelationId,
+    //                            context.Message.RequestId,
+    //                            context.Message.RequestListenerId
     //                        }))
     //                .TransitionTo(this.Scheduling)
     //            );
@@ -47,9 +47,9 @@
     //            When(this.RequestExpired)
     //                .PublishAsync(x => x.Init<IExipireRequestInListener>(new
     //                {
-    //                    ScheduleId = x.Instance.CorrelationId,
-    //                    x.Data.RequestId,
-    //                    x.Data.RequestListenerId
+    //                    ScheduleId = x.Saga.CorrelationId,
+    //                    x.Message.RequestId,
+    //                    x.Message.RequestListenerId
     //                }))
     //                .Finalize(),
 

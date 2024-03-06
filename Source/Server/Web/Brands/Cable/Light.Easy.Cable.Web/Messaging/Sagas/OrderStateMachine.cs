@@ -1,17 +1,14 @@
-﻿namespace Light.Easy.Cable.Web.Messaging.Sagas
+﻿/*
+namespace Light.Easy.Cable.Web.Messaging.Sagas
 {
     using System;
     using System.Collections.Generic;
     using System.Linq;
-    using AutoMapper;
-    using Automatonymous;
     using Light.Easy.Cable.Domain.Response;
     using Light.Easy.Cable.Web.Messaging.Messages;
     using Light.Easy.Domain.Security;
     using Light.Easy.Models.DTO.Booking;
     using MassTransit;
-    using MassTransit.MessageData;
-    using MassTransit.Saga;
     using Microsoft.Extensions.Logging;
 
     public class OrderState : SagaStateMachineInstance, ISagaVersion
@@ -47,12 +44,10 @@
     public class OrderStateMachine : MassTransitStateMachine<OrderState>
     {
         private readonly ILogger logger;
-        private readonly IMapper mapper;
 
-        public OrderStateMachine(ILogger<OrderStateMachine> logger, IMapper mapper, IEndpointNameFormatter formatter, IMessageDataRepository messageDataRepository)
+        public OrderStateMachine(ILogger<OrderStateMachine> logger)
         {
             this.logger = logger;
-            this.mapper = mapper;
 
             this.InstanceState(x => x.CurrentState);
 
@@ -89,16 +84,16 @@
 
             this.Initially(
                this.When(this.OrderStartRequest)
-                .Schedule(this.ProcessExpired, context => context.Init<IExpired>(new { context.Instance.CorrelationId, context.Instance.ExpirationTokenId }))
+                .Schedule(this.ProcessExpired, context => context.Init<IExpired>(new { context.Saga.CorrelationId, context.Saga.ExpirationTokenId }))
                 .Then(x => // save the auth token for using when we need the user
                 {
-                    x.Instance.AuthToken = x.Data.OperationContext.Data.Authorization;
+                    x.Saga.AuthToken = x.Message.OperationContext.Data.Authorization;
                 })
                .Then(context =>
                {
-                   if (!string.IsNullOrEmpty(context.Instance.AuthToken))
+                   if (!string.IsNullOrEmpty(context.Saga.AuthToken))
                    {
-                       this.logger.LogInformation($"booking by: {EasyPrincipal.FromToken(context.Instance.AuthToken).Identity.Name}");
+                       this.logger.LogInformation($"booking by: {EasyPrincipal.FromToken(context.Saga.AuthToken).Identity.Name}");
                    }
                })
                .Then(context =>
@@ -108,13 +103,13 @@
                        throw new Exception("Unable to retrieve required payload for callback data.");
                    }
 
-                   context.Instance.RequestId = payload.RequestId;
-                   context.Instance.ResponseAddress = payload.ResponseAddress;
+                   context.Saga.RequestId = payload.RequestId;
+                   context.Saga.ResponseAddress = payload.ResponseAddress;
                })
                .Request(this.SendOrderDocuments, x => x.Init<ISendOrderDocumentsRequest>(new
                {
-                   x.Instance.CorrelationId,
-                   Context = x.Data.OperationContext
+                   x.Saga.CorrelationId,
+                   Context = x.Message.OperationContext
                }))
                .TransitionTo(this.SendOrderDocuments.Pending));
 
@@ -123,13 +118,13 @@
                 this.When(this.SendOrderDocuments.Completed)
                 .ThenAsync(async context =>
                 {
-                    var endpoint = await context.GetSendEndpoint(context.Instance.ResponseAddress);
+                    var endpoint = await context.GetSendEndpoint(context.Saga.ResponseAddress);
                     List<OrderStartResponseMessage> respList = new List<OrderStartResponseMessage>();
-                    for (int i = 0; i < context.Data.Items.Length; i++)
+                    for (int i = 0; i < context.Message.Items.Length; i++)
                     {
                         var orm = new OrderStartResponseMessage();
-                        orm.Pdf = context.Data.Items[i].Pdf;
-                        orm.FileName = context.Data.Items[i].FileName;
+                        orm.Pdf = context.Message.Items[i].Pdf;
+                        orm.FileName = context.Message.Items[i].FileName;
                         respList.Add(orm);
                     }
 
@@ -137,7 +132,7 @@
                         new
                         {
                             Items = respList.ToArray()
-                        }, r => r.RequestId = context.Instance.RequestId);
+                        }, r => r.RequestId = context.Saga.RequestId);
                 })
 
                  // .TransitionTo(Initiated)
@@ -145,28 +140,28 @@
                 this.When(this.SendOrderDocuments.Faulted)
                 .ThenAsync(async context =>
                 {
-                    var endpoint = await context.GetSendEndpoint(context.Instance.ResponseAddress);
+                    var endpoint = await context.GetSendEndpoint(context.Saga.ResponseAddress);
                     await endpoint.Send<IOrderStartResponseMessage>(
                         new
                         {
-                            Error = context.Data.Exceptions.FirstOrDefault()?.Message
-                        }, r => r.RequestId = context.Instance.RequestId);
+                            Error = context.Message.Exceptions.FirstOrDefault()?.Message
+                        }, r => r.RequestId = context.Saga.RequestId);
                 })
                 .Finalize());
 
             // During(Initiated,
             this.Initially(
                 this.When(this.OrdersStartRequest)
-                .Schedule(this.ProcessExpired, context => context.Init<IExpired>(new { context.Instance.CorrelationId, context.Instance.ExpirationTokenId }))
+                .Schedule(this.ProcessExpired, context => context.Init<IExpired>(new { context.Saga.CorrelationId, context.Saga.ExpirationTokenId }))
                 .Then(x => // save the auth token for using when we need the user
                 {
-                    x.Instance.AuthToken = x.Data.OperationContext.Data.Authorization;
+                    x.Saga.AuthToken = x.Message.OperationContext.Data.Authorization;
                 })
                 .Then(context =>
                 {
-                    if (!string.IsNullOrEmpty(context.Instance.AuthToken))
+                    if (!string.IsNullOrEmpty(context.Saga.AuthToken))
                     {
-                        this.logger.LogInformation($"confirm by: {EasyPrincipal.FromToken(context.Instance.AuthToken).Identity.Name}");
+                        this.logger.LogInformation($"confirm by: {EasyPrincipal.FromToken(context.Saga.AuthToken).Identity.Name}");
                     }
                 })
                 .Then(context =>
@@ -176,13 +171,13 @@
                         throw new Exception("Unable to retrieve required payload for callback data.");
                     }
 
-                    context.Instance.RequestId = payload.RequestId;
-                    context.Instance.ResponseAddress = payload.ResponseAddress;
+                    context.Saga.RequestId = payload.RequestId;
+                    context.Saga.ResponseAddress = payload.ResponseAddress;
                 })
                 .Request(this.SendOrders, x => x.Init<IOrdersRequest>(new
                 {
-                    CorrelationId = x.Instance.CorrelationId,
-                    OperationContext = x.Data.OperationContext
+                    CorrelationId = x.Saga.CorrelationId,
+                    OperationContext = x.Message.OperationContext
                 }))
                 .TransitionTo(this.SendOrders.Pending));
 
@@ -191,22 +186,22 @@
                 this.When(this.SendOrders.Completed)
                 .ThenAsync(async context =>
                 {
-                    var endpoint = await context.GetSendEndpoint(context.Instance.ResponseAddress);
+                    var endpoint = await context.GetSendEndpoint(context.Saga.ResponseAddress);
                     await endpoint.Send<IOrdersResponseMessage>(
                         new
                         {
-                            OrdersIds = context.Data.OrdersIds
-                        }, r => r.RequestId = context.Instance.RequestId);
+                            OrdersIds = context.Message.OrdersIds
+                        }, r => r.RequestId = context.Saga.RequestId);
                 }).Finalize(),
                 this.When(this.SendOrders.Faulted)
                 .ThenAsync(async context =>
                 {
-                    var endpoint = await context.GetSendEndpoint(context.Instance.ResponseAddress);
+                    var endpoint = await context.GetSendEndpoint(context.Saga.ResponseAddress);
                     await endpoint.Send<IOrdersResponseMessage>(
                         new
                         {
-                            Error = context.Data.Exceptions.FirstOrDefault()?.Message
-                        }, r => r.RequestId = context.Instance.RequestId);
+                            Error = context.Message.Exceptions.FirstOrDefault()?.Message
+                        }, r => r.RequestId = context.Saga.RequestId);
                 })
                 .Finalize());
 
@@ -214,7 +209,7 @@
               this.When(this.Expired)
                    .Then(x =>
                    {
-                       logger.LogWarning("timeout cable order!!!!!" + x.Data.CorrelationId);
+                       logger.LogWarning("timeout cable order!!!!!" + x.Message.CorrelationId);
                    })
                    .Finalize());
 
@@ -237,3 +232,4 @@
         public Event<IOrdersRequestMessage> OrdersStartRequest { get; private set; }
     }
 }
+*/
