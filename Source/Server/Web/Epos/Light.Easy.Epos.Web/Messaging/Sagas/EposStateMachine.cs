@@ -1,17 +1,13 @@
 ﻿namespace Light.Easy.Epos.Web.Messaging.Sagas
 {
     using System;
+    using Automatonymous;
     using Light.Easy.Domain.Common;
     using Light.Easy.Epos.BusinessLogic;
     using Light.Easy.Epos.Domain.Model;
     using Light.Easy.Essentials.Epos.Domain.Shared;
     using MassTransit;
     using Microsoft.Extensions.Logging;
-
-    public interface IExpiredEpos
-    {
-        Guid CorrelationId { get; }
-    }
 
     public class EposStateMachine : MassTransitStateMachine<EposState>
     {
@@ -40,7 +36,7 @@
                 this.When(this.RequestEvent)
                 .Then(x =>
                 {
-                    x.Saga.TaskId = x.Message.TaskId;
+                    x.Instance.TaskId = x.Data.TaskId;
                 })
                 .IfElse(
                     x => { return false; }, // dummy check
@@ -90,7 +86,7 @@
                 this.When(this.ExpirationSchedule.Received)
                     .Then(x =>
                     {
-                        this.logger.LogWarning("epos saga expired " + x.Message.CorrelationId);
+                        this.logger.LogWarning("epos saga expired " + x.Data.CorrelationId);
 
                         // todo: (sm 2023-10-16) mark expiration and notify UI if needed.
                     })
@@ -120,5 +116,10 @@
         public State Done { get; private set; }
 
         public Schedule<EposState, IExpiredEpos> CompletionTimeout { get; private set; }
+    }
+
+    public interface IExpiredEpos
+    {
+        Guid CorrelationId { get; }
     }
 }

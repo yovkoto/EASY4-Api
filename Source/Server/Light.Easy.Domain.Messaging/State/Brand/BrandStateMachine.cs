@@ -1,6 +1,6 @@
 ﻿namespace Light.Easy.Domain.Messaging.State.Brand
 {
-    using MassTransit;
+    using Automatonymous;
 
     public class BrandStateMachine :
         MassTransitStateMachine<Brand>

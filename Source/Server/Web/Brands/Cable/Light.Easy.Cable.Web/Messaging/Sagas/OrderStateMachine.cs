@@ -1,14 +1,17 @@
-﻿/*
-namespace Light.Easy.Cable.Web.Messaging.Sagas
+﻿namespace Light.Easy.Cable.Web.Messaging.Sagas
 {
     using System;
     using System.Collections.Generic;
     using System.Linq;
+    using AutoMapper;
+    using Automatonymous;
     using Light.Easy.Cable.Domain.Response;
     using Light.Easy.Cable.Web.Messaging.Messages;
     using Light.Easy.Domain.Security;
     using Light.Easy.Models.DTO.Booking;
     using MassTransit;
+    using MassTransit.MessageData;
+    using MassTransit.Saga;
     using Microsoft.Extensions.Logging;
 
     public class OrderState : SagaStateMachineInstance, ISagaVersion
@@ -44,10 +47,12 @@ namespace Light.Easy.Cable.Web.Messaging.Sagas
     public class OrderStateMachine : MassTransitStateMachine<OrderState>
     {
         private readonly ILogger logger;
+        private readonly IMapper mapper;
 
-        public OrderStateMachine(ILogger<OrderStateMachine> logger)
+        public OrderStateMachine(ILogger<OrderStateMachine> logger, IMapper mapper, IEndpointNameFormatter formatter, IMessageDataRepository messageDataRepository)
         {
             this.logger = logger;
+            this.mapper = mapper;
 
             this.InstanceState(x => x.CurrentState);
 
@@ -84,16 +89,16 @@ namespace Light.Easy.Cable.Web.Messaging.Sagas
 
             this.Initially(
                this.When(this.OrderStartRequest)
-                .Schedule(this.ProcessExpired, context => context.Init<IExpired>(new { context.Saga.CorrelationId, context.Saga.ExpirationTokenId }))
+                .Schedule(this.ProcessExpired, context => context.Init<IExpired>(new { context.Instance.CorrelationId, context.Instance.ExpirationTokenId }))
                 .Then(x => // save the auth token for using when we need the user
                 {
-                    x.Saga.AuthToken = x.Message.OperationContext.Data.Authorization;
+                    x.Instance.AuthToken = x.Data.OperationContext.Data.Authorization;
                 })
                .Then(context =>
                {
-                   if (!string.IsNullOrEmpty(context.Saga.AuthToken))
+                   if (!string.IsNullOrEmpty(context.Instance.AuthToken))
                    {
-                       this.logger.LogInformation($"booking by: {EasyPrincipal.FromToken(context.Saga.AuthToken).Identity.Name}");
+                       this.logger.LogInformation($"booking by: {EasyPrincipal.FromToken(context.Instance.AuthToken).Identity.Name}");
                    }
                })
                .Then(context =>
@@ -103,13 +108,13 @@ namespace Light.Easy.Cable.Web.Messaging.Sagas
                        throw new Exception("Unable to retrieve required payload for callback data.");
                    }
 
-                   context.Saga.RequestId = payload.RequestId;
-                   context.Saga.ResponseAddress = payload.ResponseAddress;
+                   context.Instance.RequestId = payload.RequestId;
+                   context.Instance.ResponseAddress = payload.ResponseAddress;
                })
                .Request(this.SendOrderDocuments, x => x.Init<ISendOrderDocumentsRequest>(new
                {
-                   x.Saga.CorrelationId,
-                   Context = x.Message.OperationContext
+                   x.Instance.CorrelationId,
+                   Context = x.Data.OperationContext
                }))
                .TransitionTo(this.SendOrderDocuments.Pending));
 
@@ -118,13 +123,13 @@ namespace Light.Easy.Cable.Web.Messaging.Sagas
                 this.When(this.SendOrderDocuments.Completed)
                 .ThenAsync(async context =>
                 {
-                    var endpoint = await context.GetSendEndpoint(context.Saga.ResponseAddress);
+                    var endpoint = await context.GetSendEndpoint(context.Instance.ResponseAddress);
                     List<OrderStartResponseMessage> respList = new List<OrderStartResponseMessage>();
-                    for (int i = 0; i < context.Message.Items.Length; i++)
+                    for (int i = 0; i < context.Data.Items.Length; i++)
                     {
                         var orm = new OrderStartResponseMessage();
-                        orm.Pdf = context.Message.Items[i].Pdf;
-                        orm.FileName = context.Message.Items[i].FileName;
+                        orm.Pdf = context.Data.Items[i].Pdf;
+                        orm.FileName = context.Data.Items[i].FileName;
                         respList.Add(orm);
                     }
 
@@ -132,7 +137,7 @@ namespace Light.Easy.Cable.Web.Messaging.Sagas
                         new
                         {
                             Items = respList.ToArray()
-                        }, r => r.RequestId = context.Saga.RequestId);
+                        }, r => r.RequestId = context.Instance.RequestId);
                 })
 
                  // .TransitionTo(Initiated)
@@ -140,28 +145,28 @@ namespace Light.Easy.Cable.Web.Messaging.Sagas
                 this.When(this.SendOrderDocuments.Faulted)
                 .ThenAsync(async context =>
                 {
-                    var endpoint = await context.GetSendEndpoint(context.Saga.ResponseAddress);
+                    var endpoint = await context.GetSendEndpoint(context.Instance.ResponseAddress);
                     await endpoint.Send<IOrderStartResponseMessage>(
                         new
                         {
-                            Error = context.Message.Exceptions.FirstOrDefault()?.Message
-                        }, r => r.RequestId = context.Saga.RequestId);
+                            Error = context.Data.Exceptions.FirstOrDefault()?.Message
+                        }, r => r.RequestId = context.Instance.RequestId);
                 })
                 .Finalize());
 
             // During(Initiated,
             this.Initially(
                 this.When(this.OrdersStartRequest)
-                .Schedule(this.ProcessExpired, context => context.Init<IExpired>(new { context.Saga.CorrelationId, context.Saga.ExpirationTokenId }))
+                .Schedule(this.ProcessExpired, context => context.Init<IExpired>(new { context.Instance.CorrelationId, context.Instance.ExpirationTokenId }))
                 .Then(x => // save the auth token for using when we need the user
                 {
-                    x.Saga.AuthToken = x.Message.OperationContext.Data.Authorization;
+                    x.Instance.AuthToken = x.Data.OperationContext.Data.Authorization;
                 })
                 .Then(context =>
                 {
-                    if (!string.IsNullOrEmpty(context.Saga.AuthToken))
+                    if (!string.IsNullOrEmpty(context.Instance.AuthToken))
                     {
-                        this.logger.LogInformation($"confirm by: {EasyPrincipal.FromToken(context.Saga.AuthToken).Identity.Name}");
+                        this.logger.LogInformation($"confirm by: {EasyPrincipal.FromToken(context.Instance.AuthToken).Identity.Name}");
                     }
                 })
                 .Then(context =>
@@ -171,13 +176,13 @@ namespace Light.Easy.Cable.Web.Messaging.Sagas
                         throw new Exception("Unable to retrieve required payload for callback data.");
                     }
 
-                    context.Saga.RequestId = payload.RequestId;
-                    context.Saga.ResponseAddress = payload.ResponseAddress;
+                    context.Instance.RequestId = payload.RequestId;
+                    context.Instance.ResponseAddress = payload.ResponseAddress;
                 })
                 .Request(this.SendOrders, x => x.Init<IOrdersRequest>(new
                 {
-                    CorrelationId = x.Saga.CorrelationId,
-                    OperationContext = x.Message.OperationContext
+                    CorrelationId = x.Instance.CorrelationId,
+                    OperationContext = x.Data.OperationContext
                 }))
                 .TransitionTo(this.SendOrders.Pending));
 
@@ -186,22 +191,22 @@ namespace Light.Easy.Cable.Web.Messaging.Sagas
                 this.When(this.SendOrders.Completed)
                 .ThenAsync(async context =>
                 {
-                    var endpoint = await context.GetSendEndpoint(context.Saga.ResponseAddress);
+                    var endpoint = await context.GetSendEndpoint(context.Instance.ResponseAddress);
                     await endpoint.Send<IOrdersResponseMessage>(
                         new
                         {
-                            OrdersIds = context.Message.OrdersIds
-                        }, r => r.RequestId = context.Saga.RequestId);
+                            OrdersIds = context.Data.OrdersIds
+                        }, r => r.RequestId = context.Instance.RequestId);
                 }).Finalize(),
                 this.When(this.SendOrders.Faulted)
                 .ThenAsync(async context =>
                 {
-                    var endpoint = await context.GetSendEndpoint(context.Saga.ResponseAddress);
+                    var endpoint = await context.GetSendEndpoint(context.Instance.ResponseAddress);
                     await endpoint.Send<IOrdersResponseMessage>(
                         new
                         {
-                            Error = context.Message.Exceptions.FirstOrDefault()?.Message
-                        }, r => r.RequestId = context.Saga.RequestId);
+                            Error = context.Data.Exceptions.FirstOrDefault()?.Message
+                        }, r => r.RequestId = context.Instance.RequestId);
                 })
                 .Finalize());
 
@@ -209,7 +214,7 @@ namespace Light.Easy.Cable.Web.Messaging.Sagas
               this.When(this.Expired)
                    .Then(x =>
                    {
-                       logger.LogWarning("timeout cable order!!!!!" + x.Message.CorrelationId);
+                       logger.LogWarning("timeout cable order!!!!!" + x.Data.CorrelationId);
                    })
                    .Finalize());
 
@@ -232,4 +237,3 @@ namespace Light.Easy.Cable.Web.Messaging.Sagas
         public Event<IOrdersRequestMessage> OrdersStartRequest { get; private set; }
     }
 }
-*/

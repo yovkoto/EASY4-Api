@@ -10,7 +10,6 @@
     using System.Reflection;
     using System.Security.Cryptography.X509Certificates;
     using System.Threading.Tasks;
-    using Azure.Identity;
     using Light.Easy.Cache.Redis;
     using Light.Easy.Connectivity.Domain.ContractManager;
     using Light.Easy.Domain.Abstractions;
@@ -31,8 +30,10 @@
     using Light.Easy.Domain.Web.Utils.NameFormatters;
     using Light.Easy.Models.DTO.Booking;
     using MassTransit;
-    using MassTransit.AzureStorage.MessageData;
+    using MassTransit.Azure.ServiceBus.Core.Configurators;
+    using MassTransit.Azure.Storage.MessageData;
     using MassTransit.Definition;
+    using MassTransit.MessageData;
     using Microsoft.AspNetCore.Authentication.JwtBearer;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Builder;
@@ -41,11 +42,11 @@
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.AspNetCore.Mvc.Authorization;
     using Microsoft.AspNetCore.Server.Kestrel.Core;
+    using Microsoft.Azure.ServiceBus.Primitives;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
     using Microsoft.Extensions.Hosting;
     using Microsoft.Identity.Client;
-    using Microsoft.IdentityModel.JsonWebTokens;
     using Microsoft.IdentityModel.Tokens;
     using MongoDB.Bson.Serialization;
     using MongoDB.Bson.Serialization.Serializers;
@@ -154,7 +155,6 @@
                 string[] audiences = this.configuration.GetSection("Easy:Auth:OpenIdConnect:Audiences").Get<string[]>();
 
                 options.Authority = authority;
-                options.UseSecurityTokenValidators = false;
 
                 options.TokenValidationParameters = new TokenValidationParameters()
                 {
@@ -228,12 +228,12 @@
                    if (!string.IsNullOrEmpty(authorization) && authorization.StartsWith("Bearer "))
                    {
                        var token = authorization.Substring("Bearer ".Length).Trim();
-                       var jwtHandler = new JsonWebTokenHandler();
+                       var jwtHandler = new JwtSecurityTokenHandler();
+                       var jwtTokenRaw = jwtHandler.ReadJwtToken(token);
 
-                       if (jwtHandler.CanReadToken(token))
+                       if (jwtHandler.CanReadToken(token) && !string.IsNullOrEmpty(jwtTokenRaw.Issuer))
                        {
-                           var jwtTokenRaw = jwtHandler.ReadToken(token);
-                           if (!string.IsNullOrEmpty(jwtTokenRaw.Issuer) && jwtTokenRaw.Issuer == this.configuration.GetValue<string>("Easy:Auth:OpenIdConnect:DiscoveryDocument"))
+                           if (jwtTokenRaw.Issuer == this.configuration.GetValue<string>("Easy:Auth:OpenIdConnect:DiscoveryDocument"))
                            {
                                return "SSO";
                            }
@@ -247,7 +247,7 @@
             services
                 .AddAuthorization(options =>
                 {
-                    options.DefaultPolicy = new AuthorizationPolicyBuilder()
+                    options.DefaultPolicy = new Microsoft.AspNetCore.Authorization.AuthorizationPolicyBuilder()
                         .RequireAuthenticatedUser()
                         .AddAuthenticationSchemes("SSO_OR_HARDCODED")
                         .Build();
@@ -353,105 +353,58 @@
 
         public void AddMessaging(IServiceCollection services)
         {
-            services.AddMassTransit(mt =>
-            {
-                if (ContainerContext.Current.Configuration.Global.Bus.Repository == null || ContainerContext.Current.Configuration.Global.Bus.Repository.Type == EBusRepositoryType.Redis)
+            services
+                .AddMassTransit(mt =>
                 {
-                    mt.SetRedisSagaRepositoryProvider(configurator =>
+                    Log.Logger.Information($"Configure bus for: {ContainerContext.Current.Configuration.AppKey}");
+
+                    if (ContainerContext.Current.Configuration.Global.Bus.Repository == null || ContainerContext.Current.Configuration.Global.Bus.Repository.Type == EBusRepositoryType.Redis)
                     {
-                        configurator.ConcurrencyMode = ConcurrencyMode.Pessimistic;
-                        configurator.Expiry = new TimeSpan(24, 0, 0);
-                        configurator.DatabaseConfiguration(ContainerContext.Current.Configuration.Global.Cache.Connection.Url);
-                    });
-                }
-                else if (ContainerContext.Current.Configuration.Global.Bus.Repository.Type == EBusRepositoryType.Mongo)
-                {
-                    mt.SetMongoDbSagaRepositoryProvider(configurator =>
+                        mt.SetRedisSagaRepositoryProvider(configurator =>
+                        {
+                            configurator.ConcurrencyMode = MassTransit.RedisIntegration.ConcurrencyMode.Pessimistic;
+                            configurator.Expiry = new TimeSpan(24, 0, 0);
+                            configurator.DatabaseConfiguration(ContainerContext.Current.Configuration.Global.Cache.Connection.Url);
+                        });
+                    }
+                    else if (ContainerContext.Current.Configuration.Global.Bus.Repository.Type == EBusRepositoryType.Mongo)
                     {
-                        configurator.Connection = ContainerContext.Current.Configuration.Global.Bus.Repository.Url;
-                        configurator.CollectionNameFormatter(opt =>
+                        mt.SetMongoDbSagaRepositoryProvider(r =>
                         {
-                            return new LightMongoCollectionNameFormatter();
+                            r.Connection = ContainerContext.Current.Configuration.Global.Bus.Repository.Url;
+                            r.CollectionNameFormatter(opt =>
+                            {
+                                return new LightMongoCollectionNameFormatter();
+                            });
                         });
-                    });
-                }
+                    }
 
-                IMessageDataRepository messageDataRepository = null;
+                    IMessageDataRepository messageDataRepository = null;
 
-                if (ContainerContext.Current.Configuration.Global.Bus.MessageData.Type == EMessageDataType.InMemory)
-                {
-                    messageDataRepository = new RedisMessageDataRepository(ContainerContext.Current.Configuration.Global.Cache.Connection.Url, ContainerContext.Current.Configuration.Global.Cache.CleanUp);
-                }
-                else if (ContainerContext.Current.Configuration.Global.Bus.MessageData.Type == EMessageDataType.AzureBlob)
-                {
-                    messageDataRepository = new AzureStorageMessageDataRepository(ContainerContext.Current.Configuration.Global.Bus.MessageData.ConString, ContainerContext.Current.Configuration.Global.Bus.MessageData.ContainerName);
-                }
-
-                services.AddSingleton(messageDataRepository);
-
-                mt.SetEndpointNameFormatter(new LightCaseEndpointNameFormatter(true));
-
-                var entryAssembly = Assembly.GetEntryAssembly();
-
-                mt.AddConsumers(entryAssembly);
-                mt.AddSagaStateMachines(entryAssembly);
-                mt.AddSagas(entryAssembly);
-                mt.AddActivities(entryAssembly);
-
-                if (ContainerContext.Current.Configuration.Global.Bus.BrokerType == EBrokerType.Rabbit)
-                {
-                    mt.UsingRabbitMq((context, rmq) =>
+                    if (ContainerContext.Current.Configuration.Global.Bus.MessageData.Type == EMessageDataType.InMemory)
                     {
-                        rmq.Message<CreateTransaction>(x =>
-                        {
-                            x.SetEntityName("createtransaction");
-                        });
-
-                        rmq.UseMessageData(context.GetRequiredService<IMessageDataRepository>());
-
-                        rmq.Host(ContainerContext.Current.Configuration.Global.Bus.Connection.Url, host =>
-                        {
-                            host.Username(ContainerContext.Current.Configuration.Global.Bus.Connection.Username);
-                            host.Password(ContainerContext.Current.Configuration.Global.Bus.Connection.Password);
-                        });
-
-                        // rmq.UseHealthCheck(context);
-                        rmq.UseDelayedMessageScheduler();
-                        rmq.Lazy = true;
-                        rmq.UseInMemoryOutbox(context, null);
-
-                        rmq.ConfigureEndpoints(context);
-                    });
-                }
-                else if (ContainerContext.Current.Configuration.Global.Bus.BrokerType == EBrokerType.AzureServiceBus)
-                {
-                    mt.UsingAzureServiceBus((context, asb) =>
+                        messageDataRepository = new RedisMessageDataRepository(ContainerContext.Current.Configuration.Global.Cache.Connection.Url, null);
+                    }
+                    else if (ContainerContext.Current.Configuration.Global.Bus.MessageData.Type == EMessageDataType.AzureBlob)
                     {
-                        asb.Message<CreateTransaction>(x =>
-                        {
-                            x.SetEntityName("createtransaction");
-                        });
+                        messageDataRepository = new AzureStorageMessageDataRepository(ContainerContext.Current.Configuration.Global.Bus.MessageData.ConString, ContainerContext.Current.Configuration.Global.Bus.MessageData.ContainerName);
+                    }
 
-                        asb.UseMessageData(context.GetRequiredService<IMessageDataRepository>());
+                    services.AddSingleton(messageDataRepository);
 
-                        asb.Host(new Uri(ContainerContext.Current.Configuration.Global.Bus.Connection.Url), (conf) =>
-                        {
-                            conf.TransportType = Azure.Messaging.ServiceBus.ServiceBusTransportType.AmqpWebSockets;
-                            conf.TokenCredential = new ManagedIdentityCredential(ContainerContext.Current.Configuration.Global.Bus.Connection.ClientId, new TokenCredentialOptions() { AuthorityHost = new Uri($"https://login.windows.net/{ContainerContext.Current.Configuration.Global.Bus.Connection.TenantId}") });
-                        });
+                    mt.SetEndpointNameFormatter(new LightCaseEndpointNameFormatter(true));
 
-                        // asb.UseHealthCheck(context);
-                        asb.UseServiceBusMessageScheduler();
+                    var entryAssembly = Assembly.GetEntryAssembly();
 
-                        asb.UseInMemoryOutbox(context, null);
-                        asb.ConfigureEndpoints(context);
-                    });
-                }
-                else
-                {
-                    throw new InvalidOperationException("Invalid broker type in configuration.");
-                }
-            });
+                    mt.AddConsumers(entryAssembly);
+                    mt.AddSagaStateMachines(entryAssembly);
+                    mt.AddSagas(entryAssembly);
+                    mt.AddActivities(entryAssembly);
+
+                    mt.AddBus(context => this.ConfigureBus(services, context));
+                });
+
+            services.AddMassTransitHostedService(true);
         }
 
         public void AddCache(IServiceCollection services)
@@ -460,14 +413,11 @@
 
             services.AddStackExchangeRedisExtensions<NewtonsoftSerializer>((options) =>
             {
-                return new List<RedisConfiguration>
+                return new RedisConfiguration
                 {
-                    new RedisConfiguration()
-                    {
-                        ConnectionString = ContainerContext.Current.Configuration.Global.Cache.Connection.Url,
-                        AbortOnConnectFail = false,
-                        SyncTimeout = 7_000,
-                    }
+                    ConnectionString = ContainerContext.Current.Configuration.Global.Cache.Connection.Url,
+                    AbortOnConnectFail = false,
+                    SyncTimeout = 7_000,
                 };
             });
 
@@ -482,6 +432,106 @@
                 services
                     .AddSingleton<IMongoService, MongoService>(provider => new MongoService(ContainerContext.Current.Configuration.Global.Bus.Repository.Url));
             }
+        }
+
+        private IBusControl ConfigureBus(IServiceCollection services, IBusRegistrationContext context)
+        {
+            IBusControl bus = null;
+
+            if (ContainerContext.Current.Configuration.Global.Bus.BrokerType == EBrokerType.Rabbit)
+            {
+                bus = Bus.Factory.CreateUsingRabbitMq(rmq =>
+                {
+                    rmq.Message<CreateTransaction>(x =>
+                    {
+                        x.SetEntityName("createtransaction");
+                    });
+
+                    rmq.UseMessageData(context.GetRequiredService<IMessageDataRepository>());
+
+                    rmq.Host(ContainerContext.Current.Configuration.Global.Bus.Connection.Url, host =>
+                    {
+                        host.Username(ContainerContext.Current.Configuration.Global.Bus.Connection.Username);
+                        host.Password(ContainerContext.Current.Configuration.Global.Bus.Connection.Password);
+                    });
+
+                    rmq.UseHealthCheck(context);
+
+                    rmq.UseDelayedMessageScheduler();
+
+                    rmq.Lazy = true;
+
+                    // 2024-01-31 sm: disabled due INlobUploadRequest timeouts.
+                    // rmq.UseMessageScope(services.BuildServiceProvider());
+
+                    rmq.UseInMemoryOutbox();
+
+                    rmq.ConfigureEndpoints(context);
+
+                    /* 2024-01-19 sm: disabled due errors IServiceProvider disposed (https://github.com/MassTransit/MassTransit/issues/1978)
+                    rmq.UseConsumeFilter(typeof(ConsumeAuthHeaderFilter<>), context);
+                    rmq.UseSendFilter(typeof(SendAuthHeaderFilter<>), context);
+                    */
+
+                    rmq.ConnectConsumeObserver(new ConsumeObserver());
+                });
+            }
+            else if (ContainerContext.Current.Configuration.Global.Bus.BrokerType == EBrokerType.AzureServiceBus)
+            {
+                bus = Bus.Factory.CreateUsingAzureServiceBus(asb =>
+                {
+                    asb.Message<CreateTransaction>(x =>
+                    {
+                        x.SetEntityName("createtransaction");
+                    });
+
+                    asb.UseMessageData(context.GetRequiredService<IMessageDataRepository>());
+
+                    AzureActiveDirectoryTokenProvider.AuthenticationCallback authCallback = async (audience, authority, state) =>
+                    {
+                        IConfidentialClientApplication app = ConfidentialClientApplicationBuilder.Create(ContainerContext.Current.Configuration.Global.Bus.Connection.ClientId)
+                                        .WithAuthority(authority)
+                                        .WithClientSecret(ContainerContext.Current.Configuration.Global.Bus.Connection.ClientSecret)
+                                        .Build();
+
+                        var serviceBusAudience = new Uri("https://servicebus.azure.net");
+
+                        var authResult = await app.AcquireTokenForClient(new string[] { $"{serviceBusAudience}/.default" }).ExecuteAsync();
+
+                        return authResult.AccessToken;
+                    };
+
+                    var settings = new HostSettings
+                    {
+                        ServiceUri = new Uri(ContainerContext.Current.Configuration.Global.Bus.Connection.Url),
+                        TokenProvider = TokenProvider.CreateAzureActiveDirectoryTokenProvider(authCallback, $"https://login.windows.net/{ContainerContext.Current.Configuration.Global.Bus.Connection.TenantId}"),
+                    };
+
+                    asb.Host(settings);
+
+                    // cfg.UsePublishFilter(typeof(PublishAuthHeaderFilter<>), context);
+                    // cfg.UseConsumeFilter(typeof(ConsumerAuthHeaderFilter<>), context);
+                    asb.UseHealthCheck(context);
+
+                    asb.UseServiceBusMessageScheduler();
+
+                    // 2024-01-31 sm: disabled due INlobUploadRequest timeouts.
+                    // asb.UseMessageScope(services.BuildServiceProvider());
+
+                    asb.UseInMemoryOutbox();
+
+                    asb.ConfigureEndpoints(context);
+                });
+            }
+
+            if (bus == null)
+            {
+                throw new InvalidOperationException("Invalid broker type in configuration.");
+            }
+
+            Log.Logger.Information($"Bus started for: {ContainerContext.Current.Configuration.AppKey}");
+
+            return bus;
         }
 
         protected void ConfigureBase(IApplicationBuilder app, IWebHostEnvironment env)

@@ -2,6 +2,7 @@
 {
     using System;
     using System.Collections.Generic;
+    using System.IdentityModel.Tokens.Jwt;
     using System.IO;
     using System.Linq;
     using System.Runtime.Serialization;
@@ -12,7 +13,6 @@
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Extensions;
     using Microsoft.AspNetCore.Http;
-    using Microsoft.IdentityModel.JsonWebTokens;
     using Microsoft.IdentityModel.Tokens;
     using static Light.Easy.Domain.Common.Constants;
 
@@ -124,7 +124,7 @@
                 input = input.Replace("Bearer ", string.Empty);
             }
 
-            var token = new JsonWebTokenHandler().ReadJsonWebToken(input);
+            var token = new JwtSecurityTokenHandler().ReadJwtToken(input);
 
             var nameClaim = token.Claims.FirstOrDefault(x => x.Type == ClaimsIdentity.DefaultNameClaimType);
 
@@ -166,22 +166,22 @@
                 throw new ArgumentNullException();
             }
 
-            var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(Constants.Security.JwtKey));
-            var signingCredentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256Signature);
-
             var principal = input as EasyPrincipal;
-            //var payload = new JwtPayload(principal.GetClaims());
 
-            // Create SecurityTokenDescriptor
-            var tokenDescriptor = new SecurityTokenDescriptor
-            {
-                Subject = principal.Identity as ClaimsIdentity,
-                SigningCredentials = signingCredentials
-            };
+            var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(Constants.Security.JwtKey));
 
-            // Create the token
-            var tokenHandler = new JsonWebTokenHandler();
-            return tokenHandler.CreateToken(tokenDescriptor);
+            var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256Signature);
+
+            var header = new JwtHeader(credentials);
+
+            var payload = new JwtPayload(principal.GetClaims());
+
+            var secToken = new JwtSecurityToken(header, payload);
+
+            var handler = new JwtSecurityTokenHandler();
+
+            // Token to String so you can use it in your client
+            return handler.WriteToken(secToken);
         }
 
         public static EasyPrincipal ForDemo(string username = null)
@@ -287,8 +287,10 @@
 
         public Dictionary<string, string> DecodeJwtToken(string jwtToken)
         {
-            JsonWebTokenHandler handler = new JsonWebTokenHandler();
-            JsonWebToken jsonToken = handler.ReadToken(jwtToken) as JsonWebToken ?? throw new InvalidOperationException("Invalid JWT token.");
+
+            JwtSecurityTokenHandler handler = new JwtSecurityTokenHandler();
+            JwtSecurityToken jsonToken = handler.ReadToken(jwtToken) as JwtSecurityToken
+                                         ?? throw new InvalidOperationException("Invalid JWT token.");
 
             return jsonToken.Claims.ToDictionary(claim => claim.Type, claim => claim.Value);
         }

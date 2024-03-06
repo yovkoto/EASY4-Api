@@ -1,5 +1,7 @@
-﻿namespace Light.Easy.Dsl.Web.Messaging.StateMachines
+﻿
+namespace Light.Easy.Dsl.Web.Messaging.StateMachines
 {
+
     // todo: (sm 2023-10-14) maybe not needed
     /*
     public class DslStateMachine : MassTransitStateMachine<DslState>

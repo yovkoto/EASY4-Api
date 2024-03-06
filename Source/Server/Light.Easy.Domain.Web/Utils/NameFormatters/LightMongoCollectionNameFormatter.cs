@@ -1,13 +1,15 @@
 ﻿namespace Light.Easy.Domain.Web.Utils.NameFormatters
 {
     using System;
-    using MassTransit;
     using MassTransit.Metadata;
-    using MassTransit.MongoDbIntegration;
+    using MassTransit.MongoDbIntegration.Saga.CollectionNameFormatters;
+    using MassTransit.Saga;
 
     public class LightMongoCollectionNameFormatter : ICollectionNameFormatter
     {
         private static readonly char[] RemoveChars = { '.', '+' };
+
+        private string FormatName(Type type) => string.Join(".", TypeMetadataCache.GetShortName(type).Split(RemoveChars));
 
         public virtual string SanitizeName(string name) => name.ToLower();
 
@@ -25,14 +27,5 @@
 
             return this.SanitizeName(sagaName);
         }
-
-        public string Collection<TCollection>()
-            where TCollection : class
-        {
-            var collectionName = this.FormatName(typeof(TCollection));
-            return this.SanitizeName(collectionName);
-        }
-
-        private string FormatName(Type type) => string.Join(".", TypeMetadataCache.GetShortName(type).Split(RemoveChars));
     }
 }

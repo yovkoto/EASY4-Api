@@ -3,6 +3,8 @@
     using System;
     using System.Collections.Generic;
     using System.Linq;
+    using Automatonymous;
+    using Automatonymous.Binders;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Messaging.Abstractions;
     using Light.Easy.Domain.Messaging.Requests.Brand;
@@ -16,11 +18,11 @@
             => binder.If(
                 condition =>
                 {
-                    return condition.Saga.BrandResponses.Count == 3;
+                    return condition.Instance.BrandResponses.Count == 3;
                 },
                 callback => callback.Then(context =>
                 {
-                    var serObj = JsonConvert.SerializeObject(context.Saga.BrandResponses.Select(x => new { BrandId = x.Id, x.Brand }), Formatting.Indented);
+                    var serObj = JsonConvert.SerializeObject(context.Instance.BrandResponses.Select(x => new { BrandId = x.Id, x.Brand }), Formatting.Indented);
                 })
                 .Finalize());
     }
@@ -44,9 +46,9 @@
                 this.When(this.Notify)
                     .Then(x =>
                     {
-                        x.Saga.CorrelationId = x.Message.ListenerId;
-                        x.Saga.BrandResponses = new List<(Guid Id, BrandDTO Brand)>();
-                        x.Saga.ScheduleRequests = new List<(Guid requestId, Guid? ExpirationTokenId)>();
+                        x.Instance.CorrelationId = x.Data.ListenerId;
+                        x.Instance.BrandResponses = new List<(Guid Id, BrandDTO Brand)>();
+                        x.Instance.ScheduleRequests = new List<(Guid requestId, Guid? ExpirationTokenId)>();
                     })
                     .TransitionTo(this.Listening));
 
@@ -54,40 +56,40 @@
                 this.Listening,
                 this.When(this.RequestSended)
                     .If(
-                        c => c.Saga.CorrelationId == c.Message.BrandRequestListenerId,
+                        c => c.Instance.CorrelationId == c.Data.BrandRequestListenerId,
                         c => c
                         .PublishAsync(context =>
                         {
                             var scheduleId = Guid.NewGuid();
 
-                            context.Saga.ScheduleRequests.Add((RequestId: context.Message.BrandRequestId, scheduleId));
+                            context.Instance.ScheduleRequests.Add((RequestId: context.Data.BrandRequestId, scheduleId));
 
                             return context.Init<IStartScheduleRequest>(new
                             {
                                 ScheduleId = scheduleId,
-                                context.Message.BrandRequestId,
-                                context.Message.BrandRequestListenerId
+                                context.Data.BrandRequestId,
+                                context.Data.BrandRequestListenerId
                             });
                         })),
                 this.When(this.RequestExpired)
                     .Then(x =>
                     {
-                        x.Saga.BrandResponses.Add((Id: x.Message.BrandRequestId, Brand: default));
+                        x.Instance.BrandResponses.Add((Id: x.Data.BrandRequestId, Brand: default));
                     }),
                 this.When(this.ResponseReceived)
                     .If(
-                        c => !c.Saga.BrandResponses.Select(x => x.Id).Contains(c.Message.BrandRequestId) &&
-                             c.Saga.ScheduleRequests.Select(x => x.RequestId).Contains(c.Message.BrandRequestId),
+                        c => !c.Instance.BrandResponses.Select(x => x.Id).Contains(c.Data.BrandRequestId) &&
+                             c.Instance.ScheduleRequests.Select(x => x.RequestId).Contains(c.Data.BrandRequestId),
                         c => c
                         .PublishAsync(context => context.Init<IEndScheduleRequest>(new
                         {
-                            ScheduleId = context.Saga.ScheduleRequests.FirstOrDefault(x => x.RequestId == context.Message.BrandRequestId).ExpirationTokenId.Value,
-                            context.Message.BrandRequestId,
-                            context.Message.BrandRequestListenerId
+                            ScheduleId = context.Instance.ScheduleRequests.FirstOrDefault(x => x.RequestId == context.Data.BrandRequestId).ExpirationTokenId.Value,
+                            context.Data.BrandRequestId,
+                            context.Data.BrandRequestListenerId
                         }))
                         .Then(x =>
                         {
-                            x.Saga.BrandResponses.Add((Id: x.Message.BrandRequestId, x.Message.Brand));
+                            x.Instance.BrandResponses.Add((Id: x.Data.BrandRequestId, x.Data.Brand));
                         })));
 
             this.DuringAny(
