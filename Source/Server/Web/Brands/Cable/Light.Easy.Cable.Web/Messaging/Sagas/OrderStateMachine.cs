@@ -1,4 +1,5 @@
-﻿namespace Light.Easy.Cable.Web.Messaging.Sagas
+﻿/*
+namespace Light.Easy.Cable.Web.Messaging.Sagas
 {
     using System;
     using System.Collections.Generic;
@@ -231,3 +232,4 @@
         public Event<IOrdersRequestMessage> OrdersStartRequest { get; private set; }
     }
 }
+*/
