@@ -25,18 +25,11 @@
     public class ProductController : ReadController<Product, string>
     {
         private readonly IProductService productService;
-        private readonly IHardwareService hardwareService;
-        private readonly IOptionService optionService;
 
-        public ProductController(
-            IProductService productService,
-            IHardwareService hardwareService,
-            IOptionService optionService)
+        public ProductController(IProductService productService)
             : base(productService)
         {
             this.productService = productService;
-            this.hardwareService = hardwareService;
-            this.optionService = optionService;
         }
 
         [HttpGet("list")]
