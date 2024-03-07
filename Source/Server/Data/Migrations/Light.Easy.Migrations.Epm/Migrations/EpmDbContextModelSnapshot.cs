@@ -474,6 +474,9 @@ namespace Light.Easy.Migrations.Epm.Migrations
                     b.Property<int?>("SortFocus")
                         .HasColumnType("int");
 
+                    b.Property<string>("Validity")
+                        .HasColumnType("nvarchar(max)");
+
                     b.HasKey("Id");
 
                     b.HasIndex("BrandId");
