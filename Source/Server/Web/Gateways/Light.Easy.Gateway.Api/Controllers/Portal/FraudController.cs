@@ -1,18 +1,15 @@
-﻿using Light.Easy.Domain.Data.DTO;
-using Light.Easy.Domain.Security;
-using Light.Easy.Domain.Shared.Utils;
-using Light.Easy.Domain.Shared.Utils.Mongo;
-using Light.Easy.Domain.Web.Mvc;
-using Light.Easy.Fraud.Abstractions;
-using Light.Easy.Fraud.Domain.Model;
-using Light.Easy.Web.AM.Abstractions;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Logging;
-using System.Threading.Tasks;
-
-namespace Light.Easy.Gateway.Api.Controllers
+﻿namespace Light.Easy.Gateway.Api.Controllers
 {
-    using Easy.Domain.Common.Enums;
+    using System.Threading.Tasks;
+    using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Utils;
+    using Light.Easy.Domain.Shared.Utils.Mongo;
+    using Light.Easy.Domain.Web.Mvc;
+    using Light.Easy.Fraud.Abstractions;
+    using Light.Easy.Fraud.Domain.Model;
+    using Light.Easy.Fraud.Domain.Mongo;
+    using Microsoft.AspNetCore.Mvc;
+    using Microsoft.Extensions.Logging;
 
     [ApiController]
     [Route("portal/[controller]")]
@@ -117,6 +114,32 @@ namespace Light.Easy.Gateway.Api.Controllers
                     this.logger.LogInformation($"Block msisdn: {context.Principal.Identity.Name} {context.GetModel().Msisdn}");
 
                     return await this.fraudService.BlockMsisdnAsync(context);
+                },
+                context,
+                null);
+        }
+
+        [Route("info/update")]
+        [HttpPost]
+        public async Task<IActionResult> UpdateFraudInfo(OperationContextTyped<MsisdnModel> context)
+        {
+            return await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, OperationContextTyped<MsisdnModel>>(
+                async () =>
+                {
+                    return await this.fraudService.UpdateFraudInfo(context);
+                },
+                context,
+                null);
+        }
+
+        [Route("info/blocked")]
+        [HttpPost]
+        public async Task<IActionResult> IdDealerBlocked(OperationContextTyped<FraudEntity> context)
+        {
+            return await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, OperationContextTyped<FraudEntity>>(
+                async () =>
+                {
+                    return await this.fraudService.IsDealerBlocked(context);
                 },
                 context,
                 null);

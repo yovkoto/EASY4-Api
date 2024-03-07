@@ -2,6 +2,7 @@
 {
     using Light.Easy.Domain.Security;
     using Light.Easy.Fraud.Domain.Model;
+    using Light.Easy.Fraud.Domain.Mongo;
     using System.Threading.Tasks;
 
     public interface IFraudService
@@ -17,5 +18,9 @@
         Task<BaseWrapperResponse> BlockMsisdnAsync(OperationContextTyped<MsisdnModel> context);
 
         Task<BaseWrapperResponse> CanLoginMsisdnAsync(OperationContextTyped<MsisdnModel> context);
+
+        Task<BaseWrapperResponse> UpdateFraudInfo(OperationContextTyped<MsisdnModel> context);
+
+        Task<BaseWrapperResponse> IsDealerBlocked(OperationContextTyped<FraudEntity> context);
     }
 }

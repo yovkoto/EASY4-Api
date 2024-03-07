@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Fraud.BusinessLogic
 {
+    using Amazon.Auth.AccessControlPolicy;
     using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Services.Mapping;
@@ -8,6 +9,11 @@
     using Light.Easy.Fraud.Abstractions;
     using Light.Easy.Fraud.Domain.Model;
     using Light.Easy.Fraud.Domain.Mongo;
+    using MongoDB.Driver;
+    using System;
+    using System.Collections.Generic;
+    using System.Diagnostics;
+    using System.Linq;
     using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
 
@@ -142,7 +148,7 @@
 
             mg.Model.Blocked.Start();
 
-            return BaseWrapperResponse.Ok( new { });
+            return BaseWrapperResponse.Ok(new { });
         }
 
         public async Task<BaseWrapperResponse> CanLoginMsisdnAsync(OperationContextTyped<MsisdnModel> context)
@@ -152,7 +158,7 @@
             var mg = await CustomerPasswordMG.LoadAsync(this.mongo, model.Key);
 
             if (
-                mg == null 
+                mg == null
                 || mg.Data == null
                 || (mg.Data != null && !mg.Model.IsBlocked))
             {
@@ -162,6 +168,79 @@
             {
                 throw new EasyException(ErrorCodes.Fraud.MsisdnBlocked);
             }
+        }
+
+        public async Task<BaseWrapperResponse> UpdateFraudInfo(OperationContextTyped<MsisdnModel> context)
+        {
+            var model = context.GetModel();
+            var todaysDate = new DateTime(DateTime.Today.Year, DateTime.Today.Month, DateTime.Today.Day);
+
+            var mongoFilter = Builders<FraudModel>.Filter.Eq("_creator", model.Creator) &
+                                Builders<FraudModel>.Filter.Eq("_dateCreated", todaysDate);
+            var fraudModel = (await this.mongo.FilterAsync(mongoFilter)).FirstOrDefault();
+
+            if (fraudModel == null)
+            {
+                fraudModel = new FraudModel
+                {
+                    Id = Guid.NewGuid().ToString(),
+                    Creator = model.Creator,
+                    LoggedInMsisdns = new List<string> { model.Username },
+                    DateCreated = todaysDate,
+                    VfLoginsCount = model.Brand == BrandKeys.Vodafone || model.Brand == BrandKeys.VodafoneBusiness ? 1 : 0,
+                    OteloLoginsCount = model.Brand == BrandKeys.Otelo ? 1 : 0,
+                    DslLoginsCount = model.Brand == BrandKeys.Dsl ? 1 : 0,
+                };
+
+                await this.mongo.AddAsync(fraudModel);
+            }
+            else if (!fraudModel.IsBlocked && !fraudModel.LoggedInMsisdns.Contains(model.Username))
+            {
+                fraudModel.LoggedInMsisdns.Add(model.Username);
+                // We need the maximum number of login attempts !!! SHOULD NOT BE HARDCODED!!!
+                int maxLoginAttempts = 10;
+                int currentBrandLogins;
+
+                switch (model.Brand)
+                {
+                    case BrandKeys.Vodafone:
+                    case BrandKeys.VodafoneBusiness:
+                        currentBrandLogins = ++fraudModel.VfLoginsCount;
+                        break;
+
+                    case BrandKeys.Otelo:
+                        currentBrandLogins = ++fraudModel.OteloLoginsCount;
+                        break;
+
+                    case BrandKeys.Dsl:
+                        currentBrandLogins = ++fraudModel.DslLoginsCount;
+                        break;
+
+                    default:
+                        throw new EasyException(ErrorCodes.Fraud.BrandNotFound);
+                }
+
+                if (currentBrandLogins == maxLoginAttempts)
+                {
+                    fraudModel.IsBlocked = true;
+                }
+
+                await this.mongo.UpdateAsync(fraudModel);
+            }
+
+            return BaseWrapperResponse.Ok(new { });
+        }
+
+        public async Task<BaseWrapperResponse> IsDealerBlocked(OperationContextTyped<FraudEntity> context)
+        {
+            var model = context.GetModel();
+            var todaysDate = new DateTime(DateTime.Today.Year, DateTime.Today.Month, DateTime.Today.Day);
+
+            var mongoFilter = Builders<FraudModel>.Filter.Eq("_creator", model.Creator) &
+                                Builders<FraudModel>.Filter.Eq("_dateCreated", todaysDate);
+            var fraudModel = (await this.mongo.FilterAsync(mongoFilter)).FirstOrDefault();
+
+            return BaseWrapperResponse.Ok(new { blocked = fraudModel != null && fraudModel.IsBlocked});
         }
     }
 }
