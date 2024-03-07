@@ -16,18 +16,12 @@
     public class SupportController : ReadController<Product, string>
     {
         private readonly IProductService productService;
-        private readonly IHardwareService hardwareService;
-        private readonly IOptionService optionService;
 
         public SupportController(
-            IProductService productService,
-            IHardwareService hardwareService,
-            IOptionService optionService)
+            IProductService productService)
             : base(productService)
         {
             this.productService = productService;
-            this.hardwareService = hardwareService;
-            this.optionService = optionService;
         }
 
         [HttpGet("[action]")]
