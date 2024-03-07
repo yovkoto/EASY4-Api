@@ -94,6 +94,8 @@
                 {
                     mt.UsingRabbitMq((context, rmq) =>
                     {
+                        rmq.UseNewtonsoftJsonSerializer();
+
                         rmq.Message<CreateTransaction>(x =>
                         {
                             x.SetEntityName("createtransaction");
@@ -119,6 +121,8 @@
                 {
                     mt.UsingAzureServiceBus((context, asb) =>
                     {
+                        asb.UseNewtonsoftJsonSerializer();
+
                         asb.Message<CreateTransaction>(x =>
                         {
                             x.SetEntityName("createtransaction");

@@ -12,36 +12,17 @@
     using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Shared.Models;
-    using Light.Easy.Web.Log.Domain;
-    using MassTransit;
     using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
     using static Light.Easy.Domain.Common.Constants;
 
     public class BridgeApiService : IBridgeApiService
     {
-        private readonly IBus bus;
         private readonly ILogger<BridgeApiService> logger;
 
-        public BridgeApiService(
-            IBus bus,
-            ILogger<BridgeApiService> logger)
+        public BridgeApiService(ILogger<BridgeApiService> logger)
         {
-            if (bus == null)
-            {
-                bus = Bus.Factory.CreateUsingRabbitMq(rmq =>
-                {
-                    rmq.Host("localhost", host =>
-                    {
-                        host.Username("guest");
-                        host.Password("guest");
-                    });
-                });
-            }
-
             this.logger = logger;
-
-            this.bus = bus;
         }
 
         public async Task<ConcurrentBag<IApiResponse<D>>> RunParallelAsync<T, D>(List<IApiRequest> request)

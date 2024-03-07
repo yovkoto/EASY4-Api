@@ -9,7 +9,6 @@
     using System.Net.Http;
     using System.Text;
     using System.Threading.Tasks;
-    using Amazon.Runtime;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Configuration;
@@ -23,7 +22,6 @@
     using Light.Easy.Domain.Shared.Interfaces;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Utils;
-    using Light.Easy.Web.Log.Domain;
     using MassTransit;
     using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
