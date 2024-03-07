@@ -36,6 +36,8 @@
 
         Task<bool> HashExistsAsync(string hashKey, string key);
 
+        Task<Dictionary<string, T>> HashGetAllOptionsAsync<T>(string hashKey);
+
         Task<Dictionary<string, T>> HashGetAllAsync<T>(string hashKey);
 
         Task<T> HashGetAsync<T>(string hashKey, string key);

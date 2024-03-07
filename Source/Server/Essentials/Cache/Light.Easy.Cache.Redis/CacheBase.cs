@@ -3,6 +3,7 @@
     using System.Collections.Generic;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Abstractions;
+    using StackExchange.Redis;
 
     public abstract class CacheBase : ICache
     {
@@ -19,6 +20,8 @@
         public abstract Task SetObjectAsync(ICacheable item, int minutesExpiration);
 
         public abstract Task RemoveAsync(string key);
+
+        public abstract Task<Dictionary<string, T>> HashGetAllOptionsAsync<T>(string hashKey);
 
         // public abstract Task Remove(string key);
         public abstract Task<bool> UpdateExpiryAsync(string key, int minutesExpiration = 0);

@@ -56,4 +56,12 @@
             return false;
         }
     }
+
+    public class BrandIdOptionCache
+    {
+        public int BrandId { get; set; }
+
+        public List<Option> Options { get; set; }
+    }
+
 }
