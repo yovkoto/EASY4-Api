@@ -3,7 +3,6 @@
     using System.Collections.Generic;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Abstractions;
-    using StackExchange.Redis;
 
     public abstract class CacheBase : ICache
     {
