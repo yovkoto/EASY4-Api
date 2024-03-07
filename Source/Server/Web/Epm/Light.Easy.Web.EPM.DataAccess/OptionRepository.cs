@@ -69,19 +69,46 @@
             return entity;
         }
 
-        public override Task<Option> Add(Option entity)
+        public override async Task<Option> Add(Option entity)
         {
-            return base.Add(entity);
+            var dbContext = this.GetDbContext();
+            this.GetEntities(dbContext).Add(entity);
+
+            await dbContext.SaveChangesAsync();
+
+            //await this.GetCacheContext().HashSetAsync(this.HashSetKey, this.GetEntityCacheKey(entity), entity);
+
+            return entity;
         }
 
-        public override Task Update(Option entity)
+        public override async Task Update(Option entity)
         {
-            return base.Update(entity);
+            var dbContext = this.GetDbContext();
+            dbContext.Attach(entity).State = EntityState.Modified;
+            await dbContext.SaveChangesAsync();
         }
 
-        public override Task Remove(Option entity)
+        public override async Task Remove(Option entity)
         {
-            return base.Remove(entity);
+            var dbContext = this.GetDbContext();
+            this.GetEntities(dbContext).Remove(entity);
+            await dbContext.SaveChangesAsync();
+        }
+
+        public override async Task<IEnumerable<Option>> AddRange(IEnumerable<Option> entities)
+        {
+            var dbContext = this.GetDbContext();
+            this.GetEntities(dbContext).AddRange(entities);
+            await dbContext.SaveChangesAsync();
+
+            return entities;
+        }
+
+        public override async Task RemoveRange(IEnumerable<Option> entities)
+        {
+            var dbContext = this.GetDbContext();
+            this.GetEntities(dbContext).RemoveRange(entities);
+            await dbContext.SaveChangesAsync();
         }
 
         protected override DbContext GetDbContext() => this.dbContext;
