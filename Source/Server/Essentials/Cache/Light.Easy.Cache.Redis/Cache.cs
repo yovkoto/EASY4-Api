@@ -2,12 +2,9 @@ namespace Light.Easy.Cache.Redis
 {
     using System;
     using System.Collections.Generic;
-    using System.Linq;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common;
-    using Light.Easy.Domain.Data;
-    using StackExchange.Redis;
     using StackExchange.Redis.Extensions.Core.Abstractions;
 
     public class Cache : CacheBase
@@ -107,15 +104,6 @@ namespace Light.Easy.Cache.Redis
         public override Task<bool> HashExistsAsync(string hashKey, string key) => this.cache.HashExistsAsync(hashKey, key);
 
         public override Task<Dictionary<string, T>> HashGetAllAsync<T>(string hashKey) => this.cache.HashGetAllAsync<T>(hashKey);
-
-        public override async Task<Dictionary<string, T>> HashGetAllOptionsAsync<T>(string hashKey)
-        {
-            return (await this.cache.Database.HashGetAllAsync(hashKey).ConfigureAwait(false))
-                .ToDictionary(
-                    x => x.Name.ToString(),
-                    x => this.cache.Serializer.Deserialize<T>(x.Value),
-                    StringComparer.Ordinal);
-        }
 
         public override Task<T> HashGetAsync<T>(string hashKey, string key) => this.cache.HashGetAsync<T>(hashKey, key);
 

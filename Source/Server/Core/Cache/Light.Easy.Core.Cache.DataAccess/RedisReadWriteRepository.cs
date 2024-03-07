@@ -6,7 +6,6 @@
     using Light.Easy.Core.Cache.DataAccess.Abstractions;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common.Context;
-    using Light.Easy.Domain.Data;
     using Light.Easy.Domain.DataAccess;
     using Microsoft.EntityFrameworkCore;
     using Newtonsoft.Json;
@@ -24,32 +23,13 @@
 
             if ((await cache.HashLengthAsync(this.HashSetKey)) > 0)
             {
-
-                //objs = (await cache.HashGetAllOptionsAsync<TEntity>(this.HashSetKey))?.Values.AsEnumerable();
-
                 objs = (await cache.HashGetAllAsync<TEntity>(this.HashSetKey))?.Values.AsEnumerable();
-
             }
             else
             {
                 objs = await base.Get();
-
-                if (objs is IEnumerable<Option> options)
-                {
-                    var dictOption = options
-                        .GroupBy(x => x.BrandId.ToString())
-                        .ToDictionary(
-                            group => group.Key,
-                            group => group.ToList()
-                        );
-
-                    await cache.HashSetAsync(this.HashSetKey, dictOption);
-                }
-                else
-                {
-                    var dictForCache = objs.ToDictionary(k => this.GetEntityCacheKey(k), v => v);
-                    await cache.HashSetAsync(this.HashSetKey, dictForCache);
-                }
+                var dictForCache = objs.ToDictionary(k => this.GetEntityCacheKey(k), v => v);
+                await cache.HashSetAsync(this.HashSetKey, dictForCache);
             }
 
             return objs;

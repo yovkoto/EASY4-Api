@@ -14,9 +14,7 @@
         where TContext : DbContext
         where TKey : IComparable<TKey>
     {
-        protected override string GetEntityCacheKey(TEntity entity) => entity?.Key.ToString();
-
-        public override async Task<IEnumerable<TEntity>> Get() => (await base.Get()).Where(x => x.ActiveStatus == EEntityActiveStatus.Active);
+        public virtual new async Task<IEnumerable<TEntity>> Get() => (await base.Get()).Where(x => x.ActiveStatus == EEntityActiveStatus.Active);
 
         public override async Task<TEntity> GetByKey(params object[] keyValues)
         {
@@ -35,5 +33,7 @@
 
             return obj;
         }
+
+        protected override string GetEntityCacheKey(TEntity entity) => entity?.Key.ToString();
     }
 }

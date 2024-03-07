@@ -21,8 +21,6 @@
 
         public abstract Task RemoveAsync(string key);
 
-        public abstract Task<Dictionary<string, T>> HashGetAllOptionsAsync<T>(string hashKey);
-
         // public abstract Task Remove(string key);
         public abstract Task<bool> UpdateExpiryAsync(string key, int minutesExpiration = 0);
 
