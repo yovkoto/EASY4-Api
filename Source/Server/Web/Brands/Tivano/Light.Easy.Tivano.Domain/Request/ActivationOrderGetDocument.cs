@@ -12,7 +12,7 @@
         public ActivationOrderGetDocument(OperationContext context, ProcessDTO process, string externalId)
         {
             this.Method = HttpMethod.Get;
-            this.Url = "orderform/" + context.Principal.VoId + "/" + externalId;
+            this.Url = "orderform/" + context.Principal.FnVoid + "/" + externalId;
 
             // this.Headers.Add(HttpHeaders.ContentType, HttpContentType.ApplicationFormUrlEncoded);
             this.Operation = context;
