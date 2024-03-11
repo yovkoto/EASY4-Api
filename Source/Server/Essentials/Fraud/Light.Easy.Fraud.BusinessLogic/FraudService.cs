@@ -68,6 +68,11 @@
 
             var mg = await CustomerPasswordMG.LoadAsync(this.mongo, model.Key);
 
+            if (mg == null)
+            {
+                throw new EasyException(ErrorCodes.Fraud.MaskNotFound);
+            }
+
             return await BaseWrapperResponse.CreateAsync(context, async (c) =>
             {
                 if (mg.Model.Validate(model.Input))
