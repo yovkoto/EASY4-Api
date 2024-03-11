@@ -15,18 +15,27 @@
         {
             public int OffsetPosX { get; set; } = 0;
 
-            public int OffsetPosY { get; set; } = -60;
+            public int OffsetPosY { get; set; } = -50;
 
             public string Tag { get; set; } = "X _______________________________________";
         }
 
         public class DslStamping
         {
-            public int OffsetPosX { get; set; } = -40;
+            public int OffsetPosX { get; set; } = -20;
 
             public int OffsetPosY { get; set; } = -40;
 
             public string Tag { get; set; } = VfCustomer;
+        }
+
+        public class DslStampingConsent
+        {
+            public int OffsetPosX { get; set; } = -20;
+
+            public int OffsetPosY { get; set; } = -40;
+
+            public string Tag { get; set; } = VfConsent;
         }
 
         public class VfStamping
@@ -44,7 +53,7 @@
 
             public int OffsetPosY { get; set; } = -40;
 
-            public string Tag { get; set; } = "CustomerOpt";
+            public string Tag { get; set; } = VfConsent;
         }
 
         public class CableStamping
@@ -63,6 +72,33 @@
             public int OffsetPosY { get; set; } = -45;
 
             public string Tag { get; set; } = "Unterschrift Kontoinhaber";
+        }
+
+        public class TivanoStamping1
+        {
+            public int OffsetPosX { get; set; } = 0;
+
+            public int OffsetPosY { get; set; } = -60;
+
+            public string Tag { get; set; } = "Unterschrift Kunde/Kontoinhaber";
+        }
+
+        public class TivanoStamping2
+        {
+            public int OffsetPosX { get; set; } = 60;
+
+            public int OffsetPosY { get; set; } = -20;
+
+            public string Tag { get; set; } = "Unterschrift des Kontoinhabers";
+        }
+
+        public class TivanoStampingConsent
+        {
+            public int OffsetPosX { get; set; } = 0;
+
+            public int OffsetPosY { get; set; } = -60;
+
+            public string Tag { get; set; } = "Unterschrift Beratungseinwilligung";
         }
 
         public const string VfCustomer = "$#Customer#$";
@@ -104,6 +140,11 @@
         {
             if (this.Brand == BrandKeys.Dsl)
             {
+                if (this.Consent)
+                {
+                    return new object[] { new DslStamping(), new DslStampingConsent() };
+                }
+
                 // prev: return this.GetTagsEpos();
                 return new object[] { new DslStamping() };
             }
@@ -130,6 +171,15 @@
             else if (this.Brand == BrandKeys.Otelo)
             {
                 return new object[] { new OteloStamping() };
+            }
+            else if (this.Brand == BrandKeys.Tivano)
+            {
+                if (this.Consent)
+                {
+                    return new object[] { new TivanoStamping1(), new TivanoStamping2(), new TivanoStampingConsent() };
+                }
+
+                return new object[] { new TivanoStamping1(), new TivanoStamping2() };
             }
             else
             {

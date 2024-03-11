@@ -7,13 +7,13 @@
 
     public class MnpInfo : IContainsError
     {
-        [JsonProperty("msisdn")]
+        [JsonProperty("porting_msisdn")]
         public string Msisdn { get; set; }
 
         [JsonProperty("contract_id")]
         public string ContractId { get; set; }
 
-        [JsonProperty("mnp_state")]
+        [JsonProperty("mnp_status")]
         public string State { get; set; }
 
         [JsonProperty("porting_date")]
@@ -22,7 +22,10 @@
         [JsonProperty("porting_date_type")]
         public string PortingDateType { get; set; }
 
-        public EasyException Error { get; set; }
+        [JsonProperty("porting_incident")]
+        public string PortingIncident { get; set; }
+
+        public EasyException Error { get; private set; }
 
         public object Context { get; set; }
 

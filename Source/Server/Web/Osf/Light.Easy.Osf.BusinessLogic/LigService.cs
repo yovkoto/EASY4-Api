@@ -612,7 +612,7 @@
             MessageEncodingBindingElement l_EncodingElement = binding.Elements.Find<MessageEncodingBindingElement>();
             l_EncodingElement.MessageVersion = MessageVersion.CreateVersion(EnvelopeVersion.Soap12, AddressingVersion.None);
 
-            var endpoint = new EndpointAddress(ligUrl); // https://vfdelig.mvtc.vodafone.com:6082/vf/de/lig3/eecc/om
+            var endpoint = new EndpointAddress(ligUrl); // https://ext.vfdelig-viplab.vodafone.com:6082/vf/de/lig3/eecc/om
 
             OMTypeClient client = new OMTypeClient(binding, endpoint);
 

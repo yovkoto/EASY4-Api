@@ -21,6 +21,8 @@
 
         public int Sort { get; set; }
 
+        public string Validity { get; set; }
+
         /// <summary>
         /// used in UI to do additional filtering e.g. SortFocus = 0 not shown
         /// </summary>

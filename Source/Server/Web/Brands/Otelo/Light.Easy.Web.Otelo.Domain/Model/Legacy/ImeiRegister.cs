@@ -3,6 +3,7 @@
     using System;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Shared.Error;
+    using Newtonsoft.Json;
 
     public class ImeiRegister : IContainsError
     {
@@ -14,7 +15,8 @@
 
         public string Result { get; set; }
 
-        public string Void { get; set; }
+        [JsonProperty("retailer_id")]
+        public string Retailer_Id { get; set; }
 
         public EasyException Error { get; set; }
 
