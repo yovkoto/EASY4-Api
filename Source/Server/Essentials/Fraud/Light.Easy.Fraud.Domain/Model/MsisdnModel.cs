@@ -11,16 +11,5 @@
     public class MsisdnModel : FraudEntity, IHasMsisdn
     {
         public string Msisdn { get { return this.Username; } }
-
-        /// <summary>
-        /// Will deliver uniqe mongo entity id e.g. void-vf-49123123.
-        /// </summary>
-        public string Key
-        {
-            get
-            {
-                return $"{Defaults.DummyVoid}{FraudEntity.Separator}{this.Brand}{FraudEntity.Separator}{MsisdnHelper.ToGermanMobile(this.Username)}";
-            }
-        }
     }
 }

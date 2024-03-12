@@ -157,6 +157,10 @@
             }
         }
 
+        public async Task<IList<T>> ToListAsync<T>()
+            where T : class, new()
+            => await (await (await this.GetCollectionAsync<T>()).FindAsync(_ => true)).ToListAsync();
+
         public async Task<IList<T>> GetAsync<T>()
             where T : class, new()
         {

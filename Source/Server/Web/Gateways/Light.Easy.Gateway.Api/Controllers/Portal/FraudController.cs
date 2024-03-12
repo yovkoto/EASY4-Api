@@ -13,6 +13,10 @@ using System.Threading.Tasks;
 namespace Light.Easy.Gateway.Api.Controllers
 {
     using Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Shared.Models;
+    using Light.Easy.Fraud.Domain.Mongo;
+    using Microsoft.AspNetCore.Authorization;
 
     [ApiController]
     [Route("portal/[controller]")]
@@ -121,5 +125,39 @@ namespace Light.Easy.Gateway.Api.Controllers
                 context,
                 null);
         }
+
+        [Authorize(Roles = Roles.PortalAdministrator)]
+        [Route("data/[action]/{id}")]
+        [HttpDelete]
+        public async Task<IActionResult> Delete(string id)
+        {
+            return await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, OperationContextTyped<PasswordMaskCreate>>(
+                async () =>
+                {
+                    this.logger.LogInformation($"Delete password: {id} by {this.User.Identity.Name}");
+
+                    var ctx = new OperationContextTyped<PasswordMaskCreate>()
+                    {
+                        Model = new PasswordMaskCreate()
+                        {
+                            Username = id
+                        }
+                    };
+
+                    return await this.fraudService.RemoveAsync(ctx);
+                },
+                null,
+                null);
+        }
+
+        [Authorize(Roles = Roles.PortalAdministrator)]
+        [Route("data/[action]")]
+        [HttpGet]
+        public async Task<IActionResult> List()
+        => await EasyWrapper<EasyList<CustomerPasswordMG>>.RunAutoAsync<EasyList<CustomerPasswordMG>, object>(
+            async () =>
+            {
+                return new EasyList<CustomerPasswordMG>(await this.fraudService.List());
+            }, null, null);
     }
 }
