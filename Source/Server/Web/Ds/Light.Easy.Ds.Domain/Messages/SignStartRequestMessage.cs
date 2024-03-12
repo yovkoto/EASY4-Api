@@ -20,6 +20,15 @@
             public string Tag { get; set; } = "X _______________________________________";
         }
 
+        public class OteloStampingConsent
+        {
+            public int OffsetPosX { get; set; } = 0;
+
+            public int OffsetPosY { get; set; } = -50;
+
+            public string Tag { get; set; } = "Unterschrift X___________________________________________";
+        }
+
         public class DslStamping
         {
             public int OffsetPosX { get; set; } = -20;
@@ -170,6 +179,11 @@
             }
             else if (this.Brand == BrandKeys.Otelo)
             {
+                if (this.Consent)
+                {
+                    return new object[] { new OteloStamping(), new OteloStampingConsent() };
+                }
+
                 return new object[] { new OteloStamping() };
             }
             else if (this.Brand == BrandKeys.Tivano)
