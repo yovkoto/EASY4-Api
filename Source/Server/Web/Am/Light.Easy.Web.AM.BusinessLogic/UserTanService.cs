@@ -78,6 +78,8 @@
                 userTan.Tan = Defaults.TanSm;
             }
 
+            string msisdn = user.Mobile;
+
             await this.mainRepository.Add(userTan);
 
             if (userTan.Tan != Defaults.TanSm)
@@ -86,10 +88,12 @@
 
                 if (userTan.Type == EUserStatus.existingCustomer && !string.IsNullOrEmpty(model.Target))
                 {
+                    msisdn = model.Target;
+
                     msg = "Mit dieser TAN: " + userTan.Tan + " kann sich der Händler " + model.Username + " in Dein Kundenkonto einloggen. Diese TAN gilt 30 Min. Nicht angefordert? Bitte kontaktiere 0172 1212.";
                 }
 
-                await this.bus.SendMessage(new Sms { Mobile = user.Mobile, Body = msg });
+                await this.bus.SendMessage(new Sms { Mobile = msisdn, Body = msg });
             }
 
             return MappingProfile.MapperInstance.Map<UserTan, TanDTO>(userTan);
