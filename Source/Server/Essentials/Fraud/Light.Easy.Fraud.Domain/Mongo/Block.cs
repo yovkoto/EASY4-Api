@@ -18,9 +18,15 @@
         {
             if (ContainerContext.Current.Configuration.Fraud != null)
             {
-                Block.BlockMinutes = ContainerContext.Current.Configuration.Fraud.MsisdnBlockTime;
+                if (ContainerContext.Current.Configuration.Fraud.MsisdnBlockTime != 0)
+                {
+                    Block.BlockMinutes = ContainerContext.Current.Configuration.Fraud.MsisdnBlockTime;
+                }
 
-                Block.BlockTry = ContainerContext.Current.Configuration.Fraud.BlockTreshold;
+                if (ContainerContext.Current.Configuration.Fraud.BlockTreshold != 0)
+                {
+                    Block.BlockTry = ContainerContext.Current.Configuration.Fraud.BlockTreshold;
+                }
             }
         }
 

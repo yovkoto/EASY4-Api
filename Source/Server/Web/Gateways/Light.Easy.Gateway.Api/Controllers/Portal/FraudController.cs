@@ -13,6 +13,10 @@ using System.Threading.Tasks;
 namespace Light.Easy.Gateway.Api.Controllers
 {
     using Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Shared.Models;
+    using Light.Easy.Fraud.Domain.Mongo;
+    using Microsoft.AspNetCore.Authorization;
 
     [ApiController]
     [Route("portal/[controller]")]
@@ -122,27 +126,38 @@ namespace Light.Easy.Gateway.Api.Controllers
                 null);
         }
 
-        //[Route("msisdn/block/{msisdn}")]
-        //[HttpDelete]
-        //public async Task<IActionResult> UnBlock(string msisdn)
-        //{
-        //    var context = new OperationContext()
-        //    {
-        //        Model = new PasswordMaskCreate()
-        //        {
-        //            Username = msisdn
-        //        }
-        //    };
+        [Authorize(Roles = Roles.PortalAdministrator)]
+        [Route("data/[action]/{id}")]
+        [HttpDelete]
+        public async Task<IActionResult> Delete(string id)
+        {
+            return await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, OperationContextTyped<PasswordMaskCreate>>(
+                async () =>
+                {
+                    this.logger.LogInformation($"Delete password: {id} by {this.User.Identity.Name}");
 
-        //    return await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, OperationContextTyped<MsisdnModel>>(
-        //        async () =>
-        //        {
-        //            this.logger.LogInformation($"Block msisdn: {context.Principal.Identity.Name} {context.GetModel().Msisdn}");
+                    var ctx = new OperationContextTyped<PasswordMaskCreate>()
+                    {
+                        Model = new PasswordMaskCreate()
+                        {
+                            Username = id
+                        }
+                    };
 
-        //            return await this.fraudService.RemoveAsync(context);
-        //        },
-        //        context,
-        //        null);
-        //}
+                    return await this.fraudService.RemoveAsync(ctx);
+                },
+                null,
+                null);
+        }
+
+        [Authorize(Roles = Roles.PortalAdministrator)]
+        [Route("data/[action]")]
+        [HttpGet]
+        public async Task<IActionResult> List()
+        => await EasyWrapper<EasyList<CustomerPasswordMG>>.RunAutoAsync<EasyList<CustomerPasswordMG>, object>(
+            async () =>
+            {
+                return new EasyList<CustomerPasswordMG>(await this.fraudService.List());
+            }, null, null);
     }
 }

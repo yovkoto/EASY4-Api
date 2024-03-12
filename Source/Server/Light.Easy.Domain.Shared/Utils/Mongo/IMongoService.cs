@@ -39,6 +39,8 @@
         Task<IMongoCollection<T>> GetCollectionAsync<T>()
             where T : class, new();
 
+        Task<IList<T>> ToListAsync<T>()
+            where T : class, new ();
         Task CreateIndexesAuto();
     }
 }
