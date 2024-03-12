@@ -815,6 +815,9 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.Property<string>("Tan")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("Target")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int>("TypeId")
                         .HasColumnType("int");
 
