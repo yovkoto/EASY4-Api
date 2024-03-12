@@ -15,6 +15,8 @@
 
         public string Tan { get; set; }
 
+        public string Target { get; set; }
+
         public int TypeId { get; set; }
 
         public DateTime ValidUntil { get; set; }
