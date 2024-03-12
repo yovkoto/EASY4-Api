@@ -55,7 +55,7 @@
             // activationOrderPrintRequest.CreditCheckAccepted = "yes"; //hardcoded
             // activationOrderPrintRequest.AgbAccepted = "yes"; hardcoded
             // activationOrderPrintRequest.Customer.Nationality = "Deutschland";
-            activationOrderPrintRequest.OrderVoid = easyPrincipal.VoId;
+            activationOrderPrintRequest.OrderVoid = easyPrincipal.FnVoid;
             activationOrderPrintRequest.Marketing = new Marketing();
             activationOrderPrintRequest.Marketing.AllowDataUsage = process.Customer.Consent.Advertising ? "yes" : "no";
             activationOrderPrintRequest.Marketing.AllowContactPhone = process.Customer.Consent.ShareData ? "yes" : "no";
