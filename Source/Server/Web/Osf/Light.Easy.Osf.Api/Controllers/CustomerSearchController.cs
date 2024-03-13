@@ -84,6 +84,7 @@
         public async Task<IActionResult> Fixed([FromQuery] CustomerLegacyFixedRequestModel model)
         {
             var res = await this.service.GetCustomerLegacyFixed(model, PathSeparator + GetLegacyFixedUrl.ToLower());
+
             if (res.Error != null)
             {
                 return this.StatusCode(res.Error.Status, res.Error.Detail.Text);

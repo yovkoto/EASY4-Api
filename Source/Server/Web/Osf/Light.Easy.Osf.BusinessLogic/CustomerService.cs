@@ -11,6 +11,7 @@
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Domain.Messaging;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Utils;
@@ -202,7 +203,7 @@
                     phoneNumber = brand == BrandKeys.Vodafone ? null : result.Msisdn,
                 };
 
-                var endPoint = brand == BrandKeys.Vodafone ? "/search/legacy/mobile" : "/search";
+                var endPoint = brand == BrandKeys.Vodafone ? "/search/legacy/mobile" : "/search/legacy/fixed";
 
                 this.settings.CustomerSearch.Url = this.settings.CustomerSearch.Url.Replace("{brand}", brand);
 
@@ -224,6 +225,17 @@
                     };
 
                     endPoint = "/search";
+
+                    resp = await this.httpHelperService.MakeRequest<CustomerResponseModel>(modelCS, this.settings.CustomerSearch, endPoint);
+                }
+                else if (!resp.Ok && brand == BrandKeys.Dsl)
+                {
+                    endPoint = "/search";
+
+                    if (model.Birthday.HasValue)
+                    {
+                        modelCS.birthDate = model.Birthday.Value.ToString(Light.Easy.Domain.Common.Defaults.DefaultDateFormatIso);
+                    }
 
                     resp = await this.httpHelperService.MakeRequest<CustomerResponseModel>(modelCS, this.settings.CustomerSearch, endPoint);
                 }
