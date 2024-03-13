@@ -17,12 +17,14 @@
     using MassTransit;
     using static Light.Easy.Domain.Common.Constants;
     using Light.Easy.Domain.Shared.Extensions;
+    using Microsoft.Extensions.Logging;
 
     public class UserTanService : IUserTanService
     {
         private readonly IUserTanRepository mainRepository;
         private readonly IUserService userService;
         private readonly IBus bus;
+        private readonly ILogger<UserTanService> logger;
 
         // in minutes
         private static readonly int TanLifetime = 15;
@@ -30,11 +32,13 @@
         public UserTanService(
             IUserTanRepository userRepository,
             IUserService userService,
-            IBus bus)
+            IBus bus,
+            ILogger<UserTanService> logger)
         {
             this.mainRepository = userRepository;
             this.userService = userService;
             this.bus = bus;
+            this.logger = logger;
         }
 
         public async Task<TanDTO> Add(TanDTO entity)
@@ -92,6 +96,8 @@
 
                     msg = "Mit dieser TAN: " + userTan.Tan + " kann sich der Händler " + model.Username + " in Dein Kundenkonto einloggen. Diese TAN gilt 30 Min. Nicht angefordert? Bitte kontaktiere 0172 1212.";
                 }
+
+                this.logger.LogInformation($"Tanto: {msisdn} - {msg}");
 
                 await this.bus.SendMessage(new Sms { Mobile = msisdn, Body = msg });
             }
