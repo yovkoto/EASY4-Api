@@ -9,5 +9,7 @@
         Task<TanDTO> CreateTan(TanDTO model);
 
         Task<TanDTO> ValidateTan(TanDTO model);
+
+        Task<TanDTO> ValidateTanTyped(TanDTO model);
     }
 }

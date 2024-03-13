@@ -166,23 +166,23 @@
             return BaseWrapperResponse.Ok( new { });
         }
 
-        public async Task<BaseWrapperResponse> CanLoginMsisdnAsync(OperationContextTyped<MsisdnModel> context)
-        {
-            var model = context.GetModel();
+        //public async Task<BaseWrapperResponse> CanLoginMsisdnAsync(OperationContextTyped<MsisdnModel> context)
+        //{
+        //    var model = context.GetModel();
 
-            var mg = await CustomerPasswordMG.LoadAsync(this.mongo, model.Key);
+        //    var mg = await CustomerPasswordMG.LoadAsync(this.mongo, model.Key);
 
-            if (
-                mg == null 
-                || mg.Data == null
-                || (mg.Data != null && !mg.Model.IsBlocked))
-            {
-                return BaseWrapperResponse.Ok(new { });
-            }
-            else
-            {
-                throw new EasyException(ErrorCodes.Fraud.MsisdnBlocked);
-            }
-        }
+        //    if (
+        //        mg == null 
+        //        || mg.Data == null
+        //        || (mg.Data != null && !mg.Model.IsBlocked))
+        //    {
+        //        return BaseWrapperResponse.Ok(new { });
+        //    }
+        //    else
+        //    {
+        //        throw new EasyException(ErrorCodes.Fraud.MsisdnBlocked);
+        //    }
+        //}
     }
 }

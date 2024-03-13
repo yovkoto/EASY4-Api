@@ -659,7 +659,8 @@
             {
                 this.logger.LogInformation($"Validating tan for user: {model.Username}");
 
-                var tan = await this.userTanService.ValidateTan(model);
+                var tan = model.Type == EUserStatus.existingCustomer ?
+                    await this.userTanService.ValidateTanTyped(model) : await this.userTanService.ValidateTan(model);
 
                 this.logger.LogInformation($"Successfully validated tan for user: {model.Username}");
 
