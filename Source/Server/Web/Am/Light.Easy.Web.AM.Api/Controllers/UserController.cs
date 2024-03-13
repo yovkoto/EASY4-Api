@@ -223,6 +223,7 @@
                 var tanDto = await this.userTanService.CreateTan(model);
 
                 this.logger.LogInformation($"Tan for user: {model.Username} created successfully");
+
                 return tanDto;
             },
                 null, null);
