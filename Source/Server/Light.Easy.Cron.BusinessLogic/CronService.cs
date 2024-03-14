@@ -19,6 +19,7 @@
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Web.Otelo.BusinessLogic;
     using MassTransit;
+    using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
     using static Light.Easy.Domain.Common.Constants;
 
@@ -31,15 +32,19 @@
         private Guid processId;
         private List<LogData> logData;
         private readonly IBus bus;
+        private string currentVoid;
+        private readonly ILogger logger;
 
         public CronService(
             IBrandApiService brandApiService,
             IBus bus,
-            IDealerCache dealerCache)
+            IDealerCache dealerCache,
+            ILogger<CronService> logger)
         {
             this.brandApiService = brandApiService;
             this.bus = bus;
             this.dealerCache = dealerCache;
+            this.logger = logger;
         }
 
         public async Task<object> StartEVAimport(string token)
@@ -52,11 +57,13 @@
 
             if (this.evaData != null)
             {
-                foreach (var item in this.evaData.data)
+                try
                 {
-                    LogData log = new LogData();
-                    log.dealer = item.vodafoneId + "/" + item.contact_forename + " " + item.contact_lastname;
-                    log.steps = new Dictionary<string, int>()
+                    foreach (var item in this.evaData.data)
+                    {
+                        LogData log = new LogData();
+                        log.dealer = item.vodafoneId + "/" + item.contact_forename + " " + item.contact_lastname;
+                        log.steps = new Dictionary<string, int>()
                     {
                         { DefaultsEVA.AddAccount, (int)EStepStatus.undefined },
                         { DefaultsEVA.AddUser, (int)EStepStatus.undefined },
@@ -64,28 +71,37 @@
                         { DefaultsEVA.FetchAllUsers, (int)EStepStatus.undefined },
                         { DefaultsEVA.FetchEasy3Provis, (int)EStepStatus.undefined }
                     };
+                        this.currentVoid = item.vodafoneId;
+                        var baseURL = ContainerContext.Current.Configuration.Local.Interfaces.Where(x => x.Id == InterfaceKeys.AMBase).First();
+                        string amURLGet = baseURL.Url + "account/" + item.vodafoneId;
+                        var respAM = this.brandApiService.Run<DealerFromProvisResponse, AccountDTO>(this.PrepareRequest(new DealerFromProvisRequest(amURLGet, token, true)));
 
-                    var baseURL = ContainerContext.Current.Configuration.Local.Interfaces.Where(x => x.Id == InterfaceKeys.AMBase).First();
-                    string amURLGet = baseURL.Url + "account/" + item.vodafoneId;
-                    var respAM = this.brandApiService.Run<DealerFromProvisResponse, AccountDTO>(this.PrepareRequest(new DealerFromProvisRequest(amURLGet, token, true)));
+                        this.logger.LogInformation("working on void---> " + item.vodafoneId);
 
-                    if (respAM != null && respAM.Error == null && respAM.Data != null && respAM.Data.Id != null) // goto step AddShopManager
-                    {
-                        await this.AccountExistAddShopManager(item.vodafoneId, token, item, log.steps);
-                    }
-                    else if (respAM != null && respAM.Error != null && respAM.Error.Detail.Code == ErrorCodes.Container.Am.AccountNotFound)
-                    {
-                        await this.TransferFromProvis(item.vodafoneId, token, log.steps, item);
-                    }
-                    else
-                    {
-                        log.steps[DefaultsEVA.CheckIfAccountExists] = (int)EStepStatus.failed;
+                        if (respAM != null && respAM.Error == null && respAM.Data != null && respAM.Data.Id != null) // goto step AddShopManager
+                        {
+                            await this.AccountExistAddShopManager(item.vodafoneId, token, item, log.steps);
+                        }
+                        else if (respAM != null && respAM.Error != null && respAM.Error.Detail.Code == ErrorCodes.Container.Am.AccountNotFound)
+                        {
+                            await this.TransferFromProvis(item.vodafoneId, token, log.steps, item);
+                        }
+                        else
+                        {
+                            log.steps[DefaultsEVA.CheckIfAccountExists] = (int)EStepStatus.failed;
+                        }
+
+                        this.logData.Add(log);
                     }
 
-                    this.logData.Add(log);
+                    await this.SendMail(this.logData, this.executionDate, this.processId);
                 }
-
-                await this.SendMail(this.logData, this.executionDate, this.processId);
+                catch (Exception e)
+                {
+                    // continue with the other voids send an email
+                    await this.SendMail(this.logData, this.executionDate, this.processId, "Problem with Void = " + this.currentVoid);
+                    this.logger.LogError(e.ToString());
+                }
             }
             else
             {
@@ -251,7 +267,7 @@
             notNeeded = 3
         }
 
-        private async Task<bool> SendMail(List<LogData> logData, DateTime executed, Guid processId)
+        private async Task<bool> SendMail(List<LogData> logData, DateTime executed, Guid processId, string exception = null)
         {
             try
             {
@@ -312,12 +328,21 @@
                 string errorsTable = @"<table width=100%>
                                 <tr class=""head""><td>Errors</td></tr>";
 
-                if (logData.Count() == 0)
+                if (logData.Count() == 0 || logData == null)
                 {
                     string cl = "error";
 
                     errorsTable += @"<tr class=""" + cl + @""">
                             <td>" + "Problem with eva import endpoint. No data to work with." + @"</td>
+                          </tr>";
+                }
+
+                if (!string.IsNullOrEmpty(exception))
+                {
+                    string cl = "error";
+
+                    errorsTable += @"<tr class=""" + cl + @""">
+                            <td>" + exception + @"</td>
                           </tr>";
                 }
 
