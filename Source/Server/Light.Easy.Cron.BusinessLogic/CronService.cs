@@ -122,7 +122,7 @@
             var urlEVA = ContainerContext.Current.Configuration
                     .Local.Interfaces.Where(x => x.Id == InterfaceKeys.EVAEndpoint).First();
 
-            DateTime yesterday = DateTime.Today.AddDays(-1);
+            DateTime yesterday = DateTime.Today.AddDays(-7);
             var urlOneDayBefore = urlEVA.Url.Replace("@date", yesterday.ToString("yyyy-MM-dd"));
 
             HttpWebRequest objRequest = (HttpWebRequest)WebRequest.Create(urlOneDayBefore);
