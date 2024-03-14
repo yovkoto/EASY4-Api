@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Fraud.Domain.Mongo
 {
+    using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Common.Vodafone;
@@ -56,11 +57,24 @@
         /// <summary>
         /// Will deliver uniqe mongo entity id e.g. void-vf-49123123.
         /// </summary>
+        //public string Key
+        //{
+        //    get
+        //    {
+        //        return $"{VodafoneUsername.Clear(this.Creator)}{FraudEntity.Separator}{this.Brand}{FraudEntity.Separator}{MsisdnHelper.ToGermanMobile(this.Username)}";
+        //    }
+        //}
+
+        public static readonly string BrandAll = "all";
+
+        /// <summary>
+        /// Will deliver uniqe mongo entity id e.g. void-vf-49123123.
+        /// </summary>
         public string Key
         {
             get
             {
-                return $"{VodafoneUsername.Clear(this.Creator)}{FraudEntity.Separator}{this.Brand}{FraudEntity.Separator}{MsisdnHelper.ToGermanMobile(this.Username)}";
+                return $"{Defaults.DummyVoid}{FraudEntity.Separator}{FraudEntity.BrandAll}{FraudEntity.Separator}{MsisdnHelper.ToGermanMobile(this.Username)}";
             }
         }
     }

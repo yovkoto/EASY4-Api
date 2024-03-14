@@ -47,8 +47,6 @@
         {
             this.ConfigureBase(app, env);
 
-            app.UseCors("AllowAllOrigins");
-
             app.UseEndpoints(endpoints =>
             {
                 endpoints.MapHub<PortalHub>("/hubs/portal").RequireCors("AllowAllOrigins");
@@ -93,9 +91,6 @@
                 .AddScoped<Shop.Abstractions.IOrderRepository, Shop.DataAccess.OrderRepository>()
                 .AddScoped<Vf.BusinessLogic.Abstractions.ICustomerService, CustomerService>()
                 .AddSingleton<IAuthorizationHandler, SmsSenderAuthorizationHandler>()
-                //.AddScoped<IPortalHub, PortalHub>()
-                //.AddScoped<IBaseHub, DefConHub>()
-                //.AddScoped<IBaseHub, BaseHub>()
                 .AddSingleton<IElasticClient>(sp =>
                 {
                     ElasticsearchSettings elasticsearchSettings =
@@ -108,25 +103,6 @@
                     return new ElasticClient(settings);
                 })
                 .AddSignalR(x => x.EnableDetailedErrors = true);
-
-            services.AddCors(options =>
-            {
-                options.AddPolicy(
-                    "AllowAllOrigins",
-                    builder =>
-                    {
-                        builder.WithOrigins(
-                                "http://127.0.0.1",
-                                "https://127.0.0.1",
-                                "https://easy4-ui-local.tradelight.net:5173",
-                                "https://localhost:5173",
-                                "http://localhost:5173")
-                            .AllowAnyHeader()
-                            .AllowAnyMethod()
-                            .SetIsOriginAllowed(host => true)
-                            .AllowCredentials();
-                    });
-            });
 
             Console.WriteLine($"Sys token: {EasyPrincipal.GetToken(EasyPrincipal.GetSystem())}");
 

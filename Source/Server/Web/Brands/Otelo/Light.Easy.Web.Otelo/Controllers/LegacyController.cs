@@ -11,6 +11,7 @@
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
+    using static Light.Easy.Web.Otelo.Domain.Request.ImeiRegisterRequest;
 
     [Route("[controller]")]
     [ApiController]
@@ -31,9 +32,9 @@
         }
 
         [HttpPost("[action]")]
-        public async Task<IActionResult> ImeiRegister(OperationContextTyped<List<ImeiRegister>> context)
+        public async Task<IActionResult> ImeiRegister(OperationContextTyped<ImeiRegistration> context)
         {
-            return await EasyWrapper<ImeiRegisterResult>.RunAuto<ImeiRegisterResult, OperationContextTyped<List<ImeiRegister>>>(
+            var a = await EasyWrapper<ImeiRegisterResult>.RunAuto<ImeiRegisterResult, OperationContextTyped<ImeiRegistration>>(
                 () =>
             {
                 context.Principal = EasyPrincipal.FromContext(this.HttpContext);
@@ -43,6 +44,8 @@
             },
                 context,
                 null);
+
+            return a;
         }
 
         [HttpGet("cancellation/contract/{msisdn}")]

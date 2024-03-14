@@ -53,4 +53,11 @@
 
         public object GetId() => this.Id;
     }
+
+    public interface IMongoLogEntity
+    {
+        string EntityData { get; set; }
+
+        DateTime Timestamp { get; set; }
+    }
 }

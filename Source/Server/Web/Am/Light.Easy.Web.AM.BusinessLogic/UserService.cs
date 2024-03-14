@@ -974,6 +974,12 @@
                 {
                     rules = (EFraudRules)user.UserConfig.FraudRules;
                 }
+
+                // 2024-02-27 sm: overwrite account settings.
+                if (user.UserConfig.DigitalSignAllowed.HasValue)
+                {
+                    user.Dealer.Account.Properties.DigitalSignAllowed = user.UserConfig.DigitalSignAllowed.Value;
+                }
             }
 
             if (user.Roles != null && user.Roles.Contains(Roles.Admin.EasyCustomerLogin))

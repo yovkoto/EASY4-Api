@@ -163,6 +163,8 @@ namespace Light.Easy.Ds.BusinessLogic
                 }
                 else
                 {
+                    this.logger.LogError(JsonConvert.SerializeObject(response));
+
                     throw new Exception(response.Raw);
                 }
             }
@@ -192,14 +194,7 @@ namespace Light.Easy.Ds.BusinessLogic
                     Data = f.Content
                 };
 
-                if (signStartRequest.Brand == BrandKeys.Dsl)
-                {
-                    pdf.Stamping = ((IEnumerable<string>)signStartRequest.GetTags(f)).Select(x => new { Tag = x }).ToArray();
-                }
-                else
-                {
-                    pdf.Stamping = signStartRequest.GetTags(f);
-                }
+                pdf.Stamping = signStartRequest.GetTags(f);
 
                 res.Add(pdf);
             }
@@ -402,7 +397,8 @@ namespace Light.Easy.Ds.BusinessLogic
             if (order.BrandId == BrandKeys.Vodafone
                 || order.BrandId == BrandKeys.Dsl
                 || order.BrandId == BrandKeys.Cable
-                || order.BrandId == BrandKeys.Cable2)
+                || order.BrandId == BrandKeys.Cable2
+                || order.BrandId == BrandKeys.Unity)
             {
                 if (!string.IsNullOrEmpty(order.ContractSummaryId))
                 {

@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Fraud.BusinessLogic
 {
+    using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Services.Mapping;
@@ -8,6 +9,7 @@
     using Light.Easy.Fraud.Abstractions;
     using Light.Easy.Fraud.Domain.Model;
     using Light.Easy.Fraud.Domain.Mongo;
+    using System.Collections.Generic;
     using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
 
@@ -20,6 +22,8 @@
             this.mongo = mongo;
         }
 
+        public async Task<IEnumerable<CustomerPasswordMG>> List() => await CustomerPasswordMG.ToListAsync(this.mongo);
+
         public async Task<BaseWrapperResponse> CreateAsync(OperationContextTyped<PasswordMaskCreate> context)
         {
             var model = context.GetModel();
@@ -30,14 +34,17 @@
 
                 CustomerPasswordMG mg = await CustomerPasswordMG.LoadAsync(this.mongo, model.Key);
 
-                if (mg == null)
+                if (mg != null)
                 {
-                    mg = await CustomerPasswordMG.AutoAsync(this.mongo, item.Create(model));
+                    // recreaation not possible - if blocked then error.
+                    if (mg.Model.IsBlocked)
+                    {
+                        throw new EasyException(ErrorCodes.Fraud.CanNotLogin);
+                    }
                 }
                 else
                 {
-                    // todo: (sm 2023-11-14) -> inc. counter and next
-                    // throw new EasyException(ErrorCodes.Fraud.ItemExists);
+                    mg = await CustomerPasswordMG.AutoAsync(this.mongo, item.Create(model));
                 }
 
                 return MappingProfile.MapperInstance.Map<CustomerPassword, PasswordMaskResponse>(mg.Current);
@@ -58,9 +65,19 @@
 
         public async Task<BaseWrapperResponse> ValidateAsync(OperationContextTyped<PasswordMaskValidate> context)
         {
+            if (!ContainerContext.Current.Configuration.Fraud.Blocking)
+            {
+                return BaseWrapperResponse.Ok(new { });
+            }
+
             var model = context.GetModel();
 
             var mg = await CustomerPasswordMG.LoadAsync(this.mongo, model.Key);
+
+            if (mg == null)
+            {
+                throw new EasyException(ErrorCodes.Fraud.MaskNotFound);
+            }
 
             return await BaseWrapperResponse.CreateAsync(context, async (c) =>
             {
@@ -137,31 +154,35 @@
 
             if (mg == null || mg.Data == null)
             {
-                mg = await CustomerPasswordMG.AutoAsync(this.mongo, (CustomerPassword)context.Model);
+                mg = await CustomerPasswordMG.AutoAsync(this.mongo, MappingProfile.MapperInstance.Map<MsisdnModel, CustomerPassword>(model));
             }
 
+            mg.Model.Blocked = new Block();
+
             mg.Model.Blocked.Start();
+
+            await CustomerPasswordMG.UpdateAsync(this.mongo, mg);
 
             return BaseWrapperResponse.Ok( new { });
         }
 
-        public async Task<BaseWrapperResponse> CanLoginMsisdnAsync(OperationContextTyped<MsisdnModel> context)
-        {
-            var model = context.GetModel();
+        //public async Task<BaseWrapperResponse> CanLoginMsisdnAsync(OperationContextTyped<MsisdnModel> context)
+        //{
+        //    var model = context.GetModel();
 
-            var mg = await CustomerPasswordMG.LoadAsync(this.mongo, model.Key);
+        //    var mg = await CustomerPasswordMG.LoadAsync(this.mongo, model.Key);
 
-            if (
-                mg == null 
-                || mg.Data == null
-                || (mg.Data != null && !mg.Model.IsBlocked))
-            {
-                return BaseWrapperResponse.Ok(new { });
-            }
-            else
-            {
-                throw new EasyException(ErrorCodes.Fraud.MsisdnBlocked);
-            }
-        }
+        //    if (
+        //        mg == null 
+        //        || mg.Data == null
+        //        || (mg.Data != null && !mg.Model.IsBlocked))
+        //    {
+        //        return BaseWrapperResponse.Ok(new { });
+        //    }
+        //    else
+        //    {
+        //        throw new EasyException(ErrorCodes.Fraud.MsisdnBlocked);
+        //    }
+        //}
     }
 }
