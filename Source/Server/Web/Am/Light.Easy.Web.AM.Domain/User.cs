@@ -9,10 +9,11 @@
     using Light.Easy.Domain.Data.Base;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Shared.Interfaces;
+    using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Web.AM.Domain;
     using Newtonsoft.Json;
 
-    public class User : BaseEntityCreatedChanged<Guid>, ILogHistory
+    public class User : BaseEntityCreatedChanged<Guid>, ILogHistory, IMongoLogEntity
     {
         public class Penalty
         {
@@ -114,6 +115,12 @@
 
         [InverseProperty("Target")]
         public virtual ICollection<UserSubstitution> UserSubstitutionTargets { get; set; }
+
+        [NotMapped]
+        public string EntityData { get; set; }
+
+        [NotMapped]
+        public DateTime Timestamp { get; set; }
 
         [NotMapped]
         public UserConfig UserConfig

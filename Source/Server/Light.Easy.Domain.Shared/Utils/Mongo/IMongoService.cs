@@ -27,6 +27,10 @@
         Task<IList<T>> FilterAsync<T>(string field, string value)
             where T : class, new();
 
+        Task<IList<TM>> FilterLogAsync<T, TM>(string field, string value)
+            where T : class, IMongoLogEntity, new()
+            where TM : class, new();
+
         Task<IList<T>> FilterAsync<T>(FilterDefinition<T> filter)
             where T : class, new();
 
@@ -37,6 +41,9 @@
             where TEntity : class, new();
 
         Task<IMongoCollection<T>> GetCollectionAsync<T>()
+            where T : class, new();
+
+        Task<IMongoCollection<T>> GetCollectionAsync<T>(string tableName)
             where T : class, new();
 
         Task<IList<T>> ToListAsync<T>()
