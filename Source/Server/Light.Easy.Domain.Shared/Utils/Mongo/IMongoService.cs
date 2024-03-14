@@ -40,7 +40,8 @@
             where T : class, new();
 
         Task<IList<T>> ToListAsync<T>()
-            where T : class, new ();
+            where T : class, new();
+        
         Task CreateIndexesAuto();
     }
 }
