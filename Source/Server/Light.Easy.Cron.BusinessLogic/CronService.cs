@@ -20,8 +20,10 @@
     using Light.Easy.Web.Otelo.BusinessLogic;
     using MassTransit;
     using Microsoft.Extensions.Logging;
+    using Light.Easy.Domain.Shared.Utils;
     using Newtonsoft.Json;
     using static Light.Easy.Domain.Common.Constants;
+
 
     public class CronService : BaseService, ICronService
     {
@@ -32,7 +34,7 @@
         private Guid processId;
         private List<LogData> logData;
         private readonly IBus bus;
-        private string currentVoid;
+        private List<string> failedVoids;
         private readonly ILogger logger;
 
         public CronService(
@@ -52,14 +54,15 @@
             this.executionDate = DateTime.Now;
             this.processId = Guid.NewGuid();
             this.logData = new List<LogData>();
+            this.failedVoids = new List<string>();
 
             this.FetchDealersEVA();
 
             if (this.evaData != null)
             {
-                try
+                foreach (var item in this.evaData.data)
                 {
-                    foreach (var item in this.evaData.data)
+                    try
                     {
                         LogData log = new LogData();
                         log.dealer = item.vodafoneId + "/" + item.contact_forename + " " + item.contact_lastname;
@@ -71,7 +74,7 @@
                         { DefaultsEVA.FetchAllUsers, (int)EStepStatus.undefined },
                         { DefaultsEVA.FetchEasy3Provis, (int)EStepStatus.undefined }
                     };
-                        this.currentVoid = item.vodafoneId;
+
                         var baseURL = ContainerContext.Current.Configuration.Local.Interfaces.Where(x => x.Id == InterfaceKeys.AMBase).First();
                         string amURLGet = baseURL.Url + "account/" + item.vodafoneId;
                         var respAM = this.brandApiService.Run<DealerFromProvisResponse, AccountDTO>(this.PrepareRequest(new DealerFromProvisRequest(amURLGet, token, true)));
@@ -93,15 +96,16 @@
 
                         this.logData.Add(log);
                     }
+                    catch (Exception e)
+                    {
+                        this.logger.LogError(e.ToString());
+                        this.failedVoids.Add(item.vodafoneId);
+                        continue;
+                    }
+                }
 
-                    await this.SendMail(this.logData, this.executionDate, this.processId);
-                }
-                catch (Exception e)
-                {
-                    // continue with the other voids send an email
-                    await this.SendMail(this.logData, this.executionDate, this.processId, "Problem with Void = " + this.currentVoid);
-                    this.logger.LogError(e.ToString());
-                }
+                await this.SendMail(this.logData, this.executionDate, this.processId, this.failedVoids.Count() > 0 ? ("Problem with voids -> " + string.Join(",", this.failedVoids)) : null);
+
             }
             else
             {
@@ -142,6 +146,8 @@
             }
 
             var voidsData = JsonConvert.DeserializeObject<DataRaw>(result);
+            // keep for testing
+            // voidsData.data.RemoveAll(x => x.vodafoneId != "90714850");
             this.evaData = voidsData;
         }
 
@@ -197,6 +203,9 @@
 
                 if (easy3ProvisResponse.Data.Properties == null)
                 {
+                    // in general creating an account with no address info from structure import is a no no
+                    // but since we create one only with bookOtelo info this is not na issue
+                    // the address is part of the printing process only in dsl  and vf
                     easy3ProvisResponse.Data.Properties = new AccountPropertiesDTO();
                     if (string.IsNullOrEmpty(item.otelo))
                     {
@@ -204,40 +213,43 @@
                     }
                     else
                     {
-                        easy3ProvisResponse.Data.Properties.BookOtelo = Convert.ToBoolean(item.otelo);
+                        easy3ProvisResponse.Data.Properties.BookOtelo = item.otelo.CustomConvert();
                     }
+                }
 
-                    var baseURLAM = ContainerContext.Current.Configuration.Local.Interfaces.Where(x => x.Id == InterfaceKeys.AMBase).First();
-                    string amURLAdd = baseURLAM.Url + "account/add";
-                    easy3ProvisResponse.Data.Id = easy3ProvisResponse.Data.Void;
-                    var amResponse = this.brandApiService.Run<DealerFromProvisResponse, AccountDTO>(this.PrepareRequest(new AddAccountRequest(easy3ProvisResponse.Data, amURLAdd, token)));
-                    if (amResponse.Error == null && amResponse.Data != null && amResponse.Data.Id != null)
+                var baseURLAM = ContainerContext.Current.Configuration.Local.Interfaces.Where(x => x.Id == InterfaceKeys.AMBase).First();
+                string amURLAdd = baseURLAM.Url + "account/add";
+                easy3ProvisResponse.Data.Id = easy3ProvisResponse.Data.Void;
+                var amResponse = this.brandApiService.Run<DealerFromProvisResponse, AccountDTO>(this.PrepareRequest(new AddAccountRequest(easy3ProvisResponse.Data, amURLAdd, token)));
+                if (amResponse.Error == null && amResponse.Data != null && amResponse.Data.Id != null)
+                {
+                    steps[DefaultsEVA.AddAccount] = (int)EStepStatus.ok;
+
+                    UserDTO newUser = this.PrepareUser(item);
+                    string amUserAddEndpoint = baseURLAM.Url + "user/Add";
+                    var respUserAdd = this.brandApiService.Run<SaveUserToAMresponse, UserDTO>(this.PrepareRequest(new SaveUserToAMrequest(newUser, amUserAddEndpoint, token)));
+
+                    if (respUserAdd.Error == null && respUserAdd.Data != null && respUserAdd.Data.Username != null)
                     {
-                        steps[DefaultsEVA.AddAccount] = (int)EStepStatus.ok;
-
-                        UserDTO newUser = this.PrepareUser(item);
-                        string amUserAddEndpoint = baseURLAM.Url + "user/Add";
-                        var respUserAdd = this.brandApiService.Run<SaveUserToAMresponse, UserDTO>(this.PrepareRequest(new SaveUserToAMrequest(newUser, amUserAddEndpoint, token)));
-
-                        if (respUserAdd.Error == null && respUserAdd.Data != null && respUserAdd.Data.Username != null)
-                        {
-                            steps[DefaultsEVA.AddUser] = (int)EStepStatus.ok;
-                        }
-                        else
-                        {
-                            steps[DefaultsEVA.AddUser] = (int)EStepStatus.failed;
-                        }
+                        steps[DefaultsEVA.AddUser] = (int)EStepStatus.ok;
                     }
                     else
                     {
-                        steps[DefaultsEVA.AddAccount] = (int)EStepStatus.failed;
+                        steps[DefaultsEVA.AddUser] = (int)EStepStatus.failed;
                     }
                 }
                 else
                 {
-                    steps[DefaultsEVA.FetchEasy3Provis] = (int)EStepStatus.failed;
+                    steps[DefaultsEVA.AddAccount] = (int)EStepStatus.failed;
                 }
 
+
+                await Task.Delay(1000);
+                return;
+            }
+            else
+            {
+                steps[DefaultsEVA.FetchEasy3Provis] = (int)EStepStatus.failed;
                 await Task.Delay(1000);
                 return;
             }
