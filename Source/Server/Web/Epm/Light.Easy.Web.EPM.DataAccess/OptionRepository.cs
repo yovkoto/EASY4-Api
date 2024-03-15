@@ -46,15 +46,8 @@
                          group => brands.Find(b => b.Id == group.Key).Key,
                          group => group.ToList());
 
-                try
-                {
-                    await cache.HashSetAsync(this.HashSetKey, dictOption);
-                }
-                catch (System.Exception)
-                {
+                await cache.HashSetAsync(this.HashSetKey, dictOption);
 
-                    throw;
-                }
                 return entities;
             }
         }
