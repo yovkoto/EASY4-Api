@@ -1,7 +1,11 @@
 ﻿namespace Light.Easy.Fraud.BusinessLogic
 {
     using Amazon.Auth.AccessControlPolicy;
+    using Light.Easy.Domain.Common.Configuration;
+    using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Models;
+    using Light.Easy.Domain.Common.Utils;
+    using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Error;
@@ -10,16 +14,19 @@
     using Light.Easy.Fraud.Domain.Model;
     using Light.Easy.Fraud.Domain.Mongo;
     using MongoDB.Driver;
+    using Newtonsoft.Json;
     using System;
     using System.Collections.Generic;
     using System.Diagnostics;
     using System.Linq;
+    using System.Net.Http;
     using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
 
     public class FraudService : IFraudService
     {
         private readonly IMongoService mongo;
+        private readonly EasyContainer amBase = ContainerContext.Current.Configuration.Global.Containers.First(connection => connection.Key == Easy.Domain.Common.Constants.Containers.Am);
 
         public FraudService(IMongoService mongo)
         {
@@ -197,8 +204,26 @@
             else if (!fraudModel.IsBlocked && !fraudModel.LoggedInMsisdns.Contains(model.Username))
             {
                 fraudModel.LoggedInMsisdns.Add(model.Username);
-                // We need the maximum number of login attempts !!! SHOULD NOT BE HARDCODED!!!
-                int maxLoginAttempts = 10;
+                NetResult res = NetHelper.Run(new NetRequest()
+                {
+                    Method = HttpMethod.Get,
+                    Url = $"{this.amBase.Url}/account/{model.Void}",
+                    Headers = new Dictionary<string, string>
+                    {
+                        {
+                            HttpHeaders.Authorization,
+                            $"{AuthTypes.Bearer} {EasyPrincipal.GetSystem().GetToken()}"
+                        }
+                    },
+                });
+
+                if (res.Raw == null)
+                {
+                    throw new EasyException(ErrorCodes.Container.Am.AccountNotFound);
+                }
+
+                var resRaw = JsonConvert.DeserializeObject<AccountDTO>(res.Raw);
+                int maxLoginAttempts = resRaw.Properties != null ? resRaw.Properties.FraudCounter : 0;
                 int currentBrandLogins;
 
                 switch (model.Brand)
