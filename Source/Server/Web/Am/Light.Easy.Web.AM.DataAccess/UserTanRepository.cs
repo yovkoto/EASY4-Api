@@ -45,6 +45,35 @@
             }
 
             t.Used = true;
+
+            await this.Update(t);
+
+            return t;
+        }
+
+        public async Task<UserTan> ValidateTanTyped(TanDTO tan)
+        {
+            var c = (AmDbContext)this.dbContext;
+
+            var t = await c.UserTan
+                .Join(c.User, t => t.UserId, u => u.Id, (t, u) => new { T = t, U = u })
+                .Where(x => x.U.Username == tan.Username && x.T.TypeId == tan.TypeId)
+                .Select(x => x.T)
+                .OrderByDescending(x => x.Created)
+                .FirstOrDefaultAsync();
+
+            if (t.ValidUntil < DateTime.Now)
+            {
+                throw new EasyException(ErrorCodes.Container.Am.TanExistingCustomerLifetime);
+            }
+
+            if (t.Tan != tan.Code)
+            {
+                throw new EasyException(ErrorCodes.Container.Am.TanExistingCustomerWrong);
+            }
+
+            t.Used = true;
+
             await this.Update(t);
 
             return t;

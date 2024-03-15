@@ -13,6 +13,10 @@ using System.Threading.Tasks;
 namespace Light.Easy.Gateway.Api.Controllers
 {
     using Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Shared.Models;
+    using Light.Easy.Fraud.Domain.Mongo;
+    using Microsoft.AspNetCore.Authorization;
 
     [ApiController]
     [Route("portal/[controller]")]
@@ -92,22 +96,22 @@ namespace Light.Easy.Gateway.Api.Controllers
                 null);
         }
 
-        [Route("msisdn/canlogin")]
-        [HttpPost]
-        public async Task<IActionResult> CanLoginMsisdn(OperationContextTyped<MsisdnModel> context)
-        {
-            return await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, OperationContextTyped<MsisdnModel>>(
-                async () =>
-                {
-                    this.logger.LogInformation($"Can login msisdn: {context.Principal.Identity.Name} {context.GetModel().Msisdn}");
+        //[Route("msisdn/canlogin")]
+        //[HttpPost]
+        //public async Task<IActionResult> CanLoginMsisdn(OperationContextTyped<MsisdnModel> context)
+        //{
+        //    return await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, OperationContextTyped<MsisdnModel>>(
+        //        async () =>
+        //        {
+        //            this.logger.LogInformation($"Can login msisdn: {context.Principal.Identity.Name} {context.GetModel().Msisdn}");
 
-                    return await this.fraudService.CanLoginMsisdnAsync(context);
-                },
-                context,
-                null);
-        }
+        //            return await this.fraudService.CanLoginMsisdnAsync(context);
+        //        },
+        //        context,
+        //        null);
+        //}
 
-        [Route("msisdn/block")]
+        [Route("password/block")]
         [HttpPost]
         public async Task<IActionResult> Block(OperationContextTyped<MsisdnModel> context)
         {
@@ -121,5 +125,39 @@ namespace Light.Easy.Gateway.Api.Controllers
                 context,
                 null);
         }
+
+        [Authorize(Roles = Roles.PortalAdministrator)]
+        [Route("data/[action]/{id}")]
+        [HttpDelete]
+        public async Task<IActionResult> Delete(string id)
+        {
+            return await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, OperationContextTyped<PasswordMaskCreate>>(
+                async () =>
+                {
+                    this.logger.LogInformation($"Delete password: {id} by {this.User.Identity.Name}");
+
+                    var ctx = new OperationContextTyped<PasswordMaskCreate>()
+                    {
+                        Model = new PasswordMaskCreate()
+                        {
+                            Username = id
+                        }
+                    };
+
+                    return await this.fraudService.RemoveAsync(ctx);
+                },
+                null,
+                null);
+        }
+
+        [Authorize(Roles = Roles.PortalAdministrator)]
+        [Route("data/[action]")]
+        [HttpGet]
+        public async Task<IActionResult> List()
+        => await EasyWrapper<EasyList<CustomerPasswordMG>>.RunAutoAsync<EasyList<CustomerPasswordMG>, object>(
+            async () =>
+            {
+                return new EasyList<CustomerPasswordMG>(await this.fraudService.List());
+            }, null, null);
     }
 }

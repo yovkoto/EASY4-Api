@@ -5,7 +5,7 @@
         /* prio 0 -> old process no mtan no mask - if login fails we are done*/
         Undefiend = 0,
         /* if set canlogin and block will occure */
-        // Block = 1,
+        Block = 1,
         /* prio 4 -> 2 - 16 pw mask (skip mtan warning)*/
         Vf = 2,
         Vfb = 4,
