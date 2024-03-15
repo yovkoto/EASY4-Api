@@ -33,17 +33,28 @@
             }
             else
             {
+                var db = this.dbContext as EpmDbContext;
+                var brands = db.Brand.ToList();
+
                 var entities = await this.GetEntities(this.GetDbContext())
                     .Where(x => x.ActiveStatus == EEntityActiveStatus.Active)
                     .ToListAsync();
 
                 var dictOption = entities
-                     .GroupBy(x => x.BrandId.ToString())
+                     .GroupBy(x => x.BrandId)
                      .ToDictionary(
-                         group => group.Key,
+                         group => brands.Find(b => b.Id == group.Key).Key,
                          group => group.ToList());
 
-                await cache.HashSetAsync(this.HashSetKey, dictOption);
+                try
+                {
+                    await cache.HashSetAsync(this.HashSetKey, dictOption);
+                }
+                catch (System.Exception)
+                {
+
+                    throw;
+                }
                 return entities;
             }
         }

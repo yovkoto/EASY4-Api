@@ -354,7 +354,11 @@
                 var pcat = await this.pcatService.GetProductAsync(o.OsfKey);
 
                 // https://lightds.atlassian.net/browse/EO-2699  v.g. 20230518
-                var epm = this.containerCache.Options.Select(x => x.OsfKey).Contains(o.OsfKey);
+                var epm = this.containerCache.Options
+                  //.Where(b => b.BrandId == o.BrandId)
+                  .SelectMany(b => b.Options)
+                  .Any(option => option.OsfKey == o.OsfKey);
+
                 bool subServiceVVLCheckNeeded = false;
                 bool foundInSubServiceEPM = false;
 
@@ -405,7 +409,13 @@
 
                     if (epmGKrabat != null)
                     {
-                        var epmOption = this.containerCache.Options.Where(x => x.OsfKey == epmGKrabat.OptionOsfKey).FirstOrDefault();
+                        // a.t. test ??
+                        var epmOption = this.containerCache.Options
+                            //.Where(o => o.BrandId == BrandKeys.Vodafone)
+                            .SelectMany(x => x.Options)
+                            .Where(x => x.OsfKey == epmGKrabat.OptionOsfKey)
+                            .FirstOrDefault();
+
                         if (epmOption != null)
                         {
                             if (epmOption.OsfKey.Contains('!'))
@@ -601,22 +611,31 @@
 
         private bool ValidateWithEpm(Domain.InstalledBaseModels.Product product)
         {
-            if (this.containerCache.Options.Select(x => x.Id).Contains(product.id))
+            // at needs testing
+            var optionIds = this.containerCache.Options
+                //.Where(o => o.BrandId == 1)
+                        .SelectMany(x => x.Options)
+                        .Select(x => x.Id);
+            var optionOsfKeys = this.containerCache.Options
+                        .SelectMany(x => x.Options)
+                        .Select(x => x.OsfKey);
+
+            if (optionIds.Contains(product.id))
             {
                 return true;
             }
 
-            if (this.containerCache.Options.Select(x => x.OsfKey).Contains(product.id))
+            if (optionOsfKeys.Contains(product.id))
             {
                 return true;
             }
 
-            if (this.containerCache.Options.Select(x => x.OsfKey).Contains("K" + product.id))
+            if (optionOsfKeys.Contains("K" + product.id))
             {
                 return true;
             }
 
-            if (product.productOffering != null && this.containerCache.Options.Select(x => x.OsfKey).Contains(product.productOffering.id))
+            if (product.productOffering != null && optionOsfKeys.Contains(product.productOffering.id))
             {
                 return true;
             }

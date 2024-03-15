@@ -9,6 +9,7 @@
     using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.EPM.DataAccess.Abstractions;
+    using MassTransit.Initializers;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
@@ -29,8 +30,8 @@
         }
 
         [HttpGet("[action]")]
-        public async Task<ActionResult<IEnumerable<OptionDTO>>> List()
-            => this.Ok((await this.optionService.Get()).Select(x => MappingProfile.MapperInstance.Map<OptionDTO>(x)));
+        public async Task<ActionResult<IEnumerable<OptionDTO>>> List() =>
+            this.Ok(await this.optionService.Get().Select(x => MappingProfile.MapperInstance.Map<IEnumerable<OptionsGroupedByBrand>>(x)));
 
         [HttpPost]
         public async Task<IActionResult> Create(OptionDTO model)

@@ -47,4 +47,11 @@
                         x => x.Excludes,
                         y => y.MapFrom(z => z.ExcludesOptions.Select(x => x.Exclude.Key)));
     }
+
+    public class OptionsGroupedByBrand
+    {
+        public int BrandId { get; set; }
+
+        public List<OptionDTO> Options { get; set; }
+    }
 }

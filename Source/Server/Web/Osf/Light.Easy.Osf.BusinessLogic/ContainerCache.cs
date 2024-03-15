@@ -40,7 +40,7 @@
 
         public List<HardwareDTO> Hardware { get; set; }
 
-        public List<OptionDTO> Options { get; set; }
+        public List<OptionsGroupedByBrand> Options { get; set; }
 
         public List<ProductHardwareOption> OptionMaps { get; set; }
 
@@ -125,7 +125,7 @@
 
                 if (res.StatusCode == HttpStatusCode.OK)
                 {
-                    this.Options = JsonConvert.DeserializeObject<List<OptionDTO>>(res.Raw);
+                    this.Options = JsonConvert.DeserializeObject<List<OptionsGroupedByBrand>>(res.Raw);
                 }
 
                 res = NetHelper.Run(new NetRequest()

@@ -7,9 +7,11 @@
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Osf.BusinessLogic;
+    using MongoDB.Driver.Linq;
     using static Light.Easy.Domain.Common.Constants;
 
     [Serializable]
@@ -126,8 +128,10 @@
 
             process.Orders[0].Selection.Children[0].Children[0].Children.ForEach(x =>
             {
-
-                var epmService = cache.Options.Where(s => s.Id == x.Id).FirstOrDefault();
+                var epmService = cache.Options
+                     //.Where(brand => brand.BrandId == 6)
+                     .SelectMany(brand => brand.Options)
+                     .FirstOrDefault(option => option.Id == x.Id);
 
                 if (epmService != null)
                 {
@@ -148,7 +152,11 @@
             {
                 mandatoryServices.ForEach(ser =>
                 {
-                    var epmServiceMandatory = cache.Options.Where(s => s.Id == ser.OptionKey).FirstOrDefault();
+                    var epmServiceMandatory = cache.Options
+                         //.Where(brand => brand.BrandId == 6)
+                         .SelectMany(brand => brand.Options)
+                         .FirstOrDefault(option => option.Id == ser.OptionKey);
+
                     if (epmServiceMandatory != null)
                     {
                         req.Product.option.Add(new Option() { Value = ser.OptionKey, Id = epmServiceMandatory.Name });

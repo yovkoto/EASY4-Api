@@ -135,7 +135,8 @@
                     target.Options.Add(new OptionDTO()
                     {
                         Id = current.Id,
-                        OsfKey = current.OsfKey != null ? current.OsfKey : option == null ? null : option.OsfKey
+                        OsfKey = current.OsfKey != null ? current.OsfKey : option == null ? null : option.OsfKey,
+                        BrandId = option == null ? 0 : option.BrandId
                     });
                 }
             }
