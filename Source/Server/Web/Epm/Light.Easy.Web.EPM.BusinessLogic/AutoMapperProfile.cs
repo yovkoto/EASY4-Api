@@ -6,6 +6,7 @@
     using Light.Easy.Domain.Data;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Shared.Utils.Mongo;
+    using Light.Easy.Web.EPM.DataAccess;
     using Light.Easy.Web.EPM.Domain;
     using Light.Easy.Web.EPM.Domain.Filter;
 
@@ -21,22 +22,21 @@
                 .ForMember(t => t.Id, s => s.MapFrom(d => d.Key));
 
             this.CreateMap<Option, OptionsGroupedByBrand>()
-          .ForMember(dest => dest.BrandId, opt => opt.MapFrom(src => src.BrandId))
-          .ForMember(dest => dest.Options, opt => opt.Ignore()); // Ignore Options mapping for now
+                    .ForMember(dest => dest.BrandId, opt => opt.MapFrom(src => src.BrandId))
+                    .ForMember(dest => dest.Options, opt => opt.Ignore());
 
             this.CreateMap<IEnumerable<Option>, IEnumerable<OptionsGroupedByBrand>>()
                 .ConvertUsing((src, _, context) =>
                 {
-                    var groupedOptions = src.GroupBy(option => option.BrandId)
+                    var groupedOptions = src.GroupBy(option => option.Brand.Key)
                                             .Select(group => new OptionsGroupedByBrand
                                             {
-                                                //BrandId = group.Key,
+                                                BrandId = group.Key,
                                                 Options = context.Mapper.Map<List<OptionDTO>>(group)
                                             });
 
                     return groupedOptions;
                 });
-
 
             // .ForMember(t => t.CategoryId, s => s.MapFrom(d => d.CategoryId))
             // .ForPath(t => t.Config.Family, s => s.MapFrom(d => d.Family));

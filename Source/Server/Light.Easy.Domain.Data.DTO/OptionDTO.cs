@@ -20,6 +20,8 @@
 
         public int BrandId { get; set; }
 
+        public string BrandKey { get; set; }
+
         public IEnumerable<string> Excludes { get; set; }
 
         public EBusinessCase BusinessCase { get; set; }
@@ -50,7 +52,7 @@
 
     public class OptionsGroupedByBrand
     {
-        public int BrandId { get; set; }
+        public string BrandId { get; set; }
 
         public List<OptionDTO> Options { get; set; }
     }

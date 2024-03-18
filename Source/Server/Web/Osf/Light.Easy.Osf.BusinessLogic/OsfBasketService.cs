@@ -355,7 +355,7 @@
 
                 // https://lightds.atlassian.net/browse/EO-2699  v.g. 20230518
                 var epm = this.containerCache.Options
-                  //.Where(b => b.BrandId == o.BrandId)
+                  .Where(b => b.BrandId == o.BrandKey)
                   .SelectMany(b => b.Options)
                   .Any(option => option.OsfKey == o.OsfKey);
 
@@ -409,12 +409,10 @@
 
                     if (epmGKrabat != null)
                     {
-                        // a.t. test ??
                         var epmOption = this.containerCache.Options
-                            //.Where(o => o.BrandId == BrandKeys.Vodafone)
+                            .Where(o => o.BrandId == BrandKeys.Vodafone)
                             .SelectMany(x => x.Options)
-                            .Where(x => x.OsfKey == epmGKrabat.OptionOsfKey)
-                            .FirstOrDefault();
+                            .FirstOrDefault(x => x.OsfKey == epmGKrabat.OptionOsfKey);
 
                         if (epmOption != null)
                         {
@@ -611,12 +609,13 @@
 
         private bool ValidateWithEpm(Domain.InstalledBaseModels.Product product)
         {
-            // at needs testing
+            // at needs testing!!
             var optionIds = this.containerCache.Options
-                //.Where(o => o.BrandId == 1)
+                        .Where(o => o.BrandId == BrandKeys.Vodafone)
                         .SelectMany(x => x.Options)
                         .Select(x => x.Id);
             var optionOsfKeys = this.containerCache.Options
+                        .Where(o => o.BrandId == BrandKeys.Vodafone)
                         .SelectMany(x => x.Options)
                         .Select(x => x.OsfKey);
 

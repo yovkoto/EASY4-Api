@@ -129,7 +129,7 @@
             process.Orders[0].Selection.Children[0].Children[0].Children.ForEach(x =>
             {
                 var epmService = cache.Options
-                     //.Where(brand => brand.BrandId == 6)
+                     .Where(brand => brand.BrandId == BrandKeys.Tivano)
                      .SelectMany(brand => brand.Options)
                      .FirstOrDefault(option => option.Id == x.Id);
 
@@ -153,7 +153,7 @@
                 mandatoryServices.ForEach(ser =>
                 {
                     var epmServiceMandatory = cache.Options
-                         //.Where(brand => brand.BrandId == 6)
+                         .Where(brand => brand.BrandId == BrandKeys.Tivano)
                          .SelectMany(brand => brand.Options)
                          .FirstOrDefault(option => option.Id == ser.OptionKey);
 
