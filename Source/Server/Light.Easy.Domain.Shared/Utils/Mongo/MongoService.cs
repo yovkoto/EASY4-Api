@@ -11,6 +11,7 @@
     using Microsoft.Extensions.Configuration;
     using MongoDB.Bson;
     using MongoDB.Driver;
+    using Newtonsoft.Json;
     using static Light.Easy.Domain.Common.Constants;
 
     public class MongoService : IMongoService
@@ -142,6 +143,26 @@
             }
         }
 
+        public async Task<IList<TM>> FilterLogAsync<T, TM>(string field, string value)
+            where T : class, IMongoLogEntity, new()
+            where TM : class, new()
+        {
+            try
+            {
+                var t = new T();
+
+                IMongoCollection<TM> collection = await this.GetCollectionAsync<TM>(t.GetType().Name);
+
+                var filter = Builders<TM>.Filter.Eq(field, value);
+
+                return await collection.Find(filter).ToListAsync();
+            }
+            catch (Exception e)
+            {
+                throw new EasyException(ErrorCodes.Mongo.ServerUnavailable, e);
+            }
+        }
+
         public async Task<IList<T>> FilterAsync<T>(FilterDefinition<T> filter)
             where T : class, new()
         {
@@ -203,6 +224,29 @@
             }
 
             var collection = mongoDb.GetCollection<T>(typeof(T).Name);
+
+            return collection;
+        }
+
+        public async Task<IMongoCollection<T>> GetCollectionAsync<T>(string tableName)
+            where T : class, new()
+        {
+            MongoUrl url = new MongoUrl(this.connectionString);
+
+            MongoClient client = new MongoClient(url);
+
+            var mongoDb = client.GetDatabase(url.DatabaseName);
+
+            var collectionNames = (await mongoDb.ListCollectionNamesAsync()).ToList();
+
+            if (!collectionNames.Contains(tableName))
+            {
+                await mongoDb.CreateCollectionAsync(tableName);
+
+                await this.CreateIndexes<T>();
+            }
+
+            var collection = mongoDb.GetCollection<T>(tableName);
 
             return collection;
         }

@@ -104,10 +104,22 @@
                         .FirstOrDefault(type => type.Name == entity) ??
                             throw new EasyException(ErrorCodes.Internal.EntityNotFound);
 
-                    var allEntities = new EasyList<MongoLogEntity>(await this.mongoService.FilterAsync<MongoLogEntity>("_key", id));
+                    var list = await this.mongoService.FilterLogAsync<AccountProperties, AccountPropertiesX>("_key", id);
+
+                    var allEntities = new EasyList<MongoLogEntity>()
+                    {
+                        Data = list.Select(x => new MongoLogEntity()
+                        {
+                            Username = x.Username,
+                            Timestamp = x.Timestamp,
+                            State = x.State,
+                            EntityData = x.EntityData
+                        })
+                    };
 
                     Type historyHelperType = typeof(HistoryHelper<>).MakeGenericType(targetType);
                     MethodInfo compareRecordsMethod = historyHelperType.GetMethod("CompareRecords", BindingFlags.Public | BindingFlags.Static);
+
                     object changedEntities = compareRecordsMethod.Invoke(null, new object[] { allEntities });
                     var res = new List<JObject>();
 

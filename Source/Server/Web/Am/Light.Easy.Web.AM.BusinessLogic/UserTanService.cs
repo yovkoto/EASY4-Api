@@ -130,8 +130,16 @@
             if (t == null || !t.Used.HasValue || t.Used == false)
             {
                 await this.userService.SetPenalties(u);
+
                 throw EasyException.WithSupport(ErrorCodes.Container.Am.TanWrong, u.GetPenalty());
             }
+
+            return MappingProfile.MapperInstance.Map<UserTan, TanDTO>(t);
+        }
+
+        public async Task<TanDTO> ValidateTanTyped(TanDTO model)
+        {
+            var t = await this.mainRepository.ValidateTanTyped(model);
 
             return MappingProfile.MapperInstance.Map<UserTan, TanDTO>(t);
         }

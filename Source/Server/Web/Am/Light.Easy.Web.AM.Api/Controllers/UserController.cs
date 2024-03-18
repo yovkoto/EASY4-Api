@@ -659,7 +659,8 @@
             {
                 this.logger.LogInformation($"Validating tan for user: {model.Username}");
 
-                var tan = await this.userTanService.ValidateTan(model);
+                var tan = model.Type == EUserStatus.existingCustomer ?
+                    await this.userTanService.ValidateTanTyped(model) : await this.userTanService.ValidateTan(model);
 
                 this.logger.LogInformation($"Successfully validated tan for user: {model.Username}");
 
@@ -679,6 +680,18 @@
 
                 return tan;
             },
+                null, null);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> MaskInformationForUsers()
+        {
+            return await EasyWrapper<object>.RunAutoAsync<object, object>(
+                async () =>
+                {
+                    await this.userService.MaskInformationForOldUsers();
+                    return Ok();
+                },
                 null, null);
         }
     }

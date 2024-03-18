@@ -19,8 +19,11 @@
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Web.Otelo.BusinessLogic;
     using MassTransit;
+    using Microsoft.Extensions.Logging;
+    using Light.Easy.Domain.Shared.Utils;
     using Newtonsoft.Json;
     using static Light.Easy.Domain.Common.Constants;
+
 
     public class CronService : BaseService, ICronService
     {
@@ -31,15 +34,19 @@
         private Guid processId;
         private List<LogData> logData;
         private readonly IBus bus;
+        private List<string> failedVoids;
+        private readonly ILogger logger;
 
         public CronService(
             IBrandApiService brandApiService,
             IBus bus,
-            IDealerCache dealerCache)
+            IDealerCache dealerCache,
+            ILogger<CronService> logger)
         {
             this.brandApiService = brandApiService;
             this.bus = bus;
             this.dealerCache = dealerCache;
+            this.logger = logger;
         }
 
         public async Task<object> StartEVAimport(string token)
@@ -47,6 +54,7 @@
             this.executionDate = DateTime.Now;
             this.processId = Guid.NewGuid();
             this.logData = new List<LogData>();
+            this.failedVoids = new List<string>();
 
             this.FetchDealersEVA();
 
@@ -54,9 +62,11 @@
             {
                 foreach (var item in this.evaData.data)
                 {
-                    LogData log = new LogData();
-                    log.dealer = item.vodafoneId + "/" + item.contact_forename + " " + item.contact_lastname;
-                    log.steps = new Dictionary<string, int>()
+                    try
+                    {
+                        LogData log = new LogData();
+                        log.dealer = item.vodafoneId + "/" + item.contact_forename + " " + item.contact_lastname;
+                        log.steps = new Dictionary<string, int>()
                     {
                         { DefaultsEVA.AddAccount, (int)EStepStatus.undefined },
                         { DefaultsEVA.AddUser, (int)EStepStatus.undefined },
@@ -65,27 +75,37 @@
                         { DefaultsEVA.FetchEasy3Provis, (int)EStepStatus.undefined }
                     };
 
-                    var baseURL = ContainerContext.Current.Configuration.Local.Interfaces.Where(x => x.Id == InterfaceKeys.AMBase).First();
-                    string amURLGet = baseURL.Url + "account/" + item.vodafoneId;
-                    var respAM = this.brandApiService.Run<DealerFromProvisResponse, AccountDTO>(this.PrepareRequest(new DealerFromProvisRequest(amURLGet, token, true)));
+                        var baseURL = ContainerContext.Current.Configuration.Local.Interfaces.Where(x => x.Id == InterfaceKeys.AMBase).First();
+                        string amURLGet = baseURL.Url + "account/" + item.vodafoneId;
+                        var respAM = this.brandApiService.Run<DealerFromProvisResponse, AccountDTO>(this.PrepareRequest(new DealerFromProvisRequest(amURLGet, token, true)));
 
-                    if (respAM != null && respAM.Error == null && respAM.Data != null && respAM.Data.Id != null) // goto step AddShopManager
-                    {
-                        await this.AccountExistAddShopManager(item.vodafoneId, token, item, log.steps);
-                    }
-                    else if (respAM != null && respAM.Error != null && respAM.Error.Detail.Code == ErrorCodes.Container.Am.AccountNotFound)
-                    {
-                        await this.TransferFromProvis(item.vodafoneId, token, log.steps, item);
-                    }
-                    else
-                    {
-                        log.steps[DefaultsEVA.CheckIfAccountExists] = (int)EStepStatus.failed;
-                    }
+                        this.logger.LogInformation("working on void---> " + item.vodafoneId);
 
-                    this.logData.Add(log);
+                        if (respAM != null && respAM.Error == null && respAM.Data != null && respAM.Data.Id != null) // goto step AddShopManager
+                        {
+                            await this.AccountExistAddShopManager(item.vodafoneId, token, item, log.steps);
+                        }
+                        else if (respAM != null && respAM.Error != null && respAM.Error.Detail.Code == ErrorCodes.Container.Am.AccountNotFound)
+                        {
+                            await this.TransferFromProvis(item.vodafoneId, token, log.steps, item);
+                        }
+                        else
+                        {
+                            log.steps[DefaultsEVA.CheckIfAccountExists] = (int)EStepStatus.failed;
+                        }
+
+                        this.logData.Add(log);
+                    }
+                    catch (Exception e)
+                    {
+                        this.logger.LogError(e.ToString());
+                        this.failedVoids.Add(item.vodafoneId);
+                        continue;
+                    }
                 }
 
-                await this.SendMail(this.logData, this.executionDate, this.processId);
+                await this.SendMail(this.logData, this.executionDate, this.processId, this.failedVoids.Count() > 0 ? ("Problem with voids -> " + string.Join(",", this.failedVoids)) : null);
+
             }
             else
             {
@@ -106,7 +126,7 @@
             var urlEVA = ContainerContext.Current.Configuration
                     .Local.Interfaces.Where(x => x.Id == InterfaceKeys.EVAEndpoint).First();
 
-            DateTime yesterday = DateTime.Today.AddDays(-1);
+            DateTime yesterday = DateTime.Today.AddDays(-7);
             var urlOneDayBefore = urlEVA.Url.Replace("@date", yesterday.ToString("yyyy-MM-dd"));
 
             HttpWebRequest objRequest = (HttpWebRequest)WebRequest.Create(urlOneDayBefore);
@@ -126,6 +146,8 @@
             }
 
             var voidsData = JsonConvert.DeserializeObject<DataRaw>(result);
+            // keep for testing
+            // voidsData.data.RemoveAll(x => x.vodafoneId != "90714850");
             this.evaData = voidsData;
         }
 
@@ -181,6 +203,9 @@
 
                 if (easy3ProvisResponse.Data.Properties == null)
                 {
+                    // in general creating an account with no address info from structure import is a no no
+                    // but since we create one only with bookOtelo info this is not na issue
+                    // the address is part of the printing process only in dsl  and vf
                     easy3ProvisResponse.Data.Properties = new AccountPropertiesDTO();
                     if (string.IsNullOrEmpty(item.otelo))
                     {
@@ -188,40 +213,43 @@
                     }
                     else
                     {
-                        easy3ProvisResponse.Data.Properties.BookOtelo = Convert.ToBoolean(item.otelo);
+                        easy3ProvisResponse.Data.Properties.BookOtelo = item.otelo.CustomConvert();
                     }
+                }
 
-                    var baseURLAM = ContainerContext.Current.Configuration.Local.Interfaces.Where(x => x.Id == InterfaceKeys.AMBase).First();
-                    string amURLAdd = baseURLAM.Url + "account/add";
-                    easy3ProvisResponse.Data.Id = easy3ProvisResponse.Data.Void;
-                    var amResponse = this.brandApiService.Run<DealerFromProvisResponse, AccountDTO>(this.PrepareRequest(new AddAccountRequest(easy3ProvisResponse.Data, amURLAdd, token)));
-                    if (amResponse.Error == null && amResponse.Data != null && amResponse.Data.Id != null)
+                var baseURLAM = ContainerContext.Current.Configuration.Local.Interfaces.Where(x => x.Id == InterfaceKeys.AMBase).First();
+                string amURLAdd = baseURLAM.Url + "account/add";
+                easy3ProvisResponse.Data.Id = easy3ProvisResponse.Data.Void;
+                var amResponse = this.brandApiService.Run<DealerFromProvisResponse, AccountDTO>(this.PrepareRequest(new AddAccountRequest(easy3ProvisResponse.Data, amURLAdd, token)));
+                if (amResponse.Error == null && amResponse.Data != null && amResponse.Data.Id != null)
+                {
+                    steps[DefaultsEVA.AddAccount] = (int)EStepStatus.ok;
+
+                    UserDTO newUser = this.PrepareUser(item);
+                    string amUserAddEndpoint = baseURLAM.Url + "user/Add";
+                    var respUserAdd = this.brandApiService.Run<SaveUserToAMresponse, UserDTO>(this.PrepareRequest(new SaveUserToAMrequest(newUser, amUserAddEndpoint, token)));
+
+                    if (respUserAdd.Error == null && respUserAdd.Data != null && respUserAdd.Data.Username != null)
                     {
-                        steps[DefaultsEVA.AddAccount] = (int)EStepStatus.ok;
-
-                        UserDTO newUser = this.PrepareUser(item);
-                        string amUserAddEndpoint = baseURLAM.Url + "user/Add";
-                        var respUserAdd = this.brandApiService.Run<SaveUserToAMresponse, UserDTO>(this.PrepareRequest(new SaveUserToAMrequest(newUser, amUserAddEndpoint, token)));
-
-                        if (respUserAdd.Error == null && respUserAdd.Data != null && respUserAdd.Data.Username != null)
-                        {
-                            steps[DefaultsEVA.AddUser] = (int)EStepStatus.ok;
-                        }
-                        else
-                        {
-                            steps[DefaultsEVA.AddUser] = (int)EStepStatus.failed;
-                        }
+                        steps[DefaultsEVA.AddUser] = (int)EStepStatus.ok;
                     }
                     else
                     {
-                        steps[DefaultsEVA.AddAccount] = (int)EStepStatus.failed;
+                        steps[DefaultsEVA.AddUser] = (int)EStepStatus.failed;
                     }
                 }
                 else
                 {
-                    steps[DefaultsEVA.FetchEasy3Provis] = (int)EStepStatus.failed;
+                    steps[DefaultsEVA.AddAccount] = (int)EStepStatus.failed;
                 }
 
+
+                await Task.Delay(1000);
+                return;
+            }
+            else
+            {
+                steps[DefaultsEVA.FetchEasy3Provis] = (int)EStepStatus.failed;
                 await Task.Delay(1000);
                 return;
             }
@@ -251,7 +279,7 @@
             notNeeded = 3
         }
 
-        private async Task<bool> SendMail(List<LogData> logData, DateTime executed, Guid processId)
+        private async Task<bool> SendMail(List<LogData> logData, DateTime executed, Guid processId, string exception = null)
         {
             try
             {
@@ -312,12 +340,21 @@
                 string errorsTable = @"<table width=100%>
                                 <tr class=""head""><td>Errors</td></tr>";
 
-                if (logData.Count() == 0)
+                if (logData.Count() == 0 || logData == null)
                 {
                     string cl = "error";
 
                     errorsTable += @"<tr class=""" + cl + @""">
                             <td>" + "Problem with eva import endpoint. No data to work with." + @"</td>
+                          </tr>";
+                }
+
+                if (!string.IsNullOrEmpty(exception))
+                {
+                    string cl = "error";
+
+                    errorsTable += @"<tr class=""" + cl + @""">
+                            <td>" + exception + @"</td>
                           </tr>";
                 }
 

@@ -18,7 +18,7 @@
 
         Task<BaseWrapperResponse> BlockMsisdnAsync(OperationContextTyped<MsisdnModel> context);
 
-        Task<BaseWrapperResponse> CanLoginMsisdnAsync(OperationContextTyped<MsisdnModel> context);
+        //Task<BaseWrapperResponse> CanLoginMsisdnAsync(OperationContextTyped<MsisdnModel> context);
 
         Task<IEnumerable<CustomerPasswordMG>> List();
     }

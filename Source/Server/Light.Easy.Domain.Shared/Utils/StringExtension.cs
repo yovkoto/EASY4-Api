@@ -35,5 +35,19 @@
                 .Replace("ö", "&#x00F6;") // U+00F6 for 'ö'
                 .Replace("ü", "&#x00FC;"); // U+00FC for 'ü'
         }
+
+        public static bool CustomConvert(this string value)
+        {
+            switch (value.Trim().ToUpper())
+            {
+                case "TRUE":
+                case "YES":
+                case "1":
+                case "-1":
+                    return true;
+                default:
+                    return false;
+            }
+        }
     }
 }
