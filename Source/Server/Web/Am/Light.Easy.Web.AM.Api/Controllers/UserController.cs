@@ -682,5 +682,17 @@
             },
                 null, null);
         }
+
+        [HttpGet]
+        public async Task<IActionResult> MaskInformationForUsers()
+        {
+            return await EasyWrapper<object>.RunAutoAsync<object, object>(
+                async () =>
+                {
+                    await this.userService.MaskInformationForOldUsers();
+                    return Ok();
+                },
+                null, null);
+        }
     }
 }
