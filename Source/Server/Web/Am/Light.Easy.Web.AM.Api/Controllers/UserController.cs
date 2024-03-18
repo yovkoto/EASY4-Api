@@ -687,6 +687,7 @@
             return await EasyWrapper<object>.RunAutoAsync<object, object>(
                 async () =>
                 {
+                    this.logger.LogInformation("Attempting to mask users with old login status");
                     await this.userService.MaskInformationForOldUsers();
                     return Ok();
                 },
