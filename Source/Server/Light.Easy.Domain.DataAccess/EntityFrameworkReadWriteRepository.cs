@@ -107,6 +107,17 @@
             await dbContext.SaveChangesAsync();
         }
 
+        /// <inheritdoc/>
+        public virtual async Task UpdateRange(IEnumerable<TEntity> entities)
+        {
+            var dbContext = this.GetDbContext();
+            foreach (var entity in entities)
+            {
+                dbContext.Attach(entity).State = EntityState.Modified;
+            }
+            await dbContext.SaveChangesAsync();
+        }
+
         public virtual void Modified(object entity)
         {
             var dbContext = this.GetDbContext();
