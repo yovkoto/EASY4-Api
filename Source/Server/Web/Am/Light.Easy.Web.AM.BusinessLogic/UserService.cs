@@ -1181,17 +1181,20 @@
                 user.Email = deletedAt;
                 user.Mobile = deletedAt;
 
-                try
-                {
-                    this.logger.LogInformation($"Update user with Id {user.Id}");
-                    await this.mainRepository.Update(user);
-                }
-                catch (Exception e)
-                {
-                    this.logger.LogInformation($"Fail to update user with Id {user.Id}\n with exception: {e}");
-                    throw;
-                }
+                this.logger.LogInformation($"Preparing to update user with Id {user.Id}");
+            }
+
+            try
+            {
+                await this.mainRepository.UpdateRange(usersOlderThanThreeMonths);
+                this.logger.LogInformation($"Successfully updated {usersOlderThanThreeMonths.Count} users.");
+            }
+            catch (Exception e)
+            {
+                this.logger.LogError($"Failed to update users with exception: {e}");
+                throw;
             }
         }
+
     }
 }
