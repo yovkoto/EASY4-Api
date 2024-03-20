@@ -14,8 +14,8 @@ Add-Type -Path "C:\Program Files\WinSCP\WinSCPnet.dll"
 
 # Get the last two files created today
 $today = Get-Date -Format "yyyy-MM-dd"
-# TODO: switch LastWriteTime with CreationTime
-$files = Get-ChildItem $sourceFolder -File | Where-Object { $_.LastWriteTime -gt $today } | Sort-Object CreationTime -Descending | Select-Object -First 2
+
+$files = Get-ChildItem $sourceFolder -File | Where-Object { $_.CreationTime -gt $today } | Sort-Object CreationTime -Descending | Select-Object -First 2
 
 # Process each file
 foreach ($file in $files) {
