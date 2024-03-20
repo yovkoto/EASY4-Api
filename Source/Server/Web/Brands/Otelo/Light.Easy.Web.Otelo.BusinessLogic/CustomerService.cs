@@ -64,10 +64,14 @@
                 Creator = operation.Principal.Identity.Name,
                 Created = DateTime.Now,
                 BusinessCase = EBusinessCase.login,
-                Customer = new CustomerDTO() { }
+                Customer = new CustomerDTO()
             };
 
             var token = await this.tokenRepository.Get(operation, true);
+
+            var mtan = this.brandApiService
+                .Run<SendMtanResponse, Mtan>(
+                    this.PrepareRequest(new SendMtanRequest(operation), token));
 
             CustomerLogin login = operation.Model as CustomerLogin;
 

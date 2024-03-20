@@ -16,7 +16,7 @@
         {
             CustomerLogin login = this.Operation.Model as CustomerLogin;
             this.AuthRequired = true;
-            this.Url = $"/customers/{login.Username}?channel={OteloBaseRequest.Channel}";
+            this.Url = $"/customers/{login.Username}?channel={Channel}";
             this.Method = HttpMethod.Get;
         }
     }

@@ -76,27 +76,5 @@
         {
             return await this.loadService.GetAllEposClientsDown();
         }
-
-        // [HttpPost("[action]")]
-        // public async Task MakeRequestMulti(IEnumerable<IFormFile> files)
-        // {
-        //    string requestor = Request.Headers["X-Forwarded-For"].ToString();
-
-        // foreach (var file in files)
-        //    {
-        //        if (file == null || file.Length == 0 || string.IsNullOrEmpty(file.FileName) || !file.FileName.EndsWith(".xml"))
-        //        {
-        //            throw new System.ArgumentException("Invalid file (Missing filename or file size is 0 or is not .xml extension");
-        //        }
-
-        // await this.bus.Publish<IEposRequestMessage>(new
-        //        {
-        //            file.FileName,
-        //            Requestor = requestor,
-        //            Xml = file.OpenReadStream(),
-        //            InputCreated = DateTime.Now
-        //        });
-        //    }
-        // }
     }
 }

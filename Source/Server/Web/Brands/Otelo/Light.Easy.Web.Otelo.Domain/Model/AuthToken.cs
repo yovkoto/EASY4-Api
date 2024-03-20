@@ -145,6 +145,9 @@
 
         [JsonProperty("refresh_token")]
         public string RefreshToken { get; set; }
+
+        [JsonProperty("market")]
+        public string Market { get; set; }
     }
 
     public class AuthTokenRequest : OteloBaseRequest
@@ -163,6 +166,9 @@
             public string Username { get; set; }
 
             public string Password { get; set; }
+
+            [JsonProperty("mtan")]
+            public string Mtan { get; set; }
 
             [JsonProperty("retailer_name")]
             public string RetailerName { get; set; }
