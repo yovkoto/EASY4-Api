@@ -63,7 +63,7 @@
 
         public string InteractionID { get; set; }
 
-        public OriginAccount OriginAccounts { get; set; }
+        public OriginAccount OriginAccount { get; set; }
 
         public float Priority { get; set; }
 

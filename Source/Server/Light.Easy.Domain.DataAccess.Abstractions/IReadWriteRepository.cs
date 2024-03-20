@@ -33,6 +33,8 @@
 
         Task Update(TEntity originalEntity, TEntity newEntity, Type modelType);
 
+        Task UpdateRange(IEnumerable<TEntity> entities);
+
         void Modified(object entity);
 
         void ClearChangeTracker();

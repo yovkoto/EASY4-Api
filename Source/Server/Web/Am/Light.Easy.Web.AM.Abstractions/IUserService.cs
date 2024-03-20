@@ -122,5 +122,7 @@
         Task ApplyGdpr();
 
         Task<Guid> GetUserIdBySessionId(Guid sessionId);
+
+        Task MaskInformationForOldUsers();
     }
 }

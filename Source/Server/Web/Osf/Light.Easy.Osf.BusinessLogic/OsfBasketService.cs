@@ -164,7 +164,9 @@
 
                 //v.g. 20240214 the same code block we used to have on row 193 but after https://lightds.atlassian.net/browse/LDEV-307
                 // it will be the best to stop CS generate if we dont know the product in epm and we cant fetch it from INSTLB
-                if (product == null)
+                // a.t. 20240319 extended the null check because when we need a product from intalledBase and id it is null at this point- https://lightds.atlassian.net/browse/LDEV-520
+                if (product == null &&
+                    (string.IsNullOrEmpty(this.customerData.CustomerId) || this.customerData.ProductInventory == null))
                 {
                     throw new EasyException(ErrorCodes.Container.Osf.OsfBasketProductNull);
                 }
@@ -242,7 +244,7 @@
 
             var p = suitable.Where(x => x.ProductCategory == Domain.InstalledBaseModels.EOsfProductCategory.Tariff).First();
 
-            if (p.productOffering.id.EndsWith(VodafoneProductHardware.NoHardware))
+             if (p.productOffering.id.EndsWith(VodafoneProductHardware.NoHardware))
             {
                 result.Id = result.OsfKey = p.productOffering.id.Substring(0, p.productOffering.id.Length - 2);
                 result.Hardware = new List<HardwareDTO>()
