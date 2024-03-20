@@ -23,6 +23,8 @@ Default: Migrations.Booking
 # local to remote .Test
 git push origin Dev:Test
 
+# terminal to pod
+k exec -it easy4-sso-0 -n easy4 -- /bin/bash
 
 git add .
 git commit -m "aaa"

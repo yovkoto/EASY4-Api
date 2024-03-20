@@ -188,7 +188,7 @@
         {
             if (string.IsNullOrEmpty(username))
             {
-                username = "99999999-004";
+                username = "99999999-021";
             }
 
             return new EasyPrincipal(new EasyIdentity(new List<Claim>()
@@ -202,7 +202,8 @@
                     new Claim(ClaimTypes.Role, Roles.ProductOrder),
                     new Claim(ClaimTypes.Role, Roles.ShopManager),
                     new Claim(ClaimTypes.Role, Roles.OrderManager),
-                    new Claim(ClaimTypes.Role, Roles.E3User)
+                    new Claim(ClaimTypes.Role, Roles.E3User),
+                    new Claim(ClaimTypes.Role, Roles.Application.Des),
                 }));
         }
 
