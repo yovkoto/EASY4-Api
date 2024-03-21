@@ -86,14 +86,14 @@
                         bool hasError = res.EposServerStatus != 0;
                         if (res.IsPdf)
                         {
-                            byte[] pdfBytes = resp.ExtractPdfFromXmlResponse();
-                            await context.Publish<IBlobFileUploadRequest>(new
-                            {
-                                ContainerName = Core.Storage.Azure.Domain.Constants.BlobContainerNames.EposDones,
-                                BlobName = $"docs/{orderId}.pdf",
-                                ContentType = "application/pdf",
-                                Data = pdfBytes,
-                            });
+                            //byte[] pdfBytes = resp.ExtractPdfFromXmlResponse();
+                            //await context.Publish<IBlobFileUploadRequest>(new
+                            //{
+                            //    ContainerName = Core.Storage.Azure.Domain.Constants.BlobContainerNames.EposDones,
+                            //    BlobName = $"docs/{orderId}.pdf",
+                            //    ContentType = "application/pdf",
+                            //    Data = pdfBytes,
+                            //});
                         }
 
                         MemoryStream ms = new MemoryStream();
@@ -151,7 +151,7 @@
         {
             this.Logger.LogInformation($"Sending request to {endpointName}");
             ISendEndpoint sendEndpoint = await this.bus.GetSendEndpoint(new Uri($"queue:{endpointName}"));
-            await sendEndpoint.Send<IEposOutputMessage>(new
+            await this.bus.Publish<IEposOutputMessage>(new
             {
                 res.IsPdf,
                 context.Message.Requestor,
