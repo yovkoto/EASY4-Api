@@ -33,7 +33,7 @@
         private readonly IContractCancellationService contractCancellationService;
         private readonly ILogger logger;
         private readonly ICustomerRepository customerRepository;
-        // readonly DealerCache dealerCache;
+
         public CustomerService(
             IContractCancellationService contractCancellationService,
             ICustomerRepository customerRepository,
@@ -53,6 +53,17 @@
             this.dealerCache = new DealerCache(this.brandApiService, this.storeWebService, this.cache);
         }
 
+        public async Task<Mtan> MagmaMtan(OperationContext context)
+        {
+            var token = await this.tokenRepository.Get(context, true);
+
+            var mtan = this.brandApiService
+                .Run<SendMtanResponse, Mtan>(
+                    this.PrepareRequest(new SendMtanRequest(context), token));
+
+            return mtan.Data;
+        }
+
         public Task<ProcessDTO> LoginAsync(OperationContext operation)
             => this.GetCustomerAsync(operation);
 
@@ -68,10 +79,6 @@
             };
 
             var token = await this.tokenRepository.Get(operation, true);
-
-            var mtan = this.brandApiService
-                .Run<SendMtanResponse, Mtan>(
-                    this.PrepareRequest(new SendMtanRequest(operation), token));
 
             CustomerLogin login = operation.Model as CustomerLogin;
 

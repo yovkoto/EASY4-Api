@@ -78,7 +78,7 @@
 
         private AuthTokenRequest GetRequest(OperationContext context)
         {
-            AuthTokenRequest r = new AuthTokenRequest() { Operation = context };
+            AuthTokenRequest r = new AuthTokenRequest { Operation = context };
 
             EasyConnection config = ContainerContext.Current.Configuration.Local.Interfaces.First(x => x.Id == InterfaceKeys.ApiBrand);
 
@@ -87,8 +87,9 @@
                 throw new EasyException(ErrorCodes.Customer.PasswordEmpty);
             }
 
-            r.Model = this.customer.Type == Easy.Domain.Common.Enums.ECustomerLoginType.password ?
-                new AuthTokenRequestData()
+            r.Model = this.customer.Type switch
+            {
+                Easy.Domain.Common.Enums.ECustomerLoginType.password => new AuthTokenRequestData()
                 {
                     ClientId = config.ClientId,
                     ClientSecret = config.ClientSecret,
@@ -97,16 +98,20 @@
                     Password = this.customer.Password, // HttpUtility.UrlEncode(customer.Password),
                     RetailerName = HttpUtility.UrlEncode(this.principal.RetailerName),
                     VoId = this.principal.VoId
-                }
+                },
+                Easy.Domain.Common.Enums.ECustomerLoginType.mtan => new AuthTokenRequestData()
+                {
+                    ClientId = config.ClientId,
+                    ClientSecret = config.ClientSecret,
+                    GrantType = "mtan",
+                    Username = this.customer.Username,
+                    Mtan = "here we will place the mtan that the user enter in the UI",
+                    RetailerName = HttpUtility.UrlEncode(this.principal.RetailerName),
+                    VoId = this.principal.VoId
+                },
+                _ => null
+            };
 
-                // "client_id=" + config.clientId +
-                //    "&client_secret=" + config.clientSecret +
-                //    "&grant_type=password" +
-                //    "&username=" + customer.username +
-                //    "&password=" + HttpUtility.UrlEncode(customer.password) +
-                //    "&retailer_name=" + HttpUtility.UrlEncode(this.principal.RetailerName) +
-                //    "&void=" + this.principal.VoId
-            : null;
             return r;
         }
 

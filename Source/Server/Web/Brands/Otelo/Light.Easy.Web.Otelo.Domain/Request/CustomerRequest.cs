@@ -43,6 +43,19 @@
         }
     }
 
+    public class CustomerAuthorizationRequest : OteloBaseRequest
+    {
+        public CustomerAuthorizationRequest(OperationContext context)
+            : base(context)
+        {
+            CustomerLogin login = this.Operation.Model as CustomerLogin;
+            this.AuthRequired = true;
+            this.Url = $"/customers/{login.Username}/authorization/auth-options?channel={Channel}";
+            this.Method = HttpMethod.Get;
+        }
+    }
+
+
     /// <summary>
     /// Model to start a new tw/vvl. Data model is <see cref="CustomerLogin"/>
     /// </summary>

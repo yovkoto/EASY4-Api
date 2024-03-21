@@ -13,6 +13,7 @@
     using Light.Easy.Web.Otelo.Domain.Model.Consent;
     using Light.Easy.Web.Otelo.Domain.Model.Customer;
     using Light.Easy.Web.Otelo.Domain.Model.Mnp;
+    using Light.Easy.Web.Otelo.Domain.Response;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
@@ -32,6 +33,28 @@
             this.brandService = brandService;
             this.customerService = customerService;
             this.logger = logger;
+        }
+
+        /// <summary>
+        /// Get SMS from Magma API so we can login existing customer
+        /// </summary>
+        /// <param name="context"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("magma-mtan")]
+        public async Task<IActionResult> MagmaMtan(OperationContextTyped<CustomerLogin> context)
+        {
+            return await EasyWrapper<Mtan>.RunAuto(
+                () =>
+                {
+                    context.Principal = EasyPrincipal.FromContext(this.HttpContext);
+
+                    this.logger.LogInformation($"login for: {context.GetModel().Username}");
+
+                    return ((OteloBrandService)this.brandService).MagmaMtan(context.Unwrap()).GetAwaiter().GetResult();
+                },
+                context,
+                null);
         }
 
         [HttpPost("[action]")]

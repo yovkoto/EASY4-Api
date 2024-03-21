@@ -2,7 +2,6 @@
 {
     using Light.Easy.Brand.Abstractions;
     using Newtonsoft.Json;
-    using static Light.Easy.Web.Otelo.Domain.Response.SendMtanResponse;
 
     public class SendMtanResponse : OteloBaseResponse, IApiResponse<Mtan>
     {

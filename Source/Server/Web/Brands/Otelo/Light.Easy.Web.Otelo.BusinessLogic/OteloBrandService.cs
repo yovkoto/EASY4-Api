@@ -63,6 +63,11 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             this.logger = logger;
         }
 
+        public async Task<Mtan> MagmaMtan(OperationContext context)
+        {
+            return await this.customerService.MagmaMtan(context);
+        }
+
         public async Task<ProcessDTO> Login(OperationContext context)
         {
             return await this.customerService.LoginAsync(context);
