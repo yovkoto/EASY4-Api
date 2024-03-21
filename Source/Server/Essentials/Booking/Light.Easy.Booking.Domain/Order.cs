@@ -54,6 +54,8 @@
         /// </summary>
         public string Key { get; set; }
 
+        public int? CommissionPoints { get; set; }
+
         public virtual Customer MnpCustomer { get; set; }
 
         public virtual Customer AccessOwner { get; set; }
