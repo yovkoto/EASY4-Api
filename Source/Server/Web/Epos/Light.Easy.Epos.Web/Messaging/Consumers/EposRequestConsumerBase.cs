@@ -86,14 +86,20 @@
                         bool hasError = res.EposServerStatus != 0;
                         if (res.IsPdf)
                         {
-                            //byte[] pdfBytes = resp.ExtractPdfFromXmlResponse();
-                            //await context.Publish<IBlobFileUploadRequest>(new
-                            //{
-                            //    ContainerName = Core.Storage.Azure.Domain.Constants.BlobContainerNames.EposDones,
-                            //    BlobName = $"docs/{orderId}.pdf",
-                            //    ContentType = "application/pdf",
-                            //    Data = pdfBytes,
-                            //});
+                            byte[] pdfBytes = resp.ExtractPdfFromXmlResponse();
+                            await this.SendMessageToEposClient(context, endpointName, res, hasError, orderId, $"{orderId}.pdf", pdfBytes);
+                        }
+
+                        int index = endpointName.IndexOf("epos-request-", StringComparison.Ordinal);
+                        if (index != -1)
+                        {
+                            string machineName = endpointName[(index + "epos-request-".Length)..];
+                            var isEposClientFreeze = await this.LoadService.CheckIsEposClientFreezeForMoreThanFiveMinutes(machineName);
+
+                            if (isEposClientFreeze)
+                            {
+                                this.Logger.LogInformation($"Epos client {machineName} is freeze for more than five minutes");
+                            }
                         }
 
                         MemoryStream ms = new MemoryStream();
@@ -118,15 +124,7 @@
                             $"Response from epos: IsPdf: {res.IsPdf}, HasError: {hasError}, {{OrderId}} {{FileName}} {{Xml}}",
                             orderId, fileName, doc.ToString());
 
-                        int index = endpointName.IndexOf("epos-request-", StringComparison.Ordinal);
-                        if (index != -1)
-                        {
-                            string machineName = endpointName[(index + "epos-request-".Length)..];
-                            var isEposClientFreeze = await this.LoadService.CheckIsEposClientFreezeForMoreThanFiveMinutes(machineName);
-                        }
-
                         var bytes = ms.ToArray();
-
                         await this.SendMessageToEposClient(context, endpointName, res, hasError, orderId, fileName, bytes);
                     }
 
@@ -150,8 +148,11 @@
             byte[] bytes)
         {
             this.Logger.LogInformation($"Sending request to {endpointName}");
-            ISendEndpoint sendEndpoint = await this.bus.GetSendEndpoint(new Uri($"queue:{endpointName}"));
-            await this.bus.Publish<IEposOutputMessage>(new
+
+            var serviceAddress = new Uri($"queue:{endpointName}");
+            var sendEndpoint = await this.bus.GetSendEndpoint(serviceAddress);
+
+            var messageRequest = new
             {
                 res.IsPdf,
                 context.Message.Requestor,
@@ -159,11 +160,16 @@
                 OrderId = orderId,
                 FileName = fileName,
                 Xml = bytes,
-                OutputRecieved = DateTime.Now,
+                OutputReceived = DateTime.Now,
                 context.Message.InputCreated,
-            });
+            };
 
-            this.Logger.LogInformation($"{endpointName} received the request");
+            // send to the specific epos pod
+            await sendEndpoint.Send<IEposOutputMessage>(messageRequest);
+            // send to the consumer and send the message to 120 or 121 server and give it to the parser
+            await this.bus.Publish<IEposOutputMessage>(messageRequest);
+
+            this.Logger.LogInformation($"Request sent to {endpointName}");
         }
     }
 
