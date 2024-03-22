@@ -6,9 +6,11 @@
     using System.Threading.Tasks;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Epos.BusinessLogic.Abstractions;
+    using Light.Easy.Epos.Domain.Configuration;
     using Light.Easy.Epos.Domain.Messaging;
     using MassTransit;
     using Microsoft.Extensions.Logging;
+    using Microsoft.Extensions.Options;
     using Newtonsoft.Json;
     using StackExchange.Redis.Extensions.Core.Abstractions;
 
@@ -20,8 +22,8 @@
             IRedisDatabase cacheInternalDb,
             ILogger<EposRequestConsumer> logger,
             IEposLoadService loadService,
-            IBus bus)
-            : base(eposClientService, cache, cacheInternalDb, logger, loadService, bus)
+            IBus bus, IOptionsMonitor<EposSettings> settings)
+            : base(eposClientService, cache, cacheInternalDb, logger, loadService, bus, settings)
         {
         }
 
@@ -31,7 +33,7 @@
 
             EposBridgeResponse eposBridgeResponse = new EposBridgeResponse
             {
-                fileName = context.Message.FileName,
+                fileName = !context.Message.FileName.EndsWith(".xml") ? (context.Message.FileName + "xml") : context.Message.FileName,
                 xml = xmlString,
                 hasError = context.Message.HasError,
                 isPdf = context.Message.IsPdf,
@@ -41,7 +43,7 @@
             {
                 using var client = new HttpClient();
                 var contentRaw = new StringContent(JsonConvert.SerializeObject(eposBridgeResponse), Encoding.UTF8, "application/json");
-                var response = await client.PostAsync("http://83.169.48.120:8000/upload", contentRaw);
+                var response = await client.PostAsync(this.settings.ParserPath, contentRaw);
 
                 if (!response.IsSuccessStatusCode)
                 {
@@ -60,7 +62,7 @@
             }
         }
 
-        private class EposBridgeResponse
+        public class EposBridgeResponse
         {
             public string xml { get; set; }
 

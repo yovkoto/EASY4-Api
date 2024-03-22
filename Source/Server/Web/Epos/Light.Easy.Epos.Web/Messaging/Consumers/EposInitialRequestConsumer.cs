@@ -6,9 +6,11 @@
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Shared.Messaging.Consumers;
     using Light.Easy.Epos.BusinessLogic.Abstractions;
+    using Light.Easy.Epos.Domain.Configuration;
     using Light.Easy.Epos.Domain.Messaging;
     using MassTransit;
     using Microsoft.Extensions.Logging;
+    using Microsoft.Extensions.Options;
     using StackExchange.Redis.Extensions.Core.Abstractions;
 
     public class EposInitialRequestConsumerDefinition : BaseConsumerDefinition<EposInitialRequestConsumer>
@@ -29,8 +31,8 @@
             IRedisDatabase cacheInternalDb,
             ILogger<EposRequestConsumer> logger,
             IEposLoadService loadService,
-            IBus bus)
-            : base(eposClientService, cache, cacheInternalDb, logger, loadService, bus)
+            IBus bus, IOptionsMonitor<EposSettings> settings)
+            : base(eposClientService, cache, cacheInternalDb, logger, loadService, bus, settings)
         {
         }
 

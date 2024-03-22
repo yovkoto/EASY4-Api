@@ -46,6 +46,7 @@
             string key = $"{eposClient.Key}:requests:{orderId}";
             string endpointName = await cache.GetObjectAsync<string>(key);
 
+            //v.g. this case locally always breaks unless we flush all in redis
             if (endpointName != null) // route to the same pod used last time
             {
                 await this.loadService.SetEposLoadData(eposClient.Key, DateTime.Now, default, 1);

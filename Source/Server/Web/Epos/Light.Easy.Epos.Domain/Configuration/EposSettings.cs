@@ -24,5 +24,7 @@
         /// When true this node is used to check responses from the Epos Server with timeout set to => EposDelayCheckResponseSecs.
         /// </summary>
         public bool IsMasterNode { get; set; }
+
+        public string ParserPath { get; set; }
     }
 }

@@ -10,10 +10,12 @@
     using Light.Easy.Epos.BusinessLogic.Abstractions;
     using Light.Easy.Epos.BusinessLogic.Xml.Extensions;
     using Light.Easy.Epos.Domain;
+    using Light.Easy.Epos.Domain.Configuration;
     using Light.Easy.Epos.Domain.Messaging;
     using MassTransit;
     using Medallion.Threading.Redis;
     using Microsoft.Extensions.Logging;
+    using Microsoft.Extensions.Options;
     using StackExchange.Redis.Extensions.Core.Abstractions;
 
     public class EposRequestConsumerBase
@@ -25,6 +27,7 @@
         private readonly IEposClientService eposClientService;
         private readonly IRedisDatabase cacheInternalDb;
         private readonly IBus bus;
+        protected readonly EposSettings settings;
 
         protected EposRequestConsumerBase(
             IEposClientService eposClientService,
@@ -32,7 +35,8 @@
             IRedisDatabase cacheInternalDb,
             ILogger<EposRequestConsumer> logger,
             IEposLoadService loadService,
-            IBus bus)
+            IBus bus,
+            IOptionsMonitor<EposSettings> settings)
         {
             this.eposClientService = eposClientService;
             this.Cache = cache;
@@ -40,6 +44,7 @@
             this.Logger = logger;
             this.LoadService = loadService;
             this.bus = bus;
+            this.settings = settings.CurrentValue;
         }
 
         protected async Task Consume(ConsumeContext<IEposRequestBasicMessage> context, string endpointName)
@@ -86,14 +91,17 @@
                         bool hasError = res.EposServerStatus != 0;
                         if (res.IsPdf)
                         {
-                            byte[] pdfBytes = resp.ExtractPdfFromXmlResponse();
+                            var pdfBytes = resp.ExtractPdfFromXmlResponse();
                             await this.SendMessageToEposClient(context, endpointName, res, hasError, orderId, $"{orderId}.pdf", pdfBytes);
                         }
 
                         int index = endpointName.IndexOf("epos-request-", StringComparison.Ordinal);
+                        string podName = "";
                         if (index != -1)
                         {
                             string machineName = endpointName[(index + "epos-request-".Length)..];
+                            podName = machineName;
+
                             var isEposClientFreeze = await this.LoadService.CheckIsEposClientFreezeForMoreThanFiveMinutes(machineName);
 
                             if (isEposClientFreeze)
@@ -113,8 +121,8 @@
                         {
                             DateTime now = DateTime.Now;
                             fileName = hasError
-                                ? $"{now:yyyy-MM-dd-hh-mm-ss}-{orderId}.xml"
-                                : $"{now:yyyy-MM-dd-hh-mm-ss}-ResponseRequest.xml.combined.{i + j++}";
+                                ? $"{now:yyyy-MM-dd-hh-mm-ss}-{orderId}-{podName}.xml"
+                                : $"{now:yyyy-MM-dd-hh-mm-ss}-ResponseRequest.xml.combined.{i + j++}-{podName}";
 
                             var myDistributedLock = new RedisDistributedLock(fileName, this.cacheInternalDb.Database);
                             distributedLockHandle = await myDistributedLock.TryAcquireAsync();

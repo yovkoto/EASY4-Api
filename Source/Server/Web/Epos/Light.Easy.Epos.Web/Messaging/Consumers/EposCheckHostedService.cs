@@ -3,6 +3,8 @@
     using System;
     using System.Collections.Generic;
     using System.IO;
+    using System.Net.Http;
+    using System.Text;
     using System.Threading;
     using System.Threading.Tasks;
     using System.Xml.Linq;
@@ -20,7 +22,9 @@
     using Microsoft.Extensions.Hosting;
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
+    using Newtonsoft.Json;
     using StackExchange.Redis.Extensions.Core.Abstractions;
+    using static Light.Easy.Epos.Web.Messaging.Consumers.EposOutputConsumer;
 
     public class EposCheckHostedService : IHostedService
     {
@@ -31,6 +35,7 @@
         private readonly IServiceProvider services;
         private readonly IOptionsMonitor<EposSettings> options;
         private readonly IBus bus;
+        private readonly EposSettings settings;
 
         private bool lastIsMaster = false;
 
@@ -38,13 +43,15 @@
             ILogger<EposCheckHostedService> logger,
             IServiceProvider services,
             IOptionsMonitor<EposSettings> options,
-            IBus bus)
+            IBus bus,
+            IOptionsMonitor<EposSettings> settings)
         {
             this.logger = logger;
             this.services = services;
             this.options = options;
             this.bus = bus;
             this.lastIsMaster = this.options.CurrentValue.IsMasterNode;
+            this.settings = settings.CurrentValue; 
 
             options.OnChange((vals) =>
             {
@@ -129,20 +136,23 @@
 
                                 if (res.IsPdf)
                                 {
-                                    byte[] pdfBytes = xmlItem.ExtractPdfFromXmlResponse();
+
+                                    var pdfBytes = xmlItem.ExtractPdfFromXmlResponse();
 
                                     // inject the pdf into the saga.
-                                    await this.bus.Publish(new EposResponseItem
-                                    {
-                                        TaskId = orderId,
-                                        Content = new EposCacheItem.EposContent()
-                                        {
-                                            IsPdf = res.IsPdf,
-                                            HasError = hasError,
-                                            Model = pdfBytes,
-                                            Filename = $"{orderId}.pdf"
-                                        }
-                                    });
+                                    //await this.bus.Publish(new EposResponseItem
+                                    //{
+                                    //    TaskId = orderId,
+                                    //    Content = new EposCacheItem.EposContent()
+                                    //    {
+                                    //        IsPdf = res.IsPdf,
+                                    //        HasError = hasError,
+                                    //        Model = pdfBytes,
+                                    //        Filename = $"{orderId}.pdf"
+                                    //    }
+                                    //});
+
+                                    await MakeRequestToParser(hasError, res.IsPdf, $"{orderId}.pdf", pdfBytes);
                                 }
 
                                 MemoryStream ms = new MemoryStream();
@@ -157,17 +167,19 @@
 
                                 var bytes = ms.ToArray();
 
-                                await this.bus.Publish(new EposResponseItem
-                                {
-                                    TaskId = orderId,
-                                    Content = new EposCacheItem.EposContent()
-                                    {
-                                        IsPdf = res.IsPdf,
-                                        HasError = hasError,
-                                        Model = bytes,
-                                        Filename = filename
-                                    }
-                                });
+                                //await this.bus.Publish(new EposResponseItem
+                                //{
+                                //    TaskId = orderId,
+                                //    Content = new EposCacheItem.EposContent()
+                                //    {
+                                //        IsPdf = res.IsPdf,
+                                //        HasError = hasError,
+                                //        Model = bytes,
+                                //        Filename = filename
+                                //    }
+                                //});
+
+                                await MakeRequestToParser(hasError, res.IsPdf, $"{orderId}.pdf", bytes);
                             }
 
                             string respId = xmlItem.GetResponseIdFromDocument();
@@ -263,7 +275,7 @@
                                 bool hasError = res.EposServerStatus != 0;
                                 if (res.IsPdf)
                                 {
-                                    byte[] pdfBytes = resp.ExtractPdfFromXmlResponse();
+                                    var pdfBytes = resp.ExtractPdfFromXmlResponse();
                                     await this.bus.Publish<IBlobFileUploadRequest>(new
                                     {
                                         ContainerName = Core.Storage.Azure.Domain.Constants.BlobContainerNames.EposDones,
@@ -351,6 +363,42 @@
             }
 
             this.logger.LogWarning("Exit DoWork");
+        }
+
+        private async Task MakeRequestToParser(bool hasError, bool isPdf, string fileName, byte[] xml,string rawPDF = null)
+        {
+            string xmlString = Encoding.UTF8.GetString(xml);
+            bool isPDF = xmlString.Contains("%PDF");
+            string base64String = Convert.ToBase64String(xml);
+
+            EposBridgeResponse eposBridgeResponse = new EposBridgeResponse
+            {
+                fileName = isPDF ? fileName : fileName.Replace(".pdf", ".xml"),
+                xml = isPDF ? base64String : xmlString,
+                hasError = hasError,
+                isPdf = isPDF,
+            };
+
+            try
+            {
+                using var client = new HttpClient();
+                var contentRaw = new StringContent(JsonConvert.SerializeObject(eposBridgeResponse), Encoding.UTF8, "application/json");
+                var response = await client.PostAsync(this.settings.ParserPath, contentRaw);
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    Console.WriteLine($"Error: {response.StatusCode}");
+                }
+                else
+                {
+                    //string responseBody = await response.Content.ReadAsStringAsync();
+                    Console.WriteLine("Response received successfully!");
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Exception caught: {ex.Message}");
+            }
         }
     }
 }
