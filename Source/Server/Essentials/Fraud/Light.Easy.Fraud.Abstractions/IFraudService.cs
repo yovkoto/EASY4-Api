@@ -22,6 +22,8 @@
 
         Task<BaseWrapperResponse> UpdateFraudInfo(OperationContextTyped<MsisdnModel> context);
 
+        Task<IEnumerable<CustomerPasswordMG>> List();
+
         Task<BaseWrapperResponse> IsDealerBlocked(OperationContextTyped<FraudEntity> context);
     }
 }
