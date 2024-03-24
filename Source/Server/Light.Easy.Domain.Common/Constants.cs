@@ -155,7 +155,8 @@
                     public const string OsfMinRunitimeMissingInPCAT = "7x0600030-500";
 
                     public const string OsfNbaMongoEntityNotFound = "7x0600031-404";
-                    public const string OsfNbaMongoEntityMappingError = "7x0600031-400";
+                    public const string OsfNbaMongoEntityMappingError = "7x0600032-400";
+                    public const string BirthdayMissing = "7x0600033-400";
                 }
 
                 public static class Ds
@@ -282,6 +283,8 @@
                     public const string PortalNotInWorkingHours = "7x0900044-403";
                     public const string RuleIdNotFound = "7x0900045-404";
                     public const string DealerNotFound = "7x0900046-404";
+                    public const string TanExistingCustomerWrong = "7x0900047-406";
+                    public const string TanExistingCustomerLifetime = "7x0900048-416";
                 }
             }
 
@@ -323,7 +326,8 @@
                 public const string InvalidMask = "11x0000003-406";
                 public const string ItemExists = "11x0000004-400";
                 public const string MsisdnBlocked = "11x0000005-403";
-                public const string BrandNotFound = "11x0000006-404";
+                public const string MaskNotFound = "11x0000006-400";
+                public const string BrandNotFound = "11x0000007-404";
             }
 
             public static class Storage

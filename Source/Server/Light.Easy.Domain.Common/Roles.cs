@@ -28,6 +28,11 @@
             public const string Callcenter = "TemoCallcenter";
         }
 
+        public static class Application
+        {
+            public const string Des = "app_des";
+        }
+
         public static class Admin
         {
             public const string EasyCustomerLogin = "Easy_Customer_Login";

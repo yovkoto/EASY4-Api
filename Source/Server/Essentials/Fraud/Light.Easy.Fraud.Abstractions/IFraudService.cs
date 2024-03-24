@@ -3,6 +3,7 @@
     using Light.Easy.Domain.Security;
     using Light.Easy.Fraud.Domain.Model;
     using Light.Easy.Fraud.Domain.Mongo;
+    using System.Collections.Generic;
     using System.Threading.Tasks;
 
     public interface IFraudService

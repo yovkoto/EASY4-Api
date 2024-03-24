@@ -42,7 +42,7 @@
                 }
                 else
                 {
-                    return this.Blocked.Unitil > DateTime.Now;
+                    return this.Blocked.Unitil > DateTime.UtcNow;
                 }
             }
         }
@@ -108,7 +108,8 @@
             {
                 for (int i = 0; i < this.Mask.Length - 1; i++)
                 {
-                    if (this.Mask[i] != CustomerPassword.MaskChar && this.Mask[i] != input[i])
+                    // vf passwords are case-insensitive
+                    if (this.Mask[i] != CustomerPassword.MaskChar && this.Mask[i].ToString().ToLower() != input[i].ToString().ToLower())
                     {
                         return false;
                     }

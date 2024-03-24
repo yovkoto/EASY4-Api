@@ -4,12 +4,14 @@
     using Light.Easy.Cron.BusinessLogic.Abstractions;
     using Light.Easy.Domain.Common.Context;
     using Microsoft.AspNetCore.Mvc;
+    using Microsoft.Extensions.Logging;
 
     [Route("[controller]")]
     [ApiController]
     public class ImportController : ControllerBase
     {
         private readonly ICronService service;
+        private readonly ILogger<ImportController> logger;
 
         public ImportController(ICronService cronService)
         {

@@ -10,17 +10,19 @@ if($env -eq $null)
 
 $start = [System.DateTime]::Now
 
+$ps = $pwd
+
 $src = ""
 $dest = "";
 $server = "";
 
 if($env -eq "sm.int")
 {
-    $src = "D:\prj\vf\easy3\Easy3.Ui\build";
+    $src = "D:\prj\vf\easy3\Easy3.Ui";
 }
 elseif($env -eq "sm.prod")
 {
-    $src = "D:\prj\vf\easy3\Easy3.Ui\build";
+    $src = "D:\prj\vf\easy3\Easy3.Ui";
 }
 else 
 {
@@ -51,6 +53,15 @@ Write-Host "Source $src"
 Write-Host "Dest: $dest"
 Write-Host "Remote UI: $remoteUi"
 Write-Host "Remote zip: $remoteZip"
+
+cd $src
+
+npm run build
+
+$src = [System.IO.Path]::Combine($src, "build")
+
+cd $ps
+
 
 #Set-Item WSMan:\localhost\Client\TrustedHosts -Value $server
 

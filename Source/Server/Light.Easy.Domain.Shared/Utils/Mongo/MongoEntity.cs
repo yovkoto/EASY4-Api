@@ -3,7 +3,9 @@
     using Light.Easy.Domain.Common.Interfaces;
     using Newtonsoft.Json;
     using System;
+    using System.Collections.Generic;
     using System.Threading.Tasks;
+    using System.Linq;
 
     /// <summary>
     /// Simple wrapper to automativaly preserve data inside mongo.
@@ -21,6 +23,8 @@
                 return (TEntity)this.Data;
             }
         }
+
+        public static async Task<IEnumerable<T>> ToListAsync(IMongoService mongo) => await mongo.ToListAsync<T>();
 
         /// <summary>
         /// Will create or update a process entity within mongo.
@@ -67,6 +71,8 @@
             }
         }
 
+        public static async Task UpdateAsync(IMongoService mongo, T entity) => await mongo.UpdateAsync<T>(entity);
+
         public static async Task<T> LoadAsync(IMongoService mongo, Guid id)
         {
             var mg = await mongo.FindAsync<T>(id.ToString());
@@ -74,6 +80,7 @@
             if (mg != null)
             {
                 mg.Data = EntityMG<T, TEntity>.Extract(mg);
+
                 return mg;
             }
 

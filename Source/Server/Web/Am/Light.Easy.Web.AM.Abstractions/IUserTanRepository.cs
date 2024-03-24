@@ -8,5 +8,7 @@
     public interface IUserTanRepository : IReadWriteRepository<UserTan>
     {
         Task<UserTan> ValidateTan(TanDTO tan);
+
+        Task<UserTan> ValidateTanTyped(TanDTO tan);
     }
 }

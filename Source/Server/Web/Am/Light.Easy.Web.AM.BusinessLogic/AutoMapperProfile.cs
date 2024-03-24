@@ -122,7 +122,9 @@
                 .ForMember(s => s.Nr, d => d.MapFrom(x => x.Address.Nr));
 
             this.CreateMap<AccountDTO, DealerDTO>()
-                .ForMember(s => s.FraudRules, d => d.MapFrom(x => x.Properties == null ? 0 : x.Properties.FraudRules));
+                .ForMember(s => s.FraudRules, d => d.MapFrom(x => x.Properties == null ? 0 : x.Properties.FraudRules))
+                .ForMember(s => s.ConfigRules, d => d.MapFrom(x => x.Properties == null ? 0 : x.Properties.ConfigRules));
+
 
             this.CreateMap<AccountDTO, DealerBooking>();
             this.CreateMap<AccountDTO, Domain.Shared.Models.Address>();
