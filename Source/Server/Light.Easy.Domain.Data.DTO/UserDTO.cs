@@ -268,6 +268,8 @@
 
         public int FraudRules { get; set; }
 
+        public int ConfigRules { get; set; }
+
         public DealerBooking Booking { get; set; }
 
         public Address Address { get; set; }
