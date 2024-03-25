@@ -8,6 +8,8 @@
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Common.Configuration;
+    using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
@@ -23,6 +25,7 @@
     using Light.Easy.Web.Otelo.Domain.Request;
     using Light.Easy.Web.Otelo.Domain.Response;
     using MassTransit;
+    using Microsoft.Extensions.Options;
     using Newtonsoft.Json;
     using Serilog;
     using static Light.Easy.Domain.Common.Constants;
@@ -55,13 +58,13 @@
 
         public async Task<Mtan> MagmaMtan(OperationContext context)
         {
-            var token = await this.tokenRepository.Get(context, true);
+            var token = this.tokenRepository.GetMagmaBasicAuth();
 
-            var mtan = this.brandApiService
-                .Run<SendMtanResponse, Mtan>(
-                    this.PrepareRequest(new SendMtanRequest(context), token));
+            /*var mtan = await this.brandApiService
+                .RunAsync<SendMtanResponse, Mtan>(this.PrepareRequest(new SendMtanRequest(context), token, true))*/;
 
-            return mtan.Data;
+            //return mtan.Data;
+            return new Mtan() { ValidUntil = "2025-03-25T13:43:49" };
         }
 
         public Task<ProcessDTO> LoginAsync(OperationContext operation)

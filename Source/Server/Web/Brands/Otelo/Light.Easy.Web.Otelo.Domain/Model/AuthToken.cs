@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Web.Otelo.Domain.Model
 {
+    using Easy.Domain.Common.Enums;
     using System;
     using System.Linq;
     using System.Net.Http;
@@ -21,6 +22,7 @@
     using Newtonsoft.Json;
     using static Light.Easy.Domain.Common.Constants;
     using static Light.Easy.Web.Otelo.Domain.Model.AuthTokenRequest;
+    using System.Text;
 
     public class AuthTokenRepository : ICacheable
     {
@@ -76,20 +78,48 @@
             return token;
         }
 
+        public AuthToken GetMagmaBasicAuth()
+        {
+            EasyConnection config = ContainerContext.Current.Configuration.Local.Interfaces.First(x => x.Id == InterfaceKeys.ApiBrand);
+            var credentials = $"{config.Username}:{config.Password}";
+            string credentialsBase64 = Convert.ToBase64String(Encoding.ASCII.GetBytes(credentials));
+
+            return new AuthToken
+            {
+                Token = new TokenData
+                {
+                    AccessToken = credentialsBase64
+                }
+            };
+        }
+
         private AuthTokenRequest GetRequest(OperationContext context)
         {
             AuthTokenRequest r = new AuthTokenRequest { Operation = context };
 
             EasyConnection config = ContainerContext.Current.Configuration.Local.Interfaces.First(x => x.Id == InterfaceKeys.ApiBrand);
 
-            if (string.IsNullOrEmpty(this.customer.Password))
+            if (string.IsNullOrEmpty(this.customer.Password) && this.customer.Type != ECustomerLoginType.mtan)
             {
                 throw new EasyException(ErrorCodes.Customer.PasswordEmpty);
             }
 
-            r.Model = this.customer.Type switch
+            if (this.customer.Type == ECustomerLoginType.mtan && !string.IsNullOrEmpty(this.customer.Mtan))
             {
-                Easy.Domain.Common.Enums.ECustomerLoginType.password => new AuthTokenRequestData()
+                r.Model = new AuthTokenRequestData()
+                {
+                    ClientId = config.ClientId,
+                    ClientSecret = config.ClientSecret,
+                    GrantType = "mtan",
+                    Username = this.customer.Username,
+                    Mtan = this.customer.Mtan,
+                    RetailerName = HttpUtility.UrlEncode(this.principal.RetailerName),
+                    VoId = this.principal.VoId
+                };
+            }
+            else
+            {
+                r.Model = new AuthTokenRequestData()
                 {
                     ClientId = config.ClientId,
                     ClientSecret = config.ClientSecret,
@@ -98,19 +128,8 @@
                     Password = this.customer.Password, // HttpUtility.UrlEncode(customer.Password),
                     RetailerName = HttpUtility.UrlEncode(this.principal.RetailerName),
                     VoId = this.principal.VoId
-                },
-                Easy.Domain.Common.Enums.ECustomerLoginType.mtan => new AuthTokenRequestData()
-                {
-                    ClientId = config.ClientId,
-                    ClientSecret = config.ClientSecret,
-                    GrantType = "mtan",
-                    Username = this.customer.Username,
-                    Mtan = "here we will place the mtan that the user enter in the UI",
-                    RetailerName = HttpUtility.UrlEncode(this.principal.RetailerName),
-                    VoId = this.principal.VoId
-                },
-                _ => null
-            };
+                };
+            }
 
             return r;
         }

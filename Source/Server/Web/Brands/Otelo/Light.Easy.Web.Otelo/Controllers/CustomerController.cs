@@ -17,6 +17,7 @@
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
+    using Newtonsoft.Json;
 
     [Authorize(Policy = Policies.Authenticated)]
     public class CustomerController : EasyBaseController
@@ -49,7 +50,7 @@
                 {
                     context.Principal = EasyPrincipal.FromContext(this.HttpContext);
 
-                    this.logger.LogInformation($"login for: {context.GetModel().Username}");
+                    this.logger.LogInformation($"mtan for: {context.GetModel().Username}");
 
                     return ((OteloBrandService)this.brandService).MagmaMtan(context.Unwrap()).GetAwaiter().GetResult();
                 },
@@ -62,13 +63,13 @@
         {
             return await EasyWrapper<ProcessDTO>.RunAuto(
                 () =>
-            {
-                context.Principal = EasyPrincipal.FromContext(this.HttpContext);
+                {
+                    context.Principal = EasyPrincipal.FromContext(this.HttpContext);
 
-                this.logger.LogInformation($"login for: {context.GetModel().Username}");
+                    this.logger.LogInformation($"login for: {context.GetModel().Username}");
 
-                return ((OteloBrandService)this.brandService).Login(context.Unwrap()).GetAwaiter().GetResult();
-            },
+                    return ((OteloBrandService)this.brandService).Login(context.Unwrap()).GetAwaiter().GetResult();
+                },
                 context,
                 null);
         }

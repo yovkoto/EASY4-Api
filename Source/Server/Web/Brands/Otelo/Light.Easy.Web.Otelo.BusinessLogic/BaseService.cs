@@ -46,7 +46,7 @@
             this.tokenRepository = new AuthTokenRepository(this.brandApiService, this.cache);
         }
 
-        protected IApiRequest PrepareRequest(IApiRequest request, AuthToken authorization = null)
+        protected IApiRequest PrepareRequest(IApiRequest request, AuthToken authorization = null, bool isBasicToken = false)
         {
             if (request.AuthRequired)
             {
@@ -55,17 +55,23 @@
                     throw new EasyException(ErrorCodes.Customer.CustomerTokenNotProvided);
                 }
 
-                this.AppendSecurity(request, authorization);
+                AppendSecurity(request, authorization, isBasicToken);
             }
 
             return request;
         }
 
-        protected void AppendSecurity(IApiRequest request, AuthToken authorization)
+        private static void AppendSecurity(IApiRequest request, AuthToken authorization, bool isBasicToken)
         {
             request.Headers ??= new System.Collections.Generic.Dictionary<string, string>();
-
-            request.Headers.Add(Security.Authorization, "Bearer " + authorization.Token.AccessToken);
+            if (isBasicToken)
+            {
+                request.Headers.Add(Security.Authorization, "Basic " + authorization.Token.AccessToken);
+            }
+            else
+            {
+                request.Headers.Add(Security.Authorization, "Bearer " + authorization.Token.AccessToken);
+            }
         }
 
         /// <summary>
