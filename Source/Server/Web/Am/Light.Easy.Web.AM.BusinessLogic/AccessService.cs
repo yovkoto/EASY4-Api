@@ -111,7 +111,7 @@
                 .FirstOrDefault(x => x.Token == userToken && x.ApplicationId == appType.Id);
 
             string accountId;
-            if (token == null || !string.IsNullOrEmpty(token.AccountId))
+            if (token == null || string.IsNullOrEmpty(token.AccountId))
             {
                 throw new EasyException(ErrorCodes.Container.Am.AccountNotFound);
             }
