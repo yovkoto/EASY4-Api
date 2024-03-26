@@ -2,7 +2,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic.Abstractions
 {
     using System;
     using System.Threading.Tasks;
-    using Domain.Response;
+    using Light.Easy.Web.Otelo.Domain.Response;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Models.DTO.Booking;
@@ -12,6 +12,8 @@ namespace Light.Easy.Web.Otelo.BusinessLogic.Abstractions
     public interface ICustomerService
     {
         Task<Mtan> MagmaMtan(OperationContext context);
+
+        Task<AuthToken> MagmaAuthToken(OperationContext context);
 
         Task<ProcessDTO> LoginAsync(OperationContext context);
 

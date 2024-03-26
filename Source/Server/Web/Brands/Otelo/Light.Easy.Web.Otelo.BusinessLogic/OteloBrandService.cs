@@ -68,6 +68,11 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             return await this.customerService.MagmaMtan(context);
         }
 
+        public async Task<AuthToken> MagmaAuthToken(OperationContext context)
+        {
+            return await this.customerService.MagmaAuthToken(context);
+        }
+
         public async Task<ProcessDTO> Login(OperationContext context)
         {
             return await this.customerService.LoginAsync(context);

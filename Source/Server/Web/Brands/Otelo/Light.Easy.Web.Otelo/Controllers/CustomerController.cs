@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Web.Otelo.Controllers
 {
+    using Domain.Model;
     using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Common;
@@ -53,6 +54,23 @@
                     this.logger.LogInformation($"mtan for: {context.GetModel().Username}");
 
                     return ((OteloBrandService)this.brandService).MagmaMtan(context.Unwrap()).GetAwaiter().GetResult();
+                },
+                context,
+                null);
+        }
+
+        [HttpPost]
+        [Route("magma-auth")]
+        public async Task<IActionResult> MagmaAuthToken(OperationContextTyped<CustomerLogin> context)
+        {
+            return await EasyWrapper<AuthToken>.RunAuto(
+                () =>
+                {
+                    context.Principal = EasyPrincipal.FromContext(this.HttpContext);
+
+                    this.logger.LogInformation($"magma auth token for: {context.GetModel().Username}");
+
+                    return ((OteloBrandService)this.brandService).MagmaAuthToken(context.Unwrap()).GetAwaiter().GetResult();
                 },
                 context,
                 null);

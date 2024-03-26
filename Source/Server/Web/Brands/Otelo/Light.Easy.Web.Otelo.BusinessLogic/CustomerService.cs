@@ -67,6 +67,8 @@
             //return new Mtan { ValidUntil = "2025-03-25T13:43:49" };
         }
 
+        public async Task<AuthToken> MagmaAuthToken(OperationContext context) => await this.tokenRepository.Get(context, true);
+
         public Task<ProcessDTO> LoginAsync(OperationContext operation)
             => this.GetCustomerAsync(operation);
 
@@ -81,13 +83,20 @@
                 Customer = new CustomerDTO()
             };
 
-            var token = await this.tokenRepository.Get(operation, true);
+            bool forceNewToken = false;
+
+            CustomerLogin login = operation.Model as CustomerLogin;
+
+            if (login.Type != ECustomerLoginType.mtan)
+            {
+                forceNewToken = true;
+            }
+
+            var token = await this.tokenRepository.Get(operation, forceNewToken);
 
             var authOptions = this.brandApiService
                 .Run<AuthOptionsResponse, GrandTypes>(
                     this.PrepareRequest(new AuthOptionsRequest(operation), token));
-
-            CustomerLogin login = operation.Model as CustomerLogin;
 
             await this.dealerCache.Init(operation.Principal);
 
