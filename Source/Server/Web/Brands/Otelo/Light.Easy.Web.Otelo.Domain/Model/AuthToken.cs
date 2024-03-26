@@ -1,11 +1,12 @@
 ﻿namespace Light.Easy.Web.Otelo.Domain.Model
 {
-    using Easy.Domain.Common.Enums;
     using System;
     using System.Linq;
     using System.Net.Http;
+    using System.Text;
     using System.Threading.Tasks;
     using System.Web;
+    using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common;
@@ -22,7 +23,6 @@
     using Newtonsoft.Json;
     using static Light.Easy.Domain.Common.Constants;
     using static Light.Easy.Web.Otelo.Domain.Model.AuthTokenRequest;
-    using System.Text;
 
     public class AuthTokenRepository : ICacheable
     {
@@ -78,7 +78,7 @@
             return token;
         }
 
-        public AuthToken GetMagmaBasicAuth()
+        public static AuthToken GetMagmaBasicAuth()
         {
             EasyConnection config = ContainerContext.Current.Configuration.Local.Interfaces.First(x => x.Id == InterfaceKeys.ApiBrand);
             var credentials = $"{config.Username}:{config.Password}";

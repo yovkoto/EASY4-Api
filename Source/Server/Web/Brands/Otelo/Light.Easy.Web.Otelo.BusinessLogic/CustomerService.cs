@@ -58,13 +58,13 @@
 
         public async Task<Mtan> MagmaMtan(OperationContext context)
         {
-            var token = this.tokenRepository.GetMagmaBasicAuth();
+            var token = AuthTokenRepository.GetMagmaBasicAuth();
 
-            /*var mtan = await this.brandApiService
-                .RunAsync<SendMtanResponse, Mtan>(this.PrepareRequest(new SendMtanRequest(context), token, true))*/;
+            var mtan = await this.brandApiService
+                .RunAsync<SendMtanResponse, Mtan>(this.PrepareRequest(new SendMtanRequest(context), token, true));
 
-            //return mtan.Data;
-            return new Mtan() { ValidUntil = "2025-03-25T13:43:49" };
+            return mtan.Data;
+            //return new Mtan { ValidUntil = "2025-03-25T13:43:49" };
         }
 
         public Task<ProcessDTO> LoginAsync(OperationContext operation)
@@ -82,6 +82,10 @@
             };
 
             var token = await this.tokenRepository.Get(operation, true);
+
+            var authOptions = this.brandApiService
+                .Run<AuthOptionsResponse, GrandTypes>(
+                    this.PrepareRequest(new AuthOptionsRequest(operation), token));
 
             CustomerLogin login = operation.Model as CustomerLogin;
 
