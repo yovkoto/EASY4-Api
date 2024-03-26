@@ -335,6 +335,7 @@
                                     Services = new List<string>(),
                                     BrandKey = tippData.BrandKey,
                                     CatKey = tippData.CatKey,
+                                    Category = result.CommissionPoints == (int)ENbaCategory.highEasy4 ? (int)ENbaCategory.high : result.CommissionPoints,
                                     ProductFamilyIdsAndNames = new GetNbaCrossSellProductFamily
                                     {
                                         Ids = tippData.ProductFamilyIds
