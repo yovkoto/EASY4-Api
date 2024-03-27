@@ -73,7 +73,7 @@
                 token.LastUsage = DateTime.Now;
             }
 
-            await this.cache.SetObjectAsync(this.Key, token, Defaults.CustomerCacheLifetime);
+            await this.cache.SetObjectAsync(this.Key, token, this.customer.Type == ECustomerLoginType.mtan ? Defaults.CustomerOteloCacheLifetime : Defaults.CustomerCacheLifetime);
 
             return token;
         }
@@ -137,7 +137,7 @@
         public string Key => $"{ContainerContext.Current.Configuration.AppKey}:auth#{this.principal.Identity.Name}:{MsisdnHelper.ToGermanMsisdn(this.customer.Username)}";
     }
 
-    public class AuthToken
+    public class AuthToken : BaseModelContext<string>, IContainsError
     {
         public static int Tolerance { get; set; } = 30;
 

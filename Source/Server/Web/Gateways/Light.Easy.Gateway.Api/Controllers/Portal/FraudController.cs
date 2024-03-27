@@ -1,18 +1,15 @@
-﻿using Light.Easy.Domain.Data.DTO;
-using Light.Easy.Domain.Security;
+﻿using Light.Easy.Domain.Security;
 using Light.Easy.Domain.Shared.Utils;
 using Light.Easy.Domain.Shared.Utils.Mongo;
 using Light.Easy.Domain.Web.Mvc;
 using Light.Easy.Fraud.Abstractions;
 using Light.Easy.Fraud.Domain.Model;
-using Light.Easy.Web.AM.Abstractions;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using System.Threading.Tasks;
 
 namespace Light.Easy.Gateway.Api.Controllers
 {
-    using Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Fraud.Domain.Mongo;
