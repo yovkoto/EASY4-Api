@@ -40,7 +40,7 @@ spec:
     matchLabels:
       app: easy4-epos # has to match .spec.template.metadata.labels
   serviceName: "easy4-epos"
-  replicas: 3
+  replicas: 2
   template:
     metadata:
       labels:
@@ -178,7 +178,7 @@ spec:
         resources:
           requests:
             memory: "150Mi"
-      restartPolicy: Never
+      restartPolicy: Always
       tolerations:              # <--- Add tolerations here, directly under spec.template.spec
       - key: "node"
         operator: "Equal"
