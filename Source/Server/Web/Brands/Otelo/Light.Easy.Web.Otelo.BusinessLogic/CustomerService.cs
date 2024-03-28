@@ -92,6 +92,15 @@
                 forceNewToken = true;
             }
 
+            if (((operation.Principal.FraudRules & EFraudRules.Otelo) == EFraudRules.Otelo) && login.SendMtanOteloNeeded)
+            {
+                var mtenResult = await this.MagmaMtan(operation);
+
+                res.Customer.SendMtanOtelo = true;
+
+                return res;
+            }
+
             var token = await this.tokenRepository.Get(operation, forceNewToken);
 
             var authOptions = this.brandApiService

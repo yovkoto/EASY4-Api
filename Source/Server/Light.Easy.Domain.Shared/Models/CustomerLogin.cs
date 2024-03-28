@@ -25,5 +25,7 @@
         public string BrandId { get; set; } = string.Empty;
 
         public EEposRequestType EposRequestType { get; set; }
+
+        public bool SendMtanOteloNeeded { get; set; }
     }
 }
