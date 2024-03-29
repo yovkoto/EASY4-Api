@@ -242,6 +242,8 @@
                         res.Customer.EmailStatus = emailStatus.Data.Statuss.ToString();
                     }
 
+                    res.Customer.SendMtanOtelo = false;
+
                     // store it to DB
                     await this.bookingService.Auto(res);
                 }
