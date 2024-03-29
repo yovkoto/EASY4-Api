@@ -35,7 +35,7 @@ namespace Light.Easy.Epos.Web
 
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
         {
-            ConfigureBase(app, env);
+            this.ConfigureBase(app, env);
         }
     }
 }

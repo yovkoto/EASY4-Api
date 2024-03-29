@@ -1,0 +1,51 @@
+﻿namespace Light.Easy.Essentials.Epos.Domain.Web
+{
+    using Light.Easy.Domain.Common.Interfaces;
+    using Light.Easy.Domain.Shared.Utils.Mongo;
+    using MongoDB.Bson;
+    using MongoDB.Bson.Serialization.Attributes;
+    using MongoDB.Driver;
+    using System;
+    using System.Collections.Generic;
+    using System.ComponentModel.DataAnnotations;
+    using System.Text;
+
+    public class EposFile : IMongoIndexedCollection<EposFile>, IAutoValidate, IHasCreator, IHasId
+    {
+        [BsonId]
+        [BsonElement("_id")]
+        [BsonRepresentation(BsonType.String)]
+        public string Id { get; set; }
+
+        [Required]
+        public string Name { get; set; }
+
+        [Required]
+        public string Content { get; set; }
+
+        [Required]
+        public string Creator { get; set; }
+
+        /// <summary>
+        /// the one which has served the file to remote epos.
+        /// </summary>
+        public string EposClientId { get; set; }
+
+        public object GetId() => this.Id;
+
+        /// <summary>
+        /// indexes for faster search. <see cref="IMongoIndexedCollection"/> how to apply/modify.
+        /// </summary>
+        /// <returns></returns>
+        public IEnumerable<CreateIndexModel<EposFile>> GetIndexes()
+        {
+            var res = new List<CreateIndexModel<EposFile>>
+            {
+                new CreateIndexModel<EposFile>(new IndexKeysDefinitionBuilder<EposFile>().Ascending(x => x.Name), new CreateIndexOptions() { }),
+                new CreateIndexModel<EposFile>(new IndexKeysDefinitionBuilder<EposFile>().Ascending(x => x.EposClientId), new CreateIndexOptions() { }),
+            };
+
+            return res;
+        }
+    }
+}

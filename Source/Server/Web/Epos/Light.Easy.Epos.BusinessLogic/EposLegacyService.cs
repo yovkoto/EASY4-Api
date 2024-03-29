@@ -1,17 +1,61 @@
 ﻿namespace Light.Easy.Epos.BusinessLogic
 {
+    using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Utils.Mongo;
+    using Light.Easy.Epos.BusinessLogic.Abstractions;
+    using Light.Easy.Epos.Domain.Messaging;
+    using Light.Easy.Essentials.Epos.Domain.Web;
+    using MassTransit;
     using System;
     using System.Collections.Generic;
     using System.Text;
+    using System.Threading.Tasks;
+
+    public interface IEposLegacyService
+    {
+        Task<object> Process(OperationContext context);
+    }
 
     /// <summary>
     /// Will take care of all legacy epos implementations for the new vpn.
     /// </summary>
-    public class EposLegacyService
+    public class EposLegacyService : IEposLegacyService
     {
-        public EposLegacyService()
-        { 
-        
+        private readonly EposContext eposContext;
+
+        private readonly IMongoService mongo;
+
+        private readonly IBus bus;
+
+        public EposLegacyService(
+            IBus bus,
+            IMongoService mongo,
+            EposContext eposContext)
+        {
+            this.eposContext = eposContext;
+
+            this.mongo = mongo;
+
+            this.bus = bus;
+        }
+
+        public async Task<object> ProcessAsync(OperationContextTyped<EposFile> context)
+        {
+            var m = context.GetModel();
+
+            var mg = await EposFileMG.AutoAsync(this.mongo, m);
+
+            await this.eposContext.ModifyAsync(eposClient.Key, DateTime.Now, default, 1);
+
+            ISendEndpoint sendEndpoint = await this.bus.GetSendEndpoint(new Uri($"queue:{endpointName}"));
+
+            await sendEndpoint.Send<IEposRequestMessage>(new
+            {
+                file.FileName,
+                Requestor = requestor,
+                Xml = file.OpenReadStream(),
+                InputCreated = DateTime.Now,
+            });
         }
     }
 }

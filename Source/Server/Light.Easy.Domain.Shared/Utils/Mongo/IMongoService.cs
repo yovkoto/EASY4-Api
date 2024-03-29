@@ -31,6 +31,8 @@
             where T : class, IMongoLogEntity, new()
             where TM : class, new();
 
+        Task<IEnumerable<T>> FilterIdAsync<T>(string needle);
+
         Task<IList<T>> FilterAsync<T>(FilterDefinition<T> filter)
             where T : class, new();
 

@@ -109,6 +109,17 @@
             }
         }
 
+        public async Task<IEnumerable<T>> FilterIdAsync<T>(string needle)
+            where T : class, IMongoBase, new()
+        {
+            var collection = await this.GetCollectionAsync<T>();
+
+            return collection
+                .AsQueryable()
+                .Where(x => x.Id.Contains(needle))
+                .ToList();
+        }
+
         public async Task<TEntity> FindByIndexAsync<TEntity, TIndex>(string indexName, TIndex indexValue)
             where TEntity : class, new()
         {

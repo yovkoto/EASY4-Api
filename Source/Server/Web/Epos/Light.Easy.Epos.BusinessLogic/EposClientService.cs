@@ -39,6 +39,7 @@
         private const int HttpTimeoutSecs = 10;
 
         private readonly EposSettings settings;
+
         private readonly ILogger<EposClientService> logger;
 
         public EposClientService(IOptionsMonitor<EposSettings> settings, ILogger<EposClientService> logger)

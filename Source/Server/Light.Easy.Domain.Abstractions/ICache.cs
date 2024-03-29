@@ -60,6 +60,11 @@
         #endregion
     }
 
+    public interface ICacheHash
+    {
+        string DictKey { get; }
+    }
+
     public interface ICacheable
     {
         string Key { get; }

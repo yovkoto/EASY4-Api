@@ -1,5 +1,7 @@
 ﻿namespace Light.Easy.Epos.Domain.Configuration
 {
+    using Light.Easy.Domain.Common.Enums;
+
     public class EposSettings
     {
         public string ServerUrl { get; set; }
@@ -26,5 +28,7 @@
         public bool IsMasterNode { get; set; }
 
         public string ParserPath { get; set; }
+
+        public EServiceStatus Status { get; set; }
     }
 }
