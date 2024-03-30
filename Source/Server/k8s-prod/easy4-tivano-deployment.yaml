@@ -46,14 +46,6 @@ spec:
             periodSeconds: 5
             timeoutSeconds: 1
             initialDelaySeconds: 6
-        # startupProbe:
-        #     httpGet:
-        #       path: /health
-        #       port: 5013
-        #     failureThreshold: 30
-        #     periodSeconds: 10
-        #     timeoutSeconds: 1
-        #     initialDelaySeconds: 60
         volumeMounts:
             - name: static-data
               mountPath: /build2/shared
