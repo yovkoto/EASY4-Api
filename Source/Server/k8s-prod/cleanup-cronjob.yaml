@@ -3,127 +3,6 @@ kind: ConfigMap
 metadata:
   name: cleanup-cfg
 data:
-  asb_clean.js: |
-    const { delay, isServiceBusError, ServiceBusClient, ServiceBusMessage, ServiceBusAdministrationClient } = require("@azure/service-bus");
-    const {
-        v4: uuidv4,
-    } = require('uuid');
-
-    console.log(process.env.ASB_CON_STR);
-
-    // connection string to your Service Bus namespace
-    const connectionString = process.env.ASB_CON_STR;
-
-    async function processQueue(sbClient, destQueue, queueName, subQueueType) {
-        // createReceiver() can also be used to create a receiver for a subscription.
-        //     receiveMode?: "peekLock" | "receiveAndDelete";
-        //     subQueueType?: "deadLetter" | "transferDeadLetter";
-        const queueReceiver = sbClient.createReceiver(queueName, { receiveMode: "peekLock", subQueueType: subQueueType });
-        const queueSender = sbClient.createSender(destQueue);
-
-        try {
-            const subscription = queueReceiver.subscribe({
-                // After executing this callback you provide, the receiver will remove the message from the queue if you
-                // have not already settled the message in your callback.
-                // You can disable this by passing `false` to the `autoCompleteMessages` option in the `subscribe()` method.
-                // If your callback _does_ throw an error before the message is settled, then it will be abandoned.
-                processMessage: async (message) => {
-                    console.log(`Received message: '${JSON.stringify(message.body)}'`);
-
-                    const massTranWrappedMsg =
-                    {
-                        sourceAddress: "sb://easy4-test.servicebus.windows.net/KYCILAPTOPNEWw_ConsoleTester_bus_yyyoyyyxieyyuyg7bdczeawafu?autodelete:300",
-                        destinationAddress: `sb://easy4-test.servicebus.windows.net/${destQueue}`,
-                        messageType: [
-                            "urn:message:Light.Easy.Web.Log.Domain.Messages:ForwardedBusMessage"
-                        ],
-                        message:
-                        {
-                            id: message.messageId,
-                            queueName,
-                            queueType: subQueueType,
-                            forwardedMessage: JSON.stringify(message.body)
-                        },
-                        sentTime: new Date().toISOString()
-                    };
-                    queueSender.sendMessages({
-                        contentType: "application/vnd.masstransit+json",
-                        messageId: uuidv4(),
-                        body: massTranWrappedMsg
-                    });
-
-                    // completing the message will remove it from the remote queue or subscription.
-                    await queueReceiver.completeMessage(message);
-                },
-                // This callback will be called for any error that occurs when either in the receiver when receiving the message
-                // or when executing your `processMessage` callback or when the receiver automatically completes or abandons the message.
-                processError: async (args) => {
-                    console.log(`Error from source ${args.errorSource} occurred: `, args.error);
-
-                    // the `subscribe() call will not stop trying to receive messages without explicit intervention from you.
-                    if (isServiceBusError(args.error)) {
-                        switch (args.error.code) {
-                            case "MessagingEntityDisabled":
-                            case "MessagingEntityNotFound":
-                            case "UnauthorizedAccess":
-                                // It's possible you have a temporary infrastructure change (for instance, the entity being
-                                // temporarily disabled). The handler will continue to retry if `close()` is not called on the subscription - it is completely up to you
-                                // what is considered fatal for your program.
-                                console.log(
-                                    `An unrecoverable error occurred. Stopping processing. ${args.error.code}`,
-                                    args.error
-                                );
-                                await subscription.close();
-                                break;
-                            case "MessageLockLost":
-                                console.log(`Message lock lost for message`, args.error);
-                                break;
-                            case "ServiceBusy":
-                                // choosing an arbitrary amount of time to wait.
-                                await delay(1000);
-                                break;
-                        }
-                    }
-                }
-            });
-
-            // Waiting long enough before closing the receiver to receive messages
-            console.log(`Receiving messages for 10 seconds before exiting...`);
-            await delay(10000);
-        } finally {
-            console.log(`Closing...`);
-            await queueReceiver.close();
-        }
-    }
-
-    async function main() {
-        // create a Service Bus client using the connection string to the Service Bus namespace
-        const sbClient = new ServiceBusClient(connectionString);
-
-        const serviceBusAdministrationClient = new ServiceBusAdministrationClient(connectionString);
-
-        const destQueue = 'light.easy.web.log.messaging.forwardmessageconsumer';
-
-        try {
-            for await (const queue of serviceBusAdministrationClient.listQueues()) {
-                console.log(`Queue: ${queue.name}`);
-                if (queue.name === destQueue) {
-                    continue;
-                }
-                await processQueue(sbClient, destQueue, queue.name, null); // normal (Active) msgs
-                await processQueue(sbClient, destQueue, queue.name, 'deadLetter'); // dead msgs
-            }
-        }
-        finally {
-            await sbClient.close();
-        }
-    }
-
-    // call the main function
-    main().catch((err) => {
-        console.log("Error occurred: ", err);
-        process.exit(1);
-    });
   cleanup.sh: |
     #!/bin/bash
     apt update
@@ -136,11 +15,6 @@ data:
 
     # Clean SSO
     curl --silent "https://easy4-sso.vf-easy.de/simplesaml/module.php/cron/cron.php?key=$SSO_CRON_KEY&tag=daily" > /dev/null 2>&1
-
-    ## Log and clean Azure Service Bus -> not working and depricated - we don`t want to delete them maybe we can reschedule them.
-    # npm install @azure/service-bus
-    # npm install @azure/arm-servicebus
-    # node /scripts/asb_clean.js
 
     # Clean sql server tables
     pip install mssql-cli
@@ -182,7 +56,7 @@ spec:
               volumeMounts:
                 - name: cleanup-cfg
                   mountPath: /scripts
-              image: bitnami/minideb:latest
+              image: bitnami/minideb:bullseye
               env:
                 - name: MSSQL_CLI_SERVER
                   valueFrom:

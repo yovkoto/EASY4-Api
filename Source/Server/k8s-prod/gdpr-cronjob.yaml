@@ -21,6 +21,7 @@ metadata:
   labels:
     k8s-app: gdpr
 spec:
+  suspend: false
   schedule: "0 3 * * *"
   jobTemplate:
     spec:

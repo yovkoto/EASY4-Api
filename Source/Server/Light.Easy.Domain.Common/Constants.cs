@@ -327,6 +327,7 @@
                 public const string ItemExists = "11x0000004-400";
                 public const string MsisdnBlocked = "11x0000005-403";
                 public const string MaskNotFound = "11x0000006-400";
+                public const string BrandNotFound = "11x0000007-404";
             }
 
             public static class Storage
