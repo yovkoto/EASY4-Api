@@ -1,6 +1,8 @@
 ﻿namespace Light.Easy.Essentials.Epos.Domain.Web
 {
+    using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Utils.Mongo;
@@ -12,6 +14,32 @@
     using System.ComponentModel.DataAnnotations;
     using System.Text;
     using System.Xml.Linq;
+
+    public class EposFileCache : ICacheable
+    {
+        private string id;
+
+        public EposFileCache(string id)
+        { 
+            this.id = id;
+        }
+
+        public string ClientId { get; set; }
+
+        /// <summary>
+        /// represents the unique filekey for the cache e.g.: "epos:file#orderId".
+        /// </summary>
+        public string Key => $"{Constants.Containers.Epos}:file#{this.id}";
+    }
+
+    public enum EEposFileStatus
+    { 
+        Undefined = 0,
+        InProcess = 1,
+        Failed = 2,
+        Done = 4,
+        Dead = 8
+    }
 
     public class EposFile : IMongoIndexedCollection<EposFile>, IAutoValidate, IHasCreator, IHasId
     {
@@ -30,6 +58,8 @@
         public string Creator { get; set; }
 
         public string Username { get; set; }
+
+        public int Status { get; set; }
 
         public OperationReaction Callback { get; set; }
 
@@ -72,5 +102,10 @@
 
             return res;
         }
+    }
+
+    public class EposFileProcessResponse
+    { 
+        public string FileId { get; set; }
     }
 }

@@ -8,24 +8,16 @@
     using System.Threading;
     using System.Threading.Tasks;
     using System.Xml.Linq;
-    using Light.Easy.Core.Storage.Azure.Domain.Messaging;
-    using Light.Easy.Domain.Abstractions;
     using Light.Easy.Epos.BusinessLogic;
     using Light.Easy.Epos.BusinessLogic.Abstractions;
-    using Light.Easy.Epos.BusinessLogic.Xml.Extensions;
     using Light.Easy.Epos.Domain;
-    using Light.Easy.Epos.Domain.Configuration;
-    using Light.Easy.Epos.Domain.Messaging;
-    using Light.Easy.Essentials.Epos.Domain.Shared;
+    using Light.Easy.Essentials.Epos.BusinessLogic.Extensions;
+    using Light.Easy.Essentials.Epos.Domain.Web;
     using MassTransit;
-    using Medallion.Threading.Redis;
     using Microsoft.Extensions.DependencyInjection;
     using Microsoft.Extensions.Hosting;
     using Microsoft.Extensions.Logging;
-    using Microsoft.Extensions.Options;
     using Newtonsoft.Json;
-    using StackExchange.Redis.Extensions.Core.Abstractions;
-    using static Light.Easy.Epos.Web.Messaging.Consumers.EposOutputConsumer;
 
     public class EposCheckHostedService : IHostedService
     {
@@ -191,7 +183,7 @@
 
             string base64String = Convert.ToBase64String(xml);
 
-            EposBridgeResponse eposBridgeResponse = new EposBridgeResponse
+            EposBridgeResponse model = new EposBridgeResponse
             {
                 fileName = isPDF ? fileName : fileName.Replace(".pdf", ".xml"),
                 xml = isPDF ? base64String : xmlString,
@@ -201,15 +193,24 @@
 
             try
             {
+                var file = await this.context.FindFile(fileName);
+
+                if (file != null)
+                {
+                    await this.context.ModifyFileAsync(model.fileName, (f) => { f.Status = (int)EEposFileStatus.Done; });
+                }
+
+                string url = file != null && file.Model.Callback != null ? file.Model.Callback.Url : this.context.Settings.CallbackUrl;
+
                 using var client = new HttpClient();
 
-                var contentRaw = new StringContent(JsonConvert.SerializeObject(eposBridgeResponse), Encoding.UTF8, "application/json");
+                var contentRaw = new StringContent(JsonConvert.SerializeObject(model), Encoding.UTF8, "application/json");
 
-                var response = await client.PostAsync(this.context.Settings.ParserPath, contentRaw);
+                var response = await client.PostAsync(url, contentRaw);
 
                 if (!response.IsSuccessStatusCode)
                 {
-                    Console.WriteLine($"Error: {response.StatusCode}");
+                    this.logger.LogInformation($"Callback error on {url}: {response.StatusCode}");
                 }
                 else
                 {
@@ -222,4 +223,15 @@
             }
         }
     }
+    public class EposBridgeResponse
+    {
+        public string xml { get; set; }
+
+        public string fileName { get; set; }
+
+        public bool isPdf { get; set; }
+
+        public bool hasError { get; set; }
+    }
+
 }

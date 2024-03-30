@@ -6,7 +6,7 @@
 
     public interface IEposRequestBasicMessage
     {
-        public string FileName { get; set; }
+        public string Filename { get; set; }
 
         public string Requestor { get; set; }
 
@@ -17,5 +17,9 @@
 
     public interface IEposRequestMessage : IEposRequestBasicMessage
     {
+        /// <summary>
+        /// Unique key for the file used for storage.
+        /// </summary>
+        public string FileId { get; set; }
     }
 }

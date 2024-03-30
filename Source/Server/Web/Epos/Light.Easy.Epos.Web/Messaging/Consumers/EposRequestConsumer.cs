@@ -16,7 +16,7 @@
     public class EposRequestConsumerDefinition : BaseConsumerDefinition<EposRequestConsumer>
     {
         public EposRequestConsumerDefinition(EposContext context)
-            : base(context.Endpoint)
+            : base(context.Client.GetEndpoint())
         {
         }
     }
@@ -25,6 +25,7 @@
     {
         private readonly ILogger<EposRequestConsumer> logger;
         private readonly IEposClientService eposClientService;
+        private readonly EposContext context;
 
         public EposRequestConsumer(
             IBus bus,
@@ -36,15 +37,26 @@
             this.logger = logger;
 
             this.eposClientService = eposClientService;
+
+            this.context = context;
         }
 
         public async Task Consume(ConsumeContext<IEposRequestMessage> context)
         {
-            this.logger.LogInformation("Consumed ");
+            try
+            {
+                this.logger.LogInformation($"Epos [{this.context.UniqeClientId}] consumed id: {context.Message.FileId} name: {context.Message.Filename}");
 
-            eposClientService.MakeRequest();
+                var binary = await context.Message.Xml.Value;
 
-            await this.Consume(context);
+                await this.eposClientService.MakeRequest(binary, context.Message.FileId);
+
+                await this.Consume(context);
+            }
+            catch (Exception ex)
+            {
+                this.logger.LogError(ex.ToString());
+            }
         }
     }
 }

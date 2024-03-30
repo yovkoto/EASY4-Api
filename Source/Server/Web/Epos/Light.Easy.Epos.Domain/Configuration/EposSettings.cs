@@ -27,7 +27,7 @@
         /// </summary>
         public bool IsMasterNode { get; set; }
 
-        public string ParserPath { get; set; }
+        public string CallbackUrl { get; set; }
 
         public EServiceStatus Status { get; set; }
     }

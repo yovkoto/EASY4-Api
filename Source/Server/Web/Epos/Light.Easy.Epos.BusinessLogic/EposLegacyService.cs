@@ -13,11 +13,11 @@
     using System.Xml.Linq;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Extensions;
-    using Light.Easy.Essentials.Epos.BusinessLogic;
+    using Light.Easy.Essentials.Epos.BusinessLogic.Extensions;
 
     public interface IEposLegacyService
     {
-        Task<object> ProcessAsync(OperationContext context);
+        Task<EposFileProcessResponse> ProcessAsync(OperationContextTyped<EposFile> context);
 
         Task<IEnumerable<EposClient>> StatusAsync();
     }
@@ -45,25 +45,18 @@
             this.bus = bus;
         }
 
-        public async Task<object> ProcessAsync(OperationContextTyped<EposFile> context)
+        public async Task<EposFileProcessResponse> ProcessAsync(OperationContextTyped<EposFile> context)
         {
-            var m = context.GetModel();
+            var m = this.Prepare(context);
 
-            m.Id = EposC
+            _ = await EposFileMG.AutoAsync(this.mongo, m);
 
-            var mg = await EposFileMG.AutoAsync(this.mongo, m);
+            await this.eposContext.Run(m);
 
-            await this.eposContext.ModifyAsync(eposClient.Key, DateTime.Now, default, 1);
-
-            ISendEndpoint sendEndpoint = await this.bus.GetSendEndpoint(new Uri($"queue:{endpointName}"));
-
-            await sendEndpoint.Send<IEposRequestMessage>(new
+            return new EposFileProcessResponse()
             {
-                file.FileName,
-                Requestor = requestor,
-                Xml = file.OpenReadStream(),
-                InputCreated = DateTime.Now,
-            });
+                FileId = m.Id
+            };
         }
 
         public async Task<IEnumerable<EposClient>> StatusAsync() => await this.eposContext.StatusAsync();
@@ -76,13 +69,15 @@
 
             var doc = XDocument.Load(data);
 
+            m.IsLegacy = true;
+
             m.OrderId = doc.GetOrderIdFromDocument();
 
-            m.Id
+            m.Id = this.eposContext.GetFileId(m);
 
             m.Username = context.Principal != null ? context.Principal.Username : null;
 
-            m.Callback = context.Reaction;
+            m.Callback = context.Reaction ?? OperationReaction.GetDummy(this.eposContext.Settings.CallbackUrl);
 
             return m;
         }

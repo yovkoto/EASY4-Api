@@ -15,6 +15,9 @@
     using Microsoft.Extensions.Options;
     using Newtonsoft.Json;
     using Light.Easy.Domain.Common.Extensions;
+    using Light.Easy.Essentials.Epos.Domain.Web;
+    using MassTransit;
+    using Light.Easy.Epos.Domain.Messaging;
 
     public class EposClient : ICacheable, IHasId
     {
@@ -72,6 +75,18 @@
         public bool IsDead => this.Status.HasFlag(EServiceStatus.Dead);
 
         public object GetId() => this.Id;
+
+        /// <summary>
+        /// Will deliver the unique endpoint for the given pod e.g. epos-XXXXXXXXXX.
+        /// </summary>
+        /// <returns>string.</returns>
+        public string GetEndpoint() => $"{ContainerContext.Current.Configuration.AppKey}-{this.Id}";
+
+        /// <summary>
+        /// to prevent typo error we declare it only once.
+        /// </summary>
+        /// <returns>The unique queue for the client e.g. queue:epos-XXXXXX.</returns>
+        public string GetQueue() => $"queue:{this.GetEndpoint()}";
     }
 
     public class EposLoadBalancer : ICacheHash
@@ -127,14 +142,18 @@
         /// </summary>
         /// <param name="orderId">Simple orderid.</param>
         /// <returns>If previous requests were processed then it will return the uniqueid of the epos which processed it. If none of the epos-clients is ok then null.</returns>
-        public async Task<string> GetNextAsync(string orderId)
+        public async Task<EposClient> GetNextAsync(string orderId)
         {
             // we will get all items in the storage which contain this orderid.
-            var f = await EposFileMG.FilterAsync(this.mongo, orderId);
+            // var f = await EposFileMG.FilterAsync(this.mongo, orderId);
 
-            if (f != null && f.Count() > 0)
+            var fc = await this.cache.GetObjectAsync<EposFileCache>(new EposFileCache(orderId).Key);
+
+            string id = null;
+
+            if (fc != null)
             {
-                return f.First().Id;
+                id = fc.ClientId;
             }
             else
             {
@@ -142,11 +161,18 @@
 
                 if (me.Value != null)
                 {
-                    return me.Value.Id;
+                    id = me.Value.Id;
+
+                    fc = new EposFileCache(orderId)
+                    {
+                        ClientId = id
+                    };
+
+                    await this.cache.SetObjectAsync(fc);
                 }
             }
 
-            return null;
+            return id == null ? null : await this.GetClientAsync(id);
         }
 
         public async Task<IDictionary<string, EposClient>> GetAll()
@@ -176,12 +202,15 @@
 
         private readonly ILogger<EposContext> logger;
 
+        private readonly IBus bus;
+
         private EposClient client;
 
         public EposContext(
             ILogger<EposContext> logger,
             IOptionsMonitor<EposSettings> settings,
             ICache cache,
+            IBus bus,
             IMongoService mongo)
         {
             this.logger = logger;
@@ -191,6 +220,8 @@
             this.settings = settings.CurrentValue;
 
             this.mongo = mongo;
+
+            this.bus = bus;
 
             this.Balancer = new EposLoadBalancer(this.cache, this.mongo);
 
@@ -203,16 +234,6 @@
                 this.settings.Status = vals.Status;
             });
         }
-
-        /// <summary>
-        /// Will deliver the unique endpoint for the given pod e.g. epos-XXXXXXXXXX.
-        /// </summary>
-        public string Endpoint => $"{ContainerContext.Current.Configuration.AppKey}-{this.UniqeClientId}";
-
-        /// <summary>
-        /// to prevent typo error we declare it only once.
-        /// </summary>
-        public string Queue => $"queue:{this.Endpoint}";
 
         public EposLoadBalancer Balancer { get; private set; }
 
@@ -227,13 +248,64 @@
 
         public static string ExtractUniqueId(string input) => $"{input.Substring(7, 6)}{input.Substring(14, 4)}";
 
+        public static string NormalizeOrderId(string orderId) => orderId.Replace(Constants.FileExtension.DotXml, string.Empty).Replace(Constants.FileExtension.DotPdf, string.Empty);
+
         public async Task ModifyMe(Action<EposClient> apply) => await this.Balancer.ModifyAsync(this.UniqeClientId, apply, this.client);
+
+        public string GetFileId(EposFile file) => $"{this.UniqeClientId}-{file.OrderId}";
+
+        public async Task<EposFileMG> FindFile(string orderId)
+        {
+            var all = await this.mongo.FilterIdAsync<EposFileMG>(EposContext.NormalizeOrderId(orderId));
+
+            if (all.Count() > 0)
+            {
+                return all.First();
+            }
+
+            return null;
+        }
+
+        /// <summary>
+        /// If a file for the given orderid exists it will be loaded and put through the apply methd.
+        /// </summary>
+        /// <param name="orderId">Order id of an xml.</param>
+        /// <param name="apply">Applicator.</param>
+        /// <returns><see cref="EposFile"/> or null.</returns>
+        public async Task<EposFile> ModifyFileAsync(string orderId, Action<EposFile> apply)
+        {
+            var m = await this.FindFile(orderId);
+
+            if (m != null)
+            {
+                apply.Invoke(m.Model);
+
+                await EposFileMG.UpdateAsync(this.mongo, m);
+            }
+
+            return m.Model;
+        }
 
         /// <summary>
         /// Will deliver all clients as they are in the cache.
         /// </summary>
         /// <returns>List of <see cref="EposClient"/>.</returns>
         public async Task<IEnumerable<EposClient>> StatusAsync() => (await this.Balancer.GetAll()).Select(x => x.Value).ToList();
+
+        public async Task Run(EposFile file)
+        {
+            var next = await this.Balancer.GetNextAsync(file.OrderId);
+
+            ISendEndpoint sendEndpoint = await this.bus.GetSendEndpoint(new Uri(next.GetQueue()));
+
+            await sendEndpoint.Send<IEposRequestMessage>(new
+            {
+                Filename = file.Name,
+                Requestor = file.Creator,
+                Xml = file.Content.ToMemmoryStream(),
+                InputCreated = DateTime.Now,
+            });
+        }
 
         private async Task InitAsync()
         {
