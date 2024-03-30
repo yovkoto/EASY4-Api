@@ -39,7 +39,8 @@
         }
 
         [HttpPost]
-        public async Task<IActionResult> MakeRequest(OperationContextTyped<EposFile> context)
+        [Route("[action]")]
+        public async Task<IActionResult> Process(OperationContextTyped<EposFile> context)
         {
             return await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, object>(
                 async () =>
@@ -50,7 +51,7 @@
         }
 
         [HttpGet]
-        [Route("status")]
+        [Route("[action]")]
         public async Task<IActionResult> Status()
         {
             return await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, object>(

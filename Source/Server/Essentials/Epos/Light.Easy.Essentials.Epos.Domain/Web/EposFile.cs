@@ -49,15 +49,12 @@
         public string Id { get; set; }
 
         [Required]
-        public string Name { get; set; }
+        public string Filename { get; set; }
 
         [Required]
         public string Content { get; set; }
 
-        [Required]
         public string Creator { get; set; }
-
-        public string Username { get; set; }
 
         public int Status { get; set; }
 
@@ -95,8 +92,8 @@
         {
             var res = new List<CreateIndexModel<EposFile>>
             {
-                new CreateIndexModel<EposFile>(new IndexKeysDefinitionBuilder<EposFile>().Ascending(x => x.Name), new CreateIndexOptions() { }),
-                new CreateIndexModel<EposFile>(new IndexKeysDefinitionBuilder<EposFile>().Ascending(x => x.Username), new CreateIndexOptions() { }),
+                new CreateIndexModel<EposFile>(new IndexKeysDefinitionBuilder<EposFile>().Ascending(x => x.Filename), new CreateIndexOptions() { }),
+                new CreateIndexModel<EposFile>(new IndexKeysDefinitionBuilder<EposFile>().Ascending(x => x.Creator), new CreateIndexOptions() { }),
                 new CreateIndexModel<EposFile>(new IndexKeysDefinitionBuilder<EposFile>().Ascending(x => x.EposClientId), new CreateIndexOptions() { }),
             };
 

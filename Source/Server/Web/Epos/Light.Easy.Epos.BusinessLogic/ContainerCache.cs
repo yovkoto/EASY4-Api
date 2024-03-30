@@ -111,16 +111,9 @@
         /// <returns>An object <see cref="EposClient"/>.</returns>
         public async Task<EposClient> GetClientAsync(string key)
         {
-            string eposClient = await this.cache.HashGetAsync<string>(this.DictKey, key);
+            var eposClient = await this.cache.HashGetAsync<EposClient>(this.DictKey, key);
 
-            if (eposClient == null)
-            {
-                return null;
-            }
-
-            EposClient eposData = JsonConvert.DeserializeObject<EposClient>(eposClient);
-
-            return eposData;
+            return eposClient;
         }
 
         /// <summary>
@@ -243,7 +236,7 @@
 
             this.bus = bus;
 
-            this.Balancer = new EposLoadBalancer(this.cache, this.mongo);
+           this.Balancer = new EposLoadBalancer(this.cache, this.mongo);
 
             this.InitAsync().Wait();
 
@@ -320,7 +313,7 @@
 
             await sendEndpoint.Send<IEposRequestMessage>(new
             {
-                Filename = file.Name,
+                Filename = file.Filename,
                 Requestor = file.Creator,
                 Xml = file.Content.ToMemmoryStream(),
                 InputCreated = DateTime.Now,

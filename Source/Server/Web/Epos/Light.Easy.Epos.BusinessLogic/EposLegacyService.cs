@@ -67,7 +67,7 @@
 
             var data = m.ContentEncoding == Constants.ContentEncoding.Base64 ? m.Content.DecodeBase64() : m.Content;
 
-            var doc = XDocument.Load(data);
+            var doc = XDocument.Parse(data);
 
             m.IsLegacy = true;
 
@@ -75,7 +75,7 @@
 
             m.Id = this.eposContext.GetFileId(m);
 
-            m.Username = context.Principal != null ? context.Principal.Username : null;
+            m.Creator = context.Principal != null ? context.Principal.Username : null;
 
             m.Callback = context.Reaction ?? OperationReaction.GetDummy(this.eposContext.Settings.CallbackUrl);
 
