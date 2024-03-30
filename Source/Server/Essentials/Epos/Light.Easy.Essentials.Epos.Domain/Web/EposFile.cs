@@ -27,6 +27,11 @@
         public string Creator { get; set; }
 
         /// <summary>
+        /// Will mark a file being processed in the old/current logic.
+        /// </summary>
+        public bool IsLegacy { get; set; } = true;
+
+        /// <summary>
         /// the one which has served the file to remote epos.
         /// </summary>
         public string EposClientId { get; set; }

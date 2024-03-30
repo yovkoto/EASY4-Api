@@ -13,7 +13,9 @@
 
     public interface IEposLegacyService
     {
-        Task<object> Process(OperationContext context);
+        Task<object> ProcessAsync(OperationContext context);
+
+        Task<IEnumerable<EposClient>> StatusAsync();
     }
 
     /// <summary>
@@ -57,5 +59,7 @@
                 InputCreated = DateTime.Now,
             });
         }
+
+        public async Task<IEnumerable<EposClient>> StatusAsync() => await this.eposContext.StatusAsync();
     }
 }

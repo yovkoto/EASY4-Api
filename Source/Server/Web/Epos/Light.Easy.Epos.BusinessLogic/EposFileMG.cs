@@ -2,11 +2,7 @@
 {
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Shared.Utils.Mongo;
-    using Light.Easy.Epos.Domain.Model;
     using Light.Easy.Essentials.Epos.Domain.Web;
-    using System;
-    using System.Collections.Generic;
-    using System.Text;
 
     public class EposFileMG : EntityMG<EposFileMG, EposFile>, IMongoBase, IHasId
     {

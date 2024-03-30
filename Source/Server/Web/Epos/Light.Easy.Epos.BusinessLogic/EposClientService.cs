@@ -61,6 +61,7 @@
                 if (this.HasContent(res))
                 {
                     var data = await res.Content.ReadAsStreamAsync();
+
                     return new EposResponse<Stream>()
                     {
                         IsPdf = this.IsPdf(res.Headers),

@@ -11,7 +11,10 @@
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Epos.Domain.Configuration;
+    using Microsoft.Extensions.Logging;
+    using Microsoft.Extensions.Options;
     using Newtonsoft.Json;
+    using Light.Easy.Domain.Common.Extensions;
 
     public class EposClient : ICacheable, IHasId
     {
@@ -66,10 +69,12 @@
         /// </summary>
         public bool IsOk => this.Status.HasFlag(EServiceStatus.Accept) && this.Status.HasFlag(EServiceStatus.Active) && !this.Status.HasFlag(EServiceStatus.Blocked);
 
+        public bool IsDead => this.Status.HasFlag(EServiceStatus.Dead);
+
         public object GetId() => this.Id;
     }
 
-    public class EposLoadBalancer
+    public class EposLoadBalancer : ICacheHash
     {
         private readonly ICache cache;
 
@@ -144,7 +149,7 @@
             return null;
         }
 
-        private async Task<IDictionary<string, EposClient>> GetAll()
+        public async Task<IDictionary<string, EposClient>> GetAll()
         {
             Dictionary<string, EposClient> data = new Dictionary<string, EposClient>();
 
@@ -165,26 +170,47 @@
     {
         private readonly ICache cache;
 
+        private readonly IMongoService mongo;
+
         private readonly EposSettings settings;
+
+        private readonly ILogger<EposContext> logger;
 
         private EposClient client;
 
         public EposContext(
-            EposSettings settings,
-            ICache cache)
+            ILogger<EposContext> logger,
+            IOptionsMonitor<EposSettings> settings,
+            ICache cache,
+            IMongoService mongo)
         {
+            this.logger = logger;
+
             this.cache = cache;
 
-            this.settings = settings;
+            this.settings = settings.CurrentValue;
 
-            this.Balancer = new EposLoadBalancer(this.cache);
+            this.mongo = mongo;
+
+            this.Balancer = new EposLoadBalancer(this.cache, this.mongo);
 
             this.InitAsync().Wait();
+
+            settings.OnChange((vals) =>
+            {
+                this.logger.LogWarning($"Settings changed {this.client.MachineId}");
+
+                this.settings.Status = vals.Status;
+            });
         }
 
         public string Endpoint => $"queue:{ContainerContext.Current.Configuration.AppKey}-{this.UniqeClientId}";
 
         public EposLoadBalancer Balancer { get; private set; }
+
+        public EposSettings Settings => this.settings;
+
+        public EposClient Client => this.client;
 
         /// <summary>
         /// Unique identifier of an epos client. 4086009833360-0001 => 8333600001".
@@ -195,9 +221,15 @@
 
         public async Task ModifyMe(Action<EposClient> apply) => await this.Balancer.ModifyAsync(this.UniqeClientId, apply, this.client);
 
+        /// <summary>
+        /// Will deliver all clients as they are in the cache.
+        /// </summary>
+        /// <returns>List of <see cref="EposClient"/>.</returns>
+        public async Task<IEnumerable<EposClient>> StatusAsync() => (await this.Balancer.GetAll()).Select(x => x.Value).ToList();
+
         private async Task InitAsync()
         {
-            this.client = await this.cache.HashGetAsync<EposClient>(this.DictKey, this.UniqeClientId);
+            this.client = await this.Balancer.GetClientAsync(this.UniqeClientId);
 
             // not yet present.
             if (this.client == null)
@@ -208,7 +240,7 @@
                     Status = this.settings.Status != EServiceStatus.Undefined ? this.settings.Status : EServiceStatus.Accept | EServiceStatus.Accept
                 };
 
-                await this.cache.HashSetAsync<EposClient>(this.DictKey, this.UniqeClientId, this.client);
+                await this.Balancer.UpdateAsync(this.client);
             }
         }
     }

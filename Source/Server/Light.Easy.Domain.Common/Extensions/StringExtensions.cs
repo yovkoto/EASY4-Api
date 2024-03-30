@@ -275,8 +275,15 @@
         /// <param name="ob">The object <see cref="T"/>.</param>
         /// <returns>String {class}:{method}.</returns>
         public static string GetCurrentMethod<T>(this T ob)
-            where T : class 
+            where T : class
             => $"{ob.GetType().Name}:{System.Reflection.MethodBase.GetCurrentMethod().Name}";
+
+        public static T Clone<T>(this T source)
+        {
+            var serialized = JsonConvert.SerializeObject(source);
+
+            return JsonConvert.DeserializeObject<T>(serialized);
+        }
 
         /// <summary>
         /// Perform a deep Copy of the object.
@@ -284,7 +291,7 @@
         /// <typeparam name="T">The type of object being copied.</typeparam>
         /// <param name="source">The object instance to copy.</param>
         /// <returns>The copied object.</returns>
-        public static T Clone<T>(this T source)
+        public static T CloneBinary<T>(this T source)
         {
             if (!typeof(T).IsSerializable)
             {

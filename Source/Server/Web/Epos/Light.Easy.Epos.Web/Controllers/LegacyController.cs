@@ -4,11 +4,14 @@
     using System.Collections.Generic;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Epos.BusinessLogic;
     using Light.Easy.Epos.BusinessLogic.Abstractions;
     using Light.Easy.Epos.Domain.Messaging;
     using Light.Easy.Epos.Domain.Model;
+    using Light.Easy.Essentials.Epos.Domain.Web;
     using MassTransit;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
@@ -21,68 +24,41 @@
         private readonly IBus bus;
         private readonly ICache cache;
         private readonly ILogger<EposController> logger;
-        private readonly IEposLoadService loadService;
+        private readonly IEposLegacyService legacyEpos;
 
         public LegacyController(
             IBus bus,
-            ILogger<EposController> logger,
             ICache cache,
-            IEposLoadService loadService,
-            IEposLegacyService eposService)
+            ILogger<EposController> logger,
+            IEposLegacyService legacyEpos)
         {
             this.bus = bus;
             this.logger = logger;
             this.cache = cache;
-            this.loadService = loadService;
+            this.legacyEpos = legacyEpos;
         }
 
         [HttpPost]
-        public async Task MakeRequest(EposFile model)
+        public async Task<IActionResult> MakeRequest(OperationContextTyped<EposFile> context)
         {
-            if (file == null || file.Length == 0 || string.IsNullOrEmpty(file.FileName) || !file.FileName.EndsWith(".xml"))
-            {
-                throw new ArgumentException("Invalid file (Missing filename or file size is 0 or is not .xml extension");
-            }
-
-            string requestor = this.Request.Headers["X-Forwarded-For"].ToString();
-            this.logger.LogInformation($"Received input file from: {requestor}");
-
-            string orderId = file.FileName.Split(new[] { '_' }, StringSplitOptions.RemoveEmptyEntries)[0];
-            var eposClient = await this.loadService.CheckEachEposClient(orderId);
-
-            string key = $"{eposClient.Key}:requests:{orderId}";
-            string endpointName = await cache.GetObjectAsync<string>(key);
-
-            //v.g. this case locally always breaks unless we flush all in redis
-            if (endpointName != null) // route to the same pod used last time
-            {
-                await this.loadService.SetEposLoadData(eposClient.Key, DateTime.Now, default, 1);
-                ISendEndpoint sendEndpoint = await this.bus.GetSendEndpoint(new Uri($"queue:{endpointName}"));
-                await sendEndpoint.Send<IEposRequestMessage>(new
+            return await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, object>(
+                async () =>
                 {
-                    file.FileName,
-                    Requestor = requestor,
-                    Xml = file.OpenReadStream(),
-                    InputCreated = DateTime.Now,
-                });
-            }
-            else
-            {
-                await this.bus.Publish<IInitialEposRequestMessage>(new
-                {
-                    file.FileName,
-                    Requestor = requestor,
-                    Xml = file.OpenReadStream(),
-                    InputCreated = DateTime.Now,
-                });
-            }
+                    return BaseWrapperResponse.Ok(await this.legacyEpos.ProcessAsync(context));
+                },
+                null, null);
         }
 
         [HttpGet]
-        [Route("clients-down")]
-        public async Task<ICollection<KeyValuePair<string, EposClientData>>> GetEposClientsDown()
+        [Route("status")]
+        public async Task<IActionResult> Status()
         {
-            return await this.loadService.GetAllEposClientsDown();
+            return await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, object>(
+                async () =>
+                {
+                    return BaseWrapperResponse.Ok(await this.legacyEpos.StatusAsync());
+                },
+                null, null);
         }
     }
 }

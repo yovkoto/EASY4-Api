@@ -50,6 +50,7 @@
         public static string GetOrderIdFromDocument(this XDocument doc)
         {
             string orderId = doc.XPathSelectElement($"//*/orderId")?.Value;
+
             orderId ??= doc.XPathSelectElement($"//*/AuftragsId")?.Value;
 
             return orderId;
