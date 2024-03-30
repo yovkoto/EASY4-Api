@@ -476,7 +476,7 @@
     public class OperationReaction
     {
         /// <summary>
-        /// How should be the response delivered
+        /// How should be the response delivered.
         /// </summary>
         public EOperationResponse Type { get; set; } = EOperationResponse.Return;
 

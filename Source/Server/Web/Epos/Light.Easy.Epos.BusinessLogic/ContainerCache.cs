@@ -204,7 +204,15 @@
             });
         }
 
-        public string Endpoint => $"queue:{ContainerContext.Current.Configuration.AppKey}-{this.UniqeClientId}";
+        /// <summary>
+        /// Will deliver the unique endpoint for the given pod e.g. epos-XXXXXXXXXX.
+        /// </summary>
+        public string Endpoint => $"{ContainerContext.Current.Configuration.AppKey}-{this.UniqeClientId}";
+
+        /// <summary>
+        /// to prevent typo error we declare it only once.
+        /// </summary>
+        public string Queue => $"queue:{this.Endpoint}";
 
         public EposLoadBalancer Balancer { get; private set; }
 

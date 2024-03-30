@@ -77,7 +77,9 @@
         public async Task<EposResponse<Stream>> CheckForResponse()
         {
             var bytes = Encoding.UTF8.GetBytes(ResponseRequest);
+
             var ms = new MemoryStream(bytes);
+
             var res = await this.MakeRequestInternal(ms, ResponseRequestFileName);
 
             if (res.IsSuccessStatusCode)
@@ -94,6 +96,7 @@
             else
             {
                 using HttpContent content = res.Content;
+
                 var json = content.ReadAsStringAsync().GetAwaiter().GetResult();
             }
 

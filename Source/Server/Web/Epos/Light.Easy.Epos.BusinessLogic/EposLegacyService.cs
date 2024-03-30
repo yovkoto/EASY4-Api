@@ -10,6 +10,10 @@
     using System.Collections.Generic;
     using System.Text;
     using System.Threading.Tasks;
+    using System.Xml.Linq;
+    using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Extensions;
+    using Light.Easy.Essentials.Epos.BusinessLogic;
 
     public interface IEposLegacyService
     {
@@ -45,6 +49,8 @@
         {
             var m = context.GetModel();
 
+            m.Id = EposC
+
             var mg = await EposFileMG.AutoAsync(this.mongo, m);
 
             await this.eposContext.ModifyAsync(eposClient.Key, DateTime.Now, default, 1);
@@ -61,5 +67,24 @@
         }
 
         public async Task<IEnumerable<EposClient>> StatusAsync() => await this.eposContext.StatusAsync();
+
+        private EposFile Prepare(OperationContextTyped<EposFile> context)
+        {
+            var m = context.GetModel();
+
+            var data = m.ContentEncoding == Constants.ContentEncoding.Base64 ? m.Content.DecodeBase64() : m.Content;
+
+            var doc = XDocument.Load(data);
+
+            m.OrderId = doc.GetOrderIdFromDocument();
+
+            m.Id
+
+            m.Username = context.Principal != null ? context.Principal.Username : null;
+
+            m.Callback = context.Reaction;
+
+            return m;
+        }
     }
 }

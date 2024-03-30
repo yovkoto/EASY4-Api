@@ -1,6 +1,8 @@
 ﻿namespace Light.Easy.Essentials.Epos.Domain.Web
 {
+    using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Interfaces;
+    using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Utils.Mongo;
     using MongoDB.Bson;
     using MongoDB.Bson.Serialization.Attributes;
@@ -9,6 +11,7 @@
     using System.Collections.Generic;
     using System.ComponentModel.DataAnnotations;
     using System.Text;
+    using System.Xml.Linq;
 
     public class EposFile : IMongoIndexedCollection<EposFile>, IAutoValidate, IHasCreator, IHasId
     {
@@ -25,6 +28,22 @@
 
         [Required]
         public string Creator { get; set; }
+
+        public string Username { get; set; }
+
+        public OperationReaction Callback { get; set; }
+
+        // todo: (sm 2024-03-30) -> (dp) implement zip/unzip.
+        [BsonIgnore]
+        public bool Zipped { get; set; }
+
+        [BsonIgnore]
+        public string ContentEncoding { get; set; } = Constants.ContentEncoding.Base64;
+
+        /// <summary>
+        /// will contain the original orderId of an xml.
+        /// </summary>
+        public string OrderId { get; set; }
 
         /// <summary>
         /// Will mark a file being processed in the old/current logic.
@@ -47,6 +66,7 @@
             var res = new List<CreateIndexModel<EposFile>>
             {
                 new CreateIndexModel<EposFile>(new IndexKeysDefinitionBuilder<EposFile>().Ascending(x => x.Name), new CreateIndexOptions() { }),
+                new CreateIndexModel<EposFile>(new IndexKeysDefinitionBuilder<EposFile>().Ascending(x => x.Username), new CreateIndexOptions() { }),
                 new CreateIndexModel<EposFile>(new IndexKeysDefinitionBuilder<EposFile>().Ascending(x => x.EposClientId), new CreateIndexOptions() { }),
             };
 

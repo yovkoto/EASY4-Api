@@ -16,6 +16,13 @@
     {
         private static Random random = new Random();
 
+        public static string DecodeBase64(this string input)
+        {
+            byte[] data = Convert.FromBase64String(input);
+
+            return System.Text.Encoding.UTF8.GetString(data);
+        }
+
         public static string SafeUtf8BOM(this string xml)
         {
             string temp = xml;

@@ -502,8 +502,13 @@
             public const string ContentType = "Content-Type";
             public const string Accept = "Accept";
             public const string ContentLength = "Content-Length";
+            public const string ContentTransferEncoding = "Content-Transfer-Encoding";
+            public const string UserAgent = "User-Agent";
+        }
 
-            public static string UserAgent = "User-Agent";
+        public static class ContentEncoding
+        {
+            public const string Base64 = "base64";
         }
 
         public static class AuthTypes
