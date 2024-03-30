@@ -182,7 +182,7 @@ spec:
               volumeMounts:
                 - name: cleanup-cfg
                   mountPath: /scripts
-              image: bitnami/minideb:latest
+              image: bitnami/minideb:bullseye
               env:
                 - name: MSSQL_CLI_SERVER
                   valueFrom:
