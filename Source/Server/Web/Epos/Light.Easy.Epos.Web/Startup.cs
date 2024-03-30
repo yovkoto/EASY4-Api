@@ -1,5 +1,7 @@
 namespace Light.Easy.Epos.Web
 {
+    using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Domain.Web;
     using Light.Easy.Epos.BusinessLogic;
     using Light.Easy.Epos.BusinessLogic.Abstractions;
@@ -25,8 +27,11 @@ namespace Light.Easy.Epos.Web
             services.Configure<EposSettings>(this.configuration.GetSection(nameof(EposSettings)));
 
             services
+                .AddSingleton<ICache, Cache.Redis.Cache>()
                 .AddScoped<IEposClientService, EposClientService>()
                 .AddScoped<IEposCacheService, EposCacheService>()
+                .AddScoped<IEposLegacyService, EposLegacyService>()
+                .AddSingleton<IMongoService, MongoService>()
                 .AddSingleton<EposContext, EposContext>()
                 .AddSingleton<BsonClassMap<EposState>, EposStateClassMap>()
                 .AddHostedService<Messaging.Consumers.EposCheckHostedService>()
