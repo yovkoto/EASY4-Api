@@ -113,6 +113,11 @@
         {
             string eposClient = await this.cache.HashGetAsync<string>(this.DictKey, key);
 
+            if (eposClient == null)
+            {
+                return null;
+            }
+
             EposClient eposData = JsonConvert.DeserializeObject<EposClient>(eposClient);
 
             return eposData;
@@ -190,6 +195,21 @@
 
             return data;
         }
+    }
+
+    /// <summary>
+    /// Dummy class for dependency injection and endpoint.
+    /// </summary>
+    public class EposContextConfig
+    {
+        private readonly EposSettings settings;
+
+        public EposContextConfig(IOptionsMonitor<EposSettings> settings)
+        {
+            this.settings = settings.CurrentValue;
+        }
+
+        public string GetEndpoint() => new EposClient(EposContext.ExtractUniqueId(this.settings.UserId)).GetEndpoint();
     }
 
     public class EposContext

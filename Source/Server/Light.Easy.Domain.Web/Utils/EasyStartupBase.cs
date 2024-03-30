@@ -421,7 +421,7 @@
                 };
             });
 
-            services.AddScoped<ICache, Cache>();
+            services.AddSingleton<ICache, Cache>();
         }
 
         private void AddSupport(IServiceCollection services)

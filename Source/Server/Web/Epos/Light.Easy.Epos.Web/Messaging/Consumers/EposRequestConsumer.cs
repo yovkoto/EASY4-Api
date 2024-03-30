@@ -12,11 +12,12 @@
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
     using StackExchange.Redis.Extensions.Core.Abstractions;
+    using Microsoft.Extensions.DependencyInjection;
 
     public class EposRequestConsumerDefinition : BaseConsumerDefinition<EposRequestConsumer>
     {
-        public EposRequestConsumerDefinition(EposContext context)
-            : base(context.Client.GetEndpoint())
+        public EposRequestConsumerDefinition(EposContextConfig context)
+            : base(context.GetEndpoint())
         {
         }
     }
@@ -28,8 +29,6 @@
         private readonly EposContext context;
 
         public EposRequestConsumer(
-            IBus bus,
-            ICache cache,
             IEposClientService eposClientService,
             ILogger<EposRequestConsumer> logger,
             EposContext context)

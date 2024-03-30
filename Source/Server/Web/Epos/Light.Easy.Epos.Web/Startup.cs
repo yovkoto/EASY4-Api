@@ -27,12 +27,12 @@ namespace Light.Easy.Epos.Web
             services.Configure<EposSettings>(this.configuration.GetSection(nameof(EposSettings)));
 
             services
-                .AddSingleton<ICache, Cache.Redis.Cache>()
                 .AddScoped<IEposClientService, EposClientService>()
                 .AddScoped<IEposCacheService, EposCacheService>()
                 .AddScoped<IEposLegacyService, EposLegacyService>()
-                .AddSingleton<IMongoService, MongoService>()
                 .AddSingleton<EposContext, EposContext>()
+                .AddTransient<EposContextConfig, EposContextConfig>()
+                .AddSingleton<IMongoService, MongoService>()
                 .AddSingleton<BsonClassMap<EposState>, EposStateClassMap>()
                 .AddHostedService<Messaging.Consumers.EposCheckHostedService>()
                 .AddHealthChecks().AddCheck<EposHealthCheck>("epos-health-check");

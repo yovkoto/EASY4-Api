@@ -27,17 +27,15 @@
         private readonly ILogger logger;
         private readonly IServiceProvider services;
         private readonly IBus bus;
-        private readonly EposContext context;
+        private EposContext context;
 
         public EposCheckHostedService(
             ILogger<EposCheckHostedService> logger,
             IServiceProvider services,
-            IBus bus,
-            EposContext context)
+            IBus bus)
         {
             this.logger = logger;
             this.services = services;
-            this.context = context;
             this.bus = bus;
         }
 
@@ -53,15 +51,31 @@
             return Task.CompletedTask;
         }
 
+        private EposContext EposContext
+        {
+            get
+            {
+                if (this.context == null)
+                {
+                    using (var scope = this.services.CreateScope())
+                    {
+                        this.context = scope.ServiceProvider.GetRequiredService<EposContext>();
+                    }
+                }
+
+                return this.context;
+            }
+        }
+
         private async void DoWork()
         {
-            this.logger.LogInformation($"DoWork called with: {this.context.Settings.EposDelayCheckResponseSecs} interval; IP: {this.context.Settings.ClientIp} MAC: {this.context.Settings.ClientMacAddress}");
+            this.logger.LogInformation($"DoWork called with: {this.EposContext.Settings.EposDelayCheckResponseSecs} interval; IP: {this.EposContext.Settings.ClientIp} MAC: {this.EposContext.Settings.ClientMacAddress}");
 
             var watch = new System.Diagnostics.Stopwatch();
 
             int currentRetry = 0;
 
-            while (!this.context.Client.IsDead)
+            while (!this.EposContext.Client.IsDead)
             {
                 watch.Restart();
 
