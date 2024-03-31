@@ -267,13 +267,30 @@
 
         public string GetFileId(EposFile file) => $"{this.UniqeClientId}-{file.OrderId}";
 
-        public async Task<EposFileMG> FindFile(string orderId)
+        public async Task<EposFileMG> FindFileAsync(string orderId)
         {
             var all = await this.mongo.FilterIdAsync<EposFileMG>(EposContext.NormalizeOrderId(orderId));
 
             if (all.Count() > 0)
             {
                 return all.First();
+            }
+
+            return null;
+        }
+
+        /// <summary>
+        /// Will load an epos file by id.
+        /// </summary>
+        /// <param name="fileId">Id of file.</param>
+        /// <returns><<see cref="EposFile"/> or null./returns>
+        public async Task<EposFile> GetFileAsync(string fileId)
+        {
+            var one = await EposFileMG.LoadAsync(this.mongo, fileId);
+
+            if (one != null)
+            {
+                return one.Model;
             }
 
             return null;
@@ -287,7 +304,7 @@
         /// <returns><see cref="EposFile"/> or null.</returns>
         public async Task<EposFile> ModifyFileAsync(string orderId, Action<EposFile> apply)
         {
-            var m = await this.FindFile(orderId);
+            var m = await this.FindFileAsync(orderId);
 
             if (m != null)
             {

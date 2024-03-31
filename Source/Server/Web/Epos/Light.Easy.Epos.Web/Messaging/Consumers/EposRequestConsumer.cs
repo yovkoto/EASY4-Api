@@ -13,6 +13,7 @@
     using Microsoft.Extensions.Options;
     using StackExchange.Redis.Extensions.Core.Abstractions;
     using Microsoft.Extensions.DependencyInjection;
+    using Light.Easy.Essentials.Epos.Domain.Web;
 
     public class EposRequestConsumerDefinition : BaseConsumerDefinition<EposRequestConsumer>
     {
@@ -26,31 +27,36 @@
     {
         private readonly ILogger<EposRequestConsumer> logger;
         private readonly IEposClientService eposClientService;
-        private readonly EposContext context;
+        private readonly EposContext eposContext;
 
         public EposRequestConsumer(
             IEposClientService eposClientService,
             ILogger<EposRequestConsumer> logger,
-            EposContext context)
+            EposContext eposContext)
         {
             this.logger = logger;
 
             this.eposClientService = eposClientService;
 
-            this.context = context;
+            this.eposContext = eposContext;
         }
 
         public async Task Consume(ConsumeContext<IEposRequestMessage> context)
         {
             try
             {
-                this.logger.LogInformation($"Epos [{this.context.UniqeClientId}] consumed id: {context.Message.FileId} name: {context.Message.Filename}");
+                this.logger.LogInformation($"Epos [{this.eposContext.UniqeClientId}] consumed id: {context.Message.FileId} name: {context.Message.Filename}");
 
                 var binary = await context.Message.Xml.Value;
 
-                await this.eposClientService.MakeRequest(binary, context.Message.FileId);
+                var res = await this.eposClientService.UploadFileAsync(binary, context.Message.FileId);
 
-                await this.Consume(context);
+                if (res != null)
+                {
+                    await this.eposContext.ModifyFileAsync(context.Message.FileId, (f) => {
+                        f.Status = (int)EEposFileStatus.Done;
+                    });
+                }
             }
             catch (Exception ex)
             {

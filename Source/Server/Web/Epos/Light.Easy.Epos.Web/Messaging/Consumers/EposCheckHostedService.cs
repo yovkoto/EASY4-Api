@@ -133,10 +133,9 @@
 
                                 if (res.IsPdf)
                                 {
-
                                     var pdfBytes = xmlItem.ExtractPdfFromXmlResponse();
 
-                                    await this.MakeRequestToParser(hasError, res.IsPdf, $"{orderId}.pdf", pdfBytes);
+                                    await this.DeliverResponse(hasError, res.IsPdf, $"{orderId}{Easy.Domain.Common.Constants.FileExtension.DotPdf}", pdfBytes);
                                 }
 
                                 MemoryStream ms = new MemoryStream();
@@ -151,7 +150,7 @@
 
                                 var bytes = ms.ToArray();
 
-                                await this.MakeRequestToParser(hasError, res.IsPdf, $"{orderId}.pdf", bytes);
+                                await this.DeliverResponse(hasError, false, orderId, bytes);
                             }
 
                             string respId = xmlItem.GetResponseIdFromDocument();
@@ -186,32 +185,35 @@
 
         private string GetFilename(bool hasError, string orderId, int index)
         {
-            return hasError ? $"{DateTime.Now}:{Constants.EposFileDate}-{orderId}.xml" : $"{DateTime.Now}:{Constants.EposFileDate}-ResponseRequest.xml.combined.{index}";
+            var name = hasError ? $"{DateTime.Now.ToString(Constants.EposFileDate)}-{orderId}{Light.Easy.Domain.Common.Constants.FileExtension.DotXml}" :
+                index > 0 ? $"{DateTime.Now.ToString(Constants.EposFileDate)}-ResponseRequest.{Light.Easy.Domain.Common.Constants.FileExtension.DotXml}.combined.{index}" :
+                    $"{DateTime.Now.ToString(Constants.EposFileDate)}-ResponseRequest.{Light.Easy.Domain.Common.Constants.FileExtension.DotXml}";
+
+            // appen epos cleint id to response.
+            name = name.Replace(Light.Easy.Domain.Common.Constants.FileExtension.DotXml, $"{this.EposContext.Client.Id}.{Light.Easy.Domain.Common.Constants.FileExtension.DotXml}");
+
+            return name;
         }
 
-        private async Task MakeRequestToParser(bool hasError, bool isPdf, string fileName, byte[] xml,string rawPDF = null)
+        private async Task DeliverResponse(bool hasError, bool isPdf, string fileName, byte[] binary, string rawPDF = null)
         {
-            string xmlString = Encoding.UTF8.GetString(xml);
-
-            bool isPDF = xmlString.Contains("%PDF");
-
-            string base64String = Convert.ToBase64String(xml);
+            string base64String = Convert.ToBase64String(binary);
 
             EposBridgeResponse model = new EposBridgeResponse
             {
-                fileName = isPDF ? fileName : fileName.Replace(".pdf", ".xml"),
-                xml = isPDF ? base64String : xmlString,
-                hasError = hasError,
-                isPdf = isPDF,
+                Filename = fileName,
+                Xml = isPdf ? base64String : Encoding.UTF8.GetString(binary),
+                HasError = hasError,
+                IsPdf = isPdf
             };
 
             try
             {
-                var file = await this.context.FindFile(fileName);
+                var file = await this.context.FindFileAsync(fileName);
 
                 if (file != null)
                 {
-                    await this.context.ModifyFileAsync(model.fileName, (f) => { f.Status = (int)EEposFileStatus.Done; });
+                    await this.context.ModifyFileAsync(model.Filename, (f) => { f.Status = (int)EEposFileStatus.Done; });
                 }
 
                 string url = file != null && file.Model.Callback != null ? file.Model.Callback.Url : this.context.Settings.CallbackUrl;
@@ -237,15 +239,15 @@
             }
         }
     }
+
     public class EposBridgeResponse
     {
-        public string xml { get; set; }
+        public string Xml { get; set; }
 
-        public string fileName { get; set; }
+        public string Filename { get; set; }
 
-        public bool isPdf { get; set; }
+        public bool IsPdf { get; set; }
 
-        public bool hasError { get; set; }
+        public bool HasError { get; set; }
     }
-
 }

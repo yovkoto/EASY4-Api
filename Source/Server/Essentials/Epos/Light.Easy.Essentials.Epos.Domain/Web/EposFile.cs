@@ -35,7 +35,7 @@
     public enum EEposFileStatus
     { 
         Undefined = 0,
-        InProcess = 1,
+        Sent = 1,
         Failed = 2,
         Done = 4,
         Dead = 8

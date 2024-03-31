@@ -38,6 +38,8 @@
 
         private const int HttpTimeoutSecs = 10;
 
+        private static readonly string EposServerStatus = "eposServerStatus";
+
         private readonly EposSettings settings;
 
         private readonly ILogger<EposClientService> logger;
@@ -49,11 +51,10 @@
             this.logger = logger;
         }
 
-        public async Task<EposResponse<Stream>> MakeRequest(Stream xmlStream, string taskId = null)
+        public async Task<EposResponse<Stream>> UploadFileAsync(
+            Stream xmlStream,
+            string taskId = null)
         {
-            taskId ??= Guid.NewGuid().ToString();
-            taskId += ".xml";
-
             var res = await this.MakeRequestInternal(xmlStream, taskId);
 
             if (res.IsSuccessStatusCode)
@@ -65,7 +66,7 @@
                     return new EposResponse<Stream>()
                     {
                         IsPdf = this.IsPdf(res.Headers),
-                        EposServerStatus = int.Parse(this.GetFirstHeaderValue(res.Headers, "eposServerStatus")),
+                        EposServerStatus = int.Parse(this.GetFirstHeaderValue(res.Headers, EposClientService.EposServerStatus)),
                         Xml = data
                     };
                 }
@@ -98,6 +99,8 @@
                 using HttpContent content = res.Content;
 
                 var json = content.ReadAsStringAsync().GetAwaiter().GetResult();
+
+                this.logger.LogInformation("Epos call foulted: " + json);
             }
 
             return null;
@@ -134,6 +137,13 @@
 
         private async Task<HttpResponseMessage> MakeRequestInternal(Stream xmlStream, string fileName)
         {
+            fileName ??= Guid.NewGuid().ToString() + Easy.Domain.Common.Constants.FileExtension.DotXml;
+
+            if (!fileName.EndsWith(Easy.Domain.Common.Constants.FileExtension.DotXml))
+            {
+                fileName += Easy.Domain.Common.Constants.FileExtension.DotXml;
+            }
+
             var handler = new HttpClientHandler
             {
                 ServerCertificateCustomValidationCallback =
@@ -188,12 +198,17 @@
             try
             {
                 var resp = await httpClient.SendAsync(request);
-                System.Diagnostics.Trace.WriteLine("RES:" + await resp.Content.ReadAsStringAsync());
+
+                var status = int.Parse(this.GetFirstHeaderValue(resp.Headers, EposClientService.EposServerStatus));
+
+                System.Diagnostics.Trace.WriteLine("Resonse [" + status + "]" + await resp.Content.ReadAsStringAsync());
+
                 return resp;
             }
             catch (Exception ex)
             {
                 this.logger.LogError(ex.ToString());
+
                 throw;
             }
         }
@@ -278,6 +293,19 @@
             }
 
             return false;
+        }
+
+        private void TrackStatus()
+        {
+            /*
+            EposServerStatus 3(status no schema) => copyResponseToErrorDir();
+            EposServerStatus 4(status no schemaViolation) => copyResponseToErrorDir();
+            EposServerStatus 13(status validation error and other) => copyResponseToErrorDir();
+
+            EposServerStatus 1 => status malfunction => throw exception 1501042
+            EposServerStatus 2 => status INCORECT USSER PASSWORD => throw exception 150106
+            EposServerStatus 14 (status no database error) => logger.error 1501040(); return null;
+            */
         }
     }
 }

@@ -18,7 +18,7 @@
     public interface IEposRequestMessage : IEposRequestBasicMessage
     {
         /// <summary>
-        /// Unique key for the file used for storage.
+        /// Unique key for the file used for storage. For epos EPOSID-ORDERID.
         /// </summary>
         public string FileId { get; set; }
     }
