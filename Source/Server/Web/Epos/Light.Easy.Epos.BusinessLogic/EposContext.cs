@@ -236,7 +236,7 @@
 
             this.bus = bus;
 
-           this.Balancer = new EposLoadBalancer(this.cache, this.mongo);
+            this.Balancer = new EposLoadBalancer(this.cache, this.mongo);
 
             this.InitAsync().Wait();
 
@@ -304,6 +304,29 @@
         /// </summary>
         /// <returns>List of <see cref="EposClient"/>.</returns>
         public async Task<IEnumerable<EposClient>> StatusAsync() => (await this.Balancer.GetAll()).Select(x => x.Value).ToList();
+
+        public async Task AppendStatusAsync(EServiceStatus status, bool append)
+        {
+            if (append)
+            {
+                if ((int)status > 0)
+                {
+                    this.client.Status |= status;
+                }
+                else
+                {
+                    this.client.Status &= status;
+                }
+            }
+            else
+            {
+                this.client.Status = status;
+            }
+
+            this.logger.LogInformation("Status changed[" + this.UniqeClientId + "]: " + this.client.Status);
+
+            await this.Balancer.UpdateAsync(this.client);
+        }
 
         public async Task Run(EposFile file)
         {
