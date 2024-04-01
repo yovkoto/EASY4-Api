@@ -49,20 +49,13 @@
 
                 var f = new EposFile()
                 {
+                    Filename = context.Message.Filename,
                     Content = await context.Message.Xml.Value,
                     IsLegacy = context.Message.IsLegacy,
                     Id = context.Message.Id
                 };
 
                 var res = await this.eposClientService.SendAsync(f);
-
-                if (res != null)
-                {
-                    await this.eposContext.ModifyFileAsync(context.Message.Id, (f) =>
-                    {
-                        f.Status = (int)EEposFileStatus.Done;
-                    });
-                }
             }
             catch (Exception ex)
             {

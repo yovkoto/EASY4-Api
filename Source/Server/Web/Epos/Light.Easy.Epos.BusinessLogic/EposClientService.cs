@@ -49,7 +49,7 @@
         private readonly ILogger<EposClientService> logger;
 
         public EposClientService(
-            IOptionsMonitor<EposSettings> settings, 
+            IOptionsMonitor<EposSettings> settings,
             ILogger<EposClientService> logger,
             EposContext eposContext)
         {
@@ -76,7 +76,7 @@
                 await this.TrackStatusAsync(res, file);
             }
 
-            if (res.IsSuccessStatusCode)
+            if (res != null && res.IsSuccessStatusCode)
             {
                 if (this.HasContent(res))
                 {

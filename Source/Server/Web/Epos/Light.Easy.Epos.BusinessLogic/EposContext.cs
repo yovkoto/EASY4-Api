@@ -394,10 +394,11 @@
 
             await sendEndpoint.Send<IEposRequestMessage>(new
             {
-                FileId = file.Id,
+                Id = file.Id,
                 Filename = file.Filename,
                 Requestor = file.Creator,
-                Xml = file.Content.ToMemmoryStream(),
+                Xml = file.Content,
+                IsLegacy = true,
                 InputCreated = DateTime.Now,
             });
         }
