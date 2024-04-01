@@ -7,7 +7,7 @@
 
     public interface IEposClientService
     {
-        Task<EposResponse<Stream>> UploadFileAsync(Stream xmlStream, string taskId = null);
+        Task<EposResponse<Stream>> SendAsync(Stream xmlStream, string taskId = null);
 
         Task<EposResponse<Stream>> CheckForResponse();
 

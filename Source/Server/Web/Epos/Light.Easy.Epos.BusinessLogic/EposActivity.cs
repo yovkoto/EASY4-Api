@@ -87,7 +87,7 @@
 
             await this.EposCache.Save<EposRequestItem>(context.Data);
 
-            await this.Epos.UploadFileAsync(context.Data.Request.GetStream(), context.Data.TaskId);
+            await this.Epos.SendAsync(context.Data.Request.GetStream(), context.Data.TaskId);
 
             await next.Execute(context);
         }

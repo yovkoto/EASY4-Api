@@ -65,7 +65,7 @@
         public bool Zipped { get; set; }
 
         [BsonIgnore]
-        public string ContentEncoding { get; set; } = Constants.ContentEncoding.Base64;
+        public string ContentEncoding { get; set; }
 
         /// <summary>
         /// will contain the original orderId of an xml.

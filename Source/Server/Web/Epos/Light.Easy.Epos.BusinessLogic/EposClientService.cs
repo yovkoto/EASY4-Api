@@ -40,22 +40,30 @@
 
         private static readonly string EposServerStatus = "eposServerStatus";
 
+        private readonly EposContext eposContext;
+
         private readonly EposSettings settings;
 
         private readonly ILogger<EposClientService> logger;
 
-        public EposClientService(IOptionsMonitor<EposSettings> settings, ILogger<EposClientService> logger)
+        public EposClientService(
+            IOptionsMonitor<EposSettings> settings, 
+            ILogger<EposClientService> logger,
+            EposContext eposContext)
         {
             Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
             this.settings = settings.CurrentValue;
             this.logger = logger;
+            this.eposContext = eposContext;
         }
 
-        public async Task<EposResponse<Stream>> UploadFileAsync(
+        public async Task<EposResponse<Stream>> SendAsync(
             Stream xmlStream,
             string taskId = null)
         {
             var res = await this.MakeRequestInternal(xmlStream, taskId);
+
+            this.TrackStatus(res);
 
             if (res.IsSuccessStatusCode)
             {
@@ -83,6 +91,8 @@
 
             var res = await this.MakeRequestInternal(ms, ResponseRequestFileName);
 
+            this.TrackStatus(res);
+
             if (res.IsSuccessStatusCode)
             {
                 if (this.HasContent(res))
@@ -90,7 +100,8 @@
                     return new EposResponse<Stream>()
                     {
                         IsPdf = this.IsPdf(res.Headers),
-                        Xml = await res.Content.ReadAsStreamAsync()
+                        Xml = await res.Content.ReadAsStreamAsync(),
+                        EposServerStatus = int.Parse(this.GetFirstHeaderValue(res.Headers, EposClientService.EposServerStatus))
                     };
                 }
             }
@@ -100,7 +111,7 @@
 
                 var json = content.ReadAsStringAsync().GetAwaiter().GetResult();
 
-                this.logger.LogInformation("Epos call foulted: " + json);
+                this.logger.LogInformation("Epos call faulted: " + json);
             }
 
             return null;
@@ -295,8 +306,33 @@
             return false;
         }
 
-        private void TrackStatus()
+        private async Task TrackStatus(HttpResponseMessage res)
         {
+            var eposStatus = int.Parse(this.GetFirstHeaderValue(res.Headers, EposClientService.EposServerStatus));
+
+            switch (eposStatus)
+            {
+                case 0:
+                    if (this.eposContext.Client.Status.HasFlag(Easy.Domain.Common.Enums.EServiceStatus.Blocked))
+                    {
+                        await this.eposContext.ModifyMe((e) =>
+                        {
+                            e.Status &= ~Easy.Domain.Common.Enums.EServiceStatus.Blocked;
+                        });
+                    }
+
+                    break;
+                case 1:
+                    await this.eposContext.ModifyMe((e) =>
+                    {
+                        e.Status |= Easy.Domain.Common.Enums.EServiceStatus.Blocked;
+                    });
+
+                    break;
+                default:
+                    break;
+            }
+
             /*
             EposServerStatus 3(status no schema) => copyResponseToErrorDir();
             EposServerStatus 4(status no schemaViolation) => copyResponseToErrorDir();

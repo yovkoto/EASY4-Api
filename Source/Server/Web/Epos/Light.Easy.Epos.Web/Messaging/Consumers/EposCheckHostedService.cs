@@ -39,18 +39,9 @@
             this.bus = bus;
         }
 
-        public Task StartAsync(CancellationToken stoppingToken)
-        {
-            return Task.Run(this.DoWork, stoppingToken);
-        }
-
-        public Task StopAsync(CancellationToken stoppingToken)
-        {
-            this.logger.LogInformation($"{nameof(EposCheckHostedService)} is stopping.");
-
-            return Task.CompletedTask;
-        }
-
+        /// <summary>
+        /// Context created on demand. Not possible to dependencyinject since Service activated in StartupBase.
+        /// </summary>
         private EposContext EposContext
         {
             get
@@ -65,6 +56,18 @@
 
                 return this.context;
             }
+        }
+
+        public Task StartAsync(CancellationToken stoppingToken)
+        {
+            return Task.Run(this.DoWork, stoppingToken);
+        }
+
+        public Task StopAsync(CancellationToken stoppingToken)
+        {
+            this.logger.LogInformation($"{nameof(EposCheckHostedService)} is stopping.");
+
+            return Task.CompletedTask;
         }
 
         private async void DoWork()
@@ -135,7 +138,7 @@
                                 {
                                     var pdfBytes = xmlItem.ExtractPdfFromXmlResponse();
 
-                                    await this.DeliverResponse(hasError, res.IsPdf, $"{orderId}{Easy.Domain.Common.Constants.FileExtension.DotPdf}", pdfBytes);
+                                    await this.DeliverResponse(hasError, true, $"{orderId}{Easy.Domain.Common.Constants.FileExtension.DotPdf}", pdfBytes);
                                 }
 
                                 MemoryStream ms = new MemoryStream();
@@ -189,13 +192,13 @@
                 index > 0 ? $"{DateTime.Now.ToString(Constants.EposFileDate)}-ResponseRequest.{Light.Easy.Domain.Common.Constants.FileExtension.DotXml}.combined.{index}" :
                     $"{DateTime.Now.ToString(Constants.EposFileDate)}-ResponseRequest.{Light.Easy.Domain.Common.Constants.FileExtension.DotXml}";
 
-            // appen epos cleint id to response.
-            name = name.Replace(Light.Easy.Domain.Common.Constants.FileExtension.DotXml, $"{this.EposContext.Client.Id}.{Light.Easy.Domain.Common.Constants.FileExtension.DotXml}");
+            // append epos cleint id to response.
+            name = name.Replace(Easy.Domain.Common.Constants.FileExtension.DotXml, $".{this.EposContext.Client.Id}.{Light.Easy.Domain.Common.Constants.FileExtension.DotXml}");
 
             return name;
         }
 
-        private async Task DeliverResponse(bool hasError, bool isPdf, string fileName, byte[] binary, string rawPDF = null)
+        private async Task DeliverResponse(bool hasError, bool isPdf, string fileName, byte[] binary)
         {
             string base64String = Convert.ToBase64String(binary);
 

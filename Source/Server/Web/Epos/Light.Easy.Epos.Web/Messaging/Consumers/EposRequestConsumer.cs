@@ -49,11 +49,12 @@
 
                 var binary = await context.Message.Xml.Value;
 
-                var res = await this.eposClientService.UploadFileAsync(binary, context.Message.FileId);
+                var res = await this.eposClientService.SendAsync(binary, context.Message.FileId);
 
                 if (res != null)
                 {
-                    await this.eposContext.ModifyFileAsync(context.Message.FileId, (f) => {
+                    await this.eposContext.ModifyFileAsync(context.Message.FileId, (f) =>
+                    {
                         f.Status = (int)EEposFileStatus.Done;
                     });
                 }

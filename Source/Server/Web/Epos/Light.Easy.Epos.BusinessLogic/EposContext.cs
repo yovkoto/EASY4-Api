@@ -74,6 +74,8 @@
 
         public bool IsDead => this.Status.HasFlag(EServiceStatus.Dead);
 
+        public bool IsAccepting => this.Status.HasFlag(EServiceStatus.Accept);
+
         public object GetId() => this.Id;
 
         /// <summary>
@@ -263,6 +265,11 @@
 
         public static string NormalizeOrderId(string orderId) => orderId.Replace(Constants.FileExtension.DotXml, string.Empty).Replace(Constants.FileExtension.DotPdf, string.Empty);
 
+        /// <summary>
+        /// Will modify current epos-client.
+        /// </summary>
+        /// <param name="apply">Applicator.</param>
+        /// <returns><see cref="Task"/>.</returns>
         public async Task ModifyMe(Action<EposClient> apply) => await this.Balancer.ModifyAsync(this.UniqeClientId, apply, this.client);
 
         public string GetFileId(EposFile file) => $"{this.UniqeClientId}-{file.OrderId}";
@@ -283,7 +290,7 @@
         /// Will load an epos file by id.
         /// </summary>
         /// <param name="fileId">Id of file.</param>
-        /// <returns><<see cref="EposFile"/> or null./returns>
+        /// <returns><<see cref="EposFile"/> or null.</returns>
         public async Task<EposFile> GetFileAsync(string fileId)
         {
             var one = await EposFileMG.LoadAsync(this.mongo, fileId);
@@ -345,7 +352,7 @@
             await this.Balancer.UpdateAsync(this.client);
         }
 
-        public async Task Run(EposFile file)
+        public async Task UploadAsync(EposFile file)
         {
             var next = await this.Balancer.GetNextAsync(file.OrderId);
 

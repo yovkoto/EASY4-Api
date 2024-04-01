@@ -1,11 +1,5 @@
 ﻿namespace Light.Easy.Epos.BusinessLogic
 {
-    using Light.Easy.Domain.Security;
-    using Light.Easy.Domain.Shared.Utils.Mongo;
-    using Light.Easy.Epos.BusinessLogic.Abstractions;
-    using Light.Easy.Epos.Domain.Messaging;
-    using Light.Easy.Essentials.Epos.Domain.Web;
-    using MassTransit;
     using System;
     using System.Collections.Generic;
     using System.Text;
@@ -13,7 +7,13 @@
     using System.Xml.Linq;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Extensions;
+    using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Utils.Mongo;
+    using Light.Easy.Epos.BusinessLogic.Abstractions;
+    using Light.Easy.Epos.Domain.Messaging;
     using Light.Easy.Essentials.Epos.BusinessLogic.Extensions;
+    using Light.Easy.Essentials.Epos.Domain.Web;
+    using MassTransit;
 
     public interface IEposLegacyService
     {
@@ -51,7 +51,7 @@
 
             _ = await EposFileMG.AutoAsync(this.mongo, m);
 
-            await this.eposContext.Run(m);
+            await this.eposContext.UploadAsync(m);
 
             return new EposFileProcessResponse()
             {

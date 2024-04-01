@@ -2,8 +2,10 @@
 {
     using System;
     using System.Collections.Generic;
+    using System.IO;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Web.Mvc;
@@ -48,6 +50,29 @@
                     return BaseWrapperResponse.Ok(await this.legacyEpos.ProcessAsync(context));
                 },
                 null, null);
+        }
+
+        [HttpPost]
+        [Route("[action]")]
+        public async Task<IActionResult> Upload(IFormFile file)
+        {
+            if (file == null || file.Length == 0 || string.IsNullOrEmpty(file.FileName) || !file.FileName.EndsWith(".xml"))
+            {
+                throw new ArgumentException("Invalid file (Missing filename or file size is 0 or is not .xml extension");
+            }
+
+            OperationContextTyped<EposFile> cx = new OperationContextTyped<EposFile>()
+            {
+                Id = Guid.NewGuid(),
+                Model = new EposFile()
+                {
+                    Filename = file.FileName,
+                    Content = new StreamReader(file.OpenReadStream()).ReadToEnd(),
+                    ContentEncoding = Constants.ContentEncoding.Plain
+                }
+            };
+
+            return await this.Process(cx);
         }
 
         [HttpGet]

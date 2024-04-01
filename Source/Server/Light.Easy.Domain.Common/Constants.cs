@@ -85,7 +85,7 @@
 
                 public static class Database
                 {
-                    public static string ManualUpdateAccountProps = "0x0100001";
+                    public const string ManualUpdateAccountProps = "0x0100001";
                 }
             }
 
@@ -519,6 +519,7 @@
 
         public static class ContentEncoding
         {
+            public const string Plain = "plain";
             public const string Base64 = "base64";
         }
 
@@ -567,7 +568,9 @@
         {
             public const string ContractManager = "ContractManager";
 
+#pragma warning disable SA1401 // Fields should be private
             public static Dictionary<string, string> Keys = new Dictionary<string, string>
+#pragma warning restore SA1401 // Fields should be private
             {
                 { ContractManager, "cm" },
             };
@@ -588,7 +591,7 @@
 
         public static class General
         {
-            public static string NA = "k.A.";
+            public const string NA = "k.A.";
 
             public const string EasyPortal = "EasyPortal";
         }
