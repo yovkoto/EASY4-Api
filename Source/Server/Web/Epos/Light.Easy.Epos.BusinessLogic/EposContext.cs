@@ -338,6 +338,8 @@
         {
             var client = new EposClient();
 
+            this.logger.LogDebug($"Upload file {file.Id} with status {file.Status}");
+
             if (file.Status == (int)EEposFileStatus.Rejected)
             {
                 client = await this.Balancer.GetClientAsync(file.EposClientId);
@@ -345,6 +347,11 @@
             else
             {
                 client = await this.Balancer.GetNextAsync(file.OrderId);
+            }
+
+            if (client == null)
+            {
+                this.logger.LogDebug($"Client failure {file.Id} with status {JsonConvert.SerializeObject(await this.Balancer.GetAll())}");
             }
 
             ISendEndpoint sendEndpoint = await this.bus.GetSendEndpoint(new Uri(client.GetQueue()));
