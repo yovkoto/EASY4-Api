@@ -18,6 +18,7 @@
     using MassTransit;
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
+    using Newtonsoft.Json;
 
     public class EposClient : ICacheable, IHasId
     {
@@ -217,6 +218,8 @@
             this.cache = cache;
 
             this.settings = settings.CurrentValue;
+
+            this.logger.LogWarning($"Epos configuration {JsonConvert.SerializeObject(this.settings)}");
 
             this.mongo = mongo;
 
