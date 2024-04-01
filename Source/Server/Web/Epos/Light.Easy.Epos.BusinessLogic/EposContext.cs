@@ -276,7 +276,7 @@
 
         public string GetFileId(EposFile file) => $"{this.UniqeClientId}-{file.OrderId}";
 
-        public async Task<EposFileMG> FindFileAsync(string orderId)
+        public async Task<EposFileMG> FilterFileAsync(string orderId)
         {
             var all = await this.mongo.FilterIdAsync<EposFileMG>(EposContext.NormalizeOrderId(orderId));
 
@@ -306,14 +306,14 @@
         }
 
         /// <summary>
-        /// If a file for the given orderid exists it will be loaded and put through the apply methd.
+        /// If a file for the given orderid exists it will be loaded and put through the apply method.
         /// </summary>
         /// <param name="orderId">Order id of an xml.</param>
         /// <param name="apply">Applicator.</param>
         /// <returns><see cref="EposFile"/> or null.</returns>
-        public async Task<EposFile> ModifyFileAsync(string orderId, Action<EposFile> apply)
+        public async Task<EposFile> ModifyFileByOrderAsync(string orderId, Action<EposFile> apply)
         {
-            var m = await this.FindFileAsync(orderId);
+            var m = await this.FilterFileAsync(orderId);
 
             if (m != null)
             {
@@ -323,6 +323,30 @@
             }
 
             return m.Model;
+        }
+
+        /// <summary>
+        /// If a file for the given id exists it will be loaded and put through the apply method.
+        /// </summary>
+        /// <param name="id">id of an xml.</param>
+        /// <param name="apply">Applicator.</param>
+        /// <returns><see cref="EposFile"/> or null.</returns>
+        public async Task<EposFile> ModifyFileAsync(string id, Action<EposFile> apply)
+        {
+            var m = await EposFileMG.LoadAsync(this.mongo, id);
+
+            if (m != null)
+            {
+                apply.Invoke(m.Model);
+
+                await EposFileMG.UpdateAsync(this.mongo, m);
+            }
+            else
+            {
+                this.logger.LogInformation($"File with id {id} not found");
+            }
+
+            return null;
         }
 
         /// <summary>
