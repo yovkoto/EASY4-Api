@@ -1,7 +1,6 @@
 ﻿namespace Light.Easy.Epos.Web.Controllers
 {
     using System;
-    using System.Collections.Generic;
     using System.IO;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Abstractions;
@@ -10,9 +9,6 @@
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Epos.BusinessLogic;
-    using Light.Easy.Epos.BusinessLogic.Abstractions;
-    using Light.Easy.Epos.Domain.Messaging;
-    using Light.Easy.Epos.Domain.Model;
     using Light.Easy.Essentials.Epos.Domain.Web;
     using MassTransit;
     using Microsoft.AspNetCore.Http;

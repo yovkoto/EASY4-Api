@@ -34,6 +34,7 @@ namespace Light.Easy.Epos.Web
                 .AddTransient<EposContextConfig, EposContextConfig>()
                 .AddSingleton<IMongoService, MongoService>()
                 .AddSingleton<BsonClassMap<EposState>, EposStateClassMap>()
+                .AddHostedService<EposTimerService>()
                 .AddHostedService<Messaging.Consumers.EposCheckHostedService>()
                 .AddHealthChecks().AddCheck<EposHealthCheck>("epos-health-check");
         }

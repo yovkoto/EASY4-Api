@@ -2,18 +2,13 @@
 {
     using System;
     using System.Threading.Tasks;
-    using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Shared.Messaging.Consumers;
     using Light.Easy.Epos.BusinessLogic;
     using Light.Easy.Epos.BusinessLogic.Abstractions;
-    using Light.Easy.Epos.Domain.Configuration;
     using Light.Easy.Epos.Domain.Messaging;
+    using Light.Easy.Essentials.Epos.Domain.Web;
     using MassTransit;
     using Microsoft.Extensions.Logging;
-    using Microsoft.Extensions.Options;
-    using StackExchange.Redis.Extensions.Core.Abstractions;
-    using Microsoft.Extensions.DependencyInjection;
-    using Light.Easy.Essentials.Epos.Domain.Web;
 
     public class EposRequestConsumerDefinition : BaseConsumerDefinition<EposRequestConsumer>
     {
