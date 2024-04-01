@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Epos.BusinessLogic
 {
+    using System;
     using System.Collections.Generic;
     using System.Threading.Tasks;
     using System.Xml.Linq;
@@ -62,6 +63,8 @@
             var doc = XDocument.Parse(data);
 
             m.IsLegacy = true;
+
+            m.Timestamp = DateTime.Now;
 
             m.EposClientId = this.eposContext.Client.Id;
 
