@@ -346,7 +346,7 @@
             }
             else
             {
-                client = await this.Balancer.GetNextAsync(file.OrderId);
+                client = await this.Balancer.GetNextAsync(file.OrderId ?? new EposFileCache(file.Id).GetOrderId());
             }
 
             if (client == null)

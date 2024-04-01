@@ -26,6 +26,8 @@
         /// represents the unique filekey for the cache e.g.: "epos:file#orderId".
         /// </summary>
         public string Key => $"{Constants.Containers.Epos}:file#{this.id}";
+
+        public string GetOrderId() => this.id.Split('-')[1];
     }
 
     public enum EEposFileStatus
