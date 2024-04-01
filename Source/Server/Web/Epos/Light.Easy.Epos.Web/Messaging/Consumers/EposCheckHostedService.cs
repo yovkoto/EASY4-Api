@@ -215,7 +215,7 @@
 
             try
             {
-                var file = await this.context.FindFileAsync(fileName);
+                var file = await this.context.FilterFileAsync(fileName);
 
                 if (file != null)
                 {
