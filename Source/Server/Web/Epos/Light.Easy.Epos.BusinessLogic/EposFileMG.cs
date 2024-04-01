@@ -6,7 +6,7 @@
 
     public class EposFileMG : EntityMG<EposFileMG, EposFile>, IMongoBase, IHasId
     {
-        public EposFile Model { get { return (EposFile)this.Data; } }
+        public EposFile Model => (EposFile)this.Data;
 
         public override void Apply<TSource, TTarget>(TSource wrapper, TTarget target)
         {

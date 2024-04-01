@@ -8,20 +8,22 @@
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Common.Interfaces;
+    using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Epos.Domain.Configuration;
-    using Microsoft.Extensions.Logging;
-    using Microsoft.Extensions.Options;
-    using Newtonsoft.Json;
-    using Light.Easy.Domain.Common.Extensions;
+    using Light.Easy.Epos.Domain.Messaging;
     using Light.Easy.Essentials.Epos.Domain.Web;
     using MassTransit;
-    using Light.Easy.Epos.Domain.Messaging;
+    using Microsoft.Extensions.Logging;
+    using Microsoft.Extensions.Options;
 
     public class EposClient : ICacheable, IHasId
     {
         public static readonly string Prefix = "easy4-epos";
+
+        public EposClient() { }
 
         public EposClient(string id)
         {
@@ -62,8 +64,8 @@
         public DateTime LastRequest { get; set; }
 
         /// <summary>
-        /// <summary>
         /// Timestamp of the last successfull download.
+        /// <summary>
         /// </summary>
         public DateTime LastResponse { get; set; }
 
@@ -94,7 +96,6 @@
     public class EposLoadBalancer : ICacheHash
     {
         private readonly ICache cache;
-
         private readonly IMongoService mongo;
 
         public EposLoadBalancer(ICache cache, IMongoService mongo)
@@ -111,12 +112,7 @@
         /// </summary>
         /// <param name="key">Unique epos client id.</param>
         /// <returns>An object <see cref="EposClient"/>.</returns>
-        public async Task<EposClient> GetClientAsync(string key)
-        {
-            var eposClient = await this.cache.HashGetAsync<EposClient>(this.DictKey, key);
-
-            return eposClient;
-        }
+        public async Task<EposClient> GetClientAsync(string key) => await this.cache.HashGetAsync<EposClient>(this.DictKey, key);
 
         /// <summary>
         /// Will modify an entry in the heshset.
@@ -177,21 +173,7 @@
             return id == null ? null : await this.GetClientAsync(id);
         }
 
-        public async Task<IDictionary<string, EposClient>> GetAll()
-        {
-            // Dictionary<string, EposClient> data = new Dictionary<string, EposClient>();
-
-            var clients = await this.cache.HashGetAllAsync<EposClient>(this.DictKey);
-
-            //foreach (KeyValuePair<string, EposClient> client in clients)
-            //{
-            //    EposClient eposClient = JsonConvert.DeserializeObject<EposClient>(client.Value);
-
-            //    data.Add(client.Key, eposClient);
-            //}
-
-            return clients;
-        }
+        public async Task<IDictionary<string, EposClient>> GetAll() => await this.cache.HashGetAllAsync<EposClient>(this.DictKey);
     }
 
     /// <summary>
@@ -280,12 +262,7 @@
         {
             var all = await this.mongo.FilterIdAsync<EposFileMG>(EposContext.NormalizeOrderId(orderId));
 
-            if (all.Count() > 0)
-            {
-                return all.First();
-            }
-
-            return null;
+            return all.Any() ? all.First() : null;
         }
 
         /// <summary>
@@ -297,12 +274,7 @@
         {
             var one = await EposFileMG.LoadAsync(this.mongo, fileId);
 
-            if (one != null)
-            {
-                return one.Model;
-            }
-
-            return null;
+            return one?.Model;
         }
 
         /// <summary>
@@ -386,11 +358,18 @@
 
         public async Task UploadAsync(EposFile file)
         {
-            var next = await this.Balancer.GetNextAsync(file.OrderId);
+            var client = new EposClient();
 
-            this.logger.LogInformation($"Upload {file.OrderId} with {next.Id}");
+            if (file.Status == (int)EEposFileStatus.Rejected)
+            {
+                client = await this.Balancer.GetClientAsync(file.EposClientId);
+            }
+            else
+            {
+                client = await this.Balancer.GetNextAsync(file.OrderId);
+            }
 
-            ISendEndpoint sendEndpoint = await this.bus.GetSendEndpoint(new Uri(next.GetQueue()));
+            ISendEndpoint sendEndpoint = await this.bus.GetSendEndpoint(new Uri(client.GetQueue()));
 
             await sendEndpoint.Send<IEposRequestMessage>(new
             {
@@ -400,6 +379,21 @@
                 Xml = file.Content.ToMemmoryStream(),
                 InputCreated = DateTime.Now,
             });
+        }
+
+        public async Task<IEnumerable<EposFileMG>> GetRejectedFilesAsync()
+        {
+            try
+            {
+                var storedFiles = await this.mongo.GetAsync<EposFileMG>();
+                var rejectedFiles = storedFiles.Where(x => x.Model.Status == (int)EEposFileStatus.Rejected);
+                return rejectedFiles;
+            }
+            catch (Exception ex)
+            {
+                this.logger.LogInformation("Error uploading rejected files");
+                throw new EasyException("Error uploading rejected files");
+            }
         }
 
         private async Task InitAsync()

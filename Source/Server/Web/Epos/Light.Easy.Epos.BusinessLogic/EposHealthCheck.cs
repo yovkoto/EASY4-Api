@@ -1,9 +1,7 @@
 ﻿namespace Light.Easy.Epos.BusinessLogic
 {
-    using System.Linq;
     using System.Threading;
     using System.Threading.Tasks;
-    using Light.Easy.Epos.BusinessLogic.Abstractions;
     using Microsoft.Extensions.Diagnostics.HealthChecks;
 
     public class EposHealthCheck : IHealthCheck

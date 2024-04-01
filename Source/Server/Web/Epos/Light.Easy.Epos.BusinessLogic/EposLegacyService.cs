@@ -1,16 +1,12 @@
 ﻿namespace Light.Easy.Epos.BusinessLogic
 {
-    using System;
     using System.Collections.Generic;
-    using System.Text;
     using System.Threading.Tasks;
     using System.Xml.Linq;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Utils.Mongo;
-    using Light.Easy.Epos.BusinessLogic.Abstractions;
-    using Light.Easy.Epos.Domain.Messaging;
     using Light.Easy.Essentials.Epos.BusinessLogic.Extensions;
     using Light.Easy.Essentials.Epos.Domain.Web;
     using MassTransit;
@@ -28,9 +24,7 @@
     public class EposLegacyService : IEposLegacyService
     {
         private readonly EposContext eposContext;
-
         private readonly IMongoService mongo;
-
         private readonly IBus bus;
 
         public EposLegacyService(
@@ -39,23 +33,21 @@
             EposContext eposContext)
         {
             this.eposContext = eposContext;
-
             this.mongo = mongo;
-
             this.bus = bus;
         }
 
         public async Task<EposFileProcessResponse> ProcessAsync(OperationContextTyped<EposFile> context)
         {
-            var m = this.Prepare(context);
+            var eposFile = this.Prepare(context);
 
-            _ = await EposFileMG.AutoAsync(this.mongo, m);
+            await EposFileMG.AutoAsync(this.mongo, eposFile);
 
-            await this.eposContext.UploadAsync(m);
+            await this.eposContext.UploadAsync(eposFile);
 
-            return new EposFileProcessResponse()
+            return new EposFileProcessResponse
             {
-                FileId = m.Id
+                FileId = eposFile.Id
             };
         }
 
