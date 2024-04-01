@@ -45,15 +45,20 @@
         {
             try
             {
-                this.logger.LogInformation($"Epos [{this.eposContext.UniqeClientId}] consumed id: {context.Message.FileId} name: {context.Message.Filename}");
+                this.logger.LogInformation($"Epos [{this.eposContext.UniqeClientId}] consumed id: {context.Message.Id} name: {context.Message.Filename}");
 
-                var binary = await context.Message.Xml.Value;
+                var f = new EposFile()
+                {
+                    Content = await context.Message.Xml.Value,
+                    IsLegacy = context.Message.IsLegacy,
+                    Id = context.Message.Id
+                };
 
-                var res = await this.eposClientService.SendAsync(binary, context.Message.FileId);
+                var res = await this.eposClientService.SendAsync(f);
 
                 if (res != null)
                 {
-                    await this.eposContext.ModifyFileAsync(context.Message.FileId, (f) =>
+                    await this.eposContext.ModifyFileAsync(context.Message.Id, (f) =>
                     {
                         f.Status = (int)EEposFileStatus.Done;
                     });

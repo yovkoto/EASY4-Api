@@ -75,6 +75,8 @@
 
             m.Id = this.eposContext.GetFileId(m);
 
+            m.Status = (int)EEposFileStatus.InProcess;
+
             m.Creator = context.Principal != null ? context.Principal.Username : null;
 
             m.Callback = context.Reaction ?? OperationReaction.GetDummy(this.eposContext.Settings.CallbackUrl);

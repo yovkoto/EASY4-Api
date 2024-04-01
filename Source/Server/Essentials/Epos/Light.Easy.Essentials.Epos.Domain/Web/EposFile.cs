@@ -38,7 +38,8 @@
         Sent = 1,
         Failed = 2,
         Done = 4,
-        Dead = 8
+        Rejected = 8,
+        InProcess = 16
     }
 
     public class EposFile : IMongoIndexedCollection<EposFile>, IAutoValidate, IHasCreator, IHasId
@@ -95,6 +96,7 @@
                 new CreateIndexModel<EposFile>(new IndexKeysDefinitionBuilder<EposFile>().Ascending(x => x.Filename), new CreateIndexOptions() { }),
                 new CreateIndexModel<EposFile>(new IndexKeysDefinitionBuilder<EposFile>().Ascending(x => x.Creator), new CreateIndexOptions() { }),
                 new CreateIndexModel<EposFile>(new IndexKeysDefinitionBuilder<EposFile>().Ascending(x => x.EposClientId), new CreateIndexOptions() { }),
+                new CreateIndexModel<EposFile>(new IndexKeysDefinitionBuilder<EposFile>().Ascending(x => x.Status), new CreateIndexOptions() { })
             };
 
             return res;

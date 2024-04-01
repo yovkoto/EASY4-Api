@@ -10,9 +10,11 @@
     using System.Threading.Tasks;
     using System.Xml.Linq;
     using Ionic.Zip;
+    using Light.Easy.Domain.Common;
     using Light.Easy.Epos.BusinessLogic.Abstractions;
     using Light.Easy.Epos.Domain;
     using Light.Easy.Epos.Domain.Configuration;
+    using Light.Easy.Essentials.Epos.Domain.Web;
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
 
@@ -57,13 +59,22 @@
             this.eposContext = eposContext;
         }
 
-        public async Task<EposResponse<Stream>> SendAsync(
-            Stream xmlStream,
-            string taskId = null)
+        public async Task<EposResponse<Stream>> SendAsync(EposFile file)
         {
-            var res = await this.MakeRequestInternal(xmlStream, taskId);
+            Stream process = new MemoryStream(Defaults.DefaultEncoding.GetBytes(file.Content));
 
-            this.TrackStatus(res);
+            HttpResponseMessage res = null;
+
+            try
+            {
+                res = await this.MakeRequestInternal(process, file.Filename);
+
+                await this.TrackStatusAsync(res, file);
+            }
+            catch (Exception e)
+            {
+                await this.TrackStatusAsync(res, file);
+            }
 
             if (res.IsSuccessStatusCode)
             {
@@ -90,8 +101,6 @@
             var ms = new MemoryStream(bytes);
 
             var res = await this.MakeRequestInternal(ms, ResponseRequestFileName);
-
-            this.TrackStatus(res);
 
             if (res.IsSuccessStatusCode)
             {
@@ -306,32 +315,57 @@
             return false;
         }
 
-        private async Task TrackStatus(HttpResponseMessage res)
+        private async Task TrackStatusAsync(HttpResponseMessage res, EposFile file)
         {
             var eposStatus = int.Parse(this.GetFirstHeaderValue(res.Headers, EposClientService.EposServerStatus));
 
+            var fileStatus = EEposFileStatus.Undefined;
+
             switch (eposStatus)
             {
-                case 0:
-                    if (this.eposContext.Client.Status.HasFlag(Easy.Domain.Common.Enums.EServiceStatus.Blocked))
-                    {
-                        await this.eposContext.ModifyMe((e) =>
-                        {
-                            e.Status &= ~Easy.Domain.Common.Enums.EServiceStatus.Blocked;
-                        });
-                    }
+                // 2024-04-01 sm: as of today we handle only file status
+                case 1:
+                case 14:
+                    fileStatus = EEposFileStatus.Rejected;
 
                     break;
-                case 1:
-                    await this.eposContext.ModifyMe((e) =>
-                    {
-                        e.Status |= Easy.Domain.Common.Enums.EServiceStatus.Blocked;
-                    });
+                case 3:
+                case 4:
+                case 13:
+                    fileStatus = EEposFileStatus.Failed;
 
                     break;
                 default:
+                    fileStatus = EEposFileStatus.Done;
+
                     break;
+                    /*
+                    case 0:
+                        if (this.eposContext.Client.Status.HasFlag(Easy.Domain.Common.Enums.EServiceStatus.Blocked))
+                        {
+                            await this.eposContext.ModifyMe((e) =>
+                            {
+                                e.Status &= ~Easy.Domain.Common.Enums.EServiceStatus.Blocked;
+                            });
+                        }
+
+                        break;
+                    case 1:
+                        await this.eposContext.ModifyMe((e) =>
+                        {
+                            e.Status |= Easy.Domain.Common.Enums.EServiceStatus.Blocked;
+                        });
+
+                        break;
+                    default:
+                        break;
+                    */
             }
+
+            await this.eposContext.ModifyFileAsync(file.Id, (f) => 
+            {
+                f.Status = (int)fileStatus;
+            });
 
             /*
             EposServerStatus 3(status no schema) => copyResponseToErrorDir();

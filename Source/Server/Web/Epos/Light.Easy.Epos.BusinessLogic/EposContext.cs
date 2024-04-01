@@ -157,7 +157,9 @@
             }
             else
             {
-                var me = (await this.GetAll()).Where(x => x.Value.IsOk).OrderBy(x => x.Value.QueueLength).FirstOrDefault();
+                var me = (await this.GetAll())
+                    .Where(x => x.Value.IsOk)
+                    .OrderBy(x => x.Value.QueueLength).FirstOrDefault();
 
                 if (me.Value != null)
                 {
@@ -177,18 +179,18 @@
 
         public async Task<IDictionary<string, EposClient>> GetAll()
         {
-            Dictionary<string, EposClient> data = new Dictionary<string, EposClient>();
+            // Dictionary<string, EposClient> data = new Dictionary<string, EposClient>();
 
-            var clients = await this.cache.HashGetAllAsync<string>(this.DictKey);
+            var clients = await this.cache.HashGetAllAsync<EposClient>(this.DictKey);
 
-            foreach (KeyValuePair<string, string> client in clients)
-            {
-                EposClient eposClient = JsonConvert.DeserializeObject<EposClient>(client.Value);
+            //foreach (KeyValuePair<string, EposClient> client in clients)
+            //{
+            //    EposClient eposClient = JsonConvert.DeserializeObject<EposClient>(client.Value);
 
-                data.Add(client.Key, eposClient);
-            }
+            //    data.Add(client.Key, eposClient);
+            //}
 
-            return data;
+            return clients;
         }
     }
 
@@ -329,6 +331,12 @@
         /// <returns>List of <see cref="EposClient"/>.</returns>
         public async Task<IEnumerable<EposClient>> StatusAsync() => (await this.Balancer.GetAll()).Select(x => x.Value).ToList();
 
+        /// <summary>
+        /// Will modify the status of current client.
+        /// </summary>
+        /// <param name="status">Target <see cref="EServiceStatus"/></param>
+        /// <param name="append">If true will apend the status to current otherwiese will overwrite it.</param>
+        /// <returns><see cref="Task"/>.</returns>
         public async Task AppendStatusAsync(EServiceStatus status, bool append)
         {
             if (append)
@@ -356,10 +364,13 @@
         {
             var next = await this.Balancer.GetNextAsync(file.OrderId);
 
+            this.logger.LogInformation($"Upload {file.OrderId} with {next.Id}");
+
             ISendEndpoint sendEndpoint = await this.bus.GetSendEndpoint(new Uri(next.GetQueue()));
 
             await sendEndpoint.Send<IEposRequestMessage>(new
             {
+                FileId = file.Id,
                 Filename = file.Filename,
                 Requestor = file.Creator,
                 Xml = file.Content.ToMemmoryStream(),
@@ -377,7 +388,7 @@
                 this.client = new EposClient(this.UniqeClientId)
                 {
                     // if not set explicitly in the config is - active and accepting files.
-                    Status = this.settings.Status != EServiceStatus.Undefined ? this.settings.Status : EServiceStatus.Accept | EServiceStatus.Accept
+                    Status = this.settings.Status != EServiceStatus.Undefined ? this.settings.Status : EServiceStatus.Active | EServiceStatus.Accept
                 };
 
                 await this.Balancer.UpdateAsync(this.client);

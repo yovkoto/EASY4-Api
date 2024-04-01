@@ -106,7 +106,9 @@
                         {
                             this.logger.LogWarning("Failed to check for epos response: {Exception}", ex);
 
-                            await Task.Delay(Light.Easy.Epos.Domain.Constants.EposDelay);
+                            await Task.Delay(Constants.EposDelay);
+
+                            await this.EposContext.AppendStatusAsync(Easy.Domain.Common.Enums.EServiceStatus.Blocked, true);
                         }
                     }
                     catch (Exception ex)
