@@ -222,7 +222,7 @@
                     await this.context.ModifyFileAsync(model.Filename, (f) => { f.Status = (int)EEposFileStatus.Done; });
                 }
 
-                string url = file != null && file.Model.Callback != null ? file.Model.Callback.Url : this.context.Settings.CallbackUrl;
+                string url = file != null && file.Callback != null ? file.Callback.Url : this.context.Settings.CallbackUrl;
 
                 using var client = new HttpClient();
 

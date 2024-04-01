@@ -4,6 +4,7 @@
     using System.Collections.Generic;
     using System.Threading;
     using System.Threading.Tasks;
+    using Light.Easy.Essentials.Epos.Domain.Web;
     using Microsoft.Extensions.Hosting;
     using Timer = System.Threading.Timer;
 
@@ -38,11 +39,11 @@
         /// <summary>
         /// Will send all the files that have status Rejected = 8
         /// </summary>
-        private async Task SendAllRejectedFiles(IEnumerable<EposFileMG> files)
+        private async Task SendAllRejectedFiles(IEnumerable<EposFile> files)
         {
             foreach (var file in files)
             {
-                await this.eposContext.UploadAsync(file.Model);
+                await this.eposContext.UploadAsync(file);
             }
         }
     }

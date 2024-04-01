@@ -38,13 +38,8 @@
         InProcess = 16
     }
 
-    public class EposFile : IMongoIndexedCollection<EposFile>, IAutoValidate, IHasCreator, IHasId
+    public class EposFile : MongoBase, IMongoIndexedCollection<EposFile>, IAutoValidate, IHasCreator, IHasId, IMongoBase
     {
-        [BsonId]
-        [BsonElement("_id")]
-        [BsonRepresentation(BsonType.String)]
-        public string Id { get; set; }
-
         [Required]
         public string Filename { get; set; }
 
@@ -78,8 +73,6 @@
         /// the one which has served the file to remote epos.
         /// </summary>
         public string EposClientId { get; set; }
-
-        public object GetId() => this.Id;
 
         /// <summary>
         /// indexes for faster search. <see cref="IMongoIndexedCollection"/> how to apply/modify.

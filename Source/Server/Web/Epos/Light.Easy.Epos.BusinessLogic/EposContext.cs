@@ -258,9 +258,9 @@
 
         public string GetFileId(EposFile file) => $"{this.UniqeClientId}-{file.OrderId}";
 
-        public async Task<EposFileMG> FilterFileAsync(string orderId)
+        public async Task<EposFile> FilterFileAsync(string orderId)
         {
-            var all = await this.mongo.FilterIdAsync<EposFileMG>(EposContext.NormalizeOrderId(orderId));
+            var all = await this.mongo.FilterIdAsync<EposFile>(EposContext.NormalizeOrderId(orderId));
 
             return all.Any() ? all.First() : null;
         }
@@ -270,32 +270,7 @@
         /// </summary>
         /// <param name="fileId">Id of file.</param>
         /// <returns><<see cref="EposFile"/> or null.</returns>
-        public async Task<EposFile> GetFileAsync(string fileId)
-        {
-            var one = await EposFileMG.LoadAsync(this.mongo, fileId);
-
-            return one?.Model;
-        }
-
-        /// <summary>
-        /// If a file for the given orderid exists it will be loaded and put through the apply method.
-        /// </summary>
-        /// <param name="orderId">Order id of an xml.</param>
-        /// <param name="apply">Applicator.</param>
-        /// <returns><see cref="EposFile"/> or null.</returns>
-        public async Task<EposFile> ModifyFileByOrderAsync(string orderId, Action<EposFile> apply)
-        {
-            var m = await this.FilterFileAsync(orderId);
-
-            if (m != null)
-            {
-                apply.Invoke(m.Model);
-
-                await EposFileMG.UpdateAsync(this.mongo, m);
-            }
-
-            return m.Model;
-        }
+        public async Task<EposFile> GetFileAsync(string fileId) => await this.mongo.FindAsync<EposFile>(fileId);
 
         /// <summary>
         /// If a file for the given id exists it will be loaded and put through the apply method.
@@ -305,13 +280,13 @@
         /// <returns><see cref="EposFile"/> or null.</returns>
         public async Task<EposFile> ModifyFileAsync(string id, Action<EposFile> apply)
         {
-            var m = await EposFileMG.LoadAsync(this.mongo, id);
+            var m = await this.mongo.FindAsync<EposFile>(id);
 
             if (m != null)
             {
-                apply.Invoke(m.Model);
+                apply.Invoke(m);
 
-                await EposFileMG.UpdateAsync(this.mongo, m);
+                await this.mongo.AddUpdateAsync(m);
             }
             else
             {
@@ -382,17 +357,18 @@
             });
         }
 
-        public async Task<IEnumerable<EposFileMG>> GetRejectedFilesAsync()
+        public async Task<IEnumerable<EposFile>> GetRejectedFilesAsync()
         {
             try
             {
-                var storedFiles = await this.mongo.GetAsync<EposFileMG>();
-                var rejectedFiles = storedFiles.Where(x => x.Model.Status == (int)EEposFileStatus.Rejected);
+                var storedFiles = await this.mongo.GetAsync<EposFile>();
+                var rejectedFiles = storedFiles.Where(x => x.Status == (int)EEposFileStatus.Rejected);
                 return rejectedFiles;
             }
             catch (Exception ex)
             {
                 this.logger.LogInformation("Error uploading rejected files");
+
                 throw new EasyException("Error uploading rejected files");
             }
         }

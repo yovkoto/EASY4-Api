@@ -41,7 +41,7 @@
         {
             var eposFile = this.Prepare(context);
 
-            await EposFileMG.AutoAsync(this.mongo, eposFile);
+            await this.mongo.AddUpdateAsync<EposFile>(eposFile);
 
             await this.eposContext.UploadAsync(eposFile);
 
