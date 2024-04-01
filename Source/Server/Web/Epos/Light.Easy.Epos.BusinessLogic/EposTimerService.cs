@@ -1,0 +1,49 @@
+﻿namespace Light.Easy.Epos.BusinessLogic
+{
+    using System;
+    using System.Collections.Generic;
+    using System.Threading;
+    using System.Threading.Tasks;
+    using Microsoft.Extensions.Hosting;
+    using Timer = System.Threading.Timer;
+
+    public class EposTimerService : IHostedService
+    {
+        private readonly EposContext eposContext;
+        private Timer _timer;
+
+        public EposTimerService(EposContext eposContext)
+        {
+            this.eposContext = eposContext;
+        }
+
+        public Task StartAsync(CancellationToken cancellationToken)
+        {
+            this._timer = new Timer(this.OnTimerElapsed, null, TimeSpan.Zero, TimeSpan.FromMinutes(1));
+            return Task.CompletedTask;
+        }
+
+        public Task StopAsync(CancellationToken cancellationToken)
+        {
+            this._timer?.Dispose();
+            return Task.CompletedTask;
+        }
+
+        private void OnTimerElapsed(object state)
+        {
+            var failedFiles = this.eposContext.GetRejectedFilesAsync().Result;
+            this.SendAllRejectedFiles(failedFiles).ConfigureAwait(true);
+        }
+
+        /// <summary>
+        /// Will send all the files that have status Rejected = 8
+        /// </summary>
+        private async Task SendAllRejectedFiles(IEnumerable<EposFileMG> files)
+        {
+            foreach (var file in files)
+            {
+                await this.eposContext.UploadAsync(file.Model);
+            }
+        }
+    }
+}

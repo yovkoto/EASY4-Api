@@ -1,5 +1,7 @@
 ﻿namespace Light.Easy.Domain.Common
 {
+    using System;
+
     public static class Defaults
     {
         /// <summary>
@@ -39,6 +41,8 @@
         public const string EncodingGerman = "ISO-8859-1";
 
         public const string EposUsernameSeparator = "-";
+
+        public static DateTime FirstDate = new DateTime(1976, 12, 21);
 
         /// <summary>
         /// In minutes.

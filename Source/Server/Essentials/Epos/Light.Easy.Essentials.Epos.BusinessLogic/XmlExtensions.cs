@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Epos.BusinessLogic.Xml.Extensions
+﻿namespace Light.Easy.Essentials.Epos.BusinessLogic.Extensions
 {
     using System;
     using System.Collections.Generic;
@@ -50,6 +50,7 @@
         public static string GetOrderIdFromDocument(this XDocument doc)
         {
             string orderId = doc.XPathSelectElement($"//*/orderId")?.Value;
+
             orderId ??= doc.XPathSelectElement($"//*/AuftragsId")?.Value;
 
             return orderId;

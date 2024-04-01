@@ -1,0 +1,417 @@
+﻿namespace Light.Easy.Epos.BusinessLogic
+{
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Threading.Tasks;
+    using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Context;
+    using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Common.Extensions;
+    using Light.Easy.Domain.Common.Interfaces;
+    using Light.Easy.Domain.Shared.Error;
+    using Light.Easy.Domain.Shared.Utils.Mongo;
+    using Light.Easy.Epos.Domain.Configuration;
+    using Light.Easy.Epos.Domain.Messaging;
+    using Light.Easy.Essentials.Epos.Domain.Web;
+    using MassTransit;
+    using Microsoft.Extensions.Logging;
+    using Microsoft.Extensions.Options;
+
+    public class EposClient : ICacheable, IHasId
+    {
+        public static readonly string Prefix = "easy4-epos";
+
+        public EposClient() { }
+
+        public EposClient(string id)
+        {
+            this.Id = id;
+
+            this.MachineId = Environment.MachineName;
+
+            this.LastRequest = Defaults.FirstDate;
+
+            this.LastResponse = Defaults.FirstDate;
+
+            // by default the status is undefined.
+            this.Status = EServiceStatus.Undefined;
+        }
+
+        public string Id { get; private set; }
+
+        public string Key => $"{ContainerContext.Current.Configuration.AppKey}";
+
+        /// <summary>
+        /// in kubernetes the unique pod name e.g. easy4-epos-0.
+        /// </summary>
+        public string MachineId { get; set; }
+
+        /// <summary>
+        /// Status of current epos.
+        /// </summary>
+        public EServiceStatus Status { get; set; }
+
+        /// <summary>
+        /// Represents the amount of items in the queue of an epos-client. E.g. items in the storage being used which are not done or error.
+        /// </summary>
+        public int QueueLength { get; set; }
+
+        /// <summary>
+        /// Timestamp of the last successfully uploaded file.
+        /// </summary>
+        public DateTime LastRequest { get; set; }
+
+        /// <summary>
+        /// Timestamp of the last successfull download.
+        /// <summary>
+        /// </summary>
+        public DateTime LastResponse { get; set; }
+
+        /// <summary>
+        /// combined status to determine if an epos is capable of accepting and submiting files.
+        /// </summary>
+        public bool IsOk => this.Status.HasFlag(EServiceStatus.Accept) && this.Status.HasFlag(EServiceStatus.Active) && !this.Status.HasFlag(EServiceStatus.Blocked);
+
+        public bool IsDead => this.Status.HasFlag(EServiceStatus.Dead);
+
+        public bool IsAccepting => this.Status.HasFlag(EServiceStatus.Accept);
+
+        public object GetId() => this.Id;
+
+        /// <summary>
+        /// Will deliver the unique endpoint for the given pod e.g. epos-XXXXXXXXXX.
+        /// </summary>
+        /// <returns>string.</returns>
+        public string GetEndpoint() => $"{ContainerContext.Current.Configuration.AppKey}-{this.Id}";
+
+        /// <summary>
+        /// to prevent typo error we declare it only once.
+        /// </summary>
+        /// <returns>The unique queue for the client e.g. queue:epos-XXXXXX.</returns>
+        public string GetQueue() => $"queue:{this.GetEndpoint()}";
+    }
+
+    public class EposLoadBalancer : ICacheHash
+    {
+        private readonly ICache cache;
+        private readonly IMongoService mongo;
+
+        public EposLoadBalancer(ICache cache, IMongoService mongo)
+        {
+            this.cache = cache;
+
+            this.mongo = mongo;
+        }
+
+        public string DictKey => $"{ContainerContext.Current.Configuration.AppKey}-clients";
+
+        /// <summary>
+        /// Will get the epos client by the given key.
+        /// </summary>
+        /// <param name="key">Unique epos client id.</param>
+        /// <returns>An object <see cref="EposClient"/>.</returns>
+        public async Task<EposClient> GetClientAsync(string key) => await this.cache.HashGetAsync<EposClient>(this.DictKey, key);
+
+        /// <summary>
+        /// Will modify an entry in the heshset.
+        /// </summary>
+        /// <param name="key">Unique epos client id.</param>
+        /// <param name="apply">Modificator.</param>
+        /// <param name="current">If specified this one will be used.</param>
+        /// <returns><see cref="Task"/> object.</returns>
+        public async Task ModifyAsync(string key, Action<EposClient> apply, EposClient current = null)
+        {
+            current ??= await this.GetClientAsync(key);
+
+            // do whatever you want here.
+            apply.Invoke(current);
+
+            await this.cache.HashSetAsync(this.DictKey, key, current);
+        }
+
+        public async Task UpdateAsync(EposClient client) => await this.cache.HashSetAsync(this.DictKey, client.Id, client);
+
+        /// <summary>
+        /// Get the id which suits the orderID best.
+        /// </summary>
+        /// <param name="orderId">Simple orderid.</param>
+        /// <returns>If previous requests were processed then it will return the uniqueid of the epos which processed it. If none of the epos-clients is ok then null.</returns>
+        public async Task<EposClient> GetNextAsync(string orderId)
+        {
+            // we will get all items in the storage which contain this orderid.
+            // var f = await EposFileMG.FilterAsync(this.mongo, orderId);
+
+            var fc = await this.cache.GetObjectAsync<EposFileCache>(new EposFileCache(orderId).Key);
+
+            string id = null;
+
+            if (fc != null)
+            {
+                id = fc.ClientId;
+            }
+            else
+            {
+                var me = (await this.GetAll())
+                    .Where(x => x.Value.IsOk)
+                    .OrderBy(x => x.Value.QueueLength).FirstOrDefault();
+
+                if (me.Value != null)
+                {
+                    id = me.Value.Id;
+
+                    fc = new EposFileCache(orderId)
+                    {
+                        ClientId = id
+                    };
+
+                    await this.cache.SetObjectAsync(fc);
+                }
+            }
+
+            return id == null ? null : await this.GetClientAsync(id);
+        }
+
+        public async Task<IDictionary<string, EposClient>> GetAll() => await this.cache.HashGetAllAsync<EposClient>(this.DictKey);
+    }
+
+    /// <summary>
+    /// Dummy class for dependency injection and endpoint.
+    /// </summary>
+    public class EposContextConfig
+    {
+        private readonly EposSettings settings;
+
+        public EposContextConfig(IOptionsMonitor<EposSettings> settings)
+        {
+            this.settings = settings.CurrentValue;
+        }
+
+        public string GetEndpoint() => new EposClient(EposContext.ExtractUniqueId(this.settings.UserId)).GetEndpoint();
+    }
+
+    public class EposContext
+    {
+        private readonly ICache cache;
+
+        private readonly IMongoService mongo;
+
+        private readonly EposSettings settings;
+
+        private readonly ILogger<EposContext> logger;
+
+        private readonly IBus bus;
+
+        private EposClient client;
+
+        public EposContext(
+            ILogger<EposContext> logger,
+            IOptionsMonitor<EposSettings> settings,
+            ICache cache,
+            IBus bus,
+            IMongoService mongo)
+        {
+            this.logger = logger;
+
+            this.cache = cache;
+
+            this.settings = settings.CurrentValue;
+
+            this.mongo = mongo;
+
+            this.bus = bus;
+
+            this.Balancer = new EposLoadBalancer(this.cache, this.mongo);
+
+            this.InitAsync().Wait();
+
+            settings.OnChange((vals) =>
+            {
+                this.logger.LogWarning($"Settings changed {this.client.MachineId}");
+
+                this.settings.Status = vals.Status;
+            });
+        }
+
+        public EposLoadBalancer Balancer { get; private set; }
+
+        public EposSettings Settings => this.settings;
+
+        public EposClient Client => this.client;
+
+        /// <summary>
+        /// Unique identifier of an epos client. 4086009833360-0001 => 8333600001".
+        /// </summary>
+        public string UniqeClientId => EposContext.ExtractUniqueId(this.settings.UserId);
+
+        public static string ExtractUniqueId(string input) => $"{input.Substring(7, 6)}{input.Substring(14, 4)}";
+
+        public static string NormalizeOrderId(string orderId) => orderId.Replace(Constants.FileExtension.DotXml, string.Empty).Replace(Constants.FileExtension.DotPdf, string.Empty);
+
+        /// <summary>
+        /// Will modify current epos-client.
+        /// </summary>
+        /// <param name="apply">Applicator.</param>
+        /// <returns><see cref="Task"/>.</returns>
+        public async Task ModifyMe(Action<EposClient> apply) => await this.Balancer.ModifyAsync(this.UniqeClientId, apply, this.client);
+
+        public string GetFileId(EposFile file) => $"{this.UniqeClientId}-{file.OrderId}";
+
+        public async Task<EposFileMG> FilterFileAsync(string orderId)
+        {
+            var all = await this.mongo.FilterIdAsync<EposFileMG>(EposContext.NormalizeOrderId(orderId));
+
+            return all.Any() ? all.First() : null;
+        }
+
+        /// <summary>
+        /// Will load an epos file by id.
+        /// </summary>
+        /// <param name="fileId">Id of file.</param>
+        /// <returns><<see cref="EposFile"/> or null.</returns>
+        public async Task<EposFile> GetFileAsync(string fileId)
+        {
+            var one = await EposFileMG.LoadAsync(this.mongo, fileId);
+
+            return one?.Model;
+        }
+
+        /// <summary>
+        /// If a file for the given orderid exists it will be loaded and put through the apply method.
+        /// </summary>
+        /// <param name="orderId">Order id of an xml.</param>
+        /// <param name="apply">Applicator.</param>
+        /// <returns><see cref="EposFile"/> or null.</returns>
+        public async Task<EposFile> ModifyFileByOrderAsync(string orderId, Action<EposFile> apply)
+        {
+            var m = await this.FilterFileAsync(orderId);
+
+            if (m != null)
+            {
+                apply.Invoke(m.Model);
+
+                await EposFileMG.UpdateAsync(this.mongo, m);
+            }
+
+            return m.Model;
+        }
+
+        /// <summary>
+        /// If a file for the given id exists it will be loaded and put through the apply method.
+        /// </summary>
+        /// <param name="id">id of an xml.</param>
+        /// <param name="apply">Applicator.</param>
+        /// <returns><see cref="EposFile"/> or null.</returns>
+        public async Task<EposFile> ModifyFileAsync(string id, Action<EposFile> apply)
+        {
+            var m = await EposFileMG.LoadAsync(this.mongo, id);
+
+            if (m != null)
+            {
+                apply.Invoke(m.Model);
+
+                await EposFileMG.UpdateAsync(this.mongo, m);
+            }
+            else
+            {
+                this.logger.LogInformation($"File with id {id} not found");
+            }
+
+            return null;
+        }
+
+        /// <summary>
+        /// Will deliver all clients as they are in the cache.
+        /// </summary>
+        /// <returns>List of <see cref="EposClient"/>.</returns>
+        public async Task<IEnumerable<EposClient>> StatusAsync() => (await this.Balancer.GetAll()).Select(x => x.Value).ToList();
+
+        /// <summary>
+        /// Will modify the status of current client.
+        /// </summary>
+        /// <param name="status">Target <see cref="EServiceStatus"/></param>
+        /// <param name="append">If true will apend the status to current otherwiese will overwrite it.</param>
+        /// <returns><see cref="Task"/>.</returns>
+        public async Task AppendStatusAsync(EServiceStatus status, bool append)
+        {
+            if (append)
+            {
+                if ((int)status > 0)
+                {
+                    this.client.Status |= status;
+                }
+                else
+                {
+                    this.client.Status &= status;
+                }
+            }
+            else
+            {
+                this.client.Status = status;
+            }
+
+            this.logger.LogInformation("Status changed[" + this.UniqeClientId + "]: " + this.client.Status);
+
+            await this.Balancer.UpdateAsync(this.client);
+        }
+
+        public async Task UploadAsync(EposFile file)
+        {
+            var client = new EposClient();
+
+            if (file.Status == (int)EEposFileStatus.Rejected)
+            {
+                client = await this.Balancer.GetClientAsync(file.EposClientId);
+            }
+            else
+            {
+                client = await this.Balancer.GetNextAsync(file.OrderId);
+            }
+
+            ISendEndpoint sendEndpoint = await this.bus.GetSendEndpoint(new Uri(client.GetQueue()));
+
+            await sendEndpoint.Send<IEposRequestMessage>(new
+            {
+                Id = file.Id,
+                Filename = file.Filename,
+                Requestor = file.Creator,
+                Xml = file.Content,
+                IsLegacy = true,
+                InputCreated = DateTime.Now,
+            });
+        }
+
+        public async Task<IEnumerable<EposFileMG>> GetRejectedFilesAsync()
+        {
+            try
+            {
+                var storedFiles = await this.mongo.GetAsync<EposFileMG>();
+                var rejectedFiles = storedFiles.Where(x => x.Model.Status == (int)EEposFileStatus.Rejected);
+                return rejectedFiles;
+            }
+            catch (Exception ex)
+            {
+                this.logger.LogInformation("Error uploading rejected files");
+                throw new EasyException("Error uploading rejected files");
+            }
+        }
+
+        private async Task InitAsync()
+        {
+            this.client = await this.Balancer.GetClientAsync(this.UniqeClientId);
+
+            // not yet present.
+            if (this.client == null)
+            {
+                this.client = new EposClient(this.UniqeClientId)
+                {
+                    // if not set explicitly in the config is - active and accepting files.
+                    Status = this.settings.Status != EServiceStatus.Undefined ? this.settings.Status : EServiceStatus.Active | EServiceStatus.Accept
+                };
+
+                await this.Balancer.UpdateAsync(this.client);
+            }
+        }
+    }
+}

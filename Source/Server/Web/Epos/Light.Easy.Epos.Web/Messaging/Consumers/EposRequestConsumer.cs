@@ -2,38 +2,60 @@
 {
     using System;
     using System.Threading.Tasks;
-    using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Shared.Messaging.Consumers;
+    using Light.Easy.Epos.BusinessLogic;
     using Light.Easy.Epos.BusinessLogic.Abstractions;
     using Light.Easy.Epos.Domain.Messaging;
+    using Light.Easy.Essentials.Epos.Domain.Web;
     using MassTransit;
     using Microsoft.Extensions.Logging;
-    using StackExchange.Redis.Extensions.Core.Abstractions;
 
-    public class EposRequestConsumer : EposRequestConsumerBase, IConsumer<IEposRequestMessage>
+    public class EposRequestConsumerDefinition : BaseConsumerDefinition<EposRequestConsumer>
     {
+        public EposRequestConsumerDefinition(EposContextConfig context)
+            : base(context.GetEndpoint())
+        {
+        }
+    }
+
+    public class EposRequestConsumer : IConsumer<IEposRequestMessage>
+    {
+        private readonly ILogger<EposRequestConsumer> logger;
+        private readonly IEposClientService eposClientService;
+        private readonly EposContext eposContext;
+
         public EposRequestConsumer(
             IEposClientService eposClientService,
-            ICache cache,
-            IRedisDatabase cacheInternalDb,
             ILogger<EposRequestConsumer> logger,
-            IEposLoadService loadService,
-            IBus bus)
-            : base(eposClientService, cache, cacheInternalDb, logger, loadService, bus)
+            EposContext eposContext)
         {
+            this.logger = logger;
+
+            this.eposClientService = eposClientService;
+
+            this.eposContext = eposContext;
         }
 
         public async Task Consume(ConsumeContext<IEposRequestMessage> context)
         {
-            // this logic here is not needed because in the EposController when we find the request message from redis we directly send the message
-            var eposClient = await this.LoadService.GetEposClientWithLeastLoad();
-            await this.LoadService.SetEposLoadData(eposClient.Key, default, default, 1);
+            try
+            {
+                this.logger.LogInformation($"Epos [{this.eposContext.UniqeClientId}] consumed id: {context.Message.Id} name: {context.Message.Filename}");
 
-            var orderId = context.Message.FileName.Split(new[] { '_' }, StringSplitOptions.RemoveEmptyEntries)[0];
-            var key = $"{eposClient.Key}:requests:{orderId}";
-            var endpointName = $"epos-request-{eposClient.Key}";
+                var f = new EposFile()
+                {
+                    Filename = context.Message.Filename,
+                    Content = await context.Message.Xml.Value,
+                    IsLegacy = context.Message.IsLegacy,
+                    Id = context.Message.Id
+                };
 
-            await this.Cache.SetObjectAsync(key, endpointName, (int)(DateTime.Today.AddHours(24) - DateTime.Now).TotalMinutes);
-            await this.Consume(context, endpointName);
+                var res = await this.eposClientService.SendAsync(f);
+            }
+            catch (Exception ex)
+            {
+                this.logger.LogError(ex.ToString());
+            }
         }
     }
 }

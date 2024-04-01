@@ -410,7 +410,7 @@
 
         public void AddCache(IServiceCollection services)
         {
-            Log.Logger.Information($"Configure cache for: {ContainerContext.Current.Configuration.AppKey}");
+            Log.Logger.Information($"Configure cache for: {ContainerContext.Current.Configuration.AppKey} ({Environment.MachineName})");
 
             services.AddStackExchangeRedisExtensions<NewtonsoftSerializer>((options) =>
             {
@@ -422,7 +422,7 @@
                 };
             });
 
-            services.AddScoped<ICache, Cache>();
+            services.AddSingleton<ICache, Cache>();
         }
 
         private void AddSupport(IServiceCollection services)
