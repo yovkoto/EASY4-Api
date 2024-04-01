@@ -4,10 +4,11 @@
     using System.IO;
     using System.Threading.Tasks;
     using Light.Easy.Epos.Domain;
+    using Light.Easy.Essentials.Epos.Domain.Web;
 
     public interface IEposClientService
     {
-        Task<EposResponse<Stream>> MakeRequest(Stream xmlStream, string taskId = null);
+        Task<EposResponse<Stream>> SendAsync(EposFile file);
 
         Task<EposResponse<Stream>> CheckForResponse();
 

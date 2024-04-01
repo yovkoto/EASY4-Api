@@ -14,4 +14,12 @@
 
   </ItemGroup>
   
+  <ItemGroup>
+    <Folder Include="DTO\" />
+  </ItemGroup>
+  
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Light.Easy.Domain.Common\Light.Easy.Domain.Common.csproj" />
+  </ItemGroup>
+  
 </Project>

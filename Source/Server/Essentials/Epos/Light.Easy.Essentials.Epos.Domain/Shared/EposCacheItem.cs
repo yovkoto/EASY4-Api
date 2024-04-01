@@ -79,10 +79,9 @@
                 return this.Model.ToInstance(this.Type);
             }
 
-            public Stream GetStream()
-            {
-                return this.Unwrap().XmlToStream();
-            }
+            public Stream GetStream() => this.Unwrap().XmlToStream();
+
+            public string GetString() => this.Unwrap().ToString();
         }
 
         public void Collect(EposContent data)

@@ -9,6 +9,7 @@
     using Light.Easy.Epos.BusinessLogic.Abstractions;
     using Light.Easy.Epos.Domain.Model;
     using Light.Easy.Essentials.Epos.Domain.Shared;
+    using Light.Easy.Essentials.Epos.Domain.Web;
     using MassTransit;
     using Microsoft.Extensions.Logging;
 
@@ -87,7 +88,7 @@
 
             await this.EposCache.Save<EposRequestItem>(context.Data);
 
-            await this.Epos.MakeRequest(context.Data.Request.GetStream(), context.Data.TaskId);
+            await this.Epos.SendAsync(new EposFile() { Content = context.Data.Request.ToXml(), Id = context.Data.TaskId, IsLegacy = false });
 
             await next.Execute(context);
         }

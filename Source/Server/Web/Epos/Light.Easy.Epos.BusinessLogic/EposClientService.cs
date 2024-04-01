@@ -10,9 +10,11 @@
     using System.Threading.Tasks;
     using System.Xml.Linq;
     using Ionic.Zip;
+    using Light.Easy.Domain.Common;
     using Light.Easy.Epos.BusinessLogic.Abstractions;
     using Light.Easy.Epos.Domain;
     using Light.Easy.Epos.Domain.Configuration;
+    using Light.Easy.Essentials.Epos.Domain.Web;
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
 
@@ -38,32 +40,52 @@
 
         private const int HttpTimeoutSecs = 10;
 
+        private static readonly string EposServerStatus = "eposServerStatus";
+
+        private readonly EposContext eposContext;
+
         private readonly EposSettings settings;
+
         private readonly ILogger<EposClientService> logger;
 
-        public EposClientService(IOptionsMonitor<EposSettings> settings, ILogger<EposClientService> logger)
+        public EposClientService(
+            IOptionsMonitor<EposSettings> settings,
+            ILogger<EposClientService> logger,
+            EposContext eposContext)
         {
             Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
             this.settings = settings.CurrentValue;
             this.logger = logger;
+            this.eposContext = eposContext;
         }
 
-        public async Task<EposResponse<Stream>> MakeRequest(Stream xmlStream, string taskId = null)
+        public async Task<EposResponse<Stream>> SendAsync(EposFile file)
         {
-            taskId ??= Guid.NewGuid().ToString();
-            taskId += ".xml";
+            Stream process = new MemoryStream(Defaults.DefaultEncoding.GetBytes(file.Content));
 
-            var res = await this.MakeRequestInternal(xmlStream, taskId);
+            HttpResponseMessage res = null;
 
-            if (res.IsSuccessStatusCode)
+            try
+            {
+                res = await this.MakeRequestInternal(process, file.Filename);
+
+                await this.TrackStatusAsync(res, file);
+            }
+            catch (Exception e)
+            {
+                await this.TrackStatusAsync(res, file);
+            }
+
+            if (res != null && res.IsSuccessStatusCode)
             {
                 if (this.HasContent(res))
                 {
                     var data = await res.Content.ReadAsStreamAsync();
+
                     return new EposResponse<Stream>()
                     {
                         IsPdf = this.IsPdf(res.Headers),
-                        EposServerStatus = int.Parse(this.GetFirstHeaderValue(res.Headers, "eposServerStatus")),
+                        EposServerStatus = int.Parse(this.GetFirstHeaderValue(res.Headers, EposClientService.EposServerStatus)),
                         Xml = data
                     };
                 }
@@ -75,7 +97,9 @@
         public async Task<EposResponse<Stream>> CheckForResponse()
         {
             var bytes = Encoding.UTF8.GetBytes(ResponseRequest);
+
             var ms = new MemoryStream(bytes);
+
             var res = await this.MakeRequestInternal(ms, ResponseRequestFileName);
 
             if (res.IsSuccessStatusCode)
@@ -85,14 +109,18 @@
                     return new EposResponse<Stream>()
                     {
                         IsPdf = this.IsPdf(res.Headers),
-                        Xml = await res.Content.ReadAsStreamAsync()
+                        Xml = await res.Content.ReadAsStreamAsync(),
+                        EposServerStatus = int.Parse(this.GetFirstHeaderValue(res.Headers, EposClientService.EposServerStatus))
                     };
                 }
             }
             else
             {
                 using HttpContent content = res.Content;
+
                 var json = content.ReadAsStringAsync().GetAwaiter().GetResult();
+
+                this.logger.LogInformation("Epos call faulted: " + json);
             }
 
             return null;
@@ -129,6 +157,13 @@
 
         private async Task<HttpResponseMessage> MakeRequestInternal(Stream xmlStream, string fileName)
         {
+            fileName ??= Guid.NewGuid().ToString() + Easy.Domain.Common.Constants.FileExtension.DotXml;
+
+            if (!fileName.EndsWith(Easy.Domain.Common.Constants.FileExtension.DotXml))
+            {
+                fileName += Easy.Domain.Common.Constants.FileExtension.DotXml;
+            }
+
             var handler = new HttpClientHandler
             {
                 ServerCertificateCustomValidationCallback =
@@ -183,12 +218,17 @@
             try
             {
                 var resp = await httpClient.SendAsync(request);
-                System.Diagnostics.Trace.WriteLine("RES:" + await resp.Content.ReadAsStringAsync());
+
+                var status = int.Parse(this.GetFirstHeaderValue(resp.Headers, EposClientService.EposServerStatus));
+
+                System.Diagnostics.Trace.WriteLine("Resonse [" + status + "]" + await resp.Content.ReadAsStringAsync());
+
                 return resp;
             }
             catch (Exception ex)
             {
                 this.logger.LogError(ex.ToString());
+
                 throw;
             }
         }
@@ -273,6 +313,70 @@
             }
 
             return false;
+        }
+
+        private async Task TrackStatusAsync(HttpResponseMessage res, EposFile file)
+        {
+            // if exception above RES is null
+            var eposStatus = res == null ? 1 : int.Parse(this.GetFirstHeaderValue(res.Headers, EposClientService.EposServerStatus));
+
+            var fileStatus = EEposFileStatus.Undefined;
+
+            switch (eposStatus)
+            {
+                // 2024-04-01 sm: as of today we handle only file status
+                case 1:
+                case 14:
+                    fileStatus = EEposFileStatus.Rejected;
+
+                    break;
+                case 3:
+                case 4:
+                case 13:
+                    fileStatus = EEposFileStatus.Failed;
+
+                    break;
+                default:
+                    fileStatus = EEposFileStatus.Done;
+
+                    break;
+                    /*
+                    case 0:
+                        if (this.eposContext.Client.Status.HasFlag(Easy.Domain.Common.Enums.EServiceStatus.Blocked))
+                        {
+                            await this.eposContext.ModifyMe((e) =>
+                            {
+                                e.Status &= ~Easy.Domain.Common.Enums.EServiceStatus.Blocked;
+                            });
+                        }
+
+                        break;
+                    case 1:
+                        await this.eposContext.ModifyMe((e) =>
+                        {
+                            e.Status |= Easy.Domain.Common.Enums.EServiceStatus.Blocked;
+                        });
+
+                        break;
+                    default:
+                        break;
+                    */
+            }
+
+            await this.eposContext.ModifyFileAsync(file.Id, (f) => 
+            {
+                f.Status = (int)fileStatus;
+            });
+
+            /*
+            EposServerStatus 3(status no schema) => copyResponseToErrorDir();
+            EposServerStatus 4(status no schemaViolation) => copyResponseToErrorDir();
+            EposServerStatus 13(status validation error and other) => copyResponseToErrorDir();
+
+            EposServerStatus 1 => status malfunction => throw exception 1501042
+            EposServerStatus 2 => status INCORECT USSER PASSWORD => throw exception 150106
+            EposServerStatus 14 (status no database error) => logger.error 1501040(); return null;
+            */
         }
     }
 }

@@ -29,15 +29,29 @@
         }
 
         public async Task AddUpdateAsync<T>(T mongoEntity)
-            where T : class, IHasId, new()
+            where T : class, IHasId, IMongoBase, new()
         {
             try
             {
-                var collection = await this.GetCollectionAsync<T>();
+                var id = mongoEntity.GetId().ToString();
 
-                var filter = Builders<T>.Filter.Eq(nameof(MongoBase.Id), (mongoEntity as IHasId).GetId());
+                var e = await this.GetByIdAsync<T>(id);
 
-                await collection.ReplaceOneAsync<T>(f => f.GetId().ToString() == mongoEntity.GetId().ToString(), mongoEntity);
+                if (e == null)
+                {
+                    await this.AddAsync(mongoEntity);
+                }
+                else
+                {
+                    var collection = await this.GetCollectionAsync<T>();
+
+                    await collection.ReplaceOneAsync<T>(f => f.Id == mongoEntity.Id, mongoEntity);
+                }
+                //var collection = await this.GetCollectionAsync<T>();
+
+                //var filter = Builders<T>.Filter.Eq(nameof(MongoBase.Id), (mongoEntity as IHasId).GetId());
+
+                //await collection.ReplaceOneAsync<T>(f => f.GetId().ToString() == mongoEntity.GetId().ToString(), mongoEntity);
             }
             catch (Exception e)
             {
@@ -107,6 +121,28 @@
             {
                 throw e;
             }
+        }
+
+        public async Task<T> GetByIdAsync<T>(string id)
+            where T : class, IMongoBase, new()
+        {
+            var collection = await this.GetCollectionAsync<T>();
+
+            return collection
+                .AsQueryable()
+                .Where(x => x.Id == id)
+                .FirstOrDefault();
+        }
+
+        public async Task<IEnumerable<T>> FilterIdAsync<T>(string needle)
+            where T : class, IMongoBase, new()
+        {
+            var collection = await this.GetCollectionAsync<T>();
+
+            return collection
+                .AsQueryable()
+                .Where(x => x.Id.Contains(needle))
+                .ToList();
         }
 
         public async Task<TEntity> FindByIndexAsync<TEntity, TIndex>(string indexName, TIndex indexValue)
