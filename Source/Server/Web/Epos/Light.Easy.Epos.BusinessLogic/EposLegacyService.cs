@@ -71,6 +71,8 @@
 
             m.IsLegacy = true;
 
+            m.EposClientId = this.eposContext.Client.Id;
+
             m.OrderId = doc.GetOrderIdFromDocument();
 
             m.Id = this.eposContext.GetFileId(m);

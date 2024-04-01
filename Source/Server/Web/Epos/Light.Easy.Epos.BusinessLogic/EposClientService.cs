@@ -317,7 +317,8 @@
 
         private async Task TrackStatusAsync(HttpResponseMessage res, EposFile file)
         {
-            var eposStatus = int.Parse(this.GetFirstHeaderValue(res.Headers, EposClientService.EposServerStatus));
+            // if exception above RES is null
+            var eposStatus = res == null ? 1 : int.Parse(this.GetFirstHeaderValue(res.Headers, EposClientService.EposServerStatus));
 
             var fileStatus = EEposFileStatus.Undefined;
 

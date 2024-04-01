@@ -108,7 +108,8 @@
 
                             await Task.Delay(Constants.EposDelay);
 
-                            await this.EposContext.AppendStatusAsync(Easy.Domain.Common.Enums.EServiceStatus.Blocked, true);
+                            // 2024-04-01 sm: disabled since local no vpn at all.
+                            // await this.EposContext.AppendStatusAsync(Easy.Domain.Common.Enums.EServiceStatus.Blocked, true);
                         }
                     }
                     catch (Exception ex)
