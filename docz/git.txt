@@ -423,6 +423,13 @@ docker push lightdsprod.azurecr.io/easy4-gateway:latest
 k set image statefulset/easy4-gateway easy4-gateway=lightdsprod.azurecr.io/easy4-gateway:latest --record 
 k delete po -l app=easy4-gateway
 
+++++ epos
+dotnet build -c Release 
+docker build --build-arg BuildPathSuffix=./bin/Release/netcoreapp3.1 -t lightdsprod.azurecr.io/easy4-epos:latest . 
+docker push lightdsprod.azurecr.io/easy4-epos:latest 
+k set image statefulset/easy4-epos easy4-epos=lightdsprod.azurecr.io/easy4-epos:latest --record 
+k delete po -l app=easy4-epos
+
 ++++ osf
 dotnet build -c Release 
 docker build --build-arg BuildPathSuffix=./bin/Release/netcoreapp3.1 -t lightdsprod.azurecr.io/easy4-osf:latest . 
@@ -660,3 +667,7 @@ Full reset na docker redis node (Trie sve) via powershell
 docker exec -it redis redis-cli flushall
  
 docker exec -it redis redis-cli -c keys *
+
+
+# list contexts
+k config get-contexts
