@@ -197,6 +197,8 @@
             await this.AddFileField(ms, xmlStream, fileName);
             await this.AddRequestEof(ms);
 
+            this.logger.LogDebug("File " + fileName + " transfer to " + this.settings.ServerUrl);
+
             using var request = new HttpRequestMessage(HttpMethod.Post, this.settings.ServerUrl);
             request.Content = content;
             request.Headers.Remove("Accept");
@@ -221,7 +223,7 @@
 
                 var status = int.Parse(this.GetFirstHeaderValue(resp.Headers, EposClientService.EposServerStatus));
 
-                System.Diagnostics.Trace.WriteLine("Resonse [" + status + "]" + await resp.Content.ReadAsStringAsync());
+                this.logger.LogDebug("Response [" + status + "]" + await resp.Content.ReadAsStringAsync());
 
                 return resp;
             }
