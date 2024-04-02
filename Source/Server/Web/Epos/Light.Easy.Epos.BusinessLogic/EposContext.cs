@@ -160,7 +160,7 @@
 
                 if (me.Value != null)
                 {
-                    id = me.Value.Id;
+                    id = me.Key;
 
                     fc = new EposFileCache(orderId)
                     {
@@ -338,7 +338,7 @@
         {
             var client = new EposClient();
 
-            this.logger.LogDebug($"Upload file {file.Id} with status {file.Status}");
+            this.logger.LogDebug($"Upload file {file.Id} with status {file.Status} and pod {file.EposClientId}");
 
             if (file.Status == (int)EEposFileStatus.Rejected)
             {
@@ -351,7 +351,7 @@
 
             if (client == null)
             {
-                this.logger.LogDebug($"Client failure {file.Id} with status {JsonConvert.SerializeObject(await this.Balancer.GetAll())}");
+                this.logger.LogInformation($"Client failure {file.Id} with status {JsonConvert.SerializeObject(await this.Balancer.GetAll())}");
             }
 
             ISendEndpoint sendEndpoint = await this.bus.GetSendEndpoint(new Uri(client.GetQueue()));
