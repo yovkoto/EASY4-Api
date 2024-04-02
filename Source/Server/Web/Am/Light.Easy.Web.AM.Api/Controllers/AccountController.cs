@@ -78,7 +78,7 @@
                 }
 
                 // 2023-11-21 sm - stupid fix
-                a.Properties.FraudRules = (int)easyUser.FraudRules;
+                //a.Properties.FraudRules = (int)easyUser.FraudRules;
 
                 a.VAccountBooking = await this.accountService.GetAccountBookInfo(@void);
 

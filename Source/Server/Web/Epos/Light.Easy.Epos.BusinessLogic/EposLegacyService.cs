@@ -40,7 +40,7 @@
 
         public async Task<EposFileProcessResponse> ProcessAsync(OperationContextTyped<EposFile> context)
         {
-            var eposFile = this.Prepare(context);
+            var eposFile = await this.Prepare(context);
 
             await this.mongo.AddUpdateAsync<EposFile>(eposFile);
 
@@ -54,7 +54,7 @@
 
         public async Task<IEnumerable<EposClient>> StatusAsync() => await this.eposContext.StatusAsync();
 
-        private EposFile Prepare(OperationContextTyped<EposFile> context)
+        private async Task<EposFile> Prepare(OperationContextTyped<EposFile> context)
         {
             var m = context.GetModel();
 
@@ -66,11 +66,16 @@
 
             m.Timestamp = DateTime.Now;
 
-            m.EposClientId = this.eposContext.Client.Id;
+            m.Content = data;
+
+            m.ContentEncoding = Constants.ContentEncoding.Plain;
 
             m.OrderId = doc.GetOrderIdFromDocument();
 
-            m.Id = this.eposContext.GetFileId(m);
+            // very important - orderid should be set.
+            m.EposClientId = (await this.eposContext.Balancer.GetNextAsync(m.OrderId)).Id;
+
+            m.Id = $"{m.EposClientId}-{m.OrderId}";
 
             m.Status = (int)EEposFileStatus.InProcess;
 

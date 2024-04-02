@@ -43,6 +43,10 @@
         {
             foreach (var file in files)
             {
+                await this.eposContext.ModifyFileAsync(file.Id, (x) => {
+                    x.Status = (int)EEposFileStatus.Retry;
+                });
+
                 await this.eposContext.UploadAsync(file);
             }
         }

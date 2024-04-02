@@ -4,6 +4,7 @@
     {
         undefined = 0,
         password = 1,
-        birthday = 2
+        birthday = 2,
+        mtan
     }
 }

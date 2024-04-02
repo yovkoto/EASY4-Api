@@ -388,6 +388,9 @@ k delete po -l app=easy4-am # restart pods with label am-> the pod to take chang
 
 k logs -f easy4-am-0
 
+# login to acr
+az acr login --name lightds.azurecr.io
+
 ++++ DS
 dotnet build -c Release 
 docker build --build-arg BuildPathSuffix=./bin/Release/netcoreapp3.1 -t lightdsprod.azurecr.io/easy4-ds:latest . 
@@ -430,6 +433,12 @@ docker push lightdsprod.azurecr.io/easy4-epos:latest
 k set image statefulset/easy4-epos easy4-epos=lightdsprod.azurecr.io/easy4-epos:latest --record 
 k delete po -l app=easy4-epos
 
+dotnet build -c Release 
+docker build --build-arg BuildPathSuffix=./bin/Release/netcoreapp3.1 -t lightds.azurecr.io/easy4-epos:latest . 
+docker push lightds.azurecr.io/easy4-epos:latest 
+k set image statefulset/easy4-epos easy4-epos=lightds.azurecr.io/easy4-epos:latest --record 
+k delete po -l app=easy4-epos
+
 ++++ osf
 dotnet build -c Release 
 docker build --build-arg BuildPathSuffix=./bin/Release/netcoreapp3.1 -t lightdsprod.azurecr.io/easy4-osf:latest . 
@@ -443,6 +452,12 @@ docker build --build-arg BuildPathSuffix=./bin/Release/netcoreapp3.1 -t lightdsp
 docker push lightdsprod.azurecr.io/easy4-am:latest 
 k set image statefulset/easy4-am easy4-am=lightdsprod.azurecr.io/easy4-am:latest --record 
 k delete po -l app=easy4-am 
+
+dotnet build -c Release 
+docker build --build-arg BuildPathSuffix=./bin/Release/netcoreapp3.1 -t lightds.azurecr.io/easy4-am:latest . 
+docker push lightds.azurecr.io/easy4-am:latest 
+k set image statefulset/easy4-am easy4-am=lightds.azurecr.io/easy4-am:latest --record 
+k delete po -l app=easy4-am
 
 ++++ tivano
 dotnet build -c Release 

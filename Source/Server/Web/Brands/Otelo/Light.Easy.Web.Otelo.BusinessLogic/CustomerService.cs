@@ -8,6 +8,8 @@
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Common.Configuration;
+    using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
@@ -23,6 +25,7 @@
     using Light.Easy.Web.Otelo.Domain.Request;
     using Light.Easy.Web.Otelo.Domain.Response;
     using MassTransit;
+    using Microsoft.Extensions.Options;
     using Newtonsoft.Json;
     using Serilog;
     using static Light.Easy.Domain.Common.Constants;
@@ -33,7 +36,7 @@
         private readonly IContractCancellationService contractCancellationService;
         private readonly ILogger logger;
         private readonly ICustomerRepository customerRepository;
-        // readonly DealerCache dealerCache;
+
         public CustomerService(
             IContractCancellationService contractCancellationService,
             ICustomerRepository customerRepository,
@@ -53,6 +56,19 @@
             this.dealerCache = new DealerCache(this.brandApiService, this.storeWebService, this.cache);
         }
 
+        public async Task<Mtan> MagmaMtan(OperationContext context)
+        {
+            var token = AuthTokenRepository.GetMagmaBasicAuth();
+
+            var mtan = await this.brandApiService
+                .RunAsync<SendMtanResponse, Mtan>(this.PrepareRequest(new SendMtanRequest(context), token, true));
+
+            return mtan.Data;
+            //return new Mtan { ValidUntil = "2025-03-25T13:43:49" };
+        }
+
+        public async Task<AuthToken> MagmaAuthToken(OperationContext context) => await this.tokenRepository.Get(context, true);
+
         public Task<ProcessDTO> LoginAsync(OperationContext operation)
             => this.GetCustomerAsync(operation);
 
@@ -64,12 +80,36 @@
                 Creator = operation.Principal.Identity.Name,
                 Created = DateTime.Now,
                 BusinessCase = EBusinessCase.login,
-                Customer = new CustomerDTO() { }
+                Customer = new CustomerDTO()
             };
 
-            var token = await this.tokenRepository.Get(operation, true);
+            bool forceNewToken = false;
 
             CustomerLogin login = operation.Model as CustomerLogin;
+
+            if (login.Type != ECustomerLoginType.mtan)
+            {
+                forceNewToken = true;
+            }
+
+            if (((operation.Principal.FraudRules & EFraudRules.OteloMagmaTan) == EFraudRules.OteloMagmaTan) && login.SendMtanOteloNeeded)
+            {
+                var mtenResult = await this.MagmaMtan(operation);
+
+                res.Customer.SendMtanOtelo = true;
+
+                return res;
+            }
+
+            var token = await this.tokenRepository.Get(operation, forceNewToken);
+
+            if ((operation.Principal.FraudRules & EFraudRules.OteloMagmaTan) == EFraudRules.OteloMagmaTan)
+            {
+                // LDEV-558
+                var authOptions = this.brandApiService
+                  .Run<AuthOptionsResponse, GrandTypes>(
+                  this.PrepareRequest(new AuthOptionsRequest(operation), token));
+            }
 
             await this.dealerCache.Init(operation.Principal);
 
@@ -205,6 +245,8 @@
                     {
                         res.Customer.EmailStatus = emailStatus.Data.Statuss.ToString();
                     }
+
+                    res.Customer.SendMtanOtelo = false;
 
                     // store it to DB
                     await this.bookingService.Auto(res);

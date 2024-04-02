@@ -19,6 +19,7 @@
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
     using Newtonsoft.Json;
+    using static Light.Easy.Domain.Common.Constants;
 
     public class EposClient : ICacheable, IHasId
     {
@@ -58,6 +59,16 @@
         /// Represents the amount of items in the queue of an epos-client. E.g. items in the storage being used which are not done or error.
         /// </summary>
         public int QueueLength { get; set; }
+
+        public int Processed { get; set; }
+
+        public int Rejected { get; set; }
+
+        public int Failed { get; set; }
+
+        public int Done { get; set; }
+
+        public int Contracts { get; set; }
 
         /// <summary>
         /// Timestamp of the last successfully uploaded file.
@@ -164,7 +175,9 @@
             {
                 var me = (await this.GetAll())
                     .Where(x => x.Value.IsOk)
-                    .OrderBy(x => x.Value.QueueLength).FirstOrDefault();
+                    .OrderBy(x => x.Value.Rejected)
+                        .ThenBy(x => x.Value.Done)
+                    .FirstOrDefault();
 
                 if (me.Value != null)
                 {
@@ -269,8 +282,6 @@
         /// <returns><see cref="Task"/>.</returns>
         public async Task ModifyMe(Action<EposClient> apply) => await this.Balancer.ModifyAsync(this.UniqeClientId, apply, this.client);
 
-        public string GetFileId(EposFile file) => $"{this.UniqeClientId}-{file.OrderId}";
-
         public async Task<EposFile> FilterFileAsync(string orderId)
         {
             var all = await this.mongo.FilterIdAsync<EposFile>(EposContext.NormalizeOrderId(orderId));
@@ -346,18 +357,16 @@
 
         public async Task UploadAsync(EposFile file)
         {
+            if (string.IsNullOrEmpty(file.EposClientId))
+            {
+                throw new EasyException(ErrorCodes.Container.Epos.MissingClientId);
+            }
+
             var client = new EposClient();
 
             this.logger.LogDebug($"Upload file {file.Id} order: {file.OrderId} status: {file.Status} and pod {file.EposClientId}");
 
-            if (file.Status == (int)EEposFileStatus.Rejected)
-            {
-                client = await this.Balancer.GetClientAsync(file.EposClientId);
-            }
-            else
-            {
-                client = await this.Balancer.GetNextAsync(file.OrderId ?? new EposFileCache(file.Id).GetOrderId());
-            }
+            client = await this.Balancer.GetClientAsync(file.EposClientId);
 
             if (client == null)
             {
@@ -365,6 +374,8 @@
             }
 
             this.logger.LogInformation($"File {file.Id} routed to {client.GetQueue()}");
+
+            await this.ModifyMe((x) => { x.Processed++; });
 
             ISendEndpoint sendEndpoint = await this.bus.GetSendEndpoint(new Uri(client.GetQueue()));
 
@@ -389,9 +400,9 @@
             }
             catch (Exception ex)
             {
-                this.logger.LogInformation("Error uploading rejected files");
+                this.logger.LogError(new Exception("Error get rejected", ex).ToString());
 
-                throw new EasyException("Error uploading rejected files");
+                throw ex;
             }
         }
 
@@ -410,6 +421,8 @@
 
                 await this.Balancer.UpdateAsync(this.client);
             }
+
+            this.logger.LogInformation($"Initiated {this.client.Key} {this.client.MachineId}");
         }
     }
 }
