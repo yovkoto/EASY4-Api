@@ -21,17 +21,6 @@ $files = Get-ChildItem $sourceFolder -File | Where-Object { $_.CreationTime -gt 
 foreach ($file in $files) {
     $filePath = $file.FullName
 
-    if ($file.Name -like 'vf-easy_employee_data*') {
-        $filePath =$file.Directory.FullName + "\" + "vf-easy_employee_data.csv";
-
-        Copy-Item -Path $file.FullName -Destination $filePath -Force   
-    }
-    elseif ($file.Name -like 'vf-base_data_report*') {
-        $filePath =$file.Directory.FullName + "\" + "vf-base_data_report.csv";
-
-        Copy-Item -Path $file.FullName -Destination $filePath -Force
-    }
-
     $zipFilePath = $filePath.Replace(".csv", "") + ".zip"
     # Zip and password protect the file
     & $7zipPath a -tzip -p"$zipPassword" -mem=AES256 $zipFilePath $filePath
@@ -49,6 +38,7 @@ foreach ($file in $files) {
     try {
         $session.Open($sessionOptions)
         $transferOptions = New-Object WinSCP.TransferOptions
+		$transferOptions.PreserveTimestamp = $False
         $transferOptions.TransferMode = [WinSCP.TransferMode]::Binary
         $session.PutFiles($zipFilePath, $remotePath, $False, $transferOptions).Check()
     }
@@ -57,14 +47,6 @@ foreach ($file in $files) {
 
         if (Test-Path -path $zipFilePath) {
             Remove-Item -Path $zipFilePath
-        }
-        
-        if (Test-Path -path "$sourceFolder\vf-base_data_report.csv") {
-            Remove-Item -Path "$sourceFolder\vf-base_data_report.csv" -Force
-        }
-
-        if (Test-Path -path "$sourceFolder\vf-easy_employee_data.csv") {
-            Remove-Item -Path "$sourceFolder\vf-easy_employee_data.csv" -Force
         }
     }
 }
