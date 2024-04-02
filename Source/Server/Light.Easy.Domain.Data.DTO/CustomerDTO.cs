@@ -80,5 +80,8 @@
 
         [NotMapped]
         public bool SkipInstalledBase { get; set; }
+
+        [NotMapped]
+        public bool SendMtanOtelo { get; set; }
     }
 }
