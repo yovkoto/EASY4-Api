@@ -10,6 +10,7 @@
     using Light.Easy.Bridge.Domain.Model;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Common.Utils.Password;
     using Light.Easy.Domain.Common.Vodafone;
@@ -1161,5 +1162,39 @@
 
             user.ResetPenalty();
         }
+
+        // update records in the [am].[User] table that LastLoginDate > 3 Months
+        // this will be called by a k8s cronjob
+        public async Task MaskInformationForOldUsers()
+        {
+            string deletedAt = $"Gelöscht am: {DateTime.Now}";
+            DateTime threeMonthsAgo = DateTime.Today.AddMonths(-3);
+
+            List<User> usersOlderThanThreeMonths = this.mainRepository.Query()
+                .Where(x => x.LastLoginDate < threeMonthsAgo)
+                .ToList();
+
+            foreach (User user in usersOlderThanThreeMonths)
+            {
+                user.Firstname = deletedAt;
+                user.Surname = deletedAt;
+                user.Email = deletedAt;
+                user.Mobile = deletedAt;
+
+                this.logger.LogInformation($"Preparing to update user with Id {user.Id}");
+            }
+
+            try
+            {
+                await this.mainRepository.UpdateRange(usersOlderThanThreeMonths);
+                this.logger.LogInformation($"Successfully updated {usersOlderThanThreeMonths.Count} users.");
+            }
+            catch (Exception e)
+            {
+                this.logger.LogError($"Failed to update users with exception: {e}");
+                throw;
+            }
+        }
+
     }
 }
