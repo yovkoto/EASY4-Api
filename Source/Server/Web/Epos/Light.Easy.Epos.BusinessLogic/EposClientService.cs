@@ -17,6 +17,7 @@
     using Light.Easy.Essentials.Epos.Domain.Web;
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
+    using Newtonsoft.Json;
 
     public class EposClientService : IEposClientService
     {
@@ -61,6 +62,8 @@
 
         public async Task<EposResponse<Stream>> SendAsync(EposFile file)
         {
+            this.logger.LogDebug("Send async: " + JsonConvert.SerializeObject(file));
+
             Stream process = new MemoryStream(Defaults.DefaultEncoding.GetBytes(file.Content));
 
             HttpResponseMessage res = null;
@@ -73,11 +76,15 @@
             }
             catch (Exception e)
             {
+                this.logger.LogError(e.ToString());
+
                 await this.TrackStatusAsync(res, file);
             }
 
             if (res != null && res.IsSuccessStatusCode)
             {
+                this.logger.LogDebug("Send async response: " + JsonConvert.SerializeObject(res));
+
                 if (this.HasContent(res))
                 {
                     var data = await res.Content.ReadAsStreamAsync();
