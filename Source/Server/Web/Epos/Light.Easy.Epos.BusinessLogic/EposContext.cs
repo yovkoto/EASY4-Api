@@ -40,7 +40,7 @@
             this.Status = EServiceStatus.Undefined;
         }
 
-        public string Id { get; private set; }
+        public string Id { get; set; }
 
         public string Key => $"{ContainerContext.Current.Configuration.AppKey}";
 
@@ -363,6 +363,8 @@
             {
                 this.logger.LogInformation($"Client failure {file.Id} with status {JsonConvert.SerializeObject(await this.Balancer.GetAll())}");
             }
+
+            this.logger.LogInformation($"File {file.Id} routed to {client.GetQueue()}");
 
             ISendEndpoint sendEndpoint = await this.bus.GetSendEndpoint(new Uri(client.GetQueue()));
 
