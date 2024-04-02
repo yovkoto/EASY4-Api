@@ -5,6 +5,7 @@
         Password = 0,
         Birthday = 1,
         ContractId = 2,
-        CustomerId = 4
+        CustomerId = 4,
+        Mtan
     }
 }

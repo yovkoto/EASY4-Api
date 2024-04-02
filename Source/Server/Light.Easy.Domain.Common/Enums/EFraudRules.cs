@@ -11,6 +11,11 @@
         Vfb = 4,
         Otelo = 8,
         Dsl = 16,
+
+        /// <summary>
+        /// will be used ina  acase where the tan will be sent and validate by magma API
+        /// </summary>
+        OteloMagmaTan = 32,
         /* prio 3 -> 
          * mtan required -> passwrod + mtan (default mtan warning)
          */
