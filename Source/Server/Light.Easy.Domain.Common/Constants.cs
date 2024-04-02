@@ -234,6 +234,7 @@
                     public const string EposCacheItemNotLoaded = "7x1200003-500";
 
                     public const string EposResponseEmpty = "7x1200004-500";
+                    public const string MissingClientId = "7x1200005-500";
                 }
 
                 public static class Gateway

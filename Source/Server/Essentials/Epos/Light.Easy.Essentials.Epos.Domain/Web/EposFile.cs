@@ -17,7 +17,8 @@
 
         public EposFileCache(string id)
         { 
-            this.Id = id;
+            // for the file cache we need the original orderId without counter
+            this.Id = EposFileCache.Normalize(id);
         }
 
         public string ClientId { get; set; }
@@ -25,9 +26,35 @@
         /// <summary>
         /// represents the unique filekey for the cache e.g.: "epos:file#orderId".
         /// </summary>
-        public string Key => $"{Constants.Containers.Epos}:file#{this.Id}";
+        public string Key => $"{Constants.Containers.Epos}:route#{this.Id}";
 
-        public string GetOrderId() => this.Id.Split('-')[1];
+        public string GetOrderId() => EposFileCache.Normalize(this.Id.IndexOf('-') >= 0 ? this.Id.Split('-')[1] : this.Id);
+
+        public static string Normalize(string data, bool order = true)
+        {
+            string input = data;
+
+            if (!string.IsNullOrEmpty(input))
+            {
+                // remove file extension if any
+                if (input.IndexOf(".") > 0)
+                {
+                    input = input.Substring(0, input.IndexOf("."));
+                }
+
+                // extract unique orderid
+                if (input.IndexOf("_") > 0 && order)
+                {
+                    input = input.Substring(0, input.IndexOf("_"));
+                }
+            }
+
+            return input;
+        }
+
+        public static string ForContainerNormalized(string container, string order) => order.StartsWith(container) ? $"{EposFileCache.Normalize(order)}" : $"{container}-{EposFileCache.Normalize(order)}";
+
+        public static string ForContainer(string container, string order) => order.StartsWith(container) ? $"{EposFileCache.Normalize(order, false)}" : $"{container}-{EposFileCache.Normalize(order, false)}";
     }
 
     public enum EEposFileStatus
@@ -37,7 +64,8 @@
         Failed = 2,
         Done = 4,
         Rejected = 8,
-        InProcess = 16
+        InProcess = 16,
+        Retry = 32
     }
 
     public class EposFile : MongoBase, IMongoIndexedCollection<EposFile>, IAutoValidate, IHasCreator, IHasId, IMongoBase

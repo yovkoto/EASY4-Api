@@ -83,7 +83,7 @@
 
             if (res != null && res.IsSuccessStatusCode)
             {
-                this.logger.LogDebug("Send async response: " + JsonConvert.SerializeObject(res));
+                this.logger.LogDebug("Send async response: " + res.IsSuccessStatusCode);
 
                 if (this.HasContent(res))
                 {
@@ -230,7 +230,7 @@
 
                 var status = int.Parse(this.GetFirstHeaderValue(resp.Headers, EposClientService.EposServerStatus));
 
-                this.logger.LogDebug("Response [" + status + "]" + await resp.Content.ReadAsStringAsync());
+                this.logger.LogDebug("Response [" + status + "][" + resp.StatusCode + "][" + (await resp.Content.ReadAsStringAsync()).Length + "]");
 
                 return resp;
             }
@@ -238,7 +238,7 @@
             {
                 this.logger.LogError(ex.ToString());
 
-                throw;
+                throw ex;
             }
         }
 
@@ -338,15 +338,21 @@
                 case 14:
                     fileStatus = EEposFileStatus.Rejected;
 
+                    await this.eposContext.ModifyMe((x) => { x.Rejected++; });
+
                     break;
                 case 3:
                 case 4:
                 case 13:
                     fileStatus = EEposFileStatus.Failed;
 
+                    await this.eposContext.ModifyMe((x) => { x.Failed++; });
+
                     break;
                 default:
                     fileStatus = EEposFileStatus.Done;
+
+                    await this.eposContext.ModifyMe((x) => { x.Done++; });
 
                     break;
                     /*
@@ -372,7 +378,9 @@
                     */
             }
 
-            await this.eposContext.ModifyFileAsync(file.Id, (f) => 
+            await this.eposContext.ModifyFileAsync(
+                EposFileCache.ForContainer(this.eposContext.UniqeClientId, file.Id),
+                (f) =>
             {
                 f.Status = (int)fileStatus;
             });

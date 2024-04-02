@@ -141,7 +141,7 @@
                                 {
                                     var pdfBytes = xmlItem.ExtractPdfFromXmlResponse();
 
-                                    await this.DeliverResponse(hasError, true, $"{orderId}{Easy.Domain.Common.Constants.FileExtension.DotPdf}", pdfBytes);
+                                    await this.DeliverResponse(hasError, true, $"{orderId}{Easy.Domain.Common.Constants.FileExtension.DotPdf}", pdfBytes, orderId);
                                 }
 
                                 MemoryStream ms = new MemoryStream();
@@ -150,13 +150,15 @@
 
                                 ms.Seek(0, SeekOrigin.Begin);
 
-                                string filename = this.GetFilename(hasError, orderId, i + j++);
+                                int index = res.IsPdf || responses.Count == 1 ? int.MinValue : i + j++;
+
+                                string filename = this.GetFilename(hasError, orderId, index);
 
                                 this.logger.LogDebug($"Response from epos: IsPdf: {res.IsPdf}, HasError: {hasError}, InputFileName: 'None', {{OrderId}} {{FileName}} {{Xml}}", orderId, filename, doc.ToString().Length);
 
                                 var bytes = ms.ToArray();
 
-                                await this.DeliverResponse(hasError, false, orderId, bytes);
+                                await this.DeliverResponse(hasError, false, filename, bytes, orderId);
                             }
 
                             string respId = xmlItem.GetResponseIdFromDocument();
@@ -192,22 +194,22 @@
         private string GetFilename(bool hasError, string orderId, int index)
         {
             var name = hasError ? $"{DateTime.Now.ToString(Constants.EposFileDate)}-{orderId}{Light.Easy.Domain.Common.Constants.FileExtension.DotXml}" :
-                index > 0 ? $"{DateTime.Now.ToString(Constants.EposFileDate)}-ResponseRequest.{Light.Easy.Domain.Common.Constants.FileExtension.DotXml}.combined.{index}" :
-                    $"{DateTime.Now.ToString(Constants.EposFileDate)}-ResponseRequest.{Light.Easy.Domain.Common.Constants.FileExtension.DotXml}";
+                index > 0 ? $"{DateTime.Now.ToString(Constants.EposFileDate)}-ResponseRequest{Light.Easy.Domain.Common.Constants.FileExtension.DotXml}.combined.{index}" :
+                    $"{DateTime.Now.ToString(Constants.EposFileDate)}-ResponseRequest{Light.Easy.Domain.Common.Constants.FileExtension.DotXml}";
 
             // append epos cleint id to response.
-            name = name.Replace(Easy.Domain.Common.Constants.FileExtension.DotXml, $".{this.EposContext.Client.Id}.{Light.Easy.Domain.Common.Constants.FileExtension.DotXml}");
+            name = name.Replace(Easy.Domain.Common.Constants.FileExtension.DotXml, $".{this.EposContext.Client.Id}{Light.Easy.Domain.Common.Constants.FileExtension.DotXml}");
 
             return name;
         }
 
-        private async Task DeliverResponse(bool hasError, bool isPdf, string fileName, byte[] binary)
+        private async Task DeliverResponse(bool hasError, bool isPdf, string fileName, byte[] binary, string orderId)
         {
             string base64String = Convert.ToBase64String(binary);
 
             EposBridgeResponse model = new EposBridgeResponse
             {
-                Filename = fileName,
+                FileName = fileName,
                 Xml = isPdf ? base64String : Encoding.UTF8.GetString(binary),
                 HasError = hasError,
                 IsPdf = isPdf
@@ -215,14 +217,32 @@
 
             try
             {
-                var file = await this.context.FilterFileAsync(fileName);
+                string url = this.context.Settings.CallbackUrl;
+
+                var fileid = EposFileCache.ForContainer(this.EposContext.UniqeClientId, orderId);
+
+                var file = await this.context.GetFileAsync(fileid);
 
                 if (file != null)
                 {
-                    await this.context.ModifyFileAsync(model.Filename, (f) => { f.Status = (int)EEposFileStatus.Done; });
-                }
+                    // pdfs do not have file cahced.
+                    if (!isPdf)
+                    {
+                        await this.context.ModifyFileAsync(file.Id, (f) => { f.Status = (int)EEposFileStatus.Done; });
+                    }
 
-                string url = file != null && file.Callback != null ? file.Callback.Url : this.context.Settings.CallbackUrl;
+                    await this.context.ModifyMe((x) =>
+                    {
+                        x.Done++;
+
+                        if (isPdf)
+                        {
+                            x.Contracts++;
+                        }
+                    });
+
+                    url = file != null && file.Callback != null ? file.Callback.Url : this.context.Settings.CallbackUrl;
+                }
 
                 using var client = new HttpClient();
 
@@ -232,11 +252,11 @@
 
                 if (!response.IsSuccessStatusCode)
                 {
-                    this.logger.LogInformation($"Callback error on {url}: {response.StatusCode}");
+                    this.logger.LogInformation($"Callback error on {url}: {response.StatusCode} {model.FileName}");
                 }
                 else
                 {
-                    Console.WriteLine("Response received successfully!");
+                    Console.WriteLine($"Response delivered successfully {url}: {response.StatusCode} {model.FileName}");
                 }
             }
             catch (Exception ex)
@@ -250,7 +270,7 @@
     {
         public string Xml { get; set; }
 
-        public string Filename { get; set; }
+        public string FileName { get; set; }
 
         public bool IsPdf { get; set; }
 

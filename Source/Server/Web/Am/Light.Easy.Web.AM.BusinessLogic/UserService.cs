@@ -990,6 +990,7 @@
 
             // not set manually over fraudRules
             if (user.Dealer.Account.Properties.TanAuthExCustomer
+                && !rules.HasFlag(EFraudRules.Skip)
                 && !rules.HasFlag(EFraudRules.MtanOtelo)
                 && !rules.HasFlag(EFraudRules.MtanVodafone)
                 && !rules.HasFlag(EFraudRules.MtanVodafoneBusiness))
@@ -1001,6 +1002,7 @@
 
             // not set manually over fraudRules
             if (user.Dealer.Account.Properties.CustomerLoginNoPass
+                && !rules.HasFlag(EFraudRules.Skip)
                 && !rules.HasFlag(EFraudRules.Vf)
                 && !rules.HasFlag(EFraudRules.Vfb)
                 && !rules.HasFlag(EFraudRules.Otelo))
