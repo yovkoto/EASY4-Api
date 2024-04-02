@@ -92,7 +92,7 @@
                 forceNewToken = true;
             }
 
-            if (((operation.Principal.FraudRules & EFraudRules.Otelo) == EFraudRules.Otelo) && login.SendMtanOteloNeeded)
+            if (((operation.Principal.FraudRules & EFraudRules.OteloMagmaTan) == EFraudRules.OteloMagmaTan) && login.SendMtanOteloNeeded)
             {
                 var mtenResult = await this.MagmaMtan(operation);
 
@@ -103,9 +103,13 @@
 
             var token = await this.tokenRepository.Get(operation, forceNewToken);
 
-            var authOptions = this.brandApiService
-                .Run<AuthOptionsResponse, GrandTypes>(
-                    this.PrepareRequest(new AuthOptionsRequest(operation), token));
+            if ((operation.Principal.FraudRules & EFraudRules.OteloMagmaTan) == EFraudRules.OteloMagmaTan)
+            {
+                // LDEV-558
+                var authOptions = this.brandApiService
+                  .Run<AuthOptionsResponse, GrandTypes>(
+                  this.PrepareRequest(new AuthOptionsRequest(operation), token));
+            }
 
             await this.dealerCache.Init(operation.Principal);
 
