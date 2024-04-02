@@ -37,30 +37,6 @@ spec:
               value: http://+:5008
           image: lightdsprod.azurecr.io/easy4-cable:latest
           imagePullPolicy: Always
-          # livenessProbe:
-          #     httpGet:
-          #       path: /health
-          #       port: 5008
-          #     failureThreshold: 3
-          #     periodSeconds: 10
-          #     timeoutSeconds: 1
-          #     initialDelaySeconds: 10
-          # readinessProbe:
-          #     httpGet:
-          #       path: /health
-          #       port: 5008
-          #     successThreshold: 3
-          #     periodSeconds: 10
-          #     timeoutSeconds: 1
-          #     initialDelaySeconds: 10
-          # startupProbe:
-          #     httpGet:
-          #       path: /health
-          #       port: 5008
-          #     failureThreshold: 3
-          #     periodSeconds: 10
-          #     timeoutSeconds: 5
-          #     initialDelaySeconds: 10
           volumeMounts:
             - name: static-data
               mountPath: /build2/shared

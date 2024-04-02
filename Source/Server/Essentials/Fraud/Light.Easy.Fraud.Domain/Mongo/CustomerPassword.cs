@@ -84,9 +84,12 @@
                 throw new ArgumentException("Password length.");
             }
 
+            // random should be not bigger then input but smaller than MaxLength
+            int limit = input.Length > CustomerPassword.MaxLength ? CustomerPassword.MaxLength : input.Length;
+
             for (int i = 0; i < MaskLength;)
             {
-                var next = NumericExtensions.RandomInRange(0, input.Length - 1);
+                var next = NumericExtensions.RandomInRange(0, limit - 1);
 
                 if (result[next] != MaskChar)
                 {

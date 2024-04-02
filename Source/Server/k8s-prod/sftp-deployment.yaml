@@ -47,7 +47,7 @@ metadata:
 spec:
   type: "LoadBalancer"
   loadBalancerSourceRanges:
-  - 83.169.48.92/32  # Sql1 to export .zip reports
+  - 83.169.48.76/32  # .76 to export .zip reports
   - 78.90.78.7/32    # Kyci home ip
   - 3.74.18.124/32   # Vodafone server
   - 78.94.231.177/32 # Office DE

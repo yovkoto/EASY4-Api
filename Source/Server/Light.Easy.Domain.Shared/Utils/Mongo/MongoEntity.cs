@@ -93,7 +93,7 @@
 
             if (mg != null)
             {
-                mg.Data = EntityMG<T, TEntity>.Extract(mg);
+                mg.Data = Extract(mg);
             }
 
             return mg;

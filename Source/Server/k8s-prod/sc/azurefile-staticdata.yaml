@@ -1,0 +1,17 @@
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: azurefile-staticdata
+mountOptions:
+- mfsymlinks
+- actimeo=30
+- nosharesock
+parameters:
+  resourceGroup: k8s-prod2
+  shareName: static-data
+  skuName: Standard_LRS
+  storageAccount: k8sprod2
+provisioner: file.csi.azure.com
+reclaimPolicy: Retain
+volumeBindingMode: Immediate
+allowVolumeExpansion: true

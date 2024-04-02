@@ -68,6 +68,11 @@
         /// </summary>
         public const int CustomerCacheLifetime = 60;
 
+        /// <summary>
+        /// Lifetime of existing customer object inminutes.
+        /// </summary>
+        public const int CustomerOteloCacheLifetime = 5;
+
         public const string Male = "Herr";
         public const string Female = "Frau";
 

@@ -15,6 +15,9 @@
 
         public DateTime? Birthday { get; set; }
 
+        // when Type is equal to ECustomerLoginType.mtan
+        public string? Mtan { get; set; }
+
         public ECustomerLoginType Type { get; set; }
 
         public string CustomerId { get; set; }
@@ -22,5 +25,7 @@
         public string BrandId { get; set; } = string.Empty;
 
         public EEposRequestType EposRequestType { get; set; }
+
+        public bool SendMtanOteloNeeded { get; set; }
     }
 }
