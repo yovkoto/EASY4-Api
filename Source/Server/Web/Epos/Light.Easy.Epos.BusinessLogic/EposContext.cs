@@ -98,12 +98,18 @@
     {
         private readonly ICache cache;
         private readonly IMongoService mongo;
+        private readonly ILogger logger;
 
-        public EposLoadBalancer(ICache cache, IMongoService mongo)
+        public EposLoadBalancer(
+            ICache cache, 
+            IMongoService mongo,
+            ILogger logger)
         {
             this.cache = cache;
 
             this.mongo = mongo;
+
+            this.logger = logger;
         }
 
         public string DictKey => $"{ContainerContext.Current.Configuration.AppKey}-clients";
@@ -150,6 +156,8 @@
 
             if (fc != null)
             {
+                this.logger.LogDebug("FC found: " + JsonConvert.SerializeObject(fc));
+
                 id = fc.ClientId;
             }
             else
@@ -166,6 +174,8 @@
                     {
                         ClientId = id
                     };
+
+                    this.logger.LogDebug("Free client " + id + ": " + JsonConvert.SerializeObject(me.Value));
 
                     await this.cache.SetObjectAsync(fc);
                 }
@@ -225,7 +235,7 @@
 
             this.bus = bus;
 
-            this.Balancer = new EposLoadBalancer(this.cache, this.mongo);
+            this.Balancer = new EposLoadBalancer(this.cache, this.mongo, this.logger);
 
             this.InitAsync().Wait();
 
@@ -338,7 +348,7 @@
         {
             var client = new EposClient();
 
-            this.logger.LogDebug($"Upload file {file.Id} with status {file.Status} and pod {file.EposClientId}");
+            this.logger.LogDebug($"Upload file {file.Id} order: {file.OrderId} status: {file.Status} and pod {file.EposClientId}");
 
             if (file.Status == (int)EEposFileStatus.Rejected)
             {

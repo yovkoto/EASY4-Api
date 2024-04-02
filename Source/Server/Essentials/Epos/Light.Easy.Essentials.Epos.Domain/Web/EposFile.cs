@@ -13,11 +13,11 @@
 
     public class EposFileCache : ICacheable
     {
-        private string id;
+        public string Id;
 
         public EposFileCache(string id)
         { 
-            this.id = id;
+            this.Id = id;
         }
 
         public string ClientId { get; set; }
@@ -25,9 +25,9 @@
         /// <summary>
         /// represents the unique filekey for the cache e.g.: "epos:file#orderId".
         /// </summary>
-        public string Key => $"{Constants.Containers.Epos}:file#{this.id}";
+        public string Key => $"{Constants.Containers.Epos}:file#{this.Id}";
 
-        public string GetOrderId() => this.id.Split('-')[1];
+        public string GetOrderId() => this.Id.Split('-')[1];
     }
 
     public enum EEposFileStatus
