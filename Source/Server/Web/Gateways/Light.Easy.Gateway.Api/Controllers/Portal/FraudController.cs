@@ -161,7 +161,7 @@
 
         [Route("info/blocked")]
         [HttpPost]
-        public async Task<IActionResult> IdDealerBlocked(OperationContextTyped<FraudEntity> context)
+        public async Task<IActionResult> IsDealerBlocked(OperationContextTyped<FraudEntity> context)
         {
             return await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, OperationContextTyped<FraudEntity>>(
                 async () =>
