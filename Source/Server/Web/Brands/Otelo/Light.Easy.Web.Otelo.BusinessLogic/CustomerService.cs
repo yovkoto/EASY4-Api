@@ -25,16 +25,17 @@
     using Light.Easy.Web.Otelo.Domain.Request;
     using Light.Easy.Web.Otelo.Domain.Response;
     using MassTransit;
+    using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
     using Newtonsoft.Json;
-    using Serilog;
     using static Light.Easy.Domain.Common.Constants;
+    using ILogger = Serilog.ILogger;
 
     public class CustomerService : BaseService, Abstractions.ICustomerService
     {
         private readonly IStoreWebService storeWebService;
         private readonly IContractCancellationService contractCancellationService;
-        private readonly ILogger logger;
+        private readonly ILogger<CustomerService> logger;
         private readonly ICustomerRepository customerRepository;
 
         public CustomerService(
@@ -45,7 +46,7 @@
             IBookingService bookingService,
             ICache cache,
             IBus bus,
-            ILogger logger)
+            ILogger<CustomerService> logger)
             : base(brandApiService, bookingService, cache, bus)
         {
             this.logger = logger;
@@ -87,21 +88,23 @@
 
             CustomerLogin login = operation.Model as CustomerLogin;
 
+            this.logger.LogInformation($"Trying to log user {login.Username}");
+
             if (login.Type != ECustomerLoginType.mtan)
             {
                 forceNewToken = true;
             }
 
-            if (((operation.Principal.FraudRules & EFraudRules.OteloMagmaTan) == EFraudRules.OteloMagmaTan) && login.SendMtanOteloNeeded)
+            if ((operation.Principal.FraudRules & EFraudRules.OteloMagmaTan) == EFraudRules.OteloMagmaTan && login.SendMtanOteloNeeded)
             {
-                var mtenResult = await this.MagmaMtan(operation);
-
+                var mtanResult = await this.MagmaMtan(operation);
                 res.Customer.SendMtanOtelo = true;
-
                 return res;
             }
 
             var token = await this.tokenRepository.Get(operation, forceNewToken);
+
+            this.logger.LogInformation($"Successfully created token with access token: {token.Token.AccessToken} and is it forced token {forceNewToken}");
 
             if ((operation.Principal.FraudRules & EFraudRules.OteloMagmaTan) == EFraudRules.OteloMagmaTan)
             {
@@ -253,7 +256,7 @@
                 }
                 catch (Exception e)
                 {
-                    this.logger.Error(e.Message);
+                    this.logger.LogError(e.Message);
 
                     // throw new EasyException(ErrorCodes.Database.InsertFailed, e);
                 }
