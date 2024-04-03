@@ -84,6 +84,7 @@
 
             if (model.TypeId == (int)EUserType.vodafone)
             {
+                // todo: (sm 2024-04-03) revivie
                 // vf needs a controller id
                 // v.g. 20230511 we have decided we will allow null ui and be
                 // if (string.IsNullOrEmpty(model.ControllerId))
@@ -109,6 +110,7 @@
                     throw new EasyException(ErrorCodes.Container.Am.VoidDoesNotExists);
                 }
 
+                // todo: (sm 2024-04-03) GetNext = GetNextFree.
                 userEntity.Username = await this.GetNextUsername(model.Void);
             }
 
@@ -126,6 +128,7 @@
                 }
             }
 
+            // todo: (sm 2024-04-03) revivie
             // v.g. skipped since 20230418
             // if (model.Roles == null || model.Roles.Count() == 0)
             // {
@@ -655,15 +658,14 @@
             {
                 await this.ActivateSendMail(user, EUserStatus.active);
             }
-
             else if (user.Status == EUserStatus.active)
             {
                 return;
             }
-
             else
             {
                 user.Status = EUserStatus.active;
+
                 await this.AssignToRole(user, Roles.E3User);
             }
 

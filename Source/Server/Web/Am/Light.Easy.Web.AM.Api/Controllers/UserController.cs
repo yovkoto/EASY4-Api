@@ -57,18 +57,18 @@
         {
             var currentUser = EasyPrincipal.FromContext(this.HttpContext);
 
-            string _void = null;
+            string @void = null;
 
             if (currentUser.IsInRole(Roles.ShopManager) || currentUser.IsInRole(Roles.UserManager))
             {
-                _void = currentUser.VoId;
+                @void = currentUser.VoId;
             }
 
             return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(
                 async () =>
             {
                 this.logger.LogInformation($"Attempting to activate user: {model.Username}");
-                await this.userService.ActivateUser(model, _void);
+                await this.userService.ActivateUser(model, @void);
                 this.logger.LogInformation($"Successfully activated user: {model.Username}");
                 return new VoidResponseDTO();
             }, null, null);
@@ -133,8 +133,13 @@
 
                         this.logger.LogInformation($"Successfully added user: {user.Username}");
 
-                        UserActivationRequest activationRequest = this.MapToUserActivationRequest(userDto);
-                        await this.Activate(activationRequest);
+                        // if AutoActivate user is being activated upon service.add.
+                        if (!user.AutoActivate.HasValue || !user.AutoActivate.Value)
+                        {
+                            UserActivationRequest activationRequest = this.MapToUserActivationRequest(userDto);
+
+                            await this.Activate(activationRequest);
+                        }
                     }
 
                     users.Data = addedUsers;
