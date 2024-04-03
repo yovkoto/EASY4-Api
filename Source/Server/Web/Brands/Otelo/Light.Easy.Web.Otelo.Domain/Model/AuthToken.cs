@@ -20,9 +20,11 @@
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Web.Otelo.Domain.Request;
     using Light.Easy.Web.Otelo.Domain.Response;
+    using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
     using static Light.Easy.Domain.Common.Constants;
     using static Light.Easy.Web.Otelo.Domain.Model.AuthTokenRequest;
+    using System.Security.Cryptography;
 
     public class AuthTokenRepository : ICacheable
     {
@@ -30,13 +32,16 @@
         private CustomerLogin customer;
         private readonly ICache cache;
         private readonly IBrandApiService brandApiService;
+        private readonly ILogger<AuthTokenRepository> logger;
 
         public AuthTokenRepository(
             IBrandApiService brandApiService,
-            ICache cache)
+            ICache cache,
+            ILogger<AuthTokenRepository> logger)
         {
             this.brandApiService = brandApiService;
             this.cache = cache;
+            this.logger = logger;
         }
 
         public async Task<AuthToken> Get(OperationContext context, bool forceNew = false)
@@ -44,6 +49,8 @@
             this.principal = context.Principal;
 
             this.customer = context.Model as CustomerLogin;
+
+            this.logger.LogInformation($"Creating token for user: {customer.Username} with brandId: {customer.BrandId}");
 
             var token = forceNew ? null : await this.cache.GetObjectAsync<AuthToken>(this);
 
@@ -53,8 +60,11 @@
 
                 if (!res.Ok)
                 {
+                    this.logger.LogError($"Response from magma OAUTH is not ok reason: {res.Data.Error.Message}");
                     throw new EasyException(ErrorCodes.Customer.AuthTokenFailed, res.Data.Error);
                 }
+
+                this.logger.LogInformation($"Successfully created token with access token: {res.Data.AccessToken}");
 
                 token = new AuthToken()
                 {
@@ -65,6 +75,8 @@
             }
             else
             {
+                this.logger.LogInformation("Token expired");
+
                 if (token.ValidTo < DateTime.Now)
                 {
                     throw new EasyException(ErrorCodes.Customer.AtuhTokenExpired);
