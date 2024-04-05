@@ -18,8 +18,12 @@
 
         Task<BaseWrapperResponse> BlockMsisdnAsync(OperationContextTyped<MsisdnModel> context);
 
-        //Task<BaseWrapperResponse> CanLoginMsisdnAsync(OperationContextTyped<MsisdnModel> context);
+        Task<BaseWrapperResponse> CanLoginMsisdnAsync(OperationContextTyped<MsisdnModel> context);
+
+        Task<BaseWrapperResponse> UpdateFraudInfo(OperationContextTyped<MsisdnModel> context);
 
         Task<IEnumerable<CustomerPasswordMG>> List();
+
+        Task<BaseWrapperResponse> IsDealerBlocked(OperationContextTyped<FraudEntity> context);
     }
 }
