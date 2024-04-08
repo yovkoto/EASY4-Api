@@ -11,7 +11,7 @@
     using Microsoft.Extensions.Options;
     using Newtonsoft.Json;
 
-    internal class AddressService : IAddressService
+    public class AddressService : IAddressService
     {
         private readonly OsfSettings settings;
         private readonly IHttpHelperService httpHelperService;
