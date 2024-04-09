@@ -2,7 +2,6 @@
 {
     using Cache.Redis;
     using Domain.Abstractions;
-    using Domain.Data;
     using EPM.BusinessLogic;
     using EPM.DataAccess.Abstractions;
     using Light.Easy.Domain.Web.Utils;
@@ -10,9 +9,7 @@
     using Microsoft.Extensions.Configuration;
     using Moq;
     using StackExchange.Redis.Extensions.Core.Abstractions;
-    using System.Collections.Generic;
     using System.Linq;
-    using System.Threading;
     using System.Threading.Tasks;
     using Xunit;
     using Xunit.Abstractions;
@@ -69,13 +66,14 @@
         }*/
 
         [Fact]
-        public async Task GetAllBrands_ReturnsAllBrandsWithNestedEntities()
+        public Task GetAllBrands_ReturnsAllBrandsWithNestedEntities()
         {
             var result = brandService.GetAllBrands();
             var resultList = result.ToList();
 
             Assert.NotNull(resultList);
             Assert.NotEmpty(resultList);
+            return Task.CompletedTask;
         }
     }
 }
