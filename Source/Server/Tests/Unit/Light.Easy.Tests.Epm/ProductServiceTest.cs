@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Tests.Epm
 {
+    using Domain.Shared.Utils.Mongo;
     using Light.Easy.Domain.Web.Utils;
     using Light.Easy.EPM.BusinessLogic;
     using Light.Easy.Web.EPM.DataAccess;
@@ -16,19 +17,18 @@
         private readonly IConfiguration configuration;
         private readonly ITestOutputHelper output;
         private readonly EpmDbContext epmContext;
+        private readonly IMongoService mongoService;
 
         public ProductServiceTest(ITestOutputHelper output)
         {
             this.output = output;
-
             this.configuration = ConfigurationHelper.FromJson();
-
             this.epmContext = new EpmDbContext(this.configuration);
+            this.mongoService = new MongoService(MongoDbSettings.ConnectionString);
 
             var productRepoMock = new ProductRepository(this.epmContext, null);
 
-            // todo: (sm 2023-10-14) real mongo service
-            this.productService = new ProductService(this.epmContext, productRepoMock, ConfigurationHelper.FromJson(), null);
+            this.productService = new ProductService(this.epmContext, productRepoMock, ConfigurationHelper.FromJson(), mongoService);
         }
 
         [Fact]
@@ -68,7 +68,6 @@
         [Fact]
         public async Task GetCmExport_ReturnsCorrectAggregatedData()
         {
-            // no mongo service
             var result = await productService.GetCmExport();
 
             Assert.NotNull(result);
