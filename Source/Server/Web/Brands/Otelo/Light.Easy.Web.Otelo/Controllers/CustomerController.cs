@@ -53,7 +53,7 @@
 
                     this.logger.LogInformation($"mtan for: {context.GetModel().Username}");
 
-                    return ((OteloBrandService)this.brandService).MagmaMtan(context.Unwrap()).GetAwaiter().GetResult();
+                    return ((OteloBrandService)this.brandService).MagmaMtan(context.Unwrap()).GetAwaiter().GetResult().Data;
                 },
                 context,
                 null);

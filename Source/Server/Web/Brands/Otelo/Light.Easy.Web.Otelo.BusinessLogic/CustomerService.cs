@@ -58,15 +58,14 @@
             this.dealerCache = new DealerCache(this.brandApiService, this.storeWebService, this.cache);
         }
 
-        public async Task<Mtan> MagmaMtan(OperationContext context)
+        public async Task<IApiResponse<Mtan>> MagmaMtan(OperationContext context)
         {
             var token = AuthTokenRepository.GetMagmaBasicAuth();
 
             var mtan = await this.brandApiService
                 .RunAsync<SendMtanResponse, Mtan>(this.PrepareRequest(new SendMtanRequest(context), token, true));
 
-            return mtan.Data;
-            //return new Mtan { ValidUntil = "2025-03-25T13:43:49" };
+            return mtan;
         }
 
         public async Task<AuthToken> MagmaAuthToken(OperationContext context) => await this.tokenRepository.Get(context, true);
@@ -99,6 +98,13 @@
             if ((operation.Principal.FraudRules & EFraudRules.OteloMagmaTan) == EFraudRules.OteloMagmaTan && login.SendMtanOteloNeeded)
             {
                 var mtanResult = await this.MagmaMtan(operation);
+
+                if (mtanResult.Error != null)
+                {
+                    res.AppendError(EasyException.FromApi(mtanResult.Error));
+                    return res;
+                }
+
                 res.Customer.SendMtanOtelo = true;
                 return res;
             }
