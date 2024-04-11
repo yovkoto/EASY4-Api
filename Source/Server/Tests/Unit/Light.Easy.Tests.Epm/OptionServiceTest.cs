@@ -7,6 +7,10 @@
     using Xunit;
     using Xunit.Abstractions;
     using System.Threading.Tasks;
+    using System.Linq;
+    using Light.Easy.Domain.Data;
+    using Microsoft.EntityFrameworkCore;
+    using System.Collections.Generic;
 
     [Collection("Database collection")]
     public class OptionServiceTest
@@ -14,7 +18,7 @@
         private readonly OptionService optionService;
         private readonly IConfiguration configuration;
         private readonly ITestOutputHelper outputHelper;
-        private readonly EpmDbContext epmDbContext;
+        private readonly TestEpmDbContext epmDbContext;
 
         public OptionServiceTest(ITestOutputHelper _outputHelper)
         {
@@ -22,7 +26,7 @@
 
             this.configuration = ConfigurationHelper.FromJson();
 
-            this.epmDbContext = new EpmDbContext(this.configuration);
+            this.epmDbContext = new TestEpmDbContext(this.configuration);
 
             var optionRepoMock = new OptionRepository(this.epmDbContext, null);
 
@@ -30,13 +34,66 @@
         }
 
         [Fact]
-        public async Task GetAllOptions()
+        public async Task AddOption()
         {
-            // Act 
-            var options = await this.optionService.All();
+            var option = new Option
+            {
+                OsfKey = "testAddOption",
+                BrandId = 1,
+                FamilyId = 2,
+            };
+            await this.optionService.Add(option);
 
-            // Assert
-            Assert.NotNull(options);
+            Assert.NotNull(this.epmDbContext.Option.FirstOrDefault(x => x.OsfKey == option.OsfKey));
+        }
+
+        [Fact]
+        public async Task RemoveOption()
+        {
+            var option = new Option
+            {
+                OsfKey = "testRemoveOption",
+                BrandId = 1,
+                FamilyId = 2,
+            };
+
+            await this.optionService.Add(option);
+
+            var optionInDb = await this.epmDbContext.Option.FirstOrDefaultAsync(x => x.OsfKey == option.OsfKey);
+
+            await this.optionService.Remove(optionInDb);
+
+            var optionRemoved = this.epmDbContext.Option.Any(x => x.OsfKey == option.OsfKey);
+
+            Assert.False(optionRemoved);
+        }
+
+        [Fact]
+        public async Task AddOptions()
+        {
+            var optionList = new List<Option>();
+
+            var option1 = new Option
+            {
+                OsfKey = "testAddOptions1",
+                BrandId = 1,
+                FamilyId = 2,
+            };
+
+            var option2 = new Option
+            {
+                OsfKey = "testAddOptions2",
+                BrandId = 1,
+                FamilyId = 2,
+            };
+
+            optionList.Add(option1);
+            optionList.Add(option2);
+
+            await this.optionService.AddRange(optionList);
+
+            Assert.NotNull(await this.epmDbContext.Option.FirstOrDefaultAsync(x => x.OsfKey == option1.OsfKey));
+            Assert.NotNull(await this.epmDbContext.Option.FirstOrDefaultAsync(x => x.OsfKey == option2.OsfKey));
         }
     }
 }

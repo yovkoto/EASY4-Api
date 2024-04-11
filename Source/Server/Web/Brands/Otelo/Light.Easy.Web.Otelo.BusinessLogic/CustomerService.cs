@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Web.Otelo.BusinessLogic
 {
+    using Easy.Domain.Common.Models;
     using System;
     using System.Collections.Generic;
     using System.Globalization;
@@ -8,6 +9,8 @@
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Common.Configuration;
+    using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
@@ -23,17 +26,19 @@
     using Light.Easy.Web.Otelo.Domain.Request;
     using Light.Easy.Web.Otelo.Domain.Response;
     using MassTransit;
+    using Microsoft.Extensions.Logging;
+    using Microsoft.Extensions.Options;
     using Newtonsoft.Json;
-    using Serilog;
     using static Light.Easy.Domain.Common.Constants;
+    using ILogger = Serilog.ILogger;
 
     public class CustomerService : BaseService, Abstractions.ICustomerService
     {
         private readonly IStoreWebService storeWebService;
         private readonly IContractCancellationService contractCancellationService;
-        private readonly ILogger logger;
+        private readonly ILogger<CustomerService> logger;
         private readonly ICustomerRepository customerRepository;
-        // readonly DealerCache dealerCache;
+
         public CustomerService(
             IContractCancellationService contractCancellationService,
             ICustomerRepository customerRepository,
@@ -42,7 +47,7 @@
             IBookingService bookingService,
             ICache cache,
             IBus bus,
-            ILogger logger)
+            ILogger<CustomerService> logger)
             : base(brandApiService, bookingService, cache, bus)
         {
             this.logger = logger;
@@ -52,6 +57,18 @@
 
             this.dealerCache = new DealerCache(this.brandApiService, this.storeWebService, this.cache);
         }
+
+        public async Task<IApiResponse<Mtan>> MagmaMtan(OperationContext context)
+        {
+            var token = AuthTokenRepository.GetMagmaBasicAuth();
+
+            var mtan = await this.brandApiService
+                .RunAsync<SendMtanResponse, Mtan>(this.PrepareRequest(new SendMtanRequest(context), token, true));
+
+            return mtan;
+        }
+
+        public async Task<AuthToken> MagmaAuthToken(OperationContext context) => await this.tokenRepository.Get(context, true);
 
         public Task<ProcessDTO> LoginAsync(OperationContext operation)
             => this.GetCustomerAsync(operation);
@@ -64,12 +81,45 @@
                 Creator = operation.Principal.Identity.Name,
                 Created = DateTime.Now,
                 BusinessCase = EBusinessCase.login,
-                Customer = new CustomerDTO() { }
+                Customer = new CustomerDTO()
             };
 
-            var token = await this.tokenRepository.Get(operation, true);
+            bool forceNewToken = false;
 
             CustomerLogin login = operation.Model as CustomerLogin;
+
+            this.logger.LogInformation($"Trying to log user {login.Username}");
+
+            if (login.Type != ECustomerLoginType.mtan)
+            {
+                forceNewToken = true;
+            }
+
+            if ((operation.Principal.FraudRules & EFraudRules.OteloMagmaTan) == EFraudRules.OteloMagmaTan && login.SendMtanOteloNeeded)
+            {
+                var mtanResult = await this.MagmaMtan(operation);
+
+                if (mtanResult.Error != null)
+                {
+                    res.AppendError(EasyException.FromApi(mtanResult.Error));
+                    return res;
+                }
+
+                res.Customer.SendMtanOtelo = true;
+                return res;
+            }
+
+            var token = await this.tokenRepository.Get(operation, forceNewToken);
+
+            this.logger.LogInformation($"Successfully created token with access token: {token.Token.AccessToken} and is it forced token {forceNewToken}");
+
+            if ((operation.Principal.FraudRules & EFraudRules.OteloMagmaTan) == EFraudRules.OteloMagmaTan)
+            {
+                // LDEV-558
+                var authOptions = this.brandApiService
+                  .Run<AuthOptionsResponse, GrandTypes>(
+                  this.PrepareRequest(new AuthOptionsRequest(operation), token));
+            }
 
             await this.dealerCache.Init(operation.Principal);
 
@@ -86,19 +136,23 @@
                 {
                     MappingProfile.MapperInstance.Map(customer.Data, res.Customer);
                     res.Customer.Password = ((CustomerLogin)operation.Model).Password;
-                    res.Customer.Salutation = customer.Data.Gender == EGender.MALE ? ESalutation.male : ESalutation.female;
+                    res.Customer.Salutation =
+                        customer.Data.Gender == EGender.MALE ? ESalutation.male : ESalutation.female;
 
                     var contract = MappingProfile.MapperInstance
                         .Map(customer.Data.Contract, new ContractDTO());
 
                     var booked = this.brandApiService
-                        .Run<CustomerBookedProductsResponse, BookedProduct>(
-                            this.PrepareRequest(new CustomerBookedProductsRequest(operation), token)) ?? throw new EasyException(ErrorCodes.Customer.CustomerBooked);
+                                     .Run<CustomerBookedProductsResponse, BookedProduct>(
+                                         this.PrepareRequest(new CustomerBookedProductsRequest(operation),
+                                             token)) ??
+                                 throw new EasyException(ErrorCodes.Customer.CustomerBooked);
 
                     contract.BookedProduct = MappingProfile.MapperInstance
                         .Map(booked.Data.BookedTariff, new ProductDTO());
 
-                    contract.ContractStartDate = DateTime.Parse(booked.Data.BookedTariff.ContractStartDate, CultureInfo.InvariantCulture);
+                    contract.ContractStartDate = DateTime.Parse(booked.Data.BookedTariff.ContractStartDate,
+                        CultureInfo.InvariantCulture);
                     contract.ContractPeriod = booked.Data.BookedTariff.ContractPeriod.ToString() + "m";
                     contract.BookedProduct.HardwareContracts = booked.Data.HardwareContracts;
 
@@ -114,8 +168,10 @@
                     }
 
                     var bookable = this.brandApiService
-                        .Run<CustomerBookableProductsResponse, BookableProducts>(
-                            this.PrepareRequest(new CustomerBookableProductsRequest(operation), token)) ?? throw new EasyException(ErrorCodes.Customer.CustomerBookable);
+                                       .Run<CustomerBookableProductsResponse, BookableProducts>(
+                                           this.PrepareRequest(new CustomerBookableProductsRequest(operation),
+                                               token)) ??
+                                   throw new EasyException(ErrorCodes.Customer.CustomerBookable);
 
                     contract.BookableProducts =
                         bookable.Data.Tariffs
@@ -206,12 +262,14 @@
                         res.Customer.EmailStatus = emailStatus.Data.Statuss.ToString();
                     }
 
+                    res.Customer.SendMtanOtelo = false;
+
                     // store it to DB
                     await this.bookingService.Auto(res);
                 }
                 catch (Exception e)
                 {
-                    this.logger.Error(e.Message);
+                    this.logger.LogError(e.Message);
 
                     // throw new EasyException(ErrorCodes.Database.InsertFailed, e);
                 }

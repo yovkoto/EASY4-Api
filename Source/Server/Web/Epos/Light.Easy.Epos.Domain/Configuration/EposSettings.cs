@@ -1,5 +1,7 @@
 ﻿namespace Light.Easy.Epos.Domain.Configuration
 {
+    using Light.Easy.Domain.Common.Enums;
+
     public class EposSettings
     {
         public string ServerUrl { get; set; }
@@ -24,5 +26,9 @@
         /// When true this node is used to check responses from the Epos Server with timeout set to => EposDelayCheckResponseSecs.
         /// </summary>
         public bool IsMasterNode { get; set; }
+
+        public string CallbackUrl { get; set; }
+
+        public EServiceStatus Status { get; set; }
     }
 }

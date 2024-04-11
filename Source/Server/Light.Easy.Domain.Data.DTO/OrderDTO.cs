@@ -44,6 +44,8 @@
 
         public string ActivityId { get; set; }
 
+        public int CommissionPoints { get; set; }
+
         public string EposId { get; set; }
 
         public EActivationType ActivationType { get; set; }

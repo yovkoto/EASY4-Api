@@ -406,6 +406,9 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.Property<string>("Comment")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int>("ConfigRules")
+                        .HasColumnType("int");
+
                     b.Property<DateTime>("Created")
                         .HasColumnType("datetime2");
 
@@ -813,6 +816,9 @@ namespace Light.Easy.Migrations.Am.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("Tan")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Target")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("TypeId")

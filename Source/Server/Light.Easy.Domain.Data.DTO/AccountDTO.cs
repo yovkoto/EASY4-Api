@@ -203,6 +203,11 @@
         /// 2024-01-25 vg -> this column will chnage the source for tarifftips(nba) type ENbaSource.
         /// </summary>
         public int NbaSource { get; set; }
+
+        /// <summary>
+        /// 2024-03-20 gp - Contains some configuration rules e.g. useE4Epos.
+        /// </summary>
+        public int ConfigRules { get; set; }
     }
 
     public class AccountAddressDTO : AccountBaseDTO

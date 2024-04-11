@@ -71,6 +71,8 @@
             }
         }
 
+        public static async Task<IEnumerable<T>> FilterAsync(IMongoService mongo, string needle) => await mongo.FilterIdAsync<T>(needle);
+
         public static async Task UpdateAsync(IMongoService mongo, T entity) => await mongo.UpdateAsync<T>(entity);
 
         public static async Task<T> LoadAsync(IMongoService mongo, Guid id)
@@ -93,7 +95,7 @@
 
             if (mg != null)
             {
-                mg.Data = EntityMG<T, TEntity>.Extract(mg);
+                mg.Data = Extract(mg);
             }
 
             return mg;

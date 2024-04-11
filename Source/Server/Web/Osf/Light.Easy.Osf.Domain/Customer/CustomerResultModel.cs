@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Osf.Domain.Customer
 {
+    using System;
     using System.Collections.Generic;
     using System.Linq;
     using Light.Easy.Domain.Common.Utils;
@@ -35,6 +36,27 @@
         public List<BillingAccountDetail> BillingAccountDetails { get; set; }
 
         public List<ProductDTO> Products { get; set; }
+
+        public static string ConvertMSISDNtoOSFformat(string msisdn)
+        {
+            const string GSMPrefix = "GSM";
+
+            if (string.IsNullOrWhiteSpace(msisdn))
+            {
+                throw new ArgumentException("MSISDN cannot be null, empty, or contain only whitespace.");
+            }
+
+            int firstZeroIndex = msisdn.IndexOf("0");
+
+            if (firstZeroIndex > -1)
+            {
+                return GSMPrefix + msisdn.Remove(firstZeroIndex, 1);
+            }
+            else
+            {
+                throw new ArgumentException("MSISDN must start with '0'.");
+            }
+        }
 
         public void SetInventory(List<ProductInventory> value)
         {
