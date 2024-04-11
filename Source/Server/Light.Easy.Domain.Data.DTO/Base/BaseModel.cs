@@ -1,12 +1,12 @@
 ﻿namespace Light.Easy.Domain.Data.DTO.Base
 {
+    using System;
+    using System.ComponentModel.DataAnnotations;
+    using System.ComponentModel.DataAnnotations.Schema;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Shared.Error;
     using Newtonsoft.Json;
-    using System;
-    using System.ComponentModel.DataAnnotations;
-    using System.ComponentModel.DataAnnotations.Schema;
 
     public abstract class BaseModel
     {
@@ -22,7 +22,7 @@
 
         public FeeDTO MonthlyFee { get; set; }
 
-        //public ConfigDTO Config { get; set; }
+        // public ConfigDTO Config { get; set; }
     }
 
     public class BaseModelContext<TKey> : BaseModel<TKey>
@@ -37,19 +37,19 @@
         public Guid? SessionId { get; set; }
     }
 
-    public abstract class BaseModel<TKey> : BaseModel, IAuditInfo, IEntity
+    public abstract class BaseModel<TKey> : BaseModel, IAuditInfo, IEntity, IHasCreator, IHasId
     {
         [Key]
         public TKey Id { get; set; }
 
         public string Name { get; set; }
 
-        [JsonIgnore]
+        // 2023-09-30 sm => no more ignroed.
         public string Creator { get; set; }
 
         // 2021-10-13 sm removed for bookService.contract
         [JsonIgnore]
-        public DateTime Created { get; set; } = DateTime.Now;
+        public virtual DateTime Created { get; set; } = DateTime.Now;
 
         [JsonIgnore]
         public DateTime? Changed { get; set; }
@@ -66,7 +66,8 @@
             if (this is IContainsError)
             {
                 this.Error = error;
-                //((IContainsError)this).AppendError(error);
+
+                // ((IContainsError)this).AppendError(error);
             }
             else
             {
@@ -75,6 +76,7 @@
         }
 
         public string GetKey() => this.Id == null ? null : this.Id.ToString();
+
+        public object GetId() => this.GetKey();
     }
 }
-

@@ -1,64 +1,102 @@
 ﻿namespace Light.Easy.Domain.Common
 {
+    using System;
+
     public static class Defaults
     {
         /// <summary>
-        /// yyyy-MM-dd
+        /// yyyy-MM-dd.
         /// </summary>
-        public static string DefaultDateFormatIso = "yyyy-MM-dd";
+        public const string DefaultDateFormatIso = "yyyy-MM-dd";
+
+        public const string WarningLogMissing = "!!!No Log!!!";
 
         /// <summary>
-        /// yyyyMMdd
+        /// yyyyMMdd.
         /// </summary>
         public const string DateTimePlain = "yyyyMMdd";
 
         public const string ShittyIso8601 = "yyyyMMddTHHmmss";
 
-        /// <summary>
-        /// yyyy-MM-ddTHH:mm:ss
-        /// </summary>
-        public static string DefaultDateTimeFormatIso = "yyyy-MM-ddTHH:mm:ss";
+        public const string EposOrderDate = "yyMMddHHmm";
+
+        public const string EposOrderDateTime = "yyMMddHHmmss";
 
         /// <summary>
-        /// yyyyMMddHHmmss
+        /// yyyy-MM-ddTHH:mm:ss.
         /// </summary>
-        public static string UniqueDateTime = "yyyyMMddHHmmss";
+        public const string DefaultDateTimeFormatIso = "yyyy-MM-ddTHH:mm:ss";
 
-        public static string NA = "na";
+        public const string ParesArchiveTimestamp = "yyyy-MM-ddTHHmmss";
+
+        public const string ParesSessionDate = "dd.MM.yyyy HH:mm:ss";
 
         /// <summary>
-        /// ;
+        /// yyyyMMddHHmmss.
         /// </summary>
-        public static string DefaultListSeparator = ";";
+        public const string UniqueDateTime = "yyyyMMddHHmmss";
 
-        public static string DefaultKeySeparator = "#";
+        public const string NA = "na";
 
-        public static string DefaultSqlSeparator = ",";
+        public const string EncodingGerman = "ISO-8859-1";
 
-        public static string DefaultParentSeparator = ".";
+        public const string EposUsernameSeparator = "-";
 
-        public static string DefaultUrlSeparator = "/";
-
-        public static int DefaultCacheLifetime = 30;
+        public static DateTime FirstDate = new DateTime(1976, 12, 21);
 
         /// <summary>
-        /// Lifetime of existing customer object inminutes
+        /// In minutes.
         /// </summary>
-        public static int CustomerCacheLifetime = 60;
+        public const int EposRequestTimeout = 3;
 
-        public static string Male = "Herr";
-        public static string Female = "Frau";
+        public const string DefaultListSeparator = ";";
 
-        public static string DefaultPassword = "<!--whatever--!>";
+        public const string DefaultValueSeparator = ",";
 
-        public static string TanSm = "211276";
+        public const string DefaultKeySeparator = "#";
 
-        public static readonly int PASSWORD_LIFETIME = 30;
+        public const string DefaultSqlSeparator = ",";
 
-        public static readonly string NULL = "{null}";
+        public const string DefaultParentSeparator = ".";
 
-        public static readonly int TrueInt = 1;
+        public const string DefaultUrlSeparator = "/";
 
-        public static readonly int FalseInt = 0;
+        public const string DefaultRangeSeparator = "-";
+
+        public const int DefaultCacheLifetime = 30;
+
+        public static string DummyVoid = new string('v', 8);
+
+        /// <summary>
+        /// Lifetime of existing customer object inminutes.
+        /// </summary>
+        public const int CustomerCacheLifetime = 60;
+
+        /// <summary>
+        /// Lifetime of existing customer object inminutes.
+        /// </summary>
+        public const int CustomerOteloCacheLifetime = 5;
+
+        public const string Male = "Herr";
+        public const string Female = "Frau";
+
+        public const string DefaultPassword = "<!--whatever--!>";
+
+        public const string TanSm = "211276";
+
+        public const int PasswordLifeTime = 30;
+
+        public const string NULL = "{null}";
+
+        public const int TrueInt = 1;
+
+        public const int FalseInt = 0;
+
+        /// <summary>
+        /// Fraud Constants.
+        /// </summary>
+        public const int DefaultFraudNumber = 2000;
+
+        public static System.Text.Encoding DefaultEncoding => System.Text.Encoding.UTF8;
     }
 }

@@ -2,29 +2,16 @@
 {
     using System.Linq;
     using System.Threading.Tasks;
-    using GreenPipes;
     using Light.Easy.Booking.DataAccess.Abstractions;
+    using Light.Easy.Domain.Shared.Messaging.Consumers;
     using Light.Easy.Gateway.Domain.Support.Messages;
     using MassTransit;
-    using MassTransit.ConsumeConfigurators;
 
-    public class GetSupportTypesBookingConsumerDefinition : MassTransit.Definition.ConsumerDefinition<GetSupportTypesBookingConsumer>
+    public class GetSupportTypesBookingConsumerDefinition : BaseConsumerDefinition<GetSupportTypesBookingConsumer>
     {
-        const int RetryCount = 3;
-        const int RetryInterval = 3_000;
-        const int ThreadsCount = 3;
-
         public GetSupportTypesBookingConsumerDefinition()
+            : base("get-support-types-booking")
         {
-            EndpointName = "get-support-types-booking";
-            ConcurrentMessageLimit = ThreadsCount;
-        }
-
-        protected override void ConfigureConsumer(IReceiveEndpointConfigurator endpointConfigurator, IConsumerConfigurator<GetSupportTypesBookingConsumer> consumerConfigurator)
-        {
-            endpointConfigurator.UseMessageRetry(r => r.Interval(RetryCount, RetryInterval));
-
-            base.ConfigureConsumer(endpointConfigurator, consumerConfigurator);
         }
     }
 
@@ -36,19 +23,20 @@
         {
             this.bookingService = bookingService;
         }
+
         public async Task Consume(ConsumeContext<GetTypesRequest> context)
         {
-            //  try
+            // try
             //  {
             var resAct = this.bookingService.GetActivationTypes();
             var resBusiness = this.bookingService.GetBysinessCaseTypes();
             var resPort = this.bookingService.GetPortationTypes();
+
             // }
             //  catch (Exception e)
             //  {
             //   throw new EasyException(ErrorCodes.Container.Epm.GetTypesFailed);
             // }
-
             await context.RespondAsync<IGetSupportTypesResponse>(new
             {
                 context.Message.CorrelationId,

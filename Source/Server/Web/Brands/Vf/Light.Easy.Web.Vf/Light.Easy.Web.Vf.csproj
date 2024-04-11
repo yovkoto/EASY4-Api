@@ -13,12 +13,16 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\..\..\Essentials\Booking\Light.Easy.Booking.BusinessLogic\Light.Easy.Booking.BusinessLogic.csproj" />
+    <ProjectReference Include="..\..\..\..\Essentials\Booking\Light.Easy.Booking.DataAccess\Light.Easy.Booking.DataAccess.csproj" />
     <ProjectReference Include="..\..\..\..\Light.Easy.Domain.Data.DTO\Light.Easy.Domain.Data.DTO.csproj" />
     <ProjectReference Include="..\..\..\..\Light.Easy.Domain.Messaging\Light.Easy.Domain.Messaging.csproj" />
     <ProjectReference Include="..\..\..\..\Light.Easy.Domain.Web\Light.Easy.Domain.Web.csproj" />
+    <ProjectReference Include="..\..\..\Epos\Light.Easy.Epos.BusinessLogic\Light.Easy.Epos.BusinessLogic.csproj" />
     <ProjectReference Include="..\..\..\Gateways\Light.Easy.Gateway.Domain\Light.Easy.Gateway.Domain.csproj" />
     <ProjectReference Include="..\..\..\Store\Light.Easy.Store.Web\Light.Easy.Store.Web.csproj" />
     <ProjectReference Include="..\Light.Easy.Web.Vf.BusinessLogic\Light.Easy.Web.Vf.BusinessLogic.csproj" />
+    <ProjectReference Include="..\Light.Easy.Web.Vf.Domain\Light.Easy.Web.Vf.Domain.csproj" />
   </ItemGroup>
 
   <ItemGroup>

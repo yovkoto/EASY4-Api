@@ -7,12 +7,13 @@
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Extensions;
+    using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Shared.Messaging;
-    using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Web.Log.Abstractions;
     using Light.Easy.Web.Log.Domain;
     using MassTransit;
     using Microsoft.Extensions.Logging;
+    using Newtonsoft.Json;
 
     public class LogJournalConsumer : IConsumer<JournalBusRequest>
     {
@@ -42,7 +43,8 @@
                     Url = NetPath.Combine(container.Url, "e4/journal/notify"),
                     Method = System.Net.Http.HttpMethod.Post,
                     Data = context.Message,
-                    Headers = new Dictionary<string, string>() {
+                    Headers = new Dictionary<string, string>()
+                    {
                         { Constants.Security.Authorization, FromConsumerContext(context) }
                     }
                 });
@@ -50,7 +52,7 @@
             catch (Exception e)
             {
                 this.logger.LogError(e.ToDetailedString());
-                this.logger.LogError(System.Text.Json.JsonSerializer.Serialize(context.Message));
+                this.logger.LogError(JsonConvert.SerializeObject(context.Message));
             }
         }
 

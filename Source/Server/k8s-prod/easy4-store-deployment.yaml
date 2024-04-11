@@ -37,30 +37,6 @@ spec:
               value: http://+:5002
           image: lightdsprod.azurecr.io/easy4-store:latest
           imagePullPolicy: Always
-          # livenessProbe:
-          #     httpGet:
-          #       path: /health
-          #       port: 5002
-          #     failureThreshold: 3
-          #     periodSeconds: 10
-          #     timeoutSeconds: 1
-          #     initialDelaySeconds: 10
-          # readinessProbe:
-          #     httpGet:
-          #       path: /health
-          #       port: 5002
-          #     successThreshold: 3
-          #     periodSeconds: 10
-          #     timeoutSeconds: 1
-          #     initialDelaySeconds: 10
-          # startupProbe:
-          #     httpGet:
-          #       path: /health
-          #       port: 5002
-          #     failureThreshold: 30
-          #     periodSeconds: 10
-          #     timeoutSeconds: 1
-          #     initialDelaySeconds: 10
           volumeMounts:
             - name: static-data
               mountPath: /build2/shared

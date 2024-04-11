@@ -4,6 +4,7 @@
     using System.Linq;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Services.Mapping;
+    using Light.Easy.Domain.Shared.Models.Filter;
     using Light.Easy.Web.Log.Abstractions;
     using Light.Easy.Web.Log.Domain;
     using Light.Easy.Web.Log.Domain.Filter;
@@ -27,12 +28,11 @@
 
         public async Task<MonitoringLogsFilterResponse> GetLogs(MonitoringLogsFilterCriteria model)
         {
-
             var entities = this.monitoringRepository
                 .Query()
                 .AsNoTracking()
-                .Where(x => x.Container.Contains(model.Needle ?? "") || x.Text.Contains(model.Needle ?? "") ||
-                            x.Username.Contains(model.Needle ?? "") || x.Code.Contains(model.Needle ?? ""));
+                .Where(x => x.Container.Contains(model.Needle ?? string.Empty) || x.Text.Contains(model.Needle ?? string.Empty) ||
+                            x.Username.Contains(model.Needle ?? string.Empty) || x.Code.Contains(model.Needle ?? string.Empty));
 
             var allCount = entities.Count();
 
@@ -45,10 +45,16 @@
                 res.Paging.All = allCount;
             }
 
-            var logs = MappingProfile.MapperInstance.Map<IEnumerable<MonitoringModel>>(await entities.ToListAsync());
+            var logs = MappingProfile.MapperInstance.Map<IEnumerable<MonitoringEntity>>(await entities.ToListAsync());
             res.Logs = logs;
 
             return res;
         }
+
+        public async Task<List<string>> GetContainers()
+        => await this.monitoringRepository.GetContainers();
+
+        public async Task<LinqFilterResponse> LinqFilter(MonitoringLogsFilterCriteria model)
+        => await this.monitoringRepository.LinqFilter(model);
     }
 }

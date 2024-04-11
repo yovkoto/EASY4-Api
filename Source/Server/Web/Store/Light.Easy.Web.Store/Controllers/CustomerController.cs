@@ -16,7 +16,8 @@
         private readonly IMapper mapper;
         private readonly IBookingService bookingService;
 
-        public CustomerController(IBus publisher,
+        public CustomerController(
+            IBus publisher,
             IMapper mapper,
             IBookingService bookingService)
         {
@@ -41,7 +42,7 @@
 
             this.bookingService.Auto(o);
 
-            return null;
+            return Task.FromResult<OperationResponse>(null);
         }
     }
 }

@@ -4,9 +4,9 @@
 
     public static class Roles
     {
-        //public const string Hotline = "Hotline";
-        //public const string BackOffice = "Backoffice";
-        //public const string ShopAdministrator = "ShopAdministrator";
+        // public const string Hotline = "Hotline";
+        // public const string BackOffice = "Backoffice";
+        // public const string ShopAdministrator = "ShopAdministrator";
         public const string PortalAdministrator = "PortalAdministrator";
         public const string ShopManager = "XTND_ShopManager";
         public const string OrderManager = "Auftragsmanager";
@@ -26,6 +26,16 @@
         {
             public const string Dealer = "TemoDealer";
             public const string Callcenter = "TemoCallcenter";
+        }
+
+        public static class Application
+        {
+            public const string Des = "app_des";
+        }
+
+        public static class Admin
+        {
+            public const string EasyCustomerLogin = "Easy_Customer_Login";
         }
 
         public static class Bridge

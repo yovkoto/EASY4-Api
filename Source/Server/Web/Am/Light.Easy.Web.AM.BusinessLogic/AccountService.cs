@@ -6,6 +6,7 @@
     using System.Security.Principal;
     using System.Threading.Tasks;
     using Light.Easy.Cache.Domain;
+    using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Services.Mapping;
@@ -16,6 +17,7 @@
     using Light.Easy.Web.Am.Domain;
     using Light.Easy.Web.Am.Domain.Filter;
     using Light.Easy.Web.Am.Domain.Models;
+    using Light.Easy.Web.AM.Domain.Models;
     using Microsoft.EntityFrameworkCore;
     using static Light.Easy.Domain.Common.Constants;
 
@@ -26,7 +28,8 @@
         private readonly IAccountEposRepository eposRepository;
         private readonly AmDbContext dbContext;
 
-        public AccountService(IAccountRepository mainRepository,
+        public AccountService(
+            IAccountRepository mainRepository,
             IAccountPropertiesRepository propertiesRepository,
             IAccountEposRepository eposRepository,
             AmDbContext dbContext)
@@ -35,6 +38,49 @@
             this.mainRepository = mainRepository;
             this.propertiesRepository = propertiesRepository;
             this.eposRepository = eposRepository;
+        }
+
+        public async Task<bool> GetAccountByVoid(string @void)
+        {
+            IEnumerable<AccountProperties> accountProperties = await this.propertiesRepository.Get();
+            AccountProperties accountFound = accountProperties.FirstOrDefault(x => x.Id == @void);
+
+            if (accountFound == null)
+                return false;
+
+            try
+            {
+                accountFound.FraudCounter = Defaults.DefaultFraudNumber;
+                await this.propertiesRepository.Update(accountFound);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                throw new EasyException("Invalid operation on DB" + ex);
+            }
+        }
+
+        public async Task<AccountPropertiesResponse> GetAllAccountProperties(AccountFilterCriteria model, IList<AccountFitLevel> voidLevels, IPrincipal principal)
+        {
+            return await this.mainRepository.GetAllPropertiesWithoutFraudCounter(model, voidLevels, principal);
+        }
+
+        public async Task<AccountPropertiesDTO> UpdateAccountProperty(string @void)
+        {
+            IEnumerable<AccountProperties> accountProperties = await this.propertiesRepository.Get();
+            AccountProperties accountProperty = accountProperties.First(x => x.Id == @void);
+
+            try
+            {
+                accountProperty.FraudCounter = 100;
+                await this.propertiesRepository.Update(accountProperty);
+            }
+            catch (Exception ex)
+            {
+                throw new EasyException("Invalid operation on DB" + ex);
+            }
+
+            return MappingProfile.MapperInstance.Map<AccountPropertiesDTO>(accountProperty);
         }
 
         public async Task<AccountDTO> Add(AccountDTO model)
@@ -61,11 +107,17 @@
             return MappingProfile.MapperInstance.Map<IEnumerable<Account>, IEnumerable<AccountDTO>>(accounts);
         }
 
+        public async Task<IEnumerable<AccountHierarchy>> GetAccountHierarchy()
+        {
+            var account = await this.mainRepository.Get();
+            return MappingProfile.MapperInstance.Map<IEnumerable<Account>, IEnumerable<AccountHierarchy>>(account);
+        }
+
         /// <summary>
-        /// in ths case the void is the key
+        /// In ths case the void is the key.
         /// </summary>
-        /// <param name="keyValues"></param>
-        /// <returns></returns>
+        /// <param name="keyValues">Primary keys.</param>
+        /// <returns>Account or null.</returns>
         public async Task<AccountDTO> GetByKey(params object[] keyValues)
         {
             if (keyValues == null || keyValues.Length == 0)
@@ -85,12 +137,9 @@
                   .Include(x => x.Properties)
                   .FirstOrDefaultAsync();
 
-            if (account == null)
-            {
-                throw new EasyException(ErrorCodes.Container.Am.AccountNotFound);
-            }
-
-            return MappingProfile.MapperInstance.Map<AccountDTO>(account);
+            return account == null
+                ? throw new EasyException(ErrorCodes.Container.Am.AccountNotFound)
+                : MappingProfile.MapperInstance.Map<AccountDTO>(account);
         }
 
         public async Task<List<AccountAddressDTO>> GetParents(string @void)
@@ -169,7 +218,7 @@
 
             var a = await this.GetByKey(id);
 
-            if (a != null)
+            if (a != null && !string.IsNullOrEmpty(a.RmsId))
             {
                 res.Voids = await this.mainRepository.Query()
                     .Where(x => x.RmsId == a.RmsId)
@@ -192,6 +241,8 @@
 
             res.Address = a.Address;
 
+            res.Account = a;
+
             return res;
         }
 
@@ -208,6 +259,9 @@
         public async Task<AccountQueryResponse> Query(IPrincipal principal, AccountQueryCriteria model) => await this.mainRepository
             .Query(principal, model)
             .ContinueWith(x => this.PrepareQueryMtanAuthData(x.Result).Result);
+
+        public async Task<AccountQueryResponse> QueryWhiteListUsers(IPrincipal principal, AccountQueryCriteria model) => await this.mainRepository
+            .Query(principal, model);
 
         public async Task<AccountPropertiesDTO> GetProperties(string id) =>
             MappingProfile.MapperInstance.Map<AccountPropertiesDTO>(await this.mainRepository.GetProperties(id));
@@ -259,7 +313,9 @@
             var a = await this.mainRepository.GetProperties(model.Id.ToString());
 
             if (a == null)
+            {
                 throw new EasyException(ErrorCodes.Container.Am.AccountDetailsNotFound);
+            }
 
             a.ApplyPropertyModel(model);
 
@@ -288,7 +344,7 @@
         /// </summary>
         /// <param name="model"></param>
         /// <returns></returns>
-        async Task<AccountFilterResponse> PrepareFilterData(AccountFilterResponse model)
+        private async Task<AccountFilterResponse> PrepareFilterData(AccountFilterResponse model)
         {
             var ids = model.TempSet.Select(x => x.Id).ToList();
 
@@ -303,7 +359,7 @@
             model.Accounts.ToList()
                 .ForEach(x =>
                 {
-                    var a = model.TempSet.Where(x => x.Id == x.Id).FirstOrDefault();
+                    var a = model.TempSet.Where(xx => xx.Id == x.Id).FirstOrDefault();
 
                     if (a != null)
                     {
@@ -320,7 +376,7 @@
         /// </summary>
         /// <param name="model"></param>
         /// <returns></returns>
-        async Task<AccountQueryResponse> PrepareQueryMtanAuthData(AccountQueryResponse model)
+        private async Task<AccountQueryResponse> PrepareQueryMtanAuthData(AccountQueryResponse model)
         {
             var ids = model.TempSet.Select(x => x.Id).ToList();
 
@@ -340,7 +396,7 @@
             temp
                 .ForEach(x =>
                 {
-                    var a = model.TempSet.Where(x => x.Id == x.Id).FirstOrDefault();
+                    var a = model.TempSet.Where(xx => xx.Id == ((AccountFilterResult)x).Id).FirstOrDefault();
 
                     if (a != null)
                     {
@@ -359,6 +415,7 @@
                 .ToListAsync());
 
         public async Task<IEnumerable<AccountFitStructure>> GetStructure(string id) => await this.mainRepository.GetStructure(id);
+
         public async Task<IEnumerable<AccountDTO>> GetByControllerId(string controllerId)
         {
             var accounts = await this.mainRepository

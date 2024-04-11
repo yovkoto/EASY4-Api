@@ -18,19 +18,28 @@
 
         public bool? SkipOsf { get; set; }
 
-        public bool CanSkipOsf { get { return SkipOsf.HasValue ? SkipOsf.Value : false; } }
+        public bool CanSkipOsf
+        {
+            get { return this.SkipOsf.HasValue ? this.SkipOsf.Value : false; }
+        }
 
         public string SI { get; set; }
+
         public string SCCassification { get; set; }
+
         public string ContainerName { get; set; }
 
         public APIsSettings GetNBA { get; set; }
 
-        public override string ToString() => $"Lig: {Lig?.LigUrl}, {Lig?.CallbackUrl}\n" +
-            $"Pcat: {PcatExport?.Url}\n" +
-            $"InstalledBase: {InstalledBase?.Url}\n" +
-            $"CustomerSearch: {CustomerSearch?.Url}\n" +
-            $"GetNBA:{GetNBA?.Url}";
+        public APIsSettings ProcessFeedback { get; set; }
 
-        }
+        public string NBAsocs { get; set; }
+
+        public override string ToString() => $"Lig: {this.Lig?.LigUrl}, {this.Lig?.CallbackUrl}\n" +
+            $"Pcat: {this.PcatExport?.Url}\n" +
+            $"InstalledBase: {this.InstalledBase?.Url}\n" +
+            $"CustomerSearch: {this.CustomerSearch?.Url}\n" +
+            $"GetNBA:{this.GetNBA?.Url}\n +" +
+            $"ProcessFeedback:{this.ProcessFeedback?.Url}";
+    }
 }

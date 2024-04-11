@@ -11,15 +11,19 @@
     {
         private readonly DbContext dbContext;
 
-        public BrandRepository(EpmDbContext dbContext) : base() => this.dbContext = dbContext;
+        public BrandRepository(EpmDbContext dbContext)
+            : base() => this.dbContext = dbContext;
 
         public DbSet<ProductHardware> GetProductHardware() => this.GetDbContext().Set<ProductHardware>();
 
-        public List<Hardware> GetHardware(int brandId) => this.GetDbContext().Set<Hardware>().Where(x=>x.BrandId == brandId).ToList();
+        public List<Hardware> GetHardware(int brandId) => this.GetDbContext().Set<Hardware>().Where(x => x.BrandId == brandId).ToList();
+
+        public List<Option> GetOptions(int brandId) => this.GetDbContext().Set<Option>().Where(x => x.BrandId == brandId).ToList();
 
         public DbSet<OptionMap> GetMaps() => this.GetDbContext().Set<OptionMap>();
 
         public DbSet<OptionExclude> GetExcludes() => this.GetDbContext().Set<OptionExclude>();
+
         protected override DbContext GetDbContext() => this.dbContext;
     }
 }

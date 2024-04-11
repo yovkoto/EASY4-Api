@@ -1,11 +1,11 @@
-﻿using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
-using Light.Easy.Domain.Common.Interfaces;
-using Light.Easy.Domain.Data.DTO.Base;
-using Newtonsoft.Json;
-
-namespace Light.Easy.Bridge.Domain.Model
+﻿namespace Light.Easy.Bridge.Domain.Model
 {
+    using System.Collections.Generic;
+    using System.ComponentModel.DataAnnotations;
+    using Light.Easy.Domain.Common.Interfaces;
+    using Light.Easy.Domain.Data.DTO.Base;
+    using Newtonsoft.Json;
+
     public class Bridges : BaseModelContext<string>, IContainsError
     {
         public List<object> Messages { get; set; }
@@ -13,6 +13,7 @@ namespace Light.Easy.Bridge.Domain.Model
 
     public class BridgeBase
     {
+        [Required]
         public string Target { get; set; }
 
         public string Body { get; set; }
@@ -22,7 +23,7 @@ namespace Light.Easy.Bridge.Domain.Model
         public int Type { get; protected set; } = (int)Light.Easy.Domain.Common.Enums.EComType.EMail;
     }
 
-    public class Sms : BridgeBase
+    public class Sms : BridgeBase, IAutoValidate
     {
         public Sms()
         {
@@ -30,14 +31,19 @@ namespace Light.Easy.Bridge.Domain.Model
         }
 
         [JsonConstructor]
-        public Sms(string msisdn) : this()
+        public Sms(string msisdn)
+            : this()
         {
             this.Mobile = msisdn;
         }
 
-        public string Mobile { get { return this.Target; } set { this.Target = value; } }
+        public string Mobile
+        {
+            get { return this.Target; }
+            set { this.Target = value; }
+        }
 
-        //https://www.quora.com/Why-is-the-maximum-for-SMS-Sender-ID-only-11-characters
+        // https://www.quora.com/Why-is-the-maximum-for-SMS-Sender-ID-only-11-characters
         [MaxLength(11)]
         public string Sender { get; set; }
     }
@@ -48,8 +54,15 @@ namespace Light.Easy.Bridge.Domain.Model
         {
             this.Type = (int)Light.Easy.Domain.Common.Enums.EComType.EMail;
         }
-        public string Recipient { get { return this.Target; } set { this.Target = value; } }
+
+        public string Recipient
+        {
+            get { return this.Target; }
+            set { this.Target = value; }
+        }
+
         public string Subject { get; set; }
+
         public string Template { get; set; }
     }
 

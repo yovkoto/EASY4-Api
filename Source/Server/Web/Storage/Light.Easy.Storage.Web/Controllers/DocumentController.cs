@@ -3,7 +3,8 @@
     using System.Threading.Tasks;
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Core.Storage.Azure.BusinessLogic.Abstractions;
-    using Light.Easy.Domain.Common;
+    using Light.Easy.Core.Storage.Azure.Domain;
+    using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Controllers;
@@ -13,11 +14,14 @@
 
     public class DocumentController : ApiController
     {
+        private const string OteloGlobalBlobFileName = "otelo-global.json";
+
         private readonly IDocumentRepository documentRepository;
         private readonly ILogger<DocumentController> logger;
         private readonly IStorageService storageService;
 
-        public DocumentController(IDocumentRepository documentRepository,
+        public DocumentController(
+            IDocumentRepository documentRepository,
             IStorageService storageSerevice,
             ILogger<DocumentController> logger)
         {
@@ -29,15 +33,16 @@
         [HttpGet("{id}")]
         public async Task<IActionResult> Index(string id)
         {
-            return await EasyWrapper<DocumentActionResultDTO>.RunAutoAsync<DocumentActionResultDTO, OperationContext>(async () =>
+            return await EasyWrapper<DocumentActionResultDTO>.RunAutoAsync<DocumentActionResultDTO, OperationContext>(
+                async () =>
             {
                 this.logger.LogInformation($"document: {id}");
 
-                var principal = EasyPrincipal.FromContext(HttpContext);
+                var principal = EasyPrincipal.FromContext(this.HttpContext);
 
                 var doc = await this.documentRepository.GetByName(id);
 
-                var result = await this.storageService.GetByName(id, Constants.BlobContainers.Contracts);
+                var result = await this.storageService.GetByName(id, Core.Storage.Azure.Domain.Constants.BlobContainerNames.Contracts);
 
                 DocumentActionResultDTO res = new DocumentActionResultDTO()
                 {
@@ -48,8 +53,30 @@
 
                 return res;
             },
-            null,
-            null);
+                null,
+                null);
+        }
+
+        [HttpPost("[action]")]
+        public async Task<IActionResult> Upload(IBlobFileUploadRequest model)
+        {
+            this.logger.LogInformation($"Try to upload {model.BlobName}/{model.Data.ToString().Length} -> {model.ContainerName} ");
+
+            await this.storageService.Save(model.BlobName, model.ContainerName, await model.Data.Value, model.ContentType, model.Tags);
+
+            return Ok(new { Id = model.BlobName });
+        }
+
+        [HttpGet("otelo/global")]
+        public async Task<IActionResult> GetStaticOteloGlobal()
+        {
+            return await EasyWrapper<BaseBlobResponse>.RunAutoAsync<BaseBlobResponse, OperationContext>(
+                async () =>
+                {
+                    return await this.storageService.GetByName(OteloGlobalBlobFileName, Constants.BlobContainerNames.OteloGlobal);
+                },
+                null,
+                null);
         }
     }
 }

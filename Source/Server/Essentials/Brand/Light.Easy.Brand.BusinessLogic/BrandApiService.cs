@@ -3,23 +3,37 @@
     using System;
     using System.Collections.Concurrent;
     using System.Collections.Generic;
+    using System.IO;
     using System.Linq;
+    using System.Net;
+    using System.Net.Http;
+    using System.Text;
     using System.Threading.Tasks;
+    using Amazon.Runtime;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Common.Context;
+    using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Common.Models;
+    using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Interfaces;
+    using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Web.Log.Domain;
     using MassTransit;
     using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
+    using Newtonsoft.Json.Linq;
     using static Light.Easy.Domain.Common.Constants;
 
+    /// <summary>
+    /// Author: sm
+    /// Will provide an unambiguously way to create request and responses which are bieng automatically logged. 
+    /// </summary>
     public class BrandApiService : IBrandApiService
     {
         private readonly IBus bus;
@@ -46,7 +60,7 @@
 
         public async Task<ConcurrentBag<IApiResponse<D>>> RunParallelAsync<T, D>(List<IApiRequest> request)
             where T : IApiResponse<D>, new()
-            where D : new()
+            where D : class, new()
         {
             ConcurrentBag<IApiResponse<D>> resultCollection = new ConcurrentBag<IApiResponse<D>>();
             var options = new ParallelOptions { MaxDegreeOfParallelism = 5 };
@@ -63,7 +77,7 @@
 
         public async Task<IApiResponse<D>> RunAsync<T, D>(IApiRequest request)
             where T : IApiResponse<D>, new()
-            where D : new()
+            where D : class, new()
         {
             var t = await Task.Run(() =>
             {
@@ -73,11 +87,16 @@
             return t;
         }
 
-        public IApiResponse<D> Run<T, D>(IApiRequest request)
+        public IApiResponse<D> Run<T, D>(IApiRequest request, Guid? kid = null)
             where T : IApiResponse<D>, new()
-            where D : new()
+            where D : class, new()
         {
-            var log = new LogWebRequest();
+            // 2023-10-01 sm add the model, since it may be changed during PrepareRequest
+            var log = new LogWebRequest()
+            {
+                Request = request.Model == null ? null : JsonHelper.Serialize(request.Model, JsonHelper.LogReduced)
+            };
+
             var netRequest = this.PrepareRequest(request);
 
             NetResult nr = null;
@@ -92,17 +111,16 @@
                 }
             }
 
-            if (nr == null)
-            {
-                nr = NetHelper.Run(netRequest);
-            }
+            nr ??= NetHelper.Run(netRequest);
 
-            if (this.logger != null)
-                this.logger.LogInformation("net: " + netRequest.Url);
+            this.logger?.LogInformation("net: " + netRequest.Url);
 
             var response = this.Process<T, D>(nr, request);
 
-            //todo: wrap smarter
+            // create dummy
+            request.Operation ??= new OperationContext();
+
+            log.KId = request.Operation.KId;
             log.Url = nr.Request.Url;
             log.OperationId = request.Operation.Id;
             log.ParentId = request.Operation.ParentId;
@@ -110,7 +128,6 @@
             log.Username = request.Operation.Principal?.Identity.Name;
             log.ResponseHeaders = response.GetHeaders();
             log.RequestHeaders = request.GetHeaders();
-            log.Request = request.Model == null ? null : JsonConvert.SerializeObject(request.Model);
             log.Response = nr.Raw; // we log here the raw response from the api
             log.Ended = DateTime.Now;
             log.HttpCode = (int)nr.StatusCode;
@@ -121,29 +138,192 @@
                 log.DetailCode = response.Error.Detail.Code;
             }
 
-            this.bus.Publish<LogWebRequest>(log.MeasureAndTruncateObject(), x =>
+            if (netRequest.ContentType == HttpContentType.ApplicationXML)
+            {
+                // v.g. 20230920 kibana/ELS is not very happy when we have an xml string in a json
+                log.Request = XmlSerializerExtensions.RemoveXmlDeclaration(request.Model as string);
+            }
+
+            this.bus.Publish(log.MeasureAndTruncateObject(), x =>
             {
                 if (request.Operation.Principal != null)
                 {
-                    x.Headers.Set(Constants.Security.Token, EasyPrincipal.GetToken(request.Operation.Principal));
+                    x.Headers.Set(Security.Token, EasyPrincipal.GetToken(request.Operation.Principal));
                 }
             }).Wait();
 
             response.Result = nr;
 
-
             return response;
+        }
+
+        public async Task<HttpWebResponseWithBody> RunAsync(HttpWebRequest request, string serializedRequestBody, EasyPrincipal principal)
+        {
+            var sw = new StreamWriter(request.GetRequestStream());
+            await sw.WriteAsync(serializedRequestBody);
+            sw.Close();
+
+            var res = (HttpWebResponse)await request.GetResponseAsync();
+            using var sr = new StreamReader(res.GetResponseStream());
+            var raw = await sr.ReadToEndAsync();
+            sr.Close();
+
+            var log = new LogWebRequest
+            {
+                Url = request.RequestUri.ToString(),
+                Container = ContainerContext.Current.Configuration.AppKey,
+                Username = principal.Username,
+                ResponseHeaders = res.Headers.GetHeadersString(),
+                RequestHeaders = request.Headers.GetHeadersString(),
+                Request = serializedRequestBody,
+                Response = raw, // we log here the raw response from the api
+                Ended = DateTime.Now,
+                HttpCode = (int)res.StatusCode,
+                Method = request.Method.ToString()
+            };
+
+            this.bus.Publish(log.MeasureAndTruncateObject(), x =>
+            {
+                if (principal != null)
+                {
+                    x.Headers.Set(Security.Token, EasyPrincipal.GetToken(principal));
+                }
+            }).Wait();
+
+            return new HttpWebResponseWithBody
+            {
+                Response = res,
+                RawBody = raw,
+            };
+        }
+
+        /// <summary>
+        /// Will execute the <see cref="NetRequest"/> on the <see cref="HttpClient"/> and will publish a <see cref="LogWebRequest"/> to the consumer.
+        /// </summary>
+        /// <param name="request">Request <see cref="NetRequest"/>.</param>
+        /// <param name="operation">Context if possible <see cref="OperationContext"/>.</param>
+        /// <returns>Object of type <see cref="NetResult"/>.</returns>
+        public async Task<NetResult> RunLogAsync(
+            NetRequest request,
+            OperationContext operation = null)
+        {
+            // 2023-10-01 sm add the model, since it may be changed during PrepareRequest
+            var log = new LogWebRequest()
+            {
+                Request = request.Data == null ? null : JsonHelper.Serialize(request.Data, JsonHelper.LogReduced)
+            };
+
+            NetResult result = new NetResult()
+            {
+                Request = request
+            };
+
+            HttpResponseMessage response = null;
+
+            try
+            {
+                operation ??= new OperationContext()
+                {
+                    Id = Guid.Empty
+                };
+
+                log.KId = operation.KId;
+                log.Url = request.Url;
+                log.OperationId = operation.Id;
+                log.ParentId = operation.ParentId;
+                log.Container = ContainerContext.Current.Configuration.AppKey;
+                log.Username = operation.Principal?.Identity.Name;
+                log.Method = request.Method.ToString();
+                log.RequestHeaders = request.GetHeaders();
+
+                var httpClient = new HttpClient();
+
+                if (operation.Principal != null)
+                {
+                    httpClient.DefaultRequestHeaders.TryAddWithoutValidation(Constants.Security.Authorization, operation.Principal?.GetToken());
+                }
+
+                // append other headers aswell.
+                if (request.Headers != null)
+                {
+                    foreach (var h in request.Headers)
+                    {
+                        httpClient.DefaultRequestHeaders.TryAddWithoutValidation(h.Key, h.Value);
+                    }
+                }
+
+                var content = request.HasContent ? new StringContent(JsonConvert.SerializeObject(request.Data, JsonHelper.RawIndented), Encoding.UTF8, request.ContentType) : null;
+
+                if (request.Method == HttpMethod.Post)
+                {
+                    response = await httpClient.PostAsync(request.Url, content);
+                }
+                else if (request.Method == HttpMethod.Put)
+                {
+                    response = await httpClient.PutAsync(request.Url, content);
+                }
+                else if (request.Method == HttpMethod.Patch)
+                {
+                    response = await httpClient.PatchAsync(request.Url, content);
+                }
+                else if (request.Method == HttpMethod.Get)
+                {
+                    response = await httpClient.GetAsync(request.Url);
+                }
+                else
+                {
+                    throw new EasyException(ErrorCodes.App.NotImplemented);
+                }
+
+                response.EnsureSuccessStatusCode();
+
+                log.Response = await response.Content.ReadAsStringAsync();
+
+                result.StatusCode = response.StatusCode;
+
+                log.HttpCode = (int)response.StatusCode;
+
+                log.ResponseHeaders = this.GetResponseHeaders(response);
+
+                result.Raw = log.Response;
+            }
+            catch (Exception ex)
+            {
+                this.logger.LogError(ex, $"{this.GetCurrentMethod()} failed");
+
+                string errorString = $"{ex.ToDetailedString()}{Environment.NewLine}";
+
+                if (response != null)
+                {
+                    errorString += $"{(int)response.StatusCode} {response.ReasonPhrase}{Environment.NewLine}";
+                    string respContent = await response.Content?.ReadAsStringAsync();
+                    errorString += $"{respContent}{Environment.NewLine}";
+                }
+
+                log.Response = errorString;
+            }
+
+            log.Ended = DateTime.Now;
+
+            await this.bus.Publish<LogWebRequest>(log);
+
+            return result;
         }
 
         private NetRequest PrepareRequest(IApiRequest request)
         {
             var brandApi = new EasyConnection();
-            string url = "";
+            string url = string.Empty;
 
-            if (!request.noBrandRelatedRequest)
+            if (!request.NoBrandRelatedRequest)
             {
                 brandApi = ContainerContext.Current.Configuration
-                   .Local.Interfaces.Where(x => x.Id == InterfaceKeys.ApiBrand).First();
+                   .Local.Interfaces.Where(x => x.Id == InterfaceKeys.ApiBrand).FirstOrDefault();
+
+                if (brandApi == null)
+                {
+                    throw new EasyException(ErrorCodes.Internal.ContainerApiNotConfigured);
+                }
 
                 url = brandApi.Url;
             }
@@ -166,7 +346,13 @@
                 }
             };
 
-            if (request.noBrandRelatedRequest)
+            // 2023-10-01 sm some special serialization is specified so do it here with the proper settings
+            if (request.SerializerSettings != null)
+            {
+                nr.Data = JsonHelper.Serialize(nr.Data, request.SerializerSettings);
+            }
+
+            if (request.NoBrandRelatedRequest)
             {
                 nr.Url = request.Url;
             }
@@ -185,25 +371,24 @@
 
         private IApiResponse<D> Process<T, D>(NetResult result, IApiRequest request)
             where T : IApiResponse<D>, new()
-            where D : new()
+            where D : class, new()
         {
             var response = new T();
 
-            bool go = false;
-
-            if (go)
-            {
-                result.StatusCode = System.Net.HttpStatusCode.OK;
-                result.Raw = "{\"orders\":{\"cable\":{\"id\":\"171627281\"}}}"; ;
-            }
+            // result.StatusCode = System.Net.HttpStatusCode.OK;
+            // result.Raw = "{\"orders\":{\"cable\":{\"id\":\"171627281\"}}}";
 
             try
             {
                 if (request.SuccessCodes.ToList().Contains((int)result.StatusCode))
                 {
-                    if (result.StatusCode != System.Net.HttpStatusCode.NoContent)
+                    // v.g. check if the second pdf check will not kill otelo
+                    if (result.StatusCode != System.Net.HttpStatusCode.NoContent && !(response is IApiSkipDirectTypeSer))
                     {
-                        response = JsonConvert.DeserializeObject<T>(result.Raw);
+                        if (result.Response == null || (result.Response != null && result.Response.ContentType != HttpContentType.ApplicationPdfUTF))
+                        {
+                            response = JsonConvert.DeserializeObject<T>(result.Raw);
+                        }
                     }
 
                     response.Ok = true;
@@ -215,16 +400,25 @@
                         (response as ILegacyResponse).Set(result.Raw);
                     }
                     else
-                    { 
-                        //todo : solve smarter
+                    {
                         if (response.Data == null)
                         {
                             // ins some cases the response for a api is not the same and is being worked in ApplyAfter
                             try
                             {
-                                response.Data = JsonConvert.DeserializeObject<D>(result.Raw);
+                                if (typeof(IDynamicFieldResponse).IsAssignableFrom(typeof(T)))
+                                {
+                                    var jsonParsed = JObject.Parse(result.Raw);
+                                    var actualData = jsonParsed.Properties().First().Value.ToString();
+                                    response.Data = JsonConvert.DeserializeObject<D>(actualData);
+                                }
+                                else
+                                {
+                                    response.Data = JsonConvert.DeserializeObject<D>(result.Raw);
+                                }
                             }
-                            catch (Exception ex) {
+                            catch (Exception ex)
+                            {
                                 System.Diagnostics.Trace.WriteLine(ex);
                             }
                         }
@@ -242,7 +436,6 @@
                 }
                 else
                 {
-                    //todo: handle smarter ... details is object or string
                     try
                     {
                         try
@@ -257,10 +450,10 @@
                             {
                                 Detail = new ApiErrorDetail
                                 {
-                                    Text = result.Raw
+                                    Text = result.Raw,
                                 },
-                                Inner = result.Request, // Put this when all the contollers shows onliy text of erro -this is good to put in save not to give back to client
-                                Status = Convert.ToInt32(result.StatusCode)
+                                Inner = result.Request,
+                                Status = Convert.ToInt32(result.StatusCode),
                             };
                         }
 
@@ -268,23 +461,34 @@
                         {
                             response.Data = new D();
 
-                            if (response.Error.Detail == null && !String.IsNullOrEmpty(result.Raw))
+                            Easy.Domain.Shared.Error.EasyException errorData = null;
+
+                            if (response.Error.Detail == null && !string.IsNullOrEmpty(result.Raw))
                             {
 
-                                ((IContainsError)response.Data)
-                                    .AppendError(new Easy.Domain.Shared.Error.EasyException(ErrorCodes.Internal.ApiError, result.Raw));
+                                errorData = new Easy.Domain.Shared.Error.EasyException(ErrorCodes.Internal.ApiError, result.Raw);
                             }
                             else
                             {
 
-                                ((IContainsError)response.Data)
-                                    .AppendError(new Easy.Domain.Shared.Error.EasyException(ErrorCodes.Internal.ApiError, response.Error));
+                                errorData = new Easy.Domain.Shared.Error.EasyException(ErrorCodes.Internal.ApiError, response.Error);
+                            }
+
+                            if (response.Data is IContainsError)
+                            {
+                                ((IContainsError)response.Data).AppendError(errorData);
+                            }
+                            else
+                            {
+                                var dyn = response.Data.ToDynamic();
+
+                                dyn.Error = errorData;
                             }
                         }
                     }
                     catch
                     {
-                        // no need to further processing is being stored 
+                        // no need to further processing is being stored.
                     }
                 }
             }
@@ -300,7 +504,7 @@
 
         private NetResult Mock<T, D>(IApiRequest request)
             where T : IApiResponse<D>, new()
-            where D : new()
+            where D : class, new()
         {
             try
             {
@@ -318,9 +522,29 @@
 
                 return nr;
             }
-            catch { }
+            catch
+            {
+            }
 
             return null;
+        }
+
+        private string GetResponseHeaders(HttpResponseMessage response)
+        {
+            List<string> res = new List<string>();
+
+            if (response.Headers != null)
+            {
+                foreach (var h in response.Headers)
+                {
+                    if (h.Value != null)
+                    {
+                        res.Add($"{h.Key}={string.Join(Defaults.DefaultValueSeparator, h.Value)}");
+                    }
+                }
+            }
+
+            return string.Join(Defaults.DefaultListSeparator, res);
         }
     }
 }

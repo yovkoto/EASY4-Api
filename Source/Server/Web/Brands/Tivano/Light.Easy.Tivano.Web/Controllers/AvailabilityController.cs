@@ -12,25 +12,23 @@
     [Route("[controller]")]
     public class AvailabilityController : Controller
     {
-        IBrandContainerService brandService;
-       
+        private readonly IBrandContainerService brandService;
+
         public AvailabilityController(IBrandContainerService brandService)
         {
             this.brandService = brandService;
         }
 
-
         [HttpPost("[action]")]
         public async Task<IActionResult> GetAvailability(OperationContextTyped<Easy.Domain.Shared.Models.Address> context)
         {
-            return await EasyWrapper<AvailabilityResponseRaw>.RunAutoAsync<AvailabilityResponseRaw, object>(async () =>
+            return await EasyWrapper<AvailabilityResponseRaw>.RunAutoAsync<AvailabilityResponseRaw, object>(
+                async () =>
             {
-                await ((TivanoBrandService)this.brandService).GetAvailabilityAsync(context.Unwrap(HttpContext));
-
-                var res = await ((TivanoBrandService)this.brandService).GetAvailabilityAsync(context.Unwrap(HttpContext));
+                var res = await ((TivanoBrandService)this.brandService).GetAvailabilityAsync(context.Unwrap(this.HttpContext));
                 return res;
             },
-           null, null);
+                null, null);
         }
     }
 }

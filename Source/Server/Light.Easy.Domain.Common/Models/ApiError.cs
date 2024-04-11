@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Domain.Common.Models
 {
+    using MongoDB.Bson.Serialization.Attributes;
     using System.Collections.Generic;
 
     /*
@@ -19,6 +20,7 @@
         string Title { get; set; }
 
         ApiErrorDetail Detail { get; set; }
+
         IEnumerable<string> ValidationErrors { get; set; }
     }
 
@@ -32,6 +34,7 @@
 
         public ApiErrorDetail Detail { get; set; }
 
+        [BsonIgnore]
         public object Inner { get; set; }
 
         public IEnumerable<string> ValidationErrors { get; set; }
@@ -48,6 +51,7 @@
         /// <summary>
         /// will provide additional infortmation to solve the problem e.g. pwtry counter
         /// </summary>
+        [BsonIgnore]
         public object Support { get; set; }
     }
 }

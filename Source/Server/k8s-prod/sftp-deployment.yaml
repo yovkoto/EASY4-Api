@@ -1,0 +1,128 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: sftp-cfg
+data:
+  vodafone.pub: |
+    ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQCmOwnSm26qSi5o7NBrY7eZzAwtULFIC0Hw1TCLQuk1qJC1dLYbQ6I57T0g50r9vHmhXTW4OuqnFRy6Y0Oj84Q1ZiXt4PLoSRNXChK7Hl/wlXArH4xkNmsNF4j+rOsmYmHB0FNHyb/MYZk3L7z1eRhb6IVZr7/eBeic0mEVX7Dq6+LhWsR0lchsCYNyzSTVOUq9otxWWtzJ9K4KGdajZ/7sstsQh7Zo7gnd+k0RD2RF0RFwwZi310YhsXByZdXd0vpo8Om3aeqSnGxtbsvzhkIRJhVefXHcG796l5YTzl6k6rtPriVoDGXKj8aP7Uow0HCsKaq/YNrl7JLDDthryqCB airflow@ip-10-0-25-182.eu-central-1.compute.internal
+  lightds.pub: |
+    ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDoUAJQvw08lkI3VDZuTQNbLIfTOMHHAp3xbGRzqLVFvh6EcGj1F+QCmOJu9dbz05fP17p+sLprwPiXZjFfnnhmNMvRhADnfckpc72apxU8Mx+i+2dyBwOzn74PAYpeg8p56Xnrm09pfKril9bRGE0su7ahxGuJfAzI3MnqhfKuqZBS5o5zSdYj+OjSfyMPDQHrLwociMCcL6SPJyQ1CqQ6PBSfzy8SeEbflSAnViCIRuWgTdofbTT1CP4m7Wi4Bsumbb/rQ7ykTeXzdji5ytQ4Z0BNmKtiSiCsym+2Q7OOMHPeTeJ2WtQzBiJrQRT2odXYTUXMcmUYEcmbxwE5/vd5 light\frederikk@DESKTOP-NM5RJCD
+
+  bindmount.sh: |
+    #!/bin/bash
+    # File mounted as: /etc/sftp.d/bindmount.sh
+    # Just an example (make your own)
+
+    function bindmount() {
+        if [ -d "$1" ]; then
+            mkdir -p "$2"
+        fi
+        mount --bind $3 "$1" "$2"
+    }
+
+    # Remember permissions, you may have to fix them:
+    # chown -R :users /data
+
+    bindmount /data /home/vodafone/data
+    bindmount /data /home/lightds/data
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: vodafone-sftp-pv-claim
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 250Gi
+  storageClassName: "vodafone-sftp"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: easy4-sftp
+  labels:
+    app: easy4-sftp
+spec:
+  type: "LoadBalancer"
+  loadBalancerSourceRanges:
+  - 83.169.48.76/32  # .76 to export .zip reports
+  - 78.90.78.7/32    # Kyci home ip
+  - 3.74.18.124/32   # Vodafone server
+  - 78.94.231.177/32 # Office DE
+  - 89.1.219.75/32 # Freddy_Home
+  ports:
+  - name: "ssh"
+    port: 22
+    targetPort: 22
+  selector:
+    app: easy4-sftp
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: easy4-sftp
+spec:
+  selector:
+    matchLabels:
+      app: easy4-sftp # has to match .spec.template.metadata.labels
+  serviceName: "easy4-sftp"
+  replicas: 1
+  template:
+    metadata:
+      labels:
+        app: easy4-sftp # has to match .spec.selector.matchLabels
+    spec:
+      containers:
+      - env:
+        - name: TZ
+          value: Europe/Berlin
+        - name: SFTP_USERS
+          valueFrom:
+            secretKeyRef:
+              name: easy4-prod-sftp-secrets
+              key: SFTP_USERS
+        image: atmoz/sftp:alpine
+        command: ["/bin/bash", "-c"]
+        args:
+          - echo starting;
+            exec /entrypoint;
+            echo done;
+        securityContext:
+          privileged: true
+        imagePullPolicy: Always
+        volumeMounts:
+        - name: vodafone-sftp-pv
+          mountPath: /data
+
+        # - name: sftp-cfg
+        #   mountPath: /etc/sftp.d
+
+        - name: sftp-cfg
+          mountPath: /etc/sftp.d/bindmount.sh
+          subPath: ./bindmount.sh
+
+        - name: sftp-cfg
+          mountPath: /home/vodafone/.ssh/keys/id_rsa.pub
+          subPath: ./vodafone.pub
+
+        - name: sftp-cfg
+          mountPath: /home/lightds/.ssh/keys/id_rsa.pub
+          subPath: ./lightds.pub
+        name: easy4-sftp
+        ports:
+        - containerPort: 22
+        resources:
+          requests:
+            memory: "150Mi"
+      restartPolicy: Always
+      volumes:
+        - name: sftp-cfg
+          configMap:
+            name: sftp-cfg
+            defaultMode: 0777
+        - name: vodafone-sftp-pv
+          persistentVolumeClaim:
+            claimName: vodafone-sftp-pv-claim
+      serviceAccountName: ""

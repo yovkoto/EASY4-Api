@@ -1,14 +1,21 @@
 ﻿namespace Light.Easy.Gateway.Api.Hubs
 {
-    using System.Threading.Tasks;
-    using Microsoft.AspNetCore.SignalR;
+    using System;
+    using Light.Easy.Domain.Common;
+    using Microsoft.AspNetCore.Authorization;
+    using Microsoft.Extensions.DependencyInjection;
+    using Microsoft.Extensions.Logging;
 
-    public interface IDefConHub
+    [Authorize]
+    public class DefConHub : BaseHub<DefConHub>
     {
-        Task DefConEdited();
-    }
+        public DefConHub(
+            ILogger<DefConHub> logger,
+            IServiceScopeFactory resolver)
+            : base(logger, resolver)
+        {
+        }
 
-    public class DefConHub : Hub<IDefConHub>
-    {
+        public override object GetId() => Constants.Hubs.Portal;
     }
 }

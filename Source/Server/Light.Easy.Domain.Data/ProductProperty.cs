@@ -10,7 +10,7 @@
 
         public int ProductId { get; set; }
 
-        public int ParentId { get { return this.ProductId; } }
+        public int ParentId => this.ProductId;
     }
 
     public class OptionProperty : PropertyBase, IPropertyObject
@@ -21,7 +21,7 @@
 
         public int OptionId { get; set; }
 
-        public int ParentId { get { return this.OptionId; } }
+        public int ParentId => this.OptionId;
     }
 
     public class HardwareProperty : PropertyBase, IPropertyObject
@@ -32,7 +32,7 @@
 
         public int HardwareId { get; set; }
 
-        public int ParentId { get { return this.HardwareId; } }
+        public int ParentId => this.HardwareId;
     }
 
     public abstract class PropertyBase : BaseEntity<int>

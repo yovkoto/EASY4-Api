@@ -1,18 +1,21 @@
 ﻿namespace Light.Easy.Domain.Data.DTO
 {
-    using Light.Easy.Domain.Common.Enums;
-    using Light.Easy.Domain.Common.Interfaces;
-    using Light.Easy.Domain.Services.Mapping;
-    using Newtonsoft.Json;
     using System.Collections.Generic;
     using System.Diagnostics;
     using System.Linq;
+    using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Common.Interfaces;
+    using Light.Easy.Domain.Services.Mapping;
+    using Light.Easy.Domain.Shared.Models;
+    using Newtonsoft.Json;
 
     [DebuggerDisplay("Product: {Id} inosf {OsfKey}")]
     public class ProductDTO : Base.BaseModelBooking<string>, IMapFrom<Product>, IContainsError, IHasOsfKey
     {
         public string OsfKey { get; set; }
+
         public string Key { get; set; }
+
         public EBusinessCase BusinessCases { get; set; }
 
         public ECreditDebitType CreditDebitType { get; set; }
@@ -20,18 +23,23 @@
         public List<HardwareDTO> Hardware { get; set; }
 
         /// <summary>
+        ///  v.g. used in brand prep for the UI - pr-sub-ser compressed logic.
+        /// </summary>
+        public List<ActivationProductSubJson> Subs { get; set; }
+
+        /// <summary>
         /// used for custoemr activites
         /// </summary>
         public bool Hashw { get; set; }
 
         /// <summary>
-        /// Contains a list with hardware contracts for the customer after login
+        /// Contains a list with hardware contracts for the customer after login.
         /// </summary>
         public List<HardwareContractDTO> HardwareContracts { get; set; }
 
         public List<OptionDTO> Options { get; set; }
 
-        //public List<PropertyDTO> Properties { get; set; }
+        // public List<PropertyDTO> Properties { get; set; }
 
         /// <summary>
         /// in case of otelo
@@ -45,7 +53,7 @@
         public string BusinessUnitId { get; set; }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         public int CategoryId { get; set; }
 
@@ -55,7 +63,7 @@
         public bool Mnp { get; set; }
 
         /// <summary>
-        /// For otelo 
+        /// For otelo
         /// for which activationtypes is the product bookable
         /// </summary>
         public EActivationType ActivationType { get; set; }
@@ -66,7 +74,9 @@
             get
             {
                 if (this.Hardware == null)
+                {
                     return new List<string>();
+                }
 
                 return this.Hardware.Select(x => x.Id).ToList();
             }
@@ -81,16 +91,15 @@
         [JsonIgnore]
         public bool TariffChangePossible { get; set; }
 
-        //[JsonIgnore]
+        // [JsonIgnore]
         public bool ChangeTariffFlag { get; set; }
 
-        //[JsonIgnore]
-        //public EProductCategory Category
-        //{
+        // [JsonIgnore]
+        // public EProductCategory Category
+        // {
         //    get { return (EProductCategory)this.CategoryId; }
         //    set { this.CategoryId = (int)value; }
-        //}
-
+        // }
         [JsonIgnore]
         public bool RenewContractFlag { get; set; }
 
@@ -99,15 +108,25 @@
         public string Msisdn { get; set; }
 
         public int Index { get; set; }
+        public string Sub { get; set; }
+        public List<string> Services { get; set; }
+        public string SerialNumber { get; set; }
+        public int MinimumContractDuration { get; set; }
+        public string VoiceProductOfferingOccurrence { get; set; }
+        public string InternetFlatProductOfferingOccurrence { get; set; }
+        public string HardwareProductOfferingOccurrence { get; set; }
+        public string SecurityProductOfferingOccurrence { get; set; }
+        public bool? MasteredInAo { get; set; }
+        public string LineType { get; set; }
 
         public List<string> GetOptionIds() =>
             this.Options == null ? new List<string>() : this.Options.Select(x => x.Id).ToList();
 
         public bool HasOption(string id) =>
-            this.Options == null ? false : this.Options.Where(x => x.Id == id).Count() > 0;
+            this.Options != null && this.Options.Where(x => x.Id == id).Count() > 0;
 
         public bool HasOptionOsf(string id) =>
-            this.Options == null ? false : this.Options.Where(x => x.OsfKey == id).Count() > 0;
+            this.Options != null && this.Options.Where(x => x.OsfKey == id).Count() > 0;
 
         public List<string> GetOsfKeys(bool combineHardware = false)
         {
@@ -115,17 +134,23 @@
 
             // combine product and ahrdware
             if (combineHardware && this.Hardware != null)
+            {
                 res.AddRange(this.Hardware.Select(x => this.OsfKey + x.OsfKey).ToList());
+            }
             else
             {
                 res.Add(this.OsfKey);
 
                 if (this.Hardware != null)
+                {
                     res.AddRange(this.Hardware.Select(x => x.OsfKey).ToList());
+                }
             }
 
-            if(this.Options != null)
+            if (this.Options != null)
+            {
                 res.AddRange(this.Options.Select(x => x.OsfKey).ToList());
+            }
 
             return res;
         }

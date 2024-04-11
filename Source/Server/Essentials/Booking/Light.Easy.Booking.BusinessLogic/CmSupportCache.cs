@@ -1,20 +1,16 @@
 ﻿namespace Light.Easy.Booking.BusinessLogic
 {
-    using Light.Easy.Booking.Domain;
-    using System.Collections;
-    using System.Collections.Generic;
-    using System.Collections.ObjectModel;
-    using System.Threading.Tasks;
+    using System;
     using System.Linq;
+    using System.Threading.Tasks;
+    using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Domain.Abstractions;
-    using Light.Easy.Domain.Services.Mapping;
+    using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Utils.Mongo;
+    using Light.Easy.Models.DTO.Booking;
     using Microsoft.Extensions.Configuration;
     using MongoDB.Driver;
-    using Light.Easy.Booking.DataAccess.Abstractions;
-    using Light.Easy.Models.DTO.Booking;
     using static Light.Easy.Domain.Common.Constants;
-    using Light.Easy.Domain.Shared.Models;
 
     public class CmSupportCache : ICacheable, ICmSupportCache
     {
@@ -22,22 +18,29 @@
         private readonly IMongoService mongoService;
         private readonly IConfiguration configuration;
 
-        private readonly string mongoConnectionString;
-
         public CmSupportCache(ICache cache, IMongoService service, IConfiguration configuration)
         {
             this.cache = cache;
+
             this.mongoService = service;
+
             this.configuration = configuration;
 
-            this.mongoConnectionString = this.configuration.GetValue<string>("Easy:Global:Bus:Repository:Url");
+            //this.Init().Wait();
+        }
 
-            this.Init().Wait();
+        public static CmSupportCache CreateInstance(ICache cache, IMongoService service, IConfiguration configuration)
+        {
+            return new CmSupportCache(cache, service, configuration);
         }
 
         public async Task Process(ProcessDTO process)
         {
-            if (process == null || process.Orders == null) return;
+            /*
+            if (process == null || process.Orders == null)
+            {
+                return;
+            }
 
             foreach (var o in process.Orders)
             {
@@ -47,11 +50,15 @@
                     {
                         var ids = Tree.GetIdsWithOsf(o.Selection);
 
-                        if (ids == null) continue;
+                        if (ids == null)
+                        {
+                            continue;
+                        }
 
                         foreach (var s in ids)
                         {
-                            await this.Check(new CmSupportEntity() { 
+                            await this.Check(new CmSupportEntity()
+                            {
                                 Key = s.Key,
                                 Brand = o.BrandId,
                                 OsfKey = s.Value
@@ -60,10 +67,12 @@
                     }
                 }
             }
+            */
         }
 
         public string Key => $"{Essential.Key}:cmsupport";
 
+        /*
         public async Task Init()
         {
             long length = await this.cache.HashLengthAsync(this.Key);
@@ -76,27 +85,41 @@
 
         private async Task Refresh()
         {
-            var data = await this.mongoService.GetEntities<CmSupportEntity>(this.mongoConnectionString);
+            try
+            {
+                var data = await this.mongoService.GetAsync<CmSupportEntity>();
 
-            await this.cache.HashSetAsync(this.Key, data.ToDictionary(k => k.HashKey, v => v));
+                await this.cache.HashSetAsync(this.Key, data.ToDictionary(k => k.HashKey, v => v));
+            }
+            catch
+            {
+            }
         }
 
-        async Task Check(CmSupportEntity item)
+        private async Task Check(CmSupportEntity item)
         {
             var fromCache = await this.cache.HashGetAsync<CmSupportEntity>(this.Key, item.HashKey);
+            var colleciton = await this.mongoService.GetCollectionAsync<CmSupportEntity>();
 
             if (fromCache == null)
             {
-                await this.cache.HashSetAsync(this.Key, item.Key, item);
-
-                await this.mongoService.SaveEntity<CmSupportEntity>(this.mongoConnectionString, item);
+                // Entity not found in cache, add it and insert into the database
+                await this.cache.HashSetAsync(this.Key, item.HashKey, item);
+                await this.mongoService.AddAsync<CmSupportEntity>(item);
             }
             else if (fromCache.OsfKey != item.OsfKey)
             {
-                await this.cache.HashSetAsync(this.Key, item.Key, item);
+                // If the osfKey is changed we update it in mongo and add it in cache
+                await this.cache.HashSetAsync(this.Key, item.HashKey, item);
 
-                await this.mongoService.SaveEntity(this.mongoConnectionString, item);
+                var filter = Builders<CmSupportEntity>.Filter.And(
+                   Builders<CmSupportEntity>.Filter.Eq(x => x.Key, item.Key),
+                   Builders<CmSupportEntity>.Filter.Eq(x => x.Brand, item.Brand));
+                var updateOsfKey = Builders<CmSupportEntity>.Update.Set("_osfKey", item.OsfKey);
+
+                colleciton.UpdateOne(filter, updateOsfKey);
             }
         }
+        */
     }
 }

@@ -5,7 +5,8 @@
 
     public enum EPaymentModel
     {
-        PREPAID, POSTPAID
+        PREPAID,
+        POSTPAID
     }
 
     public enum EOteloPaymentType
@@ -24,6 +25,7 @@
         public EOteloPaymentType Type { get; set; }
 
         public string Iban { get; set; }
+
         public string Owner { get; set; }
     }
 }

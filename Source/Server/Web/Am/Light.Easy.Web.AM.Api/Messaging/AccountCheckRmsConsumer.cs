@@ -14,7 +14,8 @@
         private readonly ILogger logger;
         private readonly IAccountService accountService;
 
-        public AccountCheckRmsConsumer(IAccountService accountService,
+        public AccountCheckRmsConsumer(
+            IAccountService accountService,
             ILogger<AccountCheckRmsConsumer> logger)
         {
             this.logger = logger;
@@ -25,7 +26,7 @@
         {
             this.logger.LogInformation($"LoadBasket MessageId: {context.MessageId}");
             List<ProductDTO> products = new List<ProductDTO>();
-            var keyNotFound = String.Empty;
+            var keyNotFound = string.Empty;
             try
             {
                 await context.RespondAsync<IAccountCheckRmsResponse>(new
@@ -36,7 +37,7 @@
             }
             catch (Exception ex)
             {
-                this.logger.LogError($"Account check rms failed: { context.Message.CorrelationId}{ex.Message}/{ex}");
+                this.logger.LogError($"Account check rms failed: {context.Message.CorrelationId}{ex.Message}/{ex}");
                 throw;
             }
         }

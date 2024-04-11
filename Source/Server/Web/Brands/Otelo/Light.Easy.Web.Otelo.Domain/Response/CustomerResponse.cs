@@ -47,6 +47,11 @@
         public new EmailConfirmation Data { get; set; }
     }
 
+    public class CustomerUpdateEmailResponse : OteloBaseResponse, IApiResponse<UpdateEmail>
+    {
+        public new UpdateEmail Data { get; set; }
+    }
+
     public class CustomerGdprGetResponse : OteloBaseResponse, IApiResponse<Gdpr>
     {
         public new Gdpr Data { get; set; }

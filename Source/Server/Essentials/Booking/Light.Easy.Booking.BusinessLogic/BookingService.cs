@@ -2,34 +2,38 @@
 {
     using System;
     using System.Collections.Generic;
+    using System.IO;
+    using System.IO.Compression;
     using System.Linq;
+    using System.Reflection;
     using System.Threading.Tasks;
     using AutoMapper;
     using Light.Easy.Booking.DataAccess;
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Booking.Domain;
-    using Light.Easy.Domain.Data.DTO;
-    using Light.Easy.Domain.Messaging.Abstractions;
-    using Light.Easy.Domain.Services.Mapping;
-    using Light.Easy.Models.DTO.Booking;
-    using Microsoft.EntityFrameworkCore;
-    using static Light.Easy.Domain.Common.Constants;
-    using System.Reflection;
+    using Light.Easy.Booking.Domain.Filter;
+    using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Common.Utils;
+    using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Domain.Messaging.Abstractions;
+    using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Attributes;
     using Light.Easy.Domain.Shared.Error;
-    using Microsoft.Extensions.Configuration;
-    using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Domain.Shared.Models;
-    using Newtonsoft.Json;
-    using Light.Easy.Domain;
-    using MongoDB.Driver.Core.Configuration;
+    using Light.Easy.Domain.Shared.Models.Filter;
+    using Light.Easy.Domain.Shared.Utils.Mongo;
+    using Light.Easy.Domain.Web.Attributes;
+    using Light.Easy.Models.DTO.Booking;
+    using MassTransit;
+    using Microsoft.EntityFrameworkCore;
+    using Microsoft.Extensions.Configuration;
     using MongoDB.Driver;
-    using Newtonsoft.Json.Linq;
-    using Microsoft.AspNetCore.Mvc;
-    using Light.Easy.Domain.Shared.Models.Selections;
-    using Light.Easy.Domain.Abstractions;
+    using Newtonsoft.Json;
+    using static Light.Easy.Domain.Common.Constants;
 
     public class BookingService : IBookingService
     {
@@ -39,33 +43,46 @@
         private readonly ICustomerRepository customerRepository;
         private readonly IOptionRepository optionRepository;
         private readonly IOrderConfigRepository orderConfigRepository;
+        private readonly IOrderHistoryRepository orderHistoryRepository;
         private readonly IPaymentRepository paymentRepository;
         private readonly IMapper mapper;
         private readonly IConfiguration configuration;
         private readonly ICmSupportCache cmSupportCache;
         private readonly BookingDbContext bookingDbContext;
+        private readonly ICache cache;
+        private readonly IMongoService mongoService;
+        private readonly IBus bus;
 
-        public BookingService(IBookingRepository bookingReposiotry,
+        public BookingService(
+            IBookingRepository bookingReposiotry,
             IOrderRepository orderReposiotry,
             IMapper mapper,
             IConfiguration configuration,
             IContractRepository contractRepository,
             ICustomerRepository customerRepository,
             IOptionRepository optionRepository,
-            IOrderConfigRepository mnpRepository,
+            IOrderConfigRepository orderConfigRepository,
+            IOrderHistoryRepository orderHistoryRepository,
             IPaymentRepository paymentRepository,
-            BookingDbContext bookingDbContext)
+            BookingDbContext bookingDbContext,
+            IMongoService mongoService,
+            ICache cache,
+            IBus bus)
         {
             this.bookingReposiotry = bookingReposiotry;
             this.orderRepository = orderReposiotry;
             this.contractRepository = contractRepository;
             this.customerRepository = customerRepository;
             this.optionRepository = optionRepository;
-            this.orderConfigRepository = mnpRepository;
+            this.orderConfigRepository = orderConfigRepository;
+            this.orderHistoryRepository = orderHistoryRepository;
             this.paymentRepository = paymentRepository;
             this.configuration = configuration;
+            this.cache = cache;
+            this.mongoService = mongoService;
+            this.bus = bus;
 
-            this.cmSupportCache = cmSupportCache;
+            this.cmSupportCache = CmSupportCache.CreateInstance(this.cache, this.mongoService, this.configuration);
             this.mapper = mapper;
             this.bookingDbContext = bookingDbContext;
         }
@@ -79,8 +96,8 @@
             if (existing == null)
             {
                 var p = MappingProfile.MapperInstance.Map<Process>(process);
-                //var spd = MappingProfile.MapperInstance.Map<Process>(process);
 
+                // var spd = MappingProfile.MapperInstance.Map<Process>(process);
                 this.ApplySelection(postDelete, process, p);
 
                 // 2021-10-12 sm sometines we transfer contract inormation from easy3 e.g. bookService
@@ -102,7 +119,7 @@
             {
                 var newone = MappingProfile.MapperInstance.Map<ProcessDTO, Process>(process);
 
-                existing = MappingProfile.MapperInstance.Map<ProcessDTO, Process>(process, existing);
+                existing = MappingProfile.MapperInstance.Map(process, existing);
 
                 this.PrepareDifferences(postDelete, newone, existing);
 
@@ -115,7 +132,9 @@
                 if (postDelete.Count > 0)
                 {
                     foreach (var o in postDelete)
+                    {
                         this.bookingDbContext.Remove(o);
+                    }
 
                     await this.bookingDbContext.SaveChangesAsync();
                 }
@@ -126,42 +145,127 @@
 
         public async Task TrackSupport(ProcessDTO process)
         {
-            this.cmSupportCache.Process(process);
+            await this.cmSupportCache.Process(process);
         }
 
         public async Task<ProcessDTO> Initiate(Guid orderId)
         {
-            var order = await this.orderRepository.Query().Where(x => x.Id == orderId).FirstOrDefaultAsync();
-
-            if (order == null)
-                throw new EasyException(ErrorCodes.Booking.OrderNotExist);
+            var order = await this.orderRepository.Query().Where(x => x.Id == orderId).FirstOrDefaultAsync()
+                ?? throw new EasyException(ErrorCodes.Booking.OrderNotExist);
 
             var process = await this.GetProcess(order.ProcessId);
-
             var res = MappingProfile.MapperInstance.Map<ProcessDTO>(process);
 
             foreach (var o in res.Orders)
+            {
                 o.Selection = process.Orders.Where(x => x.Id == o.Id).First().GetTree();
+            }
 
             res.ProcessOrder = order.Id;
 
             return res;
         }
 
-        bool Work(string prop, object o)
+        private bool Work(string prop, object o)
         {
-            //if ("Products".Split(';').Contains(prop))
+            // if ("Products".Split(';').Contains(prop))
             //    return false;
             System.Diagnostics.Trace.WriteLine("work:" + o.GetType());
-            bookingDbContext.Modify(o);
+            this.bookingDbContext.Modify(o);
 
             return true;
+        }
+
+        public async Task<LinqFilterResponse> LinqFilter(ProcessFilterCriteria model)
+        {
+            var query = this.bookingDbContext.Process
+                .Where(x => x.Creator.Contains(model.Needle ?? string.Empty))
+                .OrderByDescending(x => x.Created)
+                .Select(x => new LinqProcessFilterModel
+                {
+                    Date = x.Created,
+                    Void = x.Creator,
+                    Orders = x.Orders.Select(order => MappingProfile.MapperInstance.Map<OrderBoDTO>(order)).ToList()
+                });
+
+            var all = await query.CountAsync();
+
+            model.Paging.All = all;
+
+            var result = new LinqFilterResponse
+            {
+                Data = new List<ILinqFilterResponseModel>(),
+                Paging = new Pagination { All = model.Paging.All, PageSize = model.Paging.PageSize, Start = model.Paging.Start }
+            };
+
+            if (model.Paging.Start == 0)
+            {
+                model.Paging.Start = 1;
+            }
+
+            if (model.Sort == null || !model.Sort.Any())
+            {
+                // No sorting
+                await query
+                    .Skip(model.Paging.Start - 1)
+                    .Take(model.Paging.PageSize)
+                    .OrderByDescending(x => x.Date)
+                    .ForEachAsync(processDto =>
+                    {
+                        var linqProcessFilterModel = MappingProfile.MapperInstance.Map<LinqProcessFilterModel>(processDto);
+                        result.Data.Add(linqProcessFilterModel);
+                    });
+            }
+            else
+            {
+                // Sorting
+                var sort = model.Sort.First();
+
+                IOrderedQueryable<LinqProcessFilterModel> final = this.GetOrderedQuery(query, sort, true);
+
+                for (int i = 1; i < model.Sort.Count(); i++)
+                {
+                    sort = model.Sort.ElementAt(i);
+                    final = this.GetOrderedQuery(final, sort);
+                }
+
+                await final
+                    .Skip(model.Paging.Start - 1)
+                    .Take(model.Paging.PageSize)
+                    .OrderBy(x => x.Date)
+                    .ForEachAsync(x => result.Data.Add(MappingProfile.MapperInstance.Map<LinqProcessFilterModel>(x)));
+            }
+
+            return result;
+        }
+
+        private IOrderedQueryable<LinqProcessFilterModel> GetOrderedQuery(IQueryable<LinqProcessFilterModel> query, Sort sort, bool mainSort = false)
+        {
+            switch (sort.Column.ToLower())
+            {
+                default:
+                    if (mainSort)
+                    {
+                        return sort.Direction == ESortDirection.desc
+                            ? query.OrderByDescending(x => x.Date)
+                            : query.OrderBy(x => x.Date);
+                    }
+                    else
+                    {
+                        var orderedQuery = query as IOrderedQueryable<LinqProcessFilterModel>;
+                        return sort.Direction == ESortDirection.desc
+                            ? orderedQuery.ThenByDescending(x => x.Date)
+                            : orderedQuery.ThenBy(x => x.Date);
+                    }
+            }
         }
 
         public void PrepareProcessWithChilds(object source)
         {
             if (source == null)
+            {
                 return;
+            }
 
             PropertyInfo[] properties = source.GetType().GetProperties();
 
@@ -172,25 +276,32 @@
                     var v = property.GetValue(source) as IEnumerable<IDirty>;
 
                     if (v != null)
+                    {
                         foreach (var i in v)
                         {
                             if (i == null)
+                            {
                                 continue;
+                            }
 
-                            if (Work(property.Name, i))
+                            if (this.Work(property.Name, i))
+                            {
                                 this.PrepareProcessWithChilds(i);
+                            }
                         }
-                    //System.Diagnostics.Trace.WriteLine("prop" + property.Name);
+                    }
+
+                    // System.Diagnostics.Trace.WriteLine("prop" + property.Name);
                 }
                 else if (typeof(IDirty).IsAssignableFrom(property.PropertyType))
                 {
-                    var i = property.GetValue(source) as IDirty;
-
                     // is not marked as parent to prevent nested calls
-                    if (i != null && AttributeHelper.GetAttribute<ParentAttribute>(property) == null)
+                    if (property.GetValue(source) is IDirty i && AttributeHelper.GetAttribute<ParentAttribute>(property) == null)
                     {
-                        if (Work(property.Name, i))
+                        if (this.Work(property.Name, i))
+                        {
                             this.PrepareProcessWithChilds(i);
+                        }
                     }
                 }
             }
@@ -199,7 +310,9 @@
         public void PrepareDifferences(List<object> forRemoval, object source, object target)
         {
             if (source == null || target == null)
+            {
                 return;
+            }
 
             PropertyInfo[] properties = target.GetType().GetProperties();
 
@@ -207,7 +320,9 @@
             {
                 // is a parent reference from EF so skip it
                 if (AttributeHelper.GetAttribute<ParentAttribute>(property) != null)
+                {
                     continue;
+                }
 
                 if (typeof(IEnumerable<IDirty>).IsAssignableFrom(property.PropertyType))
                 {
@@ -215,24 +330,30 @@
                     var vt = property.GetValue(target) as IEnumerable<IDirty>;
 
                     if (vs != null)
+                    {
                         foreach (var i in vs)
                         {
                             if (i == null)
+                            {
                                 continue;
+                            }
 
                             var j = vt.Where(x => x.GetId().ToString() == i.GetId().ToString()).FirstOrDefault();
 
                             // has to be in the list
                             if (j != null)
+                            {
                                 this.PrepareDifferences(forRemoval, i, j);
+                            }
                         }
+                    }
                 }
                 else if (typeof(IDirty).IsAssignableFrom(property.PropertyType))
                 {
                     var vs = property.GetValue(source) as IDirty;
                     var vt = property.GetValue(target) as IDirty;
 
-                    // removed from source 
+                    // removed from source
                     if (vs == null)
                     {
                         if (vt != null)
@@ -243,229 +364,84 @@
                     }
                     else
                     {
-                        var vtd = (vt as IDirty);
-
-                        if (vtd != null && vtd.IsNew)
+                        if (vt is IDirty vtd && vtd.IsNew)
                         {
                             vtd.Dirty = Easy.Domain.Common.Enums.EDirty.inserted;
                         }
                     }
+
                     System.Diagnostics.Trace.WriteLine("cur:" + property.Name);
-                    PrepareDifferences(forRemoval, vs, vt);
+                    this.PrepareDifferences(forRemoval, vs, vt);
                 }
             }
         }
 
-        private void Preserve(ProcessDTO process, Process existing)
-        {
-            foreach (var o in existing.Orders)
-            {
-                var source = process.Orders.Where(x => x.Id == o.Id).FirstOrDefault();
-
-                if (source != null)
-                {
-                    source.Products = o.Products;
-                }
-            }
-        }
-
-        private List<object> ApplySelection(List<object> forRemoval, ProcessDTO source, Process target)
-        {
-            if (source.BusinessCase == Easy.Domain.Common.Enums.EBusinessCase.login || source.BusinessCase == Easy.Domain.Common.Enums.EBusinessCase.bookService)
-                return null;
-
-            void addOptions(Product target, List<Easy.Domain.Shared.Models.Tree> source, string parent = null)
-            {
-                foreach (var option in source)
-                {
-                    var targetOption = target.Options.Where(x => x.OptionId == option.Id).FirstOrDefault();
-
-                    // not found so add
-                    if (targetOption == null)
-                        target.Options.Add(new Option()
-                        {
-                            Dirty = Easy.Domain.Common.Enums.EDirty.inserted,
-                            OptionId = option.Id,
-                            ParentId = parent
-                        });
-
-                    if (option.Children != null && option.Children.Count > 0)
-                    {
-                        addOptions(target, option.Children, option.Id);
-                    }
-                }
-            }
-
-            foreach (var order in source.Orders)
-            {
-                var oo = target.Orders.First(x => x.Id == order.Id);
-
-                // dont touch allready booked
-                if (!oo.CanUpdate)
-                    continue;
-
-                // remove products whcih are no more part of the order
-                if (oo.Products != null && oo.Products.Count > 0)
-                    for (int i = oo.Products.Count - 1; i >= 0; i--)
-                    {
-                        var p = oo.Products.ElementAt(i);
-
-                        var stillOrdered = order.Selection.Children.Where(x => x.Id == p.ProductId).FirstOrDefault();
-
-                        // allways remove the complete product with options etc. since its difficult to maintain the tree structure
-                        if (true) //stillOrdered == null)
-                        {
-                            oo.Products.Remove(p);
-
-                            forRemoval.Add(p);
-                        }
-                    }
-
-                foreach (var product in order.Selection.Children)
-                {
-                    if (oo.Products == null)
-                        oo.Products = new List<Product>();
-
-                    var targetProduct = oo.Products.Where(x => x.ProductId == product.Id).FirstOrDefault();
-
-                    // product is not present
-                    if (targetProduct == null)
-                    {
-                        targetProduct = new Product()
-                        {
-                            Dirty = Easy.Domain.Common.Enums.EDirty.inserted,
-                            ProductId = product.Id,
-                            //OrderId = oo.Id,
-                            HardwareId = product.Children[0].Id,
-                            Options = new List<Option>()
-                        };
-
-                        oo.Products.Add(targetProduct);
-                    }
-                    else
-                    {
-                        // remove options whcih are no more part of the order
-                        if (targetProduct.Options != null && targetProduct.Options.Count > 0)
-                            for (int i = targetProduct.Options.Count - 1; i >= 0; i--)
-                            {
-                                var p = targetProduct.Options.ElementAt(i);
-
-                                var stillOrdered = product.Children[0].Children.Where(x => x.Id == p.OptionId).FirstOrDefault();
-
-                                if (stillOrdered == null)
-                                    targetProduct.Options.Remove(p);
-                            }
-                    }
-
-                    // for cable all eements are childs of the main product, otherwiese product->hardware->options
-                    addOptions(targetProduct, order.BrandId == BrandKeys.Cable ? product.Children : product.Children[0].Children);
-                }
-
-                //this.orderRepository.Update(oo);
-            }
-
-            return forRemoval;
-        }
-
-        private async Task<Process> GetProcess(Guid id)
-        {
-            var q = this.bookingReposiotry.Query()
-                .Where(x => x.Id == id)
-                .Include(x => x.Orders)
-                    .ThenInclude(x => x.Config)
-                .Include(x => x.Orders)
-                    .ThenInclude(x => x.Documents)
-                .Include(x => x.Orders)
-                    .ThenInclude(x => x.Contract)
-                // 2023-06-25 sm -> very very slow
-                //.Include(x => x.Orders)
-                //    .ThenInclude(x => x.MnpCustomer)
-                //.Include(x => x.Orders)
-                //    .ThenInclude(x => x.AccessOwner)
-                .Include(x => x.Orders)
-                    .ThenInclude(x => x.DeliverySite)
-                .Include(x => x.Orders)
-                    .ThenInclude(x => x.Products)
-                        .ThenInclude(x => x.Options)
-                // 2023-07-10 sm -> moved below
-                //.Include(x => x.Customer)
-                //    .ThenInclude(x => x.Contracts)
-                //        .ThenInclude(x => x.BookableProducts)
-                //            .ThenInclude(x => x.Options)
-                //.Include(x => x.Customer)
-                //    .ThenInclude(x => x.Contracts)
-                //        .ThenInclude(x => x.BookedProduct)
-                //            .ThenInclude(x => x.Options)
-                //.Include(x => x.Customer)
-                //    .ThenInclude(x => x.Payment)
-                .Include(x => x.Customer)
-                    .ThenInclude(x => x.Evn)
-                .Include(x => x.Customer)
-                    .ThenInclude(x => x.Identification)
-                .Include(x => x.Customer)
-                    .ThenInclude(x => x.Consent);
-
-            var sql = q.ToQueryString();
-
-            Process p = null;
-
-            if (q.Count() == 1)
-            {
-                q.Include(x => x.Customer)
-                    .ThenInclude(x => x.Payment)
-                        .Load();
-
-                q.Include(x => x.Customer)
-                    .ThenInclude(x => x.Contracts)
-                        .ThenInclude(x => x.BookableProducts)
-                            .ThenInclude(x => x.Options)
-                                .Load();
-
-                q.Include(x => x.Customer)
-                    .ThenInclude(x => x.Contracts)
-                        .ThenInclude(x => x.BookedProduct)
-                            .ThenInclude(x => x.Options)
-                                .Load();
-
-                p = await q.FirstOrDefaultAsync();
-
-
-                foreach (var o in p.Orders)
-                {
-                    if (o.MnpCustomerId.HasValue)
-                        o.MnpCustomer = await this.customerRepository.Query().Where(x => x.Id == o.MnpCustomerId.Value).FirstOrDefaultAsync();
-
-                    if (o.AccessOwnerId.HasValue)
-                        o.AccessOwner = await this.customerRepository.Query().Where(x => x.Id == o.AccessOwnerId.Value).FirstOrDefaultAsync();
-                }
-            }
-
-            this.bookingReposiotry.ClearChangeTracker();
-
-            return p;
-        }
+        public async Task<OrderHistoryDTO> AddOrderHistoryAsync(OrderHistoryDTO orderHistory) =>
+            MappingProfile.MapperInstance.Map<OrderHistoryDTO>(await this.orderHistoryRepository.Add(MappingProfile.MapperInstance.Map<OrderHistory>(orderHistory)));
 
         public async Task<OrderDTO> GetOrderAsync(Guid id)
         {
-            var o = await orderRepository.Query()
+            // 2023-08-30 sm => join Contract/Customer added for Ds.Confirm.
+            // 2023-08-30 sm => join products etc.
+            var o = await this.orderRepository.Query()
                 .Where(x => x.Id == id)
                 .Include(x => x.Contract)
+                    .ThenInclude(x => x.Customer)
+                .Include(x => x.Products)
+                    .ThenInclude(x => x.Options)
                 .Include(x => x.Config)
+                .Include(x => x.Documents)
+                .Include(x => x.History)
+                .Include(x => x.Contract)
                 .AsNoTracking()
                 .FirstOrDefaultAsync();
 
+            if (o == null)
+            {
+                throw new EasyException(ErrorCodes.Booking.OrderNotExist);
+            }
+
             var oo = MappingProfile.MapperInstance.Map<OrderDTO>(o);
 
-            var c = await contractRepository.Query()
-                .Where(x => x.OrderId == id)
+            var pp = await this.bookingDbContext.Process
+                .Where(x => x.Id == o.ProcessId)
+                .Select(x => new { Creator = x.Creator, ProcessId = x.Id, CsInitiateId = x.CsInitiateId })
                 .FirstOrDefaultAsync();
 
-            if (c != null)
+            // 2023-12-21 sm: creator
+            oo.Creator = pp.Creator;
+
+            // 2023-12-12 sm: recheck with ml.
+            // 2023-12-19 sm: switched to processId
+            oo.ContractSummaryId = pp.ProcessId.ToString();
+
+            // 2023-08-30 sm => fix in navigation property above solves the problem with missing contract. As fallback leave the code.
+            if (o.Contract == null)
             {
-                oo.Contract = MappingProfile.MapperInstance.Map<ContractDTO>(c);
+                var c = await this.contractRepository
+                    .Query()
+                    .Where(x => x.OrderId == id)
+                    .FirstOrDefaultAsync();
+
+                if (c != null)
+                {
+                    oo.Contract = MappingProfile.MapperInstance.Map<ContractDTO>(c);
+                }
             }
 
             return oo;
+        }
+
+        public async Task<ProcessDTO> GetProcessAsync(Guid id)
+        {
+            var p = await this.GetProcess(id);
+
+            if (p != null)
+            {
+                return MappingProfile.MapperInstance.Map<ProcessDTO>(p);
+            }
+
+            throw new EasyException(ErrorCodes.Booking.ProcessNotExist);
         }
 
         public async Task<ProcessDTO> GetProcessForExistingCustomerAsync(Guid id)
@@ -485,29 +461,27 @@
             return MappingProfile.MapperInstance.Map<ProcessDTO>(p);
         }
 
-        public async Task<ProcessDTO> GetProcessForNewCustomerAsync(Guid id)
+        public async Task<OrderDTO> AddDocumentsToOrderAsync(OperationContext context)
         {
-            var p = await this.bookingReposiotry.Query()
-                .Where(x => x.Id == id)
-                .Include(x => x.Customer)
-                    .ThenInclude(x => x.Payment)
-                .Include(x => x.Orders)
-                    .ThenInclude(x => x.Documents)
-                .Include(x => x.Orders)
-                    .ThenInclude(x => x.Steps)
-                .FirstOrDefaultAsync();
+            var model = context.Model as OrderDocumentsDTO;
 
-            return MappingProfile.MapperInstance.Map<ProcessDTO>(p);
-        }
-
-        public async Task<OrderDTO> AddDocumentToOrderAsync(IAddDocumentToOrder model)
-        {
-            var o = await this.orderRepository.AddDocument(model.orderId, model.username, model.document);
+            var o = await this.orderRepository.AddDocuments(
+                model.Id,
+                context.Principal.Username,
+                model.Documents.Select(x => MappingProfile.MapperInstance.Map<Easy.Domain.Shared.Models.Document>(x)).ToList());
 
             return MappingProfile.MapperInstance.Map<OrderDTO>(o);
         }
 
-        public async Task<ContractDTO> AddContractToOrderAsync(OrderDTO order,
+        public async Task<OrderDTO> AddDocumentToOrderAsync(IAddDocumentToOrder model)
+        {
+            var o = await this.orderRepository.AddDocuments(model.orderId, model.username, model.document.SingleToList());
+
+            return MappingProfile.MapperInstance.Map<OrderDTO>(o);
+        }
+
+        public async Task<ContractDTO> AddContractToOrderAsync(
+            OrderDTO order,
             Action<Contract> apply)
         {
             var o = await this.orderRepository.GetByKey(order.Id);
@@ -521,9 +495,13 @@
             apply.Invoke(c);
 
             if (o.Contract == null)
+            {
                 await this.contractRepository.Add(c);
+            }
             else
+            {
                 await this.contractRepository.Update(c);
+            }
 
             return MappingProfile.MapperInstance.Map<ContractDTO>(c);
         }
@@ -576,16 +554,341 @@
 
             if (o == null)
             {
-                return MappingProfile.MapperInstance.Map<OrderDTO>(this.orderRepository.Add(mapper.Map<Order>(order)));
+                return MappingProfile.MapperInstance.Map<OrderDTO>(this.orderRepository.Add(this.mapper.Map<Order>(order)));
             }
             else
             {
-                return MappingProfile.MapperInstance.Map<OrderDTO>(mapper.Map<Order>(order));
+                return MappingProfile.MapperInstance.Map<OrderDTO>(this.mapper.Map<Order>(order));
             }
         }
 
+        [Easy3]
+        /// <summary>
+        /// Function will be used temptorary just to transfer some data from E3 in order to confirm Ds sessions.
+        /// </summary>
+        /// <param name="contract"><see cref="UpdateContractRequestDTO"/>.</param>
+        /// <returns>Nothing special.</returns>
+        /// <exception cref="EasyException">Different checks.</exception>
+        public async Task UpdateContract(UpdateContractRequestDTO model)
+        {
+            if (string.IsNullOrWhiteSpace(model.ContractId))
+            {
+                throw new EasyException(ErrorCodes.Booking.ContractIdNotProvided);
+            }
+
+            if (model.BrandId == BrandKeys.Vodafone && model.Config.IsNullOrEmpty())
+            {
+                throw new EasyException(ErrorCodes.Booking.MsisdnNotProvided);
+            }
+
+            var order = await this.orderRepository
+                .Query()
+                .Include(c => c.Contract)
+                    .ThenInclude(c => c.Customer)
+                .Include(c => c.Config)
+                .FirstOrDefaultAsync(c => c.Id == model.OrderId);
+
+            if (order == null)
+            {
+                throw new EasyException(ErrorCodes.Booking.OrderNotFound);
+            }
+
+            var process = await this.bookingReposiotry
+                .Query()
+                .Include(x => x.Customer)
+                .FirstOrDefaultAsync(x => x.Id == order.ProcessId);
+
+            if (process.Customer == null)
+            {
+                throw new EasyException(ErrorCodes.Booking.CustomerNotFound);
+            }
+
+            if (model.CustomerId != null && string.IsNullOrEmpty(process.Customer.CustomerId))
+            {
+                process.Customer.CustomerId = model.CustomerId;
+
+                await this.bookingReposiotry.Update(process);
+            }
+
+            if (order.Contract == null)
+            {
+                order.Contract = new Contract()
+                {
+                    OrderId = order.Id,
+                    ContractId = model.ContractId,
+                    RemoteCustomerId = model.CustomerId, // 2023-10-20 sm customer added
+                    BookingDate = model.BookingDate
+                };
+            }
+
+            if (model.BrandId == BrandKeys.Vodafone)
+            {
+                foreach (var c in model.Config)
+                {
+                    var cc = order.Config.Where(x => x.Sim == c.Sim).FirstOrDefault();
+
+                    if (cc == null)
+                    {
+                        cc = new OrderConfig()
+                        {
+                            OrderId = order.Id,
+                            Msisdn = c.Msisdn,
+                            Sim = c.Sim
+                        };
+                    }
+                    else
+                    {
+                        cc.Msisdn = c.Msisdn;
+                    }
+
+                    if (order.Config == null)
+                    {
+                        order.Config.Add(cc);
+                    }
+                }
+            }
+
+            await this.orderRepository.Update(order);
+        }
+
+        public async Task<ArchiveResponse> Archive(ProcessDTO process)
+        {
+            string fileName = "process.json";
+            await File.WriteAllTextAsync(fileName, JsonConvert.SerializeObject(process));
+
+            var zipName = $"{process.Creator.Replace("-", string.Empty)}-{DateTime.Now:yyyyMMddHHmmss}.zip";
+            using (var zipFile = File.Create(zipName))
+            {
+                using var archive = new ZipArchive(zipFile, ZipArchiveMode.Create, false);
+                var zipEntry = archive.CreateEntryFromFile(fileName, Path.GetFileName(fileName));
+            }
+
+            var zipData = await File.ReadAllBytesAsync(zipName);
+
+            File.Delete(fileName);
+            File.Delete(zipName);
+
+            return new ArchiveResponse
+            {
+                FileName = zipName,
+                Data = zipData,
+            };
+        }
+
         public IEnumerable<ActivationType> GetActivationTypes() => this.bookingDbContext.ActivationType.ToList();
+
         public IEnumerable<BusinessCase> GetBysinessCaseTypes() => this.bookingDbContext.BusinessCase.ToList();
+
         public IEnumerable<PortationType> GetPortationTypes() => this.bookingDbContext.PortationType.ToList();
+
+        private async Task<Process> GetProcess(Guid id)
+        {
+            var q = this.bookingReposiotry.Query()
+                .Where(x => x.Id == id)
+                .Include(x => x.Orders)
+                    .ThenInclude(x => x.Config)
+                .Include(x => x.Orders)
+                    .ThenInclude(x => x.Documents)
+                .Include(x => x.Orders)
+                    .ThenInclude(x => x.Contract)
+
+                // 2023-06-25 sm -> very very slow
+                // .Include(x => x.Orders)
+                //    .ThenInclude(x => x.MnpCustomer)
+                // .Include(x => x.Orders)
+                //    .ThenInclude(x => x.AccessOwner)
+                .Include(x => x.Orders)
+                    .ThenInclude(x => x.DeliverySite)
+                .Include(x => x.Orders)
+                    .ThenInclude(x => x.InstallationSite)
+                .Include(x => x.Orders)
+                    .ThenInclude(x => x.Products)
+                        .ThenInclude(x => x.Options)
+
+                // 2023-07-10 sm -> moved below
+                // .Include(x => x.Customer)
+                //    .ThenInclude(x => x.Contracts)
+                //        .ThenInclude(x => x.BookableProducts)
+                //            .ThenInclude(x => x.Options)
+                // .Include(x => x.Customer)
+                //    .ThenInclude(x => x.Contracts)
+                //        .ThenInclude(x => x.BookedProduct)
+                //            .ThenInclude(x => x.Options)
+                // .Include(x => x.Customer)
+                //    .ThenInclude(x => x.Payment)
+                .Include(x => x.Customer)
+                    .ThenInclude(x => x.Evn)
+                .Include(x => x.Customer)
+                    .ThenInclude(x => x.Identification)
+                .Include(x => x.Customer)
+                    .ThenInclude(x => x.Consent);
+
+            if (q.Count() != 1)
+                return null;
+
+            q.Include(x => x.Customer)
+                .ThenInclude(x => x.Payment)
+                    .Load();
+
+            q.Include(x => x.Customer)
+                .ThenInclude(x => x.Contracts)
+                    .ThenInclude(x => x.BookableProducts)
+                        .ThenInclude(x => x.Options);
+
+            q.Include(x => x.Customer)
+                .ThenInclude(x => x.Contracts)
+                    .ThenInclude(x => x.BookedProduct)
+                        .ThenInclude(x => x.Options);
+
+            Process p = await q.FirstOrDefaultAsync();
+
+            foreach (var o in p.Orders)
+            {
+                if (o.MnpCustomerId.HasValue)
+                {
+                    o.MnpCustomer = await this.customerRepository.Query().Where(x => x.Id == o.MnpCustomerId.Value).FirstOrDefaultAsync();
+                }
+
+                if (o.AccessOwnerId.HasValue)
+                {
+                    o.AccessOwner = await this.customerRepository.Query().Where(x => x.Id == o.AccessOwnerId.Value).FirstOrDefaultAsync();
+                }
+            }
+
+            this.bookingReposiotry.ClearChangeTracker();
+
+            return p;
+        }
+
+        private void Preserve(ProcessDTO process, Process existing)
+        {
+            foreach (var o in existing.Orders)
+            {
+                var source = process.Orders.Where(x => x.Id == o.Id).FirstOrDefault();
+
+                if (source != null)
+                {
+                    source.Products = o.Products;
+                }
+            }
+        }
+
+        private List<object> ApplySelection(List<object> forRemoval, ProcessDTO source, Process target)
+        {
+            // how it used to be vg 2023012
+            // if (source.BusinessCase == Easy.Domain.Common.Enums.EBusinessCase.login || source.BusinessCase == Easy.Domain.Common.Enums.EBusinessCase.bookService)
+            // {
+            //    return null;
+            // }
+            if (source.BusinessCase == Easy.Domain.Common.Enums.EBusinessCase.login)
+            {
+                return null;
+            }
+
+            void addOptions(Product target, List<Easy.Domain.Shared.Models.Tree> source, string parent = null)
+            {
+                foreach (var option in source)
+                {
+                    var targetOption = target.Options.Where(x => x.OptionId == option.Id).FirstOrDefault();
+
+                    // not found so add
+                    if (targetOption == null)
+                    {
+                        target.Options.Add(new Option()
+                        {
+                            Dirty = Easy.Domain.Common.Enums.EDirty.inserted,
+                            OptionId = option.Id,
+                            ParentId = parent
+                        });
+                    }
+
+                    if (option.Children != null && option.Children.Count > 0)
+                    {
+                        addOptions(target, option.Children, option.Id);
+                    }
+                }
+            }
+
+            foreach (var order in source.Orders)
+            {
+                var oo = target.Orders.First(x => x.Id == order.Id);
+
+                // dont touch allready booked
+                if (!oo.CanUpdate)
+                {
+                    continue;
+                }
+
+                // remove products whcih are no more part of the order
+                if (oo.Products != null && oo.Products.Count > 0)
+                {
+                    for (int i = oo.Products.Count - 1; i >= 0; i--)
+                    {
+                        var p = oo.Products.ElementAt(i);
+
+                        var stillOrdered = order.Selection.Children.Where(x => x.Id == p.ProductId).FirstOrDefault();
+
+                        // allways remove the complete product with options etc. since its difficult to maintain the tree structure
+                        if (true) // stillOrdered == null)
+                        {
+                            oo.Products.Remove(p);
+
+                            forRemoval.Add(p);
+                        }
+                    }
+                }
+
+                foreach (var product in order.Selection.Children)
+                {
+                    if (oo.Products == null)
+                    {
+                        oo.Products = new List<Product>();
+                    }
+
+                    var targetProduct = oo.Products.Where(x => x.ProductId == product.Id).FirstOrDefault();
+
+                    // product is not present
+                    if (targetProduct == null)
+                    {
+                        targetProduct = new Product()
+                        {
+                            Dirty = Easy.Domain.Common.Enums.EDirty.inserted,
+                            ProductId = product.Id,
+
+                            // OrderId = oo.Id,
+                            HardwareId = product.Children[0].Id,
+                            Options = new List<Option>()
+                        };
+
+                        oo.Products.Add(targetProduct);
+                    }
+                    else
+                    {
+                        // remove options whcih are no more part of the order
+                        if (targetProduct.Options != null && targetProduct.Options.Count > 0)
+                        {
+                            for (int i = targetProduct.Options.Count - 1; i >= 0; i--)
+                            {
+                                var p = targetProduct.Options.ElementAt(i);
+
+                                var stillOrdered = product.Children[0].Children.Where(x => x.Id == p.OptionId).FirstOrDefault();
+
+                                if (stillOrdered == null)
+                                {
+                                    targetProduct.Options.Remove(p);
+                                }
+                            }
+                        }
+                    }
+
+                    // for cable all eements are childs of the main product, otherwiese product->hardware->options
+                    addOptions(targetProduct, order.BrandId == BrandKeys.Cable ? product.Children : product.Children[0].Children);
+                }
+
+                // this.orderRepository.Update(oo);
+            }
+
+            return forRemoval;
+        }
     }
 }

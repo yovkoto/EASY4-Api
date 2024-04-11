@@ -1,20 +1,30 @@
 ﻿namespace Light.Easy.Gateway.Domain.Support.Messages
 {
-    using Light.Easy.Web.EPM.Domain;
     using System;
     using System.Collections.Generic;
-    using System.Text;
+    using Light.Easy.Web.EPM.Domain;
 
-    public class GetBrandsCacheRequest
+    public class GetBrandsCacheShared
     {
         public Guid CorrelationId { get; set; }
 
-        //from redis to saga
+        // from redis to saga
         public List<BrandEPM> Brands { get; set; }
 
-        //for individualConsumer
+        // for individualConsumer
         public BrandEPM Brand { get; set; }
 
         public string VoId { get; set; }
+
+        // public EasyPrincipal Principal { get; set; }
+        public string Token { get; set; }
+    }
+
+    public class GetBrandsCacheInitialRequest : GetBrandsCacheShared
+    {
+    }
+
+    public class GetBrandsCacheRequest : GetBrandsCacheShared
+    {
     }
 }

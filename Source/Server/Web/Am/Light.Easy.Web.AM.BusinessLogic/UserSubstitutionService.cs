@@ -21,7 +21,8 @@
         private readonly IUserSubstitutionRepository mainRepository;
         private readonly AmDbContext dbContext;
 
-        public UserSubstitutionService(IUserSubstitutionRepository mainRepository,
+        public UserSubstitutionService(
+            IUserSubstitutionRepository mainRepository,
             AmDbContext dbContext)
         {
             this.dbContext = dbContext;
@@ -52,7 +53,7 @@
                 .Include(e => e.Source)
                 .Include(e => e.Target)
                 .Where(x => x.Source.Username == principal.Identity.Name || x.Target.Username == principal.Identity.Name)
-                .Where(e => e.Source.Username.Contains(model.Needle) || e.Target.Username.Contains(model.Needle))
+                .Where(e => e.Source.Username.Contains(model.Needle ?? string.Empty) || e.Target.Username.Contains(model.Needle ?? string.Empty))
                 .OrderByDescending(x => x.From)
                 .ToListAsync();
 

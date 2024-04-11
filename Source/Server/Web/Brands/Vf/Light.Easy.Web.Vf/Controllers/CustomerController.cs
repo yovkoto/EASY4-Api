@@ -1,44 +1,70 @@
-﻿namespace Light.Easy.Web.Vf.Controllers
+﻿#if DEBUG
+namespace Light.Easy.Vf.Web.Controllers
 {
     using System.Threading.Tasks;
-    using Light.Easy.Brand.Abstractions;
+    using Light.Easy.Booking.BusinessLogic;
+    using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Utils;
+    using Light.Easy.Domain.Shared.Utils.Mongo;
+    using Light.Easy.Dsl.Web.Messaging.Consumers;
+    using Light.Easy.Essentials.Epos.Domain.Shared;
     using Light.Easy.Models.DTO.Booking;
-    using Light.Easy.Web.Vf.BusinessLogic;
+    using Light.Easy.Vf.BusinessLogic.Abstractions;
+    using MassTransit;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
-    using Microsoft.Extensions.Logging;
 
     [ApiController]
+    [Route("[controller]")]
     [Authorize(Policy = Policies.Authenticated)]
-    public class CustomerController : Controller
+    public class CustomerController : ControllerBase
     {
-        private readonly IBrandContainerService _brandService;
-        private readonly ILogger<CustomerController> _logger;
+        private readonly IBus bus;
+        private readonly ICache cache;
+        private readonly IMongoService mongo;
+        private readonly IVfService service;
 
-        public CustomerController(IBrandContainerService brandService, ILogger<CustomerController> logger)
+        public CustomerController(
+            IBus bus,
+            ICache cache,
+            IMongoService mongo,
+            IVfService service)
         {
-            _logger = logger;
-            _brandService = brandService;
+            this.bus = bus;
+            this.cache = cache;
+            this.mongo = mongo;
+            this.service = service;
         }
 
-        [HttpPost("[action]")]
+        [HttpPost("login")]
         public async Task<IActionResult> Login(OperationContextTyped<CustomerLogin> context)
         {
-            return await EasyWrapper<ProcessDTO>.RunAuto<ProcessDTO, OperationContextTyped<CustomerLogin>>(
-                () =>
+            using (var ctx = new EasyOperationService(this.mongo, EasyOperationService.Wrap(context.Unwrap(), new OperationReaction
             {
-                context.Principal = EasyPrincipal.FromContext(HttpContext);
+                // Type = EOperationResponse.Callback,
+                // Url = NetPath.Combine(ContainerContext.Current.Url, "customer/callback")
+                Type = EOperationResponse.Bus,
+                TypeConsumer = typeof(EposVfCacheItem).GetShortTypeName(),
+                Url = "queue:" + typeof(EposResponseConsumer).FullName
+            })))
+            {
+                ctx.Current.Model = EasyProcessService.CreateLogin(ctx.Current);
 
-                _logger.LogInformation($"login for: {context.model.Username}");
+                await this.bus.Publish<EposRequestItem>(await this.service.GetModelAsync(ctx));
 
-                return ((VfBrandService)this._brandService).Login(context.Unwrap()).GetAwaiter().GetResult();
-            },
-                context,
-                null);
+                return this.Ok();
+            }
+        }
+
+        [HttpPost("callback")]
+        public async Task<IActionResult> Callback(OperationContextTyped<ProcessDTO> context)
+        {
+            return null;
         }
     }
 }
+#endif

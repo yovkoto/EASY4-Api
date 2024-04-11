@@ -25,14 +25,7 @@ namespace Light.Easy.Cache.Redis
 
         public override Task<bool> UpdateExpiryAsync(string key, int minutesExpiration = 0)
         {
-            if (minutesExpiration == 0)
-            {
-                return this.cache.UpdateExpiryAsync(key, TimeSpan.FromMinutes(Defaults.DefaultCacheLifetime));
-            }
-            else
-            {
-                return this.cache.UpdateExpiryAsync(key, TimeSpan.FromMinutes(minutesExpiration));
-            }
+            return this.cache.UpdateExpiryAsync(key, minutesExpiration == 0 ? TimeSpan.FromMinutes(Defaults.DefaultCacheLifetime) : TimeSpan.FromMinutes(minutesExpiration));
         }
 
         public override async Task<T> GetObjectAsync<T>(ICacheable item)
@@ -50,7 +43,6 @@ namespace Light.Easy.Cache.Redis
             else
             {
                 await this.cache.AddAsync(key, item);
-
             }
         }
 
@@ -63,18 +55,22 @@ namespace Light.Easy.Cache.Redis
             else
             {
                 return await this.cache.AddAsync(key, item);
-
             }
         }
 
         public override async Task SetObjectAsync(ICacheable item, int minutesExpiration = 0)
             => await this.SetObjectAsync(item.Key, item, minutesExpiration);
 
+        public bool IsDefault<T>(T value)
+        {
+            return EqualityComparer<T>.Default.Equals(value, default(T));
+        }
+
         public override async Task<T> GetAndRemoveObjectAsync<T>(string key)
         {
             var data = await this.GetObjectAsync<T>(key);
 
-            if (data != null)
+            if (!this.IsDefault(data))
             {
                 await this.RemoveAsync(key);
             }
@@ -102,18 +98,31 @@ namespace Light.Easy.Cache.Redis
 
         #region Hashes
         public override Task<bool> HashDeleteAsync(string hashKey, string key) => this.cache.HashDeleteAsync(hashKey, key);
+
         public override Task<long> HashDeleteAsync(string hashKey, IEnumerable<string> keys) => this.cache.HashDeleteAsync(hashKey, keys);
+
         public override Task<bool> HashExistsAsync(string hashKey, string key) => this.cache.HashExistsAsync(hashKey, key);
+
         public override Task<Dictionary<string, T>> HashGetAllAsync<T>(string hashKey) => this.cache.HashGetAllAsync<T>(hashKey);
+
         public override Task<T> HashGetAsync<T>(string hashKey, string key) => this.cache.HashGetAsync<T>(hashKey, key);
+
         public override Task<Dictionary<string, T>> HashGetAsync<T>(string hashKey, IList<string> keys) => this.cache.HashGetAsync<T>(hashKey, keys);
-        public override Task<double> HashIncerementByAsync(string hashKey, string key, double value) => this.cache.HashIncerementByAsync(hashKey, key, value);
-        public override Task<long> HashIncerementByAsync(string hashKey, string key, long value) => this.cache.HashIncerementByAsync(hashKey, key, value);
+
+        public override Task<double> HashIncrementAsync(string hashKey, string key, double value) => this.cache.HashIncerementByAsync(hashKey, key, value);
+
+        public override Task<long> HashIncrementAsync(string hashKey, string key, long value) => this.cache.HashIncerementByAsync(hashKey, key, value);
+
         public override Task<IEnumerable<string>> HashKeysAsync(string hashKey) => this.cache.HashKeysAsync(hashKey);
+
         public override Task<long> HashLengthAsync(string hashKey) => this.cache.HashLengthAsync(hashKey);
+
         public override Dictionary<string, T> HashScan<T>(string hashKey, string pattern, int pageSize = 10) => this.cache.HashScan<T>(hashKey, pattern, pageSize);
+
         public override Task HashSetAsync<T>(string hashKey, IDictionary<string, T> values) => this.cache.HashSetAsync<T>(hashKey, values);
+
         public override Task<bool> HashSetAsync<T>(string hashKey, string key, T value, bool nx = false) => this.cache.HashSetAsync<T>(hashKey, key, value, nx);
+
         public override Task<IEnumerable<T>> HashValuesAsync<T>(string hashKey) => this.cache.HashValuesAsync<T>(hashKey);
         #endregion
     }

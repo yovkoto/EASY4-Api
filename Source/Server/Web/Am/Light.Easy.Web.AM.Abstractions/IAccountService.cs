@@ -12,9 +12,16 @@
     using Light.Easy.Web.Am.Domain;
     using Light.Easy.Web.Am.Domain.Filter;
     using Light.Easy.Web.Am.Domain.Models;
+    using Light.Easy.Web.AM.Domain.Models;
 
     public interface IAccountService : IReadWriteService<AccountDTO>
     {
+        Task<bool> GetAccountByVoid(string @void);
+
+        Task<AccountPropertiesResponse> GetAllAccountProperties(AccountFilterCriteria model, IList<AccountFitLevel> voidLevels, IPrincipal principal);
+
+        Task<AccountPropertiesDTO> UpdateAccountProperty(string @void);
+
         Task<AccountRmsResponse> CheckRms(string id);
 
         Task<bool> Exists(string key);
@@ -27,7 +34,11 @@
 
         IQueryable<Account> FilterByLevel(int level);
 
+        Task<IEnumerable<AccountHierarchy>> GetAccountHierarchy();
+
         Task<AccountFilterResponse> Filter(IPrincipal principal, AccountFilterCriteria model);
+
+        Task<AccountQueryResponse> QueryWhiteListUsers(IPrincipal principal, AccountQueryCriteria model);
 
         Task<AccountQueryResponse> Query(IPrincipal principal, AccountQueryCriteria model);
 

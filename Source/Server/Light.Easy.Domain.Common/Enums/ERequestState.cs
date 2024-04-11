@@ -2,7 +2,7 @@
 {
     public enum ERequestState
     {
-        undefined = 0, 
+        undefined = 0,
         running = 1,
         failed = 2,
         done = 4,
@@ -12,18 +12,20 @@
 
     public enum EJournalType
     {
-        undefined = 0,
-        bookingPrint = 1,
-        bookingConfirm = 2,
-        login = 3,
-        exception = 4,
+        Undefined = 0,
+        BookingPrint = 1,
+        BookingConfirm = 2,
+        Login = 3,
+        Exception = 4,
+
         /// <summary>
         /// automatic cron job linked with EVA import
         /// </summary>
-        addAccountFromProvis = 5,
+        AddAccountFromProvis = 5,
+
         /// <summary>
         /// automatic cron job will add a new user linked with EVA import
         /// </summary>
-        newUserAdded = 6
+        NewUserAdded = 6
     }
 }

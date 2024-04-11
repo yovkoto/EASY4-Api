@@ -15,19 +15,20 @@
             this.Url = $"/contractsummary";
         }
 
-        Order FromDTO(OrderDTO input)
+        private Order FromDTO(OrderDTO input)
         {
             Order tmp = input.SupportData as Order;
 
             return tmp;
-            //Order o = new Order()
-            //{
-            //    cable = new OrderCable() { 
-            //        @private = new PrivateOrder() { 
+
+            // Order o = new Order()
+            // {
+            //    cable = new OrderCable() {
+            //        @private = new PrivateOrder() {
             //            selection = tmp.cable.@private.selection
             //        }
             //    }
-            //};
+            // };
         }
     }
 }

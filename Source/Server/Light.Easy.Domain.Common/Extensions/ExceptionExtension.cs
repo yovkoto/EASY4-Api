@@ -6,7 +6,7 @@
     {
         public static string ToDetailedString(this Exception ex)
         {
-            string s = "";
+            string s = string.Empty;
 
             var e = ex;
 
@@ -14,7 +14,7 @@
 
             while (e != null)
             {
-                s += "[" + i.ToString() + "]:" + (e.Message + " Stack=>" + e.StackTrace) + "\n";
+                s += "[" + i.ToString() + "]:" + e.Message + " Stack=>" + e.StackTrace + "\n";
 
                 i++;
 

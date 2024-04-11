@@ -3,7 +3,7 @@
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.Base;
     using Light.Easy.Domain.Shared.Attributes;
-    using System.Text.Json.Serialization;
+    using Newtonsoft.Json;
 
     public class Payment : BaseEntity<int>
     {

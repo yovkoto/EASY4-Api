@@ -3,6 +3,8 @@
     using System.Net.Http;
     using System.Net.Security;
     using System.Security.Cryptography.X509Certificates;
+    using Light.Easy.Brand.Abstractions;
+    using Light.Easy.Brand.BusinessLogic;
     using Light.Easy.Cache.BusinessLogic;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common.Enums;
@@ -24,7 +26,9 @@
     public class Startup : EasyStartupBase
     {
         private readonly IWebHostEnvironment env;
-        public Startup(IConfiguration configuration, IWebHostEnvironment env) : base(configuration, env)
+
+        public Startup(IConfiguration configuration, IWebHostEnvironment env)
+            : base(configuration, env)
         {
             this.env = env;
         }
@@ -45,7 +49,10 @@
                     .AddScoped<IOsfCustomerService, OsfCustomerService>()
                     .AddScoped<IOsfBasketService, OsfBasketService>()
                     .AddScoped<IAddressService, AddressService>()
-                    .AddScoped<Cache.BusinessLogic.IDealerCache, DealerCache>();
+                    .AddScoped<IVVLService, VVLService>()
+                    .AddScoped<IBrandApiService, BrandApiService>()
+                    .AddScoped<ITippService, TippService>()
+                    .AddScoped<IDealerCache, DealerCache>();
 
             services.Configure<OsfSettings>(this.configuration.GetSection(nameof(OsfSettings)));
 
@@ -57,32 +64,22 @@
                     });
 
             services.AddHttpClient<IHttpHelperService, HttpHelperService>()
-            .ConfigurePrimaryHttpMessageHandler(sp => new HttpClientHandler
-            {
-                ServerCertificateCustomValidationCallback = ServerCertificateCustomValidation
-            });
+                .ConfigurePrimaryHttpMessageHandler(sp => new HttpClientHandler
+                {
+                    ServerCertificateCustomValidationCallback = EasyStartupBase.ServerCertificateCustomValidation
+                });
 
             services.AddHttpClient<ISessionService, SessionService>()
-            .ConfigurePrimaryHttpMessageHandler(sp => new HttpClientHandler
-            {
-                ServerCertificateCustomValidationCallback = ServerCertificateCustomValidation
-            });
-        }
-
-        private static bool ServerCertificateCustomValidation(HttpRequestMessage requestMessage, X509Certificate2 certificate, X509Chain chain, SslPolicyErrors sslErrors)
-        {
-            if (requestMessage.RequestUri.Host.StartsWith("83.169."))
-            {
-                return true;
-            }
-            return sslErrors == SslPolicyErrors.None;
+                .ConfigurePrimaryHttpMessageHandler(sp => new HttpClientHandler
+                {
+                    ServerCertificateCustomValidationCallback = EasyStartupBase.ServerCertificateCustomValidation
+                });
         }
 
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env, IOptionsMonitor<OsfSettings> osfSettingsMonitor, ILogger<IOptionsMonitor<OsfSettings>> logger, ICache cache)
         {
             osfSettingsMonitor.OnChange((vals) =>
             {
-                // TODO fires multiple times but this is not an issue for now
                 logger.LogInformation($"OsfSettings config changed: {vals}");
                 cache.RemoveAsync($"{EContainerNames.osf}:{ECashType.awsAuthToken}");
             });
@@ -90,6 +87,7 @@
             cache.RemoveAsync($"{EContainerNames.osf}:{ECashType.awsAuthToken}");
 
             app.UseMiddleware<OsfRequestLoggingMiddleware>();
+
             this.ConfigureBase(app, env);
         }
     }

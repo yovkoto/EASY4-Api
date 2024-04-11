@@ -8,14 +8,15 @@
         public static string ToGermanMsisdn(string value)
         {
             if (value == null)
+            {
                 throw new ArgumentNullException("MSISDN should not be null");
-
+            }
             else
             {
-                Regex rgx = new Regex("[^0-9]");
-                value = rgx.Replace(value, "");
+                Regex rgx = new Regex("[^0-9]", RegexOptions.None, TimeSpan.FromSeconds(10));
+                value = rgx.Replace(value, string.Empty);
 
-                value = value.Replace(" ", "").Replace("\t", "").Replace("\n", "").Replace("\t", "");
+                value = value.Replace(" ", string.Empty).Replace("\t", string.Empty).Replace("\n", string.Empty).Replace("\t", string.Empty);
 
                 int first = 0;
 
@@ -39,7 +40,8 @@
             }
         }
 
-        public static string ToGermanMobile(string value) {
+        public static string ToGermanMobile(string value)
+        {
             string number = MsisdnHelper.ToGermanMsisdn(value);
 
             return "0" + (number.Length > 2 ? number.Substring(2) : number);

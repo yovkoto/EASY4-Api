@@ -9,24 +9,25 @@
     public class PortfolioService : IPortfolioService
     {
         private readonly IStoreWebService storeWebService;
+        private readonly IBrandApiService brandApiService;
 
-        public PortfolioService(IStoreWebService storeWebService)
+        public PortfolioService(
+            IStoreWebService storeWebService,
+            IBrandApiService brandApiService)
         {
             this.storeWebService = storeWebService;
+            this.brandApiService = brandApiService;
         }
 
         public BrandDTO Prepare(IPrincipal principal)
         {
-            var brandResponse = this.storeWebService.GetBrandPortfolio(ContainerContext.Current.Configuration.AppKey);
+            BrandDTO brandResponse = this.storeWebService.GetBrandPortfolio(ContainerContext.Current.Configuration.AppKey);
 
             this.Apply(brandResponse);
 
             return brandResponse;
         }
 
-        public BrandDTO Apply(BrandDTO portfolio)
-        {
-            return portfolio;
-        }
+        public BrandDTO Apply(BrandDTO portfolio) => portfolio;
     }
 }

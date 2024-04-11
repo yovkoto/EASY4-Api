@@ -57,12 +57,12 @@
                 // Sorting
                 var sort = model.Sort.First();
 
-                IOrderedQueryable<PortalAccessRules> final = GetOrderedQuery(query, sort, true);
+                IOrderedQueryable<PortalAccessRules> final = this.GetOrderedQuery(query, sort, true);
 
                 for (int i = 1; i < model.Sort.Count(); i++)
                 {
                     sort = model.Sort.ElementAt(i);
-                    final = GetOrderedQuery(final, sort);
+                    final = this.GetOrderedQuery(final, sort);
                 }
 
                 await final

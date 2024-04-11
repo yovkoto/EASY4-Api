@@ -5,8 +5,9 @@
     using System.Net.Http;
     using System.Security.Principal;
     using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Security;
-    using Light.Easy.Domain.Shared.Utils;
+    using Newtonsoft.Json;
 
     public interface IApiRequest
     {
@@ -32,9 +33,12 @@
 
         Guid RequestId { get; set; }
 
-        string GetHeaders();
-
         bool IsLegacy { get; set; }
-        bool noBrandRelatedRequest { get; set; }
+
+        bool NoBrandRelatedRequest { get; set; }
+
+        JsonSerializerSettings SerializerSettings { get; set; }
+
+        string GetHeaders();
     }
 }

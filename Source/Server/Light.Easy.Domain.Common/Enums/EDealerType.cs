@@ -1,12 +1,10 @@
 ﻿namespace Light.Easy.Domain.Common.Enums
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Text;
-
     public enum EDealerType
     {
+        Undefined = 0,
         Fachhanedler = 1,
-        Online = 2
+        Online = 2,
+        Ultimate = 4
     }
 }

@@ -1,9 +1,15 @@
 ﻿namespace Light.Easy.Domain.Web
 {
     using System;
+    using System.Collections.Generic;
     using System.IdentityModel.Tokens.Jwt;
+    using System.Linq;
+    using System.Net;
+    using System.Net.Http;
+    using System.Net.Security;
     using System.Reflection;
-    using System.Text;
+    using System.Security.Cryptography.X509Certificates;
+    using System.Threading.Tasks;
     using Light.Easy.Cache.Redis;
     using Light.Easy.Connectivity.Domain.ContractManager;
     using Light.Easy.Domain.Abstractions;
@@ -11,24 +17,31 @@
     using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Extensions;
+    using Light.Easy.Domain.Messaging.Requests;
+    using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Models.Auth;
+    using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Domain.Web.Extensions;
     using Light.Easy.Domain.Web.Filters;
     using Light.Easy.Domain.Web.Middleware;
+    using Light.Easy.Domain.Web.Middlewares;
     using Light.Easy.Domain.Web.Mvc.Controllers;
     using Light.Easy.Domain.Web.Utils;
     using Light.Easy.Domain.Web.Utils.NameFormatters;
+    using Light.Easy.Models.DTO.Booking;
     using MassTransit;
     using MassTransit.Azure.ServiceBus.Core.Configurators;
     using MassTransit.Azure.Storage.MessageData;
     using MassTransit.Definition;
     using MassTransit.MessageData;
+    using Microsoft.AspNetCore.Authentication.JwtBearer;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.HttpOverrides;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.AspNetCore.Mvc.Authorization;
+    using Microsoft.AspNetCore.Server.Kestrel.Core;
     using Microsoft.Azure.ServiceBus.Primitives;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
@@ -39,63 +52,87 @@
     using MongoDB.Bson.Serialization.Serializers;
     using Newtonsoft.Json;
     using Newtonsoft.Json.Converters;
-    using Newtonsoft.Json.Serialization;
+    using Sentry;
     using Serilog;
     using StackExchange.Redis.Extensions.Core.Configuration;
     using StackExchange.Redis.Extensions.Newtonsoft;
-    using StackExchange.Redis.Extensions.Core.Configuration;
-    using MassTransit.Azure.Storage.MessageData;
-    using Newtonsoft.Json.Serialization;
-    using Light.Easy.Domain.Web.Mvc.Controllers;
-    using Light.Easy.Domain.Common.Extensions;
-    using Light.Easy.Domain.Web.Utils;
-    using Light.Easy.Connectivity.Domain.ContractManager;
-    using Light.Easy.Domain.Shared.Models.Auth;
-    using Light.Easy.Domain.Web.Filters;
-    using Newtonsoft.Json.Converters;
-    using MassTransit.Definition;
-    using Microsoft.AspNetCore.HttpOverrides;
-    using System.IdentityModel.Tokens.Jwt;
-    using Microsoft.AspNetCore.Mvc;
-    using Microsoft.AspNetCore.Authorization;
-    using Light.Easy.Domain.Web.Utils.NameFormatters;
-    using MongoDB.Bson;
-    using MongoDB.Bson.Serialization.Serializers;
-    using MongoDB.Bson.Serialization;
-    using Microsoft.AspNetCore.Server.Kestrel.Core;
 
     public class EasyStartupBase
     {
-        protected readonly string MyAllowSpecificOrigins = "_myAllowSpecificOrigins";
+        private const string CorsAllowAllOriginsPolicyName = "AllowAllOrigins";
+
         protected IConfiguration configuration;
         private readonly IWebHostEnvironment env;
 
-        public EasyStartupBase(IConfiguration configuration,
+        public static IServiceCollection Services { get; private set; }
+
+        public EasyStartupBase(
+            IConfiguration configuration,
             IWebHostEnvironment env)
         {
             this.configuration = configuration;
             this.env = env;
         }
 
+        protected static bool ServerCertificateCustomValidation(HttpRequestMessage requestMessage, X509Certificate2 certificate, X509Chain chain, SslPolicyErrors sslErrors)
+        {
+            // todo: (sm 2024-02-03) make it move configurable
+            if (requestMessage.RequestUri.Host.StartsWith("83.169."))
+            {
+                return true;
+            }
+
+            return sslErrors == SslPolicyErrors.None;
+        }
+
         protected void ConfigureServicesBase(IServiceCollection services, params Type[] profileAssemblyMarkerTypes)
         {
+            // 2024-01-15 sm: needed for the auto hubs in static methods.
+            EasyStartupBase.Services = services;
+
             // inject the configuration directly
             services.AddSingleton(this.configuration);
 
-            System.Net.ServicePointManager.ServerCertificateValidationCallback =
-                ((sender, certificate, chain, sslPolicyErrors) => true);
+            ServicePointManager.ServerCertificateValidationCallback =
+                    (sender, certificate, chain, sslPolicyErrors) =>
+                    {
+                        if (sslPolicyErrors == System.Net.Security.SslPolicyErrors.None)
+                        {
+                            return true;
+                        }
+                        else if (sslPolicyErrors.HasFlag(System.Net.Security.SslPolicyErrors.RemoteCertificateNameMismatch))
+                        {
+                            if (sender is HttpWebRequest req)
+                            {
+                                if (req.RequestUri.DnsSafeHost.StartsWith("83.169.48.")
+                                || req.RequestUri.DnsSafeHost.Contains("tradelight.net")
+                                || req.RequestUri.DnsSafeHost.Contains("vf-easy.de"))
+                                {
+                                    return true;
+                                }
+                            }
+                        }
+
+                        return false;
+                    };
 
             this.InitContainer(this.env);
 
+            this.ConfigureBson();
+
             var ipSafeListConfig = this.configuration.GetSection("Easy:Auth:IpSafeList").Get<IpSafeList>();
+
             if (ipSafeListConfig != null)
             {
                 services.AddSingleton(this.configuration.GetSection("Easy:Auth:IpSafeList").Get<IpSafeList>());
                 services.AddScoped<ClientIpCheckActionFilter>();
                 services.AddScoped<ModelValidationFilter>();
+                services.AddScoped<OperationContextFilter>();
             }
 
             this.AddCache(services);
+
+            this.AddSupport(services);
 
             services.AddAutoMapper(profileAssemblyMarkerTypes);
 
@@ -114,7 +151,8 @@
            .AddJwtBearer("SSO", options =>
             {
                 string authority = this.configuration.GetValue<string>("Easy:Auth:OpenIdConnect:DiscoveryDocument");
-                //string clientId = this.configuration.GetValue<string>("Easy:Auth:OpenIdConnect:ClientId");
+
+                // string clientId = this.configuration.GetValue<string>("Easy:Auth:OpenIdConnect:ClientId");
                 string[] audiences = this.configuration.GetSection("Easy:Auth:OpenIdConnect:Audiences").Get<string[]>();
 
                 options.Authority = authority;
@@ -135,6 +173,21 @@
                 };
 
                 options.RequireHttpsMetadata = false;
+
+                options.Events = new JwtBearerEvents()
+                {
+                    OnMessageReceived = context =>
+                    {
+                        var accessToken = context.Request.Query["access_token"];
+
+                        if (!string.IsNullOrEmpty(accessToken))
+                        {
+                            context.Token = accessToken;
+                        }
+
+                        return Task.CompletedTask;
+                    }
+                };
             })
            .AddJwtBearer("HARDCODED", x =>
             {
@@ -144,12 +197,26 @@
                 x.TokenValidationParameters = new TokenValidationParameters
                 {
                     ValidateIssuerSigningKey = true,
-                    IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(Constants.Security.JwtKey)),
+                    IssuerSigningKey = new SymmetricSecurityKey(System.Text.Encoding.UTF8.GetBytes(Common.Constants.Security.JwtKey)),
 
-                    // TODO SECURE IT MORE
                     ValidateIssuer = false,
                     ValidateAudience = false,
                     ValidateLifetime = false // else token has no expiration error
+                };
+
+                x.Events = new JwtBearerEvents()
+                {
+                    OnMessageReceived = context =>
+                    {
+                        var accessToken = context.Request.Query["access_token"];
+
+                        if (!string.IsNullOrEmpty(accessToken))
+                        {
+                            context.Token = accessToken;
+                        }
+
+                        return Task.CompletedTask;
+                    }
                 };
             })
            .AddPolicyScheme("SSO_OR_HARDCODED", "SSO_OR_HARDCODED", options =>
@@ -167,7 +234,7 @@
 
                        if (jwtHandler.CanReadToken(token) && !string.IsNullOrEmpty(jwtTokenRaw.Issuer))
                        {
-                           if (jwtTokenRaw.Issuer == configuration.GetValue<string>("Easy:Auth:OpenIdConnect:DiscoveryDocument"))
+                           if (jwtTokenRaw.Issuer == this.configuration.GetValue<string>("Easy:Auth:OpenIdConnect:DiscoveryDocument"))
                            {
                                return "SSO";
                            }
@@ -190,37 +257,70 @@
                     options.AddPolicy(Policies.Authenticated, policy => policy.RequireRole(Roles.PortalAdministrator, Roles.E3User));
                     options.AddPolicy(Policies.ActivateDeactivate, policy => policy.RequireRole(Roles.PortalAdministrator, Roles.Positions.Bo, Roles.Positions.Hl, Roles.ShopManager, Roles.UserManager, Roles.Positions.Vb, Roles.Positions.Vl));
 
+                    options.AddPolicy(Policies.AlowedClientApps, policy => policy.RequireAssertion(x =>
+                    {
+                        var allowedClients = new HashSet<string>(this.configuration.GetSection("Easy:Auth:OpenIdConnect:Audiences").Get<IEnumerable<string>>().Distinct());
+                        var audClaim = x.User.Claims.FirstOrDefault(x => x.Type == "aud");
+                        if (audClaim != null && !string.IsNullOrEmpty(audClaim.Value))
+                        {
+                            return allowedClients.Contains(audClaim.Value);
+                        }
+
+                        return false;
+                    }));
+
                     // options.DefaultPolicy = options.GetPolicy(Policies.Authenticated);
                     // options.FallbackPolicy = options.GetPolicy(Policies.Authenticated); // kp commented as it restricts all endpoints like /swagger/*.js and etc.
                 });
 
             // services.AddAuthorization(options => options.AddPolicy("AllowedIpsPolicy", policy => policy.Requirements.Add(new ClientIpRequirement()))); // TODO IP AUTH
+            if (this.env.IsDevelopment())
+            {
+                services.AddCors(options =>
+                {
+                    options.AddPolicy(
+                        CorsAllowAllOriginsPolicyName,
+                        builder =>
+                        {
+                            builder
+                                .AllowAnyHeader()
+                                .AllowAnyMethod()
+                                .SetIsOriginAllowed(host => true)
+                                .AllowCredentials();
+                        });
+                });
+            }
+
             var globalControllers = Assembly.GetAssembly(typeof(ContainerController));
             services
-            .AddCors(options => options.AddPolicy(name: MyAllowSpecificOrigins,
-                              builder =>
-                              {
-                                  builder.AllowAnyMethod()
-                                  .AllowAnyHeader()
-                                  .SetIsOriginAllowed((origin) => true);
-                              })) // TODO from config
+
+            // .AddCors(options => options.AddPolicy(
+            //     name: this.MyAllowSpecificOrigins,
+            //     builder =>
+            //                   {
+            //                       builder.AllowAnyMethod()
+            //                       .AllowAnyHeader()
+            //                       .SetIsOriginAllowed((origin) => true);
+            //                   }))
             .AddHttpContextAccessor()
             .AddControllers(options =>
             {
                 options.Filters.Add(new AuthorizeFilter());
                 options.Filters.Add(new ModelValidationFilter());
+                options.Filters.Add(new OperationContextFilter());
             })
             .AddApplicationPart(globalControllers)
             .AddControllersAsServices()
             .AddNewtonsoftJson(options =>
             {
-                //options.SerializerSettings = JsonHelper.Default;
+                // options.SerializerSettings = JsonHelper.Default;
                 options.SerializerSettings.ReferenceLoopHandling = ReferenceLoopHandling.Ignore;
                 options.SerializerSettings.NullValueHandling = NullValueHandling.Ignore;
+
                 // 2022-02-15 sm reduce size of json
                 options.SerializerSettings.DefaultValueHandling = DefaultValueHandling.Ignore;
                 options.SerializerSettings.Formatting = Formatting.Indented;
-                options.SerializerSettings.ContractResolver = new OurContractResolver(); //CamelCasePropertyNamesContractResolver();
+                options.SerializerSettings.ContractResolver = new OurContractResolver(); // CamelCasePropertyNamesContractResolver();
                 options.SerializerSettings.Converters.Add(new StringEnumConverter());
                 options.SerializerSettings.Converters.Add(new JsonConverters.JsonClaimConverter());
                 options.SerializerSettings.Converters.Add(new JsonConverters.JsonClaimsPrincipalConverter());
@@ -246,6 +346,10 @@
             }
 
             services.AddHealthChecks().AddCheck<Utils.HealthChecks.RedisHealthCheck>("redis_health_check");
+
+            var serviceProvider = services.BuildServiceProvider();
+            var mongoService = serviceProvider.GetRequiredService<IMongoService>();
+            mongoService.CreateIndexesAuto().GetAwaiter().GetResult();
         }
 
         public void AddMessaging(IServiceCollection services)
@@ -280,7 +384,7 @@
 
                     if (ContainerContext.Current.Configuration.Global.Bus.MessageData.Type == EMessageDataType.InMemory)
                     {
-                        messageDataRepository = new RedisMessageDataRepository(ContainerContext.Current.Configuration.Global.Cache.Connection.Url);
+                        messageDataRepository = new RedisMessageDataRepository(ContainerContext.Current.Configuration.Global.Cache.Connection.Url, null);
                     }
                     else if (ContainerContext.Current.Configuration.Global.Bus.MessageData.Type == EMessageDataType.AzureBlob)
                     {
@@ -306,24 +410,35 @@
 
         public void AddCache(IServiceCollection services)
         {
-            Log.Logger.Information($"Confiugure cache for: {ContainerContext.Current.Configuration.AppKey}");
+            Log.Logger.Information($"Configure cache for: {ContainerContext.Current.Configuration.AppKey} ({Environment.MachineName})");
 
             services.AddStackExchangeRedisExtensions<NewtonsoftSerializer>((options) =>
             {
                 return new RedisConfiguration
                 {
                     ConnectionString = ContainerContext.Current.Configuration.Global.Cache.Connection.Url,
-                    AbortOnConnectFail = true,
+                    AbortOnConnectFail = false,
                     SyncTimeout = 7_000,
                 };
             });
 
-            services.AddScoped<ICache, Cache>();
+            services.AddSingleton<ICache, Cache>();
+        }
+
+        private void AddSupport(IServiceCollection services)
+        {
+            var a = ContainerContext.Current.Configuration;
+            if (ContainerContext.Current.Configuration.Global.Bus.Repository.Type == EBusRepositoryType.Mongo)
+            {
+                services
+                    .AddSingleton<IMongoService, MongoService>(provider => new MongoService(ContainerContext.Current.Configuration.Global.Bus.Repository.Url));
+            }
         }
 
         private IBusControl ConfigureBus(IServiceCollection services, IBusRegistrationContext context)
         {
             IBusControl bus = null;
+
             if (ContainerContext.Current.Configuration.Global.Bus.BrokerType == EBrokerType.Rabbit)
             {
                 bus = Bus.Factory.CreateUsingRabbitMq(rmq =>
@@ -341,27 +456,25 @@
                         host.Password(ContainerContext.Current.Configuration.Global.Bus.Connection.Password);
                     });
 
-                    // rmq.UsePublishFilter(typeof(PublishAuthHeaderFilter<>), context); // we dont need
-                    // rmq.UseConsumeFilter(typeof(ConsumerAuthHeaderFilter<>), context); // we dont need
                     rmq.UseHealthCheck(context);
 
-                    //if (consumers != null)
-                    //{
-                    //    consumers.ForEach(consumer => rmq.ReceiveEndpoint(consumer.FullName, endpoint =>
-                    //    {
-                    //        // endpoint.UseRawJsonSerializer(); // not working please remove this line
-
-                    //        endpoint.RethrowFaultedMessages();
-
-                    //        endpoint.ConfigureConsumer(context, consumer);
-                    //    }));
-                    //}
-
                     rmq.UseDelayedMessageScheduler();
+
                     rmq.Lazy = true;
+
+                    // 2024-01-31 sm: disabled due INlobUploadRequest timeouts.
+                    // rmq.UseMessageScope(services.BuildServiceProvider());
+
                     rmq.UseInMemoryOutbox();
 
                     rmq.ConfigureEndpoints(context);
+
+                    /* 2024-01-19 sm: disabled due errors IServiceProvider disposed (https://github.com/MassTransit/MassTransit/issues/1978)
+                    rmq.UseConsumeFilter(typeof(ConsumeAuthHeaderFilter<>), context);
+                    rmq.UseSendFilter(typeof(SendAuthHeaderFilter<>), context);
+                    */
+
+                    rmq.ConnectConsumeObserver(new ConsumeObserver());
                 });
             }
             else if (ContainerContext.Current.Configuration.Global.Bus.BrokerType == EBrokerType.AzureServiceBus)
@@ -401,21 +514,13 @@
                     // cfg.UseConsumeFilter(typeof(ConsumerAuthHeaderFilter<>), context);
                     asb.UseHealthCheck(context);
 
-                    //if (consumers != null)
-                    //{
-                    //    consumers.ForEach(consumer => asb.ReceiveEndpoint(consumer.FullName, endpoint =>
-                    //    {
-                    //        // endpoint.UseRawJsonSerializer(); // not working please remove this line
-
-                    //        endpoint.RethrowFaultedMessages();
-
-                    //        endpoint.ConfigureConsumer(context, consumer);
-                    //    }));
-                    //}
-
                     asb.UseServiceBusMessageScheduler();
 
+                    // 2024-01-31 sm: disabled due INlobUploadRequest timeouts.
+                    // asb.UseMessageScope(services.BuildServiceProvider());
+
                     asb.UseInMemoryOutbox();
+
                     asb.ConfigureEndpoints(context);
                 });
             }
@@ -450,8 +555,15 @@
             app.UseExceptionMiddleware();
 
             app.UseRouting();
+            
+            app.UseSentryTracing();
 
-            app.UseCors(MyAllowSpecificOrigins);
+            SentrySdk.CaptureMessage("Hello Sentry");
+
+            if (env.IsDevelopment())
+            {
+                app.UseCors(CorsAllowAllOriginsPolicyName);
+            }
 
             app.UseAuthentication(); // 1 order is important
             app.UseAuthorization();  // 2 order is important
@@ -475,7 +587,7 @@
         }
 
         /// <summary>
-        /// Will get some basic settings from the gateway/router
+        /// Will get some basic settings from the gateway/router.
         /// </summary>
         private void InitContainer(IWebHostEnvironment env)
         {
@@ -494,46 +606,60 @@
 
                 config.Initialized = true;
 
-                ContainerContext.Current.Configuration.Mode = Common.Configuration.EMode.dev;
+                ContainerContext.Current.Configuration.Mode = EMode.dev;
 
                 if (env.IsProduction())
                 {
-                    ContainerContext.Current.Configuration.Mode = Common.Configuration.EMode.prod;
+                    ContainerContext.Current.Configuration.Mode = EMode.prod;
                 }
                 else if (env.IsStaging())
                 {
-                    ContainerContext.Current.Configuration.Mode = Common.Configuration.EMode.staging;
+                    ContainerContext.Current.Configuration.Mode = EMode.staging;
                 }
                 else if (env.IsEnvironment("Test"))
                 {
-                    ContainerContext.Current.Configuration.Mode = Common.Configuration.EMode.staging;
+                    ContainerContext.Current.Configuration.Mode = EMode.staging;
                 }
             }
         }
-    }
 
-    public class OurContractResolver : CamelCasePropertyNamesContractResolver
-    {
-        public OurContractResolver() : base()
+        private void ConfigureBson()
         {
-            NamingStrategy = new OurNamingStrategy();
-        }
-    }
+            if (!BsonClassMap.IsClassMapRegistered(typeof(EasyPrincipal)))
+            {
+                BsonClassMap.RegisterClassMap<EasyPrincipal>(cm =>
+                {
+                    cm.AutoMap();
+                    cm.SetDiscriminator("EasyPrincipal");
+                });
+            }
 
-    public class OurNamingStrategy : CamelCaseNamingStrategy
-    {
-        protected override string ResolvePropertyName(string propertyName)
-        {
-            //if (propertyName.Equals("ID"))
-            //    return "id";
+            if (!BsonClassMap.IsClassMapRegistered(typeof(OperationContext)))
+            {
+                BsonClassMap.RegisterClassMap<OperationContext>(cm =>
+                {
+                    cm.AutoMap();
+                    cm.SetDiscriminator("OperationContext");
+                });
+            }
 
-            // return the camelCase
-            propertyName = base.ResolvePropertyName(propertyName);
+            if (!BsonClassMap.IsClassMapRegistered(typeof(ProcessDTO)))
+            {
+                BsonClassMap.RegisterClassMap<ProcessDTO>(cm =>
+                {
+                    cm.AutoMap();
+                    cm.SetDiscriminator("ProcessDTO");
+                });
+            }
 
-            //if (propertyName.EndsWith("ID"))
-            //    propertyName = propertyName.Substring(0, propertyName.Length - 1) + "d";
-
-            return propertyName;
+            if (!BsonClassMap.IsClassMapRegistered(typeof(AvailabilityRequest)))
+            {
+                BsonClassMap.RegisterClassMap<AvailabilityRequest>(cm =>
+                {
+                    cm.AutoMap();
+                    cm.SetDiscriminator("AvailabilityRequest");
+                });
+            }
         }
     }
 }

@@ -2,9 +2,10 @@
 {
     using System.Collections.Generic;
     using Light.Easy.Domain.Common.Models;
-    using Light.Easy.Domain.Shared.Utils;
+    using Light.Easy.Domain.Common.Utils;
 
     public interface IApiResponse<T>
+        where T : class, new()
     {
         T Data { get; set; }
 
@@ -25,5 +26,13 @@
     public interface IApiAfterApply
     {
         void ApplyAfter(IApiRequest request);
+    }
+
+    /// <summary>
+    /// Will be used to skip direct DeserializeObject by type in some funky cases
+    /// like in otelo api where we have different structures of api responses
+    /// </summary>
+    public interface IApiSkipDirectTypeSer
+    {
     }
 }

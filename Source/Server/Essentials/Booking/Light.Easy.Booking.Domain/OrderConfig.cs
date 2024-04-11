@@ -1,16 +1,15 @@
 ﻿namespace Light.Easy.Booking.Domain
 {
-    using Light.Easy.Domain.Common.Enums;
-    using Light.Easy.Domain.Data.Base;
+    using System;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Shared.Attributes;
-    using System;
-    using System.Collections.Generic;
-    using System.Text.Json.Serialization;
 
     public class OrderConfig : OrderConfigDTO
     {
-        public OrderConfig() : base() { }
+        public OrderConfig()
+            : base()
+        {
+        }
 
         public string Firstname { get; set; }
 

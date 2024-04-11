@@ -36,7 +36,7 @@
         private readonly IBus bus;
         private readonly ILogger<DocumentController> logger;
 
-        public DocumentController(ILigService ligService, IContractSummaryService contractSummaryService, 
+        public DocumentController(ILigService ligService, IContractSummaryService contractSummaryService,
             IContractSummaryRepository contractSummaryRepository, ICache cache,
             IMapper mapper,
             IBus bus,
@@ -88,32 +88,26 @@
                 return new FileStreamResult(mem, responseDld.Message.ContentType);
             }
 
-            return NotFound();
+            return this.NotFound();
         }
 
         [HttpPost("[action]")]
         public async Task<ActionResult<ConfirmSummaryResponseModel>> Confirm(OperationContextTyped<ConfirmSummaryRequestModel> req)
         {
-            
-            var csEntity = await contractSummaryRepository.GetByKey(req.model.ContractSummaryId);
+            var csEntity = await this.contractSummaryRepository.GetByKey(req.GetModel().ContractSummaryId)
+                ?? throw new Easy.Domain.Shared.Error.EasyException(ErrorCodes.Container.Osf.OsfContractSummaryNotFoundInDb);
 
-            if (csEntity == null)
-            {
-                throw new Easy.Domain.Shared.Error.EasyException(Easy.Domain.Common.Constants.ErrorCodes.Container.Osf.OsfContractSummaryNotFoundInDb);
-            }
+            // ContractSummaryCache csCache = mapper.Map<ContractSummaryCache>(csEntity);
 
-            //ContractSummaryCache csCache = mapper.Map<ContractSummaryCache>(csEntity);
-
-            //csCache = this.mapper.Map(context.model, csCache);
+            // csCache = this.mapper.Map(context.model, csCache);
             ContractSummaryModel res = JsonConvert.DeserializeObject<ContractSummaryRequestModel>(csEntity.Request).ToContractSummaryModel();
 
             res.communicationConfiguration.archiv = true; // confirm the CS request we send earlyear
-            res.communicationConfiguration.kommunikationDurchfuehren = false; // TODO WE SET THIS CAUSE WE DONT WANT CALLBACK IN COFIRMATION (ARHIVATION) BUT NOT WORKING
-          
-            
+            res.communicationConfiguration.kommunikationDurchfuehren = false;
+
             Domain.DocumentModels.cs cs = res.cs;
 
-            ConfirmSummaryRequestModel model = req.model;
+            ConfirmSummaryRequestModel model = req.GetModel();
             foreach (var order in model.Orders)
             {
                 if (order.BrandId == BrandKeys.Vodafone)
@@ -122,7 +116,6 @@
                 }
                 else if (order.BrandId == BrandKeys.Cable)
                 {
-                    // TODO: SUPPORT MULTIPLE CABLE ORDERS HERE NOT ONLY FIRST
                     cs.Cable[0].OrderNumber = order.OrderNumber;
                 }
                 else if (order.BrandId == BrandKeys.Dsl)
@@ -131,19 +124,7 @@
                 }
             }
 
-            if (model.Orders.Count == 1)
-            {
-                EActivationType activationType;
-                var compare = Enum.TryParse(model.Orders[0].activationType, out activationType);
-                if (model.Orders[0].BrandId == BrandKeys.Vodafone && compare)
-                {
-                    if (activationType == EActivationType.actDefault || activationType == EActivationType.portDefault || activationType == EActivationType.creditDebitChange)
-                    {
-                        res.communicationOrder.MasterData.DispatchInfo.Receiver.Kundennummer = model.Orders[0].OrderNumber;
-                    }
-                }
-            }
-            else if (model.Orders.Count > 1 && res.communicationOrder.MasterData.DispatchInfo.Receiver.MultiKundennummern != null && res.communicationOrder.MasterData.DispatchInfo.Receiver.MultiKundennummern.Kundennummer != null)
+            if (model.Orders.Count > 1 && res.communicationOrder.MasterData.DispatchInfo.Receiver.MultiKundennummern != null && res.communicationOrder.MasterData.DispatchInfo.Receiver.MultiKundennummern.Kundennummer != null)
             {
                 var indexOrder = model.Orders.FindIndex(x => x.BrandId == BrandKeys.Vodafone);
                 var indexMultiVF = res.communicationOrder.MasterData.DispatchInfo.Receiver.MultiKundennummern.Kundennummer
@@ -155,17 +136,30 @@
                     res.communicationOrder.MasterData.DispatchInfo.Receiver.MultiKundennummern.Kundennummer[indexMultiVF.Index].Value = model.Orders[indexOrder].OrderNumber;
                 }
             }
+            else // (model.Orders.Count == 1) kp fix: https://lightds.atlassian.net/browse/EO-2818
+            {
+                EActivationType activationType;
+                var compare = Enum.TryParse(model.Orders[0].activationType, out activationType);
+                if (model.Orders[0].BrandId == BrandKeys.Vodafone && compare)
+                {
+                    if (activationType == EActivationType.actDefault || activationType == EActivationType.portDefault || activationType == EActivationType.creditDebitChange)
+                    {
+                        res.communicationOrder.MasterData.DispatchInfo.Receiver.Kundennummer = model.Orders[0].OrderNumber;
+                    }
+                }
+            }
 
             /*
-             * 2023-04-03 sm -> we confirm only the orders that are part of the request, e.g. DSL customer books VF and in entity are both stored 
+             * 2023-04-03 sm -> we confirm only the orders that are part of the request, e.g. DSL customer books VF and in entity are both stored
              */
             var process = JsonConvert.DeserializeObject<OperationContextTyped<CsProcess>>(csEntity.Context);
-            process.model.Orders = process.model.Orders
+            process.GetModel().Orders = process.GetModel().Orders
                 .Where(x => model.Orders.Select(y => y.OrderId).ToList()
                 .Contains(x.Id))
                 .ToList();
 
-            var ligResp = await (this.ligService as LigService).SendRequestToLig(res.communicationConfiguration,
+            var ligResp = await (this.ligService as LigService).SendRequestToLig(
+                res.communicationConfiguration,
                 res.communicationOrder,
                 res.cs,
                 process,
@@ -173,13 +167,13 @@
 
             csEntity.ArchivedContractSummaryId = ligResp.ContractId;
 
-            return Ok(this.mapper.Map<ConfirmSummaryResponseModel>(csEntity));
+            return this.Ok(this.mapper.Map<ConfirmSummaryResponseModel>(csEntity));
         }
 
         [HttpPost("[action]")]
         public async Task<IActionResult> Process(OperationContextTyped<CsProcess> context, Guid processId)
         {
-            var res = (await this.contractSummaryService.Prepare(context.Unwrap(HttpContext)) as ContractSummaryModel);
+            var res = await this.contractSummaryService.Prepare(context.Unwrap(this.HttpContext)) as ContractSummaryModel;
 
             LigDataModel output;
 
@@ -208,7 +202,7 @@
                 ProcessId = context.GetModel().Id
             };
 
-            return Ok(response);
+            return this.Ok(response);
         }
     }
 }

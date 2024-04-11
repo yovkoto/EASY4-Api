@@ -22,7 +22,6 @@
             builder.HasOne(x => x.Option);
 
             builder.HasOne(x => x.Property);
-
         }
     }
 }

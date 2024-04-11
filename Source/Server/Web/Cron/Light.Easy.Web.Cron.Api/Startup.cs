@@ -13,7 +13,8 @@ namespace Light.Easy.Web.Cron.Api
 
     public class Startup : EasyStartupBase
     {
-        public Startup(IConfiguration configuration, IWebHostEnvironment env) : base(configuration, env)
+        public Startup(IConfiguration configuration, IWebHostEnvironment env)
+            : base(configuration, env)
         {
         }
 
@@ -26,10 +27,9 @@ namespace Light.Easy.Web.Cron.Api
         {
             this.ConfigureServicesBase(services);
 
-            // TODO: add services here
-
             services
-                //    .AddSqlServerDb<EpmDbContext, EpmDbContext>()
+
+                // .AddSqlServerDb<EpmDbContext, EpmDbContext>()
                 //    .AddAutoMapperProfile(typeof(IDeletableEntity).GetTypeInfo().Assembly)
                 //    .AddScoped<IOsfService, OsfService>()
                 //    .AddScoped<IProductService, ProductService>()
@@ -39,7 +39,6 @@ namespace Light.Easy.Web.Cron.Api
                 //    .AddScoped<IOsfRepository, OsfRepository>()
                 //    .AddScoped<IProductRepository, ProductRepository>()
                 //    .AddScoped<IHardwareRepository, HardwareRepository>()
-
                 .AddScoped<ICronService, CronService>()
                 .AddScoped<IBrandApiService, BrandApiService>()
                 .AddScoped<IDealerCache, DealerCache>();

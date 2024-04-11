@@ -14,15 +14,25 @@
             public const string ContractSummaryXMLs = "contract-summary-xmls";
 
             public const string CsvTemoUctDialer = "csv-temo-uctdialer";
+            public const string CsvEmailBlackList = "csv-email-blacklist";
 
             public const string StaticFiles = "static";
             public const string IoNba = "io-nba";
+
+            public const string IdNow = "idnow";
+
+            public const string Archive = "archive";
+            public const string ArchiveContracts = "contracts";
+            public const string ArchiveDocuments = "documents";
+
+            public const string OteloGlobal = "otelo-global";
         }
 
         public static class BlobTags
         {
             public const string Name = "name";
             public const string Date = "date";
+            public const string Parent = "parent";
             public const string Id = "id";
         }
     }

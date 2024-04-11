@@ -4,8 +4,8 @@
     using System.Collections.Generic;
     using System.Linq;
     using Light.Easy.Domain.Common.Configuration;
+    using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Shared.Error;
-    using Light.Easy.Domain.Shared.Utils;
     using Serilog;
     using static Light.Easy.Domain.Common.Constants;
 
@@ -23,16 +23,52 @@
 
         public static ContainerContext Current { get; set; }
 
-        public List<EasyException> errors { get; private set; }
+        /// <summary>
+        /// Deliversz all available endpoints part of the current container.
+        /// </summary>
+        private IEnumerable<MessageEndpoint> Endpoints => this.Configuration.Messaging.Endpoints.Where(x => x.Container == this.Configuration.AppKey).ToList();
+
+        public MessageEndpoint FindEndpoint(string id)
+        {
+            if (this.Configuration.Messaging != null && this.Configuration.Messaging.Endpoints != null)
+            {
+                return this.Endpoints.Where(x => x.Id == id).FirstOrDefault();
+            }
+
+            return null;
+        }
+
+        /// <summary>
+        /// Will return the url of the current container. If not configured then null.
+        /// </summary>
+        public string Url
+        {
+            get
+            {
+                var c = this.GetContainer(this.Configuration.AppKey);
+
+                return c != null ? c.Url : null;
+            }
+        }
+
+        public List<EasyException> Errors { get; private set; }
 
         public void AddError(EasyException error) =>
-            (this.errors ?? (this.errors = new List<EasyException>())).Add(error);
+            (this.Errors ??= new List<EasyException>()).Add(error);
 
-        public void ResetErrors() => this.errors = new List<EasyException>();
+        public void ResetErrors() => this.Errors = new List<EasyException>();
 
         public ContainerContext(EasyConfiguration config)
         {
             this.Configuration = config;
+        }
+
+        public EasyContainer GetContainer(string key)
+        {
+            var cont = this.Configuration.Global.Containers.Where(x => x.Key == key).FirstOrDefault()
+                ?? throw new EasyException(ErrorCodes.Internal.ContainerApiNotConfigured, $"Missing: {key}");
+
+            return cont;
         }
 
         public void LogJournal(object data)

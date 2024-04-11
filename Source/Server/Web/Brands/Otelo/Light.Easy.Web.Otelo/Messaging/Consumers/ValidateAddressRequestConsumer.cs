@@ -1,45 +1,29 @@
 ﻿namespace Light.Easy.Web.Otelo.Messaging.Consumers
 {
     using System.Threading.Tasks;
-    using GreenPipes;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Error;
+    using Light.Easy.Domain.Shared.Messaging.Consumers;
     using Light.Easy.Domain.Shared.Messaging.Messages;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Web.Otelo.BusinessLogic;
     using MassTransit;
-    using MassTransit.ConsumeConfigurators;
     using static Light.Easy.Domain.Common.Constants;
 
-    public class ValidateAddressRequestConsumerDefinition : MassTransit.Definition.ConsumerDefinition<ValidateAddressRequestConsumer>
+    public class ValidateAddressRequestConsumerDefinition : BaseConsumerDefinition<ValidateAddressRequestConsumer>
     {
-        const int RetryCount = 3;
-        const int RetryInterval = 3_000;
-        const int ThreadsCount = 3;
-
         public ValidateAddressRequestConsumerDefinition()
+            : base("validate-address-otelo")
         {
-            // override the default endpoint name, for whatever reason
-            EndpointName = "validate-address-otelo";
-            // limit the number of messages consumed concurrently
-            // this applies to the consumer only, not the endpoint; needs to be > 0
-            ConcurrentMessageLimit = ThreadsCount;
-        }
-
-        protected override void ConfigureConsumer(IReceiveEndpointConfigurator endpointConfigurator, IConsumerConfigurator<ValidateAddressRequestConsumer> consumerConfigurator)
-        {
-            endpointConfigurator.UseMessageRetry(r => r.Interval(RetryCount, RetryInterval));
-
-            base.ConfigureConsumer(endpointConfigurator, consumerConfigurator);
         }
     }
 
     public class ValidateAddressRequestConsumer : IConsumer<ValidateAddressRequest>
     {
-        const string MAGMA_ERR_CODE_CORRECTED = "204";
-        const string ADDRESS_BLACKLISTED = "211";
+        private const string MAGMA_ERR_CODE_CORRECTED = "204";
+        private const string ADDRESS_BLACKLISTED = "211";
 
         private readonly IBrandContainerService oteloBrandService;
 
@@ -74,7 +58,7 @@
                             Zip = addrReq.Zip,
                             Street = addrReq.Street,
                             Nr = addrReq.Nr,
-                            Supplement = addrReq.Nre // TODO: is it correct like this here ?
+                            Supplement = addrReq.Nre
                         }
                     }
                 };
@@ -136,7 +120,10 @@
                 };
             }
 
-            addrResp.Brand = ContainerContext.Current.Configuration.AppKey;
+            if (addrResp != null)
+            {
+                addrResp.Brand = ContainerContext.Current.Configuration.AppKey;
+            }
 
             await context.RespondAsync<IValidateAddressResponse>(new
             {

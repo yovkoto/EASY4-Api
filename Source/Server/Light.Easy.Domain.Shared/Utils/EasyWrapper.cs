@@ -4,15 +4,17 @@
     using System.IO;
     using System.Net;
     using System.Threading.Tasks;
-    using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Context;
+    using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Common.Interfaces;
+    using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Interfaces;
     using Light.Easy.Domain.Shared.Models;
     using Microsoft.AspNetCore.Mvc;
     using Newtonsoft.Json;
+    using Sentry;
     using static Light.Easy.Domain.Common.Constants;
 
     public enum EStatus
@@ -28,7 +30,7 @@
         public T data { get; set; }
 
         public static async Task<TResult> RunAsync<TResult>(Func<TResult> runnable)
-            where TResult : new() 
+            where TResult : new()
         {
             var rapi = new TResult();
 
@@ -40,7 +42,8 @@
             return rapi;
         }
 
-        public static async Task<TResult> RunAsync<TResult, TModel>(Func<TResult> runnable,
+        public static async Task<TResult> RunAsync<TResult, TModel>(
+            Func<TResult> runnable,
             TModel model)
             where TResult : new()
             where TModel : class
@@ -84,19 +87,20 @@
 
             if (model != null)
             {
-                if (wrap.data == null)
-                    wrap.data = new T();
+                wrap.data ??= new T();
 
                 ((IContainsError)wrap.data).Context = new OperationContext()
                 {
-                    Id = ((OperationContext)(object) model).Id
+                    Id = ((OperationContext)(object)model).Id
                 };
             }
 
             if (e != null)
             {
                 if (wrap.data == null)
+                {
                     wrap.data = new T();
+                }
 
                 ((IContainsError)wrap.data).AppendError(e);
             }
@@ -119,24 +123,28 @@
             }
             catch (Microsoft.EntityFrameworkCore.DbUpdateException dbe)
             {
-                ContainerContext.Current.Logger.Error((Exception)dbe, dbe.Message);
+                ContainerContext.Current.Logger.Error(dbe, dbe.Message);
 
                 e = new EasyException(dbe, ErrorCodes.Internal.DatabaseError);
             }
             catch (EasyException aex)
             {
-                ContainerContext.Current.Logger.Error((Exception)aex, aex.Message);
+                ContainerContext.Current.Logger.Error(aex, aex.Message);
 
                 e = aex;
             }
             catch (Exception ex)
             {
-                ContainerContext.Current.Logger.Error((Exception)ex, ex.Message);
+                ContainerContext.Current.Logger.Error(ex, ex.Message);
 
                 if (ex.InnerException != null && ex.InnerException.GetType() == typeof(EasyException))
+                {
                     e = (EasyException)ex.InnerException;
-                else 
+                }
+                else
+                {
                     e = new EasyException(ex);
+                }
             }
 
             if (e != null)
@@ -145,24 +153,35 @@
                 {
                     wrap.data = new T();
                 }
-                ((IContainsError)wrap.data).AppendError(e);
+
+                if (wrap.data is IContainsError)
+                {
+                    ((IContainsError)wrap.data).AppendError(e);
+                }
+                else
+                {
+                    wrap.data = wrap.data.AppendProperty<T>(Properties.ErrorU, e.GetError());
+                }
+
+                SentrySdk.CaptureException(e);
             }
 
             return wrap.data;
         }
 
-        ContentResult GetResult()
+        private ContentResult GetResult()
         {
             var e = this.data as IContainsError;
 
-            return new ContentResult(){
+            return new ContentResult()
+            {
                 Content = JsonConvert.SerializeObject(this.data),
-                ContentType = Constants.HttpContentType.ApplicationJson,
+                ContentType = HttpContentType.ApplicationJson,
                 StatusCode = (int)(e.Error == null ? HttpStatusCode.OK : HttpStatusCode.InternalServerError)
             };
         }
 
-        static IActionResult GetResult(object data)
+        private static IActionResult GetResult(object data)
         {
             var e = data as IContainsError;
             var output = data;
@@ -171,7 +190,8 @@
 
             HttpStatusCode customStatus = HttpStatusCode.OK;
 
-            if (data == null || e.Error == null)
+            // 2023-08-07 sm => for reponses not implementing IContainsError
+            if (data == null || (e != null && e.Error == null))
             {
                 if (data == null)
                 {
@@ -199,7 +219,22 @@
             }
             else
             {
-                output = e.Error.GetError();
+                if (data is IContainsError && e != null)
+                {
+                    output = e.Error.GetError();
+                }
+                else
+                {
+                    if (data.HasProperty(Properties.ErrorU))
+                    {
+                        e = new ContainsError()
+                        {
+                            Error = EasyException.FromApi((ApiError)data.GetProperty(Properties.ErrorU))
+                        };
+                    }
+
+                    output = data;
+                }
             }
 
             if (isfile)
@@ -217,11 +252,18 @@
                     output = (output as IEasyList).Data;
                 }
 
+                if (data is BaseWrapperResponse && e != null && e.Error == null)
+                {
+                    var r = data as BaseWrapperResponse;
+                    output = r.Data;
+                    customStatus = r.Status;
+                }
+
                 return new ContentResult()
                 {
-                    Content = output == null ? "" : (isLegacy ? output.ToString() : JsonConvert.SerializeObject(output)),
-                    ContentType = Constants.HttpContentType.ApplicationJson,
-                    StatusCode = (int)(data == null || e.Error == null ? (int) customStatus : e.Error.GetHttpStatus())
+                    Content = output == null ? string.Empty : (isLegacy ? output.ToString() : JsonConvert.SerializeObject(output)),
+                    ContentType = HttpContentType.ApplicationJson,
+                    StatusCode = data == null || e == null || e.Error == null ? (int)customStatus : e.Error.GetHttpStatus()
                 };
             }
         }
@@ -253,8 +295,6 @@
             string compatibility = null)
             where S : new()
         {
-            //var rapi = new S();
-
             var rapi = await EasyWrapper<S>.RunInnerAsync(runnable, model);
 
             completer?.Invoke(rapi);

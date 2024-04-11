@@ -1,6 +1,6 @@
 ﻿namespace Light.Easy.Web.Otelo.Domain.Response
 {
-    class BookingResponse
+    internal class BookingResponse
     {
     }
 }

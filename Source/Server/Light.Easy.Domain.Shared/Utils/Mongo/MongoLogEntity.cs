@@ -6,22 +6,27 @@
     using MongoDB.Bson;
     using MongoDB.Bson.Serialization.Attributes;
 
-    public class MongoLogEntity : IContainsError
+    public class MongoLogEntity : IContainsError, IHasId
     {
-
-        [BsonId, BsonElement("_id"), BsonRepresentation(BsonType.ObjectId)]
+        [BsonId]
+        [BsonElement("_id")]
+        [BsonRepresentation(BsonType.ObjectId)]
         public string Id { get; set; }
 
-        [BsonElement("_key"), BsonRepresentation(BsonType.String)]
+        [BsonElement("_key")]
+        [BsonRepresentation(BsonType.String)]
         public string Key { get; set; }
 
-        [BsonElement("_username"), BsonRepresentation(BsonType.String)]
+        [BsonElement("_username")]
+        [BsonRepresentation(BsonType.String)]
         public string Username { get; set; }
 
-        [BsonElement("_type"), BsonRepresentation(BsonType.String)]
+        [BsonElement("_type")]
+        [BsonRepresentation(BsonType.String)]
         public string Type { get; set; }
 
-        [BsonElement("_timestamp"), BsonRepresentation(BsonType.DateTime)]
+        [BsonElement("_timestamp")]
+        [BsonRepresentation(BsonType.DateTime)]
         public DateTime Timestamp { get; set; }
 
         public string State { get; set; }
@@ -45,5 +50,14 @@
                 throw new ArgumentException("Object should implement " + typeof(IContainsError).ToString());
             }
         }
+
+        public object GetId() => this.Id;
+    }
+
+    public interface IMongoLogEntity
+    {
+        string EntityData { get; set; }
+
+        DateTime Timestamp { get; set; }
     }
 }

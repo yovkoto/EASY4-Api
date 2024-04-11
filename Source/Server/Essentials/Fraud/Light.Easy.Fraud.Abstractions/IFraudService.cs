@@ -1,0 +1,29 @@
+﻿namespace Light.Easy.Fraud.Abstractions
+{
+    using Light.Easy.Domain.Security;
+    using Light.Easy.Fraud.Domain.Model;
+    using Light.Easy.Fraud.Domain.Mongo;
+    using System.Collections.Generic;
+    using System.Threading.Tasks;
+
+    public interface IFraudService
+    {
+        Task<BaseWrapperResponse> CreateAsync(OperationContextTyped<PasswordMaskCreate> context);
+
+        Task<BaseWrapperResponse> RemoveAsync(OperationContextTyped<PasswordMaskCreate> context);
+
+        Task<BaseWrapperResponse> ValidateAsync(OperationContextTyped<PasswordMaskValidate> context);
+
+        Task<BaseWrapperResponse> CanLoginAsync(OperationContextTyped<PasswordMaskValidate> context);
+
+        Task<BaseWrapperResponse> BlockMsisdnAsync(OperationContextTyped<MsisdnModel> context);
+
+        Task<BaseWrapperResponse> CanLoginMsisdnAsync(OperationContextTyped<MsisdnModel> context);
+
+        Task<BaseWrapperResponse> UpdateFraudInfo(OperationContextTyped<MsisdnModel> context);
+
+        Task<IEnumerable<CustomerPasswordMG>> List();
+
+        Task<BaseWrapperResponse> IsDealerBlocked(OperationContextTyped<FraudEntity> context);
+    }
+}

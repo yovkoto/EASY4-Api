@@ -2,38 +2,22 @@
 {
     using System.Collections.Generic;
     using System.Threading.Tasks;
-    using GreenPipes;
     using Light.Easy.Cable.BusinessLogic.Abstractions;
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Error;
+    using Light.Easy.Domain.Shared.Messaging.Consumers;
     using Light.Easy.Domain.Shared.Messaging.Messages;
     using Light.Easy.Domain.Shared.Models;
     using MassTransit;
-    using MassTransit.ConsumeConfigurators;
     using static Light.Easy.Domain.Common.Constants;
 
-    public class ValidateAddressRequestConsumerDefinition : MassTransit.Definition.ConsumerDefinition<ValidateAddressRequestConsumer>
+    public class ValidateAddressRequestConsumerDefinition : BaseConsumerDefinition<ValidateAddressRequestConsumer>
     {
-        const int RetryCount = 3;
-        const int RetryInterval = 3_000;
-        const int ThreadsCount = 4;
-
         public ValidateAddressRequestConsumerDefinition()
+            : base("validate-address-cable")
         {
-            // override the default endpoint name, for whatever reason
-            EndpointName = "validate-address-cable";
-            // limit the number of messages consumed concurrently
-            // this applies to the consumer only, not the endpoint; needs to be > 0
-            ConcurrentMessageLimit = ThreadsCount;
-        }
-
-        protected override void ConfigureConsumer(IReceiveEndpointConfigurator endpointConfigurator, IConsumerConfigurator<ValidateAddressRequestConsumer> consumerConfigurator)
-        {
-            endpointConfigurator.UseMessageRetry(r => r.Interval(RetryCount, RetryInterval));
-
-            base.ConfigureConsumer(endpointConfigurator, consumerConfigurator);
         }
     }
 
@@ -53,7 +37,7 @@
             {
                 var oc = new OperationContextTyped<Address>
                 {
-                    model = context.Message.Address
+                    Model = context.Message.Address
                 };
 
                 var res = this.cableService.GetAddress(oc);
@@ -75,7 +59,7 @@
                     {
                         childs.Add(new AddressResponse()
                         {
-                            Id = oc.model.Id,
+                            Id = oc.GetModel().Id,
                             City = res.serviceAddresses[i].City,
                             Zip = res.serviceAddresses[i].Zipcode,
                             Street = res.serviceAddresses[i].Street,
@@ -94,7 +78,7 @@
                 {
                     addrResp = new AddressResponse()
                     {
-                        Id = oc.model.Id,
+                        Id = oc.GetModel().Id,
                         City = res.serviceAddresses[0].City,
                         Zip = res.serviceAddresses[0].Zipcode,
                         Street = res.serviceAddresses[0].Street,

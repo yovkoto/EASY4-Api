@@ -14,6 +14,7 @@
     using Light.Easy.Web.Otelo.Domain.Model;
     using Light.Easy.Web.Otelo.Domain.Model.Consent;
     using Light.Easy.Web.Otelo.Domain.Model.Customer;
+    using Light.Easy.Web.Otelo.Domain.Model.Store;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
@@ -22,11 +23,12 @@
     [Authorize(Policy = Policies.Authenticated)]
     public class PortfolioController : EasyBaseController
     {
-        IBrandContainerService brandService;
+        private readonly IBrandContainerService brandService;
         private readonly ILogger<CustomerController> logger;
         private readonly BrandCache brandCache;
 
-        public PortfolioController(IBrandContainerService brandService,
+        public PortfolioController(
+            IBrandContainerService brandService,
             ILogger<CustomerController> logger,
             BrandCache brandCache)
         {
@@ -39,95 +41,123 @@
         [Route("bookable-products")]
         public async Task<IActionResult> GetBookableProducts(string market)
         {
-            return await EasyWrapper<BookableProducts>.RunAutoAsync<BookableProducts, OperationContext>(async () =>
+            return await EasyWrapper<BookableProducts>.RunAutoAsync<BookableProducts, OperationContext>(
+            () =>
             {
-
-                OperationContext oc = OperationContext.CreateInstanceFromHttp(HttpContext, c =>
+                BookableProducts result = Enum.Parse<EMarket>(market) switch
                 {
-                    c.Model = new Portfolio()
-                    {
-                        Market = Enum.Parse<EMarket>(market)
-                    };
-                });
-
-                var res = await ((OteloBrandService)this.brandService).GetBookableProductsAsync(oc);
-
-                return res;
+                    EMarket.PUC => this.brandCache.Data.TarifsPUC,
+                    EMarket.PUA => this.brandCache.Data.TarifsPUA,
+                    _ => throw new ArgumentException("Invalid market value")
+                };
+                return Task.FromResult(result);
             }, null);
+
+            /* return await EasyWrapper<BookableProducts>.RunAutoAsync<BookableProducts, OperationContext>(
+                async () =>
+                {
+                    OperationContext oc = OperationContext.CreateInstanceFromHttp(this.HttpContext, c =>
+                    {
+                        c.Model = new Portfolio()
+                        {
+                            Market = Enum.Parse<EMarket>(market)
+                        };
+                    });
+
+                    var res = await ((OteloBrandService)this.brandService).GetBookableProductsAsync(oc);
+
+                    return res;
+                 }, null);*/
         }
 
         [HttpGet]
         public async Task<IActionResult> Get()
         {
-            return await EasyWrapper<BrandDTO>.RunAuto<BrandDTO, object>(() =>
+            return await EasyWrapper<BrandDTO>.RunAuto<BrandDTO, object>(
+                () =>
             {
-                OperationContext oc = OperationContext.CreateInstanceFromHttp(HttpContext, c =>
-                {
-                });
+                OperationContext oc = OperationContext.CreateInstanceFromHttp(this.HttpContext, c => { });
 
                 return ((OteloBrandService)this.brandService).GetPortfolioAsync(oc).GetAwaiter().GetResult();
             },
-            null, null);
+                null, null);
         }
 
         [HttpGet]
         [Route("consents")]
         public async Task<IActionResult> GetConsents(string market)
         {
-            return await EasyWrapper<ConsentsModel>.RunAuto<ConsentsModel, object>(() =>
+            return await EasyWrapper<ConsentsModel>.RunAuto<ConsentsModel, object>(
+                () =>
             {
                 return this.brandCache.Data.Consents;
             },
-            null, null);
+                null, null);
         }
 
         [HttpGet]
         [Route("cache")]
         public async Task<IActionResult> Cache()
         {
-            return await EasyWrapper<OteloBrandCacheDTO>.RunAuto<OteloBrandCacheDTO, object>(() =>
+            return await EasyWrapper<OteloBrandCacheDTO>.RunAuto<OteloBrandCacheDTO, object>(
+                () =>
             {
                 return this.brandCache.Data;
             },
-            null, null);
+                null, null);
         }
 
         [HttpGet]
         [Route("promotions")]
         public async Task<IActionResult> GetPromotions(string market, string retailer, string promocode)
         {
-            return await EasyWrapper<List>.RunAuto<List, object>(() =>
+            return await EasyWrapper<List>.RunAuto<List, object>(
+                () =>
             {
-                return ((OteloBrandService)this.brandService).GetPromotionsAsync(OperationContext.CreateInstanceFromHttp(HttpContext, c =>
-                {
-                    try
-                    {
-                        c.Model = new Portfolio()
-                        {
-                            Market = (EMarket)Enum.Parse(typeof(EMarket), market),
-                            PromoCode = String.IsNullOrEmpty(promocode)? null:promocode
-                        };
-                    }
-                    catch (Exception ex) {
-                        throw new EasyException(ErrorCodes.Container.Otelo.OteloInvalidMarket, ex);
-                    }
-                })).GetAwaiter().GetResult();
+                return this.brandCache.Data.Promotions;
             },
-            null, null);
+                null, null);
+            /*return await EasyWrapper<List>.RunAuto<List, object>(
+               () =>
+               {
+                   return ((OteloBrandService)this.brandService).GetPromotionsAsync(OperationContext.CreateInstanceFromHttp(this.HttpContext, c =>
+                   {
+                       try
+                       {
+                           c.Model = new Portfolio()
+                           {
+                               Market = (EMarket)Enum.Parse(typeof(EMarket), market),
+                               PromoCode = string.IsNullOrEmpty(promocode) ? null : promocode
+                           };
+                       }
+                       catch (Exception ex)
+                       {
+                           throw new EasyException(ErrorCodes.Container.Otelo.OteloInvalidMarket, ex);
+                       }
+                   })).GetAwaiter().GetResult();
+               },
+               null, null);*/
         }
 
         [HttpGet]
         [Route("mnp-providers")]
         public async Task<IActionResult> GetMnpProviders()
         {
-            return await EasyWrapper<MnpProviderDTO>.RunAuto<MnpProviderDTO, object>(() =>
+            return await EasyWrapper<MnpProviderDTO>.RunAuto<MnpProviderDTO, object>(
+                () =>
             {
-                return ((OteloBrandService)this.brandService)
-                    .GetMnpProvidersAsync(OperationContext.CreateInstanceFromHttp(HttpContext))
-                    .GetAwaiter()
-                    .GetResult();
+                return this.brandCache.Data.MnpProviders;
             },
-            null, null);
+                null, null);
+            /*  return await EasyWrapper<MnpProviderDTO>.RunAuto<MnpProviderDTO, object>(
+                 () =>
+                 {
+                     return ((OteloBrandService)this.brandService)
+                          .GetMnpProvidersAsync(OperationContext.CreateInstanceFromHttp(this.HttpContext))
+                          .GetAwaiter()
+                          .GetResult();
+                 },
+                 null, null);*/
         }
     }
 }

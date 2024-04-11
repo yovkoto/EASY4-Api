@@ -4,7 +4,6 @@
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Data.DTO.Base;
-    using Light.Easy.Domain.Services.Mapping;
 
     public class PortalAccessRulesDTO : BaseModelContext<int>, IContainsError
     {

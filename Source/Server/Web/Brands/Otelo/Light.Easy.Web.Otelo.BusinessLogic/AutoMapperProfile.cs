@@ -86,7 +86,7 @@
 
             this.CreateMap<CustomerConsentsModel, ConsentsDTO>();
 
-            //this.CreateMap<FeeDTO, int>()
+            // this.CreateMap<FeeDTO, int>()
             //    .ForMember(t => t, s => s.MapFrom(d => d.price));
         }
     }

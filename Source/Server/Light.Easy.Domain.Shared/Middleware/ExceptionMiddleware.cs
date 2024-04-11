@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Domain.Web.Middleware
 {
     using System;
-    using System.Text.Json;
+    using System.Linq;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Extensions;
@@ -12,19 +12,33 @@
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Logging;
+    using Newtonsoft.Json;
+    using Sentry;
+
+    public static class ExceptionMiddlewareExtensions
+    {
+        public static IApplicationBuilder UseExceptionMiddleware(this IApplicationBuilder app)
+            => app.UseMiddleware<ExceptionMiddleware>();
+    }
 
     public class ExceptionMiddleware
     {
         private readonly RequestDelegate next;
-        //private readonly AppConfig config;
+
+        private readonly IHub sentryHub;
+
         private readonly ILogger logger;
 
-        public ExceptionMiddleware(RequestDelegate next,
-            ILogger<ExceptionMiddleware> logger)
+        public ExceptionMiddleware(
+            RequestDelegate next,
+            ILogger<ExceptionMiddleware> logger,
+            IHub sentryHub)
         {
             this.logger = logger;
+
             this.next = next;
-            //this.config = config;
+
+            this.sentryHub = sentryHub;
         }
 
         public async Task InvokeAsync(HttpContext httpContext)
@@ -32,17 +46,38 @@
             try
             {
                 httpContext.User = EasyPrincipal.FromContext(httpContext);
-                this.logger.LogDebug("Request (" + EasyPrincipal.ToString(httpContext.User) + "): " + httpContext.Request.Path);
+
+                if (httpContext.Request.Path != "/health")
+                {
+                    SentrySdk.CaptureMessage($"Invoke: {ContainerContext.Current.Configuration.AppKey} {httpContext.Request.Path}");
+
+                    this.logger.LogDebug("Request (" + EasyPrincipal.ToString(httpContext.User) + ", " + httpContext.Request.Method + ": " + httpContext.Request.Headers["Origin"].FirstOrDefault() + "): " + httpContext.Request.Path);
+                }
+                
+                //httpContext.Response.Headers.Add("Access-Control-Allow-Origin", httpContext.Request.Headers["Origin"].FirstOrDefault());
+                //httpContext.Response.Headers.Add("Access-Control-Allow-Methods", "GET,POST,DELETE,PUT,PATCH,OPTIONS");
+                //httpContext.Response.Headers.Add("Access-Control-Allow-Headers", "*"); // "Content-Type, Authorization, Origin, Accept, X-Requested-With, Content-Type, Access-Control-Request-Method, Access-Control-Request-Headers");
+
+                //if (httpContext.Request.Method == "OPTIONS")
+                //{
+                //    httpContext.Response.StatusCode = (int)System.Net.HttpStatusCode.OK;
+                //    return;
+                //}
+
                 await this.next(httpContext);
             }
             catch (Exception e)
             {
+                SentrySdk.CaptureException(e);
+
                 this.logger.LogError(e, "{type} - {message}\n{stackTrace} ", e.GetType().Name, e.Message, e.StackTrace);
+
                 await this.HandleExceptionAsync(httpContext, e);
             }
         }
 
-        private async Task HandleExceptionAsync(HttpContext context,
+        private async Task HandleExceptionAsync(
+            HttpContext context,
             Exception exception)
         {
             // this.logger.LogError(exception, "middleware"); // not needed additonal error message logging withouth any information?
@@ -87,34 +122,30 @@
 
             context.Response.StatusCode = statusCode;
             context.Response.ContentType = "application/json";
-            await context.Response.WriteAsync(JsonSerializer.Serialize(
-                error, //new { errorCode, message, debug },
-                new JsonSerializerOptions { IgnoreNullValues = true }));
+            await context.Response.WriteAsync(JsonConvert.SerializeObject(
+                error)); // new { errorCode, message, debug },
         }
 
-        void LogInternalError(HttpContext context, IApiError error, Exception ex)
+        private void LogInternalError(HttpContext context, IApiError error, Exception ex)
         {
             try
             {
                 JournalBusRequest item = new JournalBusRequest()
                 {
                     Username = context != null && context.User != null && context.User.Identity != null ? context.User.Identity.Name : "sys",
-                    Type = Common.Enums.EJournalType.exception,
+                    Type = Common.Enums.EJournalType.Exception,
                     Container = ContainerContext.Current.Configuration.AppKey,
                     Code = error.Detail.Code,
                     Text = ex.ToDetailedString(),
-                    //Url = HttpContext
+
+                    // Url = HttpContext
                 };
 
                 ContainerContext.Current.LogJournal(item);
             }
-            catch { }
+            catch
+            {
+            }
         }
-    }
-
-    public static class ExceptionMiddlewareExtensions
-    {
-        public static IApplicationBuilder UseExceptionMiddleware(this IApplicationBuilder app)
-            => app.UseMiddleware<ExceptionMiddleware>();
     }
 }

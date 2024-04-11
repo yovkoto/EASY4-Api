@@ -17,9 +17,10 @@
     {
         public Element()
         {
-            prices = new List<Light.Easy.Cable.Domain.Model.OrderBase.Price>();
-            elements = new List<Light.Easy.Cable.Domain.Model.OrderBase.Element>();
+            this.prices = new List<Light.Easy.Cable.Domain.Model.OrderBase.Price>();
+            this.elements = new List<Light.Easy.Cable.Domain.Model.OrderBase.Element>();
         }
+
         public string GetelementType()
         {
             var p = this.GetProperty(PortfolioProperty.PropertyCostSheetTm);
@@ -30,19 +31,26 @@
         public string type { get; set; }
 
         public string metaname { get; set; }
+
         public string selected { get; set; }
+
         public bool available { get; set; }
 
         public List<string> excludes { get; set; }
 
         public bool isAllowedByPreconditions { get; set; }
+
         public string productId { get; set; }
+
         public bool? mandatory { get; set; }
+
         public List<Light.Easy.Cable.Domain.Model.OrderBase.Price> prices { get; set; }
+
         public List<Light.Easy.Cable.Domain.Model.OrderBase.Element> elements { get; set; }
+
         public string businessUnitId { get; set; }
 
-        public string productCode { get; set; } //osfkey
+        public string productCode { get; set; } // osfkey
 
         private Dictionary<string, PortfolioProperty> _properties { get; set; } = new Dictionary<string, PortfolioProperty>();
 
@@ -51,10 +59,11 @@
         public Dictionary<string, PortfolioProperty> properties
         {
             get { return this._properties; }
+
             set
             {
                 this._properties = value;
-                this.type = GetelementType();
+                this.type = this.GetelementType();
             }
         }
 
@@ -91,13 +100,17 @@
                 string tm = this.SheetTm;
 
                 if (tm == EElementType.Devices.ToString())
+                {
                     return EElementType.Devices;
+                }
+
                 if (tm == EElementType.Optionen.ToString())
+                {
                     return EElementType.Optionen;
+                }
 
                 return EElementType.undefined;
             }
         }
     }
-
 }

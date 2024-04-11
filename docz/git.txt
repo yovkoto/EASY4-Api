@@ -1,10 +1,30 @@
     "OsfDbContext": "Server=tcp:easy4-srv-prod.database.windows.net,1433;Initial Catalog=easy4_prod;Persist Security Info=False;User ID=easy4prodadm;Password=!!As2345prod;MultipleActiveResultSets=False;Encrypt=True;TrustServerCertificate=False;Connection Timeout=30;",
     "OsfDbContext": "Server=tcp:easy4-srv.database.windows.net,1433;Initial Catalog=easy4_test;Persist Security Info=False;User ID=easy4_admin;Password=41d0bf74f49a026961367e4e5b9efaa45648e5407e9504c12a75c4d755c8edc!b;MultipleActiveResultSets=False;Encrypt=True;TrustServerCertificate=False;Connection Timeout=30;"
 
+#EF
+EntityFrameworkCore\add-migration mailLog -context LogDbContext
+EntityFrameworkCore\remove-migration -context EpmDbContext
+EntityFrameworkCore\update-database -context EpmDbContext
+
+Startup: Executor
+Default: Migrations.Booking
+
+        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+        {
+            //IConfigurationRoot configuration = new ConfigurationBuilder()
+            //    .SetBasePath(AppDomain.CurrentDomain.BaseDirectory)
+            //    .AddJsonFile("appsettings.json")
+            //    .Build();
+            //optionsBuilder.UseSqlServer(this.Configuration.GetConnectionString(typeof(AmDbContext).Name));
+		    var cnn = "Server=tcp:easy4-srv.database.windows.net,1433;Initial Catalog=easy4_test;Persist Security Info=False;User ID=easy4_admin;Password=41d0bf74f49a026961367e4e5b9efaa45648e5407e9504c12a75c4d755c8edc!b;MultipleActiveResultSets=True;Encrypt=True;TrustServerCertificate=False;Connection Timeout=30;"; // configuration.GetConnectionString(typeof(AmDbContext).Name);
+		    optionsBuilder.UseSqlServer(cnn, o => o.MigrationsAssembly(this.MigrationsAssembly));
+        }
 
 # local to remote .Test
 git push origin Dev:Test
 
+# terminal to pod
+k exec -it easy4-sso-0 -n easy4 -- /bin/bash
 
 git add .
 git commit -m "aaa"
@@ -162,6 +182,9 @@ docker run -it --rm --name=rabbit -p 15672:15672 -p 5672:5672 --hostname=rabbit 
 
 #run redis in docker
 docker run -it --rm --name=redis -p 6379:6379 --hostname=redis redis:latest
+
+#run openapi
+docker run --rm -v $PWD:/local openapitools/openapi-generator-cli generate -i /local/petstore.yaml -g go -o /local/out/go
 
 #run kali
 docker pull docker.io/kalilinux/kali-rolling
@@ -365,6 +388,88 @@ k delete po -l app=easy4-am # restart pods with label am-> the pod to take chang
 
 k logs -f easy4-am-0
 
+# login to acr
+az acr login --name lightds.azurecr.io
+
+++++ DS
+dotnet build -c Release 
+docker build --build-arg BuildPathSuffix=./bin/Release/netcoreapp3.1 -t lightdsprod.azurecr.io/easy4-ds:latest . 
+docker push lightdsprod.azurecr.io/easy4-ds:latest 
+k set image statefulset/easy4-ds easy4-ds=lightdsprod.azurecr.io/easy4-ds:latest --record 
+k delete po -l app=easy4-ds 
+
+++++ cable
+dotnet build -c Release 
+docker build --build-arg BuildPathSuffix=./bin/Release/netcoreapp3.1 -t lightdsprod.azurecr.io/easy4-cable:latest . 
+docker push lightdsprod.azurecr.io/easy4-cable:latest 
+k set image statefulset/easy4-cable easy4-cable=lightdsprod.azurecr.io/easy4-cable:latest --record 
+k delete po -l app=easy4-cable
+
+++++ otelo
+dotnet build -c Release 
+docker build --build-arg BuildPathSuffix=./bin/Release/netcoreapp3.1 -t lightdsprod.azurecr.io/easy4-otelo:latest . 
+docker push lightdsprod.azurecr.io/easy4-otelo:latest 
+k set image statefulset/easy4-otelo easy4-otelo=lightdsprod.azurecr.io/easy4-otelo:latest --record 
+k delete po -l app=easy4-otelo
+
+++++ tivano
+dotnet build -c Release 
+docker build --build-arg BuildPathSuffix=./bin/Release/netcoreapp3.1 -t lightdsprod.azurecr.io/easy4-tivano:latest . 
+docker push lightdsprod.azurecr.io/easy4-tivano:latest 
+k set image statefulset/easy4-tivano easy4-tivano=lightdsprod.azurecr.io/easy4-tivano:latest --record 
+k delete po -l app=easy4-tivano
+
+++++ gate
+dotnet build -c Release 
+docker build --build-arg BuildPathSuffix=./bin/Release/netcoreapp3.1 -t lightdsprod.azurecr.io/easy4-gateway:latest . 
+docker push lightdsprod.azurecr.io/easy4-gateway:latest 
+k set image statefulset/easy4-gateway easy4-gateway=lightdsprod.azurecr.io/easy4-gateway:latest --record 
+k delete po -l app=easy4-gateway
+
+++++ epos
+dotnet build -c Release 
+docker build --build-arg BuildPathSuffix=./bin/Release/netcoreapp3.1 -t lightdsprod.azurecr.io/easy4-epos:latest . 
+docker push lightdsprod.azurecr.io/easy4-epos:latest 
+k set image statefulset/easy4-epos easy4-epos=lightdsprod.azurecr.io/easy4-epos:latest --record 
+k delete po -l app=easy4-epos
+
+dotnet build -c Release 
+docker build --build-arg BuildPathSuffix=./bin/Release/netcoreapp3.1 -t lightds.azurecr.io/easy4-epos:latest . 
+docker push lightds.azurecr.io/easy4-epos:latest 
+k set image statefulset/easy4-epos easy4-epos=lightds.azurecr.io/easy4-epos:latest --record 
+k delete po -l app=easy4-epos
+
+++++ osf
+dotnet build -c Release 
+docker build --build-arg BuildPathSuffix=./bin/Release/netcoreapp3.1 -t lightdsprod.azurecr.io/easy4-osf:latest . 
+docker push lightdsprod.azurecr.io/easy4-osf:latest 
+k set image statefulset/easy4-osf easy4-osf=lightdsprod.azurecr.io/easy4-osf:latest --record 
+k delete po -l app=easy4-osf
+
+++++ AM
+dotnet build -c Release 
+docker build --build-arg BuildPathSuffix=./bin/Release/netcoreapp3.1 -t lightdsprod.azurecr.io/easy4-am:latest . 
+docker push lightdsprod.azurecr.io/easy4-am:latest 
+k set image statefulset/easy4-am easy4-am=lightdsprod.azurecr.io/easy4-am:latest --record 
+k delete po -l app=easy4-am 
+
+dotnet build -c Release 
+docker build --build-arg BuildPathSuffix=./bin/Release/netcoreapp3.1 -t lightds.azurecr.io/easy4-am:latest . 
+docker push lightds.azurecr.io/easy4-am:latest 
+k set image statefulset/easy4-am easy4-am=lightds.azurecr.io/easy4-am:latest --record 
+k delete po -l app=easy4-am
+
+++++ tivano
+dotnet build -c Release 
+docker build --build-arg BuildPathSuffix=./bin/Release/netcoreapp3.1 -t lightdsprod.azurecr.io/easy4-am:latest . 
+docker push lightdsprod.azurecr.io/easy4-tivano:latest 
+k set image statefulset/easy4-tivano easy4-tivano=lightdsprod.azurecr.io/easy4-tivano:latest --record 
+k delete po -l app=easy4-tivano
+ 
+docker build --build-arg BuildPathSuffix=./bin/Release/netcoreapp3.1 -t lightdsprod.azurecr.io/easy4-gate:latest . ### 
+docker push lightdsprod.azurecr.io/easy4-am:latest ### 
+k set image statefulset/easy4-am easy4-am=lightdsprod.azurecr.io/easy4-am:1.0.4358
+
 "AmDbContext": "Server=tcp:easy4-srv-prod.database.windows.net,1433;Initial Catalog=easy4_prod;Persist Security Info=False;User ID=easy4prodadm;Password=!!As2345prod;MultipleActiveResultSets=True;Encrypt=True;TrustServerCertificate=False;Connection Timeout=30;"
 
 
@@ -441,6 +546,20 @@ git reset --hard HEAD~N # no going back !!! ur changes will vanish like a cigare
 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 k config use-context k8s-prod
 k port-forward svc/mongodb 27017:27017
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+k apply -f D:\AzureDevOps\Easy4\Api\Source\Server\k8s-test\redis-deployment.yaml
+
+k exec redis-0 -it -- redis-cli
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+[12:47] Krastan Petrov
+curl -o BaltimoreCyberTrustRoot.crt.pem https://cacerts.digicert.com/BaltimoreCyberTrustRoot.crt.pem
+ 
+ 
+[12:47] Krastan Petrov
+docker run -it --rm -v ${PWD}/BaltimoreCyberTrustRoot.crt.pem:/certs/BaltimoreCyberTrustRoot.crt.pem redis redis-cli -h e4-prod.redis.cache.windows.net -p 6380 --tls --cacert /certs/BaltimoreCyberTrustRoot.crt.pem --insecure -a JTDdRUk1roDjdbZIt1relPl82Vh0cApk4AzCaOslQKg=
 
 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #edit directly
@@ -520,3 +639,50 @@ docker run -it -d --name=redis -p 6379:6379 --hostname=redis redis:latest
 docker run -it -d --name=rabbit -p 15672:15672 -p 5672:5672 --hostname=rabbit rabbitmq:3-management
 docker run -it --rm --name=rabbit -p 15672:15672 -p 5672:5672 --hostname=rabbit masstransit/rabbitmq:latest
 docker run -it -d --name=mongo -e MONGODB_DBNAME=easy4_local -e MONGO_INITDB_ROOT_USERNAME=local -e MONGO_INITDB_ROOT_PASSWORD=1234 -p 27017:27017 --hostname=mongo mongo:6.0
+
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+# install py module
+py -m pip install "psycopg2"
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+git checkout Dev
+
+git merge sm/feature/ParserOptimizations --no-ff 
+
+git revert {commitShaOfTheMergeCommit} -m 1
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+db.User.find({"Entitydata": /Marcel/})
+
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+k delete pod easy4-sso-1 --grace-period=0 --force
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+# show the config
+k exec easy4-ds-0 -it -- bash -c "cat ./Data/appsettings.Overrides.json"
+
+
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+rabbitmqctl stop_app
+rabbitmqctl reset
+rabbitmqctl start_app
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Full reset na docker rabbitmq node (Trie vsichki queta + Exchanges) via powershell
+Pri startup na microservices te bi trqbvalo da se registrirat otnovo (queues + exchanges)
+docker exec -it rabbit bash -c "rabbitmqctl stop_app; rabbitmqctl reset; rabbitmqctl start_app"
+ 
+Full reset na docker mongo node (Dropi baazata) via powershell
+docker exec -it mongo bash -c 'echo "db.dropDatabase()" | mongosh "mongodb://local:1234@localhost:27017/easy4_local?authSource=admin"'
+ 
+Full reset na docker redis node (Trie sve) via powershell
+docker exec -it redis redis-cli flushall
+ 
+docker exec -it redis redis-cli -c keys *
+
+
+# list contexts
+k config get-contexts

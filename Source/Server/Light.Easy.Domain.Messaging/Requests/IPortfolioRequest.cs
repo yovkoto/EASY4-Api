@@ -5,7 +5,6 @@
 
     public interface IPortfolioRequest : IRequestBase
     {
-
     }
 
     public interface IPortfolioRequestAccepted : IRequestBase
@@ -13,7 +12,9 @@
         string Key { get; }
     }
 
-    public interface IPortfolioRequestExpired : IStateRequestExpired { }
+    public interface IPortfolioRequestExpired : IStateRequestExpired
+    {
+    }
 
     public interface IPortfolioResponse : IResponseBase
     {

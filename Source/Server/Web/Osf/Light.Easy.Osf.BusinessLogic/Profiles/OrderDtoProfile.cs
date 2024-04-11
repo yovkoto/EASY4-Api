@@ -2,7 +2,7 @@
 {
     using AutoMapper;
     using Light.Easy.Models.DTO.Booking;
-    using Domain.DocumentModels;
+    using Light.Easy.Osf.Domain.DocumentModels;
 
     public class OrderDtoProfile : Profile
     {

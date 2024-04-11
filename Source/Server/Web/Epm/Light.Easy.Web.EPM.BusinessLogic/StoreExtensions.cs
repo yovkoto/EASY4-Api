@@ -22,7 +22,7 @@
                 Name = brand.Name,
                 Maps = new List<OptionMapDTO>(),
                 Products = brand.Products == null ? new List<ProductDTO>() : brand.Products.Select(x => MappingProfile.MapperInstance.Map<ProductDTO>(x)).ToList(),
-                Options = brand.Options == null ? new List<OptionDTO>() : brand.Options.Select(x=>MappingProfile.MapperInstance.Map<OptionDTO>(x)).ToList(),
+                Options = brand.Options == null ? new List<OptionDTO>() : brand.Options.Select(x => MappingProfile.MapperInstance.Map<OptionDTO>(x)).ToList(),
                 Hardware = brand.Hardware == null ? new List<HardwareDTO>() : brand.Hardware.Select(x => MappingProfile.MapperInstance.Map<HardwareDTO>(x)).ToList(),
             };
 
@@ -41,68 +41,6 @@
                     mandatory = x.M.Mandatory ?? false
                 })
                 .ToList();
-
-            /*
-            foreach (var product in brand.products)
-            {
-                try
-                {
-                    var prod = new ProductDTO
-                    {
-                        id = product.key,
-                        name = product.name,
-                        osfKey = product.osfKey,
-                        creditDebitType = product.CreditDebit,
-                        businessCases = (EBusinessCase) product.businessCases,
-                        hardware = new List<HardwareDTO>()
-                    };
-
-                    
-                    foreach (var ph in product.productHardware)
-                    {
-                        var businessCases = ph
-                            .optionMaps
-                            .Select(x => new { x.BusinessCase, x.ActivationType })
-                            .Distinct()
-                            .ToList();
-
-                        foreach (var bc in businessCases)
-                        {
-                            var maps = ph.optionMaps.Where(x => x.BusinessCase == bc.BusinessCase
-                                && x.ActivationType == bc.ActivationType
-                                && x.productHardwareId == ph.id)
-                                .ToList();
-
-                            var hardware = new HardwareDTO
-                            {
-                                id = ph.hardware.key,
-                                name = ph.hardware.name,
-                                businessCase = bc.BusinessCase,
-                                activationType = bc.ActivationType,
-                            };
-
-                            foreach (var om in maps)
-                            {
-                                hardware.options.Add(new OptionDTO
-                                {
-                                    id = om.option.key,
-                                    name = om.option.name,
-                                    osfKey = om.option.osfKey
-                                });
-
-                            }
-
-                            prod.hardware.Add(hardware);
-                        }
-                    }
-
-                    res.products.Add(prod);
-                }
-                catch(System.Exception e) 
-                {
-                }
-            }
-            */
 
             return res;
         }

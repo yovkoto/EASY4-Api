@@ -2,14 +2,14 @@
 {
     using System.Security.Principal;
     using Light.Easy.Brand.Abstractions;
-    using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Common.Context;
+    using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Store.Web;
 
     public class PortfolioService : IPortfolioService
     {
-        //not used
-        readonly IStoreWebService storeWebService;
+        // not used
+        private readonly IStoreWebService storeWebService;
 
         public PortfolioService(IStoreWebService storeWebService)
         {
@@ -25,9 +25,6 @@
             return brandResponse;
         }
 
-        public BrandDTO Apply(BrandDTO portfolio)
-        {
-            return portfolio;
-        }
+        public BrandDTO Apply(BrandDTO portfolio) => portfolio;
     }
 }

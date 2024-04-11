@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Antworten>
+  <Druck>
+    <AuftragsId ResponseId="100000000596953803">2023101713284360670208003_1</AuftragsId>
+    <BatchId>1</BatchId>
+    <Antwortstatus>
+      <Bestaetigung />
+    </Antwortstatus>
+    <VOId>60670208</VOId>
+    
+  </Druck>
+</Antworten>

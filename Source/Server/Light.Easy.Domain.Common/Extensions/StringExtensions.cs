@@ -1,19 +1,65 @@
-﻿using System;
-using System.Collections;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Reflection;
-using System.Runtime.Serialization;
-using System.Runtime.Serialization.Formatters.Binary;
-using System.Text.RegularExpressions;
-using Newtonsoft.Json;
-
-namespace Light.Easy.Domain.Common.Extensions
+﻿namespace Light.Easy.Domain.Common.Extensions
 {
+    using System;
+    using System.Collections;
+    using System.Collections.Generic;
+    using System.IO;
+    using System.Linq;
+    using System.Reflection;
+    using System.Runtime.Serialization;
+    using System.Runtime.Serialization.Formatters.Binary;
+    using System.Text;
+    using System.Text.RegularExpressions;
+    using Newtonsoft.Json;
+
     public static class StringExtensions
     {
         private static Random random = new Random();
+
+        public static string DecodeBase64(this string input)
+        {
+            byte[] data = Convert.FromBase64String(input);
+
+            return System.Text.Encoding.UTF8.GetString(data);
+        }
+
+        public static string SafeUtf8BOM(this string xml)
+        {
+            string temp = xml;
+
+            string byteOrderMarkUtf8 = Encoding.UTF8.GetString(Encoding.UTF8.GetPreamble());
+
+            if (temp.StartsWith(byteOrderMarkUtf8))
+            {
+                temp = temp.Remove(0, byteOrderMarkUtf8.Length);
+            }
+
+            return temp;
+        }
+
+        public static string StripHTML(this string htmlString, int maxLength = int.MaxValue, bool newLineBlanks = false)
+        {
+            if (string.IsNullOrEmpty(htmlString))
+            {
+                return htmlString;
+            }
+
+            if (newLineBlanks)
+            {
+                htmlString = htmlString.Replace("<br/>", " ").Replace("<BR/>", " ");
+            }
+
+            string pattern = @"<(.|\n)*?>";
+
+            string s = Regex.Replace(htmlString, pattern, string.Empty);
+
+            if (s.Length >= maxLength)
+            {
+                s = s.Substring(0, maxLength - 1);
+            }
+
+            return s;
+        }
 
         public static string RandomString(int length = 16)
         {
@@ -23,12 +69,23 @@ namespace Light.Easy.Domain.Common.Extensions
               .Select(s => s[random.Next(s.Length)]).ToArray());
         }
 
+        public static string SetCharAt(this string input, int pos, char replacement)
+        {
+            StringBuilder next = new StringBuilder(input);
+
+            next[pos] = replacement;
+
+            return next.ToString();
+        }
+
         public static bool ContainsAny(this List<string> haystack, List<string> needles)
         {
             foreach (string needle in needles)
             {
                 if (haystack.Contains(needle))
+                {
                     return true;
+                }
             }
 
             return false;
@@ -39,7 +96,7 @@ namespace Light.Easy.Domain.Common.Extensions
             if (target != null && !target.StartsWith("0"))
             {
                 target = "0" + target;
-            };
+            }
 
             return target;
         }
@@ -55,7 +112,9 @@ namespace Light.Easy.Domain.Common.Extensions
         public static bool IsNumeric(this object value)
         {
             if (value == null)
+            {
                 return false;
+            }
 
             double d = 0;
 
@@ -65,7 +124,7 @@ namespace Light.Easy.Domain.Common.Extensions
         public static string ToNummericString(this string value)
         {
             Regex rgx = new Regex("[^0-9]");
-            return rgx.Replace(value, "");
+            return rgx.Replace(value, string.Empty);
         }
 
         public static bool IsDate(this object value)
@@ -78,12 +137,34 @@ namespace Light.Easy.Domain.Common.Extensions
             return DateTime.TryParse(value.ToString(), out d);
         }
 
-        const string HTML_TAG_PATTERN = "<.*?>";
+        public static string FromGerman(this object s)
+        {
+            try
+            {
+                var ss = s.ToString();
+                var sa = ss.Split('.');
+
+                return sa[2] + "-" + sa[1] + "-" + sa[0];
+            }
+            catch { }
+
+            return s == null ? string.Empty : s.ToString();
+        }
+
+        public static string PreventLength(this string s, int len)
+        {
+            if (s != null && s.Length > len)
+                s = s.Substring(0, len);
+
+            return s;
+        }
+
+        private const string HTML_TAG_PATTERN = "<.*?>";
 
         public static string StripHTML(string inputString)
         {
-            return Regex.Replace
-              (inputString, HTML_TAG_PATTERN, string.Empty);
+            return Regex.Replace(
+              inputString, HTML_TAG_PATTERN, string.Empty, RegexOptions.None, TimeSpan.FromSeconds(10));
         }
     }
 
@@ -99,7 +180,27 @@ namespace Light.Easy.Domain.Common.Extensions
             return obj;
         }
 
-        public static Dictionary<string,object> ToDictionary(this object o)
+        public static object GetProperty(this object objectToCheck, string propertyName)
+        {
+            if (objectToCheck == null)
+                return false;
+
+            var type = objectToCheck.GetType();
+
+            return type.GetProperty(propertyName).GetValue(objectToCheck, null);
+        }
+
+        public static bool HasProperty(this object objectToCheck, string propertyName)
+        {
+            if (objectToCheck == null)
+                return false;
+
+            var type = objectToCheck.GetType();
+
+            return type.GetProperty(propertyName) != null;
+        }
+
+        public static Dictionary<string, object> ToDictionary(this object o)
         {
             return o.GetType()
                  .GetProperties(BindingFlags.Instance | BindingFlags.Public)
@@ -109,7 +210,10 @@ namespace Light.Easy.Domain.Common.Extensions
         public static bool IsList(this object o)
         {
             if (o == null)
+            {
                 return false;
+            }
+
             return o is IList &&
                    o.GetType().IsGenericType &&
                    o.GetType().GetGenericTypeDefinition().IsAssignableFrom(typeof(List<>));
@@ -118,7 +222,10 @@ namespace Light.Easy.Domain.Common.Extensions
         public static bool IsDictionary(this object o)
         {
             if (o == null)
+            {
                 return false;
+            }
+
             return o is IDictionary &&
                    o.GetType().IsGenericType &&
                    o.GetType().GetGenericTypeDefinition().IsAssignableFrom(typeof(Dictionary<,>));
@@ -137,19 +244,6 @@ namespace Light.Easy.Domain.Common.Extensions
                     .Any(x => x != null);
         }
 
-        public static T DeepClone<T>(this T obj)
-        {
-            T objResult;
-            using (MemoryStream ms = new MemoryStream())
-            {
-                BinaryFormatter bf = new BinaryFormatter();
-                bf.Serialize(ms, obj);
-                ms.Position = 0;
-                objResult = (T)bf.Deserialize(ms);
-            }
-            return objResult;
-        }
-
         public static T CloneJson<T>(this T obj)
         {
             string data = JsonConvert.SerializeObject(obj);
@@ -165,13 +259,46 @@ namespace Light.Easy.Domain.Common.Extensions
     /// </summary>
     public static class ObjectExtensions
     {
+        public static T CastObject<T>(this object input)
+        {
+            return (T)input;
+        }
+
+        public static T ConvertObject<T>(this object input)
+        {
+            return (T)Convert.ChangeType(input, typeof(T));
+        }
+
+        public static object CastJson(this object input, Type target)
+        {
+            var cache = JsonConvert.SerializeObject(input);
+            return JsonConvert.DeserializeObject(cache, target);
+        }
+
+        /// <summary>
+        /// Will return the name of the current class and method.
+        /// </summary>
+        /// <typeparam name="T">The object <see cref="T"/>.</typeparam>
+        /// <param name="ob">The object <see cref="T"/>.</param>
+        /// <returns>String {class}:{method}.</returns>
+        public static string GetCurrentMethod<T>(this T ob)
+            where T : class
+            => $"{ob.GetType().Name}:{System.Reflection.MethodBase.GetCurrentMethod().Name}";
+
+        public static T Clone<T>(this T source)
+        {
+            var serialized = JsonConvert.SerializeObject(source);
+
+            return JsonConvert.DeserializeObject<T>(serialized);
+        }
+
         /// <summary>
         /// Perform a deep Copy of the object.
         /// </summary>
         /// <typeparam name="T">The type of object being copied.</typeparam>
         /// <param name="source">The object instance to copy.</param>
         /// <returns>The copied object.</returns>
-        public static T Clone<T>(this T source)
+        public static T CloneBinary<T>(this T source)
         {
             if (!typeof(T).IsSerializable)
             {
@@ -210,13 +337,16 @@ namespace Light.Easy.Domain.Common.Extensions
                     var value = p.GetValue(source, null);
 
                     if (value == null)
+                    {
                         continue;
+                    }
 
                     string sValue = value == null ? null : value.ToString().Trim();
 
                     try
                     {
-                        p.SetValue(source,
+                        p.SetValue(
+                            source,
                             value == null ? null : Convert.ChangeType(sValue, p.PropertyType),
                             null);
                     }
@@ -227,20 +357,22 @@ namespace Light.Easy.Domain.Common.Extensions
                 }
                 else if (p.PropertyType.IsClass)
                 {
-                    //var ic = p as IConvertible;
+                    // var ic = p as IConvertible;
 
-                    //if (ic == null) continue;
-
+                    // if (ic == null) continue;
                     var value = p.GetValue(source, null);
 
                     if (value == null)
+                    {
                         continue;
+                    }
 
                     try
                     {
                         value = value.Trim();
 
-                        p.SetValue(source,
+                        p.SetValue(
+                            source,
                             value == null ? null : Convert.ChangeType(value, p.PropertyType),
                             null);
                     }
@@ -248,7 +380,7 @@ namespace Light.Easy.Domain.Common.Extensions
                     {
                         System.Diagnostics.Trace.WriteLine(ex);
                     }
-                };
+                }
             }
 
             System.Diagnostics.Trace.WriteLine("Trim end: " + DateTime.Now.ToString());
@@ -272,19 +404,32 @@ namespace Light.Easy.Domain.Common.Extensions
 
                     if (p.PropertyType == typeof(string)
                         || p.PropertyType == typeof(int)
-                        || p.PropertyType == typeof(Int32)
-                        || p.PropertyType == typeof(Int64)
+                        || p.PropertyType == typeof(int)
+                        || p.PropertyType == typeof(long)
                         || p.PropertyType == typeof(bool)
                         || p.PropertyType == typeof(DateTime))
+                    {
                         res.Add(p.Name, value == null ? null : value.ToString());
+                    }
                 }
-                catch (Exception ex)
+                catch
                 {
-
                 }
             }
 
             return res;
+        }
+
+        public static object ToInstance(this object item, string strFullyQualifiedName)
+        {
+            Type t = Type.GetType(strFullyQualifiedName);
+
+            if (item.GetType() == typeof(Newtonsoft.Json.Linq.JObject))
+            {
+                return (item as Newtonsoft.Json.Linq.JObject).ToObject(t);
+            }
+
+            return Convert.ChangeType(item, t);
         }
     }
 }

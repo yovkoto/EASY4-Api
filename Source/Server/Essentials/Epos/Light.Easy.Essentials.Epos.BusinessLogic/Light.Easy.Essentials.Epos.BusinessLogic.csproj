@@ -1,0 +1,17 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="SharpZipLib" Version="1.3.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Light.Easy.Domain.Messaging\Light.Easy.Domain.Messaging.csproj" />
+    <ProjectReference Include="..\Light.Easy.Essentials.Epos.Domain\Light.Easy.Essentials.Epos.Domain.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -2,11 +2,17 @@
 {
     public enum EPortingDateType
     {
-        undefined, AS_SOON_AS_POSSIBLE, CONTRACT_END
+        undefined,
+        AS_SOON_AS_POSSIBLE,
+        CONTRACT_END
     }
 
     public enum ECablePortationType
     {
-        undefined, AlreadyCanceled, HandInLater, NoTerm, EndDate
+        undefined,
+        AlreadyCanceled,
+        HandInLater,
+        NoTerm,
+        EndDate
     }
 }

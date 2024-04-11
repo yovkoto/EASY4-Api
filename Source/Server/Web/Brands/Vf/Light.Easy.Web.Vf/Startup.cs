@@ -1,9 +1,16 @@
 ﻿namespace Light.Easy.Web.Vf
 {
+    using Light.Easy.Booking.BusinessLogic;
+    using Light.Easy.Booking.DataAccess;
+    using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Brand.Abstractions;
+    using Light.Easy.Brand.BusinessLogic;
     using Light.Easy.Domain.Web;
+    using Light.Easy.Domain.Web.Extensions;
     using Light.Easy.Store.Web;
+    using Light.Easy.Vf.BusinessLogic.Abstractions;
     using Light.Easy.Web.Vf.BusinessLogic;
+    using Light.Easy.Web.Vf.Domain.Model;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
@@ -25,10 +32,26 @@
         {
             this.ConfigureServicesBase(services);
 
-            services.AddScoped<IPortfolioService, PortfolioService>();
-            services.AddScoped<IBrandContainerService, VfBrandService>();
-            services.AddScoped<IStoreWebService, StoreWebService>();
-            services.AddScoped<Easy.Vf.BusinessLogic.Abstractions.ICustomerService, CustomerService>();
+            services
+                .AddScoped<IVfService, VfService>()
+                .AddSqlServerDb<BookingDbContext, BookingDbContext>()
+                .AddScoped<IPortfolioService, PortfolioService>()
+                .AddScoped<IStoreWebService, StoreWebService>()
+                .AddScoped<IBrandContainerService, VfBrandService>()
+                .AddScoped<IBrandApiService, BrandApiService>()
+                .AddScoped<Cache.BusinessLogic.IDealerCache, Cache.BusinessLogic.DealerCache>()
+                .AddScoped<IBookingService, BookingService>()
+                .AddScoped<IBookingRepository, BookingRepository>()
+                .AddScoped<IOrderRepository, OrderRepository>()
+                .AddScoped<IContractRepository, ContractRepository>()
+                .AddScoped<IOptionRepository, OptionRepository>()
+                .AddScoped<IContractRepository, ContractRepository>()
+                .AddScoped<ICustomerRepository, CustomerRepository>()
+                .AddScoped<IOrderConfigRepository, OrderConfigRepository>()
+                .AddScoped<IPaymentRepository, PaymentRepository>()
+                .AddScoped<IOrderHistoryRepository, OrderHistoryRepository>()
+                .AddScoped<IContractCancellationRepository, ContractCancellationRepository>()
+                .AddScoped<AuthTokenRepository>();
         }
     }
 }

@@ -16,9 +16,9 @@
     {
         private readonly ISessionRepository mainRepository;
 
-        public SessionService(ISessionRepository userRepository)
+        public SessionService(ISessionRepository sessionRepository)
         {
-            this.mainRepository = userRepository;
+            this.mainRepository = sessionRepository;
         }
 
         public async Task<SessionDTO> Add(SessionDTO model)
@@ -152,6 +152,7 @@
             {
                 throw new ArgumentNullException("Session does not exist!");
             }
+
             await this.mainRepository.Update(session);
         }
     }

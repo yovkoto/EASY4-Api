@@ -1,51 +1,56 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Light.Easy.ContractSummary.Domain;
-using Light.Easy.Domain.Abstractions;
-using Light.Easy.Domain.Common.Enums;
-using Light.Easy.Domain.Common.Interfaces;
-using Light.Easy.Domain.Common.Utils;
-using Light.Easy.Domain.Data.DTO;
-using Light.Easy.Domain.Security;
-using Light.Easy.Domain.Shared.Brand;
-using Light.Easy.Domain.Shared.Error;
-using Light.Easy.Osf.BusinessLogic.Abstractions;
-using Light.Easy.Osf.Domain.Customer;
-using Light.Easy.Osf.Domain.Settings;
-using Light.Easy.Web.EPM.Domain.Messages;
-using MassTransit;
-using Microsoft.Extensions.Options;
-using Newtonsoft.Json;
-using static Light.Easy.Domain.Common.Constants;
-
-namespace Light.Easy.Osf.BusinessLogic
+﻿namespace Light.Easy.Osf.BusinessLogic
 {
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Threading.Tasks;
+    using Light.Easy.ContractSummary.Domain;
+    using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Common.Interfaces;
+    using Light.Easy.Domain.Common.Utils;
+    using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Brand;
+    using Light.Easy.Domain.Shared.Error;
+    using Light.Easy.Osf.BusinessLogic.Abstractions;
+    using Light.Easy.Osf.Domain.Customer;
+    using Light.Easy.Osf.Domain.Settings;
+    using Light.Easy.Web.EPM.Domain.Messages;
+    using MassTransit;
+    using Microsoft.Extensions.Logging;
+    using Microsoft.Extensions.Options;
+    using Newtonsoft.Json;
+    using static Light.Easy.Domain.Common.Constants;
+
     public class OsfBasketService : IOsfBasketService
     {
         private readonly IBus bus;
         private readonly IOsfCustomerService customerService;
         private readonly IPCatService pcatService;
         private readonly ICache cache;
+        private readonly ILogger<OsfBasketService> logger;
 
-        OperationContext context;
-        CustomerResultModel customerData;
-        ContainerCache containerCache;
+        private OperationContext context;
+        private CustomerResultModel customerData;
+        private ContainerCache containerCache;
 
-        OsfSettings settings;
+        private OsfSettings settings;
 
-        public OsfBasketService(IBus bus,
+        public OsfBasketService(
+            IBus bus,
             IOsfCustomerService customerService,
             IPCatService pcatService,
             ICache cache,
-            IOptionsMonitor<OsfSettings> settings)
+            IOptionsMonitor<OsfSettings> settings,
+            ILogger<OsfBasketService> logger)
         {
             this.bus = bus;
             this.customerService = customerService;
             this.pcatService = pcatService;
             this.cache = cache;
             this.settings = settings.CurrentValue ?? throw new ArgumentNullException(nameof(settings));
+            this.logger = logger;
 
             this.containerCache = new ContainerCache(this.cache);
         }
@@ -65,7 +70,7 @@ namespace Light.Easy.Osf.BusinessLogic
         {
             if (this.customerData.ProductInventory != null)
             {
-                var arr = actual ? this.customerData.ProductInventory.Where(x=> MsisdnHelper.ToGermanMsisdn(x.id) == MsisdnHelper.ToGermanMsisdn(this.customerData.Msisdn)).ToList()
+                var arr = actual ? this.customerData.ProductInventory.Where(x => MsisdnHelper.ToGermanMsisdn(x.id) == MsisdnHelper.ToGermanMsisdn(this.customerData.Msisdn)).ToList()
                     : this.customerData.ProductInventory;
 
                 foreach (var a in arr)
@@ -94,7 +99,9 @@ namespace Light.Easy.Osf.BusinessLogic
         public IHasOsfKey SearchCustomer(string needle)
         {
             if (this.customerData == null || this.customerData.Products == null)
+            {
                 throw new EasyException(ErrorCodes.Container.Osf.OsfSearchInEmptyInventory);
+            }
 
             foreach (var p in this.customerData.Products)
             {
@@ -127,7 +134,7 @@ namespace Light.Easy.Osf.BusinessLogic
             return null;
         }
 
-        async Task<IEnumerable<KeyValuePair<Guid, ProductDTO>>> Compile()
+        private async Task<IEnumerable<KeyValuePair<Guid, ProductDTO>>> Compile()
         {
             List<KeyValuePair<Guid, ProductDTO>> result = new List<KeyValuePair<Guid, ProductDTO>>();
 
@@ -137,30 +144,45 @@ namespace Light.Easy.Osf.BusinessLogic
             {
                 // dont touch parent if otelo
                 if (o.Id == Guid.Empty && o.BrandId == BrandKeys.Otelo)
+                {
                     continue;
+                }
 
                 // 2022-03-10 sm, sp = remove epos services https://lightds.atlassian.net/jira/software/projects/EO/boards/31?selectedIssue=EO-1154
-                //if (o.Id != Guid.Empty && this.NeedsParent(o))
+                // if (o.Id != Guid.Empty && this.NeedsParent(o))
                 //    this.AppendFromParent(o, model);
 
                 // translate with epm
                 var product = await this.LoadOsfKeys(o);
 
                 // for parent only - unable to load from epm so get it from installed
-                if (o.Id == Guid.Empty && product == null)
+                //v.g. 20240214 !string.IsNullOrEmpty(this.customerData.CustomerId) this rule was added because of https://lightds.atlassian.net/browse/LDEV-307
+                if (o.Id == Guid.Empty && product == null && !string.IsNullOrEmpty(this.customerData.CustomerId))
+                {
                     product = await this.GetBookedFromInstalled(this.customerData);
+                }
+
+                //v.g. 20240214 the same code block we used to have on row 193 but after https://lightds.atlassian.net/browse/LDEV-307
+                // it will be the best to stop CS generate if we dont know the product in epm and we cant fetch it from INSTLB
+                // a.t. 20240319 extended the null check because when we need a product from intalledBase and id it is null at this point- https://lightds.atlassian.net/browse/LDEV-520
+                if (product == null &&
+                    (string.IsNullOrEmpty(this.customerData.CustomerId) || this.customerData.ProductInventory == null))
+                {
+                    throw new EasyException(ErrorCodes.Container.Osf.OsfBasketProductNull);
+                }
 
                 // append services from installed
                 // - cross selling -> add to parent
                 // - normal -> add to current
                 if (
-                        (model.IsCrossSelling && o.Id == Guid.Empty && this.NeedsInstalled(o))
+                        (model.IsCrossSelling && o.Id == Guid.Empty && this.NeedsInstalled(o) && !string.IsNullOrEmpty(this.customerData.CustomerId))
                         ||
-                        (o.Id != Guid.Empty && this.NeedsInstalled(o))
-                    )
+                        (o.Id != Guid.Empty && this.NeedsInstalled(o) && !string.IsNullOrEmpty(this.customerData.CustomerId)))
                 {
-                    if(!this.settings.CanSkipOsf || (this.settings.CanSkipOsf && this.customerData.ProductInventory != null))
+                    if (!this.settings.CanSkipOsf || (this.settings.CanSkipOsf && this.customerData.ProductInventory != null))
+                    {
                         this.AppendFromInstalled(ref product, this.customerData);
+                    }
                 }
 
                 // 2023-02-09 sm => append services from epos https://lightds.atlassian.net/jira/software/projects/EO/boards/31?selectedIssue=EO-2321
@@ -171,52 +193,64 @@ namespace Light.Easy.Osf.BusinessLogic
 
                 this.MapServices(product, this.customerData);
 
-                //if (o.ActivationType == EActivationType.multiSimBooking)
-                //{
+                // if (o.ActivationType == EActivationType.multiSimBooking)
+                // {
                 //    this.SmartTechOneNumberCheck(product, this.customerData,o);
+                // }
+                //if (product == null)
+                //{
+                //    throw new EasyException(ErrorCodes.Container.Osf.OsfBasketProductNull);
                 //}
 
-                if (product == null)
-                    throw new EasyException(ErrorCodes.Container.Osf.OsfBasketProductNull);
-
-                //v.g. 20230721 if on depl day the HW logic for sogo and GK fails we can make isVVLThere = null and in the filter method nothing new will be done
+                // v.g. 20230721 if on depl day the HW logic for sogo and GK fails we can make isVVLThere = null and in the filter method nothing new will be done
                 var isVVLThere = model.Orders.Where(x => x.ActivationType == EActivationType.updateContract && x.BrandId == BrandKeys.Vodafone).FirstOrDefault();
+
+                if (o.Id == Guid.Empty && isVVLThere != null)
+                {
+                    await this.RemoveServicesNBA(product, o);
+                }
 
                 await this.Filter(product, o, model.Orders.Count == 2 ? isVVLThere : null);
 
                 // after all remove services which are makret as toremove in UI
-                if (o.Id != Guid.Empty && o.ServicesRemoveList != null && o.ServicesRemoveList.Where(x=>!string.IsNullOrEmpty(x)).ToList().Count > 0)
+                if (o.Id != Guid.Empty && o.ServicesRemoveList != null && o.ServicesRemoveList.Where(x => !string.IsNullOrEmpty(x)).ToList().Count > 0)
+                {
                     await this.RemoveServices(product, o);
+                }
 
                 // an order goes to CS if is not parent and if crossselling
-                if(
+                if (
                     o.Id != Guid.Empty
                     ||
-                    (o.Id == Guid.Empty && model.IsCrossSelling)
-                )
+                    (o.Id == Guid.Empty && model.IsCrossSelling))
+                {
                     result.Add(new KeyValuePair<Guid, ProductDTO>(o.Id, product));
+                }
             }
 
             return result;
         }
 
-        async Task<ProductDTO> GetBookedFromInstalled(CustomerResultModel crm)
+        private async Task<ProductDTO> GetBookedFromInstalled(CustomerResultModel crm)
         {
-            var result = new ProductDTO() {
+            var result = new ProductDTO()
+            {
                 Options = new List<OptionDTO>()
             };
 
-            var current = crm.BrandId == BrandKeys.Dsl? crm.GetCurrentProductDSL() : crm.GetCurrentProduct();
+            var current = crm.BrandId == BrandKeys.Dsl ? crm.GetCurrentProductDSL() : crm.GetCurrentProduct();
 
             var suitable = current.products.Where(x => x.productOffering != null && x.productOffering.contractSummaryVisibility).ToList();
 
             var p = suitable.Where(x => x.ProductCategory == Domain.InstalledBaseModels.EOsfProductCategory.Tariff).First();
 
-            if (p.productOffering.id.EndsWith(VodafoneProductHardware.NoHardware))
+             if (p.productOffering.id.EndsWith(VodafoneProductHardware.NoHardware))
             {
                 result.Id = result.OsfKey = p.productOffering.id.Substring(0, p.productOffering.id.Length - 2);
-                result.Hardware = new List<HardwareDTO>() { 
-                    new HardwareDTO() {
+                result.Hardware = new List<HardwareDTO>()
+                {
+                    new HardwareDTO()
+                    {
                         Id = VodafoneProductHardware.NoHardware,
                         OsfKey = VodafoneProductHardware.NoHardware
                     }
@@ -225,8 +259,10 @@ namespace Light.Easy.Osf.BusinessLogic
             else
             {
                 result.Id = result.OsfKey = p.productOffering.id.Substring(0, p.productOffering.id.Length - 3);
-                result.Hardware = new List<HardwareDTO>() {
-                    new HardwareDTO() {
+                result.Hardware = new List<HardwareDTO>()
+                {
+                    new HardwareDTO()
+                    {
                         Id = p.productOffering.id.Substring(p.productOffering.id.Length - 3),
                         OsfKey = p.productOffering.id.Substring(p.productOffering.id.Length - 3)
                     }
@@ -245,11 +281,19 @@ namespace Light.Easy.Osf.BusinessLogic
             return result;
         }
 
-        async Task RemoveServices(ProductDTO product, CsOrder order)
+        private async Task RemoveServicesNBA(ProductDTO product, CsOrder order)
+        {
+            List<string> hardcodedSocs = this.settings.NBAsocs.Split(';').ToList();
+            product.Options = product.Options.Where(x => !hardcodedSocs.Contains(x.Id)).ToList();
+        }
+
+        private async Task RemoveServices(ProductDTO product, CsOrder order)
         {
             // 2022-02-14 sm no need for these brands
             if (order.BrandId == BrandKeys.Cable || order.BrandId == BrandKeys.Unity)
+            {
                 return;
+            }
 
             // new dummy with tariff etc
             CsOrder dummy = new CsOrder();
@@ -281,25 +325,25 @@ namespace Light.Easy.Osf.BusinessLogic
             }
         }
 
-        async Task LoadCustomer(CsProcess process)
+        private async Task LoadCustomer(CsProcess process)
         {
             var parent = process.GetParent();
 
             if (parent != null)
             {
-                this.customerData = await this.customerService.Load(parent.BrandId, context.Clone(process.Customer));
+                this.customerData = await this.customerService.Load(parent.BrandId, this.context.Clone(process.Customer));
             }
             else if (process.HasActivationTypeOnly(EActivationType.multiSimBooking))
             {
-                this.customerData = await this.customerService.Load(BrandKeys.Vodafone, context.Clone(process.Customer));
+                this.customerData = await this.customerService.Load(BrandKeys.Vodafone, this.context.Clone(process.Customer));
             }
             else if (process.HasActivationTypeOnly(EActivationType.bookService) && process.HasBrandOnly(BrandKeys.Dsl))
             {
-                this.customerData = await this.customerService.Load(BrandKeys.Dsl, context.Clone(process.Customer));
+                this.customerData = await this.customerService.Load(BrandKeys.Dsl, this.context.Clone(process.Customer));
             }
         }
 
-        async Task Filter(ProductDTO product, CsOrder order, CsOrder vvlOrder)
+        private async Task Filter(ProductDTO product, CsOrder order, CsOrder vvlOrder)
         {
             List<OptionDTO> options = new List<OptionDTO>();
 
@@ -310,7 +354,8 @@ namespace Light.Easy.Osf.BusinessLogic
             foreach (var o in product.Options)
             {
                 var pcat = await this.pcatService.GetProductAsync(o.OsfKey);
-                //https://lightds.atlassian.net/browse/EO-2699  v.g. 20230518
+
+                // https://lightds.atlassian.net/browse/EO-2699  v.g. 20230518
                 var epm = this.containerCache.Options.Select(x => x.OsfKey).Contains(o.OsfKey);
                 bool subServiceVVLCheckNeeded = false;
                 bool foundInSubServiceEPM = false;
@@ -325,10 +370,14 @@ namespace Light.Easy.Osf.BusinessLogic
                     if (epmHWserCombo != null)
                     {
                         foundInSubServiceEPM = true;
-                    };
-                };
+                    }
+                }
 
-                if (pcat != null && epm)
+                if (pcat != null && (order.BrandId == BrandKeys.Cable || order.BrandId == BrandKeys.Unity || order.BrandId.ToLower() == "kabel"))
+                {
+                    options.Add(o);
+                }
+                else if (pcat != null && epm)
                 {
                     if (subServiceVVLCheckNeeded)
                     {
@@ -340,18 +389,17 @@ namespace Light.Easy.Osf.BusinessLogic
                     else
                     {
                         options.Add(o);
-                    };
+                    }
                 }
-                else if (pcat != null && (o.OsfKey == "KVFAIO2MRK" || o.OsfKey == "KSOHOV15_1"))
+                else if (pcat != null && (o.OsfKey == "KVFAIO2MRK" || o.OsfKey == "KSOHOV15_1") && vvlOrder != null)
                 {
-                    //v.g. 20230719 explanation why they are hardcoded in case SM is angry
+                    // v.g. 20230719 explanation why they are hardcoded in case SM is angry
                     // in general the upper limit to the book services from INSTB is based on the 2699
-                    // only for these 2 services we want to skip this rule 
-                    //at the same time there is no record in azure options table with this osfkey KVFAIO2MRK
+                    // only for these 2 services we want to skip this rule
+                    // at the same time there is no record in azure options table with this osfkey KVFAIO2MRK
                     // more information regrading this topic  from freddy
-                    //https://lightds.atlassian.net/browse/EO-2897
+                    // https://lightds.atlassian.net/browse/EO-2897
                     options.Add(o);
-
 
                     var epmGKrabat = this.containerCache.OptionMaps.Where(x => x.ProductKey == vvlOrder.Selection.Children[0].Id
                            && x.HardwareKey == vvlOrder.Selection.Children[0].Children[0].Id
@@ -371,22 +419,26 @@ namespace Light.Easy.Osf.BusinessLogic
                             options.Add(epmOption);
                         }
                     }
-
                 }
             }
 
             product.Options = options;
         }
 
-        void MapServices(ProductDTO product, CustomerResultModel crm)
+        private void MapServices(ProductDTO product, CustomerResultModel crm)
         {
-            if (crm == null || crm.ProductInventory == null) return;
+            if (crm == null || crm.ProductInventory == null)
+            {
+                return;
+            }
 
             var current = crm.BrandId == BrandKeys.Dsl ? crm.GetCurrentProductDSL() : crm.GetCurrentProduct();
 
             // 2022-11-30 sm https://lightds.atlassian.net/jira/software/projects/EO/boards/31?selectedIssue=EO-2121
             if (current == null)
+            {
                 return;
+            }
 
             var suitable = current.products.Where(x => x.productOffering != null && x.productOffering.contractSummaryVisibility).ToList();
 
@@ -408,7 +460,9 @@ namespace Light.Easy.Osf.BusinessLogic
         {
             if (order.ActivationType == EActivationType.bookService
                 || order.ActivationType == EActivationType.updateContract || order.ActivationType == EActivationType.multiSimBooking || order.ActivationType == EActivationType.vvlMitVfHardware)
+            {
                 return true;
+            }
 
             return false;
         }
@@ -417,19 +471,26 @@ namespace Light.Easy.Osf.BusinessLogic
         {
             if (order.ActivationType == EActivationType.bookService
                 || order.ActivationType == EActivationType.updateContract)
+            {
                 return true;
+            }
 
             return false;
         }
 
-        void AppendFromInstalled(ref ProductDTO product, 
+        private void AppendFromInstalled(
+            ref ProductDTO product,
             CustomerResultModel crm)
         {
             var current = crm.BrandId == BrandKeys.Dsl ? crm.GetCurrentProductDSL() : crm.GetCurrentProduct();
 
             // 2022-11-30 sm https://lightds.atlassian.net/jira/software/projects/EO/boards/31?selectedIssue=EO-2121
             if (current == null)
+            {
+                this.logger.LogInformation($"No tarif for {crm.Msisdn}");
+
                 return;
+            }
 
             var bookedProduct = current.products
                 .Where(x => x.ProductCategory == Domain.InstalledBaseModels.EOsfProductCategory.Tariff)
@@ -437,7 +498,9 @@ namespace Light.Easy.Osf.BusinessLogic
                 .FirstOrDefault();
 
             if (bookedProduct == null)
+            {
                 throw new Exception(ErrorCodes.Container.Osf.OsfInstalledbaseNoProduct);
+            }
 
             var booked = current.products
                 .Where(x => x.ProductCategory == Domain.InstalledBaseModels.EOsfProductCategory.Option || x.ProductCategory == Domain.InstalledBaseModels.EOsfProductCategory.Discount)
@@ -455,12 +518,16 @@ namespace Light.Easy.Osf.BusinessLogic
                 string productId = product.Id;
 
                 if (!product.HasOption(b.productOffering.id.StartsWith("K") ? b.productOffering.id.Substring(1) : b.productOffering.id) && !product.HasOptionOsf(b.productOffering.id))
+                {
                     first = true;
+                }
 
                 if (first)
                 {
                     if (this.ValidateWithEpm(b))
+                    {
                         second = true;
+                    }
 
                     // 2022-06-27 sm + sp = gigakmbi gutschrift rabat check disabled hardcoded
                     // https://lightds.atlassian.net/jira/software/projects/EO/boards/31?selectedIssue=EO-1562 , https://lightds.atlassian.net/jira/software/projects/EO/boards/31?selectedIssue=EO-1563
@@ -474,16 +541,21 @@ namespace Light.Easy.Osf.BusinessLogic
                             thelist.Where(x => x.ProductKey == productId && x.OptionKey == b.id).Count() == 0
                             ||
                             thelist.Where(x => x.ProductKey == productId && x.OptionKey == this.NormalizeVodafoneKey(b.productSerialNumber)).Count() == 0)
+                        {
                             third = false;
+                        }
                     }
                 }
 
-                if(first && second && third)
+                if (first && second && third)
+                {
                     product.Options.Add(new OptionDTO() { Id = b.productOffering.id, OsfKey = b.productOffering.id });
+                }
             }
         }
 
-        void AppendFromEpos(ref ProductDTO product,
+        private void AppendFromEpos(
+            ref ProductDTO product,
             CsProcess process)
         {
             try
@@ -491,18 +563,32 @@ namespace Light.Easy.Osf.BusinessLogic
                 if (process != null && process.Customer != null && process.Customer.Contracts != null)
                 {
                     var p = process.Orders.Where(x => x.Id == Guid.Empty).FirstOrDefault();
+                    var nbaSOCS = this.settings.NBAsocs.Split(';').ToList();
 
-                    foreach (var o in p.Selection.Children[0].Children[0].Children)
+                    if (product != null
+                        && product.Options != null
+                        && p != null
+                        && p.Selection != null
+                        && p.Selection.Children != null
+                        && p.Selection.Children.Count > 0
+                        && p.Selection.Children[0].Children != null)
                     {
-                        if (!product.Options.Select(x => x.Id).Contains(o.Id))
-                            product.Options.Add(new OptionDTO() { Id = o.Id  });
+                        foreach (var o in p.Selection.Children[0].Children[0].Children)
+                        {
+                            if (!product.Options.Select(x => x.Id).Contains(o.Id) && !nbaSOCS.Contains(o.Id))
+                            {
+                                product.Options.Add(new OptionDTO() { Id = o.Id });
+                            }
+                        }
                     }
                 }
             }
-            finally { }
+            finally
+            {
+            }
         }
 
-        string NormalizeVodafoneKey(string key)
+        private string NormalizeVodafoneKey(string key)
         {
             if (key != null)
             {
@@ -515,30 +601,42 @@ namespace Light.Easy.Osf.BusinessLogic
             return key;
         }
 
-        bool ValidateWithEpm(Domain.InstalledBaseModels.Product product)
+        private bool ValidateWithEpm(Domain.InstalledBaseModels.Product product)
         {
             if (this.containerCache.Options.Select(x => x.Id).Contains(product.id))
+            {
                 return true;
+            }
 
             if (this.containerCache.Options.Select(x => x.OsfKey).Contains(product.id))
+            {
                 return true;
+            }
 
             if (this.containerCache.Options.Select(x => x.OsfKey).Contains("K" + product.id))
+            {
                 return true;
+            }
 
             if (product.productOffering != null && this.containerCache.Options.Select(x => x.OsfKey).Contains(product.productOffering.id))
+            {
                 return true;
+            }
 
-            if (this.containerCache.Maps.Where(x => x.SourceId ==  product.id || x.TargetId == product.id).Count() > 0)
+            if (this.containerCache.Maps.Where(x => x.SourceId == product.id || x.TargetId == product.id).Count() > 0)
+            {
                 return true;
+            }
 
             if (this.containerCache.Maps.Where(x => x.SourceId == "K" + product.id || x.TargetId == "K" + product.id).Count() > 0)
+            {
                 return true;
+            }
 
             return false;
         }
 
-        ProductDTO ProductDTOFromInstalled(Domain.InstalledBaseModels.Product product)
+        private ProductDTO ProductDTOFromInstalled(Domain.InstalledBaseModels.Product product)
         {
             var ph = VodafoneProductHardware.Parse(product.productOffering.id);
 
@@ -547,8 +645,9 @@ namespace Light.Easy.Osf.BusinessLogic
                 Id = ph.Id,
                 OsfKey = ph.Id,
                 Hardware = new List<HardwareDTO>()
-                { 
-                    new HardwareDTO() {
+                {
+                    new HardwareDTO()
+                    {
                         Id = ph.Hardware,
                         OsfKey = ph.Hardware,
                     }
@@ -557,17 +656,20 @@ namespace Light.Easy.Osf.BusinessLogic
             };
         }
 
-        void AppendFromParent(CsOrder order, CsProcess process) {
+        private void AppendFromParent(CsOrder order, CsProcess process)
+        {
             var parent = process.Orders.Where(x => x.Id == Guid.Empty).First();
 
             foreach (var s in parent.Selection.Children[0].Children[0].Children)
+            {
                 if (!order.Selection.Children[0].Children[0].HasChild(s.Id))
                 {
                     order.Selection.Children[0].Children[0].Children.Add(new CsTree() { Id = s.Id });
                 }
+            }
         }
 
-        async Task<ProductDTO> LoadOsfKeys(CsOrder order)
+        private async Task<ProductDTO> LoadOsfKeys(CsOrder order)
         {
             // 2022-02-14 sm cable&unity are being directly transformed to ProductDTO
             if (order.IsCableUnity)
@@ -594,7 +696,7 @@ namespace Light.Easy.Osf.BusinessLogic
         /// </summary>
         /// <param name="order"></param>
         /// <returns></returns>
-        async Task<ProductDTO> LoadOsfKeysCable(CsOrder order)
+        private async Task<ProductDTO> LoadOsfKeysCable(CsOrder order)
         {
             ProductDTO product = new ProductDTO()
             {
@@ -609,7 +711,7 @@ namespace Light.Easy.Osf.BusinessLogic
             return product;
         }
 
-        async Task AddOsfKeysCable(ProductDTO product, List<CsTree> children)
+        private async Task AddOsfKeysCable(ProductDTO product, List<CsTree> children)
         {
             var hw = this.containerCache.Hardware.Select(x => x.Id).ToList();
 
@@ -617,21 +719,28 @@ namespace Light.Easy.Osf.BusinessLogic
             {
                 // 2022-02-14 sm rufnummerneuvergabe without osfkey
                 if (string.IsNullOrEmpty(c.OsfKey))
+                {
                     continue;
+                }
 
                 var pc = await this.pcatService.GetProductAsync(c.OsfKey);
 
                 if (pc == null)
+                {
                     throw new EasyException(ErrorCodes.Container.Osf.OsfPcatNoProduct);
+                }
                 else
                 {
-                    // todo: move to some enum - strings are stupid
                     // 2022-02-15 sm -> PCAT not reliable, wlan_vodafone_station_gratis delivered als Option
                     // if (pc.PackageSubtypeId.ToLower() == "hardware")
-                    if(hw.Contains(c.Id))
+                    if (hw.Contains(c.Id))
+                    {
                         product.Hardware.Add(new HardwareDTO() { Id = c.Id, OsfKey = c.OsfKey });
+                    }
                     else
+                    {
                         product.Options.Add(new OptionDTO() { Id = c.Id, OsfKey = c.OsfKey });
+                    }
 
                     if (c.Children != null && c.Children.Count > 0)
                     {

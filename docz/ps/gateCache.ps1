@@ -8,6 +8,8 @@ $res=(iwr  -Method GET -Uri $uri -Body $body -Headers $headers)
 
 [string[]] $cached = "epm:product", "epm:option", "epm:hardware", "osf:global" , "osf:pcat:products", "Product", "Option", "Hardware";
 
+#[string[]] $cached = "osf:global" ;
+
 
 if($args.IndexOf("Clear") -ige 0) {
     For ($i=0; $i -lt $cached.Length; $i++) {

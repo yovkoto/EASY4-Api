@@ -1,21 +1,25 @@
 ﻿namespace Light.Easy.Models.DTO.Booking
 {
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Data.DTO.Base;
     using Light.Easy.Domain.Shared.Models;
-    using System;
-    using System.Linq;
-    using System.Collections.Generic;
     using Newtonsoft.Json;
 
-    public class ProcessDTO : BaseModelContext<Guid>, IContainsError
+    public class ProcessDTO : BaseModelContext<Guid>, IContainsError, IHasCreator
     {
         public Guid OperationId { get; set; }
 
         public Guid? ParentId { get; set; }
 
         public EBusinessCase BusinessCase { get; set; }
+
+        public string CsInitiateId { get; set; }
+
+        public string CsConfirmId { get; set; }
 
         public List<OrderDTO> Orders { get; set; }
 
@@ -51,20 +55,26 @@
 
         public CustomerLogin GetLogin() => new CustomerLogin()
         {
-            Username = Customer.Contracts[0].Msisdn,
-            Password = Customer.Password
+            Username = this.Customer.Contracts[0].Msisdn,
+            Password = this.Customer.Password
         };
 
-        public bool HasActivationType(EActivationType type) {
+        public bool HasActivationType(EActivationType type)
+        {
             if (this.Orders != null)
+            {
                 return this.Orders.Where(x => x.ActivationType == type).Count() > 0;
+            }
 
             return false;
         }
 
-        public bool HasOneBusinesscase(EBusinessCase singleCase) {
+        public bool HasOneBusinesscase(EBusinessCase singleCase)
+        {
             if (this.Orders == null || this.Orders.Count == 0)
+            {
                 return false;
+            }
 
             return this.Orders.Count == 1 && this.Orders.Where(x => x.BusinessCase == singleCase).Count() == 1;
         }

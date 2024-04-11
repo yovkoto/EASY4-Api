@@ -1,16 +1,18 @@
 ﻿namespace Light.Easy.Booking.Domain
 {
-    using Light.Easy.Domain.Common.Enums;
-    using Light.Easy.Domain.Common.Interfaces;
-    using Light.Easy.Domain.Data.Base;
-    using Light.Easy.Domain.Shared.Models;
     using System;
     using System.Collections.Generic;
     using System.ComponentModel.DataAnnotations.Schema;
+    using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Data.Base;
+    using Light.Easy.Domain.Shared.Models;
 
     public class Order : BaseEntityCreatedChanged<Guid>
     {
-        public Order() : base() { }
+        public Order()
+            : base()
+        {
+        }
 
         public DateTime? ActivationDate { get; set; }
 
@@ -20,7 +22,11 @@
 
         public int ActivationTypeId { get; set; }
 
+        public string EposId { get; set; }
+
         public int BusinessCaseId { get; set; }
+
+        public string PromoCode { get; set; }
 
         /// <summary>
         /// Gets or sets the id of the order.activity e.g. nba or base.
@@ -28,12 +34,12 @@
         public string ActivityId { get; set; }
 
         /// <summary>
-        /// asap, contractEnd etc
+        /// asap, contractEnd etc.
         /// </summary>
         public int? PortationTypeId { get; set; }
 
         /// <summary>
-        /// used for cabel - single, multiple, later 
+        /// used for cabel - single, multiple, later.
         /// </summary>
         public int? PortationNumberTypeId { get; set; }
 
@@ -42,6 +48,13 @@
         public int? AccessOwnerId { get; set; }
 
         public int DeliveryTypeId { get; set; }
+
+        /// <summary>
+        /// Represents the <see cref="EposContractId"/>.
+        /// </summary>
+        public string Key { get; set; }
+
+        public int? CommissionPoints { get; set; }
 
         public virtual Customer MnpCustomer { get; set; }
 
@@ -58,6 +71,8 @@
         public virtual ICollection<Step> Steps { get; set; }
 
         public virtual ICollection<OrderConfig> Config { get; set; }
+
+        public virtual ICollection<OrderHistory> History { get; set; }
 
         public virtual ICollection<OrderArticle> Articles { get; set; }
 
@@ -82,8 +97,10 @@
             {
                 if (this.Contract != null)
                 {
-                    if (this.Contract.Created.HasValue)
+                    if (this.Contract.BookingDate.HasValue)
+                    {
                         return false;
+                    }
                 }
 
                 return true;
@@ -95,7 +112,9 @@
             Tree t = new Tree();
 
             foreach (var p in this.Products)
+            {
                 t.Children.Add(p.GetTree());
+            }
 
             return t;
         }

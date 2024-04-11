@@ -8,7 +8,7 @@
     using Newtonsoft.Json;
     using Newtonsoft.Json.Converters;
 
-    public class Customer : Base.Person
+    public class Customer : Person
     {
         [JsonProperty("contact_number")]
         public string ContactNumber { get; set; }
@@ -16,7 +16,7 @@
         [JsonProperty("customer_id")]
         public string CustomerId { get; set; }
 
-        public Base.Address Address { get; set; }
+        public Address Address { get; set; }
 
         public string Email { get; set; }
 
@@ -36,7 +36,7 @@
         [JsonIgnore]
         public DateTime Birthday
         {
-            get 
+            get
             {
                 if (this.BirthDate.IsDate())
                 {
@@ -45,7 +45,9 @@
 
                 return new DateTime(1900, 1, 1);
             }
-            set {
+
+            set
+            {
                 if (value.IsDate())
                 {
                     this.BirthDate = value.ToString(Defaults.DefaultDateFormatIso);
@@ -61,13 +63,13 @@
 
     public class CustomerUpdatePhone
     {
-        //[JsonProperty("phone_number")]
+        // [JsonProperty("phone_number")]
         public string PhoneNumber { get; set; }
     }
 
     public class CustomerUpdatePayment : Payment
     {
-        //public string msisdn { get; set; }
+        // public string msisdn { get; set; }
     }
 
     public class CustomerUpdateAddress
@@ -86,12 +88,28 @@
 
     public enum EBrandOtelo
     {
-        OTELO, BILD, LIDL, FYVE, SMILE, PRO7, EDEKA, ROSSMANN, MOBI, PHONEHOUSE, KABEL, PUREMOBILE, SIMON
+        OTELO,
+        BILD,
+        LIDL,
+        FYVE,
+        SMILE,
+        PRO7,
+        EDEKA,
+        ROSSMANN,
+        MOBI,
+        PHONEHOUSE,
+        KABEL,
+        PUREMOBILE,
+        SIMON
     }
 
     public enum EContractStatus
     {
-        CREATED, ACTIVE, TERMINATED_BY_SYSTEM, DISMISSED_BY_CUSTOMER, CANCELLED
+        CREATED,
+        ACTIVE,
+        TERMINATED_BY_SYSTEM,
+        DISMISSED_BY_CUSTOMER,
+        CANCELLED
     }
 
     public class Contract

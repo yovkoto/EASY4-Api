@@ -6,33 +6,58 @@
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Tivano.BusinessLogic;
     using Microsoft.AspNetCore.Mvc;
+    using Microsoft.Extensions.Logging;
+    using static Light.Easy.Domain.Common.Constants;
 
     [ApiController]
     [Route("[controller]")]
     public class BookingController : Controller
     {
-        IBrandContainerService brandService;
+        private IBrandContainerService brandService;
+        private readonly ILogger<BookingController> logger;
 
-        public BookingController(IBrandContainerService brandService)
+        public BookingController(IBrandContainerService brandService, ILogger<BookingController> logger)
         {
             this.brandService = brandService;
+            this.logger = logger;
         }
-
 
         [HttpPost("[action]")]
         public async Task<IActionResult> Initiate([FromBody] OperationContextTyped<OrderInitiateDTO> context)
-        {           
-            context.Principal = EasyPrincipal.FromContext(HttpContext);
-            //this.logger.LogInformation($"booking by: {context.Principal.Identity.Name}");
-            var response = await ((TivanoBrandService)this.brandService).InitiateAsync(context.Unwrap(HttpContext));
+        {
+            context.Principal = EasyPrincipal.FromContext(this.HttpContext);
+
+            this.logger.LogInformation($"booking(step print) by: {context.Principal.Identity.Name}");
+            var response = await ((TivanoBrandService)this.brandService).InitiateAsync(context.Unwrap(this.HttpContext));
 
             if (response.Error != null)
             {
-                //usually the code is (int) HttpStatusCode.NotAcceptable
-                return StatusCode(int.Parse(response.Error.ErrorCode), response.Error.Item);
+                // usually the code is (int) HttpStatusCode.NotAcceptable
+                if (response.Error.ErrorCode == ErrorCodes.Internal.ApiError)
+                {
+                    return this.StatusCode(404, response.Error);
+                }
+
+                return this.StatusCode(int.Parse(response.Error.ErrorCode), response.Error.Item);
             }
 
-            return Ok(response);
+            return this.Ok(response);
+        }
+
+        [HttpPost("[action]")]
+        public async Task<IActionResult> Confirm(OperationContextTyped<OrderConfirmDTO> context)
+        {
+            context.Principal = EasyPrincipal.FromContext(this.HttpContext);
+
+            this.logger.LogInformation($"booking(step activate) by: {context.Principal.Identity.Name}");
+            var response = await ((TivanoBrandService)this.brandService).ConfirmAsync(context.Unwrap(this.HttpContext));
+
+            if (response.Error != null)
+            {
+                return this.StatusCode(int.Parse(response.Error.ErrorCode), response.Error.Item);
+            }
+
+            return this.Ok(response);
         }
     }
 }

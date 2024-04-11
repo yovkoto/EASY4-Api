@@ -25,49 +25,44 @@
     public class ProductController : ReadController<Product, string>
     {
         private readonly IProductService productService;
-        private readonly IHardwareService hardwareService;
-        private readonly IOptionService optionService;
 
-        public ProductController(
-            IProductService productService,
-            IHardwareService hardwareService,
-            IOptionService optionService) : base(productService)
+        public ProductController(IProductService productService)
+            : base(productService)
         {
             this.productService = productService;
-            this.hardwareService = hardwareService;
-            this.optionService = optionService;
         }
 
         [HttpGet("list")]
         public async Task<IActionResult> List()
         {
-            var r = (await base.Get());
+            var r = await this.Get();
 
-            //var t = r.Select(x => MappingProfile.MapperInstance.Map<ProductDTO>(x)).ToList();
-
-            return Ok(r.Select(x => MappingProfile.MapperInstance.Map<ProductDTO>(x)).ToList());
+            // var t = r.Select(x => MappingProfile.MapperInstance.Map<ProductDTO>(x)).ToList();
+            return this.Ok(r.Select(x => MappingProfile.MapperInstance.Map<ProductDTO>(x)).ToList());
         }
-        //=> Ok((await base.Get()).Select(x => MappingProfile.MapperInstance.Map<ProductDTO>(x)).ToList());
 
+        // => Ok((await base.Get()).Select(x => MappingProfile.MapperInstance.Map<ProductDTO>(x)).ToList());
         [HttpGet]
         [Route("[action]/{productKey}")]
         public async Task<IActionResult> GetProductByKey(string productKey)
         {
-            return await EasyWrapper<ProductDTO>.RunAutoAsync<ProductDTO, string>(async () =>
+            return await EasyWrapper<ProductDTO>.RunAutoAsync<ProductDTO, string>(
+                async () =>
             {
-                var product = await productService.GetByKey(productKey);
+                var product = await this.productService.GetByKey(productKey);
 
                 if (product == null)
                 {
-                    throw new EasyException(System.Net.HttpStatusCode.NotFound,
+                    throw new EasyException(
+                        System.Net.HttpStatusCode.NotFound,
                         Constants.ErrorCodes.Database.NotFound,
                         $"product {productKey} not found");
                 }
 
                 return MappingProfile.MapperInstance.Map<ProductDTO>(product);
             },
-            null,
-            null);
+                null,
+                null);
         }
 
         [HttpPost]
@@ -76,13 +71,14 @@
             var product = MappingProfile.MapperInstance.Map<Product>(model);
             product = await this.productService.Add(product);
 
-            return StatusCode(StatusCodes.Status201Created, product.Id);
+            return this.StatusCode(StatusCodes.Status201Created, product.Id);
         }
 
         [HttpPut]
         public async Task<IActionResult> Update(ProductDTO model)
         {
-            return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(async () =>
+            return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(
+                async () =>
             {
                 await this.productService.Update(MappingProfile.MapperInstance.Map<Product>(model));
                 return new VoidResponseDTO();
@@ -94,54 +90,56 @@
         {
             await this.productService.RemoveByKey(id);
 
-            return Ok();
+            return this.Ok();
         }
 
         [HttpGet("[action]/{id}")]
-        public async Task<IActionResult> Cached(string id) => Ok(await this.productService.GetCached(id));
-
+        public async Task<IActionResult> Cached(string id) => this.Ok(await this.productService.GetCached(id));
 
         [HttpPost("~/[controller]/v2/filter")]
         [AuthorizeRoles(Roles.E3User, Roles.PortalAdministrator, Roles.Positions.Vb, Roles.Positions.Vl, Roles.Positions.Bo, Roles.Positions.Hl)]
         public async Task<IActionResult> FilterV2(ProductFilterCriteria model)
         {
-            return await EasyWrapper<LinqFilterResponse>.RunAutoAsync<LinqFilterResponse, object>(async () =>
+            return await EasyWrapper<LinqFilterResponse>.RunAutoAsync<LinqFilterResponse, object>(
+                async () =>
             {
                 return await this.productService.LinqFilter(model);
             },
-            null, null);
+                null, null);
         }
 
         [HttpGet("[action]")]
         public async Task<IActionResult> GetProductFamilies()
         {
-            return await EasyWrapper<EasyList<ProductFamilyDTO>>.RunAutoAsync<EasyList<ProductFamilyDTO>, object>(async () =>
+            return await EasyWrapper<EasyList<ProductFamilyDTO>>.RunAutoAsync<EasyList<ProductFamilyDTO>, object>(
+                async () =>
             {
                 var prodFamily = await this.productService.GetProductFamiliesNames();
 
                 var prodFamilyDTOs = MappingProfile.MapperInstance.Map<IEnumerable<ProductFamily>, IEnumerable<ProductFamilyDTO>>(prodFamily);
                 return new EasyList<ProductFamilyDTO>(prodFamilyDTOs);
-
             }, null, null);
         }
 
         [HttpGet("[action]")]
         public async Task<IActionResult> GetCmExport()
         {
-            return await EasyWrapper<EasyList<GetCmSupport>>.RunAutoAsync<EasyList<GetCmSupport>, object>(async () =>
+            return await EasyWrapper<EasyList<GetCmSupport>>.RunAutoAsync<EasyList<GetCmSupport>, object>(
+                async () =>
             {
                 var productsCm = await this.productService.GetCmExport();
+
                 var productsCmMapper = MappingProfile.MapperInstance.Map<IEnumerable<GetCmSupport>>(productsCm);
 
                 return new EasyList<GetCmSupport>(productsCmMapper);
-            }, null, null
-            );
+            }, null, null);
         }
 
         [HttpGet("[action]")]
         public async Task<IActionResult> GetProductCategories()
         {
-            return await EasyWrapper<EasyList<ProductCategoryDTO>>.RunAutoAsync<EasyList<ProductCategoryDTO>, object>(async () =>
+            return await EasyWrapper<EasyList<ProductCategoryDTO>>.RunAutoAsync<EasyList<ProductCategoryDTO>, object>(
+                async () =>
             {
                 var prodCategory = await this.productService.GetProductCategories();
                 var prodCategoryDTOs = MappingProfile.MapperInstance.Map<IEnumerable<ProductCategory>, IEnumerable<ProductCategoryDTO>>(prodCategory);

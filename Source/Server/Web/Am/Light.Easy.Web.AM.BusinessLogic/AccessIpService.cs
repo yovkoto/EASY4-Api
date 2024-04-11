@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Web.AM.BusinessLogic
 {
+    using System;
     using System.Collections.Generic;
     using System.Linq;
     using System.Threading.Tasks;
@@ -18,7 +19,8 @@
         private readonly IAccessIpRepository mainRepository;
         private readonly AmDbContext dbContext;
 
-        public AccessIpService(IAccessIpRepository mainRepository,
+        public AccessIpService(
+            IAccessIpRepository mainRepository,
             AmDbContext dbContext)
         {
             this.dbContext = dbContext;
@@ -86,6 +88,14 @@
             }
 
             return MappingProfile.MapperInstance.Map<AccessIpDTO>(ip);
+        }
+
+        public async Task<IEnumerable<AccessIp>> GetByAccountIdAndApplicationId(string accountId, Guid applicationId)
+        {
+            return await this.mainRepository
+                .Query()
+                .Where(x => x.AccountId == accountId && x.ApplicationId == applicationId)
+                .ToListAsync();
         }
 
         public async Task Remove(AccessIpDTO entity)

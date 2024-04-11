@@ -9,12 +9,19 @@
     public class PasswordPolicy : IPasswordPolicy
     {
         public int MinLower { get; set; }
+
         public int MinUpper { get; set; }
+
         public int MinSpecial { get; set; }
+
         public int MinLength { get; set; }
+
         public int MaxLength { get; set; }
+
         public bool SpecialAllowed { get; set; }
+
         public string RegEx { get; set; }
+
         public IEnumerable<char> ForbiddenCharacters { get; set; }
 
         public PasswordPolicy()
@@ -35,6 +42,7 @@
             if (password == null || password.Length == 0)
             {
                 error |= EPasswordPolicyError.IsEmpty;
+                return false;
             }
 
             if (password.Count(char.IsUpper) < this.MinUpper)
@@ -75,7 +83,7 @@
                 error |= EPasswordPolicyError.TooLong;
             }
 
-            if (this.RegEx != null && this.RegEx != string.Empty && !Regex.IsMatch(password, this.RegEx))
+            if (this.RegEx != null && this.RegEx != string.Empty && !Regex.IsMatch(password, this.RegEx, RegexOptions.None, TimeSpan.FromSeconds(10)))
             {
                 error |= EPasswordPolicyError.RegexFailed;
             }

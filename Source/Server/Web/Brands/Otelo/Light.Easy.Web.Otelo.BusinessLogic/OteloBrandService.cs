@@ -10,6 +10,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Messaging.Abstractions;
     using Light.Easy.Domain.Security;
@@ -43,14 +44,16 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
         private readonly ILogger<OteloBrandService> logger;
 
-        public OteloBrandService(IBrandApiService brandApiService,
+        public OteloBrandService(
+            IBrandApiService brandApiService,
             IStoreWebService storeWebService,
             ICache cache,
             IBookingService bookingService,
             IBus bus,
             Abstractions.ICustomerService customerService,
             ILegacyService legacyService,
-            ILogger<OteloBrandService> logger) : base(brandApiService, bookingService, cache, bus)
+            ILogger<OteloBrandService> logger)
+            : base(brandApiService, bookingService, cache, bus)
         {
             this.storeWebService = storeWebService;
             this.portfolioService = new PortfolioService(this.storeWebService, this.brandApiService);
@@ -60,72 +63,99 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             this.logger = logger;
         }
 
+        public async Task<IApiResponse<Mtan>> MagmaMtan(OperationContext context)
+        {
+            return await this.customerService.MagmaMtan(context);
+        }
+
+        public async Task<AuthToken> MagmaAuthToken(OperationContext context)
+        {
+            return await this.customerService.MagmaAuthToken(context);
+        }
+
         public async Task<ProcessDTO> Login(OperationContext context)
         {
             return await this.customerService.LoginAsync(context);
         }
 
-        public async Task<Easy.Domain.Data.DTO.PaymentDTO> UpdatePayment(OperationContext context)
+        public async Task<PaymentDTO> UpdatePayment(OperationContext context)
         {
-            return await this.customerService.RunWithAuthLocal<Easy.Domain.Data.DTO.PaymentDTO>(context,
+            return await this.customerService.RunWithAuthLocal(
+                context,
                 this.customerService.UpdatePayment);
         }
 
         public async Task<PhoneDTO> UpdatePhone(OperationContext context)
         {
-            return await this.customerService.RunWithAuthLocal<PhoneDTO>(context,
+            return await this.customerService.RunWithAuthLocal<PhoneDTO>(
+                context,
                 this.customerService.UpdatePhone);
         }
 
         public async Task<PhoneDTO> ChangeOptions(OperationContext context)
         {
-            return await this.customerService.RunWithAuthLocal<PhoneDTO>(context,
+            return await this.customerService.RunWithAuthLocal<PhoneDTO>(
+                context,
                 this.customerService.UpdatePhone);
         }
 
         public async Task<ContractDismissalDTO> CancellationBnt(OperationContext context)
         {
-            return await this.customerService.RunWithAuthLocal<ContractDismissalDTO>(context,
+            return await this.customerService.RunWithAuthLocal<ContractDismissalDTO>(
+                context,
                 this.customerService.ContractDismiss);
         }
 
         public async Task<ContractTerminateDTO> CancellationVvlTw(OperationContext context)
         {
-            return await this.customerService.RunWithAuthLocal<ContractTerminateDTO>(context,
+            return await this.customerService.RunWithAuthLocal<ContractTerminateDTO>(
+                context,
                 this.customerService.ContractTerminate);
         }
 
         public async Task<EmailConfirmation> EmailValidation(OperationContext context)
         {
-            return await this.customerService.RunWithAuthDirect<EmailConfirmation>(context,
+            return await this.customerService.RunWithAuthDirect<EmailConfirmation>(
+                context,
                 this.customerService.EmailValidation);
+        }
+
+        public async Task<UpdateEmail> UpdateEmail(OperationContext context)
+        {
+            return await this.customerService.RunWithAuthDirect<UpdateEmail>(
+                context,
+                this.customerService.UpdateEmail);
         }
 
         public async Task<EmptyDTO> UpdateConsents(OperationContext context)
         {
-            return await this.customerService.RunWithAuthDirect<EmptyDTO>(context,
+            return await this.customerService.RunWithAuthDirect<EmptyDTO>(
+                context,
                 this.customerService.UpdateConsents);
         }
 
         public async Task<EmptyDTO> CreateTopupSingle(OperationContext context)
         {
-            return await this.customerService.RunWithAuthDirect<EmptyDTO>(context,
+            return await this.customerService.RunWithAuthDirect<EmptyDTO>(
+                context,
                 this.customerService.CreateTopupSingle);
         }
 
         public async Task<EmptyDTO> UpdateTopupAuto(OperationContext context)
         {
-            return await this.customerService.RunWithAuthDirect<EmptyDTO>(context,
+            return await this.customerService.RunWithAuthDirect<EmptyDTO>(
+                context,
                 this.customerService.UpdateTopupAuto);
         }
 
         public async Task<EmptyDTO> DeleteTopupAuto(OperationContext context)
         {
-            return await this.customerService.RunWithAuthDirect<EmptyDTO>(context,
+            return await this.customerService.RunWithAuthDirect<EmptyDTO>(
+                context,
                 this.customerService.DeleteTopupAuto);
         }
 
-        public async Task<ImeiRegister> ImeiRegister(OperationContext context)
+        public async Task<ImeiRegisterResult> ImeiRegister(OperationContext context)
         {
             ImeiRegister res = new ImeiRegister();
 
@@ -134,24 +164,34 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 res = this.legacyService.ImeiRegister(context);
             });
 
-            return res;
+            if (res.Error != null)
+            {
+                throw EasyException.FromApi((ApiError)res.Error.ApiError);
+            }
+            else
+            {
+                return new ImeiRegisterResult { Data = res };
+            }
         }
 
         public async Task<TerminateContractGet> TerminateContractGet(OperationContext context)
         {
-            return await this.legacyService.RunWithAuthDirect<TerminateContractGet>(context,
-               this.legacyService.TerminateContractGet);
+            return await this.legacyService.RunWithAuthDirect<TerminateContractGet>(
+                context,
+                this.legacyService.TerminateContractGet);
         }
 
         public async Task<RevokeRenewContract> RevokeRenewContract(OperationContext context)
         {
-            return await this.legacyService.RunWithAuthDirect<RevokeRenewContract>(context,
-               this.legacyService.RevokeRenewContract);
+            return await this.legacyService.RunWithAuthDirect<RevokeRenewContract>(
+                context,
+                this.legacyService.RevokeRenewContract);
         }
 
         public async Task<CancelChangeTariff> CancelChangeTariff(OperationContext context)
         {
-            return await this.legacyService.RunWithAuthDirect<CancelChangeTariff>(context,
+            return await this.legacyService.RunWithAuthDirect<CancelChangeTariff>(
+                context,
                 this.legacyService.CancelChangeTariff);
         }
 
@@ -212,7 +252,8 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
         public async Task<BrandDTO> GetPortfolioAsync(OperationContext context)
         {
-            DealerCache pc = new DealerCache(this.brandApiService,
+            DealerCache pc = new DealerCache(
+                this.brandApiService,
                 this.storeWebService,
                 this.cache);
 
@@ -270,7 +311,16 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 ActivationType = order.ActivationType
             };
 
+            context.KId = Guid.NewGuid();
+
             IApiResponse<OrderConfirmed> resultConfirm = this.ActivationConfirm(context.Clone(confirm));
+            await this.bookingService.AddOrderHistoryAsync(new OrderHistoryDTO
+            {
+                OrderId = model.OrderId,
+                Type = EOrderHistoryType.RemoteFinalized,
+                Text = "Otelo Order Finalize",
+                KId = context.KId,
+            });
 
             if (resultConfirm.Ok)
             {
@@ -279,7 +329,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 // if removeService or addService there is no data
                 if (data != null)
                 {
-                    //v.g. 21.12.2021 -> https://lightds.atlassian.net/browse/EO-707
+                    // v.g. 21.12.2021 -> https://lightds.atlassian.net/browse/EO-707
                     if (order.ActivationType == EActivationType.belatedPorting)
                     {
                         order.Contract.ContractId = data.PortingContractId;
@@ -294,7 +344,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
                 order.Contract = await this.bookingService.ConfirmContractAsync(order.Contract);
 
-                await this.PublishJournalAsync(context, ERequestState.done, EJournalType.bookingConfirm, $"BNT {order.Config.First().Msisdn}");
+                await this.PublishJournalAsync(context, ERequestState.done, EJournalType.BookingConfirm, $"BNT {order.Config.First().Msisdn}");
             }
             else
             {
@@ -354,7 +404,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
             using RequestHandle<IBlobFileUploadRequest> request = client.Create(new
             {
-                ContainerName = BlobContainers.Contracts,
+                ContainerName = Core.Storage.Azure.Domain.Constants.BlobContainerNames.Contracts,
                 BlobName = resultDocument.Data.Name,
                 ContentType = "application/pdf",
                 Data = bytes
@@ -381,31 +431,35 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
                 // for easy3 we have to deliver the document as base64
                 DocumentDTO doc = currentOrder.Documents.Where(x => x.Name == resultDocument.Data.Name).FirstOrDefault();
-                doc.Content = resultDocument.Data.Content;
-                currentOrder.Documents = new System.Collections.Generic.List<DocumentDTO>()
+                if (doc != null)
                 {
-                    doc
-                };
+                    doc.Content = resultDocument.Data.Content;
+                    currentOrder.Documents = new System.Collections.Generic.List<DocumentDTO>()
+                    {
+                        doc
+                    };
+                }
             }
             catch (Exception e)
             {
                 throw new EasyException(ErrorCodes.Booking.DocumentOrder, e);
             }
 
-            await this.bookingService.AddContractToOrderAsync(currentOrder, (Action<Booking.Domain.Contract>)((c) =>
+            await this.bookingService.AddContractToOrderAsync(currentOrder, (c) =>
             {
                 c.RemoteProcessId = resultInitiate.Data.ProcessId;
                 c.Msisdn = process.Current.Config.First().Msisdn;
-            }));
+            });
 
             currentOrder.Products = null;
 
-            await this.PublishJournalAsync(context, ERequestState.done, EJournalType.bookingPrint, $"{currentOrder.ActivationType}/{process.Current.Config.First().Msisdn}");
+            await this.PublishJournalAsync(context, ERequestState.done, EJournalType.BookingPrint, $"{currentOrder.ActivationType}/{process.Current.Config.First().Msisdn}");
 
             return currentOrder;
         }
 
-        private void ValidateProcess(ProcessDTO process,
+        private void ValidateProcess(
+            ProcessDTO process,
             EasyPrincipal user)
         {
             process.Created = DateTime.Now;
@@ -453,12 +507,14 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 || data.ActivationType == EActivationType.removeService
                 || data.ActivationType == EActivationType.belatedPorting)
             {
-                Task<AuthToken> t = this.tokenRepository.Get(operation.Clone(new Light.Easy.Domain.Shared.Models.CustomerLogin() { Username = data.Msisdn }));
+                Task<AuthToken> t = this.tokenRepository.Get(operation.Clone(new CustomerLogin() { Username = data.Msisdn }));
                 t.Wait();
                 token = t.Result;
             }
 
-            return this.brandApiService.Run<ActivationConfirmResponse, OrderConfirmed>(this.PrepareRequest(new ActivationConfirmRequest(operation), token));
+            this.logger.LogInformation($"Kibana id {operation.KId}");
+
+            return this.brandApiService.Run<ActivationConfirmResponse, OrderConfirmed>(this.PrepareRequest(new ActivationConfirmRequest(operation), token), operation.KId);
         }
 
         public IApiResponse<Domain.Model.Document.Document> Document(OperationContext operation)
@@ -507,20 +563,67 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             {
                 throw EasyException.FromApi(res.Error);
             }
+
             return MnpStatusSummary.FromInfo(res.Data);
+        }
+
+        public async Task<Domain.Model.Document.Document> PrintBEW(OperationContext operation, string msisdn)
+        {
+            AuthToken token = null;
+
+            Task<AuthToken> t = this.tokenRepository.Get(operation.Clone(new Light.Easy.Domain.Shared.Models.CustomerLogin() { Username = msisdn }));
+            t.Wait();
+            token = t.Result;
+
+            IApiResponse<Domain.Model.Document.Document> res = await this.brandApiService
+                .RunAsync<DocumentResponse, Domain.Model.Document.Document>(this.PrepareRequest(new BEWprintRequest(operation, msisdn), token));
+
+            if (res.Error != null)
+            {
+                throw EasyException.FromApi(res.Error);
+            }
+            else
+            {
+                Domain.Model.Document.Document resultDocument = res.Data;
+                resultDocument.Name = $"{ContainerContext.Current.Configuration.AppKey}-BEW_Selfcare-{operation.Principal.Identity.Name}-{DateTime.Now.ToString(Defaults.UniqueDateTime)}.pdf";
+                resultDocument.Type = EDocumentType.bew;
+
+                IRequestClient<IBlobFileUploadRequest> client = this.bus.CreateRequestClient<IBlobFileUploadRequest>();
+                byte[] bytes = Convert.FromBase64String(resultDocument.Content);
+
+                using RequestHandle<IBlobFileUploadRequest> request = client.Create(new
+                {
+                    ContainerName = Core.Storage.Azure.Domain.Constants.BlobContainerNames.Contracts,
+                    BlobName = resultDocument.Name,
+                    ContentType = "application/pdf",
+                    Data = bytes
+                });
+
+                try
+                {
+                    Response<IBlobFileUploadResponse<string>> response = await request.GetResponse<IBlobFileUploadResponse<string>>();
+                    string savedId = response.Message.Id;
+                }
+                catch (Exception e)
+                {
+                    this.logger.LogError(e.ToString());
+                }
+            }
+
+            return res.Data;
         }
 
         public async Task<object> Test(object someData)
         {
-
-            //var cnt = await this.bookingService.GetCountProcess();
+            // var cnt = await this.bookingService.GetCountProcess();
             OperationContext oc = someData as OperationContext;
-            await Task.Run(() => this.PublishJournal(oc, ERequestState.done, EJournalType.login, "asdasd"));
+            await Task.Run(() => this.PublishJournal(oc, ERequestState.done, EJournalType.Login, "asdasd"));
             return null;
-            //var oc = someData as OperationContext;
 
-            //return await this.bookingService.Auto(oc.model as ProcessDTO);
-            //this.customerService.Test(someData);
+            // var oc = someData as OperationContext;
+
+            // return await this.bookingService.Auto(oc.model as ProcessDTO);
+            // this.customerService.Test(someData);
         }
     }
 }

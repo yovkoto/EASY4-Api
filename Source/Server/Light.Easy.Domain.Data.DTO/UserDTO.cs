@@ -1,20 +1,16 @@
 ﻿namespace Light.Easy.Domain.Data.DTO
 {
-    using Light.Easy.Domain.Common;
-    using Light.Easy.Domain.Common.Interfaces;
-    using Light.Easy.Domain.Common.Utils.Password.Policy;
-    using Light.Easy.Domain.Common.Vodafone;
-    using Light.Easy.Domain.Data.Base;
-    using Light.Easy.Domain.Data.DTO.Base;
-    using Light.Easy.Domain.Shared.Attributes;
-    using Light.Easy.Domain.Shared.Models;
-    using StackExchange.Redis;
     using System;
     using System.Collections.Generic;
     using System.ComponentModel.DataAnnotations;
-    using System.ComponentModel.DataAnnotations.Schema;
-    using System.Linq;
-    using System.Text.Json.Serialization;
+    using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Common.Interfaces;
+    using Light.Easy.Domain.Data.Base;
+    using Light.Easy.Domain.Data.DTO.Base;
+    using Light.Easy.Domain.Shared;
+    using Light.Easy.Domain.Shared.Models;
+    using Newtonsoft.Json;
 
     public class UserResetDTO
     {
@@ -28,8 +24,6 @@
 
     public class UserPatchDTO : UserDTO
     {
-        [Required]
-        [ValidatePassword(Policy = PasswordPolicies.User)]
         public new string Password { get; set; }
 
         public new string Void { get; set; }
@@ -65,8 +59,7 @@
 
     public class UserResetPasswordDTO : UserStatusDTO
     {
-        //public string Password { get; set; }
-
+        // public string Password { get; set; }
         public string Mobile { get; set; }
 
         public string EMail { get; set; }
@@ -75,6 +68,7 @@
     public class UserSimpleDTO
     {
         public Guid Id { get; set; }
+
         public string Username { get; set; }
 
         public string Firstname { get; set; }
@@ -108,17 +102,21 @@
         public IEnumerable<RoleDTO> RoleDTOs { get; set; }
     }
 
+    public class UserIdDTO
+    {
+        public Guid Id { get; set; }
+    }
+
     public class UserDTO : BaseModelSessionContext<Guid>, IContainsError
     {
         public DateTime? Birthdate { get; set; }
 
         public string Username { get; set; }
 
-        [Required]
         public string Password { get; set; }
 
         /// <summary>
-        /// for the auto transfer from sql1
+        /// for the auto transfer from sql1.
         /// </summary>
         public bool? PasswordPreserve { get; set; }
 
@@ -128,7 +126,6 @@
         [Required]
         public string Surname { get; set; }
 
-        [Required]
         public string Void { get; set; }
 
         [Range(1, 3, ErrorMessage = "The value of the SalutationId field must be 1, 2 or 3")]
@@ -140,8 +137,11 @@
         public string Email { get; set; }
 
         [Required]
+        [ValidateMsisdn(Type = EMsisdnValidationType.All)]
         public string Mobile { get; set; }
+
         public string PositionText { get; set; }
+
         public int PositionId { get; set; }
 
         public DateTime? PwChangedDate { get; set; }
@@ -154,7 +154,7 @@
             {
                 var c = Math.Abs((int)(DateTime.Now.Date - (this.PwChangedDate ?? new DateTime())).TotalDays);
 
-                return c > Defaults.PASSWORD_LIFETIME ? 0 : Defaults.PASSWORD_LIFETIME - c;
+                return c > Defaults.PasswordLifeTime ? 0 : Defaults.PasswordLifeTime - c;
             }
         }
 
@@ -191,27 +191,51 @@
         /// if true an email will be send upon add
         /// </summary>
         public bool? AutoActivate { get; set; }
+
+        public UserConfig UserConfig { get; set; }
+    }
+
+    /// <summary>
+    /// This class will hold personal configuration for a user. Eg. FraudRules which are currently per Account.
+    /// </summary>
+    public class UserConfig
+    {
+        public int? FraudRules { get; set; }
+
+        public int? DigitalSignAllowed { get; set; }
     }
 
     public class UserRequestResponse : BaseModelSessionContext<Guid>, IContainsError
     {
         public string Firstname { get; set; }
+
         public string Surname { get; set; }
+
         public string Username { get; set; }
+
         public string Email { get; set; }
+
+        [ValidateMsisdn(Type = EMsisdnValidationType.All)]
         public string Mobile { get; set; }
+
         public DateTime? BirthDate { get; set; }
+
         public string Void { get; set; }
-        //public string PortalStatus { get; set; }
+
+        // public string PortalStatus { get; set; }
         public int SalutationId { get; set; }
+
         public int StatusId { get; set; }
-        //public int PositionId { get; set; }
+
+        // public int PositionId { get; set; }
         public short? NewsletterId { get; set; }
+
         public int TypeId { get; set; }
+
         public bool? AutoActivate { get; set; }
+
         public IEnumerable<RoleRequest> Roles { get; set; }
     }
-
 
     public interface IHasDealer
     {
@@ -226,7 +250,11 @@
 
         public int Level { get; set; }
 
-        public string Key { get { return this.Void; } set { this.Void = value; } }
+        public string Key
+        {
+            get { return this.Void; }
+            set { this.Void = value; }
+        }
 
         public string RmsId { get; set; }
 
@@ -238,9 +266,16 @@
 
         public string StatusCode { get; set; }
 
+        public int FraudRules { get; set; }
+
+        public int ConfigRules { get; set; }
+
         public DealerBooking Booking { get; set; }
 
         public Address Address { get; set; }
+
+        [JsonIgnore]
+        public AccountDTO Account { get; set; }
     }
 
     public class DealerBooking

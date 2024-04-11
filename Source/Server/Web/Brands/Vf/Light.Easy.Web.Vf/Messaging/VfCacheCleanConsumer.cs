@@ -5,15 +5,12 @@ namespace Light.Easy.Web.Vf.Messaging
     using Light.Easy.Cache.Redis;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Messaging.CacheClean;
+    using Light.Easy.Domain.Shared.Messaging.Consumers;
     using MassTransit;
-    using MassTransit.ConsumeConfigurators;
-    using MassTransit.Definition;
-    using MassTransit.RabbitMqTransport;
-    using RabbitMQ.Client;
 
     public class VfCacheCleanConsumer : IConsumer<ICacheCleanRequest>
     {
-        private const string brandName = "Vf";
+        private const string BrandName = "Vf";
 
         private readonly ICache cache;
 
@@ -24,18 +21,15 @@ namespace Light.Easy.Web.Vf.Messaging
 
         public async Task Consume(ConsumeContext<ICacheCleanRequest> context)
         {
-            await this.cache.Clear(brandName.GlobalCleanPattern());
+            await this.cache.Clear(BrandName.GlobalCleanPattern());
         }
     }
 
-    public class VfCacheCleanConsumerDefinition : ConsumerDefinition<VfCacheCleanConsumer>
+    public class VfCacheCleanConsumerDefinition : BaseConsumerDefinition<VfCacheCleanConsumer>
     {
-        protected override void ConfigureConsumer(IReceiveEndpointConfigurator endpointConfigurator, IConsumerConfigurator<VfCacheCleanConsumer> consumerConfigurator)
+        public VfCacheCleanConsumerDefinition()
+            : base(null, 1)
         {
-            if (endpointConfigurator is IRabbitMqReceiveEndpointConfigurator rabbit)
-            {
-                rabbit.ExchangeType = ExchangeType.Topic;
-            }
         }
     }
 }

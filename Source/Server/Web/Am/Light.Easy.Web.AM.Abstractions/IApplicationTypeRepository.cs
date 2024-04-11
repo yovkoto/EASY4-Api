@@ -1,7 +1,11 @@
-﻿using Light.Easy.Domain.DataAccess.Abstractions;
-using Light.Easy.Web.Am.Domain;
-
-namespace Light.Easy.Web.Am.Abstractions
+﻿namespace Light.Easy.Web.Am.Abstractions
 {
-    public interface IApplicationTypeRepository : IReadWriteRepository<ApplicationType> { }
+    using Light.Easy.Domain.DataAccess.Abstractions;
+    using Light.Easy.Web.Am.Domain;
+    using System.Threading.Tasks;
+
+    public interface IApplicationTypeRepository : IReadWriteRepository<ApplicationType>
+    {
+        Task<ApplicationType> GetApplicationByAppKey(string key);
+    }
 }

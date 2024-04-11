@@ -22,7 +22,6 @@
             builder.HasOne(x => x.Product);
 
             builder.HasOne(x => x.Property);
-
         }
     }
 }

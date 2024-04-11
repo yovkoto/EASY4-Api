@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Domain.Data
 {
-    using Light.Easy.Domain.Data.Base;
     using System.ComponentModel.DataAnnotations.Schema;
+    using Light.Easy.Domain.Data.Base;
 
     public class OsfPropertyMap : BaseEntityCreatedChanged<int>
     {
@@ -70,7 +70,7 @@
         [NotMapped]
         public EPriceType PriceType
         {
-            get { return (EPriceType) (this.PriceTypeId.HasValue ? this.PriceTypeId.Value : 0); }
+            get { return (EPriceType)(this.PriceTypeId.HasValue ? this.PriceTypeId.Value : 0); }
             set { this.PriceTypeId = (int)value; }
         }
 
@@ -83,13 +83,16 @@
         [NotMapped]
         public bool IsCondition
         {
-            get { return this.ContractSummaryType == EOsfContractSummaryType.Conditional
+            get
+            {
+                return this.ContractSummaryType == EOsfContractSummaryType.Conditional
                     || this.ContractSummaryType == EOsfContractSummaryType.ConditionInBasket
                     || this.ContractSummaryType == EOsfContractSummaryType.ConditionInInventory
                     || this.ContractSummaryType == EOsfContractSummaryType.ConditionGroup
                     || this.ContractSummaryType == EOsfContractSummaryType.ConditionActivationType
                     || this.ContractSummaryType == EOsfContractSummaryType.ConditionBusinessCase
-                    || this.ContractSummaryType == EOsfContractSummaryType.ConditionOrderTag; }
+                    || this.ContractSummaryType == EOsfContractSummaryType.ConditionOrderTag;
+            }
         }
 
         [NotMapped]
@@ -106,7 +109,9 @@
                 else
                 {
                     if (this.TargetId == "1")
+                    {
                         return true;
+                    }
                 }
 
                 return false;
@@ -124,13 +129,18 @@
     }
 
     public enum ELogicalLinkType
-    { 
-        Undefined = 0, Or = 1, And = 2
+    {
+        Undefined = 0,
+        Or = 1,
+        And = 2
     }
 
     public enum EOsfMapType
     {
-        Undeined = 0, Product = 1, Option = 2, Promotion = 3 
+        Undeined = 0,
+        Product = 1,
+        Option = 2,
+        Promotion = 3
     }
 
     public enum EPriceType
@@ -146,6 +156,7 @@
     {
         Undefined = 0,
         SetPrice = 1,
+
         /// <summary>
         /// Will append the source to Order object in the Fee area
         /// </summary>
@@ -158,7 +169,7 @@
         Discount = 4,
 
         /// <summary>
-        /// Will overwrite the price of target 
+        /// Will overwrite the price of target
         /// </summary>
         OverwritePrice = 5,
 
@@ -198,6 +209,17 @@
         DiscountAsOption = 304,
 
         /// <summary>
+        /// In the cases where Maf > 0 but the slidingPrice has highr priority => slidingprices will be taken for the CS.
+        /// </summary>
+        PreferSlidingPrice = 305,
+
+        /// <summary>
+        /// virtual Discount
+        /// VF will gift its new customers with free hardware for the first X months on pcat. This is why we add this discount to the summary.
+        /// </summary>
+        DiscountToHardware = 307,
+
+        /// <summary>
         /// Add discount to xml
         /// </summary>
         DiscountAsDiscount = 404,
@@ -208,7 +230,7 @@
         GoodyAsDiscount = 504,
 
         // 2021-12-15 m not needed
-        //DiscountDynamicAllways = 1004,
+        // DiscountDynamicAllways = 1004,
         HardwareNonDiscount = 904,
 
         /// <summary>
@@ -220,7 +242,7 @@
         ApplyPeriodShiftFromSource = 105,
 
         /// <summary>
-        /// This one will check for a specific sourceId prefix inside the IB options and if 
+        /// This one will check for a specific sourceId prefix inside the IB options and if
         /// necessarry will apply the one which is appropriate for the current tariff. If no
         /// option is availabel for it -> the one delivered will be removed
         /// </summary>
@@ -229,37 +251,43 @@
         /// <summary>
         /// in multisimbooking if smartech oneNumber is booked we need to add 3 services, otherwise only 1 https://lightds.atlassian.net/browse/EPS-471
         /// </summary>
-        //SmartTechIsBookedSkipDiscount = 8,
+        // SmartTechIsBookedSkipDiscount = 8,
 
         /// <summary>
         /// replace default activation fee if exists, or add the activationfee for OneNumber. In this case the targetid contains ";" separated activationTypes
         /// </summary>
-        //FeeForcedOneNumber = 102,
+        // FeeForcedOneNumber = 102,
 
         /// <summary>
-        /// dummy 
+        /// dummy
         /// </summary>
         Conditional = 1000,
+
         /// <summary>
         /// if the basket (selection UI) contains one of the tariffs listed in the map.sourceid (e.g. "SM2L;SM3L;ETC")
         /// </summary>
         ConditionInBasket = 1001,
+
         /// <summary>
         /// if the inventory for the current msisdn contains one of the items listed in the map.sourceid (e.g. "SM2L;SM3L;ETC")
         /// </summary>
         ConditionInInventory = 1002,
+
         /// <summary>
         /// Grouping map to collect sub-maps for true-fals paths
         /// </summary>
         ConditionGroup = 1003,
+
         /// <summary>
         /// if current order contains one of the activationtypes listed in the map.sourceid (e.g. "1;2;2048")
         /// </summary>
         ConditionActivationType = 1004,
+
         /// <summary>
         /// if current order contains one of the businescases listed in the map.sourceid (e.g. "1;2;2048")
         /// </summary>
         ConditionBusinessCase = 1005,
+
         /// <summary>
         /// Checks if the order has a value inside the TAGS
         /// </summary>

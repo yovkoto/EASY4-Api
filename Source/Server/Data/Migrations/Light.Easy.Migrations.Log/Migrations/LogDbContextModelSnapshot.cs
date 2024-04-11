@@ -38,6 +38,53 @@ namespace Light.Easy.Migrations.Log.Migrations
                     b.ToTable("BusMessages", "log");
                 });
 
+            modelBuilder.Entity("Light.Easy.Web.Log.Domain.JournalType", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .UseIdentityColumn();
+
+                    b.Property<string>("Name")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("JournalType", "type");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = "BookingPrint"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Name = "BookingConfirm"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Name = "Login"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Name = "Exception"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Name = "AddAccountFromProvis"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Name = "NewUserAdded"
+                        });
+                });
+
             modelBuilder.Entity("Light.Easy.Web.Log.Domain.LogJournal", b =>
                 {
                     b.Property<int>("Id")
@@ -75,6 +122,30 @@ namespace Light.Easy.Migrations.Log.Migrations
                     b.ToTable("Journal", "log");
                 });
 
+            modelBuilder.Entity("Light.Easy.Web.Log.Domain.LogMail", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .UseIdentityColumn();
+
+                    b.Property<DateTime>("Created")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Subject")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Target")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Username")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Mail", "log");
+                });
+
             modelBuilder.Entity("Light.Easy.Web.Log.Domain.LogWebRequest", b =>
                 {
                     b.Property<int>("Id")
@@ -97,6 +168,9 @@ namespace Light.Easy.Migrations.Log.Migrations
 
                     b.Property<int>("HttpCode")
                         .HasColumnType("int");
+
+                    b.Property<Guid?>("KId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Method")
                         .HasColumnType("nvarchar(max)");
@@ -167,6 +241,85 @@ namespace Light.Easy.Migrations.Log.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Monitoring", "log");
+                });
+
+            modelBuilder.Entity("Light.Easy.Web.Log.Domain.MonitoringStatusType", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .UseIdentityColumn();
+
+                    b.Property<string>("Name")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("MonitoringStatusType", "type");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = "Ok"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Name = "Warning"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Name = "Error"
+                        },
+                        new
+                        {
+                            Id = 8,
+                            Name = "Info"
+                        },
+                        new
+                        {
+                            Id = 16,
+                            Name = "Json"
+                        });
+                });
+
+            modelBuilder.Entity("Light.Easy.Web.Log.Domain.MonitoringType", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .UseIdentityColumn();
+
+                    b.Property<string>("Name")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("MonitoringType", "type");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = "Info"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Name = "Status"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Name = "Login"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Name = "Booking"
+                        });
                 });
 
             modelBuilder.Entity("Light.Easy.Web.Log.Domain.SendMessageLogEntity", b =>

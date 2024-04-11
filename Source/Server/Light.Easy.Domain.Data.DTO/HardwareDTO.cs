@@ -1,13 +1,13 @@
 ﻿namespace Light.Easy.Domain.Data.DTO
 {
+    using System;
+    using System.Collections.Generic;
+    using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Data.DTO.Base;
     using Light.Easy.Domain.Services.Mapping;
-    using Light.Easy.Domain.Common.Enums;
     using Newtonsoft.Json;
-    using System.Collections.Generic;
     using Newtonsoft.Json.Converters;
-    using System;
-    using Light.Easy.Domain.Common.Interfaces;
 
     public class HardwareDTO : BaseModelBooking<string>, IMapFrom<Hardware>, IHasOsfKey
     {
@@ -23,7 +23,13 @@
     }
 
     public enum EHardwareContractStatus
-    { CRE, ACT, TER, DIS, CAN }
+    {
+        CRE,
+        ACT,
+        TER,
+        DIS,
+        CAN
+    }
 
     /// <summary>
     /// used for otelo
@@ -52,7 +58,7 @@
         {
             get
             {
-                if (string.IsNullOrEmpty(TerminationDate))
+                if (string.IsNullOrEmpty(this.TerminationDate))
                 {
                     return null;
                 }
@@ -60,7 +66,7 @@
                 {
                     DateTime d;
 
-                    if (DateTime.TryParse(TerminationDate, out d))
+                    if (DateTime.TryParse(this.TerminationDate, out d))
                     {
                         return d;
                     }
@@ -75,7 +81,7 @@
         {
             get
             {
-                if (string.IsNullOrEmpty(ContractStartDate))
+                if (string.IsNullOrEmpty(this.ContractStartDate))
                 {
                     return null;
                 }
@@ -83,7 +89,7 @@
                 {
                     DateTime d;
 
-                    if (DateTime.TryParse(ContractStartDate, out d))
+                    if (DateTime.TryParse(this.ContractStartDate, out d))
                     {
                         return d;
                     }
@@ -98,7 +104,7 @@
         {
             get
             {
-                return DateTime.Parse(ContractStartDate);
+                return DateTime.Parse(this.ContractStartDate);
             }
         }
     }

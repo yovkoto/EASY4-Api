@@ -41,7 +41,9 @@ namespace Light.Easy.Web.Otelo.Domain.Model.Store
             get
             {
                 if (this.AvailabilityRestrictions == null)
+                {
                     return true;
+                }
                 else
                 {
                     return this.AvailabilityRestrictions.mnp == EAvailabilityMnp.MNP;

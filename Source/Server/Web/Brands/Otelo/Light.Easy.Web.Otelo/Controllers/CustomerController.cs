@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Web.Otelo.Controllers
 {
+    using Domain.Model;
     using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Common;
@@ -13,227 +14,325 @@
     using Light.Easy.Web.Otelo.Domain.Model.Consent;
     using Light.Easy.Web.Otelo.Domain.Model.Customer;
     using Light.Easy.Web.Otelo.Domain.Model.Mnp;
+    using Light.Easy.Web.Otelo.Domain.Response;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
+    using Newtonsoft.Json;
 
     [Authorize(Policy = Policies.Authenticated)]
     public class CustomerController : EasyBaseController
     {
-        IBrandContainerService brandService;
         private readonly ILogger<CustomerController> logger;
+        private readonly BusinessLogic.Abstractions.ICustomerService customerService;
+        private readonly IBrandContainerService brandService;
 
-        public CustomerController(IBrandContainerService brandService, ILogger<CustomerController> logger)
+        public CustomerController(
+            IBrandContainerService brandService,
+            BusinessLogic.Abstractions.ICustomerService customerService,
+            ILogger<CustomerController> logger)
         {
             this.brandService = brandService;
+            this.customerService = customerService;
             this.logger = logger;
+        }
+
+        /// <summary>
+        /// Get SMS from Magma API so we can login existing customer
+        /// </summary>
+        /// <param name="context"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("magma-mtan")]
+        public async Task<IActionResult> MagmaMtan(OperationContextTyped<CustomerLogin> context)
+        {
+            return await EasyWrapper<Mtan>.RunAuto(
+                () =>
+                {
+                    context.Principal = EasyPrincipal.FromContext(this.HttpContext);
+
+                    this.logger.LogInformation($"mtan for: {context.GetModel().Username}");
+
+                    return ((OteloBrandService)this.brandService).MagmaMtan(context.Unwrap()).GetAwaiter().GetResult().Data;
+                },
+                context,
+                null);
+        }
+
+        [HttpPost]
+        [Route("magma-auth")]
+        public async Task<IActionResult> MagmaAuthToken(OperationContextTyped<CustomerLogin> context)
+        {
+            return await EasyWrapper<AuthToken>.RunAuto(
+                () =>
+                {
+                    context.Principal = EasyPrincipal.FromContext(this.HttpContext);
+
+                    this.logger.LogInformation($"magma auth token for: {context.GetModel().Username}");
+
+                    return ((OteloBrandService)this.brandService).MagmaAuthToken(context.Unwrap()).GetAwaiter().GetResult();
+                },
+                context,
+                null);
         }
 
         [HttpPost("[action]")]
         public async Task<IActionResult> Login(OperationContextTyped<CustomerLogin> context)
         {
-            return await EasyWrapper<ProcessDTO>.RunAuto<ProcessDTO, OperationContextTyped<CustomerLogin>>(() =>
-            {
-                context.Principal = EasyPrincipal.FromContext(HttpContext);
+            return await EasyWrapper<ProcessDTO>.RunAuto(
+                () =>
+                {
+                    context.Principal = EasyPrincipal.FromContext(this.HttpContext);
 
-                this.logger.LogInformation($"login for: {context.model.Username}");
+                    this.logger.LogInformation($"login for: {context.GetModel().Username}");
 
-                return ((OteloBrandService)this.brandService).Login(context.Unwrap()).GetAwaiter().GetResult();
-            },
-            context,
-            null);
+                    return ((OteloBrandService)this.brandService).Login(context.Unwrap()).GetAwaiter().GetResult();
+                },
+                context,
+                null);
         }
 
         [HttpPut("{msisdn}/[action]")]
-        public async Task<IActionResult> Payment(OperationContextTyped<CustomerUpdatePayment> context,
+        public async Task<IActionResult> Payment(
+            OperationContextTyped<CustomerUpdatePayment> context,
             string msisdn)
         {
-            return await EasyWrapper<Easy.Domain.Data.DTO.PaymentDTO>.RunAuto<Easy.Domain.Data.DTO.PaymentDTO, OperationContextTyped<CustomerUpdatePayment>>(() =>
+            return await EasyWrapper<PaymentDTO>.RunAuto(
+                () =>
             {
-                context.Principal = EasyPrincipal.FromContext(HttpContext);
+                context.Principal = EasyPrincipal.FromContext(this.HttpContext);
 
                 return ((OteloBrandService)this.brandService)
                     .UpdatePayment(context.Unwrap()).GetAwaiter().GetResult();
             },
-            context,
-            null);
+                context,
+                null);
         }
 
         [HttpPut("{msisdn}/[action]")]
-        public async Task<IActionResult> Phone(OperationContextTyped<CustomerUpdatePhone> context,
+        public async Task<IActionResult> Phone(
+            OperationContextTyped<CustomerUpdatePhone> context,
             string msisdn)
         {
-            return await EasyWrapper<PhoneDTO>.RunAuto<PhoneDTO, OperationContextTyped<CustomerUpdatePhone>>(() =>
+            return await EasyWrapper<PhoneDTO>.RunAuto(
+                () =>
             {
-                context.Principal = EasyPrincipal.FromContext(HttpContext);
+                context.Principal = EasyPrincipal.FromContext(this.HttpContext);
 
                 return ((OteloBrandService)this.brandService)
                     .UpdatePhone(context.Unwrap()).GetAwaiter().GetResult();
             },
-            context,
-            null);
+                context,
+                null);
         }
 
         [HttpPost("{msisdn}/options")]
-        public async Task<IActionResult> Options(OperationContextTyped<OrderInitiateDTO> context,
+        public async Task<IActionResult> Options(
+            OperationContextTyped<OrderInitiateDTO> context,
             string msisdn)
         {
-            return await EasyWrapper<OrderDTO>.RunAuto<OrderDTO, OperationContextTyped<OrderInitiateDTO>>(() =>
+            return await EasyWrapper<OrderDTO>.RunAuto(
+                () =>
             {
-                context.Principal = EasyPrincipal.FromContext(HttpContext);
+                context.Principal = EasyPrincipal.FromContext(this.HttpContext);
 
                 return ((OteloBrandService)this.brandService)
                     .InitiateAsync(context.Unwrap()).GetAwaiter().GetResult();
             },
-            context,
-            null);
+                context,
+                null);
         }
 
         [HttpPut("{msisdn}/options")]
-        public async Task<IActionResult> OptionsConfirm(OperationContextTyped<OrderConfirmDTO> context,
+        public async Task<IActionResult> OptionsConfirm(
+            OperationContextTyped<OrderConfirmDTO> context,
             string msisdn)
         {
-            return await EasyWrapper<ContractDTO>.RunAuto<ContractDTO, OperationContextTyped<OrderConfirmDTO>>(() =>
+            return await EasyWrapper<ContractDTO>.RunAuto<ContractDTO, OperationContextTyped<OrderConfirmDTO>>(
+                () =>
             {
-                context.Principal = EasyPrincipal.FromContext(HttpContext);
+                context.Principal = EasyPrincipal.FromContext(this.HttpContext);
 
                 return ((OteloBrandService)this.brandService)
                     .ConfirmAsync(context.Unwrap()).GetAwaiter().GetResult();
             },
-            context,
-            null);
+                context,
+                null);
         }
 
         [HttpPost("{msisdn}/[action]")]
-        public async Task<IActionResult> Tariff(OperationContextTyped<OrderInitiateDTO> context,
+        public async Task<IActionResult> Tariff(
+            OperationContextTyped<OrderInitiateDTO> context,
             string msisdn)
         {
-            return await EasyWrapper<OrderDTO>.RunAuto<OrderDTO, OperationContextTyped<OrderInitiateDTO>>(() =>
+            return await EasyWrapper<OrderDTO>.RunAuto<OrderDTO, OperationContextTyped<OrderInitiateDTO>>(
+                () =>
             {
-                context.Principal = EasyPrincipal.FromContext(HttpContext);
+                context.Principal = EasyPrincipal.FromContext(this.HttpContext);
 
                 return ((OteloBrandService)this.brandService)
                     .InitiateAsync(context.Unwrap()).GetAwaiter().GetResult();
             },
-            context,
-            null);
+                context,
+                null);
         }
 
         [HttpPut("{msisdn}/tariff/confirm")]
-        public async Task<IActionResult> TariffConfirm(OperationContextTyped<OrderConfirmDTO> context,
+        public async Task<IActionResult> TariffConfirm(
+            OperationContextTyped<OrderConfirmDTO> context,
             string msisdn)
         {
-            return await EasyWrapper<ContractDTO>.RunAuto<ContractDTO, OperationContextTyped<OrderConfirmDTO>>(() =>
+            return await EasyWrapper<ContractDTO>.RunAuto<ContractDTO, OperationContextTyped<OrderConfirmDTO>>(
+                () =>
             {
-                context.Principal = EasyPrincipal.FromContext(HttpContext);
+                context.Principal = EasyPrincipal.FromContext(this.HttpContext);
 
                 return ((OteloBrandService)this.brandService)
                     .ConfirmAsync(context.Unwrap()).GetAwaiter().GetResult();
             },
-            context,
-            null);
+                context,
+                null);
         }
 
         [HttpPut("[action]")]
         public async Task<IActionResult> Cancellation(OperationContextTyped<ContractDismissalDTO> context)
         {
-            return await EasyWrapper<ContractDismissalDTO>.RunAuto<ContractDismissalDTO, OperationContextTyped<ContractDismissalDTO>>(() =>
+            return await EasyWrapper<ContractDismissalDTO>.RunAuto<ContractDismissalDTO, OperationContextTyped<ContractDismissalDTO>>(
+                () =>
             {
-                context.Principal = EasyPrincipal.FromContext(HttpContext);
+                context.Principal = EasyPrincipal.FromContext(this.HttpContext);
 
                 return ((OteloBrandService)this.brandService)
                     .CancellationBnt(context.Unwrap()).GetAwaiter().GetResult();
             },
-            context,
-            null);
+                context,
+                null);
         }
 
         [HttpGet]
         [Route("consents")]
         public async Task<IActionResult> GetConsents(string market)
         {
-            return await EasyWrapper<ConsentsModel>.RunAuto<ConsentsModel, object>(() =>
+            return await EasyWrapper<ConsentsModel>.RunAuto<ConsentsModel, object>(
+                () =>
             {
-                return ((OteloBrandService)this.brandService).GetConsents(OperationContext.CreateInstanceFromHttp(HttpContext));
+                return ((OteloBrandService)this.brandService).GetConsents(OperationContext.CreateInstanceFromHttp(this.HttpContext));
             },
-            null, null);
+                null, null);
         }
 
         [HttpPatch]
         [Route("{msisdn}/consents")]
-        public async Task<IActionResult> PatchConsents(OperationContextTyped<CustomerConsentsUpdate> context,
+        public async Task<IActionResult> PatchConsents(
+            OperationContextTyped<CustomerConsentsUpdate> context,
             string msisdn)
         {
-            return await EasyWrapper<EmptyDTO>.RunAuto<EmptyDTO, OperationContextTyped<CustomerConsentsUpdate>>(() =>
+            return await EasyWrapper<EmptyDTO>.RunAuto<EmptyDTO, OperationContextTyped<CustomerConsentsUpdate>>(
+                () =>
             {
                 return ((OteloBrandService)this.brandService)
-                    .UpdateConsents(context.UnwrapTypedClient(HttpContext, msisdn)).GetAwaiter().GetResult();
+                    .UpdateConsents(context.UnwrapTypedClient(this.HttpContext, msisdn)).GetAwaiter().GetResult();
             },
-            context,
-            null);
+                context,
+                null);
         }
 
         [HttpPost("{msisdn}/topup/single")]
-        public async Task<IActionResult> CreateSingle(OperationContextTyped<TopupSingleCreate> context,
+        public async Task<IActionResult> CreateSingle(
+            OperationContextTyped<TopupSingleCreate> context,
             string msisdn)
-            => await EasyWrapper<EmptyDTO>.RunAuto<EmptyDTO, OperationContextTyped<TopupSingleCreate>>(() =>
+            => await EasyWrapper<EmptyDTO>.RunAuto<EmptyDTO, OperationContextTyped<TopupSingleCreate>>(
+                () =>
             {
-                context.Principal = EasyPrincipal.FromContext(HttpContext);
+                context.Principal = EasyPrincipal.FromContext(this.HttpContext);
                 return ((OteloBrandService)this.brandService)
-                    .CreateTopupSingle(context.UnwrapTypedClient(HttpContext, msisdn)).GetAwaiter().GetResult();
+                    .CreateTopupSingle(context.UnwrapTypedClient(this.HttpContext, msisdn)).GetAwaiter().GetResult();
             },
-            context,
-            null);
+                context,
+                null);
 
         [HttpPut("{msisdn}/topup/auto")]
-        public async Task<IActionResult> UpdateAuto(OperationContextTyped<TopupAutoUpdate> context,
+        public async Task<IActionResult> UpdateAuto(
+            OperationContextTyped<TopupAutoUpdate> context,
             string msisdn)
-            => await EasyWrapper<EmptyDTO>.RunAuto<EmptyDTO, OperationContextTyped<TopupAutoUpdate>>(() =>
+            => await EasyWrapper<EmptyDTO>.RunAuto<EmptyDTO, OperationContextTyped<TopupAutoUpdate>>(
+                () =>
             {
-                context.Principal = EasyPrincipal.FromContext(HttpContext);
+                context.Principal = EasyPrincipal.FromContext(this.HttpContext);
                 return ((OteloBrandService)this.brandService)
-                    .UpdateTopupAuto(context.UnwrapTypedClient(HttpContext, msisdn)).GetAwaiter().GetResult();
+                    .UpdateTopupAuto(context.UnwrapTypedClient(this.HttpContext, msisdn)).GetAwaiter().GetResult();
             },
-            context,
-            null);
+                context,
+                null);
 
         [HttpDelete("{msisdn}/topup/auto")]
-        public async Task<IActionResult> DeleteAuto(OperationContext context,
+        public async Task<IActionResult> DeleteAuto(
+            OperationContext context,
             string msisdn)
-            => await EasyWrapper<EmptyDTO>.RunAuto<EmptyDTO, OperationContext>(() =>
+            => await EasyWrapper<EmptyDTO>.RunAuto<EmptyDTO, OperationContext>(
+                () =>
             {
-                context.Principal = EasyPrincipal.FromContext(HttpContext);
+                context.Principal = EasyPrincipal.FromContext(this.HttpContext);
                 return ((OteloBrandService)this.brandService)
-                    .DeleteTopupAuto(context.UnwrapClient(HttpContext, msisdn)).GetAwaiter().GetResult();
+                    .DeleteTopupAuto(context.UnwrapClient(this.HttpContext, msisdn)).GetAwaiter().GetResult();
             },
-            context,
-            null);
+                context,
+                null);
 
-        [HttpPost("{msisdn}/[action]")]
-        public async Task<IActionResult> EmailValidation(OperationContextTyped<EmailConfirmation> context,
-            string msisdn)
+        [HttpPost("[action]")]
+        public async Task<IActionResult> EmailValidation(OperationContextTyped<EmailConfirmation> context)
         {
-            return await EasyWrapper<EmailConfirmation>.RunAuto<EmailConfirmation, OperationContextTyped<EmailConfirmation>>(() =>
+            return await EasyWrapper<EmailConfirmation>.RunAuto<EmailConfirmation, OperationContextTyped<EmailConfirmation>>(
+                () =>
             {
                 return ((OteloBrandService)this.brandService)
-                    .EmailValidation(context.UnwrapTypedClient(HttpContext, msisdn)).GetAwaiter().GetResult();
+                    .EmailValidation(context.UnwrapTypedClient(this.HttpContext, context.ClientContext.ClientId)).GetAwaiter().GetResult();
             },
-            context,
-            null);
+                context,
+                null);
+        }
+
+        [HttpPut("email/update")]
+        public async Task<IActionResult> UpdateEmail(OperationContextTyped<UpdateEmail> context)
+        {
+            return await EasyWrapper<EmailConfirmation>.RunAuto<UpdateEmail, OperationContextTyped<UpdateEmail>>(
+                () =>
+                {
+                    return ((OteloBrandService)this.brandService)
+                        .UpdateEmail(context.UnwrapTypedClient(this.HttpContext, context.ClientContext.ClientId)).GetAwaiter().GetResult();
+                },
+                context,
+                null);
         }
 
         [HttpGet("{msisdn}/mnp-check")]
         public async Task<IActionResult> CheckMnpStatus(string msisdn)
         {
-            return await EasyWrapper<MnpStatusSummary>.RunAuto<MnpStatusSummary, object>(() =>
+            return await EasyWrapper<MnpStatusSummary>.RunAuto<MnpStatusSummary, object>(
+                () =>
             {
                 var res = ((OteloBrandService)this.brandService)
-                    .CheckMnpStatus(OperationContext.CreateInstanceFromHttp(HttpContext), msisdn).GetAwaiter().GetResult();
+                    .CheckMnpStatus(OperationContext.CreateInstanceFromHttp(this.HttpContext), msisdn).GetAwaiter().GetResult();
 
                 return res;
             },
-            null,
-            null);
+                null,
+                null);
+        }
+
+        [HttpPost("{msisdn}/bew-print")]
+        public async Task<IActionResult> PrintBEW(OperationContextTyped<BEWprintRequestModel> context, string msisdn)
+        {
+            return await EasyWrapper<object>.RunAuto<object, object>(
+                () =>
+                {
+                    var res = ((OteloBrandService)this.brandService)
+                        .PrintBEW(context, msisdn).GetAwaiter().GetResult();
+
+                    return res;
+                },
+                null,
+                null);
         }
     }
 }

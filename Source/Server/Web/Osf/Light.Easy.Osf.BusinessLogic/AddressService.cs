@@ -11,7 +11,7 @@
     using Microsoft.Extensions.Options;
     using Newtonsoft.Json;
 
-    internal class AddressService : IAddressService
+    public class AddressService : IAddressService
     {
         private readonly OsfSettings settings;
         private readonly IHttpHelperService httpHelperService;
@@ -25,7 +25,7 @@
         }
 
         public async Task<ApiResponse> GetAddress(AddressRequestModel model, string sharedUrl)
-            => await this.httpHelperService.MakeRequest<AddressResponseModel>(model, settings.Address, sharedUrl,
+            => await this.httpHelperService.MakeRequest<AddressResponseModel>(model, this.settings.Address, sharedUrl,
                 default, Easy.Domain.Common.Enums.ECashType.vodafonAuthToken);
 
         public async Task<ApiResponse> GetCity(AddressRequestModel model)
@@ -39,6 +39,7 @@
                     .TrimStart().TrimEnd().ToLower()
                     .StartsWith(city)).Select(x => x).ToList();
             }
+
             if (!string.IsNullOrEmpty(model.zip))
             {
                 var zip = model.zip.TrimStart().TrimEnd().ToLower();
@@ -46,8 +47,8 @@
                     .TrimStart().TrimEnd().ToLower()
                     .StartsWith(zip)).Select(x => x).ToList();
             }
+
             return apiResponse;
         }
     }
 }
-

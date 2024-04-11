@@ -15,11 +15,17 @@
 
         public string Tan { get; set; }
 
+        public string Target { get; set; }
+
         public int TypeId { get; set; }
 
         public DateTime ValidUntil { get; set; }
 
         [NotMapped]
-        public EUserStatus Type { set { this.TypeId = (int) value; } get { return (EUserStatus)this.TypeId; } }
+        public EUserStatus Type
+        {
+            get { return (EUserStatus)this.TypeId; }
+            set { this.TypeId = (int)value; }
+        }
     }
 }

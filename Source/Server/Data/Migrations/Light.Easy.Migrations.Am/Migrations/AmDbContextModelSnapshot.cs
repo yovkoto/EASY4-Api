@@ -406,16 +406,25 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.Property<string>("Comment")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int>("ConfigRules")
+                        .HasColumnType("int");
+
                     b.Property<DateTime>("Created")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("Creator")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<bool>("DigitalSignAllowed")
+                    b.Property<bool>("CustomerLoginNoPass")
                         .HasColumnType("bit");
 
+                    b.Property<int>("DigitalSignAllowed")
+                        .HasColumnType("int");
+
                     b.Property<int>("FraudCounter")
+                        .HasColumnType("int");
+
+                    b.Property<int>("FraudRules")
                         .HasColumnType("int");
 
                     b.Property<bool>("FreeTextCMallowed")
@@ -429,6 +438,9 @@ namespace Light.Easy.Migrations.Am.Migrations
 
                     b.Property<bool>("NbaAllowed")
                         .HasColumnType("bit");
+
+                    b.Property<int>("NbaSource")
+                        .HasColumnType("int");
 
                     b.Property<bool>("ParkingEnabled")
                         .HasColumnType("bit");
@@ -634,6 +646,9 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.Property<DateTime?>("Changed")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("Config")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("ControllerId")
                         .HasColumnType("nvarchar(max)");
 
@@ -801,6 +816,9 @@ namespace Light.Easy.Migrations.Am.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("Tan")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Target")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("TypeId")

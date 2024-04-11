@@ -4,7 +4,6 @@
     using Light.Easy.Booking.BusinessLogic;
     using Light.Easy.Booking.DataAccess;
     using Light.Easy.Booking.DataAccess.Abstractions;
-    using Light.Easy.Booking.Domain;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Brand.BusinessLogic;
     using Light.Easy.Bridge.Abstractions;
@@ -12,26 +11,35 @@
     using Light.Easy.Cache.Redis;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Security;
-    using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Domain.Web;
     using Light.Easy.Domain.Web.AuthPolicies;
     using Light.Easy.Domain.Web.Extensions;
+    using Light.Easy.Fraud.Abstractions;
+    using Light.Easy.Fraud.BusinessLogic;
+    using Light.Easy.Fraud.Domain.Mongo;
     using Light.Easy.Gateway.Api.Hubs;
     using Light.Easy.Gateway.Api.Messaging.Sagas;
+    using Light.Easy.Gateway.Domain.ElasticSearch;
     using Light.Easy.Shop.Abstractions;
     using Light.Easy.Shop.BusinessLogic;
     using Light.Easy.Shop.DataAccess;
+    using Light.Easy.Web.Vf.BusinessLogic;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
+    using Microsoft.AspNetCore.SignalR;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
     using MongoDB.Bson.Serialization;
+    using Nest;
+    using static Light.Easy.Domain.Common.Constants;
 
     public class Startup : EasyStartupBase
     {
-        public Startup(IConfiguration configuration,
-            IWebHostEnvironment env) : base(configuration, env)
+        public Startup(
+            IConfiguration configuration,
+            IWebHostEnvironment env)
+            : base(configuration, env)
         {
         }
 
@@ -39,16 +47,14 @@
         {
             this.ConfigureBase(app, env);
 
-            app.UseCors("AllowAllOrigins");
+            app.UseEndpoints(endpoints =>
+            {
+                endpoints.MapHub<PortalHub>("/hubs/portal").RequireCors("AllowAllOrigins");
+            });
 
             app.UseEndpoints(endpoints =>
             {
-                endpoints.MapHub<MainHub>("/hubs/chat");
-            });
-
-            app.UseEndpoints(builder =>
-            {
-                builder.MapHub<DefConHub>("/hubs/defcon").RequireCors("CorsPolicy");
+                endpoints.MapHub<DefConHub>("/hubs/defcon").RequireCors("AllowAllOrigins");
             });
         }
 
@@ -65,14 +71,13 @@
                 .AddScoped<IContractRepository, ContractRepository>()
                 .AddScoped<IOptionRepository, OptionRepository>()
                 .AddScoped<ICustomerRepository, CustomerRepository>()
+                .AddScoped<IFraudService, FraudService>()
+                .AddSingleton<BsonClassMap<CustomerPassword>, CustomerPasswordMap>()
                 .AddScoped<IContractManager, ContractManagerService>()
                 .AddScoped<IOrderConfigRepository, OrderConfigRepository>()
+                .AddScoped<IOrderHistoryRepository, OrderHistoryRepository>()
                 .AddScoped<IPaymentRepository, PaymentRepository>()
-#if DEBUG
                 .AddScoped<IBookingService, BookingService>()
-#else 
-                .AddScoped<IBookingService, BookingService>()
-#endif
                 .AddScoped<IBridgeApiService, BridgeApiService>()
                 .AddScoped<IBrandApiService, BrandApiService>()
                 .AddScoped<IBridgeService, BridgeService>()
@@ -81,31 +86,29 @@
                 .AddScoped<IProductRepository, ProductRepository>()
                 .AddScoped<IOrderProductRepository, OrderProductRepository>()
                 .AddScoped<IContractManager, ContractManagerService>()
+                //.AddScoped<ICache, Cache>()
                 .AddScoped<ICmSupportCache, CmSupportCache>()
-                .AddScoped<ICache, Cache>()
                 .AddScoped<Shop.Abstractions.IOrderRepository, Shop.DataAccess.OrderRepository>()
+                .AddScoped<Vf.BusinessLogic.Abstractions.ICustomerService, CustomerService>()
                 .AddSingleton<IAuthorizationHandler, SmsSenderAuthorizationHandler>()
-                .AddSingleton<IMongoService, MongoService>();
+                .AddSingleton<IElasticClient>(sp =>
+                {
+                    ElasticsearchSettings elasticsearchSettings =
+                        this.configuration.GetSection("Elasticsearch").Get<ElasticsearchSettings>();
 
-            services.AddSignalR();
-
-            services.AddCors(options =>
-            {
-                options.AddPolicy("AllowAllOrigins",
-                    builder =>
-                    {
-                        builder.AllowAnyHeader()
-                        .AllowAnyMethod()
-                        .SetIsOriginAllowed((host) => true)
-                        .AllowCredentials();
-                    });
-            });
+                    ConnectionSettings settings = new ConnectionSettings(new Uri(elasticsearchSettings.Uri))
+                        .DefaultIndex(KibanaIndexPatterns.Logstatsh)
+                        .ServerCertificateValidationCallback((sender, certificate, chain, sslPolicyErrors) => true)
+                        .BasicAuthentication(elasticsearchSettings.Username, elasticsearchSettings.Password);
+                    return new ElasticClient(settings);
+                })
+                .AddSignalR(x => x.EnableDetailedErrors = true);
 
             Console.WriteLine($"Sys token: {EasyPrincipal.GetToken(EasyPrincipal.GetSystem())}");
 
             Console.WriteLine($"999-99 token: {EasyPrincipal.GetToken(EasyPrincipal.ForDemo())}");
 
-            Console.WriteLine($"sms token: {EasyPrincipal.GetToken(EasyPrincipal.ForDemo("temo", new System.Collections.Generic.List<string>() { "SmsSender" }))}");
+            Console.WriteLine($"sms token: {EasyPrincipal.GetToken(EasyPrincipal.ForDemo("temo"))}");
         }
     }
 }

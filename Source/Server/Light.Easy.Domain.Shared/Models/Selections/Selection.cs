@@ -17,7 +17,6 @@ namespace Light.Easy.Domain.Shared.Models.Selections
         public SelectionPrice Price { get; set; } = new SelectionPrice();
     }
 
-
     public class SelectionsTree
     {
         [JsonConverter(typeof(SelectionsConverter))]
@@ -78,6 +77,7 @@ namespace Light.Easy.Domain.Shared.Models.Selections
                 serializer.Serialize(writer, null);
                 return;
             }
+
             var t = value as TreeK<Selection>;
 
             WriteChilds(writer, t);
@@ -104,7 +104,6 @@ namespace Light.Easy.Domain.Shared.Models.Selections
                         writer.WritePropertyName(nameof(tree.value.Price.SinglePrice));
                         writer.WriteValue(tree.value.Price.SinglePrice);
 
-
                         writer.WritePropertyName(nameof(tree.value.Price.PricePerMonth));
                         if (tree.value.Price.PricePerMonth != null)
                         {
@@ -119,12 +118,12 @@ namespace Light.Easy.Domain.Shared.Models.Selections
                                 writer.WritePropertyName(nameof(tree.value.Price.PricePerMonth.End));
                                 writer.WriteValue(tree.value.Price.PricePerMonth.End);
                             }
+
                             writer.WriteEndObject();
                         }
-
                     }
-                    writer.WriteEndObject();
 
+                    writer.WriteEndObject();
                 }
 
                 if (tree.children.Count != 0)
@@ -135,25 +134,30 @@ namespace Light.Easy.Domain.Shared.Models.Selections
                     {
                         WriteChilds(writer, item);
                     }
+
                     writer.WriteEndArray();
                 }
+
                 writer.WriteEndObject();
             }
         }
     }
 
-
     public class SelectionPrice
     {
         public decimal SinglePrice { get; set; }
+
         public PricePerMonth PricePerMonth { get; set; }
+
         public List<PricePerMonth> TotalPrices { get; set; }
     }
 
     public class PricePerMonth
     {
         public decimal Price { get; set; }
+
         public int Start { get; set; }
+
         public int End { get; set; }
     }
 
@@ -161,9 +165,13 @@ namespace Light.Easy.Domain.Shared.Models.Selections
     public class PhoneInfo
     {
         public string SubKey { get; set; }
+
         public List<string> Services { get; set; }
+
         public string PhoneName { get; set; }
+
         public string id { get; set; }
+
         public PhonePrice PriceUI { get; set; }
     }
 
@@ -171,9 +179,11 @@ namespace Light.Easy.Domain.Shared.Models.Selections
     public class PhonePrice
     {
         public string MwSt { get; set; } = "1900";
+
         public string Nettopreis { get; set; }
 
         public string NetoPrice { get; set; }
+
         public string VATpercent { get; set; }
     }
 }

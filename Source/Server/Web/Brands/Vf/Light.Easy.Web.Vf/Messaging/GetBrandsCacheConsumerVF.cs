@@ -1,95 +1,67 @@
 ﻿namespace Light.Easy.Web.Vf.Messaging
 {
-    using GreenPipes;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Threading.Tasks;
+    using Light.Easy.Cache.BusinessLogic;
     using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Shared.Messaging.Consumers;
+    using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Gateway.Domain.Support.Messages;
     using Light.Easy.Store.Web;
     using Light.Easy.Web.EPM.Domain;
     using MassTransit;
-    using MassTransit.ConsumeConfigurators;
-    using Microsoft.Extensions.Logging;
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Threading.Tasks;
 
-
-    public class GetBrandsCacheConsumerVFDefinition : MassTransit.Definition.ConsumerDefinition<GetBrandsCacheConsumerVF>
+    public class GetBrandsCacheConsumerVFDefinition : BaseConsumerDefinition<GetBrandsCacheConsumerVF>
     {
-        const int RetryCount = 3;
-        const int RetryInterval = 3_000;
-        const int ThreadsCount = 3;
-
         public GetBrandsCacheConsumerVFDefinition()
+    : base("get-brand-cache-vf")
         {
-            EndpointName = "get-brand-cache-vf";
-            ConcurrentMessageLimit = ThreadsCount;
-        }
-
-        protected override void ConfigureConsumer(IReceiveEndpointConfigurator endpointConfigurator, IConsumerConfigurator<GetBrandsCacheConsumerVF> consumerConfigurator)
-        {
-            endpointConfigurator.UseMessageRetry(r => r.Interval(RetryCount, RetryInterval));
-            base.ConfigureConsumer(endpointConfigurator, consumerConfigurator);
         }
     }
 
     public class GetBrandsCacheConsumerVF : IConsumer<GetBrandsCacheRequest>
     {
         private readonly IStoreWebService storeWebService;
+        private readonly IDealerCache dealerCache;
 
-        public GetBrandsCacheConsumerVF(IStoreWebService storeWebService)
+        public GetBrandsCacheConsumerVF(IStoreWebService storeWebService, IDealerCache dealerCache)
         {
             this.storeWebService = storeWebService;
+            this.dealerCache = dealerCache;
         }
 
         public async Task Consume(ConsumeContext<GetBrandsCacheRequest> context)
         {
-            // this is probably not correct in general most probably 
-            //the request from MS to saga as a type should not be the same like from saga to the coresponding MS
-            if (context.Message.Brand == null)
+            if (context.Message.VoId == null || context.Message.Brand == null)
             {
                 return;
             }
 
+            var amResult = this.dealerCache.GetDealer(context.Message.VoId);
 
-            var dataFromExportBrands = context.Message.Brand;
-            var amResult = this.storeWebService.GetAccountFullInfo(context.Message.VoId);
+            // to do what is left here is if we want we also need to filter the services in each combination in product-sub-sl
+            // in general it is not obligotory because in the ui we are saying give me the certain service rom sl and search for it by id in brands.Options
             if (amResult != null)
             {
-                int shopVoidType = amResult.AccountTypeId;
-                var filtered = new List<OptionEPM>();
-
-                dataFromExportBrands.Options.ForEach(x =>
+                List<OptionEPM> filteredServices = context.Message.Brand.Options.AsQueryable().ApplyFilter<OptionEPM, EDealerType>(new FilterConfig()
                 {
-                    if (x.RetailChannelId != (int)EServiceVisibilityByVoid.NoInfo)
-                    {
-                        if (shopVoidType == (int)EDealerType.Online)
-                        {
-                            if (x.RetailChannelId == (int)EServiceVisibilityByVoid.Online || x.RetailChannelId == (int)EServiceVisibilityByVoid.Both)
-                            {
-                                filtered.Add(x);
-                            }
-                        }
-                        else
-                        {
-                            if (x.RetailChannelId == (int)EServiceVisibilityByVoid.Offline || x.RetailChannelId == (int)EServiceVisibilityByVoid.Both)
-                            {
-                                filtered.Add(x);
-                            }
-                        }
-                    }
-                });
+                    DataField = "RetailChannelIdValue",
+                    Expression = EFilterExpression.oneof,
+                    TargetValue = EnumHelper.GetChecked<EDealerType>((EDealerType)amResult.AccountTypeId).Select(x => x).ToList()
+                }).ToList();
 
-                dataFromExportBrands.Options = filtered;
-                dataFromExportBrands.Filtered = true;
+                context.Message.Brand.Options = filteredServices;
+                context.Message.Brand.Filtered = true;
+
                 await context.RespondAsync<IGetBrandsCacheResponse>(new
                 {
                     context.Message.CorrelationId,
                     RequestId = context.Message.CorrelationId,
                     ResponseBrandsCacheFromService = new GetBrandsCacheResponse
                     {
-                        Brand = dataFromExportBrands,
-                        Brands = new List<BrandEPM>(),
+                        Brand = context.Message.Brand,
+                        Brands = new List<BrandEPM>()
                     },
                 });
             }

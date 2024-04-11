@@ -1,35 +1,38 @@
 ﻿namespace Light.Easy.EPM.BusinessLogic
 {
     using System;
-    using System.Collections;
     using System.Collections.Generic;
     using System.Linq;
     using System.Threading.Tasks;
-    using DataAccess.Abstractions;
     using Light.Easy.Domain.Data;
-    using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Models.Filter;
     using Light.Easy.Domain.Shared.Utils.Mongo;
+    using Light.Easy.EPM.DataAccess.Abstractions;
     using Light.Easy.Web.EPM.DataAccess;
     using Light.Easy.Web.EPM.Domain;
     using Light.Easy.Web.EPM.Domain.Filter;
     using Microsoft.EntityFrameworkCore;
     using Microsoft.Extensions.Configuration;
     using MongoDB.Driver;
+    using static Light.Easy.Domain.Common.Constants;
 
     public class ProductService : IProductService
     {
         private readonly IProductRepository mainRepository;
         private readonly IConfiguration configuration;
         private readonly EpmDbContext dbContext;
+        private readonly IMongoService mongoService;
 
-        public ProductService(EpmDbContext dbContext,
+        public ProductService(
+            EpmDbContext dbContext,
             IProductRepository mainRepository,
-            IConfiguration configuration)
+            IConfiguration configuration,
+            IMongoService mongoService)
         {
             this.dbContext = dbContext;
             this.mainRepository = mainRepository ?? throw new ArgumentNullException(nameof(mainRepository));
             this.configuration = configuration;
+            this.mongoService = mongoService;
         }
 
         public async Task<Product> Add(Product entity)
@@ -100,25 +103,100 @@
             await this.mainRepository.Update(entity);
         }
 
-
         public async Task<GetCmSupport> GetCmExport()
         {
-            var oteloProducts = await this.dbContext.Products
-                .Where(x => x.BrandId == 2)
+            var oteloProducts = await this.dbContext.ProductHardware
+                .Include(x => x.Product)
+                    .ThenInclude(x => x.Brand)
+                .Include(x => x.Hardware)
+                .Where(x => x.Product.Brand.Key == BrandKeys.Otelo)
                 .Select(x => new OteloCmSupport
                 {
-                    ProductKey = x.Key,
-                    HardwareKey = x.ProductHardware.Where(p => p.ProductId == x.Id).FirstOrDefault().Hardware.Key,
-                    CmKey = x.ProductHardware.Where(p => p.ProductId == x.Id).FirstOrDefault().CmKey
+                    ProductKey = x.Product.Key,
+                    HardwareKey = x.Hardware.Key,
+                    CmKey = x.CmKey
                 })
                 .ToListAsync();
 
-            var mongoConnectionString = this.configuration.GetValue<string>("Easy:Global:Bus:Repository:Url");
+            var oteloOptions = await this.dbContext.Option
+                .Where(x => x.Brand.Key == BrandKeys.Otelo && x.OsfKey != null)
+                .Select(x => new OteloCmSupport
+                {
+                    ProductKey = x.Key,
+                    CmKey = x.OsfKey
+                })
+                .ToListAsync();
 
-            MongoUrl url = new MongoUrl(mongoConnectionString);
-            MongoClient client = new MongoClient(url);
-            var mongoDb = client.GetDatabase(url.DatabaseName);
-            var collection = mongoDb.GetCollection<CmSupportEntity>(typeof(CmSupportEntity).Name);
+            var otelo = oteloProducts.Concat(oteloOptions).ToList();
+
+            // await this.dbContext.Products
+            //    .Where(x => x.BrandId == 2)
+            //    .Select(x => new OteloCmSupport
+            //    {
+            //        ProductKey = x.Key,
+            //        HardwareKey = x.ProductHardware.Where(p => p.ProductId == x.Id).FirstOrDefault().Hardware.Key,
+            //        CmKey = x.ProductHardware.Where(p => p.ProductId == x.Id).FirstOrDefault().CmKey
+            //    })
+            //    .ToListAsync();
+            var vfHardwares = await this.dbContext.Hardware
+                .Where(x => x.BrandId == 1)
+                .Select(x => new VfCmSupport
+                {
+                    Key = x.Key,
+                    OsfKey = x.OsfKey,
+                })
+                .ToListAsync();
+
+            var vfProducts = await this.dbContext.Products
+                .Where(x => x.BrandId == 1)
+                .Select(x => new VfCmSupport
+                {
+                    Key = x.Key,
+                    OsfKey = x.OsfKey,
+                })
+                .ToListAsync();
+
+            var vfOptions = await this.dbContext.Option
+                .Where(x => x.BrandId == 1)
+                .Select(x => new VfCmSupport
+                {
+                    Key = x.Key,
+                    OsfKey = x.OsfKey,
+                })
+                .ToListAsync();
+
+            var vf = vfHardwares.Concat(vfProducts).Concat(vfOptions).ToList();
+
+            var dslProducts = await this.dbContext.Products
+               .Where(x => x.BrandId == 4)
+               .Select(x => new DslCmSupport
+               {
+                   Key = x.Key,
+                   OsfKey = x.OsfKey,
+               })
+               .ToListAsync();
+
+            var dslHardwares = await this.dbContext.Hardware
+               .Where(x => x.BrandId == 4)
+               .Select(x => new DslCmSupport
+               {
+                   Key = x.Key,
+                   OsfKey = x.OsfKey,
+               })
+               .ToListAsync();
+
+            var dslOptions = await this.dbContext.Option
+               .Where(x => x.BrandId == 4)
+               .Select(x => new DslCmSupport
+               {
+                   Key = x.Key,
+                   OsfKey = x.OsfKey,
+               })
+               .ToListAsync();
+
+            var dsl = dslHardwares.Concat(dslProducts).Concat(dslOptions).ToList();
+
+            var collection = await this.mongoService.GetCollectionAsync<CmSupportEntity>();
             var filterProducts = Builders<CmSupportEntity>.Filter.Empty;
 
             var allProducts = await collection.Find(filterProducts).ToListAsync();
@@ -128,11 +206,15 @@
                 Brand = x.Brand,
                 ProductKey = x.Key,
                 OsfKey = x.OsfKey,
-            }).ToList();
+            })
+            .Where(x => !string.IsNullOrEmpty(x.OsfKey))
+            .Distinct().ToList();
 
             var getCmSupport = new GetCmSupport
             {
-                Otelo = oteloProducts,
+                Otelo = otelo,
+                Vf = vf,
+                Dsl = dsl,
                 Cable = cableProducts,
             };
 
@@ -144,7 +226,7 @@
         public IEnumerable<ProductProperty> GetProductProperties(int id)
             => this.dbContext.ProductProperty.Where(x => x.ProductId == id).ToList();
 
-        public async Task<Product> GetCached(string key) => await this.mainRepository.GetCached(key);
+        public async Task<Product> GetCached(string key) => await this.mainRepository.GetCachedAsync(key);
 
         public async Task<LinqFilterResponse> LinqFilter(ProductFilterCriteria model)
         {

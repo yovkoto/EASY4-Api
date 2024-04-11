@@ -1,12 +1,12 @@
 ﻿namespace Light.Easy.Booking.Domain
 {
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.Base;
     using Light.Easy.Domain.Shared.Attributes;
     using Light.Easy.Domain.Shared.Models;
-    using System;
-    using System.Linq;
-    using System.Collections.Generic;
     using static Light.Easy.Domain.Common.Constants;
 
     public class BookingProductBase : BaseEntity<int>
@@ -38,13 +38,13 @@
 
             var t = new Tree(this.ProductId)
             {
-                Children = Order.BrandId == BrandKeys.Cable || Order.BrandId == BrandKeys.Unity ? h.Children : new List<Tree>() { h }
+                Children = this.Order.BrandId == BrandKeys.Cable || this.Order.BrandId == BrandKeys.Unity ? h.Children : new List<Tree>() { h }
             };
 
             return t;
         }
 
-        Tree GetOptionTree(Option current)
+        private Tree GetOptionTree(Option current)
         {
             var t = new Tree(current.OptionId);
 
@@ -52,8 +52,10 @@
 
             if (childs.Count > 0)
             {
-                foreach(var c in childs)
-                    t.Children.Add(GetOptionTree(c));
+                foreach (var c in childs)
+                {
+                    t.Children.Add(this.GetOptionTree(c));
+                }
             }
 
             return t;
@@ -79,7 +81,6 @@
         /// </summary>
         public virtual ICollection<HardwareContract> HardwareContracts { get; set; }
     }
-
 
     /// <summary>
     /// Represents the mobile phones a uses has booked during his contract period

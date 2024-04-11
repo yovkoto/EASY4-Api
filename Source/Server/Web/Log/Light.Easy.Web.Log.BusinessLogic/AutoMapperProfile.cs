@@ -5,6 +5,7 @@
     using Light.Easy.Web.Log.Domain;
     using Light.Easy.Web.Log.Domain.Filter;
     using Light.Easy.Web.Log.Domain.Models;
+    using System;
 
     public class AutoMapperProfile : Profile
     {
@@ -24,7 +25,16 @@
                .ForMember(t => t.Code, s => s.MapFrom(d => d.Code))
                .ForMember(t => t.Type, s => s.MapFrom(d => d.Type))
                .ForMember(t => t.Container, s => s.MapFrom(d => d.Container))
+               .ForMember(t => t.Status, s => s.MapFrom(d => d.Status))
                .ForMember(t => t.OperationId, s => s.MapFrom(d => d.OperationId));
+
+            this.CreateMap<MonitoringEntity, LinqMonitoringLogsFilterModel>()
+               .ForMember(t => t.Id, s => s.MapFrom(d => d.Id))
+               .ForMember(t => t.Text, s => s.MapFrom(d => d.Text))
+               .ForMember(t => t.Code, s => s.MapFrom(d => d.Code))
+               .ForMember(t => t.Status, s => s.MapFrom(d => Enum.GetName(typeof(EMonitoringStatus), d.Status)))
+               .ForMember(t => t.Type, s => s.MapFrom(d => d.Type.ToString()))
+               .ForMember(t => t.Container, s => s.MapFrom(d => d.Container));
         }
     }
 }

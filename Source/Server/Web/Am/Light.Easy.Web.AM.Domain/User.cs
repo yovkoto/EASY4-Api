@@ -4,11 +4,16 @@
     using System.Collections.Generic;
     using System.ComponentModel.DataAnnotations.Schema;
     using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Common.Utils.Password;
     using Light.Easy.Domain.Data.Base;
+    using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Shared.Interfaces;
+    using Light.Easy.Domain.Shared.Utils.Mongo;
+    using Light.Easy.Web.AM.Domain;
+    using Newtonsoft.Json;
 
-    public class User : BaseEntityCreatedChanged<Guid>, ILogHistory
+    public class User : BaseEntityCreatedChanged<Guid>, ILogHistory, IMongoLogEntity
     {
         public class Penalty
         {
@@ -34,14 +39,15 @@
         public string Mobile { get; set; }
 
         public int StatusId { get; set; }
+
         public virtual UserStatusType StatusType { get; set; }
 
         public int SalutationId { get; set; }
+
         public virtual SalutationType Salutation { get; set; }
 
-
         /// <summary>
-        /// 
+        ///
         /// </summary>
         public int TypeId { get; set; }
 
@@ -52,9 +58,10 @@
         public Guid? ManagerId { get; set; }
 
         public int PositionId { get; set; }
-        public virtual UserPositionType Position { get; set; }
-        //public virtual AccountFilterType AccountFilterType { get; set; }
 
+        public virtual UserPositionType Position { get; set; }
+
+        // public virtual AccountFilterType AccountFilterType { get; set; }
         public DateTime? LastLoginDate { get; set; }
 
         public DateTime? PwChangedDate { get; set; }
@@ -62,29 +69,34 @@
         public bool? IsSuperuser { get; set; }
 
         /// <summary>
-        /// contains the count of unsuccessfull login attepmts
+        /// contains the count of unsuccessfull login attepmts.
         /// </summary>
         public int PwTryCounter { get; set; }
 
         /// <summary>
-        /// contains the time for which a user is blocked
+        /// contains the time for which a user is blocked.
         /// </summary>
         public int PwTryBlocked { get; set; }
 
         /// <summary>
-        /// blocked until
+        /// blocked until.
         /// </summary>
         public DateTime? PwTryBlockedTime { get; set; }
 
         /// <summary>
-        /// used for vf employees
+        /// used for vf employees.
         /// </summary>
         public string ControllerId { get; set; }
+
+        /// <summary>
+        /// Json object of type <see cref="UserConfig"/>.
+        /// </summary>
+        public string Config { get; set; }
 
         public ICollection<Membership> Memberships { get; set; }
 
         /// <summary>
-        /// used for google authenticator
+        /// used for google authenticator.
         /// </summary>
         public string TotpSecret { get; set; }
 
@@ -104,15 +116,36 @@
         [InverseProperty("Target")]
         public virtual ICollection<UserSubstitution> UserSubstitutionTargets { get; set; }
 
+        [NotMapped]
+        public string EntityData { get; set; }
+
+        [NotMapped]
+        public DateTime Timestamp { get; set; }
+
+        [NotMapped]
+        public UserConfig UserConfig
+        {
+            get
+            {
+                UserConfig target = new UserConfig();
+
+                JsonHelper.TryDeserialize<UserConfig>(this.Config, out target);
+
+                return target;
+            }
+        }
+
         public Penalty GetPenalty()
         {
-            if(PasswordPenalties.Penalties.ContainsKey(this.PwTryCounter))
+            if (PasswordPenalties.Penalties.ContainsKey(this.PwTryCounter))
+            {
                 return new Penalty()
                 {
                     Counter = this.PwTryCounter,
                     Duration = this.PwTryBlocked,
                     BlockedTo = this.PwTryBlockedTime ?? DateTime.MaxValue
                 };
+            }
 
             return null;
         }
@@ -125,9 +158,17 @@
         }
 
         [NotMapped]
-        public EUserType Type { get { return (EUserType)this.TypeId; } set { this.TypeId = (int)value; } }
+        public EUserType Type
+        {
+            get { return (EUserType)this.TypeId; }
+            set { this.TypeId = (int)value; }
+        }
 
         [NotMapped]
-        public EUserStatus Status { get { return (EUserStatus)this.StatusId; } set { this.StatusId = (int)value; } }
+        public EUserStatus Status
+        {
+            get { return (EUserStatus)this.StatusId; }
+            set { this.StatusId = (int)value; }
+        }
     }
 }

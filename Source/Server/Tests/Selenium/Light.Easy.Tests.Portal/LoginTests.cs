@@ -8,10 +8,12 @@ namespace Light.Easy.Tests.Portal
     /// <summary>
     /// First test we need to ensure sso login first.
     /// </summary>
-    [TestFixture, Order(1)]
+    [TestFixture]
+    [Order(1)]
     internal class LoginTests : BaseChromeWebDriverTest
     {
-        [Test, Order(1)]
+        [Test]
+        [Order(1)]
         public void SsoSuccessLoginTest()
         {
             this.WebDriver.Navigate().GoToUrl(this.Options.PortalUrl);

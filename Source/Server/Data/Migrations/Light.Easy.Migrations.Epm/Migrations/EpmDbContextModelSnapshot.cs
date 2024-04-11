@@ -19,6 +19,27 @@ namespace Light.Easy.Migrations.Epm.Migrations
                 .HasAnnotation("Relational:MaxIdentifierLength", 128)
                 .HasAnnotation("ProductVersion", "5.0.10");
 
+            modelBuilder.Entity("Light.Easy.Domain.Data.Blacklist", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .UseIdentityColumn();
+
+                    b.Property<string>("BrandId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Key")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("TypeId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Blacklist", "epm");
+                });
+
             modelBuilder.Entity("Light.Easy.Domain.Data.Brand", b =>
                 {
                     b.Property<int>("Id")
@@ -211,6 +232,9 @@ namespace Light.Easy.Migrations.Epm.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int")
                         .UseIdentityColumn();
+
+                    b.Property<string>("BrandId")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Name")
                         .HasColumnType("nvarchar(max)");
@@ -450,6 +474,9 @@ namespace Light.Easy.Migrations.Epm.Migrations
                     b.Property<int?>("SortFocus")
                         .HasColumnType("int");
 
+                    b.Property<string>("Validity")
+                        .HasColumnType("nvarchar(max)");
+
                     b.HasKey("Id");
 
                     b.HasIndex("BrandId");
@@ -497,6 +524,12 @@ namespace Light.Easy.Migrations.Epm.Migrations
                     b.Property<int?>("Sort")
                         .HasColumnType("int");
 
+                    b.Property<int>("TarifTypeId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("VvlHardware")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
                     b.ToTable("ProductFamily", "epm");
@@ -517,6 +550,9 @@ namespace Light.Easy.Migrations.Epm.Migrations
 
                     b.Property<string>("CmKey")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("CombineKeys")
+                        .HasColumnType("int");
 
                     b.Property<int?>("HardwareId")
                         .HasColumnType("int");

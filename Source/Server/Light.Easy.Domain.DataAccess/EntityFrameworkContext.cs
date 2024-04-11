@@ -9,8 +9,6 @@
         /// </summary>
         public abstract string ConnectionString { get; }
 
-        public abstract string ConnectionStringMongoDb { get; }
-
         public abstract string MigrationsAssembly { get; }
     }
 }

@@ -6,22 +6,25 @@
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Web.Otelo.Domain.Model.Booking;
+    using Light.Easy.Web.Otelo.Domain.Model.Customer;
     using Light.Easy.Web.Otelo.Domain.Model.Mnp;
 
     public class CustomerRequest : OteloBaseRequest
     {
-        public CustomerRequest(OperationContext context) : base(context)
+        public CustomerRequest(OperationContext context)
+            : base(context)
         {
             CustomerLogin login = this.Operation.Model as CustomerLogin;
             this.AuthRequired = true;
-            this.Url = $"/customers/{login.Username}?channel={OteloBaseRequest.Channel}";
+            this.Url = $"/customers/{login.Username}?channel={Channel}";
             this.Method = HttpMethod.Get;
         }
     }
 
     public class CustomerContractDismissalCancellationRequest : OteloBaseRequest
     {
-        public CustomerContractDismissalCancellationRequest(OperationContext context, string msisdn) : base(context)
+        public CustomerContractDismissalCancellationRequest(OperationContext context, string msisdn)
+            : base(context)
         {
             this.Url = $"/customers/{msisdn}/contract-dismissal?channel={OteloBaseRequest.Channel}";
 
@@ -31,13 +34,27 @@
 
     public class CustomerContractTerminationCancellationRequest : OteloBaseRequest
     {
-        public CustomerContractTerminationCancellationRequest(OperationContext context, string msisdn) : base(context)
+        public CustomerContractTerminationCancellationRequest(OperationContext context, string msisdn)
+            : base(context)
         {
             this.Url = $"/customers/{msisdn}/contract-termination?channel={OteloBaseRequest.Channel}";
 
             this.AuthRequired = true;
         }
     }
+
+    public class CustomerAuthorizationRequest : OteloBaseRequest
+    {
+        public CustomerAuthorizationRequest(OperationContext context)
+            : base(context)
+        {
+            CustomerLogin login = this.Operation.Model as CustomerLogin;
+            this.AuthRequired = true;
+            this.Url = $"/customers/{login.Username}/authorization/auth-options?channel={Channel}";
+            this.Method = HttpMethod.Get;
+        }
+    }
+
 
     /// <summary>
     /// Model to start a new tw/vvl. Data model is <see cref="CustomerLogin"/>
@@ -49,7 +66,8 @@
         /// </summary>
         /// <param name="context"></param>
         /// <param name="update">If true an update will be exec uted</param>
-        public CustomerGdprRequest(OperationContext context, bool update) : base(context)
+        public CustomerGdprRequest(OperationContext context, bool update)
+            : base(context)
         {
             CustomerLogin login = this.Operation.Model as CustomerLogin;
             this.AuthRequired = true;
@@ -70,7 +88,8 @@
         /// </summary>
         /// <param name="context"></param>
         /// <param name="update">If true an update will be exec uted</param>
-        public CustomerEmailStatusRequest(OperationContext context) : base(context)
+        public CustomerEmailStatusRequest(OperationContext context)
+            : base(context)
         {
             CustomerLogin login = this.Operation.Model as CustomerLogin;
 
@@ -87,13 +106,31 @@
         /// </summary>
         /// <param name="context"></param>
         /// <param name="update">If true an update will be exec uted</param>
-        public CustomerEmailSendRequest(OperationContext context) : base(context)
+        public CustomerEmailSendRequest(OperationContext context)
+            : base(context)
         {
             CustomerLogin login = this.Operation.Model as CustomerLogin;
 
             this.Url = $"/customers/{login.Username}/email-validation/send?channel={OteloBaseRequest.Channel}";
             this.Method = System.Net.Http.HttpMethod.Post;
             this.AuthRequired = true;
+        }
+    }
+
+    public class UpdateEmailRequest : OteloBaseRequest
+    {
+        /// <summary>
+        /// Will trigger Email Update
+        /// </summary>
+        /// <param name="context"></param>
+        public UpdateEmailRequest(OperationContext context)
+            : base(context)
+        {
+            this.Url = $"/customers/{context.ClientContext.ClientId}/email?channel={OteloBaseRequest.Channel}";
+            this.Method = System.Net.Http.HttpMethod.Put;
+            this.AuthRequired = true;
+            this.Model = this.Operation.Model as UpdateEmail;
+            this.SuccessCodes = new int[] { 200, 204 };
         }
     }
 
@@ -104,7 +141,8 @@
         /// </summary>
         /// <param name="context"></param>
         /// <param name="update">If true an update will be exec uted</param>
-        public CustomerEmailConfirmationRequest(OperationContext context, bool update) : base(context)
+        public CustomerEmailConfirmationRequest(OperationContext context, bool update)
+            : base(context)
         {
             CustomerLogin login = this.Operation.Model as CustomerLogin;
 
@@ -126,7 +164,8 @@
         /// </summary>
         /// <param name="context"></param>
         /// <param name="update">If true an update will be exec uted</param>
-        public CustomerUpdateAddressRequest(OperationContext context) : base(context)
+        public CustomerUpdateAddressRequest(OperationContext context)
+            : base(context)
         {
             CustomerLogin login = this.Operation.Model as CustomerLogin;
 
@@ -138,7 +177,8 @@
 
     public class CustomerConsentsRequest : CustomerRequest
     {
-        public CustomerConsentsRequest(OperationContext context, bool update) : base(context)
+        public CustomerConsentsRequest(OperationContext context, bool update)
+            : base(context)
         {
             CustomerLogin login = this.Operation.Model as CustomerLogin;
             this.AuthRequired = true;
@@ -156,7 +196,8 @@
 
     public class CustomerConsumptionRequest : CustomerRequest
     {
-        public CustomerConsumptionRequest(OperationContext context) : base(context)
+        public CustomerConsumptionRequest(OperationContext context)
+            : base(context)
         {
             CustomerLogin login = this.Operation.Model as CustomerLogin;
             this.AuthRequired = true;
@@ -167,22 +208,25 @@
 
     public class CustomerDocumentsGetRequest : CustomerRequest
     {
-        public CustomerDocumentsGetRequest(OperationContext context) : base(context)
+        public CustomerDocumentsGetRequest(OperationContext context)
+            : base(context)
         {
             CustomerLogin login = this.Operation.Model as CustomerLogin;
             this.AuthRequired = true;
-            //if(context.type == Easy.Domain.Common.Enums.ERequestType.loadCustomerDocuments)
-            this.Url = $"/customers/{login.Username}/documents?channel={OteloBaseRequest.Channel}";
-            //else
-            //    this.url = $"/customers/{doc.login.username}/documents/{doc.type.ToString()}/{doc.id}";
 
+            // if(context.type == Easy.Domain.Common.Enums.ERequestType.loadCustomerDocuments)
+            this.Url = $"/customers/{login.Username}/documents?channel={OteloBaseRequest.Channel}";
+
+            // else
+            //    this.url = $"/customers/{doc.login.username}/documents/{doc.type.ToString()}/{doc.id}";
             this.Method = HttpMethod.Get;
         }
     }
 
     public class CustomerDocumentDownloadRequest : CustomerRequest
     {
-        public CustomerDocumentDownloadRequest(OperationContext context) : base(context)
+        public CustomerDocumentDownloadRequest(OperationContext context)
+            : base(context)
         {
             Model.Document.Document doc = this.Operation.Model as Model.Document.Document;
 
@@ -194,7 +238,8 @@
 
     public class CustomerContractDismissalRequest : OteloBaseRequest
     {
-        public CustomerContractDismissalRequest(OperationContext context) : base(context)
+        public CustomerContractDismissalRequest(OperationContext context)
+            : base(context)
         {
             var data = this.Operation.Model as OrderConfirm;
             this.Url = $"/customers/{data.Msisdn}/contract-dismissal";
@@ -204,7 +249,8 @@
 
     public class CustomerContractTerminationRequest : OteloBaseRequest
     {
-        public CustomerContractTerminationRequest(OperationContext context) : base(context)
+        public CustomerContractTerminationRequest(OperationContext context)
+            : base(context)
         {
             var data = this.Operation.Model as OrderConfirm;
             this.Url = $"/customers/{data.Msisdn}/contract-termination";
@@ -214,7 +260,8 @@
 
     public class CustomerBelatedPorting : OteloBaseRequest
     {
-        public CustomerBelatedPorting(OperationContext context) : base(context)
+        public CustomerBelatedPorting(OperationContext context)
+            : base(context)
         {
             Portation data = this.Operation.Model as Portation;
             this.Url = $"/customers/{data.Login.Username}/belated-porting?channel={OteloBaseRequest.Channel}";
@@ -225,7 +272,8 @@
 
     public class CustomerBookedProductsRequest : OteloBaseRequest
     {
-        public CustomerBookedProductsRequest(OperationContext context) : base(context)
+        public CustomerBookedProductsRequest(OperationContext context)
+            : base(context)
         {
             this.AuthRequired = true;
             CustomerLogin login = this.Operation.Model as CustomerLogin;
@@ -236,9 +284,10 @@
 
     public class CustomerOptionsRequest : OteloBaseRequest
     {
-        string retailerId;
+        private string retailerId;
 
-        public CustomerOptionsRequest(OperationContext context) : base(context)
+        public CustomerOptionsRequest(OperationContext context)
+            : base(context)
         {
             this.AuthRequired = true;
             CustomerLogin login = this.Operation.Model as CustomerLogin;
@@ -249,9 +298,10 @@
 
     public class CustomerPaymentRequest : OteloBaseRequest
     {
-        string retailerId;
+        private string retailerId;
 
-        public CustomerPaymentRequest(OperationContext context) : base(context)
+        public CustomerPaymentRequest(OperationContext context)
+            : base(context)
         {
             CustomerLogin login = this.Operation.Model as CustomerLogin;
             this.retailerId = context.Principal.VoId;
@@ -262,9 +312,10 @@
 
     public class CustomerPromotionsRequest : OteloBaseRequest
     {
-        string retailerId;
+        private string retailerId;
 
-        public CustomerPromotionsRequest(OperationContext context) : base(context)
+        public CustomerPromotionsRequest(OperationContext context)
+            : base(context)
         {
             this.AuthRequired = true;
             CustomerLogin login = this.Operation.Model as CustomerLogin;
@@ -275,7 +326,8 @@
 
     public class CustomerBookableProductsRequest : OteloBaseRequest
     {
-        public CustomerBookableProductsRequest(OperationContext context) : base(context)
+        public CustomerBookableProductsRequest(OperationContext context)
+            : base(context)
         {
             this.AuthRequired = true;
             CustomerLogin login = this.Operation.Model as CustomerLogin;
@@ -286,7 +338,8 @@
 
     public class CustomerAvailablePromotions : OteloBaseRequest
     {
-        public CustomerAvailablePromotions(OperationContext context) : base(context)
+        public CustomerAvailablePromotions(OperationContext context)
+            : base(context)
         {
             this.AuthRequired = true;
             CustomerLogin login = this.Operation.Model as CustomerLogin;
@@ -300,7 +353,8 @@
     /// </summary>
     public class CustomerOrderTariffInitiate : OteloBaseRequest
     {
-        public CustomerOrderTariffInitiate(OperationContext context) : base(context)
+        public CustomerOrderTariffInitiate(OperationContext context)
+            : base(context)
         {
             var data = this.Operation.Model as OrderDTO;
             this.Url = $"/customers/{data.Customer.Login.Username}/booked-products/tariff/initiate?channel={OteloBaseRequest.Channel}";
@@ -313,7 +367,8 @@
     /// </summary>
     public class CustomerOrderTariffDocuments : OteloBaseRequest
     {
-        public CustomerOrderTariffDocuments(OperationContext context) : base(context)
+        public CustomerOrderTariffDocuments(OperationContext context)
+            : base(context)
         {
             var data = this.Operation.Model as OrderConfirm;
             this.Url = $"/customers/{data.Msisdn}/booked-products/tariff/{data.ProcessId}/documents?channel={OteloBaseRequest.Channel}";
@@ -326,7 +381,8 @@
     /// </summary>
     public class CustomerOrderTariffConfirm : OteloBaseRequest
     {
-        public CustomerOrderTariffConfirm(OperationContext context) : base(context)
+        public CustomerOrderTariffConfirm(OperationContext context)
+            : base(context)
         {
             var data = this.Operation.Model as OrderConfirm;
             this.Url = $"/customers/{data.Msisdn}/booked-products/tariff/{data.ProcessId}/confirm?channel={OteloBaseRequest.Channel}";
@@ -340,7 +396,8 @@
     /// </summary>
     public class CustomerOrderServicesInitiate : OteloBaseRequest
     {
-        public CustomerOrderServicesInitiate(OperationContext context) : base(context)
+        public CustomerOrderServicesInitiate(OperationContext context)
+            : base(context)
         {
             var data = this.Operation.Model as OrderDTO;
             this.Url = $"/customers/{data.Customer.Login.Username}/booked-products/tariffoptions/initiate?channel={OteloBaseRequest.Channel}";
@@ -353,7 +410,8 @@
     /// </summary>
     public class CustomerOrderServicesDocuments : OteloBaseRequest
     {
-        public CustomerOrderServicesDocuments(OperationContext context) : base(context)
+        public CustomerOrderServicesDocuments(OperationContext context)
+            : base(context)
         {
             var data = this.Operation.Model as OrderConfirm;
             this.Url = $"/customers/{data.Msisdn}/booked-products/tariff/tariffoptions/{data.ProcessId}/documents?channel={OteloBaseRequest.Channel}";
@@ -366,7 +424,8 @@
     /// </summary>
     public class CustomerOrderServicesConfirm : OteloBaseRequest
     {
-        public CustomerOrderServicesConfirm(OperationContext context) : base(context)
+        public CustomerOrderServicesConfirm(OperationContext context)
+            : base(context)
         {
             var data = this.Operation.Model as OrderConfirm;
             this.Url = $"/customers/{data.Msisdn}/booked-products/tariff/tariffoptions/{data.ProcessId}/confirm?channel={OteloBaseRequest.Channel}";

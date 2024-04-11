@@ -5,9 +5,9 @@
     using Light.Easy.Tools.App.Base;
     using Serilog;
 
-    class Program
+    internal class Program
     {
-        static void Main(string[] args) => MainAsync(args).Wait();
+        private static void Main(string[] args) => MainAsync(args).Wait();
 
         private static async Task MainAsync(string[] args)
         {
@@ -16,14 +16,14 @@
 #if DEBUG
                 if (args.Length == 0)
                 {
-                    //args = new string[]
-                    //{
+                    // args = new string[]
+                    // {
                     //    "SyncContractSumsTask",
                     //    "Server=tcp:easy4-srv.database.windows.net,1433;Initial Catalog=easy4_test;Persist Security Info=False;User ID=easy4_admin;Password=41d0bf74f49a026961367e4e5b9efaa45648e5407e9504c12a75c4d755c8edc!b;MultipleActiveResultSets=False;Encrypt=True;TrustServerCertificate=False;Connection Timeout=30;",
                     //    @"C:\Users\KRASTANP\Desktop\cs-exported2\",
                     //    "0",
                     //    "true"
-                    //};
+                    // };
                 }
 #endif
                 Log.Logger = new LoggerConfiguration()

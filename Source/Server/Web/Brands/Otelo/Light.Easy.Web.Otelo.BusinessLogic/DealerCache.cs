@@ -37,7 +37,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
         private readonly ICache cache;
         private readonly IBrandApiService brandApiService;
         private readonly IStoreWebService storeWebService;
-        EasyPrincipal principal;
+        private EasyPrincipal principal;
 
         public DealerCache(
             IBrandApiService brandApiService,
@@ -49,18 +49,9 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             this.brandApiService = brandApiService;
         }
 
-        public string Key
-        {
-            get
-            {
-                return $"{ContainerContext.Current.Configuration.AppKey}:dealer#{this.principal.VoId}";
-            }
-        }
+        public string Key => $"{ContainerContext.Current.Configuration.AppKey}:dealer#{this.principal.VoId}";
 
-        private string GetKeyCustomer(string msisdn)
-        {
-            return $"{ContainerContext.Current.Configuration.AppKey}:dealer:customer#{this.principal.VoId}:{MsisdnHelper.ToGermanMsisdn(msisdn)}";
-        }
+        private string GetKeyCustomer(string msisdn) => $"{ContainerContext.Current.Configuration.AppKey}:dealer:customer#{this.principal.VoId}:{MsisdnHelper.ToGermanMsisdn(msisdn)}";
 
         public async Task Init(EasyPrincipal principal)
         {
@@ -83,56 +74,309 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             }
         }
 
-        void Refresh()
+        private void Refresh()
         {
             this.epmPortfolio = this.storeWebService.GetBrandPortfolio(ContainerContext.Current.Configuration.AppKey);
 
-            OperationContext context = new OperationContext()
+            OperationContext context = new OperationContext
             {
-                Principal = this.principal
+                Principal = this.principal,
+                Model = new Portfolio() { Market = EMarket.PUC }
             };
 
-            context.Model = new Portfolio() { Market = Easy.Domain.Common.Enums.EMarket.PUC };
             var prodRemotePUC = this.brandApiService.Run<BookableProductsResponse, BookableProducts>(new BookableProductsRequest(context));
             var promPUC = this.brandApiService.Run<PromotionsResponse, List>(new PromotionsRequest(context));
 
-            context.Model = new Portfolio() { Market = Easy.Domain.Common.Enums.EMarket.PUA };
+            context.Model = new Portfolio() { Market = EMarket.PUA };
             var prodRemotePUA = this.brandApiService.Run<BookableProductsResponse, BookableProducts>(new BookableProductsRequest(context));
 
             this.tariffs = new List<ProductDTO>();
 
             if (prodRemotePUC.Ok)
             {
-                this.AddTariffsToBookable(EMarket.PUC, tariffs, prodRemotePUC.Data.Tariffs); // this.tariffs.AddRange(prodRemotePUC.data.tariffs.Select(x => MappingProfile.MapperInstance.Map<ProductDTO>(x)));
+                this.AddTariffsToBookable(EMarket.PUC, this.tariffs, prodRemotePUC.Data.Tariffs); // this.tariffs.AddRange(prodRemotePUC.data.tariffs.Select(x => MappingProfile.MapperInstance.Map<ProductDTO>(x)));
             }
 
             if (prodRemotePUA.Ok)
             {
-                this.AddTariffsToBookable(EMarket.PUA, tariffs, prodRemotePUA.Data.Tariffs); //this.tariffs.AddRange(prodRemotePUA.data.tariffs.Select(x => MappingProfile.MapperInstance.Map<ProductDTO>(x)));
+                this.AddTariffsToBookable(EMarket.PUA, this.tariffs, prodRemotePUA.Data.Tariffs); // this.tariffs.AddRange(prodRemotePUA.data.tariffs.Select(x => MappingProfile.MapperInstance.Map<ProductDTO>(x)));
             }
 
             if (promPUC.Ok)
             {
+                this.AddPromotionsToTarrifs(promPUC.Data, this.tariffs);
+
                 this.promotions = promPUC.Data;
             }
 
             this.cache.SetObjectAsync(this, Easy.Domain.Common.Defaults.DefaultCacheLifetime).GetAwaiter().GetResult();
         }
 
-        void AddTariffsToBookable(EMarket market,
+        private void AddPromotionsToTarrifs(Light.Easy.Web.Otelo.Domain.Model.List promotions, List<ProductDTO> target)
+        {
+            foreach (var promo in promotions.Bookable)
+            {
+                var epmPromo = this.epmPortfolio.Options.Where(x => x.Id == promo.Id.ToString()).FirstOrDefault();
+
+                if (epmPromo == null)
+                {
+                    continue;
+                }
+
+                this.PromoLogicOteloRaw(promo, target, epmPromo, false);
+            }
+
+            foreach (var promo in promotions.Inclusive)
+            {
+                var epmPromo = this.epmPortfolio.Options.Where(x => x.Id == promo.Id.ToString()).FirstOrDefault();
+
+                if (epmPromo == null)
+                {
+                    continue;
+                }
+
+                this.PromoLogicOteloRaw(promo, target, epmPromo, true);
+            }
+        }
+
+        private void PromoLogicOteloRaw(Promotion promo, List<ProductDTO> target, OptionDTO epmPromo, bool mandatory)
+        {
+            if (promo.CriteriaTariffIdentifiers == null) // for all then
+            {
+                target.ForEach(t =>
+                {
+                    t.Hardware.ForEach(h =>
+                    {
+                        h.Options.Add(new OptionDTO()
+                        {
+                            Id = promo.Id.ToString(),
+                            Type = EServiceType.promotion,
+                            Name = promo.Incentives.Count > 0 ? promo.Incentives[0].Title : promo.Name,
+                            // Tooltip = new TooltipDTO() { Text = promo.Incentives.Count > 0 ? promo.Incentives[0].Description : string.Empty },
+                            ActivationFee = epmPromo.ActivationFee,
+                            Mandatory = mandatory,
+                            Excludes = promo.NotBookableWith.Select(nb => nb?.ToString())
+                        });
+
+                    });
+                });
+            }
+            else
+            {
+                promo.CriteriaTariffIdentifiers.ToList().ForEach(cti =>
+                {
+
+                    var targetIndex = target.FindIndex(t => t.Id == cti);
+                    if (targetIndex > -1 && target[targetIndex].Hardware != null)
+                    {
+                        foreach (var hh in target[targetIndex].Hardware)
+                        {
+                            if (promo.CriteriaHardware == null || promo.CriteriaHardware.Count() == 0)
+                            {
+                                hh.Options.Add(new OptionDTO()
+                                {
+                                    Id = promo.Id.ToString(),
+                                    Type = EServiceType.option,
+                                    Name = promo.Incentives.Count > 0 ? promo.Incentives[0].Title : promo.Name,
+                                    // Tooltip = new TooltipDTO() { Text = promo.Incentives.Count > 0 ? promo.Incentives[0].Description : string.Empty },
+                                    ActivationFee = epmPromo.ActivationFee,
+                                    Mandatory = mandatory,
+                                    Excludes = promo.NotBookableWith.Select(nb => nb?.ToString())
+                                });
+                            }
+                            else
+                            {
+                                var magmaHW = promo.CriteriaHardware.Where(hc => hc == hh.Id).FirstOrDefault();
+
+                                if (magmaHW != null)
+                                {
+                                    hh.Options.Add(new OptionDTO()
+                                    {
+                                        Id = promo.Id.ToString(),
+                                        Type = EServiceType.option,
+                                        Name = promo.Incentives.Count > 0 ? promo.Incentives[0].Title : promo.Name,
+                                        // Tooltip = new TooltipDTO() { Text = promo.Incentives.Count > 0 ? promo.Incentives[0].Description : string.Empty },
+                                        ActivationFee = epmPromo.ActivationFee,
+                                        Mandatory = mandatory,
+                                        Excludes = promo.NotBookableWith.Select(nb => nb?.ToString())
+                                    });
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        private void AddTariffsToBookable(
+            EMarket market,
             List<ProductDTO> target,
             IEnumerable<BookableTariff> tariffs)
         {
-            var data = tariffs.Select(x => MappingProfile.MapperInstance.Map<ProductDTO>(x)).ToList();
-
-            foreach (var d in data)
+            try
             {
-                d.CreditDebitType = market == EMarket.PUC ? ECreditDebitType.postpaid : ECreditDebitType.prepaid;
+                // saga portfolio otelo new logic
+                foreach (var tariff in tariffs.ToList())
+                {
+                    var epm = this.epmPortfolio.Products.FirstOrDefault(p => p.Id == tariff.Id.ToString());
 
-                var epm = this.epmPortfolio.Products.FirstOrDefault(y => y.Id == d.Id);
+                    if (epm == null)
+                    {
+                        continue;
+                    }
+
+                    var product = epm;
+                    product.CreditDebitType = market == EMarket.PUC ? ECreditDebitType.postpaid : ECreditDebitType.prepaid;
+                    product.BusinessCases = epm.BusinessCases;
+
+                    // create simonly records
+                    if (tariff.Hardware == null || tariff.Hardware.Count() == 0)
+                    {
+                        if (tariff.Options == null)
+                        {
+                            continue;
+                        }
+                        else
+                        {
+                            foreach (var option in tariff.Options)
+                            {
+                                var simOnlyHardware = product.Hardware == null ? null : product.Hardware.FirstOrDefault(h => h.Id == HardwareClasses.SIMONLY);
+
+                                if (simOnlyHardware == null)
+                                {
+                                    HardwareDTO simOnlyHardwareDTO = new HardwareDTO()
+                                    {
+                                        Id = HardwareClasses.SIMONLY,
+                                        MonthlyFee = new FeeDTO() { Price = 0, Type = EFeeType.activation, Unit = "€" },
+                                        Options = new List<OptionDTO>()
+                                    };
+
+                                    var portfolioOption = this.epmPortfolio.Options.FirstOrDefault(po => po.Id == option.Id);
+
+                                    if (portfolioOption == null)
+                                    {
+                                        OptionDTO optionDTO = this.CreateOptionDTO(option);
+                                        simOnlyHardwareDTO.Options.Add(optionDTO);
+                                    }
+                                    else
+                                    {
+                                        simOnlyHardwareDTO.Options.Add(portfolioOption);
+                                    }
+
+                                    if (product.Hardware == null)
+                                    {
+                                        product.Hardware = new List<HardwareDTO>();
+                                    }
+
+                                    product.Hardware.Add(simOnlyHardwareDTO);
+                                }
+                                else
+                                {
+                                    var optionIndex = simOnlyHardware.Options.FindIndex(opt => opt.Id == option.Id);
+                                    if (optionIndex > -1)
+                                    {
+                                        var hardwareIndex = product.Hardware.FindIndex(h => h.Id == HardwareClasses.SIMONLY);
+                                        product.Hardware[hardwareIndex].Options[optionIndex] = this.CreateOptionDTO(option);
+                                    }
+                                    else
+                                    {
+                                        var hardwareIndex = product.Hardware.FindIndex(h => h.Id == HardwareClasses.SIMONLY);
+                                        product.Hardware[hardwareIndex].Options.Add(this.CreateOptionDTO(option));
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    else
+                    {
+                        foreach (var hardware in tariff.Hardware)
+                        {
+                            var hardwareEPM = product.Hardware == null ? null : product.Hardware.FirstOrDefault(h => h.Id == hardware.HardwareClass);
+
+                            if (hardwareEPM == null)
+                            {
+                                HardwareDTO hardwareDTO = new HardwareDTO()
+                                {
+                                    Id = hardware.HardwareClass,
+                                    MonthlyFee = new FeeDTO() { Price = hardware.MonthlyFee, Type = EFeeType.activation, Unit = "€" },
+                                    Options = new List<OptionDTO>()
+                                };
+
+                                if (tariff.Options != null)
+                                {
+                                    foreach (var opt in tariff.Options)
+                                    {
+
+                                        var portfolioOption = this.epmPortfolio.Options.FirstOrDefault(po => po.Id == opt.Id);
+
+                                        if (portfolioOption == null)
+                                        {
+                                            OptionDTO optionDTO = this.CreateOptionDTO(opt);
+                                            hardwareDTO.Options.Add(optionDTO);
+                                        }
+                                        else
+                                        {
+                                            hardwareDTO.Options.Add(portfolioOption);
+                                        }
+                                    }
+
+                                    if (product.Hardware == null)
+                                    {
+                                        product.Hardware = new List<HardwareDTO>();
+                                    }
+
+                                    product.Hardware.Add(hardwareDTO);
+                                }
+                            }
+                            else
+                            {
+                                foreach (var option in tariff.Options)
+                                {
+                                    var optionIndex = hardwareEPM.Options.FindIndex(ser => ser.Id == option.Id);
+                                    if (optionIndex > -1)
+                                    {
+                                        hardwareEPM.Options[optionIndex] = this.CreateOptionDTO(option);
+                                    }
+                                    else
+                                    {
+                                        var hardwareIndex = product.Hardware.FindIndex(h => h.Id == hardware.HardwareClass);
+                                        product.Hardware[hardwareIndex].Options.Add(this.CreateOptionDTO(option));
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    target.Add(product);
+                }
             }
+            catch (System.Exception)
+            {
+                // how it used to be
+                var data = tariffs.Select(x => MappingProfile.MapperInstance.Map<ProductDTO>(x)).ToList();
+                foreach (var d in data)
+                {
+                    d.CreditDebitType = market == EMarket.PUC ? ECreditDebitType.postpaid : ECreditDebitType.prepaid;
+                    var epm = this.epmPortfolio.Products.FirstOrDefault(y => y.Id == d.Id);
+                }
 
-            target.AddRange(data);
+                target = new List<ProductDTO>();
+
+                target.AddRange(data);
+            }
+        }
+
+        private OptionDTO CreateOptionDTO(TariffOption option)
+        {
+            return new OptionDTO()
+            {
+                Id = option.Id,
+                Type = EServiceType.option,
+                Name = option.Name,
+                // Tooltip = new TooltipDTO() { Text = option.Tooltip },
+                MonthlyFee = new FeeDTO() { Price = (int)option.Price, Type = EFeeType.activation, Unit = "€" },
+                Excludes = option.Excludes
+            };
         }
 
         /// <summary>
@@ -155,7 +399,8 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             return brand;
         }
 
-        void PrepareNewCustomerProducts(BrandDTO brand,
+        private void PrepareNewCustomerProducts(
+            BrandDTO brand,
             List<ProductDTO> tariffs)
         {
             foreach (var t in tariffs)
@@ -166,10 +411,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 {
                     var hardware = t.Hardware;
 
-                    if (hardware == null)
-                    {
-                        hardware = new List<HardwareDTO>();
-                    }
+                    hardware ??= new List<HardwareDTO>();
 
                     // otelo postpaid BNT is allways with SIM, but its not being delivered so add it
                     if (epm.CreditDebitType == ECreditDebitType.postpaid
@@ -199,7 +441,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                             Hardware = new List<HardwareDTO>()
                         };
 
-                        // is suitable for portation 
+                        // is suitable for portation
                         if (t.Mnp)
                         {
                             prod.ActivationType |= EActivationType.portDefault;
@@ -230,7 +472,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                                 Hardware = new List<HardwareDTO>() { h }
                             };
 
-                            // is suitable for portation 
+                            // is suitable for portation
                             if (t.Mnp)
                             {
                                 prod.ActivationType |= EActivationType.portDefault;
@@ -243,7 +485,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                             prod.Hardware.Add(h);
                         }
 
-                        // not given for booking of any kind in epm so 
+                        // not given for booking of any kind in epm so
                         if (epm.BusinessCases == EBusinessCase.undefined)
                         {
                             prod.Bookable = false;
@@ -265,20 +507,19 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
         /// </summary>
         /// <param name="contract"></param>
         /// <returns></returns>
-        ContractConfiguration GetConfiguration(ContractDTO contract)
+        private ContractConfiguration GetConfiguration(ContractDTO contract)
         {
             var bookable = contract.BookableProducts.Select(x => MappingProfile.MapperInstance.Map<BookableTariff>(x)).ToList();
             var booked = MappingProfile.MapperInstance.Map<BookedTariff>(contract.BookedProduct);
 
-            ContractConfiguration config = new ContractConfiguration()
+            ContractConfiguration config = new ContractConfiguration
             {
-                //compatibility so set VVLTarif to current Tariff
-                TargetVvlTariff = contract.BookedProduct.Id
+                // compatibility so set VVLTarif to current Tariff
+                TargetVvlTariff = contract.BookedProduct.Id,
+                TariffsVVL = new List<BookableTariff>(),
+                TariffsTW = new List<BookableTariff>(),
+                TariffsVVLTW = new List<BookableTariff>()
             };
-
-            config.TariffsVVL = new List<BookableTariff>();
-            config.TariffsTW = new List<BookableTariff>();
-            config.TariffsVVLTW = new List<BookableTariff>();
 
             if (bookable != null && bookable.Count() > 0)
             {
@@ -315,7 +556,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                         }
                     }
 
-                    if (!isCurrent && cTWwithHw != null || cTWnoHw != null)
+                    if ((!isCurrent && cTWwithHw != null) || cTWnoHw != null)
                     {
                         var bb = JsonConvert.DeserializeObject<BookableTariff>(JsonConvert.SerializeObject(b));
 
@@ -356,31 +597,6 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 config.TariffsVVLTW.ForEach(x => x.BusinessCase = EBusinessCase.vvltw);
                 config.TariffsVVL.ForEach(x => x.BusinessCase = EBusinessCase.vvl);
                 config.TariffsTW.ForEach(x => x.BusinessCase = EBusinessCase.tw);
-
-
-                /*
-                config.TariffsVVL = bookable
-                    .Where(x => x.RequiresContractRenewal && x.IsCurrent)
-                    .ToList();
-
-                config.TariffsVVL.ForEach(x => x.BusinessCase = EBusinessCase.vvl);
-
-                config.RenewContractPossible = config.TariffsVVL.Count > 0;
-
-                config.TariffsVVLTW = bookable
-                    .Where(x => x.RequiresContractRenewal && !x.IsCurrent)
-                    .ToList();
-                config.TariffsVVLTW.ForEach(x => x.BusinessCase = EBusinessCase.vvltw);
-
-                config.RenewContractWithTariffChangePossible = config.TariffsVVLTW.Count > 0;
-
-                config.TariffsTW = bookable
-                    .Where(x => x.DoesNotRequiresContractRenewal && !x.IsCurrent)
-                    .ToList();
-                config.TariffsTW.ForEach(x => x.BusinessCase = EBusinessCase.tw);
-
-                config.TariffChangePossible = config.TariffsTW.Count > 0;
-                */
             }
 
             if (!booked.TariffChangePossible)
@@ -396,12 +612,10 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             return config;
         }
 
-        public async Task RemoveCustomer(string msisdn)
-        {
-            await this.cache.GetAndRemoveObjectAsync<ContractDTO>(this.GetKeyCustomer(msisdn));
-        }
+        public async Task RemoveCustomer(string msisdn) => await this.cache.GetAndRemoveObjectAsync<ContractDTO>(this.GetKeyCustomer(msisdn));
 
-        public async Task<ContractDTO> GetPortfolioForCustomer(ContractDTO contract,
+        public async Task<ContractDTO> GetPortfolioForCustomer(
+            ContractDTO contract,
             List<Promotion> promotions)
         {
             ContractDTO c = await this.cache.GetObjectAsync<ContractDTO>(this.GetKeyCustomer(contract.Msisdn));
@@ -429,8 +643,10 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                             BusinessCases = t.BusinessCase,
                             CreditDebitType = ECreditDebitType.postpaid,
                             ActivationType = EActivationType.updateContract,
-                            Hardware = new List<HardwareDTO>() {
-                                new HardwareDTO() {
+                            Hardware = new List<HardwareDTO>()
+                            {
+                                new HardwareDTO()
+                                {
                                     Id = h.HardwareClass
                                 }
                             },
@@ -438,7 +654,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                         };
 
                         products.Add(p);
-                    };
+                    }
                 }
             }
 
@@ -452,7 +668,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
 #if DEBUG
             promotions.Add(new Promotion() { Id = 21620 });
-#endif 
+#endif
 
             // 2023-07-21 sm - promotions as services bookable
             if (promotions != null)
@@ -473,7 +689,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             return contract;
         }
 
-        void AddPromotionsToBookable(
+        private void AddPromotionsToBookable(
             List<ProductDTO> bookableProducts,
             List<Promotion> promotions)
         {
@@ -495,6 +711,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 }
                 */
                 System.Diagnostics.Trace.WriteLine("promo" + p.Id);
+
                 // if null then for all
                 var criteriaTariffs = p.CriteriaTariffIdentifiers ?? bookableProducts.Select(x => x.Id).ToList();
 
@@ -508,13 +725,12 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                     {
                         string hardwareId = h;
 
-                        //todo: remove later --- tempfix
                         if (hardwareId.StartsWith("*"))
                         {
-                            hardwareId = "HW-I-V-" + h.Replace("*", "") + "-1";
+                            hardwareId = "HW-I-V-" + h.Replace("*", string.Empty) + "-1";
                         }
 
-                        //find the product+hw from the bookable list
+                        // find the product+hw from the bookable list
                         var pbra = bookableProducts.Where(x => x.Id == c
                             && x.Hardware != null
                             && x.Hardware.Count > 0
@@ -536,13 +752,12 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
     public class CustomerCache : ICacheable
     {
-        private readonly string key;
+        public string Key { get; }
 
         public CustomerCache(string key)
         {
-            this.key = key;
+            this.Key = key;
         }
 
-        public string Key { get { return key; } }
     }
 }

@@ -190,6 +190,9 @@ namespace Light.Easy.Migrations.Booking.Migrations
                     b.Property<int?>("CustomerId")
                         .HasColumnType("int");
 
+                    b.Property<string>("ExternalId")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Msisdn")
                         .HasColumnType("nvarchar(max)");
 
@@ -366,6 +369,9 @@ namespace Light.Easy.Migrations.Booking.Migrations
                     b.Property<DateTime>("Created")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("Location")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Name")
                         .HasColumnType("nvarchar(max)");
 
@@ -507,8 +513,32 @@ namespace Light.Easy.Migrations.Booking.Migrations
                         .HasColumnType("int")
                         .UseIdentityColumn();
 
+                    b.Property<string>("ApartmentLocation")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("City")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Details")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EntranceLocation")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Floor")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("HomeId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("HomeLocation")
+                        .HasColumnType("int");
+
+                    b.Property<int>("HomePosition")
+                        .HasColumnType("int");
+
+                    b.Property<int>("HomeType")
+                        .HasColumnType("int");
 
                     b.Property<string>("Nr")
                         .HasColumnType("nvarchar(max)");
@@ -605,11 +635,20 @@ namespace Light.Easy.Migrations.Booking.Migrations
                     b.Property<DateTime?>("Changed")
                         .HasColumnType("datetime2");
 
+                    b.Property<int?>("CommissionPoints")
+                        .HasColumnType("int");
+
                     b.Property<DateTime>("Created")
                         .HasColumnType("datetime2");
 
                     b.Property<int>("DeliveryTypeId")
                         .HasColumnType("int");
+
+                    b.Property<string>("EposId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Key")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("MnpCustomerId")
                         .HasColumnType("int");
@@ -622,6 +661,9 @@ namespace Light.Easy.Migrations.Booking.Migrations
 
                     b.Property<Guid>("ProcessId")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("PromoCode")
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
 
@@ -727,6 +769,41 @@ namespace Light.Easy.Migrations.Booking.Migrations
                     b.ToTable("OrderConfig", "booking");
                 });
 
+            modelBuilder.Entity("Light.Easy.Booking.Domain.OrderHistory", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .UseIdentityColumn();
+
+                    b.Property<DateTime?>("Changed")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Details")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid?>("KId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("LogId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("OrderId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Text")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("TypeId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrderId");
+
+                    b.ToTable("OrderHistory", "booking");
+                });
+
             modelBuilder.Entity("Light.Easy.Booking.Domain.Payment", b =>
                 {
                     b.Property<int>("Id")
@@ -785,6 +862,12 @@ namespace Light.Easy.Migrations.Booking.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("Creator")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CsConfirmId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CsInitiateId")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("CustomerId")
@@ -1062,6 +1145,17 @@ namespace Light.Easy.Migrations.Booking.Migrations
                     b.Navigation("Order");
                 });
 
+            modelBuilder.Entity("Light.Easy.Booking.Domain.OrderHistory", b =>
+                {
+                    b.HasOne("Light.Easy.Booking.Domain.Order", "Order")
+                        .WithMany("History")
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Order");
+                });
+
             modelBuilder.Entity("Light.Easy.Booking.Domain.Payment", b =>
                 {
                     b.HasOne("Light.Easy.Booking.Domain.Customer", "Customer")
@@ -1149,6 +1243,8 @@ namespace Light.Easy.Migrations.Booking.Migrations
                     b.Navigation("DeliverySite");
 
                     b.Navigation("Documents");
+
+                    b.Navigation("History");
 
                     b.Navigation("InstallationSite");
 

@@ -5,7 +5,7 @@
         undefined = 0,
         asap = 1,
         contractEnd = 2,
-        custom = 3, //8,
+        custom = 3, // 8,
         date = 4,
 
         // below for cable only
@@ -14,14 +14,17 @@
         /// Altvertrag bereits gekündigt
         /// </summary>
         AlreadyCanceled = 11,
+
         /// <summary>
         /// Kündigungsdatum wird nachgereicht
         /// </summary>
         HandInLater = 12,
+
         /// <summary>
         /// Letztmögliches Kündigungsdatum
         /// </summary>
         NoTerm = 13,
+
         /// <summary>
         /// Altvertrag ist kein Laufzeitvertrag
         /// </summary>

@@ -22,10 +22,10 @@
         {
             var r = await PortfolioBusRequest.Start(this.publisher, new EasyMicroserviceOperation(this.User));
 
-            return Ok(r);
+            return this.Ok(r);
         }
 
-        async Task RequestPortfolio()
+        public async Task RequestPortfolio()
         {
             await this.publisher.Publish<IPortfolioRequest>(new
             {

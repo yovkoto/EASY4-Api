@@ -16,15 +16,15 @@
 
         public EpmCacheDTO Data { get; private set; }
 
-        public ContainerCache(IBrandService brandService,
+        public ContainerCache(
+            IBrandService brandService,
             ICache cache)
         {
             this.brandService = brandService;
-
             this.cache = cache;
         }
 
-        public string Key { get { return $"{ContainerContext.Current.Configuration.AppKey}:".GlobalClean(); } }
+        public string Key => $"{ContainerContext.Current.Configuration.AppKey}:".GlobalClean();
 
         public async Task Init()
         {
@@ -36,11 +36,12 @@
             }
         }
 
-        async Task Load()
+        private async Task Load()
         {
-            this.Data = new EpmCacheDTO();
-
-            this.Data.Brands = await this.brandService.Export();
+            this.Data = new EpmCacheDTO
+            {
+                Brands = await this.brandService.Export()
+            };
 
             await this.cache.SetObjectAsync(this.Key, this.Data);
         }
@@ -50,9 +51,7 @@
             if (this.Data == null)
             {
                 this.Data = await this.cache.GetObjectAsync<EpmCacheDTO>(this.Key);
-
-                if (this.Data == null)
-                    this.Data = new EpmCacheDTO();
+                this.Data ??= new EpmCacheDTO();
             }
 
             apply?.Invoke(this.Data);
@@ -62,7 +61,7 @@
     }
 
     public class EpmCacheDTO
-    { 
+    {
         public List<BrandEPM> Brands { get; set; }
     }
 }

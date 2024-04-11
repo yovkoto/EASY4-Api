@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Domain.Data
 {
-    using Light.Easy.Domain.Data.Base;
     using System.Collections.Generic;
+    using Light.Easy.Domain.Data.Base;
 
     public class Hardware : BaseEntityNameKeyActive<int>
     {
@@ -25,5 +25,15 @@
         public ICollection<HardwareProperty> Properties { get; set; }
 
         public override int GetHashCode() => this.Id;
+
+        public override bool Equals(object obj)
+        {
+            if (obj is Hardware hdw)
+            {
+                return this.Id == hdw.Id;
+            }
+
+            return false;
+        }
     }
 }

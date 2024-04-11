@@ -6,8 +6,8 @@
 
         public string Name { get; set; }
 
-        //key-value struct dynamic or dictanory can be used
-        //public Dictionary<string, string> partyCharacteristic { get; set; }
+        // key-value struct dynamic or dictanory can be used
+        // public Dictionary<string, string> partyCharacteristic { get; set; }
         public dynamic partyCharacteristic { get; set; }
     }
 }

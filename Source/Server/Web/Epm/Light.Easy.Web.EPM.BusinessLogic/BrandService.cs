@@ -4,9 +4,9 @@
     using System.Collections.Generic;
     using System.Linq;
     using System.Threading.Tasks;
-    using DataAccess.Abstractions;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Data;
+    using Light.Easy.EPM.DataAccess.Abstractions;
     using Light.Easy.Web.EPM.BusinessLogic;
     using Light.Easy.Web.EPM.DataAccess;
     using Light.Easy.Web.EPM.Domain;
@@ -14,20 +14,21 @@
 
     public class BrandService : IBrandService
     {
+        private readonly ContainerCache containerCache;
         private readonly IBrandRepository mainRepository;
         private readonly EpmDbContext dbContext;
         private readonly ICache cache;
+        private readonly string connectionString;
 
-        protected ContainerCache containerCache;
-
-        public BrandService(IBrandRepository mainRepository,
+        public BrandService(
+            IBrandRepository mainRepository,
             EpmDbContext dbContext,
             ICache cache)
         {
             this.dbContext = dbContext;
             this.mainRepository = mainRepository;
             this.cache = cache;
-
+            this.connectionString = dbContext.ConnectionString;
             this.containerCache = new ContainerCache(this, cache);
         }
 
@@ -41,20 +42,23 @@
 
         public async Task<Brand> GetByKey(params object[] keyValues)
         {
+            // #if DEBUG
+            // return await this.GetByKeyFaster(keyValues);
+            // #endif
             var b = await this.mainRepository.Query()
                   .Where(x => x.Key == keyValues[0].ToString())
                   .Include(x => x.Products).ThenInclude(x => x.Family)
                   .Include(x => x.Products).ThenInclude(x => x.Properties).ThenInclude(x => x.Property)
-                  //.ThenInclude(z => z.productHardware)
-                  //.ThenInclude(y => y.optionMaps)
-                  .Include(x => x.Options)
-                  .Include(x => x.Hardware)
+                  // .ThenInclude(z => z.productHardware)
+                  // .ThenInclude(y => y.optionMaps)
+                  // .Include(x => x.Options)
+                  // .Include(x => x.Hardware)
                   .FirstOrDefaultAsync();
 
+            b.Options = this.mainRepository.GetOptions(b.Id);
+            b.Hardware = this.mainRepository.GetHardware(b.Id);
             b.ProductHardware = this.mainRepository.GetProductHardware().ToList();
-
             b.Maps = this.mainRepository.GetMaps().ToList();
-
             b.Excludes = this.mainRepository.GetExcludes().ToList();
 
             return b;
@@ -62,16 +66,14 @@
 
         public async Task<Brand> All()
         {
-            var b = await this.mainRepository.Query()
+            Brand b = await this.mainRepository.Query()
                 .Include(x => x.Products)
                 .Include(x => x.Options)
                 .Include(x => x.Hardware)
                 .FirstOrDefaultAsync();
 
             b.ProductHardware = this.mainRepository.GetProductHardware().ToList();
-
             b.Maps = this.mainRepository.GetMaps().ToList();
-
             b.Excludes = this.mainRepository.GetExcludes().ToList();
 
             return b;
@@ -81,24 +83,16 @@
 
         public async Task RemoveByKey(params object[] keyValues)
         {
-            var existing = await this.mainRepository.GetByKey(keyValues);
-
-            if (existing == null)
-            {
-                throw new ArgumentNullException("Brand does not exist!");
-            }
+            Brand existing = await this.mainRepository.GetByKey(keyValues)
+                ?? throw new ArgumentNullException("Brand does not exist!");
 
             await this.mainRepository.Remove(existing);
         }
 
         public async Task Update(Brand entity)
         {
-            var existing = await this.mainRepository.Query().AsNoTracking().FirstOrDefaultAsync(x => x.Id == entity.Id);
-
-            if (existing == null)
-            {
-                throw new ArgumentNullException("Brand does not exist!");
-            }
+            Brand existing = await this.mainRepository.Query().AsNoTracking().FirstOrDefaultAsync(x => x.Id == entity.Id)
+                ?? throw new ArgumentNullException("Brand does not exist!");
 
             await this.mainRepository.Update(entity);
         }
@@ -117,8 +111,7 @@
                     .Include(x => x.Hardware)
                     .ToList();
 
-                if(b.Hardware == null)
-                    b.Hardware = this.mainRepository.GetHardware(b.Id);
+                b.Hardware ??= this.mainRepository.GetHardware(b.Id);
 
                 if (b != null)
                 {
@@ -176,8 +169,9 @@
         public IEnumerable<Brand> GetAllBrands()
         {
             var b = this.mainRepository.Query()
-                //.Where(x=>x.Key == BrandKeys.Vodafone)
-                //.Include(x => x.Hardware)
+
+               // .Where(x=>x.Key == BrandKeys.Vodafone)
+               // .Include(x => x.Hardware)
                .Include(x => x.Products).ThenInclude(x => x.Family)
                .Include(x => x.Products).ThenInclude(x => x.Category)
                .Include(x => x.Products)
@@ -206,9 +200,7 @@
             return (IEnumerable<Brand>)b;
         }
 
-        public async Task<Brand> GetByKeyOptionGroup(params object[] keyValues)
-        {
-            var b = await this.mainRepository.Query()
+        public async Task<Brand> GetByKeyOptionGroup(params object[] keyValues) => await this.mainRepository.Query()
                   .Where(x => x.Key == keyValues[0].ToString())
               .Include(x => x.OptionGroups)
                    .ThenInclude(x => x.Option)
@@ -220,43 +212,30 @@
                    .ThenInclude(x => x.OptionOptionGroups)
                    .ThenInclude(x => x.Option)
                 .FirstOrDefaultAsync();
-            return b;
-        }
 
-        //use this only for propertie which is not in brand directly
-        //with no tracking and Include - will take the data faster from db
-        //with tracking will take the current context chenges in Export from first brand query
+        // use this only for propertie which is not in brand directly
+        // with no tracking and Include - will take the data faster from db
+        // with tracking will take the current context chenges in Export from first brand query
         public IEnumerable<Option> GetOptions(int id)
             => this.dbContext.Option.Where(x => x.BrandId == id)
             .Include(x => x.Family)
             .Include(x => x.ExcludesOptions)
                 .ThenInclude(x => x.Option)
-            //.AsNoTracking()
             .ToList();
 
         public IEnumerable<OptionRule> GetOptionRulesForExport(List<int> ids)
-            => this.dbContext.OptionRule.Where(x => ids.Contains(x.OptionId))
-            //.Include(x => x.Option)
-            //.AsNoTracking()
-              .ToList();
+            => this.dbContext.OptionRule.Where(x => ids.Contains(x.OptionId)).ToList();
 
         public IEnumerable<OptionAction> GetOptionsActionsForExport(List<int> ids)
-            => this.dbContext.OptionAction.Where(x => ids.Contains(x.OptionId))
-            //.Include(x => x.Target)
-            // .AsNoTracking()
-             .ToList();
+            => this.dbContext.OptionAction.Where(x => ids.Contains(x.OptionId)).ToList();
 
         public IEnumerable<PropertyType> GetPropertyTypes() => this.dbContext.PropertyType.ToList();
 
-        public Dictionary<Type, List<IPropertyObject>> GetObjectProperties()
-        {
-            Dictionary<Type, List<IPropertyObject>> res = new Dictionary<Type, List<IPropertyObject>>();
-
-            res.Add(typeof(ProductProperty), this.dbContext.ProductProperty.Select(x => (IPropertyObject)x).ToList());
-            res.Add(typeof(OptionProperty), this.dbContext.OptionProperty.Select(x => (IPropertyObject)x).ToList());
-            res.Add(typeof(HardwareProperty), this.dbContext.HardwareProperty.Select(x => (IPropertyObject)x).ToList());
-
-            return res;
-        }
+        public Dictionary<Type, List<IPropertyObject>> GetObjectProperties() => new Dictionary<Type, List<IPropertyObject>>
+            {
+                { typeof(ProductProperty), this.dbContext.ProductProperty.Select(x => (IPropertyObject)x).ToList() },
+                { typeof(OptionProperty), this.dbContext.OptionProperty.Select(x => (IPropertyObject)x).ToList() },
+                { typeof(HardwareProperty), this.dbContext.HardwareProperty.Select(x => (IPropertyObject)x).ToList() }
+            };
     }
 }

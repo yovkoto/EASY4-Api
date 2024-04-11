@@ -3,6 +3,7 @@
     using System.Collections.Generic;
     using System.Linq;
     using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Messaging.Responses;
     using Light.Easy.Domain.Shared.Utils;
     using Newtonsoft.Json;
 
@@ -11,16 +12,21 @@
         public string version { get; set; }
 
         public string serviceCategory { get; set; }
-        //public string metaname { get; set; }
+
+        // public string metaname { get; set; }
+
         /// <summary>
         /// will hold information for osfkey
         /// </summary>
         public string productCode { get; set; }
+
         public bool available { get; set; }
+
         /// <summary>
         /// will hold information if the product is a kabel product or an unity product
         /// </summary>
         public string businessUnitId { get; set; }
+
         public bool approved { get; set; }
 
         public List<Light.Easy.Cable.Domain.Model.OrderBase.Price> prices { get; set; }
@@ -43,7 +49,6 @@
 
         public PortfolioProperty GetProperty(string key)
         {
-            //todo fix
             var p = this.properties.Where(x => x.Key == key).FirstOrDefault();
             return p.Value;
         }
@@ -69,6 +74,16 @@
         {
             var p = this.GetProperty(PortfolioProperty.PropertyCostSheetTm);
             return p == null ? Defaults.NA : p.value.ToString();
+        }
+
+        public List<AvailabilityElement> GetBusElements()
+        {
+            return this.elements.Select(x => new AvailabilityElement()
+            {
+                Id = x.Metaname,
+                Selected = x.Selected,
+                IsAllowedByPreconditions = x.IsAllowedByPreconditions
+            }).ToList();
         }
     }
 }

@@ -10,7 +10,12 @@
 
     public enum EFlat
     {
-        none, otelo, community, festnetz, otelo_festnetz, all
+        none,
+        otelo,
+        community,
+        festnetz,
+        otelo_festnetz,
+        all
     }
 
     /*
@@ -22,10 +27,14 @@
      */
     public enum EBookedTariffStatus
     {
-        IDL, IPL, CDL, TER, SUS
+        IDL,
+        IPL,
+        CDL,
+        TER,
+        SUS
     }
 
-    public class Tariff : Store.Product
+    public class Tariff : Product
     {
         [JsonProperty("base_tariff_name")]
         public string BaseTariffName { get; set; }
@@ -49,20 +58,21 @@
 
         public Base.Runtime Runtime { get; set; }
 
-        public List<Store.Article> Articles { get; set; }
+        public List<Article> Articles { get; set; }
 
         [Easy3]
         public List<string> Availability { get; set; }
 
         [Easy3]
-        public bool Mnp {
-            get {
+        public bool Mnp
+        {
+            get
+            {
                 if (this.AvailabilityRestrictions != null)
                 {
                     return this.AvailabilityRestrictions.mnp != EAvailabilityMnp.NO_MNP;
                 }
 
-                //todo : maybe wrong check with nils!
                 return true;
             }
         }
@@ -70,7 +80,8 @@
         [Easy3]
         [JsonProperty("bookable_tariffoptions")]
         public List<TariffOption> BookableTariffoptions { get; set; }
-        //public Dictionary<string, TariffOption> bookableTariffoptions { get; set; }
+
+        // public Dictionary<string, TariffOption> bookableTariffoptions { get; set; }
     }
 
     public class BookedTariff : Tariff
@@ -110,36 +121,16 @@
         public EBusinessCase BusinessCase { get; set; }
 
         [JsonIgnore]
-        public bool RequiresContractRenewal
-        {
-            get
-            {
-                return this.Conditions == null ? false : this.Conditions.Where(x => x.RequiresContractRenewal).Count() > 0;
-
-            }
-        }
+        public bool RequiresContractRenewal => this.Conditions != null && this.Conditions.Where(x => x.RequiresContractRenewal).Count() > 0;
 
         [JsonIgnore]
-        public bool DoesNotRequiresContractRenewal
-        {
-            get
-            {
-                return this.Conditions == null ? false : this.Conditions.Where(x => !x.RequiresContractRenewal).Count() > 0;
-
-            }
-        }
+        public bool DoesNotRequiresContractRenewal => this.Conditions != null && this.Conditions.Where(x => !x.RequiresContractRenewal).Count() > 0;
 
         [JsonIgnore]
-        public bool IncludesHardware
+        public bool IncludesHardware => this.Conditions != null && this.Conditions.Where(x => x.IncludesHardware).Count() > 0;
+
+        public BookableConditionDTO GetConditionFor(EBusinessCase bc, bool hardware)
         {
-            get
-            {
-                return this.Conditions == null ? false : this.Conditions.Where(x => x.IncludesHardware).Count() > 0;
-
-            }
-        }
-
-        public BookableConditionDTO GetConditionFor(EBusinessCase bc, bool hardware) {
             if (this.Conditions == null)
             {
                 return null;
@@ -157,12 +148,10 @@
 
         public void SetSimOnly()
         {
-            if (this.Hardware == null)
-            {
-                this.Hardware = new List<Hardware>();
-            }
+            this.Hardware ??= new List<Hardware>();
 
-            this.Hardware.Add( new Hardware() { 
+            this.Hardware.Add(new Hardware()
+            {
                 HardwareClass = HardwareClasses.SIMONLY,
                 HardwareClassName = HardwareClasses.SIMONLY
             });
@@ -170,25 +159,7 @@
 
         public bool HasHardware(EBusinessCase bc)
         {
-            /*
-                ECVVL = 11,
-                ECTW = 12,
-                ECVVLTW = 13,
-                ECSR = 14,
-
-                public enum EBusinessCase {
-                    undefined = 0,
-                    bnt = 1,
-                    vvl = 2,
-                    tw = 4,
-                    vvltw = 8,
-                    login = 16,
-                    subremove = 32
-                }
-             */
-
-
-            if (Conditions == null)
+            if (this.Conditions == null)
             {
                 return false;
             }
@@ -199,18 +170,21 @@
             }
             else if (bc == EBusinessCase.tw)
             {
-                return Conditions.Where(x => !x.RequiresContractRenewal && x.IncludesHardware).Count() > 0;
+                return this.Conditions.Where(x => !x.RequiresContractRenewal && x.IncludesHardware).Count() > 0;
             }
             else
             {
-                return Conditions.Where(x => x.RequiresContractRenewal && x.IncludesHardware).Count() > 0;
+                return this.Conditions.Where(x => x.RequiresContractRenewal && x.IncludesHardware).Count() > 0;
             }
         }
     }
 
     public enum EAvailabilityMnp
     {
-        undefined, NO_MNP, MNP, MNP_RESTRICTED_PROVIDER
+        undefined,
+        NO_MNP,
+        MNP,
+        MNP_RESTRICTED_PROVIDER
     }
 
     public class AvailabilityRestrictions

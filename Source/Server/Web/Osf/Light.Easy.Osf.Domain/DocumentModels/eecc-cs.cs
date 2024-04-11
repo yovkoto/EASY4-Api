@@ -2009,6 +2009,9 @@
 
         [XmlIgnore]
         public List<OsfPropertyMap> DynamicMaps { set; get; }
+
+        [XmlIgnore]
+        public RuntimeType MinimumRuntime { get; set; }
     }
 
     /// <remarks/>

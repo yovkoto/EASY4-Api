@@ -31,6 +31,5 @@
             builder.Property(x => x.MonthlyFee)
                   .IsRequired(false);
         }
-
     }
 }

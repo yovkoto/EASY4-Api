@@ -340,7 +340,7 @@ namespace Light.Easy.Osf.Domain.PCat
                     return true;
                 }
 
-                // cable 
+                // cable
                 if (this.PriceSliding != null)
                 {
                     return true;
@@ -362,17 +362,21 @@ namespace Light.Easy.Osf.Domain.PCat
         public string GetFeatures(EOsfContainerType container)
         {
             if (container == EOsfContainerType.Cable)
+            {
                 return this.Characteristics;
+            }
             else
+            {
                 return this.SummaryText;
+            }
         }
     }
 
-    class SingleOrArrayConverter<T> : JsonConverter
+    internal class SingleOrArrayConverter<T> : JsonConverter
     {
         public override bool CanConvert(Type objectType)
         {
-            return (objectType == typeof(T[]));
+            return objectType == typeof(T[]);
         }
 
         public override object ReadJson(JsonReader reader, Type objectType, object existingValue, JsonSerializer serializer)
@@ -382,6 +386,7 @@ namespace Light.Easy.Osf.Domain.PCat
             {
                 return token.ToObject<T[]>();
             }
+
             return new T[] { token.ToObject<T>() };
         }
 
@@ -395,7 +400,6 @@ namespace Light.Easy.Osf.Domain.PCat
             throw new NotImplementedException();
         }
     }
-
 
     public class Compatibility
     {
@@ -519,6 +523,4 @@ namespace Light.Easy.Osf.Domain.PCat
         [JsonProperty("expiration_date")]
         public DateTimeOffset ExpirationDate { get; set; }
     }
-
-
 }

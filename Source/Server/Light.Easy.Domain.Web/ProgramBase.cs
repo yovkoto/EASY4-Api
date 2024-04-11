@@ -1,14 +1,22 @@
 ﻿namespace Light.Easy.Domain.Web
 {
     using System;
+    using System.Linq;
+    using System.Collections.Generic;
     using System.Reflection;
     using Azure.Identity;
+    using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Web.Utils.ConfigMap;
+    using Light.Easy.Domain.Web.Utils;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Hosting;
+    using Newtonsoft.Json;
     using Serilog;
     using Serilog.Events;
+    using Sentry.AspNetCore;
+    using Sentry;
 
     public class ProgramBase
     {
@@ -40,17 +48,23 @@
             }
         }
 
-        public static IHostBuilder CreateHostBuilder(string[] args) =>
-            Host.CreateDefaultBuilder(args)
+        public static IHostBuilder CreateHostBuilder(string[] args)
+        {
+            IWebHostBuilder webHostBuilder = null;
+
+            var host = Host.CreateDefaultBuilder(args)
                 .ConfigureAppConfiguration((hostingContext, config) =>
                 {
+                    string sharedPath = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "appsettings.Shared.json");
+
                     if (hostingContext.HostingEnvironment.IsDevelopment())
                     {
                         config
+
                             // .SetBasePath(env.ContentRootPath) // dont set the base path if we want to have *.json in parent directories
                             .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
                             .AddJsonFile($"appsettings.{hostingContext.HostingEnvironment.EnvironmentName}.json", optional: true, reloadOnChange: true)
-                            .AddJsonFile(System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "appsettings.Shared.json"), optional: true, reloadOnChange: true)
+                            .AddJsonFile(sharedPath, optional: true, reloadOnChange: true)
                             .AddUserSecrets(Assembly.GetEntryAssembly(), true, true);
                     }
                     else
@@ -64,10 +78,10 @@
                             .AddEnvironmentVariables();
                     }
 
+                    var cfgBuilder = config.Build();
+
                     if (hostingContext.HostingEnvironment.IsProduction())
                     {
-                        var cfgBuilder = config.Build();
-
                         config.AddAzureKeyVault(
                             new Uri($"https://{cfgBuilder["KeyVault:Name"]}.vault.azure.net/"),
                             new DefaultAzureCredential(new DefaultAzureCredentialOptions
@@ -79,13 +93,28 @@
                 })
                 .ConfigureWebHostDefaults(webBuilder =>
                 {
-                    webBuilder.UseStartup(Assembly.GetEntryAssembly().FullName);
+                    webBuilder
+                        .UseStartup(Assembly.GetEntryAssembly().FullName);
+
+                    // Add the following line:
+                    webBuilder.UseSentry(o =>
+                    {
+                        o.Dsn = "https://a4ad5c1829f861e9aeeb5ff6eb812508@o4506704401989632.ingest.sentry.io/4506704405135360";
+                        // When configuring for the first time, to see what the SDK is doing:
+                        o.Debug = true;
+                        // Set TracesSampleRate to 1.0 to capture 100% of transactions for performance monitoring.
+                        // We recommend adjusting this value in production.
+                        o.TracesSampleRate = 1.0;
+                    });
                 })
                 .UseSerilog((ctx, config) =>
                 {
                     config.ReadFrom.Configuration(ctx.Configuration)
-                    .Enrich.WithProperty("EnvName", Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT"))
-                    .Enrich.WithProperty("Application", Assembly.GetEntryAssembly().FullName);
+                        .Enrich.WithProperty("EnvName", Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT"))
+                        .Enrich.WithProperty("Application", Assembly.GetEntryAssembly().FullName);
                 });
+
+            return host;
+        }
     }
 }

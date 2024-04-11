@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Web.Otelo.BusinessLogic
 {
+    using Easy.Domain.Common.Models;
     using System;
     using System.Collections.Generic;
     using System.Globalization;
@@ -8,6 +9,8 @@
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Common.Configuration;
+    using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
@@ -23,18 +26,18 @@
     using Light.Easy.Web.Otelo.Domain.Request;
     using Light.Easy.Web.Otelo.Domain.Response;
     using MassTransit;
+    using Microsoft.Extensions.Logging;
+    using Microsoft.Extensions.Options;
     using Newtonsoft.Json;
-    using Serilog;
     using static Light.Easy.Domain.Common.Constants;
+    using ILogger = Serilog.ILogger;
 
     public class CustomerService : BaseService, Abstractions.ICustomerService
     {
-        readonly IStoreWebService storeWebService;
-        readonly IContractCancellationService contractCancellationService;
-        //readonly DealerCache dealerCache;
-        private readonly ILogger logger;
-
-        readonly ICustomerRepository customerRepository;
+        private readonly IStoreWebService storeWebService;
+        private readonly IContractCancellationService contractCancellationService;
+        private readonly ILogger<CustomerService> logger;
+        private readonly ICustomerRepository customerRepository;
 
         public CustomerService(
             IContractCancellationService contractCancellationService,
@@ -43,9 +46,9 @@
             IStoreWebService storeWebService,
             IBookingService bookingService,
             ICache cache,
-            AuthTokenRepository tokenRepository,
             IBus bus,
-            ILogger logger) : base(brandApiService, bookingService, cache, bus)
+            ILogger<CustomerService> logger)
+            : base(brandApiService, bookingService, cache, bus)
         {
             this.logger = logger;
             this.contractCancellationService = contractCancellationService;
@@ -54,6 +57,18 @@
 
             this.dealerCache = new DealerCache(this.brandApiService, this.storeWebService, this.cache);
         }
+
+        public async Task<IApiResponse<Mtan>> MagmaMtan(OperationContext context)
+        {
+            var token = AuthTokenRepository.GetMagmaBasicAuth();
+
+            var mtan = await this.brandApiService
+                .RunAsync<SendMtanResponse, Mtan>(this.PrepareRequest(new SendMtanRequest(context), token, true));
+
+            return mtan;
+        }
+
+        public async Task<AuthToken> MagmaAuthToken(OperationContext context) => await this.tokenRepository.Get(context, true);
 
         public Task<ProcessDTO> LoginAsync(OperationContext operation)
             => this.GetCustomerAsync(operation);
@@ -66,12 +81,45 @@
                 Creator = operation.Principal.Identity.Name,
                 Created = DateTime.Now,
                 BusinessCase = EBusinessCase.login,
-                Customer = new CustomerDTO() { }
+                Customer = new CustomerDTO()
             };
 
-            var token = await this.tokenRepository.Get(operation, true);
+            bool forceNewToken = false;
 
             CustomerLogin login = operation.Model as CustomerLogin;
+
+            this.logger.LogInformation($"Trying to log user {login.Username}");
+
+            if (login.Type != ECustomerLoginType.mtan)
+            {
+                forceNewToken = true;
+            }
+
+            if ((operation.Principal.FraudRules & EFraudRules.OteloMagmaTan) == EFraudRules.OteloMagmaTan && login.SendMtanOteloNeeded)
+            {
+                var mtanResult = await this.MagmaMtan(operation);
+
+                if (mtanResult.Error != null)
+                {
+                    res.AppendError(EasyException.FromApi(mtanResult.Error));
+                    return res;
+                }
+
+                res.Customer.SendMtanOtelo = true;
+                return res;
+            }
+
+            var token = await this.tokenRepository.Get(operation, forceNewToken);
+
+            this.logger.LogInformation($"Successfully created token with access token: {token.Token.AccessToken} and is it forced token {forceNewToken}");
+
+            if ((operation.Principal.FraudRules & EFraudRules.OteloMagmaTan) == EFraudRules.OteloMagmaTan)
+            {
+                // LDEV-558
+                var authOptions = this.brandApiService
+                  .Run<AuthOptionsResponse, GrandTypes>(
+                  this.PrepareRequest(new AuthOptionsRequest(operation), token));
+            }
 
             await this.dealerCache.Init(operation.Principal);
 
@@ -79,7 +127,7 @@
             await this.dealerCache.RemoveCustomer(login.Username);
 
             var customer = this.brandApiService
-                .Run<CustomerResponse, Domain.Model.Customer.Customer>(
+                .Run<CustomerResponse, Customer>(
                     this.PrepareRequest(new CustomerRequest(operation), token));
 
             if (customer.Error == null)
@@ -88,22 +136,23 @@
                 {
                     MappingProfile.MapperInstance.Map(customer.Data, res.Customer);
                     res.Customer.Password = ((CustomerLogin)operation.Model).Password;
-                    res.Customer.Salutation = customer.Data.Gender == EGender.MALE ? ESalutation.male : ESalutation.female;
+                    res.Customer.Salutation =
+                        customer.Data.Gender == EGender.MALE ? ESalutation.male : ESalutation.female;
 
                     var contract = MappingProfile.MapperInstance
                         .Map(customer.Data.Contract, new ContractDTO());
 
                     var booked = this.brandApiService
-                        .Run<CustomerBookedProductsResponse, Domain.Model.Customer.BookedProduct>(
-                            this.PrepareRequest(new CustomerBookedProductsRequest(operation), token));
-
-                    if (booked == null)
-                        throw new EasyException(ErrorCodes.Customer.CustomerBooked);
+                                     .Run<CustomerBookedProductsResponse, BookedProduct>(
+                                         this.PrepareRequest(new CustomerBookedProductsRequest(operation),
+                                             token)) ??
+                                 throw new EasyException(ErrorCodes.Customer.CustomerBooked);
 
                     contract.BookedProduct = MappingProfile.MapperInstance
                         .Map(booked.Data.BookedTariff, new ProductDTO());
 
-                    contract.ContractStartDate = DateTime.Parse(booked.Data.BookedTariff.ContractStartDate, CultureInfo.InvariantCulture);
+                    contract.ContractStartDate = DateTime.Parse(booked.Data.BookedTariff.ContractStartDate,
+                        CultureInfo.InvariantCulture);
                     contract.ContractPeriod = booked.Data.BookedTariff.ContractPeriod.ToString() + "m";
                     contract.BookedProduct.HardwareContracts = booked.Data.HardwareContracts;
 
@@ -119,11 +168,10 @@
                     }
 
                     var bookable = this.brandApiService
-                        .Run<CustomerBookableProductsResponse, Domain.Model.Customer.BookableProducts>(
-                            this.PrepareRequest(new CustomerBookableProductsRequest(operation), token));
-
-                    if (bookable == null)
-                        throw new EasyException(ErrorCodes.Customer.CustomerBookable);
+                                       .Run<CustomerBookableProductsResponse, BookableProducts>(
+                                           this.PrepareRequest(new CustomerBookableProductsRequest(operation),
+                                               token)) ??
+                                   throw new EasyException(ErrorCodes.Customer.CustomerBookable);
 
                     contract.BookableProducts =
                         bookable.Data.Tariffs
@@ -155,7 +203,7 @@
                     }
 
                     var payment = this.brandApiService
-                        .Run<CustomerPaymentResponse, Domain.Model.Customer.Payment>(
+                        .Run<CustomerPaymentResponse, Payment>(
                             this.PrepareRequest(new CustomerPaymentRequest(operation), token));
 
                     if (payment.Ok)
@@ -164,7 +212,7 @@
                     }
 
                     var consumption = this.brandApiService
-                        .Run<CustomerConsumptionResponse, Domain.Model.Customer.Consumption>(
+                        .Run<CustomerConsumptionResponse, Consumption>(
                             this.PrepareRequest(new CustomerConsumptionRequest(operation), token));
 
                     if (consumption.Error == null)
@@ -192,17 +240,17 @@
                     }
 
                     var consents = this.brandApiService
-                        .Run<CustomerConsentsGetResponse, Domain.Model.Consent.CustomerConsentsModel>(
+                        .Run<CustomerConsentsGetResponse, CustomerConsentsModel>(
                             this.PrepareRequest(new CustomerConsentsRequest(operation, false), token));
 
                     if (consents.Error == null)
                     {
                         res.Customer.Consents =
-                            MappingProfile.MapperInstance.Map<CustomerConsentsModel, ConsentsDTO>(consents.Data, new ConsentsDTO());
+                            MappingProfile.MapperInstance.Map(consents.Data, new ConsentsDTO());
                     }
 
                     var gdpr = this.brandApiService
-                        .Run<CustomerGdprGetResponse, Domain.Model.Consent.Gdpr>(
+                        .Run<CustomerGdprGetResponse, Gdpr>(
                             this.PrepareRequest(new CustomerGdprRequest(operation, false), token));
 
                     var emailStatus = this.brandApiService
@@ -210,15 +258,20 @@
                             this.PrepareRequest(new CustomerEmailStatusRequest(operation), token));
 
                     if (emailStatus.Ok)
+                    {
                         res.Customer.EmailStatus = emailStatus.Data.Statuss.ToString();
+                    }
 
-                    //store it to DB
+                    res.Customer.SendMtanOtelo = false;
+
+                    // store it to DB
                     await this.bookingService.Auto(res);
                 }
                 catch (Exception e)
                 {
-                    this.logger.Error(e.Message);
-                    //throw new EasyException(ErrorCodes.Database.InsertFailed, e);
+                    this.logger.LogError(e.Message);
+
+                    // throw new EasyException(ErrorCodes.Database.InsertFailed, e);
                 }
             }
             else
@@ -226,12 +279,13 @@
                 res.AppendError(EasyException.FromApi(customer.Error));
             }
 
-            await this.PublishJournalAsync(operation, res.Error == null ? ERequestState.done : ERequestState.failed, EJournalType.login, login.Username);
+            await this.PublishJournalAsync(operation, res.Error == null ? ERequestState.done : ERequestState.failed, EJournalType.Login, login.Username);
 
             return res;
         }
 
-        TopupDTO GetCustomerTopup(OperationContext operation,
+        private TopupDTO GetCustomerTopup(
+            OperationContext operation,
             AuthToken token)
         {
             var data = new TopupDTO();
@@ -277,31 +331,36 @@
             return contracts;
         }
 
-        public async Task<CustomerContractDismissalCancellation> GetContractDismiss(OperationContext operation,
+        public async Task<CustomerContractDismissalCancellation> GetContractDismiss(
+            OperationContext operation,
             AuthToken token)
         {
             return await this.contractCancellationService.GetContractDismissal(operation, token);
         }
 
-        public async Task<CustomerContractTerminationCancellation> GetContractTerminate(OperationContext operation,
+        public async Task<CustomerContractTerminationCancellation> GetContractTerminate(
+            OperationContext operation,
             AuthToken token)
         {
             return await this.contractCancellationService.GetContractTermination(operation, token);
         }
 
-        public ContractDismissalDTO ContractDismiss(OperationContext operation,
+        public ContractDismissalDTO ContractDismiss(
+            OperationContext operation,
             AuthToken token)
         {
             return this.contractCancellationService.DismissContract(operation, token);
         }
 
-        public ContractTerminateDTO ContractTerminate(OperationContext operation,
+        public ContractTerminateDTO ContractTerminate(
+            OperationContext operation,
             AuthToken token)
         {
             return this.contractCancellationService.TerminateContract(operation, token);
         }
 
-        public Easy.Domain.Data.DTO.PaymentDTO UpdatePayment(OperationContext operation,
+        public Easy.Domain.Data.DTO.PaymentDTO UpdatePayment(
+            OperationContext operation,
             AuthToken token)
         {
             var api = this.brandApiService
@@ -313,39 +372,40 @@
 
         public EmptyDTO UpdateConsents(OperationContext operation, AuthToken token)
         {
-            var consentsUpdate = base.brandApiService
-                .Run<ConsentsUnpdateResponse, EmptyDTO>(base.PrepareRequest(new ConsentsUpdateRequest(operation, operation.ClientContext.ClientId), token));
+            var consentsUpdate = this.brandApiService
+                .Run<ConsentsUnpdateResponse, EmptyDTO>(this.PrepareRequest(new ConsentsUpdateRequest(operation, operation.ClientContext.ClientId), token));
             return consentsUpdate.Data;
         }
 
         public EmptyDTO CreateTopupSingle(OperationContext operation, AuthToken token)
         {
-            var topUpUpdate = base.brandApiService
+            var topUpUpdate = this.brandApiService
                 .Run<TopupSingleCreateResponse, EmptyDTO>(
-                    base.PrepareRequest(new TopupSingleCreateRequest(operation), token));
+                    this.PrepareRequest(new TopupSingleCreateRequest(operation), token));
 
             return topUpUpdate.Data;
         }
 
         public EmptyDTO UpdateTopupAuto(OperationContext operation, AuthToken token)
         {
-            var topUpUpdate = base.brandApiService
+            var topUpUpdate = this.brandApiService
                 .Run<TopupAutoUpdateResponse, EmptyDTO>(
-                    base.PrepareRequest(new TopupAutoUpdateRequest(operation), token));
+                    this.PrepareRequest(new TopupAutoUpdateRequest(operation), token));
 
             return topUpUpdate.Data;
         }
 
         public EmptyDTO DeleteTopupAuto(OperationContext operation, AuthToken token)
         {
-            var topUpUpdate = base.brandApiService
+            var topUpUpdate = this.brandApiService
                 .Run<TopupAutoDeleteResponse, EmptyDTO>(
-                    base.PrepareRequest(new TopupAutoDeleteRequest(operation), token));
+                    this.PrepareRequest(new TopupAutoDeleteRequest(operation), token));
 
             return topUpUpdate.Data;
         }
 
-        public PhoneDTO UpdatePhone(OperationContext operation,
+        public PhoneDTO UpdatePhone(
+            OperationContext operation,
             AuthToken token)
         {
             var api = this.brandApiService
@@ -355,12 +415,13 @@
             return api.Data;
         }
 
-        public EmailConfirmation EmailValidation(OperationContext operation,
+        public EmailConfirmation EmailValidation(
+            OperationContext operation,
             AuthToken token)
         {
             operation.Model = new CustomerLogin()
             {
-                Username = operation.ClientContext.ClientId
+                Username = operation.ClientContext.ClientId,
             };
 
             var api = this.brandApiService
@@ -370,7 +431,18 @@
             return api.Data;
         }
 
-        public ProcessDTO Test(object input)
+        public UpdateEmail UpdateEmail(
+            OperationContext operation,
+            AuthToken token)
+        {
+            var api = this.brandApiService
+                .Run<CustomerUpdateEmailResponse, UpdateEmail>(
+                    this.PrepareRequest(new UpdateEmailRequest(operation), token));
+
+            return api.Data;
+        }
+
+        public async Task<ProcessDTO> Test(object input)
         {
             ProcessDTO res = new ProcessDTO()
             {
@@ -385,24 +457,27 @@
             {
                 this.dealerCache.Init(EasyPrincipal.ForDemo()).GetAwaiter().GetResult();
 
-                var c = JsonConvert.DeserializeObject<Domain.Model.Customer.Customer>(data["customer"]);
+                var c = JsonConvert.DeserializeObject<Customer>(data["customer"]);
 
                 MappingProfile.MapperInstance.Map(c, res.Customer);
 
-                res.Customer.Contracts = new List<Light.Easy.Domain.Data.DTO.ContractDTO>() {
-                    new ContractDTO() {
+                res.Customer.Contracts = new List<ContractDTO>()
+                {
+                    new ContractDTO()
+                    {
                         Actions = new List<CustomerActivityDTO>()
                     }
                 };
 
                 MappingProfile.MapperInstance.Map(c.Contract, res.Customer.Contracts[0]);
 
-                var booked = JsonConvert.DeserializeObject<Domain.Model.Customer.BookedProduct>(data["booked"]);
+                var booked = JsonConvert.DeserializeObject<BookedProduct>(data["booked"]);
 
                 res.Customer.Contracts[0].BookedProduct = MappingProfile.MapperInstance.Map(booked.BookedTariff, new ProductDTO());
                 res.Customer.Contracts[0].BookedProduct.HardwareContracts = booked.HardwareContracts;
 
                 if (booked.BookedTariffoptions != null)
+                {
                     res
                         .Customer
                         .Contracts[0]
@@ -411,13 +486,14 @@
                             .BookedTariffoptions
                             .Select(x => MappingProfile.MapperInstance.Map<OptionDTO>(x))
                             .ToList();
+                }
 
-                var bookable = JsonConvert.DeserializeObject<Domain.Model.Customer.BookableProducts>(data["bookable"]);
+                var bookable = JsonConvert.DeserializeObject<BookableProducts>(data["bookable"]);
 
                 res
                     .Customer
                     .Contracts[0]
-                    .BookableProducts = ((List<Domain.Model.Store.BookableTariff>)bookable.Tariffs)
+                    .BookableProducts = bookable.Tariffs
                         .Select(x => MappingProfile.MapperInstance.Map<ProductDTO>(x))
                         .ToList();
 
@@ -426,11 +502,13 @@
                 this.dealerCache
                     .GetPortfolioForCustomer(res.Customer.Contracts[0], prom).GetAwaiter().GetResult();
 
-                var payment = (Domain.Model.Customer.Payment)JsonConvert.DeserializeObject<Domain.Model.Customer.Payment>(data["payment"]);
+                var payment = JsonConvert.DeserializeObject<Payment>(data["payment"]);
                 if (payment != null)
+                {
                     res.Customer.Payment = payment.ToDTO();
+                }
 
-                var consumption = JsonConvert.DeserializeObject<Domain.Model.Customer.BookableProducts>(data["consumption"]);
+                var consumption = JsonConvert.DeserializeObject<BookableProducts>(data["consumption"]);
 
                 var documents = JsonConvert.DeserializeObject<Domain.Model.Document.DocumentList>(data["documents"]);
                 if (documents.Error == null)
@@ -442,14 +520,16 @@
 
                 var consents = JsonConvert.DeserializeObject<ConsentsModel>(data["consents"]);
                 if (consents.Error == null)
+                {
                     MappingProfile.MapperInstance.Map(consents, res.Customer.Consents);
+                }
 
-                var gdpr = JsonConvert.DeserializeObject<Domain.Model.Customer.BookableProducts>(data["gdpr"]);
+                var gdpr = JsonConvert.DeserializeObject<BookableProducts>(data["gdpr"]);
 
-                //store it to DB
+                // store it to DB
                 var p = this.bookingService.Auto(res);
 
-                //this.dealerCache.GetBrandCustomer(p.customer.contracts[0], prom);
+                // this.dealerCache.GetBrandCustomer(p.customer.contracts[0], prom);
             }
             catch (Exception e)
             {
@@ -458,6 +538,5 @@
 
             return res;
         }
-
     }
 }

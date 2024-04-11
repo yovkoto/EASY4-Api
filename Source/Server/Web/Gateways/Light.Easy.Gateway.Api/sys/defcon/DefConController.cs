@@ -2,7 +2,6 @@
 {
     using System.IO;
     using System.Text;
-    using System.Text.Json;
     using System.Threading.Tasks;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.Domain.Common;
@@ -15,6 +14,8 @@
     using MassTransit;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.AspNetCore.SignalR;
+    using Newtonsoft.Json;
+    using Newtonsoft.Json.Serialization;
     using static Light.Easy.Core.Storage.Azure.Domain.Constants;
 
     [Route("[controller]/[action]")]
@@ -22,9 +23,9 @@
     {
         private const string DefConFileName = "defcon.json";
         private readonly IBus bus;
-        private readonly IHubContext<DefConHub, IDefConHub> hubContext;
+        private readonly IHubContext<DefConHub> hubContext;
 
-        public DefConController(IBus bus, IHubContext<DefConHub, IDefConHub> hubContext)
+        public DefConController(IBus bus, IHubContext<DefConHub> hubContext)
         {
             this.bus = bus;
             this.hubContext = hubContext;
@@ -48,28 +49,45 @@
 
                 using var stream = new MemoryStream(await response.Message.Data.Value);
 
-                var defCon = await JsonSerializer.DeserializeAsync<DefCon>(stream, new JsonSerializerOptions
+                var defCon = JsonConvert.DeserializeObject<DefCon>(Encoding.UTF8.GetString(stream.ToArray()), new JsonSerializerSettings
                 {
-                    PropertyNameCaseInsensitive = true,
+                    ContractResolver = new DefaultContractResolver
+                    {
+                        NamingStrategy = new CamelCaseNamingStrategy
+                        {
+                            ProcessDictionaryKeys = true,
+                            OverrideSpecifiedNames = false
+                        }
+                    }
                 });
 
                 return defCon;
             }, null, null);
         }
 
-        [HttpPut]
+        /*[HttpPut]
         [AuthorizeRoles(Roles.PortalAdministrator)]
         public async Task<IActionResult> Edit(DefCon model)
         {
-            return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(async () =>
+            return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(
+                async () =>
             {
                 var client = this.bus.CreateRequestClient<IBlobFileUploadRequest>();
 
-                var defConAsString = JsonSerializer.Serialize(model, new JsonSerializerOptions
+                var settings = new JsonSerializerSettings
                 {
-                    WriteIndented = true,
-                    PropertyNamingPolicy = JsonNamingPolicy.CamelCase
-                });
+                    Formatting = Formatting.Indented,
+                    ContractResolver = new DefaultContractResolver
+                    {
+                        NamingStrategy = new CamelCaseNamingStrategy
+                        {
+                            ProcessDictionaryKeys = true,
+                            OverrideSpecifiedNames = false
+                        }
+                    }
+                };
+
+                var defConAsString = JsonConvert.SerializeObject(model, settings);
 
                 using var request = client.Create(new
                 {
@@ -84,6 +102,6 @@
                 await this.hubContext.Clients.All.DefConEdited();
                 return new VoidResponseDTO();
             }, null, null);
-        }
+        }*/
     }
 }

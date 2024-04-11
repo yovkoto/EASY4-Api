@@ -15,9 +15,37 @@ namespace Light.Easy.Migrations.Io.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
+                .HasDefaultSchema("io")
                 .UseIdentityColumns()
                 .HasAnnotation("Relational:MaxIdentifierLength", 128)
                 .HasAnnotation("ProductVersion", "5.0.10");
+
+            modelBuilder.Entity("Light.Easy.Web.IO.Domain.Models.EmailBlackList", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .UseIdentityColumn();
+
+                    b.Property<DateTime>("Created")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Email")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FileName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Reason")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("EmailBlackList", "io");
+                });
 
             modelBuilder.Entity("Light.Easy.Web.IO.Domain.Temo.UctDialer", b =>
                 {
@@ -148,7 +176,7 @@ namespace Light.Easy.Migrations.Io.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("UctDialer");
+                    b.ToTable("UctDialer", "io");
                 });
 #pragma warning restore 612, 618
         }

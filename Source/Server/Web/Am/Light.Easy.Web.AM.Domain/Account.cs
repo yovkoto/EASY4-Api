@@ -1,12 +1,14 @@
-﻿using System;
-using System.Collections.Generic;
-using Light.Easy.Domain.Common.Interfaces;
-using Light.Easy.Domain.Data.Base;
-using Light.Easy.Domain.Shared.Interfaces;
-
-namespace Light.Easy.Web.Am.Domain
+﻿namespace Light.Easy.Web.Am.Domain
 {
-    public class Account : BaseEntityAddressChangedByCreated<string>, ILogHistory, IEntityAuto
+    using System;
+    using System.Collections.Generic;
+    using System.ComponentModel.DataAnnotations.Schema;
+    using Light.Easy.Domain.Common.Interfaces;
+    using Light.Easy.Domain.Data.Base;
+    using Light.Easy.Domain.Shared.Interfaces;
+    using Light.Easy.Domain.Shared.Utils.Mongo;
+
+    public class Account : BaseEntityAddressChangedByCreated<string>, ILogHistory, IEntityAuto, IMongoLogEntity
     {
         public int Level { get; set; }
 
@@ -72,6 +74,12 @@ namespace Light.Easy.Web.Am.Domain
         public virtual AccountProperties Properties { get; set; }
 
         public virtual ICollection<AccessIp> AccessIps { get; set; }
+
+        [NotMapped]
+        public string EntityData { get; set; }
+
+        [NotMapped]
+        public DateTime Timestamp { get; set; }
     }
 
     public enum EAccountLevel

@@ -2,14 +2,20 @@ namespace Light.Easy.Web.Otelo.BusinessLogic.Abstractions
 {
     using System;
     using System.Threading.Tasks;
+    using Light.Easy.Web.Otelo.Domain.Response;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Web.Otelo.Domain.Model;
     using Light.Easy.Web.Otelo.Domain.Model.Customer;
+    using Light.Easy.Brand.Abstractions;
 
     public interface ICustomerService
     {
+        Task<IApiResponse<Mtan>> MagmaMtan(OperationContext context);
+
+        Task<AuthToken> MagmaAuthToken(OperationContext context);
+
         Task<ProcessDTO> LoginAsync(OperationContext context);
 
         Task<CustomerContractCancellationDTO> GetCustomerContractsAsync(OperationContext operation);
@@ -26,14 +32,15 @@ namespace Light.Easy.Web.Otelo.BusinessLogic.Abstractions
 
         EmailConfirmation EmailValidation(OperationContext operation, AuthToken token);
 
+        UpdateEmail UpdateEmail(OperationContext operation, AuthToken token);
+
         ContractDismissalDTO ContractDismiss(OperationContext operation, AuthToken token);
 
         ContractTerminateDTO ContractTerminate(OperationContext operation, AuthToken token);
 
-        //Task<bool> SetTerminationCancellation(OperationContext operation, AuthToken token);
+        // Task<bool> SetTerminationCancellation(OperationContext operation, AuthToken token);
 
-        //Task<bool> SetDismissalCancellation(OperationContext operation, AuthToken token);
-
+        // Task<bool> SetDismissalCancellation(OperationContext operation, AuthToken token);
         EmptyDTO UpdateConsents(OperationContext operation, AuthToken token);
 
         EmptyDTO CreateTopupSingle(OperationContext operation, AuthToken token);

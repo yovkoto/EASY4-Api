@@ -9,9 +9,11 @@
     public class PortfolioDeliveryConsumer : IConsumer<IPortfolioDelivery>
     {
         private readonly IBus bus;
+
         private readonly IHubContext<StoreHub> hubStore;
 
-        public PortfolioDeliveryConsumer(IBus bus, 
+        public PortfolioDeliveryConsumer(
+            IBus bus,
             IHubContext<StoreHub> hubStore)
         {
             this.bus = bus;

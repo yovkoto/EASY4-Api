@@ -11,7 +11,8 @@
 
     public static class CsvMapper
     {
-        public static void MapCsv<T>(this T target, 
+        public static void MapCsv<T>(
+            this T target,
             int offset,
             int max,
             IList<string> data)
@@ -28,10 +29,14 @@
 
                 // will skip the id field in the first implementation
                 if (idx < offset)
+                {
                     continue;
+                }
 
                 if (current >= max)
+                {
                     return;
+                }
 
                 var attr = AttributeHelper.GetAttribute<CsvMapAttribute>(p);
 
@@ -41,10 +46,11 @@
 
                     if (value != null)
                     {
-                        string sValue = value == null ? null : value.ToString().Trim();
+                        string sValue = value.ToString().Trim();
 
-                        p.SetValue(target,
-                            value == null ? null : Convert.ChangeType(sValue, p.PropertyType),
+                        p.SetValue(
+                            target,
+                            Convert.ChangeType(sValue, p.PropertyType),
                             null);
                     }
 
@@ -56,7 +62,8 @@
 
     public class CsvHelper
     {
-        public static object GetValue(IList<string> data,
+        public static object GetValue(
+            IList<string> data,
             int index,
             PropertyInfo prop,
             CsvMapAttribute attrib)
@@ -75,16 +82,18 @@
             }
         }
 
-        static object GetDateTime(string value, CsvMapAttribute attrib)
+        private static object GetDateTime(string value, CsvMapAttribute attrib)
         {
             var s = attrib != null && attrib.Trunkate > 0 ? value.Substring(0, attrib.Trunkate) : value;
 
-            if (s != null)
+            if (s != null && attrib != null)
             {
                 DateTime d;
 
                 if (DateTime.TryParseExact(s, attrib.Format, CultureInfo.InvariantCulture, DateTimeStyles.None, out d))
+                {
                     return d;
+                }
             }
 
             return null;
@@ -94,7 +103,7 @@
         {
             List<List<string>> res = new List<List<string>>();
 
-            if(raw != null)
+            if (raw != null)
             {
                 var all = raw.Split(rowDelimiter);
 
@@ -117,7 +126,9 @@
             foreach (var s in row)
             {
                 if (!string.IsNullOrEmpty(s))
+                {
                     return true;
+                }
             }
 
             return false;

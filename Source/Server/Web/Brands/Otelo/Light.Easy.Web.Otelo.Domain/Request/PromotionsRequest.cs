@@ -8,9 +8,10 @@
 
     public class PromotionsRequest : OteloBaseRequest, ICacheable
     {
-        string retailerId;
+        private string retailerId;
 
-        public PromotionsRequest(OperationContext context) : base(context)
+        public PromotionsRequest(OperationContext context)
+            : base(context)
         {
             var portfolio = context.Model as Portfolio;
             this.retailerId = context.Principal.VoId;

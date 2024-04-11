@@ -5,7 +5,7 @@
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Interfaces;
-    using Light.Easy.Domain.Shared.Interfaces;
+    using Light.Easy.Domain.Shared.Attributes;
     using Light.Easy.Domain.Shared.Models;
     using Newtonsoft.Json;
 
@@ -49,7 +49,7 @@
 
         public object GetId() => this.Id;
 
-        public virtual string GetKey() => this.Id == null ? null : this.Id.ToString();
+        public virtual string GetKey() => this.Id?.ToString();
     }
 
     public class EntityCreated
@@ -62,19 +62,15 @@
         public DateTime? Changed { get; set; } = DateTime.Now;
     }
 
-
     public class BaseEntityName<T> : BaseEntity<T>
     {
         public string Name { get; set; }
 
-        public ListBase<T> ToListBase()
+        public ListBase<T> ToListBase() => new ListBase<T>()
         {
-            return new ListBase<T>()
-            {
-                Id = this.Id,
-                Name = this.Name
-            };
-        }
+            Id = this.Id,
+            Name = this.Name
+        };
     }
 
     public class BaseEntityNameChanged<T> : BaseEntityName<T>
@@ -140,7 +136,7 @@
         public string Surname { get; set; }
 
         /// <summary>
-        /// used for cable 
+        /// used for cable
         /// </summary>
         public string AddressId { get; set; }
 

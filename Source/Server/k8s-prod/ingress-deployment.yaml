@@ -6,6 +6,9 @@ data:
   X-XSS-Protection: "0"
   X-Frame-Options: "SAMEORIGIN"
   Referrer-Policy: "no-referrer"
+  Cross-Origin-Opener-Policy: "unsafe-none"
+  Cross-Origin-Embedder-Policy: "unsafe-none"
+  Cross-Origin-Resource-Policy: "same-site"
 kind: ConfigMap
 metadata:
   name: custom-headers
@@ -22,8 +25,10 @@ data:
 
   ssl-session-cache: "true"
   ssl-session-cache-size: "11m"
-  ssl-session-tickets: "false"
+  ssl-session-tickets: "true"
   ssl-session-timeout: "11m"
+
+  proxy-body-size: "10m"
 
   ssl-stapling: "true"
   enable-ocsp: "true"
@@ -58,8 +63,17 @@ spec:
   kind: Ingress
   metadata:
     annotations:
+      nginx.ingress.kubernetes.io/enable-cors: "true"
+      nginx.ingress.kubernetes.io/cors-allow-origin: "https://easy4-sso.vf-easy.de,https://vf-easy.de,https://www.vf-easy.de,https://bo.vf-easy.de,https://base.vf-easy.de,https://log.vf-easy.de,https://gate.vf-easy.de,https://otelo.vf-easy.de"
+      nginx.ingress.kubernetes.io/cors-allow-credentials: "true"
+      nginx.ingress.kubernetes.io/cors-max-age: "1727000"
+      
       nginx.ingress.kubernetes.io/rewrite-target: /
       kubernetes.io/ingress.class: "nginx"
+      nginx.ingress.kubernetes.io/configuration-snippet: |
+        more_clear_headers "Server";
+        more_clear_headers "X-Powered-By";
+        
     name: load
   spec:
     rules:
@@ -180,18 +194,47 @@ spec:
           pathType: Prefix
           backend:
             service:
-              name: easy4-digitalsigner
+              name: easy4-ds
               port:
                 name: web
-
     - host: io.vf-easy.de
       http:
         paths:
-        - path: /(.*)
+        - path: /
           pathType: Prefix
           backend:
             service:
               name: easy4-io
+              port:
+                name: web
+    - host: log.vf-easy.de
+      http:
+        paths:
+        - path: /
+          pathType: Prefix
+          backend:
+            service:
+              name: easy4-log
+              port:
+                name: web
+    - host: tivano.vf-easy.de
+      http:
+        paths:
+        - path: /
+          pathType: Prefix
+          backend:
+            service:
+              name: easy4-tivano
+              port:
+                name: web
+    - host: tm.vf-easy.de
+      http:
+        paths:
+        - path: /
+          pathType: Prefix
+          backend:
+            service:
+              name: tm-service
               port:
                 name: web
 
@@ -211,4 +254,6 @@ spec:
             - base.vf-easy.de
             - sign.vf-easy.de
             - io.vf-easy.de
+            - tivano.vf-easy.de
+            - tm.vf-easy.de
           secretName: easy4-cert

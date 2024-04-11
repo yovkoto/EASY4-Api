@@ -4,9 +4,12 @@
     using System.Collections.Generic;
     using System.Threading.Tasks;
     using Light.Easy.Booking.Domain;
+    using Light.Easy.Booking.Domain.Filter;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Messaging.Abstractions;
+    using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Models.Filter;
     using Light.Easy.Models.DTO.Booking;
 
     /// <summary>
@@ -20,7 +23,7 @@
 
         Task<ProcessDTO> GetProcessForExistingCustomerAsync(Guid id);
 
-        Task<ProcessDTO> GetProcessForNewCustomerAsync(Guid id);
+        Task<OrderDTO> AddDocumentsToOrderAsync(OperationContext context);
 
         Task<OrderDTO> AddDocumentToOrderAsync(IAddDocumentToOrder document);
 
@@ -32,12 +35,22 @@
 
         Task<OrderDTO> GetOrderAsync(Guid id);
 
+        Task<OrderHistoryDTO> AddOrderHistoryAsync(OrderHistoryDTO orderHistory);
+
+        Task<ProcessDTO> GetProcessAsync(Guid id);
+
         Task<OrderDTO> CreateOrUpdateOrderAsync(OrderDTO order);
+
+        Task UpdateContract(UpdateContractRequestDTO contract);
 
         public IEnumerable<ActivationType> GetActivationTypes();
 
         public IEnumerable<BusinessCase> GetBysinessCaseTypes();
 
         public IEnumerable<PortationType> GetPortationTypes();
+
+        Task<LinqFilterResponse> LinqFilter(ProcessFilterCriteria model);
+
+        public Task<ArchiveResponse> Archive(ProcessDTO process);
     }
 }

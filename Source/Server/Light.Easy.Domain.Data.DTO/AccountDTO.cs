@@ -1,15 +1,16 @@
 ﻿namespace Light.Easy.Domain.Data.DTO
 {
-    using Light.Easy.Domain.Common.Enums;
-    using Light.Easy.Domain.Common.Interfaces;
-    using Light.Easy.Domain.Data.DTO.Base;
-    using Light.Easy.Domain.Shared.Interfaces;
-    using Light.Easy.Domain.Shared.Models;
-    using Newtonsoft.Json;
     using System;
     using System.Collections.Generic;
     using System.ComponentModel.DataAnnotations;
     using System.ComponentModel.DataAnnotations.Schema;
+    using Light.Easy.Domain.Common.Attributes;
+    using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Common.Interfaces;
+    using Light.Easy.Domain.Data.DTO.Base;
+    using Light.Easy.Domain.Shared.Attributes;
+    using Light.Easy.Domain.Shared.Models;
+    using Newtonsoft.Json;
 
     public class AccountFitStructure : AccountFitLevel
     {
@@ -77,27 +78,15 @@
 
         public float? Longitude { get; set; }
 
-        //public bool BookVodafone { get; set; }
-
-        //public bool BookOtelo { get; set; }
-
-        //public bool BookCable { get; set; }
-
-        //public bool BookDsl { get; set; }
-
-        //public bool BookTivano { get; set; }
-
-        //public bool BookCallya { get; set; }
-
-        //public bool BookUnity { get; set; }
-
         public DateTime? RegistrationDate { get; set; }
 
         /// <summary>
         /// Both Sf fieldsa are used for the mapping to an AccountBookingPackage
         /// </summary>
         public string SfForm { get; set; }
+
         public string SfType { get; set; }
+
         public string KamName { get; set; }
 
         public string VbName { get; set; }
@@ -130,7 +119,7 @@
 
     public class AccountPropertiesDTO : BaseModelContext<string>, IContainsError
     {
-        // 2023-04-12 sm - added 
+        // 2023-04-12 sm - added
         [HistoryCompare(Exclude = true)]
         public DateTime? BookManualDate { get; set; }
 
@@ -155,9 +144,9 @@
         public bool NbaAllowed { get; set; }
 
         /// <summary>
-        /// if true one can sign a document digitally in frontend
+        /// If set the DS is allowed per brand, enum settings <see cref="EDigitalSign"/>.
         /// </summary>
-        public bool DigitalSignAllowed { get; set; }
+        public int DigitalSignAllowed { get; set; }
 
         public bool BookVfBusinessBrand { get; set; }
 
@@ -181,7 +170,7 @@
         public bool BookHardwarelistBNTmnpDCS { get; set; }
 
         /// <summary>
-        /// 2022-01-17 vg -> will block dealers from trying to log more than 100 customers, if value is 0 then no blocking is applyed 
+        /// 2022-01-17 vg -> will block dealers from trying to log more than 100 customers, if value is 0 then no blocking is applyed
         /// </summary>
         public int FraudCounter { get; set; }
 
@@ -194,8 +183,31 @@
         /// 2022-01-17 vg -> after a contract activation if true we will give the delaer the possibility to write a remark on the contract
         /// </summary>
         public bool FreeTextCMallowed { get; set; }
+
         public string Comment { get; set; }
+
         public string ChangedByUsername { get; set; }
+
+        [CodeRemoval]
+        /// <summary>
+        /// if on we will login a customer without a password for now only in vf
+        /// </summary>
+        public bool CustomerLoginNoPass { get; set; }
+
+        /// <summary>
+        /// 2023-11-08 sm - replacement for CustomerLoginNoPass.
+        /// </summary>
+        public int FraudRules { get; set; }
+
+        /// <summary>
+        /// 2024-01-25 vg -> this column will chnage the source for tarifftips(nba) type ENbaSource.
+        /// </summary>
+        public int NbaSource { get; set; }
+
+        /// <summary>
+        /// 2024-03-20 gp - Contains some configuration rules e.g. useE4Epos.
+        /// </summary>
+        public int ConfigRules { get; set; }
     }
 
     public class AccountAddressDTO : AccountBaseDTO
@@ -210,7 +222,7 @@
 
         public EAccountLevel AccountLevel
         {
-            get { return (EAccountLevel)this.Level;}
+            get { return (EAccountLevel)this.Level; }
 
             set { this.Level = (int)value; }
         }

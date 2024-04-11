@@ -1,9 +1,10 @@
 ﻿namespace Light.Easy.Models.DTO.Booking
 {
+    using System.Collections.Generic;
+    using System.ComponentModel.DataAnnotations.Schema;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Shared.Models;
-    using System.Collections.Generic;
 
     public class CustomerDTO : Person
     {
@@ -35,12 +36,10 @@
 
         public EvnDTO Evn { get; set; }
 
-        //public OrderDelivery Delivery { get; set; }
-
+        // public OrderDelivery Delivery { get; set; }
         public OrderBilling Billing { get; set; }
 
-        //public OrderInstallation Inst { get; set; }
-
+        // public OrderInstallation Inst { get; set; }
         public PaymentDTO Payment { get; set; }
 
         public IdentificationDTO Identification { get; set; }
@@ -74,6 +73,15 @@
         public EActionAddressType DeliveryType { get; set; }
 
         public bool? withRemarks { get; set; }
+
         public string remarksText { get; set; }
+
+        public string RoleId { get; set; }
+
+        [NotMapped]
+        public bool SkipInstalledBase { get; set; }
+
+        [NotMapped]
+        public bool SendMtanOtelo { get; set; }
     }
 }

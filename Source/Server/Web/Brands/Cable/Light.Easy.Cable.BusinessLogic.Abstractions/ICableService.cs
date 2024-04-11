@@ -6,8 +6,9 @@
     using Light.Easy.Cable.Domain.Model;
     using Light.Easy.Cable.Domain.Response;
     using Light.Easy.Domain.Common.Enums;
-    using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Domain.Messaging.Responses;
     using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Models.CheckAvailability;
 
     public interface ICableService : IBrandContainerService
     {
@@ -27,7 +28,10 @@
 
         IApiResponse<OrderResponse> GetDocuments(OperationContext context);
 
-        Task PublishJournalAsync(Guid contextId,
+        AvailabilityBrand AvailabilityGetSync(string addressId);
+
+        Task PublishJournalAsync(
+            Guid contextId,
             EasyPrincipal principal,
             ERequestState status,
             EJournalType type,

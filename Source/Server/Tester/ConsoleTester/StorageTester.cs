@@ -4,14 +4,15 @@
     using AutoMapper;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using MassTransit;
-    using static Light.Easy.Domain.Common.Constants;
+    using static Light.Easy.Core.Storage.Azure.Domain.Constants;
 
     public class StorageTester : TesterBase
     {
-        const string FilePath = "./Data/Storage/test.txt";
+        private const string FilePath = "./Data/Storage/test.txt";
         private readonly IBus bus;
 
-        public StorageTester(IBus bus, IMapper mapper) : base("storage", mapper)
+        public StorageTester(IBus bus, IMapper mapper)
+            : base("storage", mapper)
         {
             this.bus = bus;
         }
@@ -24,7 +25,7 @@
 
             using var request = client.Create(new
             {
-                ContainerName = BlobContainers.Contracts,
+                ContainerName = BlobContainerNames.Contracts,
                 BlobName = "test.txt",
                 ContentType = "text/plain",
                 Data = bytes
@@ -34,7 +35,7 @@
 
             var savedId = response.Message.Id;
 
-            bool success = await TestDownload(savedId, BlobContainers.Contracts);
+            bool success = await this.TestDownload(savedId, BlobContainerNames.Contracts);
 
             if (success)
             {

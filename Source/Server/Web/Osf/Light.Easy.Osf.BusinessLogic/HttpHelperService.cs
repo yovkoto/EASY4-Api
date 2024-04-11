@@ -8,8 +8,9 @@
     using System.Threading.Tasks;
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Models;
+    using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Shared.Error;
-    using Light.Easy.Domain.Shared.Utils;
+    using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
     using Light.Easy.Osf.Domain.Common.Interfaces;
     using Light.Easy.Osf.Domain.Settings;
@@ -43,40 +44,48 @@
             object data,
             Easy.Domain.Common.Enums.ECashType tokeType,
             bool appendQueryParametersFromModel = true,
-            JsonSerializerSettings serializerSettings = null
-            )
+            JsonSerializerSettings serializerSettings = null)
         {
             var uid = $"{this.uid}:{tokeType}";
             var token = await this.service.FindSession(uid);
 
             settings.Headers[HttpHeaders.Authorization] = token.ToString();
+
             settings.Headers[HttpHeaders.CorrelationId] = model.operationId.ToString();
+
             var req = new NetRequest
             {
-                Method = (data == null ? HttpMethod.Get : HttpMethod.Post),
+                Method = data == null ? HttpMethod.Get : HttpMethod.Post,
                 Url = settings.Url + sharedUrl,
                 Headers = settings.Headers,
                 Data = data,
                 ReturnStream = typeof(T) == typeof(Stream),
             };
 
-            if (appendQueryParametersFromModel)
+            if (serializerSettings != null)
+            {
+                req.SerializerSettings = serializerSettings;
+            }
+
+            if (appendQueryParametersFromModel && model != null)
             {
                 req.Url += this.GenerateQueryParameters(model);
             }
 
-            var res = await NetHelper.RunClientAsync(req, client);
+            var res = await NetHelper.RunClientAsync(req, this.client);
 
-            var response = Process<T>(res, this.httpContextAccessor);
+            var response = this.Process<T>(res, this.httpContextAccessor);
 
             // for low in database WeblogRequst table
             var log = new LogWebRequest();
             log.Url = res.Request.Url;
             log.OperationId = model.operationId;
-            log.ParentId = model?.parentOperationId;
+            log.ParentId = model.parentOperationId;
             log.Container = ContainerContext.Current.Configuration.AppKey;
             log.Username = this.httpContextAccessor.HttpContext.User?.Identity?.Name;
+
             var urlsReturnFiles = new List<string> { "/catalog" };
+
             if (response.Data is Stream)
             {
                 if (urlsReturnFiles.Contains(sharedUrl))
@@ -87,8 +96,9 @@
                 {
                     StreamReader reader = new StreamReader(response.Data as Stream);
                     log.Response = reader.ReadToEnd();
+
                     // refill it
-                    response.Data = new MemoryStream(System.Text.Encoding.ASCII.GetBytes(log.Response ?? ""));
+                    response.Data = new MemoryStream(System.Text.Encoding.ASCII.GetBytes(log.Response ?? string.Empty));
                 }
             }
             else
@@ -96,13 +106,15 @@
                 log.Response = res.Raw;
             }
 
-            // todo: 2021-12-05 sm   -> azure log file + reference in the log
+            // todo: (sm 2021-12-05) -> azure log file + reference in the log
             if (log.Response != null && log.Response.Length > 220000)
-                log.Response = log.Response.Substring(0, 220000); // "{\"length\": " + log.Response.Length + "}"; 
+            {
+                log.Response = log.Response.Substring(0, 220000); // "{\"length\": " + log.Response.Length + "}";
+            }
 
             log.ResponseHeaders = response.GetHeaders();
             log.RequestHeaders = res.Request.GetHeaders();
-            log.Request = model == null ? string.Empty : JsonConvert.SerializeObject(model);
+            log.Request = JsonConvert.SerializeObject(model);
             log.Request += data == null ? string.Empty : $" Body:{JsonConvert.SerializeObject(data, Formatting.None)}";
             log.Ended = res.Ended;
             log.HttpCode = response.Error != null ? response.Error.Status : (int)res.StatusCode;
@@ -124,7 +136,8 @@
                 => @$"?{string
                         .Join('&', urlParameters
                             .Where(x => x.Key != default && x.Value != default)
-                            .Select(x => $"{x.Key}={x.Value}"))}";
+                            .Select(x => $"{x.Key}={x.Value}"))}
+";
         }
 
         private ApiResponse Process<T>(NetResult result, IHttpContextAccessor httpContextAccessor)
@@ -134,6 +147,7 @@
             if (result.StatusCode == System.Net.HttpStatusCode.OK)
             {
                 response.Ok = true;
+
                 if (typeof(T) == typeof(Stream))
                 {
                     response.Data = result.Stream;
@@ -156,7 +170,6 @@
                     string responseRequest = nameof(responseRequest);
                     response.Error = new ApiError()
                     {
-
                         Detail = new ApiErrorDetail
                         {
                             Text = result.Raw
@@ -185,7 +198,8 @@
                     throw;
                 }
             }
-            //reaise exceptions for apiError which must be written in logs and not be showen in client api response
+
+            // reaise exceptions for apiError which must be written in logs and not be showen in client api response
             if (!response.Ok)
             {
                 if (result.StatusCode == System.Net.HttpStatusCode.Unauthorized)
@@ -193,6 +207,7 @@
                     throw new EasyException(ErrorCodes.Container.Osf.OsfAuthorizeProblems);
                 }
             }
+
             response.Headers = new Dictionary<string, string>();
             foreach (var h in result.ResponseClient.Headers)
             {
@@ -201,6 +216,7 @@
                     response.Headers.Add(h.Key + i, h.Value.ElementAt(i));
                 }
             }
+
             return response;
         }
     }

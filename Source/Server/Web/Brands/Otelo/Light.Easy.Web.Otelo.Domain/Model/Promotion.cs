@@ -2,6 +2,7 @@ namespace Light.Easy.Web.Otelo.Domain.Model
 {
     using System.Collections.Generic;
     using System.Diagnostics;
+    using System.Linq;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Security;
@@ -25,7 +26,7 @@ namespace Light.Easy.Web.Otelo.Domain.Model
         [JsonConverter(typeof(StringEnumConverter))]
         public EPromotionContext Context { get; set; }
 
-        //[JsonIgnore]
+        // [JsonIgnore]
         public EPromotionType PromotionType { get; set; }
 
         [JsonProperty("criteria_tariff_identifiers")]
@@ -36,7 +37,7 @@ namespace Light.Easy.Web.Otelo.Domain.Model
         {
             get
             {
-                return string.Join(";", (this.CriteriaTariffIdentifiers ?? new List<string>()));
+                return string.Join(";", this.CriteriaTariffIdentifiers ?? new List<string>());
             }
         }
 
@@ -46,13 +47,23 @@ namespace Light.Easy.Web.Otelo.Domain.Model
             get
             {
                 if (this.Context == EPromotionContext.changeTarif)
+                {
                     return EBusinessCase.tw;
+                }
                 else if (this.Context == EPromotionContext.renewContract)
+                {
                     return EBusinessCase.vvl;
+                }
+
                 if (this.Context == EPromotionContext.renewContractAndChangeTarif)
+                {
                     return EBusinessCase.vvltw;
+                }
+
                 if (this.Context == EPromotionContext.registerMember)
+                {
                     return EBusinessCase.bnt;
+                }
 
                 return EBusinessCase.undefined;
             }
@@ -82,6 +93,9 @@ namespace Light.Easy.Web.Otelo.Domain.Model
         [JsonProperty("removed_by_segment_check")]
         public List<string> RemovedBySegmentCheck { get; set; }
 
+        [JsonProperty("rejected_promotions")]
+        public List<Promotion> RejectedPromotions { get; set; }
+
         public object GetDataWithoutVaucher()
         {
             var res = new List<Promotion>();
@@ -89,28 +103,41 @@ namespace Light.Easy.Web.Otelo.Domain.Model
             if (this.Bookable != null)
             {
                 this.Bookable.ForEach(x => x.PromotionType = EPromotionType.bookable);
-                res.AddRange(Bookable);
+                res.AddRange(this.Bookable);
             }
+
             if (this.Inclusive != null)
             {
                 this.Inclusive.ForEach(x => x.PromotionType = EPromotionType.inclusive);
-                res.AddRange(Inclusive);
+                res.AddRange(this.Inclusive);
             }
+
             if (this.Implicito != null)
             {
                 this.Implicito.ForEach(x => x.PromotionType = EPromotionType.implicito);
-                res.AddRange(Implicito);
+                res.AddRange(this.Implicito);
             }
 
+            // if (this.RejectedPromotions != null)
+            // {
+            //    this.RejectedPromotions.ForEach(x => x.PromotionType = EPromotionType.implicito);
+            //    res.AddRange(this.RejectedPromotions);
+            // }
             return res;
         }
 
         public object GetData()
         {
-            if (RemovedBySegmentCheck != null)
+            // if (this.RemovedBySegmentCheck != null)
+            // {
+            //    var resVoucherCode = new List<string>();
+            //    resVoucherCode = this.RemovedBySegmentCheck;
+            //    return resVoucherCode;
+            // }
+            if (this.RejectedPromotions != null)
             {
                 var resVoucherCode = new List<string>();
-                resVoucherCode = RemovedBySegmentCheck;
+                resVoucherCode = this.RejectedPromotions.Select(x => x.Id.ToString()).ToList();
                 return resVoucherCode;
             }
 

@@ -38,7 +38,8 @@
                         }
                     };
                     c.AddSecurityDefinition("Oidc", oidcScheme);
-                    c.AddSecurityRequirement(new OpenApiSecurityRequirement {
+                    c.AddSecurityRequirement(new OpenApiSecurityRequirement
+                    {
                 {
                     new OpenApiSecurityScheme
                     {
@@ -67,7 +68,7 @@
                                 RefreshUrl = new Uri($"{disco}/simplesaml/module.php/oidc/token.php"),
                                 Scopes = new Dictionary<string, string>
                                 {
-                                {"vodafone", "Vodafone"}
+                                { "vodafone", "Vodafone" }
                                 },
                             },
                             Password = new OpenApiOAuthFlow()
@@ -77,14 +78,15 @@
                                 RefreshUrl = new Uri($"{disco}/simplesaml/module.php/oidc/token.php"),
                                 Scopes = new Dictionary<string, string>
                                 {
-                                {"openid", "Oidc standard"},
-                                {"vodafone", "Vodafone"}
+                                { "openid", "Oidc standard" },
+                                { "vodafone", "Vodafone" }
                                 },
                             }
                         }
                     };
                     c.AddSecurityDefinition("OAuth2", schemeOauth);
-                    c.AddSecurityRequirement(new OpenApiSecurityRequirement {
+                    c.AddSecurityRequirement(new OpenApiSecurityRequirement
+                    {
                 {
                     new OpenApiSecurityScheme
                     {
@@ -132,12 +134,18 @@
             var settings = GetSwaggerSettings(config);
             if (settings.Version != null)
             {
+                string basePath = config.GetValue<string>("Swagger:BasePath") ?? string.Empty;
+                if (!basePath.StartsWith('/'))
+                {
+                    basePath = '/' + basePath;
+                }
+
                 app.UseSwagger(options =>
                 {
                     options.PreSerializeFilters.Add((swagger, httpReq) =>
                     {
                         var scheme = httpReq.Host.Host.StartsWith("localhost", StringComparison.OrdinalIgnoreCase) ? "http" : "https";
-                        swagger.Servers = new List<OpenApiServer>() { new OpenApiServer() { Url = $"{scheme}://{httpReq.Host}" } };
+                        swagger.Servers = new List<OpenApiServer>() { new OpenApiServer() { Url = $"{scheme}://{httpReq.Host}{basePath}" } };
                     });
                 });
 
@@ -156,7 +164,6 @@
                     c.OAuthUsePkce();
                     c.OAuth2RedirectUrl(config.GetValue<string>("Easy:Auth:OpenIdConnect:RedirectUrl"));
                 });
-
             }
         }
 

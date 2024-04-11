@@ -11,6 +11,8 @@
         [JsonProperty("tariffoption_name")]
         public string Name { get; set; }
 
+        // [JsonProperty("tariffoption_caption")]
+        // public string Tooltip { get; set; }
         public int? Price { get; set; }
 
         [JsonProperty("not_bookable_with")]

@@ -7,6 +7,7 @@
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Common.Utils.Password.Policy;
+    using Light.Easy.Domain.Web.Mvc;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.AspNetCore.Mvc.Filters;
 
@@ -14,13 +15,6 @@
     {
         public override void OnActionExecuting(ActionExecutingContext context)
         {
-            var m = this.GetModel(context);
-
-            if (m == null || (m != null && !(m is IAutoValidate)))
-            {
-                return;
-            }
-
             if (!context.ModelState.IsValid)
             {
                 var validationErrorsPlain = context.ModelState.Values
@@ -56,11 +50,41 @@
                     ValidationErrors = validationErrors,
                 };
 
-                context.Result = new BadRequestObjectResult(error);
+                // g.p. This model is ApiReponse but as an anonymous object because otherwise we need to reference Light.Easy.Brand
+                var apiResponse = new
+                {
+                    Ok = false,
+                    Error = error,
+                    Data = error,
+                };
+
+                context.Result = new BadRequestObjectResult(apiResponse);
+            }
+
+            var m = this.GetModelDeep(context);
+
+            if (m == null || (m != null && !(m is IAutoValidate)))
+            {
+                return;
+            }
+
+            this.AutoValidate(context, m);
+        }
+
+        private void AutoValidate(ActionExecutingContext context, object m)
+        {
+            if (context == null)
+            {
+                return;
+            }
+
+            if (m is IAutoValidate && context.Controller is EasyBaseController)
+            {
+                ((EasyBaseController)context.Controller).TryValidateObject(m);
             }
         }
 
-        object GetModel(ActionExecutingContext context)
+        private object GetModelDeep(ActionExecutingContext context)
         {
             if (context.ActionArguments != null)
             {
@@ -68,7 +92,24 @@
                 {
                     return context.ActionArguments[Constants.Mvc.Model];
                 }
+                else if (context.ActionArguments.ContainsKey(Constants.Mvc.Context))
+                {
+                    var o = context.ActionArguments[Constants.Mvc.Context];
+
+                    if (o != null)
+                    {
+                        if (o is Security.IOperationContextTyped)
+                        {
+                            return (o as Security.IOperationContextTyped).Extract(context.HttpContext);
+                        }
+                        else if (o is Security.IOperationContext)
+                        {
+                            return (o as Security.OperationContext).Model;
+                        }
+                    }
+                }
             }
+
             return null;
         }
     }
