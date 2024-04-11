@@ -476,7 +476,7 @@
     public class OperationReaction
     {
         /// <summary>
-        /// How should be the response delivered
+        /// How should be the response delivered.
         /// </summary>
         public EOperationResponse Type { get; set; } = EOperationResponse.Return;
 
@@ -487,6 +487,8 @@
         public OperationHub Hub { get; set; }
 
         public OperationBus Bus { get; set; }
+
+        public static OperationReaction GetDummy(string url) => new OperationReaction() { Url = url, Type = EOperationResponse.Callback };
     }
 
     public class OperationHub

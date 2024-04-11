@@ -3,8 +3,10 @@
     using System;
     using System.Linq;
     using System.Net.Http;
+    using System.Text;
     using System.Threading.Tasks;
     using System.Web;
+    using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common;
@@ -18,6 +20,7 @@
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Web.Otelo.Domain.Request;
     using Light.Easy.Web.Otelo.Domain.Response;
+    using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
     using static Light.Easy.Domain.Common.Constants;
     using static Light.Easy.Web.Otelo.Domain.Model.AuthTokenRequest;
@@ -71,24 +74,53 @@
                 token.LastUsage = DateTime.Now;
             }
 
-            await this.cache.SetObjectAsync(this.Key, token, Defaults.CustomerCacheLifetime);
+            await this.cache.SetObjectAsync(this.Key, token, this.customer.Type == ECustomerLoginType.mtan ? Defaults.CustomerOteloCacheLifetime : Defaults.CustomerCacheLifetime);
 
             return token;
         }
 
+        public static AuthToken GetMagmaBasicAuth()
+        {
+            EasyConnection config = ContainerContext.Current.Configuration.Local.Interfaces.First(x => x.Id == InterfaceKeys.ApiBrand);
+            var credentials = $"{config.Username}:{config.Password}";
+            string credentialsBase64 = Convert.ToBase64String(Encoding.ASCII.GetBytes(credentials));
+
+            return new AuthToken
+            {
+                Token = new TokenData
+                {
+                    AccessToken = credentialsBase64
+                }
+            };
+        }
+
         private AuthTokenRequest GetRequest(OperationContext context)
         {
-            AuthTokenRequest r = new AuthTokenRequest() { Operation = context };
+            AuthTokenRequest r = new AuthTokenRequest { Operation = context };
 
             EasyConnection config = ContainerContext.Current.Configuration.Local.Interfaces.First(x => x.Id == InterfaceKeys.ApiBrand);
 
-            if (string.IsNullOrEmpty(this.customer.Password))
+            if (string.IsNullOrEmpty(this.customer.Password) && this.customer.Type != ECustomerLoginType.mtan)
             {
                 throw new EasyException(ErrorCodes.Customer.PasswordEmpty);
             }
 
-            r.Model = this.customer.Type == Easy.Domain.Common.Enums.ECustomerLoginType.password ?
-                new AuthTokenRequestData()
+            if (this.customer.Type == ECustomerLoginType.mtan && !string.IsNullOrEmpty(this.customer.Mtan))
+            {
+                r.Model = new AuthTokenRequestData()
+                {
+                    ClientId = config.ClientId,
+                    ClientSecret = config.ClientSecret,
+                    GrantType = "mtan",
+                    Username = this.customer.Username,
+                    Mtan = this.customer.Mtan,
+                    RetailerName = HttpUtility.UrlEncode(this.principal.RetailerName),
+                    VoId = this.principal.VoId
+                };
+            }
+            else
+            {
+                r.Model = new AuthTokenRequestData()
                 {
                     ClientId = config.ClientId,
                     ClientSecret = config.ClientSecret,
@@ -97,23 +129,16 @@
                     Password = this.customer.Password, // HttpUtility.UrlEncode(customer.Password),
                     RetailerName = HttpUtility.UrlEncode(this.principal.RetailerName),
                     VoId = this.principal.VoId
-                }
+                };
+            }
 
-                // "client_id=" + config.clientId +
-                //    "&client_secret=" + config.clientSecret +
-                //    "&grant_type=password" +
-                //    "&username=" + customer.username +
-                //    "&password=" + HttpUtility.UrlEncode(customer.password) +
-                //    "&retailer_name=" + HttpUtility.UrlEncode(this.principal.RetailerName) +
-                //    "&void=" + this.principal.VoId
-            : null;
             return r;
         }
 
         public string Key => $"{ContainerContext.Current.Configuration.AppKey}:auth#{this.principal.Identity.Name}:{MsisdnHelper.ToGermanMsisdn(this.customer.Username)}";
     }
 
-    public class AuthToken
+    public class AuthToken : BaseModelContext<string>, IContainsError
     {
         public static int Tolerance { get; set; } = 30;
 
@@ -145,6 +170,9 @@
 
         [JsonProperty("refresh_token")]
         public string RefreshToken { get; set; }
+
+        [JsonProperty("market")]
+        public string Market { get; set; }
     }
 
     public class AuthTokenRequest : OteloBaseRequest
@@ -163,6 +191,9 @@
             public string Username { get; set; }
 
             public string Password { get; set; }
+
+            [JsonProperty("mtan")]
+            public string Mtan { get; set; }
 
             [JsonProperty("retailer_name")]
             public string RetailerName { get; set; }

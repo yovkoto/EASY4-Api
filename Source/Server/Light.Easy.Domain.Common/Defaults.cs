@@ -1,5 +1,7 @@
 ﻿namespace Light.Easy.Domain.Common
 {
+    using System;
+
     public static class Defaults
     {
         /// <summary>
@@ -40,6 +42,8 @@
 
         public const string EposUsernameSeparator = "-";
 
+        public static DateTime FirstDate = new DateTime(1976, 12, 21);
+
         /// <summary>
         /// In minutes.
         /// </summary>
@@ -67,6 +71,11 @@
         /// Lifetime of existing customer object inminutes.
         /// </summary>
         public const int CustomerCacheLifetime = 60;
+
+        /// <summary>
+        /// Lifetime of existing customer object inminutes.
+        /// </summary>
+        public const int CustomerOteloCacheLifetime = 5;
 
         public const string Male = "Herr";
         public const string Female = "Frau";

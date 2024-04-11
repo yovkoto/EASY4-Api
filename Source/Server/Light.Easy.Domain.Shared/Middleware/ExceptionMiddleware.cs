@@ -13,6 +13,7 @@
     using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
+    using Sentry;
 
     public static class ExceptionMiddlewareExtensions
     {
@@ -24,17 +25,20 @@
     {
         private readonly RequestDelegate next;
 
-        // private readonly AppConfig config;
+        private readonly IHub sentryHub;
+
         private readonly ILogger logger;
 
         public ExceptionMiddleware(
             RequestDelegate next,
-            ILogger<ExceptionMiddleware> logger)
+            ILogger<ExceptionMiddleware> logger,
+            IHub sentryHub)
         {
             this.logger = logger;
+
             this.next = next;
 
-            // this.config = config;
+            this.sentryHub = sentryHub;
         }
 
         public async Task InvokeAsync(HttpContext httpContext)
@@ -45,9 +49,11 @@
 
                 if (httpContext.Request.Path != "/health")
                 {
+                    SentrySdk.CaptureMessage($"Invoke: {ContainerContext.Current.Configuration.AppKey} {httpContext.Request.Path}");
+
                     this.logger.LogDebug("Request (" + EasyPrincipal.ToString(httpContext.User) + ", " + httpContext.Request.Method + ": " + httpContext.Request.Headers["Origin"].FirstOrDefault() + "): " + httpContext.Request.Path);
                 }
-
+                
                 //httpContext.Response.Headers.Add("Access-Control-Allow-Origin", httpContext.Request.Headers["Origin"].FirstOrDefault());
                 //httpContext.Response.Headers.Add("Access-Control-Allow-Methods", "GET,POST,DELETE,PUT,PATCH,OPTIONS");
                 //httpContext.Response.Headers.Add("Access-Control-Allow-Headers", "*"); // "Content-Type, Authorization, Origin, Accept, X-Requested-With, Content-Type, Access-Control-Request-Method, Access-Control-Request-Headers");
@@ -62,7 +68,10 @@
             }
             catch (Exception e)
             {
+                SentrySdk.CaptureException(e);
+
                 this.logger.LogError(e, "{type} - {message}\n{stackTrace} ", e.GetType().Name, e.Message, e.StackTrace);
+
                 await this.HandleExceptionAsync(httpContext, e);
             }
         }

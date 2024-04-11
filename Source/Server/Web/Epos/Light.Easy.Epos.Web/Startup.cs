@@ -1,5 +1,7 @@
 namespace Light.Easy.Epos.Web
 {
+    using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Domain.Web;
     using Light.Easy.Epos.BusinessLogic;
     using Light.Easy.Epos.BusinessLogic.Abstractions;
@@ -27,15 +29,19 @@ namespace Light.Easy.Epos.Web
             services
                 .AddScoped<IEposClientService, EposClientService>()
                 .AddScoped<IEposCacheService, EposCacheService>()
-                .AddScoped<IEposLoadService, EposLoadService>()
+                .AddScoped<IEposLegacyService, EposLegacyService>()
+                .AddSingleton<EposContext, EposContext>()
+                .AddTransient<EposContextConfig, EposContextConfig>()
+                .AddSingleton<IMongoService, MongoService>()
                 .AddSingleton<BsonClassMap<EposState>, EposStateClassMap>()
+                .AddHostedService<EposTimerService>()
                 .AddHostedService<Messaging.Consumers.EposCheckHostedService>()
                 .AddHealthChecks().AddCheck<EposHealthCheck>("epos-health-check");
         }
 
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
         {
-            ConfigureBase(app, env);
+            this.ConfigureBase(app, env);
         }
     }
 }
