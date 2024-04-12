@@ -383,6 +383,17 @@ spec:
                 port:
                   name: web
 
+      - host: cv.tradelight.net
+        http:
+          paths:
+          - path: /(.*)
+            pathType: Prefix
+            backend:
+              service:
+                name: cus-service
+                port:
+                  name: web
+
       # - host: easy4-gate.tradelight.net
       #   http:
       #     paths:
