@@ -5,7 +5,7 @@ $zipPassword = '@F1''pzm`yY%.$*2@\vj1' # @F1'pzm`yY%.$*2@\vj1
 
 # SFTP Settings
 $sftpHost = "vodafone-sftp.vf-easy.de"
-$sftpUsername = "lightds"
+$sftpUsername = "vodafone"
 $sftpPrivateKeyPath = "C:\inetpub\vf-easy.de\apps\report-upload-vodafone-sftp\sftp-lightkey.ppk"  # Your private key file
 $remotePath = "/data/out/"
 
@@ -38,7 +38,7 @@ foreach ($file in $files) {
     try {
         $session.Open($sessionOptions)
         $transferOptions = New-Object WinSCP.TransferOptions
-		$transferOptions.PreserveTimestamp = $False
+		# $transferOptions.PreserveTimestamp = $False
         $transferOptions.TransferMode = [WinSCP.TransferMode]::Binary
         $session.PutFiles($zipFilePath, $remotePath, $False, $transferOptions).Check()
     }
@@ -47,6 +47,10 @@ foreach ($file in $files) {
 
         if (Test-Path -path $zipFilePath) {
             Remove-Item -Path $zipFilePath
+        }
+		
+		if (Test-Path -path $filePath) {
+            Remove-Item -Path $filePath
         }
     }
 }
