@@ -49,7 +49,7 @@
         public string Text { get; set; }
 
         /// <summary>
-        /// will provide additional infortmation to solve the problem e.g. pwtry counter
+        /// will provide additional infortmation to solve the problem e.g. pwtry counter.
         /// </summary>
         [BsonIgnore]
         public object Support { get; set; }
