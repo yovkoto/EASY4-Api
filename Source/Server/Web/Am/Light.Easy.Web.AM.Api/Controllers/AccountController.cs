@@ -78,7 +78,11 @@
                 }
 
                 // 2023-11-21 sm - stupid fix
-                //a.Properties.FraudRules = (int)easyUser.FraudRules;
+                // 2024-04-13 sm - still needed :)
+                if (easyUser.FraudRules != Easy.Domain.Common.Enums.EFraudRules.Undefiend)
+                {
+                    a.Properties.FraudRules = (int)easyUser.FraudRules;
+                }
 
                 a.VAccountBooking = await this.accountService.GetAccountBookInfo(@void);
 
