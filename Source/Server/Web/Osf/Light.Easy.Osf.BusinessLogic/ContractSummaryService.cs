@@ -838,7 +838,18 @@
                 }
                 else if (m.ContractSummaryType == EOsfContractSummaryType.ConditionalOption)
                 {
-                    await this.AddConditionalOption(container, csOrder, csProduct, m);
+                    int count = 1;
+
+                    if (m.ConfigType.HasFlag(EConfigType.OptionMultiplicator) && order.Sim != null && order.Sim.Count() > 1)
+                    {
+                        count = order.Sim.Count();
+                    }
+
+                    while (count > 0)
+                    {
+                        await this.AddConditionalOption(container, csOrder, csProduct, m);
+                        count--;
+                    }
                 }
                 else if (m.ContractSummaryType == EOsfContractSummaryType.Bandwidth) // this does not apply to VF mobile  where this element is part of the product call
                 {
