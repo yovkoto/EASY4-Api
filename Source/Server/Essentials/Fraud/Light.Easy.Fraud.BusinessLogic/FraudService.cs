@@ -118,11 +118,16 @@
                     }
                 }
 
+                mg.Model.ReCreate();
+
+                await CustomerPasswordMG.UpdateAsync(this.mongo, mg);
+
+                // throw exception and return the new mask 
                 throw new EasyException(ErrorCodes.Fraud.InvalidMask, new ApiError()
                 {
                     Detail = new ApiErrorDetail()
                     {
-                        Text = "Invalid"
+                        Text = JsonConvert.SerializeObject(MappingProfile.MapperInstance.Map<CustomerPassword, PasswordMaskResponse>(mg.Current))
                     }
                 });
             });
