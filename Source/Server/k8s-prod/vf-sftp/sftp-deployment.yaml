@@ -84,6 +84,10 @@ data:
     # OpenSSH is to specify options with their default value where
     # possible, but leave them commented.  Uncommented options override the
     # default value.
+    
+    # Secure defaults
+    # See: https://stribika.github.io/2015/01/04/secure-secure-shell.html
+    Protocol 2
 
     # Include configuration snippets before processing this file to allow the
     # snippets to override directives set in this file.
@@ -175,7 +179,10 @@ data:
     #Compression delayed
     #ClientAliveInterval 0
     #ClientAliveCountMax 3
-    #UseDNS no
+    # Faster connection
+    # See: https://github.com/atmoz/sftp/issues/11
+    UseDNS no
+
     #PidFile /run/sshd.pid
     #MaxStartups 10:30:100
     #PermitTunnel no
@@ -185,21 +192,12 @@ data:
     # no default banner path
     #Banner none
 
+    # Force sftp and chroot jail
     # override default of no subsystem
     Subsystem sftp internal-sftp
+    ForceCommand internal-sftp
+    ChrootDirectory /home/vodafone
 
-    # Example of overriding settings on a per-user basis
-    #Match User anoncvs
-    #       X11Forwarding no
-    #       AllowTcpForwarding no
-    #       PermitTTY no
-    #       ForceCommand cvs server
-
-    Match Group vodafone
-        ChrootDirectory /home/vodafone
-        ForceCommand internal-sftp
-        AllowTcpForwarding no
-        X11Forwarding no
   authorized_keys: |
     ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQCmOwnSm26qSi5o7NBrY7eZzAwtULFIC0Hw1TCLQuk1qJC1dLYbQ6I57T0g50r9vHmhXTW4OuqnFRy6Y0Oj84Q1ZiXt4PLoSRNXChK7Hl/wlXArH4xkNmsNF4j+rOsmYmHB0FNHyb/MYZk3L7z1eRhb6IVZr7/eBeic0mEVX7Dq6+LhWsR0lchsCYNyzSTVOUq9otxWWtzJ9K4KGdajZ/7sstsQh7Zo7gnd+k0RD2RF0RFwwZi310YhsXByZdXd0vpo8Om3aeqSnGxtbsvzhkIRJhVefXHcG796l5YTzl6k6rtPriVoDGXKj8aP7Uow0HCsKaq/YNrl7JLDDthryqCB airflow@ip-10-0-25-182.eu-central-1.compute.internal
     ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDoUAJQvw08lkI3VDZuTQNbLIfTOMHHAp3xbGRzqLVFvh6EcGj1F+QCmOJu9dbz05fP17p+sLprwPiXZjFfnnhmNMvRhADnfckpc72apxU8Mx+i+2dyBwOzn74PAYpeg8p56Xnrm09pfKril9bRGE0su7ahxGuJfAzI3MnqhfKuqZBS5o5zSdYj+OjSfyMPDQHrLwociMCcL6SPJyQ1CqQ6PBSfzy8SeEbflSAnViCIRuWgTdofbTT1CP4m7Wi4Bsumbb/rQ7ykTeXzdji5ytQ4Z0BNmKtiSiCsym+2Q7OOMHPeTeJ2WtQzBiJrQRT2odXYTUXMcmUYEcmbxwE5/vd5 light\frederikk@DESKTOP-NM5RJCD
