@@ -620,6 +620,7 @@
         public async Task SetPenalties(User user)
         {
             user.PwTryCounter++;
+
             if (PasswordPenalties.Penalties.ContainsKey(user.PwTryCounter))
             {
                 user.PwTryBlocked = (int)PasswordPenalties.Penalties[user.PwTryCounter].TotalSeconds;
@@ -637,6 +638,19 @@
             }
 
             await this.mainRepository.Update(user);
+        }
+
+        public bool CheckPenalties(User user)
+        {
+            if (user.PwTryBlockedTime.HasValue)
+            {
+                if (user.PwTryBlockedTime.Value > DateTime.Now)
+                {
+                    return false;
+                }
+            }
+
+            return true;
         }
 
         public async Task<bool> PasswordIsRepeated(string password) =>
@@ -1141,6 +1155,12 @@
                 throw new EasyException(ErrorCodes.Container.Am.UserBlockedFraud);
             }
 
+            // 2024-04-17 sm: user penalty still active.
+            if (!this.CheckPenalties(user))
+            {
+                throw EasyException.WithSupport(ErrorCodes.Container.Am.UserHasPenalty, user.GetPenalty());
+            }
+
             // new users and active are allowed
             if (user.Status != EUserStatus.active
                 && user.Status != EUserStatus.@new
@@ -1152,6 +1172,7 @@
             if (!PasswordManager.ValidatePassword(password, user.Password))
             {
                 await this.SetPenalties(user);
+
                 throw EasyException.WithSupport(ErrorCodes.Container.Am.PasswordWrong, user.GetPenalty());
             }
 

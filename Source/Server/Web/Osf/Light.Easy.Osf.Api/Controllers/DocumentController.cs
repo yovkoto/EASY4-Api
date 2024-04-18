@@ -202,6 +202,8 @@
                 ProcessId = context.GetModel().Id
             };
 
+            this.logger.LogInformation("processed CS: " + JsonConvert.SerializeObject(response));
+
             return this.Ok(response);
         }
     }

@@ -10,7 +10,8 @@
     public class ValidatePasswordAttribute : ValidationAttribute
     {
         public string Policy = PasswordPolicies.Default;
-        private EPasswordPolicyError Error = EPasswordPolicyError.None;
+
+        private EPasswordPolicyError error = EPasswordPolicyError.None;
 
         public override bool IsValid(object value)
         {
@@ -20,7 +21,8 @@
             }
 
             var policy = PasswordPolicies.GetPolicy(this.Policy);
-            return policy.PasswordIsValid(value.ToString(), out this.Error);
+
+            return policy.PasswordIsValid(value.ToString(), out this.error);
         }
 
         public override string FormatErrorMessage(string name)
@@ -30,7 +32,7 @@
 
             foreach (var flag in flags.Except(new EPasswordPolicyError[] { EPasswordPolicyError.None }))
             {
-                if (this.Error.HasFlag(flag))
+                if (this.error.HasFlag(flag))
                 {
                     stringBuilder.Append($"{PasswordPolicies.GetPolicyErrorText(flag)}{PasswordPolicies.SubErrorSeparator}");
                 }

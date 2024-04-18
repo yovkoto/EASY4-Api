@@ -8,6 +8,7 @@
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Web.AM.Abstractions;
+    using Light.Easy.Web.AM.Domain.Models;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
@@ -56,6 +57,20 @@
                 return u;
             },
                 null, null);
+        }
+
+        [HttpPost]
+        [Route("password")]
+        [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
+        public async Task<IActionResult> Validate([FromBody] UserChangePasswordRequest model)
+        {
+            return await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, object>(
+                async () =>
+                {
+                    return BaseWrapperResponse.NoContent();
+                },
+                null,
+                null);
         }
 
         [HttpGet]
