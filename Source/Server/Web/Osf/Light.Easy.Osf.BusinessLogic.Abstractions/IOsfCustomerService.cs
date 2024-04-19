@@ -2,10 +2,13 @@
 {
     using System.Threading.Tasks;
     using Light.Easy.Domain.Security;
+    using Light.Easy.Osf.Domain.CUS;
     using Light.Easy.Osf.Domain.Customer;
 
     public interface IOsfCustomerService
     {
         Task<CustomerResultModel> Load(string brand, OperationContext context);
+
+        Task<CUSResponse> LoadCUS(CUSData data);
     }
 }
