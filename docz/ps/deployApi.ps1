@@ -44,7 +44,7 @@ elseif($env.EndsWith(".prod"))
 
 $remoteApi  = [System.IO.Path]::Combine($remote, "api", "bin")
 $remoteZip = [System.IO.Path]::Combine($remote, "bak") + '\api.' + ([System.DateTime]::Now).ToString("yyyyMMddHHmm") + ".zip"
-$destApi    = [System.IO.Path]::Combine($dest  , "api", "bin")
+$destApi    = [System.IO.Path]::Combine($dest  , "api", "r", "bin")
 
 Write-Host "Current: $ps"
 Write-Host $server
