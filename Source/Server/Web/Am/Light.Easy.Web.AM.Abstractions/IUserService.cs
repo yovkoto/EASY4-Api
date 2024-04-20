@@ -124,5 +124,7 @@
         Task<Guid> GetUserIdBySessionId(Guid sessionId);
 
         Task MaskInformationForOldUsers();
+
+        bool CheckPenalties(User user);
     }
 }

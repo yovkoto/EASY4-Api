@@ -173,6 +173,13 @@
             return this;
         }
 
+        public CustomerPassword ReCreate()
+        {
+            this.Mask = CustomerPassword.MaskPassword(this.Password);
+
+            return this;
+        }
+
         public IEnumerable<CreateIndexModel<CustomerPassword>> GetIndexes()
         {
             var res = new List<CreateIndexModel<CustomerPassword>>();

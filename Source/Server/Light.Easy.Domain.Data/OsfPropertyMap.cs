@@ -17,6 +17,16 @@
 
         public int? PriceTypeId { get; set; }
 
+        // will be used for addtional configs. e.g. multiple options depending on sim.
+        public int? ConfigId { get; set; }
+
+        [NotMapped]
+        public EConfigType ConfigType
+        {
+            get { return (EConfigType)(this.ConfigId.HasValue ? this.ConfigId.Value : 0); }
+            set { this.ConfigId = (int)value; }
+        }
+
         /// <summary>
         /// used for conditional maps
         /// </summary>
@@ -141,6 +151,12 @@
         Product = 1,
         Option = 2,
         Promotion = 3
+    }
+
+    public enum EConfigType
+    {
+        Undefined = 0,
+        OptionMultiplicator = 1
     }
 
     public enum EPriceType

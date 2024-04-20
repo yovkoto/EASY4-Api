@@ -21,7 +21,7 @@ if($env -eq "sm.int")
 }
 elseif($env -eq "sm.prod")
 {
-    $src = "D:\prj\vf\easy3\Easy3.Ui\build";
+    $src = "D:\prj\vf\easy3\Easy3.Api\Light.Trustlight.Web.Api";
 }
 else 
 {
