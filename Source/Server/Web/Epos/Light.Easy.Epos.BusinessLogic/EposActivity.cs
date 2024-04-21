@@ -13,7 +13,7 @@
     using Microsoft.Extensions.Logging;
 
     public abstract class EposActivity<TState, T> : IStateMachineActivity<TState, T>
-        where TState : class, ISaga
+        where TState : class, SagaStateMachineInstance
         where T : class
     {
         public EposActivity(

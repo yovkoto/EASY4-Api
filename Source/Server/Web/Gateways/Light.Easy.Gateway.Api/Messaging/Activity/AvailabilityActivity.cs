@@ -17,7 +17,7 @@
     using static Light.Easy.Domain.Common.Constants;
 
     public abstract class AvailabilityActivity<TState, T> : IStateMachineActivity<TState, T>
-        where TState : class, ISaga
+        where TState : class, SagaStateMachineInstance
         where T : class
     {
         public AvailabilityActivity(
