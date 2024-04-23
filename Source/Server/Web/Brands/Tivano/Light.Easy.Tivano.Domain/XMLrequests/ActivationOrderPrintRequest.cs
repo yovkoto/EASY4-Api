@@ -50,7 +50,7 @@
         {
             ActivationOrderPrintRequestXML activationOrderPrintRequest = new ActivationOrderPrintRequestXML();
             var order = process.Orders.First(x => x.BrandId == BrandKeys.Tivano);
-            List<string> phoneNums = new List<string>() { order.InstallationSite.Tel.Number };
+            List<string> phoneNums = new List<string> { order.InstallationSite.Tel.Number };
 
             // activationOrderPrintRequest.AcceptEmailContactInfo = "yes";
             // activationOrderPrintRequest.CreditCheckAccepted = "yes"; //hardcoded
@@ -136,13 +136,15 @@
         {
             req.Product = new Product();
             req.Product.Id = process.Orders[0].Selection.Children[0].Id;
-            req.Product.option = new List<Option>();
-            req.Product.option.Add(new Option() { Value = process.Orders[0].Selection.Children[0].Children[0].Id, Id = "Hardware.Modem" });
+            req.Product.option = new List<Option>
+            {
+                new Option() { Value = process.Orders[0].Selection.Children[0].Children[0].Id, Id = "Hardware.Modem" }
+            };
 
             process.Orders[0].Selection.Children[0].Children[0].Children.ForEach(x =>
             {
 
-                var epmService = cache.Options.Where(s => s.Id == x.Id).FirstOrDefault();
+                var epmService = cache.Options.FirstOrDefault(s => s.Id == x.Id);
 
                 if (epmService != null)
                 {
@@ -154,21 +156,23 @@
                 }
             });
 
-            var mandatoryServices = cache.OptionMaps.Where(m => m.ProductKey == req.Product.Id
-                                                                && m.HardwareKey == process.Orders[0].Selection.Children[0].Children[0].Id
-                                                                && m.Mandatory != null
-                                                                && m.Mandatory == true && m.ServiceType == EServiceType.inclusiveHidden).ToList();
-
-            if (mandatoryServices != null && mandatoryServices.Count > 0)
+            if (process.Current.PortingNumberType != EPortingNumberType.multiple && process.Current.BrandId != BrandKeys.Tivano)
             {
-                mandatoryServices.ForEach(ser =>
+                var mandatoryServices = cache.OptionMaps.Where(m => m.ProductKey == req.Product.Id
+                                                                    && m.HardwareKey == process.Orders[0].Selection.Children[0].Children[0].Id
+                                                                    && m.Mandatory != null
+                                                                    && m.Mandatory == true && m.ServiceType == EServiceType.inclusiveHidden).ToList();
+                if (mandatoryServices != null && mandatoryServices.Count > 0)
                 {
-                    var epmServiceMandatory = cache.Options.Where(s => s.Id == ser.OptionKey).FirstOrDefault();
-                    if (epmServiceMandatory != null)
+                    mandatoryServices.ForEach(ser =>
                     {
-                        req.Product.option.Add(new Option() { Value = ser.OptionKey, Id = epmServiceMandatory.Name });
-                    }
-                });
+                        var epmServiceMandatory = cache.Options.Where(s => s.Id == ser.OptionKey).FirstOrDefault();
+                        if (epmServiceMandatory != null)
+                        {
+                            req.Product.option.Add(new Option() { Value = ser.OptionKey, Id = epmServiceMandatory.Name });
+                        }
+                    });
+                }
             }
 
             if (process.Orders[0].ActivationType == EActivationType.portDefault)
