@@ -3,19 +3,22 @@
     using System;
     using System.Net.Http;
     using System.Text;
+    using Automatonymous;
     using Light.Easy.Ds.Domain.Dtos;
     using Light.Easy.Ds.Domain.Messages;
     using MassTransit;
-    using MassTransit.Definition;
     using MassTransit.Saga;
-    using Automatonymous;
-    using GreenPipes;
     using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
 
     public interface IExpiredSign
     {
         Guid CorrelationId { get; }
+    }
+
+    public interface ICheckState
+    {
+        public string OrderId { get; set; }
     }
 
     public class SignState : SagaStateMachineInstance, ISagaVersion
@@ -39,6 +42,10 @@
         public string ExternalOrderId { get; internal set; }
     }
 
+    public class StatusCheckResponse
+    {
+        public int State { get; set; }
+    }
 
     public class SignStateMachine : MassTransitStateMachine<SignState>
     {
@@ -61,6 +68,17 @@
             this.Event(() => this.SignStartResponseEvent, x => x.CorrelateBy(c => c.OrderId, x => x.Message.OrderId));
 
             this.Event(() => this.SignCallbackEvent, x => x.CorrelateBy(c => c.OrderId, x => x.Message.Ref));
+
+            this.Event(() => this.StatusCheckRequested, x =>
+            {
+                x.ReadOnly = true;
+                x.CorrelateBy(c => c.OrderId, x => x.Message.OrderId);
+
+                x.OnMissingInstance(m =>
+                {
+                    return m.ExecuteAsync(x => x.RespondAsync<StatusCheckResponse>(new { State = -1 }));
+                });
+            });
 
             this.Event(() => this.DownloadSignedPdfResponseEvent, x => x.CorrelateById(x => x.Message.CorrelationId));
 
@@ -125,6 +143,7 @@
                 .Finalize());
 
             this.DuringAny(
+                this.When(this.StatusCheckRequested).Respond(x => new StatusCheckResponse() { State = x.Instance.CurrentState }),
                 this.When(this.SignCompletionTimeout.Received)
                 .Finalize());
 
@@ -143,6 +162,10 @@
 
         public Event<DownloadSignedPdfResponse> DownloadSignedPdfResponseEvent { get; private set; }
 
+        public Event<ICheckState> StatusCheckRequested { get; private set; }
+
+        // public Request<OrderState, ValidateOrder, OrderValidated> ValidateOrder { get; private set; } = null!;
         public Schedule<SignState, IExpiredSign> SignCompletionTimeout { get; private set; }
+
     }
 }
