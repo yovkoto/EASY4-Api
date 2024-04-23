@@ -12,6 +12,8 @@
 
         Task<EposResponse<Stream>> CheckForResponse();
 
+        Task ProcessAnswer(EposResponse<Stream> response, bool withAck);
+
         Task AckResponses(IEnumerable<string> responseIds);
     }
 }
