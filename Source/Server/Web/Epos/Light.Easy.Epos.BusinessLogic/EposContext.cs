@@ -21,8 +21,23 @@
     using Newtonsoft.Json;
     using static Light.Easy.Domain.Common.Constants;
 
+    public class EposClientStat
+    {
+        public int Processed { get; set; }
+
+        public int Rejected { get; set; }
+
+        public int Failed { get; set; }
+
+        public int Done { get; set; }
+
+        public int Contracts { get; set; }
+    }
+
     public class EposClient : ICacheable, IHasId
     {
+        private EposClientStat stat;
+
         public static readonly string Prefix = "easy4-epos";
 
         public EposClient() { }
@@ -60,15 +75,20 @@
         /// </summary>
         public int QueueLength { get; set; }
 
-        public int Processed { get; set; }
+        public EposClientStat Stat
+        {
+            get
+            {
+                if (this.stat == null)
+                {
+                    this.stat = new EposClientStat();
+                }
 
-        public int Rejected { get; set; }
+                return this.stat;
+            }
 
-        public int Failed { get; set; }
-
-        public int Done { get; set; }
-
-        public int Contracts { get; set; }
+            set { this.stat = value; }
+        }
 
         /// <summary>
         /// Timestamp of the last successfully uploaded file.
@@ -103,6 +123,11 @@
         /// </summary>
         /// <returns>The unique queue for the client e.g. queue:epos-XXXXXX.</returns>
         public string GetQueue() => $"queue:{this.GetEndpoint()}";
+
+        /// <summary>
+        /// Will reset the statisctics of the current epos client.
+        /// </summary>
+        public void Reset() => this.Stat = new EposClientStat();
     }
 
     public class EposLoadBalancer : ICacheHash
@@ -112,7 +137,7 @@
         private readonly ILogger logger;
 
         public EposLoadBalancer(
-            ICache cache, 
+            ICache cache,
             IMongoService mongo,
             ILogger logger)
         {
@@ -173,10 +198,10 @@
             }
             else
             {
-                var me = (await this.GetAll())
+                var me = (await this.ListAsync())
                     .Where(x => x.Value.IsOk)
-                    .OrderBy(x => x.Value.Rejected)
-                        .ThenBy(x => x.Value.Done)
+                    .OrderBy(x => x.Value.Stat.Rejected)
+                        .ThenBy(x => x.Value.Stat.Done)
                     .FirstOrDefault();
 
                 if (me.Value != null)
@@ -197,7 +222,35 @@
             return id == null ? null : await this.GetClientAsync(id);
         }
 
-        public async Task<IDictionary<string, EposClient>> GetAll() => await this.cache.HashGetAllAsync<EposClient>(this.DictKey);
+        public async Task<IDictionary<string, EposClient>> ListAsync() => await this.cache.HashGetAllAsync<EposClient>(this.DictKey);
+
+        public async Task<EposClient> ResetAsync(string key)
+        {
+            var c = await this.GetClientAsync(key);
+
+            if (c == null)
+            {
+                throw new EasyException(ErrorCodes.Container.Epos.ClientNotFound);
+            }
+
+            c.Reset();
+
+            return c;
+        }
+
+        public async Task<EposClient> ChangeAsync(string key, Action<EposClient> apply)
+        {
+            var c = await this.GetClientAsync(key);
+
+            if (c == null)
+            {
+                throw new EasyException(ErrorCodes.Container.Epos.ClientNotFound);
+            }
+
+            apply?.Invoke(c);
+
+            return c;
+        }
     }
 
     /// <summary>
@@ -324,7 +377,7 @@
         /// Will deliver all clients as they are in the cache.
         /// </summary>
         /// <returns>List of <see cref="EposClient"/>.</returns>
-        public async Task<IEnumerable<EposClient>> StatusAsync() => (await this.Balancer.GetAll()).Select(x => x.Value).ToList();
+        public async Task<IEnumerable<EposClient>> StatusAsync() => (await this.Balancer.ListAsync()).Select(x => x.Value).ToList();
 
         /// <summary>
         /// Will modify the status of current client.
@@ -370,12 +423,12 @@
 
             if (client == null)
             {
-                this.logger.LogInformation($"Client failure {file.Id} with status {JsonConvert.SerializeObject(await this.Balancer.GetAll())}");
+                this.logger.LogInformation($"Client failure {file.Id} with status {JsonConvert.SerializeObject(await this.Balancer.ListAsync())}");
             }
 
             this.logger.LogInformation($"File {file.Id} routed to {client.GetQueue()}");
 
-            await this.ModifyMe((x) => { x.Processed++; });
+            await this.ModifyMe((x) => { x.Stat.Processed++; });
 
             ISendEndpoint sendEndpoint = await this.bus.GetSendEndpoint(new Uri(client.GetQueue()));
 
