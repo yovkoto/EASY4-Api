@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Domain.Common.Extensions
 {
     using System;
+    using System.Collections.Generic;
 
     public static class EnumExtensions
     {
