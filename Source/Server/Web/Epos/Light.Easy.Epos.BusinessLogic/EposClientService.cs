@@ -415,7 +415,7 @@
                 case 14:
                     fileStatus = EEposFileStatus.Rejected;
 
-                    await this.eposContext.ModifyMe((x) => { x.Rejected++; });
+                    await this.eposContext.ModifyMe((x) => { x.Stat.Rejected++; });
 
                     break;
                 case 3:
@@ -423,13 +423,13 @@
                 case 13:
                     fileStatus = EEposFileStatus.Failed;
 
-                    await this.eposContext.ModifyMe((x) => { x.Failed++; });
+                    await this.eposContext.ModifyMe((x) => { x.Stat.Failed++; });
 
                     break;
                 default:
                     fileStatus = EEposFileStatus.Done;
 
-                    await this.eposContext.ModifyMe((x) => { x.Done++; });
+                    await this.eposContext.ModifyMe((x) => { x.Stat.Done++; });
 
                     break;
             }
@@ -494,11 +494,11 @@
 
                     await this.eposContext.ModifyMe((x) =>
                     {
-                        x.Done++;
+                        x.Stat.Done++;
 
                         if (isPdf)
                         {
-                            x.Contracts++;
+                            x.Stat.Contracts++;
                         }
                     });
 

@@ -3,14 +3,17 @@
     using System;
     using System.IO;
     using System.Threading.Tasks;
+    using Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Epos.BusinessLogic;
     using Light.Easy.Essentials.Epos.Domain.Web;
     using MassTransit;
+    using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
@@ -23,17 +26,20 @@
         private readonly ICache cache;
         private readonly ILogger<EposController> logger;
         private readonly IEposLegacyService legacyEpos;
+        private readonly EposLoadBalancer loadBalancer;
 
         public LegacyController(
             IBus bus,
             ICache cache,
             ILogger<EposController> logger,
-            IEposLegacyService legacyEpos)
+            IEposLegacyService legacyEpos,
+            EposLoadBalancer loadBalancer)
         {
             this.bus = bus;
             this.logger = logger;
             this.cache = cache;
             this.legacyEpos = legacyEpos;
+            this.loadBalancer = loadBalancer;
         }
 
         [HttpPost]
@@ -81,6 +87,23 @@
                     return BaseWrapperResponse.Ok(await this.legacyEpos.StatusAsync());
                 },
                 null, null);
+        }
+
+        [HttpGet]
+        [Route("admin/[action]")]
+        [Authorize(Roles = Roles.PortalAdministrator)]
+        public async Task<IActionResult> Stat() => this.Ok(await this.loadBalancer.ListAsync());
+
+        [HttpPost]
+        [Route("admin/{id}/[action]/{value}")]
+        [Authorize(Roles = Roles.PortalAdministrator)]
+        public async Task<IActionResult> Status(string id, int value)
+        {
+            _ = await this.loadBalancer.ChangeAsync(id, (c) => {
+                c.Status.AddRemove<EServiceStatus>((EServiceStatus)value);
+            });
+
+            return await this.Stat();
         }
     }
 }
