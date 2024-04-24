@@ -19,5 +19,46 @@
             T result;
             return Enum.TryParse<T>(value, true, out result) ? result : defaultValue;
         }
+
+        public static IEnumerable<T> ToList<T>(this T data)
+            where T : System.Enum
+        {
+            foreach (var e in Enum.GetValues(typeof(T)))
+            {
+                if (data.HasFlag((T)e))
+                {
+                    yield return (T)e;
+                }
+            }
+        }
+
+        public static IEnumerable<T> All<T>(this T data)
+            where T : System.Enum
+        {
+            foreach (var e in Enum.GetValues(typeof(T)))
+            {
+                yield return (T)e;
+            }
+        }
+
+        public static T AddRemove<T>(this T target, T value)
+            where T : System.Enum
+        {
+            int t = Convert.ToInt32(target);
+            int v = Convert.ToInt32(value);
+
+            if (v < 0)
+            {
+                t &= ~v;
+            }
+            else
+            {
+                t |= v;
+            }
+
+            target = (T)(object)t;
+
+            return target;
+        }
     }
 }
