@@ -17,6 +17,7 @@
     using Serilog.Events;
     using Sentry.AspNetCore;
     using Sentry;
+    using Light.Easy.Domain.Common.Context;
 
     public class ProgramBase
     {
@@ -96,15 +97,14 @@
                     webBuilder
                         .UseStartup(Assembly.GetEntryAssembly().FullName);
 
-                    // Add the following line:
                     webBuilder.UseSentry(o =>
                     {
                         o.Dsn = "https://a4ad5c1829f861e9aeeb5ff6eb812508@o4506704401989632.ingest.sentry.io/4506704405135360";
-                        // When configuring for the first time, to see what the SDK is doing:
-                        o.Debug = true;
-                        // Set TracesSampleRate to 1.0 to capture 100% of transactions for performance monitoring.
-                        // We recommend adjusting this value in production.
-                        o.TracesSampleRate = 1.0;
+                    // When configuring for the first time, to see what the SDK is doing:
+                    o.Debug = true;
+                    // Set TracesSampleRate to 1.0 to capture 100% of transactions for performance monitoring.
+                    // We recommend adjusting this value in production.
+                    o.TracesSampleRate = 1.0;
                     });
                 })
                 .UseSerilog((ctx, config) =>
