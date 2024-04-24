@@ -26,20 +26,20 @@
         private readonly ICache cache;
         private readonly ILogger<EposController> logger;
         private readonly IEposLegacyService legacyEpos;
-        private readonly EposLoadBalancer loadBalancer;
+        private readonly EposContext eposContext;
 
         public LegacyController(
             IBus bus,
             ICache cache,
             ILogger<EposController> logger,
             IEposLegacyService legacyEpos,
-            EposLoadBalancer loadBalancer)
+            EposContext eposContext)
         {
             this.bus = bus;
             this.logger = logger;
             this.cache = cache;
             this.legacyEpos = legacyEpos;
-            this.loadBalancer = loadBalancer;
+            this.eposContext = eposContext;
         }
 
         [HttpPost]
@@ -92,14 +92,14 @@
         [HttpGet]
         [Route("admin/[action]")]
         [Authorize(Roles = Roles.PortalAdministrator)]
-        public async Task<IActionResult> Stat() => this.Ok(await this.loadBalancer.ListAsync());
+        public async Task<IActionResult> Stat() => this.Ok(await this.eposContext.Balancer.ListAsync());
 
         [HttpPost]
         [Route("admin/{id}/[action]/{value}")]
         [Authorize(Roles = Roles.PortalAdministrator)]
         public async Task<IActionResult> Status(string id, int value)
         {
-            _ = await this.loadBalancer.ChangeAsync(id, (c) => {
+            _ = await this.eposContext.Balancer.ChangeAsync(id, (c) => {
                 c.Status.AddRemove<EServiceStatus>((EServiceStatus)value);
             });
 
