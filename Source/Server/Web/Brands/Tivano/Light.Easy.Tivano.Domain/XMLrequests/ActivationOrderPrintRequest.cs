@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Tivano.Domain.XMLrequests
 {
+    using Easy.Domain.Data;
     using System;
     using System.Collections.Generic;
     using System.Linq;
@@ -156,22 +157,37 @@
                 }
             });
 
-            if (process.Current.PortingNumberType != EPortingNumberType.multiple && process.Current.BrandId != BrandKeys.Tivano)
+            if (process.Current.PortingNumberType != EPortingNumberType.multiple)
             {
                 var mandatoryServices = cache.OptionMaps.Where(m => m.ProductKey == req.Product.Id
                                                                     && m.HardwareKey == process.Orders[0].Selection.Children[0].Children[0].Id
                                                                     && m.Mandatory != null
                                                                     && m.Mandatory == true && m.ServiceType == EServiceType.inclusiveHidden).ToList();
-                if (mandatoryServices != null && mandatoryServices.Count > 0)
+
+                var servicesToRemove = cache.OptionMaps.Where(m => m.ProductKey == req.Product.Id
+                                                                    && m.HardwareKey == process.Orders[0].Selection.Children[0].Children[0].Id
+                                                                    && m.Mandatory != null
+                                                                    && m.Mandatory == true && m.ConfigType == EConfigTypeProductSubService.TivanoMultiPorting).ToList();
+
+                if (mandatoryServices.Count > 0)
                 {
                     mandatoryServices.ForEach(ser =>
                     {
-                        var epmServiceMandatory = cache.Options.Where(s => s.Id == ser.OptionKey).FirstOrDefault();
+                        var epmServiceMandatory = cache.Options.FirstOrDefault(s => s.Id == ser.OptionKey);
                         if (epmServiceMandatory != null)
                         {
-                            req.Product.option.Add(new Option() { Value = ser.OptionKey, Id = epmServiceMandatory.Name });
+                            req.Product.option.Add(new Option { Value = ser.OptionKey, Id = epmServiceMandatory.Name });
                         }
                     });
+                }
+
+                foreach (var serviceToRemove in servicesToRemove)
+                {
+                    var optionToRemove = req.Product.option.FirstOrDefault(opt => opt.Value == serviceToRemove.OptionKey);
+                    if (optionToRemove != null)
+                    {
+                        req.Product.option.Remove(optionToRemove);
+                    }
                 }
             }
 
