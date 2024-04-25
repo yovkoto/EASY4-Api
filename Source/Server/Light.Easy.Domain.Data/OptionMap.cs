@@ -26,28 +26,14 @@
 
         public EBusinessCase BusinessCase
         {
-            get
-            {
-                return (EBusinessCase)this.BusinessCaseId;
-            }
-
-            set
-            {
-                this.BusinessCaseId = (int)value;
-            }
+            get => (EBusinessCase)this.BusinessCaseId;
+            set => BusinessCaseId = (int)value;
         }
 
         public EActivationType ActivationType
         {
-            get
-            {
-                return (EActivationType)this.ActivationTypeId;
-            }
-
-            set
-            {
-                this.ActivationTypeId = (int)value;
-            }
+            get => (EActivationType)ActivationTypeId;
+            set => ActivationTypeId = (int)value;
         }
 
         public int ConfigTypeId { get; set; }
