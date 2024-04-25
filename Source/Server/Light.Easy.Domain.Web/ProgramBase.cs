@@ -97,14 +97,16 @@
                     webBuilder
                         .UseStartup(Assembly.GetEntryAssembly().FullName);
 
-                    webBuilder.UseSentry(o =>
+                    webBuilder.ConfigureAppConfiguration((hostingContext, config) =>
                     {
-                        o.Dsn = "https://a4ad5c1829f861e9aeeb5ff6eb812508@o4506704401989632.ingest.sentry.io/4506704405135360";
-                    // When configuring for the first time, to see what the SDK is doing:
-                    o.Debug = true;
-                    // Set TracesSampleRate to 1.0 to capture 100% of transactions for performance monitoring.
-                    // We recommend adjusting this value in production.
-                    o.TracesSampleRate = 1.0;
+                        var settings = config.Build();
+
+                        var section = settings.GetSection(nameof(Sentry));
+
+                        if (section != null)
+                        {
+                            webBuilder.UseSentry();
+                        }
                     });
                 })
                 .UseSerilog((ctx, config) =>
