@@ -19,6 +19,7 @@
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
     using Light.Easy.Osf.Domain.Common.Interfaces;
+    using Light.Easy.Osf.Domain.CUS;
     using Light.Easy.Osf.Domain.Customer;
     using Light.Easy.Osf.Domain.CustomerSearchModels;
     using Light.Easy.Osf.Domain.getNBAModels;
@@ -88,7 +89,8 @@
 
             // v.g. 20240214 despite the rules for skipping we have based on https://lightds.atlassian.net/browse/LDEV-307
             // we will skip CS and INSTL in VVL if they are broken and still generate a CS despite the fact we will have errors
-            if (string.IsNullOrEmpty(res.CustomerId)) {
+            if (string.IsNullOrEmpty(res.CustomerId))
+            {
                 return res;
             }
 
@@ -110,6 +112,31 @@
             }
 
             return res;
+        }
+
+        public async Task<CUSResponse> LoadCUS(CUSData data)
+        {
+            var endpoint = "/load";
+
+            var resp = await this.httpHelperService.MakeRequest<CUSResponse>(data, this.settings.CUS, endpoint, null, 0, false);
+
+            if (resp.Ok)
+            {
+                try
+                {
+                    var cusData = JsonConvert.DeserializeObject<CUSResponse>(resp.Data.ToString());
+
+                    return cusData;
+                }
+                catch (Exception)
+                {
+                    throw;
+                }
+            }
+            else
+            {
+                throw new Exception();
+            }
         }
 
         private async Task<CustomerResultModel> LoadCustomer(
@@ -311,9 +338,9 @@
                         foreach (var result in tariffTips.RankedResults)
                         {
                             if (
-                                 string.IsNullOrEmpty(result.OriginAccount.SubscriptionID)
-                               ||
-                                 (!string.IsNullOrEmpty(result.OriginAccount.SubscriptionID) && result.OriginAccount.SubscriptionID != CustomerResultModel.ConvertMSISDNtoOSFformat(model.Msisdn)))
+                                  string.IsNullOrEmpty(result.OriginAccount.SubscriptionID)
+                                ||
+                                  (!string.IsNullOrEmpty(result.OriginAccount.SubscriptionID) && result.OriginAccount.SubscriptionID != CustomerResultModel.ConvertMSISDNtoOSFformat(model.Msisdn)))
                             {
                                 continue;
                             }
@@ -345,6 +372,11 @@
                                         Name = tippData.ProductFamilyName
                                     }
                                 };
+
+                                if (tippData.SOC != null)
+                                {
+                                    nbaCrossSell.Services.Add(tippData.SOC);
+                                }
 
                                 if (index > -1)
                                 {

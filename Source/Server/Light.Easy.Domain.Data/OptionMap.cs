@@ -49,5 +49,13 @@
                 this.ActivationTypeId = (int)value;
             }
         }
+
+        public int ConfigTypeId { get; set; }
+
+        public EConfigType ConfigType
+        {
+            get => (EConfigType)ConfigTypeId;
+            set => ConfigTypeId = (int)value;
+        }
     }
 }
