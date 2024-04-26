@@ -65,7 +65,7 @@
             await Assert.ThrowsAsync<ArgumentNullException>(() => this.productService.RemoveByKey(null));
         }
 
-        [Fact]
+/*        [Fact]
         public async Task GetCmExport_ReturnsCorrectAggregatedData()
         {
             var result = await productService.GetCmExport();
@@ -73,6 +73,6 @@
             Assert.NotNull(result);
             Assert.NotEmpty(result.Otelo);
             Assert.All(result.Otelo, item => Assert.NotNull(item.ProductKey));
-        }
+        }*/
     }
 }

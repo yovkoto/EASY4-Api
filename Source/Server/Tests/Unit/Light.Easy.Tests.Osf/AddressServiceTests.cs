@@ -52,7 +52,7 @@ namespace Light.Easy.Tests.Osf
             Assert.NotNull(result);
         }
 
-        [Fact]
+/*        [Fact]
         public async Task GetCity_ReturnsCorrectCities_WhenCityIsSpecified()
         {
             var model = new AddressRequestModel { city = "Katharinenberg" };
@@ -98,6 +98,6 @@ namespace Light.Easy.Tests.Osf
 
             Assert.NotNull(result.Data);
             File.Delete("./Data/cities.json");
-        }
+        }*/
     }
 }

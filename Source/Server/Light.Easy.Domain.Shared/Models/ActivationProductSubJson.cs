@@ -33,5 +33,8 @@
         // public Fee Fee { get; set; }
         [JsonProperty(PropertyName = "act")]
         public int ActivationType { get; set; }
+
+        [JsonProperty(PropertyName = "config_type", NullValueHandling = NullValueHandling.Ignore)]
+        public int? ConfigTypeId { get; set; }
     }
 }

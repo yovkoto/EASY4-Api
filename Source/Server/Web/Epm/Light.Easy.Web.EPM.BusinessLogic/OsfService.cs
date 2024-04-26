@@ -57,6 +57,7 @@
                     ActivationType = x.M.ActivationType,
                     Mandatory = x.M.Mandatory,
                     ServiceType = (EServiceType)x.O.Type,
+                    ConfigType = (EConfigTypeProductSubService)x.M.ConfigTypeId
                 }).ToList();
         }
 
