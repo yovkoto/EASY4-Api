@@ -18,6 +18,8 @@
     using Sentry.AspNetCore;
     using Sentry;
     using Light.Easy.Domain.Common.Context;
+    using Light.Easy.Domain.Shared.Utils;
+    using Light.Easy.Domain.Shared.Error;
 
     public class ProgramBase
     {
@@ -106,6 +108,12 @@
                         if (section != null)
                         {
                             webBuilder.UseSentry();
+
+                            // 2024-04-29 sm: exclude our own exceptions.
+                            SentrySdk.Init(options =>
+                            {
+                                options.AddExceptionFilter(new ExceptionTypeFilter<EasyException>());
+                            });
                         }
                     });
                 })
