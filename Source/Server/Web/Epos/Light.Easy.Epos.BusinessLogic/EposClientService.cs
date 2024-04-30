@@ -210,7 +210,7 @@
 
                     string filename = this.GetFilename(hasError, orderId, index);
 
-                    this.logger.LogDebug($"Response from epos: IsPdf: {res.IsPdf}, HasError: {hasError}, InputFileName: 'None', {{OrderId}} {{FileName}} {{Xml}}", orderId, filename, doc.ToString().Length);
+                    this.logger.LogInformation($"Response from epos: IsPdf: {res.IsPdf}, HasError: {hasError}, InputFileName: 'None', {{OrderId}} {{FileName}} {{Xml}}", orderId, filename, doc.ToString().Length);
 
                     var bytes = ms.ToArray();
 

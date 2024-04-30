@@ -176,6 +176,8 @@
 
         public async Task UpdateAsync(EposClient client) => await this.cache.HashSetAsync(this.DictKey, client.Id, client);
 
+        public async Task RemoveAsync(string id) => await this.cache.HashDeleteAsync(this.DictKey, id);
+
         /// <summary>
         /// Get the id which suits the orderID best.
         /// </summary>
