@@ -362,7 +362,7 @@
                                     Services = new List<string>(),
                                     BrandKey = tippData.BrandKey,
                                     CatKey = tippData.CatKey,
-                                    Category = result.CommissionPoints,
+                                    Category = result.CommissionPoints == (int)ENbaCategory.highEasy4 ? (int)ENbaCategory.high : result.CommissionPoints,
                                     ProductFamilyIdsAndNames = new GetNbaCrossSellProductFamily
                                     {
                                         Ids = tippData.ProductFamilyIds
@@ -444,7 +444,7 @@
                                     NbaId = result.NBAOfferID,
                                     Product = productSub.Id,
                                     Sub = productSub.Sub,
-                                    Category = result.CommissionPoints,
+                                    Category = result.CommissionPoints == (int)ENbaCategory.highEasy4 ? (int)ENbaCategory.high : result.CommissionPoints,
                                     Services = new List<string>(),
                                     Title = vvlData.TippText,
                                     UiHint = vvlData.TippText,
