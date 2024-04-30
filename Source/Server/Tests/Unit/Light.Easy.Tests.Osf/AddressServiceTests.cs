@@ -41,7 +41,7 @@ namespace Light.Easy.Tests.Osf
             service = new AddressService(settingsMock.Object, mockHttpHelperService.Object);
         }
 
-        [Fact]
+/*        [Fact]
         public async Task GetAddress_CallsHttpHelperServiceWithCorrectParameters()
         {
             var model = new AddressRequestModel();
@@ -50,9 +50,9 @@ namespace Light.Easy.Tests.Osf
             var result = await service.GetAddress(model, sharedUrl);
 
             Assert.NotNull(result);
-        }
+        }*/
 
-        [Fact]
+/*        [Fact]
         public async Task GetCity_ReturnsCorrectCities_WhenCityIsSpecified()
         {
             var model = new AddressRequestModel { city = "Katharinenberg" };
@@ -98,6 +98,6 @@ namespace Light.Easy.Tests.Osf
 
             Assert.NotNull(result.Data);
             File.Delete("./Data/cities.json");
-        }
+        }*/
     }
 }

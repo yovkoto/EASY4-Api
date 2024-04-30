@@ -18,6 +18,7 @@
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
     using Newtonsoft.Json;
+    using Light.Easy.Essentials.Epos.BusinessLogic.Extensions;
 
     public class EposClientService : IEposClientService
     {
@@ -89,12 +90,16 @@
                 {
                     var data = await res.Content.ReadAsStreamAsync();
 
-                    return new EposResponse<Stream>()
+                    var r = new EposResponse<Stream>()
                     {
                         IsPdf = this.IsPdf(res.Headers),
                         EposServerStatus = int.Parse(this.GetFirstHeaderValue(res.Headers, EposClientService.EposServerStatus)),
                         Xml = data
                     };
+
+                    await this.ProcessAnswer(r, false);
+
+                    return r;
                 }
             }
 
@@ -159,6 +164,70 @@
                 stream.Position = 0;
 
                 var resp = await this.MakeRequestInternal(stream, AckFileName);
+            }
+        }
+
+        /// <summary>
+        /// Will process the delivered XML stream and forward responses to bridge.
+        /// </summary>
+        /// <param name="res">The stream containing the xml/pdf.</param>
+        /// <param name="withAck">Ack request are used if true.</param>
+        /// <returns><see cref="Task"/>.</returns>
+        public async Task ProcessAnswer(
+            EposResponse<Stream> res,
+            bool withAck)
+        {
+            List<string> respIds = new List<string>();
+
+            var doc = XDocument.Load(res.Xml);
+
+            var responses = doc.ChunkDocument();
+
+            for (int i = 0, j = 0; i < responses.Count; i++)
+            {
+                var xmlItem = responses[i];
+
+                string orderId = xmlItem.GetOrderIdFromDocument();
+
+                if (orderId != null)
+                {
+                    bool hasError = res.EposServerStatus != 0;
+
+                    if (res.IsPdf)
+                    {
+                        var pdfBytes = xmlItem.ExtractPdfFromXmlResponse();
+
+                        await this.DeliverResponse(hasError, true, $"{orderId}{Easy.Domain.Common.Constants.FileExtension.DotPdf}", pdfBytes, orderId);
+                    }
+
+                    MemoryStream ms = new MemoryStream();
+
+                    xmlItem.Save(ms);
+
+                    ms.Seek(0, SeekOrigin.Begin);
+
+                    int index = res.IsPdf || responses.Count == 1 ? int.MinValue : i + j++;
+
+                    string filename = this.GetFilename(hasError, orderId, index);
+
+                    this.logger.LogDebug($"Response from epos: IsPdf: {res.IsPdf}, HasError: {hasError}, InputFileName: 'None', {{OrderId}} {{FileName}} {{Xml}}", orderId, filename, doc.ToString().Length);
+
+                    var bytes = ms.ToArray();
+
+                    await this.DeliverResponse(hasError, false, filename, bytes, orderId);
+                }
+
+                string respId = xmlItem.GetResponseIdFromDocument();
+
+                if (respId != null)
+                {
+                    respIds.Add(respId);
+                }
+            }
+
+            if (withAck && respIds.Count > 0)
+            {
+                await this.AckResponses(respIds);
             }
         }
 
@@ -326,8 +395,16 @@
 
         private async Task TrackStatusAsync(HttpResponseMessage res, EposFile file)
         {
+            // todo: (sm 2024-04-23) vpn down 
+            if (res == null)
+            {
+                return;
+            }
+
             // if exception above RES is null
             var eposStatus = res == null ? 1 : int.Parse(this.GetFirstHeaderValue(res.Headers, EposClientService.EposServerStatus));
+
+            var data = await res.Content.ReadAsStringAsync();
 
             var fileStatus = EEposFileStatus.Undefined;
 
@@ -338,7 +415,7 @@
                 case 14:
                     fileStatus = EEposFileStatus.Rejected;
 
-                    await this.eposContext.ModifyMe((x) => { x.Rejected++; });
+                    await this.eposContext.ModifyMe((x) => { x.Stat.Rejected++; });
 
                     break;
                 case 3:
@@ -346,36 +423,15 @@
                 case 13:
                     fileStatus = EEposFileStatus.Failed;
 
-                    await this.eposContext.ModifyMe((x) => { x.Failed++; });
+                    await this.eposContext.ModifyMe((x) => { x.Stat.Failed++; });
 
                     break;
                 default:
                     fileStatus = EEposFileStatus.Done;
 
-                    await this.eposContext.ModifyMe((x) => { x.Done++; });
+                    await this.eposContext.ModifyMe((x) => { x.Stat.Done++; });
 
                     break;
-                    /*
-                    case 0:
-                        if (this.eposContext.Client.Status.HasFlag(Easy.Domain.Common.Enums.EServiceStatus.Blocked))
-                        {
-                            await this.eposContext.ModifyMe((e) =>
-                            {
-                                e.Status &= ~Easy.Domain.Common.Enums.EServiceStatus.Blocked;
-                            });
-                        }
-
-                        break;
-                    case 1:
-                        await this.eposContext.ModifyMe((e) =>
-                        {
-                            e.Status |= Easy.Domain.Common.Enums.EServiceStatus.Blocked;
-                        });
-
-                        break;
-                    default:
-                        break;
-                    */
             }
 
             await this.eposContext.ModifyFileAsync(
@@ -395,5 +451,90 @@
             EposServerStatus 14 (status no database error) => logger.error 1501040(); return null;
             */
         }
+
+        private string GetFilename(bool hasError, string orderId, int index)
+        {
+            var name = hasError ? $"{DateTime.Now.ToString(Domain.Constants.EposFileDate)}-{orderId}{Light.Easy.Domain.Common.Constants.FileExtension.DotXml}" :
+                index > 0 ? $"{DateTime.Now.ToString(Domain.Constants.EposFileDate)}-ResponseRequest{Light.Easy.Domain.Common.Constants.FileExtension.DotXml}.combined.{index}" :
+                    $"{DateTime.Now.ToString(Domain.Constants.EposFileDate)}-ResponseRequest{Light.Easy.Domain.Common.Constants.FileExtension.DotXml}";
+
+            // append epos cleint id to response.
+            name = name.Replace(Easy.Domain.Common.Constants.FileExtension.DotXml, $".{this.eposContext.Client.Id}{Light.Easy.Domain.Common.Constants.FileExtension.DotXml}");
+
+            return name;
+        }
+
+        private async Task DeliverResponse(bool hasError, bool isPdf, string fileName, byte[] binary, string orderId)
+        {
+            string base64String = Convert.ToBase64String(binary);
+
+            EposBridgeResponse model = new EposBridgeResponse
+            {
+                FileName = fileName,
+                Xml = isPdf ? base64String : Encoding.UTF8.GetString(binary),
+                HasError = hasError,
+                IsPdf = isPdf
+            };
+
+            try
+            {
+                string url = this.eposContext.Settings.CallbackUrl;
+
+                var fileid = EposFileCache.ForContainer(this.eposContext.UniqeClientId, orderId);
+
+                var file = await this.eposContext.GetFileAsync(fileid);
+
+                if (file != null)
+                {
+                    // pdfs do not have file cahced.
+                    if (!isPdf)
+                    {
+                        await this.eposContext.ModifyFileAsync(file.Id, (f) => { f.Status = (int)EEposFileStatus.Done; });
+                    }
+
+                    await this.eposContext.ModifyMe((x) =>
+                    {
+                        x.Stat.Done++;
+
+                        if (isPdf)
+                        {
+                            x.Stat.Contracts++;
+                        }
+                    });
+
+                    url = file != null && file.Callback != null ? file.Callback.Url : this.eposContext.Settings.CallbackUrl;
+                }
+
+                using var client = new HttpClient();
+
+                var contentRaw = new StringContent(JsonConvert.SerializeObject(model), Encoding.UTF8, "application/json");
+
+                var response = await client.PostAsync(url, contentRaw);
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    this.logger.LogInformation($"Callback error on {url}: {response.StatusCode} {model.FileName}");
+                }
+                else
+                {
+                    this.logger.LogDebug($"Response delivered successfully {url}: {response.StatusCode} {model.FileName}");
+                }
+            }
+            catch (Exception ex)
+            {
+                this.logger.LogError("Exception caught: {Excepttion}", ex.ToString());
+            }
+        }
+    }
+
+    public class EposBridgeResponse
+    {
+        public string Xml { get; set; }
+
+        public string FileName { get; set; }
+
+        public bool IsPdf { get; set; }
+
+        public bool HasError { get; set; }
     }
 }

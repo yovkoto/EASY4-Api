@@ -32,8 +32,6 @@
 
             if (match.Success)
             {
-                // Console.WriteLine("Found Match for {0}", match.Value);
-                // Console.WriteLine("ID was {0}", match.Groups[1].Value);
                 this.speed = int.Parse(match.Groups[1].Value);
             }
 

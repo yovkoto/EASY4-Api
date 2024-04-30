@@ -446,6 +446,12 @@ docker push lightdsprod.azurecr.io/easy4-osf:latest
 k set image statefulset/easy4-osf easy4-osf=lightdsprod.azurecr.io/easy4-osf:latest --record 
 k delete po -l app=easy4-osf
 
+dotnet build -c Release 
+docker build --build-arg BuildPathSuffix=./bin/Release/netcoreapp3.1 -t lightds.azurecr.io/easy4-osf:latest . 
+docker push lightds.azurecr.io/easy4-osf:latest 
+k set image statefulset/easy4-osf easy4-osf=lightds.azurecr.io/easy4-osf:latest --record 
+k delete po -l app=easy4-osf
+
 ++++ AM
 dotnet build -c Release 
 docker build --build-arg BuildPathSuffix=./bin/Release/netcoreapp3.1 -t lightdsprod.azurecr.io/easy4-am:latest . 
@@ -477,6 +483,18 @@ git gc --prune=now
 k delete po easy4-sso-0
 k exec svc/easy4-sso -- bash -c "ls log"
 k exec -it easy4-sso-0 -- bash -c "tail -f log/simplesamlphp_2023-03-07.log"
+
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+# dump nginx logs
+k config use-context k8s-int
+ 
+k config set-context --current --namespace=easy4
+ 
+k get po
+ 
+k logs nginx-ingress-ingress-nginx-controller-7b9b55cf57-hggg7 > lb0.log
+ 
+k logs nginx-ingress-ingress-nginx-controller-7b9b55cf57-mvfqk > lb1.lo
 
 
 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++

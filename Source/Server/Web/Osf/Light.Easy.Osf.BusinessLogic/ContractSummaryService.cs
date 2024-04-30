@@ -982,7 +982,6 @@
             {
                 var mnp = new List<OsfPropertyMap>();
 
-                // x.ForEach(y => Console.WriteLine($"{y.TargetId}/{y.SourceId}"));
                 while (x.Count != 0)
                 {
                     x = fseekTarget(x);

@@ -236,6 +236,7 @@
 
                     public const string EposResponseEmpty = "7x1200004-500";
                     public const string MissingClientId = "7x1200005-500";
+                    public const string ClientNotFound = "7x1200006-404";
                 }
 
                 public static class Gateway
@@ -298,6 +299,7 @@
                     public const string DealerNotFound = "7x0900046-404";
                     public const string TanExistingCustomerWrong = "7x0900047-406";
                     public const string TanExistingCustomerLifetime = "7x0900048-416";
+                    public const string UserHasPenalty = "7x0900049-403";
                 }
             }
 

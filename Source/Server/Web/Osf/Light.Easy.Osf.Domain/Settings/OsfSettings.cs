@@ -16,6 +16,8 @@
 
         public APIsSettings Address { get; set; }
 
+        public APIsSettings CUS { get; set; }
+
         public bool? SkipOsf { get; set; }
 
         public bool CanSkipOsf

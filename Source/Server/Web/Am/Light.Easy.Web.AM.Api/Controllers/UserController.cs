@@ -619,11 +619,11 @@
         }
 
         /// <summary>
-        /// 2023-03-23 sm - used in BO.userEdit
+        /// 2023-03-23 sm - used in BO.userEdit.
         /// </summary>
-        /// <param name="username"></param>
-        /// <param name="roles"></param>
-        /// <returns></returns>
+        /// <param name="username">username.</param>
+        /// <param name="roles">roles of user.</param>
+        /// <returns><see cref="UserLoginDTO"/>.</returns>
         [HttpPatch]
         [AuthorizeRoles(Roles.PortalAdministrator, Roles.Positions.Vb, Roles.Positions.Vl, Roles.Positions.Nl, Roles.Positions.Bo)]
         [Route("~/[controller]/{username}/roles")]
@@ -659,6 +659,13 @@
             {
                 this.logger.LogInformation($"Validating tan for user: {model.Username}");
 
+                var user = await this.userService.GetByUsername(model.Username);
+
+                if (!this.userService.CheckPenalties(user))
+                {
+                    throw EasyException.WithSupport(ErrorCodes.Container.Am.UserHasPenalty, user.GetPenalty());
+                }
+
                 var tan = model.Type == EUserStatus.existingCustomer ?
                     await this.userTanService.ValidateTanTyped(model) : await this.userTanService.ValidateTan(model);
 
@@ -666,7 +673,6 @@
 
                 if (tan.TypeId == (int)EUserStatus.resetPassword)
                 {
-                    // in this case we return the userStatusDTO
                     await this.userService.ActivateSendMail(model.Username, EUserStatus.resetPassword);
                 }
 
