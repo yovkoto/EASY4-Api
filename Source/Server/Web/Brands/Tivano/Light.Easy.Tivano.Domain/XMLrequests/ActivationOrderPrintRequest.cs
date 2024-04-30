@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Tivano.Domain.XMLrequests
 {
+    using Easy.Domain.Data;
     using System;
     using System.Collections.Generic;
     using System.Linq;
@@ -49,7 +50,8 @@
         public static ActivationOrderPrintRequestXML MapOrderToXML(ProcessDTO process, EasyPrincipal easyPrincipal, ContainerCache cache)
         {
             ActivationOrderPrintRequestXML activationOrderPrintRequest = new ActivationOrderPrintRequestXML();
-            var order = process.Orders.Where(x => x.BrandId == BrandKeys.Tivano).First();
+            var order = process.Orders.First(x => x.BrandId == BrandKeys.Tivano);
+            List<string> phoneNums = new List<string> { order.InstallationSite.Tel.Number };
 
             // activationOrderPrintRequest.AcceptEmailContactInfo = "yes";
             // activationOrderPrintRequest.CreditCheckAccepted = "yes"; //hardcoded
@@ -66,14 +68,16 @@
             activationOrderPrintRequest.Customer.CustomerType = "private";
             activationOrderPrintRequest.Customer.FirstName = process.Customer.Firstname;
             activationOrderPrintRequest.Customer.LastName = process.Customer.Surname;
-            activationOrderPrintRequest.Customer.Salutation = process.Customer.Salutation == Easy.Domain.Common.Enums.ESalutation.male ? Defaults.Male : Defaults.Female;
+            activationOrderPrintRequest.Customer.Salutation = process.Customer.Salutation == ESalutation.male ? Defaults.Male : Defaults.Female;
             activationOrderPrintRequest.Customer.Email = process.Customer.Email;
-            activationOrderPrintRequest.Customer.ContactPhone = new ContactPhone() { AreaCode = "0" + order.InstallationSite.Tel.Prefix, Number = order.InstallationSite.Tel.Number };
+            activationOrderPrintRequest.Customer.ContactPhone = new ContactPhone { AreaCode = "0" + order.InstallationSite.Tel.Prefix, Number = phoneNums };
             activationOrderPrintRequest.Customer.Birthday = process.Customer.Birthday?.ToString(Defaults.DefaultDateFormatIso);
             activationOrderPrintRequest.Customer.Keyword = process.Customer.Password;
             activationOrderPrintRequest.Installation = new Installation();
             if (order.InstallationSite.HomeId != string.Empty)
+            {
                 activationOrderPrintRequest.Installation.HomeId = order.InstallationSite.HomeId;
+            }
 
             activationOrderPrintRequest.Installation.Address = new Address()
             {
@@ -103,16 +107,28 @@
             activationOrderPrintRequest.Billing.Iban = process.Customer.Payment.Iban;
             activationOrderPrintRequest.AgbAccepted = "yes";
 
-            if (order.ActivationType == EActivationType.portDefault)
+            if (order.ActivationType != EActivationType.portDefault)
             {
-                activationOrderPrintRequest.Installation.Provider = order.Config[0].Provider; // ????
-                var splitted = order.Config[0].Msisdn.Split("-");
-                activationOrderPrintRequest.Installation.PortingNumber = new ContactPhone()
-                {
-                    AreaCode = splitted[0],
-                    Number = splitted[1]
-                };
+                return activationOrderPrintRequest;
             }
+
+            activationOrderPrintRequest.Installation.Provider = order.Config[0].Provider;
+            List<string> numbers = new List<string>();
+            if (order.Config[0].Msisdn.Contains(";"))
+            {
+                string[] pairs = order.Config[0].Msisdn.Split(';');
+                numbers.AddRange(from pair in pairs select pair.Split('-') into parts where parts.Length == 2 select parts[1]);
+            }
+            else
+            {
+                numbers.Add(order.Config[0].Msisdn.Split("-")[1]);
+            }
+
+            activationOrderPrintRequest.Installation.PortingNumber = new ContactPhone
+            {
+                AreaCode = order.Config[0].Msisdn.Split("-")[0],
+                Number = numbers
+            };
 
             return activationOrderPrintRequest;
         }
@@ -121,13 +137,15 @@
         {
             req.Product = new Product();
             req.Product.Id = process.Orders[0].Selection.Children[0].Id;
-            req.Product.option = new List<Option>();
-            req.Product.option.Add(new Option() { Value = process.Orders[0].Selection.Children[0].Children[0].Id, Id = "Hardware.Modem" });
+            req.Product.option = new List<Option>
+            {
+                new Option() { Value = process.Orders[0].Selection.Children[0].Children[0].Id, Id = "Hardware.Modem" }
+            };
 
             process.Orders[0].Selection.Children[0].Children[0].Children.ForEach(x =>
             {
 
-                var epmService = cache.Options.Where(s => s.Id == x.Id).FirstOrDefault();
+                var epmService = cache.Options.FirstOrDefault(s => s.Id == x.Id);
 
                 if (epmService != null)
                 {
@@ -139,24 +157,47 @@
                 }
             });
 
-            var mandatoryServices = cache.OptionMaps.Where(m => m.ProductKey == req.Product.Id
-                                                                && m.HardwareKey == process.Orders[0].Selection.Children[0].Children[0].Id
-                                                                && m.Mandatory != null
-                                                                && m.Mandatory == true && m.ServiceType == EServiceType.inclusiveHidden).ToList();
-
-            if (mandatoryServices != null && mandatoryServices.Count > 0)
+            if (process.Current.PortingNumberType != EPortingNumberType.multiple)
             {
-                mandatoryServices.ForEach(ser =>
+                var mandatoryServices = cache.OptionMaps.Where(m => m.ProductKey == req.Product.Id
+                                                                    && m.HardwareKey == process.Orders[0].Selection.Children[0].Children[0].Id
+                                                                    && m.Mandatory != null
+                                                                    && m.Mandatory == true && m.ServiceType == EServiceType.inclusiveHidden).ToList();
+
+                var servicesToRemove = cache.OptionMaps.Where(m => m.ProductKey == req.Product.Id
+                                                                    && m.HardwareKey == process.Orders[0].Selection.Children[0].Children[0].Id
+                                                                    && m.Mandatory != null
+                                                                    && m.Mandatory == true && m.ConfigType == EConfigTypeProductSubService.TivanoMultiPorting).ToList();
+
+                if (mandatoryServices.Count > 0)
                 {
-                    var epmServiceMandatory = cache.Options.Where(s => s.Id == ser.OptionKey).FirstOrDefault();
-                    if (epmServiceMandatory != null)
+                    mandatoryServices.ForEach(ser =>
                     {
-                        req.Product.option.Add(new Option() { Value = ser.OptionKey, Id = epmServiceMandatory.Name });
+                        var epmServiceMandatory = cache.Options.FirstOrDefault(s => s.Id == ser.OptionKey);
+                        if (epmServiceMandatory != null)
+                        {
+                            req.Product.option.Add(new Option { Value = ser.OptionKey, Id = epmServiceMandatory.Name });
+                        }
+                    });
+                }
+
+                foreach (var serviceToRemove in servicesToRemove)
+                {
+                    var optionToRemove = req.Product.option.FirstOrDefault(opt => opt.Value == serviceToRemove.OptionKey);
+                    if (optionToRemove != null)
+                    {
+                        req.Product.option.Remove(optionToRemove);
                     }
-                });
+                }
             }
 
-            if (process.Orders[0].ActivationType == EActivationType.portDefault)
+            if (process.Current.PortingNumberType == EPortingNumberType.multiple &&
+                process.Current.BrandId == BrandKeys.Tivano &&
+                process.Orders[0].ActivationType == EActivationType.portDefault)
+            {
+                req.Product.option.Add(new Option() { Value = "Rufnummer2+", Id = "Phone.RufnummernPortierung" });
+            }
+            else if (process.Orders[0].ActivationType == EActivationType.portDefault)
             {
                 req.Product.option.Add(new Option() { Value = "Rufnummer1", Id = "Phone.RufnummernPortierung" });
             }
@@ -233,7 +274,7 @@
         public string AreaCode { get; set; }
 
         [XmlElement("number")]
-        public string Number { get; set; }
+        public List<string> Number { get; set; }
     }
 
     [Serializable]

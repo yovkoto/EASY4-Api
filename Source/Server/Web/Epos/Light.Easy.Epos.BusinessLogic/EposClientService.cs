@@ -517,12 +517,12 @@
                 }
                 else
                 {
-                    Console.WriteLine($"Response delivered successfully {url}: {response.StatusCode} {model.FileName}");
+                    this.logger.LogDebug($"Response delivered successfully {url}: {response.StatusCode} {model.FileName}");
                 }
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Exception caught: {ex.Message}");
+                this.logger.LogError("Exception caught: {Excepttion}", ex.ToString());
             }
         }
     }

@@ -25,5 +25,7 @@
         public bool? Mandatory { get; set; }
 
         public EServiceType ServiceType { get; set; }
+
+        public EConfigTypeProductSubService ConfigType { get; set; } 
     }
 }
