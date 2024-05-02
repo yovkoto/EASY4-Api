@@ -95,6 +95,23 @@
         public async Task<IActionResult> Stat() => this.Ok(await this.eposContext.Balancer.ListAsync());
 
         [HttpPost]
+        [Route("admin/{id}/[action]")]
+        [Authorize(Roles = Roles.PortalAdministrator)]
+        public async Task<IActionResult> Reset(string id) => this.Ok(await this.eposContext.Balancer.ResetAsync(id));
+
+        [HttpDelete]
+        [Route("admin/{id}/[action]")]
+        [Authorize(Roles = Roles.PortalAdministrator)]
+        public async Task<IActionResult> Remove(string id)
+        {
+            this.logger.LogInformation($"Remove client: {id}");
+
+            await this.eposContext.Balancer.RemoveAsync(id);
+
+            return this.Ok();
+        }
+
+        [HttpPost]
         [Route("admin/{id}/[action]/{value}")]
         [Authorize(Roles = Roles.PortalAdministrator)]
         public async Task<IActionResult> Status(string id, int value)
