@@ -148,5 +148,7 @@
         public string AccountID { get; set; }
 
         public string SI { get; set; }
+
+        public string SubscriptionID { get; set; }
     }
 }

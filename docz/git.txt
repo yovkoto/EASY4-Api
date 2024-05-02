@@ -243,6 +243,9 @@ kubectl set image statefulset/easy4-epm easy4-epm=lightdsprod.azurecr.io/easy4-e
 kubectl set image statefulset/easy4-log easy4-log=lightdsprod.azurecr.io/easy4-log:1.0.1304 --record
 kubectl set image statefulset/easy4-epos easy4-epos=lightdsprod.azurecr.io/easy4-epos:1.0.1304 --record
 
+k describe statefulset/easy4-sso
+kubectl set image statefulset/easy4-sso easy4-sso=lightds.azurecr.io/easy4-sso:5880 --record
+
 k describe po easy4-epm
 k set image statefulset/easy4-epm easy4-epm=lightds.azurecr.io/easy4-epm:1.0.2974 --record
 k delete pod easy4-epm-0
@@ -275,7 +278,7 @@ az aks get-credentials --name k8s-prod -g easy4ProdResourceGroup --subscription 
 kubectl config set-context k8s-test --namespace=easy4
 kubectl config set-context k8s-prod --namespace=easy4
 
-k exec -it easy4-sso-0 -- bash -c "cat log/simplesamlphp_2023-04-13.log"
+k exec -it easy4-sso-0 -- bash -c "cat log/simplesamlphp_2023-04-30.log"
 
 ------------
 
@@ -504,6 +507,10 @@ k logs nginx-ingress-ingress-nginx-controller-7b9b55cf57-mvfqk > lb1.lo
 k config use-context k8s-test 
 k apply -f D:\prj\vf\easy3\sso.yaml\easy4-sso-config-INT.yaml
 k delete po easy4-sso-0
+
+k describe pods easy4-sso
+
+k describe statefulset/easy4-sso
 
 [1:52 PM] Krastan Petrov
 k get configmaps

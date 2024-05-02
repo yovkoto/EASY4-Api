@@ -236,6 +236,7 @@
 
                     public const string EposResponseEmpty = "7x1200004-500";
                     public const string MissingClientId = "7x1200005-500";
+                    public const string ClientNotFound = "7x1200006-404";
                 }
 
                 public static class Gateway
