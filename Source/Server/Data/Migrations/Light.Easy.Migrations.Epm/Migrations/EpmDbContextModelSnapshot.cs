@@ -307,6 +307,12 @@ namespace Light.Easy.Migrations.Epm.Migrations
                     b.Property<int>("BusinessCaseId")
                         .HasColumnType("int");
 
+                    b.Property<int>("ConfigType")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ConfigTypeId")
+                        .HasColumnType("int");
+
                     b.Property<bool?>("Mandatory")
                         .HasColumnType("bit");
 
@@ -555,6 +561,12 @@ namespace Light.Easy.Migrations.Epm.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("CombineKeys")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ConfigType")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ConfigTypeId")
                         .HasColumnType("int");
 
                     b.Property<int?>("HardwareId")

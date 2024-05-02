@@ -57,6 +57,25 @@
         [AllowAnonymous]
         [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
         [HttpGet("[action]")]
+        public async Task<IActionResult> CheckState(string orderId)
+        {
+            var client = this.bus.CreateRequestClient<Messaging.Sagas.ICheckState>();
+
+            using (var req = client.Create(new { OrderId = orderId }, timeout: RequestTimeout.None))
+            {
+                var response = await req.GetResponse<Messaging.Sagas.StatusCheckResponse>();
+                if (response.Message.State == -1)
+                {
+                    return this.NotFound();
+                }
+
+                return this.Ok(response.Message);
+            }
+        }
+
+        [AllowAnonymous]
+        [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
+        [HttpGet("[action]")]
         public async Task<IActionResult> OnFinal(string orderId, string @ref)
         {
             this.logger.LogInformation($"Signer OnFinal: {orderId} {@ref}");

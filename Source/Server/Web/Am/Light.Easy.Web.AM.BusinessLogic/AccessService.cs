@@ -141,12 +141,17 @@
 
                 if (ipAddresses.Any(ip => ip.Equals(userIpAddress)))
                 {
+                    // 19-04-24 at: gets the accountId's which have a parent of our accountId and orders them by level ascending 
+                    var accountIds = this.accountService.Get()
+                       .Result
+                       .Where(x => x.ParentId == result.ToString())
+                       .OrderBy(x => x.Level)
+                       .Select(x => int.Parse(x.Id))
+                       .ToList();
+
                     var externalCm = new CheckExternalCm()
                     {
-                        UserAccounts = new List<int>
-                        {
-                            result
-                        }
+                        UserAccounts = accountIds
                     };
 
                     return externalCm;

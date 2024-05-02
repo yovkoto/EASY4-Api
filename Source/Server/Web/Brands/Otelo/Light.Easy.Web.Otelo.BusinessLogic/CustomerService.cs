@@ -102,10 +102,12 @@
                 if (mtanResult.Error != null)
                 {
                     res.AppendError(EasyException.FromApi(mtanResult.Error));
+
                     return res;
                 }
 
                 res.Customer.SendMtanOtelo = true;
+
                 return res;
             }
 

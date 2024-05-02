@@ -159,6 +159,12 @@
         OptionMultiplicator = 1
     }
 
+    public enum EConfigTypeProductSubService
+    {
+        Undefined = 0,
+        TivanoMultiPorting = 1
+    }
+
     public enum EPriceType
     {
         Undefined = 0,

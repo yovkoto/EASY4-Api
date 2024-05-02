@@ -66,7 +66,7 @@
             // new Table in E4 introduced: OrderHistory - will take care of the good old orderHistory2
             try
             {
-                var order = process.Orders.Where(x => x.BrandId == BrandKeys.Tivano).First();
+                var order = process.Orders.First(x => x.BrandId == BrandKeys.Tivano);
                 IApiResponse<ActivationOrderPrintResponseRaw> res = await this.brandApiService.RunAsync<ActivationOrderPrintResponse, ActivationOrderPrintResponseRaw>(
                     this.PrepareRequest(new ActivationOrderPrintRequest(context, process, this.containerCache)));
 
