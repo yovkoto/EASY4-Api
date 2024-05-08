@@ -33,6 +33,7 @@
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
+    using MongoDB.Driver;
     using Newtonsoft.Json;
     using Newtonsoft.Json.Serialization;
     using static Light.Easy.Domain.Common.Constants;
@@ -397,7 +398,7 @@
                             if (vvlData != null)
                             {
                                 //1. in some cases like the smart portfolio the sub is virtual added by us 
-                                var productWithNoHardware = this.containerCache.Products.FirstOrDefault(x => x.Id == vvlData.TariffOption);
+                                var productWithNoHardware = this.containerCache.Products?.FirstOrDefault(x => x.Id == vvlData.TariffOption);
                                 var productSub = new VodafoneProductSub();
 
                                 if (productWithNoHardware != null)
@@ -417,7 +418,7 @@
                                 else
                                 {
                                     productSub = VodafoneProductSub.Parse(vvlData.TariffOption);
-                                    var product = this.containerCache.Products.FirstOrDefault(x => x.Id == productSub.Id);
+                                    var product = this.containerCache.Products?.FirstOrDefault(x => x.Id == productSub.Id);
 
                                     if (product == null)
                                     {
@@ -463,8 +464,14 @@
                                 result.Void = currentDealer.Id;
                                 result.Msisdn = model.Msisdn;
                             }
+
                             result.Id = Guid.NewGuid().ToString();
-                            await this.mongoService.AddAsync(result);
+
+                            var mongoFilter = Builders<RankedResult>.Filter.Eq(nameof(RankedResult.NBAOfferID), result.NBAOfferID) &
+                                Builders<RankedResult>.Filter.Eq(nameof(RankedResult.Msisdn), result.Msisdn) &
+                                Builders<RankedResult>.Filter.Eq(nameof(RankedResult.Void), result.Void);
+
+                            await this.mongoService.AddUpdateAsync(result, mongoFilter);
                         }
                     }
                 }
