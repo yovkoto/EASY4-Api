@@ -9,9 +9,7 @@
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Shared.Error;
     using Microsoft.Extensions.Configuration;
-    using MongoDB.Bson;
     using MongoDB.Driver;
-    using Newtonsoft.Json;
     using static Light.Easy.Domain.Common.Constants;
 
     public class MongoService : IMongoService
@@ -59,13 +57,26 @@
             }
         }
 
+        public async Task AddUpdateAsync<T>(T mongoEntity, FilterDefinition<T> filter)
+            where T : class, IHasId, IMongoBase, new()
+        {
+            try
+            {
+                var collection = await this.GetCollectionAsync<T>();
+                await collection.ReplaceOneAsync(filter, mongoEntity, new ReplaceOptions { IsUpsert = true });
+            }
+            catch (Exception e)
+            {
+                throw e;
+            }
+        }
+
         public async Task AddAsync<T>(T mongoEntity)
             where T : class, new()
         {
             try
             {
                 var collection = await this.GetCollectionAsync<T>();
-
                 await collection.InsertOneAsync(mongoEntity);
             }
             catch (Exception e)
@@ -104,6 +115,20 @@
             {
                 throw e;
             }
+        }
+
+        public async Task DropAsync<T>()
+            where T : class, new()
+        {
+            MongoUrl url = new MongoUrl(this.connectionString);
+
+            MongoClient client = new MongoClient(url);
+
+            var mongoDb = client.GetDatabase(url.DatabaseName);
+
+            var collectionName = typeof(T).Name;
+
+            await mongoDb.DropCollectionAsync(collectionName);
         }
 
         public async Task<T> FindAsync<T>(string id)
