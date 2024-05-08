@@ -555,7 +555,7 @@
             app.UseExceptionMiddleware();
 
             app.UseRouting();
-            
+
             app.UseSentryTracing();
 
             SentrySdk.CaptureMessage("Hello Sentry");
