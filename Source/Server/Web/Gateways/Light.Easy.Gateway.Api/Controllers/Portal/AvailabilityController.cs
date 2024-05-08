@@ -21,6 +21,8 @@
     using Light.Easy.Domain.Messaging.Tools;
     using Light.Easy.Domain.Messaging.Responses;
     using Light.Easy.Domain.Common.Extensions;
+    using Light.Easy.Web.EPM.Domain;
+    using Newtonsoft.Json;
 
     [ApiController]
     [Route("portal/[controller]")]
@@ -39,6 +41,46 @@
 
             this.mongo = mongo;
         }
+
+        /// <summary>
+        /// Simple case where the result of the portfolio process is being delivered directly to the output.
+        /// </summary>
+        /// <returns>An object of <see cref="AvailabilityResponse"/>.</returns>asd
+        /*
+        [HttpGet]
+        public async Task<IActionResult> Get()
+        {
+            return await EasyWrapper<AvailabilityResponse>.RunAutoAsync<AvailabilityResponse, object>(
+                async () =>
+                {
+                    var request = new PortfolioRequest("cable,dsl".Split(',').ToArray())
+                    {
+                        CorrelationId = Guid.NewGuid(),
+                        Reaction = new OperationReaction()
+                        {
+                            Type = EOperationResponse.BusResponse
+                        },
+                        Token = EasyPrincipal.GetAuth(this.HttpContext)
+                    };
+
+                    // todo: (2024-01-24) sm: append autorization.
+                    var client = this.bus.CreateRequestClient<PortfolioRequest>();
+
+                    Response<AvailabilityResponse> response = await client.GetResponse<AvailabilityResponse>(request, default, RequestTimeout.None);
+
+                    // todo: (2024-01-28) sm: has to be automatic.
+                    foreach (var v in response.Message.Collection.Values)
+                    {
+                        v.Data = JsonConvert.DeserializeObject<BrandEPM>(v.Raw);
+
+                        v.Raw = null;
+                    }
+
+                    return response.Message;
+                },
+                null, null);
+        }
+        */
 
         [HttpPost("[action]")]
         public async Task<IActionResult> Deliver(OperationContextTyped<AvailabilityRequest> context)
