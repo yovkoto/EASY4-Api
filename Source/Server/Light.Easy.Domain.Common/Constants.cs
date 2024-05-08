@@ -83,6 +83,7 @@
                 public const string AvailabilityFailed = "0x0000012-500";
                 public const string EndpointAlreadyRegistered = "0x0000013-500";
                 public const string EndpointNotRegistered = "0x0000014-500";
+                public const string PrincipalMissing = "0x0000015-500";
 
                 public static class Database
                 {
@@ -247,6 +248,8 @@
                     public const string InvalidAddressValidator = "7x0500003-400";
                     public const string BridgesIsNull = "7x0500004-400";
                     public const string CustomerLoginIsBlocked = "7x0500005-400";
+                    public const string EpmCacheMissing = "7x0500006-500";
+                    public const string HubNotRegistered = "7x0500007-500";
                 }
 
                 public static class Am
@@ -440,6 +443,9 @@
         {
             public const string Availability = "avl";
             public const string AvailabilityResponse = "avl-res";
+
+            public const string Portfolio = "portfolio";
+            public const string PortfolioResponse = "portfolio-res";
         }
 
         public static class Brands

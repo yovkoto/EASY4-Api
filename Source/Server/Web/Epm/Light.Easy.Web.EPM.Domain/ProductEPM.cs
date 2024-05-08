@@ -130,9 +130,8 @@
     }
 
     /// <summary>
-    /// used for export brands prep config
+    /// used for export brands prep config.
     /// </summary>
-
     public class PropertyTreeJson
     {
         public static object Apply(object target)
@@ -140,8 +139,6 @@
             var props = target.GetType().GetProperties().Where(
                 prop => Attribute.IsDefined(prop, typeof(PropertyTreeAttribute)));
 
-            // var pr = ((ProductEPM)target);
-            // System.Diagnostics.Trace.WriteLine("Apply " + pr.Id + "+++++++++++++++++++++++++++++++++++++++++++++++");
             foreach (var p in props)
             {
                 PropertyTreeAttribute attr = null;

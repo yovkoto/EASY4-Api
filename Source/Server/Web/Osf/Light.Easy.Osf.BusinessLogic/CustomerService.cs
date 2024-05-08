@@ -475,6 +475,7 @@
                         }
                     }
                 }
+                }
                 else
                 {
                     model.TariffTipsError = new GetNBAResponseModelError

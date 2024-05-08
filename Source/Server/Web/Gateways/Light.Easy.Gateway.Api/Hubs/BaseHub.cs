@@ -14,51 +14,33 @@
         where T : Hub
     {
         private readonly ILogger<T> logger;
+
         private readonly IServiceScopeFactory resolver;
 
-        IHubClients IHubContext<T>.Clients => (IHubClients)Clients;
+        private readonly IHubContext<T> hubContext;
 
         protected BaseHub(
             ILogger<T> logger,
-            IServiceScopeFactory resolver)
+            IServiceScopeFactory resolver,
+            IHubContext<T> hubContext)
         {
             this.logger = logger;
 
             this.resolver = resolver;
 
+            this.hubContext = hubContext;
+
             OperationContext.HubBridge ??= (operationHub, data) =>
             {
-                //this.portalHub.PushToAllUsers(h,d);
-                //Bridge(h,d);
-                PushToAllUsers(operationHub, data).Wait();
+                HubRouter.RouteAsync(operationHub, data).Wait();
             };
+
+            HubRouter.Register(this);
         }
 
-        //public static async Task Bridge(OperationHub hub, object data)
-        //{
-        //    var all = EasyStartupBase.Services.OfType<IBaseHub>();//.Where(x=>x.ServiceType == typeof(IBaseHub)).ToList();
-
-        //    foreach (var a in all)
-        //    {
-        //        var aa = (PortalHub)a;
-
-        //        if (aa != null && aa.GetId().ToString() == hub.HubName)
-        //        {
-        //            await aa.PushToWindow(hub.UserInfo.WindowId, hub.MethodName, data);
-        //        }
-        //    }
-        //}
+        IHubClients IHubContext<T>.Clients => (IHubClients)this.Clients;
 
         public virtual object GetId() => string.Empty;
-
-        public async Task PushToAllUsers(OperationHub operationHub, object data)
-        {
-            using IServiceScope scope = this.resolver.CreateScope();
-            IEnumerable<IHubContext<PortalHub>> allHubs = scope.ServiceProvider.GetServices<IHubContext<PortalHub>>();
-
-            foreach (IHubContext<PortalHub> hub in allHubs)
-                await hub.PushToAll(operationHub.MethodName, data);
-        }
 
         public override async Task OnConnectedAsync()
         {
@@ -101,14 +83,16 @@
 
             UserInfo user = UserHandler.GetUser(windowId);
             if (user != null)
-                await this.Clients.Client(user.ConnectionId).SendAsync(method, message);
+            {
+                await this.hubContext.Clients.Client(user.ConnectionId).SendAsync(method, message);
+            }
         }
 
         public async Task PushToAll(string method, object message)
         {
             this.logger.LogDebug($"{System.Reflection.MethodBase.GetCurrentMethod().DeclaringType.Name}: {this.GetId()} = {method}");
 
-            await this.Clients.All.SendAsync(method, message);
+            await this.hubContext.Clients.All.SendAsync(method, message);
         }
 
         public string ConnectionId() => this.Context.ConnectionId;
@@ -118,6 +102,7 @@
         protected string WindowId()
         {
             HttpContext httpContext = this.Context.GetHttpContext();
+
             return httpContext.Request.Query[Constants.Properties.WindowId].ToString();
         }
     }

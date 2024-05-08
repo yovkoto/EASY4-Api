@@ -2,10 +2,12 @@
 {
     using System;
     using System.Collections.Generic;
+    using System.Security.Principal;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Common.Configuration;
     using MassTransit;
 
+    // todo: (2024-01-22) sm: merge with BusExtensions.
     public static class MessagingExtensions
     {
         public static async Task<Response<TResponse>> SendMessage<T, TResponse, TRequest>(

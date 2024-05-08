@@ -12,14 +12,12 @@
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
 
-    public class CableCache : ICacheable
+    public class BrandCache : ICacheable
     {
-        private CableBrandCacheDTO _data { get; set; }
-
         private readonly IBrandApiService brandApiService;
         private readonly ICache cache;
 
-        public CableCache(
+        public BrandCache(
             IBrandApiService brandApiService,
             ICache cache)
         {
@@ -30,6 +28,8 @@
             this.Init().GetAwaiter().GetResult();
         }
 
+        private CableBrandCacheDTO data { get; set; }
+
         public string Key
         {
             get { return $"{ContainerContext.Current.Configuration.AppKey}:".GlobalClean(); }
@@ -39,20 +39,20 @@
         {
             get
             {
-                if (this._data == null)
+                if (this.data == null)
                 {
                     this.Load().Wait();
                 }
 
-                return this._data;
+                return this.data;
             }
         }
 
         private async Task Init()
         {
-            this._data = await this.cache.GetObjectAsync<CableBrandCacheDTO>(this.Key);
+            this.data = await this.cache.GetObjectAsync<CableBrandCacheDTO>(this.Key);
 
-            if (this._data == null || this._data.ApiPortfolio == null)
+            if (this.data == null || this.data.ApiPortfolio == null)
             {
                 await this.Load();
             }
@@ -60,7 +60,7 @@
 
         private async Task<CableBrandCacheDTO> Load()
         {
-            this._data = new CableBrandCacheDTO();
+            this.data = new CableBrandCacheDTO();
 
             var dummy = new OperationContext()
             {
@@ -73,7 +73,7 @@
 
             if (res.Ok)
             {
-                this._data.ApiPortfolio = res.Data;
+                this.data.ApiPortfolio = res.Data;
             }
 
             var mnp = await this.brandApiService
@@ -81,12 +81,12 @@
 
             if (mnp.Ok)
             {
-                this._data.MnpProviders = mnp.Data;
+                this.data.MnpProviders = mnp.Data;
             }
 
-            await this.cache.SetObjectAsync(this.Key, this._data, (int)(DateTime.Today.AddHours(24) - DateTime.Now).TotalMinutes);
+            await this.cache.SetObjectAsync(this.Key, this.data, (int)(DateTime.Today.AddHours(24) - DateTime.Now).TotalMinutes);
 
-            return this._data;
+            return this.data;
         }
     }
 

@@ -5,13 +5,15 @@
     using Microsoft.AspNetCore.SignalR;
     using System.Threading.Tasks;
 
-    public interface IBaseHub<THub> : IHubContext<THub>, IHasId
+    public interface IBaseHub<THub> : IHubContext<THub>, IEasyHub
         where THub : Hub
+    {
+    }
+
+    public interface IEasyHub : IHasId
     {
         Task PushToWindow(string windowId, string method, object message);
 
-        Task PushToAll (string method, object message);
-
-        Task PushToAllUsers(OperationHub hub, object message);
+        Task PushToAll(string method, object message);
     }
 }

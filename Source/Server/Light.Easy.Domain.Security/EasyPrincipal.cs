@@ -130,6 +130,7 @@
 
             // g.p. When we use principal's username it is null without this operation
             var claims = token.Claims.ToList();
+
             if (nameClaim == null)
             {
                 var uniqueNameClaim = token.Claims.FirstOrDefault(x => x.Type == "unique_name");
@@ -218,6 +219,13 @@
                 return null; // throw new EasyException(ErrorCodes.Internal.AuthorizationNoContext);
             }
         }
+
+        /// <summary>
+        /// Will extract the Auth header value.
+        /// </summary>
+        /// <param name="context">Current <see cref="HttpContext"/>.</param>
+        /// <returns>Token otr null.</returns>
+        public static string GetAuth(HttpContext context) => context.Request.Headers.Keys.Contains(Security.Token) ? context.Request.Headers[Security.Token].ToString() : null;
 
         public static EasyPrincipal GetSystem()
         {

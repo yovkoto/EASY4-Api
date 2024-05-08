@@ -482,6 +482,7 @@
             ref ProductDTO product,
             CustomerResultModel crm)
         {
+            // todo: (2024-01-24) sm check with AT
             var current = crm.BrandId == BrandKeys.Dsl ? crm.GetCurrentProductDSL() : crm.GetCurrentProduct();
 
             // 2022-11-30 sm https://lightds.atlassian.net/jira/software/projects/EO/boards/31?selectedIssue=EO-2121

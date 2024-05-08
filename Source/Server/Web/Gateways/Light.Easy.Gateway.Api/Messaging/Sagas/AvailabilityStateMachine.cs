@@ -22,6 +22,7 @@
     using Light.Easy.Domain.Messaging.Responses;
     using Light.Easy.Domain.Messaging.Requests;
     using MongoDB.Bson.Serialization.Attributes;
+    using Light.Easy.Domain.Messaging.State;
 
     public class AvailabilityState : SagaStateMachineInstance, ISagaVersion
     {
@@ -162,8 +163,5 @@
         private AvailabilityResponse AvailabilityFinal { get; set; }
     }
 
-    public class AvailabilityTimeout
-    {
-        public Guid CorrelationId { get; set; }
-    }
+    public class AvailabilityTimeout : StateMachineTimeout { }
 }

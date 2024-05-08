@@ -36,9 +36,10 @@
                 {
                     object value = obj[key];
 
-                    prop.SetValue(res,
-                        value, // value == null ? null : Convert.ChangeType(sValue, p.PropertyType),
-                        null);
+                    if (prop.CanWrite)
+                    {
+                        prop.SetValue(res, value, null);
+                    }
                 }
             }
 

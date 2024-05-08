@@ -49,8 +49,7 @@
             where TException : Exception;
 
         public virtual void Probe(ProbeContext context)
-        { 
-        
+        {
         }
 
         protected void Hit()
@@ -124,9 +123,14 @@
                     throw new EasyException(ErrorCodes.Internal.EndpointNotRegistered, "endpoint " + b);
                 }
 
+                this.Logger.LogDebug(Light.Easy.Domain.Common.Messages.Log.GetActivity("request " + b));
+
                 ISendEndpoint send = await this.Bus.GetSendEndpoint(new Uri(ep.Url.ToLower()));
 
-                await send.Send(AvailabilityRequestHook.FromParent(request, payload.CorrelationId), typeof(AvailabilityRequestHook), context => { context.SetPrincipal(payload.GetPrincipal()); });
+                await send.Send(
+                    AvailabilityRequestHook.FromParent(request, payload.CorrelationId),
+                    typeof(AvailabilityRequestHook),
+                    context => { context.SetPrincipal(payload.GetPrincipal()); });
             }
         }
 
@@ -239,5 +243,4 @@
 
         public override void Probe(ProbeContext context) => base.Probe(context);
     }
-
 }

@@ -10,9 +10,9 @@
     [Route("[controller]")]
     public class ServiceController : ControllerBase
     {
-        private readonly CableCache brandCache;
+        private readonly BrandCache brandCache;
 
-        public ServiceController(CableCache brandCache)
+        public ServiceController(BrandCache brandCache)
         {
             this.brandCache = brandCache;
         }

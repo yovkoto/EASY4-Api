@@ -38,7 +38,7 @@
         private readonly ICache cache;
         private readonly ILogger<CableBrandService> logger;
         private readonly JournalBusService journalService;
-        private readonly CableCache brandCache;
+        private readonly BrandCache brandCache;
 
         public CableBrandService(
             IBrandApiService brandApiService,
@@ -55,7 +55,7 @@
             this.cache = cache;
             this.logger = logger;
             this.journalService = new JournalBusService(this.bus);
-            this.brandCache = new CableCache(this.brandApiService, this.cache);
+            this.brandCache = new BrandCache(this.brandApiService, this.cache);
         }
 
         public async Task<BrandDTO> GetPortfolioAsync(OperationContext context)
@@ -68,7 +68,7 @@
             {
                 brand = this.storeWebService.GetBrandPortfolio(ContainerContext.Current.Configuration.AppKey);
 
-                var prod = this.brandApiService.Run<PortfolioResponse, PortfolioRoot>(this.PrepareRequest(new PortfolioRequest() { Operation = context }));
+                var prod = this.brandApiService.Run<Domain.Response.PortfolioResponse, PortfolioRoot>(this.PrepareRequest(new PortfolioRequest() { Operation = context }));
 
                 await this.cache.SetObjectAsync(brand.Key, brand, (int)(DateTime.Today.AddHours(24) - DateTime.Now).TotalMinutes);
             }

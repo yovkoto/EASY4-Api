@@ -4,12 +4,18 @@
     using MassTransit;
     using MassTransit.ConsumeConfigurators;
     using MassTransit.Definition;
+    using Light.Easy.Domain.Common.Extensions;
 
     public class BaseConsumerDefinition<T> : ConsumerDefinition<T>
         where T : class, IConsumer
     {
-        protected BaseConsumerDefinition(string endpointName, int threadsCount = 3)
+        public BaseConsumerDefinition()
+            : this(typeof(T).FullName.ToLower()) { }
+
+        public BaseConsumerDefinition(string endpointName, int threadsCount = 3)
         {
+            System.Diagnostics.Trace.WriteLine($"{typeof(T).Name} / {endpointName}");
+
             this.EndpointName = endpointName;
 
             this.ConcurrentMessageLimit = threadsCount;

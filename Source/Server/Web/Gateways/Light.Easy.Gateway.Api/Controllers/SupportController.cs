@@ -5,6 +5,7 @@
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Context;
+    using Light.Easy.Domain.Messaging.Responses;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Gateway.Domain.Support.Messages;
@@ -50,54 +51,10 @@
             }
         }
 
-        [HttpGet("brands")]
-        [AllowAnonymous]
-        public async Task<GetBrandsCacheResponse> GetBrandsCache()
+        [HttpGet("portfolio")]
+        public async Task<PortfolioResponse> GetPortfolio()
         {
-#if DEBUG
-            string jsonFilePath = Path.Combine(Directory.GetCurrentDirectory(), "StaticData/apiBrands.json");
-
-            if (System.IO.File.Exists(jsonFilePath))
-            {
-                string jsonContent = await System.IO.File.ReadAllTextAsync(jsonFilePath);
-                GetBrandsCacheResponse savedBrandsFromJSON = JsonConvert.DeserializeObject<GetBrandsCacheResponse>(jsonContent);
-
-                if (savedBrandsFromJSON != null)
-                    return savedBrandsFromJSON;
-            }
-#endif
-
-            var savedBrands = await this.cache.GetObjectAsync<GetBrandsCacheResponse>(this.PortfolioBrands);
-
-            if (savedBrands != null)
-            {
-                return savedBrands;
-            }
-
-            var res = await this.cache.GetObjectAsync<EpmCacheDTO>("epm::global");
-
-            if (res == null)
-            {
-                throw new EasyException(
-                    System.Net.HttpStatusCode.FailedDependency,
-                    Constants.ErrorCodes.Database.NotFound,
-                    "No export brands json in redis");
-            }
-
-            var user = EasyPrincipal.FromContext(this.HttpContext);
-            var client = this.bus.CreateRequestClient<GetBrandsCacheInitialRequest>();
-
-            var response = await client.GetResponse<GetBrandsCacheResponse>(
-                new GetBrandsCacheInitialRequest
-                {
-                    Brands = res.Brands,
-                    Token = this.HttpContext.Request.Headers[Security.Token].ToString(),
-                    VoId = user.VoId, // check if not dealer
-                }, default, RequestTimeout.None);
-
-            await this.cache.SetObjectAsync(this.PortfolioBrands, response.Message);
-
-            return response.Message;
+            return null;
         }
     }
 }

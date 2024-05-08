@@ -14,21 +14,25 @@
         private readonly IBrandService brandService;
         private readonly ICache cache;
 
-        public EpmCacheDTO Data { get; private set; }
-
         public ContainerCache(
             IBrandService brandService,
             ICache cache)
         {
             this.brandService = brandService;
+
             this.cache = cache;
+
+            // not sure why was it missing.
+            this.Init().Wait();
         }
+
+        public EpmCache Data { get; private set; }
 
         public string Key => $"{ContainerContext.Current.Configuration.AppKey}:".GlobalClean();
 
         public async Task Init()
         {
-            this.Data = await this.cache.GetObjectAsync<EpmCacheDTO>(this.Key);
+            this.Data = await this.cache.GetObjectAsync<EpmCache>(this.Key);
 
             if (this.Data == null)
             {
@@ -36,32 +40,27 @@
             }
         }
 
-        private async Task Load()
-        {
-            this.Data = new EpmCacheDTO
-            {
-                Brands = await this.brandService.Export()
-            };
-
-            await this.cache.SetObjectAsync(this.Key, this.Data);
-        }
-
-        public async Task Update(Action<EpmCacheDTO> apply)
+        public async Task Update(Action<EpmCache> apply)
         {
             if (this.Data == null)
             {
-                this.Data = await this.cache.GetObjectAsync<EpmCacheDTO>(this.Key);
-                this.Data ??= new EpmCacheDTO();
+                this.Data = await this.cache.GetObjectAsync<EpmCache>(this.Key);
+                this.Data ??= new EpmCache();
             }
 
             apply?.Invoke(this.Data);
 
             await this.cache.SetObjectAsync(this.Key, this.Data);
         }
-    }
 
-    public class EpmCacheDTO
-    {
-        public List<BrandEPM> Brands { get; set; }
+        private async Task Load()
+        {
+            this.Data = new EpmCache
+            {
+                Brands = await this.brandService.Export()
+            };
+
+            await this.cache.SetObjectAsync(this.Key, this.Data);
+        }
     }
 }

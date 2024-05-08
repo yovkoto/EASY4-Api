@@ -3,6 +3,7 @@
     using System;
     using Light.Easy.Domain.Common;
     using Microsoft.AspNetCore.Authorization;
+    using Microsoft.AspNetCore.SignalR;
     using Microsoft.Extensions.DependencyInjection;
     using Microsoft.Extensions.Logging;
 
@@ -11,11 +12,12 @@
     {
         public DefConHub(
             ILogger<DefConHub> logger,
-            IServiceScopeFactory resolver)
-            : base(logger, resolver)
+            IServiceScopeFactory resolver,
+            IHubContext<DefConHub> hubContext)
+            : base(logger, resolver, hubContext)
         {
         }
 
-        public override object GetId() => Constants.Hubs.Portal;
+        public override object GetId() => Constants.Hubs.DefCon;
     }
 }

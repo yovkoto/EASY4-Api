@@ -15,6 +15,7 @@
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.EPM.DataAccess.Abstractions;
     using Light.Easy.Web.EPM.BusinessLogic;
+    using Light.Easy.Web.EPM.Domain;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
@@ -72,6 +73,15 @@
 
             // return this.Ok((await this.brandService.GetByKey(brand)).ToDTO());
         }
+
+        [HttpGet]
+        [Route("cache")]
+        public async Task<IActionResult> GetCached() => await EasyWrapper<EpmCache>.RunAuto<EpmCache, object>(
+                () =>
+                {
+                    return this.brandService.GetCache();
+                },
+                null, null);
 
         [HttpGet("{brand}/product/{productId}")]
         public async Task<IActionResult> Product(string brand, string productId)

@@ -40,7 +40,12 @@
         /// <summary>
         /// Result will be dleivered directly over the Hub to UI
         /// </summary>
-        Hub = 8
+        Hub = 8,
+
+        /// <summary>
+        /// Result is being directly published to an awaitable request.
+        /// </summary>
+        BusResponse = 16
     }
 
     public interface IOperationContextTyped : IOperationContext
@@ -218,7 +223,7 @@
     public class OperationContext : IOperationContext, IHasCreator, IHasId
     {
         /// <summary>
-        /// A static bridge to the. It will be set in BaseHub.
+        /// A static bridge to the hubs. It will be set in BaseHub.
         /// </summary>
         public static Action<OperationHub, object> HubBridge { get; set; }
 
@@ -481,6 +486,8 @@
         public EOperationResponse Type { get; set; } = EOperationResponse.Return;
 
         public string Url { get; set; }
+
+        public Uri Address { get; set; }
 
         public string TypeConsumer { get; set; }
 

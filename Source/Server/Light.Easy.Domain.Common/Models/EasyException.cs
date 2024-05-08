@@ -109,6 +109,11 @@
 
         public static EasyException FromApi(ApiError apiError)
         {
+            if (apiError == null)
+            {
+                return null;
+            }
+
             EasyException e = new EasyException(ErrorCodes.Internal.ApiError + apiError.Status)
             {
                 ApiError = apiError

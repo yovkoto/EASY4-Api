@@ -10,27 +10,14 @@
     using Light.Easy.Domain.Shared.Models.Base;
     using Light.Easy.Domain.Messaging.Models;
 
-    public class AvailabilityResponse : Collectable<AvailabilityBrand>
+    public class AvailabilityResponse : CollectableResponse<AvailabilityBrand>
     {
         public Guid CorrelationId { get; set; }
 
         public Address Address { get; set; }
-
-        public bool IsDone
-        {
-            get
-            {
-                if (this.Collection != null)
-                {
-                    return this.Collection.Count == this.Collection.Where(x => x.Value.Status == ERequestStatus.Failed || x.Value.Status == ERequestStatus.Done).Count();
-                }
-
-                return false;
-            }
-        }
     }
 
-    public class AvailabilityBrand : BaseModelWithError<string>, IBusCorrelation
+    public class AvailabilityBrand : BaseModelWithError<string>, IBusCorrelation, IHasRequestStatus
     {
         public AvailabilityBrand(string id)
         {
