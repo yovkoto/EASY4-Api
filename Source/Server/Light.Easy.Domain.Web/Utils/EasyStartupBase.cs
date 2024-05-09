@@ -510,11 +510,13 @@
 
             app.UseRouting();
 
-            app.UseSentryTracing();
+            if (!env.IsDevelopment())
+            {
+                app.UseSentryTracing();
 
-            SentrySdk.CaptureMessage("Hello Sentry");
-
-            if (env.IsDevelopment())
+                SentrySdk.CaptureMessage("Hello Sentry");
+            }
+            else // if (env.IsDevelopment())
             {
                 app.UseCors(CorsAllowAllOriginsPolicyName);
             }
