@@ -157,7 +157,7 @@ namespace Light.Easy.Migrations.Booking.Migrations
                     b.Property<int>("CustomerId")
                         .HasColumnType("int");
 
-                    b.Property<bool?>("SahreData")
+                    b.Property<bool?>("ShareData")
                         .HasColumnType("bit");
 
                     b.HasKey("Id");
