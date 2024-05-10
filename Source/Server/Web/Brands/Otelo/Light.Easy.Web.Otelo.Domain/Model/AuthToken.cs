@@ -100,7 +100,7 @@
 
             EasyConnection config = ContainerContext.Current.Configuration.Local.Interfaces.First(x => x.Id == InterfaceKeys.ApiBrand);
 
-            if (string.IsNullOrEmpty(this.customer.Password) && this.customer.Type != ECustomerLoginType.mtan)
+            if (string.IsNullOrEmpty(this.customer.Password) && this.customer.Type != ECustomerLoginType.mtan && this.customer.Type != ECustomerLoginType.skipTan)
             {
                 throw new EasyException(ErrorCodes.Customer.PasswordEmpty);
             }
@@ -117,6 +117,21 @@
                     RetailerName = HttpUtility.UrlEncode(this.principal.RetailerName),
                     VoId = this.principal.VoId
                 };
+            }
+            else if (this.customer.Type == ECustomerLoginType.skipTan && !string.IsNullOrEmpty(this.customer.SkipReason))
+            {
+                r.Model = new AuthTokenRequestData()
+                {
+                    ClientId = config.ClientId,
+                    ClientSecret = config.ClientSecret,
+                    GrantType = "skip",
+                    Username = this.customer.Username,
+                    //RetailerName = HttpUtility.UrlEncode(this.principal.RetailerName),
+                    //VoId = this.principal.VoId,
+                    SkipReason = this.customer.SkipReason
+                };
+
+                r.Url += "?channel=POS";
             }
             else
             {
@@ -200,6 +215,9 @@
 
             [JsonProperty("void")]
             public string VoId { get; set; }
+
+            [JsonProperty("skip_reason", NullValueHandling = NullValueHandling.Ignore)]
+            public string SkipReason { get; set; }
         }
 
         public AuthTokenRequest()
