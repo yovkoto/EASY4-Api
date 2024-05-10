@@ -1,7 +1,7 @@
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: nbaMongo-clear-cfg
+  name: nbamongo-clear-cfg
 data:
   import.sh: |
     #!/bin/bash
@@ -11,7 +11,7 @@ data:
     export PATH=/root/.local/bin:$PATH
     
     # Nba Mongo Clear Get SSO token
-    token=$(curl -H "Content-Type: application/x-www-form-urlencoded" -H "Accept: application/json" -H "Authorization: Basic X2ZjZTU5MjBiMmJmZjBlNzJiZjMyMzZmNjU1NTdmNDZjNzMzYjg5NDJlMDpfOTEzZTE4MDU1MTJjMDM3MmYyODliYjc4MmY4MjJmNDk2Mjk4ZWEwYmI2" --data "grant_type=client_credentials&scope=vodafone" https://easy4-sso.tradelight.net/simplesaml/module.php/oidc/token.php | grep "access_token" | sed -e 's/^.*"access_token":"\([^"]*\)".*$/\1/')
+    token=$(curl -H "Content-Type: application/x-www-form-urlencoded" -H "Accept: application/json" -H "Authorization: Basic X2ZjYjU5MjBiMmJmZjBlNzJiZjMyMzZmNjU1NTdmNDZjNzMzYjg5NDJlMTpfZWVlZTE4MDU1MTJjMDM3MmYyODliYjc4MmY4MjJmNDk2Mjk4ZWEwYmI2" --data "grant_type=client_credentials&scope=vodafone" https://easy4-sso.vf-easy.de/simplesaml/module.php/oidc/token.php | grep "access_token" | sed -e 's/^.*"access_token":"\([^"]*\)".*$/\1/')
     echo $token
 
     # Nba Mongo Clear Invoke
@@ -20,30 +20,30 @@ data:
 apiVersion: batch/v1
 kind: CronJob
 metadata:
-  name: nbaMongo-clear
+  name: nbamongo-clear
   namespace: easy4
   labels:
-    k8s-app: nbaMongo-clear
+    k8s-app: nbamongo-clear
 spec:
-  suspend: true
+  suspend: false
   schedule: "0 2 * * *"
   jobTemplate:
     spec:
       template:
         metadata:
-          name: nbaMongo-clear
+          name: nbamongo-clear
           labels:
-            k8s-app: nbaMongo-clear
+            k8s-app: nbamongo-clear
         spec:
           restartPolicy: "Never"
           volumes:
-            - name: nbaMongo-clear-cfg
+            - name: nbamongo-clear-cfg
               configMap:
-                name: nbaMongo-clear-cfg
+                name: nbamongo-clear-cfg
           containers:
             - name: ingestor
               volumeMounts:
-                - name: nbaMongo-clear-cfg
+                - name: nbamongo-clear-cfg
                   mountPath: /scripts
               image: bitnami/minideb:latest
               env:

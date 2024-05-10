@@ -101,19 +101,22 @@
 
                     webBuilder.ConfigureAppConfiguration((hostingContext, config) =>
                     {
-                        var settings = config.Build();
-
-                        var section = settings.GetSection(nameof(Sentry));
-
-                        if (section != null)
+                        if (!hostingContext.HostingEnvironment.IsDevelopment())
                         {
-                            webBuilder.UseSentry();
+                            var settings = config.Build();
 
-                            // 2024-04-29 sm: exclude our own exceptions.
-                            SentrySdk.Init(options =>
+                            var section = settings.GetSection(nameof(Sentry));
+
+                            if (section != null)
                             {
-                                options.AddExceptionFilter(new ExceptionTypeFilter<EasyException>());
-                            });
+                                webBuilder.UseSentry();
+
+                                // 2024-04-29 sm: exclude our own exceptions.
+                                SentrySdk.Init(options =>
+                                {
+                                    options.AddExceptionFilter(new ExceptionTypeFilter<EasyException>());
+                                });
+                            }
                         }
                     });
                 })
