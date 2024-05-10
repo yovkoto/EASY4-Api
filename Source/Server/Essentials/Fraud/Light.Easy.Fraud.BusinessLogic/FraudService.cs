@@ -118,6 +118,17 @@
                     }
                 }
 
+                if (model.OteloFieldsGuess)
+                {
+                    throw new EasyException(ErrorCodes.Fraud.InvalidMask, new ApiError()
+                    {
+                        Detail = new ApiErrorDetail()
+                        {
+                            Text = JsonConvert.SerializeObject(MappingProfile.MapperInstance.Map<CustomerPassword, PasswordMaskResponse>(mg.Current))
+                        }
+                    });
+                }
+
                 mg.Model.ReCreate();
 
                 await CustomerPasswordMG.UpdateAsync(this.mongo, mg);

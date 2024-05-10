@@ -141,12 +141,12 @@
         /// will be used for otelo skip tan + otelo magma tan case where we have 4 fields
         /// </summary>
         /// <returns></returns>
-        private bool ValidateFields(string surname = null, string birthday = null, string zip = null, string iban = null)
+        private bool ValidateFields(string customerId = null, string birthday = null, string zip = null, string iban = null)
         {
             var correct = 0;
 
             if (this.Birthday == birthday) correct++;
-            if (this.Surname == surname) correct++;
+            if (this.CustomerId == customerId) correct++;
             if (this.Zip == zip) correct++;
             if (this.Iban == iban) correct++;
 
@@ -189,7 +189,7 @@
 
         public bool ValidateOteloFields(PasswordMaskValidate model)
         {           
-            if (!this.ValidateFields(model.Surname,model.Birthday,model.Zip,model.Iban))
+            if (!this.ValidateFields(model.CustomerId,model.Birthday,model.Zip,model.Iban))
             {
                 this.IncTryCounter();
 

@@ -19,5 +19,7 @@
         public string Zip { get; set; }
 
         public string Iban { get; set; }
+
+        public string CustomerId { get; set; }
     }
 }
