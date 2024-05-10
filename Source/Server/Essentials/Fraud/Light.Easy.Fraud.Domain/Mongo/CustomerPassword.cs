@@ -137,6 +137,22 @@
             return true;
         }
 
+        /// <summary>
+        /// will be used for otelo skip tan + otelo magma tan case where we have 4 fields
+        /// </summary>
+        /// <returns></returns>
+        private bool ValidateFields(string customerId = null, string birthday = null, string zip = null, string iban = null)
+        {
+            var correct = 0;
+
+            if (this.Birthday == birthday) correct++;
+            if (this.CustomerId == customerId) correct++;
+            if (this.Zip == zip) correct++;
+            if (this.Iban == iban) correct++;
+
+            return correct >= 3;
+        }
+
         private void IncTryCounter()
         {
             if (this.Blocked == null)
@@ -147,9 +163,33 @@
             this.Blocked.Increment();
         }
 
-        public bool Validate(string input)
+        public bool Validate(PasswordMaskValidate model)
         {
-            if (!this.ValidatePassword(input))
+            if (model.OteloFieldsGuess)
+            {
+                if (!this.ValidateOteloFields(model))
+                {
+                    this.IncTryCounter();
+
+                    return false;
+                }
+
+                return true;
+            }
+
+            if (!this.ValidatePassword(model.Input))
+            {
+                this.IncTryCounter();
+
+                return false;
+            }
+
+            return true;
+        }
+
+        public bool ValidateOteloFields(PasswordMaskValidate model)
+        {           
+            if (!this.ValidateFields(model.CustomerId,model.Birthday,model.Zip,model.Iban))
             {
                 this.IncTryCounter();
 
