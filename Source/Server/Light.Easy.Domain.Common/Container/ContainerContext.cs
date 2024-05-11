@@ -28,6 +28,11 @@
         /// </summary>
         private IEnumerable<MessageEndpoint> Endpoints => this.Configuration.Messaging.Endpoints.Where(x => x.Container == this.Configuration.AppKey).ToList();
 
+        /// <summary>
+        /// Search inside the preconfigured endpoints by id.
+        /// </summary>
+        /// <param name="id">Id of the endpoint in the appsettings.shared.</param>
+        /// <returns><see cref="MessageEndpoint"/>.</returns>
         public MessageEndpoint FindEndpoint(string id)
         {
             if (this.Configuration.Messaging != null && this.Configuration.Messaging.Endpoints != null)

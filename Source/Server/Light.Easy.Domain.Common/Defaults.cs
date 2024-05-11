@@ -67,6 +67,8 @@
 
         public static string DummyVoid = new string('v', 8);
 
+        public static int FailedApiResponseStatus = 999;
+
         /// <summary>
         /// Lifetime of existing customer object inminutes.
         /// </summary>

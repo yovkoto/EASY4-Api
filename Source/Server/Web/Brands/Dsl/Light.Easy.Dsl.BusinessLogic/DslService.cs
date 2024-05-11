@@ -13,6 +13,7 @@ namespace Light.Easy.Dsl.BusinessLogic
     using System.Xml.Serialization;
     using Light.Easy.Booking.BusinessLogic;
     using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Brand;
@@ -63,7 +64,7 @@ namespace Light.Easy.Dsl.BusinessLogic
                     //voId = dto.PrincipalDTO.VoId,
                     privateCustomerData = new Domain.Xml.PrivateCustomerData()
                     {
-                        birthdate = dto.GetModel().Birthday?.ToString("yyyy-MM-dd")
+                        birthdate = dto.GetModel().Birthday?.ToString(Defaults.DefaultDateFormatIso)
                     },
                     fixedNetPhoneNumber = new Domain.Xml.FixedNetPhoneNumber()
                     {
@@ -105,7 +106,7 @@ namespace Light.Easy.Dsl.BusinessLogic
             {
                 TaskId = task,
                 OperationId = context.Current.Id,
-                Request = new EposCacheItem.EposContent()
+                Request = new EposContent()
                 {
                     Model = m
                 }

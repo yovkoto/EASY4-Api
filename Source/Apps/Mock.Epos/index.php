@@ -12,8 +12,15 @@ if($_SERVER['REQUEST_METHOD'] == 'POST') {
 $epos = new Epos($client);
 
 // 2024-02-15 sm: simulate epos constipatiion.
-if($client == '4086009906331-0012') {
+if($client == 'xxx-4086009906331-0012') {
 	return;
+}
+
+// dump complete request
+if(false) {
+	print_r($_REQUEST);
+	print_r($_POST);
+	die();
 }
 
 // for test
@@ -30,6 +37,10 @@ $contents = binaryToString( file_get_contents( $_FILES['formXmlFile']['tmp_name'
 /*
 $filename = 'ResponseRequest.xml';
 */
+
+// 2024-05-10 sm - return success
+header('eposServerStatus: 0');
+
 try {
 	if($filename) {
 		if ($filename == 'AcknowledeXmlFile.xml') {

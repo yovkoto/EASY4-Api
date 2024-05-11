@@ -46,7 +46,7 @@ namespace Light.Easy.Web.Vf.BusinessLogic
             {
                 TaskId = task,
                 OperationId = context.Current.Id,
-                Request = new EposCacheItem.EposContent()
+                Request = new EposContent()
                 {
                     Model = new Essentials.Epos.Domain.Dsl.CustomerLoginRequest
                     {

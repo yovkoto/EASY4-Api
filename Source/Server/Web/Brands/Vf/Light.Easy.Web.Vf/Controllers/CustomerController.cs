@@ -49,7 +49,7 @@ namespace Light.Easy.Vf.Web.Controllers
                 // Url = NetPath.Combine(ContainerContext.Current.Url, "customer/callback")
                 Type = EOperationResponse.Bus,
                 TypeConsumer = typeof(EposVfCacheItem).GetShortTypeName(),
-                Url = "queue:" + typeof(EposResponseConsumer).FullName
+                Url = Constants.Parameters.QueueColon + typeof(EposResponseConsumer).FullName
             })))
             {
                 ctx.Current.Model = EasyProcessService.CreateLogin(ctx.Current);

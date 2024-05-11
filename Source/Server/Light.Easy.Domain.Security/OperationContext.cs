@@ -139,7 +139,7 @@
                 o.Id = Guid.NewGuid();
             }
 
-            Extract();
+            this.Extract();
 
             return o;
         }
@@ -169,38 +169,38 @@
         /// Will try to cast the delivered JObject (from api-call) to the typed param T.
         /// </summary>
         /// <returns> Model as T.</returns>
-        public object Extract() => Extract(null);
+        public object Extract() => this.Extract(null);
 
         public object Extract(HttpContext http)
         {
-            if (Model != null && Model.GetType() == typeof(JObject))
+            if (this.Model != null && this.Model.GetType() == typeof(JObject))
             {
-                var m = JsonConvert.DeserializeObject<T>(Model.ToString());
+                var m = JsonConvert.DeserializeObject<T>(this.Model.ToString());
 
                 if (m != null)
                 {
-                    Model = m;
+                    this.Model = m;
                 }
             }
 
             // 2023-11-11 sm assign the operationId to the model.
-            if (Model is IOperationOffspring)
+            if (this.Model is IOperationOffspring)
             {
-                (Model as IOperationOffspring).OperationId = Id;
+                (this.Model as IOperationOffspring).OperationId = Id;
             }
 
             // 2023-10-03 sm auto extract creator if needed
-            if (http != null && Model is IHasCreator)
+            if (http != null && this.Model is IHasCreator)
             {
-                if (string.IsNullOrEmpty((Model as IHasCreator).Creator))
+                if (string.IsNullOrEmpty((this.Model as IHasCreator).Creator))
                 {
                     var p = EasyPrincipal.FromContext(http);
 
-                    (Model as IHasCreator).Creator = p.Username;
+                    (this.Model as IHasCreator).Creator = p.Username;
                 }
             }
 
-            return Model;
+            return this.Model;
         }
 
         /// <summary>
@@ -401,32 +401,6 @@
                         {
                             OperationContext.HubBridge.Invoke(this.Reaction.Hub, data);
                         }
-                        //// in the reaction there is property Hub
-                        //// there is a property string Hub that we use to locate the Hub we want to use via reflection
-                        //// without using dependency injections
-                        //string hubName = Reaction.Hub.HubName;
-                        //Assembly targetAssembly = Assembly.Load("Light.Easy.Gateway.Api");
-
-                        //if (targetAssembly == null)
-                        //    return null;
-
-                        //Type[] types = targetAssembly.GetTypes();
-                        //string desiredNamespace = "Light.Easy.Gateway.Api.Hubs";
-                        //UserInfo user = Reaction.Hub.UserInfo;
-                        //foreach (Type type in types)
-                        //{
-                        //    if (type.Namespace != desiredNamespace)
-                        //        continue;
-
-                        //    if (type.Name != hubName)
-                        //        continue;
-
-                        //    object hubInstance = Activator.CreateInstance(type);
-
-                        //    Type hubType = hubInstance.GetType();
-                        //    MethodInfo hubMethod = hubType.GetMethod(Reaction.Hub.MethodName, new[] { typeof(string), typeof(string), typeof(string), typeof(string) });
-                        //    hubMethod.Invoke(hubInstance, new[] { data, user.WindowId, user.ConnectionId, user.Username });
-                        //}
 
                         break;
                     }
@@ -434,7 +408,7 @@
                 default:
                     {
                         ISendEndpoint ep = await bus.GetSendEndpoint(new Uri(this.Reaction.Url.ToLower()));
-                        var t = System.Type.GetType(Reaction.TypeConsumer);
+                        var t = System.Type.GetType(this.Reaction.TypeConsumer);
                         await ep.Send(data.CastJson(t), t);
                         break;
                     }

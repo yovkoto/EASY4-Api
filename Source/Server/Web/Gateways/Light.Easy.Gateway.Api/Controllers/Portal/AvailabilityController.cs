@@ -43,50 +43,53 @@
         }
 
         /// <summary>
-        /// Simple case where the result of the portfolio process is being delivered directly to the output.
+        /// Simple case where the result of the availability is being delivered directly to the output. Sample request GET: .../portal/Availability?address.zip=50823&address.city=Köln&address.nr=126&address.street=Vogelsanger Str.&brands[0]=cable&brands[1]=dsl.
         /// </summary>
+        /// <param name="model">Object of type <see cref="AvailabilityRequest"/>.</param>
         /// <returns>An object of <see cref="AvailabilityResponse"/>.</returns>asd
-        /*
         [HttpGet]
-        public async Task<IActionResult> Get()
+        public async Task<IActionResult> Get([FromQuery] AvailabilityRequest model)
         {
             return await EasyWrapper<AvailabilityResponse>.RunAutoAsync<AvailabilityResponse, object>(
                 async () =>
                 {
-                    var request = new PortfolioRequest("cable,dsl".Split(',').ToArray())
-                    {
-                        CorrelationId = Guid.NewGuid(),
-                        Reaction = new OperationReaction()
+                    // we store the OC in mongo to have a clue what should be done in the epos-related availability e.g. DSL.
+                    using (var ctx = new EasyOperationService(
+                        this.mongo,
+                        new OperationContext()
                         {
-                            Type = EOperationResponse.BusResponse
-                        },
-                        Token = EasyPrincipal.GetAuth(this.HttpContext)
-                    };
-
-                    // todo: (2024-01-24) sm: append autorization.
-                    var client = this.bus.CreateRequestClient<PortfolioRequest>();
-
-                    Response<AvailabilityResponse> response = await client.GetResponse<AvailabilityResponse>(request, default, RequestTimeout.None);
-
-                    // todo: (2024-01-28) sm: has to be automatic.
-                    foreach (var v in response.Message.Collection.Values)
+                            Reaction = new OperationReaction()
+                            {
+                                Type = EOperationResponse.BusResponse
+                            },
+                            Model = new AvailabilityRequest(model.Brands)
+                            {
+                                CorrelationId = Guid.NewGuid(),
+                                Reaction = new OperationReaction()
+                                {
+                                    Type = EOperationResponse.BusResponse
+                                },
+                                Address = model.Address,
+                                Token = EasyPrincipal.GetAuth(this.HttpContext)
+                            }
+                        }))
                     {
-                        v.Data = JsonConvert.DeserializeObject<BrandEPM>(v.Raw);
+                        // todo: (2024-01-24) sm: append autorization.
+                        var client = this.bus.CreateRequestClient<AvailabilityRequest>();
 
-                        v.Raw = null;
+                        Response<AvailabilityResponse> response = await client.GetResponse<AvailabilityResponse>(ctx.Current.Model, default, RequestTimeout.None);
+
+                        return response.Message;
                     }
-
-                    return response.Message;
                 },
                 null, null);
         }
-        */
 
         [HttpPost("[action]")]
         public async Task<IActionResult> Deliver(OperationContextTyped<AvailabilityRequest> context)
         {
             // context.reaction should contain the hub configuration to push the response to.
-            // thew new operation contains the destination where the results should be delivered
+            // thew new operation contains the destination where the results should be delivered -> take model and assign reaction.
             using (var ctx = new EasyOperationService(this.mongo, EasyOperationService.Wrap(context.Unwrap(), new OperationReaction()
             {
                 Type = EOperationResponse.Bus,
@@ -98,7 +101,6 @@
                 ctx.Current.Model = EasyProcessService.CreateAvailability(ctx.Current);
 
                 // publish request to start the saga. OperationId is assigned inside of getmodel.
-                // await this.bus.PublishToEndpoint<AvailabilityRequest>(ContainerContext.Current.FindEndpoint(Constants.MessagePools.Availability), (AvailabilityRequest)ctx.Current.GetInitialModel());
                 await this.bus.Publish<AvailabilityRequest>((AvailabilityRequest)ctx.Current.GetInitialModel(), context => { context.SetPrincipal(this.Principal); });
 
                 // return an dummy result with the same id.

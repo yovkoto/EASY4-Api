@@ -23,6 +23,7 @@
     using Light.Easy.Domain.Messaging.Requests;
     using MongoDB.Bson.Serialization.Attributes;
     using Light.Easy.Domain.Messaging.State;
+    using Light.Easy.Domain.Messaging.Tools;
 
     public class AvailabilityState : SagaStateMachineInstance, ISagaVersion
     {
@@ -39,6 +40,10 @@
         public Guid OperationId { get; set; }
 
         public EasyPrincipal Principal { get; set; }
+
+        public string Token { get; set; }
+
+        public OperationReaction Reaction { get; set; }
 
         public AvailabilityResponse Response { get; set; }
     }
@@ -77,6 +82,8 @@
 
                     // store the operation id from the context issued the request.
                     x.Instance.OperationId = x.Data.OperationId;
+                    x.Instance.Token = x.Data.Token;
+                    x.Instance.Reaction = x.Data.Reaction;
                 })
                 .IfElse(
                     x => { return false; },
@@ -123,6 +130,33 @@
                         .Activity(a => a.OfType<AvailabilityResponseActivity>())));
 
             this.DuringAny(
+                this.When(this.ResponseEvent)
+                    .Activity(a => a.OfType<AvailabilityResponseActivity>())
+                    .If(
+                        x => { return x.Instance.Response.IsDone; },
+                        x => x.Then(async x =>
+                        {
+                            this.logger.LogDebug($"{nameof(this.ResponseEvent)}: done {x.Data.CorrelationId}");
+
+                            // publish response immediatelly since it wont work in the reaction itself.
+                            if (x.Instance.Reaction.Type == EOperationResponse.BusResponse)
+                            {
+                                var endpoint = await x.GetSendEndpoint(x.Instance.Reaction.Address);
+
+                                await endpoint.Send<AvailabilityResponse>(
+                                    x.Instance.Response,
+                                    r =>
+                                    {
+                                        r.RequestId = x.Instance.RequestId;
+                                        r.SetAuth(x.Instance.Token);
+                                    });
+
+                                // raise the event manually.
+                                // await this.RaiseEvent(x.Instance, this.DoneEvent, x.Instance.Response);
+                                // raise the event manually.
+                                // await x.Publish(x.Instance.Response);
+                            }
+                        })),
                 this.When(this.ExpirationSchedule.Received)
                     .Then(x =>
                     {

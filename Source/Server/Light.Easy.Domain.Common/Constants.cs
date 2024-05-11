@@ -23,6 +23,13 @@
             public const string CurrencyUnit = "€";
         }
 
+        public static class Parameters
+        {
+            public const string Queue = "queue";
+
+            public const string QueueColon = Parameters.Queue + ":";
+        }
+
         public static class Security
         {
             public const string XToken = "X-Token";
@@ -554,6 +561,7 @@
             }
         }
 
+        // todo: (sm 2024-05-09) -> И ти ли Бруте :)
         public static class Links
         {
             public const string Prod = "www.vf-easy.de";

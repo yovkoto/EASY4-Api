@@ -19,6 +19,9 @@
     using Microsoft.Extensions.Options;
     using Newtonsoft.Json;
     using Light.Easy.Essentials.Epos.BusinessLogic.Extensions;
+    using Light.Easy.Domain.Shared.Brand;
+    using MassTransit;
+    using Light.Easy.Essentials.Epos.Domain.Shared;
 
     public class EposClientService : IEposClientService
     {
@@ -50,15 +53,19 @@
 
         private readonly ILogger<EposClientService> logger;
 
+        private readonly IBus bus;
+
         public EposClientService(
             IOptionsMonitor<EposSettings> settings,
             ILogger<EposClientService> logger,
-            EposContext eposContext)
+            EposContext eposContext,
+            IBus bus)
         {
             Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
             this.settings = settings.CurrentValue;
             this.logger = logger;
             this.eposContext = eposContext;
+            this.bus = bus;
         }
 
         public async Task<EposResponse<Stream>> SendAsync(EposFile file)
@@ -100,6 +107,20 @@
                     await this.ProcessAnswer(r, false);
 
                     return r;
+                }
+            }
+            else
+            {
+                if (res != null)
+                {
+                    if (this.HasContent(res))
+                    {
+                        var data = await res.Content.ReadAsStreamAsync();
+
+                        var content = await new StreamReader(data).ReadToEndAsync();
+
+                        this.logger.LogDebug("Epos response wrong: " + content);
+                    }
                 }
             }
 
@@ -297,7 +318,7 @@
             {
                 var resp = await httpClient.SendAsync(request);
 
-                var status = int.Parse(this.GetFirstHeaderValue(resp.Headers, EposClientService.EposServerStatus));
+                var status = int.Parse(this.GetFirstHeaderValue(resp.Headers, EposClientService.EposServerStatus, Defaults.FailedApiResponseStatus));
 
                 this.logger.LogDebug("Response [" + status + "][" + resp.StatusCode + "][" + (await resp.Content.ReadAsStringAsync()).Length + "]");
 
@@ -333,6 +354,7 @@
             stringBuilder.Append("\r\n");
 
             var bytes = Encoding.UTF8.GetBytes(stringBuilder.ToString());
+
             await networkStream.WriteAsync(bytes, 0, bytes.Length);
 
             byte[] data = new byte[BufferSize];
@@ -378,9 +400,13 @@
             return this.IsPdf(res.Headers);
         }
 
-        private string GetFirstHeaderValue(HttpHeaders headers, string headerName)
+        private string GetFirstHeaderValue(
+            HttpHeaders headers,
+            string headerName,
+            object fallback = null)
         {
-            return headers.TryGetValues(headerName, out IEnumerable<string> values) ? values.FirstOrDefault() : null;
+            return headers.TryGetValues(headerName, out IEnumerable<string> values) ? values.FirstOrDefault() :
+                fallback != null ? fallback.ToString() : null;
         }
 
         private bool IsPdf(HttpHeaders headers)
@@ -402,7 +428,7 @@
             }
 
             // if exception above RES is null
-            var eposStatus = res == null ? 1 : int.Parse(this.GetFirstHeaderValue(res.Headers, EposClientService.EposServerStatus));
+            var eposStatus = res == null ? 1 : int.Parse(this.GetFirstHeaderValue(res.Headers, EposClientService.EposServerStatus, 500));
 
             var data = await res.Content.ReadAsStringAsync();
 
@@ -466,9 +492,21 @@
 
         private async Task DeliverResponse(bool hasError, bool isPdf, string fileName, byte[] binary, string orderId)
         {
+            if (EposContractId.OrderIsLegacy(orderId))
+            {
+                await this.DeliverResponseLegacy(hasError, isPdf, fileName, binary, orderId);
+
+                return;
+            }
+
+            await this.DeliverResponseCloud(hasError, isPdf, fileName, binary, orderId);
+        }
+
+        private async Task DeliverResponseLegacy(bool hasError, bool isPdf, string fileName, byte[] binary, string orderId)
+        {
             string base64String = Convert.ToBase64String(binary);
 
-            EposBridgeResponse model = new EposBridgeResponse
+            EposLegacyBridgeResponse model = new EposLegacyBridgeResponse
             {
                 FileName = fileName,
                 Xml = isPdf ? base64String : Encoding.UTF8.GetString(binary),
@@ -525,9 +563,27 @@
                 this.logger.LogError("Exception caught: {Excepttion}", ex.ToString());
             }
         }
+
+        private async Task DeliverResponseCloud(bool hasError, bool isPdf, string fileName, byte[] binary, string orderId)
+        {
+            await this.bus.Publish(new EposResponseItem()
+            {
+                TaskId = orderId,
+                Content = new EposContent()
+                {
+                    IsPdf = isPdf,
+                    HasError = isPdf,
+                    Filename = fileName,
+                    Model = binary
+                }
+            });
+        }
     }
 
-    public class EposBridgeResponse
+    /// <summary>
+    /// This model will be used to push responses to the legacy bridge app.
+    /// </summary>
+    public class EposLegacyBridgeResponse
     {
         public string Xml { get; set; }
 

@@ -20,6 +20,8 @@
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Messaging.Requests;
     using Light.Easy.Domain.Messaging.Tools;
+    using Light.Easy.Domain.Security;
+    using static Light.Easy.Domain.Common.Constants.ErrorCodes.Container;
 
     public abstract class AvailabilityActivity<TState, T> : Activity<TState, T>
     {
@@ -57,12 +59,17 @@
             System.Diagnostics.Trace.WriteLine("Hit: " + this.GetType().Name);
         }
 
-        protected async Task React(AvailabilityState state, AvailabilityResponse data)
+        protected async Task React(BehaviorContext<AvailabilityState, AvailabilityResponse> context)
         {
-            var ctx = EasyOperationService.FromDatabase(this.Mongo, state.OperationId);
+            // in this case ther is no context => create virtual one just to use the React method.
+            var ctx = new OperationContext()
+            {
+                Reaction = context.Instance.Reaction,
+                Principal = EasyPrincipal.FromToken(context.Instance.Token)
+            };
 
-            // the target of the operation is within the Child operation.
-            await ctx.Current.Child.ReactAsync(this.Bus, data);
+            // In response we have the collected data.
+            await ctx.ReactAsync(this.Bus, context.Instance.Response);
         }
     }
 
@@ -127,10 +134,12 @@
 
                 ISendEndpoint send = await this.Bus.GetSendEndpoint(new Uri(ep.Url.ToLower()));
 
+                this.Logger.LogDebug("Send it to " + ep.Url);
+
                 await send.Send(
                     AvailabilityRequestHook.FromParent(request, payload.CorrelationId),
                     typeof(AvailabilityRequestHook),
-                    context => { context.SetPrincipal(payload.GetPrincipal()); });
+                    context => { context.SetAuth(state.Token); });
             }
         }
 
@@ -176,18 +185,13 @@
             // collect responses with status.
             context.Instance.Response.Collect(context.Data.AutoStatus());
 
-            await next.Execute(context);
-
             // notify saga if final.
-            if (context.Instance.Response.IsDone)
+            if (context.Instance.Reaction.Type == EOperationResponse.Hub && context.Instance.Response.IsDone)
             {
-                await this.Bus.Publish<AvailabilityResponse>(context.Instance.Response);
+                await this.Bus.Publish<PortfolioResponse>(context.Instance.Response);
             }
-            else
-            {
-                // notify the issuer.
-                await this.React(context.Instance, context.Instance.Response);
-            }
+
+            await next.Execute(context);
         }
 
         public override Task Faulted<TException>(BehaviorExceptionContext<AvailabilityState, AvailabilityBrand, TException> context, Behavior<AvailabilityState, AvailabilityBrand> next)
@@ -230,8 +234,11 @@
                 }
             }
 
-            // notify the issuer.
-            await this.React(context.Instance, context.Data);
+            // BusResponse are being ansewered directly in the statemachine.
+            if (context.Instance.Reaction.Type != EOperationResponse.BusResponse)
+            {
+                await this.React(context);
+            }
 
             await next.Execute(context);
         }

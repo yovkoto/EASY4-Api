@@ -90,7 +90,7 @@ class Epos {
 			$this->orderId = findTag($this->content, 'AuftragsId');
 
 			if($this->orderId == null) {
-				throw new Exception('Order not found');
+				throw new Exception('Order not found. Xml: ' . $this->content);
 			}
 		}
 	}

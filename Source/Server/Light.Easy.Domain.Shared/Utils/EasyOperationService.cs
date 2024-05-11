@@ -76,6 +76,7 @@
         /// <summary>
         /// Will wrap the given OC and create a new one with the delivered reaction.
         /// </summary>
+        /// <param name="consumer"><see cref="ConsumeContext"/></param>
         /// <param name="child">The child OC.</param>
         /// <param name="reaction">Where and how should be the result delivered.</param>
         /// <param name="id">Optional ID for the new OC.</param>

@@ -69,13 +69,18 @@
             return proc;
         }
 
+        /// <summary>
+        /// Will create a <see cref="ProcessDTO"/> responsible for an availability.
+        /// </summary>
+        /// <param name="context"><see cref="OperationContext"/>.</param>
+        /// <returns><see cref="ProcessDTO"/>.</returns>
         public static ProcessDTO CreateAvailability(OperationContext context)
         {
             var proc = EasyProcessService.Create(context, EBusinessCase.availability, EActivationType.undefined);
 
             proc.Customer = new CustomerDTO()
             {
-                Address = ((Light.Easy.Domain.Messaging.Requests.AvailabilityRequest)context.GetInitialModel()).Address
+                Address = ((AvailabilityRequest)context.GetInitialModel()).Address
             };
 
             return proc;

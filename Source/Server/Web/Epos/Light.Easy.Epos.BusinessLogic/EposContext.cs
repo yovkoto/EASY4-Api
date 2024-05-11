@@ -122,7 +122,7 @@
         /// to prevent typo error we declare it only once.
         /// </summary>
         /// <returns>The unique queue for the client e.g. queue:epos-XXXXXX.</returns>
-        public string GetQueue() => $"queue:{this.GetEndpoint()}";
+        public string GetQueue() => $"{Constants.Parameters.QueueColon}:{this.GetEndpoint()}";
 
         /// <summary>
         /// Will reset the statisctics of the current epos client.
@@ -410,6 +410,12 @@
             await this.Balancer.UpdateAsync(this.client);
         }
 
+        /// <summary>
+        /// Will push the model to the epos client queue. Interface of listener is <see cref="IEposRequestMessage"/>.
+        /// </summary>
+        /// <param name="file">The object containing the xml of the request.</param>
+        /// <returns><see cref="Task"/></returns>
+        /// <exception cref="EasyException"><see cref="EasyException"/>.</exception>
         public async Task UploadAsync(EposFile file)
         {
             if (string.IsNullOrEmpty(file.EposClientId))

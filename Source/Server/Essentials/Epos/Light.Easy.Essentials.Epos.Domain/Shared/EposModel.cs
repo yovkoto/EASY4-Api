@@ -86,7 +86,7 @@
 
         public static Stream XmlToStream(this IEposModel data) => data.SerializeToXmlString().ToMemmoryStream();
 
-        public static string ToXml(this object data) => data.SerializeToXmlString();
+        public static string ToXml(this object data) => data.SerializeToXmlString(data.GetType());
 
         public static Stream XmlToStream(this object data) => data.SerializeToXmlString(data.GetType()).ToMemmoryStream();
     }

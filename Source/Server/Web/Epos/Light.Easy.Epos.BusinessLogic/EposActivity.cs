@@ -1,9 +1,11 @@
 ﻿namespace Light.Easy.Epos.BusinessLogic
 {
     using System;
+    using System.IO;
     using System.Threading.Tasks;
     using Automatonymous;
     using GreenPipes;
+    using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Epos.BusinessLogic.Abstractions;
@@ -88,7 +90,13 @@
 
             await this.EposCache.Save<EposRequestItem>(context.Data);
 
-            await this.Epos.SendAsync(new EposFile() { Content = context.Data.Request.ToXml(), Id = context.Data.TaskId, IsLegacy = false });
+            await this.Epos.SendAsync(new EposFile()
+            {
+                Content = context.Data.Request.Unwrap().ToXml(),
+                Id = context.Data.TaskId,
+                Filename = $"{context.Data.TaskId}{Constants.FileExtension.DotXml}",
+                IsLegacy = false
+            });
 
             await next.Execute(context);
         }

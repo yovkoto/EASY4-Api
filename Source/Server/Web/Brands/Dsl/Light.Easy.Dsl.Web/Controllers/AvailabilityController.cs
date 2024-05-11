@@ -23,51 +23,52 @@ namespace Light.Easy.Dsl.Web.Controllers
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
 
-    [ApiController]
-    [Route("[controller]")]
-    [Authorize(Policy = Policies.Authenticated)]
-    public class AvailabilityController : EasyBaseController
-    {
-        private readonly IBus bus;
-        private readonly ICache cache;
-        private readonly IMongoService mongo;
-        private readonly IDslService service;
+    // 2024-05-09 sm: no direct brand availability - all through the gate.
+    //[ApiController]
+    //[Route("[controller]")]
+    //[Authorize(Policy = Policies.Authenticated)]
+    //public class AvailabilityController : EasyBaseController
+    //{
+    //    private readonly IBus bus;
+    //    private readonly ICache cache;
+    //    private readonly IMongoService mongo;
+    //    private readonly IDslService service;
 
-        public AvailabilityController(
-            IBus bus,
-            ICache cache,
-            IMongoService mongo,
-            IDslService service)
-        {
-            this.bus = bus;
-            this.cache = cache;
-            this.mongo = mongo;
-            this.service = service;
-        }
+    //    public AvailabilityController(
+    //        IBus bus,
+    //        ICache cache,
+    //        IMongoService mongo,
+    //        IDslService service)
+    //    {
+    //        this.bus = bus;
+    //        this.cache = cache;
+    //        this.mongo = mongo;
+    //        this.service = service;
+    //    }
 
-        [HttpPost("check")]
-        public async Task<IActionResult> GetAvailability(OperationContextTyped<Address> context)
-        {
-            using (var ctx = new EasyOperationService(this.mongo, EasyOperationService.Wrap(context.Unwrap(), new OperationReaction
-            {
-                Type = EOperationResponse.Bus,
-                TypeConsumer = typeof(EposDslCacheItem).GetShortTypeName(),
-                Url = "queue:" + typeof(EposResponseConsumer).FullName
-            })))
-            {
-                ctx.Current.Model = EasyProcessService.CreateAvailability(ctx.Current);
+    //    [HttpPost("check")]
+    //    public async Task<IActionResult> GetAvailability(OperationContextTyped<Address> context)
+    //    {
+    //        using (var ctx = new EasyOperationService(this.mongo, EasyOperationService.Wrap(context.Unwrap(), new OperationReaction
+    //        {
+    //            Type = EOperationResponse.Bus,
+    //            TypeConsumer = typeof(EposDslCacheItem).GetShortTypeName(),
+    //            Url = "queue:" + typeof(EposResponseConsumer).FullName
+    //        })))
+    //        {
+    //            ctx.Current.Model = EasyProcessService.CreateAvailability(ctx.Current);
 
-                await this.bus.Publish<EposRequestItem>(await this.service.GetModelAsync(EEposRequestType.DslAvailability, ctx));
+    //            await this.bus.Publish<EposRequestItem>(await this.service.GetModelAsync(EEposRequestType.DslAvailability, ctx));
 
-                return Ok();
-            }
-        }
+    //            return Ok();
+    //        }
+    //    }
 
-        [HttpPost("callback")]
-        public async Task<IActionResult> Callback(OperationContextTyped<ProcessDTO> context)
-        {
-            return null;
-        }
-    }
+    //    [HttpPost("callback")]
+    //    public async Task<IActionResult> Callback(OperationContextTyped<ProcessDTO> context)
+    //    {
+    //        return null;
+    //    }
+    //}
 }
 #endif

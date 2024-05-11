@@ -20,6 +20,7 @@
         {
         }
 
+        // callback from epos.ms will be delivered here.
         public async Task Consume(ConsumeContext<EposDslCacheItem> context)
         {
             System.Diagnostics.Trace.WriteLine("Consume dsl epos callback: " + context.Message.TaskId);
@@ -34,7 +35,6 @@
                     (data.Result as IBusCorrelation).CorrelationId = (svc.Current.Child.Child.Model as IBusCorrelation).CorrelationId;
 
                     await this.bus.Publish(data.Result);
-                    //await svc.Current.Child.ReactAsync(this.bus, data.Result);
                 }
             }
             catch (System.Exception)

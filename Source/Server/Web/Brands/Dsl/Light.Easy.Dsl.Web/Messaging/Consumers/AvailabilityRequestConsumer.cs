@@ -44,10 +44,10 @@
         {
             this.Log(context);
 
-            // load operation by id.
+            // load operation by id. We nned this to get the initial OC so the EposResponseConsumer will know where to route the response in the bus.
             var parent = EasyOperationService.FromDatabase(this.mongo, context.Message.OperationId);
 
-            // new operation with reaction -> EposResponseConsumer
+            // new operation with reaction -> EposResponseConsumer.
             using (var ctx = new EasyOperationService(
                 this.mongo,
                 context.PrepareOperation(parent.Current, this.CreateReaction<EposDslCacheItem, EposResponseConsumer>())))

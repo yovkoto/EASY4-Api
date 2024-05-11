@@ -192,5 +192,12 @@
         }
 
         public static EEposRequestType GetEposRequestTypeCase(string orderId) => EposContractCache.Parse(orderId).Type;
+
+        /// <summary>
+        /// Simple method to check if the orderid is issued by the ecosystem in cloud or not.
+        /// </summary>
+        /// <param name="orderId">Id of the order.</param>
+        /// <returns>Legacy orders start with complete year e.g. 20 => true.</returns>
+        public static bool OrderIsLegacy(string orderId) => orderId != null ? orderId.StartsWith("20") ? true : false : false;
     }
 }

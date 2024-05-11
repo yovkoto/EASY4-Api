@@ -48,7 +48,7 @@
             }
             catch (System.Exception ex)
             {
-                result.Error = (new Easy.Domain.Shared.Error.EasyException(ErrorCodes.Internal.AvailabilityFailed, ex)).ToApiError();
+                result.Error = new Easy.Domain.Shared.Error.EasyException(ErrorCodes.Internal.AvailabilityFailed, ex).ToApiError();
             }
 
             await this.bus.Publish(result);

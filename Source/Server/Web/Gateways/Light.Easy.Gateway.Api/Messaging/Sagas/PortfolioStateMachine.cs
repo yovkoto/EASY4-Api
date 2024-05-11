@@ -100,7 +100,7 @@
                         {
                             this.logger.LogDebug($"{nameof(this.ResponseEvent)}: done {x.Data.CorrelationId}");
 
-                            // publich response immediatelly since it wont work in the reaction itself.
+                            // publish response immediatelly since it wont work in the reaction itself.
                             if (x.Instance.Reaction.Type == EOperationResponse.BusResponse)
                             {
                                 var endpoint = await x.GetSendEndpoint(x.Instance.Reaction.Address);
