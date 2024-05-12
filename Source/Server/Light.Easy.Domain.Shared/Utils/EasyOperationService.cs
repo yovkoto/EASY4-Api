@@ -29,6 +29,12 @@
             get { return this.operation; }
         }
 
+        /// <summary>
+        /// Will load the oc from collection.
+        /// </summary>
+        /// <param name="mongo"><see cref="IMongoService"/>.</param>
+        /// <param name="operationId">Id of oc.</param>
+        /// <returns>Instance of <see cref="EasyOperationService"/> or null.</returns>
         public static EasyOperationService FromDatabase(
             IMongoService mongo,
             Guid operationId)
@@ -47,6 +53,8 @@
             OperationContext child,
             Guid? id = null)
         {
+            var myId = id ?? Guid.NewGuid();
+
             return new OperationContext()
             {
                 Id = id ?? Guid.NewGuid(),

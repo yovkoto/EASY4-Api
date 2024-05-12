@@ -78,12 +78,14 @@
                 {
                     this.logger.LogDebug($"init: {x.Data.CorrelationId}");
 
-                    x.Instance.CorrelationId = x.Data.CorrelationId;
+                    x.Instance.RequestId = x.Data.CorrelationId;
 
                     // store the operation id from the context issued the request.
                     x.Instance.OperationId = x.Data.OperationId;
                     x.Instance.Token = x.Data.Token;
                     x.Instance.Reaction = x.Data.Reaction;
+
+                    Console.WriteLine($"Start availability: {x.Data.CorrelationId} / {x.Data.OperationId}" );
                 })
                 .IfElse(
                     x => { return false; },

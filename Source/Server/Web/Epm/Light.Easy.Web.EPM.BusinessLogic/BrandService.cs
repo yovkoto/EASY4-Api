@@ -143,10 +143,14 @@
                 }
             }
 
-            await this.containerCache.Update((x) =>
+            // if not initialised yet
+            if (this.containerCache != null)
             {
-                x.Brands = brandDynamic;
-            });
+                await this.containerCache.Update((x) =>
+                {
+                    x.Brands = brandDynamic;
+                });
+            }
 
             return brandDynamic;
         }

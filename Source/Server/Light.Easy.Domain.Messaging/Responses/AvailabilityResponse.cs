@@ -9,6 +9,7 @@
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Models.Base;
     using Light.Easy.Domain.Messaging.Models;
+    using Light.Easy.Domain.Common.Interfaces;
 
     public class AvailabilityResponse : CollectableResponse<AvailabilityBrand>
     {

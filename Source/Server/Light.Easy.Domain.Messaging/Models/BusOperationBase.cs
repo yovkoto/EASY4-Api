@@ -11,9 +11,4 @@
 
         public string Token { get; set; }
     }
-
-    public interface IBusCorrelation
-    {
-        Guid CorrelationId { get; set; }
-    }
 }

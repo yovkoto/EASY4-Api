@@ -53,17 +53,21 @@
             return await EasyWrapper<AvailabilityResponse>.RunAutoAsync<AvailabilityResponse, object>(
                 async () =>
                 {
+                    var id = Guid.NewGuid();
+
                     // we store the OC in mongo to have a clue what should be done in the epos-related availability e.g. DSL.
                     using (var ctx = new EasyOperationService(
                         this.mongo,
                         new OperationContext()
                         {
+                            Id = id,
                             Reaction = new OperationReaction()
                             {
                                 Type = EOperationResponse.BusResponse
                             },
                             Model = new AvailabilityRequest(model.Brands)
                             {
+                                OperationId = id,
                                 CorrelationId = Guid.NewGuid(),
                                 Reaction = new OperationReaction()
                                 {
@@ -74,6 +78,7 @@
                             }
                         }))
                     {
+
                         // todo: (2024-01-24) sm: append autorization.
                         var client = this.bus.CreateRequestClient<AvailabilityRequest>();
 
@@ -90,17 +95,20 @@
         {
             // context.reaction should contain the hub configuration to push the response to.
             // thew new operation contains the destination where the results should be delivered -> take model and assign reaction.
+            // transation of code ->
+            // 1. create a new context.
+            // 2. reaction should be the destination of this availability => al microservices should deliver their responses there. !!! this is not the desired delivery, just collection.
             using (var ctx = new EasyOperationService(this.mongo, EasyOperationService.Wrap(context.Unwrap(), new OperationReaction()
             {
                 Type = EOperationResponse.Bus,
                 Url = ContainerContext.Current.FindEndpoint(Constants.MessageEndpoints.AvailabilityResponse).Url,
-                TypeConsumer = typeof(AvailabilityBrand).GetShortTypeName(),
+                TypeConsumer = typeof(AvailabilityBrand).GetShortTypeName()
             })))
             {
                 // create process and assign to context.
                 ctx.Current.Model = EasyProcessService.CreateAvailability(ctx.Current);
 
-                // publish request to start the saga. OperationId is assigned inside of getmodel.
+                // publish request to start the saga. OperationId is assigned inside of GetInitialModel.
                 await this.bus.Publish<AvailabilityRequest>((AvailabilityRequest)ctx.Current.GetInitialModel(), context => { context.SetPrincipal(this.Principal); });
 
                 // return an dummy result with the same id.

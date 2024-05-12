@@ -6,4 +6,9 @@
     {
         Guid OperationId { get; set; }
     }
+
+    public interface IBusCorrelation
+    {
+        Guid CorrelationId { get; set; }
+    }
 }

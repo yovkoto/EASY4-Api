@@ -50,6 +50,24 @@
         public abstract Task Faulted<TException>(BehaviorExceptionContext<TState, T, TException> context, Behavior<TState, T> next)
             where TException : Exception;
 
+        public OperationReaction GetSourceReaction(AvailabilityState instance)
+        {
+            var react = instance.Reaction;
+
+            // availability is an nested operation - so the reaction can be missing.
+            if (react == null)
+            {
+                var oc = EasyOperationService.FromDatabase(this.Mongo, instance.OperationId);
+
+                if (oc != null && oc.Current.Child != null)
+                {
+                    react = oc.Current.Child.Reaction;
+                }
+            }
+
+            return react;
+        }
+
         public virtual void Probe(ProbeContext context)
         {
         }
@@ -64,7 +82,7 @@
             // in this case ther is no context => create virtual one just to use the React method.
             var ctx = new OperationContext()
             {
-                Reaction = context.Instance.Reaction,
+                Reaction = context.Instance.Reaction ?? this.GetSourceReaction(context.Instance),
                 Principal = EasyPrincipal.FromToken(context.Instance.Token)
             };
 
@@ -82,7 +100,7 @@
             ILogger<AvailabilityActivity<AvailabilityState, AvailabilityRequest>> logger,
             IBus bus,
             IMongoService mongo)
-            : base(logger, bus, null)
+            : base(logger, bus, mongo)
         {
         }
 
@@ -100,6 +118,18 @@
             if (context.TryGetPayload(out SagaConsumeContext<AvailabilityState, AvailabilityRequest> payload))
             {
                 this.Logger.LogInformation(Light.Easy.Domain.Common.Messages.Log.GetActivity(context.Data.OperationId.ToString()));
+            }
+
+            // very importatn so MT can match virtual queue with the statemachine e.g. to deliver the result directly to await client in controller.
+            if (this.GetSourceReaction(context.Instance).Type == EOperationResponse.BusResponse)
+            {
+                context.Instance.RequestId = payload.RequestId;
+            }
+
+            // store the addess of the bus.client. If reaction is null - then response will be delivered to HUB e.g. Rection is in Parent.
+            if (context.Instance.Reaction != null)
+            {
+                context.Instance.Reaction.Address = payload.ResponseAddress;
             }
 
             await this.Run(payload, context.Instance, context.Data);
@@ -130,7 +160,7 @@
                     throw new EasyException(ErrorCodes.Internal.EndpointNotRegistered, "endpoint " + b);
                 }
 
-                this.Logger.LogDebug(Light.Easy.Domain.Common.Messages.Log.GetActivity("request " + b));
+                this.Logger.LogDebug(Messages.Log.GetActivity("request " + b));
 
                 ISendEndpoint send = await this.Bus.GetSendEndpoint(new Uri(ep.Url.ToLower()));
 
@@ -176,19 +206,24 @@
 
             if (context.TryGetPayload(out SagaConsumeContext<AvailabilityState, AvailabilityBrand> payload))
             {
-                this.Logger.LogInformation(Light.Easy.Domain.Common.Messages.Log.GetActivity(context.Data.Id.ToString()));
+                this.Logger.LogInformation(Messages.Log.GetActivity(context.Data.Id.ToString()));
             }
 
             // log the brand id which was delivered.
-            this.Logger.LogDebug(Light.Easy.Domain.Common.Messages.Log.GetActivity(" arrived for " + context.Data.Id));
+            this.Logger.LogDebug(Messages.Log.GetActivity(" arrived for " + context.Data.Id));
 
             // collect responses with status.
             context.Instance.Response.Collect(context.Data.AutoStatus());
 
             // notify saga if final.
-            if (context.Instance.Reaction.Type == EOperationResponse.Hub && context.Instance.Response.IsDone)
+            if (context.Instance.Response.IsDone)
             {
-                await this.Bus.Publish<PortfolioResponse>(context.Instance.Response);
+                context.Instance.Reaction = this.GetSourceReaction(context.Instance);
+
+                if (context.Instance.Reaction.Type == EOperationResponse.Hub)
+                {
+                    await this.Bus.Publish<AvailabilityResponse>(context.Instance.Response);
+                }
             }
 
             await next.Execute(context);
@@ -234,8 +269,10 @@
                 }
             }
 
+            var react = this.GetSourceReaction(context.Instance);
+
             // BusResponse are being ansewered directly in the statemachine.
-            if (context.Instance.Reaction.Type != EOperationResponse.BusResponse)
+            if (react.Type != EOperationResponse.BusResponse)
             {
                 await this.React(context);
             }

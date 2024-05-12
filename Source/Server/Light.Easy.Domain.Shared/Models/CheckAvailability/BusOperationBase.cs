@@ -9,6 +9,6 @@
     {
         public Guid OperationId { get; set; }
 
-        public Guid CorrelationId { get; set; }
+        public Guid? CorrelationId { get; set; }
     }
 }

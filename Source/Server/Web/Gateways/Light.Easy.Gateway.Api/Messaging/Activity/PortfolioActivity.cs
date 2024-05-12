@@ -112,6 +112,8 @@
             }
 
             context.Instance.RequestId = payload.RequestId;
+
+            // store the addess of the bus.client.
             context.Instance.Reaction.Address = payload.ResponseAddress;
 
             await this.Run(payload, context.Instance, context.Data);

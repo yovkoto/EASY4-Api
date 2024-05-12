@@ -283,11 +283,6 @@
             Model = newModel
         };
 
-        protected void LoadPrincipal(HttpContext httpContext)
-        {
-            Principal = EasyPrincipal.FromContext(httpContext);
-        }
-
         public static OperationContext CreateInstanceFromHttp(HttpContext httpContext, Action<OperationContext> apply = null)
         {
             OperationContext ctx = new OperationContext { Principal = EasyPrincipal.FromContext(httpContext) };
@@ -304,7 +299,7 @@
 
         public void SetPrincipal(HttpContext httpContext)
         {
-            Principal = EasyPrincipal.FromContext(httpContext);
+            this.Principal = EasyPrincipal.FromContext(httpContext);
         }
 
         /// <summary>
@@ -319,7 +314,7 @@
             // search whithin childs if princiapl is null.
             if (c.Child != null && c.Principal == null)
             {
-                return GetPrincipal(c.Child);
+                return this.GetPrincipal(c.Child);
             }
 
             return c.Principal;
@@ -348,8 +343,43 @@
             // if model participates in some bus operation assign the id of current.
             if (o is IOperationOffspring)
             {
-                (o as IOperationOffspring).OperationId = this.Id;
+                var oo = o as IOperationOffspring;
+
+                oo.OperationId = this.Id;
             }
+
+            if (o is IBusCorrelation)
+            {
+                var oo = o as IBusCorrelation;
+
+                // automatically asign new correlationid
+                if (oo.CorrelationId == Guid.Empty)
+                {
+                    oo.CorrelationId = Guid.NewGuid();
+                }
+            }
+
+            if (o is IHasToken)
+            {
+                if (this.Principal != null)
+                {
+                    (o as IHasToken).Token = this.Principal.GetToken();
+                }
+                else if (source != null && source.Principal != null)
+                {
+                    (o as IHasToken).Token = source.Principal.GetToken();
+                }
+            }
+
+            /* !!! dangerous myReaction can not be the same as initial reaction.
+            if (o is IHasReaction)
+            {
+                if ((o as IHasReaction).Reaction == null)
+                {
+                    (o as IHasReaction).Reaction = this.Reaction;
+                }
+            }
+            */
 
             return o;
         }
@@ -399,7 +429,14 @@
                         }
                         else
                         {
-                            OperationContext.HubBridge.Invoke(this.Reaction.Hub, data);
+                            if (OperationContext.HubBridge != null)
+                            {
+                                OperationContext.HubBridge.Invoke(this.Reaction.Hub, data);
+                            }
+                            else
+                            {
+                                Console.WriteLine("!!! HubBridge not configured !!!");
+                            }
                         }
 
                         break;

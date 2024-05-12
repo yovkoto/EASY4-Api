@@ -4,7 +4,7 @@
     using Light.Easy.Fraud.Domain.Mongo;
     using System;
 
-    public class PasswordMask : FraudEntity, IOperationOffspring
+    public class PasswordMask : FraudEntity
     {
         public string Password { get; set; }
 

@@ -4,6 +4,7 @@
     using System.Linq;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Messaging.Models;
     using Light.Easy.Domain.Shared.Models.Base;
