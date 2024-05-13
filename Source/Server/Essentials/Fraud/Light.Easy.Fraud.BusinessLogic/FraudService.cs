@@ -55,7 +55,8 @@
                 }
                 else
                 {
-                    mg = await CustomerPasswordMG.AutoAsync(this.mongo, item.Brand == BrandKeys.Otelo && String.IsNullOrEmpty(model.Password) && !String.IsNullOrEmpty(model.Iban) ? item : item.Create(model) );
+                    // v.g. create better check when there is no fire 
+                    mg = await CustomerPasswordMG.AutoAsync(this.mongo, item.Brand == BrandKeys.Otelo && String.IsNullOrEmpty(model.Password) && (!String.IsNullOrEmpty(model.Iban) || !String.IsNullOrEmpty(model.Zip) || !String.IsNullOrEmpty(model.CustomerId) || !String.IsNullOrEmpty(model.Birthday)) ? item : item.Create(model) );
                 }
 
                 return MappingProfile.MapperInstance.Map<CustomerPassword, PasswordMaskResponse>(mg.Current);
