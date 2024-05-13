@@ -6,6 +6,7 @@
     using System.Linq;
     using static Light.Easy.Domain.Common.Constants;
 
+
     public class ContainerMessaging
     {
         public List<MessageEndpoint> Endpoints { get; set; }
