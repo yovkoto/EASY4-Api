@@ -189,14 +189,7 @@
 
         public bool ValidateOteloFields(PasswordMaskValidate model)
         {           
-            if (!this.ValidateFields(model.CustomerId,model.Birthday,model.Zip,model.Iban))
-            {
-                this.IncTryCounter();
-
-                return false;
-            }
-
-            return true;
+            return this.ValidateFields(model.CustomerId,model.Birthday,model.Zip,model.Iban);
         }
 
         public string GetConfirmToken()
