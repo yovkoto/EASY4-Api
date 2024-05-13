@@ -311,6 +311,7 @@
         public AvailabilityBrand AvailabilityGetSync(string addressId)
         {
             var availabilityResponse = CableOrderHelper.AvailabilityGet(this, this.brandCache.Data.ApiPortfolio, addressId);
+
             return availabilityResponse.Collection.First().Value;
         }
 

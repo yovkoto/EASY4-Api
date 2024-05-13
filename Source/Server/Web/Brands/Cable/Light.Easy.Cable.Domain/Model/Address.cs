@@ -5,6 +5,7 @@
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Data.DTO.Base;
     using Light.Easy.Domain.Services.Mapping;
+    using Newtonsoft.Json;
 
     public class Address : Easy.Domain.Shared.Models.Address
     {
@@ -40,6 +41,7 @@
 
     public class ServiceAddresses : BaseModelContext<string>, IContainsError
     {
-        public List<Address> serviceAddresses { get; set; }
+        [JsonProperty("serviceAddresses")]
+        public List<Address> Items { get; set; }
     }
 }

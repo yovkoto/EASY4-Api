@@ -47,26 +47,26 @@
                     throw new EasyException(ErrorCodes.Container.Cable.CableValidateAddressFailed, res.Error.ToString());
                 }
 
-                if (res.serviceAddresses == null || res.serviceAddresses.Count == 0)
+                if (res.Items == null || res.Items.Count == 0)
                 {
                     throw new EasyException(ErrorCodes.Container.Cable.CableValidateAddressFailed);
                 }
 
-                if (res.serviceAddresses.Count > 1)
+                if (res.Items.Count > 1)
                 {
-                    var childs = new List<Address>(res.serviceAddresses.Count);
-                    for (int i = 0; i < res.serviceAddresses.Count; i++)
+                    var childs = new List<Address>(res.Items.Count);
+                    for (int i = 0; i < res.Items.Count; i++)
                     {
                         childs.Add(new AddressResponse()
                         {
                             Id = oc.GetModel().Id,
-                            City = res.serviceAddresses[i].City,
-                            Zip = res.serviceAddresses[i].Zipcode,
-                            Street = res.serviceAddresses[i].Street,
-                            Nr = res.serviceAddresses[i].HouseNumber,
-                            Nre = res.serviceAddresses[i].HouseNumberExtra,
-                            District = res.serviceAddresses[i].District,
-                            AddressId = res.serviceAddresses[i].AddressId,
+                            City = res.Items[i].City,
+                            Zip = res.Items[i].Zipcode,
+                            Street = res.Items[i].Street,
+                            Nr = res.Items[i].HouseNumber,
+                            Nre = res.Items[i].HouseNumberExtra,
+                            District = res.Items[i].District,
+                            AddressId = res.Items[i].AddressId,
                         });
                     }
 
@@ -79,13 +79,13 @@
                     addrResp = new AddressResponse()
                     {
                         Id = oc.GetModel().Id,
-                        City = res.serviceAddresses[0].City,
-                        Zip = res.serviceAddresses[0].Zipcode,
-                        Street = res.serviceAddresses[0].Street,
-                        Nr = res.serviceAddresses[0].HouseNumber,
-                        Nre = res.serviceAddresses[0].HouseNumberExtra,
-                        District = res.serviceAddresses[0].District,
-                        AddressId = res.serviceAddresses[0].AddressId,
+                        City = res.Items[0].City,
+                        Zip = res.Items[0].Zipcode,
+                        Street = res.Items[0].Street,
+                        Nr = res.Items[0].HouseNumber,
+                        Nre = res.Items[0].HouseNumberExtra,
+                        District = res.Items[0].District,
+                        AddressId = res.Items[0].AddressId,
                     };
 
                     var addrReq = context.Message.Address;

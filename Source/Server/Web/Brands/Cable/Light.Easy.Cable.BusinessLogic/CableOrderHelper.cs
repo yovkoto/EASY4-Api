@@ -211,10 +211,20 @@
             ApplyElements(order, process, availability, portfolio);
         }
 
-        public static Easy.Domain.Messaging.Responses.AvailabilityResponse AvailabilityGet(ICableService cableService, ApiPortfolio portfolio, string addressId)
+        public static Easy.Domain.Messaging.Responses.AvailabilityResponse AvailabilityGet(
+            ICableService cableService,
+            ApiPortfolio portfolio,
+            string addressId)
         {
+            if (string.IsNullOrEmpty(addressId))
+            {
+                throw new EasyException(ErrorCodes.Container.Cable.AddressIdMissing);
+            }
+
             OperationContext oc = new OperationContext() { Model = new AvailabilityGetRequest(addressId) };
+
             var res = cableService.GetAvailability(oc);
+
             var result = new Easy.Domain.Messaging.Responses.AvailabilityResponse();
 
             if (res != null && res.Raw != null)

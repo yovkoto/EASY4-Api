@@ -218,6 +218,8 @@
                     public const string CacheError = "7x0400006-500";
 
                     public const string MissingAddressId = "7x0400007-500";
+
+                    public const string AddressIdMissing = "7x0400008-500";
                 }
 
                 public static class Otelo

@@ -41,6 +41,24 @@
 
             try
             {
+                // 2024-05-13 sm: auto get service address.
+                if (string.IsNullOrEmpty(context.Message.Address.AddressId))
+                {
+                    var serviceAddress = this.cableService.GetAddress(new Easy.Domain.Security.OperationContextTyped<Easy.Domain.Shared.Models.Address>()
+                    {
+                        Reaction = new Easy.Domain.Security.OperationReaction()
+                        {
+                            Type= Easy.Domain.Security.EOperationResponse.Return
+                        },
+                        Model = context.Message.Address
+                    });
+
+                    if (serviceAddress.Items != null && serviceAddress.Items.Count > 0)
+                    {
+                        context.Message.Address.AddressId = serviceAddress.Items[0].AddressId;
+                    }
+                }
+
                 var temp = this.cableService.AvailabilityGetSync(context.Message.Address.AddressId);
 
                 // todo: (2024-01-10) sm: assign with check if there is an error.

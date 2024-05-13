@@ -12,7 +12,7 @@
                 .ForMember(src => src.Id, dest => dest.MapFrom(d => d.AddressId))
                 .ForMember(src => src.Name, dest => dest.MapFrom(d => d.Region));
 
-            this.CreateMap<ServiceAddresses, AvailabilityBrand>().ForMember(src => src.Products, dest => dest.MapFrom(d => d.serviceAddresses));
+            this.CreateMap<ServiceAddresses, AvailabilityBrand>().ForMember(src => src.Products, dest => dest.MapFrom(d => d.Items));
         }
     }
 }
