@@ -27,5 +27,7 @@
         public EEposRequestType EposRequestType { get; set; }
 
         public bool SendMtanOteloNeeded { get; set; }
+
+        public string SkipReason { get; set; }
     }
 }

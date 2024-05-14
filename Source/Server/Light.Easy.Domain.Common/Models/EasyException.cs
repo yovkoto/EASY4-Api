@@ -12,6 +12,7 @@
         // Default empty ctor for json deserialization.
         public EasyException()
         {
+            this.ErrorCode = ErrorCodes.Internal.UnknownError; // kp fix -> in order code like this to work: throw new EasyException();
         }
 
         public EasyException(string code)
