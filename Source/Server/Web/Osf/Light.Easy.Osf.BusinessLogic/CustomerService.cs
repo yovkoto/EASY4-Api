@@ -465,11 +465,12 @@
                                 result.Msisdn = model.Msisdn;
                             }
 
-                            result.Id = Guid.NewGuid().ToString();
+                            result.Id = $"{result.Msisdn}-{result.NBAOfferID}";
 
-                            var mongoFilter = Builders<RankedResult>.Filter.Eq(nameof(RankedResult.NBAOfferID), result.NBAOfferID) &
-                                Builders<RankedResult>.Filter.Eq(nameof(RankedResult.Msisdn), result.Msisdn) &
-                                Builders<RankedResult>.Filter.Eq(nameof(RankedResult.Void), result.Void);
+                            var mongoFilter = Builders<RankedResult>.Filter.Eq("_id", result.Id) &
+                                 Builders<RankedResult>.Filter.Eq(nameof(RankedResult.NBAOfferID), result.NBAOfferID) &
+                                 Builders<RankedResult>.Filter.Eq(nameof(RankedResult.Msisdn), result.Msisdn) &
+                                 Builders<RankedResult>.Filter.Eq(nameof(RankedResult.Void), result.Void);
 
                             await this.mongoService.AddUpdateAsync(result, mongoFilter);
                         }
