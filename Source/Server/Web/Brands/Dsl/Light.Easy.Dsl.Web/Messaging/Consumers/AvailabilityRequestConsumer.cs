@@ -1,23 +1,20 @@
 ﻿namespace Light.Easy.Dsl.Web.Messaging.Consumers
 {
+    using System.Threading.Tasks;
     using Light.Easy.Booking.BusinessLogic;
     using Light.Easy.Domain.Abstractions;
-    using Light.Easy.Domain.Messaging.Models;
     using Light.Easy.Domain.Messaging.Requests;
-    using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Messaging.Tools;
     using Light.Easy.Domain.Shared.Brand;
-    using Light.Easy.Domain.Shared.Models.CheckAvailability;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Dsl.BusinessLogic.Abstractions;
+    using Light.Easy.Essentials.Epos.BusinessLogic;
     using Light.Easy.Essentials.Epos.Domain.Shared;
     using MassTransit;
-    using System.Threading.Tasks;
     using Microsoft.Extensions.Logging;
-    using Light.Easy.Domain.Messaging.Tools;
-    using Light.Easy.Essentials.Epos.BusinessLogic;
 
-    public class AvailabilityRequestConsumer : EposRequestConsumerBase<AvailabilityRequestHook>, IConsumer<AvailabilityRequestHook>
+    public class AvailabilityRequestConsumer : EposRequestConsumerBase<AvailabilityRequestHook>
     {
         private readonly IBus bus;
         private readonly ICache cache;
@@ -48,14 +45,12 @@
             var parent = EasyOperationService.FromDatabase(this.mongo, context.Message.OperationId);
 
             // new operation with reaction -> EposResponseConsumer.
-            using (var ctx = new EasyOperationService(
+            using var ctx = new EasyOperationService(
                 this.mongo,
-                context.PrepareOperation(parent.Current, this.CreateReaction<EposDslCacheItem, EposResponseConsumer>())))
-            {
-                ctx.Current.Model = EasyProcessService.CreateAvailability(ctx.Current);
+                context.PrepareOperation(parent.Current, this.CreateReaction<EposDslCacheItem, EposResponseConsumer>()));
 
-                await this.bus.Publish<EposRequestItem>(await this.service.GetModelAsync(EEposRequestType.DslAvailability, ctx));
-            }
+            ctx.Current.Model = EasyProcessService.CreateAvailability(ctx.Current);
+            await this.bus.Publish(await this.service.GetModelAsync(EEposRequestType.DslAvailability, ctx));
         }
     }
 }

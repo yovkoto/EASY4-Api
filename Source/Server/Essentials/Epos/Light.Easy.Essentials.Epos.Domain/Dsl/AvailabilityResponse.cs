@@ -55,6 +55,8 @@
         public string speedText { get; set; }
 
         public int speed { get; set; }
+
+        public string regioCode { get; set; }
     }
 
     /// <summary>

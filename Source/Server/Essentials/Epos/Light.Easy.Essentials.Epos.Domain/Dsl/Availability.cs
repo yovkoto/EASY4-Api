@@ -8,6 +8,7 @@
     using System.Collections.Generic;
     using System.Xml.Serialization;
     using static Light.Easy.Domain.Common.Constants;
+    using Amazon.Runtime.Internal.Transform;
 
     [Serializable()]
     [XmlRoot(ElementName = "requests")]
@@ -37,11 +38,8 @@
 
             string areaCode = dslAvailability.availablePackages.areaCode;
             string asb = dslAvailability.availablePackages.asb;
-            //todo: check if the length of the packages and allPackages is the same
-            var packages = dslAvailability.packages;
-            var allPackages = dslAvailability.availablePackages.allPackages;
 
-            var products = packages.Select((package, index) =>
+            var products = dslAvailability.packages.Select((package, index) =>
             {
                 var bandwidthItems = package.bandwidthItems;
 
@@ -49,13 +47,11 @@
                 {
                     { "connectionTypes", bi.connectionTypes.Select(ct => ct.connectionType) },
                     { "asb", asb },
+                    { "hasComfort", bi.HasComfort },
                     { "areaCode", areaCode },
                     { "offeredAccessTechnology", bi.accessTechnology },
                     { "bandwidth", bi.bandwidth }
                 }).ToDictionary(kv => kv.Key, kv => kv.Value);
-
-                bool hasComfort = allPackages.ElementAt(index).bandwidthItems.FirstOrDefault()?.HasComfort ?? false;
-                properties.Add("hasComfort", hasComfort);
 
                 return new AvailabilityProduct { Id = package.packageId, Properties = properties };
             }).ToList();

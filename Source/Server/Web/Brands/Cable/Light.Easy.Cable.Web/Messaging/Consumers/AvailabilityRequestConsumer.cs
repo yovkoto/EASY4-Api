@@ -1,13 +1,10 @@
 ﻿namespace Light.Easy.Cable.Web.Messaging.Consumers
 {
-    using System.Linq;
     using System.Threading.Tasks;
     using Light.Easy.Cable.BusinessLogic.Abstractions;
     using Light.Easy.Domain.Messaging.Models;
     using Light.Easy.Domain.Messaging.Requests;
     using Light.Easy.Domain.Messaging.Responses;
-    using Light.Easy.Domain.Shared.Models.CheckAvailability;
-    using Light.Easy.Gateway.Domain.Address.Messages;
     using MassTransit;
     using Microsoft.Extensions.Logging;
     using static Light.Easy.Domain.Common.Constants;
@@ -15,18 +12,14 @@
     public class AvailabilityRequestConsumer : RequestConsumerBase<AvailabilityRequestHook>, IConsumer<AvailabilityRequestHook>
     {
         private readonly ICableService cableService;
-
         private readonly IBus bus;
-
         private readonly ILogger logger;
 
         public AvailabilityRequestConsumer(ILogger<AvailabilityRequestConsumer> logger, ICableService cableService, IBus bus)
             : base(logger)
         {
             this.cableService = cableService;
-
             this.bus = bus;
-
             this.logger = logger;
         }
 

@@ -1,7 +1,6 @@
 ﻿namespace Light.Easy.Epos.BusinessLogic
 {
     using System;
-    using System.IO;
     using System.Threading.Tasks;
     using Automatonymous;
     using GreenPipes;
@@ -25,13 +24,9 @@
             IMongoService mongo)
         {
             this.Epos = epos;
-
             this.Logger = logger;
-
             this.EposCache = eposCache;
-
             this.Bus = bus;
-
             this.Mongo = mongo;
         }
 
@@ -76,7 +71,6 @@
 
         public override void Accept(StateMachineVisitor visitor)
         {
-
         }
 
         public override async Task Execute(BehaviorContext<EposState, EposRequestItem> context, Behavior<EposState, EposRequestItem> next)
@@ -85,7 +79,7 @@
 
             if (context.TryGetPayload(out SagaConsumeContext<EposState, EposCacheItem> payload))
             {
-                this.Logger.LogInformation(Light.Easy.Domain.Common.Messages.Log.GetActivity(context.Data.TaskId));
+                this.Logger.LogInformation(Messages.Log.GetActivity(context.Data.TaskId));
             }
 
             await this.EposCache.Save<EposRequestItem>(context.Data);
@@ -133,7 +127,7 @@
 
             if (context.TryGetPayload(out SagaConsumeContext<EposState, EposResponseItem> payload))
             {
-                this.Logger.LogInformation(Light.Easy.Domain.Common.Messages.Log.GetActivity(context.Data.TaskId));
+                this.Logger.LogInformation(Messages.Log.GetActivity(context.Data.TaskId));
             }
 
             // collect responses
@@ -189,7 +183,7 @@
 
             if (context.TryGetPayload(out SagaConsumeContext<EposState, EposDoneItem> payload))
             {
-                this.Logger.LogInformation(Light.Easy.Domain.Common.Messages.Log.GetActivity(context.Data.TaskId));
+                this.Logger.LogInformation(Messages.Log.GetActivity(context.Data.TaskId));
             }
 
             using (var svc = EasyOperationService.FromDatabase(this.Mongo, context.Data.OperationId))
