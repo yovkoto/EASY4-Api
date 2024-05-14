@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Dsl.BusinessLogic
 {
     using AutoMapper;
+    using Essentials.Epos.Domain.Dsl;
 
     public class AutoMapperProfile : Profile
     {
@@ -8,7 +9,7 @@
         {
             this.CreateMap<Light.Easy.Domain.Shared.Models.CustomerLogin, Light.Easy.Dsl.Domain.Xml.CustomerLogin>();
 
-            this.CreateMap<Light.Easy.Domain.Shared.Models.Address, Light.Easy.Essentials.Epos.Domain.Dsl.AvailabilityAddress>();
+            this.CreateMap<Light.Easy.Domain.Shared.Models.Address, AvailabilityRequest.AvailabilityAddress>();
         }
     }
 }

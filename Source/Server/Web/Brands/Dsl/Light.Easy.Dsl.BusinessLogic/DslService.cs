@@ -18,18 +18,17 @@ namespace Light.Easy.Dsl.BusinessLogic
     using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Brand;
     using Light.Easy.Domain.Shared.Error;
-    using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Dsl.BusinessLogic.Abstractions;
-    using Light.Easy.Epos.BusinessLogic;
-    using Light.Easy.Epos.Domain.Messaging;
     using Light.Easy.Essentials.Epos.Domain.Dsl;
     using Light.Easy.Essentials.Epos.Domain.Shared;
     using Light.Easy.Models.DTO.Booking;
     using MassTransit;
     using Microsoft.Extensions.Logging;
     using static Light.Easy.Domain.Common.Constants;
+    using AvailabilityRequest = Light.Easy.Essentials.Epos.Domain.Dsl.AvailabilityRequest;
+    using CustomerLogin = Light.Easy.Domain.Shared.Models.CustomerLogin;
 
     internal class DslService : IDslService
     {
@@ -100,7 +99,7 @@ namespace Light.Easy.Dsl.BusinessLogic
 
             var m = this.PrepareModel(task, process, type);
 
-            this.AssingDefault(m, task, context);
+            this.AssignDefault(m, task, context);
 
             return new EposRequestItem()
             {
@@ -113,7 +112,7 @@ namespace Light.Easy.Dsl.BusinessLogic
             };
         }
 
-        private void AssingDefault(object model, string task, EasyOperationService context)
+        private void AssignDefault(object model, string task, EasyOperationService context)
         {
             if (model is DslEposModel)
             {
@@ -134,32 +133,31 @@ namespace Light.Easy.Dsl.BusinessLogic
             ProcessDTO process,
             EEposRequestType type)
         {
-            switch (type)
+            return type switch
             {
-                case EEposRequestType.DslLogin:
-                    return new Essentials.Epos.Domain.Dsl.CustomerLoginRequest
+                EEposRequestType.DslLogin => new CustomerLoginRequest
+                {
+                    syncFixedNetGetCustomerData = new FixedNetGetCustomerData()
                     {
-                        syncFixedNetGetCustomerData = new Essentials.Epos.Domain.Dsl.FixedNetGetCustomerData()
+                        requestType = "CustomerAndProductData",
+                        privateCustomerData = new PrivateCustomerData()
                         {
-                            requestType = "CustomerAndProductData",
-                            privateCustomerData = new Essentials.Epos.Domain.Dsl.PrivateCustomerData()
-                            {
-                                birthdate = process.Customer.Login.Birthday?.ToString("yyyy-MM-dd")
-                            },
-                            fixedNetPhoneNumber = Essentials.Epos.Domain.Dsl.FixedNetPhoneNumber.Parse(process.Customer.Login.Username)
-                        }
-                    };
-                case EEposRequestType.DslAvailability:
-                    return new Essentials.Epos.Domain.Dsl.AvailabilityRequest
+                            birthdate = process.Customer.Login.Birthday?.ToString("yyyy-MM-dd")
+                        },
+                        fixedNetPhoneNumber = FixedNetPhoneNumber.Parse(process.Customer.Login.Username)
+                    }
+                },
+                EEposRequestType.DslAvailability => new AvailabilityRequest
+                {
+                    dslAvailability = new AvailabilityRequest.Availability()
                     {
-                        dslAvailability = new Essentials.Epos.Domain.Dsl.Availability
-                        {
-                            dslCustomerAddress = MappingProfile.MapperInstance.Map<AvailabilityAddress>(process.Customer.Address)
-                        }
-                    };
-                default:
-                    throw new EasyException(ErrorCodes.Container.Dsl.UnknwoModel);
-            }
+                        dslCustomerAddress =
+                            MappingProfile.MapperInstance.Map<AvailabilityRequest.AvailabilityAddress>(
+                                process.Customer.Address)
+                    }
+                },
+                _ => throw new EasyException(ErrorCodes.Container.Dsl.UnknwoModel)
+            };
         }
     }
 }

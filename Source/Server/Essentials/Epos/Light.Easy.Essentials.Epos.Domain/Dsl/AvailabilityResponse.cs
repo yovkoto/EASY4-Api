@@ -116,7 +116,7 @@
 
         public string voId { get; set; }
 
-        public AvailabilityAddress dslCustomerAddress { get; set; }
+        public AvailabilityRequest.AvailabilityAddress dslCustomerAddress { get; set; }
 
         public CustomerHasArcorLine customerHasArcorLine { get; set; }
 
