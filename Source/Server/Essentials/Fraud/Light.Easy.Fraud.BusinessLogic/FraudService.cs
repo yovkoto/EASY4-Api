@@ -55,7 +55,8 @@
                 }
                 else
                 {
-                    mg = await CustomerPasswordMG.AutoAsync(this.mongo, item.Create(model));
+                    // v.g. create better check when there is no fire 
+                    mg = await CustomerPasswordMG.AutoAsync(this.mongo, item.Brand == BrandKeys.Otelo && String.IsNullOrEmpty(model.Password) && (!String.IsNullOrEmpty(model.Iban) || !String.IsNullOrEmpty(model.Zip) || !String.IsNullOrEmpty(model.CustomerId) || !String.IsNullOrEmpty(model.Birthday)) ? item : item.Create(model) );
                 }
 
                 return MappingProfile.MapperInstance.Map<CustomerPassword, PasswordMaskResponse>(mg.Current);
@@ -92,7 +93,7 @@
 
             return await BaseWrapperResponse.CreateAsync(context, async (c) =>
             {
-                if (mg.Model.Validate(model.Input))
+                if (mg.Model.Validate(model))
                 {
                     await CustomerPasswordMG.RemoveAsync(this.mongo, model.Key);
 
@@ -116,6 +117,17 @@
                             }
                         });
                     }
+                }
+
+                if (model.OteloFieldsGuess)
+                {
+                    throw new EasyException(ErrorCodes.Fraud.InvalidMask, new ApiError()
+                    {
+                        Detail = new ApiErrorDetail()
+                        {
+                            Text = JsonConvert.SerializeObject(MappingProfile.MapperInstance.Map<CustomerPassword, PasswordMaskResponse>(mg.Current))
+                        }
+                    });
                 }
 
                 mg.Model.ReCreate();

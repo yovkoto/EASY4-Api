@@ -11,5 +11,15 @@
         public string Mask { get; set; }
 
         public Guid OperationId { get; set; }
+
+        public string Surname { get; set; }
+
+        public string Birthday { get; set; }
+
+        public string Zip { get; set; }
+
+        public string Iban { get; set; }
+
+        public string CustomerId { get; set; }
     }
 }

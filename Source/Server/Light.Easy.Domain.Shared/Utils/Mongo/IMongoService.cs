@@ -18,8 +18,14 @@
         Task AddUpdateAsync<T>(T mongoEntities)
             where T : class, IHasId, IMongoBase, new();
 
+        Task AddUpdateAsync<T>(T mongoEntity, FilterDefinition<T> filter)
+            where T : class, IHasId, IMongoBase, new();
+
         Task DeleteAsync<T>(string id)
             where T : class, IHasId, IMongoBase, new();
+
+        Task DropAsync<T>()
+            where T : class, new();
 
         Task<IList<T>> GetAsync<T>()
             where T : class, new();
@@ -54,7 +60,6 @@
 
         Task<IList<T>> ToListAsync<T>()
             where T : class, new();
-
         Task CreateIndexesAuto();
     }
 }
