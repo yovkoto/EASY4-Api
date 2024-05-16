@@ -41,9 +41,7 @@
 
             var products = dslAvailability.packages.Select((package, index) =>
             {
-                var bandwidthItems = package.bandwidthItems;
-
-                var properties = bandwidthItems.SelectMany(bi => new Dictionary<string, object>
+                var properties = package.bandwidthItems.SelectMany(bi => new Dictionary<string, object>
                 {
                     { "connectionTypes", bi.connectionTypes.Select(ct => ct.connectionType) },
                     { "asb", asb },

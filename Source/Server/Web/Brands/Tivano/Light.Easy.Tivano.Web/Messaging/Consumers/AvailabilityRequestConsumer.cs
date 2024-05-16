@@ -1,23 +1,18 @@
 ﻿namespace Light.Easy.Tivano.Web.Messaging.Consumers
 {
+    using System;
+    using System.Linq;
+    using System.Threading.Tasks;
     using AutoMapper;
     using Light.Easy.Brand.Abstractions;
-    using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Messaging.Models;
     using Light.Easy.Domain.Messaging.Requests;
     using Light.Easy.Domain.Messaging.Responses;
     using Light.Easy.Domain.Security;
-    using Light.Easy.Domain.Shared.Models.CheckAvailability;
-    using Light.Easy.Gateway.Domain.Address.Messages;
     using Light.Easy.Tivano.BusinessLogic;
-    using Light.Easy.Tivano.BusinessLogic.Abstractions;
     using MassTransit;
     using Microsoft.Extensions.Logging;
-    using Newtonsoft.Json;
-    using System;
     using System.Collections.Generic;
-    using System.Linq;
-    using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
 
     public class AvailabilityRequestConsumer : RequestConsumerBase<AvailabilityRequestHook>, IConsumer<AvailabilityRequestHook>
@@ -34,7 +29,7 @@
             this.bus = bus;
             this.mapper = mapper;
             this.logger = logger;
-    }
+        }
 
         public new async Task Consume(ConsumeContext<AvailabilityRequestHook> context)
         {
@@ -44,22 +39,27 @@
 
             try
             {
-                OperationContext operationContext = new OperationContext();
-                operationContext.Model = context.Message.Address;
-                operationContext.Id = Guid.NewGuid();
+                OperationContext operationContext = new OperationContext { Model = context.Message.Address, Id = Guid.NewGuid() };
 
                 var res = await ((TivanoBrandService)this.brandService).GetAvailabilityAsync(operationContext);
 
-                brand.Products = res.ProductsWithDetails
-                    .Select(x => new AvailabilityProduct()
+                brand.Products = res.ProductsWithDetails.Select(x =>
+                {
+                    var properties = new Dictionary<string, object>
                     {
-                        Id = x.id,
-                        Properties = x.Properties
-                    }).ToList();
+                        ["regioCode"] =
+                            x.basePrice?.usedsku != null && x.basePrice.usedsku.Count > 0
+                                ? x.basePrice.usedsku[0]
+                                : null,
+                        ["properties"] = x.Properties
+                    };
+
+                    return new AvailabilityProduct { Id = x.id, Properties = properties };
+                }).ToList();
             }
             catch (Exception ex)
             {
-                brand.Error = (new Easy.Domain.Shared.Error.EasyException(ErrorCodes.Internal.AvailabilityFailed, ex)).ToApiError();
+                brand.Error = new Easy.Domain.Shared.Error.EasyException(ErrorCodes.Internal.AvailabilityFailed, ex).ToApiError();
             }
 
             await this.bus.Publish(brand);

@@ -153,12 +153,8 @@
 
             foreach (var b in request.Brands)
             {
-                var ep = ContainerContext.Current.Configuration.Messaging.Get(b, Constants.MessageEndpoints.Availability);
-
-                if (ep == null)
-                {
-                    throw new EasyException(ErrorCodes.Internal.EndpointNotRegistered, "endpoint " + b);
-                }
+                var ep = ContainerContext.Current.Configuration.Messaging.Get(b, MessageEndpoints.Availability) 
+                         ?? throw new EasyException(ErrorCodes.Internal.EndpointNotRegistered, "endpoint " + b);
 
                 this.Logger.LogDebug(Messages.Log.GetActivity("request " + b));
 
