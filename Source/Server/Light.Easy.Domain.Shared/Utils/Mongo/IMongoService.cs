@@ -9,7 +9,7 @@
     {
         Task Log(MongoLogEntityWrapper[] mongoEntities);
 
-        Task AddAsync<T>(T mongoEntities)
+        Task AddAsync<T>(T mongoEntity)
             where T : class, new();
 
         Task UpdateAsync<T>(T mongoEntities)
