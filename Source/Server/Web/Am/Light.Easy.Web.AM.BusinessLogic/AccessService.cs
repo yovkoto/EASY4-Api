@@ -107,56 +107,59 @@
                 userToken = userToken.Substring("Bearer ".Length);
             }
 
-            var token = appType.AccessTokens
-                .FirstOrDefault(x => x.Token == userToken && x.ApplicationId == appType.Id);
+            var tokens = appType.AccessTokens
+                .Where(x => x.Token == userToken && x.ApplicationId == appType.Id)
+                .ToList();
 
-            string accountId;
-            if (token == null || string.IsNullOrEmpty(token.AccountId))
+            if (tokens == null || !tokens.Any())
             {
                 throw new EasyException(ErrorCodes.Container.Am.AccountNotFound);
             }
-            else
+
+            var validTokens = new List<AccessToken>();
+
+            foreach (var token in tokens)
             {
-                accountId = token.AccountId;
+                var isTokenValid = await this.tokenService.TokenIsValidByAccountId(token.AccountId, userToken, appKey);
+
+                if (isTokenValid)
+                {
+                    validTokens.Add(token);
+                }
             }
 
-            var isTokenValid = await this.tokenService.TokenIsValidByAccountId(accountId, userToken, appKey);
-
-            if (!isTokenValid)
+            if (!validTokens.Any())
             {
                 throw new EasyException(ErrorCodes.Container.Am.AccessTokenIsNotValid);
             }
 
             try
             {
-                var matchingIpRecords = await this.ipService.GetByAccountIdAndApplicationId(accountId, appType.Id);
-                var ipAddresses = this.ExtractIPAddresses(matchingIpRecords);
+                var validAccountIds = new List<int>();
 
-                var userIpAddress = IPAddress.Parse(userIp);
-                var accountIdAsNum = int.TryParse(accountId, out int result);
-                if (result < 0)
+                foreach (var token in validTokens)
                 {
-                    throw new Exception(ErrorCodes.Container.Am.AccountNotFound);
-                }
-
-                if (ipAddresses.Any(ip => ip.Equals(userIpAddress)))
-                {
-                    var externalCm = new CheckExternalCm()
+                    if (!int.TryParse(token.AccountId, out int accountId))
                     {
-                        UserAccounts = new List<int>
-                        {
-                            result
-                        }
-                    };
+                        throw new Exception(ErrorCodes.Container.Am.AccountNotFound);
+                    }
 
-                    return externalCm;
+                    var accountIds = this.accountService.Get()
+                       .Result
+                       .Where(x => x.ParentId == accountId.ToString() || x.Id == accountId.ToString())
+                       .OrderBy(x => x.Level)
+                       .Select(x => int.Parse(x.Id))
+                       .ToList();
+
+                    validAccountIds.AddRange(accountIds);
                 }
-                else
+
+                var externalCm = new CheckExternalCm()
                 {
-                    throw new EasyException(
-                        ErrorCodes.Container.Am.IpNotFound,
-                        $"IP:{userIpAddress} is not in the list of allowed IP addresses");
-                }
+                    UserAccounts = validAccountIds.ToList()
+                };
+
+                return externalCm;
             }
             catch (EasyException)
             {
@@ -166,32 +169,6 @@
             {
                 throw;
             }
-        }
-
-        private List<IPAddress> ExtractIPAddresses(IEnumerable<AccessIp> ipRecords)
-        {
-            var ipAddresses = new List<IPAddress>();
-
-            foreach (var record in ipRecords)
-            {
-                string ipString = record.Ip;
-
-                if (ipString.Contains("/"))
-                {
-                    ipString = ipString.Substring(0, ipString.IndexOf("/"));
-                }
-
-                if (IPAddress.TryParse(ipString, out var ipAddress))
-                {
-                    ipAddresses.Add(ipAddress);
-                }
-                else
-                {
-                    throw new EasyException(ErrorCodes.Container.Am.IpNotFound);
-                }
-            }
-
-            return ipAddresses;
         }
     }
 }

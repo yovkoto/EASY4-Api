@@ -73,13 +73,7 @@
                             "Access token was not provided in the request");
                     }
 
-                    var ipExists = this.HttpContext.Request.Headers.TryGetValue("userip", out var ip);
-                    if (!ipExists)
-                    {
-                        throw new EasyException(
-                            ErrorCodes.Container.Am.IpNotFound,
-                            "IP was not in the request");
-                    }
+                    this.HttpContext.Request.Headers.TryGetValue("userip", out var ip);
 
                     var checkExternal = this.accessService.CheckCmExternalAccess(accessToken.First(), ip);
 
