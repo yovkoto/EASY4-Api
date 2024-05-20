@@ -251,17 +251,8 @@
             brand.Products = availabilityGetResponse.Selection.Portfolio.Cable
                 .Select(x =>
                 {
-                    var prices = x.Prices.Select(price => new Price
-                    {
-                        amount = price.Amount,
-                        billingFrequency = price.BillingFrequency,
-                        periodEnd = price.PeriodEnd,
-                        periodStart = price.PeriodStart
-                    }).ToList();
-
                     var properties = new Dictionary<string, object>
                     {
-                        ["prices"] = prices,
                         ["excludes"] = x.Excludes,
                         ["properties"] = x.Properties
                     };
