@@ -117,9 +117,8 @@
 
         public async Task<CUSResponse> LoadCUS(CUSData data)
         {
-            var endpoint = "/load";
 
-            var resp = await this.httpHelperService.MakeRequest<CUSResponse>(data, this.settings.CUS, endpoint, null, 0, false);
+            var resp = await this.httpHelperService.MakeRequest<CUSResponse>(data, this.settings.CUS, null, null, 0, true);
 
             if (resp.Ok)
             {
@@ -233,7 +232,7 @@
 
                 var endPoint = brand == BrandKeys.Vodafone ? "/search/legacy/mobile" : "/search/legacy/fixed";
 
-                this.settings.CustomerSearch.Url = this.settings.CustomerSearch.Url.Replace("{brand}", brand);
+                 this.settings.CustomerSearch.Url = this.settings.CustomerSearch.Url.Replace("{brand}", brand);
 
                 var resp = await this.httpHelperService.MakeRequest<CustomerResponseModel>(modelCS, this.settings.CustomerSearch, endPoint);
 
@@ -521,7 +520,7 @@
 
                         var inventoryFiltered = respModel.productInventory.Where(x => x.id != null).ToList();
 
-                        model.SetInventory(inventoryFiltered);
+                         model.SetInventory(inventoryFiltered);
 
                         if (brand == BrandKeys.Vodafone &&
                             respModel.customer != null &&

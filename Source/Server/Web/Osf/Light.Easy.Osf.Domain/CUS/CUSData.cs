@@ -2,16 +2,24 @@
 {
     using System;
     using System.Runtime.Serialization;
+    using System.Text.Json.Serialization;
     using Light.Easy.Osf.Domain.Common.Interfaces;
     using Microsoft.AspNetCore.Mvc.ModelBinding;
 
     public class CUSData : IOsfRequestModel
     {
+        private string Originator = "easyportal";
+        public string originator
+        {
+            get => Originator;
+            set => Originator = value;
+        }
+
         public string GivenName { get; set; }
 
         public string FamilyName { get; set; }
 
-        public DateTime BirthDate { get; set; }
+        public string BirthDate { get; set; }
 
         public string Street { get; set; }
 
@@ -21,11 +29,15 @@
 
         public string PostalCode { get; set; }
 
-        public string originator { get; set; } = "easyportal";
+        public Guid CorrelationId = Guid.NewGuid();
 
-        [BindNever] // not be shown in swagger
-        [IgnoreDataMember] // not serialize in parameters body
-        public Guid operationId { get; set; } = Guid.NewGuid();
+        [BindNever]
+        [IgnoreDataMember]
+        public Guid operationId
+        {
+            get => CorrelationId;
+            set => CorrelationId = value;
+        }
 
         [BindNever] // not be shown in swagger
         [IgnoreDataMember] // not serialize in parameters body
