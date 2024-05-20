@@ -1,10 +1,12 @@
 ﻿namespace Light.Easy.Web.Cron.Api.Controllers
 {
-    using Light.Easy.Domain.Shared.Error;
+    using Light.Easy.Domain.Common.Context;
+    using Light.Easy.Domain.Common.Utils;
+    using Light.Easy.Domain.Messaging.Models;
     using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Osf.Domain.getNBAModels;
-    using Light.Easy.Web.Log.Abstractions;
     using Light.Easy.Web.Log.Domain;
+    using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
     using MongoDB.Driver;
@@ -19,13 +21,11 @@
     {
         private readonly ILogger<ClearController> logger;
         private readonly IMongoService mongoService;
-        private readonly IMonitoringService monitoringService;
 
-        public ClearController(ILogger<ClearController> logger, IMongoService mongoService, IMonitoringService monitoringService)
+        public ClearController(ILogger<ClearController> logger, IMongoService mongoService)
         {
             this.logger = logger;
             this.mongoService = mongoService;
-            this.monitoringService = monitoringService;
         }
 
         [HttpGet("[action]")]
@@ -38,26 +38,33 @@
         }
 
         [HttpGet("availability-mongo")]
+        [AllowAnonymous]
         public async Task<IActionResult> TmpAvailabilityMongo()
         {
             var mongoFilter =
-                Builders<MongoBase>.Filter.Lt("_timestamp", DateTime.Now.Subtract(TimeSpan.FromDays(14)));
+                Builders<Availability>.Filter.Lt("_timestamp", DateTime.Now.Subtract(TimeSpan.FromDays(14)));
+            var urlBase = ContainerContext.Current.Configuration.Global.Containers.First(c => c.Key == Containers.Log).Url;
 
-            var entity = (await this.mongoService.FilterAsync(mongoFilter)).FirstOrDefault();
-            if (entity != null)
+            var entities = await this.mongoService.FilterAsync(mongoFilter);
+
+            foreach (var entity in entities)
             {
-                throw new EasyException(ErrorCodes.Mongo.EntityNotFound);
+                await this.mongoService.DeleteAsync<Availability>(entity.Id);
             }
 
-            await this.mongoService.DeleteAsync<MongoBase>(entity.Id);
-            await this.monitoringService.Log(new Log.Domain.Models.MonitoringModel
+            var res = NetHelper.Run(new NetRequest
             {
-                Container = "cron",
-                Username = "cron",
-                Status = EMonitoringStatus.Ok,
-                Type = EMonitoringType.Info,
-                Code = "0xCron",
-                Text = "Log from Cron MS",
+                Url = NetPath.Combine(urlBase, "monitoring/log"),
+                Method = System.Net.Http.HttpMethod.Post,
+                Data = new Log.Domain.Models.MonitoringModel
+                {
+                    Container = "cron",
+                    Username = "cron",
+                    Status = EMonitoringStatus.Ok,
+                    Type = EMonitoringType.Info,
+                    Code = "0xCron",
+                    Text = "Log from Cron MS",
+                }
             });
 
             return this.Ok();

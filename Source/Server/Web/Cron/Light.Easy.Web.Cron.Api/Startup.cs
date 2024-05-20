@@ -9,6 +9,7 @@ namespace Light.Easy.Web.Cron.Api
     using Light.Easy.Domain.Web;
     using Light.Easy.Web.Log.Abstractions;
     using Light.Easy.Web.Log.BusinessLogic;
+    using Light.Easy.Web.Log.DataAccess;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
@@ -45,7 +46,6 @@ namespace Light.Easy.Web.Cron.Api
                 .AddScoped<ICronService, CronService>()
                 .AddScoped<IBrandApiService, BrandApiService>()
                 .AddScoped<IMongoService, MongoService>()
-                .AddScoped<IMonitoringService, MonitoringService>()
                 .AddScoped<IDealerCache, DealerCache>();
         }
     }
