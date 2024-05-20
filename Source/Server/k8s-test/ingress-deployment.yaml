@@ -84,138 +84,138 @@ spec:
         more_clear_headers "Server";
         more_clear_headers "X-Powered-By";
 
-      nginx.ingress.kubernetes.io/server-snippet: |
-
-        #if ($scheme = http) {
-        #  return 496;
-        #}
-
-        error_page 496 = @http_connection_close;
-
-        location @http_connection_close {
-          add_header Connection close;
-          return 403;
-        }
-
-        set $allowed "false";
-        set $allowed_ip 0;
-
-        if ($host = easy4-sso.tradelight.net) {
-          set $allowed "true";
-        }
-
-        if ($host = easy4-io.tradelight.net) {
-          set $allowed "true";
-        }
-
-        if ($host = easy4-ms.tradelight.net) {
-          set $allowed "true";
-        }
-
-        if ($host = base.tradelight.net) {
-          set $allowed "true";
-        }
-
-        if ($host = bo3.tradelight.net) {
-          set $allowed "true";
-        }
-
-        if ($remote_addr = 212.211.191.99) { # digitalsigner Test external callbacks
-          set $allowed_ip 1;
-        }
-
-        if ($remote_addr = 212.211.208.107) { # digitalsigner diffrent ip
-          set $allowed_ip 1;
-        }
-        
-        if ($remote_addr = 127.0.0.1) { # localhost
-          set $allowed_ip 1;
-        }
-        if ($remote_addr = 83.169.48.84) { # e3 INT backend + e3 INT ui + e3 INT bo
-          set $allowed_ip 1;
-        }
-        if ($remote_addr = 83.169.48.67) { # Int proxy
-          set $allowed_ip 1;
-        }
-        if ($remote_addr = 45.60.74.64) { # WAF
-          set $allowed_ip 1;
-        }
-
-        if ($remote_addr = 78.128.28.128) { # Dimitark Kyuchukov
-          set $allowed_ip 1;
-        }
-        if ($remote_addr = 95.111.113.152) { # Dimitark Kyuchukov Student City
-          set $allowed_ip 1;
-        }
-        if ($remote_addr = 149.172.211.64) { # Zohreh Malekiyan
-          set $allowed_ip 1;
-        }
-        if ($remote_addr = 10.212.134.40) { # Zohreh Malekiyan
-          set $allowed_ip 1;
-        }
-        if ($remote_addr = 109.90.211.141) { # Zohreh Malekiyan
-          set $allowed_ip 1;
-        }
-        if ($remote_addr = 10.212.134.40) { # Zohreh Malekiyan - Empulse VPN
-          set $allowed_ip 1;
-        }
-        
-        if ($remote_addr = 46.10.109.170) { # Vladi Home
-          set $allowed_ip 1;
-        }
-        if ($remote_addr = 77.85.184.195) { # Angel Home
-          set $allowed_ip 1;
-        }
-        if ($remote_addr = 78.90.78.7) { # Kyci Home
-          set $allowed_ip 1;
-        }
-        if ($remote_addr = 37.201.154.124) { # Tilman Home
-          set $allowed_ip 1;
-        }
-        if ($remote_addr = 87.79.209.211) { # Maximilian Home
-          set $allowed_ip 1;
-        }
-        if ($remote_addr = 37.201.154.248) { # Asma Home
-          set $allowed_ip 1;
-        }
-        if ($remote_addr = 89.1.219.75) { # Fredrik Home
-          set $allowed_ip 1;
-        }
-        if ($remote_addr = 95.223.106.91) { # Aymen Home
-          set $allowed_ip 1;
-        }
-        if ($remote_addr = 95.222.116.43) { # Nils Home
-          set $allowed_ip 1;
-        }
-        if ($remote_addr = 84.44.188.52) { # StefanP Home
-          set $allowed_ip 1;
-        }
-        if ($remote_addr = 78.154.13.51) { # Office Bulgaria Skobelev
-          set $allowed_ip 1;
-        }
-        if ($remote_addr = 89.25.63.203) { # Office Bibeto Razsad
-          set $allowed_ip 1;
-        }
-        if ($remote_addr = 78.94.231.177) { # Office DE
-          set $allowed_ip 1;
-        }
-        if ($remote_addr ~* "^10\.244\.") { # Pods CIDR
-          set $allowed_ip 1;
-        }
-        if ($remote_addr = 139.7.0.185) { # ligers that we need allow for callback contract summary pdf
-          set $allowed_ip 1;
-        }
-        if ($remote_addr = 139.7.147.93) { # Its the PROD (maybe Test also) ligers that we need allow for callback contract summary pdf
-          set $allowed_ip 1;
-        }
-        
-        if ($allowed_ip = 1) {
-          set $allowed "true";
-        }
-
-        if ($allowed != "true") {
-          return 403;
-        }
+      #nginx.ingress.kubernetes.io/server-snippet: |
+#
+      #  #if ($scheme = http) {
+      #  #  return 496;
+      #  #}
+#
+      #  error_page 496 = @http_connection_close;
+#
+      #  location @http_connection_close {
+      #    add_header Connection close;
+      #    return 403;
+      #  }
+#
+      #  set $allowed "false";
+      #  set $allowed_ip 0;
+#
+      #  if ($host = easy4-sso.tradelight.net) {
+      #    set $allowed "true";
+      #  }
+#
+      #  if ($host = easy4-io.tradelight.net) {
+      #    set $allowed "true";
+      #  }
+#
+      #  if ($host = easy4-ms.tradelight.net) {
+      #    set $allowed "true";
+      #  }
+#
+      #  if ($host = base.tradelight.net) {
+      #    set $allowed "true";
+      #  }
+#
+      #  if ($host = bo3.tradelight.net) {
+      #    set $allowed "true";
+      #  }
+#
+      #  if ($remote_addr = 212.211.191.99) { # digitalsigner Test external callbacks
+      #    set $allowed_ip 1;
+      #  }
+#
+      #  if ($remote_addr = 212.211.208.107) { # digitalsigner diffrent ip
+      #    set $allowed_ip 1;
+      #  }
+      #  
+      #  if ($remote_addr = 127.0.0.1) { # localhost
+      #    set $allowed_ip 1;
+      #  }
+      #  if ($remote_addr = 83.169.48.84) { # e3 INT backend + e3 INT ui + e3 INT bo
+      #    set $allowed_ip 1;
+      #  }
+      #  if ($remote_addr = 83.169.48.67) { # Int proxy
+      #    set $allowed_ip 1;
+      #  }
+      #  if ($remote_addr = 45.60.74.64) { # WAF
+      #    set $allowed_ip 1;
+      #  }
+#
+      #  if ($remote_addr = 78.128.28.128) { # Dimitark Kyuchukov
+      #    set $allowed_ip 1;
+      #  }
+      #  if ($remote_addr = 95.111.113.152) { # Dimitark Kyuchukov Student City
+      #    set $allowed_ip 1;
+      #  }
+      #  if ($remote_addr = 149.172.211.64) { # Zohreh Malekiyan
+      #    set $allowed_ip 1;
+      #  }
+      #  if ($remote_addr = 10.212.134.40) { # Zohreh Malekiyan
+      #    set $allowed_ip 1;
+      #  }
+      #  if ($remote_addr = 109.90.211.141) { # Zohreh Malekiyan
+      #    set $allowed_ip 1;
+      #  }
+      #  if ($remote_addr = 10.212.134.40) { # Zohreh Malekiyan - Empulse VPN
+      #    set $allowed_ip 1;
+      #  }
+      #  
+      #  if ($remote_addr = 46.10.109.170) { # Vladi Home
+      #    set $allowed_ip 1;
+      #  }
+      #  if ($remote_addr = 77.85.184.195) { # Angel Home
+      #    set $allowed_ip 1;
+      #  }
+      #  if ($remote_addr = 78.90.78.7) { # Kyci Home
+      #    set $allowed_ip 1;
+      #  }
+      #  if ($remote_addr = 37.201.154.124) { # Tilman Home
+      #    set $allowed_ip 1;
+      #  }
+      #  if ($remote_addr = 87.79.209.211) { # Maximilian Home
+      #    set $allowed_ip 1;
+      #  }
+      #  if ($remote_addr = 37.201.154.248) { # Asma Home
+      #    set $allowed_ip 1;
+      #  }
+      #  if ($remote_addr = 89.1.219.75) { # Fredrik Home
+      #    set $allowed_ip 1;
+      #  }
+      #  if ($remote_addr = 95.223.106.91) { # Aymen Home
+      #    set $allowed_ip 1;
+      #  }
+      #  if ($remote_addr = 95.222.116.43) { # Nils Home
+      #    set $allowed_ip 1;
+      #  }
+      #  if ($remote_addr = 84.44.188.52) { # StefanP Home
+      #    set $allowed_ip 1;
+      #  }
+      #  if ($remote_addr = 78.154.13.51) { # Office Bulgaria Skobelev
+      #    set $allowed_ip 1;
+      #  }
+      #  if ($remote_addr = 89.25.63.203) { # Office Bibeto Razsad
+      #    set $allowed_ip 1;
+      #  }
+      #  if ($remote_addr = 78.94.231.177) { # Office DE
+      #    set $allowed_ip 1;
+      #  }
+      #  if ($remote_addr ~* "^10\.244\.") { # Pods CIDR
+      #    set $allowed_ip 1;
+      #  }
+      #  if ($remote_addr = 139.7.0.185) { # ligers that we need allow for callback contract summary pdf
+      #    set $allowed_ip 1;
+      #  }
+      #  if ($remote_addr = 139.7.147.93) { # Its the PROD (maybe Test also) ligers that we need allow for callback contract summary pdf
+      #    set $allowed_ip 1;
+      #  }
+      #  
+      #  if ($allowed_ip = 1) {
+      #    set $allowed "true";
+      #  }
+#
+      #  if ($allowed != "true") {
+      #    return 403;
+      #  }
 
       nginx.ingress.kubernetes.io/rewrite-target: /$1
       nginx.ingress.kubernetes.io/use-regex: "true"
