@@ -85,6 +85,7 @@
             {
                 return products.Select(x => new AvailabilityElement
                 {
+                    Id = x.Id,
                     Available = x.Available,
                     BusinessUnitId = x.BusinessUnitId,
                     ProductCode = x.ProductCode,

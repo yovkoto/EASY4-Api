@@ -203,7 +203,6 @@
             public string GetelementType()
             {
                 var p = this.GetProperty(PortfolioProperty.PropertyCostSheetTm);
-
                 return p == null ? Defaults.NA : p.value.ToString();
             }
 
@@ -233,8 +232,7 @@
             [JsonConverter(typeof(EmptyArrayOrDictionaryConverter))]
             public Dictionary<string, PortfolioProperty> Properties
             {
-                get { return this._properties; }
-
+                get => this._properties;
                 set
                 {
                     this._properties = value;
@@ -242,11 +240,7 @@
                 }
             }
 
-            public PortfolioProperty GetProperty(string key)
-            {
-                var p = this.Properties.Where(x => x.Key == key).FirstOrDefault();
-                return p.Value;
-            }
+            public PortfolioProperty GetProperty(string key) => this.Properties.FirstOrDefault(x => x.Key == key).Value;
 
             public string Name
             {

@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Tivano.Web.Messaging.Consumers
 {
     using System;
+    using System.Collections.Generic;
     using System.Linq;
     using System.Threading.Tasks;
     using AutoMapper;
@@ -12,7 +13,6 @@
     using Light.Easy.Tivano.BusinessLogic;
     using MassTransit;
     using Microsoft.Extensions.Logging;
-    using System.Collections.Generic;
     using static Light.Easy.Domain.Common.Constants;
 
     public class AvailabilityRequestConsumer : RequestConsumerBase<AvailabilityRequestHook>, IConsumer<AvailabilityRequestHook>

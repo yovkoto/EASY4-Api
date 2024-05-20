@@ -65,7 +65,7 @@
             {
                 foreach (var p in this.brandCache.Data.ApiPortfolio.Portfolio.Cable)
                 {
-                    var brandProduct = dataFromExportBrands.Products.Where(x => x.Id == p.id).FirstOrDefault();
+                    var brandProduct = dataFromExportBrands.Products.Where(x => x.Id == p.Id).FirstOrDefault();
 
                     if (brandProduct == null)
                     {
@@ -73,7 +73,7 @@
                     }
 
                     // parse hardware
-                    foreach (var el in p.elements.Where(x => x.ElementType == EElementType.Devices))
+                    foreach (var el in p.Elements.Where(x => x.ElementType == EElementType.Devices))
                     {
                         var brandSub = dataFromExportBrands.Hardware.Where(x => x.Id == el.Metaname).ToList();
 
@@ -114,7 +114,7 @@
                             {
                                 BusinessCase = EBusinessCase.bnt,
                                 Id = el.Metaname,
-                                Services = p.elements
+                                Services = p.Elements
                                     .Where(x => x.ElementType == EElementType.Optionen && x.Available)
                                     .Select(x => new ActivationProductSubServiceJson()
                                     {
@@ -126,7 +126,7 @@
                         }
                     }
 
-                    foreach (var el in p.elements.Where(x => x.ElementType == EElementType.Optionen))
+                    foreach (var el in p.Elements.Where(x => x.ElementType == EElementType.Optionen))
                     {
                         var brandSvc = dataFromExportBrands.Options.Where(x => x.Id == el.Metaname).ToList();
 
