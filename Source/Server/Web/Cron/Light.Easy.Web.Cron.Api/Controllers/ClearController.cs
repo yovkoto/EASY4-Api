@@ -38,7 +38,6 @@
         }
 
         [HttpGet("availability-mongo")]
-        [AllowAnonymous]
         public async Task<IActionResult> TmpAvailabilityMongo()
         {
             var mongoFilter =
