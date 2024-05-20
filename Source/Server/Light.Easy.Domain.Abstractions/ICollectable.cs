@@ -42,10 +42,7 @@
         /// <param name="item">Object to be added <see cref="T"/>.</param>
         public virtual void Collect(T item)
         {
-            if (this.Collection == null)
-            {
-                this.Collection = new Dictionary<string, T>();
-            }
+            this.Collection ??= new Dictionary<string, T>();
 
             var key = item.GetId().ToString();
 

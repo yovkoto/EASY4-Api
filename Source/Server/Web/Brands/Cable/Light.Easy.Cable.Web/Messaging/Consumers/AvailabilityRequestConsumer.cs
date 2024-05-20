@@ -1,5 +1,7 @@
 ﻿namespace Light.Easy.Cable.Web.Messaging.Consumers
 {
+    using System.Collections.Generic;
+    using System.Linq;
     using System.Threading.Tasks;
     using Light.Easy.Cable.BusinessLogic.Abstractions;
     using Light.Easy.Domain.Messaging.Models;
@@ -55,7 +57,21 @@
                 var temp = this.cableService.AvailabilityGetSync(context.Message.Address.AddressId);
 
                 // todo: (2024-01-10) sm: assign with check if there is an error.
-                result.Products = temp.Products;
+                // todo: (2024-05-20) dk: add marketability to the cable availability
+
+                result.Products = temp.Products.Select(x => new AvailabilityProduct
+                {
+                    Available = x.Available,
+                    Id = x.Id,
+                    ProductCode = x.ProductCode,
+                    BusinessUnitId = x.BusinessUnitId,
+                    Selected = x.Selected,
+                    IsAllowedByPreconditions = x.IsAllowedByPreconditions,
+                    Mandatory = x.Mandatory,
+                    Name = x.Name,
+                    Properties = x.Properties,
+                    Elements = TransformProducts(x.Elements)
+                }).ToList();
             }
             catch (System.Exception ex)
             {
@@ -63,6 +79,22 @@
             }
 
             await this.bus.Publish(result);
+            return;
+
+            List<AvailabilityElement> TransformProducts(IEnumerable<AvailabilityElement> products)
+            {
+                return products.Select(x => new AvailabilityElement
+                {
+                    Available = x.Available,
+                    BusinessUnitId = x.BusinessUnitId,
+                    ProductCode = x.ProductCode,
+                    Selected = x.Selected,
+                    IsAllowedByPreconditions = x.IsAllowedByPreconditions,
+                    Mandatory = x.Mandatory,
+                    Name = x.Name,
+                    Elements = x.Elements != null ? TransformProducts(x.Elements) : null
+                }).ToList();
+            }
         }
     }
 }

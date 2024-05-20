@@ -20,6 +20,7 @@
     using Newtonsoft.Json;
     using static Light.Easy.Cable.Domain.Model.OrderBase;
     using static Light.Easy.Domain.Common.Constants;
+    using Price = Domain.Model.Price;
 
     public class CableOrderHelper
     {
@@ -227,34 +228,55 @@
 
             var result = new Easy.Domain.Messaging.Responses.AvailabilityResponse();
 
-            if (res != null && res.Raw != null)
+            if (res?.Raw == null)
             {
-                var availabilityGetResponse = JsonConvert.DeserializeObject<AvailabilityPutResponse>(res.Raw);
-
-                var brand = new AvailabilityBrand(BrandKeys.Cable);
-                brand.Products = new List<AvailabilityProduct>();
-                brand.Status = ERequestStatus.Done;
-
-                availabilityGetResponse.Selection.Portfolio.Cable.ForEach(x =>
-                {
-                    var portfolioProduct = portfolio.Portfolio.Cable.Where(p => p.id == x.id).First();
-
-                    ApplyTypes(portfolioProduct, x.elements);
-                });
-
-                brand.Products = availabilityGetResponse.Selection.Portfolio.Cable
-                          .Select(x => new AvailabilityProduct()
-                          {
-                              Id = x.id,
-                              Selected = x.selected,
-                              BusinessUnitId = x.businessUnitId,
-                              ProductCode = x.productCode,
-                              IsAllowedByPreconditions = x.isAllowedByPreconditions,
-                              Elements = x.GetBusElements()
-                          }).ToList();
-
-                result.Collect(brand);
+                return result;
             }
+
+            var availabilityGetResponse = JsonConvert.DeserializeObject<AvailabilityPutResponse>(res.Raw);
+
+            var brand = new AvailabilityBrand(BrandKeys.Cable)
+            {
+                Products = new List<AvailabilityProduct>(),
+                Status = ERequestStatus.Done
+            };
+
+            availabilityGetResponse.Selection.Portfolio.Cable.ForEach(x =>
+            {
+                var portfolioProduct = portfolio.Portfolio.Cable.First(p => p.id == x.id);
+
+                ApplyTypes(portfolioProduct, x.elements);
+            });
+
+            brand.Products = availabilityGetResponse.Selection.Portfolio.Cable
+                .Select(x =>
+                {
+                    var prices = x.prices.Select(price => new Price
+                    {
+                        amount = price.Amount,
+                        billingFrequency = price.BillingFrequency,
+                        periodEnd = price.PeriodEnd,
+                        periodStart = price.PeriodStart
+                    }).ToList();
+
+                    var properties = new Dictionary<string, object>
+                    {
+                        ["prices"] = prices
+                    };
+
+                    return new AvailabilityProduct
+                    {
+                        Id = x.id,
+                        Selected = x.selected,
+                        BusinessUnitId = x.businessUnitId,
+                        ProductCode = x.productCode,
+                        IsAllowedByPreconditions = x.isAllowedByPreconditions,
+                        Properties = properties,
+                        Elements = x.GetBusElements()
+                    };
+                }).ToList();
+
+            result.Collect(brand);
 
             return result;
         }
