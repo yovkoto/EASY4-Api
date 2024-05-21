@@ -222,9 +222,12 @@
                 throw new EasyException(ErrorCodes.Container.Cable.AddressIdMissing);
             }
 
-            OperationContext oc = new OperationContext() { Model = new AvailabilityGetRequest(addressId) };
+            OperationContext oc = new OperationContext { Model = new AvailabilityGetRequest(addressId) };
+            OperationContext ocMarketability =
+                new OperationContext { Model = new MarketabilityRequestContext { AddressId = addressId } };
 
             var res = cableService.GetAvailability(oc);
+            var marketability = cableService.GetMarketability(ocMarketability).Result;
 
             var result = new Easy.Domain.Messaging.Responses.AvailabilityResponse();
 
@@ -238,7 +241,8 @@
             var brand = new AvailabilityBrand(BrandKeys.Cable)
             {
                 Products = new List<AvailabilityProduct>(),
-                Status = ERequestStatus.Done
+                Status = ERequestStatus.Done,
+                AdditionalConfig = marketability
             };
 
             availabilityGetResponse.Selection.Portfolio.Cable.ForEach(x =>

@@ -59,12 +59,7 @@
                 var temp = this.cableService.AvailabilityGetSync(context.Message.Address.AddressId);
 
                 // todo: (2024-01-10) sm: assign with check if there is an error.
-                // todo: (2024-05-20) dk: add marketability to the cable availability
-                result.AdditionalConfig = new MarketablityResponseRaw
-                {
-                    
-                };
-
+                result.AdditionalConfig = temp.AdditionalConfig;
                 result.Products = temp.Products.Select(x => new AvailabilityProduct
                 {
                     Available = x.Available,
