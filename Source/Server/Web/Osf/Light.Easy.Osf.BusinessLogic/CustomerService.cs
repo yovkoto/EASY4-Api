@@ -4,6 +4,7 @@
     using System.Collections.Generic;
     using System.IO;
     using System.Linq;
+    using System.Net;
     using System.Net.Http;
     using System.Threading.Tasks;
     using Light.Easy.Cache.BusinessLogic;
@@ -117,25 +118,23 @@
 
         public async Task<CUSResponse> LoadCUS(CUSData data)
         {
-
             var resp = await this.httpHelperService.MakeRequest<CUSResponse>(data, this.settings.CUS, null, null, 0, true);
 
             if (resp.Ok)
             {
-                try
-                {
-                    var cusData = JsonConvert.DeserializeObject<CUSResponse>(resp.Data.ToString());
-
-                    return cusData;
-                }
-                catch (Exception)
-                {
-                    throw;
-                }
+                return JsonConvert.DeserializeObject<CUSResponse>(resp.Data.ToString());
             }
             else
             {
-                throw new Exception();
+                this.logger.LogError(resp.Error.Detail.Text);
+                var error = JsonConvert.DeserializeObject<CUSError>(resp.Error.Detail.Text);
+                if (error.StatusCode == (int)HttpStatusCode.Accepted)
+                {
+                    error.StatusCode = (int)HttpStatusCode.BadRequest;
+                    error.Message = ValidationMessages.CUSNotFound;
+                }
+
+                throw new EasyException(ErrorCodes.Customer.CustomerNotFoundCUS, error.Message);
             }
         }
 
@@ -232,7 +231,7 @@
 
                 var endPoint = brand == BrandKeys.Vodafone ? "/search/legacy/mobile" : "/search/legacy/fixed";
 
-                 this.settings.CustomerSearch.Url = this.settings.CustomerSearch.Url.Replace("{brand}", brand);
+                this.settings.CustomerSearch.Url = this.settings.CustomerSearch.Url.Replace("{brand}", brand);
 
                 var resp = await this.httpHelperService.MakeRequest<CustomerResponseModel>(modelCS, this.settings.CustomerSearch, endPoint);
 
@@ -520,7 +519,7 @@
 
                         var inventoryFiltered = respModel.productInventory.Where(x => x.id != null).ToList();
 
-                         model.SetInventory(inventoryFiltered);
+                        model.SetInventory(inventoryFiltered);
 
                         if (brand == BrandKeys.Vodafone &&
                             respModel.customer != null &&
@@ -540,6 +539,13 @@
             {
                 throw e;
             }
+        }
+
+        private class CUSError
+        {
+            public int StatusCode { get; set; }
+
+            public string Message { get; set; }
         }
     }
 }

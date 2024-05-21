@@ -23,7 +23,7 @@
             this.customerService = osfCustomerService;
         }
 
-        [HttpGet]
+        [HttpPost]
         [Route("[action]")]
         public async Task<IActionResult> LoadCUSData([FromBody] CUSData data)
         {
