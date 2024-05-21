@@ -1,5 +1,7 @@
 ﻿namespace Light.Easy.Cable.Web.Messaging.Consumers
 {
+    using Domain.Model;
+    using Domain.Response;
     using System.Collections.Generic;
     using System.Linq;
     using System.Threading.Tasks;
@@ -58,6 +60,10 @@
 
                 // todo: (2024-01-10) sm: assign with check if there is an error.
                 // todo: (2024-05-20) dk: add marketability to the cable availability
+                result.AdditionalConfig = new MarketablityResponseRaw
+                {
+                    
+                };
 
                 result.Products = temp.Products.Select(x => new AvailabilityProduct
                 {
