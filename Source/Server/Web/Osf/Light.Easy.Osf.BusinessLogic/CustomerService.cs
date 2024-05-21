@@ -118,24 +118,22 @@
 
         public async Task<CUSResponse> LoadCUS(CUSData data)
         {
-            var resp = await this.httpHelperService.MakeRequest<CUSResponse>(data, this.settings.CUS, null, null, 0, true);
+            var resp = await this.httpHelperService.MakeRequest<CUSResponse>(data, this.settings.CUS, null);
 
             if (resp.Ok)
             {
                 return JsonConvert.DeserializeObject<CUSResponse>(resp.Data.ToString());
             }
-            else
-            {
-                this.logger.LogError(resp.Error.Detail.Text);
-                var error = JsonConvert.DeserializeObject<CUSError>(resp.Error.Detail.Text);
-                if (error.StatusCode == (int)HttpStatusCode.Accepted)
-                {
-                    error.StatusCode = (int)HttpStatusCode.BadRequest;
-                    error.Message = ValidationMessages.CUSNotFound;
-                }
 
-                throw new EasyException(ErrorCodes.Customer.CustomerNotFoundCUS, error.Message);
+            this.logger.LogError(resp.Error.Detail.Text);
+            var error = JsonConvert.DeserializeObject<CUSError>(resp.Error.Detail.Text);
+            if (error.StatusCode == (int)HttpStatusCode.Accepted)
+            {
+                error.StatusCode = (int)HttpStatusCode.BadRequest;
+                error.Message = ValidationMessages.CUSNotFound;
             }
+
+            throw new EasyException(ErrorCodes.Customer.CustomerNotFoundCUS, error.Message);
         }
 
         private async Task<CustomerResultModel> LoadCustomer(

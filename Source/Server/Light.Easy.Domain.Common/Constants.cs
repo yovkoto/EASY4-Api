@@ -594,7 +594,7 @@
             public const string InvalidPrefix = "Prefix ist ungültig.";
             public const string MsisdnNotNumeric = "Die MSISDN muss numerisch sein.";
             public const string InvalidMsisdn = "Die MSISDN  ist ungültig.";
-            public const string CUSNotFound = "Der Kunde wurde nicht gefunden. Der Kunde wurde nicht gefunden.";
+            public const string CUSNotFound = "Der Kunde wurde nicht gefunden.";
         }
 
         public static class Separators
