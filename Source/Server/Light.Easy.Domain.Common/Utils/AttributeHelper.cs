@@ -18,11 +18,20 @@
             return attr != null ? valueSelector(attr) : default(TValue);
         }
 
+        public static TAttribute GetAttribute<TAttribute>(this object parent)
+            where TAttribute : Attribute
+        {
+            return parent.GetType().GetProperties()
+                    .SelectMany(prop => prop.GetCustomAttributes())
+                    .OfType<TAttribute>()
+                    .FirstOrDefault();
+        }
+
         public static TAttribute GetAttribute<T, TAttribute>()
             where TAttribute : Attribute
         {
-            return typeof(T).GetProperties()
-                    .SelectMany(prop => prop.GetCustomAttributes())
+            return typeof(T)
+                    .GetCustomAttributes()
                     .OfType<TAttribute>()
                     .FirstOrDefault();
         }

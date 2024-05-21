@@ -43,7 +43,7 @@
             return this.Ok(res.Portfolio.Cable);
         }
 
-        [HttpGet("[action]")] ///legacy/serviceaddresses/{processIdGuid}
+        [HttpGet("[action]")]
         public async Task<ActionResult> ServiceAddresses([FromQuery] Easy.Domain.Shared.Models.Address model)
         {
             var client = this.bus.CreateRequestClient<IServicesAddressRequest>();

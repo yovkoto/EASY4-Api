@@ -2,7 +2,7 @@
 {
     using System.Threading.Tasks;
     using AutoMapper;
-    using DemoData;
+    using DemoData.OLD;
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Booking.Domain;
     using Light.Easy.Domain.Messaging;

@@ -1,4 +1,4 @@
-﻿namespace DemoData
+﻿namespace DemoData.OLD
 {
     using System;
     using System.Collections.Generic;
@@ -94,7 +94,7 @@
             Email = "dummy@avarto.de",
             Firstname = "Fach",
             Surname = "Handel",
-            Consent = new Light.Easy.Domain.Shared.Models.ConsentDTO()
+            Consent = new ConsentDTO()
             {
                 Advertising = true,
                 ContractTerms = true,
@@ -106,7 +106,7 @@
                 Iban = "DE02700100800030876808",
                 Owner = "Fach Handel"
             },
-            Identification = new Light.Easy.Domain.Shared.Models.IdentificationDTO()
+            Identification = new IdentificationDTO()
             {
                 Authority = "Bonn",
                 Number = "1234567891",
@@ -133,7 +133,7 @@
             Email = "dummy@avarto.de",
             Firstname = "Fach",
             Surname = "Handel",
-            Consent = new Light.Easy.Domain.Shared.Models.ConsentDTO()
+            Consent = new ConsentDTO()
             {
                 Advertising = true,
                 ContractTerms = true,
@@ -145,7 +145,7 @@
                 Iban = "DE02700100800030876808",
                 Owner = "Fach Handel"
             },
-            Identification = new Light.Easy.Domain.Shared.Models.IdentificationDTO()
+            Identification = new IdentificationDTO()
             {
                 Authority = "Bonn",
                 Number = "1234567891",
@@ -162,7 +162,7 @@
             Email = "dummy@avarto.de",
             Firstname = "CNE",
             Surname = "Vodafone",
-            Consent = new Light.Easy.Domain.Shared.Models.ConsentDTO()
+            Consent = new ConsentDTO()
             {
                 Advertising = true,
                 ContractTerms = true,
@@ -174,7 +174,7 @@
                 Iban = "DE02700100800030876808",
                 Owner = "CNE Vodafone"
             },
-            Identification = new Light.Easy.Domain.Shared.Models.IdentificationDTO()
+            Identification = new IdentificationDTO()
             {
                 Authority = "Bonn",
                 Number = "1234567891",
@@ -440,14 +440,14 @@
             Id = Guid.NewGuid(),
             Orders = new List<OrderDTO>()
                     {
-                        DemoOrder.OteloOrderBnt,
+                        OteloOrderBnt,
 
                         // DemoOrder.OteloOrderBntMnp,
                         // DemoOrder.OteloOrderPrepaidBnt,
                     },
             Creator = "9999999-004",
             Created = DateTime.Now,
-            Customer = DemoOrder.CustomerBnt
+            Customer = CustomerBnt
         };
 
         public static ProcessDTO CableBntProcess
@@ -458,11 +458,11 @@
                 {
                     Orders = new List<OrderDTO>()
                     {
-                        DemoOrder.CableOrderBnt
+                        CableOrderBnt
                     },
                     Creator = "9999999-004",
                     Created = DateTime.Now,
-                    Customer = DemoOrder.CustomerBnt
+                    Customer = CustomerBnt
                 };
             }
         }
@@ -475,14 +475,14 @@
             {
                 ProcessDTO p = new ProcessDTO()
                 {
-                    Customer = DemoOrder.CustomerBnt,
+                    Customer = CustomerBnt,
                     Creator = "9999999-006",
                     Created = DateTime.Now,
                 };
 
                 p.Customer.Contracts = new List<ContractDTO>()
                 {
-                    DemoOrder.OteloContract
+                    OteloContract
                 };
 
                 return p;

@@ -37,6 +37,10 @@
 
         private static void Main(string[] args)
         {
+            var c1 = DemoData.DTO.Root.Customers.Vf.Jens;
+            var c2 = DemoData.DTO.Root.Customers.Otelo.Freddy;
+            var a = DemoData.DTO.Root.Addresses.Jens;
+
             new Pdf().Run();
 
             System.Diagnostics.Trace.WriteLine(EContractSummaryCustomerType.VKD.ToString());
