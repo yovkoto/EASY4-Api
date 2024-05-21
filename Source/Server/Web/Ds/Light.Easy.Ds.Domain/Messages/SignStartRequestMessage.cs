@@ -179,6 +179,11 @@
             }
             else if (this.Brand == BrandKeys.Otelo)
             {
+                if (this.Consent)
+                {
+                    return new object[] { new OteloStamping(), new OteloStampingConsent(), };
+                }
+
                 return new object[] { new OteloStamping() };
             }
             else if (this.Brand == BrandKeys.Tivano)
