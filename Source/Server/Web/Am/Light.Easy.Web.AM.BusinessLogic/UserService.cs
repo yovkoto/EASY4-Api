@@ -500,7 +500,7 @@
         {
             var u = await this.GetByUsername(username);
 
-            if (u.Status != EUserStatus.inactive && u.Status != EUserStatus.blockedPw && u.Status != EUserStatus.blockedManual && u.Status != EUserStatus.blockedFraud)
+            if (u.Status != EUserStatus.inactive && u.Status != EUserStatus.blockedManual && u.Status != EUserStatus.blockedFraud)
             {
                 // set some necesserry fields
                 u.Changed = DateTime.Now;
