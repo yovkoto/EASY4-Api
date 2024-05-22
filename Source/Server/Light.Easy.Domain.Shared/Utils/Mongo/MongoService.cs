@@ -63,7 +63,7 @@
             try
             {
                 var collection = await this.GetCollectionAsync<T>();
-                await collection.ReplaceOneAsync(filter, mongoEntity, new ReplaceOptions { IsUpsert = true });
+                await collection.ReplaceOneAsync(filter, mongoEntity, new ReplaceOptions { IsUpsert = true,  });
             }
             catch (Exception e)
             {

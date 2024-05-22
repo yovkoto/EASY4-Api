@@ -7,7 +7,7 @@
 
     public interface IOsfCustomerService
     {
-        Task<CustomerResultModel> Load(string brand, OperationContext context);
+        Task<CustomerResultModel> Load(string brand, OperationContext context, bool needNba = true);
 
         Task<CUSResponse> LoadCUS(CUSData data);
     }
