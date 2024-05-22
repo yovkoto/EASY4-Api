@@ -2,18 +2,12 @@
 {
     using System;
     using System.Runtime.Serialization;
-    using System.Text.Json.Serialization;
     using Light.Easy.Osf.Domain.Common.Interfaces;
     using Microsoft.AspNetCore.Mvc.ModelBinding;
 
     public class CUSData : IOsfRequestModel
     {
-        private string Originator = "easyportal";
-        public string originator
-        {
-            get => Originator;
-            set => Originator = value;
-        }
+        public string originator { get; set; } = "easyportal";
 
         public string GivenName { get; set; }
 

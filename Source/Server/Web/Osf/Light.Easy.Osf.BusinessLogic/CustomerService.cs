@@ -118,6 +118,12 @@
 
         public async Task<CUSResponse> LoadCUS(CUSData data)
         {
+            if (DateTime.TryParse(data.BirthDate, out DateTime parsedDate))
+            {
+                string normalizedDate = parsedDate.ToString("yyyy-MM-dd");
+                data.BirthDate = normalizedDate;
+            }
+
             var resp = await this.httpHelperService.MakeRequest<CUSResponse>(data, this.settings.CUS, null);
 
             if (resp.Ok)
