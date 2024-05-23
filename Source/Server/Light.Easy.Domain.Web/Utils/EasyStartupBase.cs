@@ -442,7 +442,9 @@
                         asb.Host(new Uri(ContainerContext.Current.Configuration.Global.Bus.Connection.Url), (conf) =>
                         {
                             conf.TransportType = Azure.Messaging.ServiceBus.ServiceBusTransportType.AmqpWebSockets;
-                            conf.TokenCredential = new ManagedIdentityCredential(ContainerContext.Current.Configuration.Global.Bus.Connection.ClientId, new TokenCredentialOptions() { AuthorityHost = new Uri($"https://login.windows.net/{ContainerContext.Current.Configuration.Global.Bus.Connection.TenantId}") });
+
+                            // conf.TokenCredential = new ManagedIdentityCredential(ContainerContext.Current.Configuration.Global.Bus.Connection.ClientId, new TokenCredentialOptions() { AuthorityHost = new Uri($"https://login.windows.net/{ContainerContext.Current.Configuration.Global.Bus.Connection.TenantId}") });
+                            conf.TokenCredential = new ClientSecretCredential(ContainerContext.Current.Configuration.Global.Bus.Connection.TenantId, ContainerContext.Current.Configuration.Global.Bus.Connection.ClientId, ContainerContext.Current.Configuration.Global.Bus.Connection.ClientSecret);
                         });
 
                         // asb.UseHealthCheck(context);
