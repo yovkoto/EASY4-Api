@@ -163,7 +163,10 @@
                     wrap.data = wrap.data.AppendProperty<T>(Properties.ErrorU, e.GetError());
                 }
 
-                SentrySdk.CaptureException(e);
+                if (SentrySdk.IsEnabled)
+                {
+                    SentrySdk.CaptureException(e);
+                }
             }
 
             return wrap.data;

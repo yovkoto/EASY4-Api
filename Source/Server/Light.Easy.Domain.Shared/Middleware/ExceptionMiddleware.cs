@@ -43,7 +43,10 @@
 
                 if (httpContext.Request.Path != "/health")
                 {
-                    SentrySdk.CaptureMessage($"Invoke: {ContainerContext.Current.Configuration.AppKey} {httpContext.Request.Path}");
+                    if (SentrySdk.IsEnabled)
+                    {
+                        SentrySdk.CaptureMessage($"Invoke: {ContainerContext.Current.Configuration.AppKey} {httpContext.Request.Path}");
+                    }
 
                     this.logger.LogDebug("Request (" + EasyPrincipal.ToString(httpContext.User) + ", " + httpContext.Request.Method + ": " + httpContext.Request.Headers["Origin"].FirstOrDefault() + "): " + httpContext.Request.Path);
                 }
@@ -60,7 +63,10 @@
             }
             catch (Exception e)
             {
-                SentrySdk.CaptureException(e);
+                if (SentrySdk.IsEnabled)
+                {
+                    SentrySdk.CaptureException(e);
+                }
 
                 this.logger.LogError(e, "{type} - {message}\n{stackTrace} ", e.GetType().Name, e.Message, e.StackTrace);
 

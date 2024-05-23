@@ -512,7 +512,7 @@
 
             app.UseRouting();
 
-            if (!env.IsDevelopment())
+            if (env.IsProduction())
             {
                 app.UseSentryTracing();
 

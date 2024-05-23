@@ -101,7 +101,7 @@
 
                     webBuilder.ConfigureAppConfiguration((hostingContext, config) =>
                     {
-                        if (!hostingContext.HostingEnvironment.IsDevelopment())
+                        if (hostingContext.HostingEnvironment.IsProduction())
                         {
                             var settings = config.Build();
 
