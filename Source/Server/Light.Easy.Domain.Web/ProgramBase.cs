@@ -105,16 +105,14 @@
                         {
                             var settings = config.Build();
 
-                            var section = settings.GetSection(nameof(Sentry));
+                            string dsn = settings.GetValue<string>(nameof(Sentry) + ":Dsn");
 
-                            if (section != null)
+                            if (!string.IsNullOrEmpty(dsn))
                             {
-                                webBuilder.UseSentry();
-
-                                // 2024-04-29 sm: exclude our own exceptions.
-                                SentrySdk.Init(options =>
+                                webBuilder.UseSentry(opt =>
                                 {
-                                    options.AddExceptionFilter(new ExceptionTypeFilter<EasyException>());
+                                    // 2024-04-29 sm: exclude our own exceptions.
+                                    opt.AddExceptionFilter(new ExceptionTypeFilter<EasyException>());
                                 });
                             }
                         }
