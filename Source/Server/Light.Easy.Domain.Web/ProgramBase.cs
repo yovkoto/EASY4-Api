@@ -105,9 +105,12 @@
                         {
                             var settings = config.Build();
 
-                            string dsn = settings.GetValue<string>(nameof(Sentry) + ":Dsn");
+                            SentryOptions sentryOptions = new();
 
-                            if (!string.IsNullOrEmpty(dsn))
+                            settings.GetSection(nameof(Sentry)).Bind(sentryOptions);
+
+                            // 2024-05-23 sm: if dsn empty => no sentry
+                            if (sentryOptions != null && !string.IsNullOrEmpty(sentryOptions.Dsn))
                             {
                                 webBuilder.UseSentry(opt =>
                                 {

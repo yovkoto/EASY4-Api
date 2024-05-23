@@ -5,8 +5,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-      <PackageReference Include="Sentry.AspNetCore" Version="4.4.0" />
       <PackageReference Include="MassTransit.Newtonsoft" Version="8.2.1" />
+      <PackageReference Include="Sentry.AspNetCore" Version="4.6.2" />
       <PackageReference Include="StyleCop.Analyzers" Version="1.1.118">
         <PrivateAssets>all</PrivateAssets>
         <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
