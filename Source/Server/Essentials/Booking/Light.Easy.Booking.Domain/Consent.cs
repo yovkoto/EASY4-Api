@@ -7,7 +7,7 @@
     {
         public bool? Advertising { get; set; }
 
-        public bool? SahreData { get; set; }
+        public bool? ShareData { get; set; }
 
         public bool? ContractTerms { get; set; }
 
