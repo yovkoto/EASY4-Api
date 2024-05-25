@@ -2,7 +2,6 @@
 {
     using System;
     using System.Collections.Generic;
-    using System.IdentityModel.Tokens.Jwt;
     using System.Linq;
     using System.Net;
     using System.Net.Http;
@@ -25,10 +24,10 @@
     using Light.Easy.Domain.Web.Extensions;
     using Light.Easy.Domain.Web.Filters;
     using Light.Easy.Domain.Web.Middleware;
-    using Light.Easy.Domain.Web.Middlewares;
     using Light.Easy.Domain.Web.Mvc.Controllers;
     using Light.Easy.Domain.Web.Utils;
     using Light.Easy.Domain.Web.Utils.NameFormatters;
+    using Light.Easy.Domain.Web.Utils.OpenIdConnect;
     using Light.Easy.Models.DTO.Booking;
     using MassTransit;
     using MassTransit.AzureStorage.MessageData;
@@ -44,7 +43,6 @@
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
     using Microsoft.Extensions.Hosting;
-    using Microsoft.Identity.Client;
     using Microsoft.IdentityModel.JsonWebTokens;
     using Microsoft.IdentityModel.Tokens;
     using MongoDB.Bson.Serialization;
@@ -154,8 +152,9 @@
                 // string clientId = this.configuration.GetValue<string>("Easy:Auth:OpenIdConnect:ClientId");
                 string[] audiences = this.configuration.GetSection("Easy:Auth:OpenIdConnect:Audiences").Get<string[]>();
 
-                options.Authority = authority;
+                // options.Authority = authority;
                 options.UseSecurityTokenValidators = false;
+                options.RequireHttpsMetadata = true;
 
                 options.TokenValidationParameters = new TokenValidationParameters()
                 {
@@ -169,10 +168,11 @@
 
                     RequireExpirationTime = true,
                     ValidateLifetime = true,
+
+                    ConfigurationManager = new LightConfigurationManager(authority),
+
                     RequireSignedTokens = true
                 };
-
-                options.RequireHttpsMetadata = false;
 
                 options.Events = new JwtBearerEvents()
                 {

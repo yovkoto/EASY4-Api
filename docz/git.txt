@@ -431,13 +431,13 @@ k delete po -l app=easy4-gateway
 
 ++++ epos
 dotnet build -c Release 
-docker build --build-arg BuildPathSuffix=./bin/Release/netcoreapp3.1 -t lightdsprod.azurecr.io/easy4-epos:latest . 
+docker build --build-arg BuildPathSuffix=./bin/Release/net8.0 -t lightdsprod.azurecr.io/easy4-epos:latest . 
 docker push lightdsprod.azurecr.io/easy4-epos:latest 
 k set image statefulset/easy4-epos easy4-epos=lightdsprod.azurecr.io/easy4-epos:latest --record 
 k delete po -l app=easy4-epos
 
 dotnet build -c Release 
-docker build --build-arg BuildPathSuffix=./bin/Release/netcoreapp3.1 -t lightds.azurecr.io/easy4-epos:latest . 
+docker build --build-arg BuildPathSuffix=./bin/Release/net8.0 -t lightds.azurecr.io/easy4-epos:latest . 
 docker push lightds.azurecr.io/easy4-epos:latest 
 k set image statefulset/easy4-epos easy4-epos=lightds.azurecr.io/easy4-epos:latest --record 
 k delete po -l app=easy4-epos
@@ -450,7 +450,7 @@ k set image statefulset/easy4-osf easy4-osf=lightdsprod.azurecr.io/easy4-osf:lat
 k delete po -l app=easy4-osf
 
 dotnet build -c Release 
-docker build --build-arg BuildPathSuffix=./bin/Release/netcoreapp3.1 -t lightds.azurecr.io/easy4-osf:latest . 
+docker build --build-arg BuildPathSuffix=./bin/Release/net8.0 -t lightds.azurecr.io/easy4-osf:latest . 
 docker push lightds.azurecr.io/easy4-osf:latest 
 k set image statefulset/easy4-osf easy4-osf=lightds.azurecr.io/easy4-osf:latest --record 
 k delete po -l app=easy4-osf
@@ -463,7 +463,7 @@ k set image statefulset/easy4-am easy4-am=lightdsprod.azurecr.io/easy4-am:latest
 k delete po -l app=easy4-am 
 
 dotnet build -c Release 
-docker build --build-arg BuildPathSuffix=./bin/Release/netcoreapp3.1 -t lightds.azurecr.io/easy4-am:latest . 
+docker build --build-arg BuildPathSuffix=./bin/Release/net8.0 -t lightds.azurecr.io/easy4-am:latest . 
 docker push lightds.azurecr.io/easy4-am:latest 
 k set image statefulset/easy4-am easy4-am=lightds.azurecr.io/easy4-am:latest --record 
 k delete po -l app=easy4-am
