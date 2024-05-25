@@ -9,14 +9,14 @@
   </ItemGroup>
 
   <ItemGroup>
-      <PackageReference Include="MassTransit" Version="8.2.1" />
-      <PackageReference Include="Microsoft.IdentityModel.JsonWebTokens" Version="7.5.1" />
+      <PackageReference Include="MassTransit" Version="8.2.2" />
+      <PackageReference Include="Microsoft.IdentityModel.JsonWebTokens" Version="7.5.2" />
       <PackageReference Include="StyleCop.Analyzers" Version="1.1.118">
         <PrivateAssets>all</PrivateAssets>
         <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       </PackageReference>
     <!-- <PackageReference Include="Microsoft.AspNetCore.Http.Abstractions" Version="2.2.0" /> -->
-    <PackageReference Include="Microsoft.AspNetCore.Metadata" Version="8.0.4" />
+    <PackageReference Include="Microsoft.AspNetCore.Metadata" Version="8.0.5" />
   </ItemGroup>
 
   <ItemGroup>
