@@ -85,16 +85,16 @@
 
         public class TivanoStamping1
         {
-            public int OffsetPosX { get; set; } = 0;
+            public int OffsetPosX { get; set; } = -40;
 
             public int OffsetPosY { get; set; } = -60;
 
-            public string Tag { get; set; } = "Unterschrift Kunde/Kontoinhaber";
+            public string Tag { get; set; } = "Anschluss-/Kontoinhaber:";
         }
 
         public class TivanoStamping2
         {
-            public int OffsetPosX { get; set; } = 60;
+            public int OffsetPosX { get; set; } = 80;
 
             public int OffsetPosY { get; set; } = -20;
 
