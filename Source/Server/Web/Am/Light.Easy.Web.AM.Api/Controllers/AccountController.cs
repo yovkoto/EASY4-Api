@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Web.Am.Api.Controllers
 {
+    using Easy.Domain.Common.Enums;
     using System.Collections.Generic;
     using System.Threading.Tasks;
     using Light.Easy.Cache.BusinessLogic;
@@ -253,20 +254,27 @@
             return await EasyWrapper<object>.RunAutoAsync<object, object>(
                 async () =>
             {
-                var m = new AccountQueryCriteria()
+                var accountQueryCriteria = new AccountQueryCriteria
                 {
-                    Paging = new Pagination() { Start = 0, PageSize = int.MaxValue },
-                    Query = new List<Query>()
+                    Paging = new Pagination
                     {
-                        new Query()
+                        Start = 0, 
+                        PageSize = int.MaxValue
+                    },
+
+                    Query = new List<Query>
+                    {
+                        new Query
                         {
                             // todo: (2024-02-01) sm tbd with tg
-                            Field = "FraudRules", Operator = Easy.Domain.Common.Enums.EQueryOperator.equal, Value = 384 //Defaults.TrueInt
+                            Field = "FraudRules", 
+                            Operator = EQueryOperator.equal, 
+                            Value = (int)EFraudRules.BOUsers //Defaults.TrueInt
                         }
                     }
                 };
 
-                return await this.accountService.Query(this.User, m);
+                return await this.accountService.Query(this.User, accountQueryCriteria);
             },
                 null, null);
         }
