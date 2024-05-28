@@ -2,6 +2,7 @@
 {
     using System.Collections.Generic;
     using System.Linq;
+    using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Data;
     using Light.Easy.Domain.Data.DTO;
@@ -38,7 +39,9 @@
                     hardwareId = x.H.Key,
                     businessCase = x.PH.BusinessCase,
                     activationType = x.PH.ActivationType,
-                    mandatory = x.M.Mandatory ?? false
+                    mandatory = x.M.Mandatory ?? false,
+                    serviceType = (EServiceType)x.O.Type,
+                    configType = (EConfigTypeProductSubService)x.M.ConfigTypeId
                 })
                 .ToList();
 
