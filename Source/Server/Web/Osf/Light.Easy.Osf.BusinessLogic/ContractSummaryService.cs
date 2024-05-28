@@ -2276,14 +2276,30 @@
                     // 2023-01-04 sm EO-3545 - prefer slidingprices before maf 
                     if (container.GetContainerType() == EOsfContainerType.Cable && i is IOsfHardware)
                     {
-                        if (cache.Maps != null && cache.Maps.Where(x => x.ContractSummaryType == EOsfContractSummaryType.PreferSlidingPrice && x.TargetId == i.TechType).Count() > 0)
+                        bool takeSliding = false;
+
+                        // 2023-01-04 sm EO-3545 - only if configured in propmaps.
+                        if (cache.Maps != null 
+                            && cache.Maps.Where(x => x.ContractSummaryType == EOsfContractSummaryType.PreferSlidingPrice && x.TargetId == i.TechType).Count() > 0
+                            && !string.IsNullOrEmpty(pcat.PriceSliding))
                         {
                             if (pcat.PriceSliding != null)
                             {
-                                // reset current prices - it wilbe recreated below
-                                i.Prices = null;
-                                ContractSummaryExtensions.AddMapOverwritePrice(pcat, i as IOsfWithRuntime, i as IOsfWithPrice);
+                                takeSliding = true;
                             }
+                        }
+
+                        // 2024-05-28 sm - prefer sliding prices if both present.
+                        else if (pcat.Maf > 0 && !string.IsNullOrEmpty(pcat.PriceSliding))
+                        {
+                            takeSliding = true;
+                        }
+
+                        if (takeSliding)
+                        {
+                            // reset current prices - it wilbe recreated below
+                            i.Prices = null;
+                            ContractSummaryExtensions.AddMapOverwritePrice(pcat, i as IOsfWithRuntime, i as IOsfWithPrice);
                         }
                     }
                 }
