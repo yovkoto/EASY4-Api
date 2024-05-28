@@ -128,6 +128,24 @@
 
             if (resp.Ok)
             {
+                var dataUnanonymized = JsonConvert.DeserializeObject<CUSResponse>(resp.Data.ToString());
+
+                var msisdn = dataUnanonymized.Response.Contracts.Mobile.Select(x => x.Msisdn).First();
+
+                if (!string.IsNullOrEmpty(msisdn.ToString()))
+                {
+                    var respAnonymized = await this.httpHelperService.MakeRequest<CUSResponse>(data, this.settings.CUSAnonymized, null);
+
+                    var dataCUS = JsonConvert.DeserializeObject<CUSResponse>(respAnonymized.Data.ToString());
+
+                    if (dataCUS.Response.Contracts.Mobile != null && dataCUS.Response.Contracts.Mobile.Any())
+                    {
+                        dataCUS.Response.Contracts.Mobile.First().Msisdn = msisdn.ToString();
+                    }
+
+                    return dataCUS;
+                }
+
                 return JsonConvert.DeserializeObject<CUSResponse>(resp.Data.ToString());
             }
 

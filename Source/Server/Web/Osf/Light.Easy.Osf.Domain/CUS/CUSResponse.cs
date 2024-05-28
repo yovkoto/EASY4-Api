@@ -109,4 +109,9 @@ namespace Light.Easy.Osf.Domain.CUS
     {
         public string RelationshipType { get; set; }
     }
+
+    public class MsisdnCode
+    {
+        public string Msisdn { get; set; }
+    }
 }

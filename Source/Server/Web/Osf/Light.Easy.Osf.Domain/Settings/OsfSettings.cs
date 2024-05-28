@@ -18,6 +18,8 @@
 
         public APIsSettings CUS { get; set; }
 
+        public APIsSettings CUSAnonymized { get; set; }
+
         public bool? SkipOsf { get; set; }
 
         public bool CanSkipOsf
