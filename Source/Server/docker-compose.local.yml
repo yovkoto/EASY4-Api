@@ -5,7 +5,7 @@ services:
   easy4-ds:
     image: mcr.microsoft.com/dotnet/aspnet:8.0
     working_dir: /build2
-    command: dotnet Light.Easy.Ds.Api.dll
+    command: bash -c "apt-get update && apt-get install -y libgdiplus && dotnet Light.Easy.Ds.Api.dll"
     container_name: easy4-ds
     user: root
     # build:
