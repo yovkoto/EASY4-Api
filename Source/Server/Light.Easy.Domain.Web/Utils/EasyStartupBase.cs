@@ -556,13 +556,12 @@
 
             app.UseRouting();
 
-            if (!env.IsDevelopment())
-            {
-                app.UseSentryTracing();
-
-                SentrySdk.CaptureMessage("Hello Sentry");
-            }
-            else // if (env.IsDevelopment())
+            // if (!env.IsDevelopment())
+            // {
+            //     //app.UseSentryTracing();
+            //     //SentrySdk.CaptureMessage("Hello Sentry");
+            // }
+            if (env.IsDevelopment())
             {
                 app.UseCors(CorsAllowAllOriginsPolicyName);
             }

@@ -1,25 +1,17 @@
 ﻿namespace Light.Easy.Domain.Web
 {
     using System;
-    using System.Linq;
-    using System.Collections.Generic;
     using System.Reflection;
     using Azure.Identity;
-    using Light.Easy.Domain.Common;
-    using Light.Easy.Domain.Common.Configuration;
+    using Light.Easy.Domain.Shared.Error;
+    using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Web.Utils.ConfigMap;
-    using Light.Easy.Domain.Web.Utils;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Hosting;
-    using Newtonsoft.Json;
+    using Sentry;
     using Serilog;
     using Serilog.Events;
-    using Sentry.AspNetCore;
-    using Sentry;
-    using Light.Easy.Domain.Common.Context;
-    using Light.Easy.Domain.Shared.Utils;
-    using Light.Easy.Domain.Shared.Error;
 
     public class ProgramBase
     {
@@ -109,13 +101,40 @@
 
                             if (section != null)
                             {
-                                webBuilder.UseSentry();
-
-                                // 2024-04-29 sm: exclude our own exceptions.
-                                SentrySdk.Init(options =>
+                                webBuilder.UseSentry(options =>
                                 {
+                                    /*
+                                    options.SetBeforeSend((sentryEvent, hint) =>
+                                    {
+                                        var ex = sentryEvent.Exception;
+                                        if (ex != null && ex.GetType().IsInstanceOfType(typeof(EasyException)))
+                                        {
+                                            return null; // Don't send this event to Sentry
+                                        }
+
+                                        return sentryEvent;
+                                    });
+
+                                    // 2024-04-29 sm: exclude our own exceptions.
+                                    options.SetBeforeSendTransaction((sentryTransaction, hint) =>
+                                    {
+                                        // Modify the transaction
+                                        if (sentryTransaction.Operation.Equals("http.server"))
+                                        {
+                                            return null; // Drop the transaction by returning null
+                                        }
+
+                                        return sentryTransaction;
+                                    });
+                                    */
+
                                     options.AddExceptionFilter(new ExceptionTypeFilter<EasyException>());
                                 });
+
+                                //// 2024-04-29 sm: exclude our own exceptions.
+                                // SentrySdk.Init(options =>
+                                // {
+                                // });
                             }
                         }
                     });
