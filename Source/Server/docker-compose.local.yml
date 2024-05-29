@@ -23,7 +23,7 @@ services:
     volumes:
       - $userprofile/appsettings.Docker.Shared.json:/home/app/appsettings.Shared.json
       - $appdata/Microsoft/UserSecrets/ds/secrets.json:/home/app/.microsoft/usersecrets/ds/secrets.json
-      - ./Web/Brands/Ds/Light.Easy.Ds.Api/bin/Debug/net8.0:/build2
+      - ./Web/Ds/Light.Easy.Ds.Api/bin/Debug/net8.0:/build2
     depends_on:
       mongodb:
         condition: service_healthy
