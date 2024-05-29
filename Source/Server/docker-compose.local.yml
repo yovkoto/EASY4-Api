@@ -2,6 +2,40 @@ version: "3.8"
 
 services:
 
+  easy4-ds:
+    image: mcr.microsoft.com/dotnet/aspnet:8.0
+    working_dir: /build2
+    command: apt-get update && apt-get install -y libgdiplus && dotnet Light.Easy.Ds.Api.dll
+    container_name: easy4-ds
+    user: app
+    # build:
+      # context: .
+      # dockerfile: ./Web/Ds/Light.Easy.Ds.Api/Dockerfile
+      # args:
+      #   - BuildPathSuffix=./Web/Ds/Light.Easy.Ds.Api/bin/Debug/net8.0
+    networks:
+      - backend
+    ports:
+      - 5016:5016
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:5016
+    volumes:
+      - $userprofile/appsettings.Docker.Shared.json:/home/app/appsettings.Shared.json
+      - $appdata/Microsoft/UserSecrets/ds/secrets.json:/home/app/.microsoft/usersecrets/ds/secrets.json
+      - ./Web/Brands/Ds/Light.Easy.Ds.Api/bin/Debug/net8.0:/build2
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbit:
+        condition: service_healthy
+    links: 
+        - mongodb
+        - redis
+        - rabbit
+
   easy4-dsl:
     image: mcr.microsoft.com/dotnet/aspnet:8.0
     working_dir: /build2
