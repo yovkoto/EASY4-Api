@@ -21,8 +21,8 @@ services:
       - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_URLS=http://+:5016
     volumes:
-      - $userprofile/appsettings.Docker.Shared.json:/home/app/appsettings.Shared.json
-      - $appdata/Microsoft/UserSecrets/ds/secrets.json:/home/app/.microsoft/usersecrets/ds/secrets.json
+      - $userprofile/appsettings.Docker.Shared.json:/root/appsettings.Shared.json
+      - $appdata/Microsoft/UserSecrets/ds/secrets.json:/root/.microsoft/usersecrets/ds/secrets.json
       - ./Web/Ds/Light.Easy.Ds.Api/bin/Debug/net8.0:/build2
     depends_on:
       mongodb:
@@ -55,8 +55,8 @@ services:
       - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_URLS=http://+:5011
     volumes:
-      - $userprofile/appsettings.Docker.Shared.json:/home/app/appsettings.Shared.json
-      - $appdata/Microsoft/UserSecrets/dsl/secrets.json:/home/app/.microsoft/usersecrets/dsl/secrets.json
+      - $userprofile/appsettings.Docker.Shared.json:/root/appsettings.Shared.json
+      - $appdata/Microsoft/UserSecrets/dsl/secrets.json:/root/.microsoft/usersecrets/dsl/secrets.json
       - ./Web/Brands/Dsl/Light.Easy.Dsl.Web/bin/Debug/net8.0:/build2
     depends_on:
       mongodb:
@@ -89,8 +89,8 @@ services:
       - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_URLS=http://+:5008
     volumes:
-      - $userprofile/appsettings.Docker.Shared.json:/home/app/appsettings.Shared.json
-      - $appdata/Microsoft/UserSecrets/cable/secrets.json:/home/app/.microsoft/usersecrets/cable/secrets.json
+      - $userprofile/appsettings.Docker.Shared.json:/root/appsettings.Shared.json
+      - $appdata/Microsoft/UserSecrets/cable/secrets.json:/root/.microsoft/usersecrets/cable/secrets.json
       - ./Web/Brands/Cable/Light.Easy.Cable.Web/bin/Debug/net8.0:/build2
     depends_on:
       mongodb:
@@ -123,8 +123,8 @@ services:
       - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_URLS=http://+:5003
     volumes:
-      - $userprofile/appsettings.Docker.Shared.json:/home/app/appsettings.Shared.json
-      - $appdata/Microsoft/UserSecrets/otelo/secrets.json:/home/app/.microsoft/usersecrets/otelo/secrets.json
+      - $userprofile/appsettings.Docker.Shared.json:/root/appsettings.Shared.json
+      - $appdata/Microsoft/UserSecrets/otelo/secrets.json:/root/.microsoft/usersecrets/otelo/secrets.json
       - ./Web/Brands/Otelo/Light.Easy.Web.Otelo/bin/Debug/net8.0:/build2
     depends_on:
       mongodb:
@@ -157,8 +157,8 @@ services:
       - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_URLS=http://+:5004
     volumes:
-      - $userprofile/appsettings.Docker.Shared.json:/home/app/appsettings.Shared.json
-      - $appdata/Microsoft/UserSecrets/vf/secrets.json:/home/app/.microsoft/usersecrets/vf/secrets.json
+      - $userprofile/appsettings.Docker.Shared.json:/root/appsettings.Shared.json
+      - $appdata/Microsoft/UserSecrets/vf/secrets.json:/root/.microsoft/usersecrets/vf/secrets.json
       - ./Web/Brands/Vf/Light.Easy.Web.Vf/bin/Debug/net8.0:/build2
     depends_on:
       mongodb:
@@ -191,8 +191,8 @@ services:
       - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_URLS=http://+:5014
     volumes:
-      - $userprofile/appsettings.Docker.Shared.json:/home/app/appsettings.Shared.json
-      - $appdata/Microsoft/UserSecrets/tivano/secrets.json:/home/app/.microsoft/usersecrets/tivano/secrets.json
+      - $userprofile/appsettings.Docker.Shared.json:/root/appsettings.Shared.json
+      - $appdata/Microsoft/UserSecrets/tivano/secrets.json:/root/.microsoft/usersecrets/tivano/secrets.json
       - ./Web/Brands/Tivano/Light.Easy.Tivano.Web/bin/Debug/net8.0:/build2
     depends_on:
       mongodb:
@@ -226,8 +226,8 @@ services:
       - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_URLS=http://+:5005
     volumes:
-      - $userprofile/appsettings.Docker.Shared.json:/home/app/appsettings.Shared.json
-      - $appdata/Microsoft/UserSecrets/gate/secrets.json:/home/app/.microsoft/usersecrets/gate/secrets.json
+      - $userprofile/appsettings.Docker.Shared.json:/root/appsettings.Shared.json
+      - $appdata/Microsoft/UserSecrets/gate/secrets.json:/root/.microsoft/usersecrets/gate/secrets.json
       - ./Web/Gateways/Light.Easy.Gateway.Api/bin/Debug/net8.0:/build2
     depends_on:
       mongodb:
@@ -260,8 +260,8 @@ services:
       - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_URLS=http://+:5001
     volumes:
-      - $userprofile/appsettings.Docker.Shared.json:/home/app/appsettings.Shared.json
-      - $appdata/Microsoft/UserSecrets/epm/secrets.json:/home/app/.microsoft/usersecrets/epm/secrets.json
+      - $userprofile/appsettings.Docker.Shared.json:/root/appsettings.Shared.json
+      - $appdata/Microsoft/UserSecrets/epm/secrets.json:/root/.microsoft/usersecrets/epm/secrets.json
       - ./Web/Epm/Light.Easy.Web.EPM.Api/bin/Debug/net8.0:/build2
     depends_on:
       mongodb:
@@ -294,8 +294,8 @@ services:
       - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_URLS=http://+:5006
     volumes:
-      - $userprofile/appsettings.Docker.Shared.json:/home/app/appsettings.Shared.json
-      - $appdata/Microsoft/UserSecrets/osf/secrets.json:/home/app/.microsoft/usersecrets/osf/secrets.json
+      - $userprofile/appsettings.Docker.Shared.json:/root/appsettings.Shared.json
+      - $appdata/Microsoft/UserSecrets/osf/secrets.json:/root/.microsoft/usersecrets/osf/secrets.json
       - ./Web/Osf/Light.Easy.Osf.Api/bin/Debug/net8.0:/build2
     depends_on:
       mongodb:
@@ -328,8 +328,8 @@ services:
       - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_URLS=http://+:5002
     volumes:
-      - $userprofile/appsettings.Docker.Shared.json:/home/app/appsettings.Shared.json
-      - $appdata/Microsoft/UserSecrets/store/secrets.json:/home/app/.microsoft/usersecrets/store/secrets.json
+      - $userprofile/appsettings.Docker.Shared.json:/root/appsettings.Shared.json
+      - $appdata/Microsoft/UserSecrets/store/secrets.json:/root/.microsoft/usersecrets/store/secrets.json
       - ./Web/Store/Light.Easy.Web.Store/bin/Debug/net8.0:/build2
     depends_on:
       mongodb:
@@ -362,8 +362,8 @@ services:
       - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_URLS=http://+:5010
     volumes:
-      - $userprofile/appsettings.Docker.Shared.json:/home/app/appsettings.Shared.json
-      - $appdata/Microsoft/UserSecrets/storage/secrets.json:/home/app/.microsoft/usersecrets/storage/secrets.json
+      - $userprofile/appsettings.Docker.Shared.json:/root/appsettings.Shared.json
+      - $appdata/Microsoft/UserSecrets/storage/secrets.json:/root/.microsoft/usersecrets/storage/secrets.json
       - ./Web/Storage/Light.Easy.Storage.Web/bin/Debug/net8.0:/build2
     depends_on:
       mongodb:
@@ -396,8 +396,8 @@ services:
       - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_URLS=http://+:5007
     volumes:
-      - $userprofile/appsettings.Docker.Shared.json:/home/app/appsettings.Shared.json
-      - $appdata/Microsoft/UserSecrets/log/secrets.json:/home/app/.microsoft/usersecrets/log/secrets.json
+      - $userprofile/appsettings.Docker.Shared.json:/root/appsettings.Shared.json
+      - $appdata/Microsoft/UserSecrets/log/secrets.json:/root/.microsoft/usersecrets/log/secrets.json
       - ./Web/Log/Light.Easy.Web.Log/bin/Debug/net8.0:/build2
     depends_on:
       mongodb:
