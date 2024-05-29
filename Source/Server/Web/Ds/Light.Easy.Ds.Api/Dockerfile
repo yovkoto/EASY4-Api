@@ -5,6 +5,6 @@ WORKDIR /build2
 ARG BuildPathSuffix
 COPY ${BuildPathSuffix} .
 
-RUN apt-get update && apt-get install -y apt-utils libgdiplus libc6-dev
+RUN apt-get update && apt-get install -y libgdiplus
 
 ENTRYPOINT ["dotnet", "Light.Easy.Ds.Api.dll"]
