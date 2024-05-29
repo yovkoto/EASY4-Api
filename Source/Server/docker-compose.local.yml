@@ -5,9 +5,9 @@ services:
   easy4-ds:
     image: mcr.microsoft.com/dotnet/aspnet:8.0
     working_dir: /build2
-    command: apt-get update && apt-get install -y libgdiplus && dotnet Light.Easy.Ds.Api.dll
+    command: dotnet Light.Easy.Ds.Api.dll
     container_name: easy4-ds
-    user: app
+    user: root
     # build:
       # context: .
       # dockerfile: ./Web/Ds/Light.Easy.Ds.Api/Dockerfile
@@ -41,7 +41,7 @@ services:
     working_dir: /build2
     command: dotnet Light.Easy.Dsl.Web.dll
     container_name: easy4-dsl
-    user: app
+    user: root
     # build:
       # context: .
       # dockerfile: ./Web/Brands/Dsl/Light.Easy.Dsl.Web/Dockerfile
@@ -75,7 +75,7 @@ services:
     working_dir: /build2
     command: dotnet Light.Easy.Cable.Web.dll
     container_name: easy4-cable
-    user: app
+    user: root
     # build:
       # context: .
       # dockerfile: ./Web/Brands/Cable/Light.Easy.Cable.Web/Dockerfile
@@ -109,7 +109,7 @@ services:
     working_dir: /build2
     command: dotnet Light.Easy.Web.Otelo.dll
     container_name: easy4-otelo
-    user: app
+    user: root
     # build:
       # context: .
       # dockerfile: ./Web/Brands/Otelo/Light.Easy.Web.Otelo/Dockerfile
@@ -143,7 +143,7 @@ services:
     working_dir: /build2
     command: dotnet Light.Easy.Web.Vf.dll
     container_name: easy4-vf
-    user: app
+    user: root
     # build:
       # context: .
       # dockerfile: ./Web/Brands/Vf/Light.Easy.Web.Vf/Dockerfile
@@ -177,7 +177,7 @@ services:
     working_dir: /build2
     command: dotnet Light.Easy.Tivano.Web.dll
     container_name: easy4-tivano
-    user: app
+    user: root
     # build:
       # context: .
       # dockerfile: ./Web/Brands/Tivano/Light.Easy.Tivano.Web/Dockerfile
@@ -211,7 +211,7 @@ services:
     working_dir: /build2
     command: dotnet Light.Easy.Gateway.Api.dll
     container_name: easy4-gateway
-    user: app
+    user: root
     # build:
       # context: .
       # dockerfile: ./Web/Gateways/Light.Easy.Gateway.Api/Dockerfile
@@ -246,7 +246,7 @@ services:
     working_dir: /build2
     command: dotnet Light.Easy.Web.EPM.Api.dll
     container_name: easy4-epm
-    user: app
+    user: root
     # build:
       # context: .
       # dockerfile: ./Web/Epm/Light.Easy.Web.EPM.Api/Dockerfile
@@ -280,7 +280,7 @@ services:
     working_dir: /build2
     command: dotnet Light.Easy.Osf.Api.dll
     container_name: easy4-osf
-    user: app
+    user: root
     # build:
       # context: .
       # dockerfile: ./Web/Osf/Light.Easy.Osf.Api/Dockerfile
@@ -314,7 +314,7 @@ services:
     working_dir: /build2
     command: dotnet Light.Easy.Web.Store.dll
     container_name: easy4-store
-    user: app
+    user: root
     # build:
       # context: .
       # dockerfile: ./Web/Store/Light.Easy.Web.Store/Dockerfile
@@ -348,7 +348,7 @@ services:
     working_dir: /build2
     command: dotnet Light.Easy.Storage.Web.dll
     container_name: easy4-storage
-    user: app
+    user: root
     # build:
       # context: .
       # dockerfile: ./Web/Storage/Light.Easy.Storage.Web/Dockerfile
@@ -382,7 +382,7 @@ services:
     working_dir: /build2
     command: dotnet Light.Easy.Web.Log.dll
     container_name: easy4-log
-    user: app
+    user: root
     # build:
       # context: .
       # dockerfile: ./Web/Log/Light.Easy.Web.Log/Dockerfile
