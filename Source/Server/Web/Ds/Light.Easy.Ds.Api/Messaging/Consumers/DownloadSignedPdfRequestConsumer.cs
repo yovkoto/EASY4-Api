@@ -9,7 +9,6 @@
     using Light.Easy.Ds.Domain.Messages;
     using MassTransit;
     using Microsoft.Extensions.Logging;
-    using Web.IO.Domain.Models;
     using Web.IO.Domain.PDF;
     using static Light.Easy.Domain.Common.Constants;
 
@@ -30,24 +29,13 @@
         {
             try
             {
-                var docs = (await this.signerService.Process(context.Message.ExternalOderId, context.Message.Ref)).ToList();
+                var docs = (await this.signerService.Process(context.Message.ExternalOderId, context.Message.Ref, context.Message.Brand)).ToList();
 
                 var pdf = docs.FirstOrDefault(x => x.Type == EDocumentType.IdSignedContract);
 
                 if (pdf == null)
                 {
                     throw new EasyException(ErrorCodes.PdfSigner.DownloadCallMissingPdf);
-                }
-
-                var pdfCheckResponse = this.pdfService.DoesPdfContainsString(new PdfCheckRequest
-                {
-                    BrandToValidate = context.Message.Brand,
-                    File = pdf.Content,
-                });
-
-                if (!pdfCheckResponse.DoesPdfContainsAllStrings)
-                {
-                    throw new EasyException(ErrorCodes.PdfSigner.InvalidPdf);
                 }
 
                 await context.Publish<DownloadSignedPdfResponse>(new { context.Message.CorrelationId, Base64PdfSigned = pdf.Content, context.Message.Ref });

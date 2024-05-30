@@ -41,7 +41,7 @@
             return new PDFCheckResponse
             {
                 ContainsStrings = containsStrings,
-                DoesPdfContainsAllStrings = containsStrings.All(x => x.DoesPdfContains)
+                DoesPdfContainsAllStrings = containsStrings.Any(x => x.DoesPdfContains)
             };
         }
     }
