@@ -22,7 +22,7 @@
 
         public string GetSort()
         {
-            if (this.Sort != null && this.Sort.Count() > 0)
+            if (this.Sort != null && this.Sort.Any())
             {
                 return string.Join(Defaults.DefaultSqlSeparator, this.Sort.Select(x => x.ToString()).ToArray());
             }
@@ -37,7 +37,7 @@
 
         public string GetQuery()
         {
-            if (this.Query != null && this.Query.Count() > 0)
+            if (this.Query != null && this.Query.Any())
             {
                 return string.Join(Defaults.DefaultSqlSeparator, this.Query.Select(x => x.ToString()).ToArray());
             }
@@ -56,20 +56,14 @@
 
         public override string ToString()
         {
-            if (this.Operator == EQueryOperator.equal)
+            return this.Operator switch
             {
-                return $"{this.Field} = {this.Value}";
-            }
-            else if (this.Operator == EQueryOperator.greaterThen)
-            {
-                return $"{this.Field} > {this.Value}";
-            }
-            else if (this.Operator == EQueryOperator.lowerThen)
-            {
-                return $"{this.Field} < {this.Value}";
-            }
-
-            return null;
+                EQueryOperator.equal => $"{this.Field} = {this.Value}",
+                EQueryOperator.greaterThen => $"{this.Field} > {this.Value}",
+                EQueryOperator.lowerThen => $"{this.Field} < {this.Value}",
+                EQueryOperator.@in => $"{this.Field} IN ({this.Value})",
+                _ => null
+            };
         }
     }
 
@@ -88,10 +82,7 @@
 
         public ESortDirection Direction { get; set; }
 
-        public override string ToString()
-        {
-            return $"{this.Column} {this.Direction.ToString()}";
-        }
+        public override string ToString() => $"{this.Column} {this.Direction.ToString()}";
     }
 
     public class FilterResponse : IContainsError

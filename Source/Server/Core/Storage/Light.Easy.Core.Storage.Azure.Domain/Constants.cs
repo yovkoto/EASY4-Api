@@ -26,6 +26,8 @@
             public const string ArchiveDocuments = "documents";
 
             public const string OteloGlobal = "otelo-global";
+
+            public const string TempAvl = "temp-avl";
         }
 
         public static class BlobTags

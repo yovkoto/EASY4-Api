@@ -112,6 +112,7 @@
             {
                 public const string RetailerIdMissing = "1x0000001";
                 public const string EpmProductsMissing = "1x0000100";
+                public const string ActionNotAllowedForBrand = "1x0000101";
             }
 
             public static class Parser
