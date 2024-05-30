@@ -84,12 +84,12 @@
 
             if (context.TryGetPayload(out SagaConsumeContext<EposState, EposCacheItem> payload))
             {
-                this.Logger.LogInformation(Light.Easy.Domain.Common.Messages.Log.GetActivity(context.Data.TaskId));
+                this.Logger.LogInformation(Light.Easy.Domain.Common.Messages.Log.GetActivity(context.Message.TaskId));
             }
 
-            await this.EposCache.Save<EposRequestItem>(context.Data);
+            await this.EposCache.Save<EposRequestItem>(context.Message);
 
-            await this.Epos.SendAsync(new EposFile() { Content = context.Data.Request.ToXml(), Id = context.Data.TaskId, IsLegacy = false });
+            await this.Epos.SendAsync(new EposFile() { Content = context.Message.Request.ToXml(), Id = context.Message.TaskId, IsLegacy = false });
 
             await next.Execute(context);
         }
@@ -126,13 +126,13 @@
 
             if (context.TryGetPayload(out SagaConsumeContext<EposState, EposResponseItem> payload))
             {
-                this.Logger.LogInformation(Light.Easy.Domain.Common.Messages.Log.GetActivity(context.Data.TaskId));
+                this.Logger.LogInformation(Light.Easy.Domain.Common.Messages.Log.GetActivity(context.Message.TaskId));
             }
 
             // collect responses
-            var item = await this.EposCache.Auto<EposCacheItem>(context.Data.TaskId, (x) =>
+            var item = await this.EposCache.Auto<EposCacheItem>(context.Message.TaskId, (x) =>
             {
-                x.Collect(context.Data);
+                x.Collect(context.Message);
             });
 
             await this.EposCache.Save(item);
@@ -182,12 +182,12 @@
 
             if (context.TryGetPayload(out SagaConsumeContext<EposState, EposDoneItem> payload))
             {
-                this.Logger.LogInformation(Light.Easy.Domain.Common.Messages.Log.GetActivity(context.Data.TaskId));
+                this.Logger.LogInformation(Light.Easy.Domain.Common.Messages.Log.GetActivity(context.Message.TaskId));
             }
 
-            using (var svc = EasyOperationService.FromDatabase(this.Mongo, context.Data.OperationId))
+            using (var svc = EasyOperationService.FromDatabase(this.Mongo, context.Message.OperationId))
             {
-                await svc.Current.ReactAsync(this.Bus, context.Data);
+                await svc.Current.ReactAsync(this.Bus, context.Message);
             }
 
             await next.Execute(context);

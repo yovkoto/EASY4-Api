@@ -142,7 +142,7 @@
                 .Finalize());
 
             this.DuringAny(
-                this.When(this.StatusCheckRequested).Respond(x => new StatusCheckResponse() { State = x.Instance.CurrentState }),
+                this.When(this.StatusCheckRequested).Respond(x => new StatusCheckResponse() { State = x.Saga.CurrentState }),
                 this.When(this.SignCompletionTimeout.Received)
                 .Finalize());
 

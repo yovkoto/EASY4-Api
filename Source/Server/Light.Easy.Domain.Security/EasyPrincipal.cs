@@ -43,11 +43,6 @@
         {
         }
 
-        protected EasyPrincipal(SerializationInfo info, StreamingContext context)
-            : base(info, context)
-        {
-        }
-
         public string RetailerName => this.GetClaimValue(EasyClaimTypes.Dealer.RetailerName);
 
         public string Firstname => this.GetClaimValue(EasyClaimTypes.Dealer.Firstname);

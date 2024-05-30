@@ -16,11 +16,11 @@
 
         protected virtual int RetryInterval => 3_000;
 
-        protected override void ConfigureConsumer(IReceiveEndpointConfigurator endpointConfigurator, IConsumerConfigurator<T> consumerConfigurator)
+        protected override void ConfigureConsumer(IReceiveEndpointConfigurator endpointConfigurator, IConsumerConfigurator<T> consumerConfigurator, IRegistrationContext context)
         {
             endpointConfigurator.UseMessageRetry(r => r.Interval(this.RetryCount, this.RetryInterval));
 
-            base.ConfigureConsumer(endpointConfigurator, consumerConfigurator);
+            base.ConfigureConsumer(endpointConfigurator, consumerConfigurator, context);
         }
     }
 }
