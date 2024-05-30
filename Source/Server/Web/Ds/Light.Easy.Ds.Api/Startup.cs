@@ -12,6 +12,8 @@ namespace Light.Easy.Ds.Api
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
     using MongoDB.Bson.Serialization;
+    using Web.IO.BusinessLogic;
+    using Web.IO.Domain.PDF;
 
     public class Startup : EasyStartupBase
     {
@@ -31,7 +33,8 @@ namespace Light.Easy.Ds.Api
                 .AddScoped<IQrCodeGeneratorService, QrCodeGeneratorService>()
                 .AddScoped<IBrandApiService, BrandApiService>()
                 .AddScoped<ISignerService, SignerService>()
-                .AddScoped<IEasyHelperService, EasyHelperService>();
+                .AddScoped<IEasyHelperService, EasyHelperService>()
+                .AddScoped<IPDFService, PDFService>();
         }
 
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)

@@ -5,7 +5,12 @@
 
     public class PdfCheckRequest
     {
-        public IFormFile File { get; set; }
+        public string BrandToValidate { get; set; }
+        
+        /// <summary>
+        /// Represents the file and will be passed as base64 format
+        /// </summary>
+        public string File { get; set; }
         public ICollection<string> SearchStrings { get; set; }
     }
 }

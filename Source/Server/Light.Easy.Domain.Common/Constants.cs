@@ -376,6 +376,7 @@
                 public const string DownloadCallPdfForSigningFailed = "9x0000002-400";
                 public const string DownloadCallImageForSigningFailed = "9x0000003-400";
                 public const string DownloadCallMissingPdf = "9x0000004-400";
+                public const string InvalidPdf = "9x0000005-400";
             }
 
             public static class Shop
