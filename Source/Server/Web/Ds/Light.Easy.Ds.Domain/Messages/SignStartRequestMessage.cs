@@ -3,6 +3,7 @@
     using System;
     using System.Collections.Generic;
     using System.ComponentModel.DataAnnotations;
+    using System.Runtime.CompilerServices;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Shared.Error;
@@ -65,13 +66,63 @@
             public string Tag { get; set; } = VfConsent;
         }
 
-        public class CableStamping
+        public class CableStamping1
         {
             public int OffsetPosX { get; set; } = 65;
 
-            public int OffsetPosY { get; set; } = -45;
+            public int OffsetPosY { get; set; } = -80;
 
-            public string Tag { get; set; } = "Unterschrift Auftraggeber";
+            public string Tag { get; set; } = "Die Portierung eines 10er-Rufnummernblocks";
+        }
+
+        public class CableStamping2
+        {
+            public int OffsetPosX { get; set; } = 30;
+
+            public int OffsetPosY { get; set; } = -80;
+
+            public string Tag { get; set; } = "Hiermit erteile ich den Auftrag zu vorgenannten Konditionen";
+        }
+
+        public class CableStampingConsent
+        {
+            public int OffsetPosX { get; set; } = 75;
+
+            public int OffsetPosY { get; set; } = -80;
+
+            public string Tag { get; set; } = "Ich kann meine Einwilligung jederzeit ganz oder teilweise mit Wirkung für die Zukunft widerrufen";
+        }
+
+        public class CableStampingTv
+        {
+            public object[] Stampings { get; set; } =
+            {
+                new
+                {
+                    OffsetPosX = 70,
+                    OffsetPosY = -85,
+                    Tag = "Hiermit erteile ich den Auftrag zu vorgenannten Konditionen",
+                }
+            };
+        }
+
+        public class CableStampingTvConsent
+        {
+            public object[] Stampings { get; set; } =
+            {
+                new
+                {
+                    OffsetPosX = 70,
+                    OffsetPosY = -85,
+                    Tag = "Ich kann meine Einwilligung jederzeit ganz oder teilweise mit Wirkung für die Zukunft widerrufen",
+                },
+                new
+                {
+                    OffsetPosX = 50,
+                    OffsetPosY = -65,
+                    Tag = "Hiermit erteile ich den Auftrag zu vorgenannten Konditionen",
+                }
+            };
         }
 
         public class CableStampingSepa
@@ -172,10 +223,25 @@
                 {
                     return new object[] { new CableStampingSepa() };
                 }
+                else if (file.Name.ToLower().StartsWith("auftragtvkabel") && !file.Name.ToLower().StartsWith("auftragtvkabelkip"))
+                {
+                    if (this.Consent)
+                    {
+                        return new CableStampingTvConsent().Stampings;
+                    }
+
+                    return new CableStampingTv().Stampings;
+                }
                 else
                 {
-                    return new object[] { new CableStamping() };
+                    if (this.Consent)
+                    {
+                        return new object[] { new CableStamping1(), new CableStamping2(), new CableStampingConsent() };
+                    }
+
+                    return new object[] { new CableStamping1(), new CableStamping2() };
                 }
+
             }
             else if (this.Brand == BrandKeys.Otelo)
             {
