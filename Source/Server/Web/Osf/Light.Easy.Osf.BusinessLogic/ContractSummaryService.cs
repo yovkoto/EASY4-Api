@@ -632,9 +632,9 @@
                 }
             }
 
-            if (csHardware != null)
+            foreach (var h in csHardware)
             {
-                csOrder.AddHardware(csHardware);
+                csOrder.AddHardware(h);
             }
 
             await this.ApplyMaps(product, order, container, csOrder, csProduct);
@@ -643,9 +643,15 @@
 
             this.ApplyOrderTotals(csOrder);
 
-            if (csHardware != null && csHardware.PriceInfo != null && order.ActivationType == EActivationType.vvlMitVfHardware)
+            if (csHardware != null)
             {
-                csHardware.PriceInfo.SlidingPrice = null;
+                foreach (var h in csHardware)
+                {
+                    if (h != null && h.PriceInfo != null && order.ActivationType == EActivationType.vvlMitVfHardware)
+                    {
+                        h.PriceInfo.SlidingPrice = null;
+                    }
+                }
             }
 
             XmlSerializer xmlserializer = new XmlSerializer(container.GetType()); // keep for testing
@@ -658,7 +664,7 @@
             string test = sb.ToString();
         }
 
-        private async Task<IOsfHardware> TryAddHardware(
+        private async Task<List<IOsfHardware>> TryAddHardware(
             int indexProduct,
             IOsfContainer container,
             CsOrder order,
@@ -666,66 +672,80 @@
             IOsfOrder csOrder,
             IOsfProduct csProduct)
         {
-            var csHardware = this.InitializeHardware(container);
+            var res = new List<IOsfHardware>();
 
-            if (container.GetContainerType() == EOsfContainerType.Cable && product.Hardware.Count == 0)
-            {// v.g. 20230502 the case was tv-connect-kv9 this product has no HW in general and can be booked without it
-                return csHardware = null;
-            }
-
-            if ((container.GetContainerType() == EOsfContainerType.Mobile
-                && order.ActivationType == EActivationType.vvlMitVfHardware)
-                || (container.GetContainerType() == EOsfContainerType.Mobile && order.ActivationType == EActivationType.actDefault && order.Articles != null && order.Articles.Count > 0))
+            if (product.Hardware != null)
             {
-                if (order.Articles == null || order.Articles.Count == 0)
+                foreach (var h in product.Hardware)
                 {
-                    throw new EasyException(ErrorCodes.Container.Osf.OsfArticleMissing);
-                }
+                    var csHardware = this.InitializeHardware(container);
 
-                var article = order.Articles.First();
-                var hwKey = string.Empty;
-
-                for (int i = 0; i < 8 - article.Id.Length; i++)
-                {
-                    hwKey += "0";
-                }
-
-                hwKey += article.Id;
-
-                // 2024-02-05 at passed cache instead of null in ApplyCat
-                await csHardware.ApplyPcat(indexProduct, csOrder, "S" + hwKey, this.pcatService, csProduct.MinimumRuntime.Runtime, null, false, container);
-
-                csHardware.PriceInfo.Type = EPriceType.OneTime;
-                csHardware.PriceInfo.OneTimeTotalIncTax = decimal.Parse(article.NetoPrice) * (decimal)1.19 / 100;
-                csHardware.PriceInfo.SkipFurtherPriceing = true;
-            }
-            else if (container.GetContainerType() != EOsfContainerType.Mobile)
-            {
-                // 2022-11-23 sm try add virtual https://lightds.atlassian.net/browse/EO-2081
-                if (product.Hardware.Count == 0 && order.ActivationType == EActivationType.bookService)
-                {
-                    var hw = this.basketService.SearchCustomer(order.Selection.Children[0].Children[0].Id);
-
-                    product.Hardware.Add(new HardwareDTO()
+                    // v.g. 20230502 the case was tv-connect-kv9 this product has no HW in general and can be booked without it
+                    if (container.GetContainerType() == EOsfContainerType.Cable && product.Hardware.Count == 0)
                     {
-                        Id = hw.Id,
-                        OsfKey = hw.OsfKey
-                    });
+                        return res;
+                    }
+
+                    if ((container.GetContainerType() == EOsfContainerType.Mobile && order.ActivationType == EActivationType.vvlMitVfHardware)
+                        || (container.GetContainerType() == EOsfContainerType.Mobile && order.ActivationType == EActivationType.actDefault && order.Articles != null && order.Articles.Count > 0))
+                    {
+                        if (order.Articles == null || order.Articles.Count == 0)
+                        {
+                            throw new EasyException(ErrorCodes.Container.Osf.OsfArticleMissing);
+                        }
+
+                        var article = order.Articles.First();
+
+                        var hwKey = string.Empty;
+
+                        for (int i = 0; i < 8 - article.Id.Length; i++)
+                        {
+                            hwKey += "0";
+                        }
+
+                        hwKey += article.Id;
+
+                        // 2024-02-05 at passed cache instead of null in ApplyCat
+                        await csHardware.ApplyPcat(indexProduct, csOrder, "S" + hwKey, this.pcatService, csProduct.MinimumRuntime.Runtime, null, false, container);
+
+                        csHardware.PriceInfo.Type = EPriceType.OneTime;
+                        csHardware.PriceInfo.OneTimeTotalIncTax = decimal.Parse(article.NetoPrice) * 1.19M / 100;
+                        csHardware.PriceInfo.SkipFurtherPriceing = true;
+                    }
+                    else if (container.GetContainerType() != EOsfContainerType.Mobile)
+                    {
+                        // 2022-11-23 sm try add virtual https://lightds.atlassian.net/browse/EO-2081
+                        if (product.Hardware.Count == 0 && order.ActivationType == EActivationType.bookService)
+                        {
+                            var hw = this.basketService.SearchCustomer(order.Selection.Children[0].Children[0].Id);
+
+                            product.Hardware.Add(new HardwareDTO()
+                            {
+                                Id = hw.Id,
+                                OsfKey = hw.OsfKey
+                            });
+                        }
+
+                        if (csProduct.MinimumRuntime == null)
+                        {
+                            throw new EasyException(ErrorCodes.Container.Osf.OsfMinRunitimeMissingInPCAT);
+                        }
+
+                        await csHardware.ApplyPcat(indexProduct, csOrder, h, this.pcatService, csProduct.MinimumRuntime.Runtime, null, false, null, this.containerCache);
+                    }
+                    else
+                    {
+                        csHardware = null;
+                    }
+
+                    if (csHardware != null)
+                    {
+                        res.Add(csHardware);
+                    }
                 }
-
-                if (csProduct.MinimumRuntime == null)
-                {
-                    throw new EasyException(ErrorCodes.Container.Osf.OsfMinRunitimeMissingInPCAT);
-                }
-
-                await csHardware.ApplyPcat(indexProduct, csOrder, product.Hardware[0], this.pcatService, csProduct.MinimumRuntime.Runtime, null, false, null, this.containerCache);
-            }
-            else
-            {
-                csHardware = null;
             }
 
-            return csHardware;
+            return res;
         }
 
         /// <summary>
