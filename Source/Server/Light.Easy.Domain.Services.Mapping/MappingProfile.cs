@@ -6,7 +6,7 @@
     using System.Reflection;
 
     using AutoMapper;
-    using AutoMapper.Configuration;
+    using AutoMapper.Internal;
 
     public class MappingProfile : Profile
     {
@@ -20,7 +20,7 @@
 
         private void RegisterMappings(Assembly assembly)
         {
-            this.ForAllMaps((obj, cfg) => cfg.ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null)));
+            this.Internal().ForAllMaps((obj, cfg) => cfg.ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null)));
 
             var types = assembly.GetExportedTypes().ToList();
 

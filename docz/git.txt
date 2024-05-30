@@ -383,7 +383,7 @@ k config use-context k8s-prod
 docker login lightdsprod.azurecr.io ### <== TUK TREA SE ZEMAT OT PORTAL.AZURE.COM -> CONTAINER REGISTRYES -> PROD -> AUTH KEYS��
 (lightdsprod/gNPRCnf=QaG918tb1E0jExtCfQb1FpFA)
 
-docker build --build-arg BuildPathSuffix=./bin/Release/netcoreapp3.1 -t lightdsprod.azurecr.io/easy4-am:latest . ### docker build -t lightdsprod.azurecr.io/easy4-am:latest . # build docker image / container
+docker build --build-arg BuildPathSuffix=./bin/Release/net8.0 -t lightdsprod.azurecr.io/easy4-am:latest . ### docker build -t lightdsprod.azurecr.io/easy4-am:latest . # build docker image / container
 docker push lightdsprod.azurecr.io/easy4-am:latest ### upload to docker container registry�
 
 k set image statefulset/easy4-am easy4-am=lightdsprod.azurecr.io/easy4-am:latest --record ### notify kubernetes to use our new uploaded image�
@@ -396,86 +396,86 @@ az acr login --name lightds.azurecr.io
 
 ++++ DS
 dotnet build -c Release 
-docker build --build-arg BuildPathSuffix=./bin/Release/netcoreapp3.1 -t lightdsprod.azurecr.io/easy4-ds:latest . 
+docker build --build-arg BuildPathSuffix=./bin/Release/net8.0 -t lightdsprod.azurecr.io/easy4-ds:latest . 
 docker push lightdsprod.azurecr.io/easy4-ds:latest 
 k set image statefulset/easy4-ds easy4-ds=lightdsprod.azurecr.io/easy4-ds:latest --record 
 k delete po -l app=easy4-ds 
 
 ++++ cable
 dotnet build -c Release 
-docker build --build-arg BuildPathSuffix=./bin/Release/netcoreapp3.1 -t lightdsprod.azurecr.io/easy4-cable:latest . 
+docker build --build-arg BuildPathSuffix=./bin/Release/net8.0 -t lightdsprod.azurecr.io/easy4-cable:latest . 
 docker push lightdsprod.azurecr.io/easy4-cable:latest 
 k set image statefulset/easy4-cable easy4-cable=lightdsprod.azurecr.io/easy4-cable:latest --record 
 k delete po -l app=easy4-cable
 
 ++++ otelo
 dotnet build -c Release 
-docker build --build-arg BuildPathSuffix=./bin/Release/netcoreapp3.1 -t lightdsprod.azurecr.io/easy4-otelo:latest . 
+docker build --build-arg BuildPathSuffix=./bin/Release/net8.0 -t lightdsprod.azurecr.io/easy4-otelo:latest . 
 docker push lightdsprod.azurecr.io/easy4-otelo:latest 
 k set image statefulset/easy4-otelo easy4-otelo=lightdsprod.azurecr.io/easy4-otelo:latest --record 
 k delete po -l app=easy4-otelo
 
 ++++ tivano
 dotnet build -c Release 
-docker build --build-arg BuildPathSuffix=./bin/Release/netcoreapp3.1 -t lightdsprod.azurecr.io/easy4-tivano:latest . 
+docker build --build-arg BuildPathSuffix=./bin/Release/net8.0 -t lightdsprod.azurecr.io/easy4-tivano:latest . 
 docker push lightdsprod.azurecr.io/easy4-tivano:latest 
 k set image statefulset/easy4-tivano easy4-tivano=lightdsprod.azurecr.io/easy4-tivano:latest --record 
 k delete po -l app=easy4-tivano
 
 ++++ gate
 dotnet build -c Release 
-docker build --build-arg BuildPathSuffix=./bin/Release/netcoreapp3.1 -t lightdsprod.azurecr.io/easy4-gateway:latest . 
+docker build --build-arg BuildPathSuffix=./bin/Release/net8.0 -t lightdsprod.azurecr.io/easy4-gateway:latest . 
 docker push lightdsprod.azurecr.io/easy4-gateway:latest 
 k set image statefulset/easy4-gateway easy4-gateway=lightdsprod.azurecr.io/easy4-gateway:latest --record 
 k delete po -l app=easy4-gateway
 
 ++++ epos
 dotnet build -c Release 
-docker build --build-arg BuildPathSuffix=./bin/Release/netcoreapp3.1 -t lightdsprod.azurecr.io/easy4-epos:latest . 
+docker build --build-arg BuildPathSuffix=./bin/Release/net8.0 -t lightdsprod.azurecr.io/easy4-epos:latest . 
 docker push lightdsprod.azurecr.io/easy4-epos:latest 
 k set image statefulset/easy4-epos easy4-epos=lightdsprod.azurecr.io/easy4-epos:latest --record 
 k delete po -l app=easy4-epos
 
 dotnet build -c Release 
-docker build --build-arg BuildPathSuffix=./bin/Release/netcoreapp3.1 -t lightds.azurecr.io/easy4-epos:latest . 
+docker build --build-arg BuildPathSuffix=./bin/Release/net8.0 -t lightds.azurecr.io/easy4-epos:latest . 
 docker push lightds.azurecr.io/easy4-epos:latest 
 k set image statefulset/easy4-epos easy4-epos=lightds.azurecr.io/easy4-epos:latest --record 
 k delete po -l app=easy4-epos
 
 ++++ osf
 dotnet build -c Release 
-docker build --build-arg BuildPathSuffix=./bin/Release/netcoreapp3.1 -t lightdsprod.azurecr.io/easy4-osf:latest . 
+docker build --build-arg BuildPathSuffix=./bin/Release/net8.0 -t lightdsprod.azurecr.io/easy4-osf:latest . 
 docker push lightdsprod.azurecr.io/easy4-osf:latest 
 k set image statefulset/easy4-osf easy4-osf=lightdsprod.azurecr.io/easy4-osf:latest --record 
 k delete po -l app=easy4-osf
 
 dotnet build -c Release 
-docker build --build-arg BuildPathSuffix=./bin/Release/netcoreapp3.1 -t lightds.azurecr.io/easy4-osf:latest . 
+docker build --build-arg BuildPathSuffix=./bin/Release/net8.0 -t lightds.azurecr.io/easy4-osf:latest . 
 docker push lightds.azurecr.io/easy4-osf:latest 
 k set image statefulset/easy4-osf easy4-osf=lightds.azurecr.io/easy4-osf:latest --record 
 k delete po -l app=easy4-osf
 
 ++++ AM
 dotnet build -c Release 
-docker build --build-arg BuildPathSuffix=./bin/Release/netcoreapp3.1 -t lightdsprod.azurecr.io/easy4-am:latest . 
+docker build --build-arg BuildPathSuffix=./bin/Release/net8.0 -t lightdsprod.azurecr.io/easy4-am:latest . 
 docker push lightdsprod.azurecr.io/easy4-am:latest 
 k set image statefulset/easy4-am easy4-am=lightdsprod.azurecr.io/easy4-am:latest --record 
 k delete po -l app=easy4-am 
 
 dotnet build -c Release 
-docker build --build-arg BuildPathSuffix=./bin/Release/netcoreapp3.1 -t lightds.azurecr.io/easy4-am:latest . 
+docker build --build-arg BuildPathSuffix=./bin/Release/net8.0 -t lightds.azurecr.io/easy4-am:latest . 
 docker push lightds.azurecr.io/easy4-am:latest 
 k set image statefulset/easy4-am easy4-am=lightds.azurecr.io/easy4-am:latest --record 
 k delete po -l app=easy4-am
 
 ++++ tivano
 dotnet build -c Release 
-docker build --build-arg BuildPathSuffix=./bin/Release/netcoreapp3.1 -t lightdsprod.azurecr.io/easy4-am:latest . 
+docker build --build-arg BuildPathSuffix=./bin/Release/net8.0 -t lightdsprod.azurecr.io/easy4-am:latest . 
 docker push lightdsprod.azurecr.io/easy4-tivano:latest 
 k set image statefulset/easy4-tivano easy4-tivano=lightdsprod.azurecr.io/easy4-tivano:latest --record 
 k delete po -l app=easy4-tivano
  
-docker build --build-arg BuildPathSuffix=./bin/Release/netcoreapp3.1 -t lightdsprod.azurecr.io/easy4-gate:latest . ### 
+docker build --build-arg BuildPathSuffix=./bin/Release/net8.0 -t lightdsprod.azurecr.io/easy4-gate:latest . ### 
 docker push lightdsprod.azurecr.io/easy4-am:latest ### 
 k set image statefulset/easy4-am easy4-am=lightdsprod.azurecr.io/easy4-am:1.0.4358
 

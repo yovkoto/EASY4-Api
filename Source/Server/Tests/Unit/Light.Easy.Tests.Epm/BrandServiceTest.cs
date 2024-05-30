@@ -31,9 +31,9 @@
             this.epmContext = new EpmDbContext(this.configuration);
             this.mainRepository = new BrandRepository(this.epmContext);
 
-            var redisCacheClientMock = new Mock<IRedisCacheClient>();
+            var redisCacheClientMock = new Mock<IRedisClient>();
             var redisDatabaseMock = new Mock<IRedisDatabase>();
-            redisCacheClientMock.Setup(client => client.GetDbFromConfiguration()).Returns(redisDatabaseMock.Object);
+            redisCacheClientMock.Setup(client => client.GetDefaultDatabase()).Returns(redisDatabaseMock.Object);
             this.cache = new Cache(redisCacheClientMock.Object);
             this.mainRepository = new BrandRepository(this.epmContext);
             this.brandService = new BrandService(mainRepository, this.epmContext, this.cache);

@@ -1,5 +1,6 @@
 namespace Light.Easy.Web.IO.Api
 {
+    using Domain.PDF;
     using Light.Easy.Domain.Web;
     using Light.Easy.Domain.Web.Extensions;
     using Light.Easy.Web.IO.Abstractions;
@@ -7,6 +8,7 @@ namespace Light.Easy.Web.IO.Api
     using Light.Easy.Web.IO.DataAccess;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
+    using Microsoft.AspNetCore.Http.Features;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
 
@@ -29,7 +31,12 @@ namespace Light.Easy.Web.IO.Api
             services
                 .AddSqlServerDb<IoDbContext, IoDbContext>()
                 .AddScoped<ITemoService, TemoService>()
-                .AddScoped<IExchangeService, ExchangeService>();
+                .AddScoped<IPDFService, PDFService>()
+                .AddScoped<IExchangeService, ExchangeService>()
+                .Configure<FormOptions>(options =>
+                {
+                    options.MultipartBodyLengthLimit = 104857600; // 100 MB limit for uploaded files
+                });
         }
     }
 }
