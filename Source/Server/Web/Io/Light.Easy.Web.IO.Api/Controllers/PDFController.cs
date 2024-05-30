@@ -15,11 +15,6 @@
                 return BadRequest("No file uploaded.");
             }
 
-            if (request.SearchStrings.Count is 0)
-            {
-                return BadRequest("No search criteria");
-            }
-
             var containsString = pdfService.DoesPdfContainsString(request);
             return Ok(new { containsString.ContainsStrings, containsString.DoesPdfContainsAllStrings });
         }

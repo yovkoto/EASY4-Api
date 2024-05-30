@@ -24,10 +24,10 @@ namespace Light.Easy.Web.IO.Api
         {
             this.ConfigureBase(app, env);
         }
-
         public void ConfigureServices(IServiceCollection services)
         {
             this.ConfigureServicesBase(services);
+            var a = this.configuration.GetSection(nameof(ValidatePdfCriteria)).Value;
 
             services
                 .AddSqlServerDb<IoDbContext, IoDbContext>()

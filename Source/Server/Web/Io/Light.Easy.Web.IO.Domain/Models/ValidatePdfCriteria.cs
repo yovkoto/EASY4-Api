@@ -4,10 +4,10 @@
 
     public class ValidatePdfCriteria
     {
-        public ICollection<Criteria> Criteria = new List<Criteria>();
+        public List<Criterion> Criteria { get; set; }
     }
 
-    public abstract class Criteria
+    public class Criterion
     {
         public string BrandKey { get; set; }
         public List<string> SearchCriteria { get; set; }
