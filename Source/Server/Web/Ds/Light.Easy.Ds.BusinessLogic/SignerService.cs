@@ -300,6 +300,21 @@ namespace Light.Easy.Ds.BusinessLogic
         {
             var model = await GetArchive(externalOrderId);
 
+            //here we will post the archive to azure locked storage that is only for read porpoises LDEV-884
+            /*await this.bus.Publish<IBlobFileUploadRequest>(
+                new
+                {
+                    ContainerName = Constants.BlobContainerNames.IdNow,
+                    BlobName = file.Name,
+                    file.ContentType,
+                    Data = Convert.FromBase64String(file.Content),
+                    Tags = new Dictionary<string, string>
+                    {
+                        { Constants.BlobTags.Name, externalOrderId },
+                        { Constants.BlobTags.Date, DateTime.Now.ToString(Defaults.DefaultDateTimeFormatIso) }
+                    }
+                });*/
+                
             var archive = apiService.Run<ApiResponse<OrderDTO>, OrderDTO>(new ApiRequest
             {
                 Url = options.ArchiveUrl,
