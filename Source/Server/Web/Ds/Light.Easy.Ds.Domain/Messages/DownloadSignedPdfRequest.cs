@@ -12,5 +12,7 @@
         public string Ref { get; set; }
 
         public string ExternalOderId { get; set; }
+
+        public string Brand { get; set; }
     }
 }

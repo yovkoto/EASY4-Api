@@ -39,6 +39,8 @@
         public Guid? ExpireTokenId { get; set; }
 
         public string ExternalOrderId { get; internal set; }
+
+        public string Brand { get; set; }
     }
 
     public class StatusCheckResponse
@@ -86,6 +88,7 @@
               {
                   x.Saga.OrderId = x.Message.OrderId;
                   x.Saga.CallbackPostUrl = x.Message.Callback;
+                  x.Saga.Brand = x.Message.Brand;
 
                   if (!x.TryGetPayload(out SagaConsumeContext<SignState, SignStartRequestMessage> payload))
                   {
@@ -111,7 +114,13 @@
                     await endpoint.Send<SignStartResponse>(x.Message, r => r.RequestId = x.Saga.RequestId);
                 }),
                 this.When(this.SignCallbackEvent)
-                    .Publish<SignState, ISignCallbackMessage, DownloadSignedPdfRequest>(x => new DownloadSignedPdfRequest() { CorrelationId = x.Saga.CorrelationId, ExternalOderId = x.Saga.ExternalOrderId, Ref = x.Saga.OrderId })
+                    .Publish(x => new DownloadSignedPdfRequest
+                    {
+                        CorrelationId = x.Saga.CorrelationId, 
+                        ExternalOderId = x.Saga.ExternalOrderId, 
+                        Ref = x.Saga.OrderId,
+                        Brand = x.Saga.Brand
+                    })
                     .TransitionTo(this.Signed));
 
             this.During(
@@ -120,14 +129,12 @@
                 .ThenAsync(async x =>
                 {
                     // var signedPdf = await this.signerService.DownloadSignedBase64Pdf(x.Saga.ExternalOrderId);
-                    using (var client = new HttpClient())
-                    {
-                        this.logger.LogInformation($"Sending callback to {x.Saga.CallbackPostUrl} for order {x.Saga.OrderId}");
+                    using var client = new HttpClient();
+                    this.logger.LogInformation($"Sending callback to {x.Saga.CallbackPostUrl} for order {x.Saga.OrderId}");
 
-                        var modelToSend = new { Pdf = await x.Message.Base64PdfSigned.Value, OrderId = x.Saga.OrderId };
-                        var content = new StringContent(JsonConvert.SerializeObject(modelToSend), Encoding.UTF8, "application/json");
-                        HttpResponseMessage response = await client.PostAsync(x.Saga.CallbackPostUrl, content);
-                    }
+                    var modelToSend = new { Pdf = await x.Message.Base64PdfSigned.Value, OrderId = x.Saga.OrderId };
+                    var content = new StringContent(JsonConvert.SerializeObject(modelToSend), Encoding.UTF8, "application/json");
+                    HttpResponseMessage response = await client.PostAsync(x.Saga.CallbackPostUrl, content);
                 }),
                 this.When(this.SignCallbackEvent)
                 .ThenAsync(async x =>

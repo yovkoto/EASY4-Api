@@ -1,5 +1,6 @@
 namespace Light.Easy.Web.IO.Api
 {
+    using Domain.Models;
     using Domain.PDF;
     using Light.Easy.Domain.Web;
     using Light.Easy.Domain.Web.Extensions;
@@ -23,7 +24,6 @@ namespace Light.Easy.Web.IO.Api
         {
             this.ConfigureBase(app, env);
         }
-
         public void ConfigureServices(IServiceCollection services)
         {
             this.ConfigureServicesBase(services);
@@ -36,7 +36,8 @@ namespace Light.Easy.Web.IO.Api
                 .Configure<FormOptions>(options =>
                 {
                     options.MultipartBodyLengthLimit = 104857600; // 100 MB limit for uploaded files
-                });
+                })
+                .Configure<ValidatePdfCriteria>(this.configuration.GetSection(nameof(ValidatePdfCriteria)));
         }
     }
 }
