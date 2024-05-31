@@ -342,25 +342,6 @@ namespace Light.Easy.Ds.BusinessLogic
                         }
                     }
                 });
-
-                apiService.Run<ApiResponse<OrderDTO>, OrderDTO>(new ApiRequest
-                {
-                    Url = NetPath.Combine(gate.Url, "booking/order/history/"),
-                    Method = HttpMethod.Put,
-                    NoBrandRelatedRequest = true,
-                    Headers = EasyPrincipal.GetAuthorization(EasyPrincipal.GetSystem()),
-                    Model = new OperationContext
-                    {
-                        Id = Guid.NewGuid(),
-                        Model = new OrderHistoryDTO
-                        {
-                            OrderId = Guid.Parse(externalOrderId),
-                            Type = EOrderHistoryType.DigitalSignConfirmed,
-                            Changed = DateTime.Now,
-                            Text = JsonObject.ToString(model.GetProperties())
-                        }
-                    }
-                });
             }
 
             return archive;

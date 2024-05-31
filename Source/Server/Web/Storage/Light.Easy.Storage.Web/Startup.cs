@@ -27,9 +27,10 @@ namespace Light.Easy.Storage.Web
 
             services.AddSqlServerDb<BookingDbContext, BookingDbContext>();
 
-            services.AddScoped<IStorageService, StorageService>();
-            services.AddScoped<IBookingRepository, BookingRepository>();
-            services.AddScoped<IDocumentRepository, DocumentRepository>();
+            services
+                .AddScoped<IStorageService, StorageService>()
+                .AddScoped<IBookingRepository, BookingRepository>()
+                .AddScoped<IDocumentRepository, DocumentRepository>();
         }
 
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)

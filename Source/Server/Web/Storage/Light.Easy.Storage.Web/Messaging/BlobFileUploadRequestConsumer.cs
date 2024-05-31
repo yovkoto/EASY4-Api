@@ -4,23 +4,16 @@
     using System.Threading.Tasks;
     using Light.Easy.Core.Storage.Azure.BusinessLogic.Abstractions;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
-    using Light.Easy.Domain.Shared.Messaging.Consumers;
     using MassTransit;
     using Microsoft.Extensions.Logging;
 
-    public class BlobFileUploadRequestConsumer : IConsumer<IBlobFileUploadRequest>
+    public class BlobFileUploadRequestConsumer(
+        IStorageService storageService,
+        ILogger<BlobFileUploadRequestConsumer> logger)
+        : IConsumer<IBlobFileUploadRequest>
     {
-        private readonly IStorageService storageService;
-        private readonly ILogger logger;
-
-        public BlobFileUploadRequestConsumer(
-            IStorageService storageService,
-            ILogger<BlobFileUploadRequestConsumer> logger)
-        {
-            this.logger = logger;
-
-            this.storageService = storageService ?? throw new ArgumentNullException(nameof(storageService));
-        }
+        private readonly IStorageService storageService = storageService ?? throw new ArgumentNullException(nameof(storageService));
+        private readonly ILogger logger = logger;
 
         public async Task Consume(ConsumeContext<IBlobFileUploadRequest> context)
         {

@@ -102,28 +102,31 @@
             string contentType = "image/jpeg",
             IDictionary<string, string> tags = null)
         {
-            using (var mem = new MemoryStream(bytes))
+            using var mem = new MemoryStream(bytes);
+            var cl = this.CreateBlobContainerClient(containerName).GetBlobClient(blobName);
+
+            await cl.UploadAsync(mem, new BlobUploadOptions
             {
-                var cl = this.CreateBlobContainerClient(containerName)
-                    .GetBlobClient(blobName);
-
-                await cl.UploadAsync(mem, new BlobUploadOptions() { HttpHeaders = new BlobHttpHeaders() { ContentType = contentType } });
-
-                try
+                HttpHeaders = new BlobHttpHeaders
                 {
-                    if (tags != null)
-                    {
-                        await cl.SetTagsAsync(tags);
-                    }
+                    ContentType = contentType
                 }
-                finally
+            });
+
+            try
+            {
+                if (tags != null)
                 {
+                    await cl.SetTagsAsync(tags);
                 }
-
-                this.logger.LogInformation($"Saved blob: {blobName} in container: {containerName} with size: {bytes.Length} and contentType: {contentType}");
-
-                return true;
             }
+            finally
+            {
+            }
+
+            this.logger.LogInformation($"Saved blob: {blobName} in container: {containerName} with size: {bytes.Length} and contentType: {contentType}");
+
+            return true;
         }
 
         private BlobContainerClient CreateBlobContainerClient(string containerName)
