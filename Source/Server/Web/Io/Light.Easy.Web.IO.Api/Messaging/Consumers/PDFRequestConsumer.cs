@@ -33,15 +33,9 @@
                     throw new EasyException("No file uploaded.");
                 }
 
-                if (pdfCheckRequest.SearchStrings.Count is 0)
-                {
-                    this.logger.LogError("No search criteria");
-                    throw new EasyException("No search criteria");
-                }
-
                 var pdfCheckResponse = pdfService.DoesPdfContainsString(pdfCheckRequest);
 
-                await context.Publish(new PDFCheckResponse
+                await context.RespondAsync(new PDFCheckResponse
                 {
                     ContainsStrings = pdfCheckResponse.ContainsStrings,
                     DoesPdfContainsAllStrings = pdfCheckResponse.DoesPdfContainsAllStrings

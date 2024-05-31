@@ -36,6 +36,7 @@ namespace Light.Easy.Ds.BusinessLogic
     using System.Linq;
     using System.Net;
     using System.Net.Http;
+    using System.Threading;
     using System.Threading.Tasks;
     using Web.EPM.Domain;
     using Web.IO.Domain.Models;
@@ -412,7 +413,7 @@ namespace Light.Easy.Ds.BusinessLogic
                     throw new EasyException(ErrorCodes.Container.Ds.MissingCustomer);
                 }
 
-                ch.Session.Params.Add(new ConfirmSessionParam { Key = EConfirmParamKey.BAN.ToString(), Value = order.Contract.RemoteCustomerId});
+                ch.Session.Params.Add(new ConfirmSessionParam { Key = EConfirmParamKey.BAN.ToString(), Value = order.Contract.RemoteCustomerId });
 
                 foreach (var c in order.Config)
                 {
@@ -657,7 +658,7 @@ namespace Light.Easy.Ds.BusinessLogic
             {
                 File = responseJson.PDFs[0].Base64Data,
                 BrandToValidate = brandKey
-            });
+            }, timeout: RequestTimeout.None);
 
             var isPdfValid = await req.GetResponse<PDFCheckResponse>();
 
