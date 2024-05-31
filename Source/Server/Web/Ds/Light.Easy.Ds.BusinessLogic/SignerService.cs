@@ -39,7 +39,6 @@ namespace Light.Easy.Ds.BusinessLogic
     using System.Threading.Tasks;
     using Web.EPM.Domain;
     using Web.IO.Domain.Models;
-    using Web.IO.Domain.PDF;
     using static Easy.Domain.Common.Constants;
     using Constants = Core.Storage.Azure.Domain.Constants;
     using DownloadSignedPdfResponse = Domain.Dtos.IdNow.DownloadSignedPdfResponse;
@@ -55,7 +54,6 @@ namespace Light.Easy.Ds.BusinessLogic
         private readonly EasyContainer gate;
         private readonly GlobalEpmCache epmCache;
         private readonly ILogger<SignerService> logger;
-        private readonly IPDFService pdfService;
 
         public SignerService(
             IOptions<DsSettings> options,
@@ -63,8 +61,7 @@ namespace Light.Easy.Ds.BusinessLogic
             ICache cache,
             ILogger<SignerService> logger,
             IEasyHelperService easyService,
-            IBrandApiService apiService,
-            IPDFService pdfService)
+            IBrandApiService apiService)
         {
             this.logger = logger;
             this.options = options.Value;
@@ -72,7 +69,6 @@ namespace Light.Easy.Ds.BusinessLogic
             this.easyService = easyService;
             this.apiService = apiService;
             this.cache = cache;
-            this.pdfService = pdfService;
 
             httpClient = new HttpClient();
             epmCache = new GlobalEpmCache(this.cache);
@@ -656,13 +652,16 @@ namespace Light.Easy.Ds.BusinessLogic
 
             var responseJson = JsonConvert.DeserializeObject<DownloadSignedPdfResponse>(jsonResponseStr);
 
-            var isPdfValid = this.pdfService.DoesPdfContainsString(new PdfCheckRequest
+            var client = bus.CreateRequestClient<PdfCheckRequest>();
+            using var req = client.Create(new PdfCheckRequest
             {
                 File = responseJson.PDFs[0].Base64Data,
                 BrandToValidate = brandKey
             });
 
-            if (!isPdfValid.DoesPdfContainsAllStrings)
+            var isPdfValid = await req.GetResponse<PDFCheckResponse>();
+
+            if (!isPdfValid.Message.DoesPdfContainsAllStrings)
             {
                 throw new EasyException(ErrorCodes.PdfSigner.InvalidPdf);
             }

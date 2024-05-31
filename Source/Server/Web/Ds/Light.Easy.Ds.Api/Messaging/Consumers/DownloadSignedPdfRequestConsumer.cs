@@ -9,20 +9,17 @@
     using Light.Easy.Ds.Domain.Messages;
     using MassTransit;
     using Microsoft.Extensions.Logging;
-    using Web.IO.Domain.PDF;
     using static Light.Easy.Domain.Common.Constants;
 
     public class DownloadSignedPdfRequestConsumer : IConsumer<DownloadSignedPdfRequest>
     {
         private readonly ISignerService signerService;
         private readonly ILogger<DownloadSignedPdfRequestConsumer> logger;
-        private readonly IPDFService pdfService;
 
-        public DownloadSignedPdfRequestConsumer(ISignerService signerService, IPDFService pdfService,ILogger<DownloadSignedPdfRequestConsumer> logger)
+        public DownloadSignedPdfRequestConsumer(ISignerService signerService, ILogger<DownloadSignedPdfRequestConsumer> logger)
         {
             this.signerService = signerService;
             this.logger = logger;
-            this.pdfService = pdfService;
         }
 
         public async Task Consume(ConsumeContext<DownloadSignedPdfRequest> context)
