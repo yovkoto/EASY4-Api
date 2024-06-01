@@ -20,6 +20,9 @@ Default: Migrations.Booking
 		    optionsBuilder.UseSqlServer(cnn, o => o.MigrationsAssembly(this.MigrationsAssembly));
         }
 
+# mongo
+k port-forward svc/mongodb 27017:27017
+
 # kibana 
 e.RenderedMessage: "authorization/send-mtan" and e.Properties.SourceContext: "Light.Easy.Web.Log.Messaging.LogWebRequestConsumer"
 
@@ -48,6 +51,9 @@ kubectl exec -it redis-0 -- redis-cli -c keys osf:dealer:cs#:* > keys.txt
  k exec -it redis-0 /bin/bash
  redis-cli -c keys epos:route#1976010108*
  redis-cli -c keys "epos:route#1976010108*" | xargs redis-cli DEL
+ 
+/* redis ttl */
+redis-cli ttl otelo:auth#80210824-001:491729180925
 
 /* clean failed pushes */
 git reset --hard 7122c884
