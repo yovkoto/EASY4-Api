@@ -65,7 +65,7 @@
         {
             return await EasyWrapper<AuthToken>.RunAuto(
                 () =>
-                {
+                {   
                     context.Principal = EasyPrincipal.FromContext(this.HttpContext);
 
                     this.logger.LogInformation($"magma auth token for: {context.GetModel().Username}");

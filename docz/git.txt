@@ -20,6 +20,9 @@ Default: Migrations.Booking
 		    optionsBuilder.UseSqlServer(cnn, o => o.MigrationsAssembly(this.MigrationsAssembly));
         }
 
+# kibana 
+e.RenderedMessage: "authorization/send-mtan" and e.Properties.SourceContext: "Light.Easy.Web.Log.Messaging.LogWebRequestConsumer"
+
 # local to remote .Test
 git push origin Dev:Test
 
@@ -40,6 +43,11 @@ kubectl config use-context k8s-prod
 kubectl config set-context --current --namespace=easy4
 kubectl exec -it redis-0 -- redis-cli -c get osf:dealer:cs#:484712731
 kubectl exec -it redis-0 -- redis-cli -c keys osf:dealer:cs#:* > keys.txt
+
+/*	redis remove */
+ k exec -it redis-0 /bin/bash
+ redis-cli -c keys epos:route#1976010108*
+ redis-cli -c keys "epos:route#1976010108*" | xargs redis-cli DEL
 
 /* clean failed pushes */
 git reset --hard 7122c884
