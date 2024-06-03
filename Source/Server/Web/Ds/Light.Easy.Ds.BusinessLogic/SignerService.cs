@@ -249,7 +249,7 @@ namespace Light.Easy.Ds.BusinessLogic
             return res;
         }
 
-        public async Task<Archive> GetArchive(string externalOrderId)
+        public async Task<Archive> PrepareArchive(string externalOrderId)
         {
             var order = await this.easyService.GetOrder(Guid.Parse(externalOrderId));
 
@@ -301,9 +301,9 @@ namespace Light.Easy.Ds.BusinessLogic
 
         public void Dispose() => this.httpClient.Dispose();
 
-        public async Task<object> Archive(string externalOrderId)
+        public async Task<IApiResponse<OrderDTO>> Archive(string externalOrderId)
         {
-            var model = await this.GetArchive(externalOrderId);
+            var model = await this.PrepareArchive(externalOrderId);
 
             var archive = this.apiService.Run<ApiResponse<OrderDTO>, OrderDTO>(new ApiRequest()
             {

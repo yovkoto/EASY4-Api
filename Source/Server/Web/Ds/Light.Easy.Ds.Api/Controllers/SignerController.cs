@@ -87,27 +87,49 @@
         }
 
         /// <summary>
-        /// This method will onlz deliver the model for the confirmation.
+        /// This method will only deliver the model for the confirmation.
         /// </summary>
-        /// <param name="id">The id of the order being confirmed.</param>
+        /// <param name="id">The id of the order being tested.</param>
         /// <returns>Damo data for test.</returns>
         [HttpGet]
         [Route("~/[controller]/archive/{id}")]
-        public async Task<IActionResult> Archive(string id)
+        public async Task<IActionResult> Archive(string id) => this.Ok(await this.signerService.PrepareArchive(id));
+
+        /// <summary>
+        /// Same as <see cref="Archive"/> but wil ldeliver only success and order id.
+        /// </summary>
+        /// <param name="id">The id of the order being tested.</param>
+        /// <returns>Damo data for test.</returns>
+        [HttpGet]
+        [Route("~/[controller]/archive/{id}/silent")]
+        public async Task<IActionResult> ArchiveSilent(string id)
         {
-            return this.Ok(await this.signerService.GetArchive(id));
+            var a = await this.signerService.PrepareArchive(id);
+
+            return this.Ok(new { BranchId = a.BranchId, SessionId = a.SessionId });
         }
 
         /// <summary>
         /// This method will exeute the confirmation on the remote system.
         /// </summary>
         /// <param name="id">The id of the order being confirmed.</param>
-        /// <returns></returns>
+        /// <returns>The header file complete.</returns>
         [HttpPut]
         [Route("~/[controller]/[action]/{id}")]
-        public async Task<IActionResult> Confirm(string id)
+        public async Task<IActionResult> Confirm(string id) => this.Ok(await this.signerService.Archive(id));
+
+        /// <summary>
+        /// This method will exeute the confirmation on the remote system.
+        /// </summary>
+        /// <param name="id">The id of the order being confirmed.</param>
+        /// <returns>The header file complete.</returns>
+        [HttpPut]
+        [Route("~/[controller]/[action]/{id}/silent")]
+        public async Task<IActionResult> ConfirmSilent(string id)
         {
-            return this.Ok(await this.signerService.Archive(id));
+            var a = await this.signerService.Archive(id);
+
+            return this.Ok(new { Ok = a.Ok, OrderId = a.Data.Id });
         }
 
         [HttpGet]
