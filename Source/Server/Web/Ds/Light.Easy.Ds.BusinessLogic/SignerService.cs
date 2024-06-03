@@ -301,6 +301,7 @@ namespace Light.Easy.Ds.BusinessLogic
             var model = await GetArchive(externalOrderId);
 
             // here we will post the archive to azure locked storage that is only for read porpoises LDEV-884
+            //this with the SessionFiles[0] is a example now we just need to append the original file here
             await this.bus.Publish<IBlobFileUploadRequest>(
                 new
                 {

@@ -37,13 +37,15 @@
             using var mem = new MemoryStream(bytes);
             var blobClient = await CreateBlobClient(containerName, blobName);
 
-            await blobClient.UploadAsync(mem, new BlobUploadOptions
+            try
             {
-                HttpHeaders = new BlobHttpHeaders
-                {
-                    ContentType = contentType
-                }
-            });
+                await blobClient.UploadAsync(mem,
+                    new BlobUploadOptions { HttpHeaders = new BlobHttpHeaders { ContentType = contentType } });
+            }
+            catch (Exception ex)
+            {
+                this.logger.LogError(ex, $"Error saving blob: {blobName} in container: {containerName}");
+            }
 
             if (tags != null)
             {
@@ -55,9 +57,9 @@
             return true;
         }
 
-        private Task<BlobClient> CreateBlobClient(string containerName, string fileName)
+        private Task<BlobClient> CreateBlobClient(string containerName, string blobName)
         {
-            Uri blobUri = new($"https://{accountName}.blob.core.windows.net/{containerName}/{fileName}{sasToken}");
+            Uri blobUri = new($"https://{accountName}.blob.core.windows.net/{containerName}/{blobName}{sasToken}");
             BlobClient blobClient = new(blobUri);
 
             return Task.FromResult(blobClient);
