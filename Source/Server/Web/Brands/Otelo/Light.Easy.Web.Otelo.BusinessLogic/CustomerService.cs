@@ -58,7 +58,7 @@
             this.dealerCache = new DealerCache(this.brandApiService, this.storeWebService, this.cache);
         }
 
-        public async Task<IApiResponse<Mtan>> MagmaMtan(OperationContext context)
+        public async Task<IApiResponse<Mtan>> CreateTanAsync(OperationContext context)
         {
             var token = AuthTokenRepository.GetMagmaBasicAuth();
 
@@ -68,7 +68,29 @@
             return mtan;
         }
 
-        public async Task<AuthToken> MagmaAuthToken(OperationContext context) => await this.tokenRepository.Get(context, true);
+        public async Task<ProcessDTO> ContinueWithTanAsync(OperationContext context)
+        {
+            var token = await this.tokenRepository.Get(context, true);
+
+            if (token != null && token.IsVaIid)
+            {
+                return await this.GetCustomerAsync(context);
+            }
+
+            throw new EasyException(ErrorCodes.Container.Otelo.TanValidationFailed);
+        }
+
+        public async Task<ProcessDTO> SkipTanAsync(OperationContext context)
+        {
+            var token = await this.tokenRepository.Get(context, true);
+
+            if (token != null && token.IsVaIid)
+            {
+                return await this.GetCustomerAsync(context);
+            }
+
+            throw new EasyException(ErrorCodes.Container.Otelo.TanValidationFailed);
+        }
 
         public Task<ProcessDTO> LoginAsync(OperationContext operation)
             => this.GetCustomerAsync(operation);
@@ -90,38 +112,17 @@
 
             this.logger.LogInformation($"Trying to log user {login.Username}");
 
-            if (login.Type != ECustomerLoginType.mtan)
-            {
-                forceNewToken = true;
-            }
-
-            if ((operation.Principal.FraudRules & EFraudRules.OteloMagmaTan) == EFraudRules.OteloMagmaTan && login.SendMtanOteloNeeded)
-            {
-                var mtanResult = await this.MagmaMtan(operation);
-
-                if (mtanResult.Error != null)
-                {
-                    res.AppendError(EasyException.FromApi(mtanResult.Error));
-
-                    return res;
-                }
-
-                res.Customer.SendMtanOtelo = true;
-
-                return res;
-            }
-
-            var token = await this.tokenRepository.Get(operation, forceNewToken);
+            var token = await this.tokenRepository.Get(operation, login.Type == ECustomerLoginType.password);
 
             this.logger.LogInformation($"Successfully created token with access token: {token.Token.AccessToken} and is it forced token {forceNewToken}");
 
-            if ((operation.Principal.FraudRules & EFraudRules.OteloMagmaTan) == EFraudRules.OteloMagmaTan)
-            {
-                // LDEV-558
-                var authOptions = this.brandApiService
-                  .Run<AuthOptionsResponse, GrandTypes>(
-                  this.PrepareRequest(new AuthOptionsRequest(operation), token));
-            }
+            //if ((operation.Principal.FraudRules & EFraudRules.TanExternal) == EFraudRules.TanExternal)
+            //{
+            //    // LDEV-558
+            //    var authOptions = this.brandApiService
+            //      .Run<AuthOptionsResponse, GrandTypes>(
+            //      this.PrepareRequest(new AuthOptionsRequest(operation), token));
+            //}
 
             await this.dealerCache.Init(operation.Principal);
 

@@ -464,7 +464,12 @@
             return name;
         }
 
-        private async Task DeliverResponse(bool hasError, bool isPdf, string fileName, byte[] binary, string orderId)
+        private async Task DeliverResponse(
+            bool hasError,
+            bool isPdf,
+            string fileName,
+            byte[] binary,
+            string orderId)
         {
             string base64String = Convert.ToBase64String(binary);
 

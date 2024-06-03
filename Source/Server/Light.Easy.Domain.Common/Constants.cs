@@ -219,6 +219,7 @@
                     public const string OteloInvalidIdentDate = "7x0300002-400";
                     public const string OteloValidateAddressFailed = "7x0300003-400";
                     public const string OteloAddressBlacklisted = "7x0300004-400";
+                    public const string TanValidationFailed = "7x0300004-406";
                 }
 
                 public static class Epm

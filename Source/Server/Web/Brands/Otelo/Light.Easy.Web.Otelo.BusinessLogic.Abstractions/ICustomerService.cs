@@ -12,9 +12,11 @@ namespace Light.Easy.Web.Otelo.BusinessLogic.Abstractions
 
     public interface ICustomerService
     {
-        Task<IApiResponse<Mtan>> MagmaMtan(OperationContext context);
+        Task<IApiResponse<Mtan>> CreateTanAsync(OperationContext context);
 
-        Task<AuthToken> MagmaAuthToken(OperationContext context);
+        Task<ProcessDTO> ContinueWithTanAsync(OperationContext context);
+
+        Task<ProcessDTO> SkipTanAsync(OperationContext context);
 
         Task<ProcessDTO> LoginAsync(OperationContext context);
 
