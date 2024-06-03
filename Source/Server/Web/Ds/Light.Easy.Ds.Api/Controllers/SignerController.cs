@@ -115,7 +115,7 @@
         /// <param name="id">The id of the order being confirmed.</param>
         /// <returns>The header file complete.</returns>
         [HttpPut]
-        [Route("~/[controller]/[action]/{id}")]
+        [Route("~/[controller]/confirm/{id}")]
         public async Task<IActionResult> Confirm(string id) => this.Ok(await this.signerService.Archive(id));
 
         /// <summary>
@@ -124,7 +124,7 @@
         /// <param name="id">The id of the order being confirmed.</param>
         /// <returns>The header file complete.</returns>
         [HttpPut]
-        [Route("~/[controller]/[action]/{id}/silent")]
+        [Route("~/[controller]/confirm/{id}/silent")]
         public async Task<IActionResult> ConfirmSilent(string id)
         {
             var a = await this.signerService.Archive(id);
