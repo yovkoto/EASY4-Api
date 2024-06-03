@@ -395,6 +395,7 @@ namespace Light.Easy.Ds.BusinessLogic
 
             // EPS-1019.
             if (order.BrandId == BrandKeys.Vodafone
+                || order.BrandId == BrandKeys.VodafoneBusiness
                 || order.BrandId == BrandKeys.Dsl
                 || order.BrandId == BrandKeys.Cable
                 || order.BrandId == BrandKeys.Cable2
@@ -410,7 +411,7 @@ namespace Light.Easy.Ds.BusinessLogic
                 }
             }
 
-            if (order.BrandId == BrandKeys.Vodafone)
+            if (order.BrandId == BrandKeys.Vodafone || order.BrandId == BrandKeys.VodafoneBusiness)
             {
                 // 2023-10-20 sm check with remotecustomerid
                 if (order.Contract == null || string.IsNullOrEmpty(order.Contract.RemoteCustomerId))
