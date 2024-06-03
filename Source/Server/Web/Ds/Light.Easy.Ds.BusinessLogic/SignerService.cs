@@ -597,6 +597,7 @@ namespace Light.Easy.Ds.BusinessLogic
                 case Easy.Domain.Common.Enums.EDocumentType.IdCardBack:
                 case Easy.Domain.Common.Enums.EDocumentType.IdCardResidence:
                 case Easy.Domain.Common.Enums.EDocumentType.IdSignedContract:
+                case Easy.Domain.Common.Enums.EDocumentType.IdAdditional:
                     return true;
                 default:
                     return false;
