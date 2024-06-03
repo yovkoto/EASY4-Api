@@ -4,6 +4,7 @@
     using System.Collections.Generic;
     using System.Linq;
     using System.Threading.Tasks;
+    using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Context;
@@ -458,6 +459,18 @@
                 this.logger.LogError(new Exception("Error get rejected", ex).ToString());
 
                 throw ex;
+            }
+        }
+
+        public async Task Archive(object model)
+        {
+            try
+            {
+                await this.bus.Publish<IBlobFileUploadRequest>(model);
+            }
+            catch (Exception e)
+            {
+                this.logger.LogError(e.ToDetailedString());
             }
         }
 

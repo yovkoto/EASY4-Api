@@ -10,6 +10,7 @@
     using MongoDB.Driver;
     using System.Collections.Generic;
     using System.ComponentModel.DataAnnotations;
+    using System.Linq;
 
     public class EposFileCache : ICacheable
     {
@@ -104,6 +105,8 @@
         /// </summary>
         public string EposClientId { get; set; }
 
+        public IList<EposFile> Responses { get; set; }
+
         /// <summary>
         /// indexes for faster search. <see cref="IMongoIndexedCollection"/> how to apply/modify.
         /// </summary>
@@ -119,6 +122,16 @@
             };
 
             return res;
+        }
+
+        public void AddResponse(EposFile file)
+        {
+            if (this.Responses == null)
+            { 
+                this.Responses = new List<EposFile>();
+            }
+
+            this.Responses.Add(file);
         }
     }
 
