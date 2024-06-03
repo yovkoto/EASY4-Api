@@ -8,18 +8,25 @@
     using Microsoft.Extensions.Logging;
 
     public class BlobFileUploadRequestConsumer(
-        IStorageService storageService,
+        IStorageServiceFactory storageServiceFactory,
         ILogger<BlobFileUploadRequestConsumer> logger)
         : IConsumer<IBlobFileUploadRequest>
     {
-        private readonly IStorageService storageService = storageService ?? throw new ArgumentNullException(nameof(storageService));
+        private readonly IStorageServiceFactory storageServiceFactory = storageServiceFactory ?? throw new ArgumentNullException(nameof(storageServiceFactory));
         private readonly ILogger logger = logger;
 
         public async Task Consume(ConsumeContext<IBlobFileUploadRequest> context)
         {
             this.logger.LogInformation($"Try to store: {context.Message.BlobName} -> {context.Message.ContainerName}");
 
-            if (await this.storageService.Save(context.Message.BlobName, context.Message.ContainerName, await context.Message.Data.Value, context.Message.ContentType, context.Message.Tags))
+            var storageService = await storageServiceFactory.GetStorageService(context.Message);
+
+            if (await storageService.Save(
+                    context.Message.BlobName, 
+                    context.Message.ContainerName, 
+                    await context.Message.Data.Value, 
+                    context.Message.ContentType, 
+                    context.Message.Tags))
             {
                 await context.RespondAsync<IBlobFileUploadResponse<string>>(new { Id = context.Message.BlobName });
             }

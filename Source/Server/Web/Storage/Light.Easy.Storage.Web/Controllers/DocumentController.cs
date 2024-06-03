@@ -14,7 +14,8 @@
 
     public class DocumentController(
         IDocumentRepository documentRepository,
-        IStorageService storageSerevice,
+        IStorageService storageService,
+        IStorageServiceFactory storageServiceFactory,
         ILogger<DocumentController> logger)
         : ApiController
     {
@@ -32,7 +33,7 @@
 
                 var doc = await documentRepository.GetByName(id);
 
-                var result = await storageSerevice.GetByName(id, Core.Storage.Azure.Domain.Constants.BlobContainerNames.Contracts);
+                var result = await storageService.GetByName(id, Core.Storage.Azure.Domain.Constants.BlobContainerNames.Contracts);
 
                 DocumentActionResultDTO res = new DocumentActionResultDTO()
                 {
@@ -52,7 +53,9 @@
         {
             logger.LogInformation($"Try to upload {model.BlobName}/{model.Data.ToString().Length} -> {model.ContainerName} ");
 
-            await storageSerevice.Save(model.BlobName, model.ContainerName, await model.Data.Value, model.ContentType, model.Tags);
+            var service = await storageServiceFactory.GetStorageService(model);
+
+            await service.Save(model.BlobName, model.ContainerName, await model.Data.Value, model.ContentType, model.Tags);
 
             return Ok(new { Id = model.BlobName });
         }
@@ -63,7 +66,7 @@
             return await EasyWrapper<BaseBlobResponse>.RunAutoAsync<BaseBlobResponse, OperationContext>(
                 async () =>
                 {
-                    return await storageSerevice.GetByName(OteloGlobalBlobFileName, Constants.BlobContainerNames.OteloGlobal);
+                    return await storageService.GetByName(OteloGlobalBlobFileName, Constants.BlobContainerNames.OteloGlobal);
                 },
                 null,
                 null);
