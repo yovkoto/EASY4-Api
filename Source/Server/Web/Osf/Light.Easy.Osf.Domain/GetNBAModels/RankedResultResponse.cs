@@ -26,7 +26,7 @@
 
         public string VOID { get; set; }
 
-        public string NbaOfferID { get; set; }
+        public string NBAOfferID { get; set; }
 
         public OriginAccount OriginAccount { get; set; }
     }
