@@ -185,7 +185,7 @@
 
             var doc = XDocument.Load(res.Xml);
 
-            if (this.settings.StoreArchive)
+            if (false && this.settings.StoreArchive)
             {
                 await this.BackupResponse(doc, res.IsPdf);
             }
@@ -211,13 +211,19 @@
                             await this.DeliverResponse(hasError, true, $"{orderId}{Easy.Domain.Common.Constants.FileExtension.DotPdf}", pdfBytes, orderId);
                         }
 
+                        MemoryStream ms = new MemoryStream();
+
+                        xmlItem.Save(ms);
+
+                        ms.Seek(0, SeekOrigin.Begin);
+
                         int index = res.IsPdf || responses.Count == 1 ? int.MinValue : i + j++;
 
                         string filename = this.GetFilename(hasError, orderId, index);
 
                         this.logger.LogInformation($"Response from epos: IsPdf: {res.IsPdf}, HasError: {hasError}, InputFileName: 'None', {{OrderId}} {{FileName}} {{Xml}}", orderId, filename, doc.ToString().Length);
 
-                        var bytes = this.ExtractContent(xmlItem);
+                        var bytes = ms.ToArray();
 
                         await this.DeliverResponse(hasError, false, filename, bytes, orderId);
                     }
