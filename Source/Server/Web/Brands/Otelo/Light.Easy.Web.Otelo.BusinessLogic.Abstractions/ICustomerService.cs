@@ -16,6 +16,8 @@ namespace Light.Easy.Web.Otelo.BusinessLogic.Abstractions
 
         Task<ProcessDTO> ContinueWithTanAsync(OperationContext context);
 
+        Task<ProcessDTO> SkipLoginAsync(OperationContext context);
+
         Task<ProcessDTO> SkipTanAsync(OperationContext context);
 
         Task<ProcessDTO> LoginAsync(OperationContext context);

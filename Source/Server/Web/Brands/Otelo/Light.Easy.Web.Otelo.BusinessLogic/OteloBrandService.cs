@@ -69,6 +69,8 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
         public async Task<ProcessDTO> SkipAndContinueAsync(OperationContext context) => await this.customerService.SkipTanAsync(context);
 
+        public async Task<ProcessDTO> SkipLoginAsync(OperationContext context) => await this.customerService.SkipLoginAsync(context);
+
         public async Task<ProcessDTO> Login(OperationContext context)
         {
             return await this.customerService.LoginAsync(context);
@@ -487,7 +489,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 token = t.Result;
             }
 
-            ActivationInitiateRequest request = new ActivationInitiateRequest(operation, this.dealerCache.epmPortfolio, data.Customer);
+            ActivationInitiateRequest request = new ActivationInitiateRequest(operation, this.dealerCache.EpmPortfolio, data.Customer);
 
             return this.brandApiService.Run<ActivationInitiateResponse, OrderInitiated>(this.PrepareRequest(request, token));
         }

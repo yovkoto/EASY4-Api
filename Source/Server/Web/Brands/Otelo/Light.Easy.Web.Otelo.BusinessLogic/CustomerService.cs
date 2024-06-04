@@ -89,11 +89,35 @@
                 return await this.GetCustomerAsync(context);
             }
 
-            throw new EasyException(ErrorCodes.Container.Otelo.TanValidationFailed);
+            throw new EasyException(ErrorCodes.Container.Otelo.CustomerWithSkipFailed);
         }
 
         public Task<ProcessDTO> LoginAsync(OperationContext operation)
             => this.GetCustomerAsync(operation);
+
+        public async Task<ProcessDTO> SkipLoginAsync(OperationContext operation)
+        {
+            ProcessDTO res = new ProcessDTO()
+            {
+                Id = operation.Id,
+                Creator = operation.Principal.Identity.Name,
+                Created = DateTime.Now,
+                BusinessCase = EBusinessCase.login,
+                Customer = new CustomerDTO()
+            };
+
+            CustomerLogin login = operation.Model as CustomerLogin;
+
+            // generate token with skip.
+            var token = await this.tokenRepository.Get(operation);
+
+            // get customer in processDTO - token is already there.
+            var p = this.GetCustomerAsync(operation);
+
+            this.logger.LogInformation($"Successfully skip-login {login.Username}: {token.Token.AccessToken}");
+
+            return res;
+        }
 
         public async Task<ProcessDTO> GetCustomerAsync(OperationContext operation)
         {
@@ -115,14 +139,6 @@
             var token = await this.tokenRepository.Get(operation, login.Type == ECustomerLoginType.password);
 
             this.logger.LogInformation($"Successfully created token with access token: {token.Token.AccessToken} and is it forced token {forceNewToken}");
-
-            //if ((operation.Principal.FraudRules & EFraudRules.TanExternal) == EFraudRules.TanExternal)
-            //{
-            //    // LDEV-558
-            //    var authOptions = this.brandApiService
-            //      .Run<AuthOptionsResponse, GrandTypes>(
-            //      this.PrepareRequest(new AuthOptionsRequest(operation), token));
-            //}
 
             await this.dealerCache.Init(operation.Principal);
 
@@ -273,8 +289,6 @@
                 catch (Exception e)
                 {
                     this.logger.LogError(e.Message);
-
-                    // throw new EasyException(ErrorCodes.Database.InsertFailed, e);
                 }
             }
             else
