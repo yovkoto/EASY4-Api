@@ -745,14 +745,4 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             };
         }
     }
-
-    public class CustomerCache : ICacheable
-    {
-        public string Key { get; }
-
-        public CustomerCache(string key)
-        {
-            this.Key = key;
-        }
-    }
 }

@@ -16,9 +16,14 @@ namespace Light.Easy.Web.Otelo.BusinessLogic.Abstractions
 
         Task<ProcessDTO> ContinueWithTanAsync(OperationContext context);
 
-        Task<ProcessDTO> SkipLoginAsync(OperationContext context);
+        /// <summary>
+        /// Will trigger a login on remote system with skip and store the cstomer data in cache.
+        /// </summary>
+        /// <param name="context">Context holding the login data.</param>
+        /// <returns>Dummy response.</returns>
+        Task<OteloBaseResponse> SkipLoginAsync(OperationContext context);
 
-        Task<ProcessDTO> SkipTanAsync(OperationContext context);
+        Task<ProcessDTO> ContinueSkipAsync(OperationContext context);
 
         Task<ProcessDTO> LoginAsync(OperationContext context);
 

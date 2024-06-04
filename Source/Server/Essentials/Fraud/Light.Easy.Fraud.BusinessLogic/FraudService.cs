@@ -1,6 +1,6 @@
 ﻿namespace Light.Easy.Fraud.BusinessLogic
 {
-    using Amazon.Auth.AccessControlPolicy;
+    using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Models;
@@ -26,11 +26,14 @@
     public class FraudService : IFraudService
     {
         private readonly IMongoService mongo;
+        private readonly ICache cache;
         private readonly EasyContainer amBase = ContainerContext.Current.Configuration.Global.Containers.First(connection => connection.Key == Easy.Domain.Common.Constants.Containers.Am);
 
-        public FraudService(IMongoService mongo)
+        public FraudService(IMongoService mongo, ICache cache)
         {
             this.mongo = mongo;
+
+            this.cache = cache;
         }
 
         public async Task<IEnumerable<CustomerPasswordMG>> List() => await CustomerPasswordMG.ToListAsync(this.mongo);
@@ -55,8 +58,7 @@
                 }
                 else
                 {
-                    // v.g. create better check when there is no fire 
-                    mg = await CustomerPasswordMG.AutoAsync(this.mongo, item.Brand == BrandKeys.Otelo && String.IsNullOrEmpty(model.Password) && (!String.IsNullOrEmpty(model.Iban) || !String.IsNullOrEmpty(model.Zip) || !String.IsNullOrEmpty(model.CustomerId) || !String.IsNullOrEmpty(model.Birthday)) ? item : item.Create(model) );
+                    mg = await CustomerPasswordMG.AutoAsync(this.mongo, item.Create(model));
                 }
 
                 return MappingProfile.MapperInstance.Map<CustomerPassword, PasswordMaskResponse>(mg.Current);
@@ -93,7 +95,7 @@
 
             return await BaseWrapperResponse.CreateAsync(context, async (c) =>
             {
-                if (mg.Model.Validate(model))
+                if (await mg.Model.Validate(this.cache, context))
                 {
                     await CustomerPasswordMG.RemoveAsync(this.mongo, model.Key);
 
@@ -117,17 +119,6 @@
                             }
                         });
                     }
-                }
-
-                if (model.OteloFieldsGuess)
-                {
-                    throw new EasyException(ErrorCodes.Fraud.InvalidMask, new ApiError()
-                    {
-                        Detail = new ApiErrorDetail()
-                        {
-                            Text = JsonConvert.SerializeObject(MappingProfile.MapperInstance.Map<CustomerPassword, PasswordMaskResponse>(mg.Current))
-                        }
-                    });
                 }
 
                 mg.Model.ReCreate();
@@ -191,7 +182,7 @@
 
             await CustomerPasswordMG.UpdateAsync(this.mongo, mg);
 
-            return BaseWrapperResponse.Ok( new { });
+            return BaseWrapperResponse.Ok(new { });
         }
 
         public async Task<BaseWrapperResponse> CanLoginMsisdnAsync(OperationContextTyped<MsisdnModel> context)
@@ -301,7 +292,7 @@
                                 Builders<FraudModel>.Filter.Eq("_dateCreated", todaysDate);
             var fraudModel = (await this.mongo.FilterAsync(mongoFilter)).FirstOrDefault();
 
-            return BaseWrapperResponse.Ok(new { blocked = fraudModel != null && fraudModel.IsBlocked});
+            return BaseWrapperResponse.Ok(new { blocked = fraudModel != null && fraudModel.IsBlocked });
         }
     }
 }

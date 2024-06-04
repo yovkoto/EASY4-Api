@@ -38,10 +38,10 @@
         }
 
         /// <summary>
-        /// Get SMS from Magma API so we can login existing customer
+        /// Get SMS from Magma API so we can login existing customer.
         /// </summary>
-        /// <param name="context"></param>
-        /// <returns></returns>
+        /// <param name="context">Context holding <see cref="CustomerLogin"/>.</param>
+        /// <returns><see cref="Mtan"/>.</returns>
         [HttpPost("[action]")]
         public async Task<IActionResult> CreateTan(OperationContextTyped<CustomerLogin> context)
         {
@@ -75,16 +75,32 @@
         }
 
         [HttpPost("[action]")]
-        public async Task<IActionResult> SkipTan(OperationContextTyped<CustomerLogin> context)
+        public async Task<IActionResult> SkipLogin(OperationContextTyped<CustomerLogin> context)
         {
-            return await EasyWrapper<ProcessDTO>.RunAuto(
+            return await EasyWrapper<OteloBaseResponse>.RunAuto(
                 () =>
                 {
                     context.Principal = EasyPrincipal.FromContext(this.HttpContext);
 
                     this.logger.LogInformation($"Skip tan for: {context.GetModel().Username}");
 
-                    return ((OteloBrandService)this.brandService).SkipAndContinueAsync(context.Unwrap().Apply<CustomerLogin>((x) => { x.Type = Easy.Domain.Common.Enums.ECustomerLoginType.skipTan; })).GetAwaiter().GetResult();
+                    return ((OteloBrandService)this.brandService).SkipLoginAsync(context.Unwrap().Apply<CustomerLogin>((x) => { x.Type = Easy.Domain.Common.Enums.ECustomerLoginType.skipTan; })).GetAwaiter().GetResult();
+                },
+                context,
+                null);
+        }
+
+        [HttpPost("[action]")]
+        public async Task<IActionResult> SkipValidate(OperationContextTyped<CustomerLogin> context)
+        {
+            return await EasyWrapper<OteloBaseResponse>.RunAuto(
+                () =>
+                {
+                    context.Principal = EasyPrincipal.FromContext(this.HttpContext);
+
+                    this.logger.LogInformation($"Skip tan for: {context.GetModel().Username}");
+
+                    return ((OteloBrandService)this.brandService).ContinueSkipAsync(context.Unwrap().Apply<CustomerLogin>((x) => { x.Type = Easy.Domain.Common.Enums.ECustomerLoginType.skipTan; })).GetAwaiter().GetResult();
                 },
                 context,
                 null);

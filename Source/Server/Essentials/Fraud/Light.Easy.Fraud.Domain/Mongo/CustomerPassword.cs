@@ -13,6 +13,11 @@
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Common.Vodafone;
     using MongoDB.Bson;
+    using static Light.Easy.Domain.Common.Constants;
+    using Light.Easy.Cache.BusinessLogic;
+    using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Abstractions;
+    using System.Threading.Tasks;
 
     public class CustomerPassword : PasswordMask, IHasCreator, IHasId, IHasVoid, IMongoIndexedCollection<CustomerPassword>
     {
@@ -23,6 +28,8 @@
         private static int MaskLength = 2;
 
         private static int MaxTry = 3;
+
+        private static int TresholdSuccessMatch = 3;
 
         public static readonly char MaskChar = '*';
 
@@ -137,22 +144,6 @@
             return true;
         }
 
-        /// <summary>
-        /// will be used for otelo skip tan + otelo magma tan case where we have 4 fields
-        /// </summary>
-        /// <returns></returns>
-        private bool ValidateFields(string customerId = null, string birthday = null, string zip = null, string iban = null)
-        {
-            var correct = 0;
-
-            if (this.Birthday == birthday) correct++;
-            if (this.CustomerId == customerId) correct++;
-            if (this.Zip == zip) correct++;
-            if (this.Iban == iban) correct++;
-
-            return correct >= 3;
-        }
-
         private void IncTryCounter()
         {
             if (this.Blocked == null)
@@ -163,11 +154,13 @@
             this.Blocked.Increment();
         }
 
-        public bool Validate(PasswordMaskValidate model)
+        public async Task<bool> Validate(ICache cache, OperationContextTyped<PasswordMaskValidate> context)
         {
-            if (model.OteloFieldsGuess)
+            var model = context.GetModel();
+
+            if (model.BrandId == BrandKeys.Otelo)
             {
-                if (!this.ValidateOteloFields(model))
+                if (!(await this.ValidateWithCacheAsync(cache, context)))
                 {
                     this.IncTryCounter();
 
@@ -187,9 +180,29 @@
             return true;
         }
 
-        public bool ValidateOteloFields(PasswordMaskValidate model)
-        {           
-            return this.ValidateFields(model.CustomerId,model.Birthday,model.Zip,model.Iban);
+        public async Task<bool> ValidateWithCacheAsync(ICache cache, OperationContextTyped<PasswordMaskValidate> context)
+        {
+            var model = context.GetModel();
+
+            var process = await new CustomerCacheService(cache, context.Principal.VoId, model.Username).GetAsync();
+
+            try
+            {
+                int match = 0;
+
+                if (process.Customer.Birthday.HasValue && process.Customer.Birthday.Value.Date.ToString(Defaults.DefaultDateFormatIso) == model.Birthday) match++;
+                if (process.Customer.Address.Zip == model.Zip) match++;
+                if (process.Customer.Payment.Iban == model.Iban) match++;
+                if (process.Customer.CustomerId == model.CustomerId) match++;
+
+                if (match >= TresholdSuccessMatch) return true;
+            }
+            catch (Exception e)
+            {
+                throw new Exception("Validation of remote customer failed.", e);
+            }
+
+            return false;
         }
 
         public string GetConfirmToken()

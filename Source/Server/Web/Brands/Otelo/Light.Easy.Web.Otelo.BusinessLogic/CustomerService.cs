@@ -31,6 +31,9 @@
     using Newtonsoft.Json;
     using static Light.Easy.Domain.Common.Constants;
     using ILogger = Serilog.ILogger;
+    using Light.Easy.Cache.BusinessLogic;
+    using Light.Easy.Fraud.Domain.Mongo;
+    using Light.Easy.Domain.Shared.Utils.Mongo;
 
     public class CustomerService : BaseService, Abstractions.ICustomerService
     {
@@ -38,6 +41,7 @@
         private readonly IContractCancellationService contractCancellationService;
         private readonly ILogger<CustomerService> logger;
         private readonly ICustomerRepository customerRepository;
+        private readonly IMongoService mongo;
 
         public CustomerService(
             IContractCancellationService contractCancellationService,
@@ -95,7 +99,7 @@
         public Task<ProcessDTO> LoginAsync(OperationContext operation)
             => this.GetCustomerAsync(operation);
 
-        public async Task<ProcessDTO> SkipLoginAsync(OperationContext operation)
+        public async Task<OteloBaseResponse> SkipLoginAsync(OperationContext operation)
         {
             ProcessDTO res = new ProcessDTO()
             {
@@ -111,12 +115,18 @@
             // generate token with skip.
             var token = await this.tokenRepository.Get(operation);
 
-            // get customer in processDTO - token is already there.
-            var p = this.GetCustomerAsync(operation);
+            if (token == null)
+            {
+                // get customer in processDTO - token is already there.
+                var process = await this.GetCustomerAsync(operation);
 
-            this.logger.LogInformation($"Successfully skip-login {login.Username}: {token.Token.AccessToken}");
+                // and cache it.
+                await new CustomerCacheService(this.cache, operation.Principal.Username, login.Username).SetAsync(process);
 
-            return res;
+                this.logger.LogInformation($"Successfully skip-login {login.Username}: {token.Token.AccessToken}");
+            }
+
+            return new OteloBaseResponse() { };
         }
 
         public async Task<ProcessDTO> GetCustomerAsync(OperationContext operation)

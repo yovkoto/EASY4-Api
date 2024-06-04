@@ -67,9 +67,9 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
         public async Task<ProcessDTO> ContinueWithTanAsync(OperationContext context) => await this.customerService.ContinueWithTanAsync(context);
 
-        public async Task<ProcessDTO> SkipAndContinueAsync(OperationContext context) => await this.customerService.SkipTanAsync(context);
+        public async Task<ProcessDTO> ContinueSkipAsync(OperationContext context) => await this.customerService.ContinueSkipAsync(context);
 
-        public async Task<ProcessDTO> SkipLoginAsync(OperationContext context) => await this.customerService.SkipLoginAsync(context);
+        public async Task<OteloBaseResponse> SkipLoginAsync(OperationContext context) => await this.customerService.SkipLoginAsync(context);
 
         public async Task<ProcessDTO> Login(OperationContext context)
         {

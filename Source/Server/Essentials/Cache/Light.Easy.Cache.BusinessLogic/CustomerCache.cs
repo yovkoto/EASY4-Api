@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Cache.BusinessLogic
 {
     using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Models.DTO.Booking;
@@ -38,7 +39,7 @@
 
         public string Key => $"{ContainerContext.Current.Configuration.AppKey}:customer:{this.voId}:{this.username}";
 
-        public async Task SetAsync(ProcessDTO process) => await this.cache.SetObjectAsync(this.Key, process);
+        public async Task SetAsync(ProcessDTO process) => await this.cache.SetObjectAsync(this.Key, process, Defaults.CustomerCacheLifetime);
 
         public async Task<ProcessDTO> GetAsync() => await this.cache.GetObjectAsync<ProcessDTO>(this.Key);
     }
