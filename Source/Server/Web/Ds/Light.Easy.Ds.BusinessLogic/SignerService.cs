@@ -300,19 +300,20 @@ namespace Light.Easy.Ds.BusinessLogic
         {
             var model = await GetArchive(externalOrderId);
 
-            // here we will post the archive to azure locked storage that is only for read porpoises LDEV-884
-            //this with the SessionFiles[0] is a example now we just need to append the original file here
-            await this.bus.Publish<IBlobFileUploadRequest>(
-                new
-                {
-                    ContainerName = Constants.BlobContainerNames.Contracts,
-                    BlobName = model.SesssionFiles[0].FileName,
-                    ContentType = "application.pdf",
-                    Data = model.SesssionFiles[0].BinaryData,
-                    RequiresLockedStorage = true
-                });
+            foreach (ArchiveFile archiveFile in model.SessionFiles)
+            {
+                await this.bus.Publish<IBlobFileUploadRequest>(
+                    new
+                    {
+                        ContainerName = Constants.BlobContainerNames.Contracts,
+                        BlobName = archiveFile.FileName,
+                        ContentType = HttpContentType.ApplicationPdf,
+                        Data = Convert.FromBase64String(archiveFile.BinaryData),
+                        RequiresLockedStorage = true
+                    });
+            }
 
-            var archive = apiService.Run<ApiResponse<OrderDTO>, OrderDTO>(new ApiRequest
+            IApiResponse<OrderDTO> archive = apiService.Run<ApiResponse<OrderDTO>, OrderDTO>(new ApiRequest
             {
                 Url = options.ArchiveUrl,
                 Method = HttpMethod.Post,
@@ -364,26 +365,27 @@ namespace Light.Easy.Ds.BusinessLogic
             OrderDTO order,
             List<DocumentDTO> documents)
         {
-            var ch = new ConfirmHeader();
-
-            ch.Session = new ConfirmSession
+            ConfirmHeader ch = new()
             {
-                SessionId = archive.SessionId,
-                SessionDate = archive.Timestamp.ToString(Defaults.ParesSessionDate),
-                Params = new List<ConfirmSessionParam>
+                Session = new ConfirmSession
                 {
-                    new ConfirmSessionParam
-                    {
-                        Key = EConfirmParamKey.ORDER_ID.ToString(),
-                        Value = GetOrderId(order.Created, order.Creator)
-                    },
-                },
-                Documents = new List<ConfirmSessionDocument>()
+                    SessionId = archive.SessionId,
+                    SessionDate = archive.Timestamp.ToString(Defaults.ParesSessionDate),
+                    Params =
+                    [
+                        new ConfirmSessionParam
+                        {
+                            Key = EConfirmParamKey.ORDER_ID.ToString(),
+                            Value = GetOrderId(order.Created, order.Creator)
+                        }
+
+                    ],
+                    Documents = []
+                }
             };
 
             // EPS-1019.
-            if (order.BrandId == BrandKeys.Vodafone
-                || order.BrandId == BrandKeys.Dsl
+            if (order.BrandId is BrandKeys.Vodafone or BrandKeys.Dsl
                 || order.BrandId == BrandKeys.Cable
                 || order.BrandId == BrandKeys.Cable2
                 || order.BrandId == BrandKeys.Unity)

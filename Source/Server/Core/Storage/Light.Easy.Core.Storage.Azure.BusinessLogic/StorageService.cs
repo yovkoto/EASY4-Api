@@ -98,9 +98,9 @@
             IDictionary<string, string> tags = null)
         {
             using var mem = new MemoryStream(bytes);
-            var cl = this.CreateBlobContainerClient(containerName).GetBlobClient(blobName);
+            var blobClient = this.CreateBlobContainerClient(containerName).GetBlobClient(blobName);
 
-            await cl.UploadAsync(mem, new BlobUploadOptions
+            await blobClient.UploadAsync(mem, new BlobUploadOptions
             {
                 HttpHeaders = new BlobHttpHeaders
                 {
@@ -108,15 +108,9 @@
                 }
             });
 
-            try
+            if (tags != null)
             {
-                if (tags != null)
-                {
-                    await cl.SetTagsAsync(tags);
-                }
-            }
-            finally
-            {
+                await blobClient.SetTagsAsync(tags);
             }
 
             this.logger.LogInformation($"Saved blob: {blobName} in container: {containerName} with size: {bytes.Length} and contentType: {contentType}");
