@@ -6,4 +6,11 @@
 
         public string BlobKey { get; set; }
     }
+
+    public class BlobLockedStorageSettings
+    {
+        public string AccountName { get; set; }
+
+        public string SasToken { get; set; }
+    }
 }

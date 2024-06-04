@@ -7,21 +7,16 @@
     using global::Azure.Storage;
     using global::Azure.Storage.Blobs;
     using global::Azure.Storage.Blobs.Models;
-    using Light.Easy.Core.Storage.Azure.BusinessLogic.Abstractions;
-    using Light.Easy.Core.Storage.Azure.Domain;
+    using Abstractions;
+    using Domain;
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
 
-    public class StorageService : IStorageService
+    public class StorageService(IOptionsMonitor<BlobStorageSettings> options, ILogger<StorageService> logger)
+        : IStorageService, ICommonStorageService
     {
-        private readonly BlobStorageSettings settings;
-        private readonly ILogger logger;
-
-        public StorageService(IOptionsMonitor<BlobStorageSettings> options, ILogger<StorageService> logger)
-        {
-            this.settings = options.CurrentValue;
-            this.logger = logger;
-        }
+        private readonly BlobStorageSettings settings = options.CurrentValue;
+        private readonly ILogger logger = logger;
 
         public async Task<IEnumerable<BlobResponseWithTags>> List(string containerName)
         {
@@ -102,28 +97,25 @@
             string contentType = "image/jpeg",
             IDictionary<string, string> tags = null)
         {
-            using (var mem = new MemoryStream(bytes))
+            using var mem = new MemoryStream(bytes);
+            var blobClient = this.CreateBlobContainerClient(containerName).GetBlobClient(blobName);
+
+            await blobClient.UploadAsync(mem, new BlobUploadOptions
             {
-                var cl = this.CreateBlobContainerClient(containerName)
-                    .GetBlobClient(blobName);
-
-                await cl.UploadAsync(mem, new BlobUploadOptions() { HttpHeaders = new BlobHttpHeaders() { ContentType = contentType } });
-
-                try
+                HttpHeaders = new BlobHttpHeaders
                 {
-                    if (tags != null)
-                    {
-                        await cl.SetTagsAsync(tags);
-                    }
+                    ContentType = contentType
                 }
-                finally
-                {
-                }
+            });
 
-                this.logger.LogInformation($"Saved blob: {blobName} in container: {containerName} with size: {bytes.Length} and contentType: {contentType}");
-
-                return true;
+            if (tags != null)
+            {
+                await blobClient.SetTagsAsync(tags);
             }
+
+            this.logger.LogInformation($"Saved blob: {blobName} in container: {containerName} with size: {bytes.Length} and contentType: {contentType}");
+
+            return true;
         }
 
         private BlobContainerClient CreateBlobContainerClient(string containerName)
@@ -135,7 +127,7 @@
 
         private BlobServiceClient CreateBlobServiceClient()
         {
-            StorageSharedKeyCredential credential = new StorageSharedKeyCredential(this.settings.BlobName, this.settings.BlobKey);
+            StorageSharedKeyCredential credential = new(this.settings.BlobName, this.settings.BlobKey);
 
             return new BlobServiceClient(new Uri($"https://{this.settings.BlobName}.blob.core.windows.net"), credential, new BlobClientOptions(BlobClientOptions.ServiceVersion.V2019_12_12));
         }

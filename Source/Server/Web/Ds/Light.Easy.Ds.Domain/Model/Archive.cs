@@ -9,54 +9,28 @@
     using Light.Easy.Models.DTO.Booking;
     using Newtonsoft.Json;
 
-    public class Archive : IJsonLog
+    public class Archive() : IJsonLog
     {
-        public static readonly string LobMobile = "VF-MF";
-
-        public static readonly string LobBroadband = "VF-FN";
-
-        public Archive()
-        {
-            this.SesssionFiles = new List<ArchiveFile>();
-
-            this.Timestamp = DateTime.Now;
-        }
+        private static readonly string LobMobile = "VF-MF";
+        private static readonly string LobBroadband = "VF-FN";
 
         public Archive(OrderDTO order)
             : this()
         {
+            VodafoneUsername vf = VodafoneUsername.Parse(order.Creator);
             this.Order = order;
-
-            var vf = VodafoneUsername.Parse(order.Creator);
-
             this.SessionId = this.GetSessionId(vf.Username);
-
             this.BranchId = vf.Void;
-
-            if (order.BrandId == Constants.BrandKeys.Vodafone)
+            this.Lob = order.BrandId switch
             {
-                this.Lob = Archive.LobMobile;
-            }
-            else if (order.BrandId == Constants.BrandKeys.Dsl)
-            {
-                this.Lob = Archive.LobBroadband;
-            }
-            else
-            {
-                throw new Easy.Domain.Shared.Error.EasyException(Constants.ErrorCodes.Container.Ds.BrandNotImplemented);
-            }
-        }
-
-        public Dictionary<string, object> GetProperties()
-        {
-            return new Dictionary<string, object>()
-            {
-                { nameof(this.SessionId), this.SessionId }
+                Constants.BrandKeys.Vodafone => LobMobile,
+                Constants.BrandKeys.Dsl => LobBroadband,
+                _ => throw new Easy.Domain.Shared.Error.EasyException(Constants.ErrorCodes.Container.Ds.BrandNotImplemented)
             };
         }
 
         [JsonIgnore]
-        public DateTime Timestamp { get; private set; }
+        public DateTime Timestamp { get; private set; } = DateTime.Now;
 
         public string BranchId { get; set; }
 
@@ -67,13 +41,21 @@
         [JsonProperty(PropertyName = "LOB")]
         public string Lob { get; set; }
 
-        public IList<ArchiveFile> SesssionFiles { get; set; }
-
-        public void AddFile(ArchiveFile file) => this.SesssionFiles.Add(file);
+        public IList<ArchiveFile> SessionFiles { get; } = new List<ArchiveFile>();
 
         [JsonIgnore]
-        private OrderDTO Order { get; set; }
+        public OrderDTO Order { get; }
 
+        public void AddFile(ArchiveFile file) => this.SessionFiles.Add(file);
+
+        public Dictionary<string, object> GetProperties()
+        {
+            return new Dictionary<string, object>()
+            {
+                { nameof(this.SessionId), this.SessionId }
+            };
+        }
+        
         private string GetSessionId(string username) => $"{this.Timestamp.ToString(Defaults.ParesArchiveTimestamp)}_{username}_{Constants.General.EasyPortal.ToUpper()}";
     }
 

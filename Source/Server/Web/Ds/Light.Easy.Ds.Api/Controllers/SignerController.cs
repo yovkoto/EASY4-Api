@@ -98,7 +98,7 @@
         }
 
         /// <summary>
-        /// This method will onlz deliver the model for the confirmation.
+        /// This method will only deliver the model for the confirmation.
         /// </summary>
         /// <param name="id">The id of the order being confirmed.</param>
         /// <returns>Damo data for test.</returns>
@@ -110,7 +110,7 @@
         }
 
         /// <summary>
-        /// This method will exeute the confirmation on the remote system.
+        /// This method will execute the confirmation on the remote system.
         /// </summary>
         /// <param name="id">The id of the order being confirmed.</param>
         /// <returns></returns>
