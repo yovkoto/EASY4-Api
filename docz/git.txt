@@ -35,6 +35,32 @@ git checkout Prod && git rebase Test && git push && git checkout Dev
 
 git remote update origin --prune
 
+/* admin */
+ k get events --sort-by=.metadata.creationTimestamp
+ 
+ # which node
+ k get pod -l=app=easy4-epos -o=custom-columns=NAME:.metadata.name,STATUS:.status.phase,NODE:.spec.nodeName
+ 
+ # observe
+ k get po -l=app=easy4-epos -w
+
+
+/* nodes */
+[17:12] Krastan Petrov
+az aks nodepool add `
+    --resource-group k8s-prod2 `
+    --cluster-name k8s-prod2 `
+    --name eposnodepool2 `
+    --mode User `
+    --max-pods 110 `
+    --labels 'node=epos' `
+    --node-taints "node=epos:NoExecute" `
+    --node-count 2 `
+    --os-type Linux `
+    --node-vm-size Standard_D4s_v3 `
+    --vnet-subnet-id /subscriptions/c402f6fb-78f7-4fa5-982c-4a68a2e20c10/resourceGroups/k8s-prod2/providers/Microsoft.Network/virtualNetworks/k8s-prod2-vnet/subnets/k8s-prod2-node-subnet `
+    --pod-subnet-id /subscriptions/c402f6fb-78f7-4fa5-982c-4a68a2e20c10/resourceGroups/k8s-prod2/providers/Microsoft.Network/virtualNetworks/k8s-prod2-vnet/subnets/epos-prod2-subnet
+
 /*	redis get	*/
 kubectl config use-context k8s-prod
 kubectl config set-context --current --namespace=easy4
@@ -400,6 +426,8 @@ docker build --build-arg BuildPathSuffix=./bin/Release/netcoreapp3.1 -t lightdsp
 docker push lightdsprod.azurecr.io/easy4-ds:latest 
 k set image statefulset/easy4-ds easy4-ds=lightdsprod.azurecr.io/easy4-ds:latest --record 
 k delete po -l app=easy4-ds 
+
+k set image statefulset/easy4-ds easy4-ds=lightds.azurecr.io/easy4-ds:latest --record 
 
 ++++ cable
 dotnet build -c Release 

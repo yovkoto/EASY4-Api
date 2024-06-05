@@ -34,6 +34,7 @@
     using Light.Easy.Cache.BusinessLogic;
     using Light.Easy.Fraud.Domain.Mongo;
     using Light.Easy.Domain.Shared.Utils.Mongo;
+    using Light.Easy.Domain.Common.Interfaces;
 
     public class CustomerService : BaseService, Abstractions.ICustomerService
     {
@@ -84,7 +85,7 @@
             throw new EasyException(ErrorCodes.Container.Otelo.TanValidationFailed);
         }
 
-        public async Task<ProcessDTO> SkipTanAsync(OperationContext context)
+        public async Task<ProcessDTO> ContinueSkipAsync(OperationContext context)
         {
             var token = await this.tokenRepository.Get(context, true);
 
@@ -99,7 +100,7 @@
         public Task<ProcessDTO> LoginAsync(OperationContext operation)
             => this.GetCustomerAsync(operation);
 
-        public async Task<OteloBaseResponse> SkipLoginAsync(OperationContext operation)
+        public async Task<ContainsError> SkipLoginAsync(OperationContext operation)
         {
             ProcessDTO res = new ProcessDTO()
             {
@@ -112,21 +113,21 @@
 
             CustomerLogin login = operation.Model as CustomerLogin;
 
-            // generate token with skip.
-            var token = await this.tokenRepository.Get(operation);
+            // generate token with skip. Force reset.
+            var token = await this.tokenRepository.Get(operation, true);
 
-            if (token == null)
+            if (token != null)
             {
                 // get customer in processDTO - token is already there.
                 var process = await this.GetCustomerAsync(operation);
 
                 // and cache it.
-                await new CustomerCacheService(this.cache, operation.Principal.Username, login.Username).SetAsync(process);
+                await new CustomerCacheService(this.cache, BrandKeys.Otelo, operation.Principal.Username, login.Username).SetAsync(process);
 
                 this.logger.LogInformation($"Successfully skip-login {login.Username}: {token.Token.AccessToken}");
             }
 
-            return new OteloBaseResponse() { };
+            return new ContainsError() { };
         }
 
         public async Task<ProcessDTO> GetCustomerAsync(OperationContext operation)

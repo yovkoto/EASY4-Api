@@ -9,6 +9,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic.Abstractions
     using Light.Easy.Web.Otelo.Domain.Model;
     using Light.Easy.Web.Otelo.Domain.Model.Customer;
     using Light.Easy.Brand.Abstractions;
+    using Light.Easy.Domain.Common.Interfaces;
 
     public interface ICustomerService
     {
@@ -21,7 +22,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic.Abstractions
         /// </summary>
         /// <param name="context">Context holding the login data.</param>
         /// <returns>Dummy response.</returns>
-        Task<OteloBaseResponse> SkipLoginAsync(OperationContext context);
+        Task<ContainsError> SkipLoginAsync(OperationContext context);
 
         Task<ProcessDTO> ContinueSkipAsync(OperationContext context);
 

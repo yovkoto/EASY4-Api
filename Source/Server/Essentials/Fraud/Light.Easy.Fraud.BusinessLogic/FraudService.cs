@@ -95,14 +95,21 @@
 
             return await BaseWrapperResponse.CreateAsync(context, async (c) =>
             {
-                if (await mg.Model.Validate(this.cache, context))
+                Models.DTO.Booking.ProcessDTO process = null;
+
+                var check = await mg.Model.Validate(this.cache, context, (p) => {
+                    process = (Models.DTO.Booking.ProcessDTO)p;
+                });
+
+                if (check)
                 {
                     await CustomerPasswordMG.RemoveAsync(this.mongo, model.Key);
 
                     return new PasswordMaskResponse()
                     {
                         OperationId = context.Id,
-                        Token = mg.Model.GetConfirmToken()
+                        Token = mg.Model.GetConfirmToken(),
+                        Data = process
                     };
                 }
                 else

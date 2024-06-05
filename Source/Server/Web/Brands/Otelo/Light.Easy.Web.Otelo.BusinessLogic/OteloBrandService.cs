@@ -10,6 +10,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Messaging.Abstractions;
@@ -69,7 +70,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
         public async Task<ProcessDTO> ContinueSkipAsync(OperationContext context) => await this.customerService.ContinueSkipAsync(context);
 
-        public async Task<OteloBaseResponse> SkipLoginAsync(OperationContext context) => await this.customerService.SkipLoginAsync(context);
+        public async Task<ContainsError> SkipLoginAsync(OperationContext context) => await this.customerService.SkipLoginAsync(context);
 
         public async Task<ProcessDTO> Login(OperationContext context)
         {

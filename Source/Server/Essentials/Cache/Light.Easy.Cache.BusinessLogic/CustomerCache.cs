@@ -18,6 +18,7 @@
         private readonly ICache cache;
         private readonly string voId;
         private readonly string username;
+        private readonly string brand;
 
         public CustomerCacheService(ICache cache)
         {
@@ -26,18 +27,21 @@
 
         public CustomerCacheService(
             ICache cache,
+            string brand,
             string voId,
             string username)
             : this(cache)
         {
             this.voId = voId;
 
+            this.brand = brand;
+
             this.username = MsisdnHelper.ToGermanMsisdn(username);
         }
 
         public ProcessDTO Process { get; set; }
 
-        public string Key => $"{ContainerContext.Current.Configuration.AppKey}:customer:{this.voId}:{this.username}";
+        public string Key => $"{this.brand}:customer#{this.voId}:{this.username}";
 
         public async Task SetAsync(ProcessDTO process) => await this.cache.SetObjectAsync(this.Key, process, Defaults.CustomerCacheLifetime);
 

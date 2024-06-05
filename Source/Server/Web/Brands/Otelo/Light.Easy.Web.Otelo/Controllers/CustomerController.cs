@@ -19,6 +19,7 @@
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
+    using Light.Easy.Domain.Common.Interfaces;
 
     [Authorize(Policy = Policies.Authenticated)]
     public class CustomerController : EasyBaseController
@@ -77,7 +78,7 @@
         [HttpPost("[action]")]
         public async Task<IActionResult> SkipLogin(OperationContextTyped<CustomerLogin> context)
         {
-            return await EasyWrapper<OteloBaseResponse>.RunAuto(
+            return await EasyWrapper<ContainsError>.RunAuto(
                 () =>
                 {
                     context.Principal = EasyPrincipal.FromContext(this.HttpContext);

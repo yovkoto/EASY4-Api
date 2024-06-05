@@ -59,6 +59,6 @@
         /// <summary>
         /// Will deliver uniqe mongo entity id e.g. void-vf-49123123.
         /// </summary>
-        public string Key => $"{Defaults.DummyVoid}{FraudEntity.Separator}{FraudEntity.BrandAll}{FraudEntity.Separator}{MsisdnHelper.ToGermanMobile(this.Username)}";
+        public string Key => $"{Defaults.DummyVoid}{FraudEntity.Separator}{FraudEntity.BrandAll}{FraudEntity.Separator}{MsisdnHelper.ToGermanMobile(MsisdnHelper.ToGermanMsisdn(this.Username))}";
     }
 }

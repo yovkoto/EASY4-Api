@@ -18,6 +18,8 @@
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Abstractions;
     using System.Threading.Tasks;
+    using Light.Easy.Domain.Shared.Error;
+    using Light.Easy.Models.DTO.Booking;
 
     public class CustomerPassword : PasswordMask, IHasCreator, IHasId, IHasVoid, IMongoIndexedCollection<CustomerPassword>
     {
@@ -154,17 +156,26 @@
             this.Blocked.Increment();
         }
 
-        public async Task<bool> Validate(ICache cache, OperationContextTyped<PasswordMaskValidate> context)
+        public async Task<bool> Validate(
+            ICache cache, 
+            OperationContextTyped<PasswordMaskValidate> context,
+            Action<object> apply)
         {
             var model = context.GetModel();
 
-            if (model.BrandId == BrandKeys.Otelo)
+            if (model.Brand == BrandKeys.Otelo)
             {
-                if (!(await this.ValidateWithCacheAsync(cache, context)))
+                var process = await this.ValidateWithCacheAsync(cache, context);
+
+                if (process == null)
                 {
                     this.IncTryCounter();
 
                     return false;
+                }
+                else
+                {
+                    apply?.Invoke(process);
                 }
 
                 return true;
@@ -180,11 +191,24 @@
             return true;
         }
 
-        public async Task<bool> ValidateWithCacheAsync(ICache cache, OperationContextTyped<PasswordMaskValidate> context)
+        /// <summary>
+        /// Will try to load the process of the customer from the cache <see cref="CustomerCacheService"/> and if the count of items being validate is bigger the the treshold it will return the customer.
+        /// </summary>
+        /// <param name="cache"><see cref="ICache"/>.</param>
+        /// <param name="context">Context holding model for validation.</param>
+        /// <returns><see cref="ProcessDTO"/> if successfullt otherwise null.</returns>
+        /// <exception cref="EasyException"></exception>
+        public async Task<ProcessDTO> ValidateWithCacheAsync(ICache cache, OperationContextTyped<PasswordMaskValidate> context)
         {
             var model = context.GetModel();
 
-            var process = await new CustomerCacheService(cache, context.Principal.VoId, model.Username).GetAsync();
+            // only needed for otelo.
+            var process = await new CustomerCacheService(cache, BrandKeys.Otelo, context.Principal.Username, model.Username).GetAsync();
+
+            if (process == null)
+            {
+                throw new EasyException(ErrorCodes.Fraud.CachedProcessNotFound);
+            }
 
             try
             {
@@ -195,14 +219,14 @@
                 if (process.Customer.Payment.Iban == model.Iban) match++;
                 if (process.Customer.CustomerId == model.CustomerId) match++;
 
-                if (match >= TresholdSuccessMatch) return true;
+                if (match >= TresholdSuccessMatch) return process;
             }
             catch (Exception e)
             {
-                throw new Exception("Validation of remote customer failed.", e);
+                throw new EasyException(ErrorCodes.Fraud.InvalidMask);
             }
 
-            return false;
+            return null;
         }
 
         public string GetConfirmToken()
@@ -214,7 +238,7 @@
 
         public CustomerPassword Create(PasswordMask model)
         {
-            this.Mask = CustomerPassword.MaskPassword(model.Password);
+            this.Mask = CustomerPassword.MaskPassword(string.IsNullOrEmpty(model.Password) ? "абвгдежз" : model.Password);
 
             return this;
         }
