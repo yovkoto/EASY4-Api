@@ -451,7 +451,9 @@
             try
             {
                 var storedFiles = await this.mongo.GetAsync<EposFile>();
-                var rejectedFiles = storedFiles.Where(x => x.Status == (int)EEposFileStatus.Rejected);
+
+                var rejectedFiles = storedFiles.Where(x => x.EposClientId == this.Client.Id && x.Status == (int)EEposFileStatus.Rejected);
+
                 return rejectedFiles;
             }
             catch (Exception ex)
