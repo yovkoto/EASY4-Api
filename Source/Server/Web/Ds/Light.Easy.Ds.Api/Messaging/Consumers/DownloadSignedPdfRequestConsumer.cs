@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Ds.Api.Messaging.Consumers
 {
+    using Easy.Domain.Common.Enums;
     using System;
     using System.Linq;
     using System.Threading.Tasks;
@@ -25,9 +26,9 @@
         {
             try
             {
-                var docs = (await this.signerService.Process(context.Message.ExternalOderId, context.Message.Ref)).ToList();
+                var docs = (await this.signerService.Process(context.Message.ExternalOderId, context.Message.Ref, context.Message.Brand)).ToList();
 
-                var pdf = docs.Where(x => x.Type == Easy.Domain.Common.Enums.EDocumentType.IdSignedContract).FirstOrDefault();
+                var pdf = docs.FirstOrDefault(x => x.Type == EDocumentType.IdSignedContract);
 
                 if (pdf == null)
                 {

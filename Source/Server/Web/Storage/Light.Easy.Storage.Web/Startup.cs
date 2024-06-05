@@ -24,12 +24,16 @@ namespace Light.Easy.Storage.Web
             this.ConfigureServicesBase(services);
 
             services.Configure<BlobStorageSettings>(this.configuration.GetSection(nameof(BlobStorageSettings)));
+            services.Configure<BlobLockedStorageSettings>(this.configuration.GetSection(nameof(BlobLockedStorageSettings)));
 
             services.AddSqlServerDb<BookingDbContext, BookingDbContext>();
 
-            services.AddScoped<IStorageService, StorageService>();
-            services.AddScoped<IBookingRepository, BookingRepository>();
-            services.AddScoped<IDocumentRepository, DocumentRepository>();
+            services
+                .AddScoped<IStorageServiceFactory, StorageServiceFactory>()
+                .AddScoped<IStorageService, StorageService>()
+                .AddScoped<IStorageLockedService, StorageLockedService>()
+                .AddScoped<IBookingRepository, BookingRepository>()
+                .AddScoped<IDocumentRepository, DocumentRepository>();
         }
 
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)

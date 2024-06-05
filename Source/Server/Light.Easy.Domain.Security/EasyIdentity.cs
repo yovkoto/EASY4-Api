@@ -32,11 +32,6 @@
         {
         }
 
-        public EasyIdentity(SerializationInfo serializationInfo)
-            : base(serializationInfo)
-        {
-        }
-
         public EasyIdentity(IEnumerable<Claim> claims)
             : base(claims)
         {
@@ -44,11 +39,6 @@
 
         public EasyIdentity(IIdentity identity, IEnumerable<Claim> claims)
                     : base(identity, claims)
-        {
-        }
-
-        public EasyIdentity(SerializationInfo serializationInfo, StreamingContext context)
-                    : base(serializationInfo, context)
         {
         }
 

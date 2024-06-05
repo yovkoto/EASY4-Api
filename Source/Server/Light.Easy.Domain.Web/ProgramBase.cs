@@ -110,7 +110,7 @@
                                     options.SetBeforeSend((sentryEvent, hint) =>
                                     {
                                         var ex = sentryEvent.Exception;
-                                        if (ex != null && ex.GetType().IsInstanceOfType(typeof(EasyException)))
+                                        if (ex != null && ex.GetType() == typeof(EasyException))
                                         {
                                             return null; // Don't send this event to Sentry
                                         }

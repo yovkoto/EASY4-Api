@@ -22,7 +22,7 @@
                 }
 
                 byte[] data = new byte[1];
-                using (RNGCryptoServiceProvider crypto = new RNGCryptoServiceProvider())
+                using (var crypto = RandomNumberGenerator.Create())
                 {
                     crypto.GetNonZeroBytes(data);
                     data = new byte[maxSize];
@@ -52,13 +52,12 @@
         /// Creates a salted PBKDF2 hash of the password.
         /// </summary>
         /// <param name="password">The password to hash.</param>
+        /// <param name="hashAlgoName">The hashAlgoName to use sha512 by default.</param>
         /// <returns>The hash of the password.</returns>
         public static string CreateHash(string password, string hashAlgoName = "sha512")
         {
             // Generate a random salt
-            RNGCryptoServiceProvider csprng = new RNGCryptoServiceProvider();
-            byte[] salt = new byte[SALT_BYTE_SIZE];
-            csprng.GetBytes(salt);
+            byte[] salt = RandomNumberGenerator.GetBytes(SALT_BYTE_SIZE);
 
             // Hash the password and encode the parameters
             byte[] hash = PBKDF2(password, salt, PBKDF2_ITERATIONS, HASH_BYTE_SIZE, hashAlgoName);

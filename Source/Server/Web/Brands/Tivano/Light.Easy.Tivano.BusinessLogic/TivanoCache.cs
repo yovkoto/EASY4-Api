@@ -51,8 +51,6 @@
         {
             this._data = await this.cache.GetObjectAsync<BrandDTO>(this.Key);
 
-            await this.Load();
-
             if (this._data == null)
             {
                 await this.Load();
