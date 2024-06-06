@@ -21,6 +21,7 @@
         IdQrCode = 14,
 
         sepa = 15,
-        bew = 16
+        bew = 16,
+        IdAdditional = 17
     }
 }

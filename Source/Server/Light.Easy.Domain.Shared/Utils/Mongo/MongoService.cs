@@ -243,16 +243,13 @@
             where T : class, new()
             => await (await (await this.GetCollectionAsync<T>()).FindAsync(_ => true)).ToListAsync();
 
-        public async Task<IList<T>> GetAsync<T>()
+        public async Task<IList<T>> GetAsync<T>(FilterDefinition<T> filter)
             where T : class, new()
         {
-            List<T> data = new List<T>();
-
             try
             {
                 IMongoCollection<T> collection = await this.GetCollectionAsync<T>();
-
-                return await collection.Find(Builders<T>.Filter.Empty).ToListAsync();
+                return await collection.Find(filter).ToListAsync();
             }
             catch (EasyException)
             {
