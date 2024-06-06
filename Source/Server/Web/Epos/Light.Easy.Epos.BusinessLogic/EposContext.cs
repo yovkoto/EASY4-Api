@@ -19,6 +19,7 @@
     using MassTransit;
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
+    using MongoDB.Driver;
     using Newtonsoft.Json;
     using static Light.Easy.Domain.Common.Constants;
 
@@ -450,9 +451,8 @@
         {
             try
             {
-                var storedFiles = await this.mongo.GetAsync<EposFile>();
-
-                var rejectedFiles = storedFiles.Where(x => x.EposClientId == this.Client.Id && x.Status == (int)EEposFileStatus.Rejected);
+                var rejectedFiles = await this.mongo.GetAsync(Builders<EposFile>.Filter.Eq(x => x.EposClientId, this.Client.Id)
+                    & Builders<EposFile>.Filter.Eq(x => x.Status, (int)EEposFileStatus.Rejected));
 
                 return rejectedFiles;
             }
