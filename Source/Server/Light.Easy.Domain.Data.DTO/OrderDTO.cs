@@ -25,14 +25,18 @@
         /// <returns>List<see cref="DocumentDTO"/>.</returns>
         public List<DocumentDTO> GetActual()
         {
-            if (this.Documents == null)
-                return null;
+            if (this.Documents == null) return null;
 
+            // todo: (2024-06-06 sm) implement delete on restart booking.
+            return this.Documents;
+
+            /*
             return this.Documents
                 .GroupBy(x => x.Type)
                 .ToDictionary(x => x.Key, x => x.OrderByDescending(y => y.Created).First())
                 .Select(x => x.Value)
                 .ToList();
+            */
         }
     }
 

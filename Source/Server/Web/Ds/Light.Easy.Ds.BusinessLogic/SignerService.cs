@@ -267,7 +267,7 @@ namespace Light.Easy.Ds.BusinessLogic
             }
 
             var docs = order.Data.GetActual()
-                .Where(x => x.Type == EDocumentType.IdCardFront || x.Type == EDocumentType.IdCardBack || x.Type == Easy.Domain.Common.Enums.EDocumentType.IdCardResidence || x.Type == EDocumentType.IdSignedContract)
+                .Where(x => x.Type == EDocumentType.IdAdditional || x.Type == EDocumentType.IdCardFront || x.Type == EDocumentType.IdCardBack || x.Type == Easy.Domain.Common.Enums.EDocumentType.IdCardResidence || x.Type == EDocumentType.IdSignedContract)
                 .ToList();
 
             await this.Load(docs);
