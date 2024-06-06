@@ -74,7 +74,7 @@
                 token.LastUsage = DateTime.Now;
             }
 
-            await this.cache.SetObjectAsync(this.Key, token, this.customer.Type == ECustomerLoginType.mtan ? Defaults.CustomerOteloCacheLifetime : Defaults.CustomerCacheLifetime);
+            await this.cache.SetObjectAsync(this.Key, token, this.customer.Type == ECustomerLoginType.mtan ? Defaults.TokenCacheLifetime : Defaults.CustomerCacheLifetime);
 
             return token;
         }

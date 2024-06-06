@@ -2,10 +2,12 @@
 {
     using System.Collections.Generic;
     using System.Threading.Tasks;
+    using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Ds.Domain.Dtos;
     using Light.Easy.Ds.Domain.Messages;
     using Light.Easy.Ds.Domain.Model;
+    using Light.Easy.Models.DTO.Booking;
 
     public interface ISignerService
     {
@@ -13,8 +15,8 @@
 
         Task<IEnumerable<Document>> Process(string idnowOrderId, string externalOrderId);
 
-        Task<object> Archive(string externalOrderId);
+        Task<IApiResponse<OrderDTO>> Archive(string externalOrderId);
 
-        Task<Archive> GetArchive(string externalOrderId);
+        Task<Archive> PrepareArchive(string externalOrderId);
     }
 }

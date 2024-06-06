@@ -33,7 +33,7 @@
 
             this.BranchId = vf.Void;
 
-            if (order.BrandId == Constants.BrandKeys.Vodafone)
+            if (order.BrandId == Constants.BrandKeys.Vodafone || order.BrandId == Constants.BrandKeys.VodafoneBusiness)
             {
                 this.Lob = Archive.LobMobile;
             }
