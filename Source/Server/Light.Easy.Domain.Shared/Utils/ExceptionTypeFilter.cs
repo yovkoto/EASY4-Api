@@ -8,6 +8,6 @@
     {
         private readonly Type filteredType = typeof(TException);
 
-        public bool Filter(Exception ex) => this.filteredType.IsInstanceOfType(ex);
+        public bool Filter(Exception ex) => ex.GetType() == this.filteredType;
     }
 }

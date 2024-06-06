@@ -4,7 +4,6 @@
     using System.Collections.Generic;
     using System.Linq;
     using System.Threading.Tasks;
-    using Automatonymous;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Messaging.Abstractions;
@@ -12,7 +11,7 @@
     using Light.Easy.Domain.Shared.Error;
     using MassTransit;
 
-    public class BusRequest : SagaStateMachineInstance, MassTransit.Saga.ISagaVersion
+    public class BusRequest : SagaStateMachineInstance, ISagaVersion
     {
         public int Version { get; set; }
 
@@ -25,7 +24,7 @@
         public object Target { get; set; }
     }
 
-    public class PortfolioBusRequest : BusRequest, SagaStateMachineInstance, IBusOperation, MassTransit.Saga.ISagaVersion
+    public class PortfolioBusRequest : BusRequest, SagaStateMachineInstance, IBusOperation, ISagaVersion
     {
         public Dictionary<string, BrandDTO> Brands { get; set; } = new Dictionary<string, BrandDTO>();
 

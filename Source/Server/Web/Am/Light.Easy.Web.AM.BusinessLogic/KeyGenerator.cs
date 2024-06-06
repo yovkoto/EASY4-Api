@@ -19,7 +19,7 @@
             }
 
             byte[] data = new byte[1];
-            using (RNGCryptoServiceProvider crypto = new RNGCryptoServiceProvider())
+            using (var crypto = RandomNumberGenerator.Create())
             {
                 crypto.GetNonZeroBytes(data);
                 data = new byte[maxSize];

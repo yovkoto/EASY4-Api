@@ -2,16 +2,51 @@ version: "3.8"
 
 services:
 
+  easy4-ds:
+    image: mcr.microsoft.com/dotnet/aspnet:8.0
+    working_dir: /build2
+    command: bash -c "apt-get update && apt-get install -y libgdiplus && dotnet Light.Easy.Ds.Api.dll"
+    container_name: easy4-ds
+    user: root
+    # build:
+      # context: .
+      # dockerfile: ./Web/Ds/Light.Easy.Ds.Api/Dockerfile
+      # args:
+      #   - BuildPathSuffix=./Web/Ds/Light.Easy.Ds.Api/bin/Debug/net8.0
+    networks:
+      - backend
+    ports:
+      - 5016:5016
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:5016
+    volumes:
+      - $userprofile/appsettings.Docker.Shared.json:/root/appsettings.Shared.json
+      - $appdata/Microsoft/UserSecrets/ds/secrets.json:/root/.microsoft/usersecrets/ds/secrets.json
+      - ./Web/Ds/Light.Easy.Ds.Api/bin/Debug/net8.0:/build2
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbit:
+        condition: service_healthy
+    links: 
+        - mongodb
+        - redis
+        - rabbit
+
   easy4-dsl:
-    image: mcr.microsoft.com/dotnet/aspnet:3.1
+    image: mcr.microsoft.com/dotnet/aspnet:8.0
     working_dir: /build2
     command: dotnet Light.Easy.Dsl.Web.dll
     container_name: easy4-dsl
+    user: root
     # build:
       # context: .
       # dockerfile: ./Web/Brands/Dsl/Light.Easy.Dsl.Web/Dockerfile
       # args:
-      #   - BuildPathSuffix=./Web/Brands/Dsl/Light.Easy.Dsl.Web/bin/Debug/netcoreapp3.1
+      #   - BuildPathSuffix=./Web/Brands/Dsl/Light.Easy.Dsl.Web/bin/Debug/net8.0
     networks:
       - backend
     ports:
@@ -22,7 +57,7 @@ services:
     volumes:
       - $userprofile/appsettings.Docker.Shared.json:/root/appsettings.Shared.json
       - $appdata/Microsoft/UserSecrets/dsl/secrets.json:/root/.microsoft/usersecrets/dsl/secrets.json
-      - ./Web/Brands/Dsl/Light.Easy.Dsl.Web/bin/Debug/netcoreapp3.1:/build2
+      - ./Web/Brands/Dsl/Light.Easy.Dsl.Web/bin/Debug/net8.0:/build2
     depends_on:
       mongodb:
         condition: service_healthy
@@ -36,15 +71,16 @@ services:
         - rabbit
 
   easy4-cable:
-    image: mcr.microsoft.com/dotnet/aspnet:3.1
+    image: mcr.microsoft.com/dotnet/aspnet:8.0
     working_dir: /build2
     command: dotnet Light.Easy.Cable.Web.dll
     container_name: easy4-cable
+    user: root
     # build:
       # context: .
       # dockerfile: ./Web/Brands/Cable/Light.Easy.Cable.Web/Dockerfile
       # args:
-      #   - BuildPathSuffix=./Web/Brands/Cable/Light.Easy.Cable.Web/bin/Debug/netcoreapp3.1
+      #   - BuildPathSuffix=./Web/Brands/Cable/Light.Easy.Cable.Web/bin/Debug/net8.0
     networks:
       - backend
     ports:
@@ -55,7 +91,7 @@ services:
     volumes:
       - $userprofile/appsettings.Docker.Shared.json:/root/appsettings.Shared.json
       - $appdata/Microsoft/UserSecrets/cable/secrets.json:/root/.microsoft/usersecrets/cable/secrets.json
-      - ./Web/Brands/Cable/Light.Easy.Cable.Web/bin/Debug/netcoreapp3.1:/build2
+      - ./Web/Brands/Cable/Light.Easy.Cable.Web/bin/Debug/net8.0:/build2
     depends_on:
       mongodb:
         condition: service_healthy
@@ -69,15 +105,16 @@ services:
         - rabbit
         
   easy4-otelo:
-    image: mcr.microsoft.com/dotnet/aspnet:3.1
+    image: mcr.microsoft.com/dotnet/aspnet:8.0
     working_dir: /build2
     command: dotnet Light.Easy.Web.Otelo.dll
     container_name: easy4-otelo
+    user: root
     # build:
       # context: .
       # dockerfile: ./Web/Brands/Otelo/Light.Easy.Web.Otelo/Dockerfile
       # args:
-      #   - BuildPathSuffix=./Web/Brands/Otelo/Light.Easy.Web.Otelo/bin/Debug/netcoreapp3.1
+      #   - BuildPathSuffix=./Web/Brands/Otelo/Light.Easy.Web.Otelo/bin/Debug/net8.0
     networks:
       - backend
     ports:
@@ -88,7 +125,7 @@ services:
     volumes:
       - $userprofile/appsettings.Docker.Shared.json:/root/appsettings.Shared.json
       - $appdata/Microsoft/UserSecrets/otelo/secrets.json:/root/.microsoft/usersecrets/otelo/secrets.json
-      - ./Web/Brands/Otelo/Light.Easy.Web.Otelo/bin/Debug/netcoreapp3.1:/build2
+      - ./Web/Brands/Otelo/Light.Easy.Web.Otelo/bin/Debug/net8.0:/build2
     depends_on:
       mongodb:
         condition: service_healthy
@@ -102,15 +139,16 @@ services:
         - rabbit
   
   easy4-vf:
-    image: mcr.microsoft.com/dotnet/aspnet:3.1
+    image: mcr.microsoft.com/dotnet/aspnet:8.0
     working_dir: /build2
     command: dotnet Light.Easy.Web.Vf.dll
     container_name: easy4-vf
+    user: root
     # build:
       # context: .
       # dockerfile: ./Web/Brands/Vf/Light.Easy.Web.Vf/Dockerfile
       # args:
-      #   - BuildPathSuffix=./Web/Brands/Vf/Light.Easy.Web.Vf/bin/Debug/netcoreapp3.1
+      #   - BuildPathSuffix=./Web/Brands/Vf/Light.Easy.Web.Vf/bin/Debug/net8.0
     networks:
       - backend
     ports:
@@ -121,7 +159,7 @@ services:
     volumes:
       - $userprofile/appsettings.Docker.Shared.json:/root/appsettings.Shared.json
       - $appdata/Microsoft/UserSecrets/vf/secrets.json:/root/.microsoft/usersecrets/vf/secrets.json
-      - ./Web/Brands/Vf/Light.Easy.Web.Vf/bin/Debug/netcoreapp3.1:/build2
+      - ./Web/Brands/Vf/Light.Easy.Web.Vf/bin/Debug/net8.0:/build2
     depends_on:
       mongodb:
         condition: service_healthy
@@ -135,15 +173,16 @@ services:
         - rabbit
 
   easy4-tivano:
-    image: mcr.microsoft.com/dotnet/aspnet:3.1
+    image: mcr.microsoft.com/dotnet/aspnet:8.0
     working_dir: /build2
     command: dotnet Light.Easy.Tivano.Web.dll
     container_name: easy4-tivano
+    user: root
     # build:
       # context: .
       # dockerfile: ./Web/Brands/Tivano/Light.Easy.Tivano.Web/Dockerfile
       # args:
-      #   - BuildPathSuffix=./Web/Brands/Tivano/Light.Easy.Tivano.Web/bin/Debug/netcoreapp3.1
+      #   - BuildPathSuffix=./Web/Brands/Tivano/Light.Easy.Tivano.Web/bin/Debug/net8.0
     networks:
       - backend
     ports:
@@ -154,7 +193,7 @@ services:
     volumes:
       - $userprofile/appsettings.Docker.Shared.json:/root/appsettings.Shared.json
       - $appdata/Microsoft/UserSecrets/tivano/secrets.json:/root/.microsoft/usersecrets/tivano/secrets.json
-      - ./Web/Brands/Tivano/Light.Easy.Tivano.Web/bin/Debug/netcoreapp3.1:/build2
+      - ./Web/Brands/Tivano/Light.Easy.Tivano.Web/bin/Debug/net8.0:/build2
     depends_on:
       mongodb:
         condition: service_healthy
@@ -168,15 +207,16 @@ services:
         - rabbit
 
   easy4-gateway:
-    image: mcr.microsoft.com/dotnet/aspnet:3.1
+    image: mcr.microsoft.com/dotnet/aspnet:8.0
     working_dir: /build2
     command: dotnet Light.Easy.Gateway.Api.dll
     container_name: easy4-gateway
+    user: root
     # build:
       # context: .
       # dockerfile: ./Web/Gateways/Light.Easy.Gateway.Api/Dockerfile
       # args:
-        # - BuildPathSuffix=./Web/Gateways/Light.Easy.Gateway.Api/bin/Debug/netcoreapp3.1
+        # - BuildPathSuffix=./Web/Gateways/Light.Easy.Gateway.Api/bin/Debug/net8.0
 
     networks:
       - backend
@@ -188,7 +228,7 @@ services:
     volumes:
       - $userprofile/appsettings.Docker.Shared.json:/root/appsettings.Shared.json
       - $appdata/Microsoft/UserSecrets/gate/secrets.json:/root/.microsoft/usersecrets/gate/secrets.json
-      - ./Web/Gateways/Light.Easy.Gateway.Api/bin/Debug/netcoreapp3.1:/build2
+      - ./Web/Gateways/Light.Easy.Gateway.Api/bin/Debug/net8.0:/build2
     depends_on:
       mongodb:
         condition: service_healthy
@@ -202,15 +242,16 @@ services:
         - rabbit
 
   easy4-epm:
-    image: mcr.microsoft.com/dotnet/aspnet:3.1
+    image: mcr.microsoft.com/dotnet/aspnet:8.0
     working_dir: /build2
     command: dotnet Light.Easy.Web.EPM.Api.dll
     container_name: easy4-epm
+    user: root
     # build:
       # context: .
       # dockerfile: ./Web/Epm/Light.Easy.Web.EPM.Api/Dockerfile
       # args:
-      #   - BuildPathSuffix=./Web/Epm/Light.Easy.Web.EPM.Api/bin/Debug/netcoreapp3.1
+      #   - BuildPathSuffix=./Web/Epm/Light.Easy.Web.EPM.Api/bin/Debug/net8.0
     networks:
       - backend
     ports:
@@ -221,7 +262,7 @@ services:
     volumes:
       - $userprofile/appsettings.Docker.Shared.json:/root/appsettings.Shared.json
       - $appdata/Microsoft/UserSecrets/epm/secrets.json:/root/.microsoft/usersecrets/epm/secrets.json
-      - ./Web/Epm/Light.Easy.Web.EPM.Api/bin/Debug/netcoreapp3.1:/build2
+      - ./Web/Epm/Light.Easy.Web.EPM.Api/bin/Debug/net8.0:/build2
     depends_on:
       mongodb:
         condition: service_healthy
@@ -235,15 +276,16 @@ services:
         - rabbit
 
   easy4-osf:
-    image: mcr.microsoft.com/dotnet/aspnet:3.1
+    image: mcr.microsoft.com/dotnet/aspnet:8.0
     working_dir: /build2
     command: dotnet Light.Easy.Osf.Api.dll
     container_name: easy4-osf
+    user: root
     # build:
       # context: .
       # dockerfile: ./Web/Osf/Light.Easy.Osf.Api/Dockerfile
       # args:
-      #   - BuildPathSuffix=./Web/Osf/Light.Easy.Osf.Api/bin/Debug/netcoreapp3.1
+      #   - BuildPathSuffix=./Web/Osf/Light.Easy.Osf.Api/bin/Debug/net8.0
     networks:
       - backend
     ports:
@@ -254,7 +296,7 @@ services:
     volumes:
       - $userprofile/appsettings.Docker.Shared.json:/root/appsettings.Shared.json
       - $appdata/Microsoft/UserSecrets/osf/secrets.json:/root/.microsoft/usersecrets/osf/secrets.json
-      - ./Web/Osf/Light.Easy.Osf.Api/bin/Debug/netcoreapp3.1:/build2
+      - ./Web/Osf/Light.Easy.Osf.Api/bin/Debug/net8.0:/build2
     depends_on:
       mongodb:
         condition: service_healthy
@@ -268,15 +310,16 @@ services:
         - rabbit
 
   easy4-store:
-    image: mcr.microsoft.com/dotnet/aspnet:3.1
+    image: mcr.microsoft.com/dotnet/aspnet:8.0
     working_dir: /build2
     command: dotnet Light.Easy.Web.Store.dll
     container_name: easy4-store
+    user: root
     # build:
       # context: .
       # dockerfile: ./Web/Store/Light.Easy.Web.Store/Dockerfile
       # args:
-      #   - BuildPathSuffix=./Web/Store/Light.Easy.Web.Store/bin/Debug/netcoreapp3.1
+      #   - BuildPathSuffix=./Web/Store/Light.Easy.Web.Store/bin/Debug/net8.0
     networks:
       - backend
     ports:
@@ -287,7 +330,7 @@ services:
     volumes:
       - $userprofile/appsettings.Docker.Shared.json:/root/appsettings.Shared.json
       - $appdata/Microsoft/UserSecrets/store/secrets.json:/root/.microsoft/usersecrets/store/secrets.json
-      - ./Web/Store/Light.Easy.Web.Store/bin/Debug/netcoreapp3.1:/build2
+      - ./Web/Store/Light.Easy.Web.Store/bin/Debug/net8.0:/build2
     depends_on:
       mongodb:
         condition: service_healthy
@@ -301,15 +344,16 @@ services:
         - rabbit
 
   easy4-storage:
-    image: mcr.microsoft.com/dotnet/aspnet:3.1
+    image: mcr.microsoft.com/dotnet/aspnet:8.0
     working_dir: /build2
     command: dotnet Light.Easy.Storage.Web.dll
     container_name: easy4-storage
+    user: root
     # build:
       # context: .
       # dockerfile: ./Web/Storage/Light.Easy.Storage.Web/Dockerfile
       # args:
-      #   - BuildPathSuffix=./Web/Storage/Light.Easy.Storage.Web/bin/Debug/netcoreapp3.1
+      #   - BuildPathSuffix=./Web/Storage/Light.Easy.Storage.Web/bin/Debug/net8.0
     networks:
       - backend
     ports:
@@ -320,7 +364,7 @@ services:
     volumes:
       - $userprofile/appsettings.Docker.Shared.json:/root/appsettings.Shared.json
       - $appdata/Microsoft/UserSecrets/storage/secrets.json:/root/.microsoft/usersecrets/storage/secrets.json
-      - ./Web/Storage/Light.Easy.Storage.Web/bin/Debug/netcoreapp3.1:/build2
+      - ./Web/Storage/Light.Easy.Storage.Web/bin/Debug/net8.0:/build2
     depends_on:
       mongodb:
         condition: service_healthy
@@ -334,15 +378,16 @@ services:
         - rabbit
 
   easy4-log:
-    image: mcr.microsoft.com/dotnet/aspnet:3.1
+    image: mcr.microsoft.com/dotnet/aspnet:8.0
     working_dir: /build2
     command: dotnet Light.Easy.Web.Log.dll
     container_name: easy4-log
+    user: root
     # build:
       # context: .
       # dockerfile: ./Web/Log/Light.Easy.Web.Log/Dockerfile
       # args:
-      #   - BuildPathSuffix=./Web/Log/Light.Easy.Web.Log/bin/Debug/netcoreapp3.1
+      #   - BuildPathSuffix=./Web/Log/Light.Easy.Web.Log/bin/Debug/net8.0
     networks:
       - backend
     ports:
@@ -353,7 +398,7 @@ services:
     volumes:
       - $userprofile/appsettings.Docker.Shared.json:/root/appsettings.Shared.json
       - $appdata/Microsoft/UserSecrets/log/secrets.json:/root/.microsoft/usersecrets/log/secrets.json
-      - ./Web/Log/Light.Easy.Web.Log/bin/Debug/netcoreapp3.1:/build2
+      - ./Web/Log/Light.Easy.Web.Log/bin/Debug/net8.0:/build2
     depends_on:
       mongodb:
         condition: service_healthy
@@ -423,7 +468,7 @@ services:
       context: .
       dockerfile: ./Web/Epos/Light.Easy.Epos.Web/Dockerfile
       args:
-        - BuildPathSuffix=./Web/Epos/Light.Easy.Epos.Web/bin/Debug/netcoreapp3.1
+        - BuildPathSuffix=./Web/Epos/Light.Easy.Epos.Web/bin/Debug/net8.0
     networks:
       - backend
     ports:
@@ -474,7 +519,7 @@ services:
       context: .
       dockerfile: ./Web/Epos/Light.Easy.Epos.Web/Dockerfile
       args:
-        - BuildPathSuffix=./Web/Epos/Light.Easy.Epos.Web/bin/Debug/netcoreapp3.1
+        - BuildPathSuffix=./Web/Epos/Light.Easy.Epos.Web/bin/Debug/net8.0
     networks:
       - backend
     ports:

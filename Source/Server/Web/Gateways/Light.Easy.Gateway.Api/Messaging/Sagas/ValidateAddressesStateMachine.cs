@@ -2,16 +2,12 @@
 {
     using System;
     using System.Collections.Generic;
-    using Automatonymous;
-    using GreenPipes;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Messaging.Messages;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Gateway.Domain.Address;
     using Light.Easy.Gateway.Domain.Address.Messages;
     using MassTransit;
-    using MassTransit.Definition;
-    using MassTransit.Saga;
     using static Light.Easy.Domain.Common.Constants;
 
     public interface IExpiredValidate
@@ -29,10 +25,11 @@
 
         protected override void ConfigureSaga(
             IReceiveEndpointConfigurator endpointConfigurator,
-            ISagaConfigurator<ValidateAddressesState> sagaConfigurator)
+            ISagaConfigurator<ValidateAddressesState> sagaConfigurator,
+            IRegistrationContext context)
         {
             endpointConfigurator.UseMessageRetry(r => r.Interval(5, 1000));
-            endpointConfigurator.UseInMemoryOutbox();
+            endpointConfigurator.UseInMemoryOutbox(context);
             var partition = endpointConfigurator.CreatePartitioner(ConcurrencyLimit);
             sagaConfigurator.Message<IValidateAddressResponse>(x => x.UsePartitioner(partition, m => m.Message.Index));
         }
@@ -80,37 +77,37 @@
             this.Initially(
               this.When(this.ValidateAddressesRequest)
               .Schedule(this.ValidateTimeout, context => context.Init<IExpiredValidate>(new { CorrelationId = context.CorrelationId }))
-              .Then(x =>
+              .Then(async x =>
               {
-                  x.Instance.AddressResponses = new SortedList<string, AddressResponse>(x.Data.Addresses.Count);
-                  x.Instance.AddressesCount = x.Data.Addresses.Count;
+                  x.Saga.AddressResponses = new SortedList<string, AddressResponse>(x.Message.Addresses.Count);
+                  x.Saga.AddressesCount = x.Message.Addresses.Count;
 
                   if (!x.TryGetPayload(out SagaConsumeContext<ValidateAddressesState, ValidateAddressesRequest> payload))
                   {
                       throw new Exception("Unable to retrieve required payload for callback data.");
                   }
 
-                  x.Instance.RequestId = payload.RequestId;
-                  x.Instance.ResponseAddress = payload.ResponseAddress;
+                  x.Saga.RequestId = payload.RequestId;
+                  x.Saga.ResponseAddress = payload.ResponseAddress;
 
-                  for (int i = 0; i < x.Data.Addresses.Count; i++)
+                  for (int i = 0; i < x.Message.Addresses.Count; i++)
                   {
                       ISendEndpoint endpoint = null;
 
-                      var a = x.Data.Addresses[i];
+                      var a = x.Message.Addresses[i];
 
-                      if (a.Brand == BrandKeys.Otelo || x.Data.ApiKey == EApiKeyType.magma)
+                      if (a.Brand == BrandKeys.Otelo || x.Message.ApiKey == EApiKeyType.magma)
                       {
-                          endpoint = x.GetSendEndpoint(new Uri("queue:validate-address-otelo")).GetAwaiter().GetResult();
+                          endpoint = await x.GetSendEndpoint(new Uri("queue:validate-address-otelo"));
                       }
-                      else if (x.Data.ApiKey == EApiKeyType.tivano || x.Data.ApiKey == EApiKeyType.papi)
+                      else if (x.Message.ApiKey == EApiKeyType.tivano || x.Message.ApiKey == EApiKeyType.papi)
                       {
-                          //endpoint = x.GetSendEndpoint(new Uri("queue:validate-address-cable?type=topic")).GetAwaiter().GetResult();
-                          endpoint = x.GetSendEndpoint(new Uri("queue:validate-address-cable")).GetAwaiter().GetResult();
+                          // endpoint = await x.GetSendEndpoint(new Uri("queue:validate-address-cable?type=topic"));
+                          endpoint = await x.GetSendEndpoint(new Uri("queue:validate-address-cable"));
                       }
-                      else if (x.Data.ApiKey == EApiKeyType.google)
+                      else if (x.Message.ApiKey == EApiKeyType.google)
                       {
-                          endpoint = x.GetSendEndpoint(new Uri("queue:validate-address-google")).GetAwaiter().GetResult();
+                          endpoint = await x.GetSendEndpoint(new Uri("queue:validate-address-google"));
                       }
                       else
                       {
@@ -119,23 +116,23 @@
 
                       if (endpoint != null)
                       {
-                          endpoint.Send<ValidateAddressRequest>(new
+                          await endpoint.Send<ValidateAddressRequest>(new
                           {
-                              x.Instance.CorrelationId,
+                              x.Saga.CorrelationId,
                               Index = i,
                               Address = a,
 
-                              x.Data.Firstname,
-                              x.Data.Surname,
-                              x.Data.AcademicTitle,
-                              x.Data.BirthDate,
-                              x.Data.Gender,
+                              x.Message.Firstname,
+                              x.Message.Surname,
+                              x.Message.AcademicTitle,
+                              x.Message.BirthDate,
+                              x.Message.Gender,
 
-                              x.Data.Market,
-                              x.Data.RetailerId,
-                              x.Data.TariffIdentifier,
-                              x.Data.Type
-                          }).GetAwaiter().GetResult();
+                              x.Message.Market,
+                              x.Message.RetailerId,
+                              x.Message.TariffIdentifier,
+                              x.Message.Type
+                          });
                       }
                   }
               }).TransitionTo(this.PendingResponses));
@@ -145,20 +142,20 @@
                 this.When(this.ValidateAddressResponse)
                 .Then(x =>
                 {
-                    x.Instance.AddressResponses.Add(x.Data.Index.ToString(), x.Data.Address);
+                    x.Saga.AddressResponses.Add(x.Message.Index.ToString(), x.Message.Address);
                 })
-                .If(x => x.Instance.AddressesCount == x.Instance.AddressResponses.Count, v => v.TransitionTo(this.ResponsesRecieved)));
+                .If(x => x.Saga.AddressesCount == x.Saga.AddressResponses.Count, v => v.TransitionTo(this.ResponsesRecieved)));
 
             this.During(
                 this.ResponsesRecieved,
                 this.When(this.ResponsesRecieved.Enter).Then(async x =>
                 {
-                    var endpoint = await x.GetSendEndpoint(x.Instance.ResponseAddress);
+                    var endpoint = await x.GetSendEndpoint(x.Saga.ResponseAddress);
                     await endpoint.Send<ValidateAddressesResponse>(
                         new
                         {
-                            Addresses = x.Instance.AddressResponses.Values
-                        }, r => r.RequestId = x.Instance.RequestId);
+                            Addresses = x.Saga.AddressResponses.Values
+                        }, r => r.RequestId = x.Saga.RequestId);
                 })
                 .Finalize());
 

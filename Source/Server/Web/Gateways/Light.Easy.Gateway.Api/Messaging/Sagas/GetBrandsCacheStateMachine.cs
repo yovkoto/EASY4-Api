@@ -40,7 +40,7 @@
             this.Initially(
             this.When(this.GetBrandsCacheInitialRequest).Then(x =>
             {
-                x.Instance.GetBrandsCacheResponse = new GetBrandsCacheResponse
+                x.Saga.GetBrandsCacheResponse = new GetBrandsCacheResponse
                 {
                     Brands = new List<BrandEPM>()
                 };
@@ -52,8 +52,8 @@
                     throw new Exception("Unable to retrieve required payload for callback data.");
                 }
 
-                x.Instance.RequestId = payload.RequestId;
-                x.Instance.ResponseAddress = payload.ResponseAddress;
+                x.Saga.RequestId = payload.RequestId;
+                x.Saga.ResponseAddress = payload.ResponseAddress;
             })
             .ThenAsync(async x =>
             {
@@ -70,16 +70,16 @@
                 endpointDSL = await x.GetSendEndpoint(new Uri("queue:get-brand-cache-dsl"));
                 endpoinTivano = await x.GetSendEndpoint(new Uri("queue:get-brand-cache-tivano"));
 
-                x.Instance.BrandsFromDBCount = x.Data.Brands.Count();
+                x.Saga.BrandsFromDBCount = x.Message.Brands.Count();
 
                 if (endpointVF != null)
                 {
                     await endpointVF.Send<GetBrandsCacheRequest>(new
                     {
-                        x.Instance.CorrelationId,
-                        Brand = x.Data.Brands.Where(x => x.Id == BrandKeys.Vodafone).FirstOrDefault(),
-                        Void = x.Data.VoId,
-                        x.Data.Token,
+                        x.Saga.CorrelationId,
+                        Brand = x.Message.Brands.Where(x => x.Id == BrandKeys.Vodafone).FirstOrDefault(),
+                        Void = x.Message.VoId,
+                        x.Message.Token,
                         Brands = new List<BrandEPM>()
                     });
                 }
@@ -88,10 +88,10 @@
                 {
                     await endpointKabel.Send<GetBrandsCacheRequest>(new
                     {
-                        x.Instance.CorrelationId,
-                        Void = x.Data.VoId,
-                        x.Data.Token,
-                        Brand = x.Data.Brands.Where(x => x.Id == BrandKeys.Cable2).FirstOrDefault()
+                        x.Saga.CorrelationId,
+                        Void = x.Message.VoId,
+                        x.Message.Token,
+                        Brand = x.Message.Brands.Where(x => x.Id == BrandKeys.Cable2).FirstOrDefault()
                     });
                 }
 
@@ -99,10 +99,10 @@
                 {
                     await endpointOtelo.Send<GetBrandsCacheRequest>(new
                     {
-                        x.Instance.CorrelationId,
-                        Void = x.Data.VoId,
-                        x.Data.Token,
-                        Brand = x.Data.Brands.Where(x => x.Id == BrandKeys.Otelo).FirstOrDefault()
+                        x.Saga.CorrelationId,
+                        Void = x.Message.VoId,
+                        x.Message.Token,
+                        Brand = x.Message.Brands.Where(x => x.Id == BrandKeys.Otelo).FirstOrDefault()
                     });
                 }
 
@@ -110,10 +110,10 @@
                 {
                     await endpointDSL.Send<GetBrandsCacheRequest>(new
                     {
-                        x.Instance.CorrelationId,
-                        Void = x.Data.VoId,
-                        x.Data.Token,
-                        Brand = x.Data.Brands.Where(x => x.Id == BrandKeys.Dsl).FirstOrDefault()
+                        x.Saga.CorrelationId,
+                        Void = x.Message.VoId,
+                        x.Message.Token,
+                        Brand = x.Message.Brands.Where(x => x.Id == BrandKeys.Dsl).FirstOrDefault()
                     });
                 }
 
@@ -121,10 +121,10 @@
                 {
                     await endpoinTivano.Send<GetBrandsCacheRequest>(new
                     {
-                        x.Instance.CorrelationId,
-                        Void = x.Data.VoId,
-                        x.Data.Token,
-                        Brand = x.Data.Brands.Where(x => x.Id == BrandKeys.Tivano).FirstOrDefault()
+                        x.Saga.CorrelationId,
+                        Void = x.Message.VoId,
+                        x.Message.Token,
+                        Brand = x.Message.Brands.Where(x => x.Id == BrandKeys.Tivano).FirstOrDefault()
                     });
                 }
             })
@@ -135,11 +135,11 @@
                 this.When(this.GetBrandsCacheResponse)
                 .Then(x =>
                 {
-                    if (x.Data.ResponseBrandsCacheFromService.Brand.Filtered)
+                    if (x.Message.ResponseBrandsCacheFromService.Brand.Filtered)
                     {
-                        if (!this.Response.Where(b => b.Id == x.Data.ResponseBrandsCacheFromService.Brand.Id).Any())
+                        if (!this.Response.Where(b => b.Id == x.Message.ResponseBrandsCacheFromService.Brand.Id).Any())
                         {
-                            this.Response.Add(x.Data.ResponseBrandsCacheFromService.Brand);
+                            this.Response.Add(x.Message.ResponseBrandsCacheFromService.Brand);
                         }
                     }
                 })
@@ -151,13 +151,13 @@
                 this.ResponsesRecieved,
                 this.When(this.ResponsesRecieved.Enter).Then(async x =>
                 {
-                    x.Instance.GetBrandsCacheResponse.Brands = this.Response;
+                    x.Saga.GetBrandsCacheResponse.Brands = this.Response;
 
                     // check this endpoint carefully
-                    var endpoint = await x.GetSendEndpoint(x.Instance.ResponseAddress);
+                    var endpoint = await x.GetSendEndpoint(x.Saga.ResponseAddress);
                     await endpoint.Send(
-                     x.Instance.GetBrandsCacheResponse,
-                     r => r.RequestId = x.Instance.RequestId);
+                     x.Saga.GetBrandsCacheResponse,
+                     r => r.RequestId = x.Saga.RequestId);
                 })
                 .Finalize());
 

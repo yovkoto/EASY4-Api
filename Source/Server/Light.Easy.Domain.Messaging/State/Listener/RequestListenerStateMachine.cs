@@ -28,9 +28,9 @@
     //            When(this.Notify)
     //                .Then(x =>
     //                {
-    //                    x.Instance.CorrelationId = x.Data.ListenerId;
-    //                    x.Instance.Responses = new List<(Guid Id, BrandDTO Brand)>();
-    //                    x.Instance.ScheduleRequests = new List<(Guid requestId, Guid? ExpirationTokenId)>();
+    //                    x.Saga.CorrelationId = x.Message.ListenerId;
+    //                    x.Saga.Responses = new List<(Guid Id, BrandDTO Brand)>();
+    //                    x.Saga.ScheduleRequests = new List<(Guid requestId, Guid? ExpirationTokenId)>();
     //                })
     //                .TransitionTo(this.Listening)
     //            );
@@ -57,7 +57,7 @@
     // When(this.RequestExpired)
     //                .Then(x =>
     //                {
-    //                    x.Instance.Responses.Add((Id: x.Data.RequestId, Brand: default));
+    //                    x.Saga.Responses.Add((Id: x.Message.RequestId, Brand: default));
     //                }),
 
     // When(this.ResponseReceived)
@@ -73,7 +73,7 @@
     //                    .Then(x =>
     //                    {
 
-    // x.Instance.BrandResponses.Add((Id: x.Data.RequestId, x.Data.Brand));
+    // x.Saga.BrandResponses.Add((Id: x.Message.RequestId, x.Message.Brand));
     //                    }))
     //            );
 
