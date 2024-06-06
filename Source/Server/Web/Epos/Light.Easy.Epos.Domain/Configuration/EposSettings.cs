@@ -14,6 +14,16 @@
 
         public bool Compressed { get; set; }
 
+        /// <summary>
+        /// if true an copy of xml will be stored to azure/epos-output.
+        /// </summary>
+        public bool StoreArchive { get; set; }
+
+        /// <summary>
+        /// if true an copy of pdf will be stored to azure/contracts.
+        /// </summary>
+        public bool StoreContract { get; set; }
+
         public string ClientSoftwareId { get; set; }
 
         public string ClientIp { get; set; }

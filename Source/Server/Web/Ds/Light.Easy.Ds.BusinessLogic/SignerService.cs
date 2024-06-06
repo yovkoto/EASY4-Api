@@ -249,7 +249,7 @@ namespace Light.Easy.Ds.BusinessLogic
             return res;
         }
 
-        public async Task<Archive> GetArchive(string externalOrderId)
+        public async Task<Archive> PrepareArchive(string externalOrderId)
         {
             var order = await this.easyService.GetOrder(Guid.Parse(externalOrderId));
 
@@ -301,9 +301,9 @@ namespace Light.Easy.Ds.BusinessLogic
 
         public void Dispose() => this.httpClient.Dispose();
 
-        public async Task<object> Archive(string externalOrderId)
+        public async Task<IApiResponse<OrderDTO>> Archive(string externalOrderId)
         {
-            var model = await this.GetArchive(externalOrderId);
+            var model = await this.PrepareArchive(externalOrderId);
 
             var archive = this.apiService.Run<ApiResponse<OrderDTO>, OrderDTO>(new ApiRequest()
             {
@@ -328,25 +328,6 @@ namespace Light.Easy.Ds.BusinessLogic
                 //    Text = Messages.Main.Confirmed,
                 //    Details = JsonObject.ToString(archive)
                 //});
-
-                this.apiService.Run<ApiResponse<OrderDTO>, OrderDTO>(new ApiRequest()
-                {
-                    Url = NetPath.Combine(this.gate.Url, "booking/order/history/"),
-                    Method = HttpMethod.Put,
-                    NoBrandRelatedRequest = true,
-                    Headers = EasyPrincipal.GetAuthorization(EasyPrincipal.GetSystem()),
-                    Model = new OperationContext()
-                    {
-                        Id = Guid.NewGuid(),
-                        Model = new OrderHistoryDTO()
-                        {
-                            OrderId = Guid.Parse(externalOrderId),
-                            Type = EOrderHistoryType.DigitalSignConfirmed,
-                            Changed = DateTime.Now,
-                            Text = JsonObject.ToString(model.GetProperties())
-                        }
-                    }
-                });
 
                 this.apiService.Run<ApiResponse<OrderDTO>, OrderDTO>(new ApiRequest()
                 {
@@ -395,6 +376,7 @@ namespace Light.Easy.Ds.BusinessLogic
 
             // EPS-1019.
             if (order.BrandId == BrandKeys.Vodafone
+                || order.BrandId == BrandKeys.VodafoneBusiness
                 || order.BrandId == BrandKeys.Dsl
                 || order.BrandId == BrandKeys.Cable
                 || order.BrandId == BrandKeys.Cable2
@@ -410,7 +392,7 @@ namespace Light.Easy.Ds.BusinessLogic
                 }
             }
 
-            if (order.BrandId == BrandKeys.Vodafone)
+            if (order.BrandId == BrandKeys.Vodafone || order.BrandId == BrandKeys.VodafoneBusiness)
             {
                 // 2023-10-20 sm check with remotecustomerid
                 if (order.Contract == null || string.IsNullOrEmpty(order.Contract.RemoteCustomerId))
@@ -596,6 +578,7 @@ namespace Light.Easy.Ds.BusinessLogic
                 case Easy.Domain.Common.Enums.EDocumentType.IdCardBack:
                 case Easy.Domain.Common.Enums.EDocumentType.IdCardResidence:
                 case Easy.Domain.Common.Enums.EDocumentType.IdSignedContract:
+                case Easy.Domain.Common.Enums.EDocumentType.IdAdditional:
                     return true;
                 default:
                     return false;

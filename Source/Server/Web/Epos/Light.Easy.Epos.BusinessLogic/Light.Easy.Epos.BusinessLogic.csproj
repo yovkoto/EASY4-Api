@@ -11,6 +11,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\..\Core\Storage\Light.Easy.Core.Storage.Azure.Domain\Light.Easy.Core.Storage.Azure.Domain.csproj" />
     <ProjectReference Include="..\..\..\Essentials\Epos\Light.Easy.Essentials.Epos.BusinessLogic\Light.Easy.Essentials.Epos.BusinessLogic.csproj" />
     <ProjectReference Include="..\..\..\Essentials\Epos\Light.Easy.Essentials.Epos.Domain\Light.Easy.Essentials.Epos.Domain.csproj" />
     <ProjectReference Include="..\..\..\Light.Easy.Domain.Abstractions\Light.Easy.Domain.Abstractions.csproj" />
