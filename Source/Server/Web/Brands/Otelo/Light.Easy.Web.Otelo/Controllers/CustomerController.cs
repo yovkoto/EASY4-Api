@@ -19,6 +19,7 @@
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
+    using Light.Easy.Domain.Common.Interfaces;
 
     [Authorize(Policy = Policies.Authenticated)]
     public class CustomerController : EasyBaseController
@@ -38,13 +39,12 @@
         }
 
         /// <summary>
-        /// Get SMS from Magma API so we can login existing customer
+        /// Get SMS from Magma API so we can login existing customer.
         /// </summary>
-        /// <param name="context"></param>
-        /// <returns></returns>
-        [HttpPost]
-        [Route("magma-mtan")]
-        public async Task<IActionResult> MagmaMtan(OperationContextTyped<CustomerLogin> context)
+        /// <param name="context">Context holding <see cref="CustomerLogin"/>.</param>
+        /// <returns><see cref="Mtan"/>.</returns>
+        [HttpPost("[action]")]
+        public async Task<IActionResult> CreateTan(OperationContextTyped<CustomerLogin> context)
         {
             return await EasyWrapper<Mtan>.RunAuto(
                 () =>
@@ -53,24 +53,55 @@
 
                     this.logger.LogInformation($"mtan for: {context.GetModel().Username}");
 
-                    return ((OteloBrandService)this.brandService).MagmaMtan(context.Unwrap()).GetAwaiter().GetResult().Data;
+                    return ((OteloBrandService)this.brandService).CreateTanAsync(context.Unwrap()).GetAwaiter().GetResult().Data;
                 },
                 context,
                 null);
         }
 
-        [HttpPost]
-        [Route("magma-auth")]
-        public async Task<IActionResult> MagmaAuthToken(OperationContextTyped<CustomerLogin> context)
+        [HttpPost("[action]")]
+        public async Task<IActionResult> ValidateTan(OperationContextTyped<CustomerLogin> context)
         {
-            return await EasyWrapper<AuthToken>.RunAuto(
+            return await EasyWrapper<ProcessDTO>.RunAuto(
                 () =>
                 {
                     context.Principal = EasyPrincipal.FromContext(this.HttpContext);
 
                     this.logger.LogInformation($"magma auth token for: {context.GetModel().Username}");
 
-                    return ((OteloBrandService)this.brandService).MagmaAuthToken(context.Unwrap()).GetAwaiter().GetResult();
+                    return ((OteloBrandService)this.brandService).ContinueWithTanAsync(context.Unwrap().Apply<CustomerLogin>((x) => { x.Type = Easy.Domain.Common.Enums.ECustomerLoginType.mtan; })).GetAwaiter().GetResult();
+                },
+                context,
+                null);
+        }
+
+        [HttpPost("[action]")]
+        public async Task<IActionResult> SkipLogin(OperationContextTyped<CustomerLogin> context)
+        {
+            return await EasyWrapper<ContainsError>.RunAuto(
+                () =>
+                {
+                    context.Principal = EasyPrincipal.FromContext(this.HttpContext);
+
+                    this.logger.LogInformation($"Skip tan for: {context.GetModel().Username}");
+
+                    return ((OteloBrandService)this.brandService).SkipLoginAsync(context.Unwrap().Apply<CustomerLogin>((x) => { x.Type = Easy.Domain.Common.Enums.ECustomerLoginType.skipTan; })).GetAwaiter().GetResult();
+                },
+                context,
+                null);
+        }
+
+        [HttpPost("[action]")]
+        public async Task<IActionResult> SkipValidate(OperationContextTyped<CustomerLogin> context)
+        {
+            return await EasyWrapper<OteloBaseResponse>.RunAuto(
+                () =>
+                {
+                    context.Principal = EasyPrincipal.FromContext(this.HttpContext);
+
+                    this.logger.LogInformation($"Skip tan for: {context.GetModel().Username}");
+
+                    return ((OteloBrandService)this.brandService).ContinueSkipAsync(context.Unwrap().Apply<CustomerLogin>((x) => { x.Type = Easy.Domain.Common.Enums.ECustomerLoginType.skipTan; })).GetAwaiter().GetResult();
                 },
                 context,
                 null);

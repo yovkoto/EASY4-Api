@@ -219,6 +219,8 @@
                     public const string OteloInvalidIdentDate = "7x0300002-400";
                     public const string OteloValidateAddressFailed = "7x0300003-400";
                     public const string OteloAddressBlacklisted = "7x0300004-400";
+                    public const string TanValidationFailed = "7x0300004-406";
+                    public const string CustomerWithSkipFailed = "7x0300005-406";
                 }
 
                 public static class Epm
@@ -345,6 +347,7 @@
                 public const string MsisdnBlocked = "11x0000005-403";
                 public const string MaskNotFound = "11x0000006-400";
                 public const string BrandNotFound = "11x0000007-404";
+                public const string CachedProcessNotFound = "11x0000008-404";
             }
 
             public static class Storage

@@ -31,6 +31,10 @@
     using Newtonsoft.Json;
     using static Light.Easy.Domain.Common.Constants;
     using ILogger = Serilog.ILogger;
+    using Light.Easy.Cache.BusinessLogic;
+    using Light.Easy.Fraud.Domain.Mongo;
+    using Light.Easy.Domain.Shared.Utils.Mongo;
+    using Light.Easy.Domain.Common.Interfaces;
 
     public class CustomerService : BaseService, Abstractions.ICustomerService
     {
@@ -38,6 +42,7 @@
         private readonly IContractCancellationService contractCancellationService;
         private readonly ILogger<CustomerService> logger;
         private readonly ICustomerRepository customerRepository;
+        private readonly IMongoService mongo;
 
         public CustomerService(
             IContractCancellationService contractCancellationService,
@@ -58,7 +63,7 @@
             this.dealerCache = new DealerCache(this.brandApiService, this.storeWebService, this.cache);
         }
 
-        public async Task<IApiResponse<Mtan>> MagmaMtan(OperationContext context)
+        public async Task<IApiResponse<Mtan>> CreateTanAsync(OperationContext context)
         {
             var token = AuthTokenRepository.GetMagmaBasicAuth();
 
@@ -68,10 +73,62 @@
             return mtan;
         }
 
-        public async Task<AuthToken> MagmaAuthToken(OperationContext context) => await this.tokenRepository.Get(context, true);
+        public async Task<ProcessDTO> ContinueWithTanAsync(OperationContext context)
+        {
+            var token = await this.tokenRepository.Get(context, true);
+
+            if (token != null && token.IsVaIid)
+            {
+                return await this.GetCustomerAsync(context);
+            }
+
+            throw new EasyException(ErrorCodes.Container.Otelo.TanValidationFailed);
+        }
+
+        public async Task<ProcessDTO> ContinueSkipAsync(OperationContext context)
+        {
+            var token = await this.tokenRepository.Get(context, true);
+
+            if (token != null && token.IsVaIid)
+            {
+                return await this.GetCustomerAsync(context);
+            }
+
+            throw new EasyException(ErrorCodes.Container.Otelo.CustomerWithSkipFailed);
+        }
 
         public Task<ProcessDTO> LoginAsync(OperationContext operation)
             => this.GetCustomerAsync(operation);
+
+        public async Task<ContainsError> SkipLoginAsync(OperationContext operation)
+        {
+            ProcessDTO res = new ProcessDTO()
+            {
+                Id = operation.Id,
+                Creator = operation.Principal.Identity.Name,
+                Created = DateTime.Now,
+                BusinessCase = EBusinessCase.login,
+                Customer = new CustomerDTO()
+            };
+
+            CustomerLogin login = operation.Model as CustomerLogin;
+
+            // generate token with skip. Force reset.
+            var token = await this.tokenRepository.Get(operation, true);
+
+            if (token != null)
+            {
+                // get customer in processDTO - token is already there.
+                var process = await this.GetCustomerAsync(operation);
+
+                // and cache it.
+                await new CustomerCacheService(this.cache, BrandKeys.Otelo, operation.Principal.Username, login.Username).SetAsync(process);
+
+                this.logger.LogInformation($"Successfully skip-login {login.Username}: {token.Token.AccessToken}");
+            }
+
+            return new ContainsError() { };
+        }
 
         public async Task<ProcessDTO> GetCustomerAsync(OperationContext operation)
         {
@@ -90,38 +147,9 @@
 
             this.logger.LogInformation($"Trying to log user {login.Username}");
 
-            if (login.Type != ECustomerLoginType.mtan)
-            {
-                forceNewToken = true;
-            }
-
-            if ((operation.Principal.FraudRules & EFraudRules.OteloMagmaTan) == EFraudRules.OteloMagmaTan && login.SendMtanOteloNeeded)
-            {
-                var mtanResult = await this.MagmaMtan(operation);
-
-                if (mtanResult.Error != null)
-                {
-                    res.AppendError(EasyException.FromApi(mtanResult.Error));
-
-                    return res;
-                }
-
-                res.Customer.SendMtanOtelo = true;
-
-                return res;
-            }
-
-            var token = await this.tokenRepository.Get(operation, forceNewToken);
+            var token = await this.tokenRepository.Get(operation, login.Type == ECustomerLoginType.password);
 
             this.logger.LogInformation($"Successfully created token with access token: {token.Token.AccessToken} and is it forced token {forceNewToken}");
-
-            if ((operation.Principal.FraudRules & EFraudRules.OteloMagmaTan) == EFraudRules.OteloMagmaTan)
-            {
-                // LDEV-558
-                var authOptions = this.brandApiService
-                  .Run<AuthOptionsResponse, GrandTypes>(
-                  this.PrepareRequest(new AuthOptionsRequest(operation), token));
-            }
 
             await this.dealerCache.Init(operation.Principal);
 
@@ -272,8 +300,6 @@
                 catch (Exception e)
                 {
                     this.logger.LogError(e.Message);
-
-                    // throw new EasyException(ErrorCodes.Database.InsertFailed, e);
                 }
             }
             else

@@ -9,12 +9,22 @@ namespace Light.Easy.Web.Otelo.BusinessLogic.Abstractions
     using Light.Easy.Web.Otelo.Domain.Model;
     using Light.Easy.Web.Otelo.Domain.Model.Customer;
     using Light.Easy.Brand.Abstractions;
+    using Light.Easy.Domain.Common.Interfaces;
 
     public interface ICustomerService
     {
-        Task<IApiResponse<Mtan>> MagmaMtan(OperationContext context);
+        Task<IApiResponse<Mtan>> CreateTanAsync(OperationContext context);
 
-        Task<AuthToken> MagmaAuthToken(OperationContext context);
+        Task<ProcessDTO> ContinueWithTanAsync(OperationContext context);
+
+        /// <summary>
+        /// Will trigger a login on remote system with skip and store the cstomer data in cache.
+        /// </summary>
+        /// <param name="context">Context holding the login data.</param>
+        /// <returns>Dummy response.</returns>
+        Task<ContainsError> SkipLoginAsync(OperationContext context);
+
+        Task<ProcessDTO> ContinueSkipAsync(OperationContext context);
 
         Task<ProcessDTO> LoginAsync(OperationContext context);
 

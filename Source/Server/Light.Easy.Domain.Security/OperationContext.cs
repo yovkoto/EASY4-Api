@@ -121,9 +121,9 @@
     public class OperationContextTyped<T> : OperationContext, IOperationContextTyped
         where T : class, new()
     {
-        public T GetModel() => Extract() as T;
+        public T GetModel() => this.Extract() as T;
 
-        public T GetModel(HttpContext http) => Extract(http) as T;
+        public T GetModel(HttpContext http) => this.Extract(http) as T;
 
         public OperationContext Unwrap()
         {
@@ -134,7 +134,7 @@
                 o.Id = Guid.NewGuid();
             }
 
-            Extract();
+            this.Extract();
 
             return o;
         }
@@ -245,7 +245,7 @@
         {
             get
             {
-                var p = GetPrincipal();
+                var p = this.GetPrincipal();
                 return p == null ? null : p.Username;
             }
 
@@ -266,23 +266,6 @@
 
         public string Token { get; set; } = string.Empty;
 
-        public OperationContext Clone(object newModel) => new OperationContext
-        {
-            KId = this.KId,
-            Id = this.Id,
-            ParentId = this.ParentId,
-            Principal = this.Principal,
-            Compatibility = this.Compatibility,
-            Reaction = this.Reaction,
-            Data = this.Data,
-            Model = newModel
-        };
-
-        protected void LoadPrincipal(HttpContext httpContext)
-        {
-            Principal = EasyPrincipal.FromContext(httpContext);
-        }
-
         public static OperationContext CreateInstanceFromHttp(HttpContext httpContext, Action<OperationContext> apply = null)
         {
             OperationContext ctx = new OperationContext { Principal = EasyPrincipal.FromContext(httpContext) };
@@ -296,6 +279,18 @@
 
             return ctx;
         }
+
+        public OperationContext Clone(object newModel) => new OperationContext
+        {
+            KId = this.KId,
+            Id = this.Id,
+            ParentId = this.ParentId,
+            Principal = this.Principal,
+            Compatibility = this.Compatibility,
+            Reaction = this.Reaction,
+            Data = this.Data,
+            Model = newModel
+        };
 
         public void SetPrincipal(HttpContext httpContext)
         {
@@ -439,6 +434,18 @@
         }
 
         public object GetId() => this.Id;
+
+        public OperationContext Apply<T>(Action<T> applicator)
+        {
+            applicator.Invoke((T)(object)this.Model);
+
+            return this;
+        }
+
+        //protected void LoadPrincipal(HttpContext httpContext)
+        //{
+        //    this.Principal = EasyPrincipal.FromContext(httpContext);
+        //}
     }
 
     public class ContainerContextBridge

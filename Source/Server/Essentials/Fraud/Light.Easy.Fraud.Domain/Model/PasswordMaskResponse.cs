@@ -11,5 +11,7 @@
         public string Token { get; set; }
 
         public Guid OperationId { get; set; }
+
+        public object Data { get; set; }  
     }
 }
