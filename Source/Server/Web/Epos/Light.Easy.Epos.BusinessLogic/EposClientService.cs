@@ -244,6 +244,8 @@
             if (withAck && respIds.Count > 0)
             {
                 await this.AckResponses(respIds);
+
+                this.logger.LogInformation($"AckResponses: {string.Join(Defaults.DefaultListSeparator, respIds)}");
             }
         }
 
@@ -578,7 +580,7 @@
                 }
                 else
                 {
-                    this.logger.LogDebug($"Response delivered successfully {url}: {response.StatusCode} {model.FileName}");
+                    this.logger.LogInformation($"Response delivered successfully {url}: {response.StatusCode} {model.FileName}");
                 }
             }
             catch (Exception ex)
