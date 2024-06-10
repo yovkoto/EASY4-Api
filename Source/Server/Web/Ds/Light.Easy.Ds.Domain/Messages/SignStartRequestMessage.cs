@@ -95,34 +95,20 @@
 
         public class CableStampingTv
         {
-            public object[] Stampings { get; set; } =
-            {
-                new
-                {
-                    OffsetPosX = 70,
-                    OffsetPosY = -85,
-                    Tag = "Hiermit erteile ich den Auftrag zu vorgenannten Konditionen",
-                }
-            };
+            public int OffsetPosX { get; set; } = 50;
+
+            public int OffsetPosY { get; set; } = -65;
+
+            public string Tag { get; set; } = "Hiermit erteile ich den Auftrag zu vorgenannten Konditionen";
         }
 
         public class CableStampingTvConsent
         {
-            public object[] Stampings { get; set; } =
-            {
-                new
-                {
-                    OffsetPosX = 70,
-                    OffsetPosY = -85,
-                    Tag = "Ich kann meine Einwilligung jederzeit ganz oder teilweise mit Wirkung für die Zukunft widerrufen",
-                },
-                new
-                {
-                    OffsetPosX = 50,
-                    OffsetPosY = -65,
-                    Tag = "Hiermit erteile ich den Auftrag zu vorgenannten Konditionen",
-                }
-            };
+            public int OffsetPosX { get; set; } = 70;
+
+            public int OffsetPosY { get; set; } = -85;
+
+            public string Tag { get; set; } = "Ich kann meine Einwilligung jederzeit ganz oder teilweise mit Wirkung für die Zukunft widerrufen";
         }
 
         public class CableStampingSepa
@@ -227,10 +213,10 @@
                 {
                     if (this.Consent)
                     {
-                        return new CableStampingTvConsent().Stampings;
+                        return new object[] { new CableStampingTv(), new CableStampingTvConsent() };
                     }
 
-                    return new CableStampingTv().Stampings;
+                    return new object[] { new CableStampingTv() };
                 }
                 else
                 {
