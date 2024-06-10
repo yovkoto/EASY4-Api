@@ -511,8 +511,11 @@
                 index > 0 ? $"{DateTime.Now.ToString(Domain.Constants.EposFileDateFormat)}-ResponseRequest{Light.Easy.Domain.Common.Constants.FileExtension.DotXml}.combined.{index}" :
                     $"{DateTime.Now.ToString(Domain.Constants.EposFileDateFormat)}-ResponseRequest{Light.Easy.Domain.Common.Constants.FileExtension.DotXml}";
 
-            // append epos cleint id to response.
-            name = name.Replace(Easy.Domain.Common.Constants.FileExtension.DotXml, $".{this.eposContext.Client.Id}{Light.Easy.Domain.Common.Constants.FileExtension.DotXml}");
+            // append epos cleint id to response => only if no error
+            if (!hasError)
+            {
+                name = name.Replace(Easy.Domain.Common.Constants.FileExtension.DotXml, $".{this.eposContext.Client.Id}{Light.Easy.Domain.Common.Constants.FileExtension.DotXml}");
+            }
 
             return name;
         }
