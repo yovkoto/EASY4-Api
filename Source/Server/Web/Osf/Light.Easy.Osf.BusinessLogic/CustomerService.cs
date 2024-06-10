@@ -472,7 +472,12 @@
                                  Builders<RankedResult>.Filter.Eq(nameof(RankedResult.Msisdn), result.Msisdn) &
                                  Builders<RankedResult>.Filter.Eq(nameof(RankedResult.Void), result.Void);
 
-                            await this.mongoService.AddUpdateAsync(result, mongoFilter);
+                            // 2024-05-22 sm: in some cases in bulk-insert mongo will drop an "duplocate key" so try-catch.
+                            try
+                            {
+                                await this.mongoService.AddUpdateAsync(result, mongoFilter);
+                            }
+                            catch { }
                         }
                     }
                 }
