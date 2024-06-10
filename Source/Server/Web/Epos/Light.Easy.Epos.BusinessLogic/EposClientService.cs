@@ -507,9 +507,9 @@
 
         private string GetFilename(bool hasError, string orderId, int index)
         {
-            var name = hasError ? $"{DateTime.Now.ToString(Domain.Constants.EposFileDate)}-{orderId}{Light.Easy.Domain.Common.Constants.FileExtension.DotXml}" :
-                index > 0 ? $"{DateTime.Now.ToString(Domain.Constants.EposFileDate)}-ResponseRequest{Light.Easy.Domain.Common.Constants.FileExtension.DotXml}.combined.{index}" :
-                    $"{DateTime.Now.ToString(Domain.Constants.EposFileDate)}-ResponseRequest{Light.Easy.Domain.Common.Constants.FileExtension.DotXml}";
+            var name = hasError ? $"{DateTime.Now.ToString(Domain.Constants.EposFileDateFormat)}-{orderId}{Light.Easy.Domain.Common.Constants.FileExtension.DotXml}" :
+                index > 0 ? $"{DateTime.Now.ToString(Domain.Constants.EposFileDateFormat)}-ResponseRequest{Light.Easy.Domain.Common.Constants.FileExtension.DotXml}.combined.{index}" :
+                    $"{DateTime.Now.ToString(Domain.Constants.EposFileDateFormat)}-ResponseRequest{Light.Easy.Domain.Common.Constants.FileExtension.DotXml}";
 
             // append epos cleint id to response.
             name = name.Replace(Easy.Domain.Common.Constants.FileExtension.DotXml, $".{this.eposContext.Client.Id}{Light.Easy.Domain.Common.Constants.FileExtension.DotXml}");
