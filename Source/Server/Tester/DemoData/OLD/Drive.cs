@@ -1,4 +1,4 @@
-﻿namespace DemoData
+﻿namespace DemoData.OLD
 {
     using System;
     using System.Collections.Generic;
@@ -8,9 +8,9 @@
     {
         public dynamic Data { get; set; }
 
-        public Drive()  
-        { 
-            this.Data.Customer = new Customer();
+        public Drive()
+        {
+            Data.Customer = new Customer();
         }
 
         public class Customer : DriveBase
@@ -33,7 +33,7 @@
     }
 
     public class DirveSourceAttribute : Attribute
-    { 
+    {
         public Type Type { get; set; }
     }
 }

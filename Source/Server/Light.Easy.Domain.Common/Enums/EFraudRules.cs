@@ -13,9 +13,9 @@
         Dsl = 16,
 
         /// <summary>
-        /// will be used in a case where the tan will be sent and validate by magma API
+        /// will be used in a case where the tan will be sent and validate by extenral API.
         /// </summary>
-        OteloMagmaTan = 32,
+        TanExternal = 32,
         /* prio 3 -> 
          * mtan required -> passwrod + mtan (default mtan warning)
          */

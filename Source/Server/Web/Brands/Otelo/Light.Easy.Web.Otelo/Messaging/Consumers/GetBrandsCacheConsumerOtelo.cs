@@ -50,7 +50,7 @@
                 p.CatKey = "otelo";
 
                 // product business cases and activationtypes needs to be polished
-                var prod = this.dealerCache.tariffs.Where(x => x.Id == p.Id).FirstOrDefault();
+                var prod = this.dealerCache.Tariffs.Where(x => x.Id == p.Id).FirstOrDefault();
                 ActivationProductSubJson hw = new ActivationProductSubJson();
                 if (prod == null)
                 {
