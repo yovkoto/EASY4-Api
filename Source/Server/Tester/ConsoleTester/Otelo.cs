@@ -4,7 +4,7 @@
     using System.Collections.Generic;
     using System.Threading.Tasks;
     using AutoMapper;
-    using DemoData;
+    using DemoData.OLD;
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Brand.BusinessLogic;
     using Light.Easy.Domain.Abstractions;
@@ -113,7 +113,7 @@
             {
                 Id = Guid.NewGuid(),
                 Principal = this.user,
-                Model = DemoData.DemoOrder.OteloBntProcess, // bnt, bntPort, postpaidBnt,
+                Model = DemoOrder.OteloBntProcess, // bnt, bntPort, postpaidBnt,
                 Data = new OperationData()
                 {
                     ClientIp = "83.169.48.67",
@@ -146,7 +146,7 @@
             {
                 Id = Guid.NewGuid(),
                 Principal = this.user,
-                Model = DemoData.DemoOrder.OteloBntProcess, // bnt, bntPort, postpaidBnt,
+                Model = DemoOrder.OteloBntProcess, // bnt, bntPort, postpaidBnt,
                 Data = new OperationData()
                 {
                     ClientIp = "83.169.48.67",
@@ -228,12 +228,12 @@
                 }
             };
 
-            var o = DemoData.DemoOrder.OteloOrderBelated;
+            var o = DemoOrder.OteloOrderBelated;
 
             // o.Config = DemoData.DemoOrder.BelatedMnp;
             context.Model = o;
 
-            ((OrderDTO)context.Model).Customer = DemoData.DemoOrder.CustomerExisting;
+            ((OrderDTO)context.Model).Customer = DemoOrder.CustomerExisting;
 
             ((OrderDTO)context.Model).Config = new List<OrderConfigDTO>()
             {
@@ -295,9 +295,9 @@
                 }
             };
 
-            context.Model = DemoData.DemoOrder.OteloOrderTariffChange;
+            context.Model = DemoOrder.OteloOrderTariffChange;
 
-            ((OrderDTO)context.Model).Customer = DemoData.DemoOrder.CustomerExisting;
+            ((OrderDTO)context.Model).Customer = DemoOrder.CustomerExisting;
 
             ((OrderDTO)context.Model).Config = new List<OrderConfigDTO>()
             {
@@ -353,9 +353,9 @@
                 }
             };
 
-            context.Model = DemoData.DemoOrder.OteloOrderTariffOptions;
+            context.Model = DemoOrder.OteloOrderTariffOptions;
 
-            ((OrderDTO)context.Model).Customer = DemoData.DemoOrder.CustomerExisting;
+            ((OrderDTO)context.Model).Customer = DemoOrder.CustomerExisting;
 
             ((OrderDTO)context.Model).Config = new List<OrderConfigDTO>()
             {
@@ -421,7 +421,7 @@
             {
                 Id = Guid.NewGuid(),
                 Principal = this.user,
-                Model = DemoData.DemoOrder.OteloBntProcess, // bnt, bntPort, postpaidBnt,
+                Model = DemoOrder.OteloBntProcess, // bnt, bntPort, postpaidBnt,
                 Data = new OperationData()
                 {
                     ClientIp = "83.169.48.67",

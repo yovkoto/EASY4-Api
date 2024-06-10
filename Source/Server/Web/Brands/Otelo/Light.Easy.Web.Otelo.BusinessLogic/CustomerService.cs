@@ -174,7 +174,8 @@
 
                     var booked = this.brandApiService
                                      .Run<CustomerBookedProductsResponse, BookedProduct>(
-                                         this.PrepareRequest(new CustomerBookedProductsRequest(operation),
+                                         this.PrepareRequest(
+                                             new CustomerBookedProductsRequest(operation),
                                              token)) ??
                                  throw new EasyException(ErrorCodes.Customer.CustomerBooked);
 

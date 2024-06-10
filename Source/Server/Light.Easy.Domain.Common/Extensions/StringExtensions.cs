@@ -5,6 +5,7 @@
     using System.Collections.Generic;
     using System.IO;
     using System.Linq;
+    using System.Linq.Expressions;
     using System.Reflection;
     using System.Runtime.Serialization;
     using System.Runtime.Serialization.Formatters.Binary;
@@ -170,6 +171,15 @@
 
     public static class ReflectionExtensions
     {
+        public static string GetDesignModeValue<T>(this Expression<Func<T>> propertyExpression)
+        {
+            var propName = (propertyExpression.Body as MemberExpression).Member.Name;
+
+            var value = string.Format("<{0}>", propName);
+
+            return value;
+        }
+
         public static object GetDeepPropertyValue(this object obj, string propertyName)
         {
             foreach (var prop in propertyName.Split('.').Select(s => obj.GetType().GetProperty(s)))
