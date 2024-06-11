@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Gateway.Api
 {
+    using BusinessLogic;
     using System;
     using Light.Easy.Booking.BusinessLogic;
     using Light.Easy.Booking.DataAccess;
@@ -17,6 +18,7 @@
     using Light.Easy.Fraud.Abstractions;
     using Light.Easy.Fraud.BusinessLogic;
     using Light.Easy.Fraud.Domain.Mongo;
+    using Light.Easy.Gateway.Abstractions;
     using Light.Easy.Gateway.Api.Hubs;
     using Light.Easy.Gateway.Api.Messaging.Sagas;
     using Light.Easy.Gateway.Domain.ElasticSearch;
@@ -91,6 +93,18 @@
                 .AddScoped<Shop.Abstractions.IOrderRepository, Shop.DataAccess.OrderRepository>()
                 .AddScoped<Vf.BusinessLogic.Abstractions.ICustomerService, CustomerService>()
                 .AddSingleton<IAuthorizationHandler, SmsSenderAuthorizationHandler>()
+                .AddSingleton<IEmailService>(sp =>
+                {
+                    var configuration = sp.GetRequiredService<IConfiguration>();
+                    var emailSettings = configuration.GetSection("EmailSettings");
+                    return new EmailService(
+                        emailSettings["Host"],
+                        int.Parse(emailSettings["Port"]),
+                        emailSettings["FromAddress"],
+                        emailSettings["Username"],
+                        emailSettings["Password"]
+                    );
+                })
                 .AddSingleton<IElasticClient>(sp =>
                 {
                     ElasticsearchSettings elasticsearchSettings =

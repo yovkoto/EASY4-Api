@@ -49,6 +49,7 @@
     <ProjectReference Include="..\..\Bridge\Light.Easy.Bridge.BusinessLogic\Light.Easy.Bridge.BusinessLogic.csproj" />
     <ProjectReference Include="..\..\Epm\Light.Easy.Web.EPM.BusinessLogic\Light.Easy.Web.EPM.BusinessLogic.csproj" />
     <ProjectReference Include="..\Light.Easy.Gateway.Abstractions\Light.Easy.Gateway.Abstractions.csproj" />
+    <ProjectReference Include="..\Light.Easy.Gateway.BusinessLogic\Light.Easy.Gateway.BusinessLogic.csproj" />
     <ProjectReference Include="..\Light.Easy.Gateway.Domain\Light.Easy.Gateway.Domain.csproj" />
   </ItemGroup>
   

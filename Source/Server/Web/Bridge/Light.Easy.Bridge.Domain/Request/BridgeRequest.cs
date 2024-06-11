@@ -22,12 +22,12 @@
             if (m.Type == (int)Light.Easy.Domain.Common.Enums.EComType.SMSDirtect)
             {
                 brandApi = ContainerContext.Current.Configuration
-                    .Local.Interfaces.Where(x => x.Id == InterfaceKeys.ApiBridgeSms).First();
+                    .Local.Interfaces.First(x => x.Id == InterfaceKeys.ApiBridgeSms);
             }
             else if (m.Type == (int)Light.Easy.Domain.Common.Enums.EComType.EMail)
             {
                 brandApi = ContainerContext.Current.Configuration
-                    .Local.Interfaces.Where(x => x.Id == InterfaceKeys.ApiBridgeMail).First();
+                    .Local.Interfaces.First(x => x.Id == InterfaceKeys.ApiBridgeMail);
 
                 context.Model = EmailBridge.CreateInstance((Email)context.Model);
             }

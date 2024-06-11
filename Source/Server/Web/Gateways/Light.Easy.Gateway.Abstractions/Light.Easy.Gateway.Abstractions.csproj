@@ -5,4 +5,8 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\Light.Easy.Gateway.Domain\Light.Easy.Gateway.Domain.csproj" />
+  </ItemGroup>
+
 </Project>
