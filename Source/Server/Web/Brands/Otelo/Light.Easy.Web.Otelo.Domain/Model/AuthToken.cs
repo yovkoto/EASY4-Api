@@ -48,7 +48,7 @@
 
             var token = forceNew ? null : await this.cache.GetObjectAsync<AuthToken>(this);
 
-            if (token == null)
+            if (token == null) // || !token.isValid)
             {
                 var res = this.brandApiService.Run<AuthTokenResponse, TokenData>(this.GetRequest(context));
 
@@ -74,7 +74,7 @@
                 token.LastUsage = DateTime.Now;
             }
 
-            await this.cache.SetObjectAsync(this.Key, token, Defaults.CustomerCacheLifetime);
+            await this.cache.SetObjectAsync(this.Key, token, this.customer.Type == ECustomerLoginType.mtan ? Defaults.TokenCacheLifetime : Defaults.CustomerCacheLifetime);
 
             return token;
         }
@@ -126,6 +126,8 @@
                     ClientSecret = config.ClientSecret,
                     GrantType = "skip",
                     Username = this.customer.Username,
+                    //RetailerName = HttpUtility.UrlEncode(this.principal.RetailerName),
+                    //VoId = this.principal.VoId,
                     SkipReason = this.customer.SkipReason
                 };
 
