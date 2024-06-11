@@ -98,7 +98,9 @@
 
             for (int i = 0; i < MaskLength;)
             {
-                var next = NumericExtensions.RandomInRange(0, limit - 1);
+                var next = NumericExtensions.RandomInRange(int.MaxValue / 2, int.MaxValue);
+
+                next = next % limit;
 
                 if (result[next] != MaskChar)
                 {
@@ -245,7 +247,21 @@
 
         public CustomerPassword ReCreate()
         {
-            this.Mask = CustomerPassword.MaskPassword(this.Password);
+            int i = 10;
+
+            string temp = this.Mask;
+
+            while (i > 0)
+            {
+                this.Mask = CustomerPassword.MaskPassword(this.Password);
+
+                if (temp != this.Mask)
+                {
+                    break;
+                }
+
+                i--;
+            }
 
             return this;
         }
