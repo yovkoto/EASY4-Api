@@ -62,7 +62,7 @@
         {
             var s = this.Mask;
 
-            for (int i = 0; i < s.Length - 1; i++)
+            for (int i = 0; i < s.Length; i++)
             {
                 if (s[i] != MaskChar)
                 {
