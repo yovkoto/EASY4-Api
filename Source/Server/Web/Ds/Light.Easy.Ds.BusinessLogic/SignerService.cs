@@ -36,10 +36,10 @@ namespace Light.Easy.Ds.BusinessLogic
     using System.Linq;
     using System.Net;
     using System.Net.Http;
-    using System.Threading;
     using System.Threading.Tasks;
     using Web.EPM.Domain;
     using Web.IO.Domain.Models;
+    using Web.IO.Domain.PDF;
     using static Easy.Domain.Common.Constants;
     using Constants = Core.Storage.Azure.Domain.Constants;
     using DownloadSignedPdfResponse = Domain.Dtos.IdNow.DownloadSignedPdfResponse;
@@ -55,6 +55,7 @@ namespace Light.Easy.Ds.BusinessLogic
         private readonly EasyContainer gate;
         private readonly GlobalEpmCache epmCache;
         private readonly ILogger<SignerService> logger;
+        private readonly IPDFService pdfService;
 
         public SignerService(
             IOptions<DsSettings> options,
@@ -62,7 +63,8 @@ namespace Light.Easy.Ds.BusinessLogic
             ICache cache,
             ILogger<SignerService> logger,
             IEasyHelperService easyService,
-            IBrandApiService apiService)
+            IBrandApiService apiService,
+            IPDFService pdfService)
         {
             this.logger = logger;
             this.options = options.Value;
@@ -70,6 +72,7 @@ namespace Light.Easy.Ds.BusinessLogic
             this.easyService = easyService;
             this.apiService = apiService;
             this.cache = cache;
+            this.pdfService = pdfService;
 
             httpClient = new HttpClient();
             epmCache = new GlobalEpmCache(this.cache);
@@ -244,7 +247,7 @@ namespace Light.Easy.Ds.BusinessLogic
             return res;
         }
 
-        public async Task<Archive> GetArchive(string externalOrderId)
+        public async Task<Archive> PrepareArchive(string externalOrderId)
         {
             var order = await easyService.GetOrder(Guid.Parse(externalOrderId));
 
@@ -296,24 +299,11 @@ namespace Light.Easy.Ds.BusinessLogic
 
         public void Dispose() => httpClient.Dispose();
 
-        public async Task<object> Archive(string externalOrderId)
+        public async Task<IApiResponse<OrderDTO>> Archive(string externalOrderId)
         {
-            var model = await GetArchive(externalOrderId);
+            var model = await PrepareArchive(externalOrderId);
 
-            foreach (ArchiveFile archiveFile in model.SessionFiles)
-            {
-                await this.bus.Publish<IBlobFileUploadRequest>(
-                    new
-                    {
-                        ContainerName = Constants.BlobContainerNames.Contracts,
-                        BlobName = archiveFile.FileName,
-                        ContentType = HttpContentType.ApplicationPdf,
-                        Data = Convert.FromBase64String(archiveFile.BinaryData),
-                        RequiresLockedStorage = true
-                    });
-            }
-
-            IApiResponse<OrderDTO> archive = apiService.Run<ApiResponse<OrderDTO>, OrderDTO>(new ApiRequest
+            var archive = apiService.Run<ApiResponse<OrderDTO>, OrderDTO>(new ApiRequest
             {
                 Url = options.ArchiveUrl,
                 Method = HttpMethod.Post,
@@ -365,27 +355,27 @@ namespace Light.Easy.Ds.BusinessLogic
             OrderDTO order,
             List<DocumentDTO> documents)
         {
-            ConfirmHeader ch = new()
-            {
-                Session = new ConfirmSession
-                {
-                    SessionId = archive.SessionId,
-                    SessionDate = archive.Timestamp.ToString(Defaults.ParesSessionDate),
-                    Params =
-                    [
-                        new ConfirmSessionParam
-                        {
-                            Key = EConfirmParamKey.ORDER_ID.ToString(),
-                            Value = GetOrderId(order.Created, order.Creator)
-                        }
+            var ch = new ConfirmHeader();
 
-                    ],
-                    Documents = []
-                }
+            ch.Session = new ConfirmSession
+            {
+                SessionId = archive.SessionId,
+                SessionDate = archive.Timestamp.ToString(Defaults.ParesSessionDate),
+                Params = new List<ConfirmSessionParam>
+                {
+                    new ConfirmSessionParam
+                    {
+                        Key = EConfirmParamKey.ORDER_ID.ToString(),
+                        Value = GetOrderId(order.Created, order.Creator)
+                    },
+                },
+                Documents = new List<ConfirmSessionDocument>()
             };
 
             // EPS-1019.
-            if (order.BrandId is BrandKeys.Vodafone or BrandKeys.Dsl
+            if (order.BrandId == BrandKeys.Vodafone
+                || order.BrandId == BrandKeys.VodafoneBusiness
+                || order.BrandId == BrandKeys.Dsl
                 || order.BrandId == BrandKeys.Cable
                 || order.BrandId == BrandKeys.Cable2
                 || order.BrandId == BrandKeys.Unity)
@@ -400,7 +390,7 @@ namespace Light.Easy.Ds.BusinessLogic
                 }
             }
 
-            if (order.BrandId == BrandKeys.Vodafone)
+            if (order.BrandId == BrandKeys.Vodafone || order.BrandId == BrandKeys.VodafoneBusiness)
             {
                 // 2023-10-20 sm check with remotecustomerid
                 if (order.Contract == null || string.IsNullOrEmpty(order.Contract.RemoteCustomerId))
@@ -408,7 +398,7 @@ namespace Light.Easy.Ds.BusinessLogic
                     throw new EasyException(ErrorCodes.Container.Ds.MissingCustomer);
                 }
 
-                ch.Session.Params.Add(new ConfirmSessionParam { Key = EConfirmParamKey.BAN.ToString(), Value = order.Contract.RemoteCustomerId });
+                ch.Session.Params.Add(new ConfirmSessionParam { Key = EConfirmParamKey.BAN.ToString(), Value = order.Contract.RemoteCustomerId});
 
                 foreach (var c in order.Config)
                 {
@@ -586,6 +576,7 @@ namespace Light.Easy.Ds.BusinessLogic
                 case EDocumentType.IdCardBack:
                 case EDocumentType.IdCardResidence:
                 case EDocumentType.IdSignedContract:
+                case EDocumentType.IdAdditional:
                     return true;
                 default:
                     return false;
@@ -648,16 +639,13 @@ namespace Light.Easy.Ds.BusinessLogic
 
             var responseJson = JsonConvert.DeserializeObject<DownloadSignedPdfResponse>(jsonResponseStr);
 
-            var client = bus.CreateRequestClient<PdfCheckRequest>();
-            using var req = client.Create(new PdfCheckRequest
+            var isPdfValid = this.pdfService.DoesPdfContainsString(new PdfCheckRequest
             {
                 File = responseJson.PDFs[0].Base64Data,
                 BrandToValidate = brandKey
-            }, timeout: RequestTimeout.None);
+            });
 
-            var isPdfValid = await req.GetResponse<PDFCheckResponse>();
-
-            if (!isPdfValid.Message.DoesPdfContainsAllStrings)
+            if (!isPdfValid.DoesPdfContainsAllStrings)
             {
                 throw new EasyException(ErrorCodes.PdfSigner.InvalidPdf);
             }

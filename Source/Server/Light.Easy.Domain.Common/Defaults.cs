@@ -65,8 +65,19 @@
 
         public const int DefaultCacheLifetime = 30;
 
-        public const string Male = "Herr";
+        public static string DummyVoid = new string('v', 8);
 
+        /// <summary>
+        /// Lifetime of existing customer object inminutes.
+        /// </summary>
+        public const int CustomerCacheLifetime = 60;
+
+        /// <summary>
+        /// Lifetime of customer token object inminutes.
+        /// </summary>
+        public const int TokenCacheLifetime = 60;
+
+        public const string Male = "Herr";
         public const string Female = "Frau";
 
         public const string DefaultPassword = "<!--whatever--!>";
@@ -85,13 +96,6 @@
         /// Fraud Constants.
         /// </summary>
         public const int DefaultFraudNumber = 2000;
-
-        /// <summary>
-        /// Lifetime of existing customer object inminutes.
-        /// </summary>
-        public const int CustomerCacheLifetime = 60;
-
-        public static string DummyVoid = new string('v', 8);
 
         public static System.Text.Encoding DefaultEncoding => System.Text.Encoding.UTF8;
     }
