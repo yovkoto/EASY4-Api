@@ -2,8 +2,8 @@
 {
     using Light.Easy.Gateway.Abstractions;
     using Light.Easy.Gateway.Domain.Email;
-    using System.Net.Mail;
     using System.Net;
+    using System.Net.Mail;
     using System.Threading.Tasks;
 
     public class EmailService : IEmailService

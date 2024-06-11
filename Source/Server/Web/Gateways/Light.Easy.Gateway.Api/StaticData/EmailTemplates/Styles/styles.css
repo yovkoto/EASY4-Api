@@ -1,0 +1,37 @@
+﻿body {
+    font-size: 14px;
+}
+
+.redBar {
+    background-color: #EF3030;
+}
+
+.whiteText {
+    color: white;
+}
+
+.textAllignLeft {
+    text-align: left
+}
+
+h4 {
+    font-weight: normal;
+}
+
+.redButton {
+    background: #f00;
+    color: #fff;
+    font-size: 18px;
+    line-height: 18px;
+    text-align: center;
+    mso-line-height-rule: exactly;
+}
+
+a {
+    color: #fff;
+    text-decoration: none;
+}
+
+.red {
+    color: #f00;
+}
