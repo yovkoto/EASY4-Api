@@ -77,9 +77,8 @@
         /// </summary>
         public const int TokenCacheLifetime = 60;
 
-        public const string Female = "Frau";
-
         public const string Male = "Herr";
+        public const string Female = "Frau";
 
         public const string DefaultPassword = "<!--whatever--!>";
 

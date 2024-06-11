@@ -486,7 +486,7 @@ k delete po -l app=easy4-epos
 
 ++++ osf
 dotnet build -c Release 
-docker build --build-arg BuildPathSuffix=./bin/Release/net8.0 -t lightdsprod.azurecr.io/easy4-osf:latest . 
+docker build --build-arg BuildPathSuffix=./bin/Release/net8.0 -t lightdsprod.azurecr.io/easy4-osf:latest . \
 docker push lightdsprod.azurecr.io/easy4-osf:latest 
 k set image statefulset/easy4-osf easy4-osf=lightdsprod.azurecr.io/easy4-osf:latest --record 
 k delete po -l app=easy4-osf

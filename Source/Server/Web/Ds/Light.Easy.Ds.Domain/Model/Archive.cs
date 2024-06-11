@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Ds.Domain.Model
+namespace Light.Easy.Ds.Domain.Model
 {
     using System;
     using System.Collections.Generic;
@@ -21,9 +21,11 @@
             this.Order = order;
             this.SessionId = this.GetSessionId(vf.Username);
             this.BranchId = vf.Void;
+
             this.Lob = order.BrandId switch
             {
                 Constants.BrandKeys.Vodafone => LobMobile,
+                Constants.BrandKeys.VodafoneBusiness => LobMobile,
                 Constants.BrandKeys.Dsl => LobBroadband,
                 _ => throw new Easy.Domain.Shared.Error.EasyException(Constants.ErrorCodes.Container.Ds.BrandNotImplemented)
             };
