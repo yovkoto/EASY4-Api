@@ -301,7 +301,7 @@ namespace Light.Easy.Ds.BusinessLogic
 
         public async Task<IApiResponse<OrderDTO>> Archive(string externalOrderId)
         {
-            var model = await GetArchive(externalOrderId);
+            var model = await PrepareArchive(externalOrderId);
 
             var archive = apiService.Run<ApiResponse<OrderDTO>, OrderDTO>(new ApiRequest
             {
@@ -326,25 +326,6 @@ namespace Light.Easy.Ds.BusinessLogic
                 //    Text = Messages.Main.Confirmed,
                 //    Details = JsonObject.ToString(archive)
                 //});
-
-                apiService.Run<ApiResponse<OrderDTO>, OrderDTO>(new ApiRequest
-                {
-                    Url = NetPath.Combine(gate.Url, "booking/order/history/"),
-                    Method = HttpMethod.Put,
-                    NoBrandRelatedRequest = true,
-                    Headers = EasyPrincipal.GetAuthorization(EasyPrincipal.GetSystem()),
-                    Model = new OperationContext
-                    {
-                        Id = Guid.NewGuid(),
-                        Model = new OrderHistoryDTO
-                        {
-                            OrderId = Guid.Parse(externalOrderId),
-                            Type = EOrderHistoryType.DigitalSignConfirmed,
-                            Changed = DateTime.Now,
-                            Text = JsonObject.ToString(model.GetProperties())
-                        }
-                    }
-                });
 
                 apiService.Run<ApiResponse<OrderDTO>, OrderDTO>(new ApiRequest
                 {
