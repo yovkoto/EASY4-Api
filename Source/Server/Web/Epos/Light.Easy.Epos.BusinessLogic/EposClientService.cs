@@ -20,9 +20,6 @@
     using Newtonsoft.Json;
     using Light.Easy.Essentials.Epos.BusinessLogic.Extensions;
     using Light.Easy.Domain.Common.Extensions;
-    using Light.Easy.Domain.Common.Enums;
-    using System.Net.Mime;
-    using Light.Easy.Core.Storage.Azure.Domain.Messaging;
 
     public class EposClientService : IEposClientService
     {
