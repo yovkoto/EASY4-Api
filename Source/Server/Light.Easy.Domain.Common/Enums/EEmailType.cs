@@ -50,6 +50,9 @@
         TemoReminderVfDyn,
 
         [Description("Welcome")]
-        Welcome
+        Welcome,
+
+        [Description("LoadBalancerWarning")]
+        LoadBalancerWarning,
     }
 }
