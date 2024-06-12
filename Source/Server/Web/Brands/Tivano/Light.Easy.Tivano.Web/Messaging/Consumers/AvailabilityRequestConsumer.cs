@@ -40,13 +40,17 @@
         {
             this.Log(context);
 
-            AvailabilityBrand brand = new AvailabilityBrand(BrandKeys.Tivano);
+            AvailabilityBrand brand = new AvailabilityBrand(BrandKeys.Tivano)
+            {
+                CorrelationId = context.Message.CorrelationId,
+            };
 
             try
             {
                 OperationContext operationContext = new OperationContext();
                 operationContext.Model = context.Message.Address;
                 operationContext.Id = Guid.NewGuid();
+                operationContext.Principal = EasyPrincipal.FromToken(context.Message.Token);
 
                 var res = await ((TivanoBrandService)this.brandService).GetAvailabilityAsync(operationContext);
 
@@ -59,7 +63,7 @@
             }
             catch (Exception ex)
             {
-                brand.Error = (new Easy.Domain.Shared.Error.EasyException(ErrorCodes.Internal.AvailabilityFailed, ex)).ToApiError();
+                brand.Error = new Easy.Domain.Shared.Error.EasyException(ErrorCodes.Internal.AvailabilityFailed, ex).ToApiError();
             }
 
             await this.bus.Publish(brand);
