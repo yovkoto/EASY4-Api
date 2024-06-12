@@ -7,8 +7,6 @@ namespace Light.Easy.Ds.Api
     using Light.Easy.Ds.BusinessLogic;
     using Light.Easy.Ds.BusinessLogic.Abstractions;
     using Light.Easy.Ds.Domain.Settings;
-    using Light.Easy.Web.IO.BusinessLogic;
-    using Light.Easy.Web.IO.Domain.PDF;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
@@ -33,8 +31,7 @@ namespace Light.Easy.Ds.Api
                 .AddScoped<IQrCodeGeneratorService, QrCodeGeneratorService>()
                 .AddScoped<IBrandApiService, BrandApiService>()
                 .AddScoped<ISignerService, SignerService>()
-                .AddScoped<IEasyHelperService, EasyHelperService>()
-                .AddScoped<IPDFService, PDFService>();
+                .AddScoped<IEasyHelperService, EasyHelperService>();
         }
 
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
