@@ -12,22 +12,31 @@
 
     public class SignStartRequestMessage : IAutoValidate
     {
-        public class OteloStamping
+        public class OteloStamping1
         {
             public int OffsetPosX { get; set; } = 0;
 
-            public int OffsetPosY { get; set; } = -50;
+            public int OffsetPosY { get; set; } = -120;
 
-            public string Tag { get; set; } = "X _______________________________________";
+            public string Tag { get; set; } = "Name und ladungsfähige Anschrift des Anbieters:";
+        }
+
+        public class OteloStamping2
+        {
+            public int OffsetPosX { get; set; } = 0;
+
+            public int OffsetPosY { get; set; } = -60;
+
+            public string Tag { get; set; } = "Unterschrift des Kontoinhabers";
         }
 
         public class OteloStampingConsent
         {
-            public int OffsetPosX { get; set; } = 0;
+            public int OffsetPosX { get; set; } = 35;
 
-            public int OffsetPosY { get; set; } = -50;
+            public int OffsetPosY { get; set; } = -75;
 
-            public string Tag { get; set; } = "Unterschrift X___________________________________________";
+            public string Tag { get; set; } = "Ich kann meine Einwilligungen jederzeit ganz oder teilweise mit Wirkung für die Zukunft widerrufen.";
         }
 
         public class DslStamping
@@ -233,10 +242,10 @@
             {
                 if (this.Consent)
                 {
-                    return new object[] { new OteloStamping(), new OteloStampingConsent(), };
+                    return new object[] { new OteloStamping1(), new OteloStamping2(), new OteloStampingConsent(), };
                 }
 
-                return new object[] { new OteloStamping() };
+                return new object[] { new OteloStamping1(), new OteloStamping2() };
             }
             else if (this.Brand == BrandKeys.Tivano)
             {
