@@ -120,7 +120,7 @@
             // 1 to 1 validation
             if (input.Contains(CustomerPassword.MaskChar))
             {
-                for (int i = 0; i < this.Mask.Length - 1; i++)
+                for (int i = 0; i < this.Mask.Length; i++)
                 {
                     // vf passwords are case-insensitive
                     if (this.Mask[i] != CustomerPassword.MaskChar && this.Mask[i].ToString().ToLower() != input[i].ToString().ToLower())
@@ -131,7 +131,7 @@
             }
             else
             {
-                for (int i = 0, j = 0; i < this.Mask.Length - 1; i++)
+                for (int i = 0, j = 0; i < this.Mask.Length; i++)
                 {
                     if (this.Mask[i] != CustomerPassword.MaskChar)
                     {
@@ -243,6 +243,11 @@
             this.Mask = CustomerPassword.MaskPassword(string.IsNullOrEmpty(model.Password) ? "абвгдежз" : model.Password);
 
             return this;
+        }
+
+        public void Unblock()
+        {
+            this.Blocked = null;
         }
 
         public CustomerPassword ReCreate()
