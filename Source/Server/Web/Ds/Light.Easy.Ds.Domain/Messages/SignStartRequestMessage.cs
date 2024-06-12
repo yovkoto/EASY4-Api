@@ -258,12 +258,19 @@
             }
             else if (this.Brand == BrandKeys.Otelo)
             {
-                if (this.Consent)
+                if (file.Name.ToLower().Contains("vvltw"))
                 {
-                    return new object[] { new OteloStamping1(), new OteloStamping2(), new OteloStampingConsent(), };
+                    return new object[] { new OteloStamping1() };
                 }
+                else
+                {
+                    if (this.Consent)
+                    {
+                        return new object[] { new OteloStamping1(), new OteloStamping2(), new OteloStampingConsent(), };
+                    }
 
-                return new object[] { new OteloStamping1(), new OteloStamping2() };
+                    return new object[] { new OteloStamping1(), new OteloStamping2() };
+                }
             }
             else if (this.Brand == BrandKeys.Tivano)
             {
