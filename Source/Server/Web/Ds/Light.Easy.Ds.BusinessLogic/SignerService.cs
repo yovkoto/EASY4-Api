@@ -55,7 +55,6 @@ namespace Light.Easy.Ds.BusinessLogic
         private readonly EasyContainer gate;
         private readonly GlobalEpmCache epmCache;
         private readonly ILogger<SignerService> logger;
-        private readonly IPDFService pdfService;
 
         public SignerService(
             IOptions<DsSettings> options,
@@ -63,8 +62,7 @@ namespace Light.Easy.Ds.BusinessLogic
             ICache cache,
             ILogger<SignerService> logger,
             IEasyHelperService easyService,
-            IBrandApiService apiService,
-            IPDFService pdfService)
+            IBrandApiService apiService)
         {
             this.logger = logger;
             this.options = options.Value;
@@ -72,7 +70,6 @@ namespace Light.Easy.Ds.BusinessLogic
             this.easyService = easyService;
             this.apiService = apiService;
             this.cache = cache;
-            this.pdfService = pdfService;
 
             httpClient = new HttpClient();
             epmCache = new GlobalEpmCache(this.cache);
@@ -398,7 +395,7 @@ namespace Light.Easy.Ds.BusinessLogic
                     throw new EasyException(ErrorCodes.Container.Ds.MissingCustomer);
                 }
 
-                ch.Session.Params.Add(new ConfirmSessionParam { Key = EConfirmParamKey.BAN.ToString(), Value = order.Contract.RemoteCustomerId});
+                ch.Session.Params.Add(new ConfirmSessionParam { Key = EConfirmParamKey.BAN.ToString(), Value = order.Contract.RemoteCustomerId });
 
                 foreach (var c in order.Config)
                 {
@@ -639,13 +636,16 @@ namespace Light.Easy.Ds.BusinessLogic
 
             var responseJson = JsonConvert.DeserializeObject<DownloadSignedPdfResponse>(jsonResponseStr);
 
-            var isPdfValid = this.pdfService.DoesPdfContainsString(new PdfCheckRequest
+            var client = bus.CreateRequestClient<PdfCheckRequest>();
+            using var req = client.Create(new PdfCheckRequest
             {
                 File = responseJson.PDFs[0].Base64Data,
                 BrandToValidate = brandKey
-            });
+            }, timeout: RequestTimeout.None);
 
-            if (!isPdfValid.DoesPdfContainsAllStrings)
+            var isPdfValid = await req.GetResponse<PDFCheckResponse>();
+
+            if (!isPdfValid.Message.DoesPdfContainsAllStrings)
             {
                 throw new EasyException(ErrorCodes.PdfSigner.InvalidPdf);
             }

@@ -9,8 +9,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\..\Essentials\Cache\Light.Easy.Cache.BusinessLogic\Light.Easy.Cache.BusinessLogic.csproj" />
     <ProjectReference Include="..\..\..\Light.Easy.Domain.Web\Light.Easy.Domain.Web.csproj" />
-    <ProjectReference Include="..\..\Io\Light.Easy.Web.IO.BusinessLogic\Light.Easy.Web.IO.BusinessLogic.csproj" />
-    <ProjectReference Include="..\..\Io\Light.Easy.Web.IO.Domain\Light.Easy.Web.IO.Domain.csproj" />
+
     <ProjectReference Include="..\Light.Easy.Ds.Domain\Light.Easy.Ds.Domain.csproj" />
     <ProjectReference Include="..\Light.Easy.Ds.BusinessLogic.Abstractions\Light.Easy.Ds.BusinessLogic.Abstractions.csproj" />
     <ProjectReference Include="..\Light.Easy.Ds.BusinessLogic\Light.Easy.Ds.BusinessLogic.csproj" />

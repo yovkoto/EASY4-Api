@@ -13,17 +13,13 @@ namespace Light.Easy.Web.IO.Api
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
 
-    public class Startup : EasyStartupBase
+    public class Startup(IConfiguration configuration, IWebHostEnvironment env) : EasyStartupBase(configuration, env)
     {
-        public Startup(IConfiguration configuration, IWebHostEnvironment env)
-            : base(configuration, env)
-        {
-        }
-
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
         {
             this.ConfigureBase(app, env);
         }
+
         public void ConfigureServices(IServiceCollection services)
         {
             this.ConfigureServicesBase(services);
@@ -33,11 +29,11 @@ namespace Light.Easy.Web.IO.Api
                 .AddScoped<ITemoService, TemoService>()
                 .AddScoped<IPDFService, PDFService>()
                 .AddScoped<IExchangeService, ExchangeService>()
+                .Configure<ValidatePdfCriteria>(this.configuration.GetSection(nameof(ValidatePdfCriteria)))
                 .Configure<FormOptions>(options =>
                 {
                     options.MultipartBodyLengthLimit = 104857600; // 100 MB limit for uploaded files
-                })
-                .Configure<ValidatePdfCriteria>(this.configuration.GetSection(nameof(ValidatePdfCriteria)));
+                });
         }
     }
 }
