@@ -9,13 +9,7 @@
     using System;
     using System.Threading.Tasks;
 
-    public class PDFRequestConsumerDefinition : BaseConsumerDefinition<PDFRequestConsumer>
-    {
-        public PDFRequestConsumerDefinition()
-            : base("get-pdf-request")
-        {
-        }
-    }
+    public class PDFRequestConsumerDefinition() : BaseConsumerDefinition<PDFRequestConsumer>("get-pdf-request");
 
     public class PDFRequestConsumer(IPDFService pdfService, ILogger<PdfCheckRequest> logger)
         : IConsumer<PdfCheckRequest>
