@@ -84,6 +84,19 @@
             }
         }
 
+        [HttpGet("[action]")]
+        public async Task<IActionResult> Download(string orderId)
+        {
+            var client = this.bus.CreateRequestClient<IDownloadSignedPdfRequest>();
+
+            using (var req = client.Create(new { OrderId = orderId }, timeout: RequestTimeout.None))
+            {
+                var response = await req.GetResponse<IDownloadSignedPdfResponse>();
+
+                return this.File(await response.Message.Data.Value, response.Message.ContentType, response.Message.Name);
+            }
+        }
+
         [AllowAnonymous]
         [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
         [HttpGet("[action]")]

@@ -639,23 +639,21 @@ namespace Light.Easy.Ds.BusinessLogic
 
             var responseJson = JsonConvert.DeserializeObject<DownloadSignedPdfResponse>(jsonResponseStr);
 
-            var isPdfValid = this.pdfService.DoesPdfContainsString(new PdfCheckRequest
-            {
-                File = responseJson.PDFs[0].Base64Data,
-                BrandToValidate = brandKey
-            });
-
-            if (!isPdfValid.DoesPdfContainsAllStrings)
-            {
-                throw new EasyException(ErrorCodes.PdfSigner.InvalidPdf);
-            }
-
             if (responseJson.PDFs == null || responseJson.PDFs.Length <= 0)
             {
                 throw new EasyException(ErrorCodes.PdfSigner.DownloadCallPdfForSigningFailed);
             }
 
-            logger.LogInformation($"DownloadSignedBase64Pdf {responseJson.PDFs[0].Filename} {responseJson.PDFs[0].Base64Data.Length}");
+            // var isPdfValid = this.pdfService.DoesPdfContainsString(new PdfCheckRequest
+            // {
+            //     File = responseJson.PDFs[0].Base64Data,
+            //     BrandToValidate = brandKey
+            // });
+            // if (!isPdfValid.DoesPdfContainsAllStrings)
+            // {
+            //     throw new EasyException(ErrorCodes.PdfSigner.InvalidPdf);
+            // }
+            this.logger.LogInformation($"DownloadSignedBase64Pdf {responseJson.PDFs[0].Filename} {responseJson.PDFs[0].Base64Data.Length}");
 
             return new Document
             {

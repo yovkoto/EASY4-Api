@@ -2,7 +2,7 @@
 {
     using System;
 
-    public class DownloadSignedPdfRequest
+    public class DownloadExternalSignedPdfRequest
     {
         public Guid CorrelationId { get; set; }
 

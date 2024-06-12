@@ -12,18 +12,18 @@
     using Web.IO.Domain.PDF;
     using static Light.Easy.Domain.Common.Constants;
 
-    public class DownloadSignedPdfRequestConsumer : IConsumer<DownloadSignedPdfRequest>
+    public class DownloadExternalSignedPdfRequestConsumer : IConsumer<DownloadExternalSignedPdfRequest>
     {
         private readonly ISignerService signerService;
-        private readonly ILogger<DownloadSignedPdfRequestConsumer> logger;
+        private readonly ILogger<DownloadExternalSignedPdfRequestConsumer> logger;
 
-        public DownloadSignedPdfRequestConsumer(ISignerService signerService, ILogger<DownloadSignedPdfRequestConsumer> logger)
+        public DownloadExternalSignedPdfRequestConsumer(ISignerService signerService, ILogger<DownloadExternalSignedPdfRequestConsumer> logger)
         {
             this.signerService = signerService;
             this.logger = logger;
         }
 
-        public async Task Consume(ConsumeContext<DownloadSignedPdfRequest> context)
+        public async Task Consume(ConsumeContext<DownloadExternalSignedPdfRequest> context)
         {
             try
             {
@@ -36,7 +36,7 @@
                     throw new EasyException(ErrorCodes.PdfSigner.DownloadCallMissingPdf);
                 }
 
-                await context.Publish<DownloadSignedPdfResponse>(new { context.Message.CorrelationId, Base64PdfSigned = pdf.Content, context.Message.Ref });
+                await context.Publish<DownloadSignedPdfResponse>(new { context.Message.CorrelationId, Base64PdfSigned = pdf.Content, pdf.Name, context.Message.Ref });
             }
             catch (Exception ex)
             {
