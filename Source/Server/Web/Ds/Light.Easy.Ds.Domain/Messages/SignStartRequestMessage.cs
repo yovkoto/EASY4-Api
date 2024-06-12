@@ -32,11 +32,11 @@
 
         public class OteloStampingConsent
         {
-            public int OffsetPosX { get; set; } = 35;
+            public int OffsetPosX { get; set; } = 25;
 
-            public int OffsetPosY { get; set; } = -75;
+            public int OffsetPosY { get; set; } = -100;
 
-            public string Tag { get; set; } = "Ich kann meine Einwilligungen jederzeit ganz oder teilweise mit Wirkung für die Zukunft widerrufen.";
+            public string Tag { get; set; } = "ich willige ein";
         }
 
         public class DslStamping
@@ -258,12 +258,19 @@
             }
             else if (this.Brand == BrandKeys.Otelo)
             {
-                if (this.Consent)
+                if (file.Name.ToLower().Contains("vvltw"))
                 {
-                    return new object[] { new OteloStamping1(), new OteloStamping2(), new OteloStampingConsent(), };
+                    return new object[] { new OteloStamping1() };
                 }
+                else
+                {
+                    if (this.Consent)
+                    {
+                        return new object[] { new OteloStamping1(), new OteloStamping2(), new OteloStampingConsent(), };
+                    }
 
-                return new object[] { new OteloStamping1(), new OteloStamping2() };
+                    return new object[] { new OteloStamping1(), new OteloStamping2() };
+                }
             }
             else if (this.Brand == BrandKeys.Tivano)
             {
