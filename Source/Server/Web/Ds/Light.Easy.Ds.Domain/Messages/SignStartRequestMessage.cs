@@ -32,11 +32,11 @@
 
         public class OteloStampingConsent
         {
-            public int OffsetPosX { get; set; } = 35;
+            public int OffsetPosX { get; set; } = 25;
 
-            public int OffsetPosY { get; set; } = -75;
+            public int OffsetPosY { get; set; } = -100;
 
-            public string Tag { get; set; } = "Ich kann meine Einwilligungen jederzeit ganz oder teilweise mit Wirkung für die Zukunft widerrufen.";
+            public string Tag { get; set; } = "ich willige ein";
         }
 
         public class DslStamping
