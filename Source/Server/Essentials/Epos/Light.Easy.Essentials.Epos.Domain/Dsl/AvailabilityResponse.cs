@@ -55,6 +55,8 @@
         public string speedText { get; set; }
 
         public int speed { get; set; }
+
+        public string regioCode { get; set; }
     }
 
     /// <summary>
@@ -116,7 +118,7 @@
 
         public string voId { get; set; }
 
-        public AvailabilityAddress dslCustomerAddress { get; set; }
+        public AvailabilityRequest.AvailabilityAddress dslCustomerAddress { get; set; }
 
         public CustomerHasArcorLine customerHasArcorLine { get; set; }
 

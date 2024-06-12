@@ -1,14 +1,14 @@
 ﻿namespace Light.Easy.Essentials.Epos.Domain.Dsl
 {
+    using Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Messaging.Responses;
     using Light.Easy.Essentials.Epos.Domain.Shared;
     using System;
     using System.Linq;
     using System.Collections.Generic;
-    using System.Text;
-    using System.Threading.Tasks;
     using System.Xml.Serialization;
     using static Light.Easy.Domain.Common.Constants;
+    using Amazon.Runtime.Internal.Transform;
 
     [Serializable()]
     [XmlRoot(ElementName = "requests")]
@@ -20,7 +20,8 @@
             this.NoNamespaceSchemaLocation = Constants.XmlNamespaces.AvailabilityRequestType;
         }
 
-        [XmlAttribute(AttributeName = "noNamespaceSchemaLocation", Namespace = Constants.XmlNamespaces.DefaultXmlSchema)]
+        [XmlAttribute(AttributeName = "noNamespaceSchemaLocation",
+            Namespace = Constants.XmlNamespaces.DefaultXmlSchema)]
         public string NoNamespaceSchemaLocation { get; set; }
 
         public Availability dslAvailability { get; set; }
@@ -31,40 +32,55 @@
 
         public override EposResult Parse(EposCacheItem item)
         {
-            var temp = base.Parse(item);
+            EposResult temp = base.Parse(item);
+
+            var dslAvailability = ((AvailabilityResponse)temp.Data).dslAvailability;
+
+            string areaCode = dslAvailability.availablePackages.areaCode;
+            string asb = dslAvailability.availablePackages.asb;
+
+            var products = dslAvailability.packages.Select((package, index) =>
+            {
+                var properties = package.bandwidthItems.SelectMany(bi => new Dictionary<string, object>
+                {
+                    { "connectionTypes", bi.connectionTypes.Select(ct => ct.connectionType) },
+                    { "asb", asb },
+                    { "hasComfort", bi.HasComfort },
+                    { "areaCode", areaCode },
+                    { "offeredAccessTechnology", bi.accessTechnology },
+                    { "bandwidth", bi.bandwidth }
+                }).ToDictionary(kv => kv.Key, kv => kv.Value);
+
+                return new AvailabilityProduct { Id = package.packageId, Properties = properties };
+            }).ToList();
 
             temp.Result = new AvailabilityBrand(BrandKeys.Dsl)
             {
-                Products = ((AvailabilityResponse)temp.Data).dslAvailability.packages
-                    .Select(x => new AvailabilityProduct()
-                    {
-                        Id = x.packageId
-                    }).ToList()
+                Id = BrandKeys.Dsl,
+                Products = products,
+                AdditionalConfig = dslAvailability.availabilityMessage,
+                Status = ERequestStatus.Done
             };
 
             return temp;
         }
-    }
 
-    [Serializable()]
-    public class Availability : BaseInner
-    {
-        public AvailabilityAddress dslCustomerAddress { get; set; }
-    }
+        [Serializable()]
+        public class Availability : BaseInner
+        {
+            public AvailabilityAddress dslCustomerAddress { get; set; }
+        }
 
-    [Serializable]
-    public class AvailabilityAddress
-    {
-        [XmlElement("postcode")]
-        public string Zip { get; set; }
+        [Serializable]
+        public class AvailabilityAddress
+        {
+            [XmlElement("postcode")] public string Zip { get; set; }
 
-        [XmlElement("city")]
-        public string City { get; set; }
+            [XmlElement("city")] public string City { get; set; }
 
-        [XmlElement("street")]
-        public string Street { get; set; }
+            [XmlElement("street")] public string Street { get; set; }
 
-        [XmlElement("housenumber")]
-        public string Nr { get; set; }
+            [XmlElement("housenumber")] public string Nr { get; set; }
+        }
     }
 }

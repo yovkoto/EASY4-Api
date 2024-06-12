@@ -20,6 +20,7 @@
     using Newtonsoft.Json;
     using static Light.Easy.Cable.Domain.Model.OrderBase;
     using static Light.Easy.Domain.Common.Constants;
+    using Price = Domain.Model.Price;
 
     public class CableOrderHelper
     {
@@ -221,40 +222,59 @@
                 throw new EasyException(ErrorCodes.Container.Cable.AddressIdMissing);
             }
 
-            OperationContext oc = new OperationContext() { Model = new AvailabilityGetRequest(addressId) };
+            OperationContext oc = new OperationContext { Model = new AvailabilityGetRequest(addressId) };
+            OperationContext ocMarketability =
+                new OperationContext { Model = new MarketabilityRequestContext { AddressId = addressId } };
 
             var res = cableService.GetAvailability(oc);
+            var marketability = cableService.GetMarketability(ocMarketability).Result;
 
             var result = new Easy.Domain.Messaging.Responses.AvailabilityResponse();
 
-            if (res != null && res.Raw != null)
+            if (res?.Raw == null)
             {
-                var availabilityGetResponse = JsonConvert.DeserializeObject<AvailabilityPutResponse>(res.Raw);
-
-                var brand = new AvailabilityBrand(BrandKeys.Cable);
-                brand.Products = new List<AvailabilityProduct>();
-                brand.Status = ERequestStatus.Done;
-
-                availabilityGetResponse.Selection.Portfolio.Cable.ForEach(x =>
-                {
-                    var portfolioProduct = portfolio.Portfolio.Cable.Where(p => p.id == x.id).First();
-
-                    ApplyTypes(portfolioProduct, x.elements);
-                });
-
-                brand.Products = availabilityGetResponse.Selection.Portfolio.Cable
-                          .Select(x => new AvailabilityProduct()
-                          {
-                              Id = x.id,
-                              Selected = x.selected,
-                              BusinessUnitId = x.businessUnitId,
-                              ProductCode = x.productCode,
-                              IsAllowedByPreconditions = x.isAllowedByPreconditions,
-                              Elements = x.GetBusElements()
-                          }).ToList();
-
-                result.Collect(brand);
+                return result;
             }
+
+            var availabilityGetResponse = JsonConvert.DeserializeObject<AvailabilityPutResponse>(res.Raw);
+
+            var brand = new AvailabilityBrand(BrandKeys.Cable)
+            {
+                Products = new List<AvailabilityProduct>(),
+                Status = ERequestStatus.Done,
+                AdditionalConfig = marketability
+            };
+
+            availabilityGetResponse.Selection.Portfolio.Cable.ForEach(x =>
+            {
+                var portfolioProduct = portfolio.Portfolio.Cable.First(p => p.Id == x.Id);
+
+                ApplyTypes(portfolioProduct, x.Elements);
+            });
+
+            brand.Products = availabilityGetResponse.Selection.Portfolio.Cable
+                .Select(x =>
+                {
+                    var properties = new Dictionary<string, object>
+                    {
+                        ["excludes"] = x.Excludes,
+                        ["properties"] = x.Properties
+                    };
+
+                    return new AvailabilityProduct
+                    {
+                        Id = x.Id,
+                        Mandatory = x.Mandatory,
+                        Selected = x.Selected,
+                        BusinessUnitId = x.BusinessUnitId,
+                        ProductCode = x.ProductCode,
+                        IsAllowedByPreconditions = x.IsAllowedByPreconditions,
+                        Properties = properties,
+                        Elements = x.GetBusElements()
+                    };
+                }).ToList();
+
+            result.Collect(brand);
 
             return result;
         }
@@ -272,9 +292,9 @@
 
             foreach (var pp in pprod)
             {
-                pp.selected = Constants.Properties.User;
+                pp.Selected = Constants.Properties.User;
 
-                ApplySelection(pp.elements, process.Current.Selection, null);
+                ApplySelection(pp.Elements, process.Current.Selection, null);
             }
 
             OperationContext oc = new OperationContext();
@@ -307,19 +327,19 @@
                 answerAvailability.products = availabilityPutResponse.Selection.Portfolio.Cable
                           .Select(x => new Domain.Model.Element()
                           {
-                              productId = x.id,
-                              prices = x.prices,
-                              available = x.available,
-                              elements = x.elements,
-                              selected = x.selected,
-                              businessUnitId = x.businessUnitId,
-                              productCode = x.productCode,
-                              isAllowedByPreconditions = x.isAllowedByPreconditions
+                              productId = x.Id,
+                              prices = x.Prices,
+                              available = x.Available,
+                              elements = x.Elements,
+                              selected = x.Selected,
+                              businessUnitId = x.BusinessUnitId,
+                              productCode = x.ProductCode,
+                              isAllowedByPreconditions = x.IsAllowedByPreconditions
                           }).ToList();
 
                 answerAvailability.products.ForEach(x =>
                 {
-                    var portfolioProduct = portfolio.Portfolio.Cable.Where(p => p.id == x.productId).First();
+                    var portfolioProduct = portfolio.Portfolio.Cable.Where(p => p.Id == x.productId).First();
 
                     ApplyTypes(portfolioProduct, x.elements);
                 });
@@ -342,11 +362,11 @@
 
             foreach (var p in pp)
             {
-                var avp = availability.products.Where(x => x.productId == p.id).First();
+                var avp = availability.products.Where(x => x.productId == p.Id).First();
 
-                order.order.Cable.Private.Selection.Portfolio.First(x => x.Metaname == p.id).Elements = p.elements;
+                order.order.Cable.Private.Selection.Portfolio.First(x => x.Metaname == p.Id).Elements = p.Elements;
 
-                var selTree = sel.Children.Where(x => x.Id == p.id).First();
+                var selTree = sel.Children.Where(x => x.Id == p.Id).First();
 
                 List<string> services = new List<string>();
 
@@ -368,7 +388,7 @@
         {
             var ids = model.Children.Select(x => x.Id).ToList();
 
-            var pp = portfolio.Portfolio.Cable.Where(x => ids.Contains(x.id))
+            var pp = portfolio.Portfolio.Cable.Where(x => ids.Contains(x.Id))
                 .Select(x => x)
                 .ToList();
 
@@ -389,7 +409,7 @@
         {
             foreach (var p in products)
             {
-                ResetElements(p.elements);
+                ResetElements(p.Elements);
             }
         }
 
@@ -501,7 +521,7 @@
                 if (parent.GetType() == typeof(PortfolioProduct))
                 {
                     var pp = parent as PortfolioProduct;
-                    el = pp.elements.Where(x => x.Metaname == e.Metaname).FirstOrDefault();
+                    el = pp.Elements.Where(x => x.Metaname == e.Metaname).FirstOrDefault();
                 }
                 else
                 {

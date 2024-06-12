@@ -2,14 +2,11 @@
 {
     using System;
     using System.Collections.Generic;
-    using System.Text;
-    using System.Linq;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Models.Base;
-    using Light.Easy.Domain.Messaging.Models;
-    using Light.Easy.Domain.Common.Interfaces;
 
     public class AvailabilityResponse : CollectableResponse<AvailabilityBrand>
     {
@@ -23,7 +20,6 @@
         public AvailabilityBrand(string id)
         {
             this.Id = id;
-
             this.Status = ERequestStatus.Running;
         }
 
@@ -40,16 +36,18 @@
 
         public AvailabilityBrand AutoStatus()
         {
-            if (this.Status == ERequestStatus.Running)
+            if (Status != ERequestStatus.Running)
             {
-                if (this.Error != null)
-                {
-                    this.Status = ERequestStatus.Failed;
-                }
-                else if (this.Products != null)
-                {
-                    this.Status = ERequestStatus.Done;
-                }
+                return this;
+            }
+
+            if (Error != null)
+            {
+                Status = ERequestStatus.Failed;
+            }
+            else if (Products != null)
+            {
+                Status = ERequestStatus.Done;
             }
 
             return this;

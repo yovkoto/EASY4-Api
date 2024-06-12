@@ -221,8 +221,8 @@
         private void ApplyUnity(ProcessDTO process, OrderBase orderBase, EasyPrincipal principal)
         {
             var j = process.Current.ProductList
-                .Join(this.brandCache.Data.ApiPortfolio.Portfolio.Cable, p => p, a => a.productCode, (p, a) => new { P = p, A = a })
-                .Where(x => x.A.businessUnitId == Easy.Domain.Common.Constants.Brands.UnityMediaKey)
+                .Join(this.brandCache.Data.ApiPortfolio.Portfolio.Cable, p => p, a => a.ProductCode, (p, a) => new { P = p, A = a })
+                .Where(x => x.A.BusinessUnitId == Easy.Domain.Common.Constants.Brands.UnityMediaKey)
                 .Count();
 
             if (j > 0)

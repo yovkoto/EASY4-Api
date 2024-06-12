@@ -1,13 +1,14 @@
 ﻿namespace Light.Easy.Cable.Web.Messaging.Consumers
 {
+    using Domain.Model;
+    using Domain.Response;
+    using System.Collections.Generic;
     using System.Linq;
     using System.Threading.Tasks;
     using Light.Easy.Cable.BusinessLogic.Abstractions;
     using Light.Easy.Domain.Messaging.Models;
     using Light.Easy.Domain.Messaging.Requests;
     using Light.Easy.Domain.Messaging.Responses;
-    using Light.Easy.Domain.Shared.Models.CheckAvailability;
-    using Light.Easy.Gateway.Domain.Address.Messages;
     using MassTransit;
     using Microsoft.Extensions.Logging;
     using static Light.Easy.Domain.Common.Constants;
@@ -15,18 +16,14 @@
     public class AvailabilityRequestConsumer : RequestConsumerBase<AvailabilityRequestHook>, IConsumer<AvailabilityRequestHook>
     {
         private readonly ICableService cableService;
-
         private readonly IBus bus;
-
         private readonly ILogger logger;
 
         public AvailabilityRequestConsumer(ILogger<AvailabilityRequestConsumer> logger, ICableService cableService, IBus bus)
             : base(logger)
         {
             this.cableService = cableService;
-
             this.bus = bus;
-
             this.logger = logger;
         }
 
@@ -62,7 +59,20 @@
                 var temp = this.cableService.AvailabilityGetSync(context.Message.Address.AddressId);
 
                 // todo: (2024-01-10) sm: assign with check if there is an error.
-                result.Products = temp.Products;
+                result.AdditionalConfig = temp.AdditionalConfig;
+                result.Products = temp.Products.Select(x => new AvailabilityProduct
+                {
+                    Available = x.Available,
+                    Id = x.Id,
+                    ProductCode = x.ProductCode,
+                    BusinessUnitId = x.BusinessUnitId,
+                    Selected = x.Selected,
+                    IsAllowedByPreconditions = x.IsAllowedByPreconditions,
+                    Mandatory = x.Mandatory,
+                    Name = x.Name,
+                    Properties = x.Properties,
+                    Elements = TransformProducts(x.Elements)
+                }).ToList();
             }
             catch (System.Exception ex)
             {
@@ -70,6 +80,23 @@
             }
 
             await this.bus.Publish(result);
+            return;
+
+            List<AvailabilityElement> TransformProducts(IEnumerable<AvailabilityElement> products)
+            {
+                return products.Select(x => new AvailabilityElement
+                {
+                    Id = x.Id,
+                    Available = x.Available,
+                    BusinessUnitId = x.BusinessUnitId,
+                    ProductCode = x.ProductCode,
+                    Selected = x.Selected,
+                    IsAllowedByPreconditions = x.IsAllowedByPreconditions,
+                    Mandatory = x.Mandatory,
+                    Name = x.Name,
+                    Elements = x.Elements != null ? TransformProducts(x.Elements) : null
+                }).ToList();
+            }
         }
     }
 }
