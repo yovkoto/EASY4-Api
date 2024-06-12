@@ -129,7 +129,7 @@
             public string Tag { get; set; } = "Unterschrift Kontoinhaber";
         }
 
-        public class TivanoStamping1
+        public class TivanoPortingStamping1
         {
             public int OffsetPosX { get; set; } = -40;
 
@@ -138,9 +138,27 @@
             public string Tag { get; set; } = "Anschluss-/Kontoinhaber:";
         }
 
-        public class TivanoStamping2
+        public class TivanoPortingStamping2
         {
             public int OffsetPosX { get; set; } = 80;
+
+            public int OffsetPosY { get; set; } = -20;
+
+            public string Tag { get; set; } = "Unterschrift des Kontoinhabers";
+        }
+
+        public class TivanoActivationStamping1
+        {
+            public int OffsetPosX { get; set; } = 0;
+
+            public int OffsetPosY { get; set; } = -60;
+
+            public string Tag { get; set; } = "Unterschrift Kunde/Kontoinhaber";
+        }
+
+        public class TivanoActivationStamping2
+        {
+            public int OffsetPosX { get; set; } = 60;
 
             public int OffsetPosY { get; set; } = -20;
 
@@ -249,12 +267,24 @@
             }
             else if (this.Brand == BrandKeys.Tivano)
             {
-                if (this.Consent)
+                if (file.Name.ToLower().Contains("portdefault"))
                 {
-                    return new object[] { new TivanoStamping1(), new TivanoStamping2(), new TivanoStampingConsent() };
-                }
+                    if (this.Consent)
+                    {
+                        return new object[] { new TivanoPortingStamping1(), new TivanoPortingStamping2(), new TivanoStampingConsent() };
+                    }
 
-                return new object[] { new TivanoStamping1(), new TivanoStamping2() };
+                    return new object[] { new TivanoPortingStamping1(), new TivanoPortingStamping2() };
+                }
+                else
+                {
+                    if (this.Consent)
+                    {
+                        return new object[] { new TivanoActivationStamping1(), new TivanoActivationStamping2(), new TivanoStampingConsent() };
+                    }
+
+                    return new object[] { new TivanoActivationStamping1(), new TivanoActivationStamping2() };
+                }
             }
             else
             {
