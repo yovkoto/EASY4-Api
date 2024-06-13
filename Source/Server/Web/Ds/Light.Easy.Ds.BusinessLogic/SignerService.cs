@@ -636,7 +636,7 @@ namespace Light.Easy.Ds.BusinessLogic
 
             var responseJson = JsonConvert.DeserializeObject<DownloadSignedPdfResponse>(jsonResponseStr);
 
-            var client = bus.CreateRequestClient<PdfCheckRequest>();
+            /*var client = bus.CreateRequestClient<PdfCheckRequest>();
             using var req = client.Create(new PdfCheckRequest
             {
                 File = responseJson.PDFs[0].Base64Data,
@@ -648,7 +648,7 @@ namespace Light.Easy.Ds.BusinessLogic
             if (!isPdfValid.Message.DoesPdfContainsAllStrings)
             {
                 throw new EasyException(ErrorCodes.PdfSigner.InvalidPdf);
-            }
+            }*/
 
             if (responseJson.PDFs == null || responseJson.PDFs.Length <= 0)
             {

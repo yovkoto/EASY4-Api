@@ -55,11 +55,11 @@
                     {
                         throw new EasyException(ErrorCodes.Fraud.CanNotLogin);
                     }
+
+                    mg.Model.Unblock();
                 }
-                else
-                {
-                    mg = await CustomerPasswordMG.AutoAsync(this.mongo, item.Create(model));
-                }
+                
+                mg = await CustomerPasswordMG.AutoAsync(this.mongo, item.Create(model));
 
                 return MappingProfile.MapperInstance.Map<CustomerPassword, PasswordMaskResponse>(mg.Current);
             }, System.Net.HttpStatusCode.OK);
@@ -128,7 +128,10 @@
                     }
                 }
 
-                mg.Model.ReCreate();
+                if (model.Brand != BrandKeys.Otelo)
+                {
+                    mg.Model.ReCreate();
+                }
 
                 await CustomerPasswordMG.UpdateAsync(this.mongo, mg);
 

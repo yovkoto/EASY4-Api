@@ -19,7 +19,7 @@
         {
             var res = await this.storageService.GetByName(context.Message.BlobName, context.Message.ContainerName);
 
-            await context.RespondAsync<IBlobFileDownloadResponse>(new { res.Data, res.ContentType });
+            await context.RespondAsync<IBlobFileDownloadResponse>(new { res.Data, res.ContentType, Name = context.Message.BlobName });
         }
     }
 }
