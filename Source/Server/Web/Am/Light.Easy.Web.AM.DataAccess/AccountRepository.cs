@@ -170,7 +170,7 @@
             var sort = model.GetSort();
             var query = model.GetQuery();
 
-            List<SqlParameter> par = new List<SqlParameter>()
+            SqlParameter[] par = 
             {
                 new SqlParameter("@user", SqlDbType.VarChar) { Value = principal.Identity.Name },
                 new SqlParameter("@sort", SqlDbType.VarChar) { Value = string.IsNullOrEmpty(sort) ? (object)DBNull.Value : sort },
@@ -180,14 +180,13 @@
                 new SqlParameter("@all", SqlDbType.Int) { Direction = ParameterDirection.Output }
             };
 
-            AccountQueryResponse res = new AccountQueryResponse()
+            AccountQueryResponse res = new AccountQueryResponse
             {
-                Paging = model.Paging
+                Paging = model.Paging, 
+                TempSet = await this.dbContext.SqlQueryAsync<AccountFitLevel>("exec am.sp_accountQuery @user, @sort, @query, @start, @pageSize, @all output", par)
             };
 
-            res.TempSet = await this.dbContext.SqlQueryAsync<AccountFitLevel>("exec am.sp_accountQuery @user, @sort, @query, @start, @pageSize, @all output", par.ToArray());
-
-            res.Paging.All = int.Parse(par.Where(x => x.Direction == ParameterDirection.Output).First().Value.ToString());
+            res.Paging.All = int.Parse(par.First(x => x.Direction == ParameterDirection.Output).Value.ToString());
 
             return res;
         }

@@ -7,6 +7,9 @@ namespace Light.Easy.Web.Cron.Api
     using Light.Easy.Cron.BusinessLogic.Abstractions;
     using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Domain.Web;
+    using Light.Easy.Web.Log.Abstractions;
+    using Light.Easy.Web.Log.BusinessLogic;
+    using Light.Easy.Web.Log.DataAccess;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;

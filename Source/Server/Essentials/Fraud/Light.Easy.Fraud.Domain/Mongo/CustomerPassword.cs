@@ -13,6 +13,13 @@
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Common.Vodafone;
     using MongoDB.Bson;
+    using static Light.Easy.Domain.Common.Constants;
+    using Light.Easy.Cache.BusinessLogic;
+    using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Abstractions;
+    using System.Threading.Tasks;
+    using Light.Easy.Domain.Shared.Error;
+    using Light.Easy.Models.DTO.Booking;
 
     public class CustomerPassword : PasswordMask, IHasCreator, IHasId, IHasVoid, IMongoIndexedCollection<CustomerPassword>
     {
@@ -23,6 +30,8 @@
         private static int MaskLength = 2;
 
         private static int MaxTry = 3;
+
+        private static int TresholdSuccessMatch = 3;
 
         public static readonly char MaskChar = '*';
 
@@ -53,7 +62,7 @@
         {
             var s = this.Mask;
 
-            for (int i = 0; i < s.Length - 1; i++)
+            for (int i = 0; i < s.Length; i++)
             {
                 if (s[i] != MaskChar)
                 {
@@ -89,7 +98,9 @@
 
             for (int i = 0; i < MaskLength;)
             {
-                var next = NumericExtensions.RandomInRange(0, limit - 1);
+                var next = NumericExtensions.RandomInRange(int.MaxValue / 2, int.MaxValue);
+
+                next = next % limit;
 
                 if (result[next] != MaskChar)
                 {
@@ -109,7 +120,7 @@
             // 1 to 1 validation
             if (input.Contains(CustomerPassword.MaskChar))
             {
-                for (int i = 0; i < this.Mask.Length - 1; i++)
+                for (int i = 0; i < this.Mask.Length; i++)
                 {
                     // vf passwords are case-insensitive
                     if (this.Mask[i] != CustomerPassword.MaskChar && this.Mask[i].ToString().ToLower() != input[i].ToString().ToLower())
@@ -120,7 +131,7 @@
             }
             else
             {
-                for (int i = 0, j = 0; i < this.Mask.Length - 1; i++)
+                for (int i = 0, j = 0; i < this.Mask.Length; i++)
                 {
                     if (this.Mask[i] != CustomerPassword.MaskChar)
                     {
@@ -137,22 +148,6 @@
             return true;
         }
 
-        /// <summary>
-        /// will be used for otelo skip tan + otelo magma tan case where we have 4 fields
-        /// </summary>
-        /// <returns></returns>
-        private bool ValidateFields(string customerId = null, string birthday = null, string zip = null, string iban = null)
-        {
-            var correct = 0;
-
-            if (this.Birthday == birthday) correct++;
-            if (this.CustomerId == customerId) correct++;
-            if (this.Zip == zip) correct++;
-            if (this.Iban == iban) correct++;
-
-            return correct >= 3;
-        }
-
         private void IncTryCounter()
         {
             if (this.Blocked == null)
@@ -163,15 +158,26 @@
             this.Blocked.Increment();
         }
 
-        public bool Validate(PasswordMaskValidate model)
+        public async Task<bool> Validate(
+            ICache cache, 
+            OperationContextTyped<PasswordMaskValidate> context,
+            Action<object> apply)
         {
-            if (model.OteloFieldsGuess)
+            var model = context.GetModel();
+
+            if (model.Brand == BrandKeys.Otelo)
             {
-                if (!this.ValidateOteloFields(model))
+                var process = await this.ValidateWithCacheAsync(cache, context);
+
+                if (process == null)
                 {
                     this.IncTryCounter();
 
                     return false;
+                }
+                else
+                {
+                    apply?.Invoke(process);
                 }
 
                 return true;
@@ -187,9 +193,42 @@
             return true;
         }
 
-        public bool ValidateOteloFields(PasswordMaskValidate model)
-        {           
-            return this.ValidateFields(model.CustomerId,model.Birthday,model.Zip,model.Iban);
+        /// <summary>
+        /// Will try to load the process of the customer from the cache <see cref="CustomerCacheService"/> and if the count of items being validate is bigger the the treshold it will return the customer.
+        /// </summary>
+        /// <param name="cache"><see cref="ICache"/>.</param>
+        /// <param name="context">Context holding model for validation.</param>
+        /// <returns><see cref="ProcessDTO"/> if successfullt otherwise null.</returns>
+        /// <exception cref="EasyException"></exception>
+        public async Task<ProcessDTO> ValidateWithCacheAsync(ICache cache, OperationContextTyped<PasswordMaskValidate> context)
+        {
+            var model = context.GetModel();
+
+            // only needed for otelo.
+            var process = await new CustomerCacheService(cache, BrandKeys.Otelo, context.Principal.Username, model.Username).GetAsync();
+
+            if (process == null)
+            {
+                throw new EasyException(ErrorCodes.Fraud.CachedProcessNotFound);
+            }
+
+            try
+            {
+                int match = 0;
+
+                if (process.Customer.Birthday.HasValue && process.Customer.Birthday.Value.Date.ToString(Defaults.DefaultDateFormatIso) == model.Birthday) match++;
+                if (process.Customer.Address.Zip == model.Zip) match++;
+                if (process.Customer.Payment.Iban == model.Iban) match++;
+                if (process.Customer.CustomerId == model.CustomerId) match++;
+
+                if (match >= TresholdSuccessMatch) return process;
+            }
+            catch (Exception e)
+            {
+                throw new EasyException(ErrorCodes.Fraud.InvalidMask);
+            }
+
+            return null;
         }
 
         public string GetConfirmToken()
@@ -201,14 +240,33 @@
 
         public CustomerPassword Create(PasswordMask model)
         {
-            this.Mask = CustomerPassword.MaskPassword(model.Password);
+            this.Mask = CustomerPassword.MaskPassword(string.IsNullOrEmpty(model.Password) ? "абвгдежз" : model.Password);
 
             return this;
         }
 
+        public void Unblock()
+        {
+            this.Blocked = null;
+        }
+
         public CustomerPassword ReCreate()
         {
-            this.Mask = CustomerPassword.MaskPassword(this.Password);
+            int i = 10;
+
+            string temp = this.Mask;
+
+            while (i > 0)
+            {
+                this.Mask = CustomerPassword.MaskPassword(this.Password);
+
+                if (temp != this.Mask)
+                {
+                    break;
+                }
+
+                i--;
+            }
 
             return this;
         }

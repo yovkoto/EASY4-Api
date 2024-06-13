@@ -396,13 +396,15 @@
             temp
                 .ForEach(x =>
                 {
-                    var a = model.TempSet.Where(xx => xx.Id == ((AccountFilterResult)x).Id).FirstOrDefault();
+                    var a = model.TempSet.FirstOrDefault(xx => xx.Id == ((AccountFilterResult)x).Id);
 
-                    if (a != null)
+                    if (a == null)
                     {
-                        ((AccountFilterResult)x).VoidL1 = a.VoidL1;
-                        ((AccountFilterResult)x).VoidL2 = a.VoidL2;
+                        return;
                     }
+
+                    ((AccountFilterResult)x).VoidL1 = a.VoidL1;
+                    ((AccountFilterResult)x).VoidL2 = a.VoidL2;
                 });
 
             model.Data = temp;

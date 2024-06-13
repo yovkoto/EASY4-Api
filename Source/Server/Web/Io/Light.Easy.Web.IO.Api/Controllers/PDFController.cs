@@ -10,17 +10,12 @@
     {
         public IActionResult CheckStringInPdf([FromForm] PdfCheckRequest request)
         {
-            if (request.File == null || request.File.Length == 0)
+            if (string.IsNullOrEmpty(request.File))
             {
                 return BadRequest("No file uploaded.");
             }
 
-            if (request.SearchStrings.Count is 0)
-            {
-                return BadRequest("No search criteria");
-            }
-
-            var containsString = pdfService.DoesPdfContainsString(request, request.SearchStrings);
+            var containsString = pdfService.DoesPdfContainsString(request);
             return Ok(new { containsString.ContainsStrings, containsString.DoesPdfContainsAllStrings });
         }
     }

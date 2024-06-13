@@ -35,6 +35,7 @@
         private readonly ICache cache;
         private readonly IBus bus;
         private readonly JournalBusService journalService;
+        private readonly TivanoCache brandCache;
 
         private ContainerCache containerCache;
 
@@ -48,6 +49,7 @@
             this.bus = bus;
             this.containerCache = new ContainerCache(this.cache);
             this.journalService = new JournalBusService(this.bus);
+            this.brandCache = new TivanoCache(cache, storeWebService, logger);
         }
 
         public async Task<AvailabilityResponseRaw> GetAvailabilityAsync(OperationContext operation)
@@ -67,8 +69,9 @@
             try
             {
                 var order = process.Orders.First(x => x.BrandId == BrandKeys.Tivano);
+                
                 IApiResponse<ActivationOrderPrintResponseRaw> res = await this.brandApiService.RunAsync<ActivationOrderPrintResponse, ActivationOrderPrintResponseRaw>(
-                    this.PrepareRequest(new ActivationOrderPrintRequest(context, process, this.containerCache)));
+                    this.PrepareRequest(new ActivationOrderPrintRequest(context, process, this.brandCache.Data)));
 
                 if (res.Data != null && res.Data.OrderStatus != null && !string.IsNullOrEmpty(res.Data.OrderStatus.ExternalId))
                 {

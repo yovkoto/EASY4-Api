@@ -75,6 +75,8 @@
 
         public DbSet<OrderHistory> OrderHistory { get; set; }
 
+        public DbSet<DigitalSignArchive> DigitalSignArchives { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.ApplyConfigurationsFromAssembly(typeof(BookingDbContext).Assembly);
