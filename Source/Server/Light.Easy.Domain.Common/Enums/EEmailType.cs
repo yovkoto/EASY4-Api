@@ -56,6 +56,6 @@
         Welcome = 16,
 
         [Description("LoadBalancerWarning")]
-        LoadBalancerWarning = 16,
+        LoadBalancerWarning = 17,
     }
 }

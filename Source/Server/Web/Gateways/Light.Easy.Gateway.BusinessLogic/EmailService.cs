@@ -1,11 +1,11 @@
 ﻿namespace Light.Easy.Gateway.BusinessLogic
 {
-    using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Gateway.Abstractions;
     using Light.Easy.Gateway.Domain.Email;
+    using System.Collections;
     using System.IO;
     using System.Linq;
     using System.Net;
@@ -34,7 +34,7 @@
         {
             var execAssemblyPath = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
             var templateLayout = EEmailType.Layout.GetDescription() + ".html";
-            
+
             var templateLayoutPath = Path.Combine(execAssemblyPath, "../../../StaticData/EmailTemplates/Shared", templateLayout);
 
             if (!File.Exists(templateLayoutPath))
@@ -53,9 +53,35 @@
             }
 
             var templateStringBuilder = new StringBuilder(File.ReadAllText(emailTemplatePath));
-            foreach (var item in emailRequest.Properties)
+            foreach (var kvp in emailRequest.Properties)
             {
-                templateStringBuilder.Replace($"[[{item.Key.ToLower()}]]", item.Value);
+                // used for templates which contain loops like LoadBalancerWarning.html
+                if (!(kvp.Value is string) && kvp.Value is IEnumerable)
+                {
+                    var emailTemplatePartialName = emailRequest.EmailType.GetDescription() + "Partial.html";
+                    var emailTemplatePartialPath = Path.Combine(execAssemblyPath, @"../../../StaticData/EmailTemplates/Partial/", emailTemplatePartialName);
+                    
+                    if (!File.Exists(emailTemplatePath))
+                        throw new EasyException(ErrorCodes.Internal.EmailTemplateNotFound, $"Partial template: {emailTemplatePartialName} not found");
+
+                    var templatePartialBuilder = new StringBuilder();
+
+                    foreach (var item in kvp.Value)
+                    {
+                        templatePartialBuilder.Append(File.ReadAllText(emailTemplatePartialPath));
+                        foreach (var a in item)
+                        {
+                            templatePartialBuilder.Replace($"[[{a.Name.ToString().ToLower()}]]", a.Value.Value.ToString());
+                        }
+                         
+                    }
+
+                    templateStringBuilder.Replace($"[[{kvp.Key.ToLower()}]]", templatePartialBuilder.ToString());
+                }
+                else
+                {
+                    templateStringBuilder.Replace($"[[{kvp.Key.ToLower()}]]", kvp.Value);
+                }
             }
 
             var stylesTemplatePath = Path.Combine(execAssemblyPath, "../../../StaticData/EmailTemplates/Styles/", Email.TemplateNames.Styles);
