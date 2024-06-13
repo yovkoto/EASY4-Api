@@ -4,55 +4,58 @@
 
     public enum EEmailType
     {
+        [Description("Layout")]
+        Layout = 0,
+
         [Description("CancellationRelease")]
-        CancellationRelease,
+        CancellationRelease = 1,
 
         [Description("CancellationReminder")]
-        CancellationReminder,
+        CancellationReminder = 2,
 
         [Description("DeleteUser")]
-        DeleteUser,
+        DeleteUser = 3,
 
         [Description("Fraud")]
-        Fraud,
+        Fraud = 4,
 
-        [Description("nginxRestartn")]
-        NginxRestart,
+        [Description("nginxRestart")]
+        NginxRestart = 5,
 
         [Description("Password")]
-        Password,
+        Password = 6,
 
         [Description("Password7Days")]
-        Password7Days,
+        Password7Days = 7,
 
         [Description("Raw")]
-        Raw,
+        Raw = 8,
 
         [Description("RawSubject")]
-        RawSubject,
+        RawSubject = 9,
 
         [Description("ResetPassword")]
-        ResetPassword,
+        ResetPassword = 10,
 
         [Description("TemoInitial.otelo.dyn")]
-        TemoInitialOteloDyn,
+        TemoInitialOteloDyn = 11,
 
         [Description("TemoInitial.vf.dyn")]
-        TemoInitialVfDyn,
+        TemoInitialVfDyn = 12,
 
         [Description("TemoReminder.dyn")]
-        TemoReminderDyn,
+        TemoReminderDyn = 13,
 
         [Description("TemoReminder.otelo.dyn")]
-        TemoReminderOteloDyn,
+        TemoReminderOteloDyn = 14,
 
         [Description("TemoReminder.vf.dyn")]
-        TemoReminderVfDyn,
+        TemoReminderVfDyn = 15,
 
         [Description("Welcome")]
-        Welcome,
+        Welcome = 16,
 
         [Description("LoadBalancerWarning")]
-        LoadBalancerWarning,
+        LoadBalancerWarning = 16,
     }
 }
