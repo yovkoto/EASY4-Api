@@ -11,22 +11,15 @@
     using System.Collections.Generic;
     using System.Threading.Tasks;
 
-    public class EmailController : EasyBaseController
+    public class EmailController(IEmailService emailService, IBus bus) : EasyBaseController
     {
-        private readonly IEmailService emailService;
-        private readonly IBus bus;
-
-        public EmailController(IEmailService emailService, IBus bus)
-        {
-            this.emailService = emailService;
-            this.bus = bus;
-        }
+        private readonly IEmailService emailService = emailService;
 
         [HttpPost]
         [AllowAnonymous]
         public async Task<IActionResult> SendEmail(SendEmailRequest emailRequest)
         {
-            var client = this.bus.CreateRequestClient<EmailSenderMessageRequest>();
+            var client = bus.CreateRequestClient<EmailSenderMessageRequest>();
 
             using (var req = client.Create(new EmailSenderMessageRequest { EmailRequest = emailRequest, }, timeout: RequestTimeout.None))
             {
