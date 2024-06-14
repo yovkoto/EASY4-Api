@@ -300,6 +300,19 @@ namespace Light.Easy.Ds.BusinessLogic
         {
             var model = await PrepareArchive(externalOrderId);
 
+            foreach (ArchiveFile archiveFile in model.SessionFiles)
+            {
+                await this.bus.Publish<IBlobFileUploadRequest>(
+                    new
+                    {
+                        ContainerName = Constants.BlobContainerNames.Contracts,
+                        BlobName = archiveFile.FileName,
+                        ContentType = HttpContentType.ApplicationPdf,
+                        Data = Convert.FromBase64String(archiveFile.BinaryData),
+                        RequiresLockedStorage = true
+                    });
+            }
+
             var archive = apiService.Run<ApiResponse<OrderDTO>, OrderDTO>(new ApiRequest
             {
                 Url = options.ArchiveUrl,
