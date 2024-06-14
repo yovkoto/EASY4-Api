@@ -114,14 +114,8 @@
                 IsBodyHtml = true
             };
             mailMessage.To.Add(emailRequest.To);
-            try
-            {
-                await smtpClient.SendMailAsync(mailMessage);
-            }
-            catch (Exception ex)
-            {
-                var b = ex;
-            }
+            
+            await smtpClient.SendMailAsync(mailMessage);
         }
     }
 }
