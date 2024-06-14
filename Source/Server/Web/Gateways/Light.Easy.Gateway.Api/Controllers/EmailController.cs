@@ -26,13 +26,6 @@
         [AllowAnonymous]
         public async Task<IActionResult> SendEmail(SendEmailRequest emailRequest)
         {
-            //var emailModel = new EmailModel
-            //{
-            //    To = "georgip@lightds.de",
-            //    Subject = "Test Email",
-            //    Body = "<h1>This is a test email</h1><p>Sent from ASP.NET Core</p>"
-            //};
-
             var client = this.bus.CreateRequestClient<EmailSenderMessageRequest>();
 
             using (var req = client.Create(new EmailSenderMessageRequest { EmailRequest = emailRequest, }, timeout: RequestTimeout.None))
