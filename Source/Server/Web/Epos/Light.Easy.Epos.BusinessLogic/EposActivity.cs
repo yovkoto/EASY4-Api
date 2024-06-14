@@ -3,7 +3,6 @@
     using System;
     using System.Threading.Tasks;
     using Automatonymous;
-    using GreenPipes;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Epos.BusinessLogic.Abstractions;
@@ -13,7 +12,9 @@
     using MassTransit;
     using Microsoft.Extensions.Logging;
 
-    public abstract class EposActivity<TState, T> : Activity<TState, T>
+    public abstract class EposActivity<TState, T> : IStateMachineActivity<TState, T>
+        where TState : class, SagaStateMachineInstance
+        where T : class
     {
         public EposActivity(
             IEposClientService epos,
@@ -35,9 +36,9 @@
 
         public abstract void Accept(StateMachineVisitor visitor);
 
-        public abstract Task Execute(BehaviorContext<TState, T> context, Behavior<TState, T> next);
+        public abstract Task Execute(BehaviorContext<TState, T> context, IBehavior<TState, T> next);
 
-        public abstract Task Faulted<TException>(BehaviorExceptionContext<TState, T, TException> context, Behavior<TState, T> next)
+        public abstract Task Faulted<TException>(BehaviorExceptionContext<TState, T, TException> context, IBehavior<TState, T> next)
             where TException : Exception;
 
         public abstract void Probe(ProbeContext context);
@@ -77,23 +78,23 @@
 
         }
 
-        public override async Task Execute(BehaviorContext<EposState, EposRequestItem> context, Behavior<EposState, EposRequestItem> next)
+        public override async Task Execute(BehaviorContext<EposState, EposRequestItem> context, IBehavior<EposState, EposRequestItem> next)
         {
             this.Hit();
 
             if (context.TryGetPayload(out SagaConsumeContext<EposState, EposCacheItem> payload))
             {
-                this.Logger.LogInformation(Light.Easy.Domain.Common.Messages.Log.GetActivity(context.Data.TaskId));
+                this.Logger.LogInformation(Light.Easy.Domain.Common.Messages.Log.GetActivity(context.Message.TaskId));
             }
 
-            await this.EposCache.Save<EposRequestItem>(context.Data);
+            await this.EposCache.Save<EposRequestItem>(context.Message);
 
-            await this.Epos.SendAsync(new EposFile() { Content = context.Data.Request.ToXml(), Id = context.Data.TaskId, IsLegacy = false });
+            await this.Epos.SendAsync(new EposFile() { Content = context.Message.Request.ToXml(), Id = context.Message.TaskId, IsLegacy = false });
 
             await next.Execute(context);
         }
 
-        public override Task Faulted<TException>(BehaviorExceptionContext<EposState, EposRequestItem, TException> context, Behavior<EposState, EposRequestItem> next)
+        public override Task Faulted<TException>(BehaviorExceptionContext<EposState, EposRequestItem, TException> context, IBehavior<EposState, EposRequestItem> next)
         {
             return next.Faulted(context);
         }
@@ -119,19 +120,19 @@
         {
         }
 
-        public override async Task Execute(BehaviorContext<EposState, EposResponseItem> context, Behavior<EposState, EposResponseItem> next)
+        public override async Task Execute(BehaviorContext<EposState, EposResponseItem> context, IBehavior<EposState, EposResponseItem> next)
         {
             this.Hit();
 
             if (context.TryGetPayload(out SagaConsumeContext<EposState, EposResponseItem> payload))
             {
-                this.Logger.LogInformation(Light.Easy.Domain.Common.Messages.Log.GetActivity(context.Data.TaskId));
+                this.Logger.LogInformation(Light.Easy.Domain.Common.Messages.Log.GetActivity(context.Message.TaskId));
             }
 
             // collect responses
-            var item = await this.EposCache.Auto<EposCacheItem>(context.Data.TaskId, (x) =>
+            var item = await this.EposCache.Auto<EposCacheItem>(context.Message.TaskId, (x) =>
             {
-                x.Collect(context.Data);
+                x.Collect(context.Message);
             });
 
             await this.EposCache.Save(item);
@@ -145,7 +146,7 @@
             await next.Execute(context);
         }
 
-        public override Task Faulted<TException>(BehaviorExceptionContext<EposState, EposResponseItem, TException> context, Behavior<EposState, EposResponseItem> next)
+        public override Task Faulted<TException>(BehaviorExceptionContext<EposState, EposResponseItem, TException> context, IBehavior<EposState, EposResponseItem> next)
         {
             return next.Faulted(context);
         }
@@ -175,24 +176,24 @@
         {
         }
 
-        public override async Task Execute(BehaviorContext<EposState, EposDoneItem> context, Behavior<EposState, EposDoneItem> next)
+        public override async Task Execute(BehaviorContext<EposState, EposDoneItem> context, IBehavior<EposState, EposDoneItem> next)
         {
             this.Hit();
 
             if (context.TryGetPayload(out SagaConsumeContext<EposState, EposDoneItem> payload))
             {
-                this.Logger.LogInformation(Light.Easy.Domain.Common.Messages.Log.GetActivity(context.Data.TaskId));
+                this.Logger.LogInformation(Light.Easy.Domain.Common.Messages.Log.GetActivity(context.Message.TaskId));
             }
 
-            using (var svc = EasyOperationService.FromDatabase(this.Mongo, context.Data.OperationId))
+            using (var svc = EasyOperationService.FromDatabase(this.Mongo, context.Message.OperationId))
             {
-                await svc.Current.ReactAsync(this.Bus, context.Data);
+                await svc.Current.ReactAsync(this.Bus, context.Message);
             }
 
             await next.Execute(context);
         }
 
-        public override Task Faulted<TException>(BehaviorExceptionContext<EposState, EposDoneItem, TException> context, Behavior<EposState, EposDoneItem> next)
+        public override Task Faulted<TException>(BehaviorExceptionContext<EposState, EposDoneItem, TException> context, IBehavior<EposState, EposDoneItem> next)
         {
             return next.Faulted(context);
         }

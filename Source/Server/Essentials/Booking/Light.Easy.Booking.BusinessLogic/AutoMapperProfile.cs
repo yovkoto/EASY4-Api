@@ -51,18 +51,20 @@
                 res = MappingProfile.MapperInstance.Map<List<Order>>(source.Orders);
             }
 
-            // ensure each one has Key
+            // 2024-01-01 sm: ensure each one has Key
+            // 2024-05-27 sm: is needed because one can switch orders in UI e.g. delte one and add another.
             foreach (var o in res)
             {
-                if (string.IsNullOrEmpty(o.Key))
+                // 2024-05-27 sm: and ensure it is not giuid or bullshit but represents.
+                if (string.IsNullOrEmpty(o.Key) || !EposContractCache.TryParse(o.Key, out _))
                 {
                     int i = 0;
 
                     while (i < 100)
                     {
-                        var key = EposContractId.GetOrderId(System.DateTime.Now, destination.Creator, 0);
+                        var key = EposContractId.GetOrderId(System.DateTime.Now, destination.Creator, i);
 
-                        // key not present in the order list
+                        // key not present in the order list => so assign and continue.
                         if (!res.Select(x => x.Key).ToList().Contains(key))
                         {
                             o.Key = key;
@@ -158,8 +160,10 @@
                 }));
 
             this.CreateMap<ProcessDTO, Process>()
-                .ForMember(t => t.Orders, s => s.MapFrom<OrderResolver>())
-                .ForMember(t => t.Creator, s => s.MapFrom<ReadonlyValueResolver>());
+                .ForMember(t => t.Creator, o => o.SetMappingOrder(0))
+                .ForMember(t => t.Orders, o => o.SetMappingOrder(1))
+                .ForMember(t => t.Creator, s => s.MapFrom<ReadonlyValueResolver>())
+                .ForMember(t => t.Orders, s => s.MapFrom<OrderResolver>());
 
             this.CreateMap<OrderDTO, Order>()
                 .ForMember(t => t.PortationTypeId, s => s.MapFrom(d => d.PortingType))

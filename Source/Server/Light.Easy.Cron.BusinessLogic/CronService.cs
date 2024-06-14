@@ -131,8 +131,8 @@
 
             HttpWebRequest objRequest = (HttpWebRequest)WebRequest.Create(urlOneDayBefore);
             objRequest.Method = "GET";
-            objRequest.Headers = new WebHeaderCollection();
-            
+
+
             HttpWebResponse objResponse = (HttpWebResponse)objRequest.GetResponse();
             string result = string.Empty;
 

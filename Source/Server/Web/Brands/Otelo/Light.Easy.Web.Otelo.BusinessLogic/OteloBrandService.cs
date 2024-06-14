@@ -10,6 +10,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Messaging.Abstractions;
@@ -63,15 +64,13 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             this.logger = logger;
         }
 
-        public async Task<IApiResponse<Mtan>> MagmaMtan(OperationContext context)
-        {
-            return await this.customerService.MagmaMtan(context);
-        }
+        public async Task<IApiResponse<Mtan>> CreateTanAsync(OperationContext context) => await this.customerService.CreateTanAsync(context);
 
-        public async Task<AuthToken> MagmaAuthToken(OperationContext context)
-        {
-            return await this.customerService.MagmaAuthToken(context);
-        }
+        public async Task<ProcessDTO> ContinueWithTanAsync(OperationContext context) => await this.customerService.ContinueWithTanAsync(context);
+
+        public async Task<ProcessDTO> ContinueSkipAsync(OperationContext context) => await this.customerService.ContinueSkipAsync(context);
+
+        public async Task<ContainsError> SkipLoginAsync(OperationContext context) => await this.customerService.SkipLoginAsync(context);
 
         public async Task<ProcessDTO> Login(OperationContext context)
         {
@@ -491,7 +490,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 token = t.Result;
             }
 
-            ActivationInitiateRequest request = new ActivationInitiateRequest(operation, this.dealerCache.epmPortfolio, data.Customer);
+            ActivationInitiateRequest request = new ActivationInitiateRequest(operation, this.dealerCache.EpmPortfolio, data.Customer);
 
             return this.brandApiService.Run<ActivationInitiateResponse, OrderInitiated>(this.PrepareRequest(request, token));
         }

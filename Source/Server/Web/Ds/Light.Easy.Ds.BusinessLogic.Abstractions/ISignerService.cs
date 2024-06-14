@@ -13,7 +13,7 @@
     {
         public Task<SignStartResponse> SendSignRequest(SignStartRequestMessage signStartRequest);
 
-        Task<IEnumerable<Document>> Process(string idnowOrderId, string externalOrderId);
+        Task<IEnumerable<Document>> Process(string idnowOrderId, string externalOrderId, string brandKey = "");
 
         Task<IApiResponse<OrderDTO>> Archive(string externalOrderId);
 

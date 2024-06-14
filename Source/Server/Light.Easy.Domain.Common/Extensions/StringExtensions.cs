@@ -5,6 +5,7 @@
     using System.Collections.Generic;
     using System.IO;
     using System.Linq;
+    using System.Linq.Expressions;
     using System.Reflection;
     using System.Runtime.Serialization;
     using System.Runtime.Serialization.Formatters.Binary;
@@ -170,6 +171,15 @@
 
     public static class ReflectionExtensions
     {
+        public static string GetDesignModeValue<T>(this Expression<Func<T>> propertyExpression)
+        {
+            var propName = (propertyExpression.Body as MemberExpression).Member.Name;
+
+            var value = string.Format("<{0}>", propName);
+
+            return value;
+        }
+
         public static object GetDeepPropertyValue(this object obj, string propertyName)
         {
             foreach (var prop in propertyName.Split('.').Select(s => obj.GetType().GetProperty(s)))
@@ -300,25 +310,28 @@
         /// <returns>The copied object.</returns>
         public static T CloneBinary<T>(this T source)
         {
-            if (!typeof(T).IsSerializable)
-            {
-                throw new ArgumentException("The type must be serializable.", "source");
-            }
+            // if (!typeof(T).IsSerializable)
+            // {
+            //     throw new ArgumentException("The type must be serializable.", "source");
+            // }
 
             // Don't serialize a null object, simply return the default for that object
-            if (Object.ReferenceEquals(source, null))
+            if (ReferenceEquals(source, null))
             {
                 return default(T);
             }
 
-            IFormatter formatter = new BinaryFormatter();
-            Stream stream = new MemoryStream();
-            using (stream)
-            {
-                formatter.Serialize(stream, source);
-                stream.Seek(0, SeekOrigin.Begin);
-                return (T)formatter.Deserialize(stream);
-            }
+            string serialized = JsonConvert.SerializeObject(source);
+            return JsonConvert.DeserializeObject<T>(serialized);
+
+            // IFormatter formatter = new BinaryFormatter();
+            // Stream stream = new MemoryStream();
+            // using (stream)
+            // {
+            //     formatter.Serialize(stream, source);
+            //     stream.Seek(0, SeekOrigin.Begin);
+            //     return (T)formatter.Deserialize(stream);
+            // }
         }
 
         public static T Trim<T>(this T source)
