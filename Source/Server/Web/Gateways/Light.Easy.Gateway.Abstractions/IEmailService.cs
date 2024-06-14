@@ -5,6 +5,6 @@
 
     public interface IEmailService
     {
-        Task SendEmailAsync(EmailModel emailModel);
+        Task SendEmailAsync(SendEmailRequest emailModel);
     }
 }

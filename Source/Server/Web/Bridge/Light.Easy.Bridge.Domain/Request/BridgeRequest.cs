@@ -29,7 +29,7 @@
                 brandApi = ContainerContext.Current.Configuration
                     .Local.Interfaces.First(x => x.Id == InterfaceKeys.ApiBridgeMail);
 
-                context.Model = EmailBridge.CreateInstance((Email)context.Model);
+                context.Model = EmailBridge.CreateInstance((Model.Email)context.Model);
             }
             else
             {

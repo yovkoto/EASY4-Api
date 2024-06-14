@@ -796,9 +796,9 @@
             {
                 using var request = bridge.Create(new
                 {
-                    Model = new List<Email>
+                    Model = new List<Bridge.Domain.Model.Email>
                     {
-                        new Email
+                        new Bridge.Domain.Model.Email
                         {
                             Properties = new Dictionary<string, string>
                             {

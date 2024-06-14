@@ -83,6 +83,7 @@
                 public const string AvailabilityFailed = "0x0000012-500";
                 public const string EndpointAlreadyRegistered = "0x0000013-500";
                 public const string EndpointNotRegistered = "0x0000014-500";
+                public const string EmailTemplateNotFound = "0x0000015-500";
 
                 public static class Database
                 {
@@ -570,6 +571,32 @@
             public const string Welcome = "Welcome";
             public const string ResetPassword = "ResetPassword";
             public const string Raw = "Raw";
+        }
+
+        public static class Email
+        {
+            public static class Placeholders
+            {
+                public const string Style = "[[style]]";
+                public const string Title = "[[title]]";
+                public const string Template = "[[template]]";
+            }
+
+            public static class TemplateNames
+            {
+                public const string Styles = "styles.css";
+            }
+
+            public static class Properties
+            {
+                public const string Link = "link";
+                public const string Title = "title";
+            }
+
+            public static class PropertyValues
+            {
+                public const string Link = "https://vf-easy.de";
+            }
         }
 
         public static class Strings
