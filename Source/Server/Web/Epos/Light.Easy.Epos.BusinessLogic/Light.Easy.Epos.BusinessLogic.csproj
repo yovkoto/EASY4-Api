@@ -17,6 +17,7 @@
     <ProjectReference Include="..\..\..\Light.Easy.Domain.Abstractions\Light.Easy.Domain.Abstractions.csproj" />
     <ProjectReference Include="..\..\..\Light.Easy.Domain.Security\Light.Easy.Domain.Security.csproj" />
     <ProjectReference Include="..\..\..\Light.Easy.Domain.Shared\Light.Easy.Domain.Shared.csproj" />
+    <ProjectReference Include="..\..\Gateways\Light.Easy.Gateway.Abstractions\Light.Easy.Gateway.Abstractions.csproj" />
     <ProjectReference Include="..\Light.Easy.Epos.BusinessLogic.Abstractions\Light.Easy.Epos.BusinessLogic.Abstractions.csproj" />
     <ProjectReference Include="..\Light.Easy.Epos.Domain\Light.Easy.Epos.Domain.csproj" />
   </ItemGroup>

@@ -69,7 +69,7 @@
                 Model = new EposFile()
                 {
                     Filename = file.FileName,
-                    Content = new StreamReader(file.OpenReadStream()).ReadToEnd(),
+                    Content = await new StreamReader(file.OpenReadStream()).ReadToEndAsync(),
                     ContentEncoding = Constants.ContentEncoding.Plain
                 }
             };

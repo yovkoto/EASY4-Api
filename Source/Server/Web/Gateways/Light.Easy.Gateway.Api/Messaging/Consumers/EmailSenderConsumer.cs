@@ -5,18 +5,11 @@
     using Light.Easy.Gateway.Domain.Email;
     using MassTransit;
 
-    public class EmailSenderConsumer : IConsumer<EmailSenderMessageRequest>
+    public class EmailSenderConsumer(IEmailService emailService) : IConsumer<EmailSenderMessageRequest>
     {
-        private readonly IEmailService emailService;
-
-        public EmailSenderConsumer(IEmailService emailService)
-        {
-            this.emailService = emailService;
-        }
-
         public async Task Consume(ConsumeContext<EmailSenderMessageRequest> context)
         {
-            await this.emailService.SendEmailAsync(context.Message.EmailRequest);
+            await emailService.SendEmailAsync(context.Message.EmailRequest);
             await context.RespondAsync(new EmailSenderMessageResponse());
         }
     }
