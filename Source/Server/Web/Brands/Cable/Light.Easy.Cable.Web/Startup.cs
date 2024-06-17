@@ -9,6 +9,7 @@
     using Light.Easy.Cable.BusinessLogic.Abstractions;
     using Light.Easy.Cable.Web.Messaging.Consumers;
     using Light.Easy.Domain.Common.Context;
+    using Light.Easy.Domain.Messaging.Services;
     using Light.Easy.Domain.Web;
     using Light.Easy.Domain.Web.Extensions;
     using Light.Easy.Store.Web;
@@ -51,6 +52,7 @@
                 .AddScoped<IOrderRepository, OrderRepository>()
                 .AddScoped<IOrderConfigRepository, OrderConfigRepository>()
                 .AddScoped<IPaymentRepository, PaymentRepository>()
+                .AddScoped<IAvailabilityService, AvailabilityService>()
                 .AddSqlServerDb<BookingDbContext, BookingDbContext>();
         }
     }

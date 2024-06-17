@@ -331,15 +331,15 @@
 
             if (parent != null)
             {
-                this.customerData = await this.customerService.Load(parent.BrandId, this.context.Clone(process.Customer));
+                this.customerData = await this.customerService.Load(parent.BrandId, this.context.Clone(process.Customer), false);
             }
             else if (process.HasActivationTypeOnly(EActivationType.multiSimBooking))
             {
-                this.customerData = await this.customerService.Load(BrandKeys.Vodafone, this.context.Clone(process.Customer));
+                this.customerData = await this.customerService.Load(BrandKeys.Vodafone, this.context.Clone(process.Customer), false);
             }
             else if (process.HasActivationTypeOnly(EActivationType.bookService) && process.HasBrandOnly(BrandKeys.Dsl))
             {
-                this.customerData = await this.customerService.Load(BrandKeys.Dsl, this.context.Clone(process.Customer));
+                this.customerData = await this.customerService.Load(BrandKeys.Dsl, this.context.Clone(process.Customer), false);
             }
         }
 

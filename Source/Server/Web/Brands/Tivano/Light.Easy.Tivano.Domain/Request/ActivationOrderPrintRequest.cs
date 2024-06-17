@@ -4,6 +4,7 @@
     using System.Net;
     using System.Xml.Serialization;
     using Light.Easy.Brand.BusinessLogic;
+    using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Models.DTO.Booking;
@@ -13,13 +14,13 @@
 
     public class ActivationOrderPrintRequest : ApiRequest
     {
-        public ActivationOrderPrintRequest(OperationContext context, ProcessDTO process, ContainerCache cache)
+        public ActivationOrderPrintRequest(OperationContext context, ProcessDTO process, BrandDTO tivanoCache)
         {
             this.Method = System.Net.Http.HttpMethod.Put;
             var m = process;
             string xmlData = string.Empty;
 
-            var mappedOrderToXML = ActivationOrderPrintRequestXML.MapOrderToXML(m, context.Principal, cache);
+            var mappedOrderToXML = ActivationOrderPrintRequestXML.MapOrderToXML(m, context.Principal, tivanoCache);
             XmlSerializerNamespaces ns = new XmlSerializerNamespaces();
             ns.Add(string.Empty, string.Empty);
             xmlData = mappedOrderToXML.Serialize<ActivationOrderPrintRequestXML>(ns);

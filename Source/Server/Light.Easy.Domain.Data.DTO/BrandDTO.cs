@@ -21,6 +21,10 @@
         public EBusinessCase businessCase { get; set; }
 
         public EActivationType activationType { get; set; }
+
+        public EServiceType serviceType { get; set; }
+
+        public EConfigTypeProductSubService configType { get; set; }
     }
 
     public class BrandDTO : BaseModelContext<string>, IMapFrom<Brand>, IContainsError, IBusObject, ICacheable

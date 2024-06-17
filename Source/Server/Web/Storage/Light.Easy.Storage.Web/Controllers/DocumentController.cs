@@ -12,23 +12,14 @@
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
 
-    public class DocumentController : ApiController
+    public class DocumentController(
+        IDocumentRepository documentRepository,
+        IStorageService storageService,
+        IStorageServiceFactory storageServiceFactory,
+        ILogger<DocumentController> logger)
+        : ApiController
     {
         private const string OteloGlobalBlobFileName = "otelo-global.json";
-
-        private readonly IDocumentRepository documentRepository;
-        private readonly ILogger<DocumentController> logger;
-        private readonly IStorageService storageService;
-
-        public DocumentController(
-            IDocumentRepository documentRepository,
-            IStorageService storageSerevice,
-            ILogger<DocumentController> logger)
-        {
-            this.documentRepository = documentRepository;
-            this.storageService = storageSerevice;
-            this.logger = logger;
-        }
 
         [HttpGet("{id}")]
         public async Task<IActionResult> Index(string id)
@@ -36,13 +27,13 @@
             return await EasyWrapper<DocumentActionResultDTO>.RunAutoAsync<DocumentActionResultDTO, OperationContext>(
                 async () =>
             {
-                this.logger.LogInformation($"document: {id}");
+                logger.LogInformation($"document: {id}");
 
                 var principal = EasyPrincipal.FromContext(this.HttpContext);
 
-                var doc = await this.documentRepository.GetByName(id);
+                var doc = await documentRepository.GetByName(id);
 
-                var result = await this.storageService.GetByName(id, Core.Storage.Azure.Domain.Constants.BlobContainerNames.Contracts);
+                var result = await storageService.GetByName(id, Core.Storage.Azure.Domain.Constants.BlobContainerNames.Contracts);
 
                 DocumentActionResultDTO res = new DocumentActionResultDTO()
                 {
@@ -60,9 +51,11 @@
         [HttpPost("[action]")]
         public async Task<IActionResult> Upload(IBlobFileUploadRequest model)
         {
-            this.logger.LogInformation($"Try to upload {model.BlobName}/{model.Data.ToString().Length} -> {model.ContainerName} ");
+            logger.LogInformation($"Try to upload {model.BlobName}/{model.Data.ToString().Length} -> {model.ContainerName} ");
 
-            await this.storageService.Save(model.BlobName, model.ContainerName, await model.Data.Value, model.ContentType, model.Tags);
+            var service = await storageServiceFactory.GetStorageService(model);
+
+            await service.Save(model.BlobName, model.ContainerName, await model.Data.Value, model.ContentType, model.Tags);
 
             return Ok(new { Id = model.BlobName });
         }
@@ -73,7 +66,7 @@
             return await EasyWrapper<BaseBlobResponse>.RunAutoAsync<BaseBlobResponse, OperationContext>(
                 async () =>
                 {
-                    return await this.storageService.GetByName(OteloGlobalBlobFileName, Constants.BlobContainerNames.OteloGlobal);
+                    return await storageService.GetByName(OteloGlobalBlobFileName, Constants.BlobContainerNames.OteloGlobal);
                 },
                 null,
                 null);

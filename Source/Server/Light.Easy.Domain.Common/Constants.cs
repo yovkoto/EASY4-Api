@@ -112,6 +112,7 @@
             {
                 public const string RetailerIdMissing = "1x0000001";
                 public const string EpmProductsMissing = "1x0000100";
+                public const string ActionNotAllowedForBrand = "1x0000101";
             }
 
             public static class Parser
@@ -180,6 +181,7 @@
                     public const string MissingCreator = "7x1600005-500";
                     public const string UploadFailed = "7x1600006-500";
                     public const string LoadOrderFailed = "7x1600007-500";
+                    public const string PdfSignSagaExpired = "7x1600008-500";
                 }
 
                 public static class Tivano
@@ -218,6 +220,8 @@
                     public const string OteloInvalidIdentDate = "7x0300002-400";
                     public const string OteloValidateAddressFailed = "7x0300003-400";
                     public const string OteloAddressBlacklisted = "7x0300004-400";
+                    public const string TanValidationFailed = "7x0300004-406";
+                    public const string CustomerWithSkipFailed = "7x0300005-406";
                 }
 
                 public static class Epm
@@ -345,6 +349,7 @@
                 public const string MsisdnBlocked = "11x0000005-403";
                 public const string MaskNotFound = "11x0000006-400";
                 public const string BrandNotFound = "11x0000007-404";
+                public const string CachedProcessNotFound = "11x0000008-404";
             }
 
             public static class Storage
@@ -377,6 +382,7 @@
                 public const string DownloadCallPdfForSigningFailed = "9x0000002-400";
                 public const string DownloadCallImageForSigningFailed = "9x0000003-400";
                 public const string DownloadCallMissingPdf = "9x0000004-400";
+                public const string InvalidPdf = "9x0000005-400";
             }
 
             public static class Shop

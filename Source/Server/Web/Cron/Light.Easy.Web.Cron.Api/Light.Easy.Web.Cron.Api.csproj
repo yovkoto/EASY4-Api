@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
-    <TargetFramework>netcoreapp3.1</TargetFramework>
+    <TargetFramework>net8.0</TargetFramework>
     <UserSecretsId>cron</UserSecretsId>
   </PropertyGroup>
 
@@ -13,6 +13,7 @@
     <ProjectReference Include="..\..\..\Light.Easy.Domain.Web\Light.Easy.Domain.Web.csproj" />
     <ProjectReference Include="..\..\Am\Light.Easy.Web.AM.Abstractions\Light.Easy.Web.AM.Abstractions.csproj" />
     <ProjectReference Include="..\..\Am\Light.Easy.Web.AM.BusinessLogic\Light.Easy.Web.AM.BusinessLogic.csproj" />
+    <ProjectReference Include="..\..\Log\Light.Easy.Web.Log.BusinessLogic\Light.Easy.Web.Log.BusinessLogic.csproj" />
   </ItemGroup>
 
   <ItemGroup>

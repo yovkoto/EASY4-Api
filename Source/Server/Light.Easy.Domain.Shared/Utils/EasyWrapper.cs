@@ -3,6 +3,7 @@
     using System;
     using System.IO;
     using System.Net;
+    using System.Security.Cryptography;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Extensions;
@@ -82,7 +83,14 @@
             {
                 ContainerContext.Current.Logger.Error(ex, ex.Message);
 
-                e = new EasyException(ErrorCodes.Internal.UnknownError, ex);
+                if (ex.InnerException != null && ex.InnerException.GetType() == typeof(EasyException))
+                {
+                    e = (EasyException)ex.InnerException;
+                }
+                else
+                {
+                    e = new EasyException(ErrorCodes.Internal.UnknownError, ex);
+                }
             }
 
             if (model != null)
@@ -163,7 +171,10 @@
                     wrap.data = wrap.data.AppendProperty<T>(Properties.ErrorU, e.GetError());
                 }
 
-                SentrySdk.CaptureException(e);
+                if (SentrySdk.IsEnabled)
+                {
+                    SentrySdk.CaptureException(e);
+                }
             }
 
             return wrap.data;

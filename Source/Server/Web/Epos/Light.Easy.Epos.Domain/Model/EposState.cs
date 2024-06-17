@@ -1,8 +1,7 @@
 ﻿namespace Light.Easy.Epos.Domain.Model
 {
     using System;
-    using Automatonymous;
-    using MassTransit.Saga;
+    using MassTransit;
     using MongoDB.Bson.Serialization;
     using MongoDB.Bson.Serialization.Serializers;
 
@@ -11,7 +10,7 @@
         public Guid CorrelationId { get; set; }
 
         /// <summary>
-        /// The epos taskid
+        /// The epos taskid.
         /// </summary>
         public string TaskId { get; set; }
 

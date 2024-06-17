@@ -4,6 +4,7 @@
     using System.Collections.Generic;
     using System.Linq;
     using System.Threading.Tasks;
+    using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Context;
@@ -18,6 +19,7 @@
     using MassTransit;
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
+    using MongoDB.Driver;
     using Newtonsoft.Json;
     using static Light.Easy.Domain.Common.Constants;
 
@@ -449,8 +451,9 @@
         {
             try
             {
-                var storedFiles = await this.mongo.GetAsync<EposFile>();
-                var rejectedFiles = storedFiles.Where(x => x.Status == (int)EEposFileStatus.Rejected);
+                var rejectedFiles = await this.mongo.GetAsync(Builders<EposFile>.Filter.Eq(x => x.EposClientId, this.Client.Id)
+                    & Builders<EposFile>.Filter.Eq(x => x.Status, (int)EEposFileStatus.Rejected));
+
                 return rejectedFiles;
             }
             catch (Exception ex)
@@ -458,6 +461,18 @@
                 this.logger.LogError(new Exception("Error get rejected", ex).ToString());
 
                 throw ex;
+            }
+        }
+
+        public async Task Archive(object model)
+        {
+            try
+            {
+                await this.bus.Publish<IBlobFileUploadRequest>(model);
+            }
+            catch (Exception e)
+            {
+                this.logger.LogError(e.ToDetailedString());
             }
         }
 

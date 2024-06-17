@@ -12,8 +12,6 @@
 
         public Guid OperationId { get; set; }
 
-        public string Surname { get; set; }
-
         public string Birthday { get; set; }
 
         public string Zip { get; set; }

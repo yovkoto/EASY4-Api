@@ -9,7 +9,7 @@
     {
         Task Log(MongoLogEntityWrapper[] mongoEntities);
 
-        Task AddAsync<T>(T mongoEntities)
+        Task AddAsync<T>(T mongoEntity)
             where T : class, new();
 
         Task UpdateAsync<T>(T mongoEntities)
@@ -27,7 +27,7 @@
         Task DropAsync<T>()
             where T : class, new();
 
-        Task<IList<T>> GetAsync<T>()
+        Task<IList<T>> GetAsync<T>(FilterDefinition<T> filter)
             where T : class, new();
 
         Task<T> GetByIdAsync<T>(string id)

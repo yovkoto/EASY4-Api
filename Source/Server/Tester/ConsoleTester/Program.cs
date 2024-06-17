@@ -37,6 +37,10 @@
 
         private static void Main(string[] args)
         {
+            var c1 = DemoData.DTO.Root.Customers.Vf.Jens;
+            var c2 = DemoData.DTO.Root.Customers.Otelo.Freddy;
+            var a = DemoData.DTO.Root.Addresses.Jens;
+
             new Pdf().Run();
 
             System.Diagnostics.Trace.WriteLine(EContractSummaryCustomerType.VKD.ToString());
@@ -284,119 +288,5 @@
 
             public object Message { get; set; }
         }
-
-        // static new IHostBuilder CreateHostBuilder(string[] args)
-        // {
-        //    var b = Host.CreateDefaultBuilder(args)
-        //        .ConfigureServices((context, services) =>
-        //        {
-        //            var brokerType = configuration.GetValue<EBrokerType>("Easy:Global:Bus:BrokerType");
-        //            services
-        //                    .AddMassTransit(mt =>
-        //                    {
-        //                        mt.AddBus(context =>
-        //                        {
-        //                            // init messagedata repo (for storing big messages -> string, Stream, byte[]
-        //                            IMessageDataRepository messageDataRepository = new InMemoryMessageDataRepository();
-
-        // string msgDataConStr = configuration.GetValue<string>("Easy:Global:Bus:MessageData:ConString");
-        //                            if (!string.IsNullOrEmpty(msgDataConStr))
-        //                            {
-        //                                messageDataRepository = new AzureStorageMessageDataRepository(msgDataConStr, configuration.GetValue<string>("Easy:Global:Bus:MessageData:ContainerName"));
-        //                            }
-
-        // IBusControl bus = null;
-
-        // if (brokerType == EBrokerType.Rabbit)
-        //                            {
-        //                                bus = Bus.Factory.CreateUsingRabbitMq(rmq =>
-        //                                {
-        //                                    rmq.UseMessageData(messageDataRepository);
-
-        // string url = configuration.GetValue<string>("Easy:Global:Bus:Connection:Url");
-        //                                    string username = configuration.GetValue<string>("Easy:Global:Bus:Connection:Username");
-        //                                    string password = configuration.GetValue<string>("Easy:Global:Bus:Connection:Password");
-
-        // rmq.Host(url, host =>
-        //                                    {
-        //                                        host.Username(username);
-        //                                        host.Password(password);
-        //                                    });
-
-        // rmq.UseHealthCheck(context);
-
-        // rmq.UseDelayedExchangeMessageScheduler();
-        //                                    rmq.Lazy = true;
-        //                                    rmq.UseInMemoryOutbox();
-        //                                    rmq.ConfigureEndpoints(context);
-        //                                });
-        //                            }
-        //                            else if (brokerType == EBrokerType.AzureServiceBus)
-        //                            {
-        //                                bus = Bus.Factory.CreateUsingAzureServiceBus(asb =>
-        //                                {
-        //                                    asb.UseMessageData(messageDataRepository);
-
-        // string url = configuration.GetValue<string>("Easy:Global:Bus:Connection:Url");
-        //                                    string teanantId = configuration.GetValue<string>("Easy:Global:Bus:Connection:TenantId");
-        //                                    string clientId = configuration.GetValue<string>("Easy:Global:Bus:Connection:ClientId");
-        //                                    string clientSecret = configuration.GetValue<string>("Easy:Global:Bus:Connection:ClientSecret");
-
-        // AzureActiveDirectoryTokenProvider.AuthenticationCallback authCallback = async (audience, authority, state) =>
-        //                                    {
-        //                                        IConfidentialClientApplication app = ConfidentialClientApplicationBuilder.Create(clientId)
-        //                                                        .WithAuthority(authority)
-        //                                                        .WithClientSecret(clientSecret)
-        //                                                        .Build();
-
-        // var serviceBusAudience = new Uri("https://servicebus.azure.net");
-
-        // var authResult = await app.AcquireTokenForClient(new string[] { $"{serviceBusAudience}/.default" }).ExecuteAsync();
-
-        // return authResult.AccessToken;
-        //                                    };
-
-        // var settings = new HostSettings
-        //                                    {
-        //                                        ServiceUri = new Uri(url),
-        //                                        TokenProvider = TokenProvider.CreateAzureActiveDirectoryTokenProvider(authCallback, $"https://login.windows.net/{teanantId}")
-        //                                    };
-
-        // asb.Host(settings);
-
-        // asb.UseHealthCheck(context);
-
-        // asb.UseServiceBusMessageScheduler();
-
-        // asb.UseInMemoryOutbox();
-        //                                    asb.ConfigureEndpoints(context);
-        //                                });
-        //                            }
-
-        // if (bus == null)
-        //                            {
-        //                                throw new InvalidOperationException("Invalid broker type in configuration.");
-        //                            }
-
-        // Log.Logger.Information($"Bus started for: console-tester");
-        //                            return bus;
-        //                        });
-
-        // mt.SetInMemorySagaRepositoryProvider();
-        //                    });
-
-        // services.AddMassTransitHostedService();
-
-        // services.Configure<BlobStorageSettings>(Program.configuration.GetSection(nameof(BlobStorageSettings)));
-
-        // services.AddScoped<IStorageService, StorageService>();
-        //        })
-        //      .UseSerilog((ctx, config) =>
-        //      {
-        //          config.ReadFrom.Configuration(ctx.Configuration);
-        //      });
-
-        // return b;
-        // }
     }
 }

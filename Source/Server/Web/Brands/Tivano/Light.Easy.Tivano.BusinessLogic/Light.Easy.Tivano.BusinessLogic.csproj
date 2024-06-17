@@ -1,12 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>netstandard2.1</TargetFramework>
+    <TargetFramework>net8.0</TargetFramework>
   </PropertyGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\..\Essentials\Brand\Light.Easy.Brand.Abstractions\Light.Easy.Brand.Abstractions.csproj" />
-    <ProjectReference Include="..\..\..\Osf\Light.Easy.Osf.BusinessLogic\Light.Easy.Osf.BusinessLogic.csproj" />
     <ProjectReference Include="..\Light.Easy.Tivano.Domain\Light.Easy.Tivano.Domain.csproj" />
     <ProjectReference Include="..\Light.Easy.Tivano.BusinessLogic.Abstractions\Light.Easy.Tivano.BusinessLogic.Abstractions.csproj" />
     <ProjectReference Include="..\..\..\..\Web\Brands\Otelo\Light.Easy.Web.Otelo.BusinessLogic\Light.Easy.Web.Otelo.BusinessLogic.csproj" />

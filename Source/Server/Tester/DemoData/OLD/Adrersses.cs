@@ -1,4 +1,4 @@
-﻿namespace DemoData
+﻿namespace DemoData.OLD
 {
     using System.Collections.Generic;
     using static Light.Easy.Domain.Common.Constants;

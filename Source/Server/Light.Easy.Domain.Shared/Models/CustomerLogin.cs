@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Domain.Shared.Models
 {
     using System;
+    using System.ComponentModel.DataAnnotations;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Shared.Brand;
 
@@ -26,8 +27,13 @@
 
         public EEposRequestType EposRequestType { get; set; }
 
-        public bool SendMtanOteloNeeded { get; set; }
+        public string SkipReason { get; set; }
+    }
 
+    // todo: (2024-06-04 sm) -> use this model for validation.
+    public class CustomerLoginSkip : CustomerLogin
+    {
+        [Required]
         public string SkipReason { get; set; }
     }
 }

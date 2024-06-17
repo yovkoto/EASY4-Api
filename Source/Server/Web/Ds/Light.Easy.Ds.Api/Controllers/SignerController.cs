@@ -15,7 +15,6 @@
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
     using Newtonsoft.Json;
-    using static Light.Easy.Domain.Common.Constants;
 
     [Route("[controller]")]
     [Authorize(Policy = Policies.Authenticated)]
@@ -47,11 +46,23 @@
 
             var client = this.bus.CreateRequestClient<SignStartRequestMessage>();
 
-            using (var req = client.Create(new { request.OrderId, request.Email, request.Gender, request.Firstname, request.Surname, request.Username, request.FileCollection, request.Callback, request.Consent, request.Brand }, timeout: RequestTimeout.None))
-            {
-                var response = await req.GetResponse<SignStartResponse>();
-                return this.Ok(response.Message);
-            }
+            using var req = client.Create(
+                new
+                {
+                    request.OrderId,
+                    request.Email,
+                    request.Gender,
+                    request.Firstname,
+                    request.Surname,
+                    request.Username,
+                    request.FileCollection,
+                    request.Callback,
+                    request.Consent,
+                    request.Brand
+                }, timeout: RequestTimeout.None);
+
+            var response = await req.GetResponse<SignStartResponse>();
+            return this.Ok(response.Message);
         }
 
         [AllowAnonymous]
@@ -73,6 +84,19 @@
             }
         }
 
+        [HttpGet("[action]")]
+        public async Task<IActionResult> Download(string orderId)
+        {
+            var client = this.bus.CreateRequestClient<IDownloadSignedPdfRequest>();
+
+            using (var req = client.Create(new { OrderId = orderId }, timeout: RequestTimeout.None))
+            {
+                var response = await req.GetResponse<IDownloadSignedPdfResponse>();
+
+                return this.File(await response.Message.Data.Value, response.Message.ContentType, response.Message.Name);
+            }
+        }
+
         [AllowAnonymous]
         [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
         [HttpGet("[action]")]
@@ -87,27 +111,49 @@
         }
 
         /// <summary>
-        /// This method will onlz deliver the model for the confirmation.
+        /// This method will only deliver the model for the confirmation.
         /// </summary>
-        /// <param name="id">The id of the order being confirmed.</param>
+        /// <param name="id">The id of the order being tested.</param>
         /// <returns>Damo data for test.</returns>
         [HttpGet]
         [Route("~/[controller]/archive/{id}")]
-        public async Task<IActionResult> Archive(string id)
+        public async Task<IActionResult> Archive(string id) => this.Ok(await this.signerService.PrepareArchive(id));
+
+        /// <summary>
+        /// Same as <see cref="Archive"/> but wil ldeliver only success and order id.
+        /// </summary>
+        /// <param name="id">The id of the order being tested.</param>
+        /// <returns>Damo data for test.</returns>
+        [HttpGet]
+        [Route("~/[controller]/archive/{id}/silent")]
+        public async Task<IActionResult> ArchiveSilent(string id)
         {
-            return this.Ok(await this.signerService.GetArchive(id));
+            var a = await this.signerService.PrepareArchive(id);
+
+            return this.Ok(new { BranchId = a.BranchId, SessionId = a.SessionId });
         }
+
+        /// <summary>
+        /// This method will execute the confirmation on the remote system.
+        /// </summary>
+        /// <param name="id">The id of the order being confirmed.</param>
+        /// <returns>The header file complete.</returns>
+        [HttpPut]
+        [Route("~/[controller]/confirm/{id}")]
+        public async Task<IActionResult> Confirm(string id) => this.Ok(await this.signerService.Archive(id));
 
         /// <summary>
         /// This method will exeute the confirmation on the remote system.
         /// </summary>
         /// <param name="id">The id of the order being confirmed.</param>
-        /// <returns></returns>
+        /// <returns>The header file complete.</returns>
         [HttpPut]
-        [Route("~/[controller]/[action]/{id}")]
-        public async Task<IActionResult> Confirm(string id)
+        [Route("~/[controller]/confirm/{id}/silent")]
+        public async Task<IActionResult> ConfirmSilent(string id)
         {
-            return this.Ok(await this.signerService.Archive(id));
+            var a = await this.signerService.Archive(id);
+
+            return this.Ok(new { Ok = a.Ok, OrderId = a.Data.Id });
         }
 
         [HttpGet]

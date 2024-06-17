@@ -33,6 +33,7 @@
     using MassTransit;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.EntityFrameworkCore;
+    using Microsoft.Extensions.Hosting;
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
     using Newtonsoft.Json;
@@ -47,12 +48,12 @@
         private readonly IBus bus;
         private readonly ICache cache;
         private readonly IMapper mapper;
-        private readonly IHostingEnvironment hostingEnv;
+        private readonly IWebHostEnvironment hostingEnv;
         private readonly IContractSummaryRepository contractSummaryRepository;
 
         public LigService(IOptions<OsfSettings> settings, IServiceProvider serviceProvider,
             ILogger<LigService> logger, IBus bus, ICache cache, IMapper mapper,
-            IHostingEnvironment hostingEnv, IContractSummaryRepository contractSummaryRepository)
+            IWebHostEnvironment hostingEnv, IContractSummaryRepository contractSummaryRepository)
         {
             this.settings = settings.Value;
             this.callbackUrl = this.settings.Lig.CallbackUrl;
@@ -726,7 +727,7 @@
                     bpId = "AAA",
                     bpName = "BBB",
                     callingApp = "EASYPORTAL",
-                    initiator = this.hostingEnv.IsProduction() ? "83.169.48.76" : "83.169.48.67",
+                    initiator = this.hostingEnv.IsEnvironment("Production") ? "83.169.48.76" : "83.169.48.67",
                     boId = "0",
                 };
 

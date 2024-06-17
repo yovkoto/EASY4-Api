@@ -12,6 +12,7 @@
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Osf.BusinessLogic;
     using static Light.Easy.Domain.Common.Constants;
+    using Light.Easy.Domain.Data.DTO;
 
     [Serializable]
     [XmlRoot(ElementName = "order")]
@@ -47,7 +48,7 @@
         [XmlElement("system-input-channel")]
         public string RequestOrigin { get; set; } = "EASY";
 
-        public static ActivationOrderPrintRequestXML MapOrderToXML(ProcessDTO process, EasyPrincipal easyPrincipal, ContainerCache cache)
+        public static ActivationOrderPrintRequestXML MapOrderToXML(ProcessDTO process, EasyPrincipal easyPrincipal, BrandDTO tivanoCache)
         {
             ActivationOrderPrintRequestXML activationOrderPrintRequest = new ActivationOrderPrintRequestXML();
             var order = process.Orders.First(x => x.BrandId == BrandKeys.Tivano);
@@ -62,7 +63,7 @@
             activationOrderPrintRequest.Marketing.AllowDataUsage = process.Customer.Consent.Advertising ? "yes" : "no";
             activationOrderPrintRequest.Marketing.AllowContactPhone = process.Customer.Consent.ShareData ? "yes" : "no";
             activationOrderPrintRequest.Marketing.AllowContactMail = process.Customer.Consent.ShareData ? "yes" : "no";
-            PrepareBookedProducts(activationOrderPrintRequest, cache, process);
+            PrepareBookedProducts(activationOrderPrintRequest, process, tivanoCache);
             activationOrderPrintRequest.Product.StandartPhonebookData = new StandartPhonebookData() { AllowInverseSearch = "no" };
             activationOrderPrintRequest.Customer = new Customer();
             activationOrderPrintRequest.Customer.CustomerType = "private";
@@ -133,7 +134,7 @@
             return activationOrderPrintRequest;
         }
 
-        public static void PrepareBookedProducts(ActivationOrderPrintRequestXML req, ContainerCache cache, ProcessDTO process)
+        public static void PrepareBookedProducts(ActivationOrderPrintRequestXML req, ProcessDTO process, BrandDTO tivanoCache)
         {
             req.Product = new Product();
             req.Product.Id = process.Orders[0].Selection.Children[0].Id;
@@ -144,8 +145,7 @@
 
             process.Orders[0].Selection.Children[0].Children[0].Children.ForEach(x =>
             {
-
-                var epmService = cache.Options.FirstOrDefault(s => s.Id == x.Id);
+                var epmService = tivanoCache.Options.FirstOrDefault(s => s.Id == x.Id);
 
                 if (epmService != null)
                 {
@@ -159,31 +159,30 @@
 
             if (process.Current.PortingNumberType != EPortingNumberType.multiple)
             {
-                var mandatoryServices = cache.OptionMaps.Where(m => m.ProductKey == req.Product.Id
-                                                                    && m.HardwareKey == process.Orders[0].Selection.Children[0].Children[0].Id
-                                                                    && m.Mandatory != null
-                                                                    && m.Mandatory == true && m.ServiceType == EServiceType.inclusiveHidden).ToList();
+                var mandatoryServices = tivanoCache.Maps.Where(m => m.productId == req.Product.Id
+                                                                              && m.hardwareId == process.Orders[0].Selection.Children[0].Children[0].Id
+                                                                              && m.mandatory == true
+                                                                              && m.serviceType == EServiceType.inclusiveHidden).ToList();
 
-                var servicesToRemove = cache.OptionMaps.Where(m => m.ProductKey == req.Product.Id
-                                                                    && m.HardwareKey == process.Orders[0].Selection.Children[0].Children[0].Id
-                                                                    && m.Mandatory != null
-                                                                    && m.Mandatory == true && m.ConfigType == EConfigTypeProductSubService.TivanoMultiPorting).ToList();
+                var servicesToRemove = tivanoCache.Maps.Where(m => m.productId == req.Product.Id
+                                                                 && m.hardwareId == process.Orders[0].Selection.Children[0].Children[0].Id
+                                                                 && m.mandatory == true && m.configType == EConfigTypeProductSubService.TivanoMultiPorting).ToList();
 
                 if (mandatoryServices.Count > 0)
                 {
                     mandatoryServices.ForEach(ser =>
                     {
-                        var epmServiceMandatory = cache.Options.FirstOrDefault(s => s.Id == ser.OptionKey);
+                        var epmServiceMandatory = tivanoCache.Options.FirstOrDefault(s => s.Id == ser.optionId);
                         if (epmServiceMandatory != null)
                         {
-                            req.Product.option.Add(new Option { Value = ser.OptionKey, Id = epmServiceMandatory.Name });
+                            req.Product.option.Add(new Option { Value = ser.optionId, Id = epmServiceMandatory.Name });
                         }
                     });
                 }
 
                 foreach (var serviceToRemove in servicesToRemove)
                 {
-                    var optionToRemove = req.Product.option.FirstOrDefault(opt => opt.Value == serviceToRemove.OptionKey);
+                    var optionToRemove = req.Product.option.FirstOrDefault(opt => opt.Value == serviceToRemove.optionId);
                     if (optionToRemove != null)
                     {
                         req.Product.option.Remove(optionToRemove);

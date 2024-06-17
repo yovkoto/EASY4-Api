@@ -111,6 +111,24 @@
             return c;
         }
 
+        public static bool TryParse(string data, out EposContractCache result)
+        {
+            result = null;
+
+            try
+            {
+                result = EposContractCache.Parse(data);
+
+                return true;
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Trace.WriteLine(ex.ToString());
+            }
+
+            return false;
+        }
+
         /// <summary>
         /// Will translate this to epos unique request id.
         /// </summary>

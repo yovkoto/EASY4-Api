@@ -16,9 +16,9 @@
       "*, LigReference"
     ],
     "references": [
-      "D:\\AzureDevOps\\Easy4\\Api\\Source\\Server\\Docker\\Osf\\Light.Easy.Osf.BusinessLogic\\bin\\Debug\\netstandard2.1\\Light.Easy.Osf.BusinessLogic.Abstractions.dll"
+      "D:\\AzureDevOps\\Easy4\\Api\\Source\\Server\\Docker\\Osf\\Light.Easy.Osf.BusinessLogic\\bin\\Debug\\net8.0\\Light.Easy.Osf.BusinessLogic.Abstractions.dll"
     ],
-    "targetFramework": "netstandard2.1",
+    "targetFramework": "net8.0",
     "typeReuseMode": "All"
   }
 }
