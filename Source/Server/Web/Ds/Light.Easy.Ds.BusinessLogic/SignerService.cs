@@ -38,8 +38,6 @@ namespace Light.Easy.Ds.BusinessLogic
     using System.Net.Http;
     using System.Threading.Tasks;
     using Web.EPM.Domain;
-    using Web.IO.Domain.Models;
-    using Web.IO.Domain.PDF;
     using static Easy.Domain.Common.Constants;
     using Constants = Core.Storage.Azure.Domain.Constants;
     using DownloadSignedPdfResponse = Domain.Dtos.IdNow.DownloadSignedPdfResponse;

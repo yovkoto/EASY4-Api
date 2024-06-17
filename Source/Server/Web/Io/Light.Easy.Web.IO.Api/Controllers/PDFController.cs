@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Web.IO.Api.Controllers
 {
-    using Domain.Models;
-    using Domain.PDF;
+    using Easy.Domain.Shared.Interfaces;
+    using Easy.Domain.Shared.Models.Pdfs;
     using Easy.Domain.Web.Mvc;
     using Microsoft.AspNetCore.Mvc;
 
