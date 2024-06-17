@@ -30,8 +30,6 @@ namespace Light.Easy.Osf.Domain.CUS
         public AddressCUS Address { get; set; }
 
         public Ids Ids { get; set; }
-
-        public string Msisdn { get; set; }
     }
 
     public class Ids
