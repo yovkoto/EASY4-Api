@@ -54,16 +54,22 @@ namespace Light.Easy.Osf.Domain.CUS
 
     public class Contract
     {
-        public Mobile[] Mobile { get; set; }
+        public ICollection<Mobile> Mobile { get; set; }
 
-        public Fixed[] Fixed { get; set; }
+        public ICollection<Fixed> Fixed { get; set; }
 
-        public Cable[] Cable { get; set; }
+        public ICollection<Cable> Cable { get; set; }
+
+        public ICollection<Cable> TV { get; set; }
     }
 
     public class Mobile
     {
         public string CustomerId { get; set; }
+
+        public string AccountId { get; set; }
+
+        public string State { get; set; }
 
         public string ProductInventoryId { get; set; }
 
@@ -77,7 +83,9 @@ namespace Light.Easy.Osf.Domain.CUS
 
         public string StartDate { get; set; }
 
-        public List<Product> Products { get; set; }
+        public ICollection<CusProductInventory> ProductInventory { get; set; }
+
+        public ICollection<Product> Products { get; set; }
 
         public BillingAccountDetail BillingAccountDetails { get; set; }
     }
@@ -90,6 +98,13 @@ namespace Light.Easy.Osf.Domain.CUS
     public class Cable : Mobile
     {
 
+    }
+
+    public class CusProductInventory
+    {
+        public string Id { get; set; }
+        public string ProductLineCategory { get; set; }
+        public List<Product> Products { get; set; }
     }
 
     public class Product
