@@ -138,7 +138,7 @@
             if (resp.Ok)
             {
                 var dataCus = JsonConvert.DeserializeObject<CUSResponse>(resp.Data.ToString());
-                var cable = dataCus.Response.Contracts.Cable;
+                /*var cable = dataCus.Response.Contracts.Cable;
 
                 if (cable.Count <= 0)
                 {
@@ -159,7 +159,7 @@
                     });
                 });
 
-                dataCus.Response.Contracts.TV = cableTv;
+                dataCus.Response.Contracts.TV = cableTv;*/
 
                 return dataCus;
             }
