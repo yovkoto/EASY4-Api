@@ -57,7 +57,7 @@
                 EmailRequest = new SendEmailRequest()
                 {
                     EmailType = EEmailType.LoadBalancerWarning,
-                    To = "vf.support@lightds.de",
+                    To = "dev@lightds.de",
                     Properties = new Dictionary<string, dynamic>
                     {
                         {"title", "Email for EPOS instances"},
