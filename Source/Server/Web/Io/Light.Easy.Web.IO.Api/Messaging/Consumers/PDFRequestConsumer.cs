@@ -1,9 +1,9 @@
 ﻿namespace Light.Easy.Web.IO.Api.Messaging.Consumers
 {
-    using Domain.PDF;
     using Easy.Domain.Shared.Error;
+    using Easy.Domain.Shared.Interfaces;
     using Easy.Domain.Shared.Messaging.Consumers;
-    using Light.Easy.Web.IO.Domain.Models;
+    using Easy.Domain.Shared.Models.Pdfs;
     using MassTransit;
     using Microsoft.Extensions.Logging;
     using System;

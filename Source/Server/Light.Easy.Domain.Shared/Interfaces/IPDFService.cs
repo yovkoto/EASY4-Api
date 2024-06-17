@@ -1,6 +1,6 @@
-﻿namespace Light.Easy.Web.IO.Domain.PDF
+﻿namespace Light.Easy.Domain.Shared.Interfaces
 {
-    using Models;
+    using Light.Easy.Domain.Shared.Models.Pdfs;
 
     public interface IPDFService
     {
