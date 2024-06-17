@@ -317,6 +317,7 @@
                 public const string CustomerBookable = "4x0000005-500";
                 public const string PasswordEmpty = "4x0000006-400";
                 public const string CustomerNotFound = "4x0000007-404";
+                public const string CustomerNotFoundCUS = "4x0000008-400";
             }
 
             public static class Booking
@@ -626,6 +627,7 @@
             public const string InvalidPrefix = "Prefix ist ungültig.";
             public const string MsisdnNotNumeric = "Die MSISDN muss numerisch sein.";
             public const string InvalidMsisdn = "Die MSISDN  ist ungültig.";
+            public const string CUSNotFound = "Der Kunde wurde nicht gefunden.";
         }
 
         public static class Separators

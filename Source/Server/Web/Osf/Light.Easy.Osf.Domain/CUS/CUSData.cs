@@ -7,11 +7,13 @@
 
     public class CUSData : IOsfRequestModel
     {
+        public string originator { get; set; } = "easyportal";
+
         public string GivenName { get; set; }
 
         public string FamilyName { get; set; }
 
-        public DateTime BirthDate { get; set; }
+        public string BirthDate { get; set; }
 
         public string Street { get; set; }
 
@@ -19,13 +21,19 @@
 
         public string City { get; set; }
 
+        public string Msisdn { get; set; }
+
         public string PostalCode { get; set; }
 
-        public string originator { get; set; } = "easyportal";
+        public Guid CorrelationId = Guid.NewGuid();
 
-        [BindNever] // not be shown in swagger
-        [IgnoreDataMember] // not serialize in parameters body
-        public Guid operationId { get; set; } = Guid.NewGuid();
+        [BindNever]
+        [IgnoreDataMember]
+        public Guid operationId
+        {
+            get => CorrelationId;
+            set => CorrelationId = value;
+        }
 
         [BindNever] // not be shown in swagger
         [IgnoreDataMember] // not serialize in parameters body

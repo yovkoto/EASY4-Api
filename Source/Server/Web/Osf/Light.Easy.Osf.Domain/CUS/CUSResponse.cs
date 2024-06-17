@@ -1,40 +1,119 @@
-﻿namespace Light.Easy.Osf.Domain.CUS
-{
-    using Light.Easy.Brand.Domain;
-    using Light.Easy.Domain.Data.DTO;
-    using Light.Easy.Domain.Shared.Models;
-    using Light.Easy.Models.DTO.Booking;
-    using Light.Easy.Osf.Domain.Common;
-    using System.Collections.Generic;
+﻿using Light.Easy.Osf.Domain.Common;
+using Light.Easy.Osf.Domain.InstalledBaseModels;
+using System.Collections.Generic;
+using static Light.Easy.Domain.Common.Constants.ErrorCodes.Container;
 
+namespace Light.Easy.Osf.Domain.CUS
+{
     public class CUSResponse : OsfErrorRequestModel
     {
-        public Customer Customer { get; set; }
+        public CUS Response { get; set; }
+    }
 
-        public PaymentDTO Payment { get; set; }
+    public class CUS
+    {
+        public CustomerCUS Customer { get; set; }
 
-        public Address Address { get; set; }
+        public Contract Contracts { get; set; }
+    }
 
-        public List<Contract> Contracts { get; set; }
+    public class CustomerCUS
+    {
+        public string Birthday { get; set; }
+
+        public string FamilyName { get; set; }
+
+        public string GivenName { get; set; }
+
+        public string Iban { get; set; }
+
+        public AddressCUS Address { get; set; }
+
+        public Ids Ids { get; set; }
+
+        public string Msisdn { get; set; }
+    }
+
+    public class Ids
+    {
+        public List<string> Cable { get; set; }
+
+        public List<string> Fixed { get; set; }
+
+        public List<string> Mobile { get; set; }
+    }
+
+    public class AddressCUS
+    {
+        public string City { get; set; }
+
+        public string Postcode { get; set; }
+
+        public string Street { get; set; }
+
+        public string Street1 { get; set; }
     }
 
     public class Contract
     {
-        public string Brand { get; set; }
+        public Mobile[] Mobile { get; set; }
 
-        public string ContractId { get; set; }
+        public Fixed[] Fixed { get; set; }
 
-        public string CustomerId { get; set; }
-
-        public string Product { get; set; }
-
-        public Msisdn Msisdn { get; set; }
+        public Cable[] Cable { get; set; }
     }
 
-    public class Msisdn
+    public class Mobile
     {
-        public string Ndc { get; set; }
+        public string CustomerId { get; set; }
 
-        public string Cc { get; set; }
+        public string ProductInventoryId { get; set; }
+
+        public string Id { get; set; }
+
+        public string AccountType { get; set; }
+
+        public string Msisdn { get; set; }
+
+        public string ProductLineCategory { get; set; }
+
+        public string StartDate { get; set; }
+
+        public List<Product> Products { get; set; }
+
+        public BillingAccountDetail BillingAccountDetails { get; set; }
+    }
+
+    public class Fixed : Mobile
+    {
+
+    }
+
+    public class Cable : Mobile
+    {
+
+    }
+
+    public class Product
+    {
+        public string Category { get; set; }
+
+        public string ProductId { get; set; }
+
+        public string ProductSerialNumber { get; set; }
+
+        public string ProductName { get; set; }
+
+        public ProductRelationship[] ProductRelationship { get; set; }
+    }
+
+    public class ProductRelationship
+    {
+        public string RelationshipType { get; set; }
+    }
+
+    public class MsisdnCode
+    {
+        public string Msisdn { get; set; }
     }
 }
