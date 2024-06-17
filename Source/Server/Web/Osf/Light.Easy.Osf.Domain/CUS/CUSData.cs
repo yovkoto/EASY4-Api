@@ -21,8 +21,6 @@
 
         public string City { get; set; }
 
-        public string Msisdn { get; set; }
-
         public string PostalCode { get; set; }
 
         public Guid CorrelationId = Guid.NewGuid();

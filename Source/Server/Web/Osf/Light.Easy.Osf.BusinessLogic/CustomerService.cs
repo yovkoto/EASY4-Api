@@ -135,7 +135,6 @@
             if (resp.Ok)
             {
                 var dataCUS = JsonConvert.DeserializeObject<CUSResponse>(resp.Data.ToString());
-                dataCUS.Response.Customer.Msisdn = data.Msisdn;
                 return dataCUS;
             }
 
