@@ -1,7 +1,7 @@
 apiVersion: v1
 data:
   X-Easy-Req-Id: "$req_id"
-  Strict-Transport-Security: "max-age=31536000; includeSubDomains"
+  Strict-Transport-Security: "max-age=31536000; includeSubDomains; preload"
   X-Content-Type-Options: "nosniff"
   X-XSS-Protection: "0"
   X-Frame-Options: "SAMEORIGIN"
