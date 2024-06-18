@@ -17,6 +17,8 @@
         public const string E3User = "E3_User";
         public const string VBtool = "VBtool";
 
+        public const string DsArchive = "DsArchive";
+
         public static List<string> SelectableRoles = new List<string>
         {
             UserManager, E3User, ProductOrder
