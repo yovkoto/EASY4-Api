@@ -92,6 +92,7 @@
                 .AddScoped<ICmSupportCache, CmSupportCache>()
                 .AddScoped<Shop.Abstractions.IOrderRepository, Shop.DataAccess.OrderRepository>()
                 .AddScoped<Vf.BusinessLogic.Abstractions.ICustomerService, CustomerService>()
+                .AddScoped<IDigitalSignArchiveRepository, DigitalSignArchiveRepository>()
                 .AddSingleton<IAuthorizationHandler, SmsSenderAuthorizationHandler>()
                 .AddSingleton<IEmailService>(sp =>
                 {

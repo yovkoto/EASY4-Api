@@ -52,5 +52,7 @@
         Task<LinqFilterResponse> LinqFilter(ProcessFilterCriteria model);
 
         public Task<ArchiveResponse> Archive(ProcessDTO process);
+
+        Task<DigitalSignArchiveResponse> FilterDsArchive(DigitalSignArchiveFilterCriteria model);
     }
 }
