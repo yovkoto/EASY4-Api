@@ -83,6 +83,7 @@
                 public const string AvailabilityFailed = "0x0000012-500";
                 public const string EndpointAlreadyRegistered = "0x0000013-500";
                 public const string EndpointNotRegistered = "0x0000014-500";
+                public const string EmailTemplateNotFound = "0x0000015-500";
 
                 public static class Database
                 {
@@ -316,6 +317,7 @@
                 public const string CustomerBookable = "4x0000005-500";
                 public const string PasswordEmpty = "4x0000006-400";
                 public const string CustomerNotFound = "4x0000007-404";
+                public const string CustomerNotFoundCUS = "4x0000008-400";
             }
 
             public static class Booking
@@ -572,6 +574,32 @@
             public const string Raw = "Raw";
         }
 
+        public static class Email
+        {
+            public static class Placeholders
+            {
+                public const string Style = "[[style]]";
+                public const string Title = "[[title]]";
+                public const string Template = "[[template]]";
+            }
+
+            public static class TemplateNames
+            {
+                public const string Styles = "styles.css";
+            }
+
+            public static class Properties
+            {
+                public const string Link = "link";
+                public const string Title = "title";
+            }
+
+            public static class PropertyValues
+            {
+                public const string Link = "https://vf-easy.de";
+            }
+        }
+
         public static class Strings
         {
             public const string Mock = "mock";
@@ -599,6 +627,7 @@
             public const string InvalidPrefix = "Prefix ist ungültig.";
             public const string MsisdnNotNumeric = "Die MSISDN muss numerisch sein.";
             public const string InvalidMsisdn = "Die MSISDN  ist ungültig.";
+            public const string CUSNotFound = "Der Kunde wurde nicht gefunden.";
         }
 
         public static class Separators

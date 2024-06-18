@@ -38,8 +38,6 @@ namespace Light.Easy.Ds.BusinessLogic
     using System.Net.Http;
     using System.Threading.Tasks;
     using Web.EPM.Domain;
-    using Web.IO.Domain.Models;
-    using Web.IO.Domain.PDF;
     using static Easy.Domain.Common.Constants;
     using Constants = Core.Storage.Azure.Domain.Constants;
     using DownloadSignedPdfResponse = Domain.Dtos.IdNow.DownloadSignedPdfResponse;
@@ -299,6 +297,19 @@ namespace Light.Easy.Ds.BusinessLogic
         public async Task<IApiResponse<OrderDTO>> Archive(string externalOrderId)
         {
             var model = await PrepareArchive(externalOrderId);
+
+            foreach (ArchiveFile archiveFile in model.SessionFiles)
+            {
+                await this.bus.Publish<IBlobFileUploadRequest>(
+                    new
+                    {
+                        ContainerName = Constants.BlobContainerNames.Contracts,
+                        BlobName = archiveFile.FileName,
+                        ContentType = HttpContentType.ApplicationPdf,
+                        Data = Convert.FromBase64String(archiveFile.BinaryData),
+                        RequiresLockedStorage = true
+                    });
+            }
 
             var archive = apiService.Run<ApiResponse<OrderDTO>, OrderDTO>(new ApiRequest
             {

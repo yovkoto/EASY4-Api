@@ -1,7 +1,8 @@
 namespace Light.Easy.Web.IO.Api
 {
-    using Domain.Models;
-    using Domain.PDF;
+    using Easy.Domain.Shared.Infrastructure;
+    using Easy.Domain.Shared.Interfaces;
+    using Easy.Domain.Shared.Models.Pdfs;
     using Light.Easy.Domain.Web;
     using Light.Easy.Domain.Web.Extensions;
     using Light.Easy.Web.IO.Abstractions;

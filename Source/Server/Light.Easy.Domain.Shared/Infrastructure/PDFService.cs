@@ -1,7 +1,7 @@
-﻿namespace Light.Easy.Web.IO.BusinessLogic
+﻿namespace Light.Easy.Domain.Shared.Infrastructure
 {
-    using Domain.Models;
-    using Domain.PDF;
+    using Light.Easy.Domain.Shared.Interfaces;
+    using Light.Easy.Domain.Shared.Models.Pdfs;
     using Microsoft.Extensions.Options;
     using System;
     using System.Collections.Generic;

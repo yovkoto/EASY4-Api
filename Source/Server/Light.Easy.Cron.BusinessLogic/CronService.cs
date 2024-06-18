@@ -23,6 +23,7 @@
     using Light.Easy.Domain.Shared.Utils;
     using Newtonsoft.Json;
     using static Light.Easy.Domain.Common.Constants;
+    using Email = Bridge.Domain.Model.Email;
 
 
     public class CronService : BaseService, ICronService
@@ -369,12 +370,12 @@
                     {
                         Model = new List<Email>
                         {
-                                new Email
-                                        {
-                                           Properties = new Dictionary<string, string>() { { "raw", html } },
-                                           Target = "vf.support@lightds.de",
-                                           Template = TemplateNames.Raw
-                                        }
+                            new()
+                            {
+                               Properties = new Dictionary<string, string>() { { "raw", html } },
+                               Target = "vf.support@lightds.de",
+                               Template = TemplateNames.Raw
+                            }
                         }
                     });
 

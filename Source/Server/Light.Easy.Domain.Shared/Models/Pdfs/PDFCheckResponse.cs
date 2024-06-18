@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Web.IO.Domain.Models
+﻿namespace Light.Easy.Domain.Shared.Models.Pdfs
 {
     using System.Collections.Generic;
 
