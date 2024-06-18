@@ -23,10 +23,10 @@
 
         public Task StartAsync(CancellationToken cancellationToken)
         {
-            logger.LogInformation("Quarterly Hosted Service is starting.");
+            logger.LogInformation("Epos Hosted Service is starting.");
 
             var initialDelay = TimeSpan.Zero;
-            var fifteenMinutesPeriod = TimeSpan.FromMinutes(15);
+            var fifteenMinutesPeriod = TimeSpan.FromMinutes(10);
 
             timer = new Timer(DoWork, null, initialDelay, fifteenMinutesPeriod);
 
@@ -35,41 +35,51 @@
 
         private void DoWork(object state)
         {
-            logger.LogInformation("EPOS Quarterly Hosted Service is working.");
+            logger.LogInformation("EPOS Hosted Service is working.");
 
             var eposClients = cache.HashGetAllAsync<EposClient>($"{ContainerContext.Current.Configuration.AppKey}-clients").Result;
 
             List<object> machines = [];
+            bool sendEmail = false;
             foreach (EposClient eposClient in eposClients.Values)
             {
+                if (!eposClient.IsOk || eposClient.IsDead)
+                {
+                    sendEmail = true;
+                }
                 machines.Add(new
                 {
                     Color = eposClient.IsOk ? "green" : "red",
                     MachineId = eposClient.MachineId,
                     LastRequest = eposClient.LastRequest,
                     LastResponse = eposClient.LastResponse,
-                    IsOk = eposClient.IsOk
+                    IsOk = eposClient.IsOk,
+                    Failed = eposClient.Stat.Failed,
+                    Rejected = eposClient.Stat.Rejected,
                 });
             }
 
-            bus.Publish(new EmailSenderMessageRequest
+            if (sendEmail)
             {
-                EmailRequest = new SendEmailRequest()
+                bus.Publish(new EmailSenderMessageRequest
                 {
-                    EmailType = EEmailType.LoadBalancerWarning,
-                    To = "dev@lightds.de",
-                    Properties = new Dictionary<string, dynamic>
+                    EmailRequest = new SendEmailRequest()
                     {
-                        {"title", "Email for EPOS instances"},
-                        {"machines", machines}
+                        EmailType = EEmailType.LoadBalancerWarning,
+                        To = "dev@lightds.de",
+                        Properties = new Dictionary<string, dynamic>
+                        {
+                            {"title", "Email for EPOS instances"},
+                            {"machines", machines}
+                        }
                     }
-                }
-            });
+                });
+            }
         }
 
         public Task StopAsync(CancellationToken cancellationToken)
         {
-            logger.LogInformation("Quarterly Hosted Service is stopping.");
+            logger.LogInformation("Epos Hosted Service is stopping.");
             timer?.Change(Timeout.Infinite, 0);
             return Task.CompletedTask;
         }
