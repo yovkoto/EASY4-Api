@@ -137,29 +137,36 @@
 
             if (resp.Ok)
             {
-                var dataCus = JsonConvert.DeserializeObject<CUSResponse>(resp.Data.ToString());
-                /*var cable = dataCus.Response.Contracts.Cable;
+                var dataCus = JsonConvert.DeserializeObject<CUSResponse>(resp.Data.ToString() 
+                                                                         ?? throw new EasyException(ValidationMessages.CUSNotFound));
+                var cable = dataCus.Response.Contracts.Cable;
 
                 if (cable.Count <= 0)
                 {
                     return dataCus;
                 }
 
-                List<Cable> cableTv = new List<Cable>();
+                List<CusProductInventory> itemsToRemove = new List<CusProductInventory>();
+                dataCus.Response.Contracts.TV = new List<Cable>();
 
-                cable.ForEach(item =>
+                foreach (var item in cable)
                 {
-                    item.ProductInventory.ForEach(productInventory =>
+                    foreach (var productInventory in item.ProductInventory)
                     {
                         if (productInventory.Id == TV)
                         {
-                            item.ProductInventory.Remove(productInventory);
-                            cableTv.Add(item);
+                            Cable clonedItem = JsonConvert.DeserializeObject<Cable>(JsonConvert.SerializeObject(item));
+                            dataCus.Response.Contracts.TV.Add(clonedItem);
+                            itemsToRemove.Add(productInventory);
                         }
-                    });
-                });
+                    }
 
-                dataCus.Response.Contracts.TV = cableTv;*/
+                    foreach (var productInventory in itemsToRemove)
+                    {
+                        item.ProductInventory.Remove(productInventory);
+                    }
+                    itemsToRemove.Clear();
+                }
 
                 return dataCus;
             }
