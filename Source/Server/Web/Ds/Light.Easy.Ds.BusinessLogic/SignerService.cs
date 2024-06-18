@@ -26,6 +26,7 @@ namespace Light.Easy.Ds.BusinessLogic
     using Easy.Domain.Security;
     using Easy.Domain.Shared.Error;
     using Easy.Domain.Shared.Models;
+    using Easy.Domain.Shared.Models.Pdfs;
     using MassTransit;
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
@@ -205,11 +206,26 @@ namespace Light.Easy.Ds.BusinessLogic
         {
             logger.LogInformation($"Start processing {idnowOrderId} {externalOrderId}");
 
-            var res = await Download(idnowOrderId, externalOrderId, brandKey);
+            var res = await Download(idnowOrderId, externalOrderId);
+            IEnumerable<Document> documents = res.ToList();
 
-            foreach (var file in res)
+            foreach (var file in documents)
             {
                 logger.LogDebug($"Upload {idnowOrderId} {file.Name}");
+
+                var pdfClient = bus.CreateRequestClient<PdfCheckRequest>();
+                using var req = pdfClient.Create(new PdfCheckRequest
+                {
+                    File = file.Content,
+                    BrandToValidate = brandKey
+                }, timeout: RequestTimeout.None);
+
+                var isPdfValid = await req.GetResponse<PDFCheckResponse>();
+
+                if (!isPdfValid.Message.DoesPdfContainsAllStrings)
+                {
+                    this.logger.LogError($"PDF does not contain all required strings. With idnow id:{idnowOrderId} and externalOrderId:{externalOrderId}", ErrorCodes.PdfSigner.InvalidPdf);
+                }
 
                 var client = bus.CreateRequestClient<IBlobFileUploadRequest>();
 
@@ -229,7 +245,7 @@ namespace Light.Easy.Ds.BusinessLogic
                 Response<IBlobFileUploadResponse<string>> response = await request.GetResponse<IBlobFileUploadResponse<string>>();
             }
 
-            var docs = res.Select(x => new DocumentDTO
+            var docs = documents.Select(x => new DocumentDTO
             {
                 Name = x.Name,
                 Type = x.Type,
@@ -237,9 +253,9 @@ namespace Light.Easy.Ds.BusinessLogic
                 ContentType = x.ContentType,
             }).ToList();
 
-            var orderRes = easyService.AddDocumentsToOrderSysAsync(Guid.Parse(externalOrderId), docs);
+            var orderRes = await easyService.AddDocumentsToOrderSysAsync(Guid.Parse(externalOrderId), docs);
 
-            return res;
+            return documents;
         }
 
         public async Task<Archive> PrepareArchive(string externalOrderId)
@@ -609,11 +625,11 @@ namespace Light.Easy.Ds.BusinessLogic
             }
         }
 
-        private async Task<IEnumerable<Document>> Download(string idnowOrderId, string externalOrderId, string brandKey = "")
+        private async Task<IEnumerable<Document>> Download(string idnowOrderId, string externalOrderId)
         {
             List<Document> result =
             [
-                await DownloadSignedBase64Pdf(idnowOrderId,brandKey)
+                await DownloadSignedBase64Pdf(idnowOrderId)
             ];
 
             result.AddRange(await DownloadImagesBase64(idnowOrderId));
@@ -627,7 +643,7 @@ namespace Light.Easy.Ds.BusinessLogic
             return result;
         }
 
-        private async Task<Document> DownloadSignedBase64Pdf(string externalOrderId, string brandKey = "")
+        private async Task<Document> DownloadSignedBase64Pdf(string externalOrderId)
         {
             if (!httpClient.DefaultRequestHeaders.Contains(Security.Authorization))
             {
@@ -646,20 +662,6 @@ namespace Light.Easy.Ds.BusinessLogic
             string jsonResponseStr = await response.Content.ReadAsStringAsync();
 
             var responseJson = JsonConvert.DeserializeObject<DownloadSignedPdfResponse>(jsonResponseStr);
-
-            /*var client = bus.CreateRequestClient<PdfCheckRequest>();
-            using var req = client.Create(new PdfCheckRequest
-            {
-                File = responseJson.PDFs[0].Base64Data,
-                BrandToValidate = brandKey
-            }, timeout: RequestTimeout.None);
-
-            var isPdfValid = await req.GetResponse<PDFCheckResponse>();
-
-            if (!isPdfValid.Message.DoesPdfContainsAllStrings)
-            {
-                throw new EasyException(ErrorCodes.PdfSigner.InvalidPdf);
-            }*/
 
             if (responseJson.PDFs == null || responseJson.PDFs.Length <= 0)
             {
