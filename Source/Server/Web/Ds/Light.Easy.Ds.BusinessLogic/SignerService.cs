@@ -71,13 +71,13 @@ namespace Light.Easy.Ds.BusinessLogic
             this.apiService = apiService;
             this.cache = cache;
 
-            httpClient = new HttpClient();
-            epmCache = new GlobalEpmCache(this.cache);
-            gate = ContainerContext.Current.GetContainer(Containers.Gateway);
+            this.httpClient = new HttpClient();
+            this.epmCache = new GlobalEpmCache(this.cache);
+            this.gate = ContainerContext.Current.GetContainer(Containers.Gateway);
 
             this.logger.LogInformation("Options: " + JsonConvert.SerializeObject(this.options));
 
-            if (gate == null)
+            if (this.gate == null)
             {
                 throw new EasyException(ErrorCodes.Internal.ContainerApiNotConfigured);
             }
@@ -106,7 +106,7 @@ namespace Light.Easy.Ds.BusinessLogic
                 WebhookURL = new
                 {
                     // AfterVideo = "https://enajrpzow231.x.pipedream.net/callback/AfterVideo?orderId=[OrderId]&ref=[Ref]",
-                    OnFinal = options.OnFinalUrl, // "https://enajrpzow231.x.pipedream.net/callback/OnFinal?orderId=[OrderId]&ref=[Ref]"
+                    OnFinal = this.options.OnFinalUrl, // "https://enajrpzow231.x.pipedream.net/callback/OnFinal?orderId=[OrderId]&ref=[Ref]"
 
                     // OnError = "https://enajrpzow231.x.pipedream.net/callback/OnError?orderId=[OrderId]&ref=[Ref]",
                     // OnVideoError = "https://enajrpzow231.x.pipedream.net/callback/OnVideoError?orderId=[OrderId]&ref=[Ref]",
@@ -133,13 +133,13 @@ namespace Light.Easy.Ds.BusinessLogic
             {
                 response = await apiService.RunLogAsync(new NetRequest
                 {
-                    Url = $"{options.ExternalSignerUrl}/putOrder",
+                    Url = $"{this.options.ExternalSignerUrl}/putOrder",
                     Data = modelToSend,
                     ContentType = HttpContentType.ApplicationJson,
                     Method = HttpMethod.Put,
                     Headers = new Dictionary<string, string>
                     {
-                        { Security.Authorization, options.AuthAttribute }
+                        { Security.Authorization, this.options.AuthAttribute }
                     }
                 });
 
@@ -148,7 +148,7 @@ namespace Light.Easy.Ds.BusinessLogic
                     var responseJson = JsonConvert.DeserializeObject<Domain.Dtos.IdNow.SignStartResponse>(response.Raw);
 
                     // add an entry for the logging.
-                    await easyService.PublishOrderHistory(new OrderHistoryDTO
+                    await this.easyService.PublishOrderHistory(new OrderHistoryDTO
                     {
                         Type = EOrderHistoryType.DigitalSignInitiated,
                         OrderId = Guid.Parse(signStartRequest.OrderId),
@@ -159,7 +159,7 @@ namespace Light.Easy.Ds.BusinessLogic
                     return new SignStartResponse { ExternalOrderId = responseJson.OrderID };
                 }
 
-                logger.LogError(JsonConvert.SerializeObject(response));
+                this.logger.LogError(JsonConvert.SerializeObject(response));
 
                 throw new Exception(response.Raw);
             }
@@ -205,13 +205,13 @@ namespace Light.Easy.Ds.BusinessLogic
         /// <returns> On success IEnumerable of <see cref="Document"/> otherwise exception.</returns>
         public async Task<IEnumerable<Document>> Process(string idnowOrderId, string externalOrderId, string brandKey = "")
         {
-            logger.LogInformation($"Start processing {idnowOrderId} {externalOrderId}");
+            this.logger.LogInformation($"Start processing {idnowOrderId} {externalOrderId}");
 
-            var res = await Download(idnowOrderId, externalOrderId, brandKey);
+            var res = await this.Download(idnowOrderId, externalOrderId, brandKey);
 
             foreach (var file in res)
             {
-                logger.LogDebug($"Upload {idnowOrderId} {file.Name}");
+                this.logger.LogDebug($"Upload {idnowOrderId} {file.Name}");
 
                 var client = bus.CreateRequestClient<IBlobFileUploadRequest>();
 
@@ -246,7 +246,7 @@ namespace Light.Easy.Ds.BusinessLogic
 
         public async Task<Archive> PrepareArchive(string externalOrderId)
         {
-            var order = await easyService.GetOrder(Guid.Parse(externalOrderId));
+            var order = await this.easyService.GetOrder(Guid.Parse(externalOrderId));
 
             if (!order.Ok)
             {
@@ -265,7 +265,7 @@ namespace Light.Easy.Ds.BusinessLogic
                 .Where(x => x.Type == EDocumentType.IdCardFront || x.Type == EDocumentType.IdCardBack || x.Type == EDocumentType.IdCardResidence || x.Type == EDocumentType.IdSignedContract)
                 .ToList();
 
-            await Load(docs);
+            await this.Load(docs);
 
             Archive result = new Archive(order.Data);
 
@@ -299,14 +299,14 @@ namespace Light.Easy.Ds.BusinessLogic
 
         public async Task<IApiResponse<OrderDTO>> Archive(string externalOrderId)
         {
-            var model = await PrepareArchive(externalOrderId);
+            var model = await this.PrepareArchive(externalOrderId);
 
-            var archive = apiService.Run<ApiResponse<OrderDTO>, OrderDTO>(new ApiRequest
+            var archive = this.apiService.Run<ApiResponse<OrderDTO>, OrderDTO>(new ApiRequest
             {
-                Url = options.ArchiveUrl,
+                Url = this.options.ArchiveUrl,
                 Method = HttpMethod.Post,
                 NoBrandRelatedRequest = true,
-                SerializerSettings = JsonHelper.DefaultPreserveJsonProps,
+                SerializerSettings = JsonHelper.DefaultPreserveJsonPropsNoFormatting,
                 Model = model,
                 Headers = new Dictionary<string, string>
                 {
@@ -325,7 +325,7 @@ namespace Light.Easy.Ds.BusinessLogic
                 //    Details = JsonObject.ToString(archive)
                 //});
 
-                apiService.Run<ApiResponse<OrderDTO>, OrderDTO>(new ApiRequest
+                this.apiService.Run<ApiResponse<OrderDTO>, OrderDTO>(new ApiRequest
                 {
                     Url = NetPath.Combine(gate.Url, "booking/order/history/"),
                     Method = HttpMethod.Put,
