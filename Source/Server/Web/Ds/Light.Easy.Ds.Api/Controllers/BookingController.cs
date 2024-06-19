@@ -18,7 +18,6 @@
         }
 
         [HttpPost("~/booking/archive/filter")]
-        [AllowAnonymous]
         public async Task<IActionResult> ArchiveFilter(DigitalSignArchiveFilterCriteria model)
         {
             var client = this.bus.CreateRequestClient<DigitalSignArchiveFilterCriteria>();
