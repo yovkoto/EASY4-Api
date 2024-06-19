@@ -57,13 +57,13 @@ namespace Light.Easy.Ds.Domain.Model
                 { nameof(this.SessionId), this.SessionId }
             };
         }
-        
+
         private string GetSessionId(string username) => $"{this.Timestamp.ToString(Defaults.ParesArchiveTimestamp)}_{username}_{Constants.General.EasyPortal.ToUpper()}";
     }
 
     public class ArchiveFile
     {
-        public string IsHeader { get; set; }
+        public bool IsHeader { get; set; }
 
         public string FileName { get; set; }
 

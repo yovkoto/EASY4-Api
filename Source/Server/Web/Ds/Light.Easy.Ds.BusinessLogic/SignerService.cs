@@ -271,21 +271,22 @@ namespace Light.Easy.Ds.BusinessLogic
 
             result.AddFile(new ArchiveFile
             {
-                IsHeader = true.ToString().ToLower(),
+                // 2024-06-19 sm: get back to the real bool. was true.ToString().ToLower()
+                IsHeader = true,
                 FileName = "HeaderFile.xml",
-                BinaryData = GetHeader(result, order.Data, docs).ToString()
+                BinaryData = this.GetHeader(result, order.Data, docs).ToString()
             });
 
             foreach (var d in docs)
             {
-                if (!CanAddFile(d))
+                if (!this.CanAddFile(d))
                 {
                     continue;
                 }
 
                 result.AddFile(new ArchiveFile
                 {
-                    IsHeader = false.ToString().ToLower(),
+                    IsHeader = false,
                     FileName = d.Name,
                     BinaryData = d.Content
                 });
