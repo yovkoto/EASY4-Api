@@ -137,35 +137,27 @@
 
             if (resp.Ok)
             {
-                var dataCus = JsonConvert.DeserializeObject<CUSResponse>(resp.Data.ToString() 
+                var dataCus = JsonConvert.DeserializeObject<CUSResponse>(resp.Data.ToString()
                                                                          ?? throw new EasyException(ValidationMessages.CUSNotFound));
                 var cable = dataCus.Response.Contracts.Cable;
-
-                if (cable.Count <= 0)
-                {
-                    return dataCus;
-                }
-
-                List<CusProductInventory> itemsToRemove = new List<CusProductInventory>();
                 dataCus.Response.Contracts.TV = new List<Cable>();
 
-                foreach (var item in cable)
+                foreach (var cableItem in cable)
                 {
-                    foreach (var productInventory in item.ProductInventory)
+                    if (cableItem.ProductInventory == null)
                     {
-                        if (productInventory.Id == TV)
-                        {
-                            Cable clonedItem = JsonConvert.DeserializeObject<Cable>(JsonConvert.SerializeObject(item));
-                            dataCus.Response.Contracts.TV.Add(clonedItem);
-                            itemsToRemove.Add(productInventory);
-                        }
+                        continue;
                     }
 
-                    foreach (var productInventory in itemsToRemove)
-                    {
-                        item.ProductInventory.Remove(productInventory);
-                    }
-                    itemsToRemove.Clear();
+                    var tvProductInventories = cableItem.ProductInventory.Where(x => x.Id.StartsWith(TV)).ToList();
+                    var cableProductInventories = cableItem.ProductInventory.Where(x => !x.Id.StartsWith(TV)).ToList();
+
+                    cableItem.ProductInventory = cableProductInventories;
+
+                    //make a deep copy so we don't modify the cable product inventory
+                    var cableCopy = JsonConvert.DeserializeObject<Cable>(JsonConvert.SerializeObject(cableItem));
+                    cableCopy.ProductInventory = tvProductInventories;
+                    dataCus.Response.Contracts.TV.Add(cableCopy);
                 }
 
                 return dataCus;
