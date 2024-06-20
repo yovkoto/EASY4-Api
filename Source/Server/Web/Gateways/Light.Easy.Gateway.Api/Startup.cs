@@ -88,7 +88,6 @@
                 .AddScoped<IProductRepository, ProductRepository>()
                 .AddScoped<IOrderProductRepository, OrderProductRepository>()
                 .AddScoped<IContractManager, ContractManagerService>()
-                //.AddScoped<ICache, Cache>()
                 .AddScoped<ICmSupportCache, CmSupportCache>()
                 .AddScoped<Shop.Abstractions.IOrderRepository, Shop.DataAccess.OrderRepository>()
                 .AddScoped<Vf.BusinessLogic.Abstractions.ICustomerService, CustomerService>()
@@ -103,8 +102,7 @@
                         int.Parse(emailSettings["Port"]),
                         emailSettings["FromAddress"],
                         emailSettings["Username"],
-                        emailSettings["Password"]
-                    );
+                        emailSettings["Password"]);
                 })
                 .AddSingleton<IElasticClient>(sp =>
                 {
