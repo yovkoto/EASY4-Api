@@ -6,6 +6,5 @@
         dealer = 1,
         vodafone = 2,
         admin = 3,
-        baseAdmin = 4,
     }
 }

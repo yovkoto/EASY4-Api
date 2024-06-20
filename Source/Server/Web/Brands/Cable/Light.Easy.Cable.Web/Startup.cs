@@ -53,6 +53,7 @@
                 .AddScoped<IOrderConfigRepository, OrderConfigRepository>()
                 .AddScoped<IPaymentRepository, PaymentRepository>()
                 .AddScoped<IAvailabilityService, AvailabilityService>()
+                .AddScoped<IDigitalSignArchiveRepository, DigitalSignArchiveRepository>()
                 .AddSqlServerDb<BookingDbContext, BookingDbContext>();
         }
     }
