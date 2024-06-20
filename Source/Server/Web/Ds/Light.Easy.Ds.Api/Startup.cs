@@ -1,8 +1,7 @@
 namespace Light.Easy.Ds.Api
 {
-    using Light.Easy.Booking.BusinessLogic;
-    using Light.Easy.Booking.DataAccess;
-    using Light.Easy.Booking.DataAccess.Abstractions;
+    using Easy.Domain.Shared.Infrastructure;
+    using Easy.Domain.Shared.Interfaces;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Brand.BusinessLogic;
     using Light.Easy.Domain.Web;
