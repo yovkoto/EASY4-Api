@@ -236,7 +236,7 @@
                 {
                     return new object[] { new CableStampingSepa() };
                 }
-                else if (file.Name.ToLower().StartsWith("auftragtvkabel") && !file.Name.ToLower().StartsWith("auftragtvkabelkip"))
+                else if (file.Name.StartsWith("auftragtvkabel", StringComparison.CurrentCultureIgnoreCase) && !file.Name.StartsWith("auftragtvkabelkip", StringComparison.CurrentCultureIgnoreCase))
                 {
                     if (this.Consent)
                     {
@@ -254,13 +254,25 @@
 
                     return new object[] { new CableStamping1(), new CableStamping2() };
                 }
-
             }
             else if (this.Brand == BrandKeys.Otelo)
             {
-                if (file.Name.ToLower().Contains("vvltw"))
+                if (file.Name.Contains("vvltw", StringComparison.CurrentCultureIgnoreCase))
                 {
                     return new object[] { new OteloStamping1() };
+                }
+                else if (file.Name.Contains("vvl", StringComparison.CurrentCultureIgnoreCase))
+                {
+                    if (this.Consent)
+                    {
+                        return new object[] { new OteloStamping1(), new OteloStampingConsent() };
+                    }
+
+                    return new object[] { new OteloStamping1() };
+                }
+                else if (file.Name.Contains("option", StringComparison.CurrentCultureIgnoreCase))
+                {
+                    return Array.Empty<object>();
                 }
                 else
                 {
@@ -274,7 +286,7 @@
             }
             else if (this.Brand == BrandKeys.Tivano)
             {
-                if (file.Name.ToLower().Contains("portdefault"))
+                if (file.Name.Contains("portdefault", StringComparison.CurrentCultureIgnoreCase))
                 {
                     if (this.Consent)
                     {
