@@ -25,6 +25,7 @@ namespace Light.Easy.Ds.BusinessLogic
     using Easy.Domain.Data.DTO;
     using Easy.Domain.Security;
     using Easy.Domain.Shared.Error;
+    using Easy.Domain.Shared.Interfaces;
     using Easy.Domain.Shared.Models;
     using Easy.Domain.Shared.Models.Pdfs;
     using MassTransit;
@@ -51,6 +52,7 @@ namespace Light.Easy.Ds.BusinessLogic
         private readonly IBrandApiService apiService;
         private readonly IEasyHelperService easyService;
         private readonly ICache cache;
+        private readonly IPDFService pdfService;
         private readonly EasyContainer gate;
         private readonly GlobalEpmCache epmCache;
         private readonly ILogger<SignerService> logger;
@@ -61,7 +63,8 @@ namespace Light.Easy.Ds.BusinessLogic
             ICache cache,
             ILogger<SignerService> logger,
             IEasyHelperService easyService,
-            IBrandApiService apiService)
+            IBrandApiService apiService,
+            IPDFService pdfService)
         {
             this.logger = logger;
             this.options = options.Value;
@@ -69,6 +72,7 @@ namespace Light.Easy.Ds.BusinessLogic
             this.easyService = easyService;
             this.apiService = apiService;
             this.cache = cache;
+            this.pdfService = pdfService;
 
             httpClient = new HttpClient();
             epmCache = new GlobalEpmCache(this.cache);
@@ -213,16 +217,13 @@ namespace Light.Easy.Ds.BusinessLogic
             {
                 logger.LogDebug($"Upload {idnowOrderId} {file.Name}");
 
-                var pdfClient = bus.CreateRequestClient<PdfCheckRequest>();
-                using var req = pdfClient.Create(new PdfCheckRequest
+                var isPdfValid = this.pdfService.DoesPdfContainsString(new PdfCheckRequest
                 {
-                    File = file.Content,
+                    File = file.Content, 
                     BrandToValidate = brandKey
-                }, timeout: RequestTimeout.None);
+                });
 
-                var isPdfValid = await req.GetResponse<PDFCheckResponse>();
-
-                if (!isPdfValid.Message.DoesPdfContainsAllStrings)
+                if (!isPdfValid.DoesPdfContainsAllStrings)
                 {
                     this.logger.LogError($"PDF does not contain all required strings. With idnow id:{idnowOrderId} and externalOrderId:{externalOrderId}", ErrorCodes.PdfSigner.InvalidPdf);
                 }
