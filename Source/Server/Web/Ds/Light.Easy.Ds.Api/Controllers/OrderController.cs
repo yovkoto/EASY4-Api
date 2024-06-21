@@ -2,9 +2,12 @@
 {
     using System;
     using System.Threading.Tasks;
+    using Light.Easy.Booking.Domain;
     using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Ds.BusinessLogic.Abstractions;
+    using MassTransit;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
@@ -16,20 +19,30 @@
     {
         private readonly IOrderService orderService;
         private readonly ILogger<OrderController> logger;
+        private readonly IBus bus;
 
-        public OrderController(IOrderService orderService, ILogger<OrderController> logger)
+        public OrderController(
+            IOrderService orderService,
+            ILogger<OrderController> logger,
+            IBus bus)
         {
             this.orderService = orderService;
             this.logger = logger;
+            this.bus = bus;
         }
 
         [HttpGet("{orderId}")]
-        [AllowAnonymous]
         public async Task<IActionResult> Zip(Guid orderId)
         {
             try
             {
-                return this.File(await this.orderService.Zip(orderId), HttpContentType.ApplicationZip);
+                var zipFile = await this.orderService.Zip(orderId);
+
+                var client = this.bus.CreateRequestClient<SetDigitalSignArchiveDownloadedRequest>();
+                var req = client.Create(new SetDigitalSignArchiveDownloadedRequest { OrderId = orderId, Downloaded = DateTime.Now });
+
+                var response = await req.GetResponse<IEmptyBusResponse>();
+                return this.File(zipFile, HttpContentType.ApplicationZip);
             }
             catch
             {

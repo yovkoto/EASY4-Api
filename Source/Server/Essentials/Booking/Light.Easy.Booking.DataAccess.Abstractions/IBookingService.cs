@@ -56,5 +56,7 @@
         public Task<ArchiveResponse> Archive(ProcessDTO process);
 
         Task<DigitalSignArchiveResponse> FilterDsArchive(DigitalSignArchiveFilterCriteria model);
+
+        Task UpdateDsArchiveDownloadedInfo(Guid orderId, DateTime downloadedOne);
     }
 }
