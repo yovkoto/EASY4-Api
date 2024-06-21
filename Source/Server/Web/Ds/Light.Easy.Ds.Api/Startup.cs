@@ -8,6 +8,7 @@ namespace Light.Easy.Ds.Api
     using Light.Easy.Ds.Api.Messaging.Sagas;
     using Light.Easy.Ds.BusinessLogic;
     using Light.Easy.Ds.BusinessLogic.Abstractions;
+    using Light.Easy.Ds.Domain.Constants;
     using Light.Easy.Ds.Domain.Settings;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
@@ -26,7 +27,9 @@ namespace Light.Easy.Ds.Api
         {
             this.ConfigureServicesBase(services);
 
-            services.Configure<DsSettings>(this.configuration.GetSection(nameof(DsSettings)));
+            services
+                .Configure<DsSettings>(this.configuration.GetSection(nameof(DsSettings)))
+                .Configure<DsBackupsSettings>(this.configuration.GetSection(nameof(DsBackupsSettings)));
 
             services
                 .AddSingleton<BsonClassMap<SignState>, SignStateClassMap>()
