@@ -39,6 +39,8 @@
 
         Task<ProcessDTO> GetProcessAsync(Guid id);
 
+        Task<IEnumerable<DigitalSignArchive>> GetDigitalSignArchives();
+
         Task<OrderDTO> CreateOrUpdateOrderAsync(OrderDTO order);
 
         Task UpdateContract(UpdateContractRequestDTO contract);
