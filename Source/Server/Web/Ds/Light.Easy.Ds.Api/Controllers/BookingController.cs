@@ -6,7 +6,6 @@
     using Light.Easy.Booking.Domain.Filter;
     using Light.Easy.Domain.Web.Mvc;
     using MassTransit;
-    using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
 
     public class BookingController : EasyBaseController
@@ -19,7 +18,6 @@
         }
 
         [HttpPost("~/booking/archive/filter")]
-        [AllowAnonymous]
         public async Task<IActionResult> ArchiveFilter(DigitalSignArchiveFilterCriteria model)
         {
             var client = this.bus.CreateRequestClient<DigitalSignArchiveFilterCriteria>();
@@ -30,7 +28,6 @@
         }
 
         [HttpGet("~/booking/archive/get")]
-        [AllowAnonymous]
         public async Task<IActionResult> Get()
         {
             var client = this.bus.CreateRequestClient<DigitalSignArchive>();

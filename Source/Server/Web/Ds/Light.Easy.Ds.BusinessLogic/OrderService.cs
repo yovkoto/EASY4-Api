@@ -44,7 +44,6 @@
 
             var model = JsonConvert.DeserializeObject<Archive>(await File.ReadAllTextAsync($"{tmpDirName}/{tmpFileName}"));
 
-            // TODO: get brand from dsarchive table and set isDownloaded to true
             var archiveFolderPath = $"{tmpDirName}/contract-brand-{orderId}";
             Directory.CreateDirectory(archiveFolderPath);
             foreach (var file in model.SessionFiles)

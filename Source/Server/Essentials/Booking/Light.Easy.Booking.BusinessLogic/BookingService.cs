@@ -717,6 +717,17 @@
             };
         }
 
+        public async Task UpdateDsArchiveDownloadedInfo(Guid orderId, DateTime downloadedOn)
+        {
+            var archive = await this.digitalSignArchiveRepository
+                .Query()
+                .FirstOrDefaultAsync(x => x.OrderId == orderId) ?? throw new EasyException(ErrorCodes.Booking.OrderNotFound);
+
+            archive.Downloaded = downloadedOn;
+
+            await this.digitalSignArchiveRepository.Update(archive);
+        }
+
         public IEnumerable<ActivationType> GetActivationTypes() => this.bookingDbContext.ActivationType.ToList();
 
         public IEnumerable<BusinessCase> GetBysinessCaseTypes() => this.bookingDbContext.BusinessCase.ToList();
