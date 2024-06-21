@@ -41,7 +41,7 @@
                 var client = this.bus.CreateRequestClient<SetDigitalSignArchiveDownloadedRequest>();
                 var req = client.Create(new SetDigitalSignArchiveDownloadedRequest { OrderId = orderId, Downloaded = DateTime.Now });
 
-                var response = await req.GetResponse<IEmptyBusResponse>();
+                var response = await req.GetResponse<SetDigitalSignArchiveDownloadedRequest>();
                 return this.File(zipFile, HttpContentType.ApplicationZip);
             }
             catch

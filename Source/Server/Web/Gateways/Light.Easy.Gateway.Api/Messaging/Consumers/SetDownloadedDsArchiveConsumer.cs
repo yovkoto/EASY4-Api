@@ -17,7 +17,7 @@
         public async Task Consume(ConsumeContext<SetDigitalSignArchiveDownloadedRequest> context)
         {
             await this.bookingService.UpdateDsArchiveDownloadedInfo(context.Message.OrderId, context.Message.Downloaded);
-            await context.RespondAsync(new { });
+            await context.RespondAsync(new SetDigitalSignArchiveDownloadedRequest { });
         }
     }
 }
