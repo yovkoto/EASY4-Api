@@ -33,8 +33,9 @@ namespace Light.Easy.Ds.Api
                 .AddScoped<IQrCodeGeneratorService, QrCodeGeneratorService>()
                 .AddScoped<IBrandApiService, BrandApiService>()
                 .AddScoped<ISignerService, SignerService>()
-                .AddScoped<IEasyHelperService, EasyHelperService>()
-                .AddScoped<IPDFService, PDFService>();
+                .AddScoped<IPDFService, PDFService>()
+                .AddScoped<IOrderService, OrderService>()
+                .AddScoped<IEasyHelperService, EasyHelperService>();
         }
 
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
