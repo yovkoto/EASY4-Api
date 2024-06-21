@@ -9,6 +9,7 @@ namespace Light.Easy.Ds.BusinessLogic
     using Brand.BusinessLogic;
     using Cache.BusinessLogic;
     using Core.Storage.Azure.Domain.Messaging;
+    using Domain.Constants;
     using Domain.Dtos;
     using Domain.Messages;
     using Domain.Model;
@@ -25,7 +26,6 @@ namespace Light.Easy.Ds.BusinessLogic
     using Easy.Domain.Data.DTO;
     using Easy.Domain.Security;
     using Easy.Domain.Shared.Error;
-    using Easy.Domain.Shared.Interfaces;
     using Easy.Domain.Shared.Models;
     using Easy.Domain.Shared.Models.Pdfs;
     using MassTransit;
@@ -46,25 +46,25 @@ namespace Light.Easy.Ds.BusinessLogic
 
     internal class SignerService : ISignerService, IDisposable
     {
-        private readonly DsSettings options;
-        private readonly HttpClient httpClient;
         private readonly IBus bus;
         private readonly IBrandApiService apiService;
         private readonly IEasyHelperService easyService;
         private readonly ICache cache;
-        private readonly IPDFService pdfService;
+        private readonly ILogger<SignerService> logger;
+        private readonly DsBackupsSettings backupsSettings;
+        private readonly DsSettings options;
+        private readonly HttpClient httpClient;
         private readonly EasyContainer gate;
         private readonly GlobalEpmCache epmCache;
-        private readonly ILogger<SignerService> logger;
 
         public SignerService(
             IOptions<DsSettings> options,
+            IOptions<DsBackupsSettings> dsBackupOptions,
             IBus bus,
             ICache cache,
             ILogger<SignerService> logger,
             IEasyHelperService easyService,
-            IBrandApiService apiService,
-            IPDFService pdfService)
+            IBrandApiService apiService)
         {
             this.logger = logger;
             this.options = options.Value;
@@ -72,7 +72,7 @@ namespace Light.Easy.Ds.BusinessLogic
             this.easyService = easyService;
             this.apiService = apiService;
             this.cache = cache;
-            this.pdfService = pdfService;
+            this.backupsSettings = dsBackupOptions.Value;
 
             httpClient = new HttpClient();
             epmCache = new GlobalEpmCache(this.cache);
@@ -217,13 +217,16 @@ namespace Light.Easy.Ds.BusinessLogic
             {
                 logger.LogDebug($"Upload {idnowOrderId} {file.Name}");
 
-                var isPdfValid = this.pdfService.DoesPdfContainsString(new PdfCheckRequest
+                var pdfClient = bus.CreateRequestClient<PdfCheckRequest>();
+                using var req = pdfClient.Create(new PdfCheckRequest
                 {
-                    File = file.Content, 
+                    File = file.Content,
                     BrandToValidate = brandKey
-                });
+                }, timeout: RequestTimeout.None);
 
-                if (!isPdfValid.DoesPdfContainsAllStrings)
+                var isPdfValid = await req.GetResponse<PDFCheckResponse>();
+
+                if (!isPdfValid.Message.DoesPdfContainsAllStrings)
                 {
                     this.logger.LogError($"PDF does not contain all required strings. With idnow id:{idnowOrderId} and externalOrderId:{externalOrderId}", ErrorCodes.PdfSigner.InvalidPdf);
                 }
@@ -286,7 +289,7 @@ namespace Light.Easy.Ds.BusinessLogic
 
             result.AddFile(new ArchiveFile
             {
-                IsHeader = true.ToString().ToLower(),
+                IsHeader = "true",
                 FileName = "HeaderFile.xml",
                 BinaryData = GetHeader(result, order.Data, docs).ToString()
             });
@@ -300,7 +303,7 @@ namespace Light.Easy.Ds.BusinessLogic
 
                 result.AddFile(new ArchiveFile
                 {
-                    IsHeader = false.ToString().ToLower(),
+                    IsHeader = "false",
                     FileName = d.Name,
                     BinaryData = d.Content
                 });
@@ -315,64 +318,84 @@ namespace Light.Easy.Ds.BusinessLogic
         {
             var model = await PrepareArchive(externalOrderId);
 
-            foreach (ArchiveFile archiveFile in model.SessionFiles)
+            if ((backupsSettings.Backup & EDsBackups.Light) == EDsBackups.Light)
             {
-                await this.bus.Publish<IBlobFileUploadRequest>(
-                    new
+                foreach (ArchiveFile archiveFile in model.SessionFiles)
+                {
+                    DsBridgeRequest body = new()
                     {
-                        ContainerName = Constants.BlobContainerNames.Contracts,
-                        BlobName = archiveFile.FileName,
-                        ContentType = HttpContentType.ApplicationPdf,
-                        Data = Convert.FromBase64String(archiveFile.BinaryData),
-                        RequiresLockedStorage = true
+                        FileName = archiveFile.FileName,
+                        Content = archiveFile.BinaryData
+                    };
+
+                    await apiService.RunAsync<ApiResponse<object>, object>(new ApiRequest
+                    {
+                        Url = $"{options.BridgeUrl}/save-file",
+                        Method = HttpMethod.Post,
+                        SerializerSettings = JsonHelper.DefaultPreserveJsonProps,
+                        Model = body,
                     });
+                }
             }
 
-            var archive = apiService.Run<ApiResponse<OrderDTO>, OrderDTO>(new ApiRequest
+            if ((backupsSettings.Backup & EDsBackups.Azure) == EDsBackups.Azure)
             {
-                Url = options.ArchiveUrl,
-                Method = HttpMethod.Post,
-                NoBrandRelatedRequest = true,
-                SerializerSettings = JsonHelper.DefaultPreserveJsonProps,
-                Model = model,
-                Headers = new Dictionary<string, string>
+                foreach (ArchiveFile archiveFile in model.SessionFiles)
                 {
-                    { HttpHeaders.UserAgent, General.EasyPortal },
-                    { HttpHeaders.ContentType, HttpContentType.ApplicationJson }
-                }
-            });
-
-            if (archive.Ok)
-            {
-                //await this.easyService.PublishOrderHistory(new OrderHistoryDTO()
-                //{
-                //    Type = EOrderHistoryType.DigitalSignConfirmed,
-                //    OrderId = Guid.Parse(externalOrderId),
-                //    Text = Messages.Main.Confirmed,
-                //    Details = JsonObject.ToString(archive)
-                //});
-
-                apiService.Run<ApiResponse<OrderDTO>, OrderDTO>(new ApiRequest
-                {
-                    Url = NetPath.Combine(gate.Url, "booking/order/history/"),
-                    Method = HttpMethod.Put,
-                    NoBrandRelatedRequest = true,
-                    Headers = EasyPrincipal.GetAuthorization(EasyPrincipal.GetSystem()),
-                    Model = new OperationContext
-                    {
-                        Id = Guid.NewGuid(),
-                        Model = new OrderHistoryDTO
+                    await this.bus.Publish<IBlobFileUploadRequest>(
+                        new
                         {
-                            OrderId = Guid.Parse(externalOrderId),
-                            Type = EOrderHistoryType.DigitalSignConfirmed,
-                            Changed = DateTime.Now,
-                            Text = JsonObject.ToString(model.GetProperties())
-                        }
+                            ContainerName = Constants.BlobContainerNames.Contracts,
+                            BlobName = archiveFile.FileName,
+                            ContentType = HttpContentType.ApplicationPdf,
+                            Data = Convert.FromBase64String(archiveFile.BinaryData),
+                            RequiresLockedStorage = true
+                        });
+                }
+            }
+
+            if ((backupsSettings.Backup & EDsBackups.Pares) == EDsBackups.Pares)
+            {
+                var archive = apiService.Run<ApiResponse<OrderDTO>, OrderDTO>(new ApiRequest
+                {
+                    Url = options.ArchiveUrl,
+                    Method = HttpMethod.Post,
+                    NoBrandRelatedRequest = true,
+                    SerializerSettings = JsonHelper.DefaultPreserveJsonProps,
+                    Model = model,
+                    Headers = new Dictionary<string, string>
+                    {
+                        { HttpHeaders.UserAgent, General.EasyPortal },
+                        { HttpHeaders.ContentType, HttpContentType.ApplicationJson }
                     }
                 });
+
+                if (archive.Ok)
+                {
+                    apiService.Run<ApiResponse<OrderDTO>, OrderDTO>(new ApiRequest
+                    {
+                        Url = NetPath.Combine(gate.Url, "booking/order/history/"),
+                        Method = HttpMethod.Put,
+                        NoBrandRelatedRequest = true,
+                        Headers = EasyPrincipal.GetAuthorization(EasyPrincipal.GetSystem()),
+                        Model = new OperationContext
+                        {
+                            Id = Guid.NewGuid(),
+                            Model = new OrderHistoryDTO
+                            {
+                                OrderId = Guid.Parse(externalOrderId),
+                                Type = EOrderHistoryType.DigitalSignConfirmed,
+                                Changed = DateTime.Now,
+                                Text = JsonObject.ToString(model.GetProperties())
+                            }
+                        }
+                    });
+                }
+
+                return archive;
             }
 
-            return archive;
+            return default;
         }
 
         private ConfirmHeader GetHeader(
