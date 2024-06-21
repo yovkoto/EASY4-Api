@@ -399,6 +399,9 @@ namespace Light.Easy.Migrations.Booking.Migrations
                     b.Property<string>("Creator")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<DateTime?>("Downloaded")
+                        .HasColumnType("datetime2");
+
                     b.Property<Guid?>("KId")
                         .HasColumnType("uniqueidentifier");
 
@@ -411,8 +414,8 @@ namespace Light.Easy.Migrations.Booking.Migrations
                     b.Property<string>("RemoteOrderId")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<Guid?>("SessionId")
-                        .HasColumnType("uniqueidentifier");
+                    b.Property<string>("SessionId")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("Status")
                         .HasColumnType("int");
