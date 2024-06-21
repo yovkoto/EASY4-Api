@@ -29,8 +29,6 @@
             public const string OteloGlobal = "otelo-global";
 
             public const string TempAvl = "temp-avl";
-
-            public const string Signed = "signed";
         }
 
         public static class BlobTags
