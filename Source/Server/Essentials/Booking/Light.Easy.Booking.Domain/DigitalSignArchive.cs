@@ -6,7 +6,7 @@
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Interfaces;
 
-    public class DigitalSignArchive : IHasCreator, IContainsSession
+    public class DigitalSignArchive : IHasCreator
     {
         [Key]
         public int Id { get; set; }
@@ -36,7 +36,9 @@
 
         public DateTime CreateDate { get; set; }
 
-        public Guid? SessionId { get; set; }
+        public string SessionId { get; set; }
+
+        public DateTime? Downloaded { get; set; }
 
         public Guid? KId { get; set; }
     }

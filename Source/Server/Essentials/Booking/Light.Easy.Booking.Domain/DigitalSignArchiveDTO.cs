@@ -2,8 +2,9 @@
 {
     using System;
     using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Shared.Models.Filter;
 
-    public class DigitalSignArchiveDTO
+    public class DigitalSignArchiveDTO : ILinqFilterResponseModel
     {
         public int Id { get; set; }
 
@@ -29,7 +30,9 @@
 
         public DateTime CreateDate { get; set; }
 
-        public Guid? SessionId { get; set; }
+        public DateTime? Downloaded { get; set; }
+
+        public string SessionId { get; set; }
 
         public Guid? KId { get; set; }
     }

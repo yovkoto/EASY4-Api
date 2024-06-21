@@ -9,5 +9,7 @@
         public string AuthAttribute { get; set; }
 
         public string ArchiveUrl { get; set; }
+
+        public string BridgeUrl { get; set; }
     }
 }

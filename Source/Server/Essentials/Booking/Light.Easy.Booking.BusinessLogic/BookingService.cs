@@ -151,6 +151,11 @@
             await this.cmSupportCache.Process(process);
         }
 
+        public async Task<IEnumerable<DigitalSignArchive>> GetDigitalSignArchives()
+        {
+            return await this.bookingDbContext.DigitalSignArchives.ToListAsync();
+        }
+
         public async Task<ProcessDTO> Initiate(Guid orderId)
         {
             var order = await this.orderRepository.Query().Where(x => x.Id == orderId).FirstOrDefaultAsync()
@@ -689,9 +694,14 @@
             var query = this.digitalSignArchiveRepository
                 .Query()
                 .Where(x =>
-                        x.Creator.Contains(model.Needle) ||
-                        x.Status.ToString() == model.Needle ||
-                        x.Brand.Contains(model.Needle));
+                        x.OrderId.ToString().Contains(model.Needle ?? string.Empty) &&
+                        x.Msisdn.Contains(model.Msisdn ?? string.Empty) &&
+                        (model.ActivationType == null || x.ActivationType == model.ActivationType) &&
+                        (model.BusinessCase == null || x.BusinessCase == model.BusinessCase) &&
+                        (model.Brand == null || x.Brand == model.Brand) &&
+                        (model.Status == null || x.Status == model.Status) &&
+                        (model.CreateDate == null || x.CreateDate.Date == model.CreateDate.Value.Date))
+                .OrderBy(o => o.Id);
 
             var archives = await query
                             .Skip(model.Paging.Start - 1)
@@ -705,6 +715,17 @@
                 Paging = model.Paging,
                 DigitalSignArchives = archives.Select(MappingProfile.MapperInstance.Map<DigitalSignArchiveDTO>).ToList(),
             };
+        }
+
+        public async Task UpdateDsArchiveDownloadedInfo(Guid orderId, DateTime downloadedOn)
+        {
+            var archive = await this.digitalSignArchiveRepository
+                .Query()
+                .FirstOrDefaultAsync(x => x.OrderId == orderId) ?? throw new EasyException(ErrorCodes.Booking.OrderNotFound);
+
+            archive.Downloaded = downloadedOn;
+
+            await this.digitalSignArchiveRepository.Update(archive);
         }
 
         public IEnumerable<ActivationType> GetActivationTypes() => this.bookingDbContext.ActivationType.ToList();

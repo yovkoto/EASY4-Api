@@ -11,6 +11,7 @@
 
             public const string CallbackDocuments = "callback-documents";
             public const string Contracts = "contracts";
+            public const string Signed = "signed";
             public const string ContractSummaryXMLs = "contract-summary-xmls";
 
             public const string CsvTemoUctDialer = "csv-temo-uctdialer";
@@ -28,6 +29,8 @@
             public const string OteloGlobal = "otelo-global";
 
             public const string TempAvl = "temp-avl";
+
+            public const string Signed = "signed";
         }
 
         public static class BlobTags
