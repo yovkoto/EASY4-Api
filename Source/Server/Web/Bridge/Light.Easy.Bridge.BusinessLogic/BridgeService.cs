@@ -39,16 +39,12 @@
         {
             List<IApiRequest> requests = new List<IApiRequest>();
 
-            var bridges = context.Model as Bridges;
-
-            if (bridges == null)
+            if (!(context.Model is Bridges bridges))
             {
                 throw new EasyException(ErrorCodes.Container.Gateway.BridgesIsNull);
             }
-            else
-            {
-                this.logger.LogInformation($"Briges received: {JsonConvert.SerializeObject(bridges.Messages)}");
-            }
+
+            this.logger.LogInformation($"Bridges received: {JsonConvert.SerializeObject(bridges.Messages)}");
 
             // 2022-04-04 sm multiple evtl. in the future
             if (bridges.Messages.Count > 1)
@@ -87,8 +83,8 @@
                 }
                 else
                 {
-                    var smses = response.Result.Request.Data as BridgeBase;
-                    var message = MappingProfile.MapperInstance.Map<SendMessageLogEntity>(smses);
+                    var sms = response.Result.Request.Data as BridgeBase;
+                    var message = MappingProfile.MapperInstance.Map<SendMessageLogEntity>(sms);
                     this.bus.Publish<ISendMessageLog>(message);
                     this.logger.LogInformation(message.MessageType.ToString() + " send.");
 

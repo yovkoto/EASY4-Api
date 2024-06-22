@@ -9,7 +9,6 @@
     using Light.Easy.Ds.Domain.Messages;
     using MassTransit;
     using Microsoft.Extensions.Logging;
-    using Web.IO.Domain.PDF;
     using static Light.Easy.Domain.Common.Constants;
 
     public class DownloadExternalSignedPdfRequestConsumer : IConsumer<DownloadExternalSignedPdfRequest>

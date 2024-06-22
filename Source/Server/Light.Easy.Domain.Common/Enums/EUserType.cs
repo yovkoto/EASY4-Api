@@ -5,6 +5,6 @@
         undefined = 0,
         dealer = 1,
         vodafone = 2,
-        admin = 3
+        admin = 3,
     }
 }

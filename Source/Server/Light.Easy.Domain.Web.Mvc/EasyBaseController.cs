@@ -19,13 +19,7 @@
 
         public const string Id = "{id}";
 
-        public EasyPrincipal Principal
-        {
-            get
-            {
-                return EasyPrincipal.FromContext(this.HttpContext);
-            }
-        }
+        public EasyPrincipal Principal => EasyPrincipal.FromContext(this.HttpContext);
 
         public EasyBaseController()
         {
