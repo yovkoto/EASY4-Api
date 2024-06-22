@@ -6,6 +6,7 @@ namespace Light.Easy.Ds.Domain.Model
     using Light.Easy.Domain.Common.Attributes;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Common.Vodafone;
+    using Light.Easy.Ds.Domain.Constants;
     using Light.Easy.Models.DTO.Booking;
     using Newtonsoft.Json;
 
@@ -50,6 +51,12 @@ namespace Light.Easy.Ds.Domain.Model
 
         public void AddFile(ArchiveFile file) => this.SessionFiles.Add(file);
 
+        /// <summary>
+        /// Returns the archive filename.
+        /// </summary>
+        /// <returns>Format: archive-orderid.json.</returns>
+        public string GetFilename() => $"archive-{this.Order.Id.ToString().ToLower()}{Constants.FileExtension.DotJson}";
+
         public Dictionary<string, object> GetProperties()
         {
             return new Dictionary<string, object>()
@@ -69,5 +76,12 @@ namespace Light.Easy.Ds.Domain.Model
 
         [LogReduce(LogLength = true)]
         public string BinaryData { get; set; }
+    }
+
+    public class ArchiveModel
+    {
+        public Guid OrderId { get; set; }
+
+        public EDsBackups Backup { get; set; }
     }
 }

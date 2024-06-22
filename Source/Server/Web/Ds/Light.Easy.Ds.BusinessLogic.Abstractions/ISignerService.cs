@@ -15,7 +15,7 @@
 
         Task<IEnumerable<Document>> Process(string idnowOrderId, string externalOrderId, string brandKey = "");
 
-        Task<IApiResponse<OrderDTO>> Archive(string externalOrderId);
+        Task<OrderDTO> Archive(ArchiveModel config);
 
         Task<Archive> PrepareArchive(string externalOrderId);
     }

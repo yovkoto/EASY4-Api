@@ -31,9 +31,11 @@
         public async Task<IActionResult> Get()
         {
             var client = this.bus.CreateRequestClient<DigitalSignArchive>();
+
             var req = client.Create(new DigitalSignArchive());
 
             var response = await req.GetResponse<DigitalSignArchive>();
+            
             return this.Ok(response.Message);
         }
     }

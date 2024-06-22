@@ -2,6 +2,8 @@ namespace Light.Easy.Ds.Api
 {
     using Easy.Domain.Shared.Infrastructure;
     using Easy.Domain.Shared.Interfaces;
+    using Light.Easy.Booking.DataAccess.Abstractions;
+    using Light.Easy.Booking.DataAccess;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Brand.BusinessLogic;
     using Light.Easy.Domain.Web;
@@ -38,7 +40,8 @@ namespace Light.Easy.Ds.Api
                 .AddScoped<ISignerService, SignerService>()
                 .AddScoped<IPDFService, PDFService>()
                 .AddScoped<IOrderService, OrderService>()
-                .AddScoped<IEasyHelperService, EasyHelperService>();
+                .AddScoped<IEasyHelperService, EasyHelperService>()
+                .AddScoped<IDigitalSignArchiveRepository, DigitalSignArchiveRepository>();
         }
 
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)

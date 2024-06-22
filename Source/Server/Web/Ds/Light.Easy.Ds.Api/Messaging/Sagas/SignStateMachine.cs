@@ -53,7 +53,9 @@
         public string Brand { get; set; }
 
         public string PdfFileName { get; internal set; }
+
         public byte[] PdfBytes { get; internal set; }
+
         public object PdfContentType { get; internal set; }
     }
 

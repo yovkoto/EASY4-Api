@@ -6,6 +6,7 @@
     using Light.Easy.Booking.Domain;
     using Light.Easy.Booking.Domain.Filter;
     using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Common.Interfaces;
@@ -664,7 +665,7 @@
             string fileName = "process.json";
             await File.WriteAllTextAsync(fileName, JsonConvert.SerializeObject(process));
 
-            var zipName = $"{process.Creator.Replace("-", string.Empty)}-{DateTime.Now:yyyyMMddHHmmss}.zip";
+            var zipName = $"{process.Creator.Replace("-", string.Empty)}-{DateTime.Now.ToString(Defaults.UniqueDateTime)}{Constants.FileExtension.DotZip}";
             using (var zipFile = File.Create(zipName))
             {
                 using var archive = new ZipArchive(zipFile, ZipArchiveMode.Create, false);

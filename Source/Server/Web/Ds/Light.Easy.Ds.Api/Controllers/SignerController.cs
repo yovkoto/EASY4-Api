@@ -1,17 +1,22 @@
 ﻿namespace Light.Easy.Ds.Api.Controllers
 {
+    using System;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Ds.BusinessLogic.Abstractions;
+    using Light.Easy.Ds.Domain.Constants;
     using Light.Easy.Ds.Domain.Dtos;
     using Light.Easy.Ds.Domain.Messages;
+    using Light.Easy.Ds.Domain.Model;
     using Light.Easy.Ds.Domain.Settings;
     using MassTransit;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
+    using Microsoft.Azure.Amqp.Framing;
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
     using Newtonsoft.Json;
@@ -62,6 +67,7 @@
                 }, timeout: RequestTimeout.None);
 
             var response = await req.GetResponse<SignStartResponse>();
+
             return this.Ok(response.Message);
         }
 
@@ -117,7 +123,14 @@
         /// <returns>Damo data for test.</returns>
         [HttpGet]
         [Route("~/[controller]/archive/{id}")]
-        public async Task<IActionResult> Archive(string id) => this.Ok(await this.signerService.PrepareArchive(id));
+        public async Task<IActionResult> Archive(string id) =>
+            await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, OperationContext>(
+                async () =>
+                {
+                    return BaseWrapperResponse.Ok(await this.signerService.PrepareArchive(id));
+                },
+                new OperationContext() { Principal = EasyPrincipal.FromContext(this.HttpContext) },
+                null);
 
         /// <summary>
         /// Same as <see cref="Archive"/> but wil ldeliver only success and order id.
@@ -126,35 +139,54 @@
         /// <returns>Damo data for test.</returns>
         [HttpGet]
         [Route("~/[controller]/archive/{id}/silent")]
-        public async Task<IActionResult> ArchiveSilent(string id)
-        {
-            var a = await this.signerService.PrepareArchive(id);
+        public async Task<IActionResult> ArchiveSilent(string id) =>
+            await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, OperationContext>(
+                async () =>
+                {
+                    var a = await this.signerService.PrepareArchive(id);
 
-            return this.Ok(new { BranchId = a.BranchId, SessionId = a.SessionId });
-        }
+                    return BaseWrapperResponse.Ok(new { Creator = a.BranchId, SessionId = a.SessionId });
+                },
+                new OperationContext() { Principal = EasyPrincipal.FromContext(this.HttpContext) },
+                null);
 
         /// <summary>
         /// This method will execute the confirmation on the remote system.
         /// </summary>
         /// <param name="id">The id of the order being confirmed.</param>
+        /// <param name="target">The strategy which will be used.</param>
         /// <returns>The header file complete.</returns>
         [HttpPut]
-        [Route("~/[controller]/confirm/{id}")]
-        public async Task<IActionResult> Confirm(string id) => this.Ok(await this.signerService.Archive(id));
+        [Route("~/[controller]/confirm/{id}/{backup}")]
+        public async Task<IActionResult> Confirm(Guid id, EDsBackups target) =>
+            await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, OperationContext>(
+                async () =>
+                {
+                    var a = await this.signerService.Archive(this.CreateModel(id, target));
+
+                    return BaseWrapperResponse.Ok(a);
+                },
+                new OperationContext() { Principal = EasyPrincipal.FromContext(this.HttpContext) },
+                null);
 
         /// <summary>
         /// This method will exeute the confirmation on the remote system.
         /// </summary>
         /// <param name="id">The id of the order being confirmed.</param>
+        /// <param name="target">The strategy which will be used.</param>
         /// <returns>The header file complete.</returns>
         [HttpPut]
-        [Route("~/[controller]/confirm/{id}/silent")]
-        public async Task<IActionResult> ConfirmSilent(string id)
-        {
-            var a = await this.signerService.Archive(id);
+        [Route("~/[controller]/confirm/{id}/silent/{backup}")]
+        public async Task<IActionResult> ConfirmSilent(Guid id, EDsBackups target) =>
+            await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, OperationContext>(
+                async () =>
+                {
+                    var a = await this.signerService.Archive(this.CreateModel(id, target));
 
-            return this.Ok(new { Ok = a.Ok, OrderId = a.Data.Id });
-        }
+                    return BaseWrapperResponse.Ok(new { OrderId = id, Creator = a.Creator, SessionId = a.ArchiveSessionId});
+                },
+                new OperationContext() { Principal = EasyPrincipal.FromContext(this.HttpContext) },
+                null);
 
         [HttpGet]
         [Route("~/[controller]/[action]/{id}")]
@@ -162,5 +194,7 @@
         {
             return this.Ok(await this.signerService.Process("manual", id));
         }
+
+        private ArchiveModel CreateModel(Guid id, EDsBackups config) => new ArchiveModel() { OrderId = id, Backup = config };
     }
 }
