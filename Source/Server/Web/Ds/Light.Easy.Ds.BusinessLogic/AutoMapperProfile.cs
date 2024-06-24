@@ -1,11 +1,16 @@
 ﻿namespace Light.Easy.Ds.BusinessLogic
 {
     using AutoMapper;
+    using Light.Easy.Booking.Domain;
 
     public class AutoMapperProfile : Profile
     {
         public AutoMapperProfile()
         {
+            this.CreateMap<DigitalSignArchive, DigitalSignArchiveDTO>();
+
+            this.CreateMap<DigitalSignArchiveDTO, DigitalSignArchive>()
+                .ForMember(t => t.Id, s => s.Ignore());
         }
     }
 }

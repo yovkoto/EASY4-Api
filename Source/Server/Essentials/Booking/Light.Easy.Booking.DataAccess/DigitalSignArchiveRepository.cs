@@ -53,7 +53,13 @@
                 .Where(x => x.OrderId == orderId)
                 .FirstOrDefaultAsync();
 
-        private async Task<DigitalSignArchive> Create(DigitalSignArchiveDTO archive) =>
-            (await (this.dbContext as BookingDbContext).DigitalSignArchives.AddAsync(MappingProfile.MapperInstance.Map<DigitalSignArchive>(archive))).Entity;
+        private async Task<DigitalSignArchive> Create(DigitalSignArchiveDTO archive)
+        {
+            var arch = (await (this.dbContext as BookingDbContext).DigitalSignArchives.AddAsync(MappingProfile.MapperInstance.Map<DigitalSignArchive>(archive))).Entity;
+
+            await this.dbContext.SaveChangesAsync();
+
+            return arch;
+        }
     }
 }

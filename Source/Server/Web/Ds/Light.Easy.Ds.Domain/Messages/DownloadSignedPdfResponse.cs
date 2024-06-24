@@ -7,7 +7,7 @@
     {
         public Guid CorrelationId { get; set; }
 
-        public string Name { get; set; } // the Filename
+        public string Name { get; set; }
 
         public string Ref { get; set; }
 
