@@ -696,7 +696,7 @@
                 .Query()
                 .Where(x =>
                         x.OrderId.ToString().Contains(model.Needle ?? string.Empty) &&
-                        x.Msisdn.Contains(model.Msisdn ?? string.Empty) &&
+                        x.Creator.Contains(model.Creator ?? string.Empty) &&
                         (model.ActivationType == null || x.ActivationType == model.ActivationType) &&
                         (model.BusinessCase == null || x.BusinessCase == model.BusinessCase) &&
                         (model.Brand == null || x.Brand == model.Brand) &&

@@ -7,7 +7,7 @@
 
     public class DigitalSignArchiveFilterCriteria : FilterCriteriaPagination
     {
-        public string Msisdn { get; set; }
+        public string Creator { get; set; }
 
         public int? Status { get; set; }
 
