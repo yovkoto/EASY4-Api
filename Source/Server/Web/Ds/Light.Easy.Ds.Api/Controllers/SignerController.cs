@@ -81,6 +81,7 @@
             using (var req = client.Create(new { OrderId = orderId }, timeout: RequestTimeout.None))
             {
                 var response = await req.GetResponse<Messaging.Sagas.StatusCheckResponse>();
+
                 if (response.Message.State == -1)
                 {
                     return this.NotFound();
@@ -195,6 +196,9 @@
             return this.Ok(await this.signerService.Process("manual", id));
         }
 
-        private ArchiveModel CreateModel(Guid id, EDsBackups config) => new ArchiveModel() { OrderId = id, Backup = config };
+        private ArchiveModel CreateModel(Guid id, EDsBackups config)
+        {
+            return new ArchiveModel() { OrderId = id, Backup = config, Username = EasyPrincipal.FromContext(this.HttpContext).Username };
+        }
     }
 }

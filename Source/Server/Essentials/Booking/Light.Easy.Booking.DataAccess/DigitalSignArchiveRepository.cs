@@ -18,7 +18,7 @@
 
         public DigitalSignArchiveRepository(BookingDbContext dbContext) => this.dbContext = dbContext;
 
-        public async Task<DigitalSignArchiveDTO> Modify(Guid orderId, Action<DigitalSignArchive> apply)
+        public async Task<DigitalSignArchiveDTO> ModifyAsync(Guid orderId, Action<DigitalSignArchive> apply)
         {
             var d = await this.GetByOrder(orderId);
 
@@ -29,7 +29,7 @@
             return MappingProfile.MapperInstance.Map<DigitalSignArchiveDTO>(d);
         }
 
-        public async Task<DigitalSignArchiveDTO> Auto(DigitalSignArchiveDTO item)
+        public async Task<DigitalSignArchiveDTO> AutoAsync(DigitalSignArchiveDTO item)
         {
             var entity = await this.GetByOrder(item.OrderId);
 

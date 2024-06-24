@@ -17,6 +17,7 @@ namespace Light.Easy.Ds.Api
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
     using MongoDB.Bson.Serialization;
+    using Light.Easy.Domain.Web.Extensions;
 
     public class Startup : EasyStartupBase
     {
@@ -41,7 +42,8 @@ namespace Light.Easy.Ds.Api
                 .AddScoped<IPDFService, PDFService>()
                 .AddScoped<IOrderService, OrderService>()
                 .AddScoped<IEasyHelperService, EasyHelperService>()
-                .AddScoped<IDigitalSignArchiveRepository, DigitalSignArchiveRepository>();
+                .AddScoped<IDigitalSignArchiveRepository, DigitalSignArchiveRepository>()
+                .AddSqlServerDb<BookingDbContext, BookingDbContext>();
         }
 
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)

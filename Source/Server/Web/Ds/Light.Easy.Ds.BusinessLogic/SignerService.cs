@@ -164,6 +164,15 @@ namespace Light.Easy.Ds.BusinessLogic
                         Details = JsonObject.ToString(responseJson)
                     });
 
+                    await this.repo.AutoAsync(new Booking.Domain.DigitalSignArchiveDTO()
+                    {
+                        OrderId = Guid.Parse(signStartRequest.OrderId),
+                        CreateDate = DateTime.Now,
+                        RemoteOrderId = responseJson.OrderID,
+                        Creator = signStartRequest.Username,
+                        Brand = signStartRequest.Brand
+                    });
+
                     return new SignStartResponse { ExternalOrderId = responseJson.OrderID };
                 }
 
@@ -213,21 +222,24 @@ namespace Light.Easy.Ds.BusinessLogic
         /// <returns> On success IEnumerable of <see cref="Document"/> otherwise exception.</returns>
         public async Task<IEnumerable<Document>> Process(string idnowOrderId, string externalOrderId, string brandKey = "")
         {
-            logger.LogInformation($"Start processing {idnowOrderId} {externalOrderId}");
+            this.logger.LogInformation($"Start processing {idnowOrderId} {externalOrderId}");
 
-            var res = await Download(idnowOrderId, externalOrderId);
+            var res = await this.Download(idnowOrderId, externalOrderId);
+
             IEnumerable<Document> documents = res.ToList();
 
             foreach (var file in documents)
             {
-                logger.LogDebug($"Upload {idnowOrderId} {file.Name}");
+                this.logger.LogDebug($"Upload {idnowOrderId} {file.Name}");
 
                 var pdfClient = bus.CreateRequestClient<PdfCheckRequest>();
-                using var req = pdfClient.Create(new PdfCheckRequest
-                {
-                    File = file.Content,
-                    BrandToValidate = brandKey
-                }, timeout: RequestTimeout.None);
+
+                using var req = pdfClient.Create(
+                    new PdfCheckRequest
+                    {
+                        File = file.Content,
+                        BrandToValidate = brandKey
+                    }, timeout: RequestTimeout.None);
 
                 var isPdfValid = await req.GetResponse<PDFCheckResponse>();
 
@@ -417,11 +429,10 @@ namespace Light.Easy.Ds.BusinessLogic
                 response = archive.Data;
             }
 
-            this.repo.Auto(new Booking.Domain.DigitalSignArchiveDTO()
-            {
-                OrderId = model.Order.Id,
-                CreateDate = DateTime.Now,
-                Creator = model.Order.CreatorX
+            await this.repo.ModifyAsync(config.OrderId, (a) => {
+                a.ConfirmDate = DateTime.Now;
+                a.ConfirmBy = config.Username;
+                a.Status = 
             });
 
             return response;
@@ -443,7 +454,7 @@ namespace Light.Easy.Ds.BusinessLogic
                     new ConfirmSessionParam
                     {
                         Key = EConfirmParamKey.ORDER_ID.ToString(),
-                        Value = GetOrderId(order.Created, order.Creator)
+                        Value = this.GetOrderId(order.Created, order.Creator)
                     },
                 },
                 Documents = new List<ConfirmSessionDocument>()
@@ -522,7 +533,7 @@ namespace Light.Easy.Ds.BusinessLogic
                 {
                     dd.Status = EConfirmDocumentStatus.EASYPORTAL_PAD_SIGNED.ToString();
 
-                    SetHeaderIdentifier(dd, order).Wait();
+                    this.SetHeaderIdentifier(dd, order).Wait();
                 }
 
                 ch.Session.Documents.Add(dd);
@@ -682,10 +693,10 @@ namespace Light.Easy.Ds.BusinessLogic
         {
             List<Document> result =
             [
-                await DownloadSignedBase64Pdf(idnowOrderId)
+                await this.DownloadSignedBase64Pdf(idnowOrderId)
             ];
 
-            result.AddRange(await DownloadImagesBase64(idnowOrderId));
+            result.AddRange(await this.DownloadImagesBase64(idnowOrderId));
 
             // append the order in front of the name to avoid mutliple files with the same name.
             // the contract file already contains the orderid.
@@ -698,14 +709,14 @@ namespace Light.Easy.Ds.BusinessLogic
 
         private async Task<Document> DownloadSignedBase64Pdf(string externalOrderId)
         {
-            if (!httpClient.DefaultRequestHeaders.Contains(Security.Authorization))
+            if (!this.httpClient.DefaultRequestHeaders.Contains(Security.Authorization))
             {
-                httpClient.DefaultRequestHeaders.TryAddWithoutValidation(Security.Authorization, options.AuthAttribute);
+                this.httpClient.DefaultRequestHeaders.TryAddWithoutValidation(Security.Authorization, this.options.AuthAttribute);
             }
 
-            logger.LogInformation($"DownloadSignedBase64Pdf {externalOrderId}");
+            this.logger.LogInformation($"DownloadSignedBase64Pdf {externalOrderId}");
 
-            HttpResponseMessage response = await httpClient.GetAsync($"{options.ExternalSignerUrl}/getESignPDF/{externalOrderId}");
+            HttpResponseMessage response = await this.httpClient.GetAsync($"{this.options.ExternalSignerUrl}/getESignPDF/{externalOrderId}");
 
             if (!response.IsSuccessStatusCode)
             {
@@ -721,7 +732,7 @@ namespace Light.Easy.Ds.BusinessLogic
                 throw new EasyException(ErrorCodes.PdfSigner.DownloadCallPdfForSigningFailed);
             }
 
-            logger.LogInformation($"DownloadSignedBase64Pdf {responseJson.PDFs[0].Filename} {responseJson.PDFs[0].Base64Data.Length}");
+            this.logger.LogInformation($"DownloadSignedBase64Pdf {responseJson.PDFs[0].Filename} {responseJson.PDFs[0].Base64Data.Length}");
 
             return new Document
             {
@@ -734,14 +745,14 @@ namespace Light.Easy.Ds.BusinessLogic
 
         private async Task<IEnumerable<Document>> DownloadImagesBase64(string externalOrderId)
         {
-            if (!httpClient.DefaultRequestHeaders.Contains(Security.Authorization))
+            if (!this.httpClient.DefaultRequestHeaders.Contains(Security.Authorization))
             {
-                httpClient.DefaultRequestHeaders.TryAddWithoutValidation(Security.Authorization, options.AuthAttribute);
+                this.httpClient.DefaultRequestHeaders.TryAddWithoutValidation(Security.Authorization, options.AuthAttribute);
             }
 
-            logger.LogInformation($"DownloadImagesBase64 {externalOrderId}");
+            this.logger.LogInformation($"DownloadImagesBase64 {externalOrderId}");
 
-            HttpResponseMessage response = await httpClient.GetAsync($"{options.ExternalSignerUrl}/getImages/{externalOrderId}");
+            HttpResponseMessage response = await this.httpClient.GetAsync($"{this.options.ExternalSignerUrl}/getImages/{externalOrderId}");
 
             if (response.IsSuccessStatusCode)
             {
@@ -753,7 +764,7 @@ namespace Light.Easy.Ds.BusinessLogic
                 {
                     foreach (var i in responseJson.Images)
                     {
-                        logger.LogInformation($"DownloadImagesBase64 {i.Filename} {i.Image.Length}");
+                        this.logger.LogInformation($"DownloadImagesBase64 {i.Filename} {i.Image.Length}");
                     }
 
                     return responseJson

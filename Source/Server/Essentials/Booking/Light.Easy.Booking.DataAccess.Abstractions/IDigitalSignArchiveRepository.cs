@@ -8,8 +8,8 @@
 
     public interface IDigitalSignArchiveRepository : IReadWriteRepository<DigitalSignArchive>
     {
-        Task<DigitalSignArchiveDTO> Modify(Guid orderId, Action<DigitalSignArchive> apply);
+        Task<DigitalSignArchiveDTO> ModifyAsync(Guid orderId, Action<DigitalSignArchive> apply);
 
-        Task<DigitalSignArchiveDTO> Auto(DigitalSignArchiveDTO item);
+        Task<DigitalSignArchiveDTO> AutoAsync(DigitalSignArchiveDTO item);
     }
 }

@@ -83,5 +83,7 @@ namespace Light.Easy.Ds.Domain.Model
         public Guid OrderId { get; set; }
 
         public EDsBackups Backup { get; set; }
+
+        public string Username { get; set; }
     }
 }
