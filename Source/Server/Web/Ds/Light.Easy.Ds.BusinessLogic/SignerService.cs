@@ -30,6 +30,7 @@ namespace Light.Easy.Ds.BusinessLogic
     using Easy.Domain.Shared.Models.Pdfs;
     using Light.Easy.Booking.DataAccess;
     using Light.Easy.Booking.DataAccess.Abstractions;
+    using Light.Easy.Booking.Domain;
     using MassTransit;
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
@@ -164,13 +165,14 @@ namespace Light.Easy.Ds.BusinessLogic
                         Details = JsonObject.ToString(responseJson)
                     });
 
-                    await this.repo.AutoAsync(new Booking.Domain.DigitalSignArchiveDTO()
+                    await this.repo.AutoAsync(new DigitalSignArchiveDTO()
                     {
                         OrderId = Guid.Parse(signStartRequest.OrderId),
                         CreateDate = DateTime.Now,
                         RemoteOrderId = responseJson.OrderID,
                         Creator = signStartRequest.Username,
-                        Brand = signStartRequest.Brand
+                        Brand = signStartRequest.Brand,
+                        Status = EArchiveStatus.Created
                     });
 
                     return new SignStartResponse { ExternalOrderId = responseJson.OrderID };
@@ -220,13 +222,13 @@ namespace Light.Easy.Ds.BusinessLogic
         /// <param name="idnowOrderId">Unique idnow orderid.</param>
         /// <param name="externalOrderId">The Id of the order being signed.</param>
         /// <returns> On success IEnumerable of <see cref="Document"/> otherwise exception.</returns>
-        public async Task<IEnumerable<Document>> Process(string idnowOrderId, string externalOrderId, string brandKey = "")
+        public async Task<IEnumerable<Easy.Domain.Shared.Models.Document>> Process(string idnowOrderId, string externalOrderId, string brandKey = "")
         {
             this.logger.LogInformation($"Start processing {idnowOrderId} {externalOrderId}");
 
             var res = await this.Download(idnowOrderId, externalOrderId);
 
-            IEnumerable<Document> documents = res.ToList();
+            IEnumerable<Easy.Domain.Shared.Models.Document> documents = res.ToList();
 
             foreach (var file in documents)
             {
@@ -345,12 +347,14 @@ namespace Light.Easy.Ds.BusinessLogic
 
             var archiveStrategy = this.backupsSettings.Backup;
 
+            var kid = Guid.NewGuid();
+
             if (config.Backup != EDsBackups.None)
             {
                 archiveStrategy = config.Backup;
             }
 
-            if (archiveStrategy.HasFlag(EDsBackups.Light))
+            if (config.Backup.HasFlag(EDsBackups.Light) && archiveStrategy.HasFlag(EDsBackups.Light))
             {
                 foreach (ArchiveFile archiveFile in model.SessionFiles)
                 {
@@ -370,7 +374,7 @@ namespace Light.Easy.Ds.BusinessLogic
                 }
             }
 
-            if (archiveStrategy.HasFlag(EDsBackups.Azure))
+            if (config.Backup.HasFlag(EDsBackups.Azure) && archiveStrategy.HasFlag(EDsBackups.Azure))
             {
                 await this.bus.Publish<IBlobFileUploadRequest>(
                     new
@@ -383,7 +387,7 @@ namespace Light.Easy.Ds.BusinessLogic
                     });
             }
 
-            if (archiveStrategy.HasFlag(EDsBackups.Pares))
+            if (config.Backup.HasFlag(EDsBackups.Pares) && archiveStrategy.HasFlag(EDsBackups.Pares))
             {
                 var archive = this.apiService.Run<ApiResponse<OrderDTO>, OrderDTO>(new ApiRequest
                 {
@@ -410,7 +414,7 @@ namespace Light.Easy.Ds.BusinessLogic
                         Model = new OperationContext
                         {
                             Id = Guid.NewGuid(),
-                            KId = Guid.NewGuid(),
+                            KId = kid,
                             Model = new OrderHistoryDTO
                             {
                                 OrderId = config.OrderId,
@@ -432,7 +436,7 @@ namespace Light.Easy.Ds.BusinessLogic
             await this.repo.ModifyAsync(config.OrderId, (a) => {
                 a.ConfirmDate = DateTime.Now;
                 a.ConfirmBy = config.Username;
-                a.Status = 
+                a.Status |= Booking.Domain.EArchiveStatus.Confirmed;
             });
 
             return response;
@@ -549,7 +553,7 @@ namespace Light.Easy.Ds.BusinessLogic
         /// </summary>
         /// <param name="file"><see cref="Document"/>.</param>
         /// <exception cref="EasyException"><see cref="EasyException"/>.</exception>
-        private void UploadFile(string externalOrderId, Document file)
+        private void UploadFile(string externalOrderId, Easy.Domain.Shared.Models.Document file)
         {
             var response = NetHelper.Run(new NetRequest
             {
@@ -689,9 +693,9 @@ namespace Light.Easy.Ds.BusinessLogic
             }
         }
 
-        private async Task<IEnumerable<Document>> Download(string idnowOrderId, string externalOrderId)
+        private async Task<IEnumerable<Easy.Domain.Shared.Models.Document>> Download(string idnowOrderId, string externalOrderId)
         {
-            List<Document> result =
+            List<Easy.Domain.Shared.Models.Document> result =
             [
                 await this.DownloadSignedBase64Pdf(idnowOrderId)
             ];
@@ -707,7 +711,7 @@ namespace Light.Easy.Ds.BusinessLogic
             return result;
         }
 
-        private async Task<Document> DownloadSignedBase64Pdf(string externalOrderId)
+        private async Task<Easy.Domain.Shared.Models.Document> DownloadSignedBase64Pdf(string externalOrderId)
         {
             if (!this.httpClient.DefaultRequestHeaders.Contains(Security.Authorization))
             {
@@ -734,7 +738,7 @@ namespace Light.Easy.Ds.BusinessLogic
 
             this.logger.LogInformation($"DownloadSignedBase64Pdf {responseJson.PDFs[0].Filename} {responseJson.PDFs[0].Base64Data.Length}");
 
-            return new Document
+            return new Easy.Domain.Shared.Models.Document
             {
                 ContentType = HttpContentType.ApplicationPdf,
                 Type = EDocumentType.IdSignedContract,
@@ -743,7 +747,7 @@ namespace Light.Easy.Ds.BusinessLogic
             };
         }
 
-        private async Task<IEnumerable<Document>> DownloadImagesBase64(string externalOrderId)
+        private async Task<IEnumerable<Easy.Domain.Shared.Models.Document>> DownloadImagesBase64(string externalOrderId)
         {
             if (!this.httpClient.DefaultRequestHeaders.Contains(Security.Authorization))
             {

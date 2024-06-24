@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Booking.Domain
 {
     using System;
+    using System.ComponentModel.DataAnnotations.Schema;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Shared.Models.Filter;
 
@@ -16,7 +17,7 @@
 
         public DateTime? ConfirmDate { get; set; }
 
-        public int Status { get; set; }
+        public int StatusId { get; set; }
 
         public string RemoteOrderId { get; set; }
 
@@ -35,5 +36,8 @@
         public string SessionId { get; set; }
 
         public Guid? KId { get; set; }
+
+        [NotMapped]
+        public EArchiveStatus Status { get { return (EArchiveStatus)this.StatusId; } set { this.StatusId = (int)value; } }
     }
 }
