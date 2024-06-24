@@ -1,16 +1,31 @@
 ﻿namespace Light.Easy.Booking.Domain.Filter
 {
+    using System;
+    using System.Linq;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Shared.Models;
-    using System;
 
     public class DigitalSignArchiveFilterCriteria : FilterCriteriaPagination
     {
-        public string Msisdn { get; set; }
+        public string Creator { get; set; }
 
         public int? Status { get; set; }
 
-        public DateTime? CreateDate { get; set; }
+        public DateTime? CreateDateDate
+        {
+            get
+            {
+                if (!string.IsNullOrWhiteSpace(this.CreateDate))
+                {
+                    var dateParts = this.CreateDate.Split('.').Select(int.Parse).ToList();
+                    return new DateTime(dateParts[2], dateParts[1], dateParts[0]);
+                }
+
+                return null;
+            }
+        }
+
+        public string CreateDate { get; set; }
 
         public string Brand { get; set; }
 

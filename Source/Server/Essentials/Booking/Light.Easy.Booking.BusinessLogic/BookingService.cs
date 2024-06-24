@@ -691,16 +691,17 @@
             }
 
             model.Needle ??= string.Empty;
+
             var query = this.digitalSignArchiveRepository
                 .Query()
                 .Where(x =>
                         x.OrderId.ToString().Contains(model.Needle ?? string.Empty) &&
-                        x.Msisdn.Contains(model.Msisdn ?? string.Empty) &&
+                        x.Creator.Contains(model.Creator ?? string.Empty) &&
                         (model.ActivationType == null || x.ActivationType == model.ActivationType) &&
                         (model.BusinessCase == null || x.BusinessCase == model.BusinessCase) &&
                         (model.Brand == null || x.Brand == model.Brand) &&
                         (model.Status == null || x.Status == model.Status) &&
-                        (model.CreateDate == null || x.CreateDate.Date == model.CreateDate.Value.Date))
+                        (model.CreateDateDate == null || x.CreateDate.Date == model.CreateDateDate.Value.Date))
                 .OrderBy(o => o.Id);
 
             var archives = await query
