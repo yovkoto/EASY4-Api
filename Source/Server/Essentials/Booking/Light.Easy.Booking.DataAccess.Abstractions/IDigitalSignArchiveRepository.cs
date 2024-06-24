@@ -11,5 +11,7 @@
         Task<DigitalSignArchiveDTO> ModifyAsync(Guid orderId, Action<DigitalSignArchive> apply);
 
         Task<DigitalSignArchiveDTO> AutoAsync(DigitalSignArchiveDTO item);
+
+        Task<DigitalSignArchiveDTO> Load(Guid orderId);
     }
 }

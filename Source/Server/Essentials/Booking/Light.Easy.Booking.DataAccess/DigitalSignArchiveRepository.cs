@@ -47,6 +47,8 @@
             return MappingProfile.MapperInstance.Map<DigitalSignArchiveDTO>(entity);
         }
 
+        public async Task<DigitalSignArchiveDTO> Load(Guid orderId) => MappingProfile.MapperInstance.Map<DigitalSignArchiveDTO>(await this.GetByOrder(orderId));
+
         protected override DbContext GetDbContext() => this.dbContext;
 
         private async Task<DigitalSignArchive> GetByOrder(Guid orderId) => await (this.dbContext as BookingDbContext).DigitalSignArchives

@@ -3,9 +3,10 @@
     using System;
     using System.ComponentModel.DataAnnotations.Schema;
     using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Shared.Models.Filter;
 
-    public class DigitalSignArchiveDTO : ILinqFilterResponseModel
+    public class DigitalSignArchiveDTO : ILinqFilterResponseModel, IHasKid
     {
         public int Id { get; set; }
 
@@ -35,7 +36,7 @@
 
         public string SessionId { get; set; }
 
-        public Guid? KId { get; set; }
+        public Guid? Kid { get; set; }
 
         [NotMapped]
         public EArchiveStatus Status { get { return (EArchiveStatus)this.StatusId; } set { this.StatusId = (int)value; } }

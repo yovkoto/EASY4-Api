@@ -441,6 +441,9 @@ k logs -f easy4-am-0
 # login to acr
 az acr login --name lightds.azurecr.io
 
+++++ Temo
+k set image statefulset/temo-web temo-web=lightdsprod.azurecr.io/temo-web:1.0.5463 --record 
+
 ++++ DS
 dotnet build -c Release 
 docker build --build-arg BuildPathSuffix=./bin/Release/net8.0 -t lightdsprod.azurecr.io/easy4-ds:latest . 

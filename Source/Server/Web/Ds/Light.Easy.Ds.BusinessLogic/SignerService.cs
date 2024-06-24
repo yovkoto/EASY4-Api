@@ -31,6 +31,7 @@ namespace Light.Easy.Ds.BusinessLogic
     using Light.Easy.Booking.DataAccess;
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Booking.Domain;
+    using Light.Easy.Domain.Shared.Interfaces;
     using MassTransit;
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
@@ -60,6 +61,7 @@ namespace Light.Easy.Ds.BusinessLogic
         private readonly HttpClient httpClient;
         private readonly EasyContainer gate;
         private readonly GlobalEpmCache epmCache;
+        private readonly IPDFService pdfService;
 
         public SignerService(
             IOptions<DsSettings> options,
@@ -69,7 +71,8 @@ namespace Light.Easy.Ds.BusinessLogic
             ILogger<SignerService> logger,
             IEasyHelperService easyService,
             IBrandApiService apiService,
-            IDigitalSignArchiveRepository repo)
+            IDigitalSignArchiveRepository repo,
+            IPDFService pdfService)
         {
             this.logger = logger;
             this.options = options.Value;
@@ -79,6 +82,7 @@ namespace Light.Easy.Ds.BusinessLogic
             this.cache = cache;
             this.backupsSettings = dsBackupOptions.Value;
             this.repo = repo;
+            this.pdfService = pdfService;
 
             this.httpClient = new HttpClient();
             this.epmCache = new GlobalEpmCache(this.cache);
@@ -232,25 +236,14 @@ namespace Light.Easy.Ds.BusinessLogic
 
             foreach (var file in documents)
             {
-                this.logger.LogDebug($"Upload {idnowOrderId} {file.Name}");
-
-                var pdfClient = bus.CreateRequestClient<PdfCheckRequest>();
-
-                using var req = pdfClient.Create(
-                    new PdfCheckRequest
-                    {
-                        File = file.Content,
-                        BrandToValidate = brandKey
-                    }, timeout: RequestTimeout.None);
-
-                var isPdfValid = await req.GetResponse<PDFCheckResponse>();
-
-                if (!isPdfValid.Message.DoesPdfContainsAllStrings)
+                if (file.ContentType == HttpContentType.ApplicationPdf && !this.ValidateSigned(file.Content, brandKey))
                 {
                     this.logger.LogError($"PDF does not contain all required strings. With idnow id:{idnowOrderId} and externalOrderId:{externalOrderId}", ErrorCodes.PdfSigner.InvalidPdf);
                 }
 
-                var client = bus.CreateRequestClient<IBlobFileUploadRequest>();
+                this.logger.LogDebug($"Upload {idnowOrderId} {file.Name}");
+
+                var client = this.bus.CreateRequestClient<IBlobFileUploadRequest>();
 
                 using var request = client.Create(new
                 {
@@ -276,7 +269,7 @@ namespace Light.Easy.Ds.BusinessLogic
                 ContentType = x.ContentType,
             }).ToList();
 
-            var orderRes = await easyService.AddDocumentsToOrderSysAsync(Guid.Parse(externalOrderId), docs);
+            var orderRes = await this.easyService.AddDocumentsToOrderSysAsync(Guid.Parse(externalOrderId), docs);
 
             return documents;
         }
@@ -433,13 +426,33 @@ namespace Light.Easy.Ds.BusinessLogic
                 response = archive.Data;
             }
 
-            await this.repo.ModifyAsync(config.OrderId, (a) => {
+            await this.repo.ModifyAsync(config.OrderId, (a) =>
+            {
                 a.ConfirmDate = DateTime.Now;
+                a.SessionId = model.SessionId;
                 a.ConfirmBy = config.Username;
+                a.Kid = kid;
                 a.Status |= Booking.Domain.EArchiveStatus.Confirmed;
             });
 
             return response;
+        }
+
+        /// <summary>
+        /// Will validate the pdf file against the brand settings.
+        /// </summary>
+        /// <param name="pdf">Base64 string of the file.</param>
+        /// <param name="brand">Current brand.</param>
+        /// <returns>True if validation is ok.</returns>
+        private bool ValidateSigned(string pdf, string brand)
+        {
+            var res = this.pdfService.DoesPdfContainsString(new PdfCheckRequest
+            {
+                File = pdf,
+                BrandToValidate = brand
+            });
+
+            return res.DoesPdfContainsAllStrings;
         }
 
         private ConfirmHeader GetHeader(
