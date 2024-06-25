@@ -38,6 +38,7 @@
     using MongoDB.Driver;
     using Newtonsoft.Json;
     using Newtonsoft.Json.Serialization;
+    using System.Globalization;
     using static Light.Easy.Domain.Common.Constants;
 
     public class OsfCustomerService : IOsfCustomerService
@@ -127,9 +128,9 @@
 
         public async Task<CUSResponse> LoadCUS(CUSData data)
         {
-            if (DateTime.TryParse(data.BirthDate, out DateTime parsedDate))
+            if (DateTime.TryParse(data.BirthDate, CultureInfo.InvariantCulture, out DateTime parsedDate))
             {
-                string normalizedDate = parsedDate.ToString("yyyy-MM-dd");
+                string normalizedDate = parsedDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
                 data.BirthDate = normalizedDate;
             }
 
