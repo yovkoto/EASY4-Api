@@ -22,7 +22,7 @@
 
         public DateTime? ConfirmDate { get; set; }
 
-        public int Status { get; set; }
+        public int? Status { get; set; }
 
         public string RemoteOrderId { get; set; }
 
