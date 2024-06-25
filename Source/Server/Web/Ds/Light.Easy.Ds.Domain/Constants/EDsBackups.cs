@@ -10,7 +10,7 @@
         Azure = 1,
         Pares = 2,
         Light = 4
-    };
+    }
 
     public class DsBackupsSettings
     {

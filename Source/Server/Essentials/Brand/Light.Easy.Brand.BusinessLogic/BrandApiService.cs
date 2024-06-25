@@ -284,6 +284,8 @@
                 log.ResponseHeaders = this.GetResponseHeaders(response);
 
                 result.Raw = log.Response;
+
+                this.logger.LogDebug(JsonConvert.SerializeObject(result));
             }
             catch (Exception ex)
             {
@@ -302,6 +304,8 @@
             }
 
             log.Ended = DateTime.Now;
+
+            this.logger.LogDebug(JsonConvert.SerializeObject(log));
 
             await this.bus.Publish<LogWebRequest>(log);
 
