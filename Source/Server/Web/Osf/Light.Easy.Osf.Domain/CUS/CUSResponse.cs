@@ -123,6 +123,8 @@ namespace Light.Easy.Osf.Domain.CUS
     public class ProductRelationship
     {
         public string RelationshipType { get; set; }
+
+        public string RelationshipSubType { get; set; }
     }
 
     public class MsisdnCode
