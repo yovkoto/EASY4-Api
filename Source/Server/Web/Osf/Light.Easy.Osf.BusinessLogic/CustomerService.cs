@@ -130,7 +130,7 @@
         {
             if (DateTime.TryParse(data.BirthDate, out DateTime parsedDate))
             {
-                string normalizedDate = parsedDate.ToString("yyyy-dd-MM");
+                string normalizedDate = parsedDate.ToString("yyyy-MM-dd");
                 data.BirthDate = normalizedDate;
             }
 
