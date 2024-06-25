@@ -4,6 +4,7 @@
     using System.IO;
     using System.IO.Compression;
     using System.Threading.Tasks;
+    using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.Ds.BusinessLogic.Abstractions;
     using Light.Easy.Ds.Domain.Model;
@@ -14,10 +15,15 @@
     public class OrderService : IOrderService
     {
         private readonly IBus bus;
+        private readonly IDigitalSignArchiveRepository repo;
 
-        public OrderService(IBus bus)
+        public OrderService(
+            IBus bus,
+            IDigitalSignArchiveRepository repo)
         {
             this.bus = bus;
+
+            this.repo = repo;
         }
 
         public async Task<byte[]> Zip(Guid orderId)
@@ -56,6 +62,11 @@
             ZipFile.CreateFromDirectory(archiveFolderPath, str);
 
             Directory.Delete(tmpDirName, true);
+
+            await this.repo.ModifyAsync(orderId, (a) =>
+            {
+                a.Downloaded = DateTime.Now;
+            });
 
             return str.ToArray();
         }
