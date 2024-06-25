@@ -134,6 +134,8 @@
                 data.BirthDate = normalizedDate;
             }
 
+            logger.LogInformation($"Trying to log customer {JsonConvert.SerializeObject(data)}");
+
             var resp = await this.httpHelperService.MakeRequest<CUSResponse>(data, this.settings.CUSAnonymized, null);
 
             if (resp.Ok)
