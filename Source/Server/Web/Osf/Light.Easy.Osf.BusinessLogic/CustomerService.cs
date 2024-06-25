@@ -128,10 +128,10 @@
 
         public async Task<CUSResponse> LoadCUS(CUSData data)
         {
-            if (DateTime.TryParse(data.BirthDate, CultureInfo.InvariantCulture, out DateTime parsedDate))
+            if (DateTime.TryParseExact(data.BirthDate, "dd-MM-yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime parsedDate))
             {
-                string normalizedDate = parsedDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-                data.BirthDate = normalizedDate;
+                string normalizedDate = parsedDate.ToString("MM-dd-yyyy", CultureInfo.InvariantCulture);
+                data.BirthDate = normalizedDate; 
             }
 
             logger.LogInformation($"Trying to log customer {JsonConvert.SerializeObject(data)}");
