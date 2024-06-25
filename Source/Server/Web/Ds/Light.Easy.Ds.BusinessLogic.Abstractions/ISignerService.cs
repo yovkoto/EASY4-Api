@@ -1,13 +1,16 @@
 ﻿namespace Light.Easy.Ds.BusinessLogic.Abstractions
 {
+    using System;
     using System.Collections.Generic;
     using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;
+    using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Ds.Domain.Dtos;
     using Light.Easy.Ds.Domain.Messages;
     using Light.Easy.Ds.Domain.Model;
     using Light.Easy.Models.DTO.Booking;
+    using MassTransit.Saga;
 
     public interface ISignerService
     {
@@ -18,5 +21,7 @@
         Task<OrderDTO> Archive(ArchiveModel config);
 
         Task<Archive> PrepareArchive(string externalOrderId);
+
+        Task<DigitalSignArchiveDTO> LoadArchive(Guid orderId);
     }
 }

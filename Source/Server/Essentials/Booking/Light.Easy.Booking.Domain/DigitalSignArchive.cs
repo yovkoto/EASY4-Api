@@ -5,6 +5,7 @@
     using System.ComponentModel.DataAnnotations.Schema;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Interfaces;
+    using Light.Easy.Domain.Data.DTO;
 
     public class DigitalSignArchive : DigitalSignArchiveDTO, IHasCreator
     {
@@ -13,14 +14,5 @@
 
         [ForeignKey(nameof(OrderId))]
         public virtual Order Order { get; set; }
-    }
-
-    public enum EArchiveStatus
-    {
-        Undefined = 0,
-        Created = 1,
-        Downloaded = 2,
-        ManualConfirm = 4,
-        Confirmed = 8
     }
 }

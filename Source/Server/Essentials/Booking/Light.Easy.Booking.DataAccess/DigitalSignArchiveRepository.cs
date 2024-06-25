@@ -2,6 +2,7 @@
 {
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Booking.Domain;
+    using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.DataAccess;
     using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Error;

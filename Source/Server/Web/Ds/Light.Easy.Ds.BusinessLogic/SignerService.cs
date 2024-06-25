@@ -119,7 +119,7 @@ namespace Light.Easy.Ds.BusinessLogic
                 WebhookURL = new
                 {
                     // AfterVideo = "https://enajrpzow231.x.pipedream.net/callback/AfterVideo?orderId=[OrderId]&ref=[Ref]",
-                    OnFinal = options.OnFinalUrl, // "https://enajrpzow231.x.pipedream.net/callback/OnFinal?orderId=[OrderId]&ref=[Ref]"
+                    OnFinal = this.options.OnFinalUrl, // "https://enajrpzow231.x.pipedream.net/callback/OnFinal?orderId=[OrderId]&ref=[Ref]"
 
                     // OnError = "https://enajrpzow231.x.pipedream.net/callback/OnError?orderId=[OrderId]&ref=[Ref]",
                     // OnVideoError = "https://enajrpzow231.x.pipedream.net/callback/OnVideoError?orderId=[OrderId]&ref=[Ref]",
@@ -152,7 +152,7 @@ namespace Light.Easy.Ds.BusinessLogic
                     Method = HttpMethod.Put,
                     Headers = new Dictionary<string, string>
                     {
-                        { Security.Authorization, options.AuthAttribute }
+                        { Security.Authorization, this.options.AuthAttribute }
                     }
                 });
 
@@ -432,11 +432,13 @@ namespace Light.Easy.Ds.BusinessLogic
                 a.SessionId = model.SessionId;
                 a.ConfirmBy = config.Username;
                 a.Kid = kid;
-                a.Status |= Booking.Domain.EArchiveStatus.Confirmed;
+                a.Status |= EArchiveStatus.Confirmed;
             });
 
             return response;
         }
+
+        public async Task<DigitalSignArchiveDTO> LoadArchive(Guid orderId) => await this.repo.Load(orderId);
 
         /// <summary>
         /// Will validate the pdf file against the brand settings.

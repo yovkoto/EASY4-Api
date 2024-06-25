@@ -4,6 +4,7 @@
     using System.Threading.Tasks;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Configuration;
+    using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Web.Mvc;
@@ -20,6 +21,7 @@
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
     using Newtonsoft.Json;
+    using static Light.Easy.Domain.Common.Constants;
 
     [Route("[controller]")]
     [Authorize(Policy = Policies.Authenticated)]
@@ -104,18 +106,34 @@
             }
         }
 
+        /// <summary>
+        /// Will be called after a document was successfully signed on the remote side.
+        /// </summary>
+        /// <param name="orderId">Remote orderid.</param>
+        /// <param name="ref">Easy orderid.</param>
+        /// <returns>200 on success.</returns>
         [AllowAnonymous]
         [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
         [HttpGet("[action]")]
-        public async Task<IActionResult> OnFinal(string orderId, string @ref)
-        {
-            this.logger.LogInformation($"Signer OnFinal: {orderId} {@ref}");
+        public async Task<IActionResult> OnFinal(string orderId, string @ref) =>
+            await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, OperationContext>(
+                async () =>
+                {
+                    this.logger.LogInformation($"Signer OnFinal: {orderId} {@ref}");
 
-            await this.bus.Publish<ISignCallbackMessage>(new { Ref = @ref });
+                    var a = await this.signerService.LoadArchive(Guid.Parse(@ref));
 
-            // todo: (sm 2023-11-27) -> kp: ok is not ok if ref not found - pls 404
-            return this.Ok();
-        }
+                    if (a == null)
+                    {
+                        return BaseWrapperResponse.NotFound(ApiError.CreateInstance(ErrorCodes.Container.Ds.OnFinalOrderNotFound, $"Order not found {@ref}"));
+                    }
+
+                    await this.bus.Publish<ISignCallbackMessage>(new { Ref = @ref });
+
+                    return BaseWrapperResponse.Ok(new { OrderId = @ref });
+                },
+                new OperationContext() { Principal = EasyPrincipal.FromContext(this.HttpContext) },
+                null);
 
         /// <summary>
         /// This method will only deliver the model for the confirmation.

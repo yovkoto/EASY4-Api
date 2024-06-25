@@ -2,6 +2,7 @@
 {
     using AutoMapper;
     using Light.Easy.Booking.Domain;
+    using Light.Easy.Domain.Data.DTO;
 
     public class AutoMapperProfile : Profile
     {

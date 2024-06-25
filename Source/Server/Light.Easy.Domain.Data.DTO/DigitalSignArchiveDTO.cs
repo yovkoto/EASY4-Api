@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Booking.Domain
+﻿namespace Light.Easy.Domain.Data.DTO
 {
     using System;
     using System.ComponentModel.DataAnnotations.Schema;
@@ -40,5 +40,14 @@
 
         [NotMapped]
         public EArchiveStatus Status { get { return (EArchiveStatus)this.StatusId; } set { this.StatusId = (int)value; } }
+    }
+
+    public enum EArchiveStatus
+    {
+        Undefined = 0,
+        Created = 1,
+        Downloaded = 2,
+        ManualConfirm = 4,
+        Confirmed = 8
     }
 }

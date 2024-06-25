@@ -72,6 +72,15 @@
             };
         }
 
+        public static BaseWrapperResponse NotFound(object data)
+        {
+            return new BaseWrapperResponse
+            {
+                Status = HttpStatusCode.NotFound,
+                Data = data
+            };
+        }
+
         public static BaseWrapperResponse Ok(object data)
         {
             return new BaseWrapperResponse

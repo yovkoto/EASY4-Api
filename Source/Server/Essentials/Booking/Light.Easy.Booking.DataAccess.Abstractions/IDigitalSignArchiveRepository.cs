@@ -5,6 +5,7 @@
     using Light.Easy.Domain.Services.Mapping;
     using System.Threading.Tasks;
     using System;
+    using Light.Easy.Domain.Data.DTO;
 
     public interface IDigitalSignArchiveRepository : IReadWriteRepository<DigitalSignArchive>
     {
