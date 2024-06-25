@@ -2,6 +2,7 @@
 {
     using MongoDB.Bson.Serialization.Attributes;
     using System.Collections.Generic;
+    using System.Net;
 
     /*
 {"type":"http:\\\/\\\/www.w3.org\\\/Protocols\\\/rfc2616\\\/rfc2616-sec10.html",
@@ -38,6 +39,16 @@
         public object Inner { get; set; }
 
         public IEnumerable<string> ValidationErrors { get; set; }
+
+        public static ApiError CreateInstance(string code, string message) => new ApiError()
+        {
+            Title = message,
+            Detail = new ApiErrorDetail()
+            {
+                Code = code,
+                Text = message
+            }
+        };
     }
 
     public class ApiErrorDetail

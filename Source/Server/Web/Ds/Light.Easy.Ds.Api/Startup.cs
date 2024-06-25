@@ -2,6 +2,8 @@ namespace Light.Easy.Ds.Api
 {
     using Easy.Domain.Shared.Infrastructure;
     using Easy.Domain.Shared.Interfaces;
+    using Light.Easy.Booking.DataAccess.Abstractions;
+    using Light.Easy.Booking.DataAccess;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Brand.BusinessLogic;
     using Light.Easy.Domain.Web;
@@ -15,6 +17,8 @@ namespace Light.Easy.Ds.Api
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
     using MongoDB.Bson.Serialization;
+    using Light.Easy.Domain.Web.Extensions;
+    using Light.Easy.Domain.Shared.Models.Pdfs;
 
     public class Startup : EasyStartupBase
     {
@@ -38,7 +42,10 @@ namespace Light.Easy.Ds.Api
                 .AddScoped<ISignerService, SignerService>()
                 .AddScoped<IPDFService, PDFService>()
                 .AddScoped<IOrderService, OrderService>()
-                .AddScoped<IEasyHelperService, EasyHelperService>();
+                .AddScoped<IEasyHelperService, EasyHelperService>()
+                .AddScoped<IDigitalSignArchiveRepository, DigitalSignArchiveRepository>()
+                .AddSqlServerDb<BookingDbContext, BookingDbContext>()
+                .Configure<ValidatePdfCriteria>(this.configuration.GetSection(nameof(ValidatePdfCriteria)));
         }
 
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)

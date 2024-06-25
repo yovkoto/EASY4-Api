@@ -28,6 +28,10 @@ namespace Light.Easy.Ds.BusinessLogic
     using Easy.Domain.Shared.Error;
     using Easy.Domain.Shared.Models;
     using Easy.Domain.Shared.Models.Pdfs;
+    using Light.Easy.Booking.DataAccess;
+    using Light.Easy.Booking.DataAccess.Abstractions;
+    using Light.Easy.Booking.Domain;
+    using Light.Easy.Domain.Shared.Interfaces;
     using MassTransit;
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
@@ -50,12 +54,14 @@ namespace Light.Easy.Ds.BusinessLogic
         private readonly IBrandApiService apiService;
         private readonly IEasyHelperService easyService;
         private readonly ICache cache;
+        private readonly IDigitalSignArchiveRepository repo;
         private readonly ILogger<SignerService> logger;
         private readonly DsBackupsSettings backupsSettings;
         private readonly DsSettings options;
         private readonly HttpClient httpClient;
         private readonly EasyContainer gate;
         private readonly GlobalEpmCache epmCache;
+        private readonly IPDFService pdfService;
 
         public SignerService(
             IOptions<DsSettings> options,
@@ -64,7 +70,9 @@ namespace Light.Easy.Ds.BusinessLogic
             ICache cache,
             ILogger<SignerService> logger,
             IEasyHelperService easyService,
-            IBrandApiService apiService)
+            IBrandApiService apiService,
+            IDigitalSignArchiveRepository repo,
+            IPDFService pdfService)
         {
             this.logger = logger;
             this.options = options.Value;
@@ -73,14 +81,16 @@ namespace Light.Easy.Ds.BusinessLogic
             this.apiService = apiService;
             this.cache = cache;
             this.backupsSettings = dsBackupOptions.Value;
+            this.repo = repo;
+            this.pdfService = pdfService;
 
-            httpClient = new HttpClient();
-            epmCache = new GlobalEpmCache(this.cache);
-            gate = ContainerContext.Current.GetContainer(Containers.Gateway);
+            this.httpClient = new HttpClient();
+            this.epmCache = new GlobalEpmCache(this.cache);
+            this.gate = ContainerContext.Current.GetContainer(Containers.Gateway);
 
             this.logger.LogInformation("Options: " + JsonConvert.SerializeObject(this.options));
 
-            if (gate == null)
+            if (this.gate == null)
             {
                 throw new EasyException(ErrorCodes.Internal.ContainerApiNotConfigured);
             }
@@ -109,7 +119,7 @@ namespace Light.Easy.Ds.BusinessLogic
                 WebhookURL = new
                 {
                     // AfterVideo = "https://enajrpzow231.x.pipedream.net/callback/AfterVideo?orderId=[OrderId]&ref=[Ref]",
-                    OnFinal = options.OnFinalUrl, // "https://enajrpzow231.x.pipedream.net/callback/OnFinal?orderId=[OrderId]&ref=[Ref]"
+                    OnFinal = this.options.OnFinalUrl, // "https://enajrpzow231.x.pipedream.net/callback/OnFinal?orderId=[OrderId]&ref=[Ref]"
 
                     // OnError = "https://enajrpzow231.x.pipedream.net/callback/OnError?orderId=[OrderId]&ref=[Ref]",
                     // OnVideoError = "https://enajrpzow231.x.pipedream.net/callback/OnVideoError?orderId=[OrderId]&ref=[Ref]",
@@ -122,27 +132,27 @@ namespace Light.Easy.Ds.BusinessLogic
                     signStartRequest.Surname,
                     CollectedBy = $"{signStartRequest.Username}{signStartRequest.Firstname}{signStartRequest.Surname}" // Collected by is the name of the dealer (VOID (Username) First Name Lastname).
                 },
-                eSignPDF = ApplyStamping(signStartRequest, pdfs)
+                eSignPDF = this.ApplyStamping(signStartRequest, pdfs)
             };
 
             foreach (var f in modelToSend.eSignPDF)
             {
-                logger.LogDebug($"Stamping {f.Filename}:" + JsonConvert.SerializeObject(f.Stamping, JsonHelper.RawIndented));
+                this.logger.LogDebug($"Stamping {f.Filename}:" + JsonConvert.SerializeObject(f.Stamping, JsonHelper.RawIndented));
             }
 
             NetResult response = null;
 
             try
             {
-                response = await apiService.RunLogAsync(new NetRequest
+                response = await this.apiService.RunLogAsync(new NetRequest
                 {
-                    Url = $"{options.ExternalSignerUrl}/putOrder",
+                    Url = $"{this.options.ExternalSignerUrl}/putOrder",
                     Data = modelToSend,
                     ContentType = HttpContentType.ApplicationJson,
                     Method = HttpMethod.Put,
                     Headers = new Dictionary<string, string>
                     {
-                        { Security.Authorization, options.AuthAttribute }
+                        { Security.Authorization, this.options.AuthAttribute }
                     }
                 });
 
@@ -151,7 +161,7 @@ namespace Light.Easy.Ds.BusinessLogic
                     var responseJson = JsonConvert.DeserializeObject<Domain.Dtos.IdNow.SignStartResponse>(response.Raw);
 
                     // add an entry for the logging.
-                    await easyService.PublishOrderHistory(new OrderHistoryDTO
+                    await this.easyService.PublishOrderHistory(new OrderHistoryDTO
                     {
                         Type = EOrderHistoryType.DigitalSignInitiated,
                         OrderId = Guid.Parse(signStartRequest.OrderId),
@@ -159,10 +169,20 @@ namespace Light.Easy.Ds.BusinessLogic
                         Details = JsonObject.ToString(responseJson)
                     });
 
+                    await this.repo.AutoAsync(new DigitalSignArchiveDTO()
+                    {
+                        OrderId = Guid.Parse(signStartRequest.OrderId),
+                        CreateDate = DateTime.Now,
+                        RemoteOrderId = responseJson.OrderID,
+                        Creator = signStartRequest.Username,
+                        Brand = signStartRequest.Brand,
+                        Status = EArchiveStatus.Created
+                    });
+
                     return new SignStartResponse { ExternalOrderId = responseJson.OrderID };
                 }
 
-                logger.LogError(JsonConvert.SerializeObject(response));
+                this.logger.LogError(JsonConvert.SerializeObject(response));
 
                 throw new Exception(response.Raw);
             }
@@ -206,32 +226,24 @@ namespace Light.Easy.Ds.BusinessLogic
         /// <param name="idnowOrderId">Unique idnow orderid.</param>
         /// <param name="externalOrderId">The Id of the order being signed.</param>
         /// <returns> On success IEnumerable of <see cref="Document"/> otherwise exception.</returns>
-        public async Task<IEnumerable<Document>> Process(string idnowOrderId, string externalOrderId, string brandKey = "")
+        public async Task<IEnumerable<Easy.Domain.Shared.Models.Document>> Process(string idnowOrderId, string externalOrderId, string brandKey = "")
         {
-            logger.LogInformation($"Start processing {idnowOrderId} {externalOrderId}");
+            this.logger.LogInformation($"Start processing {idnowOrderId} {externalOrderId}");
 
-            var res = await Download(idnowOrderId, externalOrderId);
-            IEnumerable<Document> documents = res.ToList();
+            var res = await this.Download(idnowOrderId, externalOrderId);
+
+            IEnumerable<Easy.Domain.Shared.Models.Document> documents = res.ToList();
 
             foreach (var file in documents)
             {
-                logger.LogDebug($"Upload {idnowOrderId} {file.Name}");
-
-                var pdfClient = bus.CreateRequestClient<PdfCheckRequest>();
-                using var req = pdfClient.Create(new PdfCheckRequest
-                {
-                    File = file.Content,
-                    BrandToValidate = brandKey
-                }, timeout: RequestTimeout.None);
-
-                var isPdfValid = await req.GetResponse<PDFCheckResponse>();
-
-                if (!isPdfValid.Message.DoesPdfContainsAllStrings)
+                if (file.ContentType == HttpContentType.ApplicationPdf && !this.ValidateSigned(file.Content, brandKey))
                 {
                     this.logger.LogError($"PDF does not contain all required strings. With idnow id:{idnowOrderId} and externalOrderId:{externalOrderId}", ErrorCodes.PdfSigner.InvalidPdf);
                 }
 
-                var client = bus.CreateRequestClient<IBlobFileUploadRequest>();
+                this.logger.LogDebug($"Upload {idnowOrderId} {file.Name}");
+
+                var client = this.bus.CreateRequestClient<IBlobFileUploadRequest>();
 
                 using var request = client.Create(new
                 {
@@ -257,14 +269,20 @@ namespace Light.Easy.Ds.BusinessLogic
                 ContentType = x.ContentType,
             }).ToList();
 
-            var orderRes = await easyService.AddDocumentsToOrderSysAsync(Guid.Parse(externalOrderId), docs);
+            var orderRes = await this.easyService.AddDocumentsToOrderSysAsync(Guid.Parse(externalOrderId), docs);
 
             return documents;
         }
 
-        public async Task<Archive> PrepareArchive(string externalOrderId)
+        /// <summary>
+        /// Will create a new archive object.
+        /// </summary>
+        /// <param name="orderId">The orderId which is being processed.</param>
+        /// <returns><see cref="Archive"/>.</returns>
+        /// <exception cref="EasyException"><see cref="EasyException"/>.</exception>
+        public async Task<Archive> PrepareArchive(string orderId)
         {
-            var order = await easyService.GetOrder(Guid.Parse(externalOrderId));
+            var order = await this.easyService.GetOrder(Guid.Parse(orderId));
 
             if (!order.Ok)
             {
@@ -280,30 +298,30 @@ namespace Light.Easy.Ds.BusinessLogic
             }
 
             var docs = order.Data.GetActual()
-                .Where(x => x.Type == EDocumentType.IdCardFront || x.Type == EDocumentType.IdCardBack || x.Type == EDocumentType.IdCardResidence || x.Type == EDocumentType.IdSignedContract)
+                .Where(x => x.Type == EDocumentType.IdCardFront || x.Type == EDocumentType.IdCardBack || x.Type == EDocumentType.IdCardResidence || x.Type == EDocumentType.IdSignedContract || x.Type == EDocumentType.IdAdditional)
                 .ToList();
 
-            await Load(docs);
+            await this.Load(docs);
 
             Archive result = new Archive(order.Data);
 
             result.AddFile(new ArchiveFile
             {
-                IsHeader = "true",
+                IsHeader = true,
                 FileName = "HeaderFile.xml",
-                BinaryData = GetHeader(result, order.Data, docs).ToString()
+                BinaryData = this.GetHeader(result, order.Data, docs).ToString()
             });
 
             foreach (var d in docs)
             {
-                if (!CanAddFile(d))
+                if (!this.CanAddFile(d))
                 {
                     continue;
                 }
 
                 result.AddFile(new ArchiveFile
                 {
-                    IsHeader = "false",
+                    IsHeader = false,
                     FileName = d.Name,
                     BinaryData = d.Content
                 });
@@ -312,25 +330,36 @@ namespace Light.Easy.Ds.BusinessLogic
             return result;
         }
 
-        public void Dispose() => httpClient.Dispose();
+        public void Dispose() => this.httpClient.Dispose();
 
-        public async Task<IApiResponse<OrderDTO>> Archive(string externalOrderId)
+        public async Task<OrderDTO> Archive(ArchiveModel config)
         {
-            var model = await PrepareArchive(externalOrderId);
+            var model = await this.PrepareArchive(config.OrderId.ToString());
 
-            if ((backupsSettings.Backup & EDsBackups.Light) == EDsBackups.Light)
+            var response = model.Order;
+
+            var archiveStrategy = this.backupsSettings.Backup;
+
+            var kid = Guid.NewGuid();
+
+            if (config.Backup != EDsBackups.None)
+            {
+                archiveStrategy = config.Backup;
+            }
+
+            if (config.Backup.HasFlag(EDsBackups.Light) && archiveStrategy.HasFlag(EDsBackups.Light))
             {
                 foreach (ArchiveFile archiveFile in model.SessionFiles)
                 {
-                    DsBridgeRequest body = new()
+                    DsBridgeRequest body = new ()
                     {
                         FileName = archiveFile.FileName,
                         Content = archiveFile.BinaryData
                     };
 
-                    await apiService.RunAsync<ApiResponse<object>, object>(new ApiRequest
+                    await this.apiService.RunAsync<ApiResponse<object>, object>(new ApiRequest
                     {
-                        Url = $"{options.BridgeUrl}/save-file",
+                        Url = $"{this.options.BridgeUrl}/save-file",
                         Method = HttpMethod.Post,
                         SerializerSettings = JsonHelper.DefaultPreserveJsonProps,
                         Model = body,
@@ -338,27 +367,24 @@ namespace Light.Easy.Ds.BusinessLogic
                 }
             }
 
-            if ((backupsSettings.Backup & EDsBackups.Azure) == EDsBackups.Azure)
+            if (config.Backup.HasFlag(EDsBackups.Azure) && archiveStrategy.HasFlag(EDsBackups.Azure))
             {
-                foreach (ArchiveFile archiveFile in model.SessionFiles)
-                {
-                    await this.bus.Publish<IBlobFileUploadRequest>(
-                        new
-                        {
-                            ContainerName = Constants.BlobContainerNames.Contracts,
-                            BlobName = archiveFile.FileName,
-                            ContentType = HttpContentType.ApplicationPdf,
-                            Data = Convert.FromBase64String(archiveFile.BinaryData),
-                            RequiresLockedStorage = true
-                        });
-                }
+                await this.bus.Publish<IBlobFileUploadRequest>(
+                    new
+                    {
+                        ContainerName = Constants.BlobContainerNames.Signed,
+                        BlobName = model.GetFilename(),
+                        ContentType = HttpContentType.ApplicationJson,
+                        Data = Convert.FromBase64String(JsonHelper.Serialize(model, JsonHelper.RawIndented)),
+                        RequiresLockedStorage = true
+                    });
             }
 
-            if ((backupsSettings.Backup & EDsBackups.Pares) == EDsBackups.Pares)
+            if (config.Backup.HasFlag(EDsBackups.Pares) && archiveStrategy.HasFlag(EDsBackups.Pares))
             {
-                var archive = apiService.Run<ApiResponse<OrderDTO>, OrderDTO>(new ApiRequest
+                var archive = this.apiService.Run<ApiResponse<OrderDTO>, OrderDTO>(new ApiRequest
                 {
-                    Url = options.ArchiveUrl,
+                    Url = this.options.ArchiveUrl,
                     Method = HttpMethod.Post,
                     NoBrandRelatedRequest = true,
                     SerializerSettings = JsonHelper.DefaultPreserveJsonProps,
@@ -372,18 +398,19 @@ namespace Light.Easy.Ds.BusinessLogic
 
                 if (archive.Ok)
                 {
-                    apiService.Run<ApiResponse<OrderDTO>, OrderDTO>(new ApiRequest
+                    this.apiService.Run<ApiResponse<OrderDTO>, OrderDTO>(new ApiRequest
                     {
-                        Url = NetPath.Combine(gate.Url, "booking/order/history/"),
+                        Url = NetPath.Combine(this.gate.Url, "booking/order/history/"),
                         Method = HttpMethod.Put,
                         NoBrandRelatedRequest = true,
                         Headers = EasyPrincipal.GetAuthorization(EasyPrincipal.GetSystem()),
                         Model = new OperationContext
                         {
                             Id = Guid.NewGuid(),
+                            KId = kid,
                             Model = new OrderHistoryDTO
                             {
-                                OrderId = Guid.Parse(externalOrderId),
+                                OrderId = config.OrderId,
                                 Type = EOrderHistoryType.DigitalSignConfirmed,
                                 Changed = DateTime.Now,
                                 Text = JsonObject.ToString(model.GetProperties())
@@ -391,11 +418,43 @@ namespace Light.Easy.Ds.BusinessLogic
                         }
                     });
                 }
+                else
+                {
+                    throw new EasyException(ErrorCodes.Container.Ds.RemoteArchiveFailed, archive.Error);
+                }
 
-                return archive;
+                response = archive.Data;
             }
 
-            return default;
+            await this.repo.ModifyAsync(config.OrderId, (a) =>
+            {
+                a.ConfirmDate = DateTime.Now;
+                a.SessionId = model.SessionId;
+                a.ConfirmBy = config.Username;
+                a.Kid = kid;
+                a.Status |= EArchiveStatus.Confirmed;
+            });
+
+            return response;
+        }
+
+        public async Task<DigitalSignArchiveDTO> LoadArchive(Guid orderId) => await this.repo.Load(orderId);
+
+        /// <summary>
+        /// Will validate the pdf file against the brand settings.
+        /// </summary>
+        /// <param name="pdf">Base64 string of the file.</param>
+        /// <param name="brand">Current brand.</param>
+        /// <returns>True if validation is ok.</returns>
+        private bool ValidateSigned(string pdf, string brand)
+        {
+            var res = this.pdfService.DoesPdfContainsString(new PdfCheckRequest
+            {
+                File = pdf,
+                BrandToValidate = brand
+            });
+
+            return res.DoesPdfContainsAllStrings;
         }
 
         private ConfirmHeader GetHeader(
@@ -414,7 +473,7 @@ namespace Light.Easy.Ds.BusinessLogic
                     new ConfirmSessionParam
                     {
                         Key = EConfirmParamKey.ORDER_ID.ToString(),
-                        Value = GetOrderId(order.Created, order.Creator)
+                        Value = this.GetOrderId(order.Created, order.Creator)
                     },
                 },
                 Documents = new List<ConfirmSessionDocument>()
@@ -493,7 +552,7 @@ namespace Light.Easy.Ds.BusinessLogic
                 {
                     dd.Status = EConfirmDocumentStatus.EASYPORTAL_PAD_SIGNED.ToString();
 
-                    SetHeaderIdentifier(dd, order).Wait();
+                    this.SetHeaderIdentifier(dd, order).Wait();
                 }
 
                 ch.Session.Documents.Add(dd);
@@ -509,7 +568,7 @@ namespace Light.Easy.Ds.BusinessLogic
         /// </summary>
         /// <param name="file"><see cref="Document"/>.</param>
         /// <exception cref="EasyException"><see cref="EasyException"/>.</exception>
-        private void UploadFile(string externalOrderId, Document file)
+        private void UploadFile(string externalOrderId, Easy.Domain.Shared.Models.Document file)
         {
             var response = NetHelper.Run(new NetRequest
             {
@@ -649,14 +708,14 @@ namespace Light.Easy.Ds.BusinessLogic
             }
         }
 
-        private async Task<IEnumerable<Document>> Download(string idnowOrderId, string externalOrderId)
+        private async Task<IEnumerable<Easy.Domain.Shared.Models.Document>> Download(string idnowOrderId, string externalOrderId)
         {
-            List<Document> result =
+            List<Easy.Domain.Shared.Models.Document> result =
             [
-                await DownloadSignedBase64Pdf(idnowOrderId)
+                await this.DownloadSignedBase64Pdf(idnowOrderId)
             ];
 
-            result.AddRange(await DownloadImagesBase64(idnowOrderId));
+            result.AddRange(await this.DownloadImagesBase64(idnowOrderId));
 
             // append the order in front of the name to avoid mutliple files with the same name.
             // the contract file already contains the orderid.
@@ -667,16 +726,16 @@ namespace Light.Easy.Ds.BusinessLogic
             return result;
         }
 
-        private async Task<Document> DownloadSignedBase64Pdf(string externalOrderId)
+        private async Task<Easy.Domain.Shared.Models.Document> DownloadSignedBase64Pdf(string externalOrderId)
         {
-            if (!httpClient.DefaultRequestHeaders.Contains(Security.Authorization))
+            if (!this.httpClient.DefaultRequestHeaders.Contains(Security.Authorization))
             {
-                httpClient.DefaultRequestHeaders.TryAddWithoutValidation(Security.Authorization, options.AuthAttribute);
+                this.httpClient.DefaultRequestHeaders.TryAddWithoutValidation(Security.Authorization, this.options.AuthAttribute);
             }
 
-            logger.LogInformation($"DownloadSignedBase64Pdf {externalOrderId}");
+            this.logger.LogInformation($"DownloadSignedBase64Pdf {externalOrderId}");
 
-            HttpResponseMessage response = await httpClient.GetAsync($"{options.ExternalSignerUrl}/getESignPDF/{externalOrderId}");
+            HttpResponseMessage response = await this.httpClient.GetAsync($"{this.options.ExternalSignerUrl}/getESignPDF/{externalOrderId}");
 
             if (!response.IsSuccessStatusCode)
             {
@@ -692,9 +751,9 @@ namespace Light.Easy.Ds.BusinessLogic
                 throw new EasyException(ErrorCodes.PdfSigner.DownloadCallPdfForSigningFailed);
             }
 
-            logger.LogInformation($"DownloadSignedBase64Pdf {responseJson.PDFs[0].Filename} {responseJson.PDFs[0].Base64Data.Length}");
+            this.logger.LogInformation($"DownloadSignedBase64Pdf {responseJson.PDFs[0].Filename} {responseJson.PDFs[0].Base64Data.Length}");
 
-            return new Document
+            return new Easy.Domain.Shared.Models.Document
             {
                 ContentType = HttpContentType.ApplicationPdf,
                 Type = EDocumentType.IdSignedContract,
@@ -703,16 +762,16 @@ namespace Light.Easy.Ds.BusinessLogic
             };
         }
 
-        private async Task<IEnumerable<Document>> DownloadImagesBase64(string externalOrderId)
+        private async Task<IEnumerable<Easy.Domain.Shared.Models.Document>> DownloadImagesBase64(string externalOrderId)
         {
-            if (!httpClient.DefaultRequestHeaders.Contains(Security.Authorization))
+            if (!this.httpClient.DefaultRequestHeaders.Contains(Security.Authorization))
             {
-                httpClient.DefaultRequestHeaders.TryAddWithoutValidation(Security.Authorization, options.AuthAttribute);
+                this.httpClient.DefaultRequestHeaders.TryAddWithoutValidation(Security.Authorization, options.AuthAttribute);
             }
 
-            logger.LogInformation($"DownloadImagesBase64 {externalOrderId}");
+            this.logger.LogInformation($"DownloadImagesBase64 {externalOrderId}");
 
-            HttpResponseMessage response = await httpClient.GetAsync($"{options.ExternalSignerUrl}/getImages/{externalOrderId}");
+            HttpResponseMessage response = await this.httpClient.GetAsync($"{this.options.ExternalSignerUrl}/getImages/{externalOrderId}");
 
             if (response.IsSuccessStatusCode)
             {
@@ -724,7 +783,7 @@ namespace Light.Easy.Ds.BusinessLogic
                 {
                     foreach (var i in responseJson.Images)
                     {
-                        logger.LogInformation($"DownloadImagesBase64 {i.Filename} {i.Image.Length}");
+                        this.logger.LogInformation($"DownloadImagesBase64 {i.Filename} {i.Image.Length}");
                     }
 
                     return responseJson

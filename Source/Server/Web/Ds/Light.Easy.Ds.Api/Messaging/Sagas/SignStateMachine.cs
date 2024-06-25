@@ -53,7 +53,9 @@
         public string Brand { get; set; }
 
         public string PdfFileName { get; internal set; }
+
         public byte[] PdfBytes { get; internal set; }
+
         public object PdfContentType { get; internal set; }
     }
 
@@ -102,7 +104,6 @@
                 x.OnMissingInstance(m =>
                 {
                     return m.Fault();
-                    // throw new EasyException(ErrorCodes.Container.Ds.PdfSignSagaExpired);
                 });
             });
 
@@ -156,12 +157,14 @@
                   {
                       x.Saga.PdfFileName = x.Message.Name;
 
-                      // var signedPdf = await this.signerService.DownloadSignedBase64Pdf(x.Saga.ExternalOrderId);
                       using var client = new HttpClient();
+
                       this.logger.LogInformation($"Sending callback to {x.Saga.CallbackPostUrl} for order {x.Saga.OrderId}");
 
                       var modelToSend = new { Pdf = await x.Message.Base64PdfSigned.Value, x.Saga.OrderId };
+
                       var content = new StringContent(JsonConvert.SerializeObject(modelToSend), Encoding.UTF8, "application/json");
+
                       HttpResponseMessage response = await client.PostAsync(x.Saga.CallbackPostUrl, content);
                   }),
                 this.When(this.SignCallbackEvent)
@@ -183,7 +186,7 @@
                 }).Finalize(),
                 this.When(this.SignedPdfRequested)
                 .Activity(c => c.OfType<DownloadSignedPdfActivity>())
-                .RespondAsync( async x => await x.Init<IDownloadSignedPdfResponse>(new { Name = x.Saga.PdfFileName, ContentType = x.Saga.PdfContentType, Data = x.Saga.PdfBytes })));
+                .RespondAsync(async x => await x.Init<IDownloadSignedPdfResponse>(new { Name = x.Saga.PdfFileName, ContentType = x.Saga.PdfContentType, Data = x.Saga.PdfBytes })));
 
             this.SetCompletedWhenFinalized();
         }

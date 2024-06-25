@@ -17,7 +17,7 @@
         public const string DateTimePlain = "yyyyMMdd";
 
         public const string ShittyIso8601 = "yyyyMMddTHHmmss";
-
+        
         public const string EposOrderDate = "yyMMddHHmm";
 
         public const string EposOrderDateTime = "yyMMddHHmmss";
