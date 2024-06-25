@@ -45,6 +45,14 @@
             public const string Pdf = "pdf";
 
             public const string DotPdf = ".pdf";
+
+            public const string Json = "json";
+
+            public const string DotJson = ".json";
+
+            public const string Zip = "zip";
+
+            public const string DotZip = ".zip";
         }
 
         public static class Connections
@@ -183,6 +191,8 @@
                     public const string UploadFailed = "7x1600006-500";
                     public const string LoadOrderFailed = "7x1600007-500";
                     public const string PdfSignSagaExpired = "7x1600008-500";
+                    public const string RemoteArchiveFailed = "7x1600009-{0}";
+                    public const string OnFinalOrderNotFound = "7x1600010-404";
                 }
 
                 public static class Tivano

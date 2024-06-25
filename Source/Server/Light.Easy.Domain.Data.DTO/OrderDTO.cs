@@ -133,17 +133,24 @@
         /// </summary>
         public object Products { get; set; }
 
+
+        /// <summary>
+        /// dynamic prop, for now used in multisimbooking where based on a rule a service should or should not be added from osfpropertymap
+        /// </summary>
+        public dynamic DynamicObject { get; set; }
+
+        /// <summary>
+        /// Just for the purpose of logging - will be set in Ds.Archive.
+        /// </summary>
+        [NotMapped]
+        public string ArchiveSessionId { get; set; }
+
         public bool IsUpdateContract()
         {
             return this.BusinessCase == EBusinessCase.tw
                 || this.BusinessCase == EBusinessCase.vvl
                 || this.BusinessCase == EBusinessCase.vvltw;
         }
-
-        /// <summary>
-        /// dynamic prop, for now used in multisimbooking where based on a rule a service should or should not be added from osfpropertymap
-        /// </summary>
-        public dynamic DynamicObject { get; set; }
 
         public List<string> Tags
         {

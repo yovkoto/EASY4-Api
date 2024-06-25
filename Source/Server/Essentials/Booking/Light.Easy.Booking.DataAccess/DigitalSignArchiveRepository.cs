@@ -2,8 +2,16 @@
 {
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Booking.Domain;
+    using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.DataAccess;
+    using Light.Easy.Domain.Services.Mapping;
+    using Light.Easy.Domain.Shared.Error;
     using Microsoft.EntityFrameworkCore;
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Threading.Tasks;
+    using static Light.Easy.Domain.Common.Constants;
 
     public class DigitalSignArchiveRepository : EntityFrameworkReadWriteRepository<DigitalSignArchive, DbContext>, IDigitalSignArchiveRepository
     {
@@ -11,6 +19,50 @@
 
         public DigitalSignArchiveRepository(BookingDbContext dbContext) => this.dbContext = dbContext;
 
+        public async Task<DigitalSignArchiveDTO> ModifyAsync(Guid orderId, Action<DigitalSignArchive> apply)
+        {
+            var d = await this.GetByOrder(orderId);
+
+            apply?.Invoke(d);
+
+            await this.Update(d);
+
+            return MappingProfile.MapperInstance.Map<DigitalSignArchiveDTO>(d);
+        }
+
+        public async Task<DigitalSignArchiveDTO> AutoAsync(DigitalSignArchiveDTO item)
+        {
+            var entity = await this.GetByOrder(item.OrderId);
+
+            if (entity != null)
+            {
+                MappingProfile.MapperInstance.Map<DigitalSignArchiveDTO, DigitalSignArchive>(item, entity);
+
+                await this.Update(entity);
+            }
+            else
+            {
+                entity = await this.Create(item);
+            }
+
+            return MappingProfile.MapperInstance.Map<DigitalSignArchiveDTO>(entity);
+        }
+
+        public async Task<DigitalSignArchiveDTO> Load(Guid orderId) => MappingProfile.MapperInstance.Map<DigitalSignArchiveDTO>(await this.GetByOrder(orderId));
+
         protected override DbContext GetDbContext() => this.dbContext;
+
+        private async Task<DigitalSignArchive> GetByOrder(Guid orderId) => await (this.dbContext as BookingDbContext).DigitalSignArchives
+                .Where(x => x.OrderId == orderId)
+                .FirstOrDefaultAsync();
+
+        private async Task<DigitalSignArchive> Create(DigitalSignArchiveDTO archive)
+        {
+            var arch = (await (this.dbContext as BookingDbContext).DigitalSignArchives.AddAsync(MappingProfile.MapperInstance.Map<DigitalSignArchive>(archive))).Entity;
+
+            await this.dbContext.SaveChangesAsync();
+
+            return arch;
+        }
     }
 }
