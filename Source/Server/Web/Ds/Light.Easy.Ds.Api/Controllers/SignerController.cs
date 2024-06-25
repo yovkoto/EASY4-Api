@@ -45,33 +45,37 @@
         }
 
         [HttpPost("[action]")]
-        public async Task<IActionResult> Initiate(SignStartRequest request)
-        {
-            this.logger.LogInformation($"Signer Initiate called: {request.OrderId}");
-
-            request.FileCollection = JsonConvert.SerializeObject(request.Files);
-
-            var client = this.bus.CreateRequestClient<SignStartRequestMessage>();
-
-            using var req = client.Create(
-                new
+        public async Task<IActionResult> Initiate(SignStartRequest model) =>
+            await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, OperationContext>(
+                async () =>
                 {
-                    request.OrderId,
-                    request.Email,
-                    request.Gender,
-                    request.Firstname,
-                    request.Surname,
-                    request.Username,
-                    request.FileCollection,
-                    request.Callback,
-                    request.Consent,
-                    request.Brand
-                }, timeout: RequestTimeout.None);
+                    this.logger.LogInformation($"Signer Initiate called: {model.OrderId}");
 
-            var response = await req.GetResponse<SignStartResponse>();
+                    model.FileCollection = JsonConvert.SerializeObject(model.Files);
 
-            return this.Ok(response.Message);
-        }
+                    var client = this.bus.CreateRequestClient<SignStartRequestMessage>();
+
+                    using var req = client.Create(
+                        new
+                        {
+                            model.OrderId,
+                            model.Email,
+                            model.Gender,
+                            model.Firstname,
+                            model.Surname,
+                            model.Username,
+                            model.FileCollection,
+                            model.Callback,
+                            model.Consent,
+                            model.Brand
+                        }, timeout: RequestTimeout.None);
+
+                    var response = await req.GetResponse<SignStartResponse>();
+
+                    return BaseWrapperResponse.Ok(response.Message);
+                },
+                new OperationContext() { Principal = EasyPrincipal.FromContext(this.HttpContext) },
+                null);
 
         [AllowAnonymous]
         [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]

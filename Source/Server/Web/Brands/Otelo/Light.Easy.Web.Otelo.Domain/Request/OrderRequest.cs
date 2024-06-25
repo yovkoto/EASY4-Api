@@ -90,7 +90,7 @@
                 },
                 Consent = new Model.Consent.OrderingConsent()
                 {
-                    //https://lightds.atlassian.net/browse/LDEV-1025
+                    // https://lightds.atlassian.net/browse/LDEV-1025
                     Advertising = data.Customer.Consent.ShareData,
                     ContractTermsAccepted = true,
                     PassData = data.Customer.Consent.Advertising

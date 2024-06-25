@@ -188,7 +188,7 @@ namespace Light.Easy.Ds.BusinessLogic
             }
             catch (Exception ex)
             {
-                throw new EasyException(ErrorCodes.PdfSigner.InitialCallToRegisterPdfForSigningFailed, ex.ToDetailedString());
+                throw new EasyException(ErrorCodes.PdfSigner.InitialCallToRegisterPdfForSigningFailed, ex.Message);
             }
         }
 
