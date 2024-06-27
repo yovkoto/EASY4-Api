@@ -45,7 +45,7 @@ namespace Light.Easy.Ds.Domain.Model
         public string Lob { get; set; }
 
         /// <summary>
-        /// The typo SSS is correct. NAme of property is wrong on the remote side. dont change!!!
+        /// The typo SSS is correct. NAme of property is wrong on the remote side. !!! dont change.
         /// </summary>
         public IList<ArchiveFile> SesssionFiles { get; } = new List<ArchiveFile>();
 

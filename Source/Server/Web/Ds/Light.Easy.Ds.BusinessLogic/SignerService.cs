@@ -536,6 +536,10 @@ namespace Light.Easy.Ds.BusinessLogic
 
                 ch.Session.Params.Add(new ConfirmSessionParam { Key = EConfirmParamKey.ARCNUMBER.ToString(), Value = order.Contract.ContractId });
             }
+            else if (order.BrandId == BrandKeys.Unity || order.BrandId == BrandKeys.Otelo || order.BrandId == BrandKeys.Cable || order.BrandId == BrandKeys.Cable2)
+            {
+                // tbd: what should we put into confirm.session.
+            }
             else
             {
                 throw new EasyException(ErrorCodes.Container.Ds.BrandNotImplemented);
