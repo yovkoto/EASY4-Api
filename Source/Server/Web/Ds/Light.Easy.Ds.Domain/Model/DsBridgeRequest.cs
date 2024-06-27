@@ -4,7 +4,7 @@
 
     public class DsBridgeRequest
     {
-        [JsonProperty("fileName")]
+        [JsonProperty("filename")]
         public string FileName { get; set; }
 
         [JsonProperty("base64String")]
