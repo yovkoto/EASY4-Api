@@ -14,6 +14,7 @@ namespace Light.Easy.Ds.Domain.Model
     {
         private static readonly string LobMobile = "VF-MF";
         private static readonly string LobBroadband = "VF-FN";
+        private static readonly string LobTv = "VF-TV";
 
         public Archive(OrderDTO order)
             : this()
@@ -28,6 +29,10 @@ namespace Light.Easy.Ds.Domain.Model
                 Constants.BrandKeys.Vodafone => LobMobile,
                 Constants.BrandKeys.VodafoneBusiness => LobMobile,
                 Constants.BrandKeys.Dsl => LobBroadband,
+                Constants.BrandKeys.Cable => LobBroadband,
+                Constants.BrandKeys.Cable2 => LobBroadband,
+                Constants.BrandKeys.Otelo => LobMobile,
+                Constants.BrandKeys.Unity => LobBroadband,
                 _ => throw new Easy.Domain.Shared.Error.EasyException(Constants.ErrorCodes.Container.Ds.BrandNotImplemented)
             };
         }
