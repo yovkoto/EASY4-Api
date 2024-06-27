@@ -26,6 +26,7 @@
             this.repo = repo;
         }
 
+        // todo: use memstream https://stackoverflow.com/questions/13806254/create-a-zip-file-without-entries-touching-the-disk
         public async Task<byte[]> Zip(Guid orderId)
         {
             var client = this.bus.CreateRequestClient<IBlobFileDownloadRequest>();

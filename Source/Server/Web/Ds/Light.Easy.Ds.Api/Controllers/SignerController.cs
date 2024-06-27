@@ -181,11 +181,11 @@
         /// <returns>The header file complete.</returns>
         [HttpPut]
         [Route("~/[controller]/confirm/{id}/{backup}")]
-        public async Task<IActionResult> Confirm(Guid id, EDsBackups target) =>
+        public async Task<IActionResult> Confirm(Guid id, EDsBackups backup) =>
             await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, OperationContext>(
                 async () =>
                 {
-                    var a = await this.signerService.Archive(this.CreateModel(id, target));
+                    var a = await this.signerService.Archive(this.CreateModel(id, backup));
 
                     return BaseWrapperResponse.Ok(a);
                 },

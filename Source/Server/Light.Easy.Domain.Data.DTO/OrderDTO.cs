@@ -26,7 +26,9 @@
         public List<DocumentDTO> GetActual()
         {
             if (this.Documents == null)
+            {
                 return null;
+            }
 
             return this.Documents
                 .GroupBy(x => x.Type)

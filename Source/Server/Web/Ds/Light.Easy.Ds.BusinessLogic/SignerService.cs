@@ -33,6 +33,7 @@ namespace Light.Easy.Ds.BusinessLogic
     using Light.Easy.Booking.Domain;
     using Light.Easy.Domain.Shared.Interfaces;
     using MassTransit;
+    using Microsoft.AspNetCore.Mvc.Rendering;
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
     using Models.DTO.Booking;
@@ -349,22 +350,19 @@ namespace Light.Easy.Ds.BusinessLogic
 
             if (config.Backup.HasFlag(EDsBackups.Light) && archiveStrategy.HasFlag(EDsBackups.Light))
             {
-                foreach (ArchiveFile archiveFile in model.SessionFiles)
+                DsBridgeRequest body = new ()
                 {
-                    DsBridgeRequest body = new ()
-                    {
-                        FileName = archiveFile.FileName,
-                        Content = archiveFile.BinaryData
-                    };
+                    FileName = model.GetFilename(),
+                    Content = JsonConvert.SerializeObject(model) //Convert.ToBase64String(Defaults.DefaultEncoding.GetBytes(JsonConvert.SerializeObject(model)))
+                };
 
-                    await this.apiService.RunAsync<ApiResponse<object>, object>(new ApiRequest
-                    {
-                        Url = $"{this.options.BridgeUrl}/save-file",
-                        Method = HttpMethod.Post,
-                        SerializerSettings = JsonHelper.DefaultPreserveJsonProps,
-                        Model = body,
-                    });
-                }
+                var res = await this.apiService.RunLogAsync(new NetRequest()
+                {
+                    Url = $"{this.options.BridgeUrl}/save-file",
+                    Method = HttpMethod.Post,
+                    SerializerSettings = JsonHelper.DefaultPreserveJsonProps,
+                    Data = body
+                });
             }
 
             if (config.Backup.HasFlag(EDsBackups.Azure) && archiveStrategy.HasFlag(EDsBackups.Azure))
@@ -375,7 +373,7 @@ namespace Light.Easy.Ds.BusinessLogic
                         ContainerName = Constants.BlobContainerNames.Signed,
                         BlobName = model.GetFilename(),
                         ContentType = HttpContentType.ApplicationJson,
-                        Data = Convert.FromBase64String(JsonHelper.Serialize(model, JsonHelper.RawIndented)),
+                        Data = JsonHelper.Serialize(model, JsonHelper.DefaultPreserveJsonProps), //Convert.FromBase64String(JsonHelper.Serialize(model, JsonHelper.RawIndented)),
                         RequiresLockedStorage = true
                     });
             }
@@ -721,7 +719,7 @@ namespace Light.Easy.Ds.BusinessLogic
             // the contract file already contains the orderid.
             result
                 .ToList()
-                .ForEach(x => x.Name = x.Name.StartsWith(externalOrderId) ? x.Name : $"{externalOrderId}-{x.Name}");
+                .ForEach(x => x.Name = x.Name.ToLower().StartsWith(externalOrderId) ? x.Name : $"{externalOrderId.ToLower()}-{x.Name}");
 
             return result;
         }
