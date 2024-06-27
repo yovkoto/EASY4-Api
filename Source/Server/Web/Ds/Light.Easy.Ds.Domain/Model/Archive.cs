@@ -44,12 +44,12 @@ namespace Light.Easy.Ds.Domain.Model
         [JsonProperty(PropertyName = "LOB")]
         public string Lob { get; set; }
 
-        public IList<ArchiveFile> SessionFiles { get; } = new List<ArchiveFile>();
+        public IList<ArchiveFile> SesssionFiles { get; } = new List<ArchiveFile>();
 
         [JsonIgnore]
         public OrderDTO Order { get; }
 
-        public void AddFile(ArchiveFile file) => this.SessionFiles.Add(file);
+        public void AddFile(ArchiveFile file) => this.SesssionFiles.Add(file);
 
         /// <summary>
         /// Returns the archive filename.

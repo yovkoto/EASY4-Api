@@ -53,7 +53,7 @@
 
             var archiveFolderPath = $"{tmpDirName}/contract-brand-{orderId}";
             Directory.CreateDirectory(archiveFolderPath);
-            foreach (var file in model.SessionFiles)
+            foreach (var file in model.SesssionFiles)
             {
                 using var fileStr = File.Open($"{archiveFolderPath}/{file.FileName}", FileMode.Create);
                 await fileStr.WriteAsync(Convert.FromBase64String(file.BinaryData));
