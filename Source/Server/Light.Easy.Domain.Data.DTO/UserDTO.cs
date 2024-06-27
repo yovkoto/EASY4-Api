@@ -218,7 +218,7 @@
         [ValidateMsisdn(Type = EMsisdnValidationType.All)]
         public string Mobile { get; set; }
 
-        public DateTime? BirthDate { get; set; }
+        public DateTime? Birthdate { get; set; }
 
         public string Void { get; set; }
 

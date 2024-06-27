@@ -128,9 +128,9 @@
 
         public async Task<CUSResponse> LoadCUS(CUSData data)
         {
-            if (DateTime.TryParse(data.BirthDate, CultureInfo.InvariantCulture, out DateTime parsedDate))
+            if (DateTime.TryParse(data.BirthDate, out DateTime parsedDate))
             {
-                string normalizedDate = parsedDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+                string normalizedDate = parsedDate.ToString("yyyy-MM-dd");
                 data.BirthDate = normalizedDate;
             }
 
