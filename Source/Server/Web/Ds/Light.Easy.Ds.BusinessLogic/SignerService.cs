@@ -335,6 +335,13 @@ namespace Light.Easy.Ds.BusinessLogic
 
         public async Task<OrderDTO> Archive(ArchiveModel config)
         {
+            var archive = await this.LoadArchive(config.OrderId);
+
+            if (archive.ConfirmDate.HasValue)
+            {
+                throw new EasyException(ErrorCodes.Container.Ds.AlreadyConfirmed);
+            }
+
             var model = await this.PrepareArchive(config.OrderId.ToString());
 
             var response = model.Order;
@@ -424,11 +431,14 @@ namespace Light.Easy.Ds.BusinessLogic
                 response = archive.Data;
             }
 
+            var msisdns = model.Order.GetMsisdns();
+
             await this.repo.ModifyAsync(config.OrderId, (a) =>
             {
                 a.ConfirmDate = DateTime.Now;
                 a.SessionId = model.SessionId;
                 a.ConfirmBy = config.Username;
+                a.Msisdn = string.IsNullOrEmpty(a.Msisdn) && msisdns != null ? string.Join(Defaults.DefaultListSeparator, msisdns) : a.Msisdn;
                 a.Kid = kid;
                 a.Status |= EArchiveStatus.Confirmed;
             });

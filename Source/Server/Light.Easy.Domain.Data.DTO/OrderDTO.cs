@@ -147,28 +147,6 @@
         [NotMapped]
         public string ArchiveSessionId { get; set; }
 
-        public bool IsUpdateContract()
-        {
-            return this.BusinessCase == EBusinessCase.tw
-                || this.BusinessCase == EBusinessCase.vvl
-                || this.BusinessCase == EBusinessCase.vvltw;
-        }
-
-        public List<string> Tags
-        {
-            get
-            {
-                var res = new List<string>();
-
-                if (this.Sim != null)
-                {
-                    res.Add(string.Format("SIM{0}", this.Sim.Count));
-                }
-
-                return res;
-            }
-        }
-
         public IEnumerable<string> ProductList
         {
             get
@@ -190,6 +168,42 @@
 
         [NotMapped]
         public PersonAddressTel AccessOwner { get; set; }
+
+        public List<string> Tags
+        {
+            get
+            {
+                var res = new List<string>();
+
+                if (this.Sim != null)
+                {
+                    res.Add(string.Format("SIM{0}", this.Sim.Count));
+                }
+
+                return res;
+            }
+        }
+
+        public bool IsUpdateContract()
+        {
+            return this.BusinessCase == EBusinessCase.tw
+                || this.BusinessCase == EBusinessCase.vvl
+                || this.BusinessCase == EBusinessCase.vvltw;
+        }
+
+        /// <summary>
+        /// Will load the msisadns frm order-config as enumarable.
+        /// </summary>
+        /// <returns><see cref="IEnumerable"/>.</returns>
+        public IEnumerable<string> GetMsisdns()
+        {
+            if (this.Config != null && this.Config.Count > 0)
+            {
+                return this.Config.Where(x => !string.IsNullOrEmpty(x.Msisdn)).Select(x => x.Msisdn).ToList();
+            }
+
+            return null;
+        }
     }
 
     public class SimCardDTO
