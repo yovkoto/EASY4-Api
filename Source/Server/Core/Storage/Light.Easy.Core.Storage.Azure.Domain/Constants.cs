@@ -11,6 +11,7 @@
 
             public const string CallbackDocuments = "callback-documents";
             public const string Contracts = "contracts";
+            public const string Signed = "signed";
             public const string ContractSummaryXMLs = "contract-summary-xmls";
 
             public const string CsvTemoUctDialer = "csv-temo-uctdialer";

@@ -1,0 +1,22 @@
+﻿using Microsoft.EntityFrameworkCore.Migrations;
+
+#nullable disable
+
+namespace Light.Easy.Migrations.Am.Migrations
+{
+    /// <inheritdoc />
+    public partial class newBaseAdminRole : Migration
+    {
+        /// <inheritdoc />
+        protected override void Up(MigrationBuilder migrationBuilder)
+        {
+            migrationBuilder.InsertData(table: "UserType", columns: new[] { "Id", "Name" }, values: new object[] { 4, "Base Admin" }, schema: "type");
+        }
+
+        /// <inheritdoc />
+        protected override void Down(MigrationBuilder migrationBuilder)
+        {
+
+        }
+    }
+}

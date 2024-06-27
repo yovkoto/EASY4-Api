@@ -47,6 +47,12 @@
             {
                 this.ApiError = item as ApiError;
 
+                // autyo append the code to error message so we can forward the original status.
+                if (code.IndexOf("{") > 0)
+                {
+                    this.ErrorCode = string.Format(this.ErrorCode, this.ApiError.Status);
+                }
+
                 // ensure the error has status
                 if (this.ApiError.Status == 0)
                 {

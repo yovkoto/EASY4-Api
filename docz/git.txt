@@ -20,6 +20,9 @@ Default: Migrations.Booking
 		    optionsBuilder.UseSqlServer(cnn, o => o.MigrationsAssembly(this.MigrationsAssembly));
         }
 
+# symlinc oidc
+ ln -s ../composer-packages/light/simplesamlphp-module-oidc/ oidc
+
 # mongo
 k port-forward svc/mongodb 27017:27017
 
@@ -28,6 +31,10 @@ e.RenderedMessage: "authorization/send-mtan" and e.Properties.SourceContext: "Li
 
 # local to remote .Test
 git push origin Dev:Test
+
+# vi on docket
+apt-get update
+apt-get install vim
 
 # terminal to pod
 k exec -it easy4-sso-0 -n easy4 -- /bin/bash
@@ -433,6 +440,9 @@ k logs -f easy4-am-0
 
 # login to acr
 az acr login --name lightds.azurecr.io
+
+++++ Temo
+k set image statefulset/temo-web temo-web=lightdsprod.azurecr.io/temo-web:1.0.5463 --record 
 
 ++++ DS
 dotnet build -c Release 

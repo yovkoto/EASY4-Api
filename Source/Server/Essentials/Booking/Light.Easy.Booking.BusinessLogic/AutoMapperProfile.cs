@@ -319,6 +319,9 @@
                 .ForMember(t => t.StatusKey, s => s.MapFrom(d => System.Enum.Parse(typeof(EHardwareContractStatus), d.StatusKey)));
 
             this.CreateMap<UpdateContractRequestDTO, Contract>();
+
+            this.CreateMap<DigitalSignArchive, DigitalSignArchiveDTO>()
+                .ReverseMap();
         }
     }
 }

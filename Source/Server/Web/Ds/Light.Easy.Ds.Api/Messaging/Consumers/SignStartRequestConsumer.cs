@@ -43,7 +43,6 @@
                     QrCode = qrcode,
                     Status = 0,
                 });
-
             }
             catch (Exception ex)
             {
@@ -51,7 +50,7 @@
 
                 await Task.Delay(2_000); // allow for the log to be send to logstash -> elastic -> kibana
 
-                throw ex;
+                throw new Exception($"{nameof(SignStartRequestConsumer)} failed", ex);
             }
         }
     }

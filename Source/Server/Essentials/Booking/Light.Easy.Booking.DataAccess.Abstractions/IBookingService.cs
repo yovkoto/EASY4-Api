@@ -39,6 +39,8 @@
 
         Task<ProcessDTO> GetProcessAsync(Guid id);
 
+        Task<IEnumerable<DigitalSignArchive>> GetDigitalSignArchives();
+
         Task<OrderDTO> CreateOrUpdateOrderAsync(OrderDTO order);
 
         Task UpdateContract(UpdateContractRequestDTO contract);
@@ -52,5 +54,9 @@
         Task<LinqFilterResponse> LinqFilter(ProcessFilterCriteria model);
 
         public Task<ArchiveResponse> Archive(ProcessDTO process);
+
+        Task<DigitalSignArchiveResponse> FilterDsArchive(DigitalSignArchiveFilterCriteria model);
+
+        Task UpdateDsArchiveDownloadedInfo(Guid orderId, DateTime downloadedOne);
     }
 }
