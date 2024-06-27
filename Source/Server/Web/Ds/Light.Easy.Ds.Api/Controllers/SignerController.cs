@@ -7,6 +7,7 @@
     using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Utils;
+    using Light.Easy.Domain.Web.Attributes;
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Ds.BusinessLogic.Abstractions;
     using Light.Easy.Ds.Domain.Constants;
@@ -177,9 +178,10 @@
         /// This method will execute the confirmation on the remote system.
         /// </summary>
         /// <param name="id">The id of the order being confirmed.</param>
-        /// <param name="target">The strategy which will be used.</param>
+        /// <param name="backup">The strategy which will be used.</param>
         /// <returns>The header file complete.</returns>
         [HttpPut]
+        [AuthorizeRoles(Roles.PortalAdministrator)]
         [Route("~/[controller]/confirm/{id}/{backup}")]
         public async Task<IActionResult> Confirm(Guid id, EDsBackups backup) =>
             await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, OperationContext>(
@@ -199,6 +201,7 @@
         /// <param name="target">The strategy which will be used.</param>
         /// <returns>The header file complete.</returns>
         [HttpPut]
+        [AuthorizeRoles(Roles.PortalAdministrator)]
         [Route("~/[controller]/confirm/{id}/silent/{backup}")]
         public async Task<IActionResult> ConfirmSilent(Guid id, EDsBackups target) =>
             await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, OperationContext>(
