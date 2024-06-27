@@ -308,9 +308,13 @@
 
             log.Ended = DateTime.Now;
 
-            this.logger.LogDebug(JsonConvert.SerializeObject(log));
+            var s = JsonConvert.SerializeObject(log);
+            this.logger.LogDebug(s);
 
-            await this.bus.Publish<LogWebRequest>(log);
+            if (s.Length < Defaults.MaxMessageBusSize)
+            {
+                await this.bus.Publish<LogWebRequest>(log);
+            }
 
             return result;
         }

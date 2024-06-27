@@ -9,7 +9,7 @@
         public string FileName { get; set; }
 
         [JsonProperty("base64String")]
-        [LogReduce]
+        [LogReduce(LogLength = true)]
         public string Content { get; set; }
     }
 }
