@@ -335,9 +335,9 @@ namespace Light.Easy.Ds.BusinessLogic
 
         public async Task<OrderDTO> Archive(ArchiveModel config)
         {
-            var archive = await this.LoadArchive(config.OrderId);
+            var entity = await this.LoadArchive(config.OrderId);
 
-            if (archive.ConfirmDate.HasValue)
+            if (entity.ConfirmDate.HasValue)
             {
                 throw new EasyException(ErrorCodes.Container.Ds.AlreadyConfirmed);
             }
