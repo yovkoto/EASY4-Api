@@ -345,10 +345,7 @@
                     {
                         foreach (var result in tariffTips.RankedResults)
                         {
-                            if (
-                                  string.IsNullOrEmpty(result.OriginAccount.SubscriptionID)
-                                ||
-                                  (!string.IsNullOrEmpty(result.OriginAccount.SubscriptionID) && MsisdnHelper.ToGermanMsisdn(result.OriginAccount.SubscriptionID) != MsisdnHelper.ToGermanMsisdn(model.Msisdn)))
+                            if (!string.IsNullOrEmpty(result.OriginAccount.SubscriptionID) && MsisdnHelper.ToGermanMsisdn(result.OriginAccount.SubscriptionID) != MsisdnHelper.ToGermanMsisdn(model.Msisdn))
                             {
                                 continue;
                             }
