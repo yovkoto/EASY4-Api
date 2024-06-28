@@ -402,6 +402,12 @@
 
                             if (vvlData != null)
                             {
+                                // g.p 06-28-2024 -> Do not allow empty subscription ids for vvl data but only for cross selling
+                                if (string.IsNullOrEmpty(result.OriginAccount.SubscriptionID))
+                                {
+                                    continue;
+                                }
+
                                 //1. in some cases like the smart portfolio the sub is virtual added by us 
                                 var productWithNoHardware = this.containerCache.Products?.FirstOrDefault(x => x.Id == vvlData.TariffOption);
                                 var productSub = new VodafoneProductSub();
