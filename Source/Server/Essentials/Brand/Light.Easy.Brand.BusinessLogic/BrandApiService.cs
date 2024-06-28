@@ -291,13 +291,16 @@
             {
                 this.logger.LogError(ex, $"{this.GetCurrentMethod()} failed");
 
-                string errorString = $"{ex.ToDetailedString()}{Environment.NewLine}";
+                string errorString = string.Empty; // $"{ex.ToDetailedString()}{Environment.NewLine}";
 
                 if (response != null)
                 {
                     errorString += $"{(int)response.StatusCode} {response.ReasonPhrase}{Environment.NewLine}";
                     string respContent = await response.Content?.ReadAsStringAsync();
                     errorString += $"{respContent}{Environment.NewLine}";
+
+                    result.StatusCode = response.StatusCode;
+                    result.Raw = respContent;
                 }
 
                 log.Response = errorString;
@@ -305,9 +308,13 @@
 
             log.Ended = DateTime.Now;
 
-            this.logger.LogDebug(JsonConvert.SerializeObject(log));
+            var s = JsonConvert.SerializeObject(log);
+            this.logger.LogDebug(s);
 
-            await this.bus.Publish<LogWebRequest>(log);
+            if (s.Length < Defaults.MaxMessageBusSize)
+            {
+                await this.bus.Publish<LogWebRequest>(log);
+            }
 
             return result;
         }

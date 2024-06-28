@@ -44,6 +44,8 @@
 
         public static DateTime FirstDate = new DateTime(1976, 12, 21);
 
+        public static int MaxMessageBusSize = 256000; //  262,144
+
         /// <summary>
         /// In minutes.
         /// </summary>

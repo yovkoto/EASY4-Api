@@ -21,7 +21,7 @@ spec:
     matchLabels:
       app: easy4-cable # has to match .spec.template.metadata.labels
   serviceName: "easy4-cable"
-  replicas: 1
+  replicas: 2
   template:
     metadata:
       labels:

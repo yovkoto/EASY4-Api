@@ -33,6 +33,7 @@ namespace Light.Easy.Ds.BusinessLogic
     using Light.Easy.Booking.Domain;
     using Light.Easy.Domain.Shared.Interfaces;
     using MassTransit;
+    using Microsoft.AspNetCore.Mvc.Rendering;
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
     using Models.DTO.Booking;
@@ -188,7 +189,7 @@ namespace Light.Easy.Ds.BusinessLogic
             }
             catch (Exception ex)
             {
-                throw new EasyException(ErrorCodes.PdfSigner.InitialCallToRegisterPdfForSigningFailed, ex.ToDetailedString());
+                throw new EasyException(ErrorCodes.PdfSigner.InitialCallToRegisterPdfForSigningFailed, ex.Message);
             }
         }
 
@@ -334,6 +335,13 @@ namespace Light.Easy.Ds.BusinessLogic
 
         public async Task<OrderDTO> Archive(ArchiveModel config)
         {
+            var entity = await this.LoadArchive(config.OrderId);
+
+            if (entity.ConfirmDate.HasValue)
+            {
+                throw new EasyException(ErrorCodes.Container.Ds.AlreadyConfirmed);
+            }
+
             var model = await this.PrepareArchive(config.OrderId.ToString());
 
             var response = model.Order;
@@ -349,22 +357,19 @@ namespace Light.Easy.Ds.BusinessLogic
 
             if (config.Backup.HasFlag(EDsBackups.Light) && archiveStrategy.HasFlag(EDsBackups.Light))
             {
-                foreach (ArchiveFile archiveFile in model.SessionFiles)
+                DsBridgeRequest body = new ()
                 {
-                    DsBridgeRequest body = new ()
-                    {
-                        FileName = archiveFile.FileName,
-                        Content = archiveFile.BinaryData
-                    };
+                    FileName = model.GetFilename(),
+                    Content = JsonConvert.SerializeObject(model) //Convert.ToBase64String(Defaults.DefaultEncoding.GetBytes(JsonConvert.SerializeObject(model)))
+                };
 
-                    await this.apiService.RunAsync<ApiResponse<object>, object>(new ApiRequest
-                    {
-                        Url = $"{this.options.BridgeUrl}/save-file",
-                        Method = HttpMethod.Post,
-                        SerializerSettings = JsonHelper.DefaultPreserveJsonProps,
-                        Model = body,
-                    });
-                }
+                var res = await this.apiService.RunLogAsync(new NetRequest()
+                {
+                    Url = $"{this.options.BridgeUrl}/save-file",
+                    Method = HttpMethod.Post,
+                    SerializerSettings = JsonHelper.DefaultPreserveJsonProps,
+                    Data = body
+                });
             }
 
             if (config.Backup.HasFlag(EDsBackups.Azure) && archiveStrategy.HasFlag(EDsBackups.Azure))
@@ -375,7 +380,7 @@ namespace Light.Easy.Ds.BusinessLogic
                         ContainerName = Constants.BlobContainerNames.Signed,
                         BlobName = model.GetFilename(),
                         ContentType = HttpContentType.ApplicationJson,
-                        Data = Convert.FromBase64String(JsonHelper.Serialize(model, JsonHelper.RawIndented)),
+                        Data = JsonHelper.Serialize(model, JsonHelper.DefaultPreserveJsonProps), //Convert.FromBase64String(JsonHelper.Serialize(model, JsonHelper.RawIndented)),
                         RequiresLockedStorage = true
                     });
             }
@@ -426,11 +431,14 @@ namespace Light.Easy.Ds.BusinessLogic
                 response = archive.Data;
             }
 
+            var msisdns = model.Order.GetMsisdns();
+
             await this.repo.ModifyAsync(config.OrderId, (a) =>
             {
                 a.ConfirmDate = DateTime.Now;
                 a.SessionId = model.SessionId;
                 a.ConfirmBy = config.Username;
+                a.Msisdn = string.IsNullOrEmpty(a.Msisdn) && msisdns != null ? string.Join(Defaults.DefaultListSeparator, msisdns) : a.Msisdn;
                 a.Kid = kid;
                 a.Status |= EArchiveStatus.Confirmed;
             });
@@ -527,6 +535,10 @@ namespace Light.Easy.Ds.BusinessLogic
                 }
 
                 ch.Session.Params.Add(new ConfirmSessionParam { Key = EConfirmParamKey.ARCNUMBER.ToString(), Value = order.Contract.ContractId });
+            }
+            else if (order.BrandId == BrandKeys.Unity || order.BrandId == BrandKeys.Otelo || order.BrandId == BrandKeys.Cable || order.BrandId == BrandKeys.Cable2)
+            {
+                // tbd: what should we put into confirm.session.
             }
             else
             {
@@ -721,7 +733,7 @@ namespace Light.Easy.Ds.BusinessLogic
             // the contract file already contains the orderid.
             result
                 .ToList()
-                .ForEach(x => x.Name = x.Name.StartsWith(externalOrderId) ? x.Name : $"{externalOrderId}-{x.Name}");
+                .ForEach(x => x.Name = x.Name.ToLower().StartsWith(externalOrderId) ? x.Name : $"{externalOrderId.ToLower()}-{x.Name}");
 
             return result;
         }

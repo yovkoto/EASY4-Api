@@ -13,6 +13,7 @@
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Interfaces;
     using Light.Easy.Domain.Shared.Models;
+    using MassTransit;
     using Microsoft.AspNetCore.Mvc;
     using Newtonsoft.Json;
     using Sentry;
@@ -140,6 +141,16 @@
                 ContainerContext.Current.Logger.Error(aex, aex.Message);
 
                 e = aex;
+            }
+            catch (RequestFaultException me)
+            {
+                if (me.Fault != null && me.Fault.Exceptions != null)
+                {
+                    if (me.Fault.Exceptions[0] != null)
+                    {
+                        e = EasyException.ParseFromApi(me.Fault.Exceptions[0].Message);
+                    }
+                }
             }
             catch (Exception ex)
             {

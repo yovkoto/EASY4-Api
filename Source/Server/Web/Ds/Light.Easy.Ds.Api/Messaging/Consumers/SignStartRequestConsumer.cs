@@ -3,11 +3,13 @@
     using System;
     using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;
+    using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Ds.BusinessLogic.Abstractions;
     using Light.Easy.Ds.Domain.Dtos;
     using Light.Easy.Ds.Domain.Messages;
     using MassTransit;
     using Microsoft.Extensions.Logging;
+    using Newtonsoft.Json;
 
     public class SignStartRequestConsumer : IConsumer<SignStartRequestMessage>
     {
@@ -44,13 +46,19 @@
                     Status = 0,
                 });
             }
+            catch (EasyException ex)
+            {
+                this.logger.LogError($"{nameof(SignStartRequestConsumer)} failed {ex.ToString()}");
+
+                throw new Exception(JsonConvert.SerializeObject(ex.ToApiError()));
+            }
             catch (Exception ex)
             {
-                this.logger.LogError(ex.ToString());
+                this.logger.LogError($"{nameof(SignStartRequestConsumer)} failed {ex.ToString()}");
 
                 await Task.Delay(2_000); // allow for the log to be send to logstash -> elastic -> kibana
 
-                throw new Exception($"{nameof(SignStartRequestConsumer)} failed", ex);
+                throw;
             }
         }
     }
