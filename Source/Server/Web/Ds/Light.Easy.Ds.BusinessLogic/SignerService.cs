@@ -387,7 +387,8 @@ namespace Light.Easy.Ds.BusinessLogic
 
             if (config.Backup.HasFlag(EDsBackups.Pares) && archiveStrategy.HasFlag(EDsBackups.Pares))
             {
-                var archive = this.apiService.Run<ApiResponse<OrderDTO>, OrderDTO>(new ApiRequest
+                var archive = this.apiService.Run<ApiResponse<OrderDTO>, OrderDTO>(
+                    new ApiRequest
                 {
                     Url = this.options.ArchiveUrl,
                     Method = HttpMethod.Post,
@@ -399,7 +400,7 @@ namespace Light.Easy.Ds.BusinessLogic
                         { HttpHeaders.UserAgent, General.EasyPortal },
                         { HttpHeaders.ContentType, HttpContentType.ApplicationJson }
                     }
-                });
+                }, kid);
 
                 if (archive.Ok)
                 {
@@ -427,8 +428,6 @@ namespace Light.Easy.Ds.BusinessLogic
                 {
                     throw new EasyException(ErrorCodes.Container.Ds.RemoteArchiveFailed, archive.Error);
                 }
-
-                response = archive.Data;
             }
 
             var msisdns = model.Order.GetMsisdns();
