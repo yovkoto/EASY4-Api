@@ -35,6 +35,7 @@
             IDictionary<string, string> tags = null)
         {
             using var mem = new MemoryStream(bytes);
+
             var blobClient = await CreateBlobClient(containerName, blobName);
 
             try

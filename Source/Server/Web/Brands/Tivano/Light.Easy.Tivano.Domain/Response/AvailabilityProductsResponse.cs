@@ -53,6 +53,14 @@
 
         public ContractDuration contractDuration { get; set; }
 
+        public string availabilityIndicator { get; set; }
+
+        public string rolloutStatus { get; set; }
+
+        public string accessSupplier { get; set; }
+
+        public string projectReference { get; set; }
+
         public bool csRequired { get; set; }
 
         public List<string> description { get; set; }
