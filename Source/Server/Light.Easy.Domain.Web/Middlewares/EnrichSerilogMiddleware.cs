@@ -11,7 +11,7 @@
         public EnrichSerilogMiddleware(RequestDelegate next) => this.next = next;
 
         public Task Invoke(HttpContext context)
-        {
+        {   
             try
             {
                 LogContext.PushProperty("Username", context.User?.Identity?.Name);

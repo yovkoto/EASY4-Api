@@ -2,9 +2,9 @@
 {
     using System;
 
-    [AttributeUsage(AttributeTargets.Property | AttributeTargets.Field)]
-    public class LogReduceAttribute : Attribute
-    {
-        public bool LogLength { get; set; }
-    }
+        [AttributeUsage(AttributeTargets.Property | AttributeTargets.Field)]
+        public class LogReduceAttribute : Attribute
+        {
+            public bool LogLength { get; set; }
+        }
 }

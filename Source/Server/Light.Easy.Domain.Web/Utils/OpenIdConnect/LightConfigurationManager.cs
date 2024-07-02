@@ -24,6 +24,7 @@
             }
 
             this.discoveryEndpoint = $"{authorityUrl}.well-known/openid-configuration";
+
             this.shouldQuery = true;
         }
 

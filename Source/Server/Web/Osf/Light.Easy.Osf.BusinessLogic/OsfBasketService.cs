@@ -181,7 +181,7 @@
                 {
                     if (!this.settings.CanSkipOsf || (this.settings.CanSkipOsf && this.customerData.ProductInventory != null))
                     {
-                        this.AppendFromInstalled(ref product, this.customerData);
+                        this.AppendFromInstalled(o, ref product, this.customerData);
                     }
                 }
 
@@ -192,15 +192,6 @@
                 }
 
                 this.MapServices(product, this.customerData);
-
-                // if (o.ActivationType == EActivationType.multiSimBooking)
-                // {
-                //    this.SmartTechOneNumberCheck(product, this.customerData,o);
-                // }
-                //if (product == null)
-                //{
-                //    throw new EasyException(ErrorCodes.Container.Osf.OsfBasketProductNull);
-                //}
 
                 // v.g. 20230721 if on depl day the HW logic for sogo and GK fails we can make isVVLThere = null and in the filter method nothing new will be done
                 var isVVLThere = model.Orders.Where(x => x.ActivationType == EActivationType.updateContract && x.BrandId == BrandKeys.Vodafone).FirstOrDefault();
@@ -479,6 +470,7 @@
         }
 
         private void AppendFromInstalled(
+            CsOrder order,
             ref ProductDTO product,
             CustomerResultModel crm)
         {
@@ -514,9 +506,11 @@
 
             foreach (var b in booked)
             {
-                bool first = false, second = false, third = true;
+                bool first = false, second = false, third = true, fourth = true;
+
                 string productId = product.Id;
 
+                // not there already
                 if (!product.HasOption(b.productOffering.id.StartsWith("K") ? b.productOffering.id.Substring(1) : b.productOffering.id) && !product.HasOptionOsf(b.productOffering.id))
                 {
                     first = true;
@@ -524,6 +518,7 @@
 
                 if (first)
                 {
+                    // is in epm
                     if (this.ValidateWithEpm(b))
                     {
                         second = true;
