@@ -89,6 +89,8 @@
             where T : IApiResponse<D>, new()
             where D : class, new()
         {
+            this.logger?.LogDebug($"Will call {request.Url}");
+
             // 2023-10-01 sm add the model, since it may be changed during PrepareRequest
             var log = new LogWebRequest()
             {
