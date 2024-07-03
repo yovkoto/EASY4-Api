@@ -194,6 +194,7 @@
                     public const string RemoteArchiveFailed = "7x1600009-{0}";
                     public const string OnFinalOrderNotFound = "7x1600010-404";
                     public const string AlreadyConfirmed = "7x1600011-409";
+                    public const string OrderNotFound = "7x1600012-404";
                 }
 
                 public static class Tivano

@@ -22,6 +22,8 @@
 
         Task<Archive> PrepareArchive(string externalOrderId);
 
+        Task<IEnumerable<DocumentDTO>> TriggerDownload(Guid orderId);
+
         Task<DigitalSignArchiveDTO> LoadArchive(Guid orderId);
     }
 }

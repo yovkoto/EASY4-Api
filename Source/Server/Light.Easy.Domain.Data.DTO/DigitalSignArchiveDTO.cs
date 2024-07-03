@@ -20,6 +20,8 @@
 
         public DateTime? CallbackDate { get; set; }
 
+        public DateTime? TriggeredDownloadDate { get; set; }
+
         public int StatusId { get; set; }
 
         public string RemoteOrderId { get; set; }
