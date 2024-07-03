@@ -36,7 +36,7 @@
         [HttpGet("[action]")]
         public IActionResult Nba()
         {
-            return this.Ok("done");
+            return this.Ok("I am version 2 i will be deleted");
         }
 
         [HttpGet("[action]")]
