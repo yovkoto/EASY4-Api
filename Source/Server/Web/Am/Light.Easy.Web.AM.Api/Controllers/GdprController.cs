@@ -24,5 +24,11 @@
             await this.userService.ApplyGdpr();
             return this.Ok();
         }
+
+        [HttpGet("[action]")]
+        public IActionResult Nba()
+        {
+            return this.Ok("I am version 1 used for rollback to");
+        }
     }
 }
