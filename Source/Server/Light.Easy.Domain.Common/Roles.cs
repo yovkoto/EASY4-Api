@@ -28,6 +28,7 @@
         {
             public const string Dealer = "TemoDealer";
             public const string Callcenter = "TemoCallcenter";
+            public const string BackOffice = "TemoBackOffice";
         }
 
         public static class Application

@@ -111,12 +111,22 @@
             }
         }
 
+        [HttpGet("[action]")]
+        public async Task<IActionResult> ReDownload(string orderId, string remoteOrderId) =>
+            await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, OperationContext>(
+                async () =>
+                {
+                    return BaseWrapperResponse.Ok(await this.signerService.PrepareArchive(id));
+                },
+                new OperationContext() { Principal = EasyPrincipal.FromContext(this.HttpContext) },
+                null);
+
         /// <summary>
-        /// Will be called after a document was successfully signed on the remote side.
-        /// </summary>
-        /// <param name="orderId">Remote orderid.</param>
-        /// <param name="ref">Easy orderid.</param>
-        /// <returns>200 on success.</returns>
+            /// Will be called after a document was successfully signed on the remote side.
+            /// </summary>
+            /// <param name="orderId">Remote orderid.</param>
+            /// <param name="ref">Easy orderid.</param>
+            /// <returns>200 on success.</returns>
         [AllowAnonymous]
         [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
         [HttpGet("[action]")]
