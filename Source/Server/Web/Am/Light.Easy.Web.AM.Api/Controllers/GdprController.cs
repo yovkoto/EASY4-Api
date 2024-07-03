@@ -8,7 +8,7 @@
 
     [ApiController]
     [Route("[controller]")]
-    //[Authorize(Policy = Policies.AlowedClientApps)]
+    [Authorize(Policy = Policies.AlowedClientApps)]
     public class GdprController : Controller
     {
         private readonly IUserService userService;
@@ -23,12 +23,6 @@
         {
             await this.userService.ApplyGdpr();
             return this.Ok();
-        }
-
-        [HttpGet("[action]")]
-        public IActionResult Nba()
-        {
-            return this.Ok("I am version 2 i will be deleted");
         }
     }
 }
