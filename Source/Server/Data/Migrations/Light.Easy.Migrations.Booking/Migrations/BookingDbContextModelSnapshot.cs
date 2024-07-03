@@ -387,6 +387,9 @@ namespace Light.Easy.Migrations.Booking.Migrations
                     b.Property<int>("BusinessCase")
                         .HasColumnType("int");
 
+                    b.Property<DateTime?>("CallbackDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("ConfirmBy")
                         .HasColumnType("nvarchar(max)");
 
@@ -402,7 +405,7 @@ namespace Light.Easy.Migrations.Booking.Migrations
                     b.Property<DateTime?>("Downloaded")
                         .HasColumnType("datetime2");
 
-                    b.Property<Guid?>("KId")
+                    b.Property<Guid?>("Kid")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Msisdn")
@@ -419,6 +422,9 @@ namespace Light.Easy.Migrations.Booking.Migrations
 
                     b.Property<int>("StatusId")
                         .HasColumnType("int");
+
+                    b.Property<DateTime?>("TriggeredDownloadDate")
+                        .HasColumnType("datetime2");
 
                     b.HasKey("Id");
 
