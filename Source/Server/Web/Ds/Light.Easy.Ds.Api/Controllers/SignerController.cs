@@ -111,12 +111,13 @@
             }
         }
 
-        [HttpGet("[action]")]
-        public async Task<IActionResult> ReDownload(string orderId, string remoteOrderId) =>
+        [HttpGet("[action]/{orderId}")]
+        [AuthorizeRoles(Roles.PortalAdministrator)]
+        public async Task<IActionResult> ReDownload(Guid orderId) =>
             await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, OperationContext>(
                 async () =>
                 {
-                    return BaseWrapperResponse.Ok(await this.signerService.PrepareArchive(id));
+                    return BaseWrapperResponse.Ok(await this.signerService.TriggerDownload(orderId));
                 },
                 new OperationContext() { Principal = EasyPrincipal.FromContext(this.HttpContext) },
                 null);
