@@ -17,7 +17,7 @@
         public const string DateTimePlain = "yyyyMMdd";
 
         public const string ShittyIso8601 = "yyyyMMddTHHmmss";
-
+        
         public const string EposOrderDate = "yyMMddHHmm";
 
         public const string EposOrderDateTime = "yyMMddHHmmss";
@@ -43,6 +43,8 @@
         public const string EposUsernameSeparator = "-";
 
         public static DateTime FirstDate = new DateTime(1976, 12, 21);
+
+        public static int MaxMessageBusSize = 256000; //  262,144
 
         /// <summary>
         /// In minutes.

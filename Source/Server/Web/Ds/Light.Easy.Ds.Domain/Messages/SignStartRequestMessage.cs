@@ -236,7 +236,7 @@
                 {
                     return new object[] { new CableStampingSepa() };
                 }
-                else if (file.Name.ToLower().StartsWith("auftragtvkabel") && !file.Name.ToLower().StartsWith("auftragtvkabelkip"))
+                else if (file.Name.ToLower().StartsWith("auftragtvkabel")&& !file.Name.StartsWith("auftragtvkabelkip", StringComparison.CurrentCultureIgnoreCase))
                 {
                     if (this.Consent)
                     {
@@ -254,13 +254,25 @@
 
                     return new object[] { new CableStamping1(), new CableStamping2() };
                 }
-
             }
             else if (this.Brand == BrandKeys.Otelo)
             {
                 if (file.Name.ToLower().Contains("vvltw"))
                 {
                     return new object[] { new OteloStamping1() };
+                }
+                else if (file.Name.ToLower().Contains("vvl"))
+                {
+                    if (this.Consent)
+                    {
+                        return new object[] { new OteloStamping1(), new OteloStampingConsent() };
+                    }
+
+                    return new object[] { new OteloStamping1() };
+                }
+                else if (file.Name.ToLower().Contains("option"))
+                {
+                    return Array.Empty<object>();
                 }
                 else
                 {

@@ -1,12 +1,11 @@
-﻿namespace Light.Easy.Web.IO.Domain.Models
+﻿namespace Light.Easy.Domain.Shared.Models.Pdfs
 {
-    using Microsoft.AspNetCore.Http;
     using System.Collections.Generic;
 
     public class PdfCheckRequest
     {
         public string BrandToValidate { get; set; }
-        
+
         /// <summary>
         /// Represents the file and will be passed as base64 format
         /// </summary>

@@ -154,8 +154,13 @@
             };
         }
 
+        /// <summary>
+        /// 2024-07-03 sm: This endpoint is used to load a userdata from the am in BO.
+        /// </summary>
+        /// <param name="id">Guid id of an user.</param>
+        /// <returns><see cref="UserLoginDTO"/>.</returns>
         [HttpGet("{id}")]
-        [AuthorizeRoles(Roles.PortalAdministrator, Roles.Positions.Vb, Roles.Positions.Vl, Roles.Positions.Hl, Roles.Positions.Bo)]
+        [AuthorizeRoles(Roles.PortalAdministrator, Roles.Temo.Dealer, Roles.Temo.BackOffice, Roles.Positions.Vb, Roles.Positions.Vl, Roles.Positions.Hl, Roles.Positions.Bo)]
         public async Task<IActionResult> Am(string id)
         {
             return await EasyWrapper<UserLoginDTO>.RunAutoAsync<UserLoginDTO, object>(
@@ -302,9 +307,7 @@
         public async Task<IActionResult> Exists(string username) => this.Ok(await this.userService.Exists(username));
 
         [HttpPost]
-
-        // [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
-        [AuthorizeRoles(Roles.PortalAdministrator, Roles.Positions.Vb, Roles.Positions.Vl, Roles.Positions.Bo, Roles.Positions.Hl)]
+        [AuthorizeRoles(Roles.PortalAdministrator, Roles.Temo.Dealer, Roles.Temo.BackOffice, Roles.Positions.Vb, Roles.Positions.Vl, Roles.Positions.Bo, Roles.Positions.Hl)]
         public async Task<IActionResult> Filter(UserFilterCriteria model)
         {
             return await EasyWrapper<object>.RunAutoAsync<object, object>(
@@ -328,7 +331,7 @@
         }
 
         [HttpGet("{id}")]
-        [AuthorizeRoles(Roles.PortalAdministrator, Roles.UserManager, Roles.ShopManager)]
+        [AuthorizeRoles(Roles.PortalAdministrator, Roles.UserManager, Roles.ShopManager, Roles.Temo.BackOffice)]
         public async Task<IActionResult> Get(string id)
         {
             return await EasyWrapper<UserRequestResponse>.RunAutoAsync<UserRequestResponse, object>(
@@ -350,7 +353,9 @@
         public async Task<IActionResult> Get()
         {
             this.logger.LogInformation("Getting information for all users");
+
             var users = await this.userService.Get();
+
             return this.Ok(users);
         }
 
@@ -625,7 +630,7 @@
         /// <param name="roles">roles of user.</param>
         /// <returns><see cref="UserLoginDTO"/>.</returns>
         [HttpPatch]
-        [AuthorizeRoles(Roles.PortalAdministrator, Roles.Positions.Vb, Roles.Positions.Vl, Roles.Positions.Nl, Roles.Positions.Bo)]
+        [AuthorizeRoles(Roles.PortalAdministrator, Roles.Temo.Dealer, Roles.Temo.BackOffice, Roles.Positions.Vb, Roles.Positions.Vl, Roles.Positions.Nl, Roles.Positions.Bo)]
         [Route("~/[controller]/{username}/roles")]
         public async Task<IActionResult> PatchRoles(string username, [FromBody] IEnumerable<string> roles)
         {

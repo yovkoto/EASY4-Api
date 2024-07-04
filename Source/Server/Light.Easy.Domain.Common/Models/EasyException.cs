@@ -4,6 +4,7 @@
     using System.Net;
     using System.Text;
     using Light.Easy.Domain.Common.Models;
+    using MongoDB.Bson.Serialization.Serializers;
     using Newtonsoft.Json;
     using static Light.Easy.Domain.Common.Constants;
 
@@ -46,6 +47,12 @@
             if (item != null && item is ApiError)
             {
                 this.ApiError = item as ApiError;
+
+                // autyo append the code to error message so we can forward the original status.
+                if (code.IndexOf("{") > 0)
+                {
+                    this.ErrorCode = string.Format(this.ErrorCode, this.ApiError.Status);
+                }
 
                 // ensure the error has status
                 if (this.ApiError.Status == 0)
@@ -116,6 +123,24 @@
             };
 
             return e;
+        }
+
+        public static EasyException ParseFromApi(string data)
+        {
+            try
+            {
+                var a = JsonConvert.DeserializeObject<ApiError>(data);
+
+                if (a != null)
+                {
+                    return EasyException.FromApi(a);
+                }
+            }
+            catch (Exception)
+            {
+            }
+
+            return new EasyException(ErrorCodes.Internal.UnknownError, data);
         }
 
         /// <summary>

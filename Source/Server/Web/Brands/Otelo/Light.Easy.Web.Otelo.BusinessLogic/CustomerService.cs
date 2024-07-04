@@ -122,7 +122,14 @@
                 var process = await this.GetCustomerAsync(operation);
 
                 // and cache it.
-                await new CustomerCacheService(this.cache, BrandKeys.Otelo, operation.Principal.Username, login.Username).SetAsync(process);
+                if (process.Error == null)
+                {
+                    await new CustomerCacheService(this.cache, BrandKeys.Otelo, operation.Principal.Username, login.Username).SetAsync(process);
+                }
+                else
+                {
+                    throw process.Error;
+                }
 
                 this.logger.LogInformation($"Successfully skip-login {login.Username}: {token.Token.AccessToken}");
             }

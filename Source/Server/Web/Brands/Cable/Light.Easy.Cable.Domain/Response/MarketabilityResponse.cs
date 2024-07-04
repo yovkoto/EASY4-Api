@@ -17,6 +17,8 @@
 
         public bool selfInstall { get; set; }
 
+        public bool regionalSalesPartnerPresent { get; set; }
+
         public MarketabilityInfo digital { get; set; }
 
         public MarketabilityInfo analog { get; set; }

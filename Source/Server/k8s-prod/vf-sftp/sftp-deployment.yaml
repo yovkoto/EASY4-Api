@@ -301,7 +301,7 @@ spec:
   - 78.90.78.7/32    # Kyci home ip
   - 3.74.18.124/32   # Vodafone server
   - 78.94.231.177/32 # Office DE
-  - 89.1.219.75/32 # Freddy_Home
+  - 89.1.219.84/32 # Freddy_Home
   - 10.0.0.0/8 # All inner kuber resources
   ports:
   - name: "ssh"

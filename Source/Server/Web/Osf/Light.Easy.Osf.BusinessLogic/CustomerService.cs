@@ -4,6 +4,7 @@
     using System.Collections.Generic;
     using System.IO;
     using System.Linq;
+    using System.Net;
     using System.Net.Http;
     using System.Threading.Tasks;
     using Light.Easy.Cache.BusinessLogic;
@@ -11,6 +12,7 @@
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Domain.Infrastructure;
     using Light.Easy.Domain.Messaging;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Error;
@@ -36,10 +38,13 @@
     using MongoDB.Driver;
     using Newtonsoft.Json;
     using Newtonsoft.Json.Serialization;
+    using System.Globalization;
     using static Light.Easy.Domain.Common.Constants;
 
     public class OsfCustomerService : IOsfCustomerService
     {
+        private const string TV = "TV";
+
         private readonly OsfSettings settings;
         private readonly IDealerCache dealerCache;
         private readonly ILogger<OsfCustomerService> logger;
@@ -123,27 +128,53 @@
 
         public async Task<CUSResponse> LoadCUS(CUSData data)
         {
-            var endpoint = "/load";
+            if (DateTime.TryParse(data.BirthDate, out DateTime parsedDate))
+            {
+                string normalizedDate = parsedDate.ToString("yyyy-MM-dd");
+                data.BirthDate = normalizedDate;
+            }
 
-            var resp = await this.httpHelperService.MakeRequest<CUSResponse>(data, this.settings.CUS, endpoint, null, 0, false);
+            logger.LogInformation($"Trying to log customer {JsonConvert.SerializeObject(data)}");
+
+            var resp = await this.httpHelperService.MakeRequest<CUSResponse>(data, this.settings.CUSAnonymized, null);
 
             if (resp.Ok)
             {
-                try
-                {
-                    var cusData = JsonConvert.DeserializeObject<CUSResponse>(resp.Data.ToString());
+                var dataCus = JsonConvert.DeserializeObject<CUSResponse>(resp.Data.ToString()
+                                                                         ?? throw new EasyException(ValidationMessages.CUSNotFound));
+                var cable = dataCus.Response.Contracts.Cable;
+                dataCus.Response.Contracts.TV = new List<Cable>();
 
-                    return cusData;
-                }
-                catch (Exception)
+                foreach (var cableItem in cable)
                 {
-                    throw;
+                    if (cableItem.ProductInventory == null)
+                    {
+                        continue;
+                    }
+
+                    var tvProductInventories = cableItem.ProductInventory.Where(x => x.Id.StartsWith(TV)).ToList();
+                    var cableProductInventories = cableItem.ProductInventory.Where(x => !x.Id.StartsWith(TV)).ToList();
+
+                    cableItem.ProductInventory = cableProductInventories;
+
+                    //make a deep copy so we don't modify the cable product inventory
+                    var cableCopy = JsonConvert.DeserializeObject<Cable>(JsonConvert.SerializeObject(cableItem));
+                    cableCopy.ProductInventory = tvProductInventories;
+                    dataCus.Response.Contracts.TV.Add(cableCopy);
                 }
+
+                return dataCus;
             }
-            else
+
+            this.logger.LogError(resp.Error.Detail.Text);
+            var error = JsonConvert.DeserializeObject<CUSError>(resp.Error.Detail.Text);
+            if (error.StatusCode == (int)HttpStatusCode.Accepted)
             {
-                throw new Exception();
+                error.StatusCode = (int)HttpStatusCode.BadRequest;
+                error.Message = ValidationMessages.CUSNotFound;
             }
+
+            throw new EasyException(ErrorCodes.Customer.CustomerNotFoundCUS, error.Message);
         }
 
         private async Task<CustomerResultModel> LoadCustomer(
@@ -345,10 +376,7 @@
                     {
                         foreach (var result in tariffTips.RankedResults)
                         {
-                            if (
-                                  string.IsNullOrEmpty(result.OriginAccount.SubscriptionID)
-                                ||
-                                  (!string.IsNullOrEmpty(result.OriginAccount.SubscriptionID) && MsisdnHelper.ToGermanMsisdn(result.OriginAccount.SubscriptionID) != MsisdnHelper.ToGermanMsisdn(model.Msisdn)))
+                            if (!string.IsNullOrEmpty(result.OriginAccount.SubscriptionID) && MsisdnHelper.ToGermanMsisdn(result.OriginAccount.SubscriptionID) != MsisdnHelper.ToGermanMsisdn(model.Msisdn))
                             {
                                 continue;
                             }
@@ -405,6 +433,12 @@
 
                             if (vvlData != null)
                             {
+                                // g.p 06-28-2024 -> Do not allow empty subscription ids for vvl data but only for cross selling
+                                if (string.IsNullOrEmpty(result.OriginAccount.SubscriptionID))
+                                {
+                                    continue;
+                                }
+
                                 //1. in some cases like the smart portfolio the sub is virtual added by us 
                                 var productWithNoHardware = this.containerCache.Products?.FirstOrDefault(x => x.Id == vvlData.TariffOption);
                                 var productSub = new VodafoneProductSub();
@@ -554,6 +588,13 @@
             {
                 throw e;
             }
+        }
+
+        private class CUSError
+        {
+            public int StatusCode { get; set; }
+
+            public string Message { get; set; }
         }
     }
 }

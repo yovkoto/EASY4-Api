@@ -11,6 +11,7 @@
     using Light.Easy.Web.AM.Domain.Messages;
     using MassTransit;
     using Microsoft.Extensions.Logging;
+    using System.Collections.Generic;
 
     public class BridgeSmsConsumer : IConsumer<IBridgeSmsRequest>
     {
@@ -35,7 +36,10 @@
                 // Principal = EasyPrincipal.FromToken(context.Message.Context.Data.Authorization),
                 Model = new Bridges()
                 {
-                    Messages = new System.Collections.Generic.List<object>() { await this.Prepare(context.Message.Model.First()) }
+                    Messages = new List<object>
+                    {
+                        await this.Prepare(context.Message.Model.First())
+                    }
                 }
             };
 
@@ -48,17 +52,17 @@
             });
         }
 
-        public async Task<Sms> Prepare(Sms message)
+        private async Task<Sms> Prepare(Sms message)
         {
             if (message.Properties != null)
             {
-                var user = message.Properties.Where(x => x.Key == Constants.Properties.Username).FirstOrDefault();
+                var user = message.Properties.FirstOrDefault(x => x.Key == Constants.Properties.Username);
 
                 if (user.Key != null && user.Value.Length > 8 && message.Body != null && message.Body.IndexOf("[[") > 0)
                 {
-                    var a = await this.GetAccount(user.Value.Substring(0, 8));
+                    AccountDTO account = await this.GetAccount(user.Value[..8]);
 
-                    message.Body = message.Body.Replace("[[account.name]]", a.Name);
+                    message.Body = message.Body.Replace("[[account.name]]", account.Name);
                 }
             }
 
@@ -69,16 +73,15 @@
         {
             var client = this.bus.CreateRequestClient<IAccountGetRequest>();
 
-            using (var request = client.Create(new
+            using var request = client.Create(new
             {
                 CorrelationId = Guid.NewGuid(),
                 Void = id
-            }))
-            {
-                var response = await request.GetResponse<IAccountGetResponse>();
+            });
 
-                return response.Message.Account;
-            }
+            var response = await request.GetResponse<IAccountGetResponse>();
+
+            return response.Message.Account;
         }
     }
 }

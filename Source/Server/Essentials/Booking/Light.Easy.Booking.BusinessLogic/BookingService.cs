@@ -1,18 +1,12 @@
 ﻿namespace Light.Easy.Booking.BusinessLogic
 {
-    using System;
-    using System.Collections.Generic;
-    using System.IO;
-    using System.IO.Compression;
-    using System.Linq;
-    using System.Reflection;
-    using System.Threading.Tasks;
     using AutoMapper;
     using Light.Easy.Booking.DataAccess;
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Booking.Domain;
     using Light.Easy.Booking.Domain.Filter;
     using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Common.Interfaces;
@@ -33,6 +27,13 @@
     using Microsoft.Extensions.Configuration;
     using MongoDB.Driver;
     using Newtonsoft.Json;
+    using System;
+    using System.Collections.Generic;
+    using System.IO;
+    using System.IO.Compression;
+    using System.Linq;
+    using System.Reflection;
+    using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
 
     public class BookingService : IBookingService
@@ -48,6 +49,7 @@
         private readonly IMapper mapper;
         private readonly IConfiguration configuration;
         private readonly ICmSupportCache cmSupportCache;
+        private readonly IDigitalSignArchiveRepository digitalSignArchiveRepository;
         private readonly BookingDbContext bookingDbContext;
         private readonly ICache cache;
         private readonly IMongoService mongoService;
@@ -66,6 +68,7 @@
             IPaymentRepository paymentRepository,
             BookingDbContext bookingDbContext,
             IMongoService mongoService,
+            IDigitalSignArchiveRepository digitalSignArchiveRepository,
             ICache cache,
             IBus bus)
         {
@@ -78,6 +81,7 @@
             this.orderHistoryRepository = orderHistoryRepository;
             this.paymentRepository = paymentRepository;
             this.configuration = configuration;
+            this.digitalSignArchiveRepository = digitalSignArchiveRepository;
             this.cache = cache;
             this.mongoService = mongoService;
             this.bus = bus;
@@ -146,6 +150,11 @@
         public async Task TrackSupport(ProcessDTO process)
         {
             await this.cmSupportCache.Process(process);
+        }
+
+        public async Task<IEnumerable<DigitalSignArchive>> GetDigitalSignArchives()
+        {
+            return await this.bookingDbContext.DigitalSignArchives.ToListAsync();
         }
 
         public async Task<ProcessDTO> Initiate(Guid orderId)
@@ -656,7 +665,7 @@
             string fileName = "process.json";
             await File.WriteAllTextAsync(fileName, JsonConvert.SerializeObject(process));
 
-            var zipName = $"{process.Creator.Replace("-", string.Empty)}-{DateTime.Now:yyyyMMddHHmmss}.zip";
+            var zipName = $"{process.Creator.Replace("-", string.Empty)}-{DateTime.Now.ToString(Defaults.UniqueDateTime)}{Constants.FileExtension.DotZip}";
             using (var zipFile = File.Create(zipName))
             {
                 using var archive = new ZipArchive(zipFile, ZipArchiveMode.Create, false);
@@ -673,6 +682,52 @@
                 FileName = zipName,
                 Data = zipData,
             };
+        }
+
+        public async Task<DigitalSignArchiveResponse> FilterDsArchive(DigitalSignArchiveFilterCriteria model)
+        {
+            if (model.Paging.Start == 0)
+            {
+                model.Paging.Start = 1;
+            }
+
+            model.Needle ??= string.Empty;
+
+            var query = this.digitalSignArchiveRepository
+                .Query()
+                .Where(x =>
+                        x.OrderId.ToString().Contains(model.Needle ?? string.Empty) &&
+                        x.Creator.Contains(model.Creator ?? string.Empty) &&
+                        (model.ActivationType == null || x.ActivationType == model.ActivationType) &&
+                        (model.BusinessCase == null || x.BusinessCase == model.BusinessCase) &&
+                        (model.Brand == null || x.Brand == model.Brand) &&
+                        (model.Status == null || x.StatusId == model.Status) &&
+                        (model.CreateDateDate == null || x.CreateDate.Date == model.CreateDateDate.Value.Date))
+                .OrderBy(o => o.Id);
+
+            var archives = await query
+                            .Skip(model.Paging.Start - 1)
+                            .Take(model.Paging.PageSize)
+                            .ToListAsync();
+
+            model.Paging.All = await query.CountAsync();
+
+            return new DigitalSignArchiveResponse
+            {
+                Paging = model.Paging,
+                DigitalSignArchives = archives.Select(MappingProfile.MapperInstance.Map<DigitalSignArchiveDTO>).ToList(),
+            };
+        }
+
+        public async Task UpdateDsArchiveDownloadedInfo(Guid orderId, DateTime downloadedOn)
+        {
+            var archive = await this.digitalSignArchiveRepository
+                .Query()
+                .FirstOrDefaultAsync(x => x.OrderId == orderId) ?? throw new EasyException(ErrorCodes.Booking.OrderNotFound);
+
+            archive.Downloaded = downloadedOn;
+
+            await this.digitalSignArchiveRepository.Update(archive);
         }
 
         public IEnumerable<ActivationType> GetActivationTypes() => this.bookingDbContext.ActivationType.ToList();

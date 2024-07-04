@@ -45,6 +45,14 @@
             public const string Pdf = "pdf";
 
             public const string DotPdf = ".pdf";
+
+            public const string Json = "json";
+
+            public const string DotJson = ".json";
+
+            public const string Zip = "zip";
+
+            public const string DotZip = ".zip";
         }
 
         public static class Connections
@@ -83,6 +91,7 @@
                 public const string AvailabilityFailed = "0x0000012-500";
                 public const string EndpointAlreadyRegistered = "0x0000013-500";
                 public const string EndpointNotRegistered = "0x0000014-500";
+                public const string EmailTemplateNotFound = "0x0000015-500";
 
                 public static class Database
                 {
@@ -182,6 +191,10 @@
                     public const string UploadFailed = "7x1600006-500";
                     public const string LoadOrderFailed = "7x1600007-500";
                     public const string PdfSignSagaExpired = "7x1600008-500";
+                    public const string RemoteArchiveFailed = "7x1600009-{0}";
+                    public const string OnFinalOrderNotFound = "7x1600010-404";
+                    public const string AlreadyConfirmed = "7x1600011-409";
+                    public const string OrderNotFound = "7x1600012-404";
                 }
 
                 public static class Tivano
@@ -316,6 +329,7 @@
                 public const string CustomerBookable = "4x0000005-500";
                 public const string PasswordEmpty = "4x0000006-400";
                 public const string CustomerNotFound = "4x0000007-404";
+                public const string CustomerNotFoundCUS = "4x0000008-400";
             }
 
             public static class Booking
@@ -572,6 +586,32 @@
             public const string Raw = "Raw";
         }
 
+        public static class Email
+        {
+            public static class Placeholders
+            {
+                public const string Style = "[[style]]";
+                public const string Title = "[[title]]";
+                public const string Template = "[[template]]";
+            }
+
+            public static class TemplateNames
+            {
+                public const string Styles = "styles.css";
+            }
+
+            public static class Properties
+            {
+                public const string Link = "link";
+                public const string Title = "title";
+            }
+
+            public static class PropertyValues
+            {
+                public const string Link = "https://vf-easy.de";
+            }
+        }
+
         public static class Strings
         {
             public const string Mock = "mock";
@@ -599,6 +639,7 @@
             public const string InvalidPrefix = "Prefix ist ungültig.";
             public const string MsisdnNotNumeric = "Die MSISDN muss numerisch sein.";
             public const string InvalidMsisdn = "Die MSISDN  ist ungültig.";
+            public const string CUSNotFound = "Der Kunde wurde nicht gefunden.";
         }
 
         public static class Separators

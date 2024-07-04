@@ -6,6 +6,7 @@ namespace Light.Easy.Ds.Domain.Model
     using Light.Easy.Domain.Common.Attributes;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Common.Vodafone;
+    using Light.Easy.Ds.Domain.Constants;
     using Light.Easy.Models.DTO.Booking;
     using Newtonsoft.Json;
 
@@ -13,6 +14,7 @@ namespace Light.Easy.Ds.Domain.Model
     {
         private static readonly string LobMobile = "VF-MF";
         private static readonly string LobBroadband = "VF-FN";
+        private static readonly string LobTv = "VF-TV";
 
         public Archive(OrderDTO order)
             : this()
@@ -27,6 +29,10 @@ namespace Light.Easy.Ds.Domain.Model
                 Constants.BrandKeys.Vodafone => LobMobile,
                 Constants.BrandKeys.VodafoneBusiness => LobMobile,
                 Constants.BrandKeys.Dsl => LobBroadband,
+                Constants.BrandKeys.Cable => LobBroadband,
+                Constants.BrandKeys.Cable2 => LobBroadband,
+                Constants.BrandKeys.Otelo => LobMobile,
+                Constants.BrandKeys.Unity => LobBroadband,
                 _ => throw new Easy.Domain.Shared.Error.EasyException(Constants.ErrorCodes.Container.Ds.BrandNotImplemented)
             };
         }
@@ -43,12 +49,21 @@ namespace Light.Easy.Ds.Domain.Model
         [JsonProperty(PropertyName = "LOB")]
         public string Lob { get; set; }
 
-        public IList<ArchiveFile> SessionFiles { get; } = new List<ArchiveFile>();
+        /// <summary>
+        /// The typo SSS is correct. NAme of property is wrong on the remote side. !!! dont change.
+        /// </summary>
+        public IList<ArchiveFile> SesssionFiles { get; } = new List<ArchiveFile>();
 
         [JsonIgnore]
         public OrderDTO Order { get; }
 
-        public void AddFile(ArchiveFile file) => this.SessionFiles.Add(file);
+        public void AddFile(ArchiveFile file) => this.SesssionFiles.Add(file);
+
+        /// <summary>
+        /// Returns the archive filename.
+        /// </summary>
+        /// <returns>Format: archive-orderid.json.</returns>
+        public string GetFilename() => $"archive-{this.Order.Id.ToString().ToLower()}{Constants.FileExtension.DotJson}";
 
         public Dictionary<string, object> GetProperties()
         {
@@ -57,17 +72,26 @@ namespace Light.Easy.Ds.Domain.Model
                 { nameof(this.SessionId), this.SessionId }
             };
         }
-        
+
         private string GetSessionId(string username) => $"{this.Timestamp.ToString(Defaults.ParesArchiveTimestamp)}_{username}_{Constants.General.EasyPortal.ToUpper()}";
     }
 
     public class ArchiveFile
     {
-        public string IsHeader { get; set; }
+        public bool IsHeader { get; set; }
 
         public string FileName { get; set; }
 
         [LogReduce(LogLength = true)]
         public string BinaryData { get; set; }
+    }
+
+    public class ArchiveModel
+    {
+        public Guid OrderId { get; set; }
+
+        public EDsBackups Backup { get; set; }
+
+        public string Username { get; set; }
     }
 }

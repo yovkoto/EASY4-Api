@@ -45,7 +45,8 @@ namespace Light.Easy.Tivano.Web
             services.AddScoped<IOrderRepository, OrderRepository>();
             services.AddScoped<IOrderConfigRepository, OrderConfigRepository>();
             services.AddScoped<IPaymentRepository, PaymentRepository>()
-            .AddSqlServerDb<BookingDbContext, BookingDbContext>();
+                .AddScoped<IDigitalSignArchiveRepository, DigitalSignArchiveRepository>()
+                .AddSqlServerDb<BookingDbContext, BookingDbContext>();
         }
     }
 }

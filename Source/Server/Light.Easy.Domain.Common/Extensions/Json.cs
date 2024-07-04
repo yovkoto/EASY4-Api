@@ -36,6 +36,20 @@
             }
         }
 
+        public static JsonSerializerSettings DefaultPreserveJsonPropsNoFormatting
+        {
+            get
+            {
+                return new JsonSerializerSettings()
+                {
+                    ReferenceLoopHandling = ReferenceLoopHandling.Ignore,
+                    NullValueHandling = NullValueHandling.Ignore,
+                    Formatting = Formatting.None,
+                    ContractResolver = new EasyCamelCaseResolver()
+                };
+            }
+        }
+
         public static JsonSerializerSettings LogReduced
         {
             get

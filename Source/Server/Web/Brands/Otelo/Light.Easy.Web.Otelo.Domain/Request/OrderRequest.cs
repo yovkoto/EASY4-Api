@@ -90,9 +90,10 @@
                 },
                 Consent = new Model.Consent.OrderingConsent()
                 {
-                    Advertising = data.Customer.Consent.Advertising,
+                    // https://lightds.atlassian.net/browse/LDEV-1025
+                    Advertising = data.Customer.Consent.ShareData,
                     ContractTermsAccepted = true,
-                    PassData = data.Customer.Consent.ShareData
+                    PassData = data.Customer.Consent.Advertising
                 },
                 OrderContext = new ProductOrderContext()
                 {
