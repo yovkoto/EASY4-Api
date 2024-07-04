@@ -7,6 +7,7 @@
     using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Utils;
+    using Light.Easy.Domain.Web.Attributes;
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Ds.BusinessLogic.Abstractions;
     using Light.Easy.Ds.Domain.Constants;
@@ -45,33 +46,37 @@
         }
 
         [HttpPost("[action]")]
-        public async Task<IActionResult> Initiate(SignStartRequest request)
-        {
-            this.logger.LogInformation($"Signer Initiate called: {request.OrderId}");
-
-            request.FileCollection = JsonConvert.SerializeObject(request.Files);
-
-            var client = this.bus.CreateRequestClient<SignStartRequestMessage>();
-
-            using var req = client.Create(
-                new
+        public async Task<IActionResult> Initiate(SignStartRequest model) =>
+            await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, OperationContext>(
+                async () =>
                 {
-                    request.OrderId,
-                    request.Email,
-                    request.Gender,
-                    request.Firstname,
-                    request.Surname,
-                    request.Username,
-                    request.FileCollection,
-                    request.Callback,
-                    request.Consent,
-                    request.Brand
-                }, timeout: RequestTimeout.None);
+                    this.logger.LogInformation($"Signer Initiate called: {model.OrderId}");
 
-            var response = await req.GetResponse<SignStartResponse>();
+                    model.FileCollection = JsonConvert.SerializeObject(model.Files);
 
-            return this.Ok(response.Message);
-        }
+                    var client = this.bus.CreateRequestClient<SignStartRequestMessage>();
+
+                    using var req = client.Create(
+                        new
+                        {
+                            model.OrderId,
+                            model.Email,
+                            model.Gender,
+                            model.Firstname,
+                            model.Surname,
+                            model.Username,
+                            model.FileCollection,
+                            model.Callback,
+                            model.Consent,
+                            model.Brand
+                        }, timeout: RequestTimeout.None);
+
+                    var response = await req.GetResponse<SignStartResponse>();
+
+                    return BaseWrapperResponse.Ok(response.Message);
+                },
+                new OperationContext() { Principal = EasyPrincipal.FromContext(this.HttpContext) },
+                null);
 
         [AllowAnonymous]
         [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
@@ -106,12 +111,22 @@
             }
         }
 
+        [HttpGet("[action]")]
+        public async Task<IActionResult> ReDownload(string orderId, string remoteOrderId) =>
+            await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, OperationContext>(
+                async () =>
+                {
+                    return BaseWrapperResponse.Ok(await this.signerService.PrepareArchive(id));
+                },
+                new OperationContext() { Principal = EasyPrincipal.FromContext(this.HttpContext) },
+                null);
+
         /// <summary>
-        /// Will be called after a document was successfully signed on the remote side.
-        /// </summary>
-        /// <param name="orderId">Remote orderid.</param>
-        /// <param name="ref">Easy orderid.</param>
-        /// <returns>200 on success.</returns>
+            /// Will be called after a document was successfully signed on the remote side.
+            /// </summary>
+            /// <param name="orderId">Remote orderid.</param>
+            /// <param name="ref">Easy orderid.</param>
+            /// <returns>200 on success.</returns>
         [AllowAnonymous]
         [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
         [HttpGet("[action]")]
@@ -173,15 +188,16 @@
         /// This method will execute the confirmation on the remote system.
         /// </summary>
         /// <param name="id">The id of the order being confirmed.</param>
-        /// <param name="target">The strategy which will be used.</param>
+        /// <param name="backup">The strategy which will be used.</param>
         /// <returns>The header file complete.</returns>
         [HttpPut]
+        [AuthorizeRoles(Roles.PortalAdministrator)]
         [Route("~/[controller]/confirm/{id}/{backup}")]
-        public async Task<IActionResult> Confirm(Guid id, EDsBackups target) =>
+        public async Task<IActionResult> Confirm(Guid id, EDsBackups backup) =>
             await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, OperationContext>(
                 async () =>
                 {
-                    var a = await this.signerService.Archive(this.CreateModel(id, target));
+                    var a = await this.signerService.Archive(this.CreateModel(id, backup));
 
                     return BaseWrapperResponse.Ok(a);
                 },
@@ -195,6 +211,7 @@
         /// <param name="target">The strategy which will be used.</param>
         /// <returns>The header file complete.</returns>
         [HttpPut]
+        [AuthorizeRoles(Roles.PortalAdministrator)]
         [Route("~/[controller]/confirm/{id}/silent/{backup}")]
         public async Task<IActionResult> ConfirmSilent(Guid id, EDsBackups target) =>
             await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, OperationContext>(

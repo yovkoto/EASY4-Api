@@ -193,6 +193,7 @@
                     public const string PdfSignSagaExpired = "7x1600008-500";
                     public const string RemoteArchiveFailed = "7x1600009-{0}";
                     public const string OnFinalOrderNotFound = "7x1600010-404";
+                    public const string AlreadyConfirmed = "7x1600011-409";
                 }
 
                 public static class Tivano

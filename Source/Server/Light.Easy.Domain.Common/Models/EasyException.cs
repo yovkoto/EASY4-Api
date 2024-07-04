@@ -4,6 +4,7 @@
     using System.Net;
     using System.Text;
     using Light.Easy.Domain.Common.Models;
+    using MongoDB.Bson.Serialization.Serializers;
     using Newtonsoft.Json;
     using static Light.Easy.Domain.Common.Constants;
 
@@ -122,6 +123,24 @@
             };
 
             return e;
+        }
+
+        public static EasyException ParseFromApi(string data)
+        {
+            try
+            {
+                var a = JsonConvert.DeserializeObject<ApiError>(data);
+
+                if (a != null)
+                {
+                    return EasyException.FromApi(a);
+                }
+            }
+            catch (Exception)
+            {
+            }
+
+            return new EasyException(ErrorCodes.Internal.UnknownError, data);
         }
 
         /// <summary>

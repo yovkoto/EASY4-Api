@@ -4,6 +4,7 @@
     using System.IO;
     using System.IO.Compression;
     using System.Threading.Tasks;
+    using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.Ds.BusinessLogic.Abstractions;
     using Light.Easy.Ds.Domain.Model;
@@ -14,12 +15,18 @@
     public class OrderService : IOrderService
     {
         private readonly IBus bus;
+        private readonly IDigitalSignArchiveRepository repo;
 
-        public OrderService(IBus bus)
+        public OrderService(
+            IBus bus,
+            IDigitalSignArchiveRepository repo)
         {
             this.bus = bus;
+
+            this.repo = repo;
         }
 
+        // todo: use memstream https://stackoverflow.com/questions/13806254/create-a-zip-file-without-entries-touching-the-disk
         public async Task<byte[]> Zip(Guid orderId)
         {
             var client = this.bus.CreateRequestClient<IBlobFileDownloadRequest>();
@@ -46,7 +53,7 @@
 
             var archiveFolderPath = $"{tmpDirName}/contract-brand-{orderId}";
             Directory.CreateDirectory(archiveFolderPath);
-            foreach (var file in model.SessionFiles)
+            foreach (var file in model.SesssionFiles)
             {
                 using var fileStr = File.Open($"{archiveFolderPath}/{file.FileName}", FileMode.Create);
                 await fileStr.WriteAsync(Convert.FromBase64String(file.BinaryData));
@@ -56,6 +63,11 @@
             ZipFile.CreateFromDirectory(archiveFolderPath, str);
 
             Directory.Delete(tmpDirName, true);
+
+            await this.repo.ModifyAsync(orderId, (a) =>
+            {
+                a.Downloaded = DateTime.Now;
+            });
 
             return str.ToArray();
         }

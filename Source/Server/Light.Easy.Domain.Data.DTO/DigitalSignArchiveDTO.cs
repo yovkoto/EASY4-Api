@@ -18,6 +18,8 @@
 
         public DateTime? ConfirmDate { get; set; }
 
+        public DateTime? CallbackDate { get; set; }
+
         public int StatusId { get; set; }
 
         public string RemoteOrderId { get; set; }

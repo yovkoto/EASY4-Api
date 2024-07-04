@@ -14,6 +14,7 @@ namespace Light.Easy.Ds.Domain.Model
     {
         private static readonly string LobMobile = "VF-MF";
         private static readonly string LobBroadband = "VF-FN";
+        private static readonly string LobTv = "VF-TV";
 
         public Archive(OrderDTO order)
             : this()
@@ -28,6 +29,10 @@ namespace Light.Easy.Ds.Domain.Model
                 Constants.BrandKeys.Vodafone => LobMobile,
                 Constants.BrandKeys.VodafoneBusiness => LobMobile,
                 Constants.BrandKeys.Dsl => LobBroadband,
+                Constants.BrandKeys.Cable => LobBroadband,
+                Constants.BrandKeys.Cable2 => LobBroadband,
+                Constants.BrandKeys.Otelo => LobMobile,
+                Constants.BrandKeys.Unity => LobBroadband,
                 _ => throw new Easy.Domain.Shared.Error.EasyException(Constants.ErrorCodes.Container.Ds.BrandNotImplemented)
             };
         }
@@ -44,12 +49,15 @@ namespace Light.Easy.Ds.Domain.Model
         [JsonProperty(PropertyName = "LOB")]
         public string Lob { get; set; }
 
-        public IList<ArchiveFile> SessionFiles { get; } = new List<ArchiveFile>();
+        /// <summary>
+        /// The typo SSS is correct. NAme of property is wrong on the remote side. !!! dont change.
+        /// </summary>
+        public IList<ArchiveFile> SesssionFiles { get; } = new List<ArchiveFile>();
 
         [JsonIgnore]
         public OrderDTO Order { get; }
 
-        public void AddFile(ArchiveFile file) => this.SessionFiles.Add(file);
+        public void AddFile(ArchiveFile file) => this.SesssionFiles.Add(file);
 
         /// <summary>
         /// Returns the archive filename.

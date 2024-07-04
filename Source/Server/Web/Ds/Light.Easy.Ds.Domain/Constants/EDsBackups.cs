@@ -2,7 +2,7 @@
 {
     using System;
 
-    //this will be used to determine which backup to use -> https://lightds.atlassian.net/browse/LDEV-1002
+    // this will be used to determine which backup to use -> https://lightds.atlassian.net/browse/LDEV-1002.
     [Flags]
     public enum EDsBackups
     {
