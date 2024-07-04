@@ -31,6 +31,8 @@ namespace Light.Easy.Ds.BusinessLogic
     using Light.Easy.Booking.DataAccess;
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Booking.Domain;
+    using Light.Easy.Domain.Infrastructure;
+    using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Interfaces;
     using MassTransit;
     using Microsoft.AspNetCore.Mvc.Rendering;
@@ -447,6 +449,25 @@ namespace Light.Easy.Ds.BusinessLogic
 
         public async Task<DigitalSignArchiveDTO> LoadArchive(Guid orderId) => await this.repo.Load(orderId);
 
+        public async Task<IEnumerable<DocumentDTO>> TriggerDownload(Guid orderId)
+        {
+            var o = await this.repo.Load(orderId);
+
+            if (o == null)
+            {
+                throw new EasyException(ErrorCodes.Container.Ds.OrderNotFound, $"Order with id {orderId} not found.");
+            }
+
+            var docs = await this.Download(o.RemoteOrderId, o.OrderId.ToString());
+
+            await this.repo.ModifyAsync(orderId, (a) =>
+            {
+                a.TriggeredDownloadDate = DateTime.Now;
+            });
+
+            return docs.Select(x => MappingProfile.MapperInstance.Map<DocumentDTO>(x));
+        }
+
         /// <summary>
         /// Will validate the pdf file against the brand settings.
         /// </summary>
@@ -640,7 +661,9 @@ namespace Light.Easy.Ds.BusinessLogic
                         break;
                     case EActivationType.actDefault:
                         if (cr == ECreditDebitType.prepaid)
+                        {
                             dd.Identifier = EConfirmDocumentIdentifier.EPOS_CALLYA_REG.ToString();
+                        }
                         else
                             dd.Identifier = EConfirmDocumentIdentifier.EPOS_ACTIVATION.ToString();
 

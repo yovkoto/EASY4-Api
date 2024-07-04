@@ -12,6 +12,8 @@
 
             this.CreateMap<DigitalSignArchiveDTO, DigitalSignArchive>()
                 .ForMember(t => t.Id, s => s.Ignore());
+
+            this.CreateMap<Easy.Domain.Shared.Models.Document, DocumentDTO>();
         }
     }
 }
