@@ -72,7 +72,7 @@
         {
             this.logger = logger;
 
-            this.InstanceState(x => x.CurrentState, this.WaitForSigning, this.Signed);
+            this.InstanceState(x => x.CurrentState, this.WaitForOnFinalCallback, this.CallbackReceived);
 
             this.Schedule(() => this.SignCompletionTimeout, instance => instance.ExpireTokenId, s =>
             {
@@ -124,22 +124,28 @@
 
                   x.Saga.RequestId = payload.RequestId;
                   x.Saga.ResponseAddress = payload.ResponseAddress;
-              }).TransitionTo(this.WaitForSigning));
+              }).TransitionTo(this.WaitForOnFinalCallback));
 
             this.During(
-                this.WaitForSigning,
+                this.WaitForOnFinalCallback,
                 this.When(this.SignStartResponseEvent)
                 .Schedule(this.SignCompletionTimeout, context => context.Init<IExpiredSign>(new { CorrelationId = context.CorrelationId }))
-                .ThenAsync(async x =>
-                {
-                    this.logger.LogInformation($"Confirm initiate {x.Saga.ExternalOrderId} for order {x.Saga.OrderId}");
+                    .ThenAsync(async x =>
+                    {
+                        this.logger.LogInformation($"Confirm initiate {x.Saga.ExternalOrderId} for order {x.Saga.OrderId}");
 
-                    x.Saga.ExternalOrderId = x.Message.ExternalOrderId;
+                        x.Saga.ExternalOrderId = x.Message.ExternalOrderId;
 
-                    var endpoint = await x.GetSendEndpoint(x.Saga.ResponseAddress);
+                        var endpoint = await x.GetSendEndpoint(x.Saga.ResponseAddress);
 
-                    await endpoint.Send<SignStartResponse>(x.Message, r => r.RequestId = x.Saga.RequestId);
-                }),
+                        await endpoint.Send<SignStartResponse>(x.Message, r => r.RequestId = x.Saga.RequestId);
+                    }),
+                this.When(this.SignStartResponseEvent)
+                    .Then(x =>
+                    {
+                        // this case will ocure if the user makes changes to the order itself => do nothing - request was resent to remote-system in the controller.
+                        this.logger.LogInformation($"Restart signgin {x.Saga.ExternalOrderId} for order {x.Saga.OrderId} in state {nameof(this.WaitForOnFinalCallback)}");
+                    }),
                 this.When(this.SignCallbackEvent)
                     .Publish(x => new DownloadExternalSignedPdfRequest
                     {
@@ -148,10 +154,10 @@
                         Ref = x.Saga.OrderId,
                         Brand = x.Saga.Brand
                     })
-                    .TransitionTo(this.Signed));
+                .TransitionTo(this.CallbackReceived));
 
             this.During(
-                this.Signed,
+                this.CallbackReceived,
                 this.When(this.DownloadSignedPdfResponseEvent)
                   .ThenAsync(async x =>
                   {
@@ -168,32 +174,45 @@
                       HttpResponseMessage response = await client.PostAsync(x.Saga.CallbackPostUrl, content);
                   }),
                 this.When(this.SignCallbackEvent)
-                    .ThenAsync(async x =>
+                    .Publish(x => new DownloadExternalSignedPdfRequest
                     {
-                        this.logger.LogInformation($"Confirm initiate {x.Saga.ExternalOrderId} for order {x.Saga.OrderId}");
-
-                        var endpoint = await x.GetSendEndpoint(x.Saga.ResponseAddress);
-
-                        await endpoint.Send<SignStartResponse>(x.Message, r => r.RequestId = x.Saga.RequestId);
+                        CorrelationId = x.Saga.CorrelationId,
+                        ExternalOderId = x.Saga.ExternalOrderId,
+                        Ref = x.Saga.OrderId,
+                        Brand = x.Saga.Brand
+                    }),
+                this.When(this.SignStartResponseEvent)
+                    .Then(x =>
+                    {
+                        // this case will ocure if the user makes changes to the order itself => do nothing - request was resent to remote-system in the controller.
+                        this.logger.LogInformation($"Restart signgin {x.Saga.ExternalOrderId} for order {x.Saga.OrderId} in state {nameof(this.CallbackReceived)}");
                     })
-                .TransitionTo(this.WaitForSigning));
+                .TransitionTo(this.WaitForOnFinalCallback));
 
             this.DuringAny(
-                this.When(this.StatusCheckRequested).Respond(x => new StatusCheckResponse() { State = x.Saga.CurrentState }),
+                this.When(this.StatusCheckRequested)
+                    .Respond(x => new StatusCheckResponse() { State = x.Saga.CurrentState }),
                 this.When(this.SignCompletionTimeout.Received).Then(x =>
                 {
                     this.logger.LogWarning("Sign state machine expired: {OrderId}", x.Saga.OrderId);
-                }).Finalize(),
+                })
+                    .Finalize(),
                 this.When(this.SignedPdfRequested)
-                .Activity(c => c.OfType<DownloadSignedPdfActivity>())
-                .RespondAsync(async x => await x.Init<IDownloadSignedPdfResponse>(new { Name = x.Saga.PdfFileName, ContentType = x.Saga.PdfContentType, Data = x.Saga.PdfBytes })));
+                    .Activity(c => c.OfType<DownloadSignedPdfActivity>())
+                    .RespondAsync(async x => await x.Init<IDownloadSignedPdfResponse>(new { Name = x.Saga.PdfFileName, ContentType = x.Saga.PdfContentType, Data = x.Saga.PdfBytes })));
 
             this.SetCompletedWhenFinalized();
         }
 
-        public State WaitForSigning { get; private set; }
+        /// <summary>
+        /// Indicates a state after initiate is triggered e.g. we wait for the callback from remote.
+        /// </summary>
+        public State WaitForOnFinalCallback { get; private set; }
 
-        public State Signed { get; private set; }
+        /// <summary>
+        /// Indicates a state after a callback from remote is received.
+        /// </summary>
+        public State CallbackReceived { get; private set; }
 
         public Event<SignStartRequestMessage> SignStartRequestEvent { get; private set; }
 
@@ -210,5 +229,9 @@
         // public Request<OrderState, ValidateOrder, OrderValidated> ValidateOrder { get; private set; } = null!;
         public Schedule<SignState, IExpiredSign> SignCompletionTimeout { get; private set; }
 
+        private void InitiateSigning(BehaviorContext<SignState, SignStartResponse> context)
+        { 
+        
+        }
     }
 }
