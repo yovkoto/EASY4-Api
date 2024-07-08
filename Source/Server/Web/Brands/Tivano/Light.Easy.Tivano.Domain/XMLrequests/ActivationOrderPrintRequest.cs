@@ -27,6 +27,9 @@
         [XmlElement("order-vo")]
         public string OrderVoid { get; set; }
 
+        [XmlElement("order-vo-id-red", IsNullable = false)]
+        public string OrderVoidRed { get; set; }
+
         [XmlElement("product")]
         public Product Product { get; set; }
 
@@ -59,6 +62,7 @@
             // activationOrderPrintRequest.AgbAccepted = "yes"; hardcoded
             // activationOrderPrintRequest.Customer.Nationality = "Deutschland";
             activationOrderPrintRequest.OrderVoid = easyPrincipal.FnVoid;
+            activationOrderPrintRequest.OrderVoidRed = easyPrincipal.ConfigRules.HasFlag(EConfigRules.UseTivanoFnVoid) ? easyPrincipal.VoId : null;
             activationOrderPrintRequest.Marketing = new Marketing();
             activationOrderPrintRequest.Marketing.AllowDataUsage = process.Customer.Consent.Advertising ? "yes" : "no";
             activationOrderPrintRequest.Marketing.AllowContactPhone = process.Customer.Consent.ShareData ? "yes" : "no";
