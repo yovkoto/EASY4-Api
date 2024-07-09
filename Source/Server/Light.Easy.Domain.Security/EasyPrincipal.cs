@@ -70,6 +70,21 @@
             }
         }
 
+        public EConfigRules ConfigRules
+        {
+            get
+            {
+                var val = this.GetClaimValue(EasyClaimTypes.Dealer.ConfigRules);
+
+                if (val.IsNumeric())
+                {
+                    return (EConfigRules)int.Parse(val);
+                }
+
+                return EConfigRules.Undefined;
+            }
+        }
+
         public string UnitySalesId => this.GetClaimValue(EasyClaimTypes.Dealer.UnitySalesId);
 
         public string OrignalToken { get; private set; }

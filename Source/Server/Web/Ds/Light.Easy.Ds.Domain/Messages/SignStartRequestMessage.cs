@@ -259,7 +259,7 @@
             {
                 if (file.Name.ToLower().Contains("vvltw"))
                 {
-                    return new object[] { new OteloStamping1() };
+                    return new object[] { new OteloStamping1(), new OteloStampingConsent() };
                 }
                 else if (file.Name.ToLower().Contains("vvl"))
                 {

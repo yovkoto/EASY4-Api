@@ -1,15 +1,19 @@
 ﻿namespace Light.Easy.Tivano.Domain.Request
 {
+    using System;
     using System.Collections.Generic;
+    using System.Linq;
     using System.Net;
     using System.Xml.Serialization;
     using Light.Easy.Brand.BusinessLogic;
+    using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Osf.BusinessLogic;
     using Light.Easy.Tivano.Domain.XMLrequests;
+    using Light.Easy.Web.EPM.Domain;
     using static Light.Easy.Domain.Common.Constants;
 
     public class ActivationOrderPrintRequest : ApiRequest
@@ -27,7 +31,10 @@
             this.Model = xmlData;
             this.Headers.Add(HttpHeaders.ContentType, HttpContentType.ApplicationXML);
 
-            this.Url = "order/" + context.Principal.FnVoid;
+            var settings = Easy.Domain.Common.Context.ContainerContext.Current.Configuration
+                .Local.Interfaces.Where(x => x.Id == InterfaceKeys.ApiBrand).First();
+
+            this.Url = "order/" + (context.Principal.ConfigRules.HasFlag(EConfigRules.UseTivanoFnVoid) ? settings.Username : context.Principal.FnVoid);
             this.Operation = context;
 
             this.SuccessCodes = new List<int>()
