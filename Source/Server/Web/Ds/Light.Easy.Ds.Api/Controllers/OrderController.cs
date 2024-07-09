@@ -5,6 +5,7 @@
     using Light.Easy.Booking.Domain;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Interfaces;
+    using Light.Easy.Domain.Web.Attributes;
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Ds.BusinessLogic.Abstractions;
     using MassTransit;
@@ -32,16 +33,13 @@
         }
 
         [HttpGet("{orderId}")]
+        [AuthorizeRoles(Roles.DsArchive, Roles.PortalAdministrator)]
         public async Task<IActionResult> Zip(Guid orderId)
         {
             try
             {
                 var zipFile = await this.orderService.Zip(orderId);
 
-                var client = this.bus.CreateRequestClient<SetDigitalSignArchiveDownloadedRequest>();
-                var req = client.Create(new SetDigitalSignArchiveDownloadedRequest { OrderId = orderId, Downloaded = DateTime.Now });
-
-                var response = await req.GetResponse<SetDigitalSignArchiveDownloadedRequest>();
                 return this.File(zipFile, HttpContentType.ApplicationZip);
             }
             catch
