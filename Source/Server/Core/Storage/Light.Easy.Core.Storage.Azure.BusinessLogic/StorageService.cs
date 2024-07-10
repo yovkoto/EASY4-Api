@@ -7,16 +7,17 @@
     using global::Azure.Storage;
     using global::Azure.Storage.Blobs;
     using global::Azure.Storage.Blobs.Models;
-    using Abstractions;
-    using Domain;
+    using Light.Easy.Core.Storage.Azure.BusinessLogic.Abstractions;
+    using Light.Easy.Core.Storage.Azure.Domain;
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
 
-    public class StorageService(IOptionsMonitor<BlobStorageSettings> options, ILogger<StorageService> logger)
+    public class StorageService(IOptionsMonitor<BlobStorageSettings> options, ILogger<IStorageService> logger)
         : IStorageService, ICommonStorageService
     {
-        private readonly BlobStorageSettings settings = options.CurrentValue;
-        private readonly ILogger logger = logger;
+        protected readonly BlobStorageSettings settings = options.CurrentValue;
+
+        protected readonly ILogger logger = logger;
 
         public async Task<IEnumerable<BlobResponseWithTags>> List(string containerName)
         {
@@ -78,7 +79,7 @@
             return blobs;
         }
 
-        public async Task<BaseBlobResponse> GetByName(string blobName, string containerName)
+        public virtual async Task<BaseBlobResponse> GetByName(string blobName, string containerName)
         {
             var res = await this.CreateBlobContainerClient(containerName)
                 .GetBlobClient(blobName)
@@ -91,7 +92,7 @@
             return new BaseBlobResponse(mem.ToArray(), res.Value.ContentType);
         }
 
-        public async Task<bool> Save(
+        public virtual async Task<bool> Save(
             string blobName,
             string containerName, byte[] bytes,
             string contentType = "image/jpeg",
