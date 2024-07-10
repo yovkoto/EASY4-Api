@@ -20,6 +20,9 @@ Default: Migrations.Booking
 		    optionsBuilder.UseSqlServer(cnn, o => o.MigrationsAssembly(this.MigrationsAssembly));
         }
 
+# pod status
+k get event --namespace easy4 --field-selector involvedObject.name=easy4-epos-0
+
 # symlinc oidc
  ln -s ../composer-packages/light/simplesamlphp-module-oidc/ oidc
 
@@ -443,6 +446,7 @@ az acr login --name lightds.azurecr.io
 
 ++++ Temo
 k set image statefulset/temo-web temo-web=lightdsprod.azurecr.io/temo-web:1.0.5463 --record 
+k set image statefulset/temo-web temo-web=lightds.azurecr.io/temo-web:latest --record
 
 ++++ DS
 dotnet build -c Release 
@@ -713,6 +717,7 @@ access temo-int-db
 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 docker run -it -d --name=redis -p 6379:6379 --hostname=redis redis:6.2.4
 docker run -it -d --name=redis -p 6379:6379 --hostname=redis redis:latest
+docker run -it -d --name=rabbit -p 15672:15672 -p 5672:5672 --hostname=rabbit masstransit/rabbitmq:latest
 docker run -it -d --name=rabbit -p 15672:15672 -p 5672:5672 --hostname=rabbit rabbitmq:3-management
 docker run -it --rm --name=rabbit -p 15672:15672 -p 5672:5672 --hostname=rabbit masstransit/rabbitmq:latest
 docker run -it -d --name=mongo -e MONGODB_DBNAME=easy4_local -e MONGO_INITDB_ROOT_USERNAME=local -e MONGO_INITDB_ROOT_PASSWORD=1234 -p 27017:27017 --hostname=mongo mongo:6.0
