@@ -41,33 +41,34 @@
         [Route("bookable-products")]
         public async Task<IActionResult> GetBookableProducts(string market)
         {
+           //keep it for now but i think this is wrong it needs to be void based and not executed once and then saved and reused
+            //return await EasyWrapper<BookableProducts>.RunAutoAsync<BookableProducts, OperationContext>(
+            //() =>
+            //{
+            //    BookableProducts result = Enum.Parse<EMarket>(market) switch
+            //    {
+            //        EMarket.PUC => this.brandCache.Data.TarifsPUC,
+            //        EMarket.PUA => this.brandCache.Data.TarifsPUA,
+            //        _ => throw new ArgumentException("Invalid market value")
+            //    };
+            //    return Task.FromResult(result);
+            //}, null);
+
             return await EasyWrapper<BookableProducts>.RunAutoAsync<BookableProducts, OperationContext>(
-            () =>
-            {
-                BookableProducts result = Enum.Parse<EMarket>(market) switch
-                {
-                    EMarket.PUC => this.brandCache.Data.TarifsPUC,
-                    EMarket.PUA => this.brandCache.Data.TarifsPUA,
-                    _ => throw new ArgumentException("Invalid market value")
-                };
-                return Task.FromResult(result);
-            }, null);
+               async () =>
+               {
+                   OperationContext oc = OperationContext.CreateInstanceFromHttp(this.HttpContext, c =>
+                   {
+                       c.Model = new Portfolio()
+                       {
+                           Market = Enum.Parse<EMarket>(market)
+                       };
+                   });
 
-            /* return await EasyWrapper<BookableProducts>.RunAutoAsync<BookableProducts, OperationContext>(
-                async () =>
-                {
-                    OperationContext oc = OperationContext.CreateInstanceFromHttp(this.HttpContext, c =>
-                    {
-                        c.Model = new Portfolio()
-                        {
-                            Market = Enum.Parse<EMarket>(market)
-                        };
-                    });
+                   var res = await ((OteloBrandService)this.brandService).GetBookableProductsAsync(oc);
 
-                    var res = await ((OteloBrandService)this.brandService).GetBookableProductsAsync(oc);
-
-                    return res;
-                 }, null);*/
+                   return res;
+               }, null);
         }
 
         [HttpGet]
@@ -111,13 +112,13 @@
         [Route("promotions")]
         public async Task<IActionResult> GetPromotions(string market, string retailer, string promocode)
         {
+            //return await EasyWrapper<List>.RunAuto<List, object>(
+            //    () =>
+            //{
+            //    return this.brandCache.Data.Promotions;
+            //},
+            //    null, null);
             return await EasyWrapper<List>.RunAuto<List, object>(
-                () =>
-            {
-                return this.brandCache.Data.Promotions;
-            },
-                null, null);
-            /*return await EasyWrapper<List>.RunAuto<List, object>(
                () =>
                {
                    return ((OteloBrandService)this.brandService).GetPromotionsAsync(OperationContext.CreateInstanceFromHttp(this.HttpContext, c =>
@@ -136,7 +137,7 @@
                        }
                    })).GetAwaiter().GetResult();
                },
-               null, null);*/
+               null, null);
         }
 
         [HttpGet]
