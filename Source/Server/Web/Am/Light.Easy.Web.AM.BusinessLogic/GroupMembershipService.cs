@@ -1,12 +1,14 @@
 ﻿namespace Light.Easy.Web.AM.BusinessLogic
 {
     using System;
+    using System.Linq;
     using System.Collections.Generic;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Web.AM.Abstractions;
     using Light.Easy.Web.AM.Domain;
     using Light.Easy.Web.AM.Domain.DTO;
+    using Microsoft.EntityFrameworkCore;
 
     public class GroupMembershipService : IGroupMembershipService
     {
@@ -56,6 +58,9 @@
 
             return mapped;
         }
+
+        public async Task<IEnumerable<GroupMembershipDTO>> GetByGroup(Guid groupId) =>
+            MappingProfile.MapperInstance.Map<IEnumerable<GroupMembershipDTO>>(await this.groupMembershipRepository.Query().Where(x => x.GroupId == groupId).ToListAsync());
 
         public async Task Remove(GroupMembershipDTO entity)
         {

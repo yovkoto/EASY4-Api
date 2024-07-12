@@ -1,5 +1,7 @@
 ﻿namespace Light.Easy.Web.AM.Api.Controllers
 {
+    using System;
+    using System.Linq;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Web.Attributes;
@@ -34,10 +36,12 @@
         }
 
         [HttpGet]
-        public async Task<IActionResult> Get()
-        {
-            return this.Ok(await this.groupMembershipService.Get());
-        }
+        [Route("~/[controller]")]
+        public async Task<IActionResult> Get() => this.Ok(await this.groupMembershipService.Get());
+
+        [HttpGet]
+        [Route("~/[controller]/{id}")]
+        public async Task<IActionResult> GetGroup(Guid id) => this.Ok(new GroupMembersDTO((await this.groupMembershipService.GetByGroup(id)).Select(x => x.Void)));
 
         [HttpPost]
         public async Task<IActionResult> Add(GroupMembershipDTO groupMembership)
