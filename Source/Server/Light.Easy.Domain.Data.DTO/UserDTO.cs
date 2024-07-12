@@ -276,6 +276,8 @@
 
         [JsonIgnore]
         public AccountDTO Account { get; set; }
+
+        public string VoidGroups { get; set; }
     }
 
     public class DealerBooking

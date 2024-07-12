@@ -15,6 +15,7 @@
     using Light.Easy.Web.AM.Domain.Filter;
     using Light.Easy.Web.AM.Domain.Models;
     using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Web.AM.Domain.DTO;
 
     public class AutoMapperProfile : Profile
     {
@@ -193,6 +194,14 @@
 
             this.CreateMap<UserEditDTO, UserRequestResponse>()
                 .ForMember(d => d.Roles, o => o.MapFrom(src => src.RoleDTOs));
+
+            this.CreateMap<MessageDTO, Message>().ReverseMap();
+
+            this.CreateMap<MessageStatusDTO, MessageStatus>().ReverseMap();
+
+            this.CreateMap<GroupDTO, Group>().ReverseMap();
+
+            this.CreateMap<GroupMembershipDTO, GroupMembership>().ReverseMap();
 
             this.CreateMap<UserDTO, User>();
 
