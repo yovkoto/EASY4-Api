@@ -77,6 +77,14 @@
 
         public DbSet<UserSubstitution> UserSubstitution { get; set; }
 
+        public DbSet<Group> Groups { get; set; }
+
+        public DbSet<GroupMembership> GroupMemberships { get; set; }
+
+        public DbSet<Message> Messages { get; set; }
+
+        public DbSet<MessageStatus> MessageStatuses { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.ApplyConfigurationsFromAssembly(typeof(AmDbContext).Assembly);

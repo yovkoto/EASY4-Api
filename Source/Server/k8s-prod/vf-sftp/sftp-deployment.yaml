@@ -101,8 +101,14 @@ data:
     HostKey /etc/ssh/ssh_host_rsa_key
     HostKey /etc/ssh/ssh_host_ecdsa_key
     HostKey /etc/ssh/ssh_host_ed25519_key
-
+    
     # Ciphers and keying
+    
+    hostkeyalgorithms -ecdsa-sha2-nistp256
+    kexalgorithms -hmac-sha1-etm@openssh.com,ecdh-sha2-nistp256,ecdh-sha2-nistp384,ecdh-sha2-nistp521,ecdsa-sha2-nistp256,diffie-hellman-group14-sha256
+    ciphers aes256-ctr,aes192-ctr,aes128-ctr
+    macs -hmac-sha1-etm@openssh.com,hmac-sha1,hmac-sha2-256,hmac-sha2-512,umac-128@openssh.com,umac-64-etm@openssh.com,umac-64@openssh.com
+ 
     #RekeyLimit default none
 
     # Logging

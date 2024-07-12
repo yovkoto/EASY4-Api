@@ -22,6 +22,91 @@ namespace Light.Easy.Migrations.Am.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("Light.Easy.Web.AM.Domain.Group", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ApplicationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("TypeId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ApplicationId");
+
+                    b.ToTable("Group", "am");
+                });
+
+            modelBuilder.Entity("Light.Easy.Web.AM.Domain.GroupMembership", b =>
+                {
+                    b.Property<Guid>("GroupId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Void")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("GroupId");
+
+                    b.ToTable("GroupMembership", "am");
+                });
+
+            modelBuilder.Entity("Light.Easy.Web.AM.Domain.Message", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("Created")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("GroupId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Text")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("TypeId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("ValidFrom")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("ValidTo")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GroupId");
+
+                    b.ToTable("Message", "am");
+                });
+
+            modelBuilder.Entity("Light.Easy.Web.AM.Domain.MessageStatus", b =>
+                {
+                    b.Property<Guid>("MessageId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("EmployeeId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("TypeId")
+                        .HasColumnType("int");
+
+                    b.HasKey("MessageId");
+
+                    b.ToTable("MessageStatus", "am");
+                });
+
             modelBuilder.Entity("Light.Easy.Web.AM.Domain.PortalAccessRoles", b =>
                 {
                     b.Property<int>("Id")
@@ -937,6 +1022,50 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.HasIndex("PositionId");
 
                     b.ToTable("VodafoneController", "am");
+                });
+
+            modelBuilder.Entity("Light.Easy.Web.AM.Domain.Group", b =>
+                {
+                    b.HasOne("Light.Easy.Web.Am.Domain.ApplicationType", "ApplicationType")
+                        .WithMany()
+                        .HasForeignKey("ApplicationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ApplicationType");
+                });
+
+            modelBuilder.Entity("Light.Easy.Web.AM.Domain.GroupMembership", b =>
+                {
+                    b.HasOne("Light.Easy.Web.AM.Domain.Group", "Group")
+                        .WithMany()
+                        .HasForeignKey("GroupId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Group");
+                });
+
+            modelBuilder.Entity("Light.Easy.Web.AM.Domain.Message", b =>
+                {
+                    b.HasOne("Light.Easy.Web.AM.Domain.Group", "Group")
+                        .WithMany()
+                        .HasForeignKey("GroupId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Group");
+                });
+
+            modelBuilder.Entity("Light.Easy.Web.AM.Domain.MessageStatus", b =>
+                {
+                    b.HasOne("Light.Easy.Web.AM.Domain.Message", "Message")
+                        .WithMany()
+                        .HasForeignKey("MessageId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Message");
                 });
 
             modelBuilder.Entity("Light.Easy.Web.AM.Domain.PortalAccessRoles", b =>

@@ -592,6 +592,7 @@
             if (user.Type == Easy.Domain.Common.Enums.EUserType.dealer)
             {
                 res.Dealer = await this.accountService.GetDealer(res.Void);
+                res.Dealer.VoidGroups = "0;1";
 
                 this.ApplyFraud(res);
             }
@@ -604,6 +605,7 @@
 
             res.SessionId = sess.Id;
             res.IsSuperuser = user.IsSuperuser;
+           
 
             return res;
         }
