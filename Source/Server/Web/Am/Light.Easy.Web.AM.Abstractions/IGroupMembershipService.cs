@@ -8,6 +8,6 @@
 
     public interface IGroupMembershipService : IReadWriteService<GroupMembershipDTO>
     {
-        Task<IEnumerable<GroupMembershipDTO>> GetByGroup(Guid groupId);
+        Task<IEnumerable<GroupMembershipDTO>> GetByGroup(int groupId);
     }
 }

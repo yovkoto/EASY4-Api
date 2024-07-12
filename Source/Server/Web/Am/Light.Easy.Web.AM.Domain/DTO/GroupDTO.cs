@@ -4,7 +4,7 @@
     using Light.Easy.Domain.Data.Base;
     using Light.Easy.Web.AM.Domain.Enums;
 
-    public class GroupDTO : BaseEntity<Guid>
+    public class GroupDTO : BaseEntity<int>
     {
         public string Name { get; set; }
 

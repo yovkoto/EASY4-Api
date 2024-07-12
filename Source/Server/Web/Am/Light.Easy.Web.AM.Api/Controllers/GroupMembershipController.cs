@@ -41,7 +41,7 @@
 
         [HttpGet]
         [Route("~/[controller]/{id}")]
-        public async Task<IActionResult> GetGroup(Guid id) => this.Ok(new GroupMembersDTO((await this.groupMembershipService.GetByGroup(id)).Select(x => x.Void)));
+        public async Task<IActionResult> GetGroup(int id) => this.Ok(new GroupMembersDTO((await this.groupMembershipService.GetByGroup(id)).Select(x => x.Void)));
 
         [HttpPost]
         public async Task<IActionResult> Add(GroupMembershipDTO groupMembership)

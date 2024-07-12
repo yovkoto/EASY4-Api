@@ -59,7 +59,7 @@
             return mapped;
         }
 
-        public async Task<IEnumerable<GroupMembershipDTO>> GetByGroup(Guid groupId) =>
+        public async Task<IEnumerable<GroupMembershipDTO>> GetByGroup(int groupId) =>
             MappingProfile.MapperInstance.Map<IEnumerable<GroupMembershipDTO>>(await this.groupMembershipRepository.Query().Where(x => x.GroupId == groupId).ToListAsync());
 
         public async Task Remove(GroupMembershipDTO entity)

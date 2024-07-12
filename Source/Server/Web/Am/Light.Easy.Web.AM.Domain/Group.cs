@@ -6,7 +6,7 @@
     using Light.Easy.Web.Am.Domain;
     using Light.Easy.Web.AM.Domain.Enums;
 
-    public class Group : BaseEntity<Guid>
+    public class Group : BaseEntity<int>
     {
         public string Name { get; set; }
 

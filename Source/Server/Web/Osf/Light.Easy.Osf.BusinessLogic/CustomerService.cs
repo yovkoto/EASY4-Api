@@ -329,7 +329,7 @@
 
             try
             {
-                currentDealer = this.dealerCache.GetDealer(contextDealerVoid) ?? throw new Exception("dealerCache.GetDealer() issue");
+                currentDealer = await this.dealerCache.GetDealerAsync(contextDealerVoid) ?? throw new Exception("dealerCache.GetDealer() issue");
             }
             catch (Exception e)
             {
