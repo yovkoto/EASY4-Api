@@ -9,7 +9,7 @@
     {
         public string CreatedBy { get; set; }
 
-        public Guid GroupId { get; set; }
+        public int GroupId { get; set; }
 
         public DateTime ValidFrom { get; set; }
 

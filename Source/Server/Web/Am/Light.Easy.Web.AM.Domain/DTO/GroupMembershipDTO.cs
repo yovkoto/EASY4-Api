@@ -9,7 +9,7 @@
 
     public class GroupMembershipDTO
     {
-        public Guid GroupId { get; set; }
+        public int GroupId { get; set; }
 
         public string Void { get; set; }
     }

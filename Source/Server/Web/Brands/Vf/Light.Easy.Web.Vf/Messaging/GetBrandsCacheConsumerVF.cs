@@ -38,7 +38,7 @@
                 return;
             }
 
-            var amResult = this.dealerCache.GetDealer(context.Message.VoId);
+            var amResult = await this.dealerCache.GetDealerAsync(context.Message.VoId);
 
             // to do what is left here is if we want we also need to filter the services in each combination in product-sub-sl
             // in general it is not obligotory because in the ui we are saying give me the certain service rom sl and search for it by id in brands.Options

@@ -34,6 +34,7 @@
 
 
         [HttpGet]
+        [Route("~/[controller]")]
         public async Task<IActionResult> Get()
         {
             return this.Ok(await this.groupService.Get());
