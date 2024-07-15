@@ -79,5 +79,7 @@
             var message = MappingProfile.MapperInstance.Map<GroupMembership>(entity);
             await this.groupMembershipRepository.Update(message);
         }
+
+        public async Task<IEnumerable<GroupMembershipDTO>> GetByVoid(string voId) => MappingProfile.MapperInstance.Map<IEnumerable<GroupMembershipDTO>>(await this.groupMembershipRepository.Query().Where(x => x.Void == voId).ToListAsync());
     }
 }

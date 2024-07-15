@@ -45,6 +45,7 @@
         private readonly ILogger<UserService> logger;
         private readonly IAccessIpService ipService;
         private readonly IApplicationTypeRepository typeRepository;
+        private readonly IGroupMembershipService groupMembershipService;
 
         public UserService(
             IUserRepository userRepository,
@@ -55,7 +56,8 @@
             IBus bus,
             ILogger<UserService> logger,
             IAccessIpService ipService,
-            IApplicationTypeRepository typeRepository)
+            IApplicationTypeRepository typeRepository,
+            IGroupMembershipService groupMembershipService)
         {
             this.mainRepository = userRepository;
             this.accountService = accountService;
@@ -66,6 +68,7 @@
             this.logger = logger;
             this.ipService = ipService;
             this.typeRepository = typeRepository;
+            this.groupMembershipService = groupMembershipService;
         }
 
         public async Task<UserDTO> Add(UserDTO model)
@@ -592,7 +595,8 @@
             if (user.Type == Easy.Domain.Common.Enums.EUserType.dealer)
             {
                 res.Dealer = await this.accountService.GetDealer(res.Void);
-                res.Dealer.VoidGroups = "0;1";
+                var groups = await this.groupMembershipService.GetByVoid(res.Void);
+                res.Dealer.VoidGroups = string.Join(";", groups.Select(x => x.GroupId));
 
                 this.ApplyFraud(res);
             }

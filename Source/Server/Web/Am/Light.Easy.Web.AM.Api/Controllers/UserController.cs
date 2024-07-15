@@ -28,7 +28,7 @@
 
     // Actions in this controller are ordered by their HTTP method
     [Route("[controller]/[action]")]
-    [Authorize(Policy = Policies.Authenticated)]
+    //[Authorize(Policy = Policies.Authenticated)]
     public class UserController : EasyBaseController
     {
         private readonly ILogger<UserController> logger;

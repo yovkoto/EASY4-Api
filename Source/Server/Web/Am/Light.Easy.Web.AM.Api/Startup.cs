@@ -69,7 +69,8 @@
                 .AddScoped<IGroupMembershipService, GroupMembershipService>()
                 .AddScoped<IMessageStatusRepository, MessageStatusRepository>()
                 .AddScoped<IMessageStatusService, MessageStatusService>()
-                .AddScoped<IDealerCache, DealerCache>();
+                .AddScoped<IDealerCache, DealerCache>()
+                .AddScoped<IGroupMembershipService, GroupMembershipService>();
         }
     }
 }
