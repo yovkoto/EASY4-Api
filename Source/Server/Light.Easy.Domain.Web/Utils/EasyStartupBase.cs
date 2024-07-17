@@ -283,8 +283,7 @@
                             builder
                                 .AllowAnyOrigin()
                                 .AllowAnyHeader()
-                                .AllowAnyMethod()
-                                .AllowCredentials();
+                                .AllowAnyMethod();
                         });
                 });
             }
