@@ -1,29 +1,71 @@
 ﻿namespace Light.Easy.Web.AM.BusinessLogic
 {
+    using Light.Easy.Brand.Abstractions;
+    using Light.Easy.Brand.BusinessLogic;
+    using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Configuration;
+    using Light.Easy.Domain.Common.Context;
+    using Light.Easy.Domain.Common.Utils;
+    using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Services.Mapping;
+    using Light.Easy.Domain.Shared.Error;
+    using Light.Easy.Web.Am.DataAccess;
     using Light.Easy.Web.AM.Abstractions;
     using Light.Easy.Web.AM.Domain;
     using Light.Easy.Web.AM.Domain.DTO;
+    using Microsoft.EntityFrameworkCore;
+    using Newtonsoft.Json;
     using System;
     using System.Collections.Generic;
     using System.Linq;
+    using System.Net.Http;
     using System.Text;
+    using System.Text.Json;
     using System.Threading.Tasks;
+    using static Light.Easy.Domain.Common.Constants;
 
     public class MessageService : IMessageService
     {
         private readonly IMessageRepository messageRepository;
 
-        public MessageService(IMessageRepository messageRepository)
+        private readonly EasyContainer easy3;
+        private readonly AmDbContext amDbContext;
+
+        public MessageService(IMessageRepository messageRepository, AmDbContext amDbContext)
         {
             this.messageRepository = messageRepository;
+
+            this.easy3 = ContainerContext.Current.GetContainer(Light.Easy.Domain.Common.Constants.Containers.Easy3Local);
+
+            this.amDbContext = amDbContext;
         }
 
         public async Task<MessageDTO> Add(MessageDTO entity)
         {
-            var mapped = MappingProfile.MapperInstance.Map<Message>(entity);
+            var messageInDb = this.messageRepository.Get().Result.FirstOrDefault(x => x.Id == entity.Id);
 
-            await this.messageRepository.Add(mapped);
+            if (messageInDb != null)
+            {
+                throw new EasyException(ErrorCodes.Database.AddFailed);
+            }
+
+            var message = MappingProfile.MapperInstance.Map<Message>(entity);
+
+            NetHelper.Run(new NetRequest
+            {
+                Method = HttpMethod.Post,
+
+                Url = this.easy3.Url + "defconeasy/push",
+
+                Data = JsonConvert.SerializeObject(message),
+
+                Headers = new Dictionary<string, string>
+                 {
+                { "content-type", Constants.HttpContentType.ApplicationJson }
+                 }
+            });
+
+            await this.messageRepository.Add(message);
 
             return entity;
         }
@@ -61,9 +103,31 @@
 
         public async Task Remove(MessageDTO entity)
         {
-            var mapped = MappingProfile.MapperInstance.Map<Message>(entity);
+            var messageInDb = this.messageRepository.Get().Result.FirstOrDefault(x => x.Id == entity.Id);
 
-            await this.messageRepository.Remove(mapped);
+            if (messageInDb == null)
+            {
+                throw new EasyException(ErrorCodes.Database.DeleteFailed);
+            }
+
+            var message = MappingProfile.MapperInstance.Map<Message>(entity);
+
+            NetHelper.Run(new NetRequest
+            {
+                Method = HttpMethod.Post,
+
+                Url = this.easy3.Url + "defconeasy/remove",
+
+                Data = JsonConvert.SerializeObject(message),
+
+                Headers = new Dictionary<string, string>
+                 {
+                { "content-type", Constants.HttpContentType.ApplicationJson }
+                 }
+            });
+
+            this.amDbContext.Messages.Remove(messageInDb);
+            await this.amDbContext.SaveChangesAsync();
         }
 
         public Task RemoveByKey(params object[] keyValues)
@@ -73,8 +137,32 @@
 
         public async Task Update(MessageDTO entity)
         {
+            var messageInDb = await this.messageRepository.Query().AsNoTracking().FirstOrDefaultAsync(x => x.Id == entity.Id);
+
+            if (messageInDb == null)
+            {
+                throw new EasyException(ErrorCodes.Database.UpdateFailed);
+            }
+
             var message = MappingProfile.MapperInstance.Map<Message>(entity);
-            await this.messageRepository.Update(message);
+
+            NetHelper.Run(new NetRequest
+            {
+                Method = HttpMethod.Post,
+
+                Url = this.easy3.Url + "defconeasy/update",
+
+                Data = JsonConvert.SerializeObject(message),
+
+                Headers = new Dictionary<string, string>
+                 {
+                { "content-type", Constants.HttpContentType.ApplicationJson }
+                 }
+            });
+
+            messageInDb = message;
+
+            await this.messageRepository.Update(messageInDb);
         }
     }
 }

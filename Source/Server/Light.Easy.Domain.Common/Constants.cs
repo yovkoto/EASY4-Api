@@ -507,6 +507,7 @@
             public const string Log = "log";
             public const string Vodafone = "vf";
             public const string Epos = "epos";
+            public const string Easy3Local = "easy3local";
         }
 
         public static class InterfaceKeys
