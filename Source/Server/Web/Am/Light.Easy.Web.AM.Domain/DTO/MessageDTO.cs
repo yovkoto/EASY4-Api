@@ -18,5 +18,7 @@
         public string Text { get; set; }
 
         public EMessageType TypeId { get; set; }
+
+        public EMessageContentType ContentTypeId { get; set; }
     }
 }
