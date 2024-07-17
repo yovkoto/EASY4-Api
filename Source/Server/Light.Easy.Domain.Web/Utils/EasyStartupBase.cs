@@ -281,9 +281,9 @@
                         builder =>
                         {
                             builder
+                                .AllowAnyOrigin()
                                 .AllowAnyHeader()
                                 .AllowAnyMethod()
-                                .SetIsOriginAllowed(host => true)
                                 .AllowCredentials();
                         });
                 });
