@@ -61,7 +61,11 @@
 
                 Headers = new Dictionary<string, string>
                  {
-                { "content-type", Constants.HttpContentType.ApplicationJson }
+                { "content-type", Constants.HttpContentType.ApplicationJson },
+                {
+                        HttpHeaders.Authorization,
+                        $"{AuthTypes.Bearer} {EasyPrincipal.GetSystem().GetToken()}"
+                }
                  }
             });
 
@@ -122,7 +126,11 @@
 
                 Headers = new Dictionary<string, string>
                  {
-                { "content-type", Constants.HttpContentType.ApplicationJson }
+                { "content-type", Constants.HttpContentType.ApplicationJson },
+                {
+                        HttpHeaders.Authorization,
+                        $"{AuthTypes.Bearer} {EasyPrincipal.GetSystem().GetToken()}"
+                }
                  }
             });
 
@@ -156,7 +164,11 @@
 
                 Headers = new Dictionary<string, string>
                  {
-                { "content-type", Constants.HttpContentType.ApplicationJson }
+                { "content-type", Constants.HttpContentType.ApplicationJson },
+                {
+                        HttpHeaders.Authorization,
+                        $"{AuthTypes.Bearer} {EasyPrincipal.GetSystem().GetToken()}"
+                }
                  }
             });
 
