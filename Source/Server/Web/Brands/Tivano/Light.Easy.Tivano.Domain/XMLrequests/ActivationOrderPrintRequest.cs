@@ -27,7 +27,7 @@
         [XmlElement("order-vo")]
         public string OrderVoid { get; set; }
 
-        [XmlElement("order-vo-id-red", IsNullable = false)]
+        [XmlElement("order-void-red", IsNullable = false)]
         public string OrderVoidRed { get; set; }
 
         [XmlElement("product")]
