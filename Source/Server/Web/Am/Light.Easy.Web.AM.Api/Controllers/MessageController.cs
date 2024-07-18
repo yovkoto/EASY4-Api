@@ -49,5 +49,18 @@
 
             return this.Ok(await this._messageService.Add(message));
         }
+
+        [HttpDelete]
+        public async Task<IActionResult> Delete(MessageDTO message)
+        {
+            if (message == null)
+            {
+                return this.BadRequest();
+            }
+
+            await this._messageService.Remove(message);
+
+            return this.Ok();
+        }
     }
 }
