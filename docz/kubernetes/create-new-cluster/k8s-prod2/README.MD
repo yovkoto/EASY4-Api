@@ -194,11 +194,13 @@
 
         `helm upgrade --set controller.watchIngressWithoutClass=true nginx-ingress ingress-nginx/        ingress-nginx --set=image.tag=1.0.0`
 
-        `helm upgrade --install nginx-ingress ingress-nginx/ingress-nginx      --namespace easy4   --set controller.wildcardTLS.secret=easy4/easy4-cert    --set controller.defaultTLS.secret=easy4/easy4-cert  --set controller.service.externalTrafficPolicy=Local  --set controller.replicaCount=2      --set controller.nodeSelector."beta\.kubernetes\.io/os"=linux      --set defaultBackend.nodeSelector."beta\.kubernetes\.io/os"=linux      --set controller.admissionWebhooks.patch.nodeSelector."beta\.kubernetes\.io/os"=linux --version 4.0.19 # --dry-run --debug`
+        `helm upgrade --install nginx-ingress ingress-nginx/ingress-nginx      --namespace easy4   --set controller.wildcardTLS.secret=easy4/easy4-cert    --set controller.defaultTLS.secret=easy4/easy4-cert  --set controller.service.externalTrafficPolicy=Local  --set controller.replicaCount=2     --set controller.customTemplate.configMapName="nginx-ingress-ingress-nginx-controller"  --set controller.customTemplate.configMapKey="custom-ingress-template"   --set controller.nodeSelector."beta\.kubernetes\.io/os"=linux      --set defaultBackend.nodeSelector."beta\.kubernetes\.io/os"=linux      --set controller.admissionWebhooks.patch.nodeSelector."beta\.kubernetes\.io/os"=linux --version 4.0.19 # --dry-run --debug`
 
         `k get svc -o wide -w nginx-ingress-ingress-nginx-controller`
         
         `k apply -f D:\AzureDevOps\Easy4\Api\Source\Server\k8s-prod\ingress-deployment.yaml`
+
+        **Go to network security group edit the rule for ports 80,443 => 443 only**
 
    13. Create Temo app:
 
