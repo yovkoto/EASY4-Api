@@ -1104,7 +1104,7 @@
 
         public async Task<IEnumerable<ListBase<int>>> GetStatuses() => (await this.mainRepository.GetTypes<UserStatusType>()).Select(x => x.ToListBase()).ToList();
 
-        public async Task<IEnumerable<ListBase<int>>> GetUserTypes() => (await this.mainRepository.GetTypes<UserType>()).Select(x => x.ToListBase()).ToList();
+        public async Task<IEnumerable<ListBase<int>>> GetUserTypes() => (await this.mainRepository.GetTypes<UserType>()).Where(t => t.Id != (int)EUserType.undefined).Select(x => x.ToListBase()).ToList();
 
         public async Task<IEnumerable<ListBase<int>>> GetSalutations() => (await this.mainRepository.GetTypes<SalutationType>()).Select(x => x.ToListBase()).ToList();
 
