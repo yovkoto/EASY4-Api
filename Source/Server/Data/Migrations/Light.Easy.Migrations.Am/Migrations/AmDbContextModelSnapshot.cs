@@ -48,13 +48,21 @@ namespace Light.Easy.Migrations.Am.Migrations
 
             modelBuilder.Entity("Light.Easy.Web.AM.Domain.GroupMembership", b =>
                 {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
                     b.Property<int>("GroupId")
                         .HasColumnType("int");
 
                     b.Property<string>("Void")
                         .HasColumnType("nvarchar(max)");
 
-                    b.HasKey("GroupId");
+                    b.HasKey("Id");
+
+                    b.HasIndex("GroupId");
 
                     b.ToTable("GroupMembership", "am");
                 });
