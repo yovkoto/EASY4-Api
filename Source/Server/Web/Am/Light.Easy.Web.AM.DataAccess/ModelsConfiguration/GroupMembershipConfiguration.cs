@@ -12,7 +12,10 @@
         {
             builder.ToTable(nameof(GroupMembership), AmDbContext.DefaultSchema);
 
-            builder.HasKey(x => x.GroupId);
+            builder.HasKey(x => x.Id);
+
+            builder.Property(x => x.Id)
+                   .ValueGeneratedOnAdd();
         }
     }
 }
