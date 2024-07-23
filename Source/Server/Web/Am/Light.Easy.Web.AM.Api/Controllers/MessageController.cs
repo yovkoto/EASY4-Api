@@ -1,15 +1,18 @@
 ﻿namespace Light.Easy.Web.AM.Api.Controllers
 {
     using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Shared.Models.Filter;
+    using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Web.Attributes;
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Web.AM.Abstractions;
     using Light.Easy.Web.AM.Domain.DTO;
+    using Light.Easy.Web.AM.Domain.Filter;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using System.Threading.Tasks;
 
-    [Route("[controller]/[action]")]
+    [Route("[controller]")]
     [AuthorizeRoles(Roles.PortalAdministrator)]
     public class MessageController : EasyBaseController
     {
@@ -18,6 +21,19 @@
         public MessageController(IMessageService messageService)
         {
             this._messageService = messageService;
+        }
+
+        [HttpPost]
+        // Need to discuss the roles potentially having access to this endpoint
+        [AuthorizeRoles(Roles.PortalAdministrator, Roles.Temo.Dealer, Roles.Temo.BackOffice, Roles.Positions.Vb, Roles.Positions.Vl, Roles.Positions.Bo, Roles.Positions.Hl)]
+        public async Task<IActionResult> Filter(MessageFilterCriteria model)
+        {
+            return await EasyWrapper<object>.RunAutoAsync<object, object>(
+                async () =>
+                {
+                    return await this._messageService.Filter(model);
+                },
+                null, null);
         }
 
         [HttpPut]
