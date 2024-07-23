@@ -5,20 +5,27 @@
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Common.Context;
+    using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Utils;
+    using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Error;
+    using Light.Easy.Domain.Shared.Models;
+    using Light.Easy.Domain.Shared.Models.Filter;
     using Light.Easy.Web.Am.DataAccess;
     using Light.Easy.Web.AM.Abstractions;
     using Light.Easy.Web.AM.Domain;
     using Light.Easy.Web.AM.Domain.DTO;
+    using Light.Easy.Web.AM.Domain.Enums;
+    using Light.Easy.Web.AM.Domain.Filter;
     using Microsoft.EntityFrameworkCore;
     using Newtonsoft.Json;
     using System;
     using System.Collections.Generic;
     using System.Linq;
     using System.Net.Http;
+    using System.Security.Principal;
     using System.Text;
     using System.Text.Json;
     using System.Threading.Tasks;
@@ -86,6 +93,10 @@
         {
             throw new NotImplementedException();
         }
+
+        public async Task<MessageFilterResponse> Filter(MessageFilterCriteria model) => await this.messageRepository
+            .Filter(model)
+            .ContinueWith(x => this.PrepareFilterData(x.Result).Result);
 
         public async Task<IEnumerable<MessageDTO>> Get()
         {
@@ -175,6 +186,22 @@
             messageInDb = message;
 
             await this.messageRepository.Update(messageInDb);
+        }
+
+        private async Task<MessageFilterResponse> PrepareFilterData(MessageFilterResponse model)
+        {
+            var ids = model.TempSet.Select(x => x.Id).ToList();
+
+            var messagesFromQuery = await this.messageRepository.Query()
+                .AsNoTracking()
+                .Where(x => ids.Contains(x.Id))
+                .ToListAsync();
+
+            model.Messages = messagesFromQuery
+                .Select(x => MappingProfile.MapperInstance.Map<Message, MessageDTO>(x))
+                .ToList();
+
+            return model;
         }
     }
 }
