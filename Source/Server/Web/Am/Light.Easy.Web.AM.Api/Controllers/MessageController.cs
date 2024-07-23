@@ -12,7 +12,7 @@
     using Microsoft.AspNetCore.Mvc;
     using System.Threading.Tasks;
 
-    [Route("[controller]")]
+    [Route("[controller]/[action]")]
     [AuthorizeRoles(Roles.PortalAdministrator)]
     public class MessageController : EasyBaseController
     {
@@ -23,18 +23,18 @@
             this._messageService = messageService;
         }
 
-        [HttpPost]
-        // Need to discuss the roles potentially having access to this endpoint
-        [AuthorizeRoles(Roles.PortalAdministrator, Roles.Temo.Dealer, Roles.Temo.BackOffice, Roles.Positions.Vb, Roles.Positions.Vl, Roles.Positions.Bo, Roles.Positions.Hl)]
-        public async Task<IActionResult> Filter(MessageFilterCriteria model)
-        {
-            return await EasyWrapper<object>.RunAutoAsync<object, object>(
-                async () =>
-                {
-                    return await this._messageService.Filter(model);
-                },
-                null, null);
-        }
+        //[HttpPost]
+        //// Need to discuss the roles potentially having access to this endpoint
+        //[AuthorizeRoles(Roles.PortalAdministrator, Roles.Temo.Dealer, Roles.Temo.BackOffice, Roles.Positions.Vb, Roles.Positions.Vl, Roles.Positions.Bo, Roles.Positions.Hl)]
+        //public async Task<IActionResult> Filter(MessageFilterCriteria model)
+        //{
+        //    return await EasyWrapper<object>.RunAutoAsync<object, object>(
+        //        async () =>
+        //        {
+        //            return await this._messageService.Filter(model);
+        //        },
+        //        null, null);
+        //}
 
         [HttpPut]
         public async Task<IActionResult> Update(MessageDTO message)
