@@ -84,7 +84,7 @@ data:
     # OpenSSH is to specify options with their default value where
     # possible, but leave them commented.  Uncommented options override the
     # default value.
-    
+
     # Secure defaults
     # See: https://stribika.github.io/2015/01/04/secure-secure-shell.html
     Protocol 2
@@ -101,14 +101,14 @@ data:
     HostKey /etc/ssh/ssh_host_rsa_key
     HostKey /etc/ssh/ssh_host_ecdsa_key
     HostKey /etc/ssh/ssh_host_ed25519_key
-    
+
     # Ciphers and keying
-    
+
     hostkeyalgorithms -ecdsa-sha2-nistp256
     kexalgorithms -hmac-sha1-etm@openssh.com,ecdh-sha2-nistp256,ecdh-sha2-nistp384,ecdh-sha2-nistp521,ecdsa-sha2-nistp256,diffie-hellman-group14-sha256
-    ciphers aes256-ctr,aes192-ctr,aes128-ctr
+    ciphers aes256-ctr,aes192-ctr,aes128-ctr,aes128-gcm@openssh.com,aes256-gcm@openssh.com
     macs -hmac-sha1-etm@openssh.com,hmac-sha1,hmac-sha2-256,hmac-sha2-512,umac-128@openssh.com,umac-64-etm@openssh.com,umac-64@openssh.com
- 
+
     #RekeyLimit default none
 
     # Logging
@@ -238,7 +238,7 @@ data:
 
     # Remember permissions, you may have to fix them:
     # chown -R :users /data/common
-    
+
     mkdir -p /home/vodafone/data
     chown root:root /home/vodafone/data
     chmod 755 /home/vodafone/data
@@ -303,17 +303,17 @@ spec:
   type: "LoadBalancer"
   loadBalancerIP: 40.115.55.29
   loadBalancerSourceRanges:
-  - 83.169.48.76/32  # .76 to export .zip reports
-  - 78.90.78.7/32    # Kyci home ip
-  - 3.74.18.124/32   # Vodafone server
-  - 78.94.231.177/32 # Office DE
-  - 89.1.219.84/32 # Freddy_Home
-  - 2.202.175.110/32 # Freddy_Home2
-  - 10.0.0.0/8 # All inner kuber resources
+    - 83.169.48.76/32 # .76 to export .zip reports
+    - 78.90.78.7/32 # Kyci home ip
+    - 3.74.18.124/32 # Vodafone server
+    - 78.94.231.177/32 # Office DE
+    - 89.1.219.84/32 # Freddy_Home
+    - 2.202.175.110/32 # Freddy_Home2
+    - 10.0.0.0/8 # All inner kuber resources
   ports:
-  - name: "ssh"
-    port: 22
-    targetPort: 2222
+    - name: "ssh"
+      port: 22
+      targetPort: 2222
   selector:
     app: vf-sftp
 ---
@@ -335,68 +335,68 @@ spec:
       # securityContext:
       #   fsGroup: 1000
       containers:
-      - env:
-        - name: TZ
-          value: Europe/Berlin
-        image: lightdsprod.azurecr.io/vf-sftp:latest
-        command: ["/config/ssh/start.sh"]
-        imagePullPolicy: Always
-        securityContext:
-          privileged: true
-        volumeMounts:
-        - name: vf-sftp-hostkeys
-          mountPath: /config/ssh/host-keys/ssh_host_ecdsa_key
-          subPath: ./ssh_host_ecdsa_key
-        - name: vf-sftp-hostkeys
-          mountPath: /config/ssh/host-keys/ssh_host_ecdsa_key.pub
-          subPath: ./ssh_host_ecdsa_key.pub
-          readOnly: true
+        - env:
+            - name: TZ
+              value: Europe/Berlin
+          image: lightdsprod.azurecr.io/vf-sftp:latest
+          command: ["/config/ssh/start.sh"]
+          imagePullPolicy: Always
+          securityContext:
+            privileged: true
+          volumeMounts:
+            - name: vf-sftp-hostkeys
+              mountPath: /config/ssh/host-keys/ssh_host_ecdsa_key
+              subPath: ./ssh_host_ecdsa_key
+            - name: vf-sftp-hostkeys
+              mountPath: /config/ssh/host-keys/ssh_host_ecdsa_key.pub
+              subPath: ./ssh_host_ecdsa_key.pub
+              readOnly: true
 
-        - name: vf-sftp-hostkeys
-          mountPath: /config/ssh/host-keys/ssh_host_ed25519_key
-          subPath: ./ssh_host_ed25519_key
-        - name: vf-sftp-hostkeys
-          mountPath: /config/ssh/host-keys/ssh_host_ed25519_key.pub
-          subPath: ./ssh_host_ed25519_key.pub
-          readOnly: true
+            - name: vf-sftp-hostkeys
+              mountPath: /config/ssh/host-keys/ssh_host_ed25519_key
+              subPath: ./ssh_host_ed25519_key
+            - name: vf-sftp-hostkeys
+              mountPath: /config/ssh/host-keys/ssh_host_ed25519_key.pub
+              subPath: ./ssh_host_ed25519_key.pub
+              readOnly: true
 
-        - name: vf-sftp-hostkeys
-          mountPath: /config/ssh/host-keys/ssh_host_rsa_key
-          subPath: ./ssh_host_rsa_key
-        - name: vf-sftp-hostkeys
-          mountPath: /config/ssh/host-keys/ssh_host_rsa_key.pub
-          subPath: ./ssh_host_rsa_key.pub
-          readOnly: true
+            - name: vf-sftp-hostkeys
+              mountPath: /config/ssh/host-keys/ssh_host_rsa_key
+              subPath: ./ssh_host_rsa_key
+            - name: vf-sftp-hostkeys
+              mountPath: /config/ssh/host-keys/ssh_host_rsa_key.pub
+              subPath: ./ssh_host_rsa_key.pub
+              readOnly: true
 
-        - name: vf-sftp-cfg
-          mountPath: /config/ssh/sshd_config
-          subPath: ./sshd_config
-          readOnly: true
+            - name: vf-sftp-cfg
+              mountPath: /config/ssh/sshd_config
+              subPath: ./sshd_config
+              readOnly: true
 
-        - name: vf-sftp-cfg
-          mountPath: /config/ssh/authorized_keys
-          subPath: authorized_keys
-          readOnly: true
+            - name: vf-sftp-cfg
+              mountPath: /config/ssh/authorized_keys
+              subPath: authorized_keys
+              readOnly: true
 
-        - name: vf-sftp-cfg
-          mountPath: /config/ssh/start.sh
-          subPath: ./start.sh
-          readOnly: true
+            - name: vf-sftp-cfg
+              mountPath: /config/ssh/start.sh
+              subPath: ./start.sh
+              readOnly: true
 
-        - name: vf-sftp-cfg
-          mountPath: /config/ssh/bindmount.sh
-          subPath: ./bindmount.sh
-          readOnly: true
+            - name: vf-sftp-cfg
+              mountPath: /config/ssh/bindmount.sh
+              subPath: ./bindmount.sh
+              readOnly: true
 
-        - name: vodafone-sftp-pv
-          mountPath: /data
+            - name: vodafone-sftp-pv
+              mountPath: /data
 
-        name: vf-sftp
-        ports:
-        - containerPort: 2222
-        resources:
-          requests:
-            memory: "150Mi"
+          name: vf-sftp
+          ports:
+            - containerPort: 2222
+          resources:
+            requests:
+              memory: "150Mi"
       restartPolicy: Always
       volumes:
         - name: vf-sftp-hostkeys
