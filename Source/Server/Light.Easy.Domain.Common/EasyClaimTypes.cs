@@ -34,6 +34,8 @@
 
             public static string FraudRules => $"{Dealer.Base}/fraudRules";
 
+            public static string ConfigRules => $"{Dealer.Base}/configRules";
+
             public static string UnitySalesId => $"{Dealer.Base}/unitySalesId";
 
             public static string Firstname => $"{Dealer.Base}/employee/firstname";

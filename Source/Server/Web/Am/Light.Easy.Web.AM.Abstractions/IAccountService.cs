@@ -77,5 +77,7 @@
         Task<VAccountBooking> GetAccountBookInfo(string voId);
 
         Task<IEnumerable<Dealer>> GetAllDealers();
+
+        Task<Dealer> GetSingleDealer(string id);
     }
 }

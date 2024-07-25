@@ -23,5 +23,11 @@
         /// if set the user will see the DES in ui.
         /// </summary>
         DigitalEfectiveSelling = 4,
+
+        /// <summary>
+        /// this will be used to make a switch between 2 types of request in tivano print 
+        /// the difference will be in fnvoid values and the body of the req for contract print
+        /// </summary>
+        UseTivanoFnVoid = 8
     }
 }

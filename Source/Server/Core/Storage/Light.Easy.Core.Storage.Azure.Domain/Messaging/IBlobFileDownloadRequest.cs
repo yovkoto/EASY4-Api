@@ -1,6 +1,6 @@
 ﻿namespace Light.Easy.Core.Storage.Azure.Domain.Messaging
 {
-    public interface IBlobFileDownloadRequest : IBlobIdentifier
+    public interface IBlobFileDownloadRequest : IBlobFileRequest
     {
     }
 }

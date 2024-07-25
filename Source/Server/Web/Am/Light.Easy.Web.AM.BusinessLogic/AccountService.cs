@@ -446,5 +446,8 @@
             IEnumerable<Dealer> dealers = MappingProfile.MapperInstance.Map<IEnumerable<Account>, IEnumerable<Dealer>>(accounts);
             return dealers;
         }
+
+        public async Task<Dealer> GetSingleDealer(string id) =>
+            MappingProfile.MapperInstance.Map<Account, Dealer>(await this.mainRepository.GetByVoid(id));
     }
 }

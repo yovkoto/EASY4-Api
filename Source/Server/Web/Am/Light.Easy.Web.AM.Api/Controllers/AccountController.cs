@@ -200,18 +200,6 @@
         }
 
         [HttpGet("{id}")]
-        [Authorize(Policy = Policies.Authenticated)]
-        public async Task<IActionResult> Dealer(string id)
-        {
-            return await EasyWrapper<DealerDTO>.RunAutoAsync<DealerDTO, object>(
-                async () =>
-            {
-                return await this.accountService.GetDealer(id);
-            },
-                null, null);
-        }
-
-        [HttpGet("{id}")]
         [AuthorizeRoles(Roles.PortalAdministrator, Roles.Positions.Vb, Roles.Positions.Vl, Roles.Positions.Hl)]
         public async Task<IActionResult> Am(string id)
         {
@@ -393,9 +381,26 @@
                 null, null);
         }
 
+        [HttpGet("{id}")]
+        [Authorize(Policy = Policies.Authenticated)]
+        public async Task<IActionResult> Dealer(string id)
+        {
+            return await EasyWrapper<DealerDTO>.RunAutoAsync<DealerDTO, object>(
+                async () =>
+                {
+                    return await this.accountService.GetDealer(id);
+                },
+                null, null);
+        }
+
         [HttpGet]
         [Authorize(Roles = Roles.PortalAdministrator)]
-        [Route("~/[controller]/get/dealers")]
-        public async Task<IEnumerable<Dealer>> GetAllDealers() => await this.accountService.GetAllDealers();
+        [Route("~/[controller]/dealers")]
+        public async Task<IEnumerable<Dealer>> GetAllDealers(string id) => await this.accountService.GetAllDealers();
+
+        [HttpGet]
+        [Authorize(Roles = Roles.PortalAdministrator)]
+        [Route("~/[controller]/get/dealer/{id}")]
+        public async Task<Dealer> GetSingleDealer(string id) => await this.accountService.GetSingleDealer(id);
     }
 }

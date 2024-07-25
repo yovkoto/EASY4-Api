@@ -6,12 +6,12 @@
 
     public interface IDealerCache
     {
-        public Task<List<Dealer>> CacheDealers();
+        Task<List<Dealer>> CacheDealers();
 
-        public List<Dealer> FetchDealersFromDataSource();
+        List<Dealer> FetchDealersFromDataSource();
 
-        public Dealer GetDealer(string id);
+        Task<Dealer> GetDealerAsync(string id);
 
-        public void ResetDealersCache();
+        void ResetDealersCache();
     }
 }

@@ -56,8 +56,6 @@
 
     public class EasyStartupBase
     {
-        private const string CorsAllowAllOriginsPolicyName = "AllowAllOrigins";
-
         protected IConfiguration configuration;
         private readonly IWebHostEnvironment env;
 
@@ -279,13 +277,28 @@
                 services.AddCors(options =>
                 {
                     options.AddPolicy(
-                        CorsAllowAllOriginsPolicyName,
+                        Constants.Security.Cors.CorsPolicyName,
                         builder =>
                         {
                             builder
+                                .AllowAnyOrigin()
+                                .AllowAnyHeader()
+                                .AllowAnyMethod();
+                        });
+                });
+            }
+            else // We are on Test or Prod
+            {
+                services.AddCors(options =>
+                {
+                    options.AddPolicy(
+                        Constants.Security.Cors.CorsPolicyName,
+                        builder =>
+                        {
+                            builder
+                                .WithOrigins(this.configuration.GetValue<string>(Constants.Security.Cors.CorsAlowedOrigins))
                                 .AllowAnyHeader()
                                 .AllowAnyMethod()
-                                .SetIsOriginAllowed(host => true)
                                 .AllowCredentials();
                         });
                 });
@@ -517,10 +530,8 @@
             //     //app.UseSentryTracing();
             //     //SentrySdk.CaptureMessage("Hello Sentry");
             // }
-            if (env.IsDevelopment())
-            {
-                app.UseCors(CorsAllowAllOriginsPolicyName);
-            }
+
+            app.UseCors(Constants.Security.Cors.CorsPolicyName);
 
             app.UseAuthentication(); // 1 order is important
             app.UseAuthorization();  // 2 order is important

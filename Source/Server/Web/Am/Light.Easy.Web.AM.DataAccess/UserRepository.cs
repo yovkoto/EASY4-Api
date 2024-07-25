@@ -137,8 +137,7 @@
         public async Task<UserFilterResponse> Filter(IPrincipal principal, UserFilterCriteria model)
         {
             var sort = model.GetSort();
-
-            List<SqlParameter> par = new List<SqlParameter>()
+            List <SqlParameter> par = new List<SqlParameter>()
             {
                 new SqlParameter("@user", SqlDbType.VarChar) { Value = principal.Identity.Name },
                 new SqlParameter("@needle", SqlDbType.VarChar) { Value = string.IsNullOrEmpty(model.Needle) ? (object)DBNull.Value : model.Needle },

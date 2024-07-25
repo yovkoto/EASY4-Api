@@ -61,7 +61,16 @@
                 .AddScoped<IPortalAccessRoleService, PortalAccessRoleService>()
                 .AddScoped<IAccessService, AccessService>()
                 .AddScoped<IApplicationTypeRepository, ApplicationTypeRepository>()
-                .AddScoped<IDealerCache, DealerCache>();
+                .AddScoped<IGroupRepository, GroupRepository>()
+                .AddScoped<IGroupService, GroupService>()
+                .AddScoped<IMessageRepository, MessageRepository>()
+                .AddScoped<IMessageService, MessageService>()
+                .AddScoped<IGroupMembershipRepository, GroupMembershipRepository>()
+                .AddScoped<IGroupMembershipService, GroupMembershipService>()
+                .AddScoped<IMessageStatusRepository, MessageStatusRepository>()
+                .AddScoped<IMessageStatusService, MessageStatusService>()
+                .AddScoped<IDealerCache, DealerCache>()
+                .AddScoped<IGroupMembershipService, GroupMembershipService>();
         }
     }
 }
