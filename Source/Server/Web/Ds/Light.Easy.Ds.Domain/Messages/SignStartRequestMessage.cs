@@ -86,7 +86,7 @@
 
         public class CableStamping2
         {
-            public int OffsetPosX { get; set; } = 30;
+            public int OffsetPosX { get; set; } = 10;
 
             public int OffsetPosY { get; set; } = -80;
 
