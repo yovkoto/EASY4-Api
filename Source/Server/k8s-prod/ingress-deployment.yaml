@@ -32,7 +32,7 @@ data:
 
   ssl-stapling: "true"
   enable-ocsp: "true"
-  add-headers: "easy4/custom-headers"   
+  add-headers: "easy4/custom-headers"
   # ssl-session-cache: "shared:ssl_session_cache:10m"  # about 40000 sessions
 
   http-snippets: |
@@ -42,8 +42,7 @@ data:
   ssl-protocols: "TLSv1.2 TLSv1.3"
   ssl-ciphers: "ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305:ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-SHA384:!ECDHE-RSA-AES256-SHA384:ECDHE-ECDSA-AES128-SHA256:!ECDHE-RSA-AES128-SHA256"
   ssl-prefer-server-ciphers: "true"
-  
-custom-ingress-template: |
+  custom-ingress-template: |
     {{ $all := . }}
     {{ $servers := .Servers }}
     {{ $cfg := .Cfg }}
@@ -1505,212 +1504,212 @@ spec:
   type: ExternalName
   externalName: kibana-logging.easy4-log.svc.cluster.local
 ---
-  apiVersion: networking.k8s.io/v1
-  kind: Ingress
-  metadata:
-    annotations:
-      nginx.ingress.kubernetes.io/enable-cors: "true"
-      nginx.ingress.kubernetes.io/cors-allow-origin: "https://easy4-sso.vf-easy.de,https://vf-easy.de,https://www.vf-easy.de,https://bo.vf-easy.de,https://base.vf-easy.de,https://log.vf-easy.de,https://gate.vf-easy.de,https://otelo.vf-easy.de"
-      nginx.ingress.kubernetes.io/cors-allow-credentials: "true"
-      nginx.ingress.kubernetes.io/cors-max-age: "1727000"
-      
-      nginx.ingress.kubernetes.io/rewrite-target: /
-      kubernetes.io/ingress.class: "nginx"
-      nginx.ingress.kubernetes.io/configuration-snippet: |
-        more_clear_headers "Server";
-        more_clear_headers "X-Powered-By";
-        
-    name: load
-  spec:
-    rules:
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    nginx.ingress.kubernetes.io/enable-cors: "true"
+    nginx.ingress.kubernetes.io/cors-allow-origin: "https://easy4-sso.vf-easy.de,https://vf-easy.de,https://www.vf-easy.de,https://bo.vf-easy.de,https://base.vf-easy.de,https://log.vf-easy.de,https://gate.vf-easy.de,https://otelo.vf-easy.de"
+    nginx.ingress.kubernetes.io/cors-allow-credentials: "true"
+    nginx.ingress.kubernetes.io/cors-max-age: "1727000"
+
+    nginx.ingress.kubernetes.io/rewrite-target: /
+    kubernetes.io/ingress.class: "nginx"
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      more_clear_headers "Server";
+      more_clear_headers "X-Powered-By";
+
+  name: load
+spec:
+  rules:
     - host: grafana.vf-easy.de
       http:
         paths:
-        - path: /
-          pathType: Prefix
-          backend:
-            service:
-              name: prometheus-grafana
-              port: 
-                number: 80
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: prometheus-grafana
+                port:
+                  number: 80
     - host: kibana.vf-easy.de
       http:
         paths:
-        - path: /
-          pathType: Prefix
-          backend:
-            service:
-              name: kibana-logging
-              port: 
-                number: 5601
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: kibana-logging
+                port:
+                  number: 5601
     - host: bo.vf-easy.de
       http:
         paths:
-        - path: /
-          pathType: Prefix
-          backend:
-            service:
-              name: bo-service
-              port:
-                name: web
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: bo-service
+                port:
+                  name: web
     - host: easy4-sso.vf-easy.de
       http:
         paths:
-        - path: /
-          pathType: Prefix
-          backend:
-            service:
-              name: easy4-sso
-              port:
-                name: web
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: easy4-sso
+                port:
+                  name: web
     - host: osf.vf-easy.de
       http:
         paths:
-        - path: /
-          pathType: Prefix
-          backend:
-            service:
-              name: easy4-osf
-              port:
-                name: web
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: easy4-osf
+                port:
+                  name: web
     - host: gate.vf-easy.de
       http:
         paths:
-        - path: /
-          pathType: Prefix
-          backend:
-            service:
-              name: easy4-gateway
-              port:
-                name: web
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: easy4-gateway
+                port:
+                  name: web
     - host: epos.vf-easy.de
       http:
         paths:
-        - path: /
-          pathType: Prefix
-          backend:
-            service:
-              name: easy4-epos
-              port:
-                name: web
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: easy4-epos
+                port:
+                  name: web
     - host: epm.vf-easy.de
       http:
         paths:
-        - path: /
-          pathType: Prefix
-          backend:
-            service:
-              name: easy4-epm
-              port:
-                name: web
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: easy4-epm
+                port:
+                  name: web
     - host: am.vf-easy.de
       http:
         paths:
-        - path: /
-          pathType: Prefix
-          backend:
-            service:
-              name: easy4-am
-              port:
-                name: web
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: easy4-am
+                port:
+                  name: web
     - host: otelo.vf-easy.de
       http:
         paths:
-        - path: /
-          pathType: Prefix
-          backend:
-            service:
-              name: easy4-otelo
-              port:
-                name: web
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: easy4-otelo
+                port:
+                  name: web
     - host: cable.vf-easy.de
       http:
         paths:
-        - path: /
-          pathType: Prefix
-          backend:
-            service:
-              name: easy4-cable
-              port:
-                name: web
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: easy4-cable
+                port:
+                  name: web
     - host: base.vf-easy.de
       http:
         paths:
-        - path: /
-          pathType: Prefix
-          backend:
-            service:
-              name: temo-web
-              port:
-                name: web
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: temo-web
+                port:
+                  name: web
     - host: sign.vf-easy.de
       http:
         paths:
-        - path: /
-          pathType: Prefix
-          backend:
-            service:
-              name: easy4-ds
-              port:
-                name: web
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: easy4-ds
+                port:
+                  name: web
     - host: io.vf-easy.de
       http:
         paths:
-        - path: /
-          pathType: Prefix
-          backend:
-            service:
-              name: easy4-io
-              port:
-                name: web
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: easy4-io
+                port:
+                  name: web
     - host: log.vf-easy.de
       http:
         paths:
-        - path: /
-          pathType: Prefix
-          backend:
-            service:
-              name: easy4-log
-              port:
-                name: web
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: easy4-log
+                port:
+                  name: web
     - host: tivano.vf-easy.de
       http:
         paths:
-        - path: /
-          pathType: Prefix
-          backend:
-            service:
-              name: easy4-tivano
-              port:
-                name: web
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: easy4-tivano
+                port:
+                  name: web
     - host: tm.vf-easy.de
       http:
         paths:
-        - path: /
-          pathType: Prefix
-          backend:
-            service:
-              name: tm-service
-              port:
-                name: web
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: tm-service
+                port:
+                  name: web
 
-    # This section is only required if TLS is to be enabled for the Ingress
-    tls:
-        - hosts:
-            - grafana.vf-easy.de
-            - kibana.vf-easy.de
-            - bo.vf-easy.de
-            - easy4-sso.vf-easy.de
-            - osf.vf-easy.de
-            - gate.vf-easy.de
-            - epos.vf-easy.de
-            - am.vf-easy.de
-            - epm.vf-easy.de
-            - otelo.vf-easy.de
-            - cable.vf-easy.de
-            - base.vf-easy.de
-            - sign.vf-easy.de
-            - io.vf-easy.de
-            - tivano.vf-easy.de
-            - tm.vf-easy.de
-          secretName: easy4-cert
+  # This section is only required if TLS is to be enabled for the Ingress
+  tls:
+    - hosts:
+        - grafana.vf-easy.de
+        - kibana.vf-easy.de
+        - bo.vf-easy.de
+        - easy4-sso.vf-easy.de
+        - osf.vf-easy.de
+        - gate.vf-easy.de
+        - epos.vf-easy.de
+        - am.vf-easy.de
+        - epm.vf-easy.de
+        - otelo.vf-easy.de
+        - cable.vf-easy.de
+        - base.vf-easy.de
+        - sign.vf-easy.de
+        - io.vf-easy.de
+        - tivano.vf-easy.de
+        - tm.vf-easy.de
+      secretName: easy4-cert
