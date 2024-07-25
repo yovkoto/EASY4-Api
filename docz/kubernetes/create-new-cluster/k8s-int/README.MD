@@ -173,27 +173,29 @@
 
         `helm upgrade --set controller.watchIngressWithoutClass=true nginx-ingress ingress-nginx/        ingress-nginx --set=image.tag=1.0.0`
 
-        `helm upgrade --install nginx-ingress ingress-nginx/ingress-nginx      --namespace easy4   --set controller.wildcardTLS.secret=easy4/easy4-cert    --set controller.defaultTLS.secret=easy4/easy4-cert  --set controller.service.externalTrafficPolicy=Local  --set controller.replicaCount=2      --set controller.nodeSelector."beta\.kubernetes\.io/os"=linux      --set defaultBackend.nodeSelector."beta\.kubernetes\.io/os"=linux      --set controller.admissionWebhooks.patch.nodeSelector."beta\.kubernetes\.io/os"=linux --version 4.0.19 # --dry-run --debug`
+        `helm upgrade --install nginx-ingress ingress-nginx/ingress-nginx      --namespace easy4   --set controller.wildcardTLS.secret=easy4/easy4-cert    --set controller.defaultTLS.secret=easy4/easy4-cert  --set controller.service.externalTrafficPolicy=Local  --set controller.replicaCount=2  --set controller.customTemplate.configMapName="nginx-ingress-ingress-nginx-controller"  --set controller.customTemplate.configMapKey="custom-ingress-template"  --set controller.nodeSelector."beta\.kubernetes\.io/os"=linux      --set defaultBackend.nodeSelector."beta\.kubernetes\.io/os"=linux      --set controller.admissionWebhooks.patch.nodeSelector."beta\.kubernetes\.io/os"=linux --version 4.0.19 # --dry-run --debug`
 
         `k get svc -o wide -w nginx-ingress-ingress-nginx-controller`
         
         `k apply -f D:\AzureDevOps\Easy4\Api\Source\Server\k8s-test\ingress-deployment.yaml`
 
-   12. Create Temo app:
+        **Go to network security group edit the rule for ports 80,443 => 443 only**
+
+   11. Create Temo app:
 
           `k apply -f D:\prj_data\easy4\k8s-int\temo-test-secrets.yml`
           
           `k apply -f D:\AzureDevOps\TeMo\TeMo\modules\temo-web\src\main\docker\deploy-test.yaml`
    
-   13. Create Pdf Analiser
+   12. Create Pdf Analiser
 
           `k apply -f D:\AzureDevOps\Easy4\PdfAnalyser\Otelo\deploy-test.yaml`
 
-   14. Create Cronjobs: TODO
+   13. Create Cronjobs: TODO
    
-   15. Create easy4-ui TODO
+   14. Create easy4-ui TODO
 
-   16. Create easy4-bo TODO
+   15. Create easy4-bo TODO
 
-   17. Create Logging resources: [Go to Readme for Logging](https://dev.azure.com/lightds/Easy4/_git/Logging?anchor=logging-infrastructure)
+   16. Create Logging resources: [Go to Readme for Logging](https://dev.azure.com/lightds/Easy4/_git/Logging?anchor=logging-infrastructure)
 

@@ -27,6 +27,9 @@
         [XmlElement("order-vo")]
         public string OrderVoid { get; set; }
 
+        [XmlElement("order-void-red", IsNullable = false)]
+        public string OrderVoidRed { get; set; }
+
         [XmlElement("product")]
         public Product Product { get; set; }
 
@@ -59,6 +62,7 @@
             // activationOrderPrintRequest.AgbAccepted = "yes"; hardcoded
             // activationOrderPrintRequest.Customer.Nationality = "Deutschland";
             activationOrderPrintRequest.OrderVoid = easyPrincipal.FnVoid;
+            activationOrderPrintRequest.OrderVoidRed = easyPrincipal.ConfigRules.HasFlag(EConfigRules.UseTivanoFnVoid) ? easyPrincipal.VoId : null;
             activationOrderPrintRequest.Marketing = new Marketing();
             activationOrderPrintRequest.Marketing.AllowDataUsage = process.Customer.Consent.Advertising ? "yes" : "no";
             activationOrderPrintRequest.Marketing.AllowContactPhone = process.Customer.Consent.ShareData ? "yes" : "no";
@@ -75,6 +79,7 @@
             activationOrderPrintRequest.Customer.Birthday = process.Customer.Birthday?.ToString(Defaults.DefaultDateFormatIso);
             activationOrderPrintRequest.Customer.Keyword = process.Customer.Password;
             activationOrderPrintRequest.Installation = new Installation();
+
             if (order.InstallationSite.HomeId != string.Empty)
             {
                 activationOrderPrintRequest.Installation.HomeId = order.InstallationSite.HomeId;
@@ -136,8 +141,16 @@
 
         public static void PrepareBookedProducts(ActivationOrderPrintRequestXML req, ProcessDTO process, BrandDTO tivanoCache)
         {
+            var productId = process.Orders[0].Selection.Children[0].Id;
+
+            if (process.Orders[0].Selection.Children[0].Id.Contains("!"))
+            {
+                var splitted = process.Orders[0].Selection.Children[0].Id.Split('!');
+                productId = splitted[0];
+            }
+
             req.Product = new Product();
-            req.Product.Id = process.Orders[0].Selection.Children[0].Id;
+            req.Product.Id = productId;
             req.Product.option = new List<Option>
             {
                 new Option() { Value = process.Orders[0].Selection.Children[0].Children[0].Id, Id = "Hardware.Modem" }
@@ -159,12 +172,12 @@
 
             if (process.Current.PortingNumberType != EPortingNumberType.multiple)
             {
-                var mandatoryServices = tivanoCache.Maps.Where(m => m.productId == req.Product.Id
+                var mandatoryServices = tivanoCache.Maps.Where(m => m.productId == process.Orders[0].Selection.Children[0].Id
                                                                               && m.hardwareId == process.Orders[0].Selection.Children[0].Children[0].Id
                                                                               && m.mandatory == true
                                                                               && m.serviceType == EServiceType.inclusiveHidden).ToList();
 
-                var servicesToRemove = tivanoCache.Maps.Where(m => m.productId == req.Product.Id
+                var servicesToRemove = tivanoCache.Maps.Where(m => m.productId == process.Orders[0].Selection.Children[0].Id
                                                                  && m.hardwareId == process.Orders[0].Selection.Children[0].Children[0].Id
                                                                  && m.mandatory == true && m.configType == EConfigTypeProductSubService.TivanoMultiPorting).ToList();
 

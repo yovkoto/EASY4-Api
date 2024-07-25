@@ -10,15 +10,16 @@
         : IStorageServiceFactory
     {
         private readonly IStorageService storageService = storageService ?? throw new ArgumentNullException(nameof(storageService));
+
         private readonly IStorageLockedService storageLockedService = storageLockedService ?? throw new ArgumentNullException(nameof(storageLockedService));
 
-        public Task<ICommonStorageService> GetStorageService(IBlobFileUploadRequest request)
+        public Task<ICommonStorageService> GetStorageService(IBlobFileRequest request)
         {
             if (request.RequiresLockedStorage)
             {
-                return Task.FromResult((ICommonStorageService)storageLockedService);
+                return Task.FromResult((ICommonStorageService)this.storageLockedService);
             }
-            return Task.FromResult((ICommonStorageService)storageService);
+            return Task.FromResult((ICommonStorageService)this.storageService);
         }
     }
 }

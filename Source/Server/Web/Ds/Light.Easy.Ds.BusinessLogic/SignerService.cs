@@ -575,16 +575,17 @@ namespace Light.Easy.Ds.BusinessLogic
                     }
                 };
 
-                if (d.Type == EDocumentType.IdCardFront || d.Type == EDocumentType.IdCardBack || d.Type == EDocumentType.IdCardResidence)
-                {
-                    dd.Identifier = EConfirmDocumentIdentifier.LEGI_SCAN.ToString();
-                    dd.Status = EConfirmDocumentStatus.NO_SIGNATURES.ToString();
-                }
-                else
+                if (d.Type == EDocumentType.contract)
                 {
                     dd.Status = EConfirmDocumentStatus.EASYPORTAL_PAD_SIGNED.ToString();
 
                     this.SetHeaderIdentifier(dd, order).Wait();
+                }
+                else
+                {
+                    dd.Identifier = EConfirmDocumentIdentifier.LEGI_SCAN.ToString();
+
+                    dd.Status = EConfirmDocumentStatus.NO_SIGNATURES.ToString();
                 }
 
                 ch.Session.Documents.Add(dd);

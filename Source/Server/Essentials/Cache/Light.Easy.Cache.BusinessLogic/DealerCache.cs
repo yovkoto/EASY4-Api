@@ -20,28 +20,30 @@
     {
         private readonly ICache cache;
 
-        public string Key
-        {
-            get { return $"cache:dealers:".GlobalClean(); }
-        }
-
         public DealerCache(ICache cache)
         {
             this.cache = cache;
         }
 
+        public static string Key
+        {
+            get { return $"cache:dealers:".GlobalClean(); }
+        }
+
         public async Task<List<Dealer>> CacheDealers()
         {
-            var cachedValue = this.cache.GetObject<List<Dealer>>(this.Key);
+            var cachedValue = this.cache.GetObject<List<Dealer>>(DealerCache.Key);
 
             if (cachedValue == null || cachedValue.Count == 0)
             {
                 cachedValue = this.FetchDealersFromDataSource();
-                await this.cache.SetObjectAsync(this.Key, cachedValue);
+
+                await this.cache.SetObjectAsync(DealerCache.Key, cachedValue);
             }
 
             return cachedValue;
         }
+
 
         public List<Dealer> FetchDealersFromDataSource()
         {
@@ -70,22 +72,70 @@
             return fetchedDealers!;
         }
 
-        public Dealer GetDealer(string id)
+        public Dealer FetchSingle(string id)
         {
-            var dealers = this.CacheDealers();
-            Dealer dealer = dealers.Result.Where(d => d.Id == id).FirstOrDefault();
+            EasyContainer amBase = ContainerContext.Current.Configuration.Global.Containers.Where(connection => connection.Key == Constants.Containers.Am).First();
+
+            NetResult res = NetHelper.Run(new NetRequest()
+            {
+                Method = HttpMethod.Get,
+                Url = $"{amBase.Url}/account/get/dealer/{id}",
+                Headers = new Dictionary<string, string>
+                {
+                    {
+                        HttpHeaders.Authorization,
+                        $"{AuthTypes.Bearer} {EasyPrincipal.GetSystem().GetToken()}"
+                    }
+                },
+            });
+
+            if (res.StatusCode != HttpStatusCode.OK)
+            {
+                return null;
+            }
+
+            return JsonConvert.DeserializeObject<Dealer>(res.Raw);
+        }
+
+        public async Task<Dealer> GetDealerAsync(string id)
+        {
+            var dealers = await this.CacheDealers();
+
+            var dealer = dealers.Where(d => d.Id == id).FirstOrDefault();
+
+            if (dealer == null)
+            {
+                dealer = await this.GetSingleAndCache(id);
+            }
+
             return dealer;
         }
 
         public async void ResetDealersCache()
         {
-            if (this.cache.GetObject<List<Dealer>>(this.Key) != null)
+            if (this.cache.GetObject<List<Dealer>>(DealerCache.Key) != null)
             {
-                await this.cache.RemoveAsync(this.Key);
+                await this.cache.RemoveAsync(DealerCache.Key);
             }
 
             List<Dealer> fetchedDealers = this.FetchDealersFromDataSource();
-            await this.cache.SetObjectAsync(this.Key, fetchedDealers);
+            await this.cache.SetObjectAsync(DealerCache.Key, fetchedDealers);
+        }
+
+        private async Task<Dealer> GetSingleAndCache(string id)
+        {
+            var cachedValue = this.cache.GetObject<List<Dealer>>(DealerCache.Key);
+
+            var single = this.FetchSingle(id);
+
+            if (single != null)
+            {
+                cachedValue.Add(single);
+
+                await this.cache.SetObjectAsync(DealerCache.Key, cachedValue);
+            }
+
+            return single;
         }
     }
 }

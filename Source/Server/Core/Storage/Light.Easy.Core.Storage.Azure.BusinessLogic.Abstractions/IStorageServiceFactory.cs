@@ -5,6 +5,6 @@
 
     public interface IStorageServiceFactory
     {
-        Task<ICommonStorageService> GetStorageService(IBlobFileUploadRequest request);
+        Task<ICommonStorageService> GetStorageService(IBlobFileRequest request);
     }
 }
