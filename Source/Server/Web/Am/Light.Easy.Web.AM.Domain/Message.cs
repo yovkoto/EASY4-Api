@@ -12,7 +12,7 @@
         [ForeignKey(nameof(Group))]
         public int GroupId { get; set; }
 
-        public Group Group { get; set; }
+        public virtual Group Group { get; set; }
 
         public DateTime ValidFrom { get; set; }
 
@@ -23,5 +23,10 @@
         public EMessageType TypeId { get; set; }
 
         public EMessageContentType ContentTypeId { get; set; }
+
+        private void SetCreator(string creator)
+        {
+            this.CreatedBy = creator;
+        }
     }
 }
