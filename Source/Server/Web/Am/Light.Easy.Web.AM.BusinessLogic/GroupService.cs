@@ -7,6 +7,8 @@
     using Light.Easy.Web.AM.Abstractions;
     using Light.Easy.Web.AM.Domain;
     using Light.Easy.Web.AM.Domain.DTO;
+    using Light.Easy.Web.AM.Domain.Filter;
+    using Light.Easy.Domain.Shared.Models.Filter;
 
     public class GroupService : IGroupService
     {
@@ -73,5 +75,7 @@
             var group = MappingProfile.MapperInstance.Map<Group>(entity);
             await this.groupRepository.Update(group);
         }
+
+        public async Task<LinqFilterResponse> LinqFilter(GroupFilterCriteria model) => await this.groupRepository.LinqFilter(model);
     }
 }
