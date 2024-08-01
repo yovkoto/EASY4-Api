@@ -14,7 +14,7 @@ namespace Light.Easy.Web.Otelo.Domain.Model.Customer
         public PossibleDismissal PossibleDismissal { get; set; }
 
         [JsonProperty("pending_dismissal")]
-        public object PendingDismissal { get; set; }
+        public PendingDismissal PendingDismissal { get; set; }
     }
 
     public class PossibleDismissal
@@ -23,7 +23,7 @@ namespace Light.Easy.Web.Otelo.Domain.Model.Customer
         public PossibleDismissalReason[] PossibleDismissalReasons { get; set; }
 
         [JsonProperty("next_possible_dismissal_date")]
-        public DateTimeOffset NextPossibleDismissalDate { get; set; }
+        public DateOnly NextPossibleDismissalDate { get; set; }
     }
 
     public class PossibleDismissalReason
@@ -33,5 +33,11 @@ namespace Light.Easy.Web.Otelo.Domain.Model.Customer
 
         [JsonProperty("reason_key")]
         public string ReasonKey { get; set; }
+    }
+
+    public class PendingDismissal
+    {
+        [JsonProperty("dismissal_date")]
+        public DateOnly DismissalDate { get; set; }
     }
 }

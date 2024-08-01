@@ -63,5 +63,35 @@
         public PhoneNumber ContactMediumFestnetzNumber { get; set; }
 
         public PhoneNumber ContactMediumNumber { get; set; }
+
+        public CustomerContractDismissalCancellationDTO CustomerContractDismissalCancellation { get; set; }
+    }
+
+    public class CustomerContractDismissalCancellationDTO
+    {
+        public bool ContractDismissal { get; set; }
+
+        public PossibleDismissalDTO PossibleDismissal { get; set; }
+
+        public PendingDismissalDTO PendingDismissal { get; set; }
+    }
+
+    public class PossibleDismissalDTO
+    {
+        public PossibleDismissalReasonDTO[] PossibleDismissalReasons { get; set; }
+
+        public DateOnly NextPossibleDismissalDate { get; set; }
+    }
+
+    public class PossibleDismissalReasonDTO
+    {
+        public string Description { get; set; }
+
+        public string ReasonKey { get; set; }
+    }
+
+    public class PendingDismissalDTO
+    {
+        public DateOnly DismissalDate { get; set; }
     }
 }
