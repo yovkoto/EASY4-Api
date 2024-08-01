@@ -24,7 +24,6 @@
         }
 
         //[HttpPost]
-        //// Need to discuss the roles potentially having access to this endpoint
         //[AuthorizeRoles(Roles.PortalAdministrator, Roles.Temo.Dealer, Roles.Temo.BackOffice, Roles.Positions.Vb, Roles.Positions.Vl, Roles.Positions.Bo, Roles.Positions.Hl)]
         //public async Task<IActionResult> Filter(MessageFilterCriteria model)
         //{
@@ -63,6 +62,7 @@
                 return this.BadRequest();
             }
 
+            message.CreatedBy = this.User.Identity.Name;
             return this.Ok(await this._messageService.Add(message));
         }
 

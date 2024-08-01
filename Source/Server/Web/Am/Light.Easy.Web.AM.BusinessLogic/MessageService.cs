@@ -57,7 +57,6 @@
             }
 
             var message = MappingProfile.MapperInstance.Map<Message>(entity);
-
             NetHelper.Run(new NetRequest
             {
                 Method = HttpMethod.Post,
