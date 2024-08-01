@@ -23,7 +23,7 @@
         [HttpPost("[action]")]
         [AllowAnonymous]
         [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
-        public async Task<IActionResult> ImportTippExcelFile([FromForm] IFormFile file)
+        public async Task<IActionResult> ImportTippExcelFile(IFormFile file)
         {
             if (file == null || file.Length == 0)
             {
