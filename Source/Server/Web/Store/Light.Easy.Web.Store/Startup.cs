@@ -44,6 +44,7 @@
             services.AddScoped<IContractRepository, ContractRepository>();
             services.AddScoped<ICustomerRepository, CustomerRepository>();
             services.AddScoped<IOrderHistoryRepository, OrderHistoryRepository>();
+            services.AddScoped<IDigitalSignArchiveRepository, DigitalSignArchiveRepository>();
         }
     }
 }
