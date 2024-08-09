@@ -121,7 +121,7 @@
 
         private void FetchDealersEVA()
         {
-            // var urlEVA = "https://api3.tradelight.net/r/api/account/getfakeevadata";
+            // var urlEVA = "https://easy3.tradelight.net/r/api/account/getfakeevadata";
             // does not work with our net helper
             // var resp = this.brandApiService.Run<EVAGetOteloSubscriptionsResponse, DataRaw>(this.PrepareRequest(new EVAGetOteloSubscriptionsRequest(urlEVA)));
             var urlEVA = ContainerContext.Current.Configuration
