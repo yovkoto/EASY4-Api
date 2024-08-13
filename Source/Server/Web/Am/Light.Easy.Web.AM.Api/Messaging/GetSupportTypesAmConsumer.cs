@@ -68,7 +68,7 @@
                     UserTypes = resUserType.Select(x => new Easy.Domain.Shared.Models.ListBase<int>() { Id = x.Id, Name = x.Name }),
                     Roles = resRoles.Select(x => new Easy.Domain.Shared.Models.ListBaseDescFlag<string>() { Id = x.Name, Name = x.Description, Description = x.Description, Flag = x.Flag }),
                     Users = users,
-                    MessageGroups = messageGroups
+                    MessageGroups = messageGroups.Select(x  => new Easy.Domain.Shared.Models.ListBase<int>() { Id = x.Id,Name = x.Name, IsSelectable = x.IsSelectable})
                 }
             });
         }
