@@ -122,6 +122,7 @@
                && x.Saga.GetTypesResponse.MonitoringType != null
                && x.Saga.GetTypesResponse.JournalType != null
                && x.Saga.GetTypesResponse.Users != null
+               && x.Saga.GetTypesResponse.MessageGroups != null
                && x.Saga.GetTypesResponse.UserTypes != null, v => v.TransitionTo(this.ResponsesRecieved)));
 
             this.During(

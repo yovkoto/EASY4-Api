@@ -36,20 +36,20 @@
         [HttpGet("alltypes")]
         public async Task<GetTypesResponse> GetAllTypes()
         {
-            var data = await this.cache.GetObjectAsync<GetTypesResponse>(this.key);
-            if (data == null)
-            {
+            //var data = await this.cache.GetObjectAsync<GetTypesResponse>(this.key);
+            //if (data == null)
+            //{
                 var client = this.bus.CreateRequestClient<GetTypesRequest>();
                 using var req = client.Create(new GetTypesRequest { CorrelationId = Guid.NewGuid() });
 
                 var response = await req.GetResponse<GetTypesResponse>();
                 await this.cache.SetObjectAsync(this.key, response.Message);
                 return response.Message;
-            }
-            else
-            {
-                return data;
-            }
+            //}
+            //else
+            //{
+                //return data;
+            //}
         }
 
         [HttpGet("brands")]
