@@ -57,6 +57,9 @@
             }
 
             var message = MappingProfile.MapperInstance.Map<Message>(entity);
+
+            await this.messageRepository.Add(message);
+
             NetHelper.Run(new NetRequest
             {
                 Method = HttpMethod.Post,
@@ -74,8 +77,6 @@
                 }
                  }
             });
-
-            await this.messageRepository.Add(message);
 
             return entity;
         }
