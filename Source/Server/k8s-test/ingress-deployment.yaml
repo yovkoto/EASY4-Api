@@ -32,7 +32,7 @@ data:
 
   ssl-stapling: "true"
   enable-ocsp: "true"
-  add-headers: "easy4/custom-headers"   
+  add-headers: "easy4/custom-headers"
   # ssl-session-cache: "shared:ssl_session_cache:10m"  # about 40000 sessions
 
   http-snippets: |
@@ -42,7 +42,7 @@ data:
   ssl-protocols: "TLSv1.2 TLSv1.3"
   ssl-ciphers: "ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305:ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-SHA384:!ECDHE-RSA-AES256-SHA384:ECDHE-ECDSA-AES128-SHA256:!ECDHE-RSA-AES128-SHA256"
   ssl-prefer-server-ciphers: "true"
-  
+
   custom-ingress-template: |
     {{ $all := . }}
     {{ $servers := .Servers }}
@@ -1515,301 +1515,300 @@ spec:
 #   type: ExternalName
 #   externalName: myrelease-checkmk-cluster-collector.checkmk-monitoring.svc.cluster.local
 ---
-  apiVersion: networking.k8s.io/v1
-  kind: Ingress
-  metadata:
-    annotations:
-      nginx.ingress.kubernetes.io/enable-cors: "true"
-      nginx.ingress.kubernetes.io/cors-allow-origin: "https://easy4-sso.tradelight.net,https://easy3.tradelight.net,https://easy4-ms.tradelight.net,https://easy4-ui.tradelight.net,https://bo3.tradelight.net,https://bo33.tradelight.net:3000,https://base.tradelight.net,http://localhost:5001,http://localhost:5002,http://localhost:5003,http://localhost:5004,http://localhost:5005,http://localhost:5006,http://localhost:5007,http://localhost:5008,http://localhost:5009,http://localhost:5010,http://localhost:5011,http://localhost:5012,http://localhost:5013,http://localhost:5014,http://localhost:5015,http://localhost:5016,http://localhost:5017,http://localhost:5018"
-      nginx.ingress.kubernetes.io/cors-allow-credentials: "true"
-      nginx.ingress.kubernetes.io/cors-max-age: "1727000"      
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    nginx.ingress.kubernetes.io/enable-cors: "true"
+    nginx.ingress.kubernetes.io/cors-allow-origin: "https://easy4-sso.tradelight.net,https://easy3.tradelight.net,https://easy4-ms.tradelight.net,https://easy4-ui.tradelight.net,https://bo3.tradelight.net,https://bo33.tradelight.net:3000,https://base.tradelight.net,http://localhost:5001,http://localhost:5002,http://localhost:5003,http://localhost:5004,http://localhost:5005,http://localhost:5006,http://localhost:5007,http://localhost:5008,http://localhost:5009,http://localhost:5010,http://localhost:5011,http://localhost:5012,http://localhost:5013,http://localhost:5014,http://localhost:5015,http://localhost:5016,http://localhost:5017,http://localhost:5018,https://localhost:5001,https://localhost:5002,https://localhost:5003,https://localhost:5004,https://localhost:5005,https://localhost:5006,https://localhost:5007,https://localhost:5008,https://localhost:5009,https://localhost:5010,https://localhost:5011,https://localhost:5012,https://localhost:5013,https://localhost:5014,https://localhost:5015,https://localhost:5016,https://localhost:5017,https://localhost:5018"
+    nginx.ingress.kubernetes.io/cors-allow-credentials: "true"
+    nginx.ingress.kubernetes.io/cors-max-age: "1727000"
 
-      nginx.ingress.kubernetes.io/ssl-redirect: "true"
-      nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
-      nginx.ingress.kubernetes.io/configuration-snippet: |
-        more_clear_headers "Server";
-        more_clear_headers "X-Powered-By";
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      more_clear_headers "Server";
+      more_clear_headers "X-Powered-By";
 
-      #nginx.ingress.kubernetes.io/server-snippet: |
-#
-      #  #if ($scheme = http) {
-      #  #  return 496;
-      #  #}
-#
-      #  error_page 496 = @http_connection_close;
-#
-      #  location @http_connection_close {
-      #    add_header Connection close;
-      #    return 403;
-      #  }
-#
-      #  set $allowed "false";
-      #  set $allowed_ip 0;
-#
-      #  if ($host = easy4-sso.tradelight.net) {
-      #    set $allowed "true";
-      #  }
-#
-      #  if ($host = easy4-io.tradelight.net) {
-      #    set $allowed "true";
-      #  }
-#
-      #  if ($host = easy4-ms.tradelight.net) {
-      #    set $allowed "true";
-      #  }
-#
-      #  if ($host = base.tradelight.net) {
-      #    set $allowed "true";
-      #  }
-#
-      #  if ($host = bo3.tradelight.net) {
-      #    set $allowed "true";
-      #  }
-#
-      #  if ($remote_addr = 212.211.191.99) { # digitalsigner Test external callbacks
-      #    set $allowed_ip 1;
-      #  }
-#
-      #  if ($remote_addr = 212.211.208.107) { # digitalsigner diffrent ip
-      #    set $allowed_ip 1;
-      #  }
-      #  
-      #  if ($remote_addr = 127.0.0.1) { # localhost
-      #    set $allowed_ip 1;
-      #  }
-      #  if ($remote_addr = 83.169.48.84) { # e3 INT backend + e3 INT ui + e3 INT bo
-      #    set $allowed_ip 1;
-      #  }
-      #  if ($remote_addr = 83.169.48.67) { # Int proxy
-      #    set $allowed_ip 1;
-      #  }
-      #  if ($remote_addr = 45.60.74.64) { # WAF
-      #    set $allowed_ip 1;
-      #  }
-#
-      #  if ($remote_addr = 78.128.28.128) { # Dimitark Kyuchukov
-      #    set $allowed_ip 1;
-      #  }
-      #  if ($remote_addr = 95.111.113.152) { # Dimitark Kyuchukov Student City
-      #    set $allowed_ip 1;
-      #  }
-      #  if ($remote_addr = 149.172.211.64) { # Zohreh Malekiyan
-      #    set $allowed_ip 1;
-      #  }
-      #  if ($remote_addr = 10.212.134.40) { # Zohreh Malekiyan
-      #    set $allowed_ip 1;
-      #  }
-      #  if ($remote_addr = 109.90.211.141) { # Zohreh Malekiyan
-      #    set $allowed_ip 1;
-      #  }
-      #  if ($remote_addr = 10.212.134.40) { # Zohreh Malekiyan - Empulse VPN
-      #    set $allowed_ip 1;
-      #  }
-      #  
-      #  if ($remote_addr = 46.10.109.170) { # Vladi Home
-      #    set $allowed_ip 1;
-      #  }
-      #  if ($remote_addr = 77.85.184.195) { # Angel Home
-      #    set $allowed_ip 1;
-      #  }
-      #  if ($remote_addr = 78.90.78.7) { # Kyci Home
-      #    set $allowed_ip 1;
-      #  }
-      #  if ($remote_addr = 37.201.154.124) { # Tilman Home
-      #    set $allowed_ip 1;
-      #  }
-      #  if ($remote_addr = 87.79.209.211) { # Maximilian Home
-      #    set $allowed_ip 1;
-      #  }
-      #  if ($remote_addr = 37.201.154.248) { # Asma Home
-      #    set $allowed_ip 1;
-      #  }
-      #  if ($remote_addr = 89.1.219.75) { # Fredrik Home
-      #    set $allowed_ip 1;
-      #  }
-      #  if ($remote_addr = 95.223.106.91) { # Aymen Home
-      #    set $allowed_ip 1;
-      #  }
-      #  if ($remote_addr = 95.222.116.43) { # Nils Home
-      #    set $allowed_ip 1;
-      #  }
-      #  if ($remote_addr = 84.44.188.52) { # StefanP Home
-      #    set $allowed_ip 1;
-      #  }
-      #  if ($remote_addr = 78.154.13.51) { # Office Bulgaria Skobelev
-      #    set $allowed_ip 1;
-      #  }
-      #  if ($remote_addr = 89.25.63.203) { # Office Bibeto Razsad
-      #    set $allowed_ip 1;
-      #  }
-      #  if ($remote_addr = 78.94.231.177) { # Office DE
-      #    set $allowed_ip 1;
-      #  }
-      #  if ($remote_addr ~* "^10\.244\.") { # Pods CIDR
-      #    set $allowed_ip 1;
-      #  }
-      #  if ($remote_addr = 139.7.0.185) { # ligers that we need allow for callback contract summary pdf
-      #    set $allowed_ip 1;
-      #  }
-      #  if ($remote_addr = 139.7.147.93) { # Its the PROD (maybe Test also) ligers that we need allow for callback contract summary pdf
-      #    set $allowed_ip 1;
-      #  }
-      #  
-      #  if ($allowed_ip = 1) {
-      #    set $allowed "true";
-      #  }
-#
-      #  if ($allowed != "true") {
-      #    return 403;
-      #  }
+    #nginx.ingress.kubernetes.io/server-snippet: |
+    #
+    #  #if ($scheme = http) {
+    #  #  return 496;
+    #  #}
+    #
+    #  error_page 496 = @http_connection_close;
+    #
+    #  location @http_connection_close {
+    #    add_header Connection close;
+    #    return 403;
+    #  }
+    #
+    #  set $allowed "false";
+    #  set $allowed_ip 0;
+    #
+    #  if ($host = easy4-sso.tradelight.net) {
+    #    set $allowed "true";
+    #  }
+    #
+    #  if ($host = easy4-io.tradelight.net) {
+    #    set $allowed "true";
+    #  }
+    #
+    #  if ($host = easy4-ms.tradelight.net) {
+    #    set $allowed "true";
+    #  }
+    #
+    #  if ($host = base.tradelight.net) {
+    #    set $allowed "true";
+    #  }
+    #
+    #  if ($host = bo3.tradelight.net) {
+    #    set $allowed "true";
+    #  }
+    #
+    #  if ($remote_addr = 212.211.191.99) { # digitalsigner Test external callbacks
+    #    set $allowed_ip 1;
+    #  }
+    #
+    #  if ($remote_addr = 212.211.208.107) { # digitalsigner diffrent ip
+    #    set $allowed_ip 1;
+    #  }
+    #
+    #  if ($remote_addr = 127.0.0.1) { # localhost
+    #    set $allowed_ip 1;
+    #  }
+    #  if ($remote_addr = 83.169.48.84) { # e3 INT backend + e3 INT ui + e3 INT bo
+    #    set $allowed_ip 1;
+    #  }
+    #  if ($remote_addr = 83.169.48.67) { # Int proxy
+    #    set $allowed_ip 1;
+    #  }
+    #  if ($remote_addr = 45.60.74.64) { # WAF
+    #    set $allowed_ip 1;
+    #  }
+    #
+    #  if ($remote_addr = 78.128.28.128) { # Dimitark Kyuchukov
+    #    set $allowed_ip 1;
+    #  }
+    #  if ($remote_addr = 95.111.113.152) { # Dimitark Kyuchukov Student City
+    #    set $allowed_ip 1;
+    #  }
+    #  if ($remote_addr = 149.172.211.64) { # Zohreh Malekiyan
+    #    set $allowed_ip 1;
+    #  }
+    #  if ($remote_addr = 10.212.134.40) { # Zohreh Malekiyan
+    #    set $allowed_ip 1;
+    #  }
+    #  if ($remote_addr = 109.90.211.141) { # Zohreh Malekiyan
+    #    set $allowed_ip 1;
+    #  }
+    #  if ($remote_addr = 10.212.134.40) { # Zohreh Malekiyan - Empulse VPN
+    #    set $allowed_ip 1;
+    #  }
+    #
+    #  if ($remote_addr = 46.10.109.170) { # Vladi Home
+    #    set $allowed_ip 1;
+    #  }
+    #  if ($remote_addr = 77.85.184.195) { # Angel Home
+    #    set $allowed_ip 1;
+    #  }
+    #  if ($remote_addr = 78.90.78.7) { # Kyci Home
+    #    set $allowed_ip 1;
+    #  }
+    #  if ($remote_addr = 37.201.154.124) { # Tilman Home
+    #    set $allowed_ip 1;
+    #  }
+    #  if ($remote_addr = 87.79.209.211) { # Maximilian Home
+    #    set $allowed_ip 1;
+    #  }
+    #  if ($remote_addr = 37.201.154.248) { # Asma Home
+    #    set $allowed_ip 1;
+    #  }
+    #  if ($remote_addr = 89.1.219.75) { # Fredrik Home
+    #    set $allowed_ip 1;
+    #  }
+    #  if ($remote_addr = 95.223.106.91) { # Aymen Home
+    #    set $allowed_ip 1;
+    #  }
+    #  if ($remote_addr = 95.222.116.43) { # Nils Home
+    #    set $allowed_ip 1;
+    #  }
+    #  if ($remote_addr = 84.44.188.52) { # StefanP Home
+    #    set $allowed_ip 1;
+    #  }
+    #  if ($remote_addr = 78.154.13.51) { # Office Bulgaria Skobelev
+    #    set $allowed_ip 1;
+    #  }
+    #  if ($remote_addr = 89.25.63.203) { # Office Bibeto Razsad
+    #    set $allowed_ip 1;
+    #  }
+    #  if ($remote_addr = 78.94.231.177) { # Office DE
+    #    set $allowed_ip 1;
+    #  }
+    #  if ($remote_addr ~* "^10\.244\.") { # Pods CIDR
+    #    set $allowed_ip 1;
+    #  }
+    #  if ($remote_addr = 139.7.0.185) { # ligers that we need allow for callback contract summary pdf
+    #    set $allowed_ip 1;
+    #  }
+    #  if ($remote_addr = 139.7.147.93) { # Its the PROD (maybe Test also) ligers that we need allow for callback contract summary pdf
+    #    set $allowed_ip 1;
+    #  }
+    #
+    #  if ($allowed_ip = 1) {
+    #    set $allowed "true";
+    #  }
+    #
+    #  if ($allowed != "true") {
+    #    return 403;
+    #  }
 
-      nginx.ingress.kubernetes.io/rewrite-target: /$1
-      nginx.ingress.kubernetes.io/use-regex: "true"
-      kubernetes.io/ingress.class: "nginx"
-    name: load
-  spec:
-    rules:
-
-      # - host: grafana.tradelight.net
-      #   http:
-      #     paths:
-      #     - path: /(.*)
-      #       pathType: Prefix
-      #       backend:
-      #         service:
-      #           name: prometheus-grafana
-      #           port: 
-      #             number: 80
-      - host: easy4-ms.tradelight.net
-        http:
-         paths:
-         - path: "/kibana/(.*)"
-           pathType: Prefix
-           backend:
-             service:
-               name: kibana-logging
-               port: 
-                 number: 5601
-         - path: "/kibana"
-           pathType: Prefix
-           backend:
-             service:
-               name: kibana-logging
-               port: 
-                 number: 5601
-         - path: "/osf/(.*)"
-           pathType: Prefix
-           backend:
+    nginx.ingress.kubernetes.io/rewrite-target: /$1
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    kubernetes.io/ingress.class: "nginx"
+  name: load
+spec:
+  rules:
+    # - host: grafana.tradelight.net
+    #   http:
+    #     paths:
+    #     - path: /(.*)
+    #       pathType: Prefix
+    #       backend:
+    #         service:
+    #           name: prometheus-grafana
+    #           port:
+    #             number: 80
+    - host: easy4-ms.tradelight.net
+      http:
+        paths:
+          - path: "/kibana/(.*)"
+            pathType: Prefix
+            backend:
+              service:
+                name: kibana-logging
+                port:
+                  number: 5601
+          - path: "/kibana"
+            pathType: Prefix
+            backend:
+              service:
+                name: kibana-logging
+                port:
+                  number: 5601
+          - path: "/osf/(.*)"
+            pathType: Prefix
+            backend:
               service:
                 name: easy4-osf
                 port:
                   name: web
-         - path: "/gate/(.*)"
-           pathType: Prefix
-           backend:
+          - path: "/gate/(.*)"
+            pathType: Prefix
+            backend:
               service:
                 name: easy4-gateway
                 port:
                   name: web
-         - path: "/log/(.*)"
-           pathType: Prefix
-           backend:
+          - path: "/log/(.*)"
+            pathType: Prefix
+            backend:
               service:
                 name: easy4-log
                 port:
                   name: web
-         - path: "/epos/(.*)"
-           pathType: Prefix
-           backend:
+          - path: "/epos/(.*)"
+            pathType: Prefix
+            backend:
               service:
                 name: easy4-epos
                 port:
                   name: web
-         - path: "/epm/(.*)"
-           pathType: Prefix
-           backend:
+          - path: "/epm/(.*)"
+            pathType: Prefix
+            backend:
               service:
                 name: easy4-epm
                 port:
                   name: web
-         - path: "/otelo/(.*)"
-           pathType: Prefix
-           backend:
+          - path: "/otelo/(.*)"
+            pathType: Prefix
+            backend:
               service:
                 name: easy4-otelo
                 port:
                   name: web
-         - path: "/cable/(.*)"
-           pathType: Prefix
-           backend:
+          - path: "/cable/(.*)"
+            pathType: Prefix
+            backend:
               service:
                 name: easy4-cable
                 port:
                   name: web
-         - path: "/dsl/(.*)"
-           pathType: Prefix
-           backend:
+          - path: "/dsl/(.*)"
+            pathType: Prefix
+            backend:
               service:
                 name: easy4-dsl
                 port:
                   name: web
-         - path: "/vf/(.*)"
-           pathType: Prefix
-           backend:
+          - path: "/vf/(.*)"
+            pathType: Prefix
+            backend:
               service:
                 name: easy4-vf
                 port:
                   name: web
-         - path: "/tivano/(.*)"
-           pathType: Prefix
-           backend:
+          - path: "/tivano/(.*)"
+            pathType: Prefix
+            backend:
               service:
                 name: easy4-tivano
                 port:
                   name: web
-         - path: "/am/(.*)"
-           pathType: Prefix
-           backend:
+          - path: "/am/(.*)"
+            pathType: Prefix
+            backend:
               service:
                 name: easy4-am
                 port:
                   name: web
-         - path: "/io/(.*)"
-           pathType: Prefix
-           backend:
+          - path: "/io/(.*)"
+            pathType: Prefix
+            backend:
               service:
                 name: easy4-io
                 port:
                   name: web
-         - path: "/ds/(.*)"
-           pathType: Prefix
-           backend:
+          - path: "/ds/(.*)"
+            pathType: Prefix
+            backend:
               service:
                 name: easy4-ds
                 port:
                   name: web
-         - path: "/tm/(.*)"
-           pathType: Prefix
-           backend:
+          - path: "/tm/(.*)"
+            pathType: Prefix
+            backend:
               service:
                 name: tm-service
                 port:
                   name: web
 
-      # - host: kibana.tradelight.net
-      #   http:
-      #     paths:
-      #     - path: /(.*)
-      #       pathType: Prefix
-      #       backend:
-      #         service:
-      #           name: kibana-logging
-      #           port: 
-      #             number: 5601  
+    # - host: kibana.tradelight.net
+    #   http:
+    #     paths:
+    #     - path: /(.*)
+    #       pathType: Prefix
+    #       backend:
+    #         service:
+    #           name: kibana-logging
+    #           port:
+    #             number: 5601
 
-      - host: easy4-sso.tradelight.net
-        http:
-          paths:
+    - host: easy4-sso.tradelight.net
+      http:
+        paths:
           - path: /(.*)
             pathType: Prefix
             backend:
@@ -1818,9 +1817,9 @@ spec:
                 port:
                   name: web
 
-      - host: osf.tradelight.net
-        http:
-          paths:
+    - host: osf.tradelight.net
+      http:
+        paths:
           - path: /(.*)
             pathType: Prefix
             backend:
@@ -1829,9 +1828,9 @@ spec:
                 port:
                   name: web
 
-      - host: cv.tradelight.net
-        http:
-          paths:
+    - host: cv.tradelight.net
+      http:
+        paths:
           - path: /(.*)
             pathType: Prefix
             backend:
@@ -1840,141 +1839,141 @@ spec:
                 port:
                   name: web
 
-      # - host: easy4-gate.tradelight.net
-      #   http:
-      #     paths:
-      #     - path: /(.*)
-      #       pathType: Prefix
-      #       backend:
-      #         service:
-      #           name: easy4-gateway
-      #           port:
-      #             name: web
+    # - host: easy4-gate.tradelight.net
+    #   http:
+    #     paths:
+    #     - path: /(.*)
+    #       pathType: Prefix
+    #       backend:
+    #         service:
+    #           name: easy4-gateway
+    #           port:
+    #             name: web
 
-      # - host: easy4-epos.tradelight.net
-      #   http:
-      #     paths:
-      #     - path: /(.*)
-      #       pathType: Prefix
-      #       backend:
-      #         service:
-      #           name: easy4-epos
-      #           port:
-      #             name: web
+    # - host: easy4-epos.tradelight.net
+    #   http:
+    #     paths:
+    #     - path: /(.*)
+    #       pathType: Prefix
+    #       backend:
+    #         service:
+    #           name: easy4-epos
+    #           port:
+    #             name: web
 
-      # - host: easy4-epm.tradelight.net
-      #   http:
-      #     paths:
-      #     - path: /(.*)
-      #       pathType: Prefix
-      #       backend:
-      #         service:
-      #           name: easy4-epm
-      #           port:
-      #             name: web
+    # - host: easy4-epm.tradelight.net
+    #   http:
+    #     paths:
+    #     - path: /(.*)
+    #       pathType: Prefix
+    #       backend:
+    #         service:
+    #           name: easy4-epm
+    #           port:
+    #             name: web
 
-      # - host: easy4-otelo.tradelight.net
-      #   http:
-      #     paths:
-      #     - path: /(.*)
-      #       pathType: Prefix
-      #       backend:
-      #         service:
-      #           name: easy4-otelo
-      #           port:
-      #             name: web
-      
-      # - host: easy4-cable.tradelight.net
-      #   http:
-      #     paths:
-      #     - path: /(.*)
-      #       pathType: Prefix
-      #       backend:
-      #         service:
-      #           name: easy4-cable
-      #           port:
-      #             name: web
-      
-      # - host: easy4-dsl.tradelight.net
-      #   http:
-      #     paths:
-      #     - path: /(.*)
-      #       pathType: Prefix
-      #       backend:
-      #         service:
-      #           name: easy4-dsl
-      #           port: 
-      #             name: web
+    # - host: easy4-otelo.tradelight.net
+    #   http:
+    #     paths:
+    #     - path: /(.*)
+    #       pathType: Prefix
+    #       backend:
+    #         service:
+    #           name: easy4-otelo
+    #           port:
+    #             name: web
 
-      # - host: easy4-vf.tradelight.net
-      #   http:
-      #     paths:
-      #     - path: /(.*)
-      #       pathType: Prefix
-      #       backend:
-      #         service:
-      #           name: easy4-vf
-      #           port: 
-      #             name: web
-      
-      # - host: easy4-tivano.tradelight.net
-      #   http:
-      #     paths:
-      #     - path: /(.*)
-      #       pathType: Prefix
-      #       backend:
-      #         service:
-      #           name: easy4-tivano
-      #           port:
-      #             name: web
+    # - host: easy4-cable.tradelight.net
+    #   http:
+    #     paths:
+    #     - path: /(.*)
+    #       pathType: Prefix
+    #       backend:
+    #         service:
+    #           name: easy4-cable
+    #           port:
+    #             name: web
 
-      # - host: easy4-am.tradelight.net
-      #   http:
-      #     paths:
-      #     - path: /(.*)
-      #       pathType: Prefix
-      #       backend:
-      #         service:
-      #           name: easy4-am
-      #           port:
-      #             name: web
+    # - host: easy4-dsl.tradelight.net
+    #   http:
+    #     paths:
+    #     - path: /(.*)
+    #       pathType: Prefix
+    #       backend:
+    #         service:
+    #           name: easy4-dsl
+    #           port:
+    #             name: web
 
-      # - host: easy4-io.tradelight.net
-      #   http:
-      #     paths:
-      #     - path: /(.*)
-      #       pathType: Prefix
-      #       backend:
-      #         service:
-      #           name: easy4-io
-      #           port:
-      #             name: web
+    # - host: easy4-vf.tradelight.net
+    #   http:
+    #     paths:
+    #     - path: /(.*)
+    #       pathType: Prefix
+    #       backend:
+    #         service:
+    #           name: easy4-vf
+    #           port:
+    #             name: web
 
-      # - host: easy4-sign.tradelight.net
-      #   http:
-      #     paths:
-      #     - path: /(.*)
-      #       pathType: Prefix
-      #       backend:
-      #         service:
-      #           name: easy4-ds
-      #           port:
-      #             name: web
+    # - host: easy4-tivano.tradelight.net
+    #   http:
+    #     paths:
+    #     - path: /(.*)
+    #       pathType: Prefix
+    #       backend:
+    #         service:
+    #           name: easy4-tivano
+    #           port:
+    #             name: web
 
-      - host: bo3.tradelight.net
-        http:
-          paths:
-            - path: /(.*)
-              pathType: Prefix
-              backend:
-                service:
-                  name: bo-service
-                  port:
-                    name: web
-      
-      - host: base.tradelight.net
-        http:
-          paths:
+    # - host: easy4-am.tradelight.net
+    #   http:
+    #     paths:
+    #     - path: /(.*)
+    #       pathType: Prefix
+    #       backend:
+    #         service:
+    #           name: easy4-am
+    #           port:
+    #             name: web
+
+    # - host: easy4-io.tradelight.net
+    #   http:
+    #     paths:
+    #     - path: /(.*)
+    #       pathType: Prefix
+    #       backend:
+    #         service:
+    #           name: easy4-io
+    #           port:
+    #             name: web
+
+    # - host: easy4-sign.tradelight.net
+    #   http:
+    #     paths:
+    #     - path: /(.*)
+    #       pathType: Prefix
+    #       backend:
+    #         service:
+    #           name: easy4-ds
+    #           port:
+    #             name: web
+
+    - host: bo3.tradelight.net
+      http:
+        paths:
+          - path: /(.*)
+            pathType: Prefix
+            backend:
+              service:
+                name: bo-service
+                port:
+                  name: web
+
+    - host: base.tradelight.net
+      http:
+        paths:
           - path: /(.*)
             pathType: Prefix
             backend:
@@ -1982,10 +1981,10 @@ spec:
                 name: temo-web
                 port:
                   name: web
-                  
-      - host: easy4-ui.tradelight.net
-        http:
-          paths:
+
+    - host: easy4-ui.tradelight.net
+      http:
+        paths:
           - path: /(.*)
             pathType: Prefix
             backend:
@@ -1993,39 +1992,39 @@ spec:
                 name: easy4-ui
                 port:
                   name: web
-        
-      # - host: checkmk-monitoring.tradelight.net
-      #   http:
-      #     paths:
-      #     - path: /(.*)
-      #       pathType: Prefix
-      #       backend:
-      #         service:
-      #           name: checkmk-monitoring
-      #           port: 
-      #             number: 8080
-                
-    # This section is only required if TLS is to be enabled for the Ingress
-    tls:
-        - hosts:
-            # - grafana.tradelight.net
-            - easy4-ms.tradelight.net
-            # - kibana.tradelight.net
-            - easy4-sso.tradelight.net
-            - osf.tradelight.net
-            # - easy4-gate.tradelight.net
-            # - easy4-epos.tradelight.net
-            # - easy4-epm.tradelight.net
-            # - easy4-otelo.tradelight.net
-            # - easy4-cable.tradelight.net
-            - base.tradelight.net
-            - easy4-ui.tradelight.net
-            # - easy4-am.tradelight.net
-            # - easy4-io.tradelight.net
-            # - easy4-sign.tradelight.net
-            - bo3.tradelight.net
-            # - easy4-tivano.tradelight.net
-            # - checkmk-monitoring.tradelight.net
-            # - easy4-dsl.tradelight.net
-            # - easy4-vf.tradelight.net
-          secretName: easy4-cert
+
+    # - host: checkmk-monitoring.tradelight.net
+    #   http:
+    #     paths:
+    #     - path: /(.*)
+    #       pathType: Prefix
+    #       backend:
+    #         service:
+    #           name: checkmk-monitoring
+    #           port:
+    #             number: 8080
+
+  # This section is only required if TLS is to be enabled for the Ingress
+  tls:
+    - hosts:
+        # - grafana.tradelight.net
+        - easy4-ms.tradelight.net
+        # - kibana.tradelight.net
+        - easy4-sso.tradelight.net
+        - osf.tradelight.net
+        # - easy4-gate.tradelight.net
+        # - easy4-epos.tradelight.net
+        # - easy4-epm.tradelight.net
+        # - easy4-otelo.tradelight.net
+        # - easy4-cable.tradelight.net
+        - base.tradelight.net
+        - easy4-ui.tradelight.net
+        # - easy4-am.tradelight.net
+        # - easy4-io.tradelight.net
+        # - easy4-sign.tradelight.net
+        - bo3.tradelight.net
+        # - easy4-tivano.tradelight.net
+        # - checkmk-monitoring.tradelight.net
+        # - easy4-dsl.tradelight.net
+        # - easy4-vf.tradelight.net
+      secretName: easy4-cert

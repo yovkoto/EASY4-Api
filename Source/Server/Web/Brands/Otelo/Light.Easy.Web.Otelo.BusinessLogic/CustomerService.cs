@@ -189,7 +189,8 @@
                     contract.BookedProduct = MappingProfile.MapperInstance
                         .Map(booked.Data.BookedTariff, new ProductDTO());
 
-                    contract.ContractStartDate = DateTime.Parse(booked.Data.BookedTariff.ContractStartDate,
+                    contract.ContractStartDate = DateTime.Parse(
+                        booked.Data.BookedTariff.ContractStartDate,
                         CultureInfo.InvariantCulture);
                     contract.ContractPeriod = booked.Data.BookedTariff.ContractPeriod.ToString() + "m";
                     contract.BookedProduct.HardwareContracts = booked.Data.HardwareContracts;
@@ -294,6 +295,16 @@
                     var emailStatus = this.brandApiService
                         .Run<CustomerEmailStatusResponse, EmailConfirmation>(
                             this.PrepareRequest(new CustomerEmailStatusRequest(operation), token));
+
+                    var cancelationInfo = this.brandApiService
+                        .Run<CustomerContractDismissalCancellationResponse, CustomerContractDismissalCancellation>(
+                            this.PrepareRequest(new CustomerContractDismissalCancellationRequest(operation, login.Username), token));
+
+                    if (cancelationInfo.Error == null)
+                    {
+                        contract.CustomerContractDismissalCancellation =
+                            MappingProfile.MapperInstance.Map<CustomerContractDismissalCancellationDTO>(cancelationInfo.Data);
+                    }
 
                     if (emailStatus.Ok)
                     {

@@ -16,6 +16,7 @@
     using Light.Easy.Web.AM.Domain.Models;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Web.AM.Domain.DTO;
+    using Light.Easy.Domain.Data;
 
     public class AutoMapperProfile : Profile
     {
@@ -200,6 +201,8 @@
             this.CreateMap<MessageStatusDTO, MessageStatus>().ReverseMap();
 
             this.CreateMap<GroupDTO, Group>().ReverseMap();
+
+            this.CreateMap<Group, LinqGroupFilterModel>();
 
             this.CreateMap<GroupMembershipDTO, GroupMembership>().ReverseMap();
 

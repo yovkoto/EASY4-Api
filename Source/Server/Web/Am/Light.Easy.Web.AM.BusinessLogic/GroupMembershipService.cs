@@ -9,6 +9,9 @@
     using Light.Easy.Web.AM.Domain;
     using Light.Easy.Web.AM.Domain.DTO;
     using Microsoft.EntityFrameworkCore;
+    using Light.Easy.Web.AM.Domain.Filter;
+    using Light.Easy.Domain.Shared.Error;
+    using static Light.Easy.Domain.Common.Constants;
 
     public class GroupMembershipService : IGroupMembershipService
     {
@@ -69,9 +72,16 @@
             await this.groupMembershipRepository.Remove(mapped);
         }
 
-        public Task RemoveByKey(params object[] keyValues)
+        public async Task RemoveByKey(params object[] keyValues)
         {
-            throw new NotImplementedException();
+            var existing = await this.groupMembershipRepository.GetByKey(keyValues[0]);
+
+            if (existing == null)
+            {
+                throw new EasyException(ErrorCodes.Container.Am.UserNotFound);
+            }
+
+            await this.groupMembershipRepository.Remove(existing);
         }
 
         public async Task Update(GroupMembershipDTO entity)
@@ -81,5 +91,25 @@
         }
 
         public async Task<IEnumerable<GroupMembershipDTO>> GetByVoid(string voId) => MappingProfile.MapperInstance.Map<IEnumerable<GroupMembershipDTO>>(await this.groupMembershipRepository.Query().Where(x => x.Void == voId).ToListAsync());
+
+        public async Task<GroupMembershipFilterResponse> Filter(GroupMembershipFilterCriteria model) => await this.groupMembershipRepository
+                    .Filter(model)
+                    .ContinueWith(x => this.PrepareFilterData(x.Result).Result);
+
+        private async Task<GroupMembershipFilterResponse> PrepareFilterData(GroupMembershipFilterResponse model)
+        {
+            var ids = model.TempSet.Select(x => x.Id).ToList();
+
+            var gm = await this.groupMembershipRepository.Query()
+                .AsNoTracking()
+                .Where(x => ids.Contains(x.Id))
+                .ToListAsync();
+
+            model.GroupMemberships = gm
+                .Select(x => MappingProfile.MapperInstance.Map<GroupMembership, GroupMembershipDTO>(x))
+                .ToList();
+
+            return model;
+        }
     }
 }

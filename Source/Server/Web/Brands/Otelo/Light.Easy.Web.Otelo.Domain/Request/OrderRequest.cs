@@ -4,6 +4,7 @@
     using System.Linq;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Error;
@@ -114,11 +115,10 @@
                 || data.ActivationType == Easy.Domain.Common.Enums.EActivationType.belatedPorting)
             {
                 var cfg = data.Config.First();
-
                 order.Mnp = new Model.Mnp.Portation()
                 {
                     PortingDateType = (EPortingDateType)(int)data.PortingType,
-                    Msisdn = cfg.Msisdn,
+                    Msisdn = MsisdnHelper.ToGermanMsisdn(cfg.Msisdn),
                     Network = cfg.Network,
                     Provider = cfg.Provider,
                     PortingConsent = cfg.PortingConsent ?? false,

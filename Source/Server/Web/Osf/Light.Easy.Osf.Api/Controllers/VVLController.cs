@@ -24,7 +24,7 @@
         [HttpPost("[action]")]
         [AllowAnonymous]
         [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
-        public async Task<IActionResult> ImportVVLExcelFile([FromForm] IFormFile file)
+        public async Task<IActionResult> ImportVVLExcelFile(IFormFile file)
         {
             if (file == null || file.Length == 0)
             {

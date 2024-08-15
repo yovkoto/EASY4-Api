@@ -8,7 +8,7 @@
 
     public enum EMessageContentType
     {
-        Undefined = 0,
+        None = 0,
         Plain = 1,
         Html = 2
     }

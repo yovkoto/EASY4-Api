@@ -9,6 +9,7 @@
     using Light.Easy.Web.Otelo.Domain;
     using Light.Easy.Web.Otelo.Domain.Model;
     using Light.Easy.Web.Otelo.Domain.Model.Consent;
+    using Light.Easy.Web.Otelo.Domain.Model.Customer;
     using Light.Easy.Web.Otelo.Domain.Model.Mnp;
     using Light.Easy.Web.Otelo.Domain.Model.Store;
 
@@ -85,6 +86,11 @@
                 .ForMember(t => t.Price, s => s.MapFrom(d => d));
 
             this.CreateMap<CustomerConsentsModel, ConsentsDTO>();
+
+            this.CreateMap<PossibleDismissal, PossibleDismissalDTO>();
+            this.CreateMap<PendingDismissal, PendingDismissalDTO>();
+            this.CreateMap<PossibleDismissalReason, PossibleDismissalReasonDTO>();
+            this.CreateMap<CustomerContractDismissalCancellation, CustomerContractDismissalCancellationDTO>();
 
             // this.CreateMap<FeeDTO, int>()
             //    .ForMember(t => t, s => s.MapFrom(d => d.price));

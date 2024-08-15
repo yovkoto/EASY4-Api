@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Gateway.Api.Controllers
 {
+    using System;
     using System.IO;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Abstractions;
@@ -39,7 +40,7 @@
             if (data == null)
             {
                 var client = this.bus.CreateRequestClient<GetTypesRequest>();
-                using var req = client.Create(new GetTypesRequest { });
+                using var req = client.Create(new GetTypesRequest { CorrelationId = Guid.NewGuid() });
 
                 var response = await req.GetResponse<GetTypesResponse>();
                 await this.cache.SetObjectAsync(this.key, response.Message);

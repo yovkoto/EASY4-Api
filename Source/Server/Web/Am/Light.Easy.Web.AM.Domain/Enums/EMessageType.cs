@@ -2,7 +2,7 @@
 {
     public enum EMessageType
     {
-        Undefined = 0,
+        None = 0,
         Error = 1,
         Hint = 2,
         Info = 3,
