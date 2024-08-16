@@ -5,6 +5,7 @@
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Booking.Domain;
     using Light.Easy.Booking.Domain.Filter;
+    using Light.Easy.Cache.BusinessLogic;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Enums;
@@ -22,7 +23,9 @@
     using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Domain.Web.Attributes;
     using Light.Easy.Models.DTO.Booking;
+    using Light.Easy.Web.EPM.Domain;
     using MassTransit;
+    using Microsoft.AspNetCore.Mvc.ViewFeatures;
     using Microsoft.EntityFrameworkCore;
     using Microsoft.Extensions.Configuration;
     using MongoDB.Driver;
@@ -54,6 +57,7 @@
         private readonly ICache cache;
         private readonly IMongoService mongoService;
         private readonly IBus bus;
+        private readonly GlobalEpmCache epmCache;
 
         public BookingService(
             IBookingRepository bookingReposiotry,
@@ -86,6 +90,7 @@
             this.mongoService = mongoService;
             this.bus = bus;
 
+            this.epmCache = new GlobalEpmCache(this.cache);
             this.cmSupportCache = CmSupportCache.CreateInstance(this.cache, this.mongoService, this.configuration);
             this.mapper = mapper;
             this.bookingDbContext = bookingDbContext;
@@ -840,7 +845,7 @@
                 return null;
             }
 
-            void addOptions(Product target, List<Easy.Domain.Shared.Models.Tree> source, string parent = null)
+            void AddOptions(Product target, List<Easy.Domain.Shared.Models.Tree> source, string parent = null)
             {
                 foreach (var option in source)
                 {
@@ -859,7 +864,27 @@
 
                     if (option.Children != null && option.Children.Count > 0)
                     {
-                        addOptions(target, option.Children, option.Id);
+                        AddOptions(target, option.Children, option.Id);
+                    }
+                }
+            }
+
+            // todo: (2024-08-16 sm) -> check why crashing in epm
+            async void AddHardware(Product target, IList<Tree> options)
+            {
+                return;
+
+                var brand = (await this.epmCache.GetBrands<BrandEPM>()).FirstOrDefault(x => x.Id == BrandKeys.Cable2 || x.Id == BrandKeys.Cable);
+
+                foreach (var o in options)
+                {
+                    var oo = brand.Hardware.Where(x => x.Id == o.Id).FirstOrDefault();
+
+                    if (oo != null)
+                    {
+                        target.HardwareId = oo.Id;
+
+                        break;
                     }
                 }
             }
@@ -936,8 +961,14 @@
                         }
                     }
 
+                    // assign the correct hardwar eto the product.
+                    if (order.BrandId == BrandKeys.Cable || order.BrandId == BrandKeys.Unity)
+                    {
+                        AddHardware(targetProduct, product.Children);
+                    }
+
                     // for cable all eements are childs of the main product, otherwiese product->hardware->options
-                    addOptions(targetProduct, order.BrandId == BrandKeys.Cable ? product.Children : product.Children[0].Children);
+                    AddOptions(targetProduct, order.BrandId == BrandKeys.Cable || order.BrandId == BrandKeys.Unity ? product.Children : product.Children[0].Children);
                 }
 
                 // this.orderRepository.Update(oo);
