@@ -20,6 +20,7 @@
     <ProjectReference Include="..\..\..\Light.Easy.Domain.Messaging\Light.Easy.Domain.Messaging.csproj" />
     <ProjectReference Include="..\..\..\Light.Easy.Domain.Security\Light.Easy.Domain.Security.csproj" />
     <ProjectReference Include="..\..\..\Web\Epos\Light.Easy.Epos.BusinessLogic\Light.Easy.Epos.BusinessLogic.csproj" />
+    <ProjectReference Include="..\..\Cache\Light.Easy.Cache.BusinessLogic\Light.Easy.Cache.BusinessLogic.csproj" />
     <ProjectReference Include="..\Light.Easy.Booking.DataAccess.Abstractions\Light.Easy.Booking.DataAccess.Abstractions.csproj" />
     <ProjectReference Include="..\Light.Easy.Booking.DataAccess\Light.Easy.Booking.DataAccess.csproj" />
     <ProjectReference Include="..\Light.Easy.Booking.Domain\Light.Easy.Booking.Domain.csproj" />
