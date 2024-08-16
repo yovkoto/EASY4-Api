@@ -869,8 +869,11 @@
                 }
             }
 
+            // todo: (2024-08-16 sm) -> check why crashing in epm
             async void AddHardware(Product target, IList<Tree> options)
             {
+                return;
+
                 var brand = (await this.epmCache.GetBrands<BrandEPM>()).FirstOrDefault(x => x.Id == BrandKeys.Cable2 || x.Id == BrandKeys.Cable);
 
                 foreach (var o in options)
