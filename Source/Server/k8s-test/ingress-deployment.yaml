@@ -1806,16 +1806,16 @@ spec:
     #           port:
     #             number: 5601
 
-    - host: easy4-sso.tradelight.net
-      http:
-        paths:
-          - path: /(.*)
-            pathType: Prefix
-            backend:
-              service:
-                name: easy4-sso
-                port:
-                  name: web
+    # - host: easy4-sso.tradelight.net
+    #   http:
+    #     paths:
+    #       - path: /(.*)
+    #         pathType: Prefix
+    #         backend:
+    #           service:
+    #             name: easy4-sso
+    #             port:
+    #               name: web
 
     - host: osf.tradelight.net
       http:
@@ -2010,7 +2010,7 @@ spec:
         # - grafana.tradelight.net
         - easy4-ms.tradelight.net
         # - kibana.tradelight.net
-        - easy4-sso.tradelight.net
+        # - easy4-sso.tradelight.net
         - osf.tradelight.net
         # - easy4-gate.tradelight.net
         # - easy4-epos.tradelight.net
