@@ -1,10 +1,9 @@
-﻿namespace Light.Easy.Osf.Domain.Lead.Request
+﻿namespace Light.Easy.Osf.Domain.Lead.Request.External
 {
     using System.Collections.Generic;
-    using Light.Easy.Domain.Common.Enums;
     using Newtonsoft.Json;
 
-    public class SearchLeadRequest
+    public class SearchLeadExternalRequest
     {
         [JsonProperty("q")]
         public string Phone { get; set; }
@@ -14,7 +13,6 @@
         [JsonProperty("sobjects")]
         public List<SObject> SObjects { get; set; }
 
-        //public ELeadSearchFieldType In { get; set; }
         public string In { get; set; }
     }
 }

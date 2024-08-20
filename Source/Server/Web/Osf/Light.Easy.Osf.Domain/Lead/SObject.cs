@@ -2,7 +2,7 @@
 {
     public class SObject
     {
-        public string Name { get; set; }
+        public string Name => "Lead";
 
         public string Where { get; set; }
 

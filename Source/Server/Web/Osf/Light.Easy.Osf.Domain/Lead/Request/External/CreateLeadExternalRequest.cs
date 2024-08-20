@@ -1,9 +1,9 @@
-﻿namespace Light.Easy.Osf.Domain.Lead.Request
+﻿namespace Light.Easy.Osf.Domain.Lead.Request.External
 {
     using System;
     using Newtonsoft.Json;
 
-    public class CreateLeadRequest
+    public class CreateLeadExternalRequest
     {
         public string Status { get; set; }
 

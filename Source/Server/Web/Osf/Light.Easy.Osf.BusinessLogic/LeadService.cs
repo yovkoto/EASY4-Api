@@ -4,9 +4,11 @@
     using System.Net.Http;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Common.Utils;
+    using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
-    using Light.Easy.Osf.Domain.Lead.Request;
+    using Light.Easy.Osf.Domain.Lead.Request.App;
+    using Light.Easy.Osf.Domain.Lead.Request.External;
     using Light.Easy.Osf.Domain.Lead.Response;
     using Light.Easy.Osf.Domain.Settings;
     using Microsoft.Extensions.Options;
@@ -25,7 +27,7 @@
             this.settings = settings.CurrentValue ?? throw new ArgumentNullException(nameof(settings));
         }
 
-        public async Task<CreateLeadResponse> CreateLead(CreateLeadRequest request)
+        public async Task<CreateLeadResponse> CreateLead(CreateLeadExternalRequest request)
         {
             var net = new NetRequest()
             {
@@ -41,15 +43,17 @@
             return JsonConvert.DeserializeObject<CreateLeadResponse>(raw);
         }
 
-        public async Task<SearchLeadResponse> SearchLead(SearchLeadRequest request)
+        public async Task<SearchLeadResponse> SearchLead(SearchLeadAppRequest request)
         {
+            var externalRequest = MappingProfile.MapperInstance.Map<SearchLeadExternalRequest>(request);
+
             var net = new NetRequest()
             {
                 Method = HttpMethod.Post,
                 Url = this.settings.Lead.Url + "/parameterizedSearch",
                 ContentType = HttpContentType.ApplicationJson,
                 Headers = this.settings.Lead.Headers,
-                Data = JsonConvert.SerializeObject(request),
+                Data = JsonConvert.SerializeObject(externalRequest),
             };
 
             var raw = await this.ExecuteRequest(net, ErrorCodes.Container.Osf.SearchLeadRequestError);
