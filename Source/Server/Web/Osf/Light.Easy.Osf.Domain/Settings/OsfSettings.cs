@@ -6,6 +6,8 @@
 
         public APIsSettings Session { get; set; }
 
+        public APIsSettings Lead { get; set; }
+
         public APIsSettings SessionVodafon { get; set; }
 
         public APIsSettings CustomerSearch { get; set; }

@@ -184,6 +184,7 @@
                     public const string OsfNbaMongoEntityNotFound = "7x0600031-404";
                     public const string OsfNbaMongoEntityMappingError = "7x0600032-400";
                     public const string BirthdayMissing = "7x0600033-400";
+                    public const string SearchLeadRequestError = "7x0600034-400";
                 }
 
                 public static class Ds
