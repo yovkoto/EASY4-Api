@@ -4,6 +4,7 @@
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
     using Light.Easy.Osf.Domain.SessionModels;
+    using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
 
     public class SessionController : EasyBaseController
