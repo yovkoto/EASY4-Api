@@ -28,7 +28,7 @@
                             new SObject
                             {
                                 Limit = src.Limit,
-                                Where = $"Status IN ({string.Join(", ", src.Statuses.Select(x => $"'{x}'"))})"
+                                Where = $"Status IN ({string.Join(", ", src.Statuses.Select(x => $"'{x}'"))}) {string.Format(src.PostalCode != null ? $"AND PostalCode='{src.PostalCode}'" : string.Empty)}"
                             }
                         }))
                 .ForMember(dest => dest.In, opt => opt.MapFrom(src => src.LeadSearchFieldType.ToString()));

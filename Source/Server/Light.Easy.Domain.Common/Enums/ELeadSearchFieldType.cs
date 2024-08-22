@@ -4,5 +4,6 @@
     {
         Phone = 0,
         All = 1,
+        Name = 2,
     }
 }

@@ -9,6 +9,7 @@
     using Microsoft.AspNetCore.Mvc;
 
     [Route("[controller]/[action]")]
+    [AllowAnonymous]
     public class LeadController : ApiController
     {
         private readonly ILeadService leadService;
@@ -29,5 +30,11 @@
         {
             return this.Ok(await this.leadService.SearchLead(request));
         }
+
+        //[HttpPatch]
+        //public async Task<IActionResult> Update()
+        //{
+
+        //}
     }
 }
