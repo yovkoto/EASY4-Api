@@ -6,7 +6,7 @@
     public class SearchLeadExternalRequest
     {
         [JsonProperty("q")]
-        public string Phone { get; set; }
+        public string Q { get; set; }
 
         public List<string> Fields { get; set; }
 

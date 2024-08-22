@@ -36,6 +36,9 @@
         [JsonProperty("Address_Addition__c")]
         public string AddressAddition { get; set; }
 
+        [JsonProperty("Current_Sales_Unit_Id__c")]
+        public string CurrentSalesUnitId { get; set; }
+
         public string PostalCode { get; set; }
 
         public string City { get; set; }

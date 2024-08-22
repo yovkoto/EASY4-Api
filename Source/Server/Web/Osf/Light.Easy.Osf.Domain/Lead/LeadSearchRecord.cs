@@ -22,7 +22,8 @@
 
         public string Email { get; set; }
 
-        public DateTime BirthDate { get; set; }
+        [JsonProperty("Birthdate__c")]
+        public DateTime? BirthDate { get; set; }
 
         [JsonProperty("Address_Id__c")]
         public string AddressId { get; set; }
