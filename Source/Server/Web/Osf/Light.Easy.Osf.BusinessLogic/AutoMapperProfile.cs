@@ -32,6 +32,8 @@
                             }
                         }))
                 .ForMember(dest => dest.In, opt => opt.MapFrom(src => src.LeadSearchFieldType.ToString()));
+
+            this.CreateMap<UpdateLeadAppRequest, UpdateLeadExternalRequest>();
         }
     }
 }

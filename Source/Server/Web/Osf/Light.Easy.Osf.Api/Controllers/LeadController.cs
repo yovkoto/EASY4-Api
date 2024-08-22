@@ -1,15 +1,13 @@
 ﻿namespace Light.Easy.Osf.Api.Controllers
 {
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Shared.Controllers;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
     using Light.Easy.Osf.Domain.Lead.Request.App;
     using Light.Easy.Osf.Domain.Lead.Request.External;
-    using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
+    using System.Threading.Tasks;
 
     [Route("[controller]/[action]")]
-    [AllowAnonymous]
     public class LeadController : ApiController
     {
         private readonly ILeadService leadService;
@@ -31,10 +29,11 @@
             return this.Ok(await this.leadService.SearchLead(request));
         }
 
-        //[HttpPatch]
-        //public async Task<IActionResult> Update()
-        //{
-
-        //}
+        [HttpPut]
+        public async Task<IActionResult> Update(UpdateLeadAppRequest request)
+        {
+            await this.leadService.UpdateLead(request);
+            return this.Ok();
+        }
     }
 }

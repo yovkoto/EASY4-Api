@@ -38,7 +38,7 @@
                 Data = JsonConvert.SerializeObject(request),
             };
 
-            var raw = await this.ExecuteRequest(net, ErrorCodes.Container.Osf.SearchLeadRequestError);
+            var raw = await this.ExecuteRequest(net, ErrorCodes.Container.Osf.CreateLeadRequestError);
 
             return JsonConvert.DeserializeObject<CreateLeadResponse>(raw);
         }
@@ -61,6 +61,23 @@
             return JsonConvert.DeserializeObject<SearchLeadResponse>(raw);
         }
 
+        public async Task UpdateLead(UpdateLeadAppRequest request)
+        {
+            var externalRequest = MappingProfile.MapperInstance.Map<UpdateLeadExternalRequest>(request);
+
+            var net = new NetRequest()
+            {
+                Method = HttpMethod.Patch,
+                Url = this.settings.Lead.Url + $"/sobjects/Lead/{request.LeadId}",
+                ContentType = HttpContentType.ApplicationJson,
+                Headers = this.settings.Lead.Headers,
+                Data = JsonConvert.SerializeObject(externalRequest),
+            };
+
+            var raw = await this.ExecuteRequest(net, ErrorCodes.Container.Osf.UpdateLeadRequestError);
+
+        }
+
         private async Task<string> ExecuteRequest(NetRequest net, string errorCode)
         {
             var failedAuthorization = false;
@@ -77,6 +94,7 @@
                 return res.Raw;
             }
 
+            // Used when we change the urls in the configuration because if the last token has not expired we get unauthorized error
             if (!failedAuthorization && res.StatusCode == System.Net.HttpStatusCode.Unauthorized)
             {
                 await this.sessionService.RemoveSession(SessionKey);

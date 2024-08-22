@@ -10,5 +10,7 @@
         Task<CreateLeadResponse> CreateLead(CreateLeadExternalRequest request);
 
         Task<SearchLeadResponse> SearchLead(SearchLeadAppRequest request);
+
+        Task UpdateLead(UpdateLeadAppRequest request);
     }
 }
