@@ -28,5 +28,7 @@
 
         [JsonProperty("Birthdate__c")]
         public DateTime? BirthDate { get; set; }
+
+        public string Description { get; set; }
     }
 }

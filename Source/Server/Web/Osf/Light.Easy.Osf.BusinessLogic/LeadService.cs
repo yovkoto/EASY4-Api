@@ -75,7 +75,6 @@
             };
 
             var raw = await this.ExecuteRequest(net, ErrorCodes.Container.Osf.UpdateLeadRequestError);
-
         }
 
         private async Task<string> ExecuteRequest(NetRequest net, string errorCode)
