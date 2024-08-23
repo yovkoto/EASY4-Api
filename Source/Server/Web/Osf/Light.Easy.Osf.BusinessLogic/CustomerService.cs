@@ -40,6 +40,8 @@
     using Newtonsoft.Json.Serialization;
     using System.Globalization;
     using static Light.Easy.Domain.Common.Constants;
+    using Light.Easy.Osf.Domain.Lead.Request.App;
+    using System.Drawing.Drawing2D;
 
     public class OsfCustomerService : IOsfCustomerService
     {
@@ -55,6 +57,7 @@
         private readonly IConfiguration config;
         private readonly ICache cache;
         private readonly ContainerCache containerCache;
+        private readonly ILeadService leadService;
 
         public OsfCustomerService(
             ILogger<OsfCustomerService> logger,
@@ -64,7 +67,8 @@
             IVVLService vvLService,
             ITippService tippService,
             IConfiguration config,
-            ICache cache)
+            ICache cache,
+            ILeadService leadService)
         {
             this.httpHelperService = httpHelperService;
             this.logger = logger;
@@ -75,6 +79,7 @@
             this.config = config;
             this.tippService = tippService;
             this.cache = cache;
+            this.leadService = leadService;
             this.containerCache = new ContainerCache(this.cache);
         }
 
@@ -121,9 +126,76 @@
                 {
                     await this.LoadNBA(brand, res, context.Principal.VoId, context.Principal);
                 }
+
+                if (brand == BrandKeys.Vodafone)
+                {
+                    await this.LoadLead(res);
+                }
             }
 
             return res;
+        }
+
+        private async Task<CustomerResultModel> LoadLead(CustomerResultModel model)
+        {
+            SearchLeadAppRequest searchLeadAppRequest = new SearchLeadAppRequest();
+            //searchLeadAppRequest.Phone = model.Msisdn;
+            searchLeadAppRequest.Phone = "+00491738520029";
+            searchLeadAppRequest.Fields = new List<string>()
+            {
+                "Status",
+                "Salutation",
+                "FirstName",
+                "LastName",
+              "Phone",
+             "Email",
+        "Birthdate__c",
+        "Address_Id__c",
+        "Street_Name__c",
+        "House_Number__c",
+        "Address_Addition__c",
+        "PostalCode",
+        "City",
+        "Calls__c",
+        "Latest_Call__c",
+        "Follow_Up__c",
+        "Next_Action__c",
+        "Provider__c",
+        "Current_Sales_Unit_Id__c",
+        "Customer_Id__c",
+        "Discard_Reason__c",
+        "Lead_Id__c",
+        "LeadSource",
+        "Monthly_Rate__c",
+        "Product_Interest__c",
+        "Provision_End__c",
+        "Sales_Action__c",
+        "Sales_Channel__c",
+        "External_Id__c",
+        "Request_Id__c",
+        "CreatedDate",
+        "LastModifiedDate"
+            };
+            searchLeadAppRequest.Statuses = new List<string>() { "New",
+        "Working",
+        "Follow Up",
+        "Waiting" };
+
+            searchLeadAppRequest.Limit = 20;
+            searchLeadAppRequest.LeadSearchFieldType = 0;
+
+            try
+            {
+                var res = await this.leadService.SearchLead(searchLeadAppRequest);
+                model.LeadsInfo = res;
+            }
+            catch (Exception)
+            {
+                // just log it dont throw anything
+                
+            }
+            
+            return model;
         }
 
         public async Task<CUSResponse> LoadCUS(CUSData data)

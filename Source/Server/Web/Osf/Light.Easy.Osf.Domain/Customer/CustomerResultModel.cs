@@ -9,6 +9,7 @@
     using Light.Easy.Osf.Domain.Common;
     using Light.Easy.Osf.Domain.getNBAModels;
     using Light.Easy.Osf.Domain.InstalledBaseModels;
+    using Light.Easy.Osf.Domain.Lead.Response;
     using Newtonsoft.Json;
     using static Light.Easy.Domain.Common.Constants;
 
@@ -25,6 +26,8 @@
         public string BrandId { get; set; }
 
         public List<GetNbaResponseModelModified> TariffTips { get; set; }
+
+        public SearchLeadResponse LeadsInfo { get; set; }
 
         public List<CategoryNBA> TariffTipsCrossSelling { get; set; }
 
