@@ -7,6 +7,7 @@
         Otelo = 2,
         Cable = 4,
         Dsl = 8,
-        Vfb = 16
+        Vfb = 16,
+        Tivano = 32,
     }
 }

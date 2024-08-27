@@ -90,6 +90,15 @@
             };
         }
 
+        public static BaseWrapperResponse BadRequest(object data)
+        {
+            return new BaseWrapperResponse
+            {
+                Status = HttpStatusCode.BadRequest,
+                Data = data
+            };
+        }
+
         public void Run<T>(OperationContextTyped<T> context, Func<OperationContextTyped<T>, object> func)
             where T : class, new()
         {
