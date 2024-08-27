@@ -73,6 +73,11 @@
 
                     var response = await req.GetResponse<SignStartResponse>();
 
+                    if (response.Message.Error != null)
+                    {
+                        return BaseWrapperResponse.BadRequest(response.Message);
+                    }
+
                     return BaseWrapperResponse.Ok(response.Message);
                 },
                 new OperationContext() { Principal = EasyPrincipal.FromContext(this.HttpContext) },
