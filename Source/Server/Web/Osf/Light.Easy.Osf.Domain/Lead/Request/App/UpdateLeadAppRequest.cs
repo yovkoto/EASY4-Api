@@ -21,5 +21,13 @@
         public DateTime? BirthDate { get; set; }
 
         public string Description { get; set; }
+
+        public string OrderId { get; set; }
+
+        public DateTime? CloseDate { get; set; }
+
+        public string DiscardReason { get; set; }
+
+        public string Status { get; set; }
     }
 }
