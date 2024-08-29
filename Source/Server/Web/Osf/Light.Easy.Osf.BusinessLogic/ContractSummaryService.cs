@@ -1232,11 +1232,6 @@
             var source = this.pcatService.GetProductAsync(map.SourceId).Result;
             var target = map.TargetId == null ? null : this.pcatService.GetProductAsync(map.TargetId).Result;
 
-            if(map.SourceId == "LS_YOUNG_9x5E[br]")
-            {
-                var test = 1;
-            }
-
             // 2023-01-31 sm workarround for conditional
             if (target == null && map.ContractSummaryType == EOsfContractSummaryType.ConditionalOption)
             {
@@ -2303,14 +2298,15 @@
                         // here the case is if we have a certain option based on OSFpropmap add the bottom option in the basket but with reduced price
                         // in our case DiscountPeriodAmount = 9  so -> 1-9 - 5.00 eur from 10-24 0.00 eur
                         // https://lightds.atlassian.net/browse/LDEV-1227
+                        //hidden for now this promo is gone for now
 
-                        if (pcat.DiscountPeriodAmount > 0 && pcat.Sku == "LS_YOUNG_9x5E[br]")
-                        {
-                            for (int j = pcat.DiscountPeriodAmount; j < i.Prices.Values.Length; j++)
-                            {
-                                i.Prices.Values[j] = 0.00m;
-                            }
-                        }
+                        //if (pcat.DiscountPeriodAmount > 0 && pcat.Sku == "LS_YOUNG_9x5E[br]")
+                        //{
+                        //    for (int j = pcat.DiscountPeriodAmount; j < i.Prices.Values.Length; j++)
+                        //    {
+                        //        i.Prices.Values[j] = 0.00m;
+                        //    }
+                        //}
 
                     }
 
