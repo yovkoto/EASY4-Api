@@ -36,6 +36,19 @@
             {
                 var response = await this.signerService.SendSignRequest(context.Message);
 
+                if (response.Error != null)
+                {
+                    await context.Publish(new SignStartResponse
+                    {
+                        OrderId = context.Message.OrderId,
+                        ExternalOrderId = default(Guid).ToString(),
+                        QrCode = string.Empty,
+                        Status = 0,
+                        Error = response.Error,
+                    });
+                    return;
+                }
+
                 var qrcode = this.qrCodeService.GetQrCodeBase64(response.ExternalOrderId);
 
                 await context.Publish(new SignStartResponse()

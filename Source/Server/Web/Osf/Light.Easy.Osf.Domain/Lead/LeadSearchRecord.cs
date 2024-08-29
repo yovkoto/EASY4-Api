@@ -91,6 +91,12 @@
         [JsonProperty("Request_Id__c")]
         public string RequestId { get; set; }
 
+        [JsonProperty("Order_Id__c")]
+        public string OrderId { get; set; }
+
+        [JsonProperty("Close_Date__c")]
+        public DateTime? CloseDate { get; set; }
+
         public DateTime CreatedDate { get; set; }
 
         public DateTime LastModifiedDate { get; set; }

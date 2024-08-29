@@ -95,5 +95,8 @@
 
         [JsonProperty("Dev_Consent__c")]
         public bool DevConsent { get; set; }
+
+        [JsonProperty("Order_Id__c")]
+        public string OrderId { get; set; }
     }
 }

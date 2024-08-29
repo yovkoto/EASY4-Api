@@ -31,6 +31,7 @@ namespace Light.Easy.Ds.BusinessLogic
     using Light.Easy.Booking.DataAccess;
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Booking.Domain;
+    using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Infrastructure;
     using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Interfaces;
@@ -187,11 +188,23 @@ namespace Light.Easy.Ds.BusinessLogic
 
                 this.logger.LogError(JsonConvert.SerializeObject(response));
 
-                throw new Exception(response.Raw);
+                return new SignStartResponse
+                {
+                    Error = new ApiError
+                    {
+                        Title = "Fehler",
+                        Detail = new ApiErrorDetail
+                        {
+                            Code = "400",
+                            Title = "Fehler",
+                            Text = $"Ein Fehler ist bei Digitalen Unterschrift aufgetreten: {response.Raw}"
+                        }
+                    }
+                };
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                throw new EasyException(ErrorCodes.PdfSigner.InitialCallToRegisterPdfForSigningFailed, ex.Message);
+                throw new EasyException(ErrorCodes.Internal.UnknownError);
             }
         }
 

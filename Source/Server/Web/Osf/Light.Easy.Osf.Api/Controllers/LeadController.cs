@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Osf.Api.Controllers
 {
+    using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Shared.Controllers;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
     using Light.Easy.Osf.Domain.Lead.Request.App;
@@ -9,6 +10,7 @@
     using System.Threading.Tasks;
 
     [Route("[controller]/[action]")]
+    [Authorize(Policy = Policies.Authenticated)]
     public class LeadController : ApiController
     {
         private readonly ILeadService leadService;
