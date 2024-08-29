@@ -25,8 +25,13 @@
         /* repalces CustomerAuthMTan - not needed (MTanMandatory = 1024)*/
         /* prio 2 replaces CustomerLoginNoPass - but with mtan (default mtan warning) no skip option*/
         NoPass = 2048,
+        /*
+         * service pin highets prio, no possible switch to mtan etc.
+         */
+        ServicePin = 4096,
         // It will be used for query the user in the BO 
-        BOUsers = 2080,
+        // 2024-08-29 sm: bulshit removed
+        // BOUsers = 2080,
         /* prio 5 -> replaces role LightMaster - driect login - no pass no mtan*/
         Skip = 65536
     }

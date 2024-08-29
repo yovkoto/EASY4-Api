@@ -246,7 +246,7 @@
                 {
                     Paging = new Pagination
                     {
-                        Start = 0, 
+                        Start = 0,
                         PageSize = int.MaxValue
                     },
 
@@ -255,9 +255,10 @@
                         new Query
                         {
                             // todo: (2024-02-01) sm tbd with tg
-                            Field = "FraudRules", 
-                            Operator = EQueryOperator.equal, 
-                            Value = (int)EFraudRules.BOUsers //Defaults.TrueInt
+                            Field = "FraudRules",
+                            Operator = EQueryOperator.equal,
+                            // 2024-08-29 sm: replacement for BOUsers
+                            Value = (int)EFraudRules.NoPass + (int)EFraudRules.TanExternal
                         }
                     }
                 };
