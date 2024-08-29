@@ -29,6 +29,17 @@
         [JsonProperty("Birthdate__c")]
         public DateTime? BirthDate { get; set; }
 
+        [JsonProperty("Order_Id__c")]
+        public string OrderId { get; set; }
+
+        [JsonProperty("Close_Date__c")]
+        public DateTime? CloseDate { get; set; }
+
+        [JsonProperty("Discard_Reason__c")]
+        public string DiscardReason { get; set; }
+
         public string Description { get; set; }
+
+        public string Status { get; set; }
     }
 }
