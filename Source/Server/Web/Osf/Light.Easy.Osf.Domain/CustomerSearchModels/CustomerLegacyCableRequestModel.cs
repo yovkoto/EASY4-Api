@@ -4,10 +4,11 @@
     using System.Collections.Generic;
     using System.ComponentModel.DataAnnotations;
     using System.Runtime.Serialization;
+    using Light.Easy.Osf.Domain.Base;
     using Light.Easy.Osf.Domain.Common.Interfaces;
     using Microsoft.AspNetCore.Mvc.ModelBinding;
 
-    public class CustomerLegacyCableRequestModel : IOsfRequestModel, IValidatableObject
+    public class CustomerLegacyCableRequestModel : BaseOsfRequestModel, IValidatableObject
     {
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
@@ -26,17 +27,6 @@
         }
 
         public string id { get; set; }
-
-        [BindNever]
-        [IgnoreDataMember]
-        public Guid OperationId { get; set; } = Guid.NewGuid();
-
-        [BindNever]
-        [IgnoreDataMember]
-        public Guid? ParentOperationId { get; set; } = null;
-
-        [Required]
-        public string Originator { get; set; } = "easyportal";
 
         public string deviceId { get; set; }
     }

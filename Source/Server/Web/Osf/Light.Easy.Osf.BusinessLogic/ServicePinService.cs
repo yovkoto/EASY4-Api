@@ -2,6 +2,7 @@
 {
     using Light.Easy.Cache.BusinessLogic;
     using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Fraud.Abstractions;
@@ -48,8 +49,10 @@
             => await this.httpHelperService.MakeRequest<CanResponse>(
                 new CanRequest()
                 {
-                    SkipOsfProperties = true
+                    SkipOsfProperties = true,
                 },
-                this.settings.CurrentValue.ServicePin, "urn:vf-de-dxl-tmf:vf:mobile:ban:" + oc.Model.ToString() + "/pin/status");
+                this.settings.CurrentValue.ServicePin, "urn:vf-de-dxl-tmf:vf:mobile:ban:" + oc.Model.ToString() + "/pin/status",
+                null,
+                EOsfCasheType.AwsAuthToken);
     }
 }

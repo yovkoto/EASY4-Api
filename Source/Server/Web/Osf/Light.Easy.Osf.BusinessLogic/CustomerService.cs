@@ -232,9 +232,8 @@
             catch (Exception)
             {
                 // just log it dont throw anything
-                
             }
-            
+
             return model;
         }
 

@@ -68,7 +68,7 @@
                 req.SerializerSettings = serializerSettings;
             }
 
-            if (appendQueryParametersFromModel && model != null)
+            if (appendQueryParametersFromModel && model != null && !model.SkipOsfProperties)
             {
                 req.Url += this.GenerateQueryParameters(model);
             }
