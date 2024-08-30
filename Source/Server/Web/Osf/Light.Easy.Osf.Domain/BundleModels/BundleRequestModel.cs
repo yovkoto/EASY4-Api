@@ -7,14 +7,14 @@
 
     public class BundleRequestModel : IOsfRequestModel
     {
-        public string originator { get; set; } = "easyportal";
+        public string Originator { get; set; } = "easyportal";
 
         [BindNever]
         [IgnoreDataMember]
-        public Guid operationId { get; set; } = Guid.NewGuid();
+        public Guid OperationId { get; set; } = Guid.NewGuid();
 
         [BindNever]
         [IgnoreDataMember]
-        public Guid? parentOperationId { get; set; } = null;
+        public Guid? ParentOperationId { get; set; } = null;
     }
 }

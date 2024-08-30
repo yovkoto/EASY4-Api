@@ -7,7 +7,7 @@
 
     public class PcatExVersionRequestModel : IOsfRequestModel
     {
-        public string originator { get; set; } = "easyportal";
+        public string Originator { get; set; } = "easyportal";
 
         public string osfChannel { get; set; }
 
@@ -15,11 +15,11 @@
 
         [BindNever]
         [IgnoreDataMember]
-        public Guid operationId { get; set; } = Guid.NewGuid();
+        public Guid OperationId { get; set; } = Guid.NewGuid();
 
         [BindNever]
         [IgnoreDataMember]
-        public Guid? parentOperationId { get; set; } = null;
+        public Guid? ParentOperationId { get; set; } = null;
 
         // public string lineOfBusiness { get; set; }????? missing
     }

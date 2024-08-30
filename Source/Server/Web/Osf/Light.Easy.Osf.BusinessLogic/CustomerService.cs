@@ -227,7 +227,6 @@
     ]
 }";
 
-
                 model.LeadsInfo = JsonConvert.DeserializeObject<SearchLeadResponse>(jsonString);
             }
             catch (Exception)
@@ -479,7 +478,7 @@
 
             try
             {
-                var respNBA = await this.httpHelperService.MakeRequest<GetNBAResponseModel>(modelNBA, this.settings.GetNBA, endPoint, modelNBA, default(Easy.Domain.Common.Enums.ECashType), false, serializerSettings);
+                var respNBA = await this.httpHelperService.MakeRequest<GetNBAResponseModel>(modelNBA, this.settings.GetNBA, endPoint, modelNBA, default(Easy.Domain.Common.Enums.EOsfCasheType), false, serializerSettings);
 
                 if (respNBA.Ok)
                 {

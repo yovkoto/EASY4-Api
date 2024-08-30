@@ -61,7 +61,7 @@
         {
             string sessionUrl;
             dynamic sessionHeaders;
-            if (id.Split(":")[1] == Easy.Domain.Common.Enums.ECashType.vodafonAuthToken.ToString())
+            if (id.Split(":")[1] == Easy.Domain.Common.Enums.EOsfCasheType.VodafoneAuthToken.ToString())
             {
                 sessionUrl = this.settings.SessionVodafon.Url;
                 sessionHeaders = this.settings.SessionVodafon.Headers ?? new Dictionary<string, string>();

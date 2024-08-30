@@ -7,7 +7,7 @@
 
     public class CUSData : IOsfRequestModel
     {
-        public string originator { get; set; } = "easyportal";
+        public string Originator { get; set; } = "easyportal";
 
         public string GivenName { get; set; }
 
@@ -27,7 +27,7 @@
 
         [BindNever]
         [IgnoreDataMember]
-        public Guid operationId
+        public Guid OperationId
         {
             get => CorrelationId;
             set => CorrelationId = value;
@@ -35,6 +35,6 @@
 
         [BindNever] // not be shown in swagger
         [IgnoreDataMember] // not serialize in parameters body
-        public Guid? parentOperationId { get; set; } = null;
+        public Guid? ParentOperationId { get; set; } = null;
     }
 }

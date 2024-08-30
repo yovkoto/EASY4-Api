@@ -40,7 +40,7 @@
             }
             else
             {
-                var versionFileName = $"{Easy.Domain.Common.Enums.EContainerNames.osf}_{Easy.Domain.Common.Enums.ECashType.pcatVersion}_{model.osfChannel.ToLower()}.json";
+                var versionFileName = $"{Easy.Domain.Common.Enums.EContainerNames.osf}_{Easy.Domain.Common.Enums.EOsfCasheType.PcatVersion}_{model.osfChannel.ToLower()}.json";
                 string filePath = Path.Combine("Data", versionFileName);
 
                 if (!File.Exists(filePath))
@@ -105,7 +105,7 @@
                 {
                     bool isNewVersion = false;
                     string versionsStr = string.Empty;
-                    var versionFileName = $"{Easy.Domain.Common.Enums.EContainerNames.osf}_{Easy.Domain.Common.Enums.ECashType.pcatVersion}_{model.osfChannel.ToLower()}.json";
+                    var versionFileName = $"{Easy.Domain.Common.Enums.EContainerNames.osf}_{Easy.Domain.Common.Enums.EOsfCasheType.PcatVersion}_{model.osfChannel.ToLower()}.json";
                     string versionFilePath = Path.Combine("Data", versionFileName);
 
                     if (!File.Exists(versionFilePath))

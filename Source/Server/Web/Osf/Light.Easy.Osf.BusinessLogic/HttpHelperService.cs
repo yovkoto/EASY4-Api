@@ -42,16 +42,17 @@
             APIsSettings settings,
             string sharedUrl,
             object data,
-            Easy.Domain.Common.Enums.ECashType tokeType,
+            Easy.Domain.Common.Enums.EOsfCasheType tokenType,
             bool appendQueryParametersFromModel = true,
             JsonSerializerSettings serializerSettings = null)
         {
-            var uid = $"{this.uid}:{tokeType}";
+            var uid = $"{this.uid}:{tokenType}";
+
             var token = await this.service.FindSession(uid);
 
             settings.Headers[HttpHeaders.Authorization] = token.ToString();
 
-            settings.Headers[HttpHeaders.CorrelationId] = model.operationId.ToString();
+            settings.Headers[HttpHeaders.CorrelationId] = model.OperationId.ToString();
 
             var req = new NetRequest
             {
@@ -79,8 +80,8 @@
             // for low in database WeblogRequst table
             var log = new LogWebRequest();
             log.Url = res.Request.Url;
-            log.OperationId = model.operationId;
-            log.ParentId = model.parentOperationId;
+            log.OperationId = model.OperationId;
+            log.ParentId = model.ParentOperationId;
             log.Container = ContainerContext.Current.Configuration.AppKey;
             log.Username = this.httpContextAccessor.HttpContext.User?.Identity?.Name;
 

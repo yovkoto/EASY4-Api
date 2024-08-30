@@ -7,10 +7,12 @@
         // use operationID as correlationId for identity of api/call requst for tracing info
         // public string correlationId { get; set; }
         // string correlationId { get; set; }
-        string originator { get; set; }
+        string Originator { get; set; }
 
-        public Guid operationId { get; set; }
+        Guid OperationId { get; set; }
 
-        public Guid? parentOperationId { get; set; }
+        Guid? ParentOperationId { get; set; }
+
+        bool SkipOsfProperties { get; set; }
     }
 }
