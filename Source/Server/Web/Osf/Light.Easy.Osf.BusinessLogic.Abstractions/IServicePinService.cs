@@ -7,6 +7,6 @@
 
     public interface IServicePinService
     {
-        Task<ApiResponse> Can(OperationContext oc);
+        Task<CanResponse> Can(OperationContext oc);
     }
 }

@@ -50,6 +50,8 @@
                     .AddScoped<IOsfBasketService, OsfBasketService>()
                     .AddScoped<IAddressService, AddressService>()
                     .AddScoped<IVVLService, VVLService>()
+                    .AddScoped<ILeadService, LeadService>()
+                    .AddScoped<IServicePinService, ServicePinService>()
                     .AddScoped<IBrandApiService, BrandApiService>()
                     .AddScoped<ITippService, TippService>()
                     .AddScoped<IDealerCache, DealerCache>();

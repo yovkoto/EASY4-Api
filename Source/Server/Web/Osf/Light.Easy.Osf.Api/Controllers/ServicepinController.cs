@@ -13,19 +13,17 @@
     using Microsoft.Extensions.Logging;
     using System.Threading.Tasks;
 
+    [Route("[controller]")]
     public class ServicepinController : Controller
     {
-        private readonly IFraudService fraudService;
         private readonly ILogger<ServicepinController> logger;
         private readonly IServicePinService servicePinService;
 
         public ServicepinController(
             ILogger<ServicepinController> logger,
-            IFraudService fraudService,
             IServicePinService servicePinService)
         {
             this.logger = logger;
-            this.fraudService = fraudService;
             this.servicePinService = servicePinService;
         }
 
@@ -33,7 +31,7 @@
         [HttpGet]
         public async Task<IActionResult> ServicepinCheck(string ban)
         {
-            return await EasyWrapper<ApiResponse>.RunAutoAsync<ApiResponse, object>(
+            return await EasyWrapper<CanResponse>.RunAutoAsync<CanResponse, object>(
                 async () =>
                 {
                     var oc = OperationContext.CreateInstanceFromHttp(this.HttpContext);

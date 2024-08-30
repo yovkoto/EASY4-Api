@@ -20,6 +20,7 @@
     using Newtonsoft.Json;
     using static Light.Easy.Domain.Common.Constants;
 
+    // todo: (2024-08-31 sm) : sm => refactore this bullshit once and for all. 
     internal class HttpHelperService : IHttpHelperService
     {
         private readonly ISessionService service;
@@ -143,7 +144,11 @@
 
         private ApiResponse Process<T>(NetResult result, IHttpContextAccessor httpContextAccessor)
         {
-            var response = new ApiResponse();
+            // 2024-08-31 sm: to avoid crashes we will preserve the Raw response always.
+            var response = new ApiResponse()
+            {
+                Raw = result.Raw
+            };
 
             if (result.StatusCode == System.Net.HttpStatusCode.OK)
             {

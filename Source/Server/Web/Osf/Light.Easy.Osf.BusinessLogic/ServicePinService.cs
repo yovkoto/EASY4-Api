@@ -33,26 +33,24 @@
             ILogger<ServicePinService> logger,
             IHttpHelperService httpHelperService,
             IOptionsMonitor<OsfSettings> settings,
-            IFraudService fraudService,
             IConfiguration config,
             ICache cache)
         {
             this.logger = logger;
             this.httpHelperService = httpHelperService;
             this.settings = settings;
-            this.fraudService = fraudService;
             this.config = config;
             this.cache = cache;
         }
 
-        public async Task<ApiResponse> Can(OperationContext oc)
-            => await this.httpHelperService.MakeRequest<CanResponse>(
+        public async Task<CanResponse> Can(OperationContext oc)
+            => (await this.httpHelperService.MakeRequest<ApiResponse>(
                 new CanRequest()
                 {
                     SkipOsfProperties = true,
                 },
                 this.settings.CurrentValue.ServicePin, "urn:vf-de-dxl-tmf:vf:mobile:ban:" + oc.Model.ToString() + "/pin/status",
                 null,
-                EOsfCasheType.AwsAuthToken);
+                EOsfCasheType.AwsAuthToken)).CastRaw<CanResponse>();
     }
 }

@@ -4,10 +4,11 @@
     using System.Collections.Generic;
     using System.ComponentModel.DataAnnotations;
     using System.Runtime.Serialization;
+    using Light.Easy.Osf.Domain.Base;
     using Light.Easy.Osf.Domain.Common.Interfaces;
     using Microsoft.AspNetCore.Mvc.ModelBinding;
 
-    public class CustomerLegacyMobileRequestModel : IOsfRequestModel, IValidatableObject
+    public class CustomerLegacyMobileRequestModel : BaseOsfRequestModel, IValidatableObject
     {
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
