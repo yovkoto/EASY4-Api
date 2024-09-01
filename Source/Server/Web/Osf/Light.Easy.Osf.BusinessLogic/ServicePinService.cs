@@ -6,6 +6,7 @@
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Fraud.Abstractions;
+    using Light.Easy.Fraud.Domain.Model;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
     using Light.Easy.Osf.Domain.Common.Interfaces;
     using Light.Easy.Osf.Domain.CustomerSearchModels;
@@ -52,5 +53,25 @@
                 this.settings.CurrentValue.ServicePin, "urn:vf-de-dxl-tmf:vf:mobile:ban:" + oc.Model.ToString() + "/pin/status",
                 null,
                 EOsfCasheType.AwsAuthToken)).CastRaw<CanResponse>();
+
+        public async Task<ServicePinMask> Initiate(OperationContext oc)
+            => (await this.httpHelperService.MakeRequest<ApiResponse>(
+                new CanRequest()
+                {
+                    SkipOsfProperties = true,
+                },
+                this.settings.CurrentValue.ServicePin, "urn:vf-de-dxl-tmf:vf:mobile:ban:" + oc.Model.ToString() + "/pin/partialVerification",
+                null,
+                EOsfCasheType.AwsAuthToken)).CastRaw<ServicePinMask>();
+
+        public async Task<ValidateResponse> Validate(OperationContext oc)
+            => (await this.httpHelperService.MakeRequest<ApiResponse>(
+                new ValidateRequest()
+                {
+                    SkipOsfProperties = true
+                },
+                this.settings.CurrentValue.ServicePin, "urn:vf-de-dxl-tmf:vf:mobile:ban:" + oc.Model.ToString() + "/pin/partialVerification",
+                oc.Model,
+                EOsfCasheType.AwsAuthToken)).CastRaw<ValidateResponse>();
     }
 }

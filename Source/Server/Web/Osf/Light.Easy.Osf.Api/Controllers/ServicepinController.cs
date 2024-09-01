@@ -5,6 +5,7 @@
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Fraud.Abstractions;
+    using Light.Easy.Fraud.Domain.Model;
     using Light.Easy.Fraud.Domain.Mongo;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
     using Light.Easy.Osf.Domain.Common.Interfaces;
@@ -29,7 +30,7 @@
 
         [Route("check/{ban}")]
         [HttpGet]
-        public async Task<IActionResult> ServicepinCheck(string ban)
+        public async Task<IActionResult> Check(string ban)
         {
             return await EasyWrapper<CanResponse>.RunAutoAsync<CanResponse, object>(
                 async () =>
@@ -39,6 +40,42 @@
                     oc.Model = ban;
 
                     return await this.servicePinService.Can(oc);
+                },
+                null,
+                null);
+        }
+
+        [Route("[action]/{ban}")]
+        [HttpGet]
+        public async Task<IActionResult> Initiate(string ban)
+        {
+            return await EasyWrapper<CustomerPassword>.RunAutoAsync<CustomerPassword, object>(
+                async () =>
+                {
+                    var oc = OperationContext.CreateInstanceFromHttp(this.HttpContext);
+
+                    oc.Model = ban;
+
+                    var pin = await this.servicePinService.Initiate(oc);
+
+                    return CustomerPassword.FromServicepin(pin);
+                },
+                null,
+                null);
+        }
+
+        [Route("[action]/{ban}")]
+        [HttpPost]
+        public async Task<IActionResult> Validate(string ban)
+        {
+            return await EasyWrapper<ValidateResponse>.RunAutoAsync<ValidateResponse, object>(
+                async () =>
+                {
+                    var oc = OperationContext.CreateInstanceFromHttp(this.HttpContext);
+
+                    oc.Model = ban;
+
+                    return await this.servicePinService.Validate(oc);
                 },
                 null,
                 null);
