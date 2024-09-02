@@ -191,6 +191,24 @@
             return o;
         }
 
+        /// <summary>
+        /// Will create a naOC with the given type as wrapped model. The new OC will havbe as parent the current one.
+        /// </summary>
+        /// <typeparam name="TNext">The type of the future object.</typeparam>
+        /// <param name="data">The data.</param>
+        /// <returns><see cref="OperationContextTyped{TNext}"/>.</returns>
+        public OperationContextTyped<TNext> Cast<TNext>(TNext data)
+            where TNext : class, new()
+        {
+            return new OperationContextTyped<TNext>()
+            {
+                Id = Guid.NewGuid(),
+                ParentId = this.Id,
+                Principal = this.Principal,
+                Model = data
+            };
+        }
+
         // gp: added client password and login type if present in order to be able to authenticate user in front of magma if no cache is stored
         public OperationContext UnwrapTypedClient(HttpContext http, string msisdn)
         {

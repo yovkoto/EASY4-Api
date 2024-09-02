@@ -48,7 +48,7 @@
 
         [Route("[action]/{msisdn}/{ban}")]
         [HttpGet]
-        public async Task<IActionResult> Initiate([BindRequired, FromQuery] string msisdn, [BindRequired, FromQuery] string ban)
+        public async Task<IActionResult> Initiate(string msisdn, string ban)
         {
             return await EasyWrapper<ServicePinMask>.RunAutoAsync<ServicePinMask, object>(
                 async () =>
@@ -63,9 +63,9 @@
                 null);
         }
 
-        [Route("[action]/{ban}")]
+        [Route("[action]/{msisdn}/{ban}")]
         [HttpPost]
-        public async Task<IActionResult> Validate(string ban)
+        public async Task<IActionResult> Validate(string msisdn, string ban)
         {
             return await EasyWrapper<ServicePinValidateResponse>.RunAutoAsync<ServicePinValidateResponse, object>(
                 async () =>

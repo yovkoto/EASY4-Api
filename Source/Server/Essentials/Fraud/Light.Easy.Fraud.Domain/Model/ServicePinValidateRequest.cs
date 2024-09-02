@@ -12,6 +12,24 @@
     /// </summary>
     public class ServicePinValidateRequest 
     {
-        public IndexValueModel[] PartialPin { get; set; }
+        public List<IndexValueModel> PartialPin { get; set; }
+
+        public static ServicePinValidateRequest Parse(string input, char maskChar)
+        {
+            ServicePinValidateRequest res = new ServicePinValidateRequest()
+            {
+                PartialPin = new List<IndexValueModel>()
+            };
+
+            for (int i = 0; i < input.Length; i++)
+            {
+                if (input[i] != maskChar)
+                {
+                    res.PartialPin.Add(new IndexValueModel(i, input[i]));
+                }
+            }
+
+            return res;
+        }
     }
 }

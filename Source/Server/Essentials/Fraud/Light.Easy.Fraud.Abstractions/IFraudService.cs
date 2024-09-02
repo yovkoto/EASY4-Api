@@ -29,7 +29,7 @@
 
         Task<BaseWrapperResponse> IsDealerBlocked(OperationContextTyped<FraudEntity> context);
 
-        Task<BaseWrapperResponse> ServicepinInitiate(OperationContextTyped<PasswordMaskCreate> ctx);
+        Task<BaseWrapperResponse> ServicepinInitiate(OperationContextTyped<PasswordMask> ctx);
 
         Task<BaseWrapperResponse> ServicepinValidate(OperationContextTyped<PasswordMaskValidate> ctx);
 

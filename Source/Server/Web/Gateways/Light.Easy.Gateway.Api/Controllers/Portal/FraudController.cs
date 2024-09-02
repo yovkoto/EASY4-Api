@@ -124,14 +124,14 @@
 
         [Route("servicepin/validate")]
         [HttpPost]
-        public async Task<IActionResult> ValidateServicePin(OperationContextTyped<PasswordMaskCreate> context)
+        public async Task<IActionResult> ValidateServicePin(OperationContextTyped<PasswordMaskValidate> context)
         {
-            return await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, OperationContextTyped<PasswordMaskCreate>>(
+            return await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, OperationContextTyped<PasswordMaskValidate>>(
                 async () =>
                 {
                     this.logger.LogInformation($"Mask servicepin: {context.Principal.Identity.Name}");
 
-                    return await this.fraudService.CreateAsync(context);
+                    return await this.fraudService.ValidateAsync(context);
                 },
                 context,
                 null);

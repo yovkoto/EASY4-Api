@@ -68,7 +68,7 @@
                     mg.Model.Unblock();
                 }
                 
-                mg = await CustomerPasswordMG.AutoAsync(this.mongo, item.Create(model));
+                mg = await CustomerPasswordMG.AutoAsync(this.mongo, await this.Mask(context, item));
 
                 return MappingProfile.MapperInstance.Map<CustomerPassword, PasswordMaskResponse>(mg.Current);
             }, System.Net.HttpStatusCode.OK);
@@ -106,9 +106,8 @@
             {
                 Models.DTO.Booking.ProcessDTO process = null;
 
-                var check = await mg.Model.Validate(this.cache, context, (p) => {
-                    process = (Models.DTO.Booking.ProcessDTO)p;
-                });
+                // validate the mask. if type is servicepint then the request will go to the osf.
+                var check = await this.Validate(context, mg, process);
 
                 if (check)
                 {
@@ -139,7 +138,7 @@
 
                 if (model.Brand != BrandKeys.Otelo)
                 {
-                    mg.Model.ReCreate();
+                    this.Recreate(context, mg);
                 }
 
                 await CustomerPasswordMG.UpdateAsync(this.mongo, mg);
@@ -315,7 +314,7 @@
             return BaseWrapperResponse.Ok(new { blocked = fraudModel != null && fraudModel.IsBlocked });
         }
 
-        public async Task<BaseWrapperResponse> ServicepinInitiate(OperationContextTyped<PasswordMaskCreate> ctx)
+        public async Task<BaseWrapperResponse> ServicepinInitiate(OperationContextTyped<PasswordMask> ctx)
         {
             var res = await this.apiService.RunLogAsync(new NetRequest()
             {
@@ -324,7 +323,7 @@
                 Headers = new Dictionary<string, string>
                     {
                         {
-                            HttpHeaders.Authorization, $"{AuthTypes.Bearer} {ctx.Principal.GetToken()}"
+                            HttpHeaders.Authorization, $"{AuthTypes.Bearer} {ctx.Principal.OrignalToken}"
                         }
                     },
             });
@@ -342,14 +341,12 @@
             var res = await this.apiService.RunLogAsync(new NetRequest()
             {
                 Method = HttpMethod.Post,
-                Data = new ServicePinValidateRequest() { 
-                    
-                },
+                Data = ServicePinValidateRequest.Parse(ctx.GetModel().Input, CustomerPassword.MaskChar),
                 Url = $"{this.osfBase.Url}/servicepin/validate/{ctx.GetModel().Username}/{ctx.GetModel().CustomerId}",
                 Headers = new Dictionary<string, string>
                     {
                         {
-                            HttpHeaders.Authorization, $"{AuthTypes.Bearer} {ctx.Principal.GetToken()}"
+                            HttpHeaders.Authorization, $"{AuthTypes.Bearer} {ctx.Principal.OrignalToken}"
                         }
                     },
             });
@@ -371,7 +368,7 @@
                 Headers = new Dictionary<string, string>
                     {
                         {
-                            HttpHeaders.Authorization, $"{AuthTypes.Bearer} {ctx.Principal.GetToken()}"
+                            HttpHeaders.Authorization, $"{AuthTypes.Bearer} {ctx.Principal.OrignalToken}"
                         }
                     },
             });
@@ -382,6 +379,68 @@
             }
 
             return BaseWrapperResponse.PreconditionFailed();
+        }
+
+        private async Task<CustomerPassword> Mask(OperationContextTyped<PasswordMaskCreate> ctx, CustomerPassword item)
+        {
+            var model = ctx.GetModel();
+
+            if (model.Type == EPasswordMaskType.ServicePin)
+            {
+                var res = await this.ServicepinInitiate(ctx.Cast<PasswordMask>(MappingProfile.MapperInstance.Map<PasswordMask>(model)));
+
+                if (res.Status == System.Net.HttpStatusCode.OK)
+                {
+                    var data = (ServicePinMask)res.Data;
+
+                    item.Mask = CustomerPassword.FromServicepin(data).Mask;
+
+                    return item;
+                }
+                else
+                {
+                    throw new EasyException(ErrorCodes.Fraud.MaskServicepinFailed);
+                }
+            }
+            else
+            {
+                return item.Create(model);
+            }
+        }
+        
+        private async Task<bool> Validate(
+            OperationContextTyped<PasswordMaskValidate> ctx, 
+            CustomerPasswordMG mg,
+            Models.DTO.Booking.ProcessDTO process)
+        {
+            var model = ctx.GetModel();
+
+            if (model.Type == EPasswordMaskType.ServicePin)
+            {
+                var sp = await this.ServicepinValidate(ctx);
+
+                return sp.Status == System.Net.HttpStatusCode.OK;
+            }
+            else
+            {
+                return await mg.Model.Validate(this.cache, ctx, (p) => {
+                    process = (Models.DTO.Booking.ProcessDTO)p;
+                });
+            }
+        }
+
+        private async Task Recreate(OperationContextTyped<PasswordMaskValidate> ctx, CustomerPasswordMG mg)
+        {
+            var model = ctx.GetModel();
+
+            if (model.Type == EPasswordMaskType.ServicePin)
+            {
+                var sp = await this.ServicepinInitiate(ctx.Cast<PasswordMask>(MappingProfile.MapperInstance.Map<PasswordMask>(model)));
+            }
+            else
+            {
+                mg.Model.ReCreate();
+            }
         }
     }
 }
