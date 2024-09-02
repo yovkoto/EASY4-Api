@@ -1,16 +1,12 @@
 ﻿namespace Light.Easy.Osf.Api.Controllers
 {
-    using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Shared.Controllers;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
     using Light.Easy.Osf.Domain.Lead.Request.App;
-    using Light.Easy.Osf.Domain.Lead.Request.External;
-    using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using System.Threading.Tasks;
 
     [Route("[controller]/[action]")]
-    [Authorize(Policy = Policies.Authenticated)]
     public class LeadController : ApiController
     {
         private readonly ILeadService leadService;
@@ -21,7 +17,7 @@
         }
 
         [HttpPost]
-        public async Task<IActionResult> Create(CreateLeadExternalRequest request)
+        public async Task<IActionResult> Create(CreateLeadAppRequest request)
         {
             return this.Ok(await this.leadService.CreateLead(request));
         }
@@ -30,6 +26,18 @@
         public async Task<IActionResult> Search(SearchLeadAppRequest request)
         {
             return this.Ok(await this.leadService.SearchLead(request));
+        }
+
+        [HttpPost("~/[controller]/search/msisdn")]
+        public async Task<IActionResult> SearchMsisdn(SearchLeadAppRequest request)
+        {
+            var result = await this.leadService.SearchLeadByMsisdn(request);
+            if (result == null)
+            {
+                return this.NotFound();
+            }
+
+            return this.Ok(result);
         }
 
         [HttpPut]
