@@ -92,6 +92,51 @@
                 null);
         }
 
+        [Route("servicepin/check")]
+        [HttpPost]
+        public async Task<IActionResult> CheckServicePin(OperationContextTyped<PasswordMaskCreate> context)
+        {
+            return await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, OperationContextTyped<PasswordMaskCreate>>(
+                async () =>
+                {
+                    this.logger.LogInformation($"Mask servicepin: {context.Principal.Identity.Name}");
+
+                    return await this.fraudService.ServicepinCheck(context);
+                },
+                context,
+                null);
+        }
+
+        [Route("servicepin/mask")]
+        [HttpPost]
+        public async Task<IActionResult> MaskServicePin(OperationContextTyped<PasswordMaskCreate> context)
+        {
+            return await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, OperationContextTyped<PasswordMaskCreate>>(
+                async () =>
+                {
+                    this.logger.LogInformation($"Mask servicepin: {context.Principal.Identity.Name}");
+
+                    return await this.fraudService.CreateAsync(context);
+                },
+                context,
+                null);
+        }
+
+        [Route("servicepin/validate")]
+        [HttpPost]
+        public async Task<IActionResult> ValidateServicePin(OperationContextTyped<PasswordMaskCreate> context)
+        {
+            return await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, OperationContextTyped<PasswordMaskCreate>>(
+                async () =>
+                {
+                    this.logger.LogInformation($"Mask servicepin: {context.Principal.Identity.Name}");
+
+                    return await this.fraudService.CreateAsync(context);
+                },
+                context,
+                null);
+        }
+
         [Route("password/block")]
         [HttpPost]
         public async Task<IActionResult> Block(OperationContextTyped<MsisdnModel> context)

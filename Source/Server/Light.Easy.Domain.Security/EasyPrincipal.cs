@@ -225,7 +225,7 @@
             }
             else
             {
-                return null; // throw new EasyException(ErrorCodes.Internal.AuthorizationNoContext);
+                return null;
             }
         }
 

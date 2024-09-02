@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Fraud.BusinessLogic
 {
+    using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Common.Context;
@@ -13,6 +14,7 @@
     using Light.Easy.Fraud.Abstractions;
     using Light.Easy.Fraud.Domain.Model;
     using Light.Easy.Fraud.Domain.Mongo;
+    using Light.Easy.Osf.Domain.ServicePin;
     using MongoDB.Driver;
     using Newtonsoft.Json;
     using System;
@@ -27,13 +29,20 @@
     {
         private readonly IMongoService mongo;
         private readonly ICache cache;
+        private readonly IBrandApiService apiService;
+        private readonly EasyContainer osfBase = ContainerContext.Current.Configuration.Global.Containers.First(connection => connection.Key == Easy.Domain.Common.Constants.Containers.Osf);
         private readonly EasyContainer amBase = ContainerContext.Current.Configuration.Global.Containers.First(connection => connection.Key == Easy.Domain.Common.Constants.Containers.Am);
 
-        public FraudService(IMongoService mongo, ICache cache)
+        public FraudService(
+            IMongoService mongo,
+            ICache cache,
+            IBrandApiService apiService)
         {
             this.mongo = mongo;
 
             this.cache = cache;
+
+            this.apiService = apiService;
         }
 
         public async Task<IEnumerable<CustomerPasswordMG>> List() => await CustomerPasswordMG.ToListAsync(this.mongo);
@@ -241,6 +250,7 @@
             else if (!fraudModel.IsBlocked && !fraudModel.LoggedInMsisdns.Contains(model.Username))
             {
                 fraudModel.LoggedInMsisdns.Add(model.Username);
+
                 NetResult res = NetHelper.Run(new NetRequest()
                 {
                     Method = HttpMethod.Get,
@@ -303,6 +313,75 @@
             var fraudModel = (await this.mongo.FilterAsync(mongoFilter)).FirstOrDefault();
 
             return BaseWrapperResponse.Ok(new { blocked = fraudModel != null && fraudModel.IsBlocked });
+        }
+
+        public async Task<BaseWrapperResponse> ServicepinInitiate(OperationContextTyped<PasswordMaskCreate> ctx)
+        {
+            var res = await this.apiService.RunLogAsync(new NetRequest()
+            {
+                Method = HttpMethod.Get,
+                Url = $"{this.osfBase.Url}/servicepin/initiate/{ctx.GetModel().Username}/{ctx.GetModel().CustomerId}",
+                Headers = new Dictionary<string, string>
+                    {
+                        {
+                            HttpHeaders.Authorization, $"{AuthTypes.Bearer} {ctx.Principal.GetToken()}"
+                        }
+                    },
+            });
+
+            if (res.EnsureSuccessStatusThrowable())
+            {
+                return BaseWrapperResponse.Ok(JsonConvert.DeserializeObject<ServicePinMask>(res.Raw));
+            }
+
+            return BaseWrapperResponse.NotAcceptable();
+        }
+
+        public async Task<BaseWrapperResponse> ServicepinValidate(OperationContextTyped<PasswordMaskValidate> ctx)
+        {
+            var res = await this.apiService.RunLogAsync(new NetRequest()
+            {
+                Method = HttpMethod.Post,
+                Data = new ServicePinValidateRequest() { 
+                    
+                },
+                Url = $"{this.osfBase.Url}/servicepin/validate/{ctx.GetModel().Username}/{ctx.GetModel().CustomerId}",
+                Headers = new Dictionary<string, string>
+                    {
+                        {
+                            HttpHeaders.Authorization, $"{AuthTypes.Bearer} {ctx.Principal.GetToken()}"
+                        }
+                    },
+            });
+
+            if (res.EnsureSuccessStatusThrowable())
+            {
+                return BaseWrapperResponse.Ok(JsonConvert.DeserializeObject<ServicePinMask>(res.Raw));
+            }
+
+            return BaseWrapperResponse.NotAcceptable();
+        }
+
+        public async Task<BaseWrapperResponse> ServicepinCheck(OperationContextTyped<PasswordMaskCreate> ctx)
+        {
+            var res = await this.apiService.RunLogAsync(new NetRequest()
+            {
+                Method = HttpMethod.Get,
+                Url = $"{this.osfBase.Url}/servicepin/check/{ctx.GetModel().Username}/{ctx.GetModel().CustomerId}",
+                Headers = new Dictionary<string, string>
+                    {
+                        {
+                            HttpHeaders.Authorization, $"{AuthTypes.Bearer} {ctx.Principal.GetToken()}"
+                        }
+                    },
+            });
+
+            if (res.EnsureSuccessStatusThrowable())
+            {
+                return BaseWrapperResponse.Ok(JsonConvert.DeserializeObject<ServicePinActiveResponse>(res.Raw));
+            }
+
+            return BaseWrapperResponse.PreconditionFailed();
         }
     }
 }

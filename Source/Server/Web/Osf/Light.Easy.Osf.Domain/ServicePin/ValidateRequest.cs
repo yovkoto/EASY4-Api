@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Osf.Domain.ServicePin
 {
+    using Light.Easy.Domain.Shared.Models.Base;
     using Light.Easy.Osf.Domain.Base;
 
     /// <summary>

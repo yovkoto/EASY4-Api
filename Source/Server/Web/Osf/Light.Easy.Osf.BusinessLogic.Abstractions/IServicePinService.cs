@@ -8,10 +8,10 @@
 
     public interface IServicePinService
     {
-        Task<CanResponse> Can(OperationContext oc);
+        Task<ServicePinActiveResponse> Can(OperationContext oc);
 
         Task<ServicePinMask> Initiate(OperationContext oc);
 
-        Task<ValidateResponse> Validate(OperationContext oc);
+        Task<ServicePinValidateResponse> Validate(OperationContext oc);
     }
 }

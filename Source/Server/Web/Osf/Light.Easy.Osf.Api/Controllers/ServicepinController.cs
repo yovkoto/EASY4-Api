@@ -11,6 +11,7 @@
     using Light.Easy.Osf.Domain.Common.Interfaces;
     using Light.Easy.Osf.Domain.ServicePin;
     using Microsoft.AspNetCore.Mvc;
+    using Microsoft.AspNetCore.Mvc.ModelBinding;
     using Microsoft.Extensions.Logging;
     using System.Threading.Tasks;
 
@@ -32,7 +33,7 @@
         [HttpGet]
         public async Task<IActionResult> Check(string ban)
         {
-            return await EasyWrapper<CanResponse>.RunAutoAsync<CanResponse, object>(
+            return await EasyWrapper<ServicePinActiveResponse>.RunAutoAsync<ServicePinActiveResponse, object>(
                 async () =>
                 {
                     var oc = OperationContext.CreateInstanceFromHttp(this.HttpContext);
@@ -45,20 +46,18 @@
                 null);
         }
 
-        [Route("[action]/{ban}")]
+        [Route("[action]/{msisdn}/{ban}")]
         [HttpGet]
-        public async Task<IActionResult> Initiate(string ban)
+        public async Task<IActionResult> Initiate([BindRequired, FromQuery] string msisdn, [BindRequired, FromQuery] string ban)
         {
-            return await EasyWrapper<CustomerPassword>.RunAutoAsync<CustomerPassword, object>(
+            return await EasyWrapper<ServicePinMask>.RunAutoAsync<ServicePinMask, object>(
                 async () =>
                 {
                     var oc = OperationContext.CreateInstanceFromHttp(this.HttpContext);
 
                     oc.Model = ban;
 
-                    var pin = await this.servicePinService.Initiate(oc);
-
-                    return CustomerPassword.FromServicepin(pin);
+                    return await this.servicePinService.Initiate(oc);
                 },
                 null,
                 null);
@@ -68,7 +67,7 @@
         [HttpPost]
         public async Task<IActionResult> Validate(string ban)
         {
-            return await EasyWrapper<ValidateResponse>.RunAutoAsync<ValidateResponse, object>(
+            return await EasyWrapper<ServicePinValidateResponse>.RunAutoAsync<ServicePinValidateResponse, object>(
                 async () =>
                 {
                     var oc = OperationContext.CreateInstanceFromHttp(this.HttpContext);

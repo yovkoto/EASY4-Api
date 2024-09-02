@@ -44,7 +44,7 @@
             this.cache = cache;
         }
 
-        public async Task<CanResponse> Can(OperationContext oc)
+        public async Task<ServicePinActiveResponse> Can(OperationContext oc)
             => (await this.httpHelperService.MakeRequest<ApiResponse>(
                 new CanRequest()
                 {
@@ -52,7 +52,7 @@
                 },
                 this.settings.CurrentValue.ServicePin, "urn:vf-de-dxl-tmf:vf:mobile:ban:" + oc.Model.ToString() + "/pin/status",
                 null,
-                EOsfCasheType.AwsAuthToken)).CastRaw<CanResponse>();
+                EOsfCasheType.AwsAuthToken)).CastRaw<ServicePinActiveResponse>();
 
         public async Task<ServicePinMask> Initiate(OperationContext oc)
             => (await this.httpHelperService.MakeRequest<ApiResponse>(
@@ -64,7 +64,7 @@
                 null,
                 EOsfCasheType.AwsAuthToken)).CastRaw<ServicePinMask>();
 
-        public async Task<ValidateResponse> Validate(OperationContext oc)
+        public async Task<ServicePinValidateResponse> Validate(OperationContext oc)
             => (await this.httpHelperService.MakeRequest<ApiResponse>(
                 new ValidateRequest()
                 {
@@ -72,6 +72,6 @@
                 },
                 this.settings.CurrentValue.ServicePin, "urn:vf-de-dxl-tmf:vf:mobile:ban:" + oc.Model.ToString() + "/pin/partialVerification",
                 oc.Model,
-                EOsfCasheType.AwsAuthToken)).CastRaw<ValidateResponse>();
+                EOsfCasheType.AwsAuthToken)).CastRaw<ServicePinValidateResponse>();
     }
 }

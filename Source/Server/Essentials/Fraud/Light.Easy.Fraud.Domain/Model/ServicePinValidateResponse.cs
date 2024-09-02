@@ -5,7 +5,7 @@
     /// <summary>
     /// The response after validation.
     /// </summary>
-    public class ValidateResponse : ContainsErrorBase
+    public class ServicePinValidateResponse : ContainsErrorBase
     {
         public bool Verified { get; set; }
     }

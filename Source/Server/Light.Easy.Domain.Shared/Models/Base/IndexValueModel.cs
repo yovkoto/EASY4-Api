@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Osf.Domain.ServicePin
+﻿namespace Light.Easy.Domain.Shared.Models.Base
 {
     public class IndexValueModel
     {

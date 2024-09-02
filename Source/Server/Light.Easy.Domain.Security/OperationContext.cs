@@ -81,6 +81,33 @@
             };
         }
 
+        public static BaseWrapperResponse PreconditionFailed(object data = null)
+        {
+            return new BaseWrapperResponse
+            {
+                Status = HttpStatusCode.PreconditionFailed,
+                Data = data
+            };
+        }
+
+        public static BaseWrapperResponse Gone(object data = null)
+        {
+            return new BaseWrapperResponse
+            {
+                Status = HttpStatusCode.Gone,
+                Data = data
+            };
+        }
+
+        public static BaseWrapperResponse NotAcceptable(object data = null)
+        {
+            return new BaseWrapperResponse
+            {
+                Status = HttpStatusCode.NotAcceptable,
+                Data = data
+            };
+        }
+
         public static BaseWrapperResponse Ok(object data)
         {
             return new BaseWrapperResponse
