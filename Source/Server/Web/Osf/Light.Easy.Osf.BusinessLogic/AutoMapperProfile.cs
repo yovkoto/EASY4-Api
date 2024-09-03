@@ -8,6 +8,7 @@
     using Light.Easy.Osf.Domain.Lead;
     using Light.Easy.Osf.Domain.Lead.Request.App;
     using Light.Easy.Osf.Domain.Lead.Request.External;
+    using Light.Easy.Osf.Domain.Lead.Response;
 
     public class AutoMapperProfile : Profile
     {
@@ -34,6 +35,8 @@
                 .ForMember(dest => dest.In, opt => opt.MapFrom(src => src.LeadSearchFieldType.ToString()));
 
             this.CreateMap<UpdateLeadAppRequest, UpdateLeadExternalRequest>();
+            this.CreateMap<LeadSearchRecord, SearchLeadResponseMsisdn>();
+            this.CreateMap<CreateLeadAppRequest, CreateLeadExternalRequest>();
         }
     }
 }

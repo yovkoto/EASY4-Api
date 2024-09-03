@@ -1,6 +1,8 @@
 ﻿namespace Light.Easy.Osf.BusinessLogic
 {
     using System;
+    using System.Collections.Generic;
+    using System.Linq;
     using System.Net.Http;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Common.Utils;
@@ -27,20 +29,28 @@
             this.settings = settings.CurrentValue ?? throw new ArgumentNullException(nameof(settings));
         }
 
-        public async Task<CreateLeadResponse> CreateLead(CreateLeadExternalRequest request)
+        public async Task<List<CreateLeadResponseObject>> CreateLead(CreateLeadAppRequest request)
         {
+            var result = new List<CreateLeadResponseObject>();
             var net = new NetRequest()
             {
                 Method = HttpMethod.Post,
                 Url = this.settings.Lead.Url + "/sobjects/lead",
                 ContentType = HttpContentType.ApplicationJson,
                 Headers = this.settings.Lead.Headers,
-                Data = JsonConvert.SerializeObject(request),
             };
 
-            var raw = await this.ExecuteRequest(net, ErrorCodes.Container.Osf.CreateLeadRequestError);
+            for (int i = 0; i < request.ProductInterests.Count; i++)
+            {
+                var current = MappingProfile.MapperInstance.Map<CreateLeadExternalRequest>(request);
+                current.ProductInterest = request.ProductInterests[i];
+                net.Data = JsonConvert.SerializeObject(current);
 
-            return JsonConvert.DeserializeObject<CreateLeadResponse>(raw);
+                var raw = await this.ExecuteRequest(net, ErrorCodes.Container.Osf.CreateLeadRequestError);
+                result.Add(JsonConvert.DeserializeObject<CreateLeadResponseObject>(raw));
+            }
+
+            return result;
         }
 
         public async Task<SearchLeadResponse> SearchLead(SearchLeadAppRequest request)
@@ -59,6 +69,23 @@
             var raw = await this.ExecuteRequest(net, ErrorCodes.Container.Osf.SearchLeadRequestError);
 
             return JsonConvert.DeserializeObject<SearchLeadResponse>(raw);
+        }
+
+        public async Task<SearchLeadResponseMsisdn> SearchLeadByMsisdn(SearchLeadAppRequest request)
+        {
+            var searchLeadResponse = await this.SearchLead(request);
+
+            if (searchLeadResponse.SearchRecords == null || searchLeadResponse.SearchRecords.Count == 0)
+            {
+                return null;
+            }
+
+            var result = MappingProfile.MapperInstance.Map<SearchLeadResponseMsisdn>(searchLeadResponse.SearchRecords.First());
+
+            result.ProductInterests = searchLeadResponse.SearchRecords.Select(x => x.ProductInterest).ToList();
+            result.ProductInterest = string.Join(';', result.ProductInterests);
+
+            return result;
         }
 
         public async Task UpdateLead(UpdateLeadAppRequest request)

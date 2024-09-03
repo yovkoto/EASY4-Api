@@ -2,7 +2,7 @@
 {
     using System.Collections.Generic;
 
-    public class CreateLeadResponse
+    public class CreateLeadResponseObject
     {
         public string Id { get; set; }
 
