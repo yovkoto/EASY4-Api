@@ -128,10 +128,11 @@
                     await this.LoadNBA(brand, res, context.Principal.VoId, context.Principal);
                 }
 
-                if (brand == BrandKeys.Vodafone)
-                {
-                    await this.LoadLead(res);
-                }
+                //dont delete 
+                //if (brand == BrandKeys.Vodafone)
+                //{
+                //    await this.LoadLead(res);
+                //}
             }
 
             return res;
