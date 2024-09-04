@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Osf.BusinessLogic
 {
     using System;
+    using System.Collections.Generic;
     using System.Net.Http;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Abstractions;
@@ -63,12 +64,12 @@
             if (id.Split(":")[1] == Easy.Domain.Common.Enums.ECashType.vodafonAuthToken.ToString())
             {
                 sessionUrl = this.settings.SessionVodafon.Url;
-                sessionHeaders = this.settings.SessionVodafon.Headers;
+                sessionHeaders = this.settings.SessionVodafon.Headers ?? new Dictionary<string, string>();
             }
             else
             {
                 sessionUrl = this.settings.Session.Url;
-                sessionHeaders = this.settings.Session.Headers;
+                sessionHeaders = this.settings.Session.Headers ?? new Dictionary<string, string>();
             }
 
             var res = await NetHelper.RunClientAsync(

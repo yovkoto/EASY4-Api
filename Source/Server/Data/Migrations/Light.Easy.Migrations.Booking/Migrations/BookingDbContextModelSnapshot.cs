@@ -888,6 +888,37 @@ namespace Light.Easy.Migrations.Booking.Migrations
                     b.ToTable("OrderHistory", "booking");
                 });
 
+            modelBuilder.Entity("Light.Easy.Booking.Domain.OrderStateCable", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("BackendCode")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Konditionenliste")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("MHVFrontendLabel")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("MappingLayer")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Stack")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("VFEasyFrontendLabel")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("OrderStateCable", "booking");
+                });
+
             modelBuilder.Entity("Light.Easy.Booking.Domain.Payment", b =>
                 {
                     b.Property<int>("Id")

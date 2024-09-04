@@ -1,0 +1,134 @@
+﻿namespace Light.Easy.Osf.BusinessLogic
+{
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Net.Http;
+    using System.Threading.Tasks;
+    using Light.Easy.Domain.Common.Utils;
+    using Light.Easy.Domain.Services.Mapping;
+    using Light.Easy.Domain.Shared.Error;
+    using Light.Easy.Osf.BusinessLogic.Abstractions;
+    using Light.Easy.Osf.Domain.Lead.Request.App;
+    using Light.Easy.Osf.Domain.Lead.Request.External;
+    using Light.Easy.Osf.Domain.Lead.Response;
+    using Light.Easy.Osf.Domain.Settings;
+    using Microsoft.Extensions.Options;
+    using Newtonsoft.Json;
+    using static Light.Easy.Domain.Common.Constants;
+
+    public class LeadService : ILeadService
+    {
+        private const string SessionKey = "lead:0";
+        private readonly ISessionService sessionService;
+        private readonly OsfSettings settings;
+
+        public LeadService(ISessionService sessionService, IOptionsMonitor<OsfSettings> settings)
+        {
+            this.sessionService = sessionService;
+            this.settings = settings.CurrentValue ?? throw new ArgumentNullException(nameof(settings));
+        }
+
+        public async Task<List<CreateLeadResponseObject>> CreateLead(CreateLeadAppRequest request)
+        {
+            var result = new List<CreateLeadResponseObject>();
+            var net = new NetRequest()
+            {
+                Method = HttpMethod.Post,
+                Url = this.settings.Lead.Url + "/sobjects/lead",
+                ContentType = HttpContentType.ApplicationJson,
+                Headers = this.settings.Lead.Headers,
+            };
+
+            for (int i = 0; i < request.ProductInterests.Count; i++)
+            {
+                var current = MappingProfile.MapperInstance.Map<CreateLeadExternalRequest>(request);
+                current.ProductInterest = request.ProductInterests[i];
+                net.Data = JsonConvert.SerializeObject(current);
+
+                var raw = await this.ExecuteRequest(net, ErrorCodes.Container.Osf.CreateLeadRequestError);
+                result.Add(JsonConvert.DeserializeObject<CreateLeadResponseObject>(raw));
+            }
+
+            return result;
+        }
+
+        public async Task<SearchLeadResponse> SearchLead(SearchLeadAppRequest request)
+        {
+            var externalRequest = MappingProfile.MapperInstance.Map<SearchLeadExternalRequest>(request);
+
+            var net = new NetRequest()
+            {
+                Method = HttpMethod.Post,
+                Url = this.settings.Lead.Url + "/parameterizedSearch",
+                ContentType = HttpContentType.ApplicationJson,
+                Headers = this.settings.Lead.Headers,
+                Data = JsonConvert.SerializeObject(externalRequest),
+            };
+
+            var raw = await this.ExecuteRequest(net, ErrorCodes.Container.Osf.SearchLeadRequestError);
+
+            return JsonConvert.DeserializeObject<SearchLeadResponse>(raw);
+        }
+
+        public async Task<SearchLeadResponseMsisdn> SearchLeadByMsisdn(SearchLeadAppRequest request)
+        {
+            var searchLeadResponse = await this.SearchLead(request);
+
+            if (searchLeadResponse.SearchRecords == null || searchLeadResponse.SearchRecords.Count == 0)
+            {
+                return null;
+            }
+
+            var result = MappingProfile.MapperInstance.Map<SearchLeadResponseMsisdn>(searchLeadResponse.SearchRecords.First());
+
+            result.ProductInterests = searchLeadResponse.SearchRecords.Select(x => x.ProductInterest).ToList();
+            result.ProductInterest = string.Join(';', result.ProductInterests);
+
+            return result;
+        }
+
+        public async Task UpdateLead(UpdateLeadAppRequest request)
+        {
+            var externalRequest = MappingProfile.MapperInstance.Map<UpdateLeadExternalRequest>(request);
+
+            var net = new NetRequest()
+            {
+                Method = HttpMethod.Patch,
+                Url = this.settings.Lead.Url + $"/sobjects/Lead/{request.LeadId}",
+                ContentType = HttpContentType.ApplicationJson,
+                Headers = this.settings.Lead.Headers,
+                Data = JsonConvert.SerializeObject(externalRequest),
+            };
+
+            var raw = await this.ExecuteRequest(net, ErrorCodes.Container.Osf.UpdateLeadRequestError);
+        }
+
+        private async Task<string> ExecuteRequest(NetRequest net, string errorCode)
+        {
+            var failedAuthorization = false;
+
+            request:
+            var session = await this.sessionService.FindSession(SessionKey);
+
+            net.Headers[HttpHeaders.Authorization] = $"{session.TokenType} {session.Token}";
+
+            var res = NetHelper.Run(net);
+
+            if (res.EnsureSuccessStatusThrowable())
+            {
+                return res.Raw;
+            }
+
+            // Used when we change the urls in the configuration because if the last token has not expired we get unauthorized error
+            if (!failedAuthorization && res.StatusCode == System.Net.HttpStatusCode.Unauthorized)
+            {
+                await this.sessionService.RemoveSession(SessionKey);
+                failedAuthorization = true;
+                goto request;
+            }
+
+            throw new EasyException(errorCode);
+        }
+    }
+}

@@ -220,7 +220,8 @@
             => this.dbContext.Option.Where(x => x.BrandId == id)
             .Include(x => x.Family)
             .Include(x => x.ExcludesOptions)
-                .ThenInclude(x => x.Option)
+                // 2024-08-16 sm: disabled due broken export
+                //.ThenInclude(x => x.Option)
             .ToList();
 
         public IEnumerable<OptionRule> GetOptionRulesForExport(List<int> ids)
