@@ -40,6 +40,9 @@
     using Newtonsoft.Json.Serialization;
     using System.Globalization;
     using static Light.Easy.Domain.Common.Constants;
+    using Light.Easy.Osf.Domain.Lead.Request.App;
+    using System.Drawing.Drawing2D;
+    using Light.Easy.Osf.Domain.Lead.Response;
 
     public class OsfCustomerService : IOsfCustomerService
     {
@@ -55,6 +58,7 @@
         private readonly IConfiguration config;
         private readonly ICache cache;
         private readonly ContainerCache containerCache;
+        private readonly ILeadService leadService;
 
         public OsfCustomerService(
             ILogger<OsfCustomerService> logger,
@@ -64,7 +68,8 @@
             IVVLService vvLService,
             ITippService tippService,
             IConfiguration config,
-            ICache cache)
+            ICache cache,
+            ILeadService leadService)
         {
             this.httpHelperService = httpHelperService;
             this.logger = logger;
@@ -75,6 +80,7 @@
             this.config = config;
             this.tippService = tippService;
             this.cache = cache;
+            this.leadService = leadService;
             this.containerCache = new ContainerCache(this.cache);
         }
 
@@ -121,9 +127,117 @@
                 {
                     await this.LoadNBA(brand, res, context.Principal.VoId, context.Principal);
                 }
+
+                //dont delete 
+                //if (brand == BrandKeys.Vodafone)
+                //{
+                //    await this.LoadLead(res);
+                //}
             }
 
             return res;
+        }
+
+        private async Task<CustomerResultModel> LoadLead(CustomerResultModel model)
+        {
+            SearchLeadAppRequest searchLeadAppRequest = new SearchLeadAppRequest();
+            //searchLeadAppRequest.Phone = model.Msisdn;
+            searchLeadAppRequest.Q = "+00491738520029";
+            searchLeadAppRequest.Fields = new List<string>()
+            {
+                "Status",
+                "Salutation",
+                "FirstName",
+                "LastName",
+              "Phone",
+             "Email",
+        "Birthdate__c",
+        "Address_Id__c",
+        "Street_Name__c",
+        "House_Number__c",
+        "Address_Addition__c",
+        "PostalCode",
+        "City",
+        "Calls__c",
+        "Latest_Call__c",
+        "Follow_Up__c",
+        "Next_Action__c",
+        "Provider__c",
+        "Current_Sales_Unit_Id__c",
+        "Customer_Id__c",
+        "Discard_Reason__c",
+        "Lead_Id__c",
+        "LeadSource",
+        "Monthly_Rate__c",
+        "Product_Interest__c",
+        "Provision_End__c",
+        "Sales_Action__c",
+        "Sales_Channel__c",
+        "External_Id__c",
+        "Request_Id__c",
+        "CreatedDate",
+        "LastModifiedDate"
+            };
+            searchLeadAppRequest.Statuses = new List<string>() { "New",
+        "Working",
+        "Follow Up",
+        "Waiting" };
+
+            searchLeadAppRequest.Limit = 20;
+            searchLeadAppRequest.LeadSearchFieldType = 0;
+
+            try
+            {
+                //var res = await this.leadService.SearchLead(searchLeadAppRequest);
+
+                string jsonString = @"{
+    ""searchRecords"": [
+        {
+            ""attributes"": {
+                ""type"": ""Lead"",
+                ""url"": ""/services/data/v54.0/sobjects/Lead/00QKL000001S5GF2A0""
+            },
+            ""id"": ""00QKL000001S5GF2A0"",
+            ""status"": ""Waiting"",
+            ""salutation"": ""Herr"",
+            ""firstName"": ""Ethan"",
+            ""lastName"": ""Last_lg366r"",
+            ""phone"": ""00491738520029"",
+            ""email"": ""mokk@e.d"",
+            ""Address_Id__c"": ""1259435"",
+            ""Street_Name__c"": ""Gottfried-Benn-Str."",
+            ""House_Number__c"": 15,
+            ""postalCode"": ""81927"",
+            ""city"": ""München"",
+            ""Follow_Up__c"": ""2024-12-12T12:00:00.000+0000"",
+            ""Next_Action__c"": ""Call back"",
+            ""Provider__c"": ""LEER126"",
+            ""Current_Sales_Unit_Id__c"": ""5DY00031"",
+            ""Lead_Id__c"": ""LMS-0008767"",
+            ""leadSource"": ""OSF"",
+            ""Monthly_Rate__c"": 45.78,
+            ""Product_Interest__c"": ""Fibre"",
+            ""Provision_End__c"": ""2024-12-10T00:00:00"",
+            ""Sales_Channel__c"": ""Retail"",
+            ""External_Id__c"": ""mp72pdrq3ii1i3n6dsrsodbl55"",
+            ""Request_Id__c"": ""session1"",
+            ""createdDate"": ""2024-08-22T15:34:44+03:00"",
+            ""lastModifiedDate"": ""2024-08-22T16:10:12+03:00"",
+            ""Description"": ""LMS_273_uc4_2""
+        }
+    ]
+}";
+
+
+                model.LeadsInfo = JsonConvert.DeserializeObject<SearchLeadResponse>(jsonString);
+            }
+            catch (Exception)
+            {
+                // just log it dont throw anything
+                
+            }
+            
+            return model;
         }
 
         public async Task<CUSResponse> LoadCUS(CUSData data)
