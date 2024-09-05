@@ -13,7 +13,7 @@
         public string ExternalId { get; set; }
 
         [JsonProperty("Request_Id__c")]
-        public string RequestId { get; set; }
+        public virtual string RequestId { get; set; }
 
         [JsonProperty("Creating_Sales_Unit_Id__c")]
         public string CreatingSalesUnitId { get; set; }
