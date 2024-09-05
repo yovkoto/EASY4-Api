@@ -65,16 +65,16 @@
 
         [Route("[action]/{msisdn}/{ban}")]
         [HttpPost]
-        public async Task<IActionResult> Validate(string msisdn, string ban)
+        public async Task<IActionResult> Validate(string msisdn, string ban, [FromBody] ServicePinValidateRequest model)
         {
             return await EasyWrapper<ServicePinValidateResponse>.RunAutoAsync<ServicePinValidateResponse, object>(
                 async () =>
                 {
                     var oc = OperationContext.CreateInstanceFromHttp(this.HttpContext);
 
-                    oc.Model = ban;
+                    oc.Model = model;
 
-                    return await this.servicePinService.Validate(oc);
+                    return await this.servicePinService.Validate(ban, oc);
                 },
                 null,
                 null);

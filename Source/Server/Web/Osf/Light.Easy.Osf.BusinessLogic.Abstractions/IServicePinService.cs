@@ -12,6 +12,6 @@
 
         Task<ServicePinMask> Initiate(OperationContext oc);
 
-        Task<ServicePinValidateResponse> Validate(OperationContext oc);
+        Task<ServicePinValidateResponse> Validate(string customerId, OperationContext oc);
     }
 }

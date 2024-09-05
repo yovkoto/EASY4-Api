@@ -114,6 +114,9 @@
             return await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, OperationContextTyped<PasswordMaskCreate>>(
                 async () =>
                 {
+                    // ensure it's servicepin.
+                    context.GetModel().Type = EPasswordMaskType.ServicePin;
+
                     this.logger.LogInformation($"Mask servicepin: {context.Principal.Identity.Name}");
 
                     return await this.fraudService.CreateAsync(context);
@@ -129,6 +132,9 @@
             return await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, OperationContextTyped<PasswordMaskValidate>>(
                 async () =>
                 {
+                    // ensure it's servicepin.
+                    context.GetModel().Type = EPasswordMaskType.ServicePin;
+
                     this.logger.LogInformation($"Mask servicepin: {context.Principal.Identity.Name}");
 
                     return await this.fraudService.ValidateAsync(context);

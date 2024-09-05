@@ -58,7 +58,7 @@
             var req = new NetRequest
             {
                 Method = data == null ? HttpMethod.Get : HttpMethod.Post,
-                Url = settings.Url + sharedUrl,
+                Url = NetPath.Combine(settings.Url, sharedUrl),
                 Headers = settings.Headers,
                 Data = data,
                 ReturnStream = typeof(T) == typeof(Stream),

@@ -3,6 +3,7 @@
     using Light.Easy.Cache.BusinessLogic;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Fraud.Abstractions;
@@ -64,14 +65,16 @@
                 null,
                 EOsfCasheType.AwsAuthToken)).CastRaw<ServicePinMask>();
 
-        public async Task<ServicePinValidateResponse> Validate(OperationContext oc)
+        public async Task<ServicePinValidateResponse> Validate(string customerId, OperationContext oc)
             => (await this.httpHelperService.MakeRequest<ApiResponse>(
                 new ValidateRequest()
                 {
                     SkipOsfProperties = true
                 },
-                this.settings.CurrentValue.ServicePin, "urn:vf-de-dxl-tmf:vf:mobile:ban:" + oc.Model.ToString() + "/pin/partialVerification",
+                this.settings.CurrentValue.ServicePin, "urn:vf-de-dxl-tmf:vf:mobile:ban:" + customerId + "/pin/partialVerification",
                 oc.Model,
-                EOsfCasheType.AwsAuthToken)).CastRaw<ServicePinValidateResponse>();
+                EOsfCasheType.AwsAuthToken,
+                true,
+                JsonHelper.Default)).CastRaw<ServicePinValidateResponse>();
     }
 }

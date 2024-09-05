@@ -8,5 +8,7 @@
     public class ServicePinValidateResponse : ContainsErrorBase
     {
         public bool Verified { get; set; }
+
+        public int? NumberOfTriesLeft {  get; set; } 
     }
 }

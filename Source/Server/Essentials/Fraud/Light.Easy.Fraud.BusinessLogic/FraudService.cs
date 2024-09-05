@@ -353,7 +353,7 @@
 
             if (res.EnsureSuccessStatusThrowable())
             {
-                return BaseWrapperResponse.Ok(JsonConvert.DeserializeObject<ServicePinMask>(res.Raw));
+                return BaseWrapperResponse.Ok(JsonConvert.DeserializeObject<ServicePinValidateResponse>(res.Raw));
             }
 
             return BaseWrapperResponse.NotAcceptable();
@@ -419,7 +419,17 @@
             {
                 var sp = await this.ServicepinValidate(ctx);
 
-                return sp.Status == System.Net.HttpStatusCode.OK;
+                if (sp.Status == System.Net.HttpStatusCode.OK)
+                {
+                    var d = sp.Data as ServicePinValidateResponse;
+
+                    if (d.Verified)
+                    { 
+                        return true;
+                    }
+                }
+
+                return false;
             }
             else
             {
