@@ -2,9 +2,7 @@
 {
     public class Stampings
     {
-        public DsStamping Otelo1 { get; set; }
-
-        public DsStamping Otelo2 { get; set; }
+        public DsStamping Otelo { get; set; }
 
         public DsStamping OteloConsent { get; set; }
 
