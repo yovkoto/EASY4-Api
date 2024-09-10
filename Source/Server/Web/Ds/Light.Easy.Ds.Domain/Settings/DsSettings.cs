@@ -11,5 +11,7 @@
         public string ArchiveUrl { get; set; }
 
         public string BridgeUrl { get; set; }
+
+        public Stampings Stampings { get; set; }
     }
 }
