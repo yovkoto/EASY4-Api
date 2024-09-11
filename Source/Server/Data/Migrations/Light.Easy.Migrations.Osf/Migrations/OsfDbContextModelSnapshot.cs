@@ -84,7 +84,7 @@ namespace Light.Easy.Migrations.Osf.Migrations
                     b.Property<string>("Msisdn")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<Guid>("ProcessId")
+                    b.Property<Guid?>("ProcessId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Username")

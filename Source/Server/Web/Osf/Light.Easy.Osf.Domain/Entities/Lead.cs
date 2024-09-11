@@ -10,7 +10,7 @@
 
         public string Msisdn { get; set; }
 
-        public Guid ProcessId { get; set; }
+        public Guid? ProcessId { get; set; }
 
         public ELeadSource LeadSource { get; set; }
     }
