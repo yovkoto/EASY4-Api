@@ -6,6 +6,8 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
+#nullable disable
+
 namespace Light.Easy.Migrations.Osf.Migrations
 {
     [DbContext(typeof(OsfDbContext))]
@@ -15,9 +17,10 @@ namespace Light.Easy.Migrations.Osf.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .UseIdentityColumns()
-                .HasAnnotation("Relational:MaxIdentifierLength", 128)
-                .HasAnnotation("ProductVersion", "5.0.10");
+                .HasAnnotation("ProductVersion", "8.0.5")
+                .HasAnnotation("Relational:MaxIdentifierLength", 128);
+
+            SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
             modelBuilder.Entity("Light.Easy.Osf.Domain.Entities.ContractSummary", b =>
                 {
@@ -64,12 +67,41 @@ namespace Light.Easy.Migrations.Osf.Migrations
                     b.ToTable("ContractSummary", "osf");
                 });
 
+            modelBuilder.Entity("Light.Easy.Osf.Domain.Entities.Lead", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime?>("Changed")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("Created")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("LeadSource")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Msisdn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("ProcessId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Username")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Lead", "osf");
+                });
+
             modelBuilder.Entity("Light.Easy.Osf.Domain.VVL.ImportTipp", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
-                        .UseIdentityColumn();
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("Beschreibung")
                         .HasColumnType("nvarchar(max)");
@@ -122,8 +154,9 @@ namespace Light.Easy.Migrations.Osf.Migrations
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
-                        .UseIdentityColumn();
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("Cellcode")
                         .HasColumnType("nvarchar(max)");

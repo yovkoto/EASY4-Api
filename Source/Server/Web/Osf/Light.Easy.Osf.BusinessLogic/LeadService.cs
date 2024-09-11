@@ -9,6 +9,8 @@
     using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
+    using Light.Easy.Osf.DataAccess.Abstractions;
+    using Light.Easy.Osf.Domain.Entities;
     using Light.Easy.Osf.Domain.Lead.Request.App;
     using Light.Easy.Osf.Domain.Lead.Request.External;
     using Light.Easy.Osf.Domain.Lead.Response;
@@ -21,11 +23,16 @@
     {
         private const string SessionKey = "lead:0";
         private readonly ISessionService sessionService;
+        private readonly ILeadRepository leadRepository;
         private readonly OsfSettings settings;
 
-        public LeadService(ISessionService sessionService, IOptionsMonitor<OsfSettings> settings)
+        public LeadService(
+            ISessionService sessionService,
+            ILeadRepository leadRepository,
+            IOptionsMonitor<OsfSettings> settings)
         {
             this.sessionService = sessionService;
+            this.leadRepository = leadRepository;
             this.settings = settings.CurrentValue ?? throw new ArgumentNullException(nameof(settings));
         }
 
@@ -48,6 +55,14 @@
 
                 var raw = await this.ExecuteRequest(net, ErrorCodes.Container.Osf.CreateLeadRequestError);
                 result.Add(JsonConvert.DeserializeObject<CreateLeadResponseObject>(raw));
+                await this.leadRepository.Add(new Lead
+                {
+                    Id = request.RequestId,
+                    Username = request.Username, // Add to portal
+                    ProcessId = request.ProcessId, // Add to portal
+                    Msisdn = request.Phone,
+                    LeadSource = request.PortalLeadSource, // Add to portal
+                });
             }
 
             return result;
