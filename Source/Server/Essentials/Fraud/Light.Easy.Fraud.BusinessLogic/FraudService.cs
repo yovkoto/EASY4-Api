@@ -138,7 +138,7 @@
 
                 if (model.Brand != BrandKeys.Otelo)
                 {
-                    this.Recreate(context, mg);
+                    await this.Recreate(context, mg);
                 }
 
                 await CustomerPasswordMG.UpdateAsync(this.mongo, mg);
@@ -446,6 +446,8 @@
             if (model.Type == EPasswordMaskType.ServicePin)
             {
                 var sp = await this.ServicepinInitiate(ctx.Cast<PasswordMask>(MappingProfile.MapperInstance.Map<PasswordMask>(model)));
+            
+                mg.Model.Mask = CustomerPassword.FromServicepin((ServicePinMask)sp.Data).Mask;
             }
             else
             {
