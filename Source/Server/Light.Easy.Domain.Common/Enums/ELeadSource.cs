@@ -2,7 +2,8 @@
 {
     public enum ELeadSource
     {
-        UserScreen = 0,
+        ContractPreview = 0,
         Basket = 1,
+        UserPanel = 2,
     }
 }

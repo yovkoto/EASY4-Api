@@ -58,10 +58,10 @@
                 await this.leadRepository.Add(new Lead
                 {
                     Id = request.RequestId,
-                    Username = request.Username, // Add to portal
-                    ProcessId = request.ProcessId, // Add to portal
+                    Username = request.Username,
+                    ProcessId = request.ProcessId,
                     Msisdn = request.Phone,
-                    LeadSource = request.PortalLeadSource, // Add to portal
+                    LeadSource = request.PortalLeadSource,
                 });
             }
 
