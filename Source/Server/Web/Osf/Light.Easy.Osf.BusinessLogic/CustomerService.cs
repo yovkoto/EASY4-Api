@@ -129,10 +129,10 @@
                 }
 
                 //dont delete 
-                //if (brand == BrandKeys.Vodafone)
-                //{
-                //    await this.LoadLead(res);
-                //}
+                if (brand == BrandKeys.Vodafone)
+                {
+                    await this.LoadLead(res);
+                }
             }
 
             return res;

@@ -53,7 +53,8 @@
                     .AddScoped<IBrandApiService, BrandApiService>()
                     .AddScoped<ITippService, TippService>()
                     .AddScoped<IDealerCache, DealerCache>()
-                    .AddScoped<ILeadService, LeadService>();
+                    .AddScoped<ILeadService, LeadService>()
+                    .AddScoped<ILeadRepository, LeadRepository>();
 
             services.Configure<OsfSettings>(this.configuration.GetSection(nameof(OsfSettings)));
 
