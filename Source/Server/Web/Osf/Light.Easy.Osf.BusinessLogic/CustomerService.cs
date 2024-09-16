@@ -101,6 +101,13 @@
 
             CustomerResultModel res = await this.LoadCustomer(brand, customer);
 
+
+            if (brand == BrandKeys.Vodafone)
+            {
+                await this.LoadLead(res, customer);
+            }
+
+
             // v.g. 20240214 despite the rules for skipping we have based on https://lightds.atlassian.net/browse/LDEV-307
             // we will skip CS and INSTL in VVL if they are broken and still generate a CS despite the fact we will have errors
             if (string.IsNullOrEmpty(res.CustomerId))
@@ -127,22 +134,17 @@
                 {
                     await this.LoadNBA(brand, res, context.Principal.VoId, context.Principal);
                 }
-
-                //dont delete 
-                if (brand == BrandKeys.Vodafone)
-                {
-                    await this.LoadLead(res);
-                }
             }
 
             return res;
         }
 
-        private async Task<CustomerResultModel> LoadLead(CustomerResultModel model)
+        private async Task<CustomerResultModel> LoadLead(CustomerResultModel model, CustomerDTO customerDTO)
         {
             SearchLeadAppRequest searchLeadAppRequest = new SearchLeadAppRequest();
-            //searchLeadAppRequest.Phone = model.Msisdn;
-            searchLeadAppRequest.Q = "+00491738520029";
+            //"+00491738520029";
+            //MsisdnHelper.ToGermanMobile(customerDTO.Contracts[0].Msisdn);
+            searchLeadAppRequest.Q = "+00" + customerDTO.Contracts[0].Msisdn;
             searchLeadAppRequest.Fields = new List<string>()
             {
                 "Status",
@@ -188,48 +190,48 @@
 
             try
             {
-                //var res = await this.leadService.SearchLead(searchLeadAppRequest);
+                var res = await this.leadService.SearchLead(searchLeadAppRequest);
 
-                string jsonString = @"{
-    ""searchRecords"": [
-        {
-            ""attributes"": {
-                ""type"": ""Lead"",
-                ""url"": ""/services/data/v54.0/sobjects/Lead/00QKL000001S5GF2A0""
-            },
-            ""id"": ""00QKL000001S5GF2A0"",
-            ""status"": ""Waiting"",
-            ""salutation"": ""Herr"",
-            ""firstName"": ""Ethan"",
-            ""lastName"": ""Last_lg366r"",
-            ""phone"": ""00491738520029"",
-            ""email"": ""mokk@e.d"",
-            ""Address_Id__c"": ""1259435"",
-            ""Street_Name__c"": ""Gottfried-Benn-Str."",
-            ""House_Number__c"": 15,
-            ""postalCode"": ""81927"",
-            ""city"": ""München"",
-            ""Follow_Up__c"": ""2024-12-12T12:00:00.000+0000"",
-            ""Next_Action__c"": ""Call back"",
-            ""Provider__c"": ""LEER126"",
-            ""Current_Sales_Unit_Id__c"": ""5DY00031"",
-            ""Lead_Id__c"": ""LMS-0008767"",
-            ""leadSource"": ""OSF"",
-            ""Monthly_Rate__c"": 45.78,
-            ""Product_Interest__c"": ""Fibre"",
-            ""Provision_End__c"": ""2024-12-10T00:00:00"",
-            ""Sales_Channel__c"": ""Retail"",
-            ""External_Id__c"": ""mp72pdrq3ii1i3n6dsrsodbl55"",
-            ""Request_Id__c"": ""session1"",
-            ""createdDate"": ""2024-08-22T15:34:44+03:00"",
-            ""lastModifiedDate"": ""2024-08-22T16:10:12+03:00"",
-            ""Description"": ""LMS_273_uc4_2""
-        }
-    ]
-}";
+                //                string jsonString = @"{
+                //    ""searchRecords"": [
+                //        {
+                //            ""attributes"": {
+                //                ""type"": ""Lead"",
+                //                ""url"": ""/services/data/v54.0/sobjects/Lead/00QKL000001S5GF2A0""
+                //            },
+                //            ""id"": ""00QKL000001S5GF2A0"",
+                //            ""status"": ""Waiting"",
+                //            ""salutation"": ""Herr"",
+                //            ""firstName"": ""Ethan"",
+                //            ""lastName"": ""Last_lg366r"",
+                //            ""phone"": ""00491738520029"",
+                //            ""email"": ""mokk@e.d"",
+                //            ""Address_Id__c"": ""1259435"",
+                //            ""Street_Name__c"": ""Gottfried-Benn-Str."",
+                //            ""House_Number__c"": 15,
+                //            ""postalCode"": ""81927"",
+                //            ""city"": ""München"",
+                //            ""Follow_Up__c"": ""2024-12-12T12:00:00.000+0000"",
+                //            ""Next_Action__c"": ""Call back"",
+                //            ""Provider__c"": ""LEER126"",
+                //            ""Current_Sales_Unit_Id__c"": ""5DY00031"",
+                //            ""Lead_Id__c"": ""LMS-0008767"",
+                //            ""leadSource"": ""OSF"",
+                //            ""Monthly_Rate__c"": 45.78,
+                //            ""Product_Interest__c"": ""Fibre"",
+                //            ""Provision_End__c"": ""2024-12-10T00:00:00"",
+                //            ""Sales_Channel__c"": ""Retail"",
+                //            ""External_Id__c"": ""mp72pdrq3ii1i3n6dsrsodbl55"",
+                //            ""Request_Id__c"": ""session1"",
+                //            ""createdDate"": ""2024-08-22T15:34:44+03:00"",
+                //            ""lastModifiedDate"": ""2024-08-22T16:10:12+03:00"",
+                //            ""Description"": ""LMS_273_uc4_2""
+                //        }
+                //    ]
+                //}";
+                //model.LeadsInfo = JsonConvert.DeserializeObject<SearchLeadResponse>(jsonString);
 
-
-                model.LeadsInfo = JsonConvert.DeserializeObject<SearchLeadResponse>(jsonString);
+                model.LeadsInfo = res;
             }
             catch (Exception)
             {
