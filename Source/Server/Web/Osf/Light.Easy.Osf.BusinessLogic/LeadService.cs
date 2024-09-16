@@ -5,12 +5,14 @@
     using System.Linq;
     using System.Net.Http;
     using System.Threading.Tasks;
+    using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
     using Light.Easy.Osf.DataAccess.Abstractions;
     using Light.Easy.Osf.Domain.Entities;
+    using Light.Easy.Osf.Domain.Lead;
     using Light.Easy.Osf.Domain.Lead.Request.App;
     using Light.Easy.Osf.Domain.Lead.Request.External;
     using Light.Easy.Osf.Domain.Lead.Response;
@@ -53,8 +55,8 @@
                 current.ProductInterest = request.ProductInterests[i];
                 net.Data = JsonConvert.SerializeObject(current);
 
-                var raw = await this.ExecuteRequest(net, ErrorCodes.Container.Osf.CreateLeadRequestError);
-                result.Add(JsonConvert.DeserializeObject<CreateLeadResponseObject>(raw));
+                var responseObject = await this.ExecuteRequest<CreateLeadResponseObject>(net, ErrorCodes.Container.Osf.CreateLeadRequestError);
+                result.Add(responseObject);
                 await this.leadRepository.Add(new Lead
                 {
                     Id = request.RequestId,
@@ -81,9 +83,7 @@
                 Data = JsonConvert.SerializeObject(externalRequest),
             };
 
-            var raw = await this.ExecuteRequest(net, ErrorCodes.Container.Osf.SearchLeadRequestError);
-
-            return JsonConvert.DeserializeObject<SearchLeadResponse>(raw);
+            return await this.ExecuteRequest<SearchLeadResponse>(net, ErrorCodes.Container.Osf.SearchLeadRequestError);
         }
 
         public async Task<SearchLeadResponseMsisdn> SearchLeadByMsisdn(SearchLeadAppRequest request)
@@ -116,10 +116,11 @@
                 Data = JsonConvert.SerializeObject(externalRequest),
             };
 
-            var raw = await this.ExecuteRequest(net, ErrorCodes.Container.Osf.UpdateLeadRequestError);
+            await this.ExecuteRequest<ApiError>(net, ErrorCodes.Container.Osf.UpdateLeadRequestError);
         }
 
-        private async Task<string> ExecuteRequest(NetRequest net, string errorCode)
+        private async Task<T> ExecuteRequest<T>(NetRequest net, string errorCode)
+            where T : class, IApiError
         {
             var failedAuthorization = false;
 
@@ -132,15 +133,32 @@
 
             if (res.EnsureSuccessStatusThrowable())
             {
-                return res.Raw;
+                return JsonConvert.DeserializeObject<T>(res.Raw);
             }
 
             // Used when we change the urls in the configuration because if the last token has not expired we get unauthorized error
-            if (!failedAuthorization && res.StatusCode == System.Net.HttpStatusCode.Unauthorized)
+            else if (!failedAuthorization && res.StatusCode == System.Net.HttpStatusCode.Unauthorized)
             {
                 await this.sessionService.RemoveSession(SessionKey);
                 failedAuthorization = true;
                 goto request;
+            }
+            else
+            {
+                var errorResponse = JsonConvert.DeserializeObject<List<LeadError>>(res.Raw);
+
+                var apiError = new ApiError
+                {
+                    Title = string.Join("\r\n", errorResponse.Select(e => e.Message)),
+                    Status = (int)res.Status,
+                    Detail = new ApiErrorDetail
+                    {
+                        Title = "Fehler",
+                        Code = string.Join(";", errorResponse.Select(e => e.ErrorCode)),
+                        Text = string.Join("\r\n", errorResponse.Select(e => e.Message))
+                    }
+                };
+                throw new EasyException(errorCode, apiError);
             }
 
             throw new EasyException(errorCode);
