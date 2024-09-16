@@ -129,7 +129,7 @@
 
                 int elapsedMs = (int)watch.ElapsedMilliseconds;
 
-                int eposDelayMs = this.context.Settings.EposDelayCheckResponseSecs * 1000;
+                int eposDelayMs = this.GetPeriod() * 1000;
 
                 if (elapsedMs < eposDelayMs)
                 {
@@ -138,6 +138,23 @@
             }
 
             this.logger.LogWarning("Exit DoWork");
+        }
+
+        private int GetPeriod()
+        {
+            // slow processing end at this time.
+            int endHour = 7;
+
+            if (this.context.Settings.EposDelayNightlyCheckResponseSecs.HasValue)
+            {
+                if (DateTime.Now.Hour < endHour)
+                {
+                    return this.context.Settings.EposDelayNightlyCheckResponseSecs.Value;
+                }
+            }
+
+            // default timeout.
+            return this.context.Settings.EposDelayCheckResponseSecs;
         }
     }
 }

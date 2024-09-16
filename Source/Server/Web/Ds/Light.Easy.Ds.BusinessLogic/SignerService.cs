@@ -588,7 +588,7 @@ namespace Light.Easy.Ds.BusinessLogic
                     }
                 };
 
-                if (d.Type == EDocumentType.contract)
+                if (d.Type == EDocumentType.IdSignedContract)
                 {
                     dd.Status = EConfirmDocumentStatus.EASYPORTAL_PAD_SIGNED.ToString();
 
