@@ -30,6 +30,8 @@
 
         public int EposDelayCheckResponseSecs { get; set; }
 
+        public int? EposDelayNightlyCheckResponseSecs { get; set; }
+
         public string ClientMacAddress { get; set; }
 
         /// <summary>
