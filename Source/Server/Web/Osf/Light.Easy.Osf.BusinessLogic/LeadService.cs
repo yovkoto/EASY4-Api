@@ -9,6 +9,7 @@
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Error;
+    using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
     using Light.Easy.Osf.DataAccess.Abstractions;
     using Light.Easy.Osf.Domain.Entities;
@@ -38,7 +39,7 @@
             this.settings = settings.CurrentValue ?? throw new ArgumentNullException(nameof(settings));
         }
 
-        public async Task<List<CreateLeadResponseObject>> CreateLead(CreateLeadAppRequest request)
+        public async Task<EasyList<CreateLeadResponseObject>> CreateLead(CreateLeadAppRequest request)
         {
             var result = new List<CreateLeadResponseObject>();
             var net = new NetRequest()
@@ -67,7 +68,10 @@
                 });
             }
 
-            return result;
+            return new EasyList<CreateLeadResponseObject>
+            {
+                Data = result
+            };
         }
 
         public async Task<SearchLeadResponse> SearchLead(SearchLeadAppRequest request)
@@ -88,6 +92,8 @@
 
         public async Task<SearchLeadResponseMsisdn> SearchLeadByMsisdn(SearchLeadAppRequest request)
         {
+            // We need this because lms require strange format for the msisdn
+            request.Q = $"00{MsisdnHelper.ToGermanMsisdn(request.Q)}";
             var searchLeadResponse = await this.SearchLead(request);
 
             if (searchLeadResponse.SearchRecords == null || searchLeadResponse.SearchRecords.Count == 0)
@@ -137,20 +143,20 @@
             }
 
             // Used when we change the urls in the configuration because if the last token has not expired we get unauthorized error
-            else if (!failedAuthorization && res.StatusCode == System.Net.HttpStatusCode.Unauthorized)
+            if (!failedAuthorization && res.StatusCode == System.Net.HttpStatusCode.Unauthorized)
             {
                 await this.sessionService.RemoveSession(SessionKey);
                 failedAuthorization = true;
                 goto request;
             }
-            else
-            {
-                var errorResponse = JsonConvert.DeserializeObject<List<LeadError>>(res.Raw);
 
+            List<LeadError> errorResponse = JsonConvert.DeserializeObject<List<LeadError>>(res.Raw);
+            if (errorResponse != null)
+            {
                 var apiError = new ApiError
                 {
                     Title = string.Join("\r\n", errorResponse.Select(e => e.Message)),
-                    Status = (int)res.Status,
+                    Status = (int)res.StatusCode,
                     Detail = new ApiErrorDetail
                     {
                         Title = "Fehler",

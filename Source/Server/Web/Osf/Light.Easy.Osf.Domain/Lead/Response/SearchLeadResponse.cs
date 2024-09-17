@@ -3,7 +3,7 @@
     using System.Collections.Generic;
     using Light.Easy.Domain.Common.Models;
 
-    public class SearchLeadResponse : IApiError
+    public class SearchLeadResponse : ContainsErrorBase, IApiError
     {
         public List<LeadSearchRecord> SearchRecords { get; set; }
 
