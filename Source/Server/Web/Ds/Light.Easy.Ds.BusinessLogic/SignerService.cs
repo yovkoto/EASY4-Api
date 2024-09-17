@@ -228,7 +228,7 @@ namespace Light.Easy.Ds.BusinessLogic
                     Data = f.Content
                 };
 
-                pdf.Stamping = signStartRequest.GetTags(f);
+                pdf.Stamping = signStartRequest.GetTags(f, this.options.Stampings);
 
                 res.Add(pdf);
             }
