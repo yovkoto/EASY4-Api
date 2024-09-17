@@ -2,9 +2,10 @@
 {
     using System;
     using System.Collections.Generic;
+    using Light.Easy.Domain.Common.Models;
     using Newtonsoft.Json;
 
-    public class LeadSearchRecord
+    public class LeadSearchRecord : ContainsErrorBase, IApiError
     {
         public LeadAttributes Attributes { get; set; }
 
@@ -102,5 +103,15 @@
         public DateTime LastModifiedDate { get; set; }
 
         public string Description { get; set; }
+
+        int IApiError.Status { get; set; }
+
+        public string Type { get; set; }
+
+        public string Title { get; set; }
+
+        public ApiErrorDetail Detail { get; set; }
+
+        public IEnumerable<string> ValidationErrors { get; set; }
     }
 }

@@ -27,7 +27,7 @@
 
         public List<GetNbaResponseModelModified> TariffTips { get; set; }
 
-        public SearchLeadResponse LeadsInfo { get; set; }
+        public SearchLeadResponseMsisdn LeadsInfo { get; set; }
 
         public List<CategoryNBA> TariffTipsCrossSelling { get; set; }
 
