@@ -88,6 +88,9 @@
         // [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
         public async Task<IActionResult> Email(Email message)
         {
+            // 2023-03-15 log for temo
+            this.logger.LogInformation("Send email: " + JsonConvert.SerializeObject(message));
+
             OperationContextTyped<Bridges> context = new OperationContextTyped<Bridges>()
             {
                 Principal = EasyPrincipal.FromContext(this.HttpContext),

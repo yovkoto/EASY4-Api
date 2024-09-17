@@ -18,5 +18,7 @@
                 source.Second);
 
         public static int DiffDays(DateTime end, DateTime start) => (int)(end.Date - start.Date).TotalDays;
+
+        public static int GetDailyTimestamp(DateTime date) => (date.Hour * 60 * 60) + (date.Minute * 60) + date.Second;
     }
 }
