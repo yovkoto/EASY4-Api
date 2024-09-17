@@ -5,11 +5,11 @@
     using System.Linq;
     using System.Net.Http;
     using System.Threading.Tasks;
-    using Amazon.Runtime.Internal;
     using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Error;
+    using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
     using Light.Easy.Osf.DataAccess.Abstractions;
     using Light.Easy.Osf.Domain.Entities;
@@ -39,7 +39,7 @@
             this.settings = settings.CurrentValue ?? throw new ArgumentNullException(nameof(settings));
         }
 
-        public async Task<List<CreateLeadResponseObject>> CreateLead(CreateLeadAppRequest request)
+        public async Task<EasyList<CreateLeadResponseObject>> CreateLead(CreateLeadAppRequest request)
         {
             var result = new List<CreateLeadResponseObject>();
             var net = new NetRequest()
@@ -68,7 +68,10 @@
                 });
             }
 
-            return result;
+            return new EasyList<CreateLeadResponseObject>
+            {
+                Data = result
+            };
         }
 
         public async Task<SearchLeadResponse> SearchLead(SearchLeadAppRequest request)
@@ -153,7 +156,7 @@
                 var apiError = new ApiError
                 {
                     Title = string.Join("\r\n", errorResponse.Select(e => e.Message)),
-                    Status = (int)res.Status,
+                    Status = (int)res.StatusCode,
                     Detail = new ApiErrorDetail
                     {
                         Title = "Fehler",

@@ -5,7 +5,7 @@
     using Light.Easy.Domain.Common.Models;
     using Newtonsoft.Json;
 
-    public class LeadSearchRecord : IApiError
+    public class LeadSearchRecord : ContainsErrorBase, IApiError
     {
         public LeadAttributes Attributes { get; set; }
 
