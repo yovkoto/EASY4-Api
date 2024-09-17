@@ -31,7 +31,7 @@
         public string StreetName { get; set; }
 
         [JsonProperty("House_Number__c")]
-        public int HouseNumber { get; set; }
+        public string HouseNumber { get; set; }
 
         [JsonProperty("Address_Addition__c")]
         public string AddressAddition { get; set; }
