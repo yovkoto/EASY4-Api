@@ -144,53 +144,17 @@
             SearchLeadAppRequest searchLeadAppRequest = new SearchLeadAppRequest();
             //"+00491738520029";
             //MsisdnHelper.ToGermanMobile(customerDTO.Contracts[0].Msisdn);
-            searchLeadAppRequest.Q = "+00" + customerDTO.Contracts[0].Msisdn;
-            searchLeadAppRequest.Fields = new List<string>()
-            {
-                "Status",
-                "Salutation",
-                "FirstName",
-                "LastName",
-              "Phone",
-             "Email",
-        "Birthdate__c",
-        "Address_Id__c",
-        "Street_Name__c",
-        "House_Number__c",
-        "Address_Addition__c",
-        "PostalCode",
-        "City",
-        "Calls__c",
-        "Latest_Call__c",
-        "Follow_Up__c",
-        "Next_Action__c",
-        "Provider__c",
-        "Current_Sales_Unit_Id__c",
-        "Customer_Id__c",
-        "Discard_Reason__c",
-        "Lead_Id__c",
-        "LeadSource",
-        "Monthly_Rate__c",
-        "Product_Interest__c",
-        "Provision_End__c",
-        "Sales_Action__c",
-        "Sales_Channel__c",
-        "External_Id__c",
-        "Request_Id__c",
-        "CreatedDate",
-        "LastModifiedDate"
-            };
-            searchLeadAppRequest.Statuses = new List<string>() { "New",
-        "Working",
-        "Follow Up",
-        "Waiting" };
+            //searchLeadAppRequest.Q = "+00" + customerDTO.Contracts[0].Msisdn;
+
+            // g.p. => Should be working without adding 00 when searching by msisdn(00 handled by the SearchLeadByMsisdn method)
+            searchLeadAppRequest.Q = customerDTO.Contracts[0].Msisdn;
 
             searchLeadAppRequest.Limit = 20;
             searchLeadAppRequest.LeadSearchFieldType = 0;
 
             try
             {
-                var res = await this.leadService.SearchLead(searchLeadAppRequest);
+                var res = await this.leadService.SearchLeadByMsisdn(searchLeadAppRequest);
 
                 //                string jsonString = @"{
                 //    ""searchRecords"": [
@@ -231,7 +195,7 @@
                 //}";
                 //model.LeadsInfo = JsonConvert.DeserializeObject<SearchLeadResponse>(jsonString);
 
-                model.LeadsInfo = res;
+                model.LeadInfo = res;
             }
             catch (Exception)
             {

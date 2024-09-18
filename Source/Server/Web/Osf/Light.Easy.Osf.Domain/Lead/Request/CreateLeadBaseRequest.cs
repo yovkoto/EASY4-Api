@@ -31,7 +31,7 @@
         public string StreetName { get; set; }
 
         [JsonProperty("House_Number__c")]
-        public int HouseNumber { get; set; }
+        public string HouseNumber { get; set; }
 
         [JsonProperty("Address_Addition__c")]
         public string AddressAddition { get; set; }
@@ -64,7 +64,7 @@
         public string Provider { get; set; }
 
         [JsonProperty("Monthly_Rate__c")]
-        public double MountlyRate { get; set; }
+        public double MonthlyRate { get; set; }
 
         [JsonProperty("Provision_End__c")]
         public DateTime ProvisionEnd { get; set; }
