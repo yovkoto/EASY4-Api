@@ -12,6 +12,8 @@ namespace Light.Easy.Domain.Shared.Models
 
         public string EntranceLocation { get; set; }
 
+        public string OwnershipStatus { get; set; }
+
         public string Floor { get; set; }
 
         public int HomeLocation { get; set; }
