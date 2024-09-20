@@ -50,6 +50,8 @@
                     .AddScoped<IOsfBasketService, OsfBasketService>()
                     .AddScoped<IAddressService, AddressService>()
                     .AddScoped<IVVLService, VVLService>()
+                    .AddScoped<ILeadService, LeadService>()
+                    .AddScoped<IServicePinService, ServicePinService>()
                     .AddScoped<IBrandApiService, BrandApiService>()
                     .AddScoped<ITippService, TippService>()
                     .AddScoped<IDealerCache, DealerCache>()
@@ -83,10 +85,10 @@
             osfSettingsMonitor.OnChange((vals) =>
             {
                 logger.LogInformation($"OsfSettings config changed: {vals}");
-                cache.RemoveAsync($"{EContainerNames.osf}:{ECashType.awsAuthToken}");
+                cache.RemoveAsync($"{EContainerNames.osf}:{EOsfCasheType.AwsAuthToken}");
             });
 
-            cache.RemoveAsync($"{EContainerNames.osf}:{ECashType.awsAuthToken}");
+            cache.RemoveAsync($"{EContainerNames.osf}:{EOsfCasheType.AwsAuthToken}");
 
             app.UseMiddleware<OsfRequestLoggingMiddleware>();
 

@@ -200,9 +200,8 @@
             catch (Exception)
             {
                 // just log it dont throw anything
-                
             }
-            
+
             return model;
         }
 
@@ -446,7 +445,7 @@
 
             try
             {
-                var respNBA = await this.httpHelperService.MakeRequest<GetNBAResponseModel>(modelNBA, this.settings.GetNBA, endPoint, modelNBA, default(Easy.Domain.Common.Enums.ECashType), false, serializerSettings);
+                var respNBA = await this.httpHelperService.MakeRequest<GetNBAResponseModel>(modelNBA, this.settings.GetNBA, endPoint, modelNBA, default(Easy.Domain.Common.Enums.EOsfCasheType), false, serializerSettings);
 
                 if (respNBA.Ok)
                 {
