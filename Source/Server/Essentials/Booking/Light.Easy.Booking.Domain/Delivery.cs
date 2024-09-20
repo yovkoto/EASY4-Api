@@ -41,6 +41,8 @@
 
         public string HomeId { get; set; }
 
+        public string OwnershipStatus { get; set; }
+
         [Parent]
         public virtual Order Order { get; set; }
     }
