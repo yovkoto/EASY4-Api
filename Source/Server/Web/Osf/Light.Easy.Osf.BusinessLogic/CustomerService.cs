@@ -195,7 +195,7 @@
                 //}";
                 //model.LeadsInfo = JsonConvert.DeserializeObject<SearchLeadResponse>(jsonString);
 
-                model.LeadsInfo = res;
+                model.LeadInfo = res;
             }
             catch (Exception)
             {

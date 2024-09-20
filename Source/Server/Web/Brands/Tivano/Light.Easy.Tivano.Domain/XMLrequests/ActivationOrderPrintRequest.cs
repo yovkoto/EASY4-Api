@@ -79,11 +79,14 @@
             activationOrderPrintRequest.Customer.Birthday = process.Customer.Birthday?.ToString(Defaults.DefaultDateFormatIso);
             activationOrderPrintRequest.Customer.Keyword = process.Customer.Password;
             activationOrderPrintRequest.Installation = new Installation();
+            activationOrderPrintRequest.Installation.OwnershipStatus = order.InstallationSite.OwnershipStatus;
 
             if (order.InstallationSite.HomeId != string.Empty)
             {
                 activationOrderPrintRequest.Installation.HomeId = order.InstallationSite.HomeId;
             }
+
+
 
             activationOrderPrintRequest.Installation.Address = new Address()
             {
@@ -298,6 +301,9 @@
         [XmlElement("location-details")]
         public LocationDetails LocationDetails { get; set; }
 
+        [XmlElement("ownership-status", IsNullable = true)]
+        public string OwnershipStatus { get; set; }
+
         [XmlElement("home-id")]
         public string HomeId { get; set; }
 
@@ -333,13 +339,13 @@
         [XmlElement("building-entry")]
         public string BuildingEntry { get; set; }
 
-        [XmlElement("Building-floor")]
+        [XmlElement("building-floor")]
         public string BuildingFloor { get; set; }
 
         [XmlElement("building-flat")]
         public string BuildingFlat { get; set; }
 
-        [XmlElement("tae-location")]
+        [XmlElement("tae-location", IsNullable = true)]
         public string TaeLocation { get; set; }
     }
 
