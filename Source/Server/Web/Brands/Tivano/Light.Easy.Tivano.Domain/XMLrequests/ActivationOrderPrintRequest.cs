@@ -79,13 +79,16 @@
             activationOrderPrintRequest.Customer.Birthday = process.Customer.Birthday?.ToString(Defaults.DefaultDateFormatIso);
             activationOrderPrintRequest.Customer.Keyword = process.Customer.Password;
             activationOrderPrintRequest.Installation = new Installation();
-            activationOrderPrintRequest.Installation.OwnershipStatus = order.InstallationSite.OwnershipStatus;
 
             if (order.InstallationSite.HomeId != string.Empty)
             {
                 activationOrderPrintRequest.Installation.HomeId = order.InstallationSite.HomeId;
             }
 
+            if (order.InstallationSite.OwnershipStatus != string.Empty)
+            {
+                activationOrderPrintRequest.Installation.OwnershipStatus = order.InstallationSite.OwnershipStatus;
+            }
 
 
             activationOrderPrintRequest.Installation.Address = new Address()
@@ -106,7 +109,11 @@
                 activationOrderPrintRequest.Installation.LocationDetails.BuildingEntry = order.InstallationSite.EntranceLocation;
                 activationOrderPrintRequest.Installation.LocationDetails.BuildingFloor = order.InstallationSite.Floor;
                 activationOrderPrintRequest.Installation.LocationDetails.BuildingFlat = order.InstallationSite.ApartmentLocation.ToLower();
-                activationOrderPrintRequest.Installation.LocationDetails.TaeLocation = order.InstallationSite.Details;
+
+                if (order.InstallationSite.Details != string.Empty)
+                {
+                    activationOrderPrintRequest.Installation.LocationDetails.TaeLocation = order.InstallationSite.Details;
+                }
             }
 
             activationOrderPrintRequest.Billing = new Billing();
@@ -301,13 +308,13 @@
         [XmlElement("location-details")]
         public LocationDetails LocationDetails { get; set; }
 
-        [XmlElement("ownership-status", IsNullable = true)]
+        [XmlElement("ownership-status")]
         public string OwnershipStatus { get; set; }
 
         [XmlElement("home-id")]
         public string HomeId { get; set; }
 
-        [XmlElement("previous-provider", IsNullable = false)]
+        [XmlElement("previous-provider")]
         public string Provider { get; set; }
 
         [XmlElement("existing-phone-numbers", IsNullable = false)]
@@ -345,7 +352,7 @@
         [XmlElement("building-flat")]
         public string BuildingFlat { get; set; }
 
-        [XmlElement("tae-location", IsNullable = true)]
+        [XmlElement("tae-location")]
         public string TaeLocation { get; set; }
     }
 
