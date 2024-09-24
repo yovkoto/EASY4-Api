@@ -1,0 +1,372 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: vf-sftp-hostkeys
+data:
+  ssh_host_ecdsa_key: |
+    -----BEGIN OPENSSH PRIVATE KEY-----
+    b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAaAAAABNlY2RzYS
+    1zaGEyLW5pc3RwMjU2AAAACG5pc3RwMjU2AAAAQQRyO/UFvYrDNwDzXdvyH9Ikx8IF1U1c
+    DLBACWiALe6UYah+qWmO5Hp+4oMhHYKCmWVz5oq7WKp1Z+sePJcANT8lAAAAsIM4sWqDOL
+    FqAAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBHI79QW9isM3APNd
+    2/If0iTHwgXVTVwMsEAJaIAt7pRhqH6paY7ken7igyEdgoKZZXPmirtYqnVn6x48lwA1Py
+    UAAAAgKGFHUveAvMdOF5TUDogIzaJJyxB8cOZz4fHmuNbvtK8AAAARcm9vdEA2MWVkOWU0
+    NGYxZGYBAgMEBQYH
+    -----END OPENSSH PRIVATE KEY-----
+  ssh_host_ecdsa_key.pub: |
+    ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBHI79QW9isM3APNd2/If0iTHwgXVTVwMsEAJaIAt7pRhqH6paY7ken7igyEdgoKZZXPmirtYqnVn6x48lwA1PyU= root@61ed9e44f1df
+  ssh_host_ed25519_key: |
+    -----BEGIN OPENSSH PRIVATE KEY-----
+    b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAAAAtzc2gtZW
+    QyNTUxOQAAACDRh8jf8o/wKmsLflaTc8sCPcEjfZk9FY3QXntOL7GnYgAAAJgC5GnMAuRp
+    zAAAAAtzc2gtZWQyNTUxOQAAACDRh8jf8o/wKmsLflaTc8sCPcEjfZk9FY3QXntOL7GnYg
+    AAAECYyX+WRzcw0KzTPcOeRqKNVpMkdDT0LouwHMLNxnez7dGHyN/yj/Aqawt+VpNzywI9
+    wSN9mT0VjdBee04vsadiAAAAEXJvb3RANjFlZDllNDRmMWRmAQIDBA==
+    -----END OPENSSH PRIVATE KEY-----
+  ssh_host_ed25519_key.pub: |
+    ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINGHyN/yj/Aqawt+VpNzywI9wSN9mT0VjdBee04vsadi root@61ed9e44f1df
+  ssh_host_rsa_key: |
+    -----BEGIN OPENSSH PRIVATE KEY-----
+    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
+    -----END OPENSSH PRIVATE KEY-----
+  ssh_host_rsa_key.pub: |
+    ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQCmivBL939aMUXmIWsqmXqIG9VEgeCjIu6N0PRu2OJoF+kejCUssP6pRZS1OWxwdso4NZOQ3Cm8vDX2unBDU/LrJH4hNPxxt1dMzZteYyAbD3KoWvW6BMIGPJ+nAK9GrCgCpWcWOmf+ZYW9Qq3zWFmZpLehdgUxrP37jW57vE3+OEXzsxVWPTutJtFsKcrY0qT9L3cSGH7+EC2NsU9rtj3LILMw5xJVK06efBUel67/nJjhs9DIq0qbO+ZVgKChqwlZRIgPhMybVBIhGL90W9ajWoGYTAHf8X1iyYi58BpAC1JzIj6/Df3ED+DkfwRKfhjaMJf/oYKI1lfriH/xM02C0juQQ/a0WkmTEw4M85V5t5IaqX20o3qnWq8E3W89d+EndvqMf2oXTPOHPfD+K70p6AXuo3d/qlrZqwDoO0Pm5VjWEJRI29KWsNun+N1fZU3dBoObh+UH3Sez4mXIjJhP45klwhjOGdVDGfgb735UVXJe9ZaYkoy4kgH4xHhulu8= root@61ed9e44f1df
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: vf-sftp-cfg
+data:
+  sshd_config: |
+    #       $OpenBSD: sshd_config,v 1.104 2021/07/02 05:11:21 dtucker Exp $
+
+    # This is the sshd server system-wide configuration file.  See
+    # sshd_config(5) for more information.
+
+    # This sshd was compiled with PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+    # The strategy used for options in the default sshd_config shipped with
+    # OpenSSH is to specify options with their default value where
+    # possible, but leave them commented.  Uncommented options override the
+    # default value.
+
+    # Secure defaults
+    # See: https://stribika.github.io/2015/01/04/secure-secure-shell.html
+    Protocol 2
+
+    # Include configuration snippets before processing this file to allow the
+    # snippets to override directives set in this file.
+    Include /etc/ssh/sshd_config.d/*.conf
+
+    Port 2222
+    #AddressFamily any
+    #ListenAddress 0.0.0.0
+    #ListenAddress ::
+
+    HostKey /etc/ssh/ssh_host_rsa_key
+    HostKey /etc/ssh/ssh_host_ecdsa_key
+    HostKey /etc/ssh/ssh_host_ed25519_key
+
+    # Ciphers and keying
+
+    hostkeyalgorithms -ecdsa-sha2-nistp256
+    kexalgorithms -hmac-sha1-etm@openssh.com,ecdh-sha2-nistp256,ecdh-sha2-nistp384,ecdh-sha2-nistp521,ecdsa-sha2-nistp256,diffie-hellman-group14-sha256
+    ciphers aes256-ctr,aes192-ctr,aes128-ctr,aes128-gcm@openssh.com,aes256-gcm@openssh.com
+    macs -hmac-sha1-etm@openssh.com,hmac-sha1,hmac-sha2-256,hmac-sha2-512,umac-128@openssh.com,umac-64-etm@openssh.com,umac-64@openssh.com
+
+    #RekeyLimit default none
+
+    # Logging
+    #SyslogFacility AUTH
+    #LogLevel INFO
+
+    # Authentication:
+
+    #LoginGraceTime 2m
+    PermitRootLogin no
+    StrictModes no
+    #MaxAuthTries 6
+    #MaxSessions 10
+
+    PubkeyAuthentication yes
+
+    # The default is to check both .ssh/authorized_keys and .ssh/authorized_keys2
+    # but this is overridden so installations will only check .ssh/authorized_keys
+    # AuthorizedKeysFile      /etc/ssh/authorized_keys
+
+    #AuthorizedPrincipalsFile none
+
+    #AuthorizedKeysCommand none
+    #AuthorizedKeysCommandUser nobody
+
+    # For this to work you will also need host keys in /etc/ssh/ssh_known_hosts
+    #HostbasedAuthentication no
+    # Change to yes if you don't trust ~/.ssh/known_hosts for
+    # HostbasedAuthentication
+    #IgnoreUserKnownHosts no
+    # Don't read the user's ~/.rhosts and ~/.shosts files
+    #IgnoreRhosts yes
+
+    # To disable tunneled clear text passwords, change to no here!
+    PasswordAuthentication no
+    PermitEmptyPasswords no
+
+    # Change to no to disable s/key passwords
+    KbdInteractiveAuthentication no
+
+    # Kerberos options
+    #KerberosAuthentication no
+    #KerberosOrLocalPasswd yes
+    #KerberosTicketCleanup yes
+    #KerberosGetAFSToken no
+
+    # GSSAPI options
+    #GSSAPIAuthentication no
+    #GSSAPICleanupCredentials yes
+
+    # Set this to 'yes' to enable PAM authentication, account processing,
+    # and session processing. If this is enabled, PAM authentication will
+    # be allowed through the KbdInteractiveAuthentication and
+    # PasswordAuthentication.  Depending on your PAM configuration,
+    # PAM authentication via KbdInteractiveAuthentication may bypass
+    # the setting of "PermitRootLogin prohibit-password".
+    # If you just want the PAM account and session checks to run without
+    # PAM authentication, then enable this but set PasswordAuthentication
+    # and KbdInteractiveAuthentication to 'no'.
+    #UsePAM no
+
+    #AllowAgentForwarding yes
+    # Feel free to re-enable these if your use case requires them.
+    AllowTcpForwarding no
+    GatewayPorts no
+    X11Forwarding no
+    #X11DisplayOffset 10
+    #X11UseLocalhost yes
+    #PermitTTY yes
+    #PrintMotd yes
+    #PrintLastLog yes
+    #TCPKeepAlive yes
+    #PermitUserEnvironment no
+    #Compression delayed
+    #ClientAliveInterval 0
+    #ClientAliveCountMax 3
+    # Faster connection
+    # See: https://github.com/atmoz/sftp/issues/11
+    UseDNS no
+
+    #PidFile /run/sshd.pid
+    #MaxStartups 10:30:100
+    #PermitTunnel no
+    #ChrootDirectory none
+    #VersionAddendum none
+
+    # no default banner path
+    #Banner none
+
+    # Force sftp and chroot jail
+    # override default of no subsystem
+    Subsystem sftp internal-sftp
+    ForceCommand internal-sftp
+    ChrootDirectory /home/vodafone
+
+  authorized_keys: |
+    ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQCmOwnSm26qSi5o7NBrY7eZzAwtULFIC0Hw1TCLQuk1qJC1dLYbQ6I57T0g50r9vHmhXTW4OuqnFRy6Y0Oj84Q1ZiXt4PLoSRNXChK7Hl/wlXArH4xkNmsNF4j+rOsmYmHB0FNHyb/MYZk3L7z1eRhb6IVZr7/eBeic0mEVX7Dq6+LhWsR0lchsCYNyzSTVOUq9otxWWtzJ9K4KGdajZ/7sstsQh7Zo7gnd+k0RD2RF0RFwwZi310YhsXByZdXd0vpo8Om3aeqSnGxtbsvzhkIRJhVefXHcG796l5YTzl6k6rtPriVoDGXKj8aP7Uow0HCsKaq/YNrl7JLDDthryqCB airflow@ip-10-0-25-182.eu-central-1.compute.internal
+    ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDoUAJQvw08lkI3VDZuTQNbLIfTOMHHAp3xbGRzqLVFvh6EcGj1F+QCmOJu9dbz05fP17p+sLprwPiXZjFfnnhmNMvRhADnfckpc72apxU8Mx+i+2dyBwOzn74PAYpeg8p56Xnrm09pfKril9bRGE0su7ahxGuJfAzI3MnqhfKuqZBS5o5zSdYj+OjSfyMPDQHrLwociMCcL6SPJyQ1CqQ6PBSfzy8SeEbflSAnViCIRuWgTdofbTT1CP4m7Wi4Bsumbb/rQ7ykTeXzdji5ytQ4Z0BNmKtiSiCsym+2Q7OOMHPeTeJ2WtQzBiJrQRT2odXYTUXMcmUYEcmbxwE5/vd5 light\frederikk@DESKTOP-NM5RJCD
+    ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQC8YL18DqWJTjfLe5fwAEHKZ11Hx7m8Yoagx2jyZstqqcjrf++hQHCTWbaJ0gUyLw07seyf4ze7kudLkq9MopXWpvCCejLUv6gboTkm4LZlcAF3+EzB2ki3v5q2lzoRJLXofAwvomP1GLANb8jb2NcmgehX/EHe1iGb9P4HIin7AB3KK0J9PKspcc5lilFvK5K4Bs6V+eleKUYm9wbYYDMqeFPTf/Q+gDaHCKBFQ5CXStvJk/B047rJB+4/TsC2YJ8AR1+cTuQpUCHTtHF79QadHgpHkdK+6Q55erBHQp2hv2NbdKCNJiHa/HclpFDaQRqgziQRXF2AvS/14RpcEKt1h48LuqBmQZRgqvEhMKhu0TxMwK1egmQp4HO1RNTXcbV9zMo4Xh7LE+zWwjpSudiBZxG1T6mrzqqG4/6p38pE5Ayd1pPOnQRxxjRMdinQeGY4658cBKhCiIFNbCPCRhz2wHIyaDliyVv80VQvdZ9l94LaHar3c9sMnPCpl/tLng8= airflow@ip-10-0-16-196.eu-central-1.compute.internal
+    ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQClek6YY4LbGQ/BgMGWybLNkpQ2WpyS6arsTnwyWePckTTjetOHG1VCtqmB9YyQccjE0xnpU9dbWqv7Xbkpn6dI6tqFrCWq1vGAw46FvG5rtkoi2keK/gflD8gW4jW20LQtA4WBDZ84FUjszaKPmqL+CycU5hoUnmD3ljS+VIjEiaeqLP8P1hGCp3qi2O5RVH+Ne/wW8eRb1Szi/8zmNdt2gnmA2X6xtmL2MUjLI1WCx9gayAVPH0C7dmsxUg60r1K+R7YJ/K1OvF7fVcWqiOI0mqEsAredyt20jt2+k/sd8mkpcguJG7uUBDZmimJ9iPunkUholld4/M016lC7lr8uyj9SvqtaA2N9pntn8Bc5UTPAAGgWHXZbXsT+cG/irygvQPLCPtCv2Zw6dUj72c+m0XqoFRINcv3DvnfPSQUVYfDc11A775HFRUl4xHo0X1kDo/0M8CkbZwZB0LrWO12E27/8UgweZdhm9Vfz1YKHrAj/mcabFgzkdrP7FVszX/E= airflow@ip-10-0-16-196.eu-central-1.compute.internal
+  start.sh: |
+    #!/bin/bash
+    cd /config/ssh
+
+    cp sshd_config /etc/ssh/sshd_config
+
+    cp host-keys/* /etc/ssh
+
+    chmod -R 700 /etc/ssh
+
+    chmod 600 /etc/ssh/ssh_host_*
+
+    mkdir -p /home/vodafone/.ssh/
+    cp authorized_keys /home/vodafone/.ssh/authorized_keys
+
+    chown vodafone:vodafone /home/vodafone -R
+
+    chown root:root /home/vodafone
+    chmod 755 /home/vodafone
+
+    function bindmount() {
+        if [ -d "$1" ]; then
+            mkdir -p "$2"
+        fi
+        mount --bind $3 "$1" "$2"
+    }
+
+    # Remember permissions, you may have to fix them:
+    # chown -R :users /data/common
+
+    mkdir -p /home/vodafone/data
+    chown root:root /home/vodafone/data
+    chmod 755 /home/vodafone/data
+
+    bindmount /data/Accounts /home/vodafone/data/Accounts
+    bindmount /data/Churner /home/vodafone/data/Churner
+    bindmount /data/NBA /home/vodafone/data/NBA
+    bindmount /data/in /home/vodafone/data/in
+    bindmount /data/out /home/vodafone/data/out
+
+    /usr/sbin/sshd -D -e -f /etc/ssh/sshd_config
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: vf-sftp
+  # annotations:
+  #   service.beta.kubernetes.io/azure-pip-name: sftp-ip
+  labels:
+    app: vf-sftp
+spec:
+  type: "LoadBalancer"
+  loadBalancerIP: 4.184.245.146
+  loadBalancerSourceRanges:
+    - 83.169.48.76/32 # .76 to export .zip reports
+    - 83.169.48.84/32 # .84 to export .zip reports
+    - 78.90.78.7/32 # Kyci home ip
+    - 3.74.18.124/32 # Vodafone server
+    - 78.94.231.177/32 # Office DE
+    - 10.0.0.0/8 # All inner kuber resources
+  ports:
+    - name: "ssh"
+      port: 22
+      targetPort: 2222
+  selector:
+    app: vf-sftp
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: vf-sftp
+spec:
+  selector:
+    matchLabels:
+      app: vf-sftp # has to match .spec.template.metadata.labels
+  serviceName: "vf-sftp"
+  replicas: 1
+  template:
+    metadata:
+      labels:
+        app: vf-sftp # has to match .spec.selector.matchLabels
+    spec:
+      # securityContext:
+      #   fsGroup: 1000
+      containers:
+        - env:
+            - name: TZ
+              value: Europe/Berlin
+          image: lightds.azurecr.io/vf-sftp:latest
+          command: ["/config/ssh/start.sh"]
+          imagePullPolicy: Always
+          securityContext:
+            privileged: true
+          volumeMounts:
+            - name: vf-sftp-hostkeys
+              mountPath: /config/ssh/host-keys/ssh_host_ecdsa_key
+              subPath: ./ssh_host_ecdsa_key
+            - name: vf-sftp-hostkeys
+              mountPath: /config/ssh/host-keys/ssh_host_ecdsa_key.pub
+              subPath: ./ssh_host_ecdsa_key.pub
+              readOnly: true
+
+            - name: vf-sftp-hostkeys
+              mountPath: /config/ssh/host-keys/ssh_host_ed25519_key
+              subPath: ./ssh_host_ed25519_key
+            - name: vf-sftp-hostkeys
+              mountPath: /config/ssh/host-keys/ssh_host_ed25519_key.pub
+              subPath: ./ssh_host_ed25519_key.pub
+              readOnly: true
+
+            - name: vf-sftp-hostkeys
+              mountPath: /config/ssh/host-keys/ssh_host_rsa_key
+              subPath: ./ssh_host_rsa_key
+            - name: vf-sftp-hostkeys
+              mountPath: /config/ssh/host-keys/ssh_host_rsa_key.pub
+              subPath: ./ssh_host_rsa_key.pub
+              readOnly: true
+
+            - name: vf-sftp-cfg
+              mountPath: /config/ssh/sshd_config
+              subPath: ./sshd_config
+              readOnly: true
+
+            - name: vf-sftp-cfg
+              mountPath: /config/ssh/authorized_keys
+              subPath: authorized_keys
+              readOnly: true
+
+            - name: vf-sftp-cfg
+              mountPath: /config/ssh/start.sh
+              subPath: ./start.sh
+              readOnly: true
+
+            - name: vf-sftp-cfg
+              mountPath: /config/ssh/bindmount.sh
+              subPath: ./bindmount.sh
+              readOnly: true
+
+            - name: vodafone-sftp-pv
+              mountPath: /data
+
+          name: vf-sftp
+          ports:
+            - containerPort: 2222
+          resources:
+            requests:
+              memory: "150Mi"
+      restartPolicy: Always
+      volumes:
+        - name: vf-sftp-hostkeys
+          configMap:
+            name: vf-sftp-hostkeys
+            defaultMode: 0600
+        - name: vf-sftp-cfg
+          configMap:
+            name: vf-sftp-cfg
+            defaultMode: 0754
+        - name: vodafone-sftp-pv
+          persistentVolumeClaim:
+            claimName: vodafone-sftp-pv-claim
+      serviceAccountName: ""

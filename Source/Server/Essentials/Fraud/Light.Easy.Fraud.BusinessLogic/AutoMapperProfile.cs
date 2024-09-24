@@ -15,6 +15,10 @@
 
             this.CreateMap<PasswordMaskCreate, CustomerPassword>();
 
+            this.CreateMap<PasswordMaskCreate, PasswordMask>();
+
+            this.CreateMap<PasswordMaskValidate, PasswordMask>();
+
             this.CreateMap<CustomerPassword, PasswordMaskResponse>()
                 .ForMember(d => d.MaskChar, x => x.MapFrom(s => CustomerPassword.MaskChar))
                 .ForMember(d => d.Mask, x => x.MapFrom(s => s.ForUI()));

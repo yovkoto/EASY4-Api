@@ -25,6 +25,7 @@
     <ProjectReference Include="..\..\..\Core\Storage\Light.Easy.Core.Storage.Azure.Domain\Light.Easy.Core.Storage.Azure.Domain.csproj" />
     <ProjectReference Include="..\..\..\Essentials\Cache\Light.Easy.Cache.BusinessLogic\Light.Easy.Cache.BusinessLogic.csproj" />
     <ProjectReference Include="..\..\..\Essentials\ContractSummary\Light.Easy.ContractSummary.Domain\Light.Easy.ContractSummary.Domain.csproj" />
+    <ProjectReference Include="..\..\..\Essentials\Fraud\Light.Easy.Fraud.Abstractions\Light.Easy.Fraud.Abstractions.csproj" />
     <ProjectReference Include="..\..\..\Light.Easy.Domain.Messaging\Light.Easy.Domain.Messaging.csproj" />
     <ProjectReference Include="..\..\..\Light.Easy.Domain.Shared\Light.Easy.Domain.Shared.csproj" />
     <ProjectReference Include="..\..\Epm\Light.Easy.Web.EPM.Domain\Light.Easy.Web.EPM.Domain.csproj" />

@@ -20,6 +20,7 @@
     using System.Threading.Tasks;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Models.DTO.Booking;
+    using static System.Net.Mime.MediaTypeNames;
 
     public class CustomerPassword : PasswordMask, IHasCreator, IHasId, IHasVoid, IMongoIndexedCollection<CustomerPassword>
     {
@@ -113,6 +114,21 @@
             }
 
             return result;
+        }
+
+        public static CustomerPassword FromServicepin(ServicePinMask pin)
+        {
+            CustomerPassword p = new CustomerPassword()
+            {
+                Mask = "".PadRight(CustomerPassword.MaxLength, CustomerPassword.MaskChar)
+            };
+
+            foreach (var idx in pin.Indices)
+            { 
+                p.Mask = p.Mask.SetCharAt(idx, CustomerPassword.InputChar);
+            }
+
+            return p;
         }
 
         private bool ValidatePassword(string input)

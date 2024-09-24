@@ -85,6 +85,12 @@
                 activationOrderPrintRequest.Installation.HomeId = order.InstallationSite.HomeId;
             }
 
+            if (order.InstallationSite.OwnershipStatus != string.Empty)
+            {
+                activationOrderPrintRequest.Installation.OwnershipStatus = order.InstallationSite.OwnershipStatus;
+            }
+
+
             activationOrderPrintRequest.Installation.Address = new Address()
             {
                 Zip = process.Customer.Address.Zip,
@@ -103,7 +109,11 @@
                 activationOrderPrintRequest.Installation.LocationDetails.BuildingEntry = order.InstallationSite.EntranceLocation;
                 activationOrderPrintRequest.Installation.LocationDetails.BuildingFloor = order.InstallationSite.Floor;
                 activationOrderPrintRequest.Installation.LocationDetails.BuildingFlat = order.InstallationSite.ApartmentLocation.ToLower();
-                activationOrderPrintRequest.Installation.LocationDetails.TaeLocation = order.InstallationSite.Details;
+
+                if (order.InstallationSite.Details != string.Empty)
+                {
+                    activationOrderPrintRequest.Installation.LocationDetails.TaeLocation = order.InstallationSite.Details;
+                }
             }
 
             activationOrderPrintRequest.Billing = new Billing();
@@ -298,10 +308,13 @@
         [XmlElement("location-details")]
         public LocationDetails LocationDetails { get; set; }
 
+        [XmlElement("ownership-status")]
+        public string OwnershipStatus { get; set; }
+
         [XmlElement("home-id")]
         public string HomeId { get; set; }
 
-        [XmlElement("previous-provider", IsNullable = false)]
+        [XmlElement("previous-provider")]
         public string Provider { get; set; }
 
         [XmlElement("existing-phone-numbers", IsNullable = false)]
@@ -333,7 +346,7 @@
         [XmlElement("building-entry")]
         public string BuildingEntry { get; set; }
 
-        [XmlElement("Building-floor")]
+        [XmlElement("building-floor")]
         public string BuildingFloor { get; set; }
 
         [XmlElement("building-flat")]

@@ -232,6 +232,7 @@
                        if (jwtHandler.CanReadToken(token))
                        {
                            var jwtTokenRaw = jwtHandler.ReadToken(token);
+
                            if (!string.IsNullOrEmpty(jwtTokenRaw.Issuer) && jwtTokenRaw.Issuer == this.configuration.GetValue<string>("Easy:Auth:OpenIdConnect:DiscoveryDocument"))
                            {
                                return "SSO";

@@ -10,6 +10,8 @@
 
         public APIsSettings SessionVodafon { get; set; }
 
+        public APIsSettings ServicePin { get; set; }
+
         public APIsSettings CustomerSearch { get; set; }
 
         public APIsSettings InstalledBase { get; set; }
