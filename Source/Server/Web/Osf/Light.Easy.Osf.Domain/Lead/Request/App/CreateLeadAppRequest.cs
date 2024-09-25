@@ -13,7 +13,7 @@
 
         public string Username { get; set; }
 
-        public Guid ProcessId { get; set; }
+        public Guid? ProcessId { get; set; }
 
         public ELeadSource PortalLeadSource { get; set; }
     }
