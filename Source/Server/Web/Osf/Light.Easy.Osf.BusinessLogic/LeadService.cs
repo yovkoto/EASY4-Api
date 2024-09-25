@@ -87,7 +87,18 @@
                 Data = JsonConvert.SerializeObject(externalRequest),
             };
 
-            return await this.ExecuteRequest<SearchLeadResponse>(net, ErrorCodes.Container.Osf.SearchLeadRequestError);
+            var response = await this.ExecuteRequest<SearchLeadResponse>(net, ErrorCodes.Container.Osf.SearchLeadRequestError);
+
+            // Needed because of the strange lms msisdn format
+            foreach (var record in response.SearchRecords)
+            {
+                if (record.Phone.StartsWith("0049"))
+                {
+                    record.Phone = $"0{record.Phone[4..]}";
+                }
+            }
+
+            return response;
         }
 
         public async Task<SearchLeadResponseMsisdn> SearchLeadByMsisdn(SearchLeadAppRequest request)

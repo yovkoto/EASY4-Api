@@ -20,4 +20,11 @@
         /// </summary>
         public static string Apartment { get; private set; } = "MFH";
     }
+
+    public class EOwnerStatus
+    {
+        public static string Owner { get; private set; } = "Eigentümerstatus";
+        public static string Renter { get; private set; } = "Mieter";
+        public static string PartOwner { get; private set; } = "Teileigentümer";
+    }
 }

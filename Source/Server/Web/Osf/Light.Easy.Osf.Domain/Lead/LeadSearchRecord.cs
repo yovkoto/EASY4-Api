@@ -72,7 +72,7 @@
         public string LeadSource { get; set; }
 
         [JsonProperty("Monthly_Rate__c")]
-        public double MountlyRate { get; set; }
+        public double MonthlyRate { get; set; }
 
         [JsonProperty("Product_Interest__c")]
         public string ProductInterest { get; set; }

@@ -4,22 +4,13 @@
     using System.Collections.Generic;
     using System.ComponentModel.DataAnnotations;
     using System.Runtime.Serialization;
+    using Light.Easy.Osf.Domain.Base;
     using Light.Easy.Osf.Domain.Common.Interfaces;
     using Microsoft.AspNetCore.Mvc.ModelBinding;
     using Newtonsoft.Json;
 
-    public class GetNBARequestModel : IOsfRequestModel, IValidatableObject
+    public class GetNBARequestModel : BaseOsfRequestModel, IValidatableObject
     {
-        [BindNever]
-        [IgnoreDataMember]
-        public Guid operationId { get; set; } = Guid.NewGuid();
-
-        [BindNever]
-        [IgnoreDataMember]
-        public Guid? parentOperationId { get; set; } = null;
-
-        public string originator { get; set; } = "easyportal";
-
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
             var result = new List<ValidationResult>();

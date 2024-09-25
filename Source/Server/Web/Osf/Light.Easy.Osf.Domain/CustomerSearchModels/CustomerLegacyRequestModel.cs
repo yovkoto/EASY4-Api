@@ -4,11 +4,12 @@
     using System.Collections.Generic;
     using System.ComponentModel.DataAnnotations;
     using System.Runtime.Serialization;
+    using Light.Easy.Osf.Domain.Base;
     using Light.Easy.Osf.Domain.Common.Enums;
     using Light.Easy.Osf.Domain.Common.Interfaces;
     using Microsoft.AspNetCore.Mvc.ModelBinding;
 
-    public class CustomerLegacyRequestModel : IOsfRequestModel, IValidatableObject
+    public class CustomerLegacyRequestModel : BaseOsfRequestModel, IValidatableObject
     {
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
@@ -79,15 +80,15 @@
 
         [BindNever]
         [IgnoreDataMember]
-        public Guid operationId { get; set; } = Guid.NewGuid();
+        public Guid OperationId { get; set; } = Guid.NewGuid();
 
         [BindNever]
         [IgnoreDataMember]
-        public Guid? parentOperationId { get; set; } = null;
+        public Guid? ParentOperationId { get; set; } = null;
 
         public string id { get; set; }
 
-        public string originator { get; set; } = "easyportal";
+        public string Originator { get; set; } = "easyportal";
 
         [Required]
         public string accountName { get; set; }

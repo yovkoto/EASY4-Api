@@ -2,13 +2,12 @@
 {
     using System;
     using System.Runtime.Serialization;
+    using Light.Easy.Osf.Domain.Base;
     using Light.Easy.Osf.Domain.Common.Interfaces;
     using Microsoft.AspNetCore.Mvc.ModelBinding;
 
-    public class CUSData : IOsfRequestModel
+    public class CUSData : BaseOsfRequestModel
     {
-        public string originator { get; set; } = "easyportal";
-
         public string GivenName { get; set; }
 
         public string FamilyName { get; set; }
@@ -27,14 +26,10 @@
 
         [BindNever]
         [IgnoreDataMember]
-        public Guid operationId
+        public new Guid OperationId
         {
-            get => CorrelationId;
-            set => CorrelationId = value;
+            get => this.CorrelationId;
+            set => this.CorrelationId = value;
         }
-
-        [BindNever] // not be shown in swagger
-        [IgnoreDataMember] // not serialize in parameters body
-        public Guid? parentOperationId { get; set; } = null;
     }
 }
