@@ -853,6 +853,7 @@ namespace Light.Easy.Ds.BusinessLogic
 
         public string Filename { get; set; }
 
+        [JsonProperty("stamping")]
         public object Stamping { get; set; }
     }
 }
