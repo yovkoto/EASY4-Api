@@ -205,10 +205,7 @@ data:
     ChrootDirectory /home/vodafone
 
   authorized_keys: |
-    ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQCmOwnSm26qSi5o7NBrY7eZzAwtULFIC0Hw1TCLQuk1qJC1dLYbQ6I57T0g50r9vHmhXTW4OuqnFRy6Y0Oj84Q1ZiXt4PLoSRNXChK7Hl/wlXArH4xkNmsNF4j+rOsmYmHB0FNHyb/MYZk3L7z1eRhb6IVZr7/eBeic0mEVX7Dq6+LhWsR0lchsCYNyzSTVOUq9otxWWtzJ9K4KGdajZ/7sstsQh7Zo7gnd+k0RD2RF0RFwwZi310YhsXByZdXd0vpo8Om3aeqSnGxtbsvzhkIRJhVefXHcG796l5YTzl6k6rtPriVoDGXKj8aP7Uow0HCsKaq/YNrl7JLDDthryqCB airflow@ip-10-0-25-182.eu-central-1.compute.internal
     ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDoUAJQvw08lkI3VDZuTQNbLIfTOMHHAp3xbGRzqLVFvh6EcGj1F+QCmOJu9dbz05fP17p+sLprwPiXZjFfnnhmNMvRhADnfckpc72apxU8Mx+i+2dyBwOzn74PAYpeg8p56Xnrm09pfKril9bRGE0su7ahxGuJfAzI3MnqhfKuqZBS5o5zSdYj+OjSfyMPDQHrLwociMCcL6SPJyQ1CqQ6PBSfzy8SeEbflSAnViCIRuWgTdofbTT1CP4m7Wi4Bsumbb/rQ7ykTeXzdji5ytQ4Z0BNmKtiSiCsym+2Q7OOMHPeTeJ2WtQzBiJrQRT2odXYTUXMcmUYEcmbxwE5/vd5 light\frederikk@DESKTOP-NM5RJCD
-    ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQC8YL18DqWJTjfLe5fwAEHKZ11Hx7m8Yoagx2jyZstqqcjrf++hQHCTWbaJ0gUyLw07seyf4ze7kudLkq9MopXWpvCCejLUv6gboTkm4LZlcAF3+EzB2ki3v5q2lzoRJLXofAwvomP1GLANb8jb2NcmgehX/EHe1iGb9P4HIin7AB3KK0J9PKspcc5lilFvK5K4Bs6V+eleKUYm9wbYYDMqeFPTf/Q+gDaHCKBFQ5CXStvJk/B047rJB+4/TsC2YJ8AR1+cTuQpUCHTtHF79QadHgpHkdK+6Q55erBHQp2hv2NbdKCNJiHa/HclpFDaQRqgziQRXF2AvS/14RpcEKt1h48LuqBmQZRgqvEhMKhu0TxMwK1egmQp4HO1RNTXcbV9zMo4Xh7LE+zWwjpSudiBZxG1T6mrzqqG4/6p38pE5Ayd1pPOnQRxxjRMdinQeGY4658cBKhCiIFNbCPCRhz2wHIyaDliyVv80VQvdZ9l94LaHar3c9sMnPCpl/tLng8= airflow@ip-10-0-16-196.eu-central-1.compute.internal
-    ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQClek6YY4LbGQ/BgMGWybLNkpQ2WpyS6arsTnwyWePckTTjetOHG1VCtqmB9YyQccjE0xnpU9dbWqv7Xbkpn6dI6tqFrCWq1vGAw46FvG5rtkoi2keK/gflD8gW4jW20LQtA4WBDZ84FUjszaKPmqL+CycU5hoUnmD3ljS+VIjEiaeqLP8P1hGCp3qi2O5RVH+Ne/wW8eRb1Szi/8zmNdt2gnmA2X6xtmL2MUjLI1WCx9gayAVPH0C7dmsxUg60r1K+R7YJ/K1OvF7fVcWqiOI0mqEsAredyt20jt2+k/sd8mkpcguJG7uUBDZmimJ9iPunkUholld4/M016lC7lr8uyj9SvqtaA2N9pntn8Bc5UTPAAGgWHXZbXsT+cG/irygvQPLCPtCv2Zw6dUj72c+m0XqoFRINcv3DvnfPSQUVYfDc11A775HFRUl4xHo0X1kDo/0M8CkbZwZB0LrWO12E27/8UgweZdhm9Vfz1YKHrAj/mcabFgzkdrP7FVszX/E= airflow@ip-10-0-16-196.eu-central-1.compute.internal
   start.sh: |
     #!/bin/bash
     cd /config/ssh
@@ -267,8 +264,6 @@ spec:
     - 83.169.48.76/32 # .76 to export .zip reports
     - 83.169.48.84/32 # .84 to export .zip reports
     - 78.90.78.7/32 # Kyci home ip
-    - 3.74.18.124/32 # Vodafone server
-    - 78.94.231.177/32 # Office DE
     - 10.0.0.0/8 # All inner kuber resources
   ports:
     - name: "ssh"
