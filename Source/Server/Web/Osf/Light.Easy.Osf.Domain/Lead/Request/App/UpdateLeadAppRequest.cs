@@ -14,7 +14,7 @@
 
         public string Provider { get; set; }
 
-        public double? MountlyRate { get; set; }
+        public double? MonthlyRate { get; set; }
 
         public DateTime? ProvisionEnd { get; set; }
 

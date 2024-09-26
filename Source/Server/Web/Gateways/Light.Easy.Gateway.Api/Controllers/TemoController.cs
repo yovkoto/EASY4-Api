@@ -30,10 +30,16 @@
             this.configuration = configuration;
         }
 
+        /// <summary>
+        /// Will achieve https://lightds.atlassian.net/browse/TEMO-97.
+        /// </summary>
+        /// <param name="appointmentId"></param>
+        /// <returns></returns>                                     
         [HttpPost("[action]/{appointmentId}")]
         public async Task<IActionResult> Confirm(int appointmentId)
         {
             var token = this.Request.Headers.FirstOrDefault(x => x.Key == Constants.HttpHeaders.Authorization).Value;
+
             if (string.IsNullOrWhiteSpace(token))
             {
                 return this.Unauthorized();
@@ -42,11 +48,13 @@
             string searchId = ContainerContext.Current.Configuration.Mode == EMode.dev ? "baseInt" : "baseProd";
 
             var interfaces = this.configuration.GetSection("Easy:Local:Interfaces").GetChildren();
+
             string baseUrl = string.Empty;
 
             foreach (var inter in interfaces)
             {
                 var id = inter.GetSection("Id").Value;
+
                 if (id == searchId)
                 {
                     baseUrl = inter.GetSection("Url").Value;
@@ -55,6 +63,7 @@
             }
 
             var principal = EasyPrincipal.FromContext(this.HttpContext);
+
             var response = await this.brandApiService.RunAsync<TemoConfirmResponse, TemoConfirmRoot>(new ApiRequest
             {
                 Url = $"{baseUrl}/appointments/{appointmentId}/confirm",

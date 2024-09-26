@@ -204,6 +204,7 @@
                     public const string AlreadyConfirmed = "7x1600011-409";
                     public const string OrderNotFound = "7x1600012-404";
                     public const string ArchiveZipFailed = "7x1600013-500";
+                    public const string DsConfigurationError = "7x1600014-500";
                 }
 
                 public static class Tivano
@@ -372,6 +373,7 @@
                 public const string MaskNotFound = "11x0000006-400";
                 public const string BrandNotFound = "11x0000007-404";
                 public const string CachedProcessNotFound = "11x0000008-404";
+                public const string MaskServicepinFailed = "11x0000008-500";
             }
 
             public static class Storage

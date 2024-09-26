@@ -4,180 +4,17 @@
     using System.Collections.Generic;
     using System.ComponentModel.DataAnnotations;
     using System.Runtime.CompilerServices;
+    using System.Threading;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Shared.Error;
+    using Light.Easy.Ds.Domain.Settings;
     using MassTransit;
+    using Microsoft.Extensions.Options;
     using static Light.Easy.Domain.Common.Constants;
 
     public class SignStartRequestMessage : IAutoValidate
     {
-        public class OteloStamping1
-        {
-            public int OffsetPosX { get; set; } = 0;
-
-            public int OffsetPosY { get; set; } = -120;
-
-            public string Tag { get; set; } = "Name und ladungsfähige Anschrift des Anbieters:";
-        }
-
-        public class OteloStamping2
-        {
-            public int OffsetPosX { get; set; } = 0;
-
-            public int OffsetPosY { get; set; } = -60;
-
-            public string Tag { get; set; } = "Unterschrift des Kontoinhabers";
-        }
-
-        public class OteloStampingConsent
-        {
-            public int OffsetPosX { get; set; } = 25;
-
-            public int OffsetPosY { get; set; } = -100;
-
-            public string Tag { get; set; } = "ich willige ein";
-        }
-
-        public class DslStamping
-        {
-            public int OffsetPosX { get; set; } = -20;
-
-            public int OffsetPosY { get; set; } = -40;
-
-            public string Tag { get; set; } = VfCustomer;
-        }
-
-        public class DslStampingConsent
-        {
-            public int OffsetPosX { get; set; } = -20;
-
-            public int OffsetPosY { get; set; } = -40;
-
-            public string Tag { get; set; } = VfConsent;
-        }
-
-        public class VfStamping
-        {
-            public int OffsetPosX { get; set; } = -40;
-
-            public int OffsetPosY { get; set; } = -40;
-
-            public string Tag { get; set; } = VfCustomer;
-        }
-
-        public class VfStampingConsent
-        {
-            public int OffsetPosX { get; set; } = -40;
-
-            public int OffsetPosY { get; set; } = -40;
-
-            public string Tag { get; set; } = VfConsent;
-        }
-
-        public class CableStamping1
-        {
-            public int OffsetPosX { get; set; } = 65;
-
-            public int OffsetPosY { get; set; } = -80;
-
-            public string Tag { get; set; } = "Die Portierung eines 10er-Rufnummernblocks";
-        }
-
-        public class CableStamping2
-        {
-            public int OffsetPosX { get; set; } = 10;
-
-            public int OffsetPosY { get; set; } = -80;
-
-            public string Tag { get; set; } = "Hiermit erteile ich den Auftrag zu vorgenannten Konditionen";
-        }
-
-        public class CableStampingConsent
-        {
-            public int OffsetPosX { get; set; } = 75;
-
-            public int OffsetPosY { get; set; } = -80;
-
-            public string Tag { get; set; } = "Ich kann meine Einwilligung jederzeit ganz oder teilweise mit Wirkung für die Zukunft widerrufen";
-        }
-
-        public class CableStampingTv
-        {
-            public int OffsetPosX { get; set; } = 50;
-
-            public int OffsetPosY { get; set; } = -65;
-
-            public string Tag { get; set; } = "Hiermit erteile ich den Auftrag zu vorgenannten Konditionen";
-        }
-
-        public class CableStampingTvConsent
-        {
-            public int OffsetPosX { get; set; } = 70;
-
-            public int OffsetPosY { get; set; } = -85;
-
-            public string Tag { get; set; } = "Ich kann meine Einwilligung jederzeit ganz oder teilweise mit Wirkung für die Zukunft widerrufen";
-        }
-
-        public class CableStampingSepa
-        {
-            public int OffsetPosX { get; set; } = 65;
-
-            public int OffsetPosY { get; set; } = -45;
-
-            public string Tag { get; set; } = "Unterschrift Kontoinhaber";
-        }
-
-        public class TivanoPortingStamping1
-        {
-            public int OffsetPosX { get; set; } = -40;
-
-            public int OffsetPosY { get; set; } = -60;
-
-            public string Tag { get; set; } = "Anschluss-/Kontoinhaber:";
-        }
-
-        public class TivanoPortingStamping2
-        {
-            public int OffsetPosX { get; set; } = 80;
-
-            public int OffsetPosY { get; set; } = -20;
-
-            public string Tag { get; set; } = "Unterschrift des Kontoinhabers";
-        }
-
-        public class TivanoActivationStamping1
-        {
-            public int OffsetPosX { get; set; } = 0;
-
-            public int OffsetPosY { get; set; } = -60;
-
-            public string Tag { get; set; } = "Unterschrift Kunde/Kontoinhaber";
-        }
-
-        public class TivanoActivationStamping2
-        {
-            public int OffsetPosX { get; set; } = 60;
-
-            public int OffsetPosY { get; set; } = -20;
-
-            public string Tag { get; set; } = "Unterschrift des Kontoinhabers";
-        }
-
-        public class TivanoStampingConsent
-        {
-            public int OffsetPosX { get; set; } = 0;
-
-            public int OffsetPosY { get; set; } = -60;
-
-            public string Tag { get; set; } = "Unterschrift Beratungseinwilligung";
-        }
-
-        public const string VfCustomer = "$#Customer#$";
-
-        public const string VfConsent = "$#Vertriebsorganisation";
-
         public Guid CorrelationId { get; set; }
 
         /// <summary>
@@ -209,66 +46,71 @@
         [Required]
         public string Callback { get; set; } // to return there the signed base64 pdf as Ok(new { SignedPdf = "asdada.."  });
 
-        public object GetTags(DocumentDTO file)
+        public object GetTags(DocumentDTO file, Stampings stampings)
         {
+            if (stampings == null)
+            {
+                throw new EasyException(ErrorCodes.Container.Ds.DsConfigurationError);
+            }
+
             if (this.Brand == BrandKeys.Dsl)
             {
                 if (this.Consent)
                 {
-                    return new object[] { new DslStamping(), new DslStampingConsent() };
+                    return new object[] { stampings.Dsl, stampings.DslConsent };
                 }
 
                 // prev: return this.GetTagsEpos();
-                return new object[] { new DslStamping() };
+                return new object[] { stampings.Dsl };
             }
             else if (this.Brand == BrandKeys.Vodafone || this.Brand == BrandKeys.VodafoneBusiness)
             {
                 if (this.Consent)
                 {
-                    return new object[] { new VfStamping(), new VfStampingConsent() };
+                    return new object[] { stampings.Vf, stampings.VfConsent };
                 }
 
-                return new object[] { new VfStamping() };
+                return new object[] { stampings.Vf };
             }
             else if (this.Brand == BrandKeys.Cable || this.Brand == BrandKeys.Cable2 || this.Brand == BrandKeys.Unity)
             {
                 if (file.Type == Easy.Domain.Common.Enums.EDocumentType.sepa)
                 {
-                    return new object[] { new CableStampingSepa() };
+                    return new object[] { stampings.CableSepa };
                 }
-                else if (file.Name.ToLower().StartsWith("auftragtvkabel")&& !file.Name.StartsWith("auftragtvkabelkip", StringComparison.CurrentCultureIgnoreCase))
+                else if (file.Name.ToLower().StartsWith("auftragtvkabel") && !file.Name.StartsWith("auftragtvkabelkip", StringComparison.CurrentCultureIgnoreCase))
                 {
                     if (this.Consent)
                     {
-                        return new object[] { new CableStampingTv(), new CableStampingTvConsent() };
+                        return new object[] { stampings.CableTv, stampings.CableTvConsent };
                     }
 
-                    return new object[] { new CableStampingTv() };
+                    return new object[] { stampings.CableTv };
                 }
                 else
                 {
                     if (this.Consent)
                     {
-                        return new object[] { new CableStamping1(), new CableStamping2(), new CableStampingConsent() };
+                        return new object[] { stampings.Cable1, stampings.Cable2, stampings.CableConsent };
                     }
 
-                    return new object[] { new CableStamping1(), new CableStamping2() };
+                    return new object[] { stampings.Cable1, stampings.Cable2 };
                 }
             }
             else if (this.Brand == BrandKeys.Otelo)
             {
                 if (file.Name.ToLower().Contains("vvltw"))
                 {
-                    return new object[] { new OteloStamping1(), new OteloStampingConsent() };
+                    return new object[] { stampings.Otelo, stampings.OteloConsent };
                 }
                 else if (file.Name.ToLower().Contains("vvl"))
                 {
                     if (this.Consent)
                     {
-                        return new object[] { new OteloStamping1(), new OteloStampingConsent() };
+                        return new object[] { stampings.Otelo, stampings.OteloConsent };
                     }
 
-                    return new object[] { new OteloStamping1() };
+                    return new object[] { stampings.Otelo };
                 }
                 else if (file.Name.ToLower().Contains("option"))
                 {
@@ -278,10 +120,10 @@
                 {
                     if (this.Consent)
                     {
-                        return new object[] { new OteloStamping1(), new OteloStamping2(), new OteloStampingConsent(), };
+                        return new object[] { stampings.Otelo, stampings.OteloConsent };
                     }
 
-                    return new object[] { new OteloStamping1(), new OteloStamping2() };
+                    return new object[] { stampings.Otelo };
                 }
             }
             else if (this.Brand == BrandKeys.Tivano)
@@ -290,19 +132,19 @@
                 {
                     if (this.Consent)
                     {
-                        return new object[] { new TivanoPortingStamping1(), new TivanoPortingStamping2(), new TivanoStampingConsent() };
+                        return new object[] { stampings.TivanoPorting1, stampings.TivanoPorting2, stampings.TivanoConsent };
                     }
 
-                    return new object[] { new TivanoPortingStamping1(), new TivanoPortingStamping2() };
+                    return new object[] { stampings.TivanoPorting1, stampings.TivanoPorting2 };
                 }
                 else
                 {
                     if (this.Consent)
                     {
-                        return new object[] { new TivanoActivationStamping1(), new TivanoActivationStamping2(), new TivanoStampingConsent() };
+                        return new object[] { stampings.TivanoActivation1, stampings.TivanoActivation2, stampings.TivanoConsent };
                     }
 
-                    return new object[] { new TivanoActivationStamping1(), new TivanoActivationStamping2() };
+                    return new object[] { stampings.TivanoActivation1, stampings.TivanoActivation2 };
                 }
             }
             else
@@ -311,16 +153,16 @@
             }
         }
 
-        public IEnumerable<string> GetTagsEpos()
+        public IEnumerable<string> GetTagsEpos(Stampings stampings)
         {
             if (this.Brand == BrandKeys.Vodafone || this.Brand == BrandKeys.VodafoneBusiness || this.Brand == BrandKeys.Dsl)
             {
-                yield return VfCustomer;
+                yield return stampings.VfCustomerTag;
             }
 
             if (this.Consent)
             {
-                yield return VfConsent;
+                yield return stampings.VfConsentTag;
             }
         }
     }

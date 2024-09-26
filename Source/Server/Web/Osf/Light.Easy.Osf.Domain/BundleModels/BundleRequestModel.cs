@@ -2,19 +2,11 @@
 {
     using System;
     using System.Runtime.Serialization;
+    using Light.Easy.Osf.Domain.Base;
     using Light.Easy.Osf.Domain.Common.Interfaces;
     using Microsoft.AspNetCore.Mvc.ModelBinding;
 
-    public class BundleRequestModel : IOsfRequestModel
+    public class BundleRequestModel : BaseOsfRequestModel
     {
-        public string originator { get; set; } = "easyportal";
-
-        [BindNever]
-        [IgnoreDataMember]
-        public Guid operationId { get; set; } = Guid.NewGuid();
-
-        [BindNever]
-        [IgnoreDataMember]
-        public Guid? parentOperationId { get; set; } = null;
     }
 }

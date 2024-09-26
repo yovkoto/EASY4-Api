@@ -57,6 +57,10 @@
 
         public string rolloutStatus { get; set; }
 
+        public string rolloutEndMonth { get; set; }
+
+        public string productSalesPhase { get; set; }
+
         public string accessSupplier { get; set; }
 
         public string projectReference { get; set; }

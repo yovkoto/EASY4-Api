@@ -38,7 +38,7 @@
                 It.IsAny<APIsSettings>(),
                 It.IsAny<string>(),
                 It.IsAny<object>(),
-                It.IsAny<ECashType>(),
+                It.IsAny<EOsfCasheType>(),
                 It.IsAny<bool>(),
                 It.IsAny<JsonSerializerSettings>()
             ))

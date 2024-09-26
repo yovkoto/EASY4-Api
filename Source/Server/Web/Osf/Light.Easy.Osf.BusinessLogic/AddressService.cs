@@ -26,7 +26,7 @@
 
         public async Task<ApiResponse> GetAddress(AddressRequestModel model, string sharedUrl)
             => await this.httpHelperService.MakeRequest<AddressResponseModel>(model, this.settings.Address, sharedUrl,
-                default, Easy.Domain.Common.Enums.ECashType.vodafonAuthToken);
+                default, Easy.Domain.Common.Enums.EOsfCasheType.VodafoneAuthToken);
 
         public async Task<ApiResponse> GetCity(AddressRequestModel model)
         {

@@ -6,7 +6,7 @@ It will be used from vodafone to connect and download + delete files from us.
 
 `docker build -t lightdsprod.azurecr.io/vf-sftp:latest -f .\Dockerfile .`
 
-`docker push`
+`docker push lightdsprod.azurecr.io/vf-sftp:latest`
 
 ## Host in kubernetes prod
 
