@@ -36,6 +36,8 @@
         /// </summary>
         public const string UniqueDateTime = "yyyyMMddHHmmss";
 
+        public const string UniqueDateTimeDetailed = "yyyyMMddHHmmssfffffff";
+
         public const string NA = "na";
 
         public const string EncodingGerman = "ISO-8859-1";

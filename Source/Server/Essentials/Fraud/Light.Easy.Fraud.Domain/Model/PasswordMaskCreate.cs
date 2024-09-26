@@ -2,5 +2,6 @@
 {
     public class PasswordMaskCreate : PasswordMask
     {
+        public EPasswordMaskType Type { get; set; }
     }
 }

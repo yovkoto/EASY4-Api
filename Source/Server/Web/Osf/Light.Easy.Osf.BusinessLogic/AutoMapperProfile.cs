@@ -3,6 +3,7 @@
     using System.Collections.Generic;
     using System.Linq;
     using AutoMapper;
+    using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Osf.Domain.getNBAModels;
     using Light.Easy.Osf.Domain.GetNBAModels;
     using Light.Easy.Osf.Domain.Lead;
@@ -26,12 +27,15 @@
                     opt => opt.MapFrom(src =>
                         new List<SObject>
                         {
-                            new SObject
-                            {
-                                Limit = src.Limit,
-                                Where = $"Status IN ({string.Join(", ", src.Statuses.Select(x => $"'{x}'"))}) {string.Format(src.PostalCode != null ? $"AND PostalCode='{src.PostalCode}'" : string.Empty)}"
-                            }
+                                new SObject
+                                {
+                                    Limit = src.Limit,
+                                    Where = $"Status IN ({LeadUtils.BuildSObjectWhereStatusClause(src.Statuses)}) {string.Format(src.PostalCode != null ? $"AND PostalCode='{src.PostalCode}'" : string.Empty)}"
+                                }
                         }))
+                .ForMember(
+                    dest => dest.Fields,
+                    opt => opt.MapFrom(src => src.Fields == null || src.Fields.Count == 0 ? LeadUtils.Fields : src.Fields))
                 .ForMember(dest => dest.In, opt => opt.MapFrom(src => src.LeadSearchFieldType.ToString()));
 
             this.CreateMap<UpdateLeadAppRequest, UpdateLeadExternalRequest>();

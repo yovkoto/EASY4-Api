@@ -401,6 +401,8 @@
 
         public Stream Stream { get; internal set; }
 
+        public T CastRaw<T>() => JsonConvert.DeserializeObject<T>(this.Raw);
+
         /// <summary>
         /// Will check the statusCode of current request.
         /// </summary>

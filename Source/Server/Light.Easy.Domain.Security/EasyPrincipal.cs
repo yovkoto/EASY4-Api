@@ -140,6 +140,7 @@
 
             // g.p. When we use principal's username it is null without this operation
             var claims = token.Claims.ToList();
+
             if (nameClaim == null)
             {
                 var uniqueNameClaim = token.Claims.FirstOrDefault(x => x.Type == "unique_name");
@@ -150,7 +151,10 @@
                 }
             }
 
-            EasyPrincipal p = new EasyPrincipal(new EasyIdentity(claims));
+            EasyPrincipal p = new EasyPrincipal(new EasyIdentity(claims))
+            {
+                OrignalToken = input
+            };
 
             return p;
         }
@@ -177,10 +181,10 @@
             }
 
             var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(Constants.Security.JwtKey));
+
             var signingCredentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256Signature);
 
             var principal = input as EasyPrincipal;
-            //var payload = new JwtPayload(principal.GetClaims());
 
             // Create SecurityTokenDescriptor
             var tokenDescriptor = new SecurityTokenDescriptor
@@ -191,6 +195,7 @@
 
             // Create the token
             var tokenHandler = new JsonWebTokenHandler();
+
             return tokenHandler.CreateToken(tokenDescriptor);
         }
 
@@ -225,7 +230,7 @@
             }
             else
             {
-                return null; // throw new EasyException(ErrorCodes.Internal.AuthorizationNoContext);
+                return null;
             }
         }
 

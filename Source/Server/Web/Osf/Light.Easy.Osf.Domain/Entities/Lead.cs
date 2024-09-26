@@ -1,0 +1,17 @@
+﻿namespace Light.Easy.Osf.Domain.Entities
+{
+    using System;
+    using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Data.Base;
+
+    public class Lead : BaseEntityCreatedChanged<string>
+    {
+        public string Username { get; set; }
+
+        public string Msisdn { get; set; }
+
+        public Guid? ProcessId { get; set; }
+
+        public ELeadSource LeadSource { get; set; }
+    }
+}
