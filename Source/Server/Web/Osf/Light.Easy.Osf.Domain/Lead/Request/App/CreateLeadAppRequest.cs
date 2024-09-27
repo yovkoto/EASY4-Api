@@ -9,7 +9,7 @@
     {
         public override string RequestId => DateTime.Now.ToString(Defaults.UniqueDateTimeDetailed);
 
-        public List<string> ProductInterests { get; set; }
+        public List<ProductInterest> ProductInterests { get; set; }
 
         public string Username { get; set; }
 
