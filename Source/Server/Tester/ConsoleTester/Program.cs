@@ -37,6 +37,9 @@
 
         private static void Main(string[] args)
         {
+
+            Console.WriteLine("C: " + NetPath.Combine("aaaa", null));
+
             var c1 = DemoData.DTO.Root.Customers.Vf.Jens;
             var c2 = DemoData.DTO.Root.Customers.Otelo.Freddy;
             var a = DemoData.DTO.Root.Addresses.Jens;
