@@ -55,19 +55,7 @@
         [JsonProperty("Sales_Channel__c")]
         public string SalesChannel { get; set; }
 
-        [JsonProperty("Next_Action__c")]
-        public string NextAction { get; set; }
-
         public string Description { get; set; }
-
-        [JsonProperty("Provider__c")]
-        public string Provider { get; set; }
-
-        [JsonProperty("Monthly_Rate__c")]
-        public double MonthlyRate { get; set; }
-
-        [JsonProperty("Provision_End__c")]
-        public DateTime ProvisionEnd { get; set; }
 
         [JsonProperty("Consent_Version__c")]
         public int ConsentVersion { get; set; }
