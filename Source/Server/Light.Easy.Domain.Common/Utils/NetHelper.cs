@@ -299,6 +299,12 @@
 
             for (int i = 0; i < values.Length; i++)
             {
+                // 2024-09-26 sm: nba failed.
+                if (string.IsNullOrEmpty(values[i]))
+                {
+                    continue;
+                }
+
                 var s = values[i].Trim('/');
 
                 if (i == values.Length - 1)
