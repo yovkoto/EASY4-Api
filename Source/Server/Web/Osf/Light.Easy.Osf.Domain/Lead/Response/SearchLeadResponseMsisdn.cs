@@ -1,9 +1,10 @@
 ﻿namespace Light.Easy.Osf.Domain.Lead.Response
 {
     using System.Collections.Generic;
+    using Light.Easy.Osf.Domain.Lead.Request;
 
-    public class SearchLeadResponseMsisdn : LeadSearchRecord
+    public class SearchLeadResponseMsisdn : LeadSearchRecordBase
     {
-        public List<string> ProductInterests { get; set; }
+        public List<ProductInterest> ProductInterests { get; set; }
     }
 }
