@@ -5,6 +5,7 @@
     using System.ComponentModel.DataAnnotations;
     using System.Runtime.CompilerServices;
     using System.Threading;
+    using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Shared.Error;
@@ -46,7 +47,7 @@
         [Required]
         public string Callback { get; set; } // to return there the signed base64 pdf as Ok(new { SignedPdf = "asdada.."  });
 
-        public object GetTags(DocumentDTO file, Stampings stampings)
+        public object GetTags(DocumentDTO file, Stampings stampings, ECreditDebitType creditDebitType)
         {
             if (stampings == null)
             {
@@ -63,11 +64,20 @@
                 // prev: return this.GetTagsEpos();
                 return new object[] { stampings.Dsl };
             }
-            else if (this.Brand == BrandKeys.Vodafone || this.Brand == BrandKeys.VodafoneBusiness)
+            else if (this.Brand == BrandKeys.Vodafone)
             {
                 if (this.Consent)
                 {
                     return new object[] { stampings.Vf, stampings.VfConsent };
+                }
+
+                return new object[] { stampings.Vf };
+            }
+            else if (this.Brand == BrandKeys.VodafoneBusiness)
+            {
+                if (this.Consent)
+                {
+                    return new object[] { stampings.Vf, stampings.VfBusinessConsent };
                 }
 
                 return new object[] { stampings.Vf };
@@ -113,6 +123,10 @@
                     return new object[] { stampings.Otelo };
                 }
                 else if (file.Name.ToLower().Contains("option"))
+                {
+                    return Array.Empty<object>();
+                }
+                else if (creditDebitType == ECreditDebitType.prepaid)
                 {
                     return Array.Empty<object>();
                 }
