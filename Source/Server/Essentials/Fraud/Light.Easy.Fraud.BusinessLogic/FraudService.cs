@@ -109,7 +109,7 @@
                 // validate the mask. if type is servicepint then the request will go to the osf.
                 var check = await this.Validate(context, mg, process);
 
-                if (check)
+                if (check.Check)
                 {
                     await CustomerPasswordMG.RemoveAsync(this.mongo, model.Key);
 
@@ -117,7 +117,7 @@
                     {
                         OperationId = context.Id,
                         Token = mg.Model.GetConfirmToken(),
-                        Data = process
+                        Data = check.Process
                     };
                 }
                 else
@@ -407,8 +407,15 @@
                 return item.Create(model);
             }
         }
+
+        public class Dummyto
+        { 
+            public bool Check { get; set; }
+
+            public Models.DTO.Booking.ProcessDTO Process { get; set; }
+        }
         
-        private async Task<bool> Validate(
+        private async Task<Dummyto> Validate(
             OperationContextTyped<PasswordMaskValidate> ctx, 
             CustomerPasswordMG mg,
             Models.DTO.Booking.ProcessDTO process)
@@ -424,18 +431,27 @@
                     var d = sp.Data as ServicePinValidateResponse;
 
                     if (d.Verified)
-                    { 
-                        return true;
+                    {
+                        return new Dummyto()
+                        {
+                            Check = true
+                        };
                     }
                 }
 
-                return false;
+                return new Dummyto() { Check = false };
             }
             else
             {
-                return await mg.Model.Validate(this.cache, ctx, (p) => {
+                var r = await mg.Model.Validate(this.cache, ctx, (p) => {
                     process = (Models.DTO.Booking.ProcessDTO)p;
                 });
+
+                return new Dummyto()
+                {
+                    Check = r,
+                    Process = process
+                };
             }
         }
 
