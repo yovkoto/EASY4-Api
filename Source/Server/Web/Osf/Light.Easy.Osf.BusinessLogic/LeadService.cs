@@ -63,9 +63,11 @@
 
                 var responseObject = await this.ExecuteRequest<CreateLeadResponseObject>(net, ErrorCodes.Container.Osf.CreateLeadRequestError);
                 result.Add(responseObject);
+
                 await this.leadRepository.Add(new Lead
                 {
-                    Id = request.RequestId,
+                    Id = default,
+                    RequestId = request.RequestId,
                     Username = request.Username,
                     ProcessId = request.ProcessId,
                     Msisdn = request.Phone,
