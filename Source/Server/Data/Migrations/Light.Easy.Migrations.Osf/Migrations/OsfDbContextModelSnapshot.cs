@@ -69,8 +69,9 @@ namespace Light.Easy.Migrations.Osf.Migrations
 
             modelBuilder.Entity("Light.Easy.Osf.Domain.Entities.Lead", b =>
                 {
-                    b.Property<string>("Id")
-                        .HasColumnType("nvarchar(450)");
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime?>("Changed")
                         .HasColumnType("datetime2");
@@ -86,6 +87,9 @@ namespace Light.Easy.Migrations.Osf.Migrations
 
                     b.Property<Guid?>("ProcessId")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("RequestId")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Username")
                         .HasColumnType("nvarchar(max)");
