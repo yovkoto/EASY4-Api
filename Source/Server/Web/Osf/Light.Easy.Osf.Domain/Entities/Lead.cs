@@ -4,8 +4,10 @@
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.Base;
 
-    public class Lead : BaseEntityCreatedChanged<string>
+    public class Lead : BaseEntityCreatedChanged<Guid>
     {
+        public string RequestId { get; set; }
+
         public string Username { get; set; }
 
         public string Msisdn { get; set; }

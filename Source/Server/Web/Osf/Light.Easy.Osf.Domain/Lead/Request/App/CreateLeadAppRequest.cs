@@ -7,7 +7,10 @@
 
     public class CreateLeadAppRequest : CreateLeadBaseRequest, ICreateLeadApp
     {
-        public override string RequestId => DateTime.Now.ToString(Defaults.UniqueDateTimeDetailed);
+        public CreateLeadAppRequest()
+        {
+            this.RequestId = DateTime.Now.ToString(Defaults.UniqueDateTimeDetailed);
+        }
 
         public List<ProductInterest> ProductInterests { get; set; }
 
