@@ -14,6 +14,8 @@
 
         public DsStamping VfConsent { get; set; }
 
+        public DsStamping VfBusinessConsent { get; set; }
+
         public DsStamping Cable1 { get; set; }
 
         public DsStamping Cable2 { get; set; }
