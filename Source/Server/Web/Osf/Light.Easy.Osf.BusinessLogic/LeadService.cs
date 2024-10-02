@@ -125,6 +125,7 @@
                 .Select(x => new ProductInterest
                 {
                     Key = x.ProductInterest,
+                    LeadId = x.Id,
                     ProvisionEnd = x.ProvisionEnd,
                     MonthlyRate = x.MonthlyRate,
                     NextAction = x.NextAction,
