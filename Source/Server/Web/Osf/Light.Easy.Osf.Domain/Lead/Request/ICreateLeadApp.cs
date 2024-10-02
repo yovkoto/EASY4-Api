@@ -4,6 +4,6 @@
 
     public interface ICreateLeadApp
     {
-        List<string> ProductInterests { get; set; }
+        List<ProductInterest> ProductInterests { get; set; }
     }
 }
