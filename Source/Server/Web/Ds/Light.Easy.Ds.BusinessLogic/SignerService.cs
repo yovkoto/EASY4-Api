@@ -131,8 +131,6 @@ namespace Light.Easy.Ds.BusinessLogic
                 return this.errorResponse;
             }
 
-            var creditDebitType = await this.GetDebitType(order);
-
             var modelToSend = new
             {
                 Ref = signStartRequest.OrderId,
@@ -163,7 +161,7 @@ namespace Light.Easy.Ds.BusinessLogic
                     signStartRequest.Surname,
                     CollectedBy = $"{signStartRequest.Username}{signStartRequest.Firstname}{signStartRequest.Surname}" // Collected by is the name of the dealer (VOID (Username) First Name Lastname).
                 },
-                eSignPDF = this.ApplyStamping(signStartRequest, pdfs, creditDebitType)
+                eSignPDF = this.ApplyStamping(signStartRequest, pdfs)
             };
 
             foreach (var f in modelToSend.eSignPDF)
@@ -232,8 +230,7 @@ namespace Light.Easy.Ds.BusinessLogic
         /// <returns>An enumareable with the data needed.</returns>
         private SignPdf[] ApplyStamping(
             SignStartRequestMessage signStartRequest,
-            List<DocumentDTO> pdfs,
-            ECreditDebitType creditDebitType)
+            List<DocumentDTO> pdfs)
         {
             var res = new List<SignPdf>();
 
@@ -244,7 +241,7 @@ namespace Light.Easy.Ds.BusinessLogic
                     Filename = f.Name,
                     Data = f.Content
                 };
-                pdf.Stamping = signStartRequest.GetTags(f, this.options.Stampings, creditDebitType);
+                pdf.Stamping = signStartRequest.GetTags(f, this.options.Stampings);
 
                 res.Add(pdf);
             }

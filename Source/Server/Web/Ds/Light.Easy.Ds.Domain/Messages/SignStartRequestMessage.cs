@@ -47,7 +47,9 @@
         [Required]
         public string Callback { get; set; } // to return there the signed base64 pdf as Ok(new { SignedPdf = "asdada.."  });
 
-        public object GetTags(DocumentDTO file, Stampings stampings, ECreditDebitType creditDebitType)
+        public ECreditDebitType CreditDebitType { get; set; }
+
+        public object GetTags(DocumentDTO file, Stampings stampings)
         {
             if (stampings == null)
             {
@@ -126,7 +128,7 @@
                 {
                     return Array.Empty<object>();
                 }
-                else if (creditDebitType == ECreditDebitType.prepaid)
+                else if (this.CreditDebitType == ECreditDebitType.prepaid)
                 {
                     return Array.Empty<object>();
                 }
