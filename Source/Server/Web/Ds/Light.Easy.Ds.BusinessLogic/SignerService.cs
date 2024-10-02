@@ -5,6 +5,7 @@
 namespace Light.Easy.Ds.BusinessLogic
 {
     using Abstractions;
+    using Amazon.Runtime.Internal;
     using Brand.Abstractions;
     using Brand.BusinessLogic;
     using Cache.BusinessLogic;
@@ -66,6 +67,19 @@ namespace Light.Easy.Ds.BusinessLogic
         private readonly EasyContainer gate;
         private readonly GlobalEpmCache epmCache;
         private readonly IPDFService pdfService;
+        private SignStartResponse errorResponse = new SignStartResponse
+        {
+            Error = new ApiError
+            {
+                Title = "Fehler",
+                Detail = new ApiErrorDetail
+                {
+                    Code = "400",
+                    Title = "Fehler",
+                    Text = $"Ein Fehler ist bei Digitalen Unterschrift aufgetreten"
+                }
+            }
+        };
 
         public SignerService(
             IOptions<DsSettings> options,
@@ -87,7 +101,6 @@ namespace Light.Easy.Ds.BusinessLogic
             this.backupsSettings = dsBackupOptions.Value;
             this.repo = repo;
             this.pdfService = pdfService;
-
             this.httpClient = new HttpClient();
             this.epmCache = new GlobalEpmCache(this.cache);
             this.gate = ContainerContext.Current.GetContainer(Containers.Gateway);
@@ -105,6 +118,18 @@ namespace Light.Easy.Ds.BusinessLogic
         public async Task<SignStartResponse> SendSignRequest(SignStartRequestMessage signStartRequest)
         {
             var pdfs = JsonConvert.DeserializeObject<List<DocumentDTO>>(await signStartRequest.FileCollection.Value);
+            if (!Guid.TryParse(signStartRequest.OrderId, out Guid orderId))
+            {
+                this.errorResponse.Error.Detail.Text = $"Ein Fehler ist bei Digitalen Unterschrift aufgetreten: OrderId is not a guid";
+                return this.errorResponse;
+            }
+
+            var order = (await this.easyService.GetOrder(orderId)).Data;
+            if (order == null)
+            {
+                this.errorResponse.Error.Detail.Text = $"Ein Fehler ist bei Digitalen Unterschrift aufgetreten: Order with OrderId:{orderId} does not exist";
+                return this.errorResponse;
+            }
 
             var modelToSend = new
             {
@@ -188,19 +213,8 @@ namespace Light.Easy.Ds.BusinessLogic
 
                 this.logger.LogError(JsonConvert.SerializeObject(response));
 
-                return new SignStartResponse
-                {
-                    Error = new ApiError
-                    {
-                        Title = "Fehler",
-                        Detail = new ApiErrorDetail
-                        {
-                            Code = "400",
-                            Title = "Fehler",
-                            Text = $"Ein Fehler ist bei Digitalen Unterschrift aufgetreten: {response.Raw}"
-                        }
-                    }
-                };
+                this.errorResponse.Error.Detail.Text = $"Ein Fehler ist bei Digitalen Unterschrift aufgetreten: {response.Raw}";
+                return this.errorResponse;
             }
             catch (Exception)
             {
@@ -227,7 +241,6 @@ namespace Light.Easy.Ds.BusinessLogic
                     Filename = f.Name,
                     Data = f.Content
                 };
-
                 pdf.Stamping = signStartRequest.GetTags(f, this.options.Stampings);
 
                 res.Add(pdf);
