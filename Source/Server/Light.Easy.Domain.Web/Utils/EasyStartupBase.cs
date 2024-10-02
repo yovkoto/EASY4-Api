@@ -17,6 +17,7 @@
     using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Extensions;
+    using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Messaging.Requests;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Models.Auth;
@@ -36,6 +37,8 @@
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
+    using Microsoft.AspNetCore.Http;
+    using Microsoft.AspNetCore.Http.Extensions;
     using Microsoft.AspNetCore.HttpOverrides;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.AspNetCore.Mvc.Authorization;
@@ -49,10 +52,12 @@
     using MongoDB.Bson.Serialization.Serializers;
     using Newtonsoft.Json;
     using Newtonsoft.Json.Converters;
+    using Newtonsoft.Json.Linq;
     using Sentry;
     using Serilog;
     using StackExchange.Redis.Extensions.Core.Configuration;
     using StackExchange.Redis.Extensions.Newtonsoft;
+    using static Light.Easy.Domain.Common.Constants;
 
     public class EasyStartupBase
     {
@@ -184,6 +189,10 @@
                         }
 
                         return Task.CompletedTask;
+                    },
+                    OnChallenge = context =>
+                    {
+                        return this.HandleChallange(context);
                     }
                 };
             })
@@ -214,6 +223,10 @@
                         }
 
                         return Task.CompletedTask;
+                    },
+                    OnChallenge = context =>
+                    {
+                        return this.HandleChallange(context);
                     }
                 };
             })
@@ -227,6 +240,7 @@
                    if (!string.IsNullOrEmpty(authorization) && authorization.StartsWith("Bearer "))
                    {
                        var token = authorization.Substring("Bearer ".Length).Trim();
+
                        var jwtHandler = new JsonWebTokenHandler();
 
                        if (jwtHandler.CanReadToken(token))
@@ -629,6 +643,37 @@
                     cm.SetDiscriminator("AvailabilityRequest");
                 });
             }
+        }
+
+        private Task HandleChallange(JwtBearerChallengeContext context)
+        {
+            // Skip the default logic.
+            context.HandleResponse();
+
+            var payload = new JObject
+            {
+                ["error"] = context.Error,
+                ["error_description"] = context.ErrorDescription,
+                ["error_uri"] = context.Request.GetDisplayUrl()
+            };
+
+            var pl = new ApiError()
+            {
+                Status = (int)HttpStatusCode.Unauthorized,
+                Title = context.Error,
+                Url = context.Request.GetDisplayUrl(),
+                Detail = new ApiErrorDetail()
+                {
+                    Code = string.Format(ErrorCodes.Security.JwtIssue, (int)HttpStatusCode.Unauthorized),
+                    Text = context.ErrorDescription
+                }
+            };
+
+            context.Response.ContentType = Constants.HttpContentType.ApplicationJson;
+
+            context.Response.StatusCode = (int)HttpStatusCode.Unauthorized;
+
+            return context.Response.WriteAsync(JsonHelper.Serialize(pl, JsonHelper.Default));
         }
     }
 }

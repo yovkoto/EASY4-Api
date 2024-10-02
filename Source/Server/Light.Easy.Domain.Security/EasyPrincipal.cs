@@ -237,26 +237,19 @@
         public static EasyPrincipal GetSystem()
         {
             return new EasyPrincipal(new EasyIdentity(new List<Claim>()
-                {
-                    new Claim(EasyIdentity.DefaultNameClaimType, "sys"),
-                    new Claim(EasyClaimTypes.Dealer.RetailerName, "lightds"),
-                    new Claim(EasyClaimTypes.Dealer.Void, "99999999"),
-                    new Claim(EasyClaimTypes.Dealer.Vpkn, "99999999"),
-                    new Claim(EasyClaimTypes.Dealer.FnVoid, "99999999"),
-                    new Claim(ClaimTypes.Role, Roles.PortalAdministrator),
-                }));
+            {
+                new Claim(EasyIdentity.DefaultNameClaimType, "sys"),
+                new Claim(EasyClaimTypes.Dealer.RetailerName, "lightds"),
+                new Claim(EasyClaimTypes.Dealer.Void, "99999999"),
+                new Claim(EasyClaimTypes.Dealer.Vpkn, "99999999"),
+                new Claim(EasyClaimTypes.Dealer.FnVoid, "99999999"),
+                new Claim(ClaimTypes.Role, Roles.PortalAdministrator),
+            }));
         }
 
         public static EasyPrincipal GetNew(List<Claim> claims)
         {
             return new EasyPrincipal(new EasyIdentity(claims));
-        }
-
-        public string GetEmployeeNameForEpos()
-        {
-            var s = $"{this.Firstname.Trim()} {this.Surname.Trim()}".Trim();
-
-            return s.Length > 20 ? s.Substring(0, 20) : s;
         }
 
         public bool InAnyRole(params string[] roles)
@@ -273,21 +266,6 @@
         }
 
         public string GetToken() => GetToken(this);
-
-        public IEnumerable<Claim> GetClaims()
-        {
-            List<Claim> res = new List<Claim>();
-
-            // res.Add(new Claim(ClaimTypes.Name, this.identity.Name));
-            foreach (var c in this.Claims)
-            {
-                res.Add(c);
-            }
-
-            // foreach (var r in this.Roles)
-            //    res.Add(new Claim(ClaimTypes.Role, r));
-            return res;
-        }
 
         private string GetClaimValue(string key)
         {

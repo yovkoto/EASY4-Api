@@ -2,6 +2,7 @@
 {
     using Light.Easy.Cache.BusinessLogic;
     using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Common.Models;
     using Light.Easy.Osf.BusinessLogic;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
     using Light.Easy.Osf.Domain.Common.Interfaces;

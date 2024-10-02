@@ -34,5 +34,7 @@
             where D : class, new();
 
         Task<NetResult> RunLogAsync(NetRequest request, OperationContext operation = null);
+
+        NetResult RunLog(NetRequest request, OperationContext operation = null);
     }
 }

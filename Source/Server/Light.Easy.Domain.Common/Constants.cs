@@ -387,6 +387,8 @@
                 public const string IpRulesValidation = "7x0000001-403";
                 public const string VoidAccessError = "7x0000002-403";
                 public const string SelfAccessError = "7x0000003-403";
+                public const string JwtIssue = "7x0000004-{0}";
+                public const string SystokenCredentials = "7x0000005-500";
             }
 
             public static class Database
@@ -448,6 +450,7 @@
             public const string Error = "error";
             public const string ErrorU = "Error";
             public const string WindowId = "windowId";
+            public const string Token = "token";
         }
 
         public static class BrandKeys
@@ -520,6 +523,11 @@
             public const string Easy3Local = "easy3local";
         }
 
+        public static class Users
+        {
+            public const string UserSystem = "usys";
+        }
+
         public static class InterfaceKeys
         {
             public const string ApiBrand = "apiBrand";
@@ -531,6 +539,7 @@
             public const string EVAEndpoint = "EVAEndpoint";
             public const string AMBase = "AMBase";
             public const string Easy3Provis = "Easy3Provis";
+            public const string SsoOidc = "SsoOidc";
         }
 
         public static class HttpContentType

@@ -231,9 +231,12 @@
         }
     }
 
+    // todo: (sm 2024-10-02) -> add roles and options e.g. dont send sms
     public class UserRules
     {
         public string Username { get; set; }
+
+        public string Password { get; set; }
     }
 
     public enum EIpRuleType

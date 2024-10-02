@@ -370,9 +370,22 @@
 
     public class NetCredentials
     {
+        public NetCredentials()
+        {
+        }
+
+        public NetCredentials(string usernamr, string password)
+        {
+            this.Username = usernamr;
+
+            this.Password = password;
+        }
+
         public string Username { get; set; }
 
         public string Password { get; set; }
+
+        public string Token { get; set; }
 
         public string GetBasic()
         {
