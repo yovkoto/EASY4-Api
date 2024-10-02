@@ -19,6 +19,7 @@ namespace Light.Easy.Ds.Api
     using MongoDB.Bson.Serialization;
     using Light.Easy.Domain.Web.Extensions;
     using Light.Easy.Domain.Shared.Models.Pdfs;
+    using Light.Easy.Booking.BusinessLogic;
 
     public class Startup : EasyStartupBase
     {
