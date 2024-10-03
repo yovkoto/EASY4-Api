@@ -2,15 +2,20 @@ namespace Light.Easy.Ds.Domain.Model
 {
     using System;
     using System.Collections.Generic;
+    using System.Text;
+    using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Attributes;
+    using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Common.Vodafone;
+    using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Ds.Domain.Constants;
     using Light.Easy.Models.DTO.Booking;
     using Newtonsoft.Json;
+    using static Light.Easy.Domain.Common.Constants;
 
-    public class Archive() : IJsonLog
+    public class Archive() : IJsonLog, IArchiveLog
     {
         private static readonly string LobMobile = "VF-MF";
         private static readonly string LobBroadband = "VF-FN";
@@ -41,6 +46,7 @@ namespace Light.Easy.Ds.Domain.Model
         public DateTime Timestamp { get; private set; } = DateTime.Now;
 
         public string BranchId { get; set; }
+
 
         public string SessionId { get; set; }
 
@@ -74,6 +80,43 @@ namespace Light.Easy.Ds.Domain.Model
         }
 
         private string GetSessionId(string username) => $"{this.Timestamp.ToString(Defaults.ParesArchiveTimestamp)}_{username}_{Constants.General.EasyPortal.ToUpper()}";
+
+        /// <summary>
+        /// will be used for kibana logging with reduced info.
+        /// </summary>
+        /// <returns>object or IList<ArchiveFile>.</returns>
+        public object CleanSessionFiles()
+        {
+            try
+            {
+                IList<ArchiveFile> result = new List<ArchiveFile>();
+                foreach (var item in this.SesssionFiles)
+                {
+                    ArchiveFile archiveFile = new ArchiveFile();
+                    archiveFile.IsHeader = item.IsHeader;
+                    archiveFile.FileName = item.FileName;
+
+                    if (item.IsHeader)
+                    {
+                        byte[] bytes = Convert.FromBase64String(item.BinaryData);
+                        string xml = Encoding.UTF8.GetString(bytes);
+                        archiveFile.BinaryData = xml;
+                    }
+                    else
+                    {
+                        archiveFile.BinaryData = "Azure portal - easy4filesprod - idnow folder";
+                    }
+
+                    result.Add(archiveFile);
+                }
+
+                return result;
+            }
+            catch (Exception e)
+            {
+                throw new EasyException(ErrorCodes.Container.Ds.DSArchiveFileCleaningError);
+            }
+        }
     }
 
     public class ArchiveFile
