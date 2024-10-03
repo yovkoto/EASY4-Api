@@ -10,6 +10,8 @@
     using System.Security.Cryptography.X509Certificates;
     using System.Threading.Tasks;
     using Azure.Identity;
+    using Light.Easy.Brand.Abstractions;
+    using Light.Easy.Brand.BusinessLogic.Helper;
     using Light.Easy.Cache.Redis;
     using Light.Easy.Connectivity.Domain.ContractManager;
     using Light.Easy.Domain.Abstractions;
@@ -512,16 +514,21 @@
         private void AddSupport(IServiceCollection services)
         {
             var a = ContainerContext.Current.Configuration;
+
             if (ContainerContext.Current.Configuration.Global.Bus.Repository.Type == EBusRepositoryType.Mongo)
             {
                 services
                     .AddSingleton<IMongoService, MongoService>(provider => new MongoService(ContainerContext.Current.Configuration.Global.Bus.Repository.Url));
             }
+
+            // services.AddScoped<ISecurityHelper, SecurityHelper>();
         }
 
         protected void ConfigureBase(IApplicationBuilder app, IWebHostEnvironment env)
         {
             this.Configure(app, env);
+
+            EasyServiceLocator.ServiceProvider = app.ApplicationServices;
         }
 
         private void Configure(IApplicationBuilder app, IWebHostEnvironment env)

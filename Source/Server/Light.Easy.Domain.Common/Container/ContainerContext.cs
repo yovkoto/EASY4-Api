@@ -6,8 +6,10 @@
     using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Shared.Error;
+    using Microsoft.Extensions.Logging;
     using Serilog;
     using static Light.Easy.Domain.Common.Constants;
+    using ILogger = Serilog.ILogger;
 
     public class ContainerContext
     {
@@ -22,6 +24,8 @@
         public EasyConfiguration Configuration { get; private set; }
 
         public static ContainerContext Current { get; set; }
+
+        public static object SecurityHelper { get; set; }
 
         /// <summary>
         /// Deliversz all available endpoints part of the current container.

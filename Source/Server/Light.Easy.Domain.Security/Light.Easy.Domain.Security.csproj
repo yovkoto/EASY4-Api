@@ -21,6 +21,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Light.Easy.Domain.Abstractions\Light.Easy.Domain.Abstractions.csproj" />
     <ProjectReference Include="..\Light.Easy.Domain.Common\Light.Easy.Domain.Common.csproj" />
     <ProjectReference Include="..\Web\Epos\Light.Easy.Epos.Domain\Light.Easy.Epos.Domain.csproj" />
   </ItemGroup>

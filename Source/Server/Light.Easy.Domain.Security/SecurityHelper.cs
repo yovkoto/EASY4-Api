@@ -1,73 +1,79 @@
-﻿namespace Light.Easy.Brand.BusinessLogic.Helper
+﻿namespace Light.Easy.Domain.Security
 {
-    using Light.Easy.Brand.Abstractions;
+    using System;
+    using System.IdentityModel.Tokens.Jwt;
+    using System.Linq;
+    using System.Net.Http;
+    using System.Reflection.Metadata.Ecma335;
+    using System.Threading.Tasks;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Shared.Error;
+    using Light.Easy.Domain.Web.Utils;
+    using Microsoft.Extensions.DependencyInjection;
     using Microsoft.Extensions.Logging;
     using MongoDB.Driver;
-    using System;
-    using System.Collections.Generic;
-    using System.IdentityModel.Tokens.Jwt;
-    using System.Linq;
-    using System.Net.Http;
-    using System.Reflection;
-    using System.Text;
-    using System.Threading.Tasks;
+    using Newtonsoft.Json;
     using static Light.Easy.Domain.Common.Constants;
-    using static System.Runtime.InteropServices.JavaScript.JSType;
 
-    public class JwtHelper
+    public class SecurityHelper : ISecurityHelper
     {
         private static readonly double TolleranceMinutes = 5;
 
-        private readonly object __lock = new object();
-
         private readonly ICache cache;
 
-        private readonly ILogger<JwtHelper> logger;
+        private readonly ILogger logger;
 
-        private readonly IBrandApiService apiService;
-
-        public JwtHelper(
+        public SecurityHelper(
             ICache cache,
-            ILogger<JwtHelper> logger,
-            IBrandApiService apiService)
+            ILogger logger)
         {
             this.cache = cache;
 
             this.logger = logger;
-
-            this.apiService = apiService;
         }
 
-        /// <summary>
-        /// This function will ensure that we allways have a valid token for the systemuser. The token is cached in the memmory and stored in the db aswell.
-        /// </summary>
-        /// <param name="username">Yhe username which has to have a jwt token from sso.</param>
-        /// <returns>Jwt token for the given user.</returns>
-        /// <exception cref="TrustlightException">If one of the main config fails - GetUser from config or login to sso.</exception>
-        public async Task<string> Auto(string username)
+        public static SecurityHelper CreateInstance() =>
+            new SecurityHelper(
+                EasyServiceLocator.ServiceProvider.GetService<ICache>(),
+                EasyServiceLocator.ServiceProvider.GetService<ILogger>());
+
+        public async Task<string> AutoAsync(string username)
         {
-            var cached = await this.GetCached(username);
+            string token = await Task.Run(() =>
+            {
+                return this.Auto(username);
+            });
+
+            return token;
+        }
+
+        public string Auto(string username)
+        {
+            var cached = this.GetCached(username).Result;
 
             var credentials = this.GetCredentials(username);
 
             // ko criteria -> crednetials should be there
             if (credentials != null)
             {
-                if (cached != null && JwtHelper.NeedsRefresh(cached.Token))
+                if (cached == null || SecurityHelper.NeedsRefresh(cached.Token))
                 {
                     var t = this.GetFromSso(credentials);
 
                     if (!string.IsNullOrEmpty(t))
                     {
+                        if (cached == null)
+                        {
+                            cached = new JwtCache(username);
+                        }
+
                         cached.Token = t;
 
                         // store it so other apps can use it as well.
-                        await this.Set(cached);
+                        this.Set(cached).Wait();
                     }
                 }
             }
@@ -76,7 +82,7 @@
                 throw new EasyException(ErrorCodes.Security.SystokenCredentials);
             }
 
-            return cached.Token;
+            return cached.JwtToken.IdToken;
         }
 
         private static bool NeedsRefresh(string token)
@@ -104,7 +110,7 @@
         {
             var cfg = ContainerContext.Current.Configuration.Api.Where(x => x.Key == InterfaceKeys.SsoOidc).First();
 
-            var res = this.apiService.RunLog(
+            var res = NetHelper.Run(
                 new NetRequest()
                 {
                     Url = NetPath.Combine(cfg.Url, "token.php"),
@@ -112,11 +118,7 @@
                     ContentType = HttpContentType.ApplicationFormUrlEncoded,
                     Headers = cfg.Headers,
                     Data = "grant_type=password&scope=openid+vodafone&username=" + credentials.Username + "&password=" + credentials.Password
-                }, new Easy.Domain.Security.OperationContext()
-                {
-                    Id = Guid.NewGuid()
-                }
-             );
+                });
 
             if (res.StatusCode == System.Net.HttpStatusCode.OK)
             {
@@ -153,12 +155,29 @@
     {
         public JwtCache() { }
 
-        public JwtCache(string usaername) { }
+        public JwtCache(string usaername)
+        {
+            this.Username = Username;
+        }
 
         public string Key => $"{Constants.Properties.Token}:{this.Username}";
 
         public string Username { get; set; }
 
         public string Token { get; set; }
+
+        public JwtToken JwtToken => this.Token == null ? null : JsonConvert.DeserializeObject<JwtToken>(this.Token);
+    }
+
+    public class JwtToken
+    {
+        [JsonProperty("id_token")]
+        public string IdToken { get; set; }
+
+        [JsonProperty("access_token")]
+        public string AccessToken { get; set; }
+
+        [JsonProperty("refresh_token")]
+        public string RefreshToken { get; set; }
     }
 }
