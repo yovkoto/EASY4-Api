@@ -14,6 +14,6 @@
 
         public double MonthlyRate { get; set; }
 
-        public DateTime ProvisionEnd { get; set; }
+        public DateTime? ProvisionEnd { get; set; }
     }
 }
