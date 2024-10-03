@@ -418,20 +418,23 @@ namespace Light.Easy.Ds.BusinessLogic
 
             if (config.Backup.HasFlag(EDsBackups.Pares) && archiveStrategy.HasFlag(EDsBackups.Pares))
             {
+                this.logger.LogInformation("Archive order idnow - {OrderId}", model.Order.Id);
+
                 var archive = this.apiService.Run<ApiResponse<OrderDTO>, OrderDTO>(
-                    new ApiRequest
-                {
-                    Url = this.options.ArchiveUrl,
-                    Method = HttpMethod.Post,
-                    NoBrandRelatedRequest = true,
-                    SerializerSettings = JsonHelper.DefaultPreserveJsonProps,
-                    Model = model,
-                    Headers = new Dictionary<string, string>
-                    {
+                        new ApiRequest
+                        {
+                            Url = this.options.ArchiveUrl,
+                            Method = HttpMethod.Post,
+                            NoBrandRelatedRequest = true,
+                            SerializerSettings = JsonHelper.DefaultPreserveJsonProps,
+                            Model = model,
+                            ModelReduced = model.CleanSessionFiles(),
+                            Headers = new Dictionary<string, string>
+                        {
                         { HttpHeaders.UserAgent, General.EasyPortal },
                         { HttpHeaders.ContentType, HttpContentType.ApplicationJson }
-                    }
-                }, kid);
+                        }
+                        }, kid);
 
                 if (archive.Ok)
                 {
