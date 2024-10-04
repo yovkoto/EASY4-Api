@@ -47,7 +47,9 @@
         [Required]
         public string Callback { get; set; } // to return there the signed base64 pdf as Ok(new { SignedPdf = "asdada.."  });
 
-        public object GetTags(DocumentDTO file, Stampings stampings, ECreditDebitType creditDebitType)
+        public ECreditDebitType CreditDebitType { get; set; }
+
+        public object GetTags(DocumentDTO file, Stampings stampings)
         {
             if (stampings == null)
             {
@@ -75,6 +77,11 @@
             }
             else if (this.Brand == BrandKeys.VodafoneBusiness)
             {
+                if (this.CreditDebitType == ECreditDebitType.prepaid)
+                {
+                    return new object[] { stampings.Vf };
+                }
+
                 if (this.Consent)
                 {
                     return new object[] { stampings.Vf, stampings.VfBusinessConsent };
@@ -126,7 +133,7 @@
                 {
                     return Array.Empty<object>();
                 }
-                else if (creditDebitType == ECreditDebitType.prepaid)
+                else if (this.CreditDebitType == ECreditDebitType.prepaid)
                 {
                     return Array.Empty<object>();
                 }
