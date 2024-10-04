@@ -681,57 +681,116 @@ namespace Light.Easy.Ds.BusinessLogic
         {
             var cr = await GetDebitType(order);
 
-            if (order.BrandId == BrandKeys.Vodafone)
+            if (order.BrandId == BrandKeys.Vodafone || order.BrandId == BrandKeys.VodafoneBusiness)
             {
-                switch (order.ActivationType)
+                // smart tech one number case  is covered by actDefault.
+                if (order.ActivationType == EActivationType.actDefault
+                    || order.ActivationType == EActivationType.partnerCard
+                    || order.ActivationType == EActivationType.multiSimBooking)
                 {
-                    case EActivationType.bookService:
-                        dd.Identifier = EConfirmDocumentIdentifier.EPOS_CUSTOMER_DATA.ToString();
-
-                        break;
-                    case EActivationType.actDefault:
-                        if (cr == ECreditDebitType.prepaid)
-                        {
-                            dd.Identifier = EConfirmDocumentIdentifier.EPOS_CALLYA_REG.ToString();
-                        }
-                        else
-                            dd.Identifier = EConfirmDocumentIdentifier.EPOS_ACTIVATION.ToString();
-
-                        break;
-                    case EActivationType.portDefault:
-                    case EActivationType.belatedPorting:
-                        if (cr == ECreditDebitType.prepaid)
-                            dd.Identifier = EConfirmDocumentIdentifier.EPOS_CALLYA_PORTING.ToString();
-                        else
-                            dd.Identifier = EConfirmDocumentIdentifier.EPOS_PORTING.ToString();
-
-                        break;
-                    case EActivationType.creditDebitChange:
-                    case EActivationType.partnerCardPortation:
-                        dd.Identifier = EConfirmDocumentIdentifier.EPOS_DC_TRANSITION.ToString();
-
-                        break;
-                    case EActivationType.updateContract:
-                    case EActivationType.vvlMitVfHardware:
-                        dd.Identifier = EConfirmDocumentIdentifier.EPOS_PROLONGATION.ToString();
-
-                        break;
+                    // callya is possible only in activate vf in general
+                    if (order.CreditDebitType == ECreditDebitType.prepaid)
+                    {
+                        dd.Identifier = EConfirmDocumentIdentifier.EPOS_CALLYA_REG.ToString();
+                    }
+                    else
+                    {
+                        dd.Identifier = EConfirmDocumentIdentifier.EPOS_ACTIVATION.ToString();
+                    }
+                }
+                else if (order.ActivationType == EActivationType.portDefault
+                    || order.ActivationType == EActivationType.partnerCardPortation
+                    || order.ActivationType == EActivationType.belatedPorting)
+                {
+                    if (order.CreditDebitType == ECreditDebitType.prepaid)
+                    {
+                        dd.Identifier = EConfirmDocumentIdentifier.EPOS_CALLYA_PORTING.ToString();
+                    }
+                    else
+                    {
+                        dd.Identifier = EConfirmDocumentIdentifier.EPOS_PORTING.ToString();
+                    }
+                }
+                else if (order.ActivationType == EActivationType.vvlMitVfHardware || order.ActivationType == EActivationType.updateContract)
+                {
+                    dd.Identifier = EConfirmDocumentIdentifier.EPOS_PROLONGATION.ToString();
+                }
+                else if (order.ActivationType == EActivationType.bookService)
+                {
+                    dd.Identifier = EConfirmDocumentIdentifier.EPOS_CUSTOMER_DATA.ToString();
+                }
+                else if (order.ActivationType == EActivationType.creditDebitChange || order.ActivationType == EActivationType.dcChangePartnerCard)
+                {
+                    dd.Identifier = EConfirmDocumentIdentifier.EPOS_DC_TRANSITION.ToString();
                 }
             }
             else if (order.BrandId == BrandKeys.Dsl)
             {
-                switch (order.ActivationType)
+                if (order.ActivationType == EActivationType.actDefault || order.ActivationType == EActivationType.bookService)
                 {
-                    case EActivationType.actDefault:
-                        dd.Identifier = EConfirmDocumentIdentifier.EPOS_FN_ACTIVATION.ToString();
-
-                        break;
-                    case EActivationType.portDefault:
-                        dd.Identifier = EConfirmDocumentIdentifier.EPOS_FN_TRANSITION.ToString();
-
-                        break;
+                    dd.Identifier = EConfirmDocumentIdentifier.EPOS_FN_ACTIVATION.ToString();
+                }
+                else
+                {
+                    dd.Identifier = EConfirmDocumentIdentifier.EPOS_FN_TRANSITION.ToString();
                 }
             }
+
+            // keep for now just in case 
+            //if (order.BrandId == BrandKeys.Vodafone || order.BrandId == BrandKeys.VodafoneBusiness)
+            //{
+            //    switch (order.ActivationType)
+            //    {
+            //        case EActivationType.bookService:
+            //            dd.Identifier = EConfirmDocumentIdentifier.EPOS_CUSTOMER_DATA.ToString();
+
+            //            break;
+            //        case EActivationType.actDefault:
+            //            if (cr == ECreditDebitType.prepaid)
+            //            {
+            //                dd.Identifier = EConfirmDocumentIdentifier.EPOS_CALLYA_REG.ToString();
+            //            }
+            //            else
+            //                dd.Identifier = EConfirmDocumentIdentifier.EPOS_ACTIVATION.ToString();
+
+            //            break;
+            //        case EActivationType.partnerCard:
+            //            dd.Identifier = EConfirmDocumentIdentifier.EPOS_ACTIVATION.ToString();
+            //            break;
+            //        case EActivationType.portDefault:
+            //        case EActivationType.belatedPorting:
+            //            if (cr == ECreditDebitType.prepaid)
+            //                dd.Identifier = EConfirmDocumentIdentifier.EPOS_CALLYA_PORTING.ToString();
+            //            else
+            //                dd.Identifier = EConfirmDocumentIdentifier.EPOS_PORTING.ToString();
+
+            //            break;
+            //        case EActivationType.creditDebitChange:
+            //        case EActivationType.partnerCardPortation:
+            //            dd.Identifier = EConfirmDocumentIdentifier.EPOS_DC_TRANSITION.ToString();
+
+            //            break;
+            //        case EActivationType.updateContract:
+            //        case EActivationType.vvlMitVfHardware:
+            //            dd.Identifier = EConfirmDocumentIdentifier.EPOS_PROLONGATION.ToString();
+
+            //            break;
+            //    }
+            //}
+            //else if (order.BrandId == BrandKeys.Dsl)
+            //{
+            //    switch (order.ActivationType)
+            //    {
+            //        case EActivationType.actDefault:
+            //            dd.Identifier = EConfirmDocumentIdentifier.EPOS_FN_ACTIVATION.ToString();
+
+            //            break;
+            //        case EActivationType.portDefault:
+            //            dd.Identifier = EConfirmDocumentIdentifier.EPOS_FN_TRANSITION.ToString();
+
+            //            break;
+            //    }
+            //}
         }
 
         /// <summary>
