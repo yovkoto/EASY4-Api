@@ -77,6 +77,11 @@
             }
             else if (this.Brand == BrandKeys.VodafoneBusiness)
             {
+                if (this.CreditDebitType == ECreditDebitType.prepaid)
+                {
+                    return new object[] { stampings.Vf };
+                }
+
                 if (this.Consent)
                 {
                     return new object[] { stampings.Vf, stampings.VfBusinessConsent };
