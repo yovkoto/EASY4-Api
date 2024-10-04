@@ -62,6 +62,8 @@
 
         public bool NoBrandRelatedRequest { get; set; } = false;
 
+        public object ModelReduced { get; set; }
+
         public string GetHeaders()
         {
             if (this.Headers == null)
