@@ -39,6 +39,15 @@
 
         JsonSerializerSettings SerializerSettings { get; set; }
 
+        object ModelReduced { get; set; }
+
         string GetHeaders();
+    }
+
+    /// <summary>
+    /// will be used for cleaning the log request for kibana when it comes to idnow archiving.
+    /// </summary>
+    public interface IArchiveLog
+    {
     }
 }

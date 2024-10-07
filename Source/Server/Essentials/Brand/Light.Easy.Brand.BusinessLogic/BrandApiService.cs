@@ -140,8 +140,12 @@
 
             if (netRequest.ContentType == HttpContentType.ApplicationXML)
             {
-                // v.g. 20230920 kibana/ELS is not very happy when we have an xml string in a json
+                // v.g. 20230920 kibana/ELS is not very happy when we have an xml string in json
                 log.Request = XmlSerializerExtensions.RemoveXmlDeclaration(request.Model as string);
+            }
+            else if (request.Model is IArchiveLog)
+            {
+                log.Request = JsonConvert.SerializeObject(request.ModelReduced);
             }
 
             this.bus.Publish(log.MeasureAndTruncateObject(), x =>

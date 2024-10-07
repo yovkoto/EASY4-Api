@@ -451,6 +451,9 @@
                 {
                     var tariffTips = JsonConvert.DeserializeObject<GetNBAResponseModel>(respNBA.Data.ToString());
 
+                    System.Diagnostics.Trace.WriteLine(string.Join(",", tariffTips.RankedResults.Where(x => string.IsNullOrEmpty(x.OriginAccount.SubscriptionID) || MsisdnHelper.ToGermanMsisdn(x.OriginAccount.SubscriptionID) != MsisdnHelper.ToGermanMsisdn(model.Msisdn)).Select(x => x.NBAOfferID).ToList()));
+
+
                     if (tariffTips.RankedResults != null)
                     {
                         foreach (var result in tariffTips.RankedResults)

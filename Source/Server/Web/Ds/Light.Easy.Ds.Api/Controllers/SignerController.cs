@@ -68,7 +68,8 @@
                             model.FileCollection,
                             model.Callback,
                             model.Consent,
-                            model.Brand
+                            model.Brand,
+                            model.CreditDebitType
                         }, timeout: RequestTimeout.None);
 
                     var response = await req.GetResponse<SignStartResponse>();
