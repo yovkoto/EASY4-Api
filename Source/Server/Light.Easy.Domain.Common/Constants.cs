@@ -490,6 +490,11 @@
             public const string DefCon = "defcon";
         }
 
+        public static class AuthSchema
+        {
+            public const string SSO = "SSO";
+        }
+
         public static class CatKeys
         {
             public const string Vodafone = "vf";
@@ -579,6 +584,7 @@
         public static class AuthTypes
         {
             public const string Bearer = "Bearer";
+            public const string BearerSpace = "Bearer ";
             public const string Basic = "Basic";
         }
 

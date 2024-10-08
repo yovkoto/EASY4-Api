@@ -149,10 +149,10 @@
 
             services.AddAuthentication(opt =>
             {
-                opt.DefaultScheme = "SSO";
-                opt.DefaultChallengeScheme = "SSO";
+                opt.DefaultScheme = Constants.AuthSchema.SSO;
+                opt.DefaultChallengeScheme = Constants.AuthSchema.SSO;
             })
-           .AddJwtBearer("SSO", options =>
+           .AddJwtBearer(Constants.AuthSchema.SSO, options =>
             {
                 string authority = this.configuration.GetValue<string>("Easy:Auth:OpenIdConnect:DiscoveryDocument");
 
@@ -205,16 +205,16 @@
                     }
                 };
             })
-           .AddPolicyScheme("SSO", "SSO", options =>
+           .AddPolicyScheme(Constants.AuthSchema.SSO, Constants.AuthSchema.SSO, options =>
            {
                options.ForwardDefaultSelector =
                context =>
                {
                    string authorization = context.Request.Headers["Authorization"];
 
-                   if (!string.IsNullOrEmpty(authorization) && authorization.StartsWith("Bearer "))
+                   if (!string.IsNullOrEmpty(authorization) && authorization.StartsWith(Constants.AuthTypes.BearerSpace))
                    {
-                       var token = authorization.Substring("Bearer ".Length).Trim();
+                       var token = authorization.Substring(Constants.AuthTypes.BearerSpace.Length).Trim();
 
                        var jwtHandler = new JsonWebTokenHandler();
 
@@ -224,7 +224,7 @@
 
                            if (!string.IsNullOrEmpty(jwtTokenRaw.Issuer) && jwtTokenRaw.Issuer == this.configuration.GetValue<string>("Easy:Auth:OpenIdConnect:DiscoveryDocument"))
                            {
-                               return "SSO";
+                               return Constants.AuthSchema.SSO;
                            }
                        }
                    }
