@@ -30,6 +30,7 @@
     using Microsoft.Extensions.Configuration;
     using MongoDB.Driver;
     using Newtonsoft.Json;
+    using OfficeOpenXml;
     using System;
     using System.Collections.Generic;
     using System.IO;
@@ -734,6 +735,34 @@
 
             await this.digitalSignArchiveRepository.Update(archive);
         }
+
+        public async Task ImportOrderStateCable(List<ExcelRangeBase> records)
+        {
+            List<string?> values = new List<string?>();
+
+            foreach (var record in records)
+            {
+                values.Add(record.Value?.ToString());
+                if (values.Count < 6) continue;
+
+                var importOrderState = new OrderStateCable
+                {
+                    Stack = values[0],
+                    BackendCode = values[1],
+                    MappingLayer = values[2],
+                    MHVFrontendLabel = values[3],
+                    VFEasyFrontendLabel = values[4],
+                    Konditionenliste = values[5],
+                };
+
+                this.bookingDbContext.OrderStateCables.Add(importOrderState);
+                this.bookingDbContext.SaveChanges();
+
+                values.Clear();
+            }
+        }
+
+        public async Task<IEnumerable<OrderStateCable>> Get() => await this.bookingDbContext.OrderStateCables.ToListAsync();
 
         public IEnumerable<ActivationType> GetActivationTypes() => this.bookingDbContext.ActivationType.ToList();
 
