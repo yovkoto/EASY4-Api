@@ -117,7 +117,7 @@
                 })
                 .AddSignalR(x => x.EnableDetailedErrors = true);
 
-            Console.WriteLine($"Sys token: {EasyPrincipal.GetToken(EasyPrincipal.GetSystem())}");
+            //Console.WriteLine($"Sys token: {EasyPrincipal.GetToken(EasyPrincipal.GetSystem())}");
         }
     }
 }

@@ -389,6 +389,7 @@
                 public const string SelfAccessError = "7x0000003-403";
                 public const string JwtIssue = "7x0000004-{0}";
                 public const string SystokenCredentials = "7x0000005-500";
+                public const string JwtSchemaMissconfiguration = "7x0000006-500";
             }
 
             public static class Database

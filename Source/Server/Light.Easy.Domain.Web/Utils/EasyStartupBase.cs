@@ -8,6 +8,7 @@
     using System.Net.Security;
     using System.Reflection;
     using System.Security.Cryptography.X509Certificates;
+    using System.Text;
     using System.Threading.Tasks;
     using Azure.Identity;
     using Light.Easy.Brand.Abstractions;
@@ -22,6 +23,7 @@
     using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Messaging.Requests;
     using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Models.Auth;
     using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Domain.Web.Extensions;
@@ -147,8 +149,8 @@
 
             services.AddAuthentication(opt =>
             {
-                opt.DefaultScheme = "SSO_OR_HARDCODED";
-                opt.DefaultChallengeScheme = "SSO_OR_HARDCODED";
+                opt.DefaultScheme = "SSO";
+                opt.DefaultChallengeScheme = "SSO";
             })
            .AddJwtBearer("SSO", options =>
             {
@@ -164,14 +166,19 @@
                 options.TokenValidationParameters = new TokenValidationParameters()
                 {
                     ValidateAudience = true,
+
                     ValidAudiences = audiences,
 
                     ValidateIssuer = true,
+
                     ValidIssuer = authority,
 
                     ValidateIssuerSigningKey = true,
 
+                    //IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes("MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAk3bvpKisWUlMQnDtxnx1B5JS4kg8aeMYRc88MYF5Dhf8qNlwWe4QDlqredBpIhbTgr68XyA75kbZu6KoHWvubNKM0P/ovgDrL22eqHUBWHntD+7/OsEVtHbXdaFttssBBzFp1yRg6sufYXaviHoRoLYZXbeceJ+bOucpCimssJBBuyZifTPc4VrBXV5l/wb20WIQzfVS1Xct839yIS+Pv68RdrciNVD7BcKmiWs2DQ3W0NE6f3CxYP5JReqroJPvuSi6vd8x9PYWxfkwJHHyaOZTmYGFBRPSI7DrrR+boQpM/cYAYXceMBXf3CAFfybk36ZgU7lkD4Q+KFuv1MrcEQIDAQAB")),
+
                     RequireExpirationTime = true,
+
                     ValidateLifetime = true,
 
                     ConfigurationManager = new LightConfigurationManager(authority),
@@ -198,41 +205,7 @@
                     }
                 };
             })
-           .AddJwtBearer("HARDCODED", x =>
-            {
-                x.RequireHttpsMetadata = false;
-                x.SaveToken = false;
-
-                x.TokenValidationParameters = new TokenValidationParameters
-                {
-                    ValidateIssuerSigningKey = true,
-                    IssuerSigningKey = new SymmetricSecurityKey(System.Text.Encoding.UTF8.GetBytes(Common.Constants.Security.JwtKey)),
-
-                    ValidateIssuer = false,
-                    ValidateAudience = false,
-                    ValidateLifetime = false // else token has no expiration error
-                };
-
-                x.Events = new JwtBearerEvents()
-                {
-                    OnMessageReceived = context =>
-                    {
-                        var accessToken = context.Request.Query["access_token"];
-
-                        if (!string.IsNullOrEmpty(accessToken))
-                        {
-                            context.Token = accessToken;
-                        }
-
-                        return Task.CompletedTask;
-                    },
-                    OnChallenge = context =>
-                    {
-                        return this.HandleChallange(context);
-                    }
-                };
-            })
-           .AddPolicyScheme("SSO_OR_HARDCODED", "SSO_OR_HARDCODED", options =>
+           .AddPolicyScheme("SSO", "SSO", options =>
            {
                options.ForwardDefaultSelector =
                context =>
@@ -256,7 +229,7 @@
                        }
                    }
 
-                   return "HARDCODED";
+                   throw new EasyException(ErrorCodes.Security.JwtSchemaMissconfiguration);
                };
            });
 
@@ -265,7 +238,7 @@
                 {
                     options.DefaultPolicy = new AuthorizationPolicyBuilder()
                         .RequireAuthenticatedUser()
-                        .AddAuthenticationSchemes("SSO_OR_HARDCODED")
+                        .AddAuthenticationSchemes("SSO")
                         .Build();
 
                     options.AddPolicy(Policies.SmsSender, policy => policy.Requirements.Add(new AuthPolicies.SmsSenderRequirement(this.configuration.GetSection("Easy:Auth:SmsSenderAllowedClients").Get<string[]>(), new string[] { Roles.Bridge.SmsSender })));
@@ -283,12 +256,8 @@
 
                         return false;
                     }));
-
-                    // options.DefaultPolicy = options.GetPolicy(Policies.Authenticated);
-                    // options.FallbackPolicy = options.GetPolicy(Policies.Authenticated); // kp commented as it restricts all endpoints like /swagger/*.js and etc.
                 });
 
-            // services.AddAuthorization(options => options.AddPolicy("AllowedIpsPolicy", policy => policy.Requirements.Add(new ClientIpRequirement()))); // TODO IP AUTH
             if (this.env.IsDevelopment())
             {
                 services.AddCors(options =>
@@ -323,15 +292,6 @@
 
             var globalControllers = Assembly.GetAssembly(typeof(ContainerController));
             services
-
-            // .AddCors(options => options.AddPolicy(
-            //     name: this.MyAllowSpecificOrigins,
-            //     builder =>
-            //                   {
-            //                       builder.AllowAnyMethod()
-            //                       .AllowAnyHeader()
-            //                       .SetIsOriginAllowed((origin) => true);
-            //                   }))
             .AddHttpContextAccessor()
             .AddControllers(options =>
             {

@@ -25,8 +25,6 @@
 
         public static ContainerContext Current { get; set; }
 
-        public static object SecurityHelper { get; set; }
-
         /// <summary>
         /// Deliversz all available endpoints part of the current container.
         /// </summary>
