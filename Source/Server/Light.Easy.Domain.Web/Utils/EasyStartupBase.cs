@@ -210,7 +210,7 @@
                options.ForwardDefaultSelector =
                context =>
                {
-                   string authorization = context.Request.Headers["Authorization"];
+                   string authorization = context.Request.Headers[Constants.HttpHeaders.Authorization];
 
                    if (!string.IsNullOrEmpty(authorization) && authorization.StartsWith(Constants.AuthTypes.BearerSpace))
                    {
@@ -238,7 +238,7 @@
                 {
                     options.DefaultPolicy = new AuthorizationPolicyBuilder()
                         .RequireAuthenticatedUser()
-                        .AddAuthenticationSchemes("SSO")
+                        .AddAuthenticationSchemes(Constants.AuthSchema.SSO)
                         .Build();
 
                     options.AddPolicy(Policies.SmsSender, policy => policy.Requirements.Add(new AuthPolicies.SmsSenderRequirement(this.configuration.GetSection("Easy:Auth:SmsSenderAllowedClients").Get<string[]>(), new string[] { Roles.Bridge.SmsSender })));
