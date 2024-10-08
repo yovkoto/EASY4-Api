@@ -6,6 +6,8 @@
     {
         public string Key { get; set; }
 
+        public string LeadId { get; set; }
+
         public string NextAction { get; set; }
 
         public string Provider { get; set; }
