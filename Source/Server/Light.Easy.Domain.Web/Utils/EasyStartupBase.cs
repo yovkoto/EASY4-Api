@@ -7,6 +7,7 @@
     using System.Net.Http;
     using System.Net.Security;
     using System.Reflection;
+    using System.Security.Claims;
     using System.Security.Cryptography.X509Certificates;
     using System.Text;
     using System.Threading.Tasks;
@@ -150,6 +151,7 @@
             services.AddAuthentication(opt =>
             {
                 opt.DefaultScheme = Constants.AuthSchema.SSO;
+
                 opt.DefaultChallengeScheme = Constants.AuthSchema.SSO;
             })
            .AddJwtBearer(Constants.AuthSchema.SSO, options =>
@@ -175,8 +177,6 @@
 
                     ValidateIssuerSigningKey = true,
 
-                    //IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes("MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAk3bvpKisWUlMQnDtxnx1B5JS4kg8aeMYRc88MYF5Dhf8qNlwWe4QDlqredBpIhbTgr68XyA75kbZu6KoHWvubNKM0P/ovgDrL22eqHUBWHntD+7/OsEVtHbXdaFttssBBzFp1yRg6sufYXaviHoRoLYZXbeceJ+bOucpCimssJBBuyZifTPc4VrBXV5l/wb20WIQzfVS1Xct839yIS+Pv68RdrciNVD7BcKmiWs2DQ3W0NE6f3CxYP5JReqroJPvuSi6vd8x9PYWxfkwJHHyaOZTmYGFBRPSI7DrrR+boQpM/cYAYXceMBXf3CAFfybk36ZgU7lkD4Q+KFuv1MrcEQIDAQAB")),
-
                     RequireExpirationTime = true,
 
                     ValidateLifetime = true,
@@ -188,6 +188,13 @@
 
                 options.Events = new JwtBearerEvents()
                 {
+                    OnAuthenticationFailed = context =>
+                    {
+                        // Return 403 Forbidden on authentication failure
+                        context.Response.StatusCode = 403;
+                        context.Response.ContentType = "text/plain";
+                        return context.Response.WriteAsync("Access Denied: Invalid token.");
+                    },
                     OnMessageReceived = context =>
                     {
                         var accessToken = context.Request.Query["access_token"];
@@ -195,6 +202,13 @@
                         if (!string.IsNullOrEmpty(accessToken))
                         {
                             context.Token = accessToken;
+                        }
+
+                        if (this.IsBlacklisted(context.Request))
+                        {
+                            context.Response.StatusCode = (int)HttpStatusCode.Conflict;
+                            context.Response.ContentType = Constants.HttpContentType.ApplicationJson;
+                            return context.Response.WriteAsync(JsonConvert.SerializeObject(new ApiError() { Status = context.Response.StatusCode, Detail = new ApiErrorDetail() { Text = "Blacklist" } }));
                         }
 
                         return Task.CompletedTask;
@@ -205,33 +219,7 @@
                     }
                 };
             })
-           .AddPolicyScheme(Constants.AuthSchema.SSO, Constants.AuthSchema.SSO, options =>
-           {
-               options.ForwardDefaultSelector =
-               context =>
-               {
-                   string authorization = context.Request.Headers[Constants.HttpHeaders.Authorization];
-
-                   if (!string.IsNullOrEmpty(authorization) && authorization.StartsWith(Constants.AuthTypes.BearerSpace))
-                   {
-                       var token = authorization.Substring(Constants.AuthTypes.BearerSpace.Length).Trim();
-
-                       var jwtHandler = new JsonWebTokenHandler();
-
-                       if (jwtHandler.CanReadToken(token))
-                       {
-                           var jwtTokenRaw = jwtHandler.ReadToken(token);
-
-                           if (!string.IsNullOrEmpty(jwtTokenRaw.Issuer) && jwtTokenRaw.Issuer == this.configuration.GetValue<string>("Easy:Auth:OpenIdConnect:DiscoveryDocument"))
-                           {
-                               return Constants.AuthSchema.SSO;
-                           }
-                       }
-                   }
-
-                   throw new EasyException(ErrorCodes.Security.JwtSchemaMissconfiguration);
-               };
-           });
+           ;
 
             services
                 .AddAuthorization(options =>
@@ -248,7 +236,9 @@
                     options.AddPolicy(Policies.AlowedClientApps, policy => policy.RequireAssertion(x =>
                     {
                         var allowedClients = new HashSet<string>(this.configuration.GetSection("Easy:Auth:OpenIdConnect:Audiences").Get<IEnumerable<string>>().Distinct());
+
                         var audClaim = x.User.Claims.FirstOrDefault(x => x.Type == "aud");
+
                         if (audClaim != null && !string.IsNullOrEmpty(audClaim.Value))
                         {
                             return allowedClients.Contains(audClaim.Value);
@@ -340,6 +330,39 @@
             var serviceProvider = services.BuildServiceProvider();
             var mongoService = serviceProvider.GetRequiredService<IMongoService>();
             mongoService.CreateIndexesAuto().GetAwaiter().GetResult();
+        }
+
+        private bool IsBlacklisted(HttpRequest request)
+        {
+            bool check = false;
+
+            if (ContainerContext.Current.Configuration.Security.Blacklist != null && ContainerContext.Current.Configuration.Security.Blacklist.NeedCheck)
+            {
+                if (request.Headers.ContainsKey(Constants.HttpHeaders.Authorization))
+                {
+                    var bl = Blacklist.CreteInstance();
+
+                    string key = string.Empty;
+
+                    if (ContainerContext.Current.Configuration.Security.Blacklist.Token)
+                    {
+                        var token = SecurityHelper.DecodeJwt(request.Headers[Constants.HttpHeaders.Authorization]);
+
+                        key = token.Claims.FirstOrDefault(c => c.Type == JwtRegisteredClaimNames.Jti)?.Value;
+
+                        check = bl.CheckTokenAsync(key).Result;
+                    }
+
+                    if (!check && ContainerContext.Current.Configuration.Security.Blacklist.Token)
+                    {
+                        var pr = EasyPrincipal.FromToken(request.Headers[Constants.HttpHeaders.Authorization]);
+
+                        check = bl.CheckTokenAsync(pr.Username).Result;
+                    }
+                }
+            }
+
+            return check;
         }
 
         public void AddMessaging(IServiceCollection services)

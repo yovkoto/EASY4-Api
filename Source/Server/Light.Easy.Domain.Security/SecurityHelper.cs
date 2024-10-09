@@ -16,6 +16,7 @@
     using Microsoft.Extensions.Logging;
     using MongoDB.Driver;
     using Newtonsoft.Json;
+    using Newtonsoft.Json.Linq;
     using static Light.Easy.Domain.Common.Constants;
 
     public class SecurityHelper : ISecurityHelper
@@ -39,6 +40,8 @@
             new SecurityHelper(
                 EasyServiceLocator.ServiceProvider.GetService<ICache>(),
                 EasyServiceLocator.ServiceProvider.GetService<ILogger>());
+
+        public static JwtSecurityToken DecodeJwt(string token) => new JwtSecurityTokenHandler().ReadJwtToken(JwtToken.GetCode(token));
 
         public async Task<string> AutoAsync(string username)
         {
@@ -179,5 +182,7 @@
 
         [JsonProperty("refresh_token")]
         public string RefreshToken { get; set; }
+
+        public static string GetCode(string token) => token.Replace(Constants.AuthTypes.BearerSpace, string.Empty);
     }
 }

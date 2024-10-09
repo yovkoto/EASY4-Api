@@ -139,7 +139,7 @@
         public async Task<IActionResult> OnFinal(string orderId, string @ref) =>
             await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, OperationContext>(
                 async () =>
-                {`  
+                {
                     this.logger.LogInformation($"Signer OnFinal: {orderId} {@ref}");
 
                     var a = await this.signerService.LoadArchive(Guid.Parse(@ref));

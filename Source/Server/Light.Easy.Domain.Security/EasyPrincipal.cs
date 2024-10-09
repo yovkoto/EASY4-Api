@@ -132,7 +132,7 @@
         {
             if (!string.IsNullOrEmpty(input))
             {
-                input = input.Replace("Bearer ", string.Empty);
+                input = input.Replace(Constants.AuthTypes.BearerSpace, string.Empty);
             }
 
             var token = new JsonWebTokenHandler().ReadJsonWebToken(input);

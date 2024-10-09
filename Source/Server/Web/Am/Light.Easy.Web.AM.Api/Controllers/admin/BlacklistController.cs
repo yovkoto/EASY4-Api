@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Web.AM.Api.Controllers.admin
+﻿namespace Light.Easy.Web.AM.Api.Controllers
 {
     using System;
     using System.Collections.Generic;
@@ -26,10 +26,10 @@
     using Newtonsoft.Json;
     using static Light.Easy.Domain.Common.Constants;
     using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Common.Models;
 
-    // Actions in this controller are ordered by their HTTP method
     [Route("~/admin/[controller]/[action]")]
-    //[Authorize(Policy = Policies.Authenticated)]
+    [Authorize(Roles = Roles.PortalAdministrator)]
     public class BlacklistController : EasyBaseController
     {
         private readonly ILogger<BlacklistController> logger;
@@ -52,19 +52,18 @@
 
         // If username is provided we do not have to provide the UserInfo field and in this case we just search for the
         // user with the correct username and activate their account
-        [HttpPut]
+        [HttpPut("{key}")]
         [Authorize(Roles = Roles.PortalAdministrator)]
-        public async Task<IActionResult> Block([FromBody] UserActivationRequest model)
+        public async Task<IActionResult> Block(string key)
         {
             var currentUser = EasyPrincipal.FromContext(this.HttpContext);
 
-            return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(
+            return await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, object>(
                 async () =>
             {
-                logger.LogInformation($"Attempting to activate user: {model.Username}");
-                await userService.ActivateUser(model, _void);
-                logger.LogInformation($"Successfully activated user: {model.Username}");
-                return new VoidResponseDTO();
+                var o = await this.blacklist.BlockTokenAsync(currentUser, key);
+
+                return new BaseWrapperResponse() { Data = o };
             }, null, null);
         }
     }

@@ -1,6 +1,8 @@
 ﻿namespace Light.Easy.Domain.Security
 {
     using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Web.Utils;
+    using Microsoft.Extensions.DependencyInjection;
     using System;
     using System.Collections.Generic;
     using System.Linq;
@@ -15,6 +17,8 @@
         {
             this.cache = cache;
         }
+
+        public static Blacklist CreteInstance() => new Blacklist(EasyServiceLocator.ServiceProvider.GetService<ICache>());
 
         public async Task<bool> CheckTokenAsync(string key)
         {
