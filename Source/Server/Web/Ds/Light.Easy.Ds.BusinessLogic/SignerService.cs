@@ -814,7 +814,7 @@ namespace Light.Easy.Ds.BusinessLogic
         {
             if (!this.httpClient.DefaultRequestHeaders.Contains(Security.Authorization))
             {
-                this.httpClient.DefaultRequestHeaders.TryAddWithoutValidation(Security.Authorization, options.AuthAttribute);
+                this.httpClient.DefaultRequestHeaders.TryAddWithoutValidation(Security.Authorization, this.options.AuthAttribute);
             }
 
             this.logger.LogInformation($"DownloadImagesBase64 {externalOrderId}");
