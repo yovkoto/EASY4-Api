@@ -14,6 +14,7 @@
     using Light.Easy.Osf.DataAccess.Abstractions;
     using Light.Easy.Osf.Domain.Entities;
     using Light.Easy.Osf.Domain.Lead;
+    using Light.Easy.Osf.Domain.Lead.Request;
     using Light.Easy.Osf.Domain.Lead.Request.App;
     using Light.Easy.Osf.Domain.Lead.Request.External;
     using Light.Easy.Osf.Domain.Lead.Response;
@@ -53,7 +54,11 @@
             for (int i = 0; i < request.ProductInterests.Count; i++)
             {
                 var current = MappingProfile.MapperInstance.Map<CreateLeadExternalRequest>(request);
-                current.ProductInterest = request.ProductInterests[i];
+                current.ProductInterest = request.ProductInterests[i].Key;
+                current.NextAction = request.ProductInterests[i].NextAction;
+                current.Provider = request.ProductInterests[i].Provider;
+                current.MonthlyRate = request.ProductInterests[i].MonthlyRate;
+                current.ProvisionEnd = request.ProductInterests[i].ProvisionEnd;
                 net.Data = JsonConvert.SerializeObject(current);
 
                 var responseObject = await this.ExecuteRequest<CreateLeadResponseObject>(net, ErrorCodes.Container.Osf.CreateLeadRequestError);
@@ -114,8 +119,16 @@
 
             var result = MappingProfile.MapperInstance.Map<SearchLeadResponseMsisdn>(searchLeadResponse.SearchRecords.First());
 
-            result.ProductInterests = searchLeadResponse.SearchRecords.Select(x => x.ProductInterest).ToList();
-            result.ProductInterest = string.Join(';', result.ProductInterests);
+            result.ProductInterests = searchLeadResponse.SearchRecords
+                .Select(x => new ProductInterest
+                {
+                    Key = x.ProductInterest,
+                    ProvisionEnd = x.ProvisionEnd,
+                    MonthlyRate = x.MonthlyRate,
+                    NextAction = x.NextAction,
+                    Provider = x.Provider
+                })
+                .ToList();
 
             return result;
         }

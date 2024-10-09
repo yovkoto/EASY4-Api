@@ -5,6 +5,7 @@
 namespace Light.Easy.Ds.BusinessLogic
 {
     using Abstractions;
+    using Amazon.Runtime.Internal;
     using Brand.Abstractions;
     using Brand.BusinessLogic;
     using Cache.BusinessLogic;
@@ -66,6 +67,19 @@ namespace Light.Easy.Ds.BusinessLogic
         private readonly EasyContainer gate;
         private readonly GlobalEpmCache epmCache;
         private readonly IPDFService pdfService;
+        private SignStartResponse errorResponse = new SignStartResponse
+        {
+            Error = new ApiError
+            {
+                Title = "Fehler",
+                Detail = new ApiErrorDetail
+                {
+                    Code = "400",
+                    Title = "Fehler",
+                    Text = $"Ein Fehler ist bei Digitalen Unterschrift aufgetreten"
+                }
+            }
+        };
 
         public SignerService(
             IOptions<DsSettings> options,
@@ -87,7 +101,6 @@ namespace Light.Easy.Ds.BusinessLogic
             this.backupsSettings = dsBackupOptions.Value;
             this.repo = repo;
             this.pdfService = pdfService;
-
             this.httpClient = new HttpClient();
             this.epmCache = new GlobalEpmCache(this.cache);
             this.gate = ContainerContext.Current.GetContainer(Containers.Gateway);
@@ -105,6 +118,18 @@ namespace Light.Easy.Ds.BusinessLogic
         public async Task<SignStartResponse> SendSignRequest(SignStartRequestMessage signStartRequest)
         {
             var pdfs = JsonConvert.DeserializeObject<List<DocumentDTO>>(await signStartRequest.FileCollection.Value);
+            if (!Guid.TryParse(signStartRequest.OrderId, out Guid orderId))
+            {
+                this.errorResponse.Error.Detail.Text = $"Ein Fehler ist bei Digitalen Unterschrift aufgetreten: OrderId is not a guid";
+                return this.errorResponse;
+            }
+
+            var order = (await this.easyService.GetOrder(orderId)).Data;
+            if (order == null)
+            {
+                this.errorResponse.Error.Detail.Text = $"Ein Fehler ist bei Digitalen Unterschrift aufgetreten: Order with OrderId:{orderId} does not exist";
+                return this.errorResponse;
+            }
 
             var modelToSend = new
             {
@@ -188,19 +213,8 @@ namespace Light.Easy.Ds.BusinessLogic
 
                 this.logger.LogError(JsonConvert.SerializeObject(response));
 
-                return new SignStartResponse
-                {
-                    Error = new ApiError
-                    {
-                        Title = "Fehler",
-                        Detail = new ApiErrorDetail
-                        {
-                            Code = "400",
-                            Title = "Fehler",
-                            Text = $"Ein Fehler ist bei Digitalen Unterschrift aufgetreten: {response.Raw}"
-                        }
-                    }
-                };
+                this.errorResponse.Error.Detail.Text = $"Ein Fehler ist bei Digitalen Unterschrift aufgetreten: {response.Raw}";
+                return this.errorResponse;
             }
             catch (Exception)
             {
@@ -227,7 +241,6 @@ namespace Light.Easy.Ds.BusinessLogic
                     Filename = f.Name,
                     Data = f.Content
                 };
-
                 pdf.Stamping = signStartRequest.GetTags(f, this.options.Stampings);
 
                 res.Add(pdf);
@@ -402,20 +415,23 @@ namespace Light.Easy.Ds.BusinessLogic
 
             if (config.Backup.HasFlag(EDsBackups.Pares) && archiveStrategy.HasFlag(EDsBackups.Pares))
             {
+                this.logger.LogInformation("Archive order idnow - {OrderId}", model.Order.Id);
+
                 var archive = this.apiService.Run<ApiResponse<OrderDTO>, OrderDTO>(
-                    new ApiRequest
-                {
-                    Url = this.options.ArchiveUrl,
-                    Method = HttpMethod.Post,
-                    NoBrandRelatedRequest = true,
-                    SerializerSettings = JsonHelper.DefaultPreserveJsonProps,
-                    Model = model,
-                    Headers = new Dictionary<string, string>
-                    {
+                        new ApiRequest
+                        {
+                            Url = this.options.ArchiveUrl,
+                            Method = HttpMethod.Post,
+                            NoBrandRelatedRequest = true,
+                            SerializerSettings = JsonHelper.DefaultPreserveJsonProps,
+                            Model = model,
+                            ModelReduced = model.CleanSessionFiles(),
+                            Headers = new Dictionary<string, string>
+                        {
                         { HttpHeaders.UserAgent, General.EasyPortal },
                         { HttpHeaders.ContentType, HttpContentType.ApplicationJson }
-                    }
-                }, kid);
+                        }
+                        }, kid);
 
                 if (archive.Ok)
                 {
@@ -665,57 +681,116 @@ namespace Light.Easy.Ds.BusinessLogic
         {
             var cr = await GetDebitType(order);
 
-            if (order.BrandId == BrandKeys.Vodafone)
+            if (order.BrandId == BrandKeys.Vodafone || order.BrandId == BrandKeys.VodafoneBusiness)
             {
-                switch (order.ActivationType)
+                // smart tech one number case  is covered by actDefault.
+                if (order.ActivationType == EActivationType.actDefault
+                    || order.ActivationType == EActivationType.partnerCard
+                    || order.ActivationType == EActivationType.multiSimBooking)
                 {
-                    case EActivationType.bookService:
-                        dd.Identifier = EConfirmDocumentIdentifier.EPOS_CUSTOMER_DATA.ToString();
-
-                        break;
-                    case EActivationType.actDefault:
-                        if (cr == ECreditDebitType.prepaid)
-                        {
-                            dd.Identifier = EConfirmDocumentIdentifier.EPOS_CALLYA_REG.ToString();
-                        }
-                        else
-                            dd.Identifier = EConfirmDocumentIdentifier.EPOS_ACTIVATION.ToString();
-
-                        break;
-                    case EActivationType.portDefault:
-                    case EActivationType.belatedPorting:
-                        if (cr == ECreditDebitType.prepaid)
-                            dd.Identifier = EConfirmDocumentIdentifier.EPOS_CALLYA_PORTING.ToString();
-                        else
-                            dd.Identifier = EConfirmDocumentIdentifier.EPOS_PORTING.ToString();
-
-                        break;
-                    case EActivationType.creditDebitChange:
-                    case EActivationType.partnerCardPortation:
-                        dd.Identifier = EConfirmDocumentIdentifier.EPOS_DC_TRANSITION.ToString();
-
-                        break;
-                    case EActivationType.updateContract:
-                    case EActivationType.vvlMitVfHardware:
-                        dd.Identifier = EConfirmDocumentIdentifier.EPOS_PROLONGATION.ToString();
-
-                        break;
+                    // callya is possible only in activate vf in general
+                    if (order.CreditDebitType == ECreditDebitType.prepaid)
+                    {
+                        dd.Identifier = EConfirmDocumentIdentifier.EPOS_CALLYA_REG.ToString();
+                    }
+                    else
+                    {
+                        dd.Identifier = EConfirmDocumentIdentifier.EPOS_ACTIVATION.ToString();
+                    }
+                }
+                else if (order.ActivationType == EActivationType.portDefault
+                    || order.ActivationType == EActivationType.partnerCardPortation
+                    || order.ActivationType == EActivationType.belatedPorting)
+                {
+                    if (order.CreditDebitType == ECreditDebitType.prepaid)
+                    {
+                        dd.Identifier = EConfirmDocumentIdentifier.EPOS_CALLYA_PORTING.ToString();
+                    }
+                    else
+                    {
+                        dd.Identifier = EConfirmDocumentIdentifier.EPOS_PORTING.ToString();
+                    }
+                }
+                else if (order.ActivationType == EActivationType.vvlMitVfHardware || order.ActivationType == EActivationType.updateContract)
+                {
+                    dd.Identifier = EConfirmDocumentIdentifier.EPOS_PROLONGATION.ToString();
+                }
+                else if (order.ActivationType == EActivationType.bookService)
+                {
+                    dd.Identifier = EConfirmDocumentIdentifier.EPOS_CUSTOMER_DATA.ToString();
+                }
+                else if (order.ActivationType == EActivationType.creditDebitChange || order.ActivationType == EActivationType.dcChangePartnerCard)
+                {
+                    dd.Identifier = EConfirmDocumentIdentifier.EPOS_DC_TRANSITION.ToString();
                 }
             }
             else if (order.BrandId == BrandKeys.Dsl)
             {
-                switch (order.ActivationType)
+                if (order.ActivationType == EActivationType.actDefault || order.ActivationType == EActivationType.bookService)
                 {
-                    case EActivationType.actDefault:
-                        dd.Identifier = EConfirmDocumentIdentifier.EPOS_FN_ACTIVATION.ToString();
-
-                        break;
-                    case EActivationType.portDefault:
-                        dd.Identifier = EConfirmDocumentIdentifier.EPOS_FN_TRANSITION.ToString();
-
-                        break;
+                    dd.Identifier = EConfirmDocumentIdentifier.EPOS_FN_ACTIVATION.ToString();
+                }
+                else
+                {
+                    dd.Identifier = EConfirmDocumentIdentifier.EPOS_FN_TRANSITION.ToString();
                 }
             }
+
+            // keep for now just in case 
+            //if (order.BrandId == BrandKeys.Vodafone || order.BrandId == BrandKeys.VodafoneBusiness)
+            //{
+            //    switch (order.ActivationType)
+            //    {
+            //        case EActivationType.bookService:
+            //            dd.Identifier = EConfirmDocumentIdentifier.EPOS_CUSTOMER_DATA.ToString();
+
+            //            break;
+            //        case EActivationType.actDefault:
+            //            if (cr == ECreditDebitType.prepaid)
+            //            {
+            //                dd.Identifier = EConfirmDocumentIdentifier.EPOS_CALLYA_REG.ToString();
+            //            }
+            //            else
+            //                dd.Identifier = EConfirmDocumentIdentifier.EPOS_ACTIVATION.ToString();
+
+            //            break;
+            //        case EActivationType.partnerCard:
+            //            dd.Identifier = EConfirmDocumentIdentifier.EPOS_ACTIVATION.ToString();
+            //            break;
+            //        case EActivationType.portDefault:
+            //        case EActivationType.belatedPorting:
+            //            if (cr == ECreditDebitType.prepaid)
+            //                dd.Identifier = EConfirmDocumentIdentifier.EPOS_CALLYA_PORTING.ToString();
+            //            else
+            //                dd.Identifier = EConfirmDocumentIdentifier.EPOS_PORTING.ToString();
+
+            //            break;
+            //        case EActivationType.creditDebitChange:
+            //        case EActivationType.partnerCardPortation:
+            //            dd.Identifier = EConfirmDocumentIdentifier.EPOS_DC_TRANSITION.ToString();
+
+            //            break;
+            //        case EActivationType.updateContract:
+            //        case EActivationType.vvlMitVfHardware:
+            //            dd.Identifier = EConfirmDocumentIdentifier.EPOS_PROLONGATION.ToString();
+
+            //            break;
+            //    }
+            //}
+            //else if (order.BrandId == BrandKeys.Dsl)
+            //{
+            //    switch (order.ActivationType)
+            //    {
+            //        case EActivationType.actDefault:
+            //            dd.Identifier = EConfirmDocumentIdentifier.EPOS_FN_ACTIVATION.ToString();
+
+            //            break;
+            //        case EActivationType.portDefault:
+            //            dd.Identifier = EConfirmDocumentIdentifier.EPOS_FN_TRANSITION.ToString();
+
+            //            break;
+            //    }
+            //}
         }
 
         /// <summary>
@@ -758,10 +833,7 @@ namespace Light.Easy.Ds.BusinessLogic
 
         private async Task<IEnumerable<Easy.Domain.Shared.Models.Document>> Download(string idnowOrderId, string externalOrderId)
         {
-            List<Easy.Domain.Shared.Models.Document> result =
-            [
-                await this.DownloadSignedBase64Pdf(idnowOrderId)
-            ];
+            List<Easy.Domain.Shared.Models.Document> result = await this.DownloadSignedBase64Pdf(idnowOrderId);
 
             result.AddRange(await this.DownloadImagesBase64(idnowOrderId));
 
@@ -774,7 +846,7 @@ namespace Light.Easy.Ds.BusinessLogic
             return result;
         }
 
-        private async Task<Easy.Domain.Shared.Models.Document> DownloadSignedBase64Pdf(string externalOrderId)
+        private async Task<List<Easy.Domain.Shared.Models.Document>> DownloadSignedBase64Pdf(string externalOrderId)
         {
             if (!this.httpClient.DefaultRequestHeaders.Contains(Security.Authorization))
             {
@@ -799,15 +871,15 @@ namespace Light.Easy.Ds.BusinessLogic
                 throw new EasyException(ErrorCodes.PdfSigner.DownloadCallPdfForSigningFailed);
             }
 
-            this.logger.LogInformation($"DownloadSignedBase64Pdf {responseJson.PDFs[0].Filename} {responseJson.PDFs[0].Base64Data.Length}");
+            responseJson.PDFs.ForEach(x => this.logger.LogInformation($"DownloadSignedBase64Pdf {x.Filename} {x.Base64Data.Length}"));
 
-            return new Easy.Domain.Shared.Models.Document
+            return responseJson.PDFs.Select(x => new Easy.Domain.Shared.Models.Document()
             {
                 ContentType = HttpContentType.ApplicationPdf,
                 Type = EDocumentType.IdSignedContract,
-                Name = responseJson.PDFs[0].Filename,
-                Content = responseJson.PDFs[0].Base64Data
-            };
+                Name = x.Filename,
+                Content = x.Base64Data
+            }).ToList();
         }
 
         private async Task<IEnumerable<Easy.Domain.Shared.Models.Document>> DownloadImagesBase64(string externalOrderId)
