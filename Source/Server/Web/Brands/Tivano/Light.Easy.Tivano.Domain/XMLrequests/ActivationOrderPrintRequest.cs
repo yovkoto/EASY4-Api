@@ -115,6 +115,18 @@
                 StrNr = process.Customer.Address.Nr + process.Customer.Address.Nre
             };
 
+            // then the customer selected different installation address in the ui
+            if (order.InstallationSite != null && !string.IsNullOrEmpty(order.InstallationSite.Street))
+            {
+                activationOrderPrintRequest.Customer.Address = new Address()
+                {
+                    Zip = order.InstallationSite.Zip,
+                    City = order.InstallationSite.City.ReplaceUmlauts(),
+                    Street = order.InstallationSite.Street.ReplaceUmlauts(),
+                    StrNr = order.InstallationSite.Nr + order.InstallationSite.Nre
+                };
+            }
+
             activationOrderPrintRequest.Installation.LocationDetails = new LocationDetails()
             {
                 BuildingType = order.InstallationSite.HomeType == (int)EHomeType.AppartmentHouse ? EHomeTypeDefault.Apartment : EHomeTypeDefault.House
@@ -288,6 +300,9 @@
 
         [XmlElement("birthdate")]
         public string Birthday { get; set; }
+
+        [XmlElement("address")]
+        public Address Address { get; set; }
 
         [XmlElement("email")]
         public string Email { get; set; }
