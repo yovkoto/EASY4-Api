@@ -833,10 +833,7 @@ namespace Light.Easy.Ds.BusinessLogic
 
         private async Task<IEnumerable<Easy.Domain.Shared.Models.Document>> Download(string idnowOrderId, string externalOrderId)
         {
-            List<Easy.Domain.Shared.Models.Document> result =
-            [
-                await this.DownloadSignedBase64Pdf(idnowOrderId)
-            ];
+            List<Easy.Domain.Shared.Models.Document> result = await this.DownloadSignedBase64Pdf(idnowOrderId);
 
             result.AddRange(await this.DownloadImagesBase64(idnowOrderId));
 
@@ -849,7 +846,7 @@ namespace Light.Easy.Ds.BusinessLogic
             return result;
         }
 
-        private async Task<Easy.Domain.Shared.Models.Document> DownloadSignedBase64Pdf(string externalOrderId)
+        private async Task<List<Easy.Domain.Shared.Models.Document>> DownloadSignedBase64Pdf(string externalOrderId)
         {
             if (!this.httpClient.DefaultRequestHeaders.Contains(Security.Authorization))
             {
@@ -876,13 +873,13 @@ namespace Light.Easy.Ds.BusinessLogic
 
             this.logger.LogInformation($"DownloadSignedBase64Pdf {responseJson.PDFs[0].Filename} {responseJson.PDFs[0].Base64Data.Length}");
 
-            return new Easy.Domain.Shared.Models.Document
+            return responseJson.PDFs.Select(x => new Easy.Domain.Shared.Models.Document()
             {
                 ContentType = HttpContentType.ApplicationPdf,
                 Type = EDocumentType.IdSignedContract,
-                Name = responseJson.PDFs[0].Filename,
-                Content = responseJson.PDFs[0].Base64Data
-            };
+                Name = x.Filename,
+                Content = x.Base64Data
+            }).ToList();
         }
 
         private async Task<IEnumerable<Easy.Domain.Shared.Models.Document>> DownloadImagesBase64(string externalOrderId)
