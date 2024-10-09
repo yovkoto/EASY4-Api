@@ -57,7 +57,7 @@
                 current.ProductInterest = request.ProductInterests[i].Key;
                 current.NextAction = request.ProductInterests[i].NextAction;
                 current.Provider = request.ProductInterests[i].Provider;
-                current.MonthlyRate = request.ProductInterests[i].MonthlyRate;
+                current.MonthlyRate = request.ProductInterests[i].MonthlyRate ?? default;
                 current.ProvisionEnd = request.ProductInterests[i].ProvisionEnd;
                 net.Data = JsonConvert.SerializeObject(current);
 
@@ -140,16 +140,24 @@
         {
             var externalRequest = MappingProfile.MapperInstance.Map<UpdateLeadExternalRequest>(request);
 
-            var net = new NetRequest()
+            foreach (var interest in request.ProductInterests)
             {
-                Method = HttpMethod.Patch,
-                Url = this.settings.Lead.Url + $"/sobjects/Lead/{request.LeadId}",
-                ContentType = HttpContentType.ApplicationJson,
-                Headers = this.settings.Lead.Headers,
-                Data = JsonConvert.SerializeObject(externalRequest),
-            };
+                externalRequest.NextAction = interest.NextAction;
+                externalRequest.Provider = interest.Provider;
+                externalRequest.MonthlyRate = interest.MonthlyRate;
+                externalRequest.ProvisionEnd = interest.ProvisionEnd;
 
-            await this.ExecuteRequest<ApiError>(net, ErrorCodes.Container.Osf.UpdateLeadRequestError);
+                var net = new NetRequest()
+                {
+                    Method = HttpMethod.Patch,
+                    Url = this.settings.Lead.Url + $"/sobjects/lead/{interest.LeadId}",
+                    ContentType = HttpContentType.ApplicationJson,
+                    Headers = this.settings.Lead.Headers,
+                    Data = JsonConvert.SerializeObject(externalRequest),
+                };
+
+                await this.ExecuteRequest<ApiError>(net, ErrorCodes.Container.Osf.UpdateLeadRequestError);
+            }
         }
 
         private async Task<T> ExecuteRequest<T>(NetRequest net, string errorCode)
