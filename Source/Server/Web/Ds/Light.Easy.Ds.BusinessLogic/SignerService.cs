@@ -871,7 +871,7 @@ namespace Light.Easy.Ds.BusinessLogic
                 throw new EasyException(ErrorCodes.PdfSigner.DownloadCallPdfForSigningFailed);
             }
 
-            this.logger.LogInformation($"DownloadSignedBase64Pdf {responseJson.PDFs[0].Filename} {responseJson.PDFs[0].Base64Data.Length}");
+            responseJson.PDFs.ForEach(x => this.logger.LogInformation($"DownloadSignedBase64Pdf {x.Filename} {x.Base64Data.Length}"));
 
             return responseJson.PDFs.Select(x => new Easy.Domain.Shared.Models.Document()
             {
