@@ -50,7 +50,7 @@
             "New",
             "Working",
             "Follow Up",
-            "Waiting"
+            "Waiting",
         };
 
         public static string BuildSObjectWhereStatusClause(List<string> statuses)
