@@ -53,6 +53,21 @@
             "Waiting",
         };
 
+
+        public static Dictionary<string, string> GermanEnglishLeadValuesMap = new Dictionary<string, string>()
+        {
+            { "Mobilfunk", "Mobile" },
+            { "Kabel", "Cable" },
+            { "Glasfaser", "Fibre" },
+            { "DSL", "DSL" },
+            { "TV Connect", "TV" },
+            { "GigaTV", "GigaTV" },
+            { "Rückruf von TeleSales", "Call back" },
+            { "Beratung zu Hause (D2D)", "Consult at home" },
+            { "Rückruf für Beratung im Shop", "Await visit to retail" },
+            { "E-Mail Mitteilung", "Email notification" },
+        };
+
         public static string BuildSObjectWhereStatusClause(List<string> statuses)
         {
             if (statuses == null || statuses.Count == 0)

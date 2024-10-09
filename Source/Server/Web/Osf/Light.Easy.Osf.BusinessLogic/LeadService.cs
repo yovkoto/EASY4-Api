@@ -10,6 +10,7 @@
     using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Models;
+    using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
     using Light.Easy.Osf.DataAccess.Abstractions;
     using Light.Easy.Osf.Domain.Entities;
@@ -54,8 +55,8 @@
             for (int i = 0; i < request.ProductInterests.Count; i++)
             {
                 var current = MappingProfile.MapperInstance.Map<CreateLeadExternalRequest>(request);
-                current.ProductInterest = request.ProductInterests[i].Key;
-                current.NextAction = request.ProductInterests[i].NextAction;
+                current.ProductInterest = LeadUtils.GermanEnglishLeadValuesMap[request.ProductInterests[i].Key];
+                current.NextAction = LeadUtils.GermanEnglishLeadValuesMap[request.ProductInterests[i].NextAction];
                 current.Provider = request.ProductInterests[i].Provider;
                 current.MonthlyRate = request.ProductInterests[i].MonthlyRate ?? default;
                 current.ProvisionEnd = request.ProductInterests[i].ProvisionEnd;
