@@ -39,6 +39,9 @@
         [XmlElement("installation")]
         public Installation Installation { get; set; }
 
+        [XmlElement("hardware-delivery")]
+        public DeliveryGroup DeliveryGroup { get; set; }
+
         [XmlElement("billing")]
         public Billing Billing { get; set; }
 
@@ -90,6 +93,19 @@
                 activationOrderPrintRequest.Installation.OwnershipStatus = order.InstallationSite.OwnershipStatus;
             }
 
+            if (order.DeliverySite != null && order.DeliverySite.Address != null && !String.IsNullOrEmpty(order.DeliverySite.Address.Street))
+            {
+                activationOrderPrintRequest.DeliveryGroup = new DeliveryGroup();
+                activationOrderPrintRequest.DeliveryGroup.Type = "SPECIFIED_ADDRESS";
+                activationOrderPrintRequest.DeliveryGroup.Salutation = order.DeliverySite.Person.Salutation == ESalutation.male ? Defaults.Male : Defaults.Female;
+                activationOrderPrintRequest.DeliveryGroup.Firstname = order.DeliverySite.Person.Firstname;
+                activationOrderPrintRequest.DeliveryGroup.LastName = order.DeliverySite.Person.Surname;
+                activationOrderPrintRequest.DeliveryGroup.Address = new Address();
+                activationOrderPrintRequest.DeliveryGroup.Address.Zip = order.DeliverySite.Address.Zip;
+                activationOrderPrintRequest.DeliveryGroup.Address.Street = order.DeliverySite.Address.Street;
+                activationOrderPrintRequest.DeliveryGroup.Address.City = order.DeliverySite.Address.City;
+                activationOrderPrintRequest.DeliveryGroup.Address.StrNr = order.DeliverySite.Address.Nr;
+            }
 
             activationOrderPrintRequest.Installation.Address = new Address()
             {
@@ -98,6 +114,18 @@
                 Street = process.Customer.Address.Street.ReplaceUmlauts(),
                 StrNr = process.Customer.Address.Nr + process.Customer.Address.Nre
             };
+
+            // then the customer selected different installation address in the ui
+            if (order.InstallationSite != null && !string.IsNullOrEmpty(order.InstallationSite.Street))
+            {
+                activationOrderPrintRequest.Customer.Address = new Address()
+                {
+                    Zip = order.InstallationSite.Zip,
+                    City = order.InstallationSite.City.ReplaceUmlauts(),
+                    Street = order.InstallationSite.Street.ReplaceUmlauts(),
+                    StrNr = order.InstallationSite.Nr + order.InstallationSite.Nre
+                };
+            }
 
             activationOrderPrintRequest.Installation.LocationDetails = new LocationDetails()
             {
@@ -273,6 +301,9 @@
         [XmlElement("birthdate")]
         public string Birthday { get; set; }
 
+        [XmlElement("address")]
+        public Address Address { get; set; }
+
         [XmlElement("email")]
         public string Email { get; set; }
 
@@ -319,6 +350,30 @@
 
         [XmlElement("existing-phone-numbers", IsNullable = false)]
         public ContactPhone PortingNumber { get; set; }
+    }
+
+    [Serializable]
+    public class DeliveryGroup
+    {
+        private const string DefaultGroupValue = "FIXED_NET";
+
+        [XmlAttribute("group")]
+        public string Group { get; set; } = DefaultGroupValue;
+
+        [XmlElement("type")]
+        public string Type { get; set; }
+
+        [XmlElement("salutation")]
+        public string Salutation { get; set; }
+
+        [XmlElement("firstname")]
+        public string Firstname { get; set; }
+
+        [XmlElement("lastname")]
+        public string LastName { get; set; }
+
+        [XmlElement("address")]
+        public Address Address { get; set; }
     }
 
     [Serializable]

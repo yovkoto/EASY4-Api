@@ -117,7 +117,12 @@
             }
 
             this.CreateMap<OrderInstallation, InstallationSite>()
-                         .ForMember(t => t.Id, s => s.Ignore());
+                         .ForMember(t => t.Id, s => s.Ignore())
+                         .ForMember(t => t.City, s => s.MapFrom(d => d.Address != null ? d.Address.City : null))
+                         .ForMember(t => t.Street, s => s.MapFrom(d => d.Address != null ? d.Address.Street : null))
+                         .ForMember(t => t.Zip, s => s.MapFrom(d => d.Address != null ? d.Address.Zip : null))
+                         .ForMember(t => t.Nr, s => s.MapFrom(d => d.Address != null ? d.Address.Nr : null))
+                         .ForMember(t => t.Nre, s => s.MapFrom(d => d.Address != null ? d.Address.Nre : null));
 
             this.CreateMap<InstallationSite, OrderInstallation>()
                          .ForMember(t => t.Tel, s => s.MapFrom(d => d.Tel != null ? Tel.GetTel(d.Tel) : null));
