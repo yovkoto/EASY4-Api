@@ -75,9 +75,10 @@ spec:
                   key: MONGO_INITDB_ROOT_PASSWORD
           name: mongodb
           image: mongo:6.0
-          # args: ["--dbpath", "/dbdata", "--repair"]
-          command: ["/bin/bash", "-c", "--"]
-          args: ["while true; do sleep 30; done;"]
+          args: ["--dbpath", "/dbdata"]
+          #args: ["--dbpath", "/dbdata", "--repair"]
+          # command: ["/bin/bash", "-c", "--"]
+          # args: ["while true; do sleep 30; done;"]
 
           imagePullPolicy: IfNotPresent
           volumeMounts:
