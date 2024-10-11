@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Osf.Domain.Lead.Request
 {
     using System;
+    using System.Diagnostics.CodeAnalysis;
     using Newtonsoft.Json;
 
     public abstract class CreateLeadBaseRequest
@@ -25,7 +26,8 @@
         public string LastName { get; set; }
 
         [JsonProperty("Birthdate__c")]
-        public DateTime BirthDate { get; set; }
+        [AllowNull]
+        public DateTime? BirthDate { get; set; }
 
         [JsonProperty("Street_Name__c")]
         public string StreetName { get; set; }
