@@ -5,6 +5,9 @@
     using System.Linq;
     using System.Net.Http;
     using System.Reflection.Metadata.Ecma335;
+    using System.Runtime.CompilerServices;
+    using System.Text;
+    using System.Text.Json;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common;
@@ -62,18 +65,16 @@
             // ko criteria -> crednetials should be there
             if (credentials != null)
             {
-                if (cached == null || SecurityHelper.NeedsRefresh(cached.Token))
+                if (cached == null || SecurityHelper.NeedsRefresh(cached))
                 {
                     var t = this.GetFromSso(credentials);
 
                     if (!string.IsNullOrEmpty(t))
                     {
-                        if (cached == null)
+                        cached = new JwtCache(username)
                         {
-                            cached = new JwtCache(username);
-                        }
-
-                        cached.Token = t;
+                            Token = t
+                        };
 
                         // store it so other apps can use it as well.
                         this.Set(cached).Wait();
@@ -88,6 +89,16 @@
             return cached.JwtToken.IdToken;
         }
 
+        private static bool NeedsRefresh(JwtCache token)
+        {
+            if (token == null || token.JwtToken == null)
+            {
+                return true;
+            }
+
+            return SecurityHelper.NeedsRefresh(token.JwtToken.IdToken);
+        }
+
         private static bool NeedsRefresh(string token)
         {
             if (string.IsNullOrEmpty(token))
@@ -95,18 +106,81 @@
                 return true;
             }
 
-            JwtSecurityToken jwtSecurityToken;
+            DateTime? exp = Defaults.FirstDate;
 
             try
             {
-                jwtSecurityToken = new JwtSecurityToken(token);
+                // Create a new JwtSecurityTokenHandler to read the token
+                var tokenHandler = new JwtSecurityTokenHandler();
+
+                // Parse the token to extract the claims
+                var jwtToken = tokenHandler.ReadJwtToken(token);
+
+                // Extract the 'exp' claim
+                var expClaim = jwtToken.Claims.FirstOrDefault(c => c.Type == JwtRegisteredClaimNames.Exp)?.Value;
+
+                if (expClaim != null)
+                {
+                    exp = DateTimeOffset.FromUnixTimeSeconds(long.Parse(expClaim)).DateTime;
+                }
+                else
+                {
+                    exp = SecurityHelper.ManuallyGetExp(token);
+                }
             }
             catch (Exception)
             {
-                return false;
+                return true;
             }
 
-            return jwtSecurityToken.ValidTo < DateTime.UtcNow.AddMinutes(-TolleranceMinutes);
+            return DateTime.UtcNow > exp.Value.AddMinutes(-TolleranceMinutes);
+        }
+
+        // Helper method to decode Base64Url
+        private static byte[] Base64UrlDecode(string input)
+        {
+            string base64 = input.Replace('-', '+').Replace('_', '/');
+
+            switch (input.Length % 4)
+            {
+                case 2: base64 += "=="; break;
+                case 3: base64 += "="; break;
+            }
+
+            return Convert.FromBase64String(base64);
+        }
+
+        private static DateTime? ManuallyGetExp(string token)
+        {
+            // Try manually since pure json (Header, Payload, Signature)
+            string[] parts = token.Split('.');
+
+            if (parts.Length != 3)
+            {
+                //this.logger.LogError("Invalid JWT format.");
+            }
+
+            // Decode the payload (Base64Url encoded)
+            string payload = parts[1];
+
+            string jsonPayload = Encoding.UTF8.GetString(Base64UrlDecode(payload));
+
+            // Parse the JSON payload
+            var jsonDoc = JsonDocument.Parse(jsonPayload);
+
+            if (jsonDoc.RootElement.TryGetProperty("exp", out JsonElement expElement))
+            {
+                // Extract 'exp' and convert it to a DateTime
+                long exp = expElement.GetInt64();
+
+                return DateTimeOffset.FromUnixTimeSeconds(exp).DateTime;
+            }
+            else
+            {
+                //this.logger.LogError("Expiration claim (exp) not found in the token payload.");
+            }
+
+            return null;
         }
 
         private string GetFromSso(NetCredentials credentials)

@@ -89,6 +89,7 @@
                 .AddScoped<IOrderProductRepository, OrderProductRepository>()
                 .AddScoped<IContractManager, ContractManagerService>()
                 .AddScoped<ICmSupportCache, CmSupportCache>()
+                //.AddScoped<ISecurityHelper, SecurityHelper>()
                 .AddScoped<Shop.Abstractions.IOrderRepository, Shop.DataAccess.OrderRepository>()
                 .AddScoped<Vf.BusinessLogic.Abstractions.ICustomerService, CustomerService>()
                 .AddScoped<IDigitalSignArchiveRepository, DigitalSignArchiveRepository>()
