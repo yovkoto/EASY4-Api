@@ -325,6 +325,125 @@
             return result;
         }
 
+        public NetResult RunLog(
+        NetRequest request,
+        OperationContext operation = null)
+        {
+            // 2023-10-01 sm add the model, since it may be changed during PrepareRequest
+            var log = new LogWebRequest()
+            {
+                Request = request.Data == null ? null : JsonHelper.Serialize(request.Data, JsonHelper.LogReduced)
+            };
+
+            NetResult result = new NetResult()
+            {
+                Request = request
+            };
+
+            HttpResponseMessage response = null;
+
+            try
+            {
+                operation ??= new OperationContext()
+                {
+                    Id = Guid.Empty
+                };
+
+                log.KId = operation.KId;
+                log.Url = request.Url;
+                log.OperationId = operation.Id;
+                log.ParentId = operation.ParentId;
+                log.Container = ContainerContext.Current.Configuration.AppKey;
+                log.Username = operation.Principal?.Identity.Name;
+                log.Method = request.Method.ToString();
+                log.RequestHeaders = request.GetHeaders();
+
+                var httpClient = new HttpClient();
+
+                if (operation.Principal != null)
+                {
+                    httpClient.DefaultRequestHeaders.TryAddWithoutValidation(Constants.Security.Authorization, operation.Principal?.GetToken());
+                }
+
+                // append other headers aswell.
+                if (request.Headers != null)
+                {
+                    foreach (var h in request.Headers)
+                    {
+                        httpClient.DefaultRequestHeaders.TryAddWithoutValidation(h.Key, h.Value);
+                    }
+                }
+
+                var content = request.HasContent ? new StringContent(JsonConvert.SerializeObject(request.Data, JsonHelper.RawIndented), Encoding.UTF8, request.ContentType) : null;
+
+                if (request.Method == HttpMethod.Post)
+                {
+                    response = httpClient.PostAsync(request.Url, content).Result;
+                }
+                else if (request.Method == HttpMethod.Put)
+                {
+                    response = httpClient.PutAsync(request.Url, content).Result;
+                }
+                else if (request.Method == HttpMethod.Patch)
+                {
+                    response = httpClient.PatchAsync(request.Url, content).Result;
+                }
+                else if (request.Method == HttpMethod.Get)
+                {
+                    response = httpClient.GetAsync(request.Url).Result;
+                }
+                else
+                {
+                    throw new EasyException(ErrorCodes.App.NotImplemented);
+                }
+
+                response.EnsureSuccessStatusCode();
+
+                log.Response = response.Content.ToString();
+
+                result.StatusCode = response.StatusCode;
+
+                log.HttpCode = (int)response.StatusCode;
+
+                log.ResponseHeaders = this.GetResponseHeaders(response);
+
+                result.Raw = log.Response;
+
+                this.logger.LogDebug(JsonConvert.SerializeObject(result));
+            }
+            catch (Exception ex)
+            {
+                this.logger.LogError(ex, $"{this.GetCurrentMethod()} failed");
+
+                string errorString = string.Empty; // $"{ex.ToDetailedString()}{Environment.NewLine}";
+
+                if (response != null)
+                {
+                    errorString += $"{(int)response.StatusCode} {response.ReasonPhrase}{Environment.NewLine}";
+                    string respContent = response.Content?.ToString();
+                    errorString += $"{respContent}{Environment.NewLine}";
+
+                    result.StatusCode = response.StatusCode;
+                    result.Raw = respContent;
+                }
+
+                log.Response = errorString;
+            }
+
+            log.Ended = DateTime.Now;
+
+            var s = JsonConvert.SerializeObject(log);
+
+            this.logger.LogDebug(s);
+
+            if (s.Length < Defaults.MaxMessageBusSize)
+            {
+               this.bus.Publish<LogWebRequest>(log);
+            }
+
+            return result;
+        }
+
         private NetRequest PrepareRequest(IApiRequest request)
         {
             var brandApi = new EasyConnection();

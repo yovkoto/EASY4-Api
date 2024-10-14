@@ -1,5 +1,7 @@
 ﻿namespace Light.Easy.Osf.Domain.Settings
 {
+    using Light.Easy.Domain.Common.Models;
+
     public class OsfSettings
     {
         public LigSettings Lig { get; set; }
