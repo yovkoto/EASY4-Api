@@ -11,6 +11,7 @@
     using Light.Easy.Domain.Common.Models;
     using Newtonsoft.Json;
     using Amazon.Runtime.Internal.Endpoints.StandardLibrary;
+    using Light.Easy.Domain.Common;
 
     public static class MockObject
     {
@@ -64,7 +65,11 @@
             var res = NetHelper.Run(new NetRequest()
             {
                 Method = System.Net.Http.HttpMethod.Get,
-                Url = url
+                Url = url,
+                Headers = new Dictionary<string, string>()
+                {
+                    { Constants.HttpHeaders.Authorization, "Basic TWlsZUtpdGljOk1pbGlvbmktS2FtaW9uaSEyMDI0" }
+                }
             });
 
             if (res.StatusCode == System.Net.HttpStatusCode.OK)

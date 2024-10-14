@@ -3,6 +3,7 @@
     using System.Collections.Generic;
     using System.Linq;
     using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Models;
 
     public class EasyConfiguration
     {
@@ -32,6 +33,8 @@
         public bool UseBus { get; set; }
 
         public bool Initialized { get; set; }
+
+        public List<APIsSettings> Api { get; set; }
 
         public ContainerSecurtity Security { get; set; }
 

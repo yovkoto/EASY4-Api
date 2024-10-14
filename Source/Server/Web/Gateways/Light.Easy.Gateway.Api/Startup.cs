@@ -89,6 +89,7 @@
                 .AddScoped<IOrderProductRepository, OrderProductRepository>()
                 .AddScoped<IContractManager, ContractManagerService>()
                 .AddScoped<ICmSupportCache, CmSupportCache>()
+                //.AddScoped<ISecurityHelper, SecurityHelper>()
                 .AddScoped<Shop.Abstractions.IOrderRepository, Shop.DataAccess.OrderRepository>()
                 .AddScoped<Vf.BusinessLogic.Abstractions.ICustomerService, CustomerService>()
                 .AddScoped<IDigitalSignArchiveRepository, DigitalSignArchiveRepository>()
@@ -117,11 +118,7 @@
                 })
                 .AddSignalR(x => x.EnableDetailedErrors = true);
 
-            Console.WriteLine($"Sys token: {EasyPrincipal.GetToken(EasyPrincipal.GetSystem())}");
-
-            Console.WriteLine($"999-99 token: {EasyPrincipal.GetToken(EasyPrincipal.ForDemo())}");
-
-            Console.WriteLine($"sms token: {EasyPrincipal.GetToken(EasyPrincipal.ForDemo("temo"))}");
+            //Console.WriteLine($"Sys token: {EasyPrincipal.GetToken(EasyPrincipal.GetSystem())}");
         }
     }
 }
