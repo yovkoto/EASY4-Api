@@ -2,6 +2,7 @@
 {
     using System;
     using System.Collections.Generic;
+    using System.IdentityModel.Tokens.Jwt;
     using System.IO;
     using System.Linq;
     using System.Runtime.Serialization;
@@ -128,6 +129,40 @@
             return Defaults.NULL;
         }
 
+        // do not use
+        private static EasyPrincipal FromTokenNext(string jwtToken)
+        {
+            var signingKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(Constants.Security.JwtKey));
+
+            // Create the token validation parameters
+            var tokenValidationParameters = new TokenValidationParameters
+            {
+                ValidateIssuerSigningKey = true,
+                IssuerSigningKey = signingKey, //new SymmetricSecurityKey(Convert.FromBase64String(signingKey)),
+                ValidateIssuer = false,
+                ValidateAudience = false,
+                ValidateLifetime = false, // If you want to validate expiration, set to true
+                ClockSkew = TimeSpan.Zero // To avoid any clock skew issues
+            };
+
+            var tokenHandler = new JwtSecurityTokenHandler();
+
+            try
+            {
+                // Validate the token and extract the ClaimsPrincipal
+                ClaimsPrincipal principal = tokenHandler.ValidateToken(jwtToken.Replace(Constants.AuthTypes.BearerSpace, string.Empty), tokenValidationParameters, out SecurityToken validatedToken);
+
+                // Return the ClaimsPrincipal (which is similar to IPrincipal)
+                return (EasyPrincipal)principal;
+            }
+            catch (Exception ex)
+            {
+                // Handle validation failure or invalid token
+                Console.WriteLine($"Token validation failed: {ex.Message}");
+                return null;
+            }
+        }
+
         public static EasyPrincipal FromToken(string input)
         {
             if (!string.IsNullOrEmpty(input))
@@ -186,6 +221,11 @@
             var signingCredentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256Signature);
 
             var principal = input as EasyPrincipal;
+
+            if (!string.IsNullOrEmpty(principal.OrignalToken))
+            {
+                return principal.OrignalToken;
+            }
 
             // Create SecurityTokenDescriptor
             var tokenDescriptor = new SecurityTokenDescriptor
