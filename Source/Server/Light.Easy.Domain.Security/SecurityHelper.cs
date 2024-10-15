@@ -232,9 +232,9 @@
     {
         public JwtCache() { }
 
-        public JwtCache(string usaername)
+        public JwtCache(string username)
         {
-            this.Username = Username;
+            this.Username = username;
         }
 
         public string Key => $"{Constants.Properties.Token}:{this.Username}";
