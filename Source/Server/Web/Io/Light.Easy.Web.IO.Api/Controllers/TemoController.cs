@@ -131,5 +131,31 @@
 
             return this.NotFound();
         }
+
+        [HttpDelete]
+        [Route("~/[controller]/uctdialer/confirm/{filename}")]
+        public async Task<IActionResult> UctDialerDelete(string filename)
+        {
+            try
+            {
+                var client = this.bus.CreateRequestClient<IBlobFileDeleteRequest>();
+
+                using var request = client.Create(new
+                {
+                    ContainerName = BlobContainerNames.CsvTemoUctDialer,
+                    BlobName = filename
+                });
+
+                var responseDld = await request.GetResponse<IBlobFileDeleteRequest>();
+
+                return this.Ok();
+            }
+            catch
+            {
+                this.logger.LogError($"Failed to delete: {filename}");
+            }
+
+            return this.NotFound();
+        }
     }
 }
