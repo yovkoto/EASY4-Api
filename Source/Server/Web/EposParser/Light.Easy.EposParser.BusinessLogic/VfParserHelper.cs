@@ -83,13 +83,7 @@
             {
                 Method = HttpMethod.Get,
                 Url = $"{vfBase.Url}/portfolio",
-                Headers = new Dictionary<string, string>
-                {
-                    {
-                        HttpHeaders.Authorization,
-                        $"{AuthTypes.Bearer} {EasyPrincipal.GetSystem().GetToken()}"
-                    }
-                },
+                Headers = EasyPrincipal.GetAuthorization(EasyPrincipal.GetSystem())
             });
 
             return JsonConvert.DeserializeObject<BrandDTO>(res.Raw);

@@ -63,19 +63,10 @@
             NetHelper.Run(new NetRequest
             {
                 Method = HttpMethod.Post,
-
                 Url = this.easy3.Url + "defconeasy/push",
-
                 Data = JsonConvert.SerializeObject(message),
-
-                Headers = new Dictionary<string, string>
-                 {
-                { "content-type", Constants.HttpContentType.ApplicationJson },
-                {
-                        HttpHeaders.Authorization,
-                        $"{AuthTypes.Bearer} {EasyPrincipal.GetSystem().GetToken()}"
-                }
-                 }
+                ContentType = Constants.HttpContentType.ApplicationJson,
+                Headers = EasyPrincipal.GetAuthorization(EasyPrincipal.GetSystem())
             });
 
             return entity;
@@ -130,19 +121,10 @@
             NetHelper.Run(new NetRequest
             {
                 Method = HttpMethod.Post,
-
                 Url = this.easy3.Url + "defconeasy/remove",
-
                 Data = JsonConvert.SerializeObject(message),
-
-                Headers = new Dictionary<string, string>
-                 {
-                { "content-type", Constants.HttpContentType.ApplicationJson },
-                {
-                        HttpHeaders.Authorization,
-                        $"{AuthTypes.Bearer} {EasyPrincipal.GetSystem().GetToken()}"
-                }
-                 }
+                ContentType = Constants.HttpContentType.ApplicationJson,
+                Headers = EasyPrincipal.GetAuthorization(EasyPrincipal.GetSystem())
             });
 
             this.amDbContext.Messages.Remove(messageInDb);
@@ -168,19 +150,10 @@
             NetHelper.Run(new NetRequest
             {
                 Method = HttpMethod.Post,
-
                 Url = this.easy3.Url + "defconeasy/update",
-
                 Data = JsonConvert.SerializeObject(message),
-
-                Headers = new Dictionary<string, string>
-                 {
-                { "content-type", Constants.HttpContentType.ApplicationJson },
-                {
-                        HttpHeaders.Authorization,
-                        $"{AuthTypes.Bearer} {EasyPrincipal.GetSystem().GetToken()}"
-                }
-                 }
+                ContentType = Constants.HttpContentType.ApplicationJson,
+                Headers = EasyPrincipal.GetAuthorization(EasyPrincipal.GetSystem())
             });
 
             messageInDb = message;

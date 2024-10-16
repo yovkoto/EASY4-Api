@@ -53,13 +53,7 @@
             {
                 Method = HttpMethod.Get,
                 Url = $"{amBase.Url}/account/get/dealers",
-                Headers = new Dictionary<string, string>
-                {
-                    {
-                        HttpHeaders.Authorization,
-                        $"{AuthTypes.Bearer} {EasyPrincipal.GetSystem().GetToken()}"
-                    }
-                },
+                Headers = EasyPrincipal.GetAuthorization(EasyPrincipal.GetSystem())
             });
 
             if (res.StatusCode != HttpStatusCode.OK)
@@ -80,13 +74,7 @@
             {
                 Method = HttpMethod.Get,
                 Url = $"{amBase.Url}/account/get/dealer/{id}",
-                Headers = new Dictionary<string, string>
-                {
-                    {
-                        HttpHeaders.Authorization,
-                        $"{AuthTypes.Bearer} {EasyPrincipal.GetSystem().GetToken()}"
-                    }
-                },
+                Headers = EasyPrincipal.GetAuthorization(EasyPrincipal.GetSystem())
             });
 
             if (res.StatusCode != HttpStatusCode.OK)

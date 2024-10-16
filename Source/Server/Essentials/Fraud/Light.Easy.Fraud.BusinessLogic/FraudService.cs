@@ -254,13 +254,7 @@
                 {
                     Method = HttpMethod.Get,
                     Url = $"{this.amBase.Url}/account/{model.Void}",
-                    Headers = new Dictionary<string, string>
-                    {
-                        {
-                            HttpHeaders.Authorization,
-                            $"{AuthTypes.Bearer} {EasyPrincipal.GetSystem().GetToken()}"
-                        }
-                    },
+                    Headers = EasyPrincipal.GetAuthorization(EasyPrincipal.GetSystem())
                 });
 
                 if (res.Raw == null)
