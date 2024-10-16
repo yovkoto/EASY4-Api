@@ -46,6 +46,7 @@
             var resUserStat = await this.userService.GetStatuses();
             var resUserType = await this.userService.GetUserTypes();
             var resRoles = await this.userService.GetRoles(ERoleRight.visible);
+            var messageGroups = await this.groupService.GetGroupTypes();
             var users = MappingProfile.MapperInstance.Map<IEnumerable<UserDTO>, IEnumerable<UserSimpleDTO>>(await this.userService.GetByType((int)EUserType.vodafone));
 
             // }
@@ -66,7 +67,8 @@
                     Statuses = resUserStat.Select(x => new Easy.Domain.Shared.Models.ListBase<int>() { Id = x.Id, Name = x.Name }),
                     UserTypes = resUserType.Select(x => new Easy.Domain.Shared.Models.ListBase<int>() { Id = x.Id, Name = x.Name }),
                     Roles = resRoles.Select(x => new Easy.Domain.Shared.Models.ListBaseDescFlag<string>() { Id = x.Name, Name = x.Description, Description = x.Description, Flag = x.Flag }),
-                    Users = users
+                    Users = users,
+                    MessageGroups = messageGroups.Select(x => new Easy.Domain.Shared.Models.ListBase<int>() { Id = x.Id, Name = x.Name, IsSelectable = x.IsSelectable })
                 }
             });
         }

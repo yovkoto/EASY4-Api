@@ -14,6 +14,8 @@
 
         public IEnumerable<Easy.Domain.Shared.Models.ListBase<string>> Regions { get; set; } // from AM service
 
+        public IEnumerable<Easy.Domain.Shared.Models.ListBase<int>> MessageGroups { get; set; } // from AM service
+
         // not for now
         // public IEnumerable<Easy.Domain.Shared.Models.ListBase<string>> AccountStatusType { get; set; } // from AM service
         public IEnumerable<Easy.Domain.Shared.Models.ListBase<int>> ActivationType { get; set; } // from bookingservice
@@ -42,6 +44,8 @@
         public IEnumerable<Easy.Domain.Shared.Models.ListBase<int>> MonitoringType { get; set; } // from log service
 
         public IEnumerable<Easy.Domain.Shared.Models.ListBase<int>> JournalType { get; set; } // from log service
+
+        public IEnumerable<Easy.Domain.Shared.Models.ListBase<int>> Groups { get; set; } // from AM service
 
         public IEnumerable<UserSimpleDTO> Users { get; set; } // from AM service
     }
