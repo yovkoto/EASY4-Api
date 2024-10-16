@@ -64,10 +64,10 @@
         {
             return await EasyWrapper<ProcessDTO>.RunAuto(
                 () =>
-                {   
+                {
                     context.Principal = EasyPrincipal.FromContext(this.HttpContext);
 
-                    this.logger.LogInformation($"magma auth token for: {context.GetModel().Username}");
+                    this.logger.LogInformation($"magma auth token for: {context.GetModel().Username} {context.GetModel().Mtan}");
 
                     return ((OteloBrandService)this.brandService).ContinueWithTanAsync(context.Unwrap().Apply<CustomerLogin>((x) => { x.Type = Easy.Domain.Common.Enums.ECustomerLoginType.mtan; })).GetAwaiter().GetResult();
                 },
