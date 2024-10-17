@@ -354,7 +354,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
         }
 
         /// <summary>
-        /// Thie method will be caled for all api orders - bnt, vvl, tw, berlated and option
+        /// Thie method will be caled for all api orders - bnt, vvl, tw, berlated and option.
         /// </summary>
         /// <param name="operation"></param>
         /// <returns></returns>

@@ -18,6 +18,6 @@
         public double MonthlyRate { get; set; }
 
         [JsonProperty("Provision_End__c")]
-        public DateTime ProvisionEnd { get; set; }
+        public DateTime? ProvisionEnd { get; set; }
     }
 }

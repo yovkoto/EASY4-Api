@@ -11,6 +11,7 @@
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Models.Filter;
     using Light.Easy.Models.DTO.Booking;
+    using OfficeOpenXml;
 
     /// <summary>
     /// intrface to describe all booking processes
@@ -58,5 +59,9 @@
         Task<DigitalSignArchiveResponse> FilterDsArchive(DigitalSignArchiveFilterCriteria model);
 
         Task UpdateDsArchiveDownloadedInfo(Guid orderId, DateTime downloadedOne);
+
+        Task ImportOrderStateCable(List<ExcelRangeBase> records);
+
+        Task<IEnumerable<OrderStateCable>> Get();
     }
 }

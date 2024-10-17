@@ -7,9 +7,13 @@
     using System.Net.Http;
     using System.Net.Security;
     using System.Reflection;
+    using System.Security.Claims;
     using System.Security.Cryptography.X509Certificates;
+    using System.Text;
     using System.Threading.Tasks;
     using Azure.Identity;
+    using Light.Easy.Brand.Abstractions;
+    using Light.Easy.Brand.BusinessLogic.Helper;
     using Light.Easy.Cache.Redis;
     using Light.Easy.Connectivity.Domain.ContractManager;
     using Light.Easy.Domain.Abstractions;
@@ -17,8 +21,10 @@
     using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Extensions;
+    using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Messaging.Requests;
     using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Models.Auth;
     using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Domain.Web.Extensions;
@@ -36,6 +42,8 @@
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
+    using Microsoft.AspNetCore.Http;
+    using Microsoft.AspNetCore.Http.Extensions;
     using Microsoft.AspNetCore.HttpOverrides;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.AspNetCore.Mvc.Authorization;
@@ -49,10 +57,12 @@
     using MongoDB.Bson.Serialization.Serializers;
     using Newtonsoft.Json;
     using Newtonsoft.Json.Converters;
+    using Newtonsoft.Json.Linq;
     using Sentry;
     using Serilog;
     using StackExchange.Redis.Extensions.Core.Configuration;
     using StackExchange.Redis.Extensions.Newtonsoft;
+    using static Light.Easy.Domain.Common.Constants;
 
     public class EasyStartupBase
     {
@@ -140,10 +150,11 @@
 
             services.AddAuthentication(opt =>
             {
-                opt.DefaultScheme = "SSO_OR_HARDCODED";
-                opt.DefaultChallengeScheme = "SSO_OR_HARDCODED";
+                opt.DefaultScheme = Constants.AuthSchema.SSO;
+
+                opt.DefaultChallengeScheme = Constants.AuthSchema.SSO;
             })
-           .AddJwtBearer("SSO", options =>
+           .AddJwtBearer(Constants.AuthSchema.SSO, options =>
             {
                 string authority = this.configuration.GetValue<string>("Easy:Auth:OpenIdConnect:DiscoveryDocument");
 
@@ -157,14 +168,17 @@
                 options.TokenValidationParameters = new TokenValidationParameters()
                 {
                     ValidateAudience = true,
+
                     ValidAudiences = audiences,
 
                     ValidateIssuer = true,
+
                     ValidIssuer = authority,
 
                     ValidateIssuerSigningKey = true,
 
                     RequireExpirationTime = true,
+
                     ValidateLifetime = true,
 
                     ConfigurationManager = new LightConfigurationManager(authority),
@@ -174,6 +188,13 @@
 
                 options.Events = new JwtBearerEvents()
                 {
+                    OnAuthenticationFailed = context =>
+                    {
+                        // Return 403 Forbidden on authentication failure
+                        context.Response.StatusCode = 403;
+                        context.Response.ContentType = "text/plain";
+                        return context.Response.WriteAsync("Access Denied: Invalid token.");
+                    },
                     OnMessageReceived = context =>
                     {
                         var accessToken = context.Request.Query["access_token"];
@@ -183,73 +204,29 @@
                             context.Token = accessToken;
                         }
 
-                        return Task.CompletedTask;
-                    }
-                };
-            })
-           .AddJwtBearer("HARDCODED", x =>
-            {
-                x.RequireHttpsMetadata = false;
-                x.SaveToken = false;
-
-                x.TokenValidationParameters = new TokenValidationParameters
-                {
-                    ValidateIssuerSigningKey = true,
-                    IssuerSigningKey = new SymmetricSecurityKey(System.Text.Encoding.UTF8.GetBytes(Common.Constants.Security.JwtKey)),
-
-                    ValidateIssuer = false,
-                    ValidateAudience = false,
-                    ValidateLifetime = false // else token has no expiration error
-                };
-
-                x.Events = new JwtBearerEvents()
-                {
-                    OnMessageReceived = context =>
-                    {
-                        var accessToken = context.Request.Query["access_token"];
-
-                        if (!string.IsNullOrEmpty(accessToken))
+                        if (this.IsBlacklisted(context.Request))
                         {
-                            context.Token = accessToken;
+                            context.Response.StatusCode = (int)HttpStatusCode.Conflict;
+                            context.Response.ContentType = Constants.HttpContentType.ApplicationJson;
+                            return context.Response.WriteAsync(JsonConvert.SerializeObject(new ApiError() { Status = context.Response.StatusCode, Detail = new ApiErrorDetail() { Text = "Blacklist" } }));
                         }
 
                         return Task.CompletedTask;
+                    },
+                    OnChallenge = context =>
+                    {
+                        return this.HandleChallange(context);
                     }
                 };
             })
-           .AddPolicyScheme("SSO_OR_HARDCODED", "SSO_OR_HARDCODED", options =>
-           {
-               options.ForwardDefaultSelector =
-               context =>
-               {
-                   string authorization = context.Request.Headers["Authorization"];
-
-                   if (!string.IsNullOrEmpty(authorization) && authorization.StartsWith("Bearer "))
-                   {
-                       var token = authorization.Substring("Bearer ".Length).Trim();
-                       var jwtHandler = new JsonWebTokenHandler();
-
-                       if (jwtHandler.CanReadToken(token))
-                       {
-                           var jwtTokenRaw = jwtHandler.ReadToken(token);
-
-                           if (!string.IsNullOrEmpty(jwtTokenRaw.Issuer) && jwtTokenRaw.Issuer == this.configuration.GetValue<string>("Easy:Auth:OpenIdConnect:DiscoveryDocument"))
-                           {
-                               return "SSO";
-                           }
-                       }
-                   }
-
-                   return "HARDCODED";
-               };
-           });
+           ;
 
             services
                 .AddAuthorization(options =>
                 {
                     options.DefaultPolicy = new AuthorizationPolicyBuilder()
                         .RequireAuthenticatedUser()
-                        .AddAuthenticationSchemes("SSO_OR_HARDCODED")
+                        .AddAuthenticationSchemes(Constants.AuthSchema.SSO)
                         .Build();
 
                     options.AddPolicy(Policies.SmsSender, policy => policy.Requirements.Add(new AuthPolicies.SmsSenderRequirement(this.configuration.GetSection("Easy:Auth:SmsSenderAllowedClients").Get<string[]>(), new string[] { Roles.Bridge.SmsSender })));
@@ -259,7 +236,9 @@
                     options.AddPolicy(Policies.AlowedClientApps, policy => policy.RequireAssertion(x =>
                     {
                         var allowedClients = new HashSet<string>(this.configuration.GetSection("Easy:Auth:OpenIdConnect:Audiences").Get<IEnumerable<string>>().Distinct());
+
                         var audClaim = x.User.Claims.FirstOrDefault(x => x.Type == "aud");
+
                         if (audClaim != null && !string.IsNullOrEmpty(audClaim.Value))
                         {
                             return allowedClients.Contains(audClaim.Value);
@@ -267,12 +246,8 @@
 
                         return false;
                     }));
-
-                    // options.DefaultPolicy = options.GetPolicy(Policies.Authenticated);
-                    // options.FallbackPolicy = options.GetPolicy(Policies.Authenticated); // kp commented as it restricts all endpoints like /swagger/*.js and etc.
                 });
 
-            // services.AddAuthorization(options => options.AddPolicy("AllowedIpsPolicy", policy => policy.Requirements.Add(new ClientIpRequirement()))); // TODO IP AUTH
             if (this.env.IsDevelopment())
             {
                 services.AddCors(options =>
@@ -307,15 +282,6 @@
 
             var globalControllers = Assembly.GetAssembly(typeof(ContainerController));
             services
-
-            // .AddCors(options => options.AddPolicy(
-            //     name: this.MyAllowSpecificOrigins,
-            //     builder =>
-            //                   {
-            //                       builder.AllowAnyMethod()
-            //                       .AllowAnyHeader()
-            //                       .SetIsOriginAllowed((origin) => true);
-            //                   }))
             .AddHttpContextAccessor()
             .AddControllers(options =>
             {
@@ -364,6 +330,39 @@
             var serviceProvider = services.BuildServiceProvider();
             var mongoService = serviceProvider.GetRequiredService<IMongoService>();
             mongoService.CreateIndexesAuto().GetAwaiter().GetResult();
+        }
+
+        private bool IsBlacklisted(HttpRequest request)
+        {
+            bool check = false;
+
+            if (ContainerContext.Current.Configuration.Security.Blacklist != null && ContainerContext.Current.Configuration.Security.Blacklist.NeedCheck)
+            {
+                if (request.Headers.ContainsKey(Constants.HttpHeaders.Authorization))
+                {
+                    var bl = Blacklist.CreteInstance();
+
+                    string key = string.Empty;
+
+                    if (ContainerContext.Current.Configuration.Security.Blacklist.Token)
+                    {
+                        var token = SecurityHelper.DecodeJwt(request.Headers[Constants.HttpHeaders.Authorization]);
+
+                        key = token.Claims.FirstOrDefault(c => c.Type == JwtRegisteredClaimNames.Jti)?.Value;
+
+                        check = bl.CheckTokenAsync(key).Result;
+                    }
+
+                    if (!check && ContainerContext.Current.Configuration.Security.Blacklist.Token)
+                    {
+                        var pr = EasyPrincipal.FromToken(request.Headers[Constants.HttpHeaders.Authorization]);
+
+                        check = bl.CheckTokenAsync(pr.Username).Result;
+                    }
+                }
+            }
+
+            return check;
         }
 
         public void AddMessaging(IServiceCollection services)
@@ -498,16 +497,21 @@
         private void AddSupport(IServiceCollection services)
         {
             var a = ContainerContext.Current.Configuration;
+
             if (ContainerContext.Current.Configuration.Global.Bus.Repository.Type == EBusRepositoryType.Mongo)
             {
                 services
                     .AddSingleton<IMongoService, MongoService>(provider => new MongoService(ContainerContext.Current.Configuration.Global.Bus.Repository.Url));
             }
+
+            // services.AddScoped<ISecurityHelper, SecurityHelper>();
         }
 
         protected void ConfigureBase(IApplicationBuilder app, IWebHostEnvironment env)
         {
             this.Configure(app, env);
+
+            EasyServiceLocator.ServiceProvider = app.ApplicationServices;
         }
 
         private void Configure(IApplicationBuilder app, IWebHostEnvironment env)
@@ -629,6 +633,37 @@
                     cm.SetDiscriminator("AvailabilityRequest");
                 });
             }
+        }
+
+        private Task HandleChallange(JwtBearerChallengeContext context)
+        {
+            // Skip the default logic.
+            context.HandleResponse();
+
+            var payload = new JObject
+            {
+                ["error"] = context.Error,
+                ["error_description"] = context.ErrorDescription,
+                ["error_uri"] = context.Request.GetDisplayUrl()
+            };
+
+            var pl = new ApiError()
+            {
+                Status = (int)HttpStatusCode.Unauthorized,
+                Title = context.Error,
+                Url = context.Request.GetDisplayUrl(),
+                Detail = new ApiErrorDetail()
+                {
+                    Code = string.Format(ErrorCodes.Security.JwtIssue, (int)HttpStatusCode.Unauthorized),
+                    Text = context.ErrorDescription
+                }
+            };
+
+            context.Response.ContentType = Constants.HttpContentType.ApplicationJson;
+
+            context.Response.StatusCode = (int)HttpStatusCode.Unauthorized;
+
+            return context.Response.WriteAsync(JsonHelper.Serialize(pl, JsonHelper.Default));
         }
     }
 }

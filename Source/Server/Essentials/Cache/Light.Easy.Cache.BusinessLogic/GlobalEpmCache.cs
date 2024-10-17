@@ -53,6 +53,11 @@
             {
                 Method = HttpMethod.Get,
                 Url = $"{epmBase.Url}/brand/export",
+                Headers = EasyPrincipal.GetAuthorization(EasyPrincipal.GetSystem())
+            });
+
+            /*
+             was 
                 Headers = new Dictionary<string, string>
                 {
                     {
@@ -60,7 +65,7 @@
                         $"{AuthTypes.Bearer} {EasyPrincipal.GetSystem().GetToken()}"
                     }
                 },
-            });
+             */
 
             if (res.StatusCode == HttpStatusCode.OK)
             {

@@ -2,6 +2,7 @@
 {
     using System;
     using System.Collections.Generic;
+    using System.IdentityModel.Tokens.Jwt;
     using System.IO;
     using System.Linq;
     using System.Runtime.Serialization;
@@ -9,6 +10,7 @@
     using System.Security.Principal;
     using System.Text;
     using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Extensions;
     using Microsoft.AspNetCore.Http;
@@ -127,11 +129,45 @@
             return Defaults.NULL;
         }
 
+        // do not use
+        private static EasyPrincipal FromTokenNext(string jwtToken)
+        {
+            var signingKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(Constants.Security.JwtKey));
+
+            // Create the token validation parameters
+            var tokenValidationParameters = new TokenValidationParameters
+            {
+                ValidateIssuerSigningKey = true,
+                IssuerSigningKey = signingKey, //new SymmetricSecurityKey(Convert.FromBase64String(signingKey)),
+                ValidateIssuer = false,
+                ValidateAudience = false,
+                ValidateLifetime = false, // If you want to validate expiration, set to true
+                ClockSkew = TimeSpan.Zero // To avoid any clock skew issues
+            };
+
+            var tokenHandler = new JwtSecurityTokenHandler();
+
+            try
+            {
+                // Validate the token and extract the ClaimsPrincipal
+                ClaimsPrincipal principal = tokenHandler.ValidateToken(jwtToken.Replace(Constants.AuthTypes.BearerSpace, string.Empty), tokenValidationParameters, out SecurityToken validatedToken);
+
+                // Return the ClaimsPrincipal (which is similar to IPrincipal)
+                return (EasyPrincipal)principal;
+            }
+            catch (Exception ex)
+            {
+                // Handle validation failure or invalid token
+                Console.WriteLine($"Token validation failed: {ex.Message}");
+                return null;
+            }
+        }
+
         public static EasyPrincipal FromToken(string input)
         {
             if (!string.IsNullOrEmpty(input))
             {
-                input = input.Replace("Bearer ", string.Empty);
+                input = input.Replace(Constants.AuthTypes.BearerSpace, string.Empty);
             }
 
             var token = new JsonWebTokenHandler().ReadJsonWebToken(input);
@@ -186,6 +222,11 @@
 
             var principal = input as EasyPrincipal;
 
+            if (!string.IsNullOrEmpty(principal.OrignalToken))
+            {
+                return principal.OrignalToken;
+            }
+
             // Create SecurityTokenDescriptor
             var tokenDescriptor = new SecurityTokenDescriptor
             {
@@ -197,29 +238,6 @@
             var tokenHandler = new JsonWebTokenHandler();
 
             return tokenHandler.CreateToken(tokenDescriptor);
-        }
-
-        public static EasyPrincipal ForDemo(string username = null)
-        {
-            if (string.IsNullOrEmpty(username))
-            {
-                username = "99999999-021";
-            }
-
-            return new EasyPrincipal(new EasyIdentity(new List<Claim>()
-                {
-                    new Claim(EasyIdentity.DefaultNameClaimType, username),
-                    new Claim(EasyClaimTypes.Dealer.RetailerName, "lightds"),
-                    new Claim(EasyClaimTypes.Dealer.Void, "99999999"),
-                    new Claim(EasyClaimTypes.Dealer.Vpkn, "99999999"),
-                    new Claim(EasyClaimTypes.Dealer.FnVoid, "99999999"),
-                    new Claim(ClaimTypes.Role, Roles.Bridge.SmsSender),
-                    new Claim(ClaimTypes.Role, Roles.ProductOrder),
-                    new Claim(ClaimTypes.Role, Roles.ShopManager),
-                    new Claim(ClaimTypes.Role, Roles.OrderManager),
-                    new Claim(ClaimTypes.Role, Roles.E3User),
-                    new Claim(ClaimTypes.Role, Roles.Application.Des),
-                }));
         }
 
         public static EasyPrincipal FromContext(HttpContext context)
@@ -235,28 +253,11 @@
         }
 
         public static EasyPrincipal GetSystem()
-        {
-            return new EasyPrincipal(new EasyIdentity(new List<Claim>()
-                {
-                    new Claim(EasyIdentity.DefaultNameClaimType, "sys"),
-                    new Claim(EasyClaimTypes.Dealer.RetailerName, "lightds"),
-                    new Claim(EasyClaimTypes.Dealer.Void, "99999999"),
-                    new Claim(EasyClaimTypes.Dealer.Vpkn, "99999999"),
-                    new Claim(EasyClaimTypes.Dealer.FnVoid, "99999999"),
-                    new Claim(ClaimTypes.Role, Roles.PortalAdministrator),
-                }));
-        }
+            => EasyPrincipal.FromToken(SecurityHelper.CreateInstance().Auto(Constants.Users.UserSystem));
 
         public static EasyPrincipal GetNew(List<Claim> claims)
         {
             return new EasyPrincipal(new EasyIdentity(claims));
-        }
-
-        public string GetEmployeeNameForEpos()
-        {
-            var s = $"{this.Firstname.Trim()} {this.Surname.Trim()}".Trim();
-
-            return s.Length > 20 ? s.Substring(0, 20) : s;
         }
 
         public bool InAnyRole(params string[] roles)
@@ -274,21 +275,6 @@
 
         public string GetToken() => GetToken(this);
 
-        public IEnumerable<Claim> GetClaims()
-        {
-            List<Claim> res = new List<Claim>();
-
-            // res.Add(new Claim(ClaimTypes.Name, this.identity.Name));
-            foreach (var c in this.Claims)
-            {
-                res.Add(c);
-            }
-
-            // foreach (var r in this.Roles)
-            //    res.Add(new Claim(ClaimTypes.Role, r));
-            return res;
-        }
-
         private string GetClaimValue(string key)
         {
             if (this.Claims != null)
@@ -304,6 +290,7 @@
         public Dictionary<string, string> DecodeJwtToken(string jwtToken)
         {
             JsonWebTokenHandler handler = new JsonWebTokenHandler();
+            
             JsonWebToken jsonToken = handler.ReadToken(jwtToken) as JsonWebToken ?? throw new InvalidOperationException("Invalid JWT token.");
 
             return jsonToken.Claims.ToDictionary(claim => claim.Type, claim => claim.Value);

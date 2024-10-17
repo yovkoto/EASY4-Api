@@ -10,6 +10,7 @@
     using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Models;
+    using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
     using Light.Easy.Osf.DataAccess.Abstractions;
     using Light.Easy.Osf.Domain.Entities;
@@ -54,18 +55,20 @@
             for (int i = 0; i < request.ProductInterests.Count; i++)
             {
                 var current = MappingProfile.MapperInstance.Map<CreateLeadExternalRequest>(request);
-                current.ProductInterest = request.ProductInterests[i].Key;
-                current.NextAction = request.ProductInterests[i].NextAction;
+                current.ProductInterest = LeadUtils.GermanEnglishLeadValuesMap[request.ProductInterests[i].Key];
+                current.NextAction = LeadUtils.GermanEnglishLeadValuesMap[request.ProductInterests[i].NextAction];
                 current.Provider = request.ProductInterests[i].Provider;
-                current.MonthlyRate = request.ProductInterests[i].MonthlyRate;
+                current.MonthlyRate = request.ProductInterests[i].MonthlyRate ?? default;
                 current.ProvisionEnd = request.ProductInterests[i].ProvisionEnd;
                 net.Data = JsonConvert.SerializeObject(current);
 
                 var responseObject = await this.ExecuteRequest<CreateLeadResponseObject>(net, ErrorCodes.Container.Osf.CreateLeadRequestError);
                 result.Add(responseObject);
+
                 await this.leadRepository.Add(new Lead
                 {
-                    Id = request.RequestId,
+                    Id = default,
+                    RequestId = request.RequestId,
                     Username = request.Username,
                     ProcessId = request.ProcessId,
                     Msisdn = request.Phone,
@@ -123,6 +126,7 @@
                 .Select(x => new ProductInterest
                 {
                     Key = x.ProductInterest,
+                    LeadId = x.Id,
                     ProvisionEnd = x.ProvisionEnd,
                     MonthlyRate = x.MonthlyRate,
                     NextAction = x.NextAction,
@@ -137,16 +141,24 @@
         {
             var externalRequest = MappingProfile.MapperInstance.Map<UpdateLeadExternalRequest>(request);
 
-            var net = new NetRequest()
+            foreach (var interest in request.ProductInterests)
             {
-                Method = HttpMethod.Patch,
-                Url = this.settings.Lead.Url + $"/sobjects/Lead/{request.LeadId}",
-                ContentType = HttpContentType.ApplicationJson,
-                Headers = this.settings.Lead.Headers,
-                Data = JsonConvert.SerializeObject(externalRequest),
-            };
+                externalRequest.NextAction = interest.NextAction;
+                externalRequest.Provider = interest.Provider;
+                externalRequest.MonthlyRate = interest.MonthlyRate;
+                externalRequest.ProvisionEnd = interest.ProvisionEnd;
 
-            await this.ExecuteRequest<ApiError>(net, ErrorCodes.Container.Osf.UpdateLeadRequestError);
+                var net = new NetRequest()
+                {
+                    Method = HttpMethod.Patch,
+                    Url = this.settings.Lead.Url + $"/sobjects/lead/{interest.LeadId}",
+                    ContentType = HttpContentType.ApplicationJson,
+                    Headers = this.settings.Lead.Headers,
+                    Data = JsonConvert.SerializeObject(externalRequest),
+                };
+
+                await this.ExecuteRequest<ApiError>(net, ErrorCodes.Container.Osf.UpdateLeadRequestError);
+            }
         }
 
         private async Task<T> ExecuteRequest<T>(NetRequest net, string errorCode)
