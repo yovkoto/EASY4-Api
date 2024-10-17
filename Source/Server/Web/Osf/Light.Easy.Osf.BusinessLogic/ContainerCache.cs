@@ -69,7 +69,7 @@
                 {
                     Method = HttpMethod.Get,
                     Url = NetPath.Combine(epm.Url, "osf/propertymap"),
-                    EasyPrincipal.GetAuthorization(EasyPrincipal.GetSystem())
+                    Headers = EasyPrincipal.GetAuthorization(EasyPrincipal.GetSystem())
                 });
 
                 if (res.StatusCode == HttpStatusCode.OK)
