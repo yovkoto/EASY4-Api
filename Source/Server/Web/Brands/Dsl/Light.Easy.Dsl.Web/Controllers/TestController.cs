@@ -28,7 +28,7 @@ namespace Light.Easy.Dsl.Web.Controllers
         public async Task<IActionResult> Login(OperationContextTyped<CustomerDTO> context)
         {
             // https://github.com/JamesNK/Newtonsoft.Json/issues/1713
-            EasyPrincipal principal = EasyPrincipal.ForDemo("99999999-004");
+            EasyPrincipal principal = EasyPrincipal.GetSystem();
             PrincipalDTO serializedPrincipal = new PrincipalDTO
             {
                 Firstname = principal.Firstname,

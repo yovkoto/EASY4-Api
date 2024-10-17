@@ -123,7 +123,7 @@
             // this.storage = (IStorageService) Program.host.Services.GetRequiredService(typeof(IStorageService));
             // .BuildServiceProvider().GetService<IStorageService>();
             // this.storage = (IStorageService) services[services.Count - 1];
-            this.user = EasyPrincipal.ForDemo();
+            this.user = EasyPrincipal.GetSystem();
         }
 
         public abstract Task Run();

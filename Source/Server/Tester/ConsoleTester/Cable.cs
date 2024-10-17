@@ -39,7 +39,7 @@
 
             var op = new OperationContextTyped<Address>()
             {
-                Principal = EasyPrincipal.ForDemo(),
+                Principal = EasyPrincipal.GetSystem(),
                 Reaction = new OperationReaction()
                 {
                     Type = EOperationResponse.Bus

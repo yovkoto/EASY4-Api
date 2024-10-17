@@ -58,36 +58,40 @@ spec:
         runAsGroup: 1001
         fsGroup: 1001
       containers:
-      - env:
-        - name: TZ
-          value: Europe/Berlin
-        - name: MONGODB_DBNAME 
-          value: easy4_prod 
-        - name: MONGO_INITDB_ROOT_USERNAME
-          valueFrom:
-            secretKeyRef:
-              name: easy4-prod-secrets
-              key: MONGO_INITDB_ROOT_USERNAME
-        - name: MONGO_INITDB_ROOT_PASSWORD
-          valueFrom:
-            secretKeyRef:
-              name: easy4-prod-secrets
-              key: MONGO_INITDB_ROOT_PASSWORD
-        name: mongodb
-        image: mongo:6.0
-        args: ["--dbpath","/dbdata"]
-        imagePullPolicy: IfNotPresent
-        volumeMounts:
-           - name: mongodb-pv
-             mountPath: /dbdata
-        ports:
-         - containerPort: 27017
-        resources:
-          requests:
-            memory: "200Mi"
+        - env:
+            - name: TZ
+              value: Europe/Berlin
+            - name: MONGODB_DBNAME
+              value: easy4_prod
+            - name: MONGO_INITDB_ROOT_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: easy4-prod-secrets
+                  key: MONGO_INITDB_ROOT_USERNAME
+            - name: MONGO_INITDB_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: easy4-prod-secrets
+                  key: MONGO_INITDB_ROOT_PASSWORD
+          name: mongodb
+          image: mongo:6.0
+          args: ["--dbpath", "/dbdata"]
+          #args: ["--dbpath", "/dbdata", "--repair"]
+          # command: ["/bin/bash", "-c", "--"]
+          # args: ["while true; do sleep 30; done;"]
+
+          imagePullPolicy: IfNotPresent
+          volumeMounts:
+            - name: mongodb-pv
+              mountPath: /dbdata
+          ports:
+            - containerPort: 27017
+          resources:
+            requests:
+              memory: "2Gi"
       restartPolicy: Always
       volumes:
-          - name: mongodb-pv
-            persistentVolumeClaim:
-              claimName: mongodb-pv-claim
+        - name: mongodb-pv
+          persistentVolumeClaim:
+            claimName: mongodb-pv-claim
       serviceAccountName: ""

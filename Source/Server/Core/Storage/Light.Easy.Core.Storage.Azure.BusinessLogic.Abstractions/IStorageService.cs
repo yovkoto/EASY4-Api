@@ -11,5 +11,7 @@
         Task<IEnumerable<BlobResponseWithTags>> Search(string pattern, string containerName);
 
         Task<IEnumerable<BlobResponseWithTags>> List(string containerName);
+
+        Task Delete(string blobName, string containerName);
     }
 }

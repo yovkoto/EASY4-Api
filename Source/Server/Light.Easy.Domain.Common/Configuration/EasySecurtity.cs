@@ -9,7 +9,21 @@
 
     public class ContainerSecurtity
     {
+        /// <summary>
+        /// If 
+        /// </summary>
+        public SecurityBlacklist Blacklist { get; set; }
+
         public List<SecurityRuleIp> IpRules { get; set; }
+    }
+
+    public class SecurityBlacklist
+    {
+        public bool User { get; set; }
+
+        public bool Token { get; set; }
+
+        public bool NeedCheck => this.User || this.Token;
     }
 
     public class SecurityRuleIp
@@ -231,9 +245,12 @@
         }
     }
 
+    // todo: (sm 2024-10-02) -> add roles and options e.g. dont send sms
     public class UserRules
     {
         public string Username { get; set; }
+
+        public string Password { get; set; }
     }
 
     public enum EIpRuleType

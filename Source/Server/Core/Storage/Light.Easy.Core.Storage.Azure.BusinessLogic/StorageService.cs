@@ -119,6 +119,14 @@
             return true;
         }
 
+        public async Task Delete(string blobName, string containerName)
+        {
+            var res = this.CreateBlobContainerClient(containerName)
+                .GetBlobClient(blobName);
+
+            await res.DeleteAsync(DeleteSnapshotsOption.IncludeSnapshots);
+        }
+
         private BlobContainerClient CreateBlobContainerClient(string containerName)
         {
             BlobServiceClient blobServiceClient = this.CreateBlobServiceClient();

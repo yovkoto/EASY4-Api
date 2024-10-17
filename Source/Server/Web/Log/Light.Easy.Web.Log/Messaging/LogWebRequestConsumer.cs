@@ -26,7 +26,9 @@
 
             try
             {
-                this.logger.LogInformation(JsonConvert.SerializeObject(context.Message));
+                this.logger.LogInformation(
+                    "{Container}, {Method}, {Url}, {Request}, {Response}, {HttpCode}",
+                    context.Message.Container, context.Message.Method, context.Message.Url, context.Message.Request, context.Message.Response, context.Message.HttpCode);
             }
             catch (Exception ex)
             {

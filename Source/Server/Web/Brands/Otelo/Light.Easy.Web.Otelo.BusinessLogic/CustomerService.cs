@@ -502,7 +502,7 @@
 
             try
             {
-                this.dealerCache.Init(EasyPrincipal.ForDemo()).GetAwaiter().GetResult();
+                this.dealerCache.Init(EasyPrincipal.GetSystem()).GetAwaiter().GetResult();
 
                 var c = JsonConvert.DeserializeObject<Customer>(data["customer"]);
 

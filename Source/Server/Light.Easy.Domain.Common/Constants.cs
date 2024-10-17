@@ -33,6 +33,7 @@
             public const string EasyContext = "x-easy-context";
             public const string Basic = "Basic";
             public const string JwtKey = "75a42393a415008698a2e892976814b23687529ae4b1c2aa7bb2dd06ac9625abcaf8829af8061076498b70bf77be99f0f09a5dbed85c74474b488f0fc15a98b6f63944804eecd08ca301de39cb7922f81cd4ecc93909ba5e3dd716e0c43362aa71461e1953444bf4ecdc6ca54bc9bd4431399ab59d8c54c16d27d5b5f43ae849";
+            public const string JwtExpiration = "eexp";
 
             public static class Cors
             {
@@ -388,6 +389,9 @@
                 public const string IpRulesValidation = "7x0000001-403";
                 public const string VoidAccessError = "7x0000002-403";
                 public const string SelfAccessError = "7x0000003-403";
+                public const string JwtIssue = "7x0000004-{0}";
+                public const string SystokenCredentials = "7x0000005-500";
+                public const string JwtSchemaMissconfiguration = "7x0000006-500";
             }
 
             public static class Database
@@ -449,6 +453,7 @@
             public const string Error = "error";
             public const string ErrorU = "Error";
             public const string WindowId = "windowId";
+            public const string Token = "token";
         }
 
         public static class BrandKeys
@@ -487,6 +492,11 @@
             public const string DefCon = "defcon";
         }
 
+        public static class AuthSchema
+        {
+            public const string SSO = "SSO";
+        }
+
         public static class CatKeys
         {
             public const string Vodafone = "vf";
@@ -521,6 +531,11 @@
             public const string Easy3Local = "easy3local";
         }
 
+        public static class Users
+        {
+            public const string UserSystem = "usys";
+        }
+
         public static class InterfaceKeys
         {
             public const string ApiBrand = "apiBrand";
@@ -532,6 +547,7 @@
             public const string EVAEndpoint = "EVAEndpoint";
             public const string AMBase = "AMBase";
             public const string Easy3Provis = "Easy3Provis";
+            public const string SsoOidc = "SsoOidc";
         }
 
         public static class HttpContentType
@@ -570,6 +586,7 @@
         public static class AuthTypes
         {
             public const string Bearer = "Bearer";
+            public const string BearerSpace = "Bearer ";
             public const string Basic = "Basic";
         }
 

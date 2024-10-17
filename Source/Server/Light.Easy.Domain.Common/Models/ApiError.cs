@@ -33,6 +33,8 @@
 
         public string Title { get; set; }
 
+        public string Url { get; set; }
+
         public ApiErrorDetail Detail { get; set; }
 
         [BsonIgnore]

@@ -25,5 +25,7 @@ namespace Light.Easy.Domain.Shared.Models
         public string HomeId { get; set; }
 
         public Tel Tel { get; set; }
+
+        public Address Address { get; set; }
     }
 }

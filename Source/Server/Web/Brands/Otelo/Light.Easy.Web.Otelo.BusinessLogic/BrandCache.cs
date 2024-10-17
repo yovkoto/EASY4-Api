@@ -90,13 +90,7 @@
             {
                 Method = HttpMethod.Get,
                 Url = $"{this.storageBase.Url}/document/otelo/global",
-                Headers = new Dictionary<string, string>
-                    {
-                        {
-                            Easy.Domain.Common.Constants.HttpHeaders.Authorization,
-                            $"{Easy.Domain.Common.Constants.AuthTypes.Bearer} {EasyPrincipal.GetSystem().GetToken()}"
-                        }
-                    },
+                Headers = EasyPrincipal.GetAuthorization(EasyPrincipal.GetSystem())
             });
 
             BaseBlobResponse oteloResponse = JsonConvert.DeserializeObject<BaseBlobResponse>(res.Raw);

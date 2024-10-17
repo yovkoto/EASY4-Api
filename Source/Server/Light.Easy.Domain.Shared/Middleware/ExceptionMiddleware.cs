@@ -68,6 +68,8 @@
                     SentrySdk.CaptureException(e);
                 }
 
+                if (httpContext.Response.HasStarted) return;
+
                 this.logger.LogError(e, "{type} - {message}\n{stackTrace} ", e.GetType().Name, e.Message, e.StackTrace);
 
                 await this.HandleExceptionAsync(httpContext, e);

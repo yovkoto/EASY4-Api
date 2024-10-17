@@ -7,6 +7,7 @@ namespace Light.Easy.Tests.Osf
     using Easy.Osf.Domain.AddressModels;
     using Easy.Osf.Domain.Common.Interfaces;
     using Easy.Osf.Domain.Settings;
+    using Light.Easy.Domain.Common.Models;
     using Microsoft.Extensions.Options;
     using Moq;
     using System.Collections.Generic;

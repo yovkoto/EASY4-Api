@@ -8,6 +8,7 @@
     <ProjectReference Include="..\..\..\Web\Ds\Light.Easy.Ds.Domain\Light.Easy.Ds.Domain.csproj" />
     <ProjectReference Include="..\..\..\Web\Log\Light.Easy.Web.Log.Abstractions\Light.Easy.Web.Log.Abstractions.csproj" />
     <ProjectReference Include="..\..\..\Web\Log\Light.Easy.Web.Log.Domain\Light.Easy.Web.Log.Domain.csproj" />
+    <ProjectReference Include="..\..\Cache\Light.Easy.Cache.Redis\Light.Easy.Cache.Redis.csproj" />
     <ProjectReference Include="..\Light.Easy.Brand.Abstractions\Light.Easy.Brand.Abstractions.csproj" />
     <ProjectReference Include="..\Light.Easy.Brand.Domain\Light.Easy.Brand.Domain.csproj" />
   </ItemGroup>
