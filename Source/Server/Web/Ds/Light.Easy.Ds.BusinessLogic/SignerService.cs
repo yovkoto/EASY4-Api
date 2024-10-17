@@ -648,10 +648,7 @@ namespace Light.Easy.Ds.BusinessLogic
                         { Constants.BlobTags.Date, DateTime.Now.ToString(Defaults.DefaultDateTimeFormatIso) }
                     }
                 },
-                Headers = new Dictionary<string, string>
-                {
-                    { Security.Authorization, EasyPrincipal.GetSystem().GetToken() }
-                }
+                Headers = EasyPrincipal.GetAuthorization(EasyPrincipal.GetSystem())
             });
 
             if (response.StatusCode != HttpStatusCode.OK)

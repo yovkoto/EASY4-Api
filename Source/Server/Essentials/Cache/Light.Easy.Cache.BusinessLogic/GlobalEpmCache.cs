@@ -56,6 +56,17 @@
                 Headers = EasyPrincipal.GetAuthorization(EasyPrincipal.GetSystem())
             });
 
+            /*
+             was 
+                Headers = new Dictionary<string, string>
+                {
+                    {
+                        HttpHeaders.Authorization,
+                        $"{AuthTypes.Bearer} {EasyPrincipal.GetSystem().GetToken()}"
+                    }
+                },
+             */
+
             if (res.StatusCode == HttpStatusCode.OK)
             {
                 data.BrandsRaw = res.Raw;
