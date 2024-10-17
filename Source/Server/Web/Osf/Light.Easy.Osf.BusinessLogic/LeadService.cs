@@ -58,7 +58,7 @@
                 current.ProductInterest = LeadUtils.GermanEnglishLeadValuesMap[request.ProductInterests[i].Key];
                 current.NextAction = LeadUtils.GermanEnglishLeadValuesMap[request.ProductInterests[i].NextAction];
                 current.Provider = request.ProductInterests[i].Provider;
-                current.MonthlyRate = request.ProductInterests[i].MonthlyRate ?? default;
+                current.MonthlyRate = request.ProductInterests[i].MonthlyRate;
                 current.ProvisionEnd = request.ProductInterests[i].ProvisionEnd;
                 net.Data = JsonConvert.SerializeObject(current);
 
