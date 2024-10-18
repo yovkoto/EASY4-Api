@@ -49,6 +49,8 @@
 
         public ECreditDebitType CreditDebitType { get; set; }
 
+        public EBusinessCase BusinessCase { get; set; }
+
         public object GetTags(DocumentDTO file, Stampings stampings)
         {
             if (stampings == null)
