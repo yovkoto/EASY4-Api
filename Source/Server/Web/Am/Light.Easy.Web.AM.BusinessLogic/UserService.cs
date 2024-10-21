@@ -1200,7 +1200,7 @@
             DateTime threeMonthsAgo = DateTime.Today.AddMonths(-3);
 
             List<User> usersOlderThanThreeMonths = this.mainRepository.Query()
-                .Where(x => x.LastLoginDate < threeMonthsAgo)
+                .Where(x => x.LastLoginDate < threeMonthsAgo && !x.Email.StartsWith("Gelöscht am"))
                 .ToList();
 
             foreach (User user in usersOlderThanThreeMonths)
