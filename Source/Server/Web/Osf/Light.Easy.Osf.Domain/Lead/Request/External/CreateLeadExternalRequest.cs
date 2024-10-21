@@ -19,5 +19,8 @@
 
         [JsonProperty("Provision_End__c")]
         public DateTime? ProvisionEnd { get; set; }
+
+        [JsonProperty("Sales_Channel__c")]
+        public string SalesChannel { get; set; }
     }
 }

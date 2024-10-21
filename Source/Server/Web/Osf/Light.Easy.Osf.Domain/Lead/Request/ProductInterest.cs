@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Osf.Domain.Lead.Request
 {
+    using Newtonsoft.Json;
     using System;
 
     public class ProductInterest
@@ -15,5 +16,8 @@
         public double? MonthlyRate { get; set; }
 
         public DateTime? ProvisionEnd { get; set; }
+
+        [JsonProperty("Sales_Channel__c")]
+        public string SalesChannel { get; set; }
     }
 }
