@@ -1,4 +1,4 @@
-﻿#if DEBUG
+﻿// #if DEBUG // TODO: add #if DEBUG back
 namespace Light.Easy.Web.EPM.Api.Controllers
 {
     using System.Threading.Tasks;
@@ -84,4 +84,4 @@ namespace Light.Easy.Web.EPM.Api.Controllers
         }
     }
 }
-#endif
+//#endif
