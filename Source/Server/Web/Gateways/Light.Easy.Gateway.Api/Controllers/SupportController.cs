@@ -32,7 +32,6 @@
             this.cache = cache;
         }
 
-        [AllowAnonymous]
         [HttpGet("alltypes")]
         public async Task<GetTypesResponse> GetAllTypes()
         {
@@ -53,7 +52,6 @@
         }
 
         [HttpGet("brands")]
-        [AllowAnonymous]
         public async Task<GetBrandsCacheResponse> GetBrandsCache()
         {
 #if DEBUG
