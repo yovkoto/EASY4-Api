@@ -1,4 +1,4 @@
-﻿#if DEBUG
+﻿// #if DEBUG // TODO: add #if DEBUG back
 namespace Light.Easy.Web.EPM.Api.Controllers
 {
     using System.Threading.Tasks;
@@ -11,23 +11,40 @@ namespace Light.Easy.Web.EPM.Api.Controllers
     using Light.Easy.Models.DTO.Booking;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
+    using Microsoft.Extensions.Logging;
 
     [Route("[controller]")]
     [Authorize(Policy = Policies.Authenticated)]
     public class TestController : EasyBaseController
     {
         private IBrandApiService brandApiService;
+        private readonly ILogger logger;
 
-        public TestController(IBrandApiService brandApiService)
+        public TestController(IBrandApiService brandApiService, ILogger<TestController> logger)
             : base()
         {
             this.brandApiService = brandApiService;
+            this.logger = logger;
         }
 
         [HttpGet]
         public object Get()
         {
             return new { msg = "hi" };
+        }
+
+        [HttpGet("[action]")]
+        public object Logging()
+        {
+            this.logger.LogDebug("Kyci: Test LogDebug.");
+
+            this.logger.LogTrace("Kyci: Test LogTrace.");
+
+            this.logger.LogInformation("Kyci: Test LogInformation.");
+
+            this.logger.LogInformation("{Name}: {LogMsg}", "Kyci", "Test LogInformation with placeholders.");
+
+            return new { msg = "Logs send." };
         }
 
         /// <summary>
@@ -67,4 +84,4 @@ namespace Light.Easy.Web.EPM.Api.Controllers
         }
     }
 }
-#endif
+//#endif
