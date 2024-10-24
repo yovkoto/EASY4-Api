@@ -14,7 +14,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Light.Easy.Domain.DataAccess\Light.Easy.Domain.DataAccess.csproj" />
-    <ProjectReference Include="..\Light.Easy.Domain.Shared\Light.Easy.Domain.Shared.csproj" />
+	  <ProjectReference Include="..\Light.Easy.Domain.Shared\Light.Easy.Domain.Shared.csproj" />
   </ItemGroup>
 
 </Project>
