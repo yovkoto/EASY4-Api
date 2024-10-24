@@ -65,6 +65,10 @@
 
         public DbSet<OptionOptionGroup> OptionOptionGroup { get; set; }
 
+        public DbSet<BusinessRvn> BusinessRvn { get; set; }
+
+        public DbSet<BusinessRvnProduct> BusinessRvnProduct { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.ApplyConfigurationsFromAssembly(typeof(EpmDbContext).Assembly);
