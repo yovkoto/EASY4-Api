@@ -25,7 +25,7 @@
             this.dbContext = dbContext;
         }
 
-        public Blacklist Create (Blacklist entity)
+        public Blacklist Create(Blacklist entity)
         {
             this.dbContext.Add<Blacklist>(entity);
             this.dbContext.SaveChanges();
@@ -33,7 +33,7 @@
             return entity;
         }
 
-        public async Task<Blacklist> UpdateItem (Blacklist entity)
+        public async Task<Blacklist> UpdateItem(Blacklist entity)
         {
             EpmDbContext dbContext = this.dbContext as EpmDbContext;
 
