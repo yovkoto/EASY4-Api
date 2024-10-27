@@ -104,7 +104,7 @@
                 activationOrderPrintRequest.DeliveryGroup.Address.Zip = order.DeliverySite.Address.Zip;
                 activationOrderPrintRequest.DeliveryGroup.Address.Street = order.DeliverySite.Address.Street;
                 activationOrderPrintRequest.DeliveryGroup.Address.City = order.DeliverySite.Address.City;
-                activationOrderPrintRequest.DeliveryGroup.Address.StrNr = order.DeliverySite.Address.Nr;
+                activationOrderPrintRequest.DeliveryGroup.Address.StrNr = order.DeliverySite.Address.Nr + (string.IsNullOrEmpty(order.DeliverySite.Address.Nre) ? string.Empty : order.DeliverySite.Address.Nre);
             }
 
             activationOrderPrintRequest.Installation.Address = new Address()
@@ -114,6 +114,8 @@
                 Street = process.Customer.Address.Street.ReplaceUmlauts(),
                 StrNr = process.Customer.Address.Nr + process.Customer.Address.Nre
             };
+
+            activationOrderPrintRequest.Installation.DesiredInstDate = order.ActivationDate.ToString("yyyy-MM-dd");
 
             // then the customer selected different installation address in the ui
             if (order.InstallationSite != null && !string.IsNullOrEmpty(order.InstallationSite.Street))
@@ -350,6 +352,9 @@
 
         [XmlElement("existing-phone-numbers", IsNullable = false)]
         public ContactPhone PortingNumber { get; set; }
+
+        [XmlElement("desired-installation-date")]
+        public string DesiredInstDate { get; set; }
     }
 
     [Serializable]
