@@ -144,6 +144,7 @@
                 .ForMember(t => t.Street, s => s.MapFrom(d => d.Address != null ? d.Address.Street : null))
                 .ForMember(t => t.Zip, s => s.MapFrom(d => d.Address != null ? d.Address.Zip : null))
                 .ForMember(t => t.Nr, s => s.MapFrom(d => d.Address != null ? d.Address.Nr : null))
+                .ForMember(t => t.Nre, s => s.MapFrom(d => d.Address != null ? d.Address.Nre : null))
                 .ForMember(t => t.Tel, s => s.MapFrom(d => d.Tel != null ? d.Tel.ToString() : null))
                 .ForMember(t => t.Firstname, s => s.MapFrom(d => d.Person != null ? d.Person.Firstname : null))
                 .ForMember(t => t.Surname, s => s.MapFrom(d => d.Person != null ? d.Person.Surname : null))

@@ -595,11 +595,17 @@
             if (user.Type == Easy.Domain.Common.Enums.EUserType.dealer)
             {
                 res.Dealer = await this.accountService.GetDealer(res.Void);
-                var groups = await this.groupMembershipService.GetByVoid(res.Void);
-                res.Dealer.VoidGroups = string.Join(";", groups.Select(x => x.GroupId));
-
                 this.ApplyFraud(res);
             }
+
+            // if vodafone = 2, or admin = 3 fetch groups by username, since VBusers don't have voids
+            var groups = await this.groupMembershipService.GetByVoid(user.Type == Easy.Domain.Common.Enums.EUserType.dealer ? res.Void : res.Username);
+            res.VoidGroups = string.Join(";", groups.Select(x => x.GroupId));
+
+            // there is no point in calling the db for this value since we still need to filter this group by hardcoded string
+            // Broadcast , this group should always be added regardless of the userType VBuser or dealer
+            // Broadcast DOES NOT have records in groupMembership table
+            res.VoidGroups += ((int)EUserGroupType.Broadcast).ToString();
 
             var sess = await this.sessionService.Start(new SessionDTO() { UserId = user.Id }, (e) =>
             {
@@ -609,7 +615,6 @@
 
             res.SessionId = sess.Id;
             res.IsSuperuser = user.IsSuperuser;
-           
 
             return res;
         }

@@ -20,4 +20,9 @@
 
         na = 7
     }
+
+    public enum EUserGroupType
+    {
+        Broadcast = 3
+    }
 }
