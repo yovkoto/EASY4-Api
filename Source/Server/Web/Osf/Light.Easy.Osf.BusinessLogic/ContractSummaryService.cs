@@ -517,6 +517,7 @@
                 case BrandKeys.Dsl:
                     return new csFixedNet().Create(null);
                 case BrandKeys.Vodafone:
+                case BrandKeys.VodafoneBusiness:
                     return new csMobilePostPaid().Create(null);
                 case BrandKeys.Tivano:
                     return new csFixedNet().Create(null);
@@ -577,82 +578,85 @@
 
             var csOrder = container.GetOrder();
 
-            var product = this.basket.Where(x => x.Key == order.Id).First().Value;
-
             indexProduct++;
 
-            var csProduct = this.InitializeProduct(container);
-
-            string productKey = string.Empty;
-
-            if (container.GetContainerType() == EOsfContainerType.Mobile)
+            foreach (var product in this.basket.Where(x => x.Key == order.Id).Select(x => x.Value))
             {
-                productKey = product.OsfKey + product.Hardware[0].OsfKey;
-                await csProduct.ApplyPcat(indexProduct, csOrder, productKey, this.pcatService, 0, order, false, container);
-            }
-            else
-            {
-                productKey = product.OsfKey;
-                await csProduct.ApplyPcat(indexProduct, csOrder, product, this.pcatService, 0, order, false, container);
-            }
+                var csProduct = this.InitializeProduct(container);
 
-            var csHardware = await this.TryAddHardware(indexProduct, container, order, product, csOrder, csProduct);
+                string productKey = string.Empty;
 
-            this.ApplySelection(container.GetContainerType(), product, product.Options);
-
-            csOrder.AddProduct(csProduct);
-
-            // 2022-03-25 sm
-            if (container.GetContainerType() == EOsfContainerType.Mobile && order.ActivationType == EActivationType.updateContract)
-            {
-                new OptionMapper().Apply(order, this.containerCache, product);
-            }
-
-            if (product.Options != null)
-            {
-                foreach (var option in product.Options)
+                if (container.GetContainerType() == EOsfContainerType.Mobile)
                 {
-                    // 2022-11-23 sm check if aready added to order https://lightds.atlassian.net/jira/software/projects/EO/boards/31?selectedIssue=EO-2100
-                    if (csProduct.GetOptions() != null && csProduct.GetOptions().Where(x => x.TechType == option.OsfKey).Count() > 0)
+                    productKey = product.OsfKey + product.Hardware[0].OsfKey;
+                    await csProduct.ApplyPcat(indexProduct, csOrder, productKey, this.pcatService, 0, order, false, container);
+                }
+                else
+                {
+                    productKey = product.OsfKey;
+                    await csProduct.ApplyPcat(indexProduct, csOrder, product, this.pcatService, 0, order, false, container);
+                }
+
+                var csHardware = await this.TryAddHardware(indexProduct, container, order, product, csOrder, csProduct);
+
+                this.ApplySelection(container.GetContainerType(), product, product.Options);
+
+                csOrder.AddProduct(csProduct);
+
+                // 2022-03-25 sm
+                if (container.GetContainerType() == EOsfContainerType.Mobile && order.ActivationType == EActivationType.updateContract)
+                {
+                    new OptionMapper().Apply(order, this.containerCache, product);
+                }
+
+                if (product.Options != null)
+                {
+                    foreach (var option in product.Options)
                     {
-                        continue;
-                    }
-
-                    var csOption = this.InitializeOption(container);
-
-                    await csOption.ApplyPcat(indexProduct, csOrder, option, this.pcatService, csProduct.MinimumRuntime.Runtime, order, true, container);
-
-                    if (csOption.Key != null)
-                    {
-                        if (this.ApplyOptionMap(csOrder, product.OsfKey, option.OsfKey, csOption))
+                        // 2022-11-23 sm check if aready added to order https://lightds.atlassian.net/jira/software/projects/EO/boards/31?selectedIssue=EO-2100
+                        if (csProduct.GetOptions() != null && csProduct.GetOptions().Where(x => x.TechType == option.OsfKey).Count() > 0)
                         {
-                            csProduct.AddOption(csOption);
+                            continue;
+                        }
+
+                        var csOption = this.InitializeOption(container);
+
+                        await csOption.ApplyPcat(indexProduct, csOrder, option, this.pcatService, csProduct.MinimumRuntime.Runtime, order, true, container);
+
+                        if (csOption.Key != null)
+                        {
+                            if (this.ApplyOptionMap(csOrder, product.OsfKey, option.OsfKey, csOption))
+                            {
+                                csProduct.AddOption(csOption);
+                            }
+                        }
+                    }
+                }
+
+                foreach (var h in csHardware)
+                {
+                    csOrder.AddHardware(h);
+                }
+
+                await this.ApplyMaps(product, order, container, csOrder, csProduct);
+
+                this.Calculate(csOrder);
+
+                this.ApplyOrderTotals(csOrder);
+
+                if (csHardware != null)
+                {
+                    foreach (var h in csHardware)
+                    {
+                        if (h != null && h.PriceInfo != null && order.ActivationType == EActivationType.vvlMitVfHardware)
+                        {
+                            h.PriceInfo.SlidingPrice = null;
                         }
                     }
                 }
             }
 
-            foreach (var h in csHardware)
-            {
-                csOrder.AddHardware(h);
-            }
-
-            await this.ApplyMaps(product, order, container, csOrder, csProduct);
-
-            this.Calculate(csOrder);
-
-            this.ApplyOrderTotals(csOrder);
-
-            if (csHardware != null)
-            {
-                foreach (var h in csHardware)
-                {
-                    if (h != null && h.PriceInfo != null && order.ActivationType == EActivationType.vvlMitVfHardware)
-                    {
-                        h.PriceInfo.SlidingPrice = null;
-                    }
-                }
-            }
+            //var product = this.basket.Where(x => x.Key == order.Id).First().Value;
 
             XmlSerializer xmlserializer = new XmlSerializer(container.GetType()); // keep for testing
 
@@ -2299,7 +2303,7 @@
                         bool takeSliding = false;
 
                         // 2023-01-04 sm EO-3545 - only if configured in propmaps.
-                        if (cache.Maps != null 
+                        if (cache.Maps != null
                             && cache.Maps.Where(x => x.ContractSummaryType == EOsfContractSummaryType.PreferSlidingPrice && x.TargetId == i.TechType).Count() > 0
                             && !string.IsNullOrEmpty(pcat.PriceSliding))
                         {
