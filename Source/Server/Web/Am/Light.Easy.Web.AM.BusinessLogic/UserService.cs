@@ -600,7 +600,15 @@
 
             // if vodafone = 2, or admin = 3 fetch groups by username, since VBusers don't have voids
             var groups = await this.groupMembershipService.GetByVoid(user.Type == Easy.Domain.Common.Enums.EUserType.dealer ? res.Void : res.Username);
-            res.VoidGroups = string.Join(";", groups.Select(x => x.GroupId));
+
+            if (groups.Any())
+            {
+                res.VoidGroups = string.Join(";", groups.Select(x => x.GroupId));
+            }
+            else
+            {
+                res.VoidGroups = string.Empty;
+            }
 
             // there is no point in calling the db for this value since we still need to filter this group by hardcoded string
             // Broadcast , this group should always be added regardless of the userType VBuser or dealer
