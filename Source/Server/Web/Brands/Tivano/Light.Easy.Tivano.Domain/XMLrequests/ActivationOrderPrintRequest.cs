@@ -115,7 +115,7 @@
                 StrNr = process.Customer.Address.Nr + process.Customer.Address.Nre
             };
 
-            activationOrderPrintRequest.Installation.DesiredInstDate = order.ActivationDate.ToString("yyyy-MM-dd");
+            activationOrderPrintRequest.Installation.DesiredInstDate = (order.ActivationDate.Date == DateTime.Today) ? AddBusinessDays(order.ActivationDate, 21).ToString("yyyy-MM-dd") : order.ActivationDate.ToString("yyyy-MM-dd");
 
             // then the customer selected different installation address in the ui
             if (order.InstallationSite != null && !string.IsNullOrEmpty(order.InstallationSite.Street))
@@ -177,6 +177,23 @@
             };
 
             return activationOrderPrintRequest;
+        }
+
+        public static DateTime AddBusinessDays(DateTime startDate, int days)
+        {
+            DateTime result = startDate;
+
+            while (days > 0)
+            {
+                result = result.AddDays(1);
+                // Check if the day is a weekday (Monday to Friday)
+                if (result.DayOfWeek != DayOfWeek.Saturday && result.DayOfWeek != DayOfWeek.Sunday)
+                {
+                    days--;
+                }
+            }
+
+            return result;
         }
 
         public static void PrepareBookedProducts(ActivationOrderPrintRequestXML req, ProcessDTO process, BrandDTO tivanoCache)
