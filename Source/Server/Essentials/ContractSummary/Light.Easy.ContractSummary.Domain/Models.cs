@@ -118,6 +118,14 @@
             }
         }
 
+        public bool IsVfb
+        {
+            get
+            {
+                return this.BrandId == BrandKeys.VodafoneBusiness;
+            }
+        }
+
         public bool InCurrent { get; set; }
     }
 

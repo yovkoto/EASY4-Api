@@ -586,7 +586,7 @@
 
                 string productKey = string.Empty;
 
-                if (container.GetContainerType() == EOsfContainerType.Mobile)
+                if (container.GetContainerType() == EOsfContainerType.Mobile && !order.IsVfb)
                 {
                     productKey = product.OsfKey + product.Hardware[0].OsfKey;
                     await csProduct.ApplyPcat(indexProduct, csOrder, productKey, this.pcatService, 0, order, false, container);
@@ -2171,7 +2171,7 @@
                     var i = item as IOsfProduct;
 
                     // 2021-11-30 sm difference stacks
-                    if (container.GetContainerType() == EOsfContainerType.Mobile)
+                    if (container.GetContainerType() == EOsfContainerType.Mobile && (orderDTO == null ? true : !orderDTO.IsVfb))
                     {
                         i.CancellationPeriod = new RuntimeType(pcat.CancellationPeriodMobile, pcat.CancellationPeriodMobileUnit);
 
