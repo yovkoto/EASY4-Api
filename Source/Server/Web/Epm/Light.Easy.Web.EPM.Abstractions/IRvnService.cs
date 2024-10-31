@@ -5,6 +5,6 @@
 
     public interface IRvnService
     {
-        Task<RvnModel> GetData();
+        Task<object> GetData();
     }
 }
