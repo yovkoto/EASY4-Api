@@ -186,7 +186,7 @@
             while (days > 0)
             {
                 result = result.AddDays(1);
-                // Check if the day is a weekday (Monday to Friday)
+                
                 if (result.DayOfWeek != DayOfWeek.Saturday && result.DayOfWeek != DayOfWeek.Sunday)
                 {
                     days--;
