@@ -7,6 +7,19 @@
     {
         public List<BusinessRvn> Rvn { get; set; }
 
-        public List<BusinessRvnProduct> Products { get; set; }
+        public List<BusinessRvnProductDTO> Products { get; set; }
+    }
+
+    public class BusinessRvnProductDTO
+    {
+        public string ProductId { get; set; }
+
+        public string RvnId { get; set; }
+
+        public double? DiscountPercent { get; set; }
+
+        public int? MonthlyFee { get; set; }
+
+        public string Sku { get; set; }
     }
 }
