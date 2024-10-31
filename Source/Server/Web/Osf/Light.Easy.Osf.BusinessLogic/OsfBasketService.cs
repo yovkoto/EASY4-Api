@@ -698,9 +698,10 @@
         private async Task<List<ProductDTO>> LoadOsfKeys(CsOrder order)
         {
             // 2022-02-14 sm cable&unity are being directly transformed to ProductDTO
-            if (order.IsCableUnity)
+            // 2024-10-31 gp vfb is also being directly transformed to ProductDTO
+            if (order.IsCableUnity || order.IsVfb)
             {
-                return await this.LoadOsfKeysCable(order);
+                return await this.LoadOsfKeysCableOrVfb(order);
             }
 
             var client = this.bus.CreateRequestClient<ILoadBasketRequest>();
@@ -722,22 +723,28 @@
         /// </summary>
         /// <param name="order"></param>
         /// <returns></returns>
-        private async Task<List<ProductDTO>> LoadOsfKeysCable(CsOrder order)
+        private async Task<List<ProductDTO>> LoadOsfKeysCableOrVfb(CsOrder order)
         {
-            ProductDTO product = new ProductDTO()
+            var result = new List<ProductDTO>() ;
+            foreach (var selection in order.Selection.Children)
             {
-                Id = order.Selection.Children[0].Id,
-                OsfKey = order.Selection.Children[0].OsfKey,
-                Hardware = new List<HardwareDTO>(),
-                Options = new List<OptionDTO>()
-            };
+                ProductDTO product = new ProductDTO()
+                {
+                    Id = selection.Id,
+                    OsfKey = selection.OsfKey,
+                    Hardware = new List<HardwareDTO>(),
+                    Options = new List<OptionDTO>()
+                };
 
-            await this.AddOsfKeysCable(product, order.Selection.Children[0].Children);
+                await this.AddOsfKeysCableOrVfb(product, order.Selection.Children[0].Children);
 
-            return new List<ProductDTO> { product };
+                result.Add(product);
+            }
+
+            return result;
         }
 
-        private async Task AddOsfKeysCable(ProductDTO product, List<CsTree> children)
+        private async Task AddOsfKeysCableOrVfb(ProductDTO product, List<CsTree> children)
         {
             var hw = this.containerCache.Hardware.Select(x => x.Id).ToList();
 
@@ -770,7 +777,7 @@
 
                     if (c.Children != null && c.Children.Count > 0)
                     {
-                        await this.AddOsfKeysCable(product, c.Children);
+                        await this.AddOsfKeysCableOrVfb(product, c.Children);
                     }
                 }
             }
