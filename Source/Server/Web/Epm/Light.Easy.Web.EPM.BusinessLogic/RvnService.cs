@@ -40,16 +40,16 @@
 
             var productsEpm = (await this.productRepository.Get()).ToList();
 
-            var mappedProducts = products.Select(item => new
+            var mappedProducts = products.Select(item => new BusinessRvnProductDTO
             {
                 RvnId = rvn.FirstOrDefault(x => x.Id.ToString() == item.RvnId).RvnId,
                 ProductId = productsEpm.FirstOrDefault(x => x.Id == item.ProductId).Key,
-                item.DiscountPercent,
-                item.Sku,
-                item.MonthlyFee
+                DiscountPercent = item.DiscountPercent,
+                Sku = item.Sku,
+                MonthlyFee = item.MonthlyFee
             }).ToList();
 
-            return new
+            return new RvnModel
             {
                 Rvn = (await this.businessRvnRepository.Get()).ToList(),
                 Products = mappedProducts
