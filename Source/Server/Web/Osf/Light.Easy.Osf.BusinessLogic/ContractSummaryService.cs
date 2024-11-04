@@ -2180,6 +2180,7 @@
                         i.AutomaticProlongation = new RuntimeType(pcat.AdditionalPeriod, pcat.CancellationPeriodMobileUnit);
 
                         i.Prices = new PriceArray(i.MinimumRuntime.Runtime, pcat.Maf);
+
                         i.PricesOriginal = new PriceArray(i.MinimumRuntime.Runtime, pcat.Maf);
 
                         i.SetBandwidth(new OsfBandWidth()
@@ -2192,6 +2193,35 @@
                             ThrottleDownMax = Math.Round(pcat.ThrottleDownMax, 2),
                             ThrottleUnit = (BandwidthUnitType)Enum.Parse(typeof(BandwidthUnitType), pcat.ThrottleUnit.Replace("/", string.Empty))
                         });
+                    }
+                    // 2024-11-04 sm: repeat for vfb
+                    else if (container.GetContainerType() == EOsfContainerType.Mobile && (orderDTO != null && orderDTO.IsVfb))
+                    {
+                        i.CancellationPeriod = new RuntimeType(pcat.CancellationPeriodMobile, pcat.CancellationPeriodMobileUnit);
+
+                        i.AutomaticProlongation = new RuntimeType(pcat.AdditionalPeriod, pcat.CancellationPeriodMobileUnit);
+
+                        i.MinimumRuntime = new RuntimeType(pcat.InitialPeriod == 0 ? ContractSummaryService.DefaultRuntime : pcat.InitialPeriod, pcat.CancellationPeriodMobileUnit);
+
+                        int rt = i.MinimumRuntime.Runtime == 0 ? ContractSummaryService.DefaultRuntime : i.MinimumRuntime.Runtime;
+
+                        i.Prices = new PriceArray(rt, pcat.Maf);
+
+                        i.PricesOriginal = new PriceArray(rt, pcat.Maf);
+
+                        if (pcat.BandwidthUpMax > 0)
+                        {
+                            i.SetBandwidth(new OsfBandWidth()
+                            {
+                                // 2023-01-31 sm we take throttle https://lightds.atlassian.net/jira/software/projects/EO/boards/31?selectedIssue=EO-2256
+                                UpMax = Math.Round(pcat.BandwidthUpMax, 2),
+                                DownMax = Math.Round(pcat.BandwidthDownMax, 2),
+                                Unit = (BandwidthUnitType)Enum.Parse(typeof(BandwidthUnitType), pcat.BandwidthUnit.Replace("/", string.Empty)),
+                                ThrottleUpMax = Math.Round(pcat.ThrottleUpMax, 2),
+                                ThrottleDownMax = Math.Round(pcat.ThrottleDownMax, 2),
+                                ThrottleUnit = (BandwidthUnitType)Enum.Parse(typeof(BandwidthUnitType), pcat.ThrottleUnit.Replace("/", string.Empty))
+                            });
+                        }
                     }
                     else if (container.GetContainerType() == EOsfContainerType.Fixed)
                     {
