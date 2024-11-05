@@ -39,9 +39,10 @@
 
             var mappedProducts = products
                 .Join(productsEpm, s => s.ProductId, p => p.Id, (s, p) => new { S = s, P = p })
-                .Join(rvn, s => s.S.RvnId, r => r.RvnKey, (s, r) => new { S = s.S, P = s.P, R = r })
+                .Join(rvn, s => s.S.RvnId, r => r.Id.ToString(), (s, r) => new { S = s.S, P = s.P, R = r })
                 .Select(x => new BusinessRvnProductDTO()
                 {
+                    RvnKey = x.R.RvnKey,
                     RvnId = x.S.RvnId,
                     ProductId = x.P.Key,
                     DiscountPercent = x.S.DiscountPercent,
