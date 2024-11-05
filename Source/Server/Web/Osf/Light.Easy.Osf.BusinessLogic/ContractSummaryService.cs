@@ -594,7 +594,7 @@
                 else
                 {
                     productKey = product.OsfKey;
-                    await csProduct.ApplyPcat(indexProduct, csOrder, product, this.pcatService, 0, order, false, container);
+                    await csProduct.ApplyPcat(indexProduct, csOrder, product, this.pcatService, 0, order, false, container, this.containerCache);
                 }
 
                 var csHardware = await this.TryAddHardware(indexProduct, container, order, product, csOrder, csProduct);
@@ -2197,6 +2197,11 @@
                     // 2024-11-04 sm: repeat for vfb
                     else if (container.GetContainerType() == EOsfContainerType.Mobile && (orderDTO != null && orderDTO.IsVfb))
                     {
+                        if (string.IsNullOrEmpty(orderDTO.RvnId))
+                        {
+                            throw new EasyException(ErrorCodes.Container.Osf.RvnIdMissing);
+                        }
+
                         i.CancellationPeriod = new RuntimeType(pcat.CancellationPeriodMobile, pcat.CancellationPeriodMobileUnit);
 
                         i.AutomaticProlongation = new RuntimeType(pcat.AdditionalPeriod, pcat.CancellationPeriodMobileUnit);
@@ -2205,9 +2210,26 @@
 
                         int rt = i.MinimumRuntime.Runtime == 0 ? ContractSummaryService.DefaultRuntime : i.MinimumRuntime.Runtime;
 
-                        i.Prices = new PriceArray(rt, pcat.Maf);
+                        var maf = pcat.Maf;
 
-                        i.PricesOriginal = new PriceArray(rt, pcat.Maf);
+                        var rvn = cache.Rvn.Products.Where(x => x.ProductId == osfKey).FirstOrDefault();
+
+                        if (rvn != null)
+                        {
+                            if (rvn.MonthlyFee.HasValue)
+                            {
+                                maf = rvn.MonthlyFee.Value;
+
+                                if (rvn.DiscountPercent.HasValue)
+                                {
+                                    maf = (rvn.MonthlyFee.Value / 100) * (100 - (decimal)rvn.DiscountPercent.Value) / 100;
+                                }
+                            }
+                        }
+
+                        i.Prices = new PriceArray(rt, maf);
+
+                        i.PricesOriginal = new PriceArray(rt, maf);
 
                         if (pcat.BandwidthUpMax > 0)
                         {
