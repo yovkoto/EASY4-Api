@@ -44,6 +44,7 @@
                 {
                     RvnKey = x.R.RvnKey,
                     RvnId = x.S.RvnId,
+                    OsfKey = x.P.OsfKey,
                     ProductId = x.P.Key,
                     DiscountPercent = x.S.DiscountPercent,
                     Sku = x.S.Sku,
