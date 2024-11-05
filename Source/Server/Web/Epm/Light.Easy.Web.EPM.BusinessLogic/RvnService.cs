@@ -5,7 +5,6 @@
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Data;
     using Light.Easy.EPM.DataAccess.Abstractions;
-    using Light.Easy.Osf.BusinessLogic;
     using Light.Easy.Web.EPM.Abstractions;
     using Light.Easy.Web.EPM.Domain;
     using Microsoft.EntityFrameworkCore;
@@ -17,7 +16,6 @@
         private readonly IBusinessRvnProductRepository businessRvnProductRepository;
         private readonly IProductRepository productRepository;
         private readonly ICache cache;
-        private ContainerCache containerCache;
 
         public RvnService(
             IBusinessRvnRepository businessRvnRepository,
@@ -29,7 +27,6 @@
             this.businessRvnProductRepository = businessRvnProductRepository;
             this.cache = cache;
             this.productRepository = productRepository;
-            this.containerCache = new ContainerCache(this.cache);
         }
 
         public async Task<object> GetData()
@@ -40,14 +37,17 @@
 
             var productsEpm = (await this.productRepository.Get()).ToList();
 
-            var mappedProducts = products.Select(item => new BusinessRvnProductDTO
-            {
-                RvnId = rvn.FirstOrDefault(x => x.Id.ToString() == item.RvnId).RvnId,
-                ProductId = productsEpm.FirstOrDefault(x => x.Id == item.ProductId).Key,
-                DiscountPercent = item.DiscountPercent,
-                Sku = item.Sku,
-                MonthlyFee = item.MonthlyFee
-            }).ToList();
+            var mappedProducts = products
+                .Join(productsEpm, s => s.ProductId, p => p.Id, (s, p) => new { S = s, P = p })
+                .Join(rvn, s => s.S.RvnId, r => r.RvnKey, (s, r) => new { S = s.S, P = s.P, R = r })
+                .Select(x => new BusinessRvnProductDTO()
+                {
+                    RvnId = x.S.RvnId,
+                    ProductId = x.P.Key,
+                    DiscountPercent = x.S.DiscountPercent,
+                    Sku = x.S.Sku,
+                    MonthlyFee = x.S.MonthlyFee
+                }).ToList();
 
             return new RvnModel
             {
