@@ -20,6 +20,7 @@
     using Light.Easy.Domain.Data;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Brand;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
@@ -574,11 +575,9 @@
 
         private async Task Process(IOsfContainer container, CsOrder order)
         {
-            var indexProduct = -1;
+            var indexProduct = 0;
 
             var csOrder = container.GetOrder();
-
-            indexProduct++;
 
             foreach (var product in this.basket.Where(x => x.Key == order.Id).Select(x => x.Value))
             {
@@ -586,10 +585,10 @@
 
                 string productKey = string.Empty;
 
-                if (container.GetContainerType() == EOsfContainerType.Mobile && !order.IsVfb)
+                if (container.GetContainerType() == EOsfContainerType.Mobile)
                 {
                     productKey = product.OsfKey + product.Hardware[0].OsfKey;
-                    await csProduct.ApplyPcat(indexProduct, csOrder, productKey, this.pcatService, 0, order, false, container);
+                    await csProduct.ApplyPcat(indexProduct, csOrder, productKey, this.pcatService, 0, order, false, container, this.containerCache);
                 }
                 else
                 {
@@ -602,6 +601,13 @@
                 this.ApplySelection(container.GetContainerType(), product, product.Options);
 
                 csOrder.AddProduct(csProduct);
+
+                //this.ApplyDiscount(container, csOrder, csProduct.Key, new OsfPropertyMap()
+                //{
+                //    SourceId = "DPRB100",
+                //    TargetId = "KRBP_H10",
+                //    ContractSummaryType = EOsfContractSummaryType.DiscountPercent
+                //}, this.containerCache.Maps, null);
 
                 // 2022-03-25 sm
                 if (container.GetContainerType() == EOsfContainerType.Mobile && order.ActivationType == EActivationType.updateContract)
@@ -654,6 +660,8 @@
                         }
                     }
                 }
+
+                indexProduct++;
             }
 
             //var product = this.basket.Where(x => x.Key == order.Id).First().Value;
@@ -2212,19 +2220,46 @@
 
                         var maf = pcat.Maf;
 
-                        var rvn = cache.Rvn.Products.Where(x => x.ProductId == osfKey).FirstOrDefault();
+                        var rvn = cache.Rvn.Products.Where(x => x.ProductId == orderDTO.Selection.Children[0].Id && x.RvnKey == orderDTO.RvnId).FirstOrDefault();
+
+                        var vfp = VodafoneProductHardware.Parse(osfKey);
 
                         if (rvn != null)
                         {
+                            decimal discount = 0;
+
+                            var rvnPcat = await pcatService.GetProductAsync(rvn.Sku);
+
                             if (rvn.MonthlyFee.HasValue)
                             {
-                                maf = rvn.MonthlyFee.Value;
+                                maf = rvn.MonthlyFee.Value / 100;
 
                                 if (rvn.DiscountPercent.HasValue)
                                 {
-                                    maf = (rvn.MonthlyFee.Value / 100) * (100 - (decimal)rvn.DiscountPercent.Value) / 100;
+                                    discount = (maf) * (decimal)rvn.DiscountPercent.Value / 100;
+                                    //maf = (rvn.MonthlyFee.Value / 100) * (100 - (decimal)rvn.DiscountPercent.Value) / 100;
                                 }
+
+                                maf += vfp.GetPrice();
                             }
+
+                            i.AddOption(new MobileProductType()
+                            {
+                                TechType = rvn.Sku,
+                                Name = rvnPcat.Name,
+                                Feature = rvnPcat.GetFeatures(container.GetContainerType()).Split('\n'),
+                                PriceInfo = new PriceInfoType()
+                                {
+                                    SlidingPrice = new SlidingPriceType[] {
+                                    new SlidingPriceType() {
+                                        StartingMonth = "1",
+                                        MonthlyPriceIncTax = -discount
+                                    }
+                                   },
+                                   SkipFurtherPriceing = true
+                                },
+                                Prices = new PriceArray(rt, -discount)
+                            });
                         }
 
                         i.Prices = new PriceArray(rt, maf);

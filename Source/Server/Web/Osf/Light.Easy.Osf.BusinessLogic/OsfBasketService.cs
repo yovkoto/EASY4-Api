@@ -358,10 +358,14 @@
         private async Task Filter(List<ProductDTO> products, CsOrder order, CsOrder vvlOrder)
         {
             List<OptionDTO> options = new List<OptionDTO>();
+
             foreach (var product in products)
             {
                 // not empty
                 product.Options = product.Options.Where(x => !string.IsNullOrEmpty(x.OsfKey)).ToList();
+
+                // reset for each product in the basket
+                options = new List<OptionDTO>();
 
                 // in pcat
                 foreach (var o in product.Options)
@@ -699,7 +703,8 @@
         {
             // 2022-02-14 sm cable&unity are being directly transformed to ProductDTO
             // 2024-10-31 gp vfb is also being directly transformed to ProductDTO
-            if (order.IsCableUnity || order.IsVfb)
+            // 2024-11-05 sm: vfb like other vf, since missing hardware etc.
+            if (order.IsCableUnity)
             {
                 return await this.LoadOsfKeysCableOrVfb(order);
             }
