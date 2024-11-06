@@ -5,6 +5,7 @@
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Fraud.Abstractions;
     using Light.Easy.Fraud.Domain.Model;
@@ -46,14 +47,26 @@
         }
 
         public async Task<ServicePinActiveResponse> Can(OperationContext oc)
-            => (await this.httpHelperService.MakeRequest<ApiResponse>(
+        {
+            var res = await this.httpHelperService.MakeRequest<ApiResponse>(
                 new CanRequest()
                 {
                     SkipOsfProperties = true,
                 },
-                this.settings.CurrentValue.ServicePin, "urn:vf-de-dxl-tmf:vf:mobile:ban:" + oc.Model.ToString() + "/pin/status",
+                this.settings.CurrentValue.ServicePin,
+                "urn:vf-de-dxl-tmf:vf:mobile:ban:" + oc.Model.ToString() + "/pin/status",
                 null,
-                EOsfCasheType.AwsAuthToken)).CastRaw<ServicePinActiveResponse>();
+                EOsfCasheType.AwsAuthToken);
+
+            var spa = res.CastRaw<ServicePinActiveResponse>();
+
+            if (res.Error != null)
+            {
+                spa.Error = EasyException.FromApi(res.Error);
+            }
+
+            return spa;
+        }
 
         public async Task<ServicePinMask> Initiate(OperationContext oc)
             => (await this.httpHelperService.MakeRequest<ApiResponse>(

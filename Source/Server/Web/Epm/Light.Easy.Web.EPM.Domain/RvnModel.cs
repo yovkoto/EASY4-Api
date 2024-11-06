@@ -14,7 +14,11 @@
     {
         public string ProductId { get; set; }
 
+        public string RvnKey { get; set; }
+
         public string RvnId { get; set; }
+
+        public string OsfKey { get; set; }
 
         public double? DiscountPercent { get; set; }
 

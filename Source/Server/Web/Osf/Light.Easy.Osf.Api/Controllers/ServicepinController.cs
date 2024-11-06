@@ -40,7 +40,9 @@
 
                     oc.Model = ban;
 
-                    return await this.servicePinService.Can(oc);
+                    var res = await this.servicePinService.Can(oc);
+
+                    return res;
                 },
                 null,
                 null);
