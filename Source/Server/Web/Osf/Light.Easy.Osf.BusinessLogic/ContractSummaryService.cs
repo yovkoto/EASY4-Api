@@ -602,13 +602,6 @@
 
                 csOrder.AddProduct(csProduct);
 
-                //this.ApplyDiscount(container, csOrder, csProduct.Key, new OsfPropertyMap()
-                //{
-                //    SourceId = "DPRB100",
-                //    TargetId = "KRBP_H10",
-                //    ContractSummaryType = EOsfContractSummaryType.DiscountPercent
-                //}, this.containerCache.Maps, null);
-
                 // 2022-03-25 sm
                 if (container.GetContainerType() == EOsfContainerType.Mobile && order.ActivationType == EActivationType.updateContract)
                 {
@@ -646,10 +639,6 @@
 
                 await this.ApplyMaps(product, order, container, csOrder, csProduct);
 
-                this.Calculate(csOrder);
-
-                this.ApplyOrderTotals(csOrder);
-
                 if (csHardware != null)
                 {
                     foreach (var h in csHardware)
@@ -663,6 +652,12 @@
 
                 indexProduct++;
             }
+
+            // 2024-11-06 sm: moved outside the loop
+            this.Calculate(csOrder);
+
+            this.ApplyOrderTotals(csOrder);
+
 
             //var product = this.basket.Where(x => x.Key == order.Id).First().Value;
 
