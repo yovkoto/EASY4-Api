@@ -653,13 +653,10 @@
                 indexProduct++;
             }
 
-            // 2024-11-06 sm: moved outside the loop
+            // 2024-11-06 sm: moved outside the loop - was before if (csHardware != null)
             this.Calculate(csOrder);
 
             this.ApplyOrderTotals(csOrder);
-
-
-            //var product = this.basket.Where(x => x.Key == order.Id).First().Value;
 
             XmlSerializer xmlserializer = new XmlSerializer(container.GetType()); // keep for testing
 

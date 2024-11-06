@@ -709,6 +709,12 @@
                 return await this.LoadOsfKeysCableOrVfb(order);
             }
 
+            if (order.IsVfb)
+            {
+                // ensure there is no rvn.scu in the basket products.
+                order.Selection.Children.ForEach(x => x.OsfKey = null);
+            }
+
             var client = this.bus.CreateRequestClient<ILoadBasketRequest>();
 
             using (var request = client.Create(new
