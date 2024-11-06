@@ -1209,7 +1209,7 @@
         // this will be called by a k8s cronjob
         public async Task MaskInformationForOldUsers()
         {
-            string deletedAt = $"Gelöscht am: {DateTime.Now}";
+            string deletedAt = $"Gelöscht am: {DateTime.Now.ToString(Defaults.DateUI)}";
             DateTime threeMonthsAgo = DateTime.Today.AddMonths(-3);
 
             List<User> usersOlderThanThreeMonths = this.mainRepository.Query()
