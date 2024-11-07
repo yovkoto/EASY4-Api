@@ -4,6 +4,7 @@
     using System.Collections.Generic;
     using System.IO;
     using System.Linq;
+    using System.Net;
     using System.Net.Http;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Common.Context;
@@ -183,6 +184,10 @@
                         Inner = result.Request, // Put this when all the contollers shows onliy text of erro -this is good to put in save not to give back to client
                         Status = Convert.ToInt32(result.StatusCode)
                     };
+
+                    response.StatusCode = result.StatusCode;
+
+                    response.Status = (WebExceptionStatus)(int)result.StatusCode;
 
                     if (!httpContextAccessor.HttpContext.Items.TryGetValue(responseError, out _))
                     {

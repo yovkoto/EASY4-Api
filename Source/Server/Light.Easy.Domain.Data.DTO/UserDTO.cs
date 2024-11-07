@@ -3,6 +3,7 @@
     using System;
     using System.Collections.Generic;
     using System.ComponentModel.DataAnnotations;
+    using System.ComponentModel.DataAnnotations.Schema;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Interfaces;
@@ -135,6 +136,9 @@
 
         [Required]
         public string Email { get; set; }
+
+        [NotMapped]
+        public string VoidGroups { get; set; }
 
         [Required]
         [ValidateMsisdn(Type = EMsisdnValidationType.All)]

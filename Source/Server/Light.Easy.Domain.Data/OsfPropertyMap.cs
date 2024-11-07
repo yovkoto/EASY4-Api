@@ -251,6 +251,8 @@
         /// </summary>
         GoodyAsDiscount = 504,
 
+        DiscountPercent = 604,
+
         // 2021-12-15 m not needed
         // DiscountDynamicAllways = 1004,
         HardwareNonDiscount = 904,

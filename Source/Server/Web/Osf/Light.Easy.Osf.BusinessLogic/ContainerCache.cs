@@ -12,6 +12,7 @@
     using Light.Easy.Domain.Data;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
+    using Light.Easy.Web.EPM.Domain;
     using Newtonsoft.Json;
     using static Light.Easy.Domain.Common.Constants;
 
@@ -41,11 +42,13 @@
 
         public List<ProductHardwareOption> OptionMaps { get; set; }
 
+        public RvnModel Rvn { get; set; }
+
         private void Init()
         {
             var c = this.cache.GetObject<ContainerCache>(this.Key);
 
-            if (c == null || c.Maps == null || c.Hardware == null || c.Products == null || c.Options == null || c.OptionMaps == null)
+            if (c == null || c.Maps == null || c.Hardware == null || c.Products == null || c.Options == null || c.OptionMaps == null || c.Rvn == null)
             {
                 this.LoadData();
             }
@@ -56,6 +59,7 @@
                 this.OptionMaps = c.OptionMaps;
                 this.Options = c.Options;
                 this.Products = c.Products;
+                this.Rvn = c.Rvn;
             }
         }
 
@@ -123,6 +127,18 @@
                 if (res.StatusCode == HttpStatusCode.OK)
                 {
                     this.Products = JsonConvert.DeserializeObject<List<ProductDTO>>(res.Raw);
+                }
+
+                res = NetHelper.Run(new NetRequest()
+                {
+                    Method = HttpMethod.Get,
+                    Url = NetPath.Combine(epm.Url, "rvn/export"),
+                    Headers = EasyPrincipal.GetAuthorization(EasyPrincipal.GetSystem())
+                });
+
+                if (res.StatusCode == HttpStatusCode.OK)
+                {
+                    this.Rvn = JsonConvert.DeserializeObject<RvnModel>(res.Raw);
                 }
 
                 this.Save();

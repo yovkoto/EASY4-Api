@@ -20,6 +20,7 @@
     using Light.Easy.Domain.Data;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Brand;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
@@ -517,6 +518,7 @@
                 case BrandKeys.Dsl:
                     return new csFixedNet().Create(null);
                 case BrandKeys.Vodafone:
+                case BrandKeys.VodafoneBusiness:
                     return new csMobilePostPaid().Create(null);
                 case BrandKeys.Tivano:
                     return new csFixedNet().Create(null);
@@ -573,86 +575,88 @@
 
         private async Task Process(IOsfContainer container, CsOrder order)
         {
-            var indexProduct = -1;
+            var indexProduct = 0;
 
             var csOrder = container.GetOrder();
 
-            var product = this.basket.Where(x => x.Key == order.Id).First().Value;
-
-            indexProduct++;
-
-            var csProduct = this.InitializeProduct(container);
-
-            string productKey = string.Empty;
-
-            if (container.GetContainerType() == EOsfContainerType.Mobile)
+            foreach (var product in this.basket.Where(x => x.Key == order.Id).Select(x => x.Value))
             {
-                productKey = product.OsfKey + product.Hardware[0].OsfKey;
-                await csProduct.ApplyPcat(indexProduct, csOrder, productKey, this.pcatService, 0, order, false, container);
-            }
-            else
-            {
-                productKey = product.OsfKey;
-                await csProduct.ApplyPcat(indexProduct, csOrder, product, this.pcatService, 0, order, false, container);
-            }
+                var csProduct = this.InitializeProduct(container);
 
-            var csHardware = await this.TryAddHardware(indexProduct, container, order, product, csOrder, csProduct);
+                string productKey = string.Empty;
 
-            this.ApplySelection(container.GetContainerType(), product, product.Options);
-
-            csOrder.AddProduct(csProduct);
-
-            // 2022-03-25 sm
-            if (container.GetContainerType() == EOsfContainerType.Mobile && order.ActivationType == EActivationType.updateContract)
-            {
-                new OptionMapper().Apply(order, this.containerCache, product);
-            }
-
-            if (product.Options != null)
-            {
-                foreach (var option in product.Options)
+                if (container.GetContainerType() == EOsfContainerType.Mobile)
                 {
-                    // 2022-11-23 sm check if aready added to order https://lightds.atlassian.net/jira/software/projects/EO/boards/31?selectedIssue=EO-2100
-                    if (csProduct.GetOptions() != null && csProduct.GetOptions().Where(x => x.TechType == option.OsfKey).Count() > 0)
+                    productKey = product.OsfKey + product.Hardware[0].OsfKey;
+                    await csProduct.ApplyPcat(indexProduct, csOrder, productKey, this.pcatService, 0, order, false, container, this.containerCache);
+                }
+                else
+                {
+                    productKey = product.OsfKey;
+                    await csProduct.ApplyPcat(indexProduct, csOrder, product, this.pcatService, 0, order, false, container, this.containerCache);
+                }
+
+                var csHardware = await this.TryAddHardware(indexProduct, container, order, product, csOrder, csProduct);
+
+                this.ApplySelection(container.GetContainerType(), product, product.Options);
+
+                csOrder.AddProduct(csProduct);
+
+                // 2022-03-25 sm
+                if (container.GetContainerType() == EOsfContainerType.Mobile && order.ActivationType == EActivationType.updateContract)
+                {
+                    new OptionMapper().Apply(order, this.containerCache, product);
+                }
+
+                if (product.Options != null)
+                {
+                    foreach (var option in product.Options)
                     {
-                        continue;
-                    }
-
-                    var csOption = this.InitializeOption(container);
-
-                    await csOption.ApplyPcat(indexProduct, csOrder, option, this.pcatService, csProduct.MinimumRuntime.Runtime, order, true, container);
-
-                    if (csOption.Key != null)
-                    {
-                        if (this.ApplyOptionMap(csOrder, product.OsfKey, option.OsfKey, csOption))
+                        // 2022-11-23 sm check if aready added to order https://lightds.atlassian.net/jira/software/projects/EO/boards/31?selectedIssue=EO-2100
+                        if (csProduct.GetOptions() != null && csProduct.GetOptions().Where(x => x.TechType == option.OsfKey).Count() > 0)
                         {
-                            csProduct.AddOption(csOption);
+                            continue;
+                        }
+
+                        var csOption = this.InitializeOption(container);
+
+                        await csOption.ApplyPcat(indexProduct, csOrder, option, this.pcatService, csProduct.MinimumRuntime.Runtime, order, true, container);
+
+                        if (csOption.Key != null)
+                        {
+                            if (this.ApplyOptionMap(csOrder, product.OsfKey, option.OsfKey, csOption))
+                            {
+                                csProduct.AddOption(csOption);
+                            }
                         }
                     }
                 }
+
+                foreach (var h in csHardware)
+                {
+                    csOrder.AddHardware(h);
+                }
+
+                await this.ApplyMaps(product, order, container, csOrder, csProduct);
+
+                if (csHardware != null)
+                {
+                    foreach (var h in csHardware)
+                    {
+                        if (h != null && h.PriceInfo != null && order.ActivationType == EActivationType.vvlMitVfHardware)
+                        {
+                            h.PriceInfo.SlidingPrice = null;
+                        }
+                    }
+                }
+
+                indexProduct++;
             }
 
-            foreach (var h in csHardware)
-            {
-                csOrder.AddHardware(h);
-            }
-
-            await this.ApplyMaps(product, order, container, csOrder, csProduct);
-
+            // 2024-11-06 sm: moved outside the loop - was before if (csHardware != null)
             this.Calculate(csOrder);
 
             this.ApplyOrderTotals(csOrder);
-
-            if (csHardware != null)
-            {
-                foreach (var h in csHardware)
-                {
-                    if (h != null && h.PriceInfo != null && order.ActivationType == EActivationType.vvlMitVfHardware)
-                    {
-                        h.PriceInfo.SlidingPrice = null;
-                    }
-                }
-            }
 
             XmlSerializer xmlserializer = new XmlSerializer(container.GetType()); // keep for testing
 
@@ -2167,7 +2171,7 @@
                     var i = item as IOsfProduct;
 
                     // 2021-11-30 sm difference stacks
-                    if (container.GetContainerType() == EOsfContainerType.Mobile)
+                    if (container.GetContainerType() == EOsfContainerType.Mobile && (orderDTO == null ? true : !orderDTO.IsVfb))
                     {
                         i.CancellationPeriod = new RuntimeType(pcat.CancellationPeriodMobile, pcat.CancellationPeriodMobileUnit);
 
@@ -2176,6 +2180,7 @@
                         i.AutomaticProlongation = new RuntimeType(pcat.AdditionalPeriod, pcat.CancellationPeriodMobileUnit);
 
                         i.Prices = new PriceArray(i.MinimumRuntime.Runtime, pcat.Maf);
+
                         i.PricesOriginal = new PriceArray(i.MinimumRuntime.Runtime, pcat.Maf);
 
                         i.SetBandwidth(new OsfBandWidth()
@@ -2188,6 +2193,84 @@
                             ThrottleDownMax = Math.Round(pcat.ThrottleDownMax, 2),
                             ThrottleUnit = (BandwidthUnitType)Enum.Parse(typeof(BandwidthUnitType), pcat.ThrottleUnit.Replace("/", string.Empty))
                         });
+                    }
+                    // 2024-11-04 sm: repeat for vfb
+                    else if (container.GetContainerType() == EOsfContainerType.Mobile && (orderDTO != null && orderDTO.IsVfb))
+                    {
+                        if (string.IsNullOrEmpty(orderDTO.RvnId))
+                        {
+                            throw new EasyException(ErrorCodes.Container.Osf.RvnIdMissing);
+                        }
+
+                        i.CancellationPeriod = new RuntimeType(pcat.CancellationPeriodMobile, pcat.CancellationPeriodMobileUnit);
+
+                        i.AutomaticProlongation = new RuntimeType(pcat.AdditionalPeriod, pcat.CancellationPeriodMobileUnit);
+
+                        i.MinimumRuntime = new RuntimeType(pcat.InitialPeriod == 0 ? ContractSummaryService.DefaultRuntime : pcat.InitialPeriod, pcat.CancellationPeriodMobileUnit);
+
+                        int rt = i.MinimumRuntime.Runtime == 0 ? ContractSummaryService.DefaultRuntime : i.MinimumRuntime.Runtime;
+
+                        var maf = pcat.Maf;
+
+                        var rvn = cache.Rvn.Products.Where(x => x.ProductId == orderDTO.Selection.Children[0].Id && x.RvnKey == orderDTO.RvnId).FirstOrDefault();
+
+                        var vfp = VodafoneProductHardware.Parse(osfKey);
+
+                        if (rvn != null)
+                        {
+                            decimal discount = 0;
+
+                            var rvnPcat = await pcatService.GetProductAsync(rvn.Sku);
+
+                            if (rvn.MonthlyFee.HasValue)
+                            {
+                                maf = rvn.MonthlyFee.Value / 100;
+
+                                if (rvn.DiscountPercent.HasValue)
+                                {
+                                    discount = (maf) * (decimal)rvn.DiscountPercent.Value / 100;
+                                    //maf = (rvn.MonthlyFee.Value / 100) * (100 - (decimal)rvn.DiscountPercent.Value) / 100;
+                                }
+
+                                maf += vfp.GetPrice();
+                            }
+
+                            i.AddOption(new MobileProductType()
+                            {
+                                TechType = rvn.Sku,
+                                Name = rvnPcat.Name,
+                                Feature = rvnPcat.GetFeatures(container.GetContainerType()).Split('\n'),
+                                PriceInfo = new PriceInfoType()
+                                {
+                                    SlidingPrice = new SlidingPriceType[] {
+                                    new SlidingPriceType() {
+                                        StartingMonth = "1",
+                                        MonthlyPriceIncTax = -discount
+                                    }
+                                   },
+                                   SkipFurtherPriceing = true
+                                },
+                                Prices = new PriceArray(rt, -discount)
+                            });
+                        }
+
+                        i.Prices = new PriceArray(rt, maf);
+
+                        i.PricesOriginal = new PriceArray(rt, maf);
+
+                        if (pcat.BandwidthUpMax > 0)
+                        {
+                            i.SetBandwidth(new OsfBandWidth()
+                            {
+                                // 2023-01-31 sm we take throttle https://lightds.atlassian.net/jira/software/projects/EO/boards/31?selectedIssue=EO-2256
+                                UpMax = Math.Round(pcat.BandwidthUpMax, 2),
+                                DownMax = Math.Round(pcat.BandwidthDownMax, 2),
+                                Unit = (BandwidthUnitType)Enum.Parse(typeof(BandwidthUnitType), pcat.BandwidthUnit.Replace("/", string.Empty)),
+                                ThrottleUpMax = Math.Round(pcat.ThrottleUpMax, 2),
+                                ThrottleDownMax = Math.Round(pcat.ThrottleDownMax, 2),
+                                ThrottleUnit = (BandwidthUnitType)Enum.Parse(typeof(BandwidthUnitType), pcat.ThrottleUnit.Replace("/", string.Empty))
+                            });
+                        }
                     }
                     else if (container.GetContainerType() == EOsfContainerType.Fixed)
                     {
@@ -2299,7 +2382,7 @@
                         bool takeSliding = false;
 
                         // 2023-01-04 sm EO-3545 - only if configured in propmaps.
-                        if (cache.Maps != null 
+                        if (cache.Maps != null
                             && cache.Maps.Where(x => x.ContractSummaryType == EOsfContractSummaryType.PreferSlidingPrice && x.TargetId == i.TechType).Count() > 0
                             && !string.IsNullOrEmpty(pcat.PriceSliding))
                         {

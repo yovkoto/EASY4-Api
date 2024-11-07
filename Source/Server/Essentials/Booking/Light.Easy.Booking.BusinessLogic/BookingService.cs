@@ -656,7 +656,7 @@
                         cc.Msisdn = c.Msisdn;
                     }
 
-                    if (order.Config == null)
+                    if ((order.Config == null) || (order.Config != null && order.Config.Count == 0))
                     {
                         order.Config.Add(cc);
                     }

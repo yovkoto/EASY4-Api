@@ -52,7 +52,10 @@ namespace Light.Easy.Web.EPM.Api
                 .AddScoped<IProductPropertyRepository, ProductPropertyRepository>()
                 .AddScoped<IBrandApiService, BrandApiService>()
                 .AddScoped<IBlacklistService, BlacklistService>()
-                .AddScoped<IBlacklistRepository, BlacklistRepository>();
+                .AddScoped<IBlacklistRepository, BlacklistRepository>()
+                .AddScoped<IBusinessRvnRepository, BusinessRvnRepository>()
+                .AddScoped<IBusinessRvnProductRepository, BusinessRvnProductRepository>()
+                .AddScoped<IRvnService, RvnService>();
         }
     }
 }

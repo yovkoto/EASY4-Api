@@ -14,6 +14,19 @@
 
         public string Both => string.Format("{0}{1}", this.Id, this.Hardware);
 
+        public decimal GetPrice()
+        {
+            try
+            {
+                if (this.Hardware.ToLower().StartsWith("h"))
+                {
+                    return decimal.Parse(this.Hardware.ToLower().Replace("h", string.Empty));
+                }
+            } catch { }
+
+            return 0;
+        }
+
         public static VodafoneProductHardware Parse(string input)
         {
             if (string.IsNullOrEmpty(input) || input.Length < 3)

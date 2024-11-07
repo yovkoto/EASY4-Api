@@ -54,9 +54,6 @@
 
         public string Email { get; set; }
 
-        [JsonProperty("Sales_Channel__c")]
-        public string SalesChannel { get; set; }
-
         public string Description { get; set; }
 
         [JsonProperty("Consent_Version__c")]

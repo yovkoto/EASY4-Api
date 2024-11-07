@@ -13,8 +13,8 @@
     using System.Threading.Tasks;
 
     [Route("[controller]/[action]")]
-    [Authorize(Policy = Policies.Authenticated)]
-    //[AuthorizeRoles(Roles.PortalAdministrator)]
+    //[Authorize(Policy = Policies.Authenticated)]
+    [AuthorizeRoles(Roles.PortalAdministrator)]
     public class MessageController : EasyBaseController
     {
         private readonly IMessageService _messageService;
