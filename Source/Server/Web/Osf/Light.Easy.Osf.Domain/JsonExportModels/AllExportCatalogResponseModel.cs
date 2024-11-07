@@ -367,7 +367,7 @@ namespace Light.Easy.Osf.Domain.PCat
             }
             else
             {
-                return this.SummaryText;
+                return this.SummaryText ?? string.Empty;
             }
         }
     }

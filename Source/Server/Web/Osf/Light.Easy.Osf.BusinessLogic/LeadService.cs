@@ -58,8 +58,10 @@
                 current.ProductInterest = LeadUtils.GermanEnglishLeadValuesMap[request.ProductInterests[i].Key];
                 current.NextAction = LeadUtils.GermanEnglishLeadValuesMap[request.ProductInterests[i].NextAction];
                 current.Provider = request.ProductInterests[i].Provider;
-                current.MonthlyRate = request.ProductInterests[i].MonthlyRate ?? default;
+                current.MonthlyRate = request.ProductInterests[i].MonthlyRate;
                 current.ProvisionEnd = request.ProductInterests[i].ProvisionEnd;
+                current.SalesChannel = request.ProductInterests[i].SalesChannel;
+                
                 net.Data = JsonConvert.SerializeObject(current);
 
                 var responseObject = await this.ExecuteRequest<CreateLeadResponseObject>(net, ErrorCodes.Container.Osf.CreateLeadRequestError);

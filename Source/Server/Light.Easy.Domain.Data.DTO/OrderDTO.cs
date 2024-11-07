@@ -62,6 +62,8 @@
         [Required]
         public string Key { get; set; }
 
+        public string RvnId { get; set; }
+
         public string ProcessContext { get; set; }
 
         /// <summary>
