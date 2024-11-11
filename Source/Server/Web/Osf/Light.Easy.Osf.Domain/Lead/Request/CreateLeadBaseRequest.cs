@@ -29,6 +29,10 @@
         [AllowNull]
         public DateTime? BirthDate { get; set; }
 
+        [JsonProperty("Follow_Up__c")]
+        [AllowNull]
+        public DateTime? FollowUpDate { get; set; }
+
         [JsonProperty("Street_Name__c")]
         public string StreetName { get; set; }
 

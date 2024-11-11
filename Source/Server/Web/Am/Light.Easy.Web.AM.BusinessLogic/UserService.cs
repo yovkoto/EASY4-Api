@@ -604,16 +604,12 @@
             if (groups.Any())
             {
                 res.VoidGroups = string.Join(";", groups.Select(x => x.GroupId));
+                res.VoidGroups += ";" + ((int)EUserGroupType.Broadcast).ToString();
             }
             else
             {
-                res.VoidGroups = string.Empty;
+                res.VoidGroups = ((int)EUserGroupType.Broadcast).ToString();
             }
-
-            // there is no point in calling the db for this value since we still need to filter this group by hardcoded string
-            // Broadcast , this group should always be added regardless of the userType VBuser or dealer
-            // Broadcast DOES NOT have records in groupMembership table
-            res.VoidGroups += ";" + ((int)EUserGroupType.Broadcast).ToString();
 
             var sess = await this.sessionService.Start(new SessionDTO() { UserId = user.Id }, (e) =>
             {
@@ -1209,7 +1205,7 @@
         // this will be called by a k8s cronjob
         public async Task MaskInformationForOldUsers()
         {
-            string deletedAt = $"Gelöscht am: {DateTime.Now}";
+            string deletedAt = $"Gelöscht am: {DateTime.Now.ToString(Defaults.DateUI)}";
             DateTime threeMonthsAgo = DateTime.Today.AddMonths(-3);
 
             List<User> usersOlderThanThreeMonths = this.mainRepository.Query()
