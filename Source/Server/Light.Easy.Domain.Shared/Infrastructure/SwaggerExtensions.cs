@@ -154,11 +154,11 @@
                     c.SwaggerEndpoint($"{settings.Version}/swagger.json", $"{settings.Title} ({System.Environment.MachineName}) - {settings.Version}");
                     c.DefaultModelsExpandDepth(-1);
 
-                    // if (!hostingEnvironment.IsProduction())
-                    // {
-                         // c.OAuthClientId(config.GetValue<string>("Easy:Auth:OpenIdConnect:ClientId"));
-                         // c.OAuthClientSecret(config.GetValue<string>("Easy:Auth:OpenIdConnect:ClientSecret"));
-                    // }
+                    if (hostingEnvironment.IsDevelopment())
+                    {
+                        c.OAuthClientId(config.GetValue<string>("Easy:Auth:OpenIdConnect:ClientId"));
+                        c.OAuthClientSecret(config.GetValue<string>("Easy:Auth:OpenIdConnect:ClientSecret"));
+                    }
 
                     c.OAuthScopeSeparator(" ");
                     c.OAuthUsePkce();
