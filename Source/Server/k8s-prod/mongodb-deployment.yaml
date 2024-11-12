@@ -10,20 +10,6 @@ spec:
       storage: 10Gi
   storageClassName: "azurefile-mongodb"
 ---
-# apiVersion: v1
-# kind: Service
-# metadata:
-#   name: mongodb
-#   labels:
-#     app: mongodb
-# spec:
-#   type: LoadBalancer
-#   ports:
-#     - protocol: TCP
-#       port: 32463
-#       targetPort: 27017
-#   selector:
-#     app: mongodb
 apiVersion: v1
 kind: Service
 metadata:
@@ -76,8 +62,11 @@ spec:
           name: mongodb
           image: mongo:6.0
           args: ["--dbpath", "/dbdata"]
-          # args: ["--dbpath", "/dbdata", "--repair"]
-          # mongod --dbpath /dbdata --repair --numParallelCollections 4
+          # Connect to pod and run repair in parralel: `k exec -it mongodb-0 -- bash` => `mongod --dbpath /dbdata --repair --numParallelCollections 4`
+          # Check HDD space: `k exec -it mongodb-0 -- bash -c "df -H"`
+
+          # Use next two comments before repairing mongo only they will not run mongo but only pod with mongod image inside
+          # and prevent it from restarting:
           # command: ["/bin/bash", "-c", "--"]
           # args: ["while true; do sleep 30; done;"]
 
