@@ -76,7 +76,8 @@ spec:
           name: mongodb
           image: mongo:6.0
           args: ["--dbpath", "/dbdata"]
-          #args: ["--dbpath", "/dbdata", "--repair"]
+          # args: ["--dbpath", "/dbdata", "--repair"]
+          # mongod --dbpath /dbdata --repair --numParallelCollections 4
           # command: ["/bin/bash", "-c", "--"]
           # args: ["while true; do sleep 30; done;"]
 
@@ -88,7 +89,7 @@ spec:
             - containerPort: 27017
           resources:
             requests:
-              memory: "2Gi"
+              memory: "4Gi"
       restartPolicy: Always
       volumes:
         - name: mongodb-pv
