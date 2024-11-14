@@ -66,6 +66,24 @@
     --pod-subnet-id /subscriptions/c402f6fb-78f7-4fa5-982c-4a68a2e20c10/resourceGroups/k8s-prod2/providers/Microsoft.Network/virtualNetworks/k8s-prod2-vnet/subnets/k8s-prod2-pod-subnet
     ```
 
+    3.5.1 Add mongo user mode node pool:
+     ```
+    az aks nodepool add `
+    --resource-group k8s-prod2 `
+    --zones 1 2 3 `
+    --cluster-name k8s-prod2 `
+    --name mngonodepool `
+    --mode User `
+    --max-pods 110 `
+    --node-count 1 `
+    --labels 'node=mongo' `
+    --node-taints "node=mongo:NoExecute" `
+    --os-type Linux `
+    --node-vm-size Standard_D2s_v5 `
+    --vnet-subnet-id /subscriptions/c402f6fb-78f7-4fa5-982c-4a68a2e20c10/resourceGroups/k8s-prod2/providers/Microsoft.Network/virtualNetworks/k8s-prod2-vnet/subnets/k8s-prod2-node-subnet `
+    --pod-subnet-id /subscriptions/c402f6fb-78f7-4fa5-982c-4a68a2e20c10/resourceGroups/k8s-prod2/providers/Microsoft.Network/virtualNetworks/k8s-prod2-vnet/subnets/k8s-prod2-pod-subnet
+    ```
+
     3.6 Add epos user mode node pool:
     
     ```
