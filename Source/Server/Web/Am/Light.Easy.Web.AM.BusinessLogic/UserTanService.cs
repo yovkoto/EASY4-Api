@@ -17,9 +17,14 @@
     using MassTransit;
     using static Light.Easy.Domain.Common.Constants;
     using Microsoft.Extensions.Logging;
+    using Microsoft.AspNetCore.Http;
+    using System.Linq;
+    using System.Text.Json;
+    using System.Text;
 
     public class UserTanService : IUserTanService
     {
+        private readonly IHttpContextAccessor _httpContextAccessor;
         private readonly IUserTanRepository mainRepository;
         private readonly IUserService userService;
         private readonly IBus bus;
@@ -29,11 +34,13 @@
         private static readonly int TanLifetime = 15;
 
         public UserTanService(
+            IHttpContextAccessor httpContextAccessor,
             IUserTanRepository userRepository,
             IUserService userService,
             IBus bus,
             ILogger<UserTanService> logger)
         {
+            this._httpContextAccessor = httpContextAccessor;
             this.mainRepository = userRepository;
             this.userService = userService;
             this.bus = bus;
@@ -56,10 +63,16 @@
         public async Task<TanDTO> CreateTan(TanDTO model)
         {
             User user;
-
+            var token = this.GetToken();
             try
             {
-                user = await this.userService.GetByUsername(model.Username);
+                if (model.Type == EUserStatus.leadmsisdntan)
+                {
+                    var username = this.DecodeJWTUsername(token);
+                    user = await this.userService.GetByUsername(username);
+                }
+                else
+                    user = await this.userService.GetByUsername(model.Username);
             }
             catch (EasyException)
             {
@@ -94,6 +107,10 @@
                     msisdn = model.Target;
 
                     msg = "Mit dieser TAN: " + userTan.Tan + " kann sich der Händler " + model.Username + " in Dein Kundenkonto einloggen. Diese TAN gilt 30 Min. Nicht angefordert? Bitte kontaktiere 0172 1212.";
+                }
+                else if (userTan.Type == EUserStatus.leadmsisdntan)
+                {
+                    msisdn = model.Target;
                 }
 
                 this.logger.LogInformation($"Tanto: {msisdn} - {msg}");
@@ -141,6 +158,58 @@
             var t = await this.mainRepository.ValidateTanTyped(model);
 
             return MappingProfile.MapperInstance.Map<UserTan, TanDTO>(t);
+        }
+
+        public string DecodeJWTUsername(string token)
+        {
+            if (string.IsNullOrEmpty(token))
+                throw new ArgumentNullException(nameof(token));
+
+            token = token.Replace("Bearer ", "");
+
+            try
+            {
+                var parts = token.Split('.');
+                if (parts.Length != 3)
+                    throw new ArgumentException("Invalid JWT token format.");
+
+                var payload = parts[1];
+                var decodedBytes = Convert.FromBase64String(PadBase64(payload));
+                var jsonPayload = Encoding.UTF8.GetString(decodedBytes);
+
+                using var document = JsonDocument.Parse(jsonPayload);
+                if (document.RootElement.TryGetProperty("sub", out var username))
+                {
+                    return username.GetString();
+                }
+
+                throw new Exception("Username (sub) not found in JWT payload.");
+            }
+            catch (Exception ex)
+            {
+                throw new InvalidOperationException("Failed to decode JWT token.", ex);
+            }
+        }
+
+        public string GetToken()
+        {
+            return this._httpContextAccessor.HttpContext?.Request.Headers["Authorization"].FirstOrDefault();
+        }
+
+        private static string PadBase64(string base64)
+        {
+            if (string.IsNullOrEmpty(base64))
+            {
+                throw new ArgumentNullException(nameof(base64), "The input string cannot be null or empty.");
+            }
+
+            int paddingNeeded = base64.Length % 4;
+            return paddingNeeded switch
+            {
+                2 => base64 + "==",
+                3 => base64 + "=",
+                _ => base64
+            };
         }
     }
 }
