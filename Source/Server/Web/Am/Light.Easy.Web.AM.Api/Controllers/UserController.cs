@@ -25,6 +25,7 @@
     using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
     using static Light.Easy.Domain.Common.Constants;
+    using Light.Easy.Web.Am.Domain;
 
     // Actions in this controller are ordered by their HTTP method
     [Route("[controller]/[action]")]
@@ -661,16 +662,27 @@
             return await EasyWrapper<TanDTO>.RunAutoAsync<TanDTO, object>(
                 async () =>
             {
+                User user;
                 this.logger.LogInformation($"Validating tan for user: {model.Username}");
 
-                var user = await this.userService.GetByUsername(model.Username);
+                if (model.Type == EUserStatus.leadmsisdntan)
+                {
+                    var token = this.userTanService.GetToken();
+                    var username = this.userTanService.DecodeJWTUsername(token);
+                    model.Username = username;
+                    user = await this.userService.GetByUsername(username);
+                }
+                else
+                {
+                    user = await this.userService.GetByUsername(model.Username);
+                }
 
                 if (!this.userService.CheckPenalties(user))
                 {
                     throw EasyException.WithSupport(ErrorCodes.Container.Am.UserHasPenalty, user.GetPenalty());
                 }
 
-                var tan = model.Type == EUserStatus.existingCustomer ?
+                var tan = model.Type == EUserStatus.existingCustomer || model.Type == EUserStatus.leadmsisdntan ?
                     await this.userTanService.ValidateTanTyped(model) : await this.userTanService.ValidateTan(model);
 
                 this.logger.LogInformation($"Successfully validated tan for user: {model.Username}");

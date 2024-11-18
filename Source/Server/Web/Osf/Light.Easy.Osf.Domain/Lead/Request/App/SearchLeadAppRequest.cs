@@ -15,6 +15,8 @@
 
         public string PostalCode { get; set; }
 
+        public string StreetName { get; set; }
+
         public ELeadSearchFieldType LeadSearchFieldType { get; set; }
     }
 }

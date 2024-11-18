@@ -30,7 +30,7 @@
                                 new SObject
                                 {
                                     Limit = src.Limit,
-                                    Where = $"Status IN ({LeadUtils.BuildSObjectWhereStatusClause(src.Statuses)}) {string.Format(src.PostalCode != null ? $"AND PostalCode='{src.PostalCode}'" : string.Empty)}"
+                                    Where = $"Status IN ({LeadUtils.BuildSObjectWhereStatusClause(src.Statuses)}) {string.Format(src.PostalCode != null ? $"AND PostalCode='{src.PostalCode}'" : string.Empty)} {string.Format(src.StreetName != null ? $"AND Street_Name__c='{src.StreetName}'" : string.Empty)}"
                                 }
                         }))
                 .ForMember(
