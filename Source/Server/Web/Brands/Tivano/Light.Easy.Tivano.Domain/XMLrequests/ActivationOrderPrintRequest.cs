@@ -88,7 +88,7 @@
                 activationOrderPrintRequest.Installation.HomeId = order.InstallationSite.HomeId;
             }
 
-            if (order.InstallationSite.OwnershipStatus != string.Empty)
+            if (order.InstallationSite.OwnershipStatus != string.Empty || order.InstallationSite.OwnershipStatus == "None")
             {
                 activationOrderPrintRequest.Installation.OwnershipStatus = order.InstallationSite.OwnershipStatus;
             }

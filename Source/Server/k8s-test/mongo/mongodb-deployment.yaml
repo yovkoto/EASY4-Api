@@ -2,16 +2,64 @@ apiVersion: storage.k8s.io/v1
 kind: StorageClass
 allowVolumeExpansion: true
 metadata:
-  labels:
-    addonmanager.kubernetes.io/mode: EnsureExists
-    kubernetes.io/cluster-service: "true"
-  name: azurefile-mongodb
+  name: ssd-xfs
   namespace: easy4
 parameters:
   skuName: StandardSSD_LRS
-provisioner: disk.csi.azure.com
+  fsType: ext4
+  # cachingMode: None # Because we use only 4 GiB (https://learn.microsoft.com/en-us/azure/virtual-machines/windows/premium-storage-performance#disk-caching)
+provisioner: kubernetes.io/azure-disk
 reclaimPolicy: Retain
 volumeBindingMode: WaitForFirstConsumer
+---
+# apiVersion: storage.k8s.io/v1
+# kind: StorageClass
+# allowVolumeExpansion: true
+# metadata:
+#   labels:
+#     addonmanager.kubernetes.io/mode: EnsureExists
+#     kubernetes.io/cluster-service: "true"
+#   name: azurefile-mongodb-old
+#   namespace: easy4
+# parameters:
+#   skuName: StandardSSD_LRS
+#   fsType: ext4
+#   cachingMode: None # Because we use only 4 GiB (https://learn.microsoft.com/en-us/azure/virtual-machines/windows/premium-storage-performance#disk-caching)
+# provisioner: disk.csi.azure.com
+# reclaimPolicy: Retain
+# volumeBindingMode: WaitForFirstConsumer
+# ---
+# apiVersion: v1
+# kind: PersistentVolume
+# metadata:
+#   annotations:
+#     pv.kubernetes.io/provisioned-by: disk.csi.azure.com
+#   name: pv-azuredisk-old
+# spec:
+#   capacity:
+#     storage: 4Gi
+#   accessModes:
+#     - ReadWriteOnce
+#   persistentVolumeReclaimPolicy: Retain
+#   storageClassName: azurefile-mongodb-old
+#   csi:
+#     driver: disk.csi.azure.com
+#     volumeHandle: /subscriptions/1f0830d8-c45b-4cca-94e2-ca5206a140b8/resourceGroups/MC_K8S-INT_K8S-INT_GERMANYWESTCENTRAL/providers/Microsoft.Compute/disks/pvc-8a208e5d-ae5d-4920-91e1-9da40bb0178e
+#     volumeAttributes:
+#       fsType: ext4
+# ---
+# apiVersion: v1
+# kind: PersistentVolumeClaim
+# metadata:
+#   name: pvc-azuredisk-old
+# spec:
+#   accessModes:
+#     - ReadWriteOnce
+#   resources:
+#     requests:
+#       storage: 4Gi
+#   volumeName: pv-azuredisk-old
+#   storageClassName: azurefile-mongodb-old
 ---
 apiVersion: v1
 kind: Service
@@ -77,15 +125,22 @@ spec:
           volumeMounts:
             - name: mongodb-pv
               mountPath: /dbdata
-            # - name: mongodb-old
+            # - name: mongodb-pv-old
             #   mountPath: /mnt/mongodb-old
             #   readOnly: false
           ports:
             - containerPort: 27017
           resources:
             requests:
-              memory: "200Mi"
+              memory: "250Mi"
       restartPolicy: Always
+      # tolerations: # <--- Add tolerations here, directly under spec.template.spec
+      #   - key: "node"
+      #     operator: "Equal"
+      #     value: "mongo"
+      #     effect: "NoExecute"
+      # nodeSelector:
+      #   node: "mongo"
       initContainers:
         - name: init-sysctl
           image: busybox
@@ -93,7 +148,7 @@ spec:
             [
               "sh",
               "-c",
-              "sysctl -w vm.max_map_count=262144 && ulimit -n 65536 && chown -R 999:999 /dbdata && chmod 770 /dbdata -R",
+              "sysctl -w vm.max_map_count=1677720 && ulimit -n 65536 && chown -R 999:999 /dbdata && chmod 770 /dbdata -R",
             ]
           securityContext:
             privileged: true
@@ -103,14 +158,17 @@ spec:
             - name: mongodb-pv
               mountPath: /dbdata
       serviceAccountName: ""
-      volumes:
-        # - name: mongodb-old
-        #   csi:
-        #     driver: file.csi.azure.com
-        #     volumeAttributes:
-        #       secretName: azure-storage-account-k8sint-secret # required
-        #       shareName: mongo-db # required
-        #       mountOptions: "uid=999,gid=999,dir_mode=0770,file_mode=0770,cache=strict,actimeo=30,nosharesock,nobrl" # optional
+      # volumes:
+      # - name: mongodb-pv-old
+      #   persistentVolumeClaim:
+      #     claimName: pvc-azuredisk-old
+      # - name: mongodb-old
+      #   csi:
+      #     driver: file.csi.azure.com
+      #     volumeAttributes:
+      #       secretName: azure-storage-account-k8sint-secret # required
+      #       shareName: mongo-db # required
+      #       mountOptions: "uid=999,gid=999,dir_mode=0770,file_mode=0770,cache=strict,actimeo=30,nosharesock,nobrl" # optional
   volumeClaimTemplates:
     - metadata:
         name: mongodb-pv
@@ -118,5 +176,5 @@ spec:
         accessModes: ["ReadWriteOnce"]
         resources:
           requests:
-            storage: 4Gi
-        storageClassName: azurefile-mongodb
+            storage: 10Gi
+        storageClassName: ssd-xfs
