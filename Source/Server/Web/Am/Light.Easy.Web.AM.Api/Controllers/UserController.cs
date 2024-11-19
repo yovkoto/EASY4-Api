@@ -236,6 +236,22 @@
         }
 
         [HttpPost]
+        [Authorize(Policy = Policies.Authenticated)]
+        public async Task<IActionResult> CreateTanCus([FromBody] TanDTO model)
+        {
+            return await EasyWrapper<TanDTO>.RunAutoAsync<TanDTO, object>(
+                async () =>
+                {
+                    var tanDto = await this.userTanService.CreateTan(model);
+
+                    this.logger.LogInformation($"Tan for user: {model.Username} created successfully");
+
+                    return tanDto;
+                },
+                null, null);
+        }
+
+        [HttpPost]
         [Authorize(Policy = Policies.ActivateDeactivate)]
         public async Task<IActionResult> Deactivate([FromBody] UserDeactivationRequest model)
         {
