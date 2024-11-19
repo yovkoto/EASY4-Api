@@ -677,47 +677,79 @@
         {
             return await EasyWrapper<TanDTO>.RunAutoAsync<TanDTO, object>(
                 async () =>
-            {
-                User user;
-                this.logger.LogInformation($"Validating tan for user: {model.Username}");
-
-                if (model.Type == EUserStatus.leadmsisdntan)
                 {
+                    this.logger.LogInformation($"Validating tan for user: {model.Username}");
+
+                    var user = await this.userService.GetByUsername(model.Username);
+
+                    if (!this.userService.CheckPenalties(user))
+                    {
+                        throw EasyException.WithSupport(ErrorCodes.Container.Am.UserHasPenalty, user.GetPenalty());
+                    }
+
+                    var tan = model.Type == EUserStatus.existingCustomer ?
+                        await this.userTanService.ValidateTanTyped(model) : await this.userTanService.ValidateTan(model);
+
+                    this.logger.LogInformation($"Successfully validated tan for user: {model.Username}");
+
+                    if (tan.TypeId == (int)EUserStatus.resetPassword)
+                    {
+                        await this.userService.ActivateSendMail(model.Username, EUserStatus.resetPassword);
+                    }
+
+                    if (tan.TypeId == (int)EUserStatus.active)
+                    {
+                        if (model.SessionId.HasValue)
+                        {
+                            await this.userService.LoginComplete(model.SessionId.Value);
+                        }
+                    }
+
+                    return tan;
+                },
+                null, null);
+        }
+
+        [HttpPost]
+        [Authorize(Policy = Policies.Authenticated)]
+        public async Task<IActionResult> ValidateTanCus([FromBody] TanDTO model)
+        {
+            return await EasyWrapper<TanDTO>.RunAutoAsync<TanDTO, object>(
+                async () =>
+                {
+                    User user;
+                    this.logger.LogInformation($"Validating tan for user: {model.Username}");
+
                     var token = this.userTanService.GetToken();
                     var username = this.userTanService.DecodeJWTUsername(token);
                     model.Username = username;
                     user = await this.userService.GetByUsername(username);
-                }
-                else
-                {
-                    user = await this.userService.GetByUsername(model.Username);
-                }
 
-                if (!this.userService.CheckPenalties(user))
-                {
-                    throw EasyException.WithSupport(ErrorCodes.Container.Am.UserHasPenalty, user.GetPenalty());
-                }
 
-                var tan = model.Type == EUserStatus.existingCustomer || model.Type == EUserStatus.leadmsisdntan ?
-                    await this.userTanService.ValidateTanTyped(model) : await this.userTanService.ValidateTan(model);
-
-                this.logger.LogInformation($"Successfully validated tan for user: {model.Username}");
-
-                if (tan.TypeId == (int)EUserStatus.resetPassword)
-                {
-                    await this.userService.ActivateSendMail(model.Username, EUserStatus.resetPassword);
-                }
-
-                if (tan.TypeId == (int)EUserStatus.active)
-                {
-                    if (model.SessionId.HasValue)
+                    if (!this.userService.CheckPenalties(user))
                     {
-                        await this.userService.LoginComplete(model.SessionId.Value);
+                        throw EasyException.WithSupport(ErrorCodes.Container.Am.UserHasPenalty, user.GetPenalty());
                     }
-                }
 
-                return tan;
-            },
+                    var tan = await this.userTanService.ValidateTanTyped(model);
+
+                    this.logger.LogInformation($"Successfully validated tan for user: {model.Username}");
+
+                    if (tan.TypeId == (int)EUserStatus.resetPassword)
+                    {
+                        await this.userService.ActivateSendMail(model.Username, EUserStatus.resetPassword);
+                    }
+
+                    if (tan.TypeId == (int)EUserStatus.active)
+                    {
+                        if (model.SessionId.HasValue)
+                        {
+                            await this.userService.LoginComplete(model.SessionId.Value);
+                        }
+                    }
+
+                    return tan;
+                },
                 null, null);
         }
     }
