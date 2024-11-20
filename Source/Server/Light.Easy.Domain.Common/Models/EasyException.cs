@@ -182,7 +182,9 @@
                     {
                         Code = this.ErrorCode
                     },
-                    Inner = this.InnerException
+
+                    // kp: fixed https://lightds.atlassian.net/browse/LDEV-1401
+                    // Inner = this.InnerException
                 };
 
                 if (this.ErrorCode != null && this.ErrorCode.Contains("-"))
