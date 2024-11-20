@@ -11,6 +11,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\..\Web\Epm\Light.Easy.Web.EPM.DataAccess\Light.Easy.Web.EPM.DataAccess.csproj" />
     <ProjectReference Include="..\Light.Easy.GraphQL.BusinessLogic\Light.Easy.GraphQL.BusinessLogic.csproj" />
     <ProjectReference Include="Light.Easy.GraphQL.Domain\Light.Easy.GraphQL.Domain.csproj" />
   </ItemGroup>

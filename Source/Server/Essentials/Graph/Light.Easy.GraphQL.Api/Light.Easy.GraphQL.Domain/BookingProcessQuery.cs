@@ -1,7 +1,8 @@
 ﻿namespace Light.Easy.GraphQL.Domain
 {
     using HotChocolate;
-    using Light.Easy.Booking.DataAccess;
+    using Light.Easy.Web.EPM.DataAccess;
+    using Microsoft.EntityFrameworkCore;
     using System;
     using System.Collections.Generic;
     using System.Linq;
@@ -10,14 +11,25 @@
 
     public class BookingProcessQuery
     {
-        public IQueryable<Booking.Domain.Process> GetBooks([Service] BookingDbContext context)
+        public IQueryable<Light.Easy.Domain.Data.Product> GetProducts([Service] EpmDbContext context)
         {
-            return context.Process;
+            try
+            {
+                return context.Products;
+            }
+            catch (Exception ex)
+            {
+                // Log the exception (optional)
+                Console.WriteLine(ex);
+
+                // Throw a sanitized exception
+                throw new GraphQLException("Failed to fetch products. Please try again.");
+            }
         }
 
-        public Booking.Domain.Process GetBookById(Guid id, [Service] BookingDbContext context)
+        public Light.Easy.Domain.Data.Product GetProductById(int id, [Service] EpmDbContext context)
         {
-            return context.Process.FirstOrDefault(b => b.Id == id);
+            return context.Products.FirstOrDefault(b => b.Id == id);
         }
     }
 

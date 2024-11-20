@@ -6,18 +6,18 @@ namespace Light.Easy.GraphQL.Api.Controllers
 
     [ApiController]
     [Route("[controller]")]
-    public class BookingController : ControllerBase
+    public class EpmController : ControllerBase
     {
         private static readonly string[] Summaries = new[]
         {
             "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
         };
 
-        private readonly ILogger<BookingController> _logger;
+        private readonly ILogger<EpmController> _logger;
 
         private readonly IRequestExecutor executor;
 
-        public BookingController(IRequestExecutorResolver executorResolver) //, IRequestExecutor executor)
+        public EpmController(IRequestExecutorResolver executorResolver) //, IRequestExecutor executor)
         {
             this.executor = executorResolver.GetRequestExecutorAsync().Result; ;// executor;
         }
