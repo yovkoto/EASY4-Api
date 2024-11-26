@@ -721,6 +721,13 @@
         [Authorize(Policy = Policies.Authenticated)]
         public async Task<IActionResult> ValidateTanCus([FromBody] TanDTO model)
         {
+            if (model.ValidUntil != null)
+            {
+                // g.p. Convert to german time because there is a mismatch in timezones
+                TimeZoneInfo germanTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Central European Standard Time");
+                model.ValidUntil = TimeZoneInfo.ConvertTime(model.ValidUntil.Value, germanTimeZone);
+            }
+
             return await EasyWrapper<TanDTO>.RunAutoAsync<TanDTO, object>(
                 async () =>
                 {
