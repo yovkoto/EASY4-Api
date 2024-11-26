@@ -382,13 +382,13 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Tests.Osf", "Tes
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Essentials.Epos.BusinessLogic", "Essentials\Epos\Light.Easy.Essentials.Epos.BusinessLogic\Light.Easy.Essentials.Epos.BusinessLogic.csproj", "{82B965ED-9246-482A-B107-27247B16A5C7}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.GraphQL.BusinessLogic", "Essentials\Graph\Light.Easy.GraphQL.BusinessLogic\Light.Easy.GraphQL.BusinessLogic.csproj", "{B3ADFAB4-93B9-4B95-A616-B070C3DF0CC5}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.GraphQL.BusinessLogic", "Essentials\Graph\Light.Easy.GraphQL.BusinessLogic\Light.Easy.GraphQL.BusinessLogic.csproj", "{B3ADFAB4-93B9-4B95-A616-B070C3DF0CC5}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "GraphQL", "GraphQL", "{EA3D4A81-F2FC-404E-A1FC-5E52593BCB1E}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.GraphQL.Api", "Essentials\Graph\Light.Easy.GraphQL.Api\Light.Easy.GraphQL.Api.csproj", "{B7F281D6-AB1F-4439-9DB4-9204D8164ED8}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.GraphQL.Api", "Essentials\Graph\Light.Easy.GraphQL.Api\Light.Easy.GraphQL.Api.csproj", "{B7F281D6-AB1F-4439-9DB4-9204D8164ED8}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.GraphQL.Domain", "Essentials\Graph\Light.Easy.GraphQL.Api\Light.Easy.GraphQL.Domain\Light.Easy.GraphQL.Domain.csproj", "{F25E187E-C94E-4DF9-92D6-BEA33E5711CB}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.GraphQL.Domain", "Essentials\Graph\Light.Easy.GraphQL.Api\Light.Easy.GraphQL.Domain\Light.Easy.GraphQL.Domain.csproj", "{F25E187E-C94E-4DF9-92D6-BEA33E5711CB}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
