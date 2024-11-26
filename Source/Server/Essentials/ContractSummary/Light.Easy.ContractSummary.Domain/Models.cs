@@ -62,11 +62,19 @@
             return this.Orders.Count == intype.Count;
         }
 
-        public string GetCustomerId()
+        public string GetCustomerId(string brand = null)
         {
             if (this.Customer.Contracts != null && this.Customer.Contracts.Count() > 0)
             {
-                return this.Customer.Contracts[0].ContractId;
+                if (!string.IsNullOrEmpty(brand) && brand == this.Customer.Contracts[0].BrandId)
+                {
+                    return this.Customer.Contracts[0].ContractId;
+                }
+
+                if (string.IsNullOrEmpty(brand))
+                {
+                    return this.Customer.Contracts[0].ContractId;
+                }
             }
 
             return null;
