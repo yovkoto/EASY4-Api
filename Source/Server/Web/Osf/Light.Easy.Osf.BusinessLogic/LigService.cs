@@ -41,6 +41,8 @@
 
     internal class LigService : ILigService
     {
+        public const int MaxLenVfCustomer = 10;
+
         private readonly OsfSettings settings;
         private readonly string callbackUrl;
         private readonly IServiceProvider serviceProvider;
@@ -896,6 +898,18 @@
 
             if (this.NeedsCustomerId(process))
             {
+                if (process.NeedsCustomerId && process.HasBrandOnly(BrandKeys.Vodafone))
+                {
+                    // get for vf only
+                    var cid = process.GetCustomerId(BrandKeys.Vodafone);
+
+                    // ensure length
+                    if (!string.IsNullOrEmpty(cid) && cid.Length <= LigService.MaxLenVfCustomer)
+                    {
+                        kommunikationsAuftrag.MasterData.DispatchInfo.Receiver.Kundennummer = cid;
+                    }
+                }
+
                 // if null leave it empty
                 kommunikationsAuftrag.MasterData.DispatchInfo.Receiver.Kundennummer = process.GetCustomerId() ?? kommunikationsAuftrag.MasterData.DispatchInfo.Receiver.Kundennummer;
             }
