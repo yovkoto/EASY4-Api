@@ -5,6 +5,7 @@ metadata:
 data:
   cleanup.js: |
     printjson(db.EposFile.deleteMany({ _timestamp: { $lte: new Date((new Date().getTime() - (60 * 24 * 60 * 60 * 1000)))}}));
+    printjson(db.CustomerPasswordMG.deleteMany({ _timestamp: { $lte: new Date((new Date().getTime() - (1 * 24 * 60 * 60 * 1000)))}}));
 ---
 apiVersion: batch/v1
 kind: CronJob
