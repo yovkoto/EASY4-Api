@@ -226,7 +226,13 @@
                     // v.g. because regio is type 3 and hard to exclude find a better way 20240226
                     if (epmService.BrandId == 6 && !epmService.Id.StartsWith("RZG"))
                     {
-                        req.Product.option.Add(new Option() { Value = x.Id, Id = epmService.Name });
+                        var option = new Option
+                        {
+                            Id = epmService.Name,
+                            Value = x.Id.Contains("!") ? x.Id.Split("!")[0] : x.Id
+                        };
+
+                        req.Product.option.Add(option);
                     }
                 }
             });
