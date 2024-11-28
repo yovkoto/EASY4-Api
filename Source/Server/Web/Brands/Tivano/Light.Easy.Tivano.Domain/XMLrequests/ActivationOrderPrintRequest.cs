@@ -279,8 +279,8 @@
 
                     req.Product.option.Add(new Option()
                     {
-                        Id = goody.Id,
-                        Value = goody.Name
+                        Id = goody.Name,
+                        Value = goody.Id
                     });
                 }
             }
