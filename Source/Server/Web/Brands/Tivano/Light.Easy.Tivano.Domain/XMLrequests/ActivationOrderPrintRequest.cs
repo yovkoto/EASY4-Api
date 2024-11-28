@@ -201,11 +201,13 @@
 
         public static void PrepareBookedProducts(ActivationOrderPrintRequestXML req, ProcessDTO process, BrandDTO tivanoCache)
         {
+            var order = process.Orders.Where(x => x.BrandId == BrandKeys.Tivano).FirstOrDefault();
+
             var productId = process.Orders[0].Selection.Children[0].Id;
 
-            if (process.Orders[0].Selection.Children[0].Id.Contains("!"))
+            if (order.Selection.Children[0].Id.Contains("!"))
             {
-                var splitted = process.Orders[0].Selection.Children[0].Id.Split('!');
+                var splitted = order.Selection.Children[0].Id.Split('!');
                 productId = splitted[0];
             }
 
@@ -213,10 +215,10 @@
             req.Product.Id = productId;
             req.Product.option = new List<Option>
             {
-                new Option() { Value = process.Orders[0].Selection.Children[0].Children[0].Id, Id = "Hardware.Modem" }
+                new Option() { Value = order.Selection.Children[0].Children[0].Id, Id = "Hardware.Modem" }
             };
 
-            process.Orders[0].Selection.Children[0].Children[0].Children.ForEach(x =>
+            order.Selection.Children[0].Children[0].Children.ForEach(x =>
             {
                 var epmService = tivanoCache.Options.FirstOrDefault(s => s.Id == x.Id);
 
@@ -232,13 +234,13 @@
 
             if (process.Current.PortingNumberType != EPortingNumberType.multiple)
             {
-                var mandatoryServices = tivanoCache.Maps.Where(m => m.ProductId == process.Orders[0].Selection.Children[0].Id
-                                                                              && m.HardwareId == process.Orders[0].Selection.Children[0].Children[0].Id
+                var mandatoryServices = tivanoCache.Maps.Where(m => m.ProductId == order.Selection.Children[0].Id
+                                                                              && m.HardwareId == order.Selection.Children[0].Children[0].Id
                                                                               && m.Mandatory
                                                                               && m.ServiceType == EServiceType.inclusiveHidden).ToList();
 
-                var servicesToRemove = tivanoCache.Maps.Where(m => m.ProductId == process.Orders[0].Selection.Children[0].Id
-                                                                 && m.HardwareId == process.Orders[0].Selection.Children[0].Children[0].Id
+                var servicesToRemove = tivanoCache.Maps.Where(m => m.ProductId == order.Selection.Children[0].Id
+                                                                 && m.HardwareId == order.Selection.Children[0].Children[0].Id
                                                                  && m.Mandatory
                                                                  && m.ConfigType == EConfigTypeProductSubService.TivanoMultiPorting).ToList();
 
@@ -266,11 +268,11 @@
 
             if (process.Current.PortingNumberType == EPortingNumberType.multiple &&
                 process.Current.BrandId == BrandKeys.Tivano &&
-                process.Orders[0].ActivationType == EActivationType.portDefault)
+                order.ActivationType == EActivationType.portDefault)
             {
                 req.Product.option.Add(new Option() { Value = "Rufnummer2+", Id = "Phone.RufnummernPortierung" });
             }
-            else if (process.Orders[0].ActivationType == EActivationType.portDefault)
+            else if (order.ActivationType == EActivationType.portDefault)
             {
                 req.Product.option.Add(new Option() { Value = "Rufnummer1", Id = "Phone.RufnummernPortierung" });
             }
