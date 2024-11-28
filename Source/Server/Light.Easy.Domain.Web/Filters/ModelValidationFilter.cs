@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Domain.Web.Filters
 {
+    using System;
     using System.Collections.Generic;
     using System.Linq;
     using System.Net;
@@ -27,15 +28,18 @@
                 for (int i = 0; i < validationErrorsPlain.Count; i++)
                 {
                     var subErrors = validationErrorsPlain[i].Split(PasswordPolicies.SubErrorSeparator);
+
                     if (subErrors.Count() == 1)
                     {
-                        validationErrors.Add(validationErrorsPlain[i]);
+                        string sanitizedErr = this.Sanitize(validationErrorsPlain[i]);
+                        validationErrors.Add(sanitizedErr);
                     }
                     else
                     {
                         foreach (var subError in subErrors)
                         {
-                            validationErrors.Add(subError);
+                            string sanitizedErr = this.Sanitize(subError);
+                            validationErrors.Add(sanitizedErr);
                         }
                     }
                 }
@@ -69,6 +73,17 @@
             }
 
             this.AutoValidate(context, m);
+        }
+
+        // kp: fixed https://lightds.atlassian.net/browse/LDEV-1401
+        private string Sanitize(string v)
+        {
+            if (v.Contains("Cannot deserialize"))
+            {
+                return string.Empty;
+            }
+
+            return v;
         }
 
         private void AutoValidate(ActionExecutingContext context, object m)

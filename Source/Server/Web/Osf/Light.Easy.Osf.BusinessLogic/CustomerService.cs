@@ -215,12 +215,16 @@
 
             logger.LogInformation($"Trying to log customer {JsonConvert.SerializeObject(data)}");
 
-            var resp = await this.httpHelperService.MakeRequest<CUSResponse>(data, this.settings.CUSAnonymized, null);
+            var resp = await this.httpHelperService.MakeRequest<CUSResponse>(data, this.settings.CUSAnonymized, null, null,EOsfCasheType.AwsAuthToken, false);
 
             if (resp.Ok)
             {
                 var dataCus = JsonConvert.DeserializeObject<CUSResponse>(resp.Data.ToString()
                                                                          ?? throw new EasyException(ValidationMessages.CUSNotFound));
+                if(dataCus.Response == null)
+                {
+                    throw new EasyException(ValidationMessages.CUSNotFound, dataCus.message);
+                }
                 var cable = dataCus.Response.Contracts.Cable;
                 dataCus.Response.Contracts.TV = new List<Cable>();
 

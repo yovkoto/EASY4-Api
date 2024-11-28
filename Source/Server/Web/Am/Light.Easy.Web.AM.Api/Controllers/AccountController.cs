@@ -242,28 +242,21 @@
             return await EasyWrapper<object>.RunAutoAsync<object, object>(
                 async () =>
             {
-                var accountQueryCriteria = new AccountQueryCriteria
+                var customQueries = new List<Query>
                 {
-                    Paging = new Pagination
+                    new Query
                     {
-                        Start = 0,
-                        PageSize = int.MaxValue
-                    },
-
-                    Query = new List<Query>
-                    {
-                        new Query
-                        {
-                            // todo: (2024-02-01) sm tbd with tg
-                            Field = "FraudRules",
-                            Operator = EQueryOperator.equal,
-                            // 2024-08-29 sm: replacement for BOUsers
-                            Value = (int)EFraudRules.NoPass + (int)EFraudRules.TanExternal
-                        }
+                        // todo: (2024-02-01) sm tbd with tg
+                        Field = "FraudRules",
+                        Operator = EQueryOperator.equal,
+                        // 2024-08-29 sm: replacement for BOUsers
+                        Value = (int)EFraudRules.NoPass + (int)EFraudRules.TanExternal
                     }
                 };
 
-                return await this.accountService.Query(this.User, accountQueryCriteria);
+                model.Query = customQueries;
+
+                return await this.accountService.Query(this.User, model);
             },
                 null, null);
         }

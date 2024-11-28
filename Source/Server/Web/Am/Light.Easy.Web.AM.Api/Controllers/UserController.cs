@@ -25,6 +25,7 @@
     using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
     using static Light.Easy.Domain.Common.Constants;
+    using Light.Easy.Web.Am.Domain;
 
     // Actions in this controller are ordered by their HTTP method
     [Route("[controller]/[action]")]
@@ -235,6 +236,29 @@
         }
 
         [HttpPost]
+        [Authorize(Policy = Policies.Authenticated)]
+        public async Task<IActionResult> CreateTanCus([FromBody] TanDTO model)
+        {
+            if (model.ValidUntil != null)
+            {
+                // g.p. Convert to german time because there is a mismatch in timezones
+                TimeZoneInfo germanTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Central European Standard Time");
+                model.ValidUntil = TimeZoneInfo.ConvertTime(model.ValidUntil.Value, germanTimeZone);
+            }
+
+            return await EasyWrapper<TanDTO>.RunAutoAsync<TanDTO, object>(
+                async () =>
+                {
+                    var tanDto = await this.userTanService.CreateTan(model);
+
+                    this.logger.LogInformation($"Tan for user: {model.Username} created successfully");
+
+                    return tanDto;
+                },
+                null, null);
+        }
+
+        [HttpPost]
         [Authorize(Policy = Policies.ActivateDeactivate)]
         public async Task<IActionResult> Deactivate([FromBody] UserDeactivationRequest model)
         {
@@ -286,7 +310,6 @@
             }, null, null);
         }
 
-        // await this.userService.Update(m);
         [HttpDelete("~/[controller]/{username}/deletesoft")]
         [AuthorizeRoles(Roles.PortalAdministrator, Roles.ShopManager, Roles.UserManager)]
         public async Task<IActionResult> DeleteSoft(string username)
@@ -661,36 +684,86 @@
         {
             return await EasyWrapper<TanDTO>.RunAutoAsync<TanDTO, object>(
                 async () =>
-            {
-                this.logger.LogInformation($"Validating tan for user: {model.Username}");
-
-                var user = await this.userService.GetByUsername(model.Username);
-
-                if (!this.userService.CheckPenalties(user))
                 {
-                    throw EasyException.WithSupport(ErrorCodes.Container.Am.UserHasPenalty, user.GetPenalty());
-                }
+                    this.logger.LogInformation($"Validating tan for user: {model.Username}");
 
-                var tan = model.Type == EUserStatus.existingCustomer ?
-                    await this.userTanService.ValidateTanTyped(model) : await this.userTanService.ValidateTan(model);
+                    var user = await this.userService.GetByUsername(model.Username);
 
-                this.logger.LogInformation($"Successfully validated tan for user: {model.Username}");
-
-                if (tan.TypeId == (int)EUserStatus.resetPassword)
-                {
-                    await this.userService.ActivateSendMail(model.Username, EUserStatus.resetPassword);
-                }
-
-                if (tan.TypeId == (int)EUserStatus.active)
-                {
-                    if (model.SessionId.HasValue)
+                    if (!this.userService.CheckPenalties(user))
                     {
-                        await this.userService.LoginComplete(model.SessionId.Value);
+                        throw EasyException.WithSupport(ErrorCodes.Container.Am.UserHasPenalty, user.GetPenalty());
                     }
-                }
 
-                return tan;
-            },
+                    var tan = model.Type == EUserStatus.existingCustomer ?
+                        await this.userTanService.ValidateTanTyped(model) : await this.userTanService.ValidateTan(model);
+
+                    this.logger.LogInformation($"Successfully validated tan for user: {model.Username}");
+
+                    if (tan.TypeId == (int)EUserStatus.resetPassword)
+                    {
+                        await this.userService.ActivateSendMail(model.Username, EUserStatus.resetPassword);
+                    }
+
+                    if (tan.TypeId == (int)EUserStatus.active)
+                    {
+                        if (model.SessionId.HasValue)
+                        {
+                            await this.userService.LoginComplete(model.SessionId.Value);
+                        }
+                    }
+
+                    return tan;
+                },
+                null, null);
+        }
+
+        [HttpPost]
+        [Authorize(Policy = Policies.Authenticated)]
+        public async Task<IActionResult> ValidateTanCus([FromBody] TanDTO model)
+        {
+            if (model.ValidUntil != null)
+            {
+                // g.p. Convert to german time because there is a mismatch in timezones
+                TimeZoneInfo germanTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Central European Standard Time");
+                model.ValidUntil = TimeZoneInfo.ConvertTime(model.ValidUntil.Value, germanTimeZone);
+            }
+
+            return await EasyWrapper<TanDTO>.RunAutoAsync<TanDTO, object>(
+                async () =>
+                {
+                    User user;
+                    this.logger.LogInformation($"Validating tan for user: {model.Username}");
+
+                    var token = this.userTanService.GetToken();
+                    var username = this.userTanService.DecodeJWTUsername(token);
+                    model.Username = username;
+                    user = await this.userService.GetByUsername(username);
+
+
+                    if (!this.userService.CheckPenalties(user))
+                    {
+                        throw EasyException.WithSupport(ErrorCodes.Container.Am.UserHasPenalty, user.GetPenalty());
+                    }
+
+                    var tan = await this.userTanService.ValidateTanTyped(model);
+
+                    this.logger.LogInformation($"Successfully validated tan for user: {model.Username}");
+
+                    if (tan.TypeId == (int)EUserStatus.resetPassword)
+                    {
+                        await this.userService.ActivateSendMail(model.Username, EUserStatus.resetPassword);
+                    }
+
+                    if (tan.TypeId == (int)EUserStatus.active)
+                    {
+                        if (model.SessionId.HasValue)
+                        {
+                            await this.userService.LoginComplete(model.SessionId.Value);
+                        }
+                    }
+
+                    return tan;
+                },
                 null, null);
         }
     }

@@ -173,8 +173,9 @@
             SqlParameter[] par = 
             {
                 new SqlParameter("@user", SqlDbType.VarChar) { Value = principal.Identity.Name },
+                new SqlParameter("@needle", SqlDbType.VarChar) { Value = model.Needle },
                 new SqlParameter("@sort", SqlDbType.VarChar) { Value = string.IsNullOrEmpty(sort) ? (object)DBNull.Value : sort },
-                new SqlParameter("@query", SqlDbType.VarChar) { Value = string.IsNullOrEmpty(query) ? (object)DBNull.Value : query },
+                new SqlParameter("@query", SqlDbType.VarChar) { Value = string.IsNullOrEmpty(query) ? "1=1" : query },
                 new SqlParameter("@start", SqlDbType.Int) { Value = model.Paging.Start },
                 new SqlParameter("@pageSize", SqlDbType.Int) { Value = model.Paging.PageSize },
                 new SqlParameter("@all", SqlDbType.Int) { Direction = ParameterDirection.Output }
@@ -183,7 +184,7 @@
             AccountQueryResponse res = new AccountQueryResponse
             {
                 Paging = model.Paging, 
-                TempSet = await this.dbContext.SqlQueryAsync<AccountFitLevel>("exec am.sp_accountQuery @user, @sort, @query, @start, @pageSize, @all output", par)
+                TempSet = await this.dbContext.SqlQueryAsync<AccountFitLevel>("exec am.sp_accountQuery @user, @needle, @sort, @query, @start, @pageSize, @all output", par)
             };
 
             res.Paging.All = int.Parse(par.First(x => x.Direction == ParameterDirection.Output).Value.ToString());

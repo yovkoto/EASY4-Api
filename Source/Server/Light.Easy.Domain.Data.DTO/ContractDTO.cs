@@ -10,6 +10,11 @@
     public class ContractDTO : BaseModelContext<int>, IContainsError
     {
         /// <summary>
+        /// Will contain the source brand of the previous custoemr contract. For crossselling. It's not a part of the db-context.
+        /// </summary>
+        public string BrandId { get; set; }
+
+        /// <summary>
         /// new property so its not scipped.
         /// </summary>
         [JsonProperty("created")]
