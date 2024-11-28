@@ -88,7 +88,7 @@
                 activationOrderPrintRequest.Installation.HomeId = order.InstallationSite.HomeId;
             }
 
-            if (order.InstallationSite.OwnershipStatus != string.Empty || order.InstallationSite.OwnershipStatus == "Keine")
+            if (order.InstallationSite.OwnershipStatus != string.Empty || order.InstallationSite.OwnershipStatus != "Keine")
             {
                 activationOrderPrintRequest.Installation.OwnershipStatus = order.InstallationSite.OwnershipStatus;
             }
@@ -119,7 +119,7 @@
             {
                 activationOrderPrintRequest.Installation.DesiredInstDate = (order.ActivationDate.Date == DateTime.Today) ? AddBusinessDays(order.ActivationDate, 21).ToString("yyyy-MM-dd") : order.ActivationDate.ToString("yyyy-MM-dd");
             }
-            
+
             // then the customer selected different installation address in the ui
             if (order.InstallationSite != null && !string.IsNullOrEmpty(order.InstallationSite.Street))
             {
@@ -207,8 +207,7 @@
 
             if (order.Selection.Children[0].Id.Contains("!"))
             {
-                var splitted = order.Selection.Children[0].Id.Split('!');
-                productId = splitted[0];
+                productId = order.Selection.Children[0].Id.Split('!')[0];
             }
 
             req.Product = new Product();
@@ -224,7 +223,7 @@
 
                 if (epmService != null)
                 {
-                    //v.g. because regio is type 3 and hard to exclude find a better way 20240226
+                    // v.g. because regio is type 3 and hard to exclude find a better way 20240226
                     if (epmService.BrandId == 6 && !epmService.Id.StartsWith("RZG"))
                     {
                         req.Product.option.Add(new Option() { Value = x.Id, Id = epmService.Name });
@@ -249,6 +248,7 @@
                     mandatoryServices.ForEach(ser =>
                     {
                         var epmServiceMandatory = tivanoCache.Options.FirstOrDefault(s => s.Id == ser.OptionId);
+
                         if (epmServiceMandatory != null)
                         {
                             req.Product.option.Add(new Option { Value = ser.OptionId, Id = epmServiceMandatory.Name });
@@ -263,6 +263,18 @@
                     {
                         req.Product.option.Remove(optionToRemove);
                     }
+                }
+
+                // 2024-11-28 sm: fix mandatory if selected Gigacombi
+                if (req.Product.option.Select(x => x.Id).Contains("AiOMarker"))
+                {
+                    var goody = tivanoCache.Options.FirstOrDefault(s => s.Id == "AiOTelefonFlatVorteil");
+
+                    req.Product.option.Add(new Option()
+                    {
+                        Id = goody.Id,
+                        Value = goody.Name
+                    });
                 }
             }
 
