@@ -11,5 +11,9 @@
         Task<TanDTO> ValidateTan(TanDTO model);
 
         Task<TanDTO> ValidateTanTyped(TanDTO model);
+
+        string DecodeJWTUsername(string token);
+
+        string GetToken();
     }
 }

@@ -88,7 +88,7 @@
                 activationOrderPrintRequest.Installation.HomeId = order.InstallationSite.HomeId;
             }
 
-            if (order.InstallationSite.OwnershipStatus != string.Empty)
+            if (order.InstallationSite.OwnershipStatus != string.Empty || order.InstallationSite.OwnershipStatus == "Keine")
             {
                 activationOrderPrintRequest.Installation.OwnershipStatus = order.InstallationSite.OwnershipStatus;
             }
@@ -115,8 +115,11 @@
                 StrNr = process.Customer.Address.Nr + process.Customer.Address.Nre
             };
 
-            activationOrderPrintRequest.Installation.DesiredInstDate = (order.ActivationDate.Date == DateTime.Today) ? AddBusinessDays(order.ActivationDate, 21).ToString("yyyy-MM-dd") : order.ActivationDate.ToString("yyyy-MM-dd");
-
+            if (order.InstallationSite.OwnershipStatus != "Keine")
+            {
+                activationOrderPrintRequest.Installation.DesiredInstDate = (order.ActivationDate.Date == DateTime.Today) ? AddBusinessDays(order.ActivationDate, 21).ToString("yyyy-MM-dd") : order.ActivationDate.ToString("yyyy-MM-dd");
+            }
+            
             // then the customer selected different installation address in the ui
             if (order.InstallationSite != null && !string.IsNullOrEmpty(order.InstallationSite.Street))
             {
@@ -222,7 +225,13 @@
                     //v.g. because regio is type 3 and hard to exclude find a better way 20240226
                     if (epmService.BrandId == 6 && !epmService.Id.StartsWith("RZG"))
                     {
-                        req.Product.option.Add(new Option() { Value = x.Id, Id = epmService.Name });
+                        var option = new Option
+                        {
+                            Id = epmService.Name,
+                            Value = x.Id.Contains("!") ? x.Id.Split("!")[0] : x.Id
+                        };
+
+                        req.Product.option.Add(option);
                     }
                 }
             });
