@@ -232,30 +232,31 @@
 
             if (process.Current.PortingNumberType != EPortingNumberType.multiple)
             {
-                var mandatoryServices = tivanoCache.Maps.Where(m => m.productId == process.Orders[0].Selection.Children[0].Id
-                                                                              && m.hardwareId == process.Orders[0].Selection.Children[0].Children[0].Id
-                                                                              && m.mandatory == true
-                                                                              && m.serviceType == EServiceType.inclusiveHidden).ToList();
+                var mandatoryServices = tivanoCache.Maps.Where(m => m.ProductId == process.Orders[0].Selection.Children[0].Id
+                                                                              && m.HardwareId == process.Orders[0].Selection.Children[0].Children[0].Id
+                                                                              && m.Mandatory
+                                                                              && m.ServiceType == EServiceType.inclusiveHidden).ToList();
 
-                var servicesToRemove = tivanoCache.Maps.Where(m => m.productId == process.Orders[0].Selection.Children[0].Id
-                                                                 && m.hardwareId == process.Orders[0].Selection.Children[0].Children[0].Id
-                                                                 && m.mandatory == true && m.configType == EConfigTypeProductSubService.TivanoMultiPorting).ToList();
+                var servicesToRemove = tivanoCache.Maps.Where(m => m.ProductId == process.Orders[0].Selection.Children[0].Id
+                                                                 && m.HardwareId == process.Orders[0].Selection.Children[0].Children[0].Id
+                                                                 && m.Mandatory
+                                                                 && m.ConfigType == EConfigTypeProductSubService.TivanoMultiPorting).ToList();
 
                 if (mandatoryServices.Count > 0)
                 {
                     mandatoryServices.ForEach(ser =>
                     {
-                        var epmServiceMandatory = tivanoCache.Options.FirstOrDefault(s => s.Id == ser.optionId);
+                        var epmServiceMandatory = tivanoCache.Options.FirstOrDefault(s => s.Id == ser.OptionId);
                         if (epmServiceMandatory != null)
                         {
-                            req.Product.option.Add(new Option { Value = ser.optionId, Id = epmServiceMandatory.Name });
+                            req.Product.option.Add(new Option { Value = ser.OptionId, Id = epmServiceMandatory.Name });
                         }
                     });
                 }
 
                 foreach (var serviceToRemove in servicesToRemove)
                 {
-                    var optionToRemove = req.Product.option.FirstOrDefault(opt => opt.Value == serviceToRemove.optionId);
+                    var optionToRemove = req.Product.option.FirstOrDefault(opt => opt.Value == serviceToRemove.OptionId);
                     if (optionToRemove != null)
                     {
                         req.Product.option.Remove(optionToRemove);
