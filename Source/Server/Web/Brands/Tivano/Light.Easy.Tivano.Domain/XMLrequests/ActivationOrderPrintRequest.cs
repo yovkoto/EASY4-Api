@@ -115,11 +115,11 @@
                 StrNr = process.Customer.Address.Nr + process.Customer.Address.Nre
             };
 
-            // 2024-11-28 sm: removed in the call with SP & FK.
-            //if (order.InstallationSite.OwnershipStatus != "Keine")
-            //{
-            //    activationOrderPrintRequest.Installation.DesiredInstDate = (order.ActivationDate.Date == DateTime.Today) ? AddBusinessDays(order.ActivationDate, 21).ToString("yyyy-MM-dd") : order.ActivationDate.ToString("yyyy-MM-dd");
-            //}
+            if (!order.ExcludeXmlProps.HasValue ||
+                ((order.ExcludeXmlProps.Value & EExcludeXmlProps.DesiredInstallationDate) != EExcludeXmlProps.DesiredInstallationDate))
+            {
+                activationOrderPrintRequest.Installation.DesiredInstDate = (order.ActivationDate.Date == DateTime.Today) ? AddBusinessDays(order.ActivationDate, 21).ToString("yyyy-MM-dd") : order.ActivationDate.ToString("yyyy-MM-dd");
+            }
 
             // then the customer selected different installation address in the ui
             if (order.InstallationSite != null && !string.IsNullOrEmpty(order.InstallationSite.Street))
@@ -273,7 +273,7 @@
                 }
 
                 // 2024-11-28 sm: fix mandatory if selected Gigacombi
-                if (req.Product.option.Select(x => x.Id).Contains("AiOMarker"))
+                if (req.Product.option.Select(x => x.Id).Contains("AllInOne.Marker"))
                 {
                     var goody = tivanoCache.Options.FirstOrDefault(s => s.Id == "AiOTelefonFlatVorteil");
 
