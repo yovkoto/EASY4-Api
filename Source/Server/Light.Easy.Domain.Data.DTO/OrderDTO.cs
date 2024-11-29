@@ -52,6 +52,8 @@
 
         public EActivationType ActivationType { get; set; }
 
+        public EExcludeXmlProps? ExcludeXmlProps { get; set; }
+
         public EBusinessCase BusinessCase { get; set; }
 
         /// <summary>
