@@ -11,6 +11,16 @@ provisioner: disk.csi.azure.com
 reclaimPolicy: Retain
 volumeBindingMode: WaitForFirstConsumer
 ---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: thp-cfg
+data:
+  enabled: |
+    [never] madvise never
+  defrag: |
+    [never] madvise never
+---
 # apiVersion: storage.k8s.io/v1
 # kind: StorageClass
 # allowVolumeExpansion: true
@@ -123,7 +133,12 @@ spec:
           volumeMounts:
             - name: mongodb-pv
               mountPath: /dbdata
-
+            - name: thp-cfg
+              mountPath: /sys/kernel/mm/transparent_hugepage/enabled
+              subPath: enabled
+            - name: thp-cfg
+              mountPath: /sys/kernel/mm/transparent_hugepage/defrag
+              subPath: defrag
             # - name: mongodb-pv-old
             #   mountPath: /mnt/mongodb-old
             #   readOnly: false
@@ -157,7 +172,10 @@ spec:
             - name: mongodb-pv
               mountPath: /dbdata
       serviceAccountName: ""
-      # volumes:
+      volumes:
+        - name: thp-cfg
+          configMap:
+            name: thp-cfg
       #   - name: mongodb-pv-old
       #     persistentVolumeClaim:
       #       claimName: pvc-azuredisk-old
