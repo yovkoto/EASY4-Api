@@ -5,7 +5,7 @@ metadata:
   name: azurefile-mongodb
 parameters:
   skuName: StandardSSD_LRS
-  fsType: ext4
+  fsType: xfs
   # cachingMode: None # Because we use only 4 GiB (https://learn.microsoft.com/en-us/azure/virtual-machines/windows/premium-storage-performance#disk-caching)
 provisioner: disk.csi.azure.com
 reclaimPolicy: Retain
@@ -42,7 +42,7 @@ volumeBindingMode: WaitForFirstConsumer
 #   storageClassName: azurefile-mongodb-old
 #   csi:
 #     driver: disk.csi.azure.com
-#     volumeHandle: /subscriptions/1f0830d8-c45b-4cca-94e2-ca5206a140b8/resourceGroups/MC_K8S-INT_K8S-INT_GERMANYWESTCENTRAL/providers/Microsoft.Compute/disks/pvc-2dbafd24-b2f2-4667-8678-fffd34fc9936
+#     volumeHandle: /subscriptions/1f0830d8-c45b-4cca-94e2-ca5206a140b8/resourceGroups/MC_K8S-INT_K8S-INT_GERMANYWESTCENTRAL/providers/Microsoft.Compute/disks/pvc-f36db20b-8984-479b-b941-ef311223e9db
 #     volumeAttributes:
 #       fsType: ext4
 # ---
@@ -157,10 +157,10 @@ spec:
             - name: mongodb-pv
               mountPath: /dbdata
       serviceAccountName: ""
-      volumes:
-        # - name: mongodb-pv-old
-        #   persistentVolumeClaim:
-        #     claimName: pvc-azuredisk-old
+      # volumes:
+      #   - name: mongodb-pv-old
+      #     persistentVolumeClaim:
+      #       claimName: pvc-azuredisk-old
   volumeClaimTemplates:
     - metadata:
         name: mongodb-pv
