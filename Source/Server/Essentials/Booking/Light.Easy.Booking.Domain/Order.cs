@@ -56,6 +56,8 @@
 
         public int? CommissionPoints { get; set; }
 
+        public EExcludeXmlProps? ExcludeXmlProps { get; set; }
+
         public virtual Customer MnpCustomer { get; set; }
 
         public virtual Customer AccessOwner { get; set; }

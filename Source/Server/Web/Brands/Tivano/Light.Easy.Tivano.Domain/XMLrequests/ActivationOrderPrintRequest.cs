@@ -88,7 +88,7 @@
                 activationOrderPrintRequest.Installation.HomeId = order.InstallationSite.HomeId;
             }
 
-            if (order.InstallationSite.OwnershipStatus != string.Empty || order.InstallationSite.OwnershipStatus == "Keine")
+            if (order.InstallationSite.OwnershipStatus != string.Empty && order.InstallationSite.OwnershipStatus != "Keine")
             {
                 activationOrderPrintRequest.Installation.OwnershipStatus = order.InstallationSite.OwnershipStatus;
             }
@@ -115,11 +115,12 @@
                 StrNr = process.Customer.Address.Nr + process.Customer.Address.Nre
             };
 
-            if (order.InstallationSite.OwnershipStatus != "Keine")
+            if (!order.ExcludeXmlProps.HasValue ||
+                ((order.ExcludeXmlProps.Value & EExcludeXmlProps.DesiredInstallationDate) != EExcludeXmlProps.DesiredInstallationDate))
             {
                 activationOrderPrintRequest.Installation.DesiredInstDate = (order.ActivationDate.Date == DateTime.Today) ? AddBusinessDays(order.ActivationDate, 21).ToString("yyyy-MM-dd") : order.ActivationDate.ToString("yyyy-MM-dd");
             }
-            
+
             // then the customer selected different installation address in the ui
             if (order.InstallationSite != null && !string.IsNullOrEmpty(order.InstallationSite.Street))
             {
@@ -201,28 +202,29 @@
 
         public static void PrepareBookedProducts(ActivationOrderPrintRequestXML req, ProcessDTO process, BrandDTO tivanoCache)
         {
+            var order = process.Orders.Where(x => x.BrandId == BrandKeys.Tivano).FirstOrDefault();
+
             var productId = process.Orders[0].Selection.Children[0].Id;
 
-            if (process.Orders[0].Selection.Children[0].Id.Contains("!"))
+            if (order.Selection.Children[0].Id.Contains("!"))
             {
-                var splitted = process.Orders[0].Selection.Children[0].Id.Split('!');
-                productId = splitted[0];
+                productId = order.Selection.Children[0].Id.Split('!')[0];
             }
 
             req.Product = new Product();
             req.Product.Id = productId;
             req.Product.option = new List<Option>
             {
-                new Option() { Value = process.Orders[0].Selection.Children[0].Children[0].Id, Id = "Hardware.Modem" }
+                new Option() { Value = order.Selection.Children[0].Children[0].Id, Id = "Hardware.Modem" }
             };
 
-            process.Orders[0].Selection.Children[0].Children[0].Children.ForEach(x =>
+            order.Selection.Children[0].Children[0].Children.ForEach(x =>
             {
                 var epmService = tivanoCache.Options.FirstOrDefault(s => s.Id == x.Id);
 
                 if (epmService != null)
                 {
-                    //v.g. because regio is type 3 and hard to exclude find a better way 20240226
+                    // v.g. because regio is type 3 and hard to exclude find a better way 20240226
                     if (epmService.BrandId == 6 && !epmService.Id.StartsWith("RZG"))
                     {
                         var option = new Option
@@ -238,44 +240,58 @@
 
             if (process.Current.PortingNumberType != EPortingNumberType.multiple)
             {
-                var mandatoryServices = tivanoCache.Maps.Where(m => m.productId == process.Orders[0].Selection.Children[0].Id
-                                                                              && m.hardwareId == process.Orders[0].Selection.Children[0].Children[0].Id
-                                                                              && m.mandatory == true
-                                                                              && m.serviceType == EServiceType.inclusiveHidden).ToList();
+                var mandatoryServices = tivanoCache.Maps.Where(m => m.ProductId == order.Selection.Children[0].Id
+                                                                              && m.HardwareId == order.Selection.Children[0].Children[0].Id
+                                                                              && m.Mandatory
+                                                                              && m.ServiceType == EServiceType.inclusiveHidden).ToList();
 
-                var servicesToRemove = tivanoCache.Maps.Where(m => m.productId == process.Orders[0].Selection.Children[0].Id
-                                                                 && m.hardwareId == process.Orders[0].Selection.Children[0].Children[0].Id
-                                                                 && m.mandatory == true && m.configType == EConfigTypeProductSubService.TivanoMultiPorting).ToList();
+                var servicesToRemove = tivanoCache.Maps.Where(m => m.ProductId == order.Selection.Children[0].Id
+                                                                 && m.HardwareId == order.Selection.Children[0].Children[0].Id
+                                                                 && m.Mandatory
+                                                                 && m.ConfigType == EConfigTypeProductSubService.TivanoMultiPorting).ToList();
 
                 if (mandatoryServices.Count > 0)
                 {
                     mandatoryServices.ForEach(ser =>
                     {
-                        var epmServiceMandatory = tivanoCache.Options.FirstOrDefault(s => s.Id == ser.optionId);
+                        var epmServiceMandatory = tivanoCache.Options.FirstOrDefault(s => s.Id == ser.OptionId);
+
                         if (epmServiceMandatory != null)
                         {
-                            req.Product.option.Add(new Option { Value = ser.optionId, Id = epmServiceMandatory.Name });
+                            req.Product.option.Add(new Option { Value = ser.OptionId, Id = epmServiceMandatory.Name });
                         }
                     });
                 }
 
                 foreach (var serviceToRemove in servicesToRemove)
                 {
-                    var optionToRemove = req.Product.option.FirstOrDefault(opt => opt.Value == serviceToRemove.optionId);
+                    var optionToRemove = req.Product.option.FirstOrDefault(opt => opt.Value == serviceToRemove.OptionId);
                     if (optionToRemove != null)
                     {
                         req.Product.option.Remove(optionToRemove);
                     }
                 }
+
+                // 2024-11-28 sm: fix mandatory if selected Gigacombi
+                if (req.Product.option.Select(x => x.Id).Contains("AllInOne.Marker"))
+                {
+                    var goody = tivanoCache.Options.FirstOrDefault(s => s.Id == "AiOTelefonFlatVorteil");
+
+                    req.Product.option.Add(new Option()
+                    {
+                        Id = goody.Name,
+                        Value = goody.Id
+                    });
+                }
             }
 
             if (process.Current.PortingNumberType == EPortingNumberType.multiple &&
                 process.Current.BrandId == BrandKeys.Tivano &&
-                process.Orders[0].ActivationType == EActivationType.portDefault)
+                order.ActivationType == EActivationType.portDefault)
             {
                 req.Product.option.Add(new Option() { Value = "Rufnummer2+", Id = "Phone.RufnummernPortierung" });
             }
-            else if (process.Orders[0].ActivationType == EActivationType.portDefault)
+            else if (order.ActivationType == EActivationType.portDefault)
             {
                 req.Product.option.Add(new Option() { Value = "Rufnummer1", Id = "Phone.RufnummernPortierung" });
             }
