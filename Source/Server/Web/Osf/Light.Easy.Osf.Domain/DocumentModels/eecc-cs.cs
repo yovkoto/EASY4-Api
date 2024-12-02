@@ -144,7 +144,7 @@
 
         public IOsfContainer GetContainer(string brand)
         {
-            if (brand == BrandKeys.Dsl)
+            if (brand == BrandKeys.Dsl || brand == BrandKeys.Tivano)
                 return this.FixedNet;
             else if (brand == BrandKeys.Vodafone)
                 return this.MobilePostPaid;
