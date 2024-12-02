@@ -354,10 +354,10 @@
             UserDTO userDTO = new UserDTO();
             userDTO.Username = username;
             var dateDeleted = DateTime.Now;
-            userDTO.Firstname = "Gelöscht am: " + dateDeleted.ToString();
-            userDTO.Surname = "Gelöscht am: " + dateDeleted.ToString();
-            userDTO.Mobile = "Gelöscht am: " + dateDeleted.ToString();
-            userDTO.Email = "Gelöscht am: " + dateDeleted.ToString();
+            userDTO.Firstname = "Gelöscht am: " + dateDeleted.ToString(Defaults.DateUI);
+            userDTO.Surname = "Gelöscht am: " + dateDeleted.ToString(Defaults.DateUI);
+            userDTO.Mobile = "Gelöscht am: " + dateDeleted.ToString(Defaults.DateUI);
+            userDTO.Email = "Gelöscht am: " + dateDeleted.ToString(Defaults.DateUI);
             userDTO.StatusId = (int)EUserStatus.inactive;
 
             await this.Update(userDTO);

@@ -10,21 +10,21 @@
 
     public class OptionMapDTO
     {
-        public string productId { get; set; }
+        public string ProductId { get; set; }
 
-        public string hardwareId { get; set; }
+        public string HardwareId { get; set; }
 
-        public string optionId { get; set; }
+        public string OptionId { get; set; }
 
-        public bool mandatory { get; set; }
+        public bool Mandatory { get; set; }
 
-        public EBusinessCase businessCase { get; set; }
+        public EBusinessCase BusinessCase { get; set; }
 
-        public EActivationType activationType { get; set; }
+        public EActivationType ActivationType { get; set; }
 
-        public EServiceType serviceType { get; set; }
+        public EServiceType ServiceType { get; set; }
 
-        public EConfigTypeProductSubService configType { get; set; }
+        public EConfigTypeProductSubService ConfigType { get; set; }
     }
 
     public class BrandDTO : BaseModelContext<string>, IMapFrom<Brand>, IContainsError, IBusObject, ICacheable

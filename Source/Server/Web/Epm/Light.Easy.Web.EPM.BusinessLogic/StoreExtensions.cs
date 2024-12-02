@@ -34,14 +34,14 @@
                 .Join(brand.Options, x => x.M.OptionId, o => o.Id, (x, o) => new { PH = x.PH, M = x.M, P = x.P, H = x.H, O = o })
                 .Select(x => new OptionMapDTO()
                 {
-                    productId = x.P.Key,
-                    optionId = x.O.Key,
-                    hardwareId = x.H.Key,
-                    businessCase = x.PH.BusinessCase,
-                    activationType = x.PH.ActivationType,
-                    mandatory = x.M.Mandatory ?? false,
-                    serviceType = (EServiceType)x.O.Type,
-                    configType = (EConfigTypeProductSubService)x.M.ConfigTypeId
+                    ProductId = x.P.Key,
+                    OptionId = x.O.Key,
+                    HardwareId = x.H.Key,
+                    BusinessCase = x.PH.BusinessCase,
+                    ActivationType = x.PH.ActivationType,
+                    Mandatory = x.M.Mandatory ?? false,
+                    ServiceType = (EServiceType)x.O.Type,
+                    ConfigType = (EConfigTypeProductSubService)x.M.ConfigTypeId
                 })
                 .ToList();
 
