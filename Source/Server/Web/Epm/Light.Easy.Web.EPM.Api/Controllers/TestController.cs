@@ -1,4 +1,4 @@
-﻿// #if DEBUG // TODO: add #if DEBUG back
+﻿#if DEBUG
 namespace Light.Easy.Web.EPM.Api.Controllers
 {
     using System.Threading.Tasks;
@@ -17,7 +17,7 @@ namespace Light.Easy.Web.EPM.Api.Controllers
     [Authorize(Policy = Policies.Authenticated)]
     public class TestController : EasyBaseController
     {
-        private IBrandApiService brandApiService;
+        private readonly IBrandApiService brandApiService;
         private readonly ILogger logger;
 
         public TestController(IBrandApiService brandApiService, ILogger<TestController> logger)
@@ -25,12 +25,6 @@ namespace Light.Easy.Web.EPM.Api.Controllers
         {
             this.brandApiService = brandApiService;
             this.logger = logger;
-        }
-
-        [HttpGet]
-        public object Get()
-        {
-            return new { msg = "hi" };
         }
 
         [HttpGet("[action]")]
@@ -48,9 +42,9 @@ namespace Light.Easy.Web.EPM.Api.Controllers
         }
 
         /// <summary>
-        ///
+        /// Just test.
         /// </summary>
-        /// <param name="model"></param>
+        /// <param name="model">The model.</param>
         /// <returns>A <see cref="Task{TResult}"/> representing the result of the asynchronous operation.</returns>
         [HttpPost]
         [Route("~/test/run")]
@@ -68,8 +62,8 @@ namespace Light.Easy.Web.EPM.Api.Controllers
                     Url = string.Empty
                 });
             },
-            null,
-            null);
+                null,
+                null);
         }
 
         public class TestAccountDTO
@@ -84,4 +78,4 @@ namespace Light.Easy.Web.EPM.Api.Controllers
         }
     }
 }
-//#endif
+#endif
