@@ -8,10 +8,13 @@
     using Light.Easy.ContractSummary.Domain;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Controllers;
     using Light.Easy.Domain.Shared.Models;
+    using Light.Easy.Domain.Web.Attributes;
     using Light.Easy.Osf.BusinessLogic;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
     using Light.Easy.Osf.BusinessLogic.Models;
@@ -92,6 +95,7 @@
         }
 
         [HttpPost("[action]")]
+        [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
         public async Task<ActionResult<ConfirmSummaryResponseModel>> Confirm(OperationContextTyped<ConfirmSummaryRequestModel> req)
         {
             var csEntity = await this.contractSummaryRepository.GetByKey(req.GetModel().ContractSummaryId)
@@ -171,6 +175,7 @@
         }
 
         [HttpPost("[action]")]
+        [AuthorizeRoles(Roles = Roles.E3User)]
         public async Task<IActionResult> Process(OperationContextTyped<CsProcess> context, Guid processId)
         {
             var res = await this.contractSummaryService.Prepare(context.Unwrap(this.HttpContext)) as ContractSummaryModel;
