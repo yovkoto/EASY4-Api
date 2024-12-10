@@ -69,7 +69,7 @@
             try
             {
                 var order = process.Orders.First(x => x.BrandId == BrandKeys.Tivano);
-                
+
                 IApiResponse<ActivationOrderPrintResponseRaw> res = await this.brandApiService.RunAsync<ActivationOrderPrintResponse, ActivationOrderPrintResponseRaw>(
                     this.PrepareRequest(new ActivationOrderPrintRequest(context, process, this.brandCache.Data)));
 

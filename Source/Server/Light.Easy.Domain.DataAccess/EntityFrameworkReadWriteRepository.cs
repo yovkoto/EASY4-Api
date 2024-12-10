@@ -59,6 +59,30 @@
         }
 
         /// <inheritdoc/>
+        public virtual async Task Manipulate<TKey>(TKey id, Func<TEntity, bool> apply)
+        {
+            if (apply == null)
+            {
+                throw new ArgumentNullException("Apply can not be null.");
+            }
+
+            var dbContext = this.GetDbContext();
+
+            var entity = Activator.CreateInstance<TEntity>();
+
+            dbContext.Attach(entity);
+
+            typeof(TEntity).GetProperty("Id")?.SetValue(entity, id); // Assuming "Id" is the key property
+
+            if (apply(entity))
+            {
+                dbContext.Entry(entity).State = EntityState.Modified;
+
+                await dbContext.SaveChangesAsync();
+            }
+        }
+
+        /// <inheritdoc/>
         public virtual async Task<IEnumerable<TEntity>> AddRange(IEnumerable<TEntity> entities)
         {
             var dbContext = this.GetDbContext();
