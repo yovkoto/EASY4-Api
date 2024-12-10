@@ -69,7 +69,10 @@
                             model.Callback,
                             model.Consent,
                             model.Brand,
-                            model.CreditDebitType
+                            model.CreditDebitType,
+                            model.BusinessCase,
+                            model.CustomerBirthday,
+                            model.NoIdScanRequired,
                         }, timeout: RequestTimeout.None);
 
                     var response = await req.GetResponse<SignStartResponse>();

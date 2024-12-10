@@ -168,7 +168,8 @@
             {
                 var o = process.Orders[i];
 
-                if (o.BrandId == BrandKeys.Cable || o.BrandId == BrandKeys.Vodafone)
+                // 2024-12-09 sm: LDEV-1614
+                if (o.BrandId == BrandKeys.Cable || o.BrandId == BrandKeys.Vodafone || o.BrandId == BrandKeys.VodafoneBusiness)
                 {
                     if (o.Selection.Children.Count > 1)
                     {
@@ -179,6 +180,7 @@
                                 Id = Guid.NewGuid(),
                                 BrandId = o.BrandId,
                                 ActivationType = o.ActivationType,
+                                RvnId = o.RvnId, // 2024-12-09 sm: important for vfb pcat
                                 Selection = new CsTree()
                                 {
                                     Children = new List<CsTree>()
