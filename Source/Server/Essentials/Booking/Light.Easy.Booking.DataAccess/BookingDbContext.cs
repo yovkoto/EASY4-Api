@@ -79,6 +79,8 @@
 
         public DbSet<OrderStateCable> OrderStateCables { get; set; }
 
+        public DbSet<DigitalSignSkipReason> DigitalSignSkipReasons { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.ApplyConfigurationsFromAssembly(typeof(BookingDbContext).Assembly);
