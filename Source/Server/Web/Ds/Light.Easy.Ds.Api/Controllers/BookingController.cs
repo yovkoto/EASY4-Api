@@ -35,7 +35,18 @@
             var req = client.Create(new DigitalSignArchive());
 
             var response = await req.GetResponse<DigitalSignArchive>();
-            
+
+            return this.Ok(response.Message);
+        }
+
+        [HttpPost]
+        [Route("[action]")]
+        public async Task<IActionResult> AddSkipReason(DigitalSignSkipReason skipReason)
+        {
+            var client = this.bus.CreateRequestClient<DigitalSignSkipReason>();
+            var req = client.Create(skipReason);
+            var response = await req.GetResponse<DigitalSignSkipReason>();
+
             return this.Ok(response.Message);
         }
     }

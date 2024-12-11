@@ -433,6 +433,31 @@ namespace Light.Easy.Migrations.Booking.Migrations
                     b.ToTable("DigitalSignArchive", "booking");
                 });
 
+            modelBuilder.Entity("Light.Easy.Booking.Domain.DigitalSignSkipReason", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ContractId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Msisdn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SelectedReason")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Void")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("DigitalSignSkipReason", "booking");
+                });
+
             modelBuilder.Entity("Light.Easy.Booking.Domain.Document", b =>
                 {
                     b.Property<Guid>("Id")
