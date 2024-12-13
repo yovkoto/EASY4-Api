@@ -1,6 +1,8 @@
 ﻿namespace Light.Easy.Ds.Api.Messaging.Sagas
 {
     using System;
+    using System.Collections.Generic;
+    using System.IO;
     using System.Net.Http;
     using System.Text;
     using System.Threading.Tasks;
@@ -14,6 +16,7 @@
     using MassTransit;
     using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
+    using Syncfusion.Pdf;
     using static Light.Easy.Domain.Common.Constants;
 
     public interface IExpiredSign
@@ -161,14 +164,39 @@
                 this.When(this.DownloadSignedPdfResponseEvent)
                   .ThenAsync(async x =>
                   {
-                      x.Saga.PdfFileName = x.Message.Name;
+                      //x.Saga.PdfFileName = x.Message.Name;
+                      x.Saga.PdfFileName = "gpTest.pdf";
 
                       using var client = new HttpClient();
+
+                      using PdfDocument finalDocument = new Syncfusion.Pdf.PdfDocument();
+                      var streams = new List<Stream>();
+                      foreach (var pdf in x.Message.PDFs)
+                      {
+                          //Get the stream from an existing PDF document. 
+                          using var pdfStream = new MemoryStream();
+                          var bytes = Convert.FromBase64String(pdf.Base64Data);
+                          await pdfStream.WriteAsync(bytes);
+
+                          streams.Add(pdfStream);
+                      }
+
+                      //Merge PDF documents. 
+                      PdfDocumentBase.Merge(finalDocument, streams);
+                      //Save the document. 
+                      using var outputStream = new MemoryStream();
+
+                      finalDocument.Save(outputStream);
+                      using var reader = new StreamReader(outputStream);
+
+                      var a = Convert.ToBase64String(outputStream.ToArray());
+
+                      this.logger.LogDebug($"gp pdf value: {a}");
 
                       this.logger.LogInformation($"Sending callback to {x.Saga.CallbackPostUrl} for order {x.Saga.OrderId}");
                       this.logger.LogWarning($"gptest: {x.Message.Base64PdfSigned.Value}");
 
-                      var modelToSend = new { Pdf = await x.Message.Base64PdfSigned.Value, x.Saga.OrderId };
+                      var modelToSend = new { Pdf = a, x.Saga.OrderId };
 
                       var content = new StringContent(JsonConvert.SerializeObject(modelToSend), Encoding.UTF8, "application/json");
 
@@ -221,7 +249,7 @@
 
         public Event<ISignCallbackMessage> SignCallbackEvent { get; private set; }
 
-        public Event<DownloadSignedPdfResponse> DownloadSignedPdfResponseEvent { get; private set; }
+        public Event<Domain.Dtos.IdNow.DownloadSignedPdfResponse> DownloadSignedPdfResponseEvent { get; private set; }
 
         public Event<ICheckState> StatusCheckRequested { get; private set; }
 
