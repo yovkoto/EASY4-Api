@@ -1,0 +1,13 @@
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+allowVolumeExpansion: true
+metadata:
+  name: mongodb-disk-zrs
+  namespace: db
+parameters:
+  skuName: StandardSSD_ZRS
+  fsType: xfs
+  # cachingMode: None # Because we use only 4 GiB (https://learn.microsoft.com/en-us/azure/virtual-machines/windows/premium-storage-performance#disk-caching)
+provisioner: disk.csi.azure.com
+reclaimPolicy: Retain
+volumeBindingMode: WaitForFirstConsumer
