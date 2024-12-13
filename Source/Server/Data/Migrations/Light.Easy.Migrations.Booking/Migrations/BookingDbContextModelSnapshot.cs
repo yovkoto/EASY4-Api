@@ -441,8 +441,14 @@ namespace Light.Easy.Migrations.Booking.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("Brand")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("ContractId")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("Created")
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("Msisdn")
                         .HasColumnType("nvarchar(max)");
@@ -450,7 +456,7 @@ namespace Light.Easy.Migrations.Booking.Migrations
                     b.Property<string>("SelectedReason")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("Void")
+                    b.Property<string>("Username")
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
