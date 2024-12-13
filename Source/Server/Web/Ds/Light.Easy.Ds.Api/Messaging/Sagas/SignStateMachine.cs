@@ -166,6 +166,7 @@
                       using var client = new HttpClient();
 
                       this.logger.LogInformation($"Sending callback to {x.Saga.CallbackPostUrl} for order {x.Saga.OrderId}");
+                      this.logger.LogWarning($"gptest: {x.Message.Base64PdfSigned.Value}");
 
                       var modelToSend = new { Pdf = await x.Message.Base64PdfSigned.Value, x.Saga.OrderId };
 
