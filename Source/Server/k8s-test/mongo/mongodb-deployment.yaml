@@ -1,16 +1,3 @@
-apiVersion: storage.k8s.io/v1
-kind: StorageClass
-allowVolumeExpansion: true
-metadata:
-  name: azurefile-mongodb
-parameters:
-  skuName: StandardSSD_LRS
-  fsType: ext4
-  # cachingMode: None # Because we use only 4 GiB (https://learn.microsoft.com/en-us/azure/virtual-machines/windows/premium-storage-performance#disk-caching)
-provisioner: disk.csi.azure.com
-reclaimPolicy: Retain
-volumeBindingMode: WaitForFirstConsumer
----
 # apiVersion: storage.k8s.io/v1
 # kind: StorageClass
 # allowVolumeExpansion: true
@@ -18,10 +5,10 @@ volumeBindingMode: WaitForFirstConsumer
 #   labels:
 #     addonmanager.kubernetes.io/mode: EnsureExists
 #     kubernetes.io/cluster-service: "true"
-#   name: azurefile-mongodb-old
+#   name: mongodb-disk-old
 # parameters:
 #   skuName: StandardSSD_LRS
-#   fsType: ext4
+#   fsType: xfs
 #   cachingMode: None # Because we use only 4 GiB (https://learn.microsoft.com/en-us/azure/virtual-machines/windows/premium-storage-performance#disk-caching)
 # provisioner: disk.csi.azure.com
 # reclaimPolicy: Retain
@@ -39,12 +26,12 @@ volumeBindingMode: WaitForFirstConsumer
 #   accessModes:
 #     - ReadWriteOnce
 #   persistentVolumeReclaimPolicy: Retain
-#   storageClassName: azurefile-mongodb-old
+#   storageClassName: mongodb-disk-old
 #   csi:
 #     driver: disk.csi.azure.com
-#     volumeHandle: /subscriptions/1f0830d8-c45b-4cca-94e2-ca5206a140b8/resourceGroups/MC_K8S-INT_K8S-INT_GERMANYWESTCENTRAL/providers/Microsoft.Compute/disks/pvc-2dbafd24-b2f2-4667-8678-fffd34fc9936
+#     volumeHandle: /subscriptions/1f0830d8-c45b-4cca-94e2-ca5206a140b8/resourceGroups/MC_K8S-INT_K8S-INT_GERMANYWESTCENTRAL/providers/Microsoft.Compute/disks/pvc-5efcec62-0504-4336-a298-181c76e2521d
 #     volumeAttributes:
-#       fsType: ext4
+#       fsType: xfs
 # ---
 # apiVersion: v1
 # kind: PersistentVolumeClaim
@@ -57,73 +44,118 @@ volumeBindingMode: WaitForFirstConsumer
 #     requests:
 #       storage: 10Gi
 #   volumeName: pv-azuredisk-old
-#   storageClassName: azurefile-mongodb-old
+#   storageClassName: mongodb-disk-old
 # ---
-apiVersion: v1
-kind: Service
-metadata:
-  name: mongodb
-  labels:
-    app: mongodb
-spec:
-  clusterIP: None # <= Don't forget!!
-  ports:
-    - protocol: TCP
-      port: 27017
-  selector:
-    app: mongodb
----
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
   name: mongodb
+  namespace: db
 spec:
+  revisionHistoryLimit: 3
+  serviceName: "mongodb"
+  updateStrategy:
+    type: RollingUpdate
   selector:
     matchLabels:
       app: mongodb # has to match .spec.template.metadata.labels
-  serviceName: "mongodb"
-  replicas: 1
+  replicas: 3
   template:
     metadata:
       labels:
         app: mongodb # has to match .spec.selector.matchLabels
     spec:
+      terminationGracePeriodSeconds: 10
       securityContext:
         runAsUser: 999 # 999 for mongodb user / 0 for root
         runAsGroup: 999 # 999 for mongodb user / 0 for root
         fsGroup: 999 # 999 for mongodb user / 0 for root
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector:
+                matchExpressions:
+                  - key: "app"
+                    operator: In
+                    values:
+                      - mongodb
+              topologyKey: "kubernetes.io/hostname"
       containers:
-        - env:
+        - name: mongodb
+          image: mongo:6.0
+          envFrom:
+            - secretRef:
+                name: mongo-secrets
+          env:
             - name: TZ
               value: Europe/Berlin
-            - name: MONGODB_DBNAME
-              value: easy4_test
-            - name: MONGO_INITDB_ROOT_USERNAME
-              valueFrom:
-                secretKeyRef:
-                  name: mongo-secrets
-                  key: MONGO_INITDB_ROOT_USERNAME
-            - name: MONGO_INITDB_ROOT_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: mongo-secrets
-                  key: MONGO_INITDB_ROOT_PASSWORD
-          name: mongodb
-          image: mongo:6.0
-          args: ["--dbpath", "/dbdata"]
-          # Connect to pod and run repair in parralel: `k exec -it mongodb-0 -- bash` => `mongod --dbpath /dbdata --repair --numParallelCollections 4`
-          # Check HDD space: `k exec -it mongodb-0 -- bash -c "df -H"`
+          command:
+            - /bin/sh
+            - -c
+            - |
+              /init/mongo-user.sh &
+              mongod --replSet=rs0 --bind_ip_all --auth --dbpath=/dbdata --keyFile=/init/mongodb.key;
 
           # Use next two comments before repairing mongo only they will not run mongo but only pod with mongod image inside
           # and prevent it from restarting:
           # command: ["/bin/bash", "-c", "--"]
           # args: ["while true; do sleep 30; done;"]
 
+          # Connect to pod and run repair in parralel: `k exec -it mongodb-0 -- bash` => `mongod --dbpath /dbdata --repair --numParallelCollections 4`
+          # Check HDD space: `k exec -it mongodb-0 -- bash -c "df -TH"`
+          lifecycle:
+            preStop:
+              exec:
+                command:
+                  - /bin/bash
+                  - -c
+                  - |
+                    if [ -f /dbdata/admin-user.lock ]; then
+                    if [ "$HOSTNAME" != "mongodb-0" ]; then
+                    mongosh mongodb-0.mongodb:27017 -u $MONGO_INITDB_ROOT_USERNAME -p $MONGO_INITDB_ROOT_PASSWORD --authenticationDatabase=admin --eval 'rs.remove("'$HOSTNAME'.mongodb:27017")';
+                    rm -f /dbdata/admin-user.lock; fi; fi;
+
+          livenessProbe:
+            exec:
+              command:
+                - bash
+                - -c
+                - |
+                  if [[ "$(mongosh localhost:27017 -u $MONGO_INITDB_ROOT_USERNAME -p $MONGO_INITDB_ROOT_PASSWORD --authenticationDatabase=admin --eval 'db.adminCommand({ping:1}).ok' --quiet)" == "1" ]]; then
+                  exit 0;
+                  else exit 1;
+                  fi
+            initialDelaySeconds: 90
+            periodSeconds: 60
+            failureThreshold: 3
+            timeoutSeconds: 5
+          readinessProbe:
+            exec:
+              command:
+                - bash
+                - -c
+                - |
+                  if [[ "$(mongosh localhost:27017 -u $MONGO_INITDB_ROOT_USERNAME -p $MONGO_INITDB_ROOT_PASSWORD --authenticationDatabase=admin --eval 'db.adminCommand({ping:1}).ok' --quiet)" == "1" ]]; then
+                  exit 0;
+                  else exit 1;
+                  fi
+            initialDelaySeconds: 5
+            successThreshold: 1
+            periodSeconds: 30
+            timeoutSeconds: 5
+
           imagePullPolicy: IfNotPresent
           volumeMounts:
             - name: mongodb-pv
               mountPath: /dbdata
-
+            - name: mongo-cfg
+              mountPath: /sys/kernel/mm/transparent_hugepage/enabled
+              subPath: enabled
+            - name: mongo-cfg
+              mountPath: /sys/kernel/mm/transparent_hugepage/defrag
+              subPath: defrag
+            - name: mongo-init
+              mountPath: /init
             # - name: mongodb-pv-old
             #   mountPath: /mnt/mongodb-old
             #   readOnly: false
@@ -131,15 +163,17 @@ spec:
             - containerPort: 27017
           resources:
             requests:
-              memory: "250Mi"
-      restartPolicy: Always
-      # tolerations: # <--- Add tolerations here, directly under spec.template.spec PROD only
-      #   - key: "node"
-      #     operator: "Equal"
-      #     value: "mongo"
-      #     effect: "NoExecute"
-      # nodeSelector:
-      #   node: "mongo"
+              memory: 250Mi
+              cpu: 600m
+            limits:
+              cpu: 1024m
+      tolerations: # <--- Add tolerations here, directly under spec.template.spec PROD only
+        - key: "node"
+          operator: "Equal"
+          value: "mongo"
+          effect: "NoExecute"
+      nodeSelector:
+        node: "mongo"
       initContainers:
         - name: init-sysctl
           image: busybox
@@ -147,7 +181,7 @@ spec:
             [
               "sh",
               "-c",
-              "sysctl -w vm.max_map_count=1677720 && ulimit -n 65536 && chown -R 999:999 /dbdata && chmod 770 /dbdata -R",
+              "sysctl -w vm.max_map_count=1677720 && ulimit -n 65536 && cp /dbinit/* /init -R && chown 999:999 /init -R && chmod 0400 /init/mongodb.key && chmod 0700 /init/mongo-user.sh && chown 999:999 /dbdata -R && chmod 770 /dbdata -R",
             ]
           securityContext:
             privileged: true
@@ -156,8 +190,21 @@ spec:
           volumeMounts:
             - name: mongodb-pv
               mountPath: /dbdata
+            - name: mongo-cfg
+              mountPath: /dbinit/mongo-user.sh
+              subPath: mongo-user.sh
+            - name: mongo-cfg
+              mountPath: /dbinit/mongodb.key
+              subPath: mongodb.key
+            - name: mongo-init
+              mountPath: /init
       serviceAccountName: ""
       volumes:
+        - name: mongo-cfg
+          configMap:
+            name: mongo-cfg
+        - name: mongo-init
+          emptyDir: {}
         # - name: mongodb-pv-old
         #   persistentVolumeClaim:
         #     claimName: pvc-azuredisk-old
@@ -168,5 +215,5 @@ spec:
         accessModes: ["ReadWriteOnce"]
         resources:
           requests:
-            storage: 10Gi
-        storageClassName: azurefile-mongodb
+            storage: 4Gi
+        storageClassName: mongodb-disk-lrs
