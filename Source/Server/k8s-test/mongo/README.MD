@@ -1,203 +1,518 @@
-# Mongo DB deployment
-
-`k create ns db`
-
-`k config set-context --current --namespace=db`
-
-`k apply -f D:\AzureDevOps\Easy4\Api\Source\Server\k8s-test\mongo\mongodb-deployment.yaml`
-
-## If u want to provide external access to mongo it should be read-only to view only the resources in namespace: db
-
- 1. It can be done by creating: Role, RoleBinding and a ServiceAccount, ServiceAccountToken in namespace: db:
-
-      `k apply -f D:\AzureDevOps\Easy4\Api\Source\Server\k8s-test\mongo\rbac-readonly-mongo.yaml`
-
-      role.rbac.authorization.k8s.io/mongo-read-only-role created
-
-      rolebinding.rbac.authorization.k8s.io/mongo-read-only-role-binding created
-
-      serviceaccount/mongo-readonly-sa created
-      
-      secret/mongo-readonly-sa-token created
-
- 2. Get the name of the token created with the Service Account:
-
-    `k get secret mongo-readonly-sa-token -n db -o jsonpath='{.data.token}'`
-
-    ** Decode it using base64 decoder! **
-
- 3. Connect via kubectl with the new token:
+# Deploy mongodb cluster (shards) + Replicaset + Percona MongoDB Operator in AKS
 
 
-    `k config set-credentials mongo-readonly-user --token=<REPLACE_WITH_TOKEN>`
-
- 4. Check the user is added:
-
-    `k config view`
-
- 5. Set a new context using the user and existing cluster definition:
-
-    `k config set-context mongo-readonly-context-int --cluster=k8s-int --namespace=db --user=mongo-readonly-user`
-
- 6. Use the new context
-
-    `k config use-context mongo-readonly-context-int`
-
-## Collections / Documents Count / Mask need and Fields that needs to be Masked.
+### Prereq:
+REF: https://learn.microsoft.com/en-us/azure/aks/mongodb-overview
 
 ```
-
-db.getCollectionNames().sort().forEach(collection =>
-{  
-	const docsCount = db.runCommand({count: collection});
-	print(`${collection} ${docsCount.n}`)
-});
- 
-AccountProperties 187 -> No mask
-CmSupportEntity 243 -> No mask
-CustomerLoginEntity 30 -> No mask
-CustomerPassword 0 -> No mask
-CustomerPasswordMG 24593 -> Needs mask on fields: data (Object)
-EposFile 949457 -> Needs mask on fields: Content(String), Responses(Object [])
-MongoLogEntity 0 -> No mask
-NbaResult 136413 -> No mask
-RankedResult 17626 -> Needs mask on fields: Msisdn (String)
-User 4579509 -> Needs mask on fields: EntityData
-light.easy.ds.api.messaging.sagas.signstate 3026 -> No mask
-light.easy.gateway.api.messaging.sagas.getsupporttypesstate 18 -> Needs mask on fields: GetTypesResponse (Object)
-light.easy.gateway.api.messaging.sagas.validateaddressesstate 3 -> No mask
-
-db.CustomerPasswordMGV.drop();
-db.createView(
-  "CustomerPasswordMGV",
-  "CustomerPasswordMG",
-  [
-    {
-      $addFields: {
-        data: "*****"
-      }
-    }
-  ]
-);
-
-db.EposFileV.drop();
-db.createView(
-  "EposFileV",
-  "EposFile",
-  [
-    {
-      $addFields: {
-        Content: "*****",
-		Responses: "*****"
-      }
-    }
-  ]
-);	
-		
-db.RankedResultV.drop();
-db.createView(
-  "RankedResultV",
-  "RankedResult",
-  [
-    {
-      $addFields: {
-        Msisdn: "*** ** ******"
-      }
-    }
-  ]
-);
-
-db.UserV.drop();
-db.createView(
-  "UserV",
-  "User",
-  [
-    {
-      $addFields: {
-        EntityData: "***"
-      }
-    }
-  ]
-);
-
-db.light.easy.gateway.api.messaging.sagas.getsupporttypesstateV.drop()
-db.createView(
-  "light.easy.gateway.api.messaging.sagas.getsupporttypesstateV",
-  "light.easy.gateway.api.messaging.sagas.getsupporttypesstate",
-  [
-    {
-      $addFields: {
-        GetTypesResponse: "***"
-      }
-    }
-  ]
-);
----------------------------------
-
-db.createRole({
-  role: "readOnlyMasked",
-  privileges: [
-    {
-      resource: { db: "easy4_prod", collection: "AccountProperties" },
-      actions: [ "find" ]
-    },
-	{
-      resource: { db: "easy4_prod", collection: "CmSupportEntity" },
-      actions: [ "find" ]
-    },
-	{
-      resource: { db: "easy4_prod", collection: "CustomerLoginEntity" },
-      actions: [ "find" ]
-    },
-	{
-      resource: { db: "easy4_prod", collection: "CustomerPassword" },
-      actions: [ "find" ]
-    },
-	{
-      resource: { db: "easy4_prod", collection: "CustomerPasswordMGV" },
-      actions: [ "find" ]
-    },
-	{
-      resource: { db: "easy4_prod", collection: "EposFileV" },
-      actions: [ "find" ]
-    },
-	{
-      resource: { db: "easy4_prod", collection: "MongoLogEntity" },
-      actions: [ "find" ]
-    },
-	{
-      resource: { db: "easy4_prod", collection: "NbaResult" },
-      actions: [ "find" ]
-    },
-	{
-      resource: { db: "easy4_prod", collection: "RankedResultV" },
-      actions: [ "find" ]
-    },
-	{
-      resource: { db: "easy4_prod", collection: "UserV" },
-      actions: [ "find" ]
-    },
-	{
-      resource: { db: "easy4_prod", collection: "light.easy.ds.api.messaging.sagas.signstate" },
-      actions: [ "find" ]
-    },
-	{
-      resource: { db: "easy4_prod", collection: "light.easy.gateway.api.messaging.sagas.getsupporttypesstateV" },
-      actions: [ "find" ]
-    },
-	{
-      resource: { db: "easy4_prod", collection: "light.easy.gateway.api.messaging.sagas.validateaddressesstate" },
-      actions: [ "find" ]
-    }
-  ],
-  roles: []
-});
-
-db.createUser({
-  user: "readOnlyUser",
-  pwd: "!!As2345prod",
-  roles: [{role: "readOnlyMasked", db: "easy4_prod"}]
-});
-
+$env:MY_LOCATION="germanywestcentral"
+$env:MY_RESOURCE_GROUP_NAME="k8s-int"
+$env:MY_RESOURCE_GROUP_NAME2="GermanyResourceGroup"
+$env:MY_ACR_REGISTRY="lightds"
+$env:MY_IDENTITY_NAME="mongo-identity-int"
+$env:MY_KEYVAULT_NAME="easykeyvint"
+$env:MY_CLUSTER_NAME="k8s-int"
+$env:SERVICE_ACCOUNT_NAME="mongodb"
+$env:SERVICE_ACCOUNT_NAMESPACE="db"
+$env:AKS_MONGODB_NAMESPACE="db"
+$env:AKS_MONGODB_SECRETS_NAME="cluster-aks-mongodb-secrets"
+$env:AKS_MONGODB_CLUSTER_NAME="cluster-aks-mongodb"
+$env:AKS_MONGODB_SECRETS_ENCRYPTION_KEY="cluster-aks-mongodb-secrets-mongodb-encryption-key"
+$env:AKS_AZURE_SECRETS_NAME="cluster-aks-azure-secrets"
+$env:AKS_MONGODB_BACKUP_STORAGE_ACCOUNT_NAME="k8sint"
+$env:AKS_MONGODB_BACKUP_STORAGE_CONTAINER_NAME="mongodb-backups"
 ```
 
+
+### Configure a workload identity
+
+Create a namespace for the MongoDB cluster by using the k create namespace command:
+
+```
+k create namespace $env:AKS_MONGODB_NAMESPACE --dry-run=client --output yaml | k apply -f -
+
+k config set-context --current --namespace=$env:AKS_MONGODB_NAMESPACE
+```
+
+Create an identity to access secrets in Azure Key Vault:
+
+```
+az identity create --name $env:MY_IDENTITY_NAME --resource-group $env:MY_RESOURCE_GROUP_NAME --output table
+$env:MY_IDENTITY_NAME_ID=$(az identity show --name $env:MY_IDENTITY_NAME -g $env:MY_RESOURCE_GROUP_NAME --query id -o tsv)
+
+$env:MY_IDENTITY_NAME_PRINCIPAL_ID=$(az identity show --name $env:MY_IDENTITY_NAME -g $env:MY_RESOURCE_GROUP_NAME --query principalId -o tsv)
+
+$env:MY_IDENTITY_NAME_CLIENT_ID=$(az identity show --name $env:MY_IDENTITY_NAME -g $env:MY_RESOURCE_GROUP_NAME --query clientId -o tsv)
+```
+
+Get keyvault id and url:
+
+```
+$env:KEYVAULTID=$(az keyvault show --name $env:MY_KEYVAULT_NAME --query "id" --output tsv)
+$env:KEYVAULTURL=$(az keyvault show --name $env:MY_KEYVAULT_NAME --query "properties.vaultUri" --output tsv)
+```
+
+Get ACR Id:
+
+```
+$env:MY_ACR_REGISTRY_ID=$(az acr show --name $env:MY_ACR_REGISTRY --resource-group $env:MY_RESOURCE_GROUP_NAME2 --query id -o tsv)
+```
+
+Get storage account for backups:
+
+```
+$env:AKS_MONGODB_BACKUP_STORAGE_ACCOUNT_KEY=$(az storage account keys list --account-name $env:AKS_MONGODB_BACKUP_STORAGE_ACCOUNT_NAME --query "[0].value" -o tsv)
+
+az keyvault secret set --vault-name $env:MY_KEYVAULT_NAME --name AZURE-STORAGE-ACCOUNT-KEY --value $env:AKS_MONGODB_BACKUP_STORAGE_ACCOUNT_KEY
+```
+
+### Upload Percona images to Azure Container Registry:
+
+```
+az acr import --name $env:MY_ACR_REGISTRY --source docker.io/percona/percona-server-mongodb:6.0 --image percona-server-mongodb:6.0
+
+az acr import --name $env:MY_ACR_REGISTRY --source docker.io/percona/pmm-client:2.41.2 --image pmm-client:2.41.2
+
+az acr import --name $env:MY_ACR_REGISTRY --source docker.io/percona/percona-backup-mongodb:2.4.1 --image percona-backup-mongodb:2.4.1
+
+az acr import --name $env:MY_ACR_REGISTRY --source docker.io/percona/percona-server-mongodb-operator:1.16.1 --image percona-server-mongodb-operator:1.16.1
+```
+
+### Configure and deploy a MongoDB cluster on Azure Kubernetes Service (AKS):
+
+
+Create a service account and configure a workload identity by using the k apply command:
+
+```
+$env:TENANT_ID=$(az account show --query tenantId -o tsv)
+@"
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  annotations:
+    azure.workload.identity/client-id: '$env:MY_IDENTITY_NAME_CLIENT_ID'
+    azure.workload.identity/tenant-id: '$env:TENANT_ID'
+  name: '$env:SERVICE_ACCOUNT_NAME'
+  namespace: '$env:AKS_MONGODB_NAMESPACE'
+"@| k apply -f - 
+```
+
+### Install External Secrets Operator
+
+```
+helm repo add external-secrets https://charts.external-secrets.io
+helm repo update
+
+helm install external-secrets `
+external-secrets/external-secrets `
+--namespace $env:AKS_MONGODB_NAMESPACE `
+--create-namespace `
+--set installCRDs=true `
+--wait
+```
+
+Generate a random password for the MongoDB cluster and store it in Azure Key Vault by using the az keyvault secret set command:
+
+```
+# MongoDB connection strings can contain special characters in the password, which need to be URL encoded. 
+
+# This is because the connection string is a URI, and special characters can interfere with the URI structure.
+
+# This function generates secrets of 32 characters using only alphanumeric characters.
+
+generateRandomPasswordString() {
+    cat /dev/urandom | LC_ALL=C tr -dc 'a-zA-Z0-9' | fold -w 32 | head -n 1
+}
+```
+
+Create a MongoDB backup user and password secret to be used for any backup and restore operations:
+
+```
+az keyvault secret set --vault-name $env:MY_KEYVAULT_NAME --name MONGODB-BACKUP-USER --value MONGODB_BACKUP_USER --output table
+
+az keyvault secret set --vault-name $env:MY_KEYVAULT_NAME --name MONGODB-BACKUP-PASSWORD --value "!!As2345Backup" --output table
+```
+
+Create a MongoDB database admin users and password secret for database administration:
+
+```
+az keyvault secret set --vault-name $env:MY_KEYVAULT_NAME --name MONGODB-E4-DATABASE-ADMIN-USER --value "e4_mongoadm" --output table
+
+az keyvault secret set --vault-name $env:MY_KEYVAULT_NAME --name MONGODB-E4-DATABASE-ADMIN-PASSWORD --value "betefu43" --output table
+
+az keyvault secret set --vault-name $env:MY_KEYVAULT_NAME --name MONGODB-TT-DATABASE-ADMIN-USER --value "tt_mongoadm" --output table
+
+az keyvault secret set --vault-name $env:MY_KEYVAULT_NAME --name MONGODB-TT-DATABASE-ADMIN-PASSWORD --value "meraju66" --output table
+```
+
+Create a MongoDB cluster administration user and admin secret for a cluster administration role that provides administration for more than one database:
+
+```
+az keyvault secret set --vault-name $env:MY_KEYVAULT_NAME --name MONGODB-CLUSTER-ADMIN-USER --value "mongoadmin" --output table
+
+az keyvault secret set --vault-name $env:MY_KEYVAULT_NAME --name MONGODB-CLUSTER-ADMIN-PASSWORD --value "pepevu36" --output table
+```
+
+Create a MongoDB cluster monitoring user and admin secret for cluster monitoring:
+
+```
+az keyvault secret set --vault-name $env:MY_KEYVAULT_NAME --name MONGODB-CLUSTER-MONITOR-USER --value MONGODB_CLUSTER_MONITOR_USER --output table
+
+az keyvault secret set --vault-name $env:MY_KEYVAULT_NAME --name MONGODB-CLUSTER-MONITOR-PASSWORD --value "!!As2345Monitor" --output table
+```
+
+Create a user and password secret for user administration:
+
+```
+az keyvault secret set --vault-name $env:MY_KEYVAULT_NAME --name MONGODB-USER-ADMIN-USER --value MONGODB_USER_ADMIN_USER --output table
+
+az keyvault secret set --vault-name $env:MY_KEYVAULT_NAME --name MONGODB-USER-ADMIN-PASSWORD --value "!!As2345usradmin" --output table
+```
+
+Add AZURE-STORAGE-ACCOUNT-NAME to be used later for backups:
+
+```
+az keyvault secret set --vault-name $env:MY_KEYVAULT_NAME --name AZURE-STORAGE-ACCOUNT-NAME --value AKS_MONGODB_BACKUP_STORAGE_ACCOUNT_NAME --output table
+```
+
+### Create secrets
+
+Create a SecretStore resource to access the MongoDB passwords stored in your key vault by using the kubectl apply command:
+
+```
+@"
+apiVersion: external-secrets.io/v1beta1
+kind: SecretStore
+metadata:
+  name: azure-store
+  namespace: '$env:AKS_MONGODB_NAMESPACE'
+spec:
+  provider:
+    # provider type: azure keyvault
+    azurekv:
+      authType: WorkloadIdentity
+      vaultUrl: '$env:KEYVAULTURL'
+      serviceAccountRef:
+        name: '$env:SERVICE_ACCOUNT_NAME'
+"@ | k apply -f - 
+```
+
+Create an ExternalSecret resource by using the kubectl apply command. This resource creates a Kubernetes secret in the mongodb namespace with the MongoDB secrets stored in your key vault.
+
+```
+@"
+apiVersion: external-secrets.io/v1beta1
+kind: ExternalSecret
+metadata:
+  name: '$env:AKS_MONGODB_SECRETS_NAME'
+  namespace: '$env:AKS_MONGODB_NAMESPACE'
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: azure-store
+
+  target:
+    name: '$env:AKS_MONGODB_SECRETS_NAME'
+    creationPolicy: Owner
+
+  data:
+    # name of the SECRET in the Azure key vault (no prefix is by default a SECRET)
+    - secretKey: MONGODB_BACKUP_USER
+      remoteRef:
+        key: MONGODB-BACKUP-USER
+    - secretKey: MONGODB_BACKUP_PASSWORD
+      remoteRef:
+        key: MONGODB-BACKUP-PASSWORD
+    - secretKey: MONGODB_E4_DATABASE_ADMIN_USER
+      remoteRef:
+        key: MONGODB-E4-DATABASE-ADMIN-USER
+    - secretKey: MONGODB_E4_DATABASE_ADMIN_PASSWORD
+      remoteRef:
+        key: MONGODB-E4-DATABASE-ADMIN-PASSWORD
+    - secretKey: MONGODB_CLUSTER_ADMIN_USER
+      remoteRef:
+        key: MONGODB-CLUSTER-ADMIN-USER
+    - secretKey: MONGODB_CLUSTER_ADMIN_PASSWORD
+      remoteRef:
+        key: MONGODB-CLUSTER-ADMIN-PASSWORD
+    - secretKey: MONGODB_CLUSTER_MONITOR_USER
+      remoteRef:
+        key: MONGODB-CLUSTER-MONITOR-USER
+    - secretKey: MONGODB_CLUSTER_MONITOR_PASSWORD
+      remoteRef:
+        key: MONGODB-CLUSTER-MONITOR-PASSWORD
+    - secretKey: MONGODB_USER_ADMIN_USER
+      remoteRef:
+        key: MONGODB-USER-ADMIN-USER
+    - secretKey: MONGODB_USER_ADMIN_PASSWORD
+      remoteRef:
+        key: MONGODB-USER-ADMIN-PASSWORD
+"@ | k apply -f - 
+```
+
+Create an ExternalSecret resource by using the kubectl apply command. This resource creates a Kubernetes secret in the mongodb namespace for Azure Blob Storage secrets stored in your key vault.
+
+```
+@"
+apiVersion: external-secrets.io/v1beta1
+kind: ExternalSecret
+metadata:
+  name: '$env:AKS_AZURE_SECRETS_NAME'
+  namespace: '$env:AKS_MONGODB_NAMESPACE'
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: azure-store
+
+  target:
+    name: '$env:AKS_AZURE_SECRETS_NAME'
+    creationPolicy: Owner
+
+  data:
+    # name of the SECRET in the Azure key vault (no prefix is by default a SECRET)
+    - secretKey: AZURE_STORAGE_ACCOUNT_NAME
+      remoteRef:
+        key: AZURE-STORAGE-ACCOUNT-NAME
+    - secretKey: AZURE_STORAGE_ACCOUNT_KEY
+      remoteRef:
+        key: AZURE-STORAGE-ACCOUNT-KEY
+"@ | k apply -f -
+```
+
+Update existing kubernetes cluster with oidc provider:
+ * if argument not found: --enable-oidc-issuer => first u need to upgrade the Az-CLI:
+
+`az upgrade`
+
+```
+az aks update --resource-group $env:MY_RESOURCE_GROUP_NAME --name $env:MY_CLUSTER_NAME --enable-oidc-issuer
+```
+
+Get the OIDC issuer URL to use for the workload identity configuration, by using the az aks show command:
+
+```
+$env:OIDC_URL=$(az aks show --resource-group $env:MY_RESOURCE_GROUP_NAME --name $env:MY_CLUSTER_NAME --query oidcIssuerProfile.issuerUrl -o tsv)
+```
+
+Create a federated credential by using the az identity federated-credential create command:
+
+```
+az identity federated-credential create --name external-secret-operator --identity-name $env:MY_IDENTITY_NAME --resource-group $env:MY_RESOURCE_GROUP_NAME --issuer $env:OIDC_URL --subject "system:serviceaccount:$env:AKS_MONGODB_NAMESPACE:$env:SERVICE_ACCOUNT_NAME" --output table
+```
+
+Give permission to the user-assigned identity to access the secret by using the az keyvault set-policy command:
+
+```
+az keyvault set-policy --name $env:MY_KEYVAULT_NAME --object-id $env:MY_IDENTITY_NAME_PRINCIPAL_ID --secret-permissions get --output table
+```
+
+### Install the Percona Operator and CRDs
+
+The Percona Operator is typically distributed as a Kubernetes Deployment or Operator. You can deploy it by using a kubectl apply -f command with a manifest file. You can find the latest manifests in the Percona GitHub repository or the official documentation.
+
+Deploy the Percona Operator and custom resource definitions (CRDs) by using the kubectl apply command:
+
+```
+k apply --server-side -f https://raw.githubusercontent.com/percona/percona-server-mongodb-operator/v1.16.0/deploy/bundle.yaml -n "$env:AKS_MONGODB_NAMESPACE"
+```
+
+### Deploy the MongoDB cluster
+
+Create the storage class:
+
+@"
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+allowVolumeExpansion: true
+metadata:
+  name: mongodb-disk-lrs
+parameters:
+  skuName: StandardSSD_LRS
+  fsType: xfs
+provisioner: disk.csi.azure.com
+reclaimPolicy: Retain
+volumeBindingMode: WaitForFirstConsumer
+"@ | k apply -f -
+
+Deploy a MongoDB cluster with the Percona Operator. To help ensure high availability, the MongoDB cluster is deployed with a replica set, with sharding enabled, and in multiple availability zones. The MongoDB cluster is deployed with a backup solution that stores the backups in an Azure Blob Storage account.
+
+The script deploys a MongoDB cluster with the following configuration:
+
+```
+@"
+apiVersion: psmdb.percona.com/v1
+kind: PerconaServerMongoDB
+metadata:
+  name: $env:AKS_MONGODB_CLUSTER_NAME
+  namespace: $env:AKS_MONGODB_NAMESPACE
+  finalizers:
+    - delete-psmdb-pods-in-order
+spec:
+  crVersion: 1.16.0
+  image: '$env:MY_ACR_REGISTRY.azurecr.io/percona-server-mongodb:6.0'
+  imagePullPolicy: Always
+  updateStrategy: SmartUpdate
+  upgradeOptions:
+    versionServiceEndpoint: https://check.percona.com
+    apply: disabled
+    schedule: '0 2 * * *'
+    setFCV: false
+  secrets:
+    users: '$env:AKS_MONGODB_SECRETS_NAME'
+    encryptionKey: '$env:AKS_MONGODB_SECRETS_ENCRYPTION_KEY'
+  pmm:
+    enabled: false
+    image: '$env:MY_ACR_REGISTRY.azurecr.io/pmm-client:2.41.2'
+    serverHost: monitoring-service
+  replsets:
+    - name: rs0
+      size: 3
+      nodeSelector: 
+        node: "mongo"
+      tolerations:
+        - key: "node"
+          operator: "Equal"
+          value: "mongo"
+          effect: "NoExecute"
+      affinity:
+        antiAffinityTopologyKey: 'failure-domain.beta.kubernetes.io/zone'
+      podDisruptionBudget:
+        maxUnavailable: 1
+      expose:
+        enabled: false
+        exposeType: ClusterIP
+      # resources:
+      #   limits:
+      #     cpu: '300m'
+      #     memory: '0.5G'
+      #   requests:
+      #     cpu: '300m'
+      #     memory: '0.5G'
+      volumeSpec:
+        persistentVolumeClaim:
+          storageClassName: mongodb-disk-lrs
+          accessModes: ['ReadWriteOnce']
+          resources:
+            requests:
+              storage: 4Gi
+      nonvoting:
+        nodeSelector: 
+          node: "mongo"
+        tolerations:
+        - key: "node"
+          operator: "Equal"
+          value: "mongo"
+          effect: "NoExecute"
+        enabled: false
+        size: 3
+        affinity:
+          antiAffinityTopologyKey: 'failure-domain.beta.kubernetes.io/zone'
+        podDisruptionBudget:
+          maxUnavailable: 1
+        # resources:
+        #   limits:
+        #     cpu: '300m'
+        #     memory: '0.5G'
+        #   requests:
+        #     cpu: '300m'
+        #     memory: '0.5G'
+        volumeSpec:
+          persistentVolumeClaim:
+            storageClassName: mongodb-disk-lrs
+            accessModes: ['ReadWriteOnce']
+            resources:
+              requests:
+                storage: 4Gi
+      arbiter:
+        enabled: false
+        nodeSelector: 
+          node: "mongo"
+        tolerations:
+        - key: "node"
+          operator: "Equal"
+          value: "mongo"
+          effect: "NoExecute"
+        size: 1
+        affinity:
+          antiAffinityTopologyKey: 'failure-domain.beta.kubernetes.io/zone'
+        # resources:
+        #   limits:
+        #     cpu: '300m'
+        #     memory: '0.5G'
+        #   requests:
+        #     cpu: '300m'
+        #     memory: '0.5G'
+  sharding:
+    enabled: true
+    configsvrReplSet:
+      size: 3
+      affinity:
+        antiAffinityTopologyKey: 'failure-domain.beta.kubernetes.io/zone'
+      podDisruptionBudget:
+        maxUnavailable: 1
+      expose:
+        enabled: false
+      # resources:
+      #   limits:
+      #     cpu: '300m'
+      #     memory: '0.5G'
+      #   requests:
+      #     cpu: '300m'
+      #     memory: '0.5G'
+      volumeSpec:
+        persistentVolumeClaim:
+          storageClassName: mongodb-disk-lrs
+          accessModes: ['ReadWriteOnce']
+          resources:
+            requests:
+              storage: 4Gi
+    mongos:
+      size: 3
+      nodeSelector: 
+        node: "mongo"
+      tolerations:
+        - key: "node"
+          operator: "Equal"
+          value: "mongo"
+          effect: "NoExecute"
+      affinity:
+        antiAffinityTopologyKey: 'failure-domain.beta.kubernetes.io/zone'
+      podDisruptionBudget:
+        maxUnavailable: 1
+      # resources:
+      #   limits:
+      #     cpu: '300m'
+      #     memory: '0.5G'
+      #   requests:
+      #     cpu: '300m'
+      #     memory: '0.5G'
+      expose:
+        exposeType: ClusterIP
+  backup:
+    enabled: true
+    image: '$env:MY_ACR_REGISTRY.azurecr.io/percona-backup-mongodb:2.4.1'
+    storages:
+      azure-blob:
+        type: azure
+        azure:
+          container: '$env:AKS_MONGODB_BACKUP_STORAGE_CONTAINER_NAME'
+          prefix: psmdb
+          endpointUrl: 'https://$env:AKS_MONGODB_BACKUP_STORAGE_ACCOUNT_NAME.blob.core.windows.net'
+          credentialsSecret: '$env:AKS_AZURE_SECRETS_NAME'
+    pitr:
+      enabled: false
+      oplogOnly: false
+      compressionType: gzip
+      compressionLevel: 6
+    tasks:
+      - name: daily-azure-germany
+        enabled: true
+        schedule: '0 0 * * *'
+        keep: 3
+        storageName: azure-blob    
+        compressionType: gzip
+        compressionLevel: 6
+"@ | k apply -f - 
+```
