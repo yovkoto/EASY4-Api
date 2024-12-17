@@ -63,5 +63,7 @@
         Task ImportOrderStateCable(List<ExcelRangeBase> records);
 
         Task<IEnumerable<OrderStateCable>> Get();
+
+        Task<DigitalSignSkipReason> AddSkipReason(DigitalSignSkipReason skipReason);
     }
 }

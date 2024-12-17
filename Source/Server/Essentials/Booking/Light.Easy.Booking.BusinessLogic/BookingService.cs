@@ -770,6 +770,14 @@
 
         public IEnumerable<PortationType> GetPortationTypes() => this.bookingDbContext.PortationType.ToList();
 
+        public async Task<DigitalSignSkipReason> AddSkipReason(DigitalSignSkipReason skipReason)
+        {
+            await this.bookingDbContext.DigitalSignSkipReasons.AddAsync(skipReason);
+            this.bookingDbContext.SaveChanges();
+
+            return skipReason;
+        }
+
         private async Task<Process> GetProcess(Guid id)
         {
             var q = this.bookingReposiotry.Query()
