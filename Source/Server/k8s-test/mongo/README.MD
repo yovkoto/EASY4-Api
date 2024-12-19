@@ -1,5 +1,6 @@
 # Deploy mongodb cluster (shards) + Replicaset + Percona MongoDB Operator in AKS
 
+## Deployment
 
 ### Prereq:
 REF: https://learn.microsoft.com/en-us/azure/aks/mongodb-overview
@@ -322,6 +323,7 @@ k apply --server-side -f https://raw.githubusercontent.com/percona/percona-serve
 
 Create the storage class:
 
+```
 @"
 apiVersion: storage.k8s.io/v1
 kind: StorageClass
@@ -335,6 +337,7 @@ provisioner: disk.csi.azure.com
 reclaimPolicy: Retain
 volumeBindingMode: WaitForFirstConsumer
 "@ | k apply -f -
+```
 
 Deploy a MongoDB cluster with the Percona Operator. To help ensure high availability, the MongoDB cluster is deployed with a replica set, with sharding enabled, and in multiple availability zones. The MongoDB cluster is deployed with a backup solution that stores the backups in an Azure Blob Storage account.
 
@@ -469,7 +472,7 @@ spec:
             requests:
               storage: 4Gi
     mongos:
-      size: 3
+      size: 1
       nodeSelector: 
         node: "mongo"
       tolerations:
@@ -516,3 +519,111 @@ spec:
         compressionLevel: 6
 "@ | k apply -f - 
 ```
+
+## Connect to the Percona Server
+
+1. List the Secrets objects by using the kubectl get command:
+  
+      `k get secrets -n $env:AKS_MONGODB_NAMESPACE`
+
+2. View the Secrets contents to retrieve the admin user credentials by using the kubectl get command:
+      `k get secret $env:AKS_MONGODB_SECRETS_NAME -o yaml -n $env:AKS_MONGODB_NAMESPACE`
+
+3. Decode the Base64-encoded login name and password from the output
+
+## Verify the MongoDB cluster
+
+1. To verify your MongoDB cluster, run a container with a MongoDB client and connect its console output to your terminal:
+
+    `k -n "$env:AKS_MONGODB_NAMESPACE" run -i --rm --tty percona-client --image=$env:MY_ACR_REGISTRY.azurecr.io/percona-server-mongodb:6.0 --restart=Never -- bash -il`
+
+2. In a different terminal window, verify that the pod was successfully created by using the kubectl get command:
+
+    `k get pod percona-client -n $env:AKS_MONGODB_NAMESPACE`
+
+3. Connect to the MongoDB cluster by using the admin user credentials from the previous section in the terminal window that you used to create the percona-client pod:
+
+    ```
+    # Note: Replace variables `databaseAdmin` , `databaseAdminPassword` and `$env:AKS_MONGODB_CLUSTER_NAME` with actual values printed in step 3.
+
+    mongosh "mongodb://${databaseAdmin}:${databaseAdminPassword}@cluster-aks-mongodb-mongos.mongodb.svc.cluster.local/admin?replicaSet=rs0&ssl=false&directConnection=true"
+    ```
+
+4. List the databases in your cluster by using the show dbs command:
+
+    `show dbs`
+
+## Create a MongoDB backup
+
+You can back up your data to Azure by using one of the following methods:
+
+Manual: Manually back up your data at any time.
+Scheduled: Configure backups and their schedules in the CRD YAML. The Percona Operator makes the backups automatically according to the specified schedule.
+The Percona Operator can perform either of these backup types:
+
+Logical backup: Query Percona Server for MongoDB for the database data, and then write the retrieved data to the remote backup storage.
+Physical backup: Copy physical files from the Percona Server for MongoDB dbPath data directory to the remote backup storage.
+Logical backups use less storage but are slower than physical backups.
+
+To store backups on Azure Blob Storage by using Percona, you need to create a secret. You completed this step in an earlier command. For detailed instructions, follow the steps in the Percona documentation about Azure Blob Storage.
+
+---
+
+### Configure scheduled backups
+
+You can define the backup schedule in the backup section of the CRD in mongodb-cr.yaml by using the following guidance:
+
+Set the backup.enabled key to true.
+Ensure that the backup.storages subsection contains at least one configured storage resource.
+Ensure that the backup.tasks subsection enables backup scheduling.
+
+---
+
+### Perform manual backups
+
+You can make a manual, on-demand backup in the backup section of the CRD in mongodb-cr.yaml by using the following guidance:
+
+Set the backup.enabled key to true.
+Ensure that the backup.storages subsection contains at least one configured storage resource.
+For more information, see Making on-demand backups.
+
+#### Deploy a MongoDB backup
+
+1. Deploy backup
+
+```
+@"
+apiVersion: psmdb.percona.com/v1
+kind: PerconaServerMongoDBBackup
+metadata:
+  finalizers:
+  - delete-backup
+  name: az-backup1
+  namespace: $env:AKS_MONGODB_NAMESPACE
+spec:
+  clusterName: $env:AKS_MONGODB_CLUSTER_NAME
+  storageName: azure-blob
+  type: logical
+"@ | k apply -f -
+```
+
+2. Finish the MongoDB backup deployment process by using the following script:
+
+```
+while [ "$(k get psmdb-backup -n $env:AKS_MONGODB_NAMESPACE -o jsonpath='{.items[0].status.state}')" != "ready" ]; do echo "waiting for the backup to be ready"; sleep 10; done
+```
+
+3. When the process finishes, the backup should return the ready status. Verify that the backup deployment was successful by using the kubectl get command:
+
+```
+k get psmdb-backup -n $env:AKS_MONGODB_NAMESPACE
+```
+
+4. If you have any problems with the backup, you can view logs from the backup-agent container of the appropriate pod by using the following command:
+
+```
+k logs pod/cluster-aks-mongodb-rs0-0 -c backup-agent -n $env:AKS_MONGODB_NAMESPACE
+```
+
+--- 
+
