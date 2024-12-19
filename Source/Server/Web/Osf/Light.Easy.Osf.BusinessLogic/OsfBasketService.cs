@@ -193,15 +193,6 @@
 
                 this.MapServices(products, this.customerData);
 
-                // if (o.ActivationType == EActivationType.multiSimBooking)
-                // {
-                //    this.SmartTechOneNumberCheck(product, this.customerData,o);
-                // }
-                //if (product == null)
-                //{
-                //    throw new EasyException(ErrorCodes.Container.Osf.OsfBasketProductNull);
-                //}
-
                 // v.g. 20230721 if on depl day the HW logic for sogo and GK fails we can make isVVLThere = null and in the filter method nothing new will be done
                 var isVVLThere = model.Orders.Where(x => x.ActivationType == EActivationType.updateContract && x.BrandId == BrandKeys.Vodafone).FirstOrDefault();
 

@@ -134,8 +134,8 @@ namespace Light.Easy.Ds.BusinessLogic
             var modelToSend = new
             {
                 Ref = signStartRequest.OrderId,
-                Product = 19, // was 0
-                Add = 132, // if 4194304 -> not working
+                Product = signStartRequest.NoIdScanRequired ? 15 : 19, // was 0
+                Add = signStartRequest.NoIdScanRequired ? 4194432 : 132, // if 4194304 -> not working
                 signStartRequest.Email,
                 getDeepLink = true,
 
@@ -159,6 +159,7 @@ namespace Light.Easy.Ds.BusinessLogic
                     signStartRequest.Gender,
                     signStartRequest.Firstname,
                     signStartRequest.Surname,
+                    Birthdate = signStartRequest.CustomerBirthday,
                     CollectedBy = $"{signStartRequest.Username}{signStartRequest.Firstname}{signStartRequest.Surname}" // Collected by is the name of the dealer (VOID (Username) First Name Lastname).
                 },
                 eSignPDF = this.ApplyStamping(signStartRequest, pdfs)

@@ -541,7 +541,7 @@
             {
                 customerId = "000000000"; // check this
             }
-            else if (order.BrandId == BrandKeys.Dsl)
+            else if (order.BrandId == BrandKeys.Dsl || order.BrandId == BrandKeys.Tivano)
             {
                 customerId = "000000000000";
             }
@@ -695,8 +695,10 @@
 
                 inner.Xml = sb.ToString();
 
+                inner.Xml = inner.Xml.Replace("</Sliding>", "</SlidingPrice>");
+
                 var doc = new XmlDocument();
-                doc.LoadXml(sb.ToString());
+                doc.LoadXml(inner.Xml);
                 var el = doc.DocumentElement;
                 var versendeDokumentInput = new VersendeDokumentInput()
                 {
@@ -736,7 +738,9 @@
                 task = client.SendDocumentAsync(sh, am, documentRequest);
             }
 
-            SendDocumentResponse1 res = await task;
+            SendDocumentResponse1 res = null;
+
+            res = await task;
 
             inner.ContractId = res.sendDocumentResponse.VersendeDokumentOutput.auftragId;
 
@@ -944,7 +948,7 @@
             {
                 type = EContractSummaryCustomerType.VKD;
             }
-            else if (brandId == BrandKeys.Dsl)
+            else if (brandId == BrandKeys.Dsl || brandId == BrandKeys.Tivano)
             {
                 type = EContractSummaryCustomerType.CCB;
             }

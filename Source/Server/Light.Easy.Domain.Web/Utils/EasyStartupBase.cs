@@ -225,6 +225,7 @@
                 .AddAuthorization(options =>
                 {
                     options.DefaultPolicy = new AuthorizationPolicyBuilder()
+                        //.RequireAssertion(_ => true)
                         .RequireAuthenticatedUser()
                         .AddAuthenticationSchemes(Constants.AuthSchema.SSO)
                         .Build();
