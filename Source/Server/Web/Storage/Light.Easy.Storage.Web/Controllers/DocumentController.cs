@@ -57,19 +57,28 @@
 
             await service.Save(model.BlobName, model.ContainerName, await model.Data.Value, model.ContentType, model.Tags);
 
-            return Ok(new { Id = model.BlobName });
+            return this.Ok(new { Id = model.BlobName });
+        }
+
+        [HttpDelete("[action]")]
+        public async Task<IActionResult> Remove(BlobFileUploadRequest model)
+        {
+            logger.LogInformation($"Try to remove {model.Name} ");
+
+            var service = await storageServiceFactory.GetStorageService(model);
+
+            await service.Remove(model.BlobName, model.ContainerName, model.Name);
+
+            return this.Ok(new { Id = model.BlobName });
         }
 
         [HttpGet("otelo/global")]
-        public async Task<IActionResult> GetStaticOteloGlobal()
-        {
-            return await EasyWrapper<BaseBlobResponse>.RunAutoAsync<BaseBlobResponse, OperationContext>(
+        public async Task<IActionResult> GetStaticOteloGlobal() => await EasyWrapper<BaseBlobResponse>.RunAutoAsync<BaseBlobResponse, OperationContext>(
                 async () =>
                 {
                     return await storageService.GetByName(OteloGlobalBlobFileName, Constants.BlobContainerNames.OteloGlobal);
                 },
                 null,
                 null);
-        }
     }
 }

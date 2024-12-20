@@ -389,7 +389,7 @@ namespace Light.Easy.Ds.BusinessLogic
                 DsBridgeRequest body = new ()
                 {
                     FileName = model.GetFilename(),
-                    Content = JsonConvert.SerializeObject(model) //Convert.ToBase64String(Defaults.DefaultEncoding.GetBytes(JsonConvert.SerializeObject(model)))
+                    Content = JsonConvert.SerializeObject(model) 
                 };
 
                 var res = await this.apiService.RunLogAsync(new NetRequest()
@@ -409,7 +409,7 @@ namespace Light.Easy.Ds.BusinessLogic
                         ContainerName = Constants.BlobContainerNames.Signed,
                         BlobName = model.GetFilename(),
                         ContentType = HttpContentType.ApplicationJson,
-                        Data = JsonHelper.Serialize(model, JsonHelper.DefaultPreserveJsonProps), //Convert.FromBase64String(JsonHelper.Serialize(model, JsonHelper.RawIndented)),
+                        Data = JsonHelper.Serialize(model, JsonHelper.DefaultPreserveJsonProps),
                         RequiresLockedStorage = true
                     });
             }
@@ -488,7 +488,8 @@ namespace Light.Easy.Ds.BusinessLogic
                 throw new EasyException(ErrorCodes.Container.Ds.OrderNotFound, $"Order with id {orderId} not found.");
             }
 
-            var docs = await this.Download(o.RemoteOrderId, o.OrderId.ToString());
+            //var docs = await this.Download(o.RemoteOrderId, o.OrderId.ToString());
+            var docs = await this.Process(o.RemoteOrderId, o.OrderId.ToString());
 
             await this.repo.ModifyAsync(orderId, (a) =>
             {

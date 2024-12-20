@@ -660,9 +660,12 @@
                 }
             };
 
-            context.Response.ContentType = Constants.HttpContentType.ApplicationJson;
+            if (!context.Response.HasStarted)
+            {
+                context.Response.ContentType = Constants.HttpContentType.ApplicationJson;
 
-            context.Response.StatusCode = (int)HttpStatusCode.Unauthorized;
+                context.Response.StatusCode = (int)HttpStatusCode.Unauthorized;
+            }
 
             return context.Response.WriteAsync(JsonHelper.Serialize(pl, JsonHelper.Default));
         }

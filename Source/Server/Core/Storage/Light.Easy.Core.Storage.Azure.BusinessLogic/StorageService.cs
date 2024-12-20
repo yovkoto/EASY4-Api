@@ -127,6 +127,21 @@
             await res.DeleteAsync(DeleteSnapshotsOption.IncludeSnapshots);
         }
 
+        public async Task Remove(string blobName, string containerName, string pattern)
+        {
+            var blobClient = this.CreateBlobContainerClient(containerName);
+
+            // Fetch blobs matching the pattern
+            List<string> matchingBlobs = await this.GetBlobsByPatternAsync(blobClient, pattern);
+
+            Console.WriteLine("Matching Blobs:");
+
+            foreach (var blob in matchingBlobs)
+            {
+                Console.WriteLine(blob);
+            }
+        }
+
         private BlobContainerClient CreateBlobContainerClient(string containerName)
         {
             BlobServiceClient blobServiceClient = this.CreateBlobServiceClient();
@@ -136,9 +151,36 @@
 
         private BlobServiceClient CreateBlobServiceClient()
         {
-            StorageSharedKeyCredential credential = new(this.settings.BlobName, this.settings.BlobKey);
+            StorageSharedKeyCredential credential = new (this.settings.BlobName, this.settings.BlobKey);
 
             return new BlobServiceClient(new Uri($"https://{this.settings.BlobName}.blob.core.windows.net"), credential, new BlobClientOptions(BlobClientOptions.ServiceVersion.V2019_12_12));
+        }
+
+
+        private async Task<List<string>> GetBlobsByPatternAsync(BlobContainerClient containerClient, string pattern)
+        {
+            List<string> blobs = new List<string>();
+
+            // List all blobs in the container
+            await foreach (BlobItem blobItem in containerClient.GetBlobsAsync())
+            {
+                string blobName = blobItem.Name;
+
+                // Use pattern matching (you can enhance this logic for advanced patterns)
+                if (MatchesPattern(blobName, pattern))
+                {
+                    blobs.Add(blobName);
+                }
+            }
+
+            return blobs;
+        }
+
+        private bool MatchesPattern(string blobName, string pattern)
+        {
+            string regexPattern = "^" + System.Text.RegularExpressions.Regex.Escape(pattern).Replace("\\*", ".*") + "$";
+
+            return System.Text.RegularExpressions.Regex.IsMatch(blobName, regexPattern, System.Text.RegularExpressions.RegexOptions.IgnoreCase);
         }
     }
 }
