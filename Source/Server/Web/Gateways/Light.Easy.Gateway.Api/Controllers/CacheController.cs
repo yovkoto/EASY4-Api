@@ -21,10 +21,15 @@ namespace Light.Easy.Gateway.Api.Controllers
             this.cache = cache;
         }
 
-        [HttpGet]
         public async Task<IActionResult> Get()
         {
             return this.Ok(await this.cache.GetKeys("*"));
+        }
+
+        [HttpGet("{pattern}")]
+        public async Task<IActionResult> GetPattern(string pattern)
+        {
+            return this.Ok(await this.cache.GetKeys(pattern));
         }
 
         [HttpGet("[action]/{id}")]
@@ -36,27 +41,13 @@ namespace Light.Easy.Gateway.Api.Controllers
         [HttpDelete("[action]/{id}")]
         public async Task<IActionResult> Remove(string id)
         {
-            if (id == "all")
+            if (id.IndexOf("*") >= 0)
             {
-                var all = await this.cache.GetKeys("*");
+                var all = await this.cache.GetKeys(id);
 
                 foreach (var a in all)
                 {
                     await this.cache.RemoveAsync(a);
-                }
-            }
-
-            // pattern remove
-            else if (id.StartsWith("+"))
-            {
-                var all = await this.cache.GetKeys("*");
-                id = id.Substring(1);
-                foreach (var a in all)
-                {
-                    if (a.StartsWith(id))
-                    {
-                        await this.cache.RemoveAsync(a);
-                    }
                 }
             }
             else

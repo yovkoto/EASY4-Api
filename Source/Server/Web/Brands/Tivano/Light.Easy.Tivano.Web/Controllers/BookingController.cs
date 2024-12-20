@@ -28,6 +28,7 @@
             context.Principal = EasyPrincipal.FromContext(this.HttpContext);
 
             this.logger.LogInformation($"booking(step print) by: {context.Principal.Identity.Name}");
+
             var response = await ((TivanoBrandService)this.brandService).InitiateAsync(context.Unwrap(this.HttpContext));
 
             if (response.Error != null)

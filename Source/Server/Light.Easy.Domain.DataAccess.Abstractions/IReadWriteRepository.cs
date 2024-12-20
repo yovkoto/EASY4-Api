@@ -35,6 +35,15 @@
 
         Task UpdateRange(IEnumerable<TEntity> entities);
 
+        /// <summary>
+        /// Flexible way to fast update a set of properties of an entitiy.
+        /// </summary>
+        /// <typeparam name="TKey">Type of entity.id.</typeparam>
+        /// <param name="id">The id of the entity being mondified.</param>
+        /// <param name="apply">Application function.</param>
+        /// <returns>Nothing.</returns>
+        Task Manipulate<TKey>(TKey id, Func<TEntity, bool> apply);
+
         void Modified(object entity);
 
         void ClearChangeTracker();

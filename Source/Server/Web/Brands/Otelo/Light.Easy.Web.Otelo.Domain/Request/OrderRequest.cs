@@ -218,9 +218,11 @@
                         order.Identification = null;
                     }
 
+                    // 2024-12-19 sm: number added to this object because https://lightds.atlassian.net/browse/LDEV-1618
                     order.DeferredIdentification = new Model.Customer.Identification()
                     {
                         Nationality = data.Customer.Identification.Nationality,
+                        Number = data.Customer.Identification.Number,
                         Method = Domain.Model.Customer.EIdMethodType.store,
                         Medium = (Domain.Model.Customer.EIdCardMedium)Enum.Parse(typeof(Domain.Model.Customer.EIdCardMedium), data.Customer.Identification.Medium)
                     };
