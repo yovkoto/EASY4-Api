@@ -32,8 +32,11 @@
         {
             try
             {
-                //var docs = (await this.signerService.Process(context.Message.ExternalOderId, context.Message.Ref, context.Message.Brand)).ToList();
+#if DEBUG
                 var docs = (await this.signerService.Process("9992371154803E", context.Message.Ref, context.Message.Brand)).ToList();
+#else
+                var docs = (await this.signerService.Process(context.Message.ExternalOderId, context.Message.Ref, context.Message.Brand)).ToList();
+#endif
 
                 var pdfs = docs.Where(x => x.Type == EDocumentType.IdSignedContract).ToList();
 
