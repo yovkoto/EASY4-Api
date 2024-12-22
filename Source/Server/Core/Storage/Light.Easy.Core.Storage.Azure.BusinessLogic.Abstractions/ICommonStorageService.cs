@@ -8,7 +8,13 @@
     {
         Task<bool> Save(string blobName, string containerName, byte[] bytes, string contentType = "image/jpeg", IDictionary<string, string> tags = null);
 
-        Task Remove(string blobName, string containerName, string pattern);
+        /// <summary>
+        /// Will try to remove all blobs matching the pattern from the given container.
+        /// </summary>
+        /// <param name="containerName">The containing folder.</param>
+        /// <param name="pattern">Pattern to match.</param>
+        /// <returns><see cref="Task"/>.</returns>
+        Task<List<string>> Remove(string containerName, string pattern);
 
         Task<BaseBlobResponse> GetByName(string blobName, string containerName);
     }

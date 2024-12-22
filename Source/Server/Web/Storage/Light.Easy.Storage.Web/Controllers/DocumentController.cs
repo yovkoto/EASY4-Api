@@ -8,9 +8,11 @@
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Controllers;
+    using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Utils;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
+    using static Light.Easy.Domain.Common.Constants;
 
     public class DocumentController(
         IDocumentRepository documentRepository,
@@ -65,11 +67,16 @@
         {
             logger.LogInformation($"Try to remove {model.Name} ");
 
+            if (model.BlobName == null || model.BlobName.Length < 3)
+            {
+                throw new EasyException(ErrorCodes.Container.Storage.Unsoficient);
+            }
+
             var service = await storageServiceFactory.GetStorageService(model);
 
-            await service.Remove(model.BlobName, model.ContainerName, model.Name);
+            var r = await service.Remove(model.ContainerName, model.BlobName);
 
-            return this.Ok(new { Id = model.BlobName });
+            return this.Ok(r);
         }
 
         [HttpGet("otelo/global")]

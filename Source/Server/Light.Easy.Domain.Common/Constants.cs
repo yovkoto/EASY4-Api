@@ -279,6 +279,11 @@
                     public const string CustomerLoginIsBlocked = "7x0500005-400";
                 }
 
+                public static class Storage
+                {
+                    public const string Unsoficient = "7x1000001-400";
+                }
+
                 public static class Am
                 {
                     public const string UserNotFound = "7x0900001-404";

@@ -1,4 +1,6 @@
-﻿namespace Light.Easy.Core.Storage.Azure.BusinessLogic
+﻿using Light.Easy.Domain.Common.Extensions;
+
+namespace Light.Easy.Core.Storage.Azure.BusinessLogic
 {
     using System;
     using System.Collections.Generic;
@@ -127,19 +129,27 @@
             await res.DeleteAsync(DeleteSnapshotsOption.IncludeSnapshots);
         }
 
-        public async Task Remove(string blobName, string containerName, string pattern)
+        public async Task<List<string>> Remove(string containerName, string pattern)
         {
+            List<string> res = new List<string>();
+
             var blobClient = this.CreateBlobContainerClient(containerName);
 
             // Fetch blobs matching the pattern
-            List<string> matchingBlobs = await this.GetBlobsByPatternAsync(blobClient, pattern);
-
-            Console.WriteLine("Matching Blobs:");
+            List<BlobItem> matchingBlobs = await this.GetBlobsByPatternAsync(blobClient, pattern);
 
             foreach (var blob in matchingBlobs)
             {
-                Console.WriteLine(blob);
+                this.logger.LogInformation($"Remove blob {blob.Name} from {containerName}");
+
+                BlobClient bc = blobClient.GetBlobClient(blob.Name);
+
+                await bc.DeleteIfExistsAsync();
+
+                res.Add(blob.Name);
             }
+
+            return res;
         }
 
         private BlobContainerClient CreateBlobContainerClient(string containerName)
@@ -156,10 +166,9 @@
             return new BlobServiceClient(new Uri($"https://{this.settings.BlobName}.blob.core.windows.net"), credential, new BlobClientOptions(BlobClientOptions.ServiceVersion.V2019_12_12));
         }
 
-
-        private async Task<List<string>> GetBlobsByPatternAsync(BlobContainerClient containerClient, string pattern)
+        private async Task<List<BlobItem>> GetBlobsByPatternAsync(BlobContainerClient containerClient, string pattern)
         {
-            List<string> blobs = new List<string>();
+            List<BlobItem> blobs = new List<BlobItem>();
 
             // List all blobs in the container
             await foreach (BlobItem blobItem in containerClient.GetBlobsAsync())
@@ -167,20 +176,13 @@
                 string blobName = blobItem.Name;
 
                 // Use pattern matching (you can enhance this logic for advanced patterns)
-                if (MatchesPattern(blobName, pattern))
+                if (blobName.MatchesPattern(pattern))
                 {
-                    blobs.Add(blobName);
+                    blobs.Add(blobItem);
                 }
             }
 
             return blobs;
-        }
-
-        private bool MatchesPattern(string blobName, string pattern)
-        {
-            string regexPattern = "^" + System.Text.RegularExpressions.Regex.Escape(pattern).Replace("\\*", ".*") + "$";
-
-            return System.Text.RegularExpressions.Regex.IsMatch(blobName, regexPattern, System.Text.RegularExpressions.RegexOptions.IgnoreCase);
         }
     }
 }
