@@ -86,7 +86,7 @@
         public async Task<IActionResult> GetStaticOteloGlobal() => await EasyWrapper<BaseBlobResponse>.RunAutoAsync<BaseBlobResponse, OperationContext>(
                 async () =>
                 {
-                    return await storageService.GetByName(OteloGlobalBlobFileName, Constants.BlobContainerNames.OteloGlobal);
+                    return await storageService.GetByName(OteloGlobalBlobFileName, Core.Storage.Azure.Domain.Constants.BlobContainerNames.OteloGlobal);
                 },
                 null,
                 null);
