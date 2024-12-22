@@ -5,11 +5,13 @@
     using Light.Easy.Core.Storage.Azure.BusinessLogic.Abstractions;
     using Light.Easy.Core.Storage.Azure.Domain;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
+    using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Controllers;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Utils;
+    using Light.Easy.Domain.Web.Attributes;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
     using static Light.Easy.Domain.Common.Constants;
@@ -63,6 +65,7 @@
         }
 
         [HttpDelete("[action]")]
+        [AuthorizeRoles(Roles = Roles.PortalAdministrator)]
         public async Task<IActionResult> Remove(BlobFileUploadRequest model)
         {
             logger.LogInformation($"Try to remove {model.Name} ");
