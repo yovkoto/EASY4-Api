@@ -104,7 +104,7 @@ metadata:
 helm repo add external-secrets https://charts.external-secrets.io
 helm repo update
 
-helm install external-secrets `
+helm upgrade --install external-secrets `
 external-secrets/external-secrets `
 --namespace $env:AKS_MONGODB_NAMESPACE `
 --create-namespace `
@@ -131,19 +131,16 @@ Create a MongoDB backup user and password secret to be used for any backup and r
 ```
 az keyvault secret set --vault-name $env:MY_KEYVAULT_NAME --name MONGODB-BACKUP-USER --value MONGODB_BACKUP_USER --output table
 
-az keyvault secret set --vault-name $env:MY_KEYVAULT_NAME --name MONGODB-BACKUP-PASSWORD --value "!!As2345Backup" --output table
+az keyvault secret set --vault-name $env:MY_KEYVAULT_NAME --name MONGODB-BACKUP-PASSWORD --value "As2345Backup" --output table
 ```
 
 Create a MongoDB database admin users and password secret for database administration:
 
 ```
-az keyvault secret set --vault-name $env:MY_KEYVAULT_NAME --name MONGODB-E4-DATABASE-ADMIN-USER --value "e4_mongoadm" --output table
+az keyvault secret set --vault-name $env:MY_KEYVAULT_NAME --name MONGODB-DATABASE-ADMIN-USER --value "mongoadm" --output table
 
-az keyvault secret set --vault-name $env:MY_KEYVAULT_NAME --name MONGODB-E4-DATABASE-ADMIN-PASSWORD --value "betefu43" --output table
+az keyvault secret set --vault-name $env:MY_KEYVAULT_NAME --name MONGODB-DATABASE-ADMIN-PASSWORD --value "As2345Admin" --output table
 
-az keyvault secret set --vault-name $env:MY_KEYVAULT_NAME --name MONGODB-TT-DATABASE-ADMIN-USER --value "tt_mongoadm" --output table
-
-az keyvault secret set --vault-name $env:MY_KEYVAULT_NAME --name MONGODB-TT-DATABASE-ADMIN-PASSWORD --value "meraju66" --output table
 ```
 
 Create a MongoDB cluster administration user and admin secret for a cluster administration role that provides administration for more than one database:
@@ -159,7 +156,7 @@ Create a MongoDB cluster monitoring user and admin secret for cluster monitoring
 ```
 az keyvault secret set --vault-name $env:MY_KEYVAULT_NAME --name MONGODB-CLUSTER-MONITOR-USER --value MONGODB_CLUSTER_MONITOR_USER --output table
 
-az keyvault secret set --vault-name $env:MY_KEYVAULT_NAME --name MONGODB-CLUSTER-MONITOR-PASSWORD --value "!!As2345Monitor" --output table
+az keyvault secret set --vault-name $env:MY_KEYVAULT_NAME --name MONGODB-CLUSTER-MONITOR-PASSWORD --value "As2345Monitor" --output table
 ```
 
 Create a user and password secret for user administration:
@@ -167,13 +164,13 @@ Create a user and password secret for user administration:
 ```
 az keyvault secret set --vault-name $env:MY_KEYVAULT_NAME --name MONGODB-USER-ADMIN-USER --value MONGODB_USER_ADMIN_USER --output table
 
-az keyvault secret set --vault-name $env:MY_KEYVAULT_NAME --name MONGODB-USER-ADMIN-PASSWORD --value "!!As2345usradmin" --output table
+az keyvault secret set --vault-name $env:MY_KEYVAULT_NAME --name MONGODB-USER-ADMIN-PASSWORD --value "As2345usradmin" --output table
 ```
 
 Add AZURE-STORAGE-ACCOUNT-NAME to be used later for backups:
 
 ```
-az keyvault secret set --vault-name $env:MY_KEYVAULT_NAME --name AZURE-STORAGE-ACCOUNT-NAME --value AKS_MONGODB_BACKUP_STORAGE_ACCOUNT_NAME --output table
+az keyvault secret set --vault-name $env:MY_KEYVAULT_NAME --name AZURE-STORAGE-ACCOUNT-NAME --value $env:AKS_MONGODB_BACKUP_STORAGE_ACCOUNT_NAME --output table
 ```
 
 ### Create secrets
@@ -225,12 +222,12 @@ spec:
     - secretKey: MONGODB_BACKUP_PASSWORD
       remoteRef:
         key: MONGODB-BACKUP-PASSWORD
-    - secretKey: MONGODB_E4_DATABASE_ADMIN_USER
+    - secretKey: MONGODB_DATABASE_ADMIN_USER
       remoteRef:
-        key: MONGODB-E4-DATABASE-ADMIN-USER
-    - secretKey: MONGODB_E4_DATABASE_ADMIN_PASSWORD
+        key: MONGODB-DATABASE-ADMIN-USER
+    - secretKey: MONGODB_DATABASE_ADMIN_PASSWORD
       remoteRef:
-        key: MONGODB-E4-DATABASE-ADMIN-PASSWORD
+        key: MONGODB-DATABASE-ADMIN-PASSWORD
     - secretKey: MONGODB_CLUSTER_ADMIN_USER
       remoteRef:
         key: MONGODB-CLUSTER-ADMIN-USER
@@ -300,7 +297,7 @@ $env:OIDC_URL=$(az aks show --resource-group $env:MY_RESOURCE_GROUP_NAME --name 
 Create a federated credential by using the az identity federated-credential create command:
 
 ```
-az identity federated-credential create --name external-secret-operator --identity-name $env:MY_IDENTITY_NAME --resource-group $env:MY_RESOURCE_GROUP_NAME --issuer $env:OIDC_URL --subject "system:serviceaccount:$env:AKS_MONGODB_NAMESPACE:$env:SERVICE_ACCOUNT_NAME" --output table
+az identity federated-credential create --name external-secret-operator --identity-name $env:MY_IDENTITY_NAME --resource-group $env:MY_RESOURCE_GROUP_NAME --issuer $env:OIDC_URL --subject "system:serviceaccount:${env:AKS_MONGODB_NAMESPACE}:$env:SERVICE_ACCOUNT_NAME" --output table
 ```
 
 Give permission to the user-assigned identity to access the secret by using the az keyvault set-policy command:
