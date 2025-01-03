@@ -445,7 +445,7 @@ spec:
             # cpu: '300m'
             memory: '4G'
   sharding:
-    enabled: true
+    enabled: false
     configsvrReplSet:
       size: 3
       affinity:
