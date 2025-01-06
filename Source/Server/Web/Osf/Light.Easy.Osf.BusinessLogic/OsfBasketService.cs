@@ -460,7 +460,16 @@
 
                         if (c != null)
                         {
-                            o.OsfKey = c.productOffering.id;
+                            if (o.Id.StartsWith("SOHOV15_1") || o.Id.StartsWith("VFAIO2MRK"))
+                            {
+                                var osfKey = this.containerCache.OptionMaps.Where(x => x.OptionKey
+                                .StartsWith("VFAIO2MRK") || x.OptionKey.StartsWith("SOHOV15_1")).FirstOrDefault();
+                                o.OsfKey = osfKey.OptionOsfKey;
+                            }
+                            else
+                            {
+                                o.OsfKey = c.productOffering.id;
+                            }
                         }
                     }
                 }
@@ -727,7 +736,7 @@
         /// <returns></returns>
         private async Task<List<ProductDTO>> LoadOsfKeysCableOrVfb(CsOrder order)
         {
-            var result = new List<ProductDTO>() ;
+            var result = new List<ProductDTO>();
             foreach (var selection in order.Selection.Children)
             {
                 ProductDTO product = new ProductDTO()
