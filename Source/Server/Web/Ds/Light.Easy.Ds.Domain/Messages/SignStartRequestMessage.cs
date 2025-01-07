@@ -55,6 +55,10 @@
 
         public bool NoIdScanRequired { get; set; }
 
+        public DsSettings DsSettings { get; set; }
+
+        public bool ShouldPerformSecurityCheck { get; set; }
+
         public object GetTags(DocumentDTO file, Stampings stampings)
         {
             if (stampings == null)

@@ -11,6 +11,7 @@
     using Light.Easy.Ds.Api.Messaging.Consumers;
     using Light.Easy.Ds.Domain.Dtos;
     using Light.Easy.Ds.Domain.Messages;
+    using Light.Easy.Ds.Domain.Settings;
     using MassTransit;
     using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
@@ -57,6 +58,10 @@
         public byte[] PdfBytes { get; internal set; }
 
         public object PdfContentType { get; internal set; }
+
+        public DsSettings DsSettings { get; internal set; }
+
+        public bool ShouldPerformSecurityCheck { get; internal set; }
     }
 
     public class StatusCheckResponse
@@ -116,6 +121,8 @@
                   x.Saga.CallbackPostUrl = x.Message.Callback;
                   x.Saga.Brand = x.Message.Brand;
                   x.Saga.PdfFileName = null;
+                  x.Saga.ShouldPerformSecurityCheck = x.Message.ShouldPerformSecurityCheck;
+                  x.Saga.DsSettings = x.Message.DsSettings;
 
                   if (!x.TryGetPayload(out SagaConsumeContext<SignState, SignStartRequestMessage> payload))
                   {
@@ -152,7 +159,9 @@
                         CorrelationId = x.Saga.CorrelationId,
                         ExternalOderId = x.Saga.ExternalOrderId,
                         Ref = x.Saga.OrderId,
-                        Brand = x.Saga.Brand
+                        Brand = x.Saga.Brand,
+                        ShouldPerformSecurityCheck = x.Saga.ShouldPerformSecurityCheck,
+                        DsSettings = x.Saga.DsSettings,
                     })
                 .TransitionTo(this.CallbackReceived));
 
@@ -167,7 +176,7 @@
 
                       this.logger.LogInformation($"Sending callback to {x.Saga.CallbackPostUrl} for order {x.Saga.OrderId}");
 
-                      var modelToSend = new { Pdf = await x.Message.Base64PdfSigned.Value, x.Saga.OrderId };
+                      var modelToSend = new { Pdf = await x.Message.Base64PdfSigned.Value, x.Saga.OrderId, x.Message.SecurityCheckFailed };
 
                       var content = new StringContent(JsonConvert.SerializeObject(modelToSend), Encoding.UTF8, "application/json");
 

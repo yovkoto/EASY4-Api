@@ -78,6 +78,10 @@
                             model.BusinessCase,
                             model.CustomerBirthday,
                             model.NoIdScanRequired,
+                            DsSettings = this.settings,
+                            // g.p. Must come from account properties(new column in db)
+                            ShouldPerformSecurityCheck = true,
+                            //model.PerformSecurityCheck,
                         }, timeout: RequestTimeout.None);
 
                     var response = await req.GetResponse<SignStartResponse>();
