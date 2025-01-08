@@ -82,6 +82,24 @@
             return this.Ok(r);
         }
 
+        [HttpPost("[action]")]
+        [AuthorizeRoles(Roles = Roles.PortalAdministrator)]
+        public async Task<IActionResult> Filter(BlobFileUploadRequest model)
+        {
+            logger.LogInformation($"Try to filter {model.Name} ");
+
+            if (model.BlobName == null || model.BlobName.Length < 3)
+            {
+                throw new EasyException(ErrorCodes.Container.Storage.Unsoficient);
+            }
+
+            var service = await storageServiceFactory.GetStorageService(model);
+
+            var r = await service.Filter(model.ContainerName, model.BlobName);
+
+            return this.Ok(r);
+        }
+
         [HttpGet("otelo/global")]
         public async Task<IActionResult> GetStaticOteloGlobal() => await EasyWrapper<BaseBlobResponse>.RunAutoAsync<BaseBlobResponse, OperationContext>(
                 async () =>

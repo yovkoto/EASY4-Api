@@ -488,7 +488,6 @@ namespace Light.Easy.Ds.BusinessLogic
                 throw new EasyException(ErrorCodes.Container.Ds.OrderNotFound, $"Order with id {orderId} not found.");
             }
 
-            //var docs = await this.Download(o.RemoteOrderId, o.OrderId.ToString());
             var docs = await this.Process(o.RemoteOrderId, o.OrderId.ToString());
 
             await this.repo.ModifyAsync(orderId, (a) =>
@@ -858,6 +857,8 @@ namespace Light.Easy.Ds.BusinessLogic
 
             if (!response.IsSuccessStatusCode)
             {
+                System.Diagnostics.Trace.WriteLine(await response.Content.ReadAsStringAsync());
+
                 throw new EasyException(ErrorCodes.PdfSigner.DownloadCallPdfForSigningFailed);
             }
 

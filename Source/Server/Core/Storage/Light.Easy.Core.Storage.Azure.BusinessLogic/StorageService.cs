@@ -152,6 +152,22 @@ namespace Light.Easy.Core.Storage.Azure.BusinessLogic
             return res;
         }
 
+        public async Task<List<string>> Filter(string containerName, string pattern)
+        {
+            List<string> res = new List<string>();
+
+            var blobClient = this.CreateBlobContainerClient(containerName);
+
+            List<BlobItem> matchingBlobs = await this.GetBlobsByPatternAsync(blobClient, pattern);
+
+            foreach (var blob in matchingBlobs)
+            {
+                res.Add(blob.Name);
+            }
+
+            return res;
+        }
+
         private BlobContainerClient CreateBlobContainerClient(string containerName)
         {
             BlobServiceClient blobServiceClient = this.CreateBlobServiceClient();
