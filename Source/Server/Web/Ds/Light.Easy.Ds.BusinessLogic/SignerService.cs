@@ -125,7 +125,7 @@ namespace Light.Easy.Ds.BusinessLogic
             }
 
             var order = (await this.easyService.GetOrder(orderId)).Data;
-            if (order == null)
+            if (order == null || order.Id == Guid.Empty)
             {
                 this.errorResponse.Error.Detail.Text = $"Ein Fehler ist bei Digitalen Unterschrift aufgetreten: Order with OrderId:{orderId} does not exist";
                 return this.errorResponse;
@@ -159,7 +159,7 @@ namespace Light.Easy.Ds.BusinessLogic
                     signStartRequest.Gender,
                     signStartRequest.Firstname,
                     signStartRequest.Surname,
-                    Birthdate = signStartRequest.CustomerBirthday,
+                    Birthdate = signStartRequest.CustomerBirthday.ToString(Defaults.DefaultDateFormatIso),
                     CollectedBy = $"{signStartRequest.Username}{signStartRequest.Firstname}{signStartRequest.Surname}" // Collected by is the name of the dealer (VOID (Username) First Name Lastname).
                 },
                 eSignPDF = this.ApplyStamping(signStartRequest, pdfs)
@@ -217,7 +217,7 @@ namespace Light.Easy.Ds.BusinessLogic
                 this.errorResponse.Error.Detail.Text = $"Ein Fehler ist bei Digitalen Unterschrift aufgetreten: {response.Raw}";
                 return this.errorResponse;
             }
-            catch (Exception)
+            catch (Exception e)
             {
                 throw new EasyException(ErrorCodes.Internal.UnknownError);
             }
