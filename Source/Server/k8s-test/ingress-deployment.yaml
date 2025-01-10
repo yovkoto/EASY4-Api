@@ -1794,6 +1794,13 @@ spec:
                 name: tm-service
                 port:
                   name: web
+          - path: "/fibre/(.*)"
+            pathType: Prefix
+            backend:
+              service:
+                name: easy4-fibre
+                port:
+                  name: web
 
     # - host: kibana.tradelight.net
     #   http:
