@@ -384,9 +384,9 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Essentials.Epos.
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Tm", "Tm", "{B04E5491-774A-4F9F-B670-2DE02CDB07F4}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Tm.BusinessLogic", "Essentials\Tm\Light.Easy.Tm.BusinessLogic\Light.Easy.Tm.BusinessLogic.csproj", "{E3C87BDE-FDBF-488C-841B-AC7E0F6FE5F5}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Tm.BusinessLogic", "Essentials\Tm\Light.Easy.Tm.BusinessLogic\Light.Easy.Tm.BusinessLogic.csproj", "{E3C87BDE-FDBF-488C-841B-AC7E0F6FE5F5}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Tm.Domain", "Essentials\Tm\Light.Easy.Tm.Domain\Light.Easy.Tm.Domain.csproj", "{988E027A-9C6D-4991-ABEE-9DEAFB9754E6}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Tm.Domain", "Essentials\Tm\Light.Easy.Tm.Domain\Light.Easy.Tm.Domain.csproj", "{988E027A-9C6D-4991-ABEE-9DEAFB9754E6}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Fibre", "Fibre", "{01129991-E123-4347-8404-ADAAAA51A053}"
 EndProject
