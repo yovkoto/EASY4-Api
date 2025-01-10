@@ -1,0 +1,38 @@
+﻿namespace Light.Easy.Fibre.BusinessLogic.Processors
+{
+    using System.Runtime.CompilerServices;
+    using System.Text.RegularExpressions;
+
+    public static class CommonRoutines
+    {
+        private static readonly Regex excessIntervalsPruneRegex = new Regex(@" {2,}", RegexOptions.Compiled);
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static string Normalize(string rawValue)
+        {
+            var result = string.Empty;
+
+            if (!string.IsNullOrWhiteSpace(rawValue))
+            {
+                //Prune for stacked intervals (replace multiple intervals with a single one)
+                var pruned = excessIntervalsPruneRegex.Replace(rawValue, " ");
+
+                //Remove leading/trailing whitespace
+                result = pruned.Trim();
+            }
+
+            return result;
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static bool AreSimilar(string rawValue, string comparedToValue, bool normalizeComparedTo = false)
+        {
+            if (normalizeComparedTo)
+            {
+                comparedToValue = Normalize(comparedToValue);
+            }
+
+            return string.Equals(Normalize(rawValue), comparedToValue, StringComparison.InvariantCultureIgnoreCase);
+        }
+    }
+}
