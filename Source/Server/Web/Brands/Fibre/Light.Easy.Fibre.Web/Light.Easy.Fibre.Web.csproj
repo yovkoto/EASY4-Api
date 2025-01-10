@@ -10,12 +10,9 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Content Remove="StaticResources\tivano_fields_rules.json" />
-  </ItemGroup>
-
-  <ItemGroup>
     <None Remove="StaticResources\Fibre_logic.xlsx" />
     <None Remove="StaticResources\Fibre_parsing.xlsx" />
+    <None Remove="StaticResources\Fibre_parsing_definition.xlsx" />
   </ItemGroup>
 
   <ItemGroup>
@@ -32,15 +29,21 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Resource Include="StaticResources\Fibre_logic.xlsx">
+    <Content Include="StaticResources\Fibre_logic.xlsx">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Resource>
+    </Content>
+    <Content Include="StaticResources\Fibre_parsing_definition.xlsx">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
     <Resource Include="StaticResources\Fibre_parsing.xlsx">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Resource>
-    <Resource Include="StaticResources\tivano_fields_rules.json">
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Update="StaticResources\tivano_fields_rules.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Resource>
+    </Content>
   </ItemGroup>
 
 </Project>
