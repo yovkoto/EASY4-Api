@@ -1787,6 +1787,13 @@ spec:
                 name: easy4-ds
                 port:
                   name: web
+          - path: "/fibre/(.*)"
+            pathType: Prefix
+            backend:
+              service:
+                name: easy4-fibre
+                port:
+                  name: web
           - path: "/tm/(.*)"
             pathType: Prefix
             backend:
@@ -1832,17 +1839,6 @@ spec:
             backend:
               service:
                 name: easy4-osf
-                port:
-                  name: web
-                  
-    - host: fibre.tradelight.net
-      http:
-        paths:
-          - path: /(.*)
-            pathType: Prefix
-            backend:
-              service:
-                name: easy4-fibre
                 port:
                   name: web
 
