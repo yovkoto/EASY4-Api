@@ -10,12 +10,10 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Content Remove="StaticResources\tivano_fields_rules.json" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <None Remove="StaticResources\Fibre_logic.xlsx" />
-    <None Remove="StaticResources\Fibre_parsing.xlsx" />
+    <Compile Remove="StaticResources\**" />
+    <Content Remove="StaticResources\**" />
+    <EmbeddedResource Remove="StaticResources\**" />
+    <None Remove="StaticResources\**" />
   </ItemGroup>
 
   <ItemGroup>
@@ -29,18 +27,6 @@
     <ProjectReference Include="..\Light.Easy.Fibre.BusinessLogic.Abstractions\Light.Easy.Fibre.BusinessLogic.Abstractions.csproj" />
     <ProjectReference Include="..\Light.Easy.Fibre.BusinessLogic\Light.Easy.Fibre.BusinessLogic.csproj" />
     <ProjectReference Include="..\Light.Easy.Fibre.Domain\Light.Easy.Fibre.Domain.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Resource Include="StaticResources\Fibre_logic.xlsx">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Resource>
-    <Resource Include="StaticResources\Fibre_parsing.xlsx">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Resource>
-    <Resource Include="StaticResources\tivano_fields_rules.json">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Resource>
   </ItemGroup>
 
 </Project>
