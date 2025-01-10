@@ -8,7 +8,7 @@
 
     public static class StaticResourcesShim
     {
-        private const string FilePath = "StaticResources/";
+        private const string FilePath = "Data/";
 
         private const string RulesJson = FilePath + "tivano_fields_rules.json";
         private const string LogicXLSX = FilePath + "Fibre_logic.xlsx";
