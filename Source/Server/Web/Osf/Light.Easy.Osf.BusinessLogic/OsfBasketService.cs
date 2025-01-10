@@ -428,6 +428,30 @@
                             }
                         }
                     }
+                    else if (pcat != null &&
+                        vvlOrder != null &&
+                        order.Id == vvlOrder.Id &&
+                        (o.OsfKey.StartsWith("KVFAIO2MRK") || o.OsfKey.StartsWith("KSOHOV15_1")))
+                    {
+                        var epmGKrabat = this.containerCache.OptionMaps.Where(x => x.ProductKey == vvlOrder.Selection.Children[0].Id
+                               && x.HardwareKey == vvlOrder.Selection.Children[0].Children[0].Id
+                               && x.OptionKey.StartsWith(o.OsfKey == "KVFAIO2MRK" ? "VFAIO2MRK" : "SOHOV15_1")).FirstOrDefault();
+
+                        if (epmGKrabat != null)
+                        {
+                            var epmOption = this.containerCache.Options.Where(x => x.OsfKey == epmGKrabat.OptionOsfKey).FirstOrDefault();
+                            if (epmOption != null)
+                            {
+                                if (epmOption.OsfKey.Contains('!'))
+                                {
+                                    var splitted = epmOption.OsfKey.Split('!');
+                                    epmOption.OsfKey = splitted[0];
+                                }
+
+                                options.Add(epmOption);
+                            }
+                        }
+                    }
                 }
 
                 product.Options = options;
@@ -460,16 +484,7 @@
 
                         if (c != null)
                         {
-                            if (o.Id.StartsWith("SOHOV15_1") || o.Id.StartsWith("VFAIO2MRK"))
-                            {
-                                var osfKey = this.containerCache.OptionMaps.Where(x => x.OptionKey
-                                .StartsWith("VFAIO2MRK") || x.OptionKey.StartsWith("SOHOV15_1")).FirstOrDefault();
-                                o.OsfKey = osfKey.OptionOsfKey;
-                            }
-                            else
-                            {
-                                o.OsfKey = c.productOffering.id;
-                            }
+                            o.OsfKey = c.productOffering.id;
                         }
                     }
                 }
