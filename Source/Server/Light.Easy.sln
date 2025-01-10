@@ -388,6 +388,16 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Tm.BusinessLogic
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Tm.Domain", "Essentials\Tm\Light.Easy.Tm.Domain\Light.Easy.Tm.Domain.csproj", "{988E027A-9C6D-4991-ABEE-9DEAFB9754E6}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Fibre", "Fibre", "{01129991-E123-4347-8404-ADAAAA51A053}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Fibre.Web", "Web\Brands\Fibre\Light.Easy.Fibre.Web\Light.Easy.Fibre.Web.csproj", "{2CCF4B4B-DB03-4259-A29D-4FD4FB059C6D}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Fibre.BusinessLogic", "Web\Brands\Fibre\Light.Easy.Fibre.BusinessLogic\Light.Easy.Fibre.BusinessLogic.csproj", "{48C8B41D-DA78-41BE-A3B6-07FDC12BCF2D}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Fibre.Domain", "Web\Brands\Fibre\Light.Easy.Fibre.Domain\Light.Easy.Fibre.Domain.csproj", "{2BB5E150-2D08-4F2F-8752-C97D8EA1B518}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Fibre.BusinessLogic.Abstractions", "Web\Brands\Fibre\Light.Easy.Fibre.BusinessLogic.Abstractions\Light.Easy.Fibre.BusinessLogic.Abstractions.csproj", "{5036574F-791F-4241-B693-423E4E325228}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -946,6 +956,22 @@ Global
 		{988E027A-9C6D-4991-ABEE-9DEAFB9754E6}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{988E027A-9C6D-4991-ABEE-9DEAFB9754E6}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{988E027A-9C6D-4991-ABEE-9DEAFB9754E6}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2CCF4B4B-DB03-4259-A29D-4FD4FB059C6D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2CCF4B4B-DB03-4259-A29D-4FD4FB059C6D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2CCF4B4B-DB03-4259-A29D-4FD4FB059C6D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2CCF4B4B-DB03-4259-A29D-4FD4FB059C6D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{48C8B41D-DA78-41BE-A3B6-07FDC12BCF2D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{48C8B41D-DA78-41BE-A3B6-07FDC12BCF2D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{48C8B41D-DA78-41BE-A3B6-07FDC12BCF2D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{48C8B41D-DA78-41BE-A3B6-07FDC12BCF2D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2BB5E150-2D08-4F2F-8752-C97D8EA1B518}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2BB5E150-2D08-4F2F-8752-C97D8EA1B518}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2BB5E150-2D08-4F2F-8752-C97D8EA1B518}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2BB5E150-2D08-4F2F-8752-C97D8EA1B518}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5036574F-791F-4241-B693-423E4E325228}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5036574F-791F-4241-B693-423E4E325228}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5036574F-791F-4241-B693-423E4E325228}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5036574F-791F-4241-B693-423E4E325228}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -1111,6 +1137,11 @@ Global
 		{B04E5491-774A-4F9F-B670-2DE02CDB07F4} = {B3DF945E-93E3-44F9-A8CD-EFF7C097FBF1}
 		{E3C87BDE-FDBF-488C-841B-AC7E0F6FE5F5} = {B04E5491-774A-4F9F-B670-2DE02CDB07F4}
 		{988E027A-9C6D-4991-ABEE-9DEAFB9754E6} = {B04E5491-774A-4F9F-B670-2DE02CDB07F4}
+		{01129991-E123-4347-8404-ADAAAA51A053} = {397270C4-2E5E-4276-80F2-EC799435F570}
+		{2CCF4B4B-DB03-4259-A29D-4FD4FB059C6D} = {01129991-E123-4347-8404-ADAAAA51A053}
+		{48C8B41D-DA78-41BE-A3B6-07FDC12BCF2D} = {01129991-E123-4347-8404-ADAAAA51A053}
+		{2BB5E150-2D08-4F2F-8752-C97D8EA1B518} = {01129991-E123-4347-8404-ADAAAA51A053}
+		{5036574F-791F-4241-B693-423E4E325228} = {01129991-E123-4347-8404-ADAAAA51A053}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {1AACD4C0-D7B5-4C40-B69A-DD08D2171772}
