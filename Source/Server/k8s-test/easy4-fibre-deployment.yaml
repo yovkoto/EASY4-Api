@@ -69,7 +69,7 @@ spec:
               subPath: shared
             - name: static-data
               mountPath: /build2/Data
-              subPath: am
+              subPath: fibre
         name: easy4-fibre
         ports:
         - containerPort: 5018
