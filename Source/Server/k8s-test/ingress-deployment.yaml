@@ -1834,17 +1834,6 @@ spec:
                 name: easy4-osf
                 port:
                   name: web
-                  
-    - host: fibre.tradelight.net
-      http:
-        paths:
-          - path: /(.*)
-            pathType: Prefix
-            backend:
-              service:
-                name: easy4-fibre
-                port:
-                  name: web
 
     - host: cv.tradelight.net
       http:
