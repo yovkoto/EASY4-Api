@@ -28,6 +28,12 @@
         /// this will be used to make a switch between 2 types of request in tivano print 
         /// the difference will be in fnvoid values and the body of the req for contract print
         /// </summary>
-        UseTivanoFnVoid = 8
+        UseTivanoFnVoid = 8,
+
+        /// <summary>
+        /// when set a security check will be performed by external api when a contract
+        /// is signed via ID now app digitally
+        /// </summary>
+        PerformDsSecurityCheck = 16,
     }
 }
