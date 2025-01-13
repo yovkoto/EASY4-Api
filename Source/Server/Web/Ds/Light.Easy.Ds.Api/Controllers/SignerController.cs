@@ -78,6 +78,8 @@
                             model.BusinessCase,
                             model.CustomerBirthday,
                             model.NoIdScanRequired,
+                            model.ShouldPerformSecurityCheck,
+                            DsSettings = this.settings,
                         }, timeout: RequestTimeout.None);
 
                     var response = await req.GetResponse<SignStartResponse>();

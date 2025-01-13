@@ -72,10 +72,10 @@
     --resource-group k8s-prod2 `
     --zones 1 2 3 `
     --cluster-name k8s-prod2 `
-    --name mngonodepool `
+    --name mongo `
     --mode User `
     --max-pods 110 `
-    --node-count 1 `
+    --node-count 3 `
     --labels 'node=mongo' `
     --node-taints "node=mongo:NoExecute" `
     --os-type Linux `
