@@ -3,7 +3,7 @@
     using Light.Easy.Fibre.BusinessLogic.Processors;
     using Light.Easy.Fibre.BusinessLogic.Processors.ParsingDefinition;
     using Light.Easy.Fibre.BusinessLogic.Processors.ParsingDefinition.Classes;
-    using Light.Easy.Fibre.Domain.DTO.Responses;
+    using Light.Easy.Fibre.Domain.Classes.DTO.Responses;
     using Newtonsoft.Json;
 
     public static class StaticResourcesShim

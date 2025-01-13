@@ -2,11 +2,11 @@
 {
     public class UIFieldsMap
     {
-        public Dictionary<string, string[]> RowTitlesToUIFields { get; set; }
+        public Dictionary<string, UIFieldsMapItem> RowTitlesToUIFields { get; set; }
 
         public UIFieldsMap()
         {
-            RowTitlesToUIFields = new Dictionary<string, string[]>();
+            RowTitlesToUIFields = new Dictionary<string, UIFieldsMapItem>();
         }
     }
 }
