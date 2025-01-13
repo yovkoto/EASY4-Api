@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Fibre.Domain.Classes
+﻿namespace Light.Easy.Fibre.Domain.Classes.Processing
 {
     using NPOI.SS.UserModel;
 

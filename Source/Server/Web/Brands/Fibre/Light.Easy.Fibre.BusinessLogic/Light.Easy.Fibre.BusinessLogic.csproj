@@ -12,6 +12,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\..\..\Light.Easy.Domain.Common\Light.Easy.Domain.Common.csproj" />
     <ProjectReference Include="..\Light.Easy.Fibre.BusinessLogic.Abstractions\Light.Easy.Fibre.BusinessLogic.Abstractions.csproj" />
     <ProjectReference Include="..\Light.Easy.Fibre.Domain\Light.Easy.Fibre.Domain.csproj" />
   </ItemGroup>

@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Fibre.Domain.DTO.Responses.Availability
+﻿namespace Light.Easy.Fibre.Domain.Classes.DTO.Responses.Availability
 {
     public class CombinationField
     {

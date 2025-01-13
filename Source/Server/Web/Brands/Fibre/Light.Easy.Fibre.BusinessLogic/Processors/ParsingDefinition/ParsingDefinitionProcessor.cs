@@ -1,8 +1,8 @@
 ﻿namespace Light.Easy.Fibre.BusinessLogic.Processors.ParsingDefinition
 {
+    using Light.Easy.Fibre.BusinessLogic.DataExtractors;
     using Light.Easy.Fibre.BusinessLogic.Processors.ParsingDefinition.Classes;
-    using Light.Easy.Fibre.Domain.Classes;
-    using Light.Easy.Fibre.Domain.DTO.Responses.Availability;
+    using Light.Easy.Fibre.Domain.Classes.Processing;
     using System.Runtime.CompilerServices;
 
     public class ParsingDefinitionProcessor
@@ -11,10 +11,6 @@
         private const string UIFieldsMapWorksheetName = "UI Fields Map";
         private const string ValueAliasesWorksheetName = "Value Aliases";
         private const string UIFieldControlRulesWorksheetName = "UI Field Control Rules";
-
-        private const int RowTitleCellIndex = 0;
-        private const string AnyValueMarker = "*";
-        private const string MultipleValuesMarker = "/";
 
         private ParsingDefinition parsingDefinition;
 
@@ -39,35 +35,6 @@
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private void ValidateStructure(PreProcessedExcelSheet sourceWorkSheet, int maxMandatoryCellIndex, out List<string> rowTitles)
-        {
-            rowTitles = new List<string>();
-
-            for (var i = 0; i < sourceWorkSheet.Rows.Count; i++)
-            {
-                var row = sourceWorkSheet.Rows[i];
-
-                var titleCell = row.Cells[RowTitleCellIndex];
-
-                var title = titleCell.TextValue;
-
-                if (rowTitles.Any(x => string.Equals(title, x, StringComparison.InvariantCultureIgnoreCase)))
-                {
-                    throw new Exception($"Worksheet \"{sourceWorkSheet.Name}\": Duplicate row definition for \"{title}\"");
-                }
-
-                var lastCellIndex = row.LastCellIndex;
-
-                if (lastCellIndex < maxMandatoryCellIndex)
-                {
-                    throw new Exception($"Worksheet \"{sourceWorkSheet.Name}\": Not enough cells in row: \"{title}\", identified: {lastCellIndex + 1}, needed: {maxMandatoryCellIndex + 1} ");
-                }
-
-                rowTitles.Add(title);
-            }
-        }
-
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private void ValidateCompleteness()
         {
             ValidateMissingSheet(parsingDefinition.RowsDefinition, RowsWorksheetName);
@@ -80,135 +47,41 @@
 
         private void ParseRowsDefinition(PreProcessedExcelSheet sourceWorkSheet)
         {
-            const int restrictToValuesCellIndex = RowTitleCellIndex + 1;
-
             ValidateDuplicateSheet(parsingDefinition.RowsDefinition, RowsWorksheetName, sourceWorkSheet);
 
-            ValidateStructure(sourceWorkSheet, RowTitleCellIndex, out var rowTitles);
-
-            var result = new RowsDefinition();
-
-            for (var i = 0; i < sourceWorkSheet.Rows.Count; i++)
-            {
-                var row = sourceWorkSheet.Rows[i];
-
-                var title = rowTitles[i];
-
-                var rowDefinition = new RowDefinition()
-                {
-                    DefinitionIndex = i,
-                    Title = title
-                };
-
-                if (row.LastCellIndex > RowTitleCellIndex)
-                {
-                    var restrictionCell = row.Cells[restrictToValuesCellIndex];
-                    var restrictionCellText = restrictionCell.TextValue;
-
-                    if (!(string.IsNullOrWhiteSpace(restrictionCellText) || restrictionCellText == AnyValueMarker))
-                    {
-                        var restrictToValues = restrictionCellText.Split(MultipleValuesMarker, StringSplitOptions.RemoveEmptyEntries);
-
-                        rowDefinition.RestrictToValues = restrictToValues;
-                    }
-                }
-
-                result.RowDefinitions.Add(rowDefinition);
-            }
+            var extractor = new RowDefinitionExtractor();
+            var result = extractor.ExtractRowsDefinition(sourceWorkSheet);
 
             parsingDefinition.RowsDefinition = result;
         }
 
         private void ParseUIFieldsMap(PreProcessedExcelSheet sourceWorkSheet)
         {
-            const int uiFieldsCellIndex = RowTitleCellIndex + 1;
-
             ValidateDuplicateSheet(parsingDefinition.UIFieldsMap, UIFieldsMapWorksheetName, sourceWorkSheet);
 
-            ValidateStructure(sourceWorkSheet, uiFieldsCellIndex, out var rowTitles);
-
-            var result = new UIFieldsMap();
-
-            for (var i = 0; i < sourceWorkSheet.Rows.Count; i++)
-            {
-                var row = sourceWorkSheet.Rows[i];
-
-                var title = rowTitles[i];
-
-                var uiFieldsCellText = row.Cells[uiFieldsCellIndex].TextValue;
-                var fields = uiFieldsCellText.Split(MultipleValuesMarker, StringSplitOptions.RemoveEmptyEntries);
-
-                result.RowTitlesToUIFields.Add(title, fields);
-            }
+            var extractor = new UIFieldsMapExtractor();
+            var result = extractor.ExtractUIFieldsMap(sourceWorkSheet);
 
             parsingDefinition.UIFieldsMap = result;
         }
 
         private void ParseValueAliasesMap(PreProcessedExcelSheet sourceWorkSheet)
         {
-            const int masterValueCellIndex = RowTitleCellIndex + 1;
-
             ValidateDuplicateSheet(parsingDefinition.ValueAliasesMap, ValueAliasesWorksheetName, sourceWorkSheet);
 
-            ValidateStructure(sourceWorkSheet, masterValueCellIndex, out var rowTitles);
-
-            var result = new ValueAliasesMap();
-            var rowsCount = sourceWorkSheet.Rows.Count;
-
-            for (var i = 0; i < rowsCount; i++)
-            {
-                var row = sourceWorkSheet.Rows[i];
-
-                var value = rowTitles[i];
-                var masterValue = row.Cells[masterValueCellIndex].TextValue;
-
-                result.AliasValuesToMasterValues.Add(value, masterValue);
-            }
+            var extractor = new ValueAliasesMapExtractor();
+            var result = extractor.ExtractValueAliasesMap(sourceWorkSheet);
 
             parsingDefinition.ValueAliasesMap = result;
         }
 
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private DaysRestriction DaysRestriction(string rawText)
-        {
-            DaysRestriction result = null;
-
-            const string delimiter = "|";
-            const string unit = "workdays"; //Forward compatibility: Replace with an enum once e.g. calendar days, hours, etc. are needed.
-
-            if (rawText != AnyValueMarker)
-            {
-                var structured = rawText.Split(delimiter, StringSplitOptions.RemoveEmptyEntries);
-
-                for (var i = 0; i < structured.Length; i++)
-                {
-                    structured[i] = CommonRoutines.Normalize(structured[i]);
-                }
-            }
-
-            return result;
-        }
-
         private void ParseUIFieldControlRules(PreProcessedExcelSheet sourceWorkSheet)
         {
-            const int daysRestrictionCellIndex = RowTitleCellIndex + 1;
-            const int fieldConnectionCellIndex = daysRestrictionCellIndex + 1;
-
             ValidateDuplicateSheet(parsingDefinition.UIFieldControlRules, UIFieldControlRulesWorksheetName, sourceWorkSheet);
 
-            ValidateStructure(sourceWorkSheet, daysRestrictionCellIndex, out var rowTitles);
+            var extractor = new UIFieldControlRulesExtractor();
+            var result = extractor.ExtractUIFieldControlRules(sourceWorkSheet);
 
-            var result = new UIFieldControlRules();
-
-            for (var i = 0; i < sourceWorkSheet.Rows.Count; i++)
-            {
-                var row = sourceWorkSheet.Rows[i];
-
-                var value = rowTitles[i];
-                var daysRestrictionCellText = row.Cells[daysRestrictionCellIndex].TextValue;
-
-                //result.AliasValuesToMasterValues.Add(value, masterValue);
-            }
 
             parsingDefinition.UIFieldControlRules = result;
         }
