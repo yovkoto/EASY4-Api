@@ -12,8 +12,8 @@ az account subscription list
 # Change subscription to easy4PROD
 az account set --subscription "S_easy4INT"
 
-$env:RESOURCE_GROUP="GermanyResourceGroup"
-$env:CLUSTER_NAME="k8s-test"
+$env:RESOURCE_GROUP = "k8s-int"
+$env:CLUSTER_NAME = "k8s-int"
 
 az aks get-versions --location germanywestcentral --output table
 
