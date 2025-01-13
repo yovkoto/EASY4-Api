@@ -34,5 +34,22 @@
 
             return string.Equals(Normalize(rawValue), comparedToValue, StringComparison.InvariantCultureIgnoreCase);
         }
+
+        public static string? GetFirstSimilar(string rawValue, params string[] allowedValues)
+        {
+            var valuesCount = allowedValues.Length;
+
+            for (var i = 0; i < valuesCount; i++)
+            {
+                var candidate = allowedValues[i];
+
+                if (AreSimilar(rawValue, candidate))
+                {
+                    return candidate;
+                }
+            }
+
+            return null;
+        }
     }
 }

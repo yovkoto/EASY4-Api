@@ -2,11 +2,11 @@
 {
     public class ValueAliasesMap
     {
-        public Dictionary<string, string> AliasValuesToMasterValues { get; set; }
+        public Dictionary<string, ValueAlias> AliasValuesToMasterValues { get; set; }
 
         public ValueAliasesMap()
         {
-            AliasValuesToMasterValues = new Dictionary<string, string>();
+            AliasValuesToMasterValues = new Dictionary<string, ValueAlias>();
         }
     }
 }

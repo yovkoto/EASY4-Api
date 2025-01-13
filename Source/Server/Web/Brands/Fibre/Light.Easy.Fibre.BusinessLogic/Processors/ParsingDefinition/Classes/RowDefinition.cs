@@ -1,9 +1,10 @@
 ﻿namespace Light.Easy.Fibre.BusinessLogic.Processors.ParsingDefinition.Classes
 {
-    public class RowDefinition
+    using Light.Easy.Fibre.BusinessLogic.DataExtractors;
+
+    public class RowDefinition : IExcelRowItem
     {
-        public int DefinitionIndex { get; set; }
-        public string Title { get; set; }
-        public string[] RestrictToValues { get; set; }
+        public ExcelRowInfo RowInfo { get; set; }
+        public string[] AllowedValues { get; set; }
     }
 }

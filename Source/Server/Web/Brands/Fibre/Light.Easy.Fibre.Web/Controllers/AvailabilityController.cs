@@ -2,7 +2,7 @@ namespace Light.Easy.Fibre.Web.Controllers
 {
     using Light.Easy.Fibre.BusinessLogic.Abstractions;
     using Light.Easy.Fibre.BusinessLogic.Processors.ParsingDefinition.Classes;
-    using Light.Easy.Fibre.Domain.DTO.Responses;
+    using Light.Easy.Fibre.Domain.Classes.DTO.Responses;
     using Light.Easy.Fibre.Domain.Enumerations;
     using Light.Easy.Fibre.Web.StaticResources;
     using Microsoft.AspNetCore.Mvc;

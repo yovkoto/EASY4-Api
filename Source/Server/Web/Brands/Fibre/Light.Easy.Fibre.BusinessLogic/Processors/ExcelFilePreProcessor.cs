@@ -1,6 +1,6 @@
 ﻿namespace Light.Easy.Fibre.BusinessLogic.Processors
 {
-    using Light.Easy.Fibre.Domain.Classes;
+    using Light.Easy.Fibre.Domain.Classes.Processing;
     using NPOI.SS.UserModel;
     using NPOI.XSSF.UserModel;
     using System.Runtime.CompilerServices;
@@ -50,20 +50,20 @@
             }
 
             normalizedFirstCell = null;
-            return true;
+            return false;
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private PreProcessedRow? PreProcessRow(IRow row)
+        private PreProcessedExcelRow? PreProcessRow(IRow row)
         {
             var processRow = ShouldProcessRow(row, out var processedFirstCell);
 
             if (processRow)
             {
-                var result = new PreProcessedRow();
+                var result = new PreProcessedExcelRow();
                 var cells = new List<PreProcessedExcelCell>() { processedFirstCell! };
 
-                var cellCount = row.Cells.Count;
+                var cellCount = row.LastCellNum;
 
                 for (var i = 1; i < cellCount; i++)
                 {
@@ -82,10 +82,10 @@
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private PreProcessedExcelSheet PreProcessSheet(ISheet sheet, XSSFFormulaEvaluator formulaEvaluator)
         {
-            var rows = new List<PreProcessedRow>();
-            var iterations = sheet.PhysicalNumberOfRows + 1; //Otherwise, will skip the last row.
+            var rows = new List<PreProcessedExcelRow>();
+            var rowCount = sheet.LastRowNum + 1; //Otherwise, will skip the last row.
 
-            for (var i = 0; i < iterations; i++)
+            for (var i = 0; i < rowCount; i++)
             {
                 var row = sheet.GetRow(i);
 

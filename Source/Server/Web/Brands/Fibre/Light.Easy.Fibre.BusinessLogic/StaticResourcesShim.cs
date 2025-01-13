@@ -1,6 +1,6 @@
 ﻿namespace Light.Easy.Fibre.BusinessLogic
 {
-    using Light.Easy.Fibre.Domain.DTO.Responses;
+    using Light.Easy.Fibre.Domain.Classes.DTO.Responses;
     using Newtonsoft.Json;
 
     public static class StaticResourcesShim

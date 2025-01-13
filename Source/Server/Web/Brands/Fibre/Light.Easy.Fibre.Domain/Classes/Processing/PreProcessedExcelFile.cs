@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Fibre.Domain.Classes
+﻿namespace Light.Easy.Fibre.Domain.Classes.Processing
 {
     public class PreProcessedExcelFile
     {

@@ -1,6 +1,6 @@
-﻿namespace Light.Easy.Fibre.Domain.Classes
+﻿namespace Light.Easy.Fibre.Domain.Classes.Processing
 {
-    public class PreProcessedRow
+    public class PreProcessedExcelRow
     {
         public List<PreProcessedExcelCell> Cells { get; set; }
 
