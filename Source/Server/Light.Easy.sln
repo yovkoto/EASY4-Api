@@ -396,6 +396,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Web.Support.Busi
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Web.Support.Domain", "Web\Support\Light.Easy.Web.Support.Domain\Light.Easy.Web.Support.Domain.csproj", "{32855FCB-7418-4798-9AA5-A1E08B8A70CE}"
 EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Web.Support.Abstractions", "Web\Support\Light.Easy.Web.Support.Abstractions\Light.Easy.Web.Support.Abstractions.csproj", "{8E33A7EC-0E65-4A68-9931-5D59A483F678}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -966,6 +968,10 @@ Global
 		{32855FCB-7418-4798-9AA5-A1E08B8A70CE}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{32855FCB-7418-4798-9AA5-A1E08B8A70CE}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{32855FCB-7418-4798-9AA5-A1E08B8A70CE}.Release|Any CPU.Build.0 = Release|Any CPU
+		{8E33A7EC-0E65-4A68-9931-5D59A483F678}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8E33A7EC-0E65-4A68-9931-5D59A483F678}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8E33A7EC-0E65-4A68-9931-5D59A483F678}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8E33A7EC-0E65-4A68-9931-5D59A483F678}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -1135,6 +1141,7 @@ Global
 		{A517D1E4-A26C-481F-A180-51A767F3609B} = {94D5E4BC-2A0D-47F2-A642-47A9E52E55D5}
 		{165CC093-F7B5-4F1F-B8A5-4DEC67ACCDEC} = {94D5E4BC-2A0D-47F2-A642-47A9E52E55D5}
 		{32855FCB-7418-4798-9AA5-A1E08B8A70CE} = {94D5E4BC-2A0D-47F2-A642-47A9E52E55D5}
+		{8E33A7EC-0E65-4A68-9931-5D59A483F678} = {94D5E4BC-2A0D-47F2-A642-47A9E52E55D5}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {1AACD4C0-D7B5-4C40-B69A-DD08D2171772}
