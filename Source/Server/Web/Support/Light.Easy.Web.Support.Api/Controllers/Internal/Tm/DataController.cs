@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Web.Support.Api.Controllers.Tm
+﻿namespace Light.Easy.Web.Support.Api.Controllers.Internal.Tm
 {
     using System;
     using System.Threading.Tasks;
@@ -11,10 +11,7 @@
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
 
-    // only for e3.UI - self change
-    [Route("tm/[controller]/[action]")]
-    [Authorize(Policy = Policies.Authenticated)]
-    public class DataController : EasyBaseController
+    public class DataController : BaseInternalController
     {
         private readonly ILogger<DataController> logger;
         private readonly ITmDataService tmService;
@@ -31,12 +28,12 @@
         [HttpGet]
         [Route("{orderId}")]
         public async Task<IActionResult> Order(Guid orderId) =>
-            await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, OperationContext>(
+            await EasyWrapper<BaseWrapperResponse>.RunAutoAsync(
                 async () =>
                 {
-                    return BaseWrapperResponse.Ok(await this.tmService.GetOrder(orderId));
+                    return BaseWrapperResponse.Ok(await tmService.GetOrder(orderId));
                 },
-                new OperationContext() { Principal = EasyPrincipal.FromContext(this.HttpContext) },
+                new OperationContext() { Principal = EasyPrincipal.FromContext(HttpContext) },
                 null);
     }
 }
