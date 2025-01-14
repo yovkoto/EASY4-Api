@@ -1,7 +1,8 @@
 namespace Light.Easy.Fibre.Web.Controllers
 {
     using Light.Easy.Fibre.BusinessLogic.Abstractions;
-    using Light.Easy.Fibre.BusinessLogic.Processors.ParsingDefinition.Classes;
+    using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Processors.AvailabilityRulesInterpreterConfigWorkbook.Classes;
+    using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Processors.AvailabilityRulesWorkbook.Classes;
     using Light.Easy.Fibre.Domain.Classes.DTO.Responses;
     using Light.Easy.Fibre.Domain.Enumerations;
     using Light.Easy.Fibre.Web.StaticResources;
@@ -53,12 +54,18 @@ namespace Light.Easy.Fibre.Web.Controllers
         public AvailabilityResponse StaticRules()
         {
             return StaticResourcesShim.ReadRulesFromStaticJson();
-        }        
-        
+        }
+
         [HttpGet("[action]")]
-        public ParsingDefinition ReadParsingDefinitionStaticXLSX()
+        public AvailabilityRulesInterpreterConfig ReadRulesInterpreterConfigFromStaticXLSX()
         {
-            return StaticResourcesShim.ReadParsingDefinitionFromStaticXLSX();
+            return StaticResourcesShim.ReadRulesInterpreterConfigFromStaticXLSX();
+        }
+
+        [HttpGet("[action]")]
+        public AvailabilityRulesRows ReadAvailabilityRulesRowsFromStaticXLSX()
+        {
+            return StaticResourcesShim.ReadAvailabilityRulesRowsFromStaticXLSX();
         }
     }
 }

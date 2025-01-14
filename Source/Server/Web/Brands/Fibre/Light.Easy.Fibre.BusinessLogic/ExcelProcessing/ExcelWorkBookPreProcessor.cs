@@ -1,18 +1,19 @@
-﻿namespace Light.Easy.Fibre.BusinessLogic.Processors
+﻿namespace Light.Easy.Fibre.BusinessLogic.ExcelProcessing
 {
+    using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Processors.Common;
     using Light.Easy.Fibre.Domain.Classes.Processing;
     using NPOI.SS.UserModel;
     using NPOI.XSSF.UserModel;
     using System.Runtime.CompilerServices;
 
-    public class ExcelFilePreProcessor
+    public class ExcelWorkBookPreProcessor
     {
         private const string CommentIndicator = "#";
 
         private readonly DataFormatter dataFormatter;
         private XSSFFormulaEvaluator? formulaEvaluator;
 
-        public ExcelFilePreProcessor()
+        public ExcelWorkBookPreProcessor()
         {
             dataFormatter = new DataFormatter();
         }

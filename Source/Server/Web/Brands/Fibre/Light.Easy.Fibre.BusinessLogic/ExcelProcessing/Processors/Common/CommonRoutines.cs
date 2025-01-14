@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Fibre.BusinessLogic.Processors
+﻿namespace Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Processors.Common
 {
     using System.Runtime.CompilerServices;
     using System.Text.RegularExpressions;
