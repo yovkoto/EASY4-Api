@@ -1801,6 +1801,13 @@ spec:
                 name: easy4-fibre
                 port:
                   name: web
+          - path: "/support/(.*)"
+            pathType: Prefix
+            backend:
+              service:
+                name: easy4-support
+                port:
+                  name: web
 
     # - host: kibana.tradelight.net
     #   http:
