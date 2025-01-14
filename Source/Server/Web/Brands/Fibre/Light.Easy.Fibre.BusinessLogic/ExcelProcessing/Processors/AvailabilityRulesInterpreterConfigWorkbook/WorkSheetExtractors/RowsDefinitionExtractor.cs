@@ -1,17 +1,18 @@
-﻿namespace Light.Easy.Fibre.BusinessLogic.DataExtractors
+﻿namespace Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Processors.AvailabilityRulesInterpreterConfigWorkbook.WorkSheetExtractors
 {
-    using Light.Easy.Fibre.BusinessLogic.Processors.ParsingDefinition.Classes;
+    using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Processors.AvailabilityRulesInterpreterConfigWorkbook.Classes;
+    using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Processors.Common;
     using Light.Easy.Fibre.Domain.Classes.Processing;
     using System;
 
-    public class RowDefinitionExtractor
+    public class RowsDefinitionExtractor
     {
 
         private const int AllowedValuesCellIndex = DataExtraction.RowTitleCellIndex + 1;
 
         private RowDefinition ExtractSingle(PreProcessedExcelRow row)
         {
-            var rowDefinition = new RowDefinition();
+            var result = new RowDefinition();
 
             if (row.LastCellIndex > DataExtraction.RowTitleCellIndex)
             {
@@ -22,16 +23,16 @@
                 {
                     var allowedValues = allowedValuesCellText.Split(DataExtraction.MultipleValuesMarker, StringSplitOptions.RemoveEmptyEntries);
 
-                    rowDefinition.AllowedValues = allowedValues;
+                    result.AllowedValues = allowedValues;
                 }
             }
 
-            return rowDefinition;
+            return result;
         }
 
         public RowsDefinition ExtractRowsDefinition(PreProcessedExcelSheet sourceWorkSheet)
         {
-            var rowDefinitions = DataExtraction.ExtractFromWorksheet<RowDefinition>(sourceWorkSheet, (row) => ExtractSingle(row));
+            var rowDefinitions = DataExtraction.ExtractFromWorksheet(sourceWorkSheet, ExtractSingle);
 
             var result = new RowsDefinition();
 

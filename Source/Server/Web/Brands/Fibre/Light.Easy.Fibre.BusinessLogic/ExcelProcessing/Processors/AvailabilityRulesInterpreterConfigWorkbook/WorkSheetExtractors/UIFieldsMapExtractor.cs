@@ -1,6 +1,7 @@
-﻿namespace Light.Easy.Fibre.BusinessLogic.DataExtractors
+﻿namespace Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Processors.AvailabilityRulesInterpreterConfigWorkbook.WorkSheetExtractors
 {
-    using Light.Easy.Fibre.BusinessLogic.Processors.ParsingDefinition.Classes;
+    using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Processors.AvailabilityRulesInterpreterConfigWorkbook.Classes;
+    using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Processors.Common;
     using Light.Easy.Fibre.Domain.Classes.Processing;
 
     public class UIFieldsMapExtractor
@@ -12,19 +13,19 @@
             var uiFieldsCellText = row.Cells[uiFieldsCellIndex].TextValue;
             var fields = uiFieldsCellText.Split(DataExtraction.MultipleValuesMarker, StringSplitOptions.RemoveEmptyEntries);
 
-            var mapItem = new UIFieldsMapItem()
+            var result = new UIFieldsMapItem()
             {
                 UIFields = fields
             };
 
-            return mapItem;
+            return result;
         }
 
         public UIFieldsMap ExtractUIFieldsMap(PreProcessedExcelSheet sourceWorkSheet)
         {
             var result = new UIFieldsMap();
 
-            var extracted = DataExtraction.ExtractFromWorksheet<UIFieldsMapItem>(sourceWorkSheet, (row) => ExtractSingle(row));
+            var extracted = DataExtraction.ExtractFromWorksheet(sourceWorkSheet, ExtractSingle);
 
             result.RowTitlesToUIFields = extracted.ToDictionary(item => item.RowInfo.Title, item => item);
 

@@ -1,18 +1,19 @@
-﻿namespace Light.Easy.Fibre.BusinessLogic.Processors.ParsingDefinition
+﻿namespace Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Processors.AvailabilityRulesInterpreterConfigWorkbook
 {
-    using Light.Easy.Fibre.BusinessLogic.DataExtractors;
-    using Light.Easy.Fibre.BusinessLogic.Processors.ParsingDefinition.Classes;
+    using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Processors.AvailabilityRulesInterpreterConfigWorkbook.Classes;
+    using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Processors.AvailabilityRulesInterpreterConfigWorkbook.WorkSheetExtractors;
+    using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Processors.Common;
     using Light.Easy.Fibre.Domain.Classes.Processing;
     using System.Runtime.CompilerServices;
 
-    public class ParsingDefinitionProcessor
+    public class AvailabilityRulesInterpreterConfigProcessor
     {
         private const string RowsWorksheetName = "Rows";
         private const string UIFieldsMapWorksheetName = "UI Fields Map";
         private const string ValueAliasesWorksheetName = "Value Aliases";
         private const string UIFieldControlRulesWorksheetName = "UI Field Control Rules";
 
-        private ParsingDefinition parsingDefinition;
+        private AvailabilityRulesInterpreterConfig parsingDefinition;
 
         #region Validation routines
 
@@ -49,7 +50,7 @@
         {
             ValidateDuplicateSheet(parsingDefinition.RowsDefinition, RowsWorksheetName, sourceWorkSheet);
 
-            var extractor = new RowDefinitionExtractor();
+            var extractor = new RowsDefinitionExtractor();
             var result = extractor.ExtractRowsDefinition(sourceWorkSheet);
 
             parsingDefinition.RowsDefinition = result;
@@ -86,9 +87,9 @@
             parsingDefinition.UIFieldControlRules = result;
         }
 
-        public ParsingDefinition Process(PreProcessedExcelFile source)
+        public AvailabilityRulesInterpreterConfig Process(PreProcessedExcelFile source)
         {
-            parsingDefinition = new ParsingDefinition();
+            parsingDefinition = new AvailabilityRulesInterpreterConfig();
 
             foreach (var workSheet in source.PreProcessedSheets)
             {

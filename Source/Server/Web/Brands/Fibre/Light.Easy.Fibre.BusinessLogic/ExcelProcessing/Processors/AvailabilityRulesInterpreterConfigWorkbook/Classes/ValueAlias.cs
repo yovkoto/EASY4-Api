@@ -1,6 +1,6 @@
-﻿namespace Light.Easy.Fibre.BusinessLogic.Processors.ParsingDefinition.Classes
+﻿namespace Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Processors.AvailabilityRulesInterpreterConfigWorkbook.Classes
 {
-    using Light.Easy.Fibre.BusinessLogic.DataExtractors;
+    using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Processors.Common;
 
     public class ValueAlias : IExcelRowItem
     {

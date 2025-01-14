@@ -1,6 +1,6 @@
-﻿namespace Light.Easy.Fibre.BusinessLogic.Processors.ParsingDefinition.Classes
+﻿namespace Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Processors.AvailabilityRulesInterpreterConfigWorkbook.Classes
 {
-    public class ParsingDefinition
+    public class AvailabilityRulesInterpreterConfig
     {
         public RowsDefinition RowsDefinition { get; set; }
         public UIFieldsMap UIFieldsMap { get; set; }
