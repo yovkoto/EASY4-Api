@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Fibre.BusinessLogic
+﻿namespace Light.Easy.Fibre.BusinessLogic.Availability
 {
     using Light.Easy.Fibre.Domain.Classes.DTO.Responses;
     using Newtonsoft.Json;

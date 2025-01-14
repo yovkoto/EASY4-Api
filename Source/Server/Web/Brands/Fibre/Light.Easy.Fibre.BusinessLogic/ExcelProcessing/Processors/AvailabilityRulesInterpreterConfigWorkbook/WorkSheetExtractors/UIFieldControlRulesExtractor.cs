@@ -1,7 +1,7 @@
-﻿namespace Light.Easy.Fibre.BusinessLogic.DataExtractors
+﻿namespace Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Processors.AvailabilityRulesInterpreterConfigWorkbook.WorkSheetExtractors
 {
-    using Light.Easy.Fibre.BusinessLogic.Processors;
-    using Light.Easy.Fibre.BusinessLogic.Processors.ParsingDefinition.Classes;
+    using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Processors.AvailabilityRulesInterpreterConfigWorkbook.Classes;
+    using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Processors.Common;
     using Light.Easy.Fibre.Domain.Classes.Definitions;
     using Light.Easy.Fibre.Domain.Classes.DTO.Responses.Availability;
     using Light.Easy.Fibre.Domain.Classes.Processing;
@@ -99,7 +99,8 @@
         {
             var daysRestrictionCellText = row.Cells[DaysRestrictionCellIndex].TextValue;
             var daysRestriction = ParseDaysRestriction(daysRestrictionCellText);
-            var rule = new UIFieldControlRule()
+
+            var result = new UIFieldControlRule()
             {
                 DaysRestriction = daysRestriction
             };
@@ -116,17 +117,17 @@
                     fieldConnection.DaysRestriction = daysRestriction;
                 }
 
-                rule.FieldConnection = fieldConnection;
+                result.FieldConnection = fieldConnection;
             }
 
-            return rule;
+            return result;
         }
 
         public UIFieldControlRules ExtractUIFieldControlRules(PreProcessedExcelSheet sourceWorkSheet)
         {
             var result = new UIFieldControlRules();
 
-            var extracted = DataExtraction.ExtractFromWorksheet<UIFieldControlRule>(sourceWorkSheet, (row) => ExtractSingle(row));
+            var extracted = DataExtraction.ExtractFromWorksheet(sourceWorkSheet, ExtractSingle);
 
             result.RowTitlesToRules = extracted.ToDictionary(item => item.RowInfo.Title, item => item);
 

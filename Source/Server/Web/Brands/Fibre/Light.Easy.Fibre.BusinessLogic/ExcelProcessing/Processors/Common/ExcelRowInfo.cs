@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Fibre.BusinessLogic.DataExtractors
+﻿namespace Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Processors.Common
 {
     public class ExcelRowInfo
     {

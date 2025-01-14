@@ -1,6 +1,7 @@
-﻿namespace Light.Easy.Fibre.BusinessLogic.DataExtractors
+﻿namespace Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Processors.AvailabilityRulesInterpreterConfigWorkbook.WorkSheetExtractors
 {
-    using Light.Easy.Fibre.BusinessLogic.Processors.ParsingDefinition.Classes;
+    using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Processors.AvailabilityRulesInterpreterConfigWorkbook.Classes;
+    using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Processors.Common;
     using Light.Easy.Fibre.Domain.Classes.Processing;
 
     public class ValueAliasesMapExtractor
@@ -11,20 +12,20 @@
         {
             var masterValue = row.Cells[masterValueCellIndex].TextValue;
 
-            var alias = new ValueAlias()
+            var result = new ValueAlias()
             {
                 MasterValue = masterValue
             };
 
-            return alias;
+            return result;
         }
 
         public ValueAliasesMap ExtractValueAliasesMap(PreProcessedExcelSheet sourceWorkSheet)
         {
             var extracted =
-                DataExtraction.ExtractFromWorksheet<ValueAlias>(
+                DataExtraction.ExtractFromWorksheet(
                                                                     sourceWorkSheet,
-                                                                    (row) => ExtractSingle(row),
+                                                                    ExtractSingle,
                                                                     (item, title) =>
                                                                     { item.AliasValue = title; }
                                                                 );

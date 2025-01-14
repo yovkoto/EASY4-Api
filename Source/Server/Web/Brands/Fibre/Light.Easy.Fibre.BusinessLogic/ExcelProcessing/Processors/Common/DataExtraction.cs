@@ -1,6 +1,5 @@
-﻿namespace Light.Easy.Fibre.BusinessLogic.DataExtractors
+﻿namespace Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Processors.Common
 {
-    using Light.Easy.Fibre.BusinessLogic.Processors;
     using Light.Easy.Fibre.Domain.Classes.Processing;
     using System.Runtime.CompilerServices;
 
@@ -23,9 +22,44 @@
 
                 var title = titleCell.TextValue;
 
+                // Handle duplicates. Identical duplicate rows are allowed (the duplicates are discarded),
+                // however, encountering different rows with the same title cell should throw an error.
                 if (rowTitles.Any(x => string.Equals(title, x, StringComparison.InvariantCultureIgnoreCase)))
                 {
-                    throw new Exception($"Worksheet \"{sourceWorkSheet.Name}\": Duplicate row definition for \"{title}\"");
+                    var existingRow
+                        = sourceWorkSheet.Rows.First(x => string.Equals(title, x.Cells[RowTitleCellIndex].TextValue, StringComparison.InvariantCultureIgnoreCase));
+
+                    var existingCellCount = existingRow.Cells.Count;
+
+                    var currentCellCount = row.Cells.Count;
+                    var isDuplicate = existingCellCount == row.Cells.Count;
+
+                    var errorText = string.Empty;
+
+                    if (isDuplicate)
+                    {
+                        for (var j = 0; j < existingCellCount; j++)
+                        {
+                            var currentCellText = row.Cells[j].TextValue;
+                            var existingCellText = existingRow.Cells[j].TextValue;
+
+                            if (!CommonRoutines.AreSimilar(currentCellText, existingCellText))
+                            {
+                                isDuplicate = false;
+                                errorText = $"Value {currentCellText} is different from {existingCellText}.";
+                                break;
+                            }
+                        }
+                    }
+                    else
+                    {
+                        errorText = $"Different cell counts: {currentCellCount} vs {existingCellCount}.";
+                    }
+
+                    if (!isDuplicate)
+                    {
+                        throw new Exception($"Worksheet \"{sourceWorkSheet.Name}\", row {i + 1}: Duplicate row title \"{title}\": {errorText}");
+                    }
                 }
 
                 var lastCellIndex = row.LastCellIndex;
