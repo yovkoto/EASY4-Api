@@ -93,7 +93,7 @@ namespace Light.Easy.Fibre.Web.Controllers
         [HttpGet("[action]")]       
         public AvailabilityResponse GetFibreFieldsRules()
         {
-            return TestEndpointsImplementation.GetAvailabilityResponse();
+            return AvailabilityStaticResourcesShim.CachedFibreAvailabilityRulesResponse;
         }
     }
 }
