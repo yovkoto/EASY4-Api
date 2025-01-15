@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Fibre.Web.StaticResources
 {
+    using Light.Easy.Fibre.BusinessLogic.Availability;
     using Light.Easy.Fibre.BusinessLogic.ExcelProcessing;
     using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Processors.AvailabilityRulesInterpreterConfigWorkbook;
     using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Processors.AvailabilityRulesInterpreterConfigWorkbook.Classes;
@@ -14,7 +15,7 @@
 
         private const string RulesJson = FilePath + "tivano_fields_rules.json";
         private const string RulesXLSX = FilePath + "Fibre_logic.xlsx";
-        private const string ParsingDefinitionXLSX = FilePath + "Fibre_parsing_definition.xlsx";
+        private const string RulesInterpreterConfigXLSX = FilePath + "Fibre_availability_rules_interpreter_config.xlsx";
 
         public static AvailabilityResponse ReadRulesFromStaticJson()
         {
@@ -25,17 +26,17 @@
             return result;
         }
 
-        public static AvailabilityRulesInterpreterConfig ReadRulesInterpreterConfigFromStaticXLSX()
+        public static AvailabilityRulesInterpreterConfig ReadAvailabilityRulesInterpreterConfigFromStaticXLSX()
         {
-            using (var fs = new FileStream(ParsingDefinitionXLSX, FileMode.Open, FileAccess.Read))
+            using (var fs = new FileStream(RulesInterpreterConfigXLSX, FileMode.Open, FileAccess.Read))
             {
                 var preProcessor = new ExcelWorkBookPreProcessor();
 
-                var preProcessedXLSX = preProcessor.PreProcess(fs, ParsingDefinitionXLSX);
+                var preProcessedWorkBook = preProcessor.PreProcess(fs, RulesInterpreterConfigXLSX);
 
-                var processor = new AvailabilityRulesInterpreterConfigProcessor();
+                var processor = new AvailabilityRulesInterpreterConfigProcessor(preProcessedWorkBook);
 
-                return processor.Process(preProcessedXLSX);
+                return processor.Process();
             }
         }
 
@@ -45,12 +46,47 @@
             {
                 var preProcessor = new ExcelWorkBookPreProcessor();
 
-                var preProcessedXLSX = preProcessor.PreProcess(fs, ParsingDefinitionXLSX);
+                var preProcessedWorkBook = preProcessor.PreProcess(fs, RulesInterpreterConfigXLSX);
 
-                var processor = new AvailabilityRulesRowsProcessor();
+                var processor = new AvailabilityRulesRowsProcessor(preProcessedWorkBook);
 
-                return processor.Process(preProcessedXLSX);
+                return processor.Process();
             }
+        }
+
+        private static AvailabilityRulesInterpreter GetStaticInterpreter()
+        {
+            var config = ReadAvailabilityRulesInterpreterConfigFromStaticXLSX();
+            var ruleRows = ReadAvailabilityRulesRowsFromStaticXLSX();
+
+            var result = new AvailabilityRulesInterpreter(config, ruleRows);
+
+            result.Interpret();
+
+            return result;
+        }
+
+        public static AvailabilityRulesRows TestInterpreterStaticXLSX()
+        {
+            var interpreter = GetStaticInterpreter();
+
+            return interpreter.Interpret();
+        }
+
+        public static string[][] GetCombinationColumns()
+        {
+            var interpreter = GetStaticInterpreter();
+
+            return interpreter.GetCombinationColumns();
+        }
+
+        public static AvailabilityResponse GetAvailabilityResponse()
+        {
+            var interpreter = GetStaticInterpreter();
+
+            interpreter.Interpret();
+
+            return interpreter.RetrieveResponse();
         }
     }
 }

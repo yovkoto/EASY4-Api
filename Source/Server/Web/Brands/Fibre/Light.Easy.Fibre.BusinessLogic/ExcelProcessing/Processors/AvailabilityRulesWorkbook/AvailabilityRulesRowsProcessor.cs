@@ -3,8 +3,11 @@
     using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Processors.AvailabilityRulesWorkbook.Classes;
     using Light.Easy.Fibre.Domain.Classes.Processing;
 
-    public class AvailabilityRulesRowsProcessor
+    public class AvailabilityRulesRowsProcessor : ExcelWorkBookProcessorBase
     {
+        public AvailabilityRulesRowsProcessor(PreProcessedExcelWorkBook sourceWorkBook)
+            : base(sourceWorkBook) { }
+
         private void ValidateStructure(AvailabilityRulesRows rules)
         {
             var rows = rules.Rows;
@@ -26,12 +29,14 @@
             }
         }
 
-        public AvailabilityRulesRows Process(PreProcessedExcelFile source)
+        public AvailabilityRulesRows Process()
         {
-            var workSheet = source.PreProcessedSheets.First();
+            DeDuplicate();
 
-            var dataExtractor = new AvailabilityRulesRowsExtractor();
-            var result = dataExtractor.ExtractRulesRows(workSheet);
+            var sourceWorkSheet = sourceWorkBook.PreProcessedSheets.First();
+
+            var dataExtractor = new AvailabilityRulesRowsExtractor(sourceWorkSheet);
+            var result = dataExtractor.ExtractRulesRows();            
 
             ValidateStructure(result);
 

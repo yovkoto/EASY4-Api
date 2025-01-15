@@ -6,7 +6,7 @@
     using Light.Easy.Fibre.Domain.Classes.Processing;
     using System.Runtime.CompilerServices;
 
-    public class AvailabilityRulesInterpreterConfigProcessor
+    public class AvailabilityRulesInterpreterConfigProcessor : ExcelWorkBookProcessorBase
     {
         private const string RowsWorksheetName = "Rows";
         private const string UIFieldsMapWorksheetName = "UI Fields Map";
@@ -14,6 +14,9 @@
         private const string UIFieldControlRulesWorksheetName = "UI Field Control Rules";
 
         private AvailabilityRulesInterpreterConfig parsingDefinition;
+
+        public AvailabilityRulesInterpreterConfigProcessor(PreProcessedExcelWorkBook sourceWorkBook)
+            : base(sourceWorkBook) { }
 
         #region Validation routines
 
@@ -50,8 +53,8 @@
         {
             ValidateDuplicateSheet(parsingDefinition.RowsDefinition, RowsWorksheetName, sourceWorkSheet);
 
-            var extractor = new RowsDefinitionExtractor();
-            var result = extractor.ExtractRowsDefinition(sourceWorkSheet);
+            var extractor = new RowsDefinitionExtractor(sourceWorkSheet);
+            var result = extractor.ExtractRowsDefinition();
 
             parsingDefinition.RowsDefinition = result;
         }
@@ -60,8 +63,8 @@
         {
             ValidateDuplicateSheet(parsingDefinition.UIFieldsMap, UIFieldsMapWorksheetName, sourceWorkSheet);
 
-            var extractor = new UIFieldsMapExtractor();
-            var result = extractor.ExtractUIFieldsMap(sourceWorkSheet);
+            var extractor = new UIFieldsMapExtractor(sourceWorkSheet);
+            var result = extractor.ExtractUIFieldsMap();
 
             parsingDefinition.UIFieldsMap = result;
         }
@@ -70,8 +73,8 @@
         {
             ValidateDuplicateSheet(parsingDefinition.ValueAliasesMap, ValueAliasesWorksheetName, sourceWorkSheet);
 
-            var extractor = new ValueAliasesMapExtractor();
-            var result = extractor.ExtractValueAliasesMap(sourceWorkSheet);
+            var extractor = new ValueAliasesMapExtractor(sourceWorkSheet);
+            var result = extractor.ExtractValueAliasesMap();
 
             parsingDefinition.ValueAliasesMap = result;
         }
@@ -80,18 +83,20 @@
         {
             ValidateDuplicateSheet(parsingDefinition.UIFieldControlRules, UIFieldControlRulesWorksheetName, sourceWorkSheet);
 
-            var extractor = new UIFieldControlRulesExtractor();
-            var result = extractor.ExtractUIFieldControlRules(sourceWorkSheet);
+            var extractor = new UIFieldControlRulesExtractor(sourceWorkSheet);
+            var result = extractor.ExtractUIFieldControlRules();
 
 
             parsingDefinition.UIFieldControlRules = result;
         }
 
-        public AvailabilityRulesInterpreterConfig Process(PreProcessedExcelFile source)
+        public AvailabilityRulesInterpreterConfig Process()
         {
+            DeDuplicate();
+
             parsingDefinition = new AvailabilityRulesInterpreterConfig();
 
-            foreach (var workSheet in source.PreProcessedSheets)
+            foreach (var workSheet in sourceWorkBook.PreProcessedSheets)
             {
                 var workSheetName = workSheet.Name;
 
