@@ -3,6 +3,7 @@
     using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Processors.AvailabilityRulesInterpreterConfigWorkbook.Classes;
     using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Processors.Common;
     using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Processors.Common.Enumerations;
+    using Light.Easy.Fibre.Domain.Classes.Exceptions;
     using Light.Easy.Fibre.Domain.Classes.Processing;
     using System;
 
@@ -24,7 +25,7 @@
 
             if (!Enum.TryParse<AvailabilityRulesRowTypes>(rowTypeCellText, out var combinationPropertyType))
             {
-                throw new Exception($"Can not determine row type for value \"{rowTypeCellText}\"");
+                throw new ExcelProcessingException($"Can not determine row type for value \"{rowTypeCellText}\"");
             }
 
             result.RowType = combinationPropertyType;
