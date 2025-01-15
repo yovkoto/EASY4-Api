@@ -24,12 +24,12 @@
             }
         }
 
-        public void HandleLogic(PreProcessedExcelFile sourceExcel)
+        public void HandleLogic(PreProcessedExcelWorkBook sourceExcel)
         {
             throw new NotImplementedException();
         }
 
-        public void HandleParsingDefinition(PreProcessedExcelFile sourceExcel)
+        public void HandleParsingDefinition(PreProcessedExcelWorkBook sourceExcel)
         {
             throw new NotImplementedException();
         }

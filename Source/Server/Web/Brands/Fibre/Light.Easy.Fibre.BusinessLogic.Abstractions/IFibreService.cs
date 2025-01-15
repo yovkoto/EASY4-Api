@@ -6,8 +6,8 @@
     public interface IFibreService
     {
         void InitializeOnce();
-        void HandleLogic(PreProcessedExcelFile sourceExcel);
-        void HandleParsingDefinition(PreProcessedExcelFile sourceExcel);
+        void HandleLogic(PreProcessedExcelWorkBook sourceExcel);
+        void HandleParsingDefinition(PreProcessedExcelWorkBook sourceExcel);
         AvailabilityResponse GetCombinationsResponse();
     }
 }
