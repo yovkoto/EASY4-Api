@@ -4,6 +4,7 @@
     using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Processors.Common;
     using Light.Easy.Fibre.Domain.Classes.Definitions;
     using Light.Easy.Fibre.Domain.Classes.DTO.Responses.Availability;
+    using Light.Easy.Fibre.Domain.Classes.Exceptions;
     using Light.Easy.Fibre.Domain.Classes.Processing;
     using Light.Easy.Fibre.Domain.Enumerations;
     using System.Runtime.CompilerServices;
@@ -21,12 +22,12 @@
         {
             if (!int.TryParse(text, out var result))
             {
-                throw new Exception($"Could not parse \"{text}\", expected an integer.");
+                throw new ExcelProcessingException($"Could not parse \"{text}\", expected an integer.");
             }
 
             if (result < 0)
             {
-                throw new Exception($"Invalid value for number of days: {result}, number must be positive.");
+                throw new ExcelProcessingException($"Invalid value for number of days: {result}, number must be positive.");
             }
 
             return result;
@@ -38,7 +39,7 @@
 
             if (!UIFieldsVisibilityTexts.VisibilityTexts.ContainsKey(visibilityText))
             {
-                throw new Exception($"Could not convert \"{visibilityText}\" to a field visibility type.");
+                throw new ExcelProcessingException($"Could not convert \"{visibilityText}\" to a field visibility type.");
             }
 
             return UIFieldsVisibilityTexts.VisibilityTexts[visibilityText];
@@ -59,7 +60,7 @@
 
             if (!base.HasSpecificValue(cellText))
             {
-                throw new Exception($"A rule definition must at least contain a visibility value.");
+                throw new ExcelProcessingException($"A rule definition must at least contain a visibility value.");
             }
 
             var isStructured = base.IsDelimitedStructure(cellText);
@@ -77,7 +78,7 @@
 
                     if (!CommonRoutines.AreSimilar(unitText, unit))
                     {
-                        throw new Exception($"Unit \"{unitText}\" not supported, expected \"{unit}\"");
+                        throw new ExcelProcessingException($"Unit \"{unitText}\" not supported, expected \"{unit}\"");
                     }
 
                     var minimumRestrictionText = structured[minimumFieldIndex];
@@ -92,7 +93,7 @@
 
                         if (max <= min)
                         {
-                            throw new Exception($"Maximum number of days must be greater than the minimum, got {min} and {max} instead.");
+                            throw new ExcelProcessingException($"Maximum number of days must be greater than the minimum, got {min} and {max} instead.");
                         }
                     }
 
@@ -122,7 +123,7 @@
 
                 if (string.IsNullOrWhiteSpace(fieldName))
                 {
-                    throw new Exception($"Could not identify a field matching \"{cellText}\"");
+                    throw new ExcelProcessingException($"Could not identify a field matching \"{cellText}\"");
                 }
 
                 result = new FieldConnection() { Field = fieldName };

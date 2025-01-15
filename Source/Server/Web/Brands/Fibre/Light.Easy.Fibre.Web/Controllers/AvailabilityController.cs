@@ -1,11 +1,11 @@
 namespace Light.Easy.Fibre.Web.Controllers
 {
     using Light.Easy.Fibre.BusinessLogic.Abstractions;
+    using Light.Easy.Fibre.BusinessLogic.Availability;
     using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Processors.AvailabilityRulesInterpreterConfigWorkbook.Classes;
     using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Processors.AvailabilityRulesWorkbook.Classes;
     using Light.Easy.Fibre.Domain.Classes.DTO.Responses;
     using Light.Easy.Fibre.Domain.Enumerations;
-    using Light.Easy.Fibre.Web.StaticResources;
     using Microsoft.AspNetCore.Mvc;
 
     [ApiController]
@@ -53,38 +53,38 @@ namespace Light.Easy.Fibre.Web.Controllers
         [HttpGet("[action]")]
         public AvailabilityResponse StaticRules()
         {
-            return StaticResourcesShim.ReadRulesFromStaticJson();
+            return TestEndpointsImplementation.ReadRulesFromStaticJson();
         }
 
         [HttpGet("[action]")]
         public AvailabilityRulesInterpreterConfig ReadRulesInterpreterConfigFromStaticXLSX()
         {
-            return StaticResourcesShim.ReadAvailabilityRulesInterpreterConfigFromStaticXLSX();
+            return TestEndpointsImplementation.ReadAvailabilityRulesInterpreterConfigFromStaticXLSX();
         }
 
         [HttpGet("[action]")]
         public AvailabilityRulesRows ReadAvailabilityRulesRowsFromStaticXLSX()
         {
-            return StaticResourcesShim.ReadAvailabilityRulesRowsFromStaticXLSX();
+            return TestEndpointsImplementation.ReadAvailabilityRulesRowsFromStaticXLSX();
         }
 
         [HttpGet("[action]")]
         public AvailabilityRulesRows TestInterpreterStatic()
         {
-            return StaticResourcesShim.TestInterpreterStaticXLSX();
+            return TestEndpointsImplementation.TestInterpreterStaticXLSX();
         }
 
         [HttpGet("[action]")]
         public string[][] GetCombinationColumnsStatic()
         {
-            return StaticResourcesShim.GetCombinationColumns();
+            return TestEndpointsImplementation.GetCombinationColumns();
         }
 
 
         [HttpGet("[action]")]
         public AvailabilityResponse GetCombinationsStatic()
         {
-            return StaticResourcesShim.GetAvailabilityResponse();
+            return TestEndpointsImplementation.GetAvailabilityResponse();
         }
 
         /// <summary>
@@ -93,7 +93,7 @@ namespace Light.Easy.Fibre.Web.Controllers
         [HttpGet("[action]")]       
         public AvailabilityResponse GetFibreFieldsRules()
         {
-            return StaticResourcesShim.GetAvailabilityResponse();
+            return TestEndpointsImplementation.GetAvailabilityResponse();
         }
     }
 }

@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Processors.Common
 {
+    using Light.Easy.Fibre.Domain.Classes.Exceptions;
     using Light.Easy.Fibre.Domain.Classes.Processing;
     using System.Runtime.CompilerServices;
 
@@ -61,7 +62,7 @@
 
                 if (!isDuplicate)
                 {
-                    throw new Exception($"Worksheet \"{sourceWorkSheet.Name}\", row {row.RowNumber}: Duplicate row title \"{title}\": {errorText}");
+                    throw new ExcelProcessingException($"Worksheet \"{sourceWorkSheet.Name}\", row {row.RowNumber}: Duplicate row title \"{title}\": {errorText}");
                 }
             }
         }
@@ -82,7 +83,7 @@
 
                 if (lastCellIndex < maxMandatoryCellIndex)
                 {
-                    throw new Exception($"Worksheet \"{sourceWorkSheet.Name}\": Not enough cells in row {row.RowNumber}, \"{title}\", identified: {lastCellIndex + 1}, needed: {maxMandatoryCellIndex + 1} ");
+                    throw new ExcelProcessingException($"Worksheet \"{sourceWorkSheet.Name}\": Not enough cells in row {row.RowNumber}, \"{title}\", identified: {lastCellIndex + 1}, needed: {maxMandatoryCellIndex + 1} ");
                 }
 
                 rowTitles.Add(title);
@@ -149,7 +150,7 @@
 
             if (fieldsCount != expectedFieldsCount)
             {
-                throw new Exception($"Malformed delimited value: \"{cellText}\": Expected {expectedFieldsCount} fields, retrieved {fieldsCount}.");
+                throw new ExcelProcessingException($"Malformed delimited value: \"{cellText}\": Expected {expectedFieldsCount} fields, retrieved {fieldsCount}.");
             }
 
             for (var i = 0; i < fieldsCount; i++)

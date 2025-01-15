@@ -1,6 +1,5 @@
-﻿namespace Light.Easy.Fibre.Web.StaticResources
+﻿namespace Light.Easy.Fibre.BusinessLogic.Availability
 {
-    using Light.Easy.Fibre.BusinessLogic.Availability;
     using Light.Easy.Fibre.BusinessLogic.ExcelProcessing;
     using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Processors.AvailabilityRulesInterpreterConfigWorkbook;
     using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Processors.AvailabilityRulesInterpreterConfigWorkbook.Classes;
@@ -9,17 +8,11 @@
     using Light.Easy.Fibre.Domain.Classes.DTO.Responses;
     using Newtonsoft.Json;
 
-    public static class StaticResourcesShim
+    public static class TestEndpointsImplementation
     {
-        private const string FilePath = "StaticResources/";
-
-        private const string RulesJson = FilePath + "tivano_fields_rules.json";
-        private const string RulesXLSX = FilePath + "Fibre_logic.xlsx";
-        private const string RulesInterpreterConfigXLSX = FilePath + "Fibre_availability_rules_interpreter_config.xlsx";
-
         public static AvailabilityResponse ReadRulesFromStaticJson()
         {
-            var json = File.ReadAllText(RulesJson);
+            var json = File.ReadAllText(AvailabilityStaticResourcesShim.RulesJson);
 
             var result = JsonConvert.DeserializeObject<AvailabilityResponse>(json);
 
@@ -28,11 +21,11 @@
 
         public static AvailabilityRulesInterpreterConfig ReadAvailabilityRulesInterpreterConfigFromStaticXLSX()
         {
-            using (var fs = new FileStream(RulesInterpreterConfigXLSX, FileMode.Open, FileAccess.Read))
+            using (var fs = new FileStream(AvailabilityStaticResourcesShim.RulesInterpreterConfigXLSX, FileMode.Open, FileAccess.Read))
             {
                 var preProcessor = new ExcelWorkBookPreProcessor();
 
-                var preProcessedWorkBook = preProcessor.PreProcess(fs, RulesInterpreterConfigXLSX);
+                var preProcessedWorkBook = preProcessor.PreProcess(fs, AvailabilityStaticResourcesShim.RulesInterpreterConfigXLSX);
 
                 var processor = new AvailabilityRulesInterpreterConfigProcessor(preProcessedWorkBook);
 
@@ -42,11 +35,11 @@
 
         public static AvailabilityRulesRows ReadAvailabilityRulesRowsFromStaticXLSX()
         {
-            using (var fs = new FileStream(RulesXLSX, FileMode.Open, FileAccess.Read))
+            using (var fs = new FileStream(AvailabilityStaticResourcesShim.RulesXLSX, FileMode.Open, FileAccess.Read))
             {
                 var preProcessor = new ExcelWorkBookPreProcessor();
 
-                var preProcessedWorkBook = preProcessor.PreProcess(fs, RulesInterpreterConfigXLSX);
+                var preProcessedWorkBook = preProcessor.PreProcess(fs, AvailabilityStaticResourcesShim.RulesInterpreterConfigXLSX);
 
                 var processor = new AvailabilityRulesRowsProcessor(preProcessedWorkBook);
 

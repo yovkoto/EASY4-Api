@@ -3,6 +3,7 @@
     using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Processors.AvailabilityRulesInterpreterConfigWorkbook.Classes;
     using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Processors.AvailabilityRulesInterpreterConfigWorkbook.WorkSheetExtractors;
     using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Processors.Common;
+    using Light.Easy.Fibre.Domain.Classes.Exceptions;
     using Light.Easy.Fibre.Domain.Classes.Processing;
     using System.Runtime.CompilerServices;
 
@@ -25,7 +26,7 @@
         {
             if (property != null)
             {
-                throw new Exception($"Duplicate worksheet for: \"{properWorksheetName}\" (duplicate name: \"{workSheet.Name}\")");
+                throw new ExcelProcessingException($"Duplicate worksheet for: \"{properWorksheetName}\" (duplicate name: \"{workSheet.Name}\")");
             }
         }
 
@@ -34,7 +35,7 @@
         {
             if (property == null)
             {
-                throw new Exception($"Missing worksheet \"{properWorksheetName}\"");
+                throw new ExcelProcessingException($"Missing worksheet \"{properWorksheetName}\"");
             }
         }
 

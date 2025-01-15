@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Processors.AvailabilityRulesWorkbook
 {
     using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Processors.AvailabilityRulesWorkbook.Classes;
+    using Light.Easy.Fibre.Domain.Classes.Exceptions;
     using Light.Easy.Fibre.Domain.Classes.Processing;
 
     public class AvailabilityRulesRowsProcessor : ExcelWorkBookProcessorBase
@@ -24,7 +25,7 @@
 
                 if (currentCellCount != expectedCellCount)
                 {
-                    throw new Exception($"Deviation in cell count for row {i} ({currentCellCount}), expected {expectedCellCount} cells for every row.");
+                    throw new ExcelProcessingException($"Deviation in cell count for row {i} ({currentCellCount}), expected {expectedCellCount} cells for every row.");
                 }
             }
         }
