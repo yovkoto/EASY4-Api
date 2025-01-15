@@ -21,30 +21,12 @@
 
         public static AvailabilityRulesInterpreterConfig ReadAvailabilityRulesInterpreterConfigFromStaticXLSX()
         {
-            using (var fs = new FileStream(AvailabilityStaticResourcesShim.RulesInterpreterConfigXLSX, FileMode.Open, FileAccess.Read))
-            {
-                var preProcessor = new ExcelWorkBookPreProcessor();
-
-                var preProcessedWorkBook = preProcessor.PreProcess(fs, AvailabilityStaticResourcesShim.RulesInterpreterConfigXLSX);
-
-                var processor = new AvailabilityRulesInterpreterConfigProcessor(preProcessedWorkBook);
-
-                return processor.Process();
-            }
+            return AvailabilityStaticResourcesShim.ReadAvailabilityRulesInterpreterConfigFromStaticXLSX();
         }
 
         public static AvailabilityRulesRows ReadAvailabilityRulesRowsFromStaticXLSX()
         {
-            using (var fs = new FileStream(AvailabilityStaticResourcesShim.RulesXLSX, FileMode.Open, FileAccess.Read))
-            {
-                var preProcessor = new ExcelWorkBookPreProcessor();
-
-                var preProcessedWorkBook = preProcessor.PreProcess(fs, AvailabilityStaticResourcesShim.RulesInterpreterConfigXLSX);
-
-                var processor = new AvailabilityRulesRowsProcessor(preProcessedWorkBook);
-
-                return processor.Process();
-            }
+            return AvailabilityStaticResourcesShim.ReadAvailabilityRulesRowsFromStaticXLSX();
         }
 
         private static AvailabilityRulesInterpreter GetStaticInterpreter()
@@ -79,7 +61,7 @@
 
             interpreter.Interpret();
 
-            return interpreter.RetrieveResponse();
+            return interpreter.GenerateAvailabilityResponse();
         }
     }
 }

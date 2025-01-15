@@ -363,7 +363,7 @@
 
         public string[][] GetCombinationColumns() => combinationColumns;
 
-        public AvailabilityResponse RetrieveResponse()
+        public AvailabilityResponse GenerateAvailabilityResponse()
         {
             var response = new AvailabilityResponse();
 
