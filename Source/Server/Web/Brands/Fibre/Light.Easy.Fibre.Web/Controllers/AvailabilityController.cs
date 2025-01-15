@@ -29,9 +29,9 @@ namespace Light.Easy.Fibre.Web.Controllers
             {
                 case FileUploadTypes.Unknown:
                     break;
-                case FileUploadTypes.Logic:
+                case FileUploadTypes.RulesWorkbook:
                     break;
-                case FileUploadTypes.Parsing:
+                case FileUploadTypes.InterpreterConfigWorkbook:
                     break;
                 default:
                     throw new NotImplementedException($"Upload type {fileUploadType} not implemented.");
@@ -41,13 +41,13 @@ namespace Light.Easy.Fibre.Web.Controllers
         [HttpPost("[action]")]
         public void UploadLogic(IFormFile fileUpload)
         {
-            ProcessUpload(fileUpload, FileUploadTypes.Logic);
+            ProcessUpload(fileUpload, FileUploadTypes.RulesWorkbook);
         }
 
         [HttpPost("[action]")]
         public void UploadParsing(IFormFile fileUpload)
         {
-            ProcessUpload(fileUpload, FileUploadTypes.Parsing);
+            ProcessUpload(fileUpload, FileUploadTypes.InterpreterConfigWorkbook);
         }
 
         [HttpGet("[action]")]
@@ -59,13 +59,41 @@ namespace Light.Easy.Fibre.Web.Controllers
         [HttpGet("[action]")]
         public AvailabilityRulesInterpreterConfig ReadRulesInterpreterConfigFromStaticXLSX()
         {
-            return StaticResourcesShim.ReadRulesInterpreterConfigFromStaticXLSX();
+            return StaticResourcesShim.ReadAvailabilityRulesInterpreterConfigFromStaticXLSX();
         }
 
         [HttpGet("[action]")]
         public AvailabilityRulesRows ReadAvailabilityRulesRowsFromStaticXLSX()
         {
             return StaticResourcesShim.ReadAvailabilityRulesRowsFromStaticXLSX();
+        }
+
+        [HttpGet("[action]")]
+        public AvailabilityRulesRows TestInterpreterStatic()
+        {
+            return StaticResourcesShim.TestInterpreterStaticXLSX();
+        }
+
+        [HttpGet("[action]")]
+        public string[][] GetCombinationColumnsStatic()
+        {
+            return StaticResourcesShim.GetCombinationColumns();
+        }
+
+
+        [HttpGet("[action]")]
+        public AvailabilityResponse GetCombinationsStatic()
+        {
+            return StaticResourcesShim.GetAvailabilityResponse();
+        }
+
+        /// <summary>
+        /// The Fibre UI fields rules retrieval endpoint.
+        /// </summary>
+        [HttpGet("[action]")]       
+        public AvailabilityResponse GetFibreFieldsRules()
+        {
+            return StaticResourcesShim.GetAvailabilityResponse();
         }
     }
 }

@@ -1,25 +1,342 @@
 ﻿namespace Light.Easy.Fibre.BusinessLogic.Availability
 {
+    using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Processors.AvailabilityRulesInterpreterConfigWorkbook.Classes;
     using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Processors.AvailabilityRulesWorkbook.Classes;
+    using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Processors.Common;
+    using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Processors.Common.Enumerations;
+    using Light.Easy.Fibre.Domain.Classes.Definitions;
+    using Light.Easy.Fibre.Domain.Classes.DTO.Responses;
     using Light.Easy.Fibre.Domain.Classes.DTO.Responses.Availability;
+    using Light.Easy.Fibre.Domain.Enumerations;
+    using System.Runtime.CompilerServices;
+    using System.Text;
 
     public class AvailabilityRulesInterpreter
     {
+        private static readonly AvailabilityRulesRowTypes[] combinationPropertiesRowTypes =
+        {
+            AvailabilityRulesRowTypes.AccessSupplier,
+            AvailabilityRulesRowTypes.AvailabilityIndicator,
+            AvailabilityRulesRowTypes.SalesPhase
+        };
+
         private readonly AvailabilityRulesInterpreterConfig interpreterConfig;
         private readonly AvailabilityRulesRows rows;
 
-        public AvailabilityRulesInterpreter(AvailabilityRulesInterpreterConfig rulesInterpreterConfig, AvailabilityRulesRows rulesRows)
+        private AvailabilityRulesRows interpretedRows;
+        private Dictionary<AvailabilityRulesRowTypes, AvailabilityRulesRow> combinationPropertiesRows;
+
+        private string[][] combinationColumns;
+
+        private List<Combination> combinations;
+
+        public AvailabilityRulesInterpreter(
+                                                AvailabilityRulesInterpreterConfig rulesInterpreterConfig,
+                                                AvailabilityRulesRows rulesRows
+                                            )
         {
             interpreterConfig = rulesInterpreterConfig;
-            this.rows = rulesRows;
+            rows = rulesRows;
         }
 
-        public List<Combination> ProcessRules()
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private void SetRowType(AvailabilityRulesRow row)
+        {
+            var title = row.RowInfo.Title;
+
+            foreach (var pair in interpreterConfig.RowsDefinition.CellTitlesToRowTypes)
+            {
+                if (CommonRoutines.AreSimilar(title, pair.Key))
+                {
+                    var rowType = pair.Value;
+
+                    row.RowType = rowType;
+
+                    if (combinationPropertiesRowTypes.Any(x => x == rowType))
+                    {
+                        combinationPropertiesRows.Add(rowType, row);
+                    }
+                }
+            }
+
+            //Is it a UI field row?
+            if (row.RowType == AvailabilityRulesRowTypes.Unknown)
+            {
+                foreach (var pair in interpreterConfig.UIFieldsMap.RowTitlesToUIFields)
+                {
+                    if (CommonRoutines.AreSimilar(title, pair.Key))
+                    {
+                        row.RowType = AvailabilityRulesRowTypes.UIField;
+                    }
+                }
+            }
+
+            if (row.RowType == AvailabilityRulesRowTypes.Unknown)
+            {
+                throw new Exception($"Can not determine the type of row {row.RowInfo.Index + 1}, title cell: \"{title}\" not part of interpreter config.");
+            }
+        }
+
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private void PurgeCharacters(AvailabilityRulesRow row)
+        {
+            var title = row.RowInfo.Title;
+            var rowDefinition = interpreterConfig.RowsDefinition.RowDefinitions.SingleOrDefault(x => x.RowInfo.Title == title);
+
+            if (rowDefinition != null)
+            {
+                var discardedCharacters = rowDefinition.DiscardedCharacters;
+                if (discardedCharacters != null)
+                {
+                    var values = row.Values;
+                    var valuesCount = values.Length;
+
+                    for (var i = 0; i < valuesCount; i++)
+                    {
+                        var rawValue = values[i];
+
+                        var sb = new StringBuilder();
+
+                        for (var j = 0; j < rawValue.Length; j++)
+                        {
+                            var character = rawValue[j];
+
+                            if (!discardedCharacters.Contains(character))
+                            {
+                                sb.Append(character);
+                            }
+                        }
+
+                        values[i] = sb.ToString();
+                    }
+                }
+            }
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private void ApplyAliasMap(AvailabilityRulesRow row)
+        {
+            var values = row.Values;
+            var count = values.Length;
+
+            for (var i = 0; i < count; i++)
+            {
+                var value = values[i];
+
+                foreach (var pair in interpreterConfig.ValueAliasesMap.AliasValuesToMasterValues)
+                {
+                    if (CommonRoutines.AreSimilar(value, pair.Key))
+                    {
+                        values[i] = pair.Value.MasterValue;
+
+                        break;
+                    }
+                }
+            }
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private void Validate()
+        {
+            var missingCombinationProperties = combinationPropertiesRowTypes
+                                                    .Where(x => !combinationPropertiesRows.ContainsKey(x))
+                                                    .ToArray();
+
+            if (missingCombinationProperties.Any())
+            {
+                throw new Exception($"No rows identified that correspond to combination property/ies: {string.Join(',', missingCombinationProperties)}");
+            }
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private void ProcessRow(AvailabilityRulesRow row)
+        {
+            SetRowType(row);
+
+            PurgeCharacters(row);
+
+            ApplyAliasMap(row);
+        }
+
+        private void LoadInterpretedColumns()
+        {
+            var columnCount = interpretedRows.ColumnCount;
+
+            combinationColumns = new string[columnCount][];
+            var rowCount = interpretedRows.Rows.Count;
+
+            for (var i = 0; i < columnCount; i++)
+            {
+                var rowValues = new string[rowCount];
+
+                for (var j = 0; j < rowCount; j++)
+                {
+                    var row = interpretedRows.Rows[j];
+
+                    rowValues[j] = row.Values[i];
+                }
+
+                combinationColumns[i] = rowValues;
+            }
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private UIFieldControlRule GetRule(string textValue)
+        {
+            var uiFieldControlRules = interpreterConfig.UIFieldControlRules;
+            var result = uiFieldControlRules.RowTitlesToRules[textValue];
+
+            return result;
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private void SetupUIFieldRule(Combination combination, string rowTitleCellValue, string textValue)
+        {
+            UIFieldVisibilityTypes visibility;
+            UIFieldControlRule rule = null;
+
+            var combinationField = new CombinationField();
+
+            if (!UIFieldsVisibilityTexts.VisibilityTexts.ContainsKey(textValue))
+            {
+                rule = GetRule(textValue);
+                visibility = rule.VisibilityType;
+
+                combinationField.Rules = new Rules()
+                {
+                    DaysRestriction = rule.DaysRestriction,
+
+                    //Note: currently the json defines multiple field connections, however, we only have a single per-field(s) connection
+                    //in the Excel.
+                    //TODO: Cleanup the json or handle multiple field connections parsing.
+                    FieldConnections =
+                                        rule.FieldConnection != null
+                                        ? [rule.FieldConnection]
+                                        : null
+                };
+            }
+            else
+            {
+                visibility = UIFieldsVisibilityTexts.VisibilityTexts[textValue];
+            }
+
+            combinationField.Visibility = (int)visibility;
+
+            var fieldsMap = interpreterConfig.UIFieldsMap;
+
+            var mapItem = fieldsMap.RowTitlesToUIFields[rowTitleCellValue];
+
+            // This will demultiplex the field rules for multiple fields.
+            var fields = mapItem.UIFields;
+
+            foreach (var field in fields)
+            {
+                combination.Fields.Add(field, combinationField);
+            }
+        }
+
+        private List<Combination> DeMultiplexCombinations(List<Combination> rawCombinations)
         {
             var result = new List<Combination>();
 
+            foreach (var combination in rawCombinations)
+            {
+                // Currently, combinations seem to be multiplexed only by the availability indicator in the Excel file.
+
+                var availabilityIndicator = combination.AvailabilityIndicator;
+
+                var deMultiplexedValues = CommonRoutines.DeMultiplex(availabilityIndicator);
+
+                foreach (var deMultiplexedValue in deMultiplexedValues)
+                {
+                    var deMultiplexedCombination = combination.CloneBinary();
+                    deMultiplexedCombination.AvailabilityIndicator = deMultiplexedValue;
+
+                    result.Add(deMultiplexedCombination);
+                }
+            }
+
             return result;
+        }
+
+        private void GenerateCombinations()
+        {
+            var combinationsRaw = new List<Combination>();
+
+            const int titleCellColumnIndex = 0;
+            const int firstCombinationColumnIndex = titleCellColumnIndex + 1;
+            var combinationColumnsCount = combinationColumns.Length;
+
+            for (var i = firstCombinationColumnIndex; i < combinationColumnsCount; i++)
+            {
+                var columnValues = combinationColumns[i];
+                var rowCount = columnValues.Length;
+
+                var combination = new Combination()
+                {
+                    Fields = new Dictionary<string, CombinationField>()
+                };
+
+                for (var j = 0; j < rowCount; j++)
+                {
+                    var interpretedRow = interpretedRows.Rows[j];
+                    var value = columnValues[j];
+
+                    switch (interpretedRow.RowType)
+                    {
+                        case AvailabilityRulesRowTypes.AccessSupplier:
+                            combination.AccessSupplier = value;
+                            break;
+                        case AvailabilityRulesRowTypes.AvailabilityIndicator:
+                            combination.AvailabilityIndicator = value;
+                            break;
+                        case AvailabilityRulesRowTypes.SalesPhase:
+                            combination.SalesPhase = value;
+                            break;
+                        case AvailabilityRulesRowTypes.UIField:
+                            var fieldTitle = interpretedRow.Values[titleCellColumnIndex];
+                            SetupUIFieldRule(combination, fieldTitle, value);
+                            break;
+                    }
+                }
+
+                combinationsRaw.Add(combination);
+            }
+
+            combinations = DeMultiplexCombinations(combinationsRaw);
+        }
+
+        public AvailabilityRulesRows Interpret()
+        {
+            combinationPropertiesRows = new Dictionary<AvailabilityRulesRowTypes, AvailabilityRulesRow>();
+
+            foreach (var row in rows.Rows)
+            {
+                ProcessRow(row);
+            }
+
+            Validate();
+
+            interpretedRows = rows;
+
+            LoadInterpretedColumns();
+
+            GenerateCombinations();
+
+            return rows;
+        }
+
+        public string[][] GetCombinationColumns() => combinationColumns;
+
+        public AvailabilityResponse RetrieveResponse()
+        {
+            var response = new AvailabilityResponse();
+
+            response.Combinations = combinations;
+
+            return response;
         }
 
     }

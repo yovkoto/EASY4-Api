@@ -3,7 +3,7 @@
     public enum FileUploadTypes
     {
         Unknown = 0,
-        Logic = 1,
-        Parsing = 2
+        RulesWorkbook = 1,
+        InterpreterConfigWorkbook = 2
     }
 }

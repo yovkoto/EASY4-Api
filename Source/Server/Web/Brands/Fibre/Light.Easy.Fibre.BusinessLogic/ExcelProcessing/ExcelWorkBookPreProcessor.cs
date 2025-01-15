@@ -61,7 +61,6 @@
 
             if (processRow)
             {
-                var result = new PreProcessedExcelRow();
                 var cells = new List<PreProcessedExcelCell>() { processedFirstCell! };
 
                 var cellCount = row.LastCellNum;
@@ -73,7 +72,12 @@
                     cells.Add(processedCell);
                 }
 
-                result.Cells = cells;
+                var result = new PreProcessedExcelRow
+                {
+                    RowNumber = row.RowNum,
+                    Cells = cells
+                };
+
                 return result;
             }
 
@@ -110,7 +114,7 @@
             return result;
         }
 
-        public PreProcessedExcelFile PreProcess(Stream stream, string name)
+        public PreProcessedExcelWorkBook PreProcess(Stream stream, string name)
         {
             stream.Position = 0;
 
@@ -128,7 +132,7 @@
                 preProcessedSheets[i] = preProcessedSheet;
             }
 
-            var result = new PreProcessedExcelFile()
+            var result = new PreProcessedExcelWorkBook()
             {
                 Name = name,
                 PreProcessedSheets = preProcessedSheets

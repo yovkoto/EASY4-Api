@@ -5,6 +5,8 @@
 
     public static class CommonRoutines
     {
+        private const char MultixplexCharacter = '/';
+
         private static readonly Regex excessIntervalsPruneRegex = new Regex(@" {2,}", RegexOptions.Compiled);
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -19,6 +21,20 @@
 
                 //Remove leading/trailing whitespace
                 result = pruned.Trim();
+            }
+
+            return result;
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static string[] DeMultiplex(string rawValue)
+        {
+            var result = rawValue.Split(MultixplexCharacter, StringSplitOptions.RemoveEmptyEntries);
+            var count = result.Length;
+
+            for (var i = 0; i < count; i++)
+            {
+                result[i] = Normalize(result[i]);
             }
 
             return result;
