@@ -8,12 +8,26 @@
     using Light.Easy.Fibre.Domain.Classes.Definitions;
     using Light.Easy.Fibre.Domain.Classes.DTO.Responses;
     using Light.Easy.Fibre.Domain.Classes.DTO.Responses.Availability;
+    using Light.Easy.Fibre.Domain.Classes.Exceptions;
     using Light.Easy.Fibre.Domain.Enumerations;
     using System.Runtime.CompilerServices;
     using System.Text;
+    using System.Linq;
 
     public class AvailabilityRulesInterpreter
     {
+        private const string DefaultCombinationDescriptorsValue = "OTHER";
+        private const UIFieldVisibilityTypes DefaultFieldVisibility = UIFieldVisibilityTypes.Optional;
+
+        private static readonly Combination DefaultCombination = new Combination()
+        {
+            AccessSupplier = DefaultCombinationDescriptorsValue,
+            AvailabilityIndicator = DefaultCombinationDescriptorsValue,
+            SalesPhase = DefaultCombinationDescriptorsValue,
+
+            Fields = GetDefaultCombinationFields()
+        };
+
         private static readonly AvailabilityRulesRowTypes[] combinationPropertiesRowTypes =
         {
             AvailabilityRulesRowTypes.AccessSupplier,
@@ -38,6 +52,23 @@
         {
             interpreterConfig = rulesInterpreterConfig;
             rows = rulesRows;
+        }
+
+        private static Dictionary<string, CombinationField> GetDefaultCombinationFields()
+        {
+            var result = new Dictionary<string, CombinationField>();
+
+            foreach (var fieldName in UIFields.SerializedFieldNames)
+            {
+                var combinationField = new CombinationField()
+                {
+                    Visibility = (int)DefaultFieldVisibility
+                };
+
+                result.Add(fieldName, combinationField);
+            }
+
+            return result;
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -74,7 +105,7 @@
 
             if (row.RowType == AvailabilityRulesRowTypes.Unknown)
             {
-                throw new Exception($"Can not determine the type of row {row.RowInfo.Index + 1}, title cell: \"{title}\" not part of interpreter config.");
+                throw new ExcelProcessingException($"Can not determine the type of row {row.RowInfo.Index + 1}, title cell: \"{title}\" not part of interpreter config.");
             }
         }
 
@@ -146,7 +177,7 @@
 
             if (missingCombinationProperties.Any())
             {
-                throw new Exception($"No rows identified that correspond to combination property/ies: {string.Join(',', missingCombinationProperties)}");
+                throw new ExcelProcessingException($"No rows identified that correspond to combination property/ies: {string.Join(',', missingCombinationProperties)}");
             }
         }
 
@@ -306,6 +337,8 @@
             }
 
             combinations = DeMultiplexCombinations(combinationsRaw);
+
+            combinations.Add(DefaultCombination);
         }
 
         public AvailabilityRulesRows Interpret()
