@@ -1,5 +1,6 @@
 namespace Light.Easy.Fibre.Web.Controllers
 {
+    using Light.Easy.Domain.Web.Mvc.Extensions;
     using Light.Easy.Fibre.BusinessLogic.Abstractions;
     using Light.Easy.Fibre.BusinessLogic.Availability;
     using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Processors.AvailabilityRulesInterpreterConfigWorkbook.Classes;
@@ -19,35 +20,31 @@ namespace Light.Easy.Fibre.Web.Controllers
         {
             this.fibreService = fibreService;
             this.logger = logger;
-
-            this.fibreService.InitializeOnce();
-        }
-
-        private void ProcessUpload(IFormFile fileUpload, FileUploadTypes fileUploadType)
-        {
-            switch (fileUploadType)
-            {
-                case FileUploadTypes.Unknown:
-                    break;
-                case FileUploadTypes.RulesWorkbook:
-                    break;
-                case FileUploadTypes.InterpreterConfigWorkbook:
-                    break;
-                default:
-                    throw new NotImplementedException($"Upload type {fileUploadType} not implemented.");
-            }
         }
 
         [HttpPost("[action]")]
-        public void UploadLogic(IFormFile fileUpload)
+        public void UploadAvailabilityRulesWorkbook(IFormFile fileUpload)
         {
-            ProcessUpload(fileUpload, FileUploadTypes.RulesWorkbook);
+            var bytes = fileUpload.GetBytesAsync().Result;
+
+            fibreService.ProcessWorkBookUpload(WorkBookTypes.AvailabilityRules, bytes);
         }
 
         [HttpPost("[action]")]
-        public void UploadParsing(IFormFile fileUpload)
+        public void UploadInterpreterConfigWorkBook(IFormFile fileUpload)
         {
-            ProcessUpload(fileUpload, FileUploadTypes.InterpreterConfigWorkbook);
+            var bytes = fileUpload.GetBytesAsync().Result;
+
+            fibreService.ProcessWorkBookUpload(WorkBookTypes.AvailabilityRulesInterpreterConfig, bytes);
+        }
+
+        /// <summary>
+        /// The Fibre UI fields rules retrieval endpoint.
+        /// </summary>
+        [HttpGet("[action]")]
+        public AvailabilityResponse GetFibreFieldsRules()
+        {
+            return AvailabilityStaticResourcesShim.CachedFibreAvailabilityRulesResponse;
         }
 
         [HttpGet("[action]")]
@@ -63,13 +60,13 @@ namespace Light.Easy.Fibre.Web.Controllers
         }
 
         [HttpGet("[action]")]
-        public AvailabilityRulesRows ReadAvailabilityRulesRowsFromStaticXLSX()
+        public AvailabilityRules ReadAvailabilityRulesRowsFromStaticXLSX()
         {
             return TestEndpointsImplementation.ReadAvailabilityRulesRowsFromStaticXLSX();
         }
 
         [HttpGet("[action]")]
-        public AvailabilityRulesRows TestInterpreterStatic()
+        public AvailabilityRules TestInterpreterStatic()
         {
             return TestEndpointsImplementation.TestInterpreterStaticXLSX();
         }
@@ -85,15 +82,6 @@ namespace Light.Easy.Fibre.Web.Controllers
         public AvailabilityResponse GetCombinationsStatic()
         {
             return TestEndpointsImplementation.GetAvailabilityResponse();
-        }
-
-        /// <summary>
-        /// The Fibre UI fields rules retrieval endpoint.
-        /// </summary>
-        [HttpGet("[action]")]       
-        public AvailabilityResponse GetFibreFieldsRules()
-        {
-            return AvailabilityStaticResourcesShim.CachedFibreAvailabilityRulesResponse;
-        }
+        }        
     }
 }

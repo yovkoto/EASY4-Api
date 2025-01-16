@@ -1,6 +1,6 @@
 ﻿namespace Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Processors.AvailabilityRulesWorkbook.Classes
 {
-    public class AvailabilityRulesRows
+    public class AvailabilityRules
     {
         public List<AvailabilityRulesRow> Rows { get; set; }
 

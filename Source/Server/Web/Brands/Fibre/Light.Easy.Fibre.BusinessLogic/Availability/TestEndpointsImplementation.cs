@@ -24,7 +24,7 @@
             return AvailabilityStaticResourcesShim.ReadAvailabilityRulesInterpreterConfigFromStaticXLSX();
         }
 
-        public static AvailabilityRulesRows ReadAvailabilityRulesRowsFromStaticXLSX()
+        public static AvailabilityRules ReadAvailabilityRulesRowsFromStaticXLSX()
         {
             return AvailabilityStaticResourcesShim.ReadAvailabilityRulesRowsFromStaticXLSX();
         }
@@ -41,7 +41,7 @@
             return result;
         }
 
-        public static AvailabilityRulesRows TestInterpreterStaticXLSX()
+        public static AvailabilityRules TestInterpreterStaticXLSX()
         {
             var interpreter = GetStaticInterpreter();
 
