@@ -113,7 +113,7 @@
         {
             var fileName = GetWorkBookFileName(type);
 
-            return $"{FilePath}\\{fileName}";
+            return Path.Combine(FilePath, fileName);
 
         }
 
@@ -135,7 +135,9 @@
             var filePathAndName = GetWorkBookFilePathAndName(workBookType);
 
             var timeStampString = DateTime.Now.ToString(PreviousFileNameTimeStampFormatString);
-            var previousFilePathAndName = $"{PreviousVersionsFilePath}\\{timeStampString}_{fileName}.{CompressedFileExtenstion}";
+            var previousFileName = $"{timeStampString}_{fileName}.{CompressedFileExtenstion}";
+
+            var previousFilePathAndName = Path.Combine(PreviousVersionsFilePath, previousFileName);
 
             lock (_lock)
             {

@@ -6,8 +6,10 @@ namespace Light.Easy.Fibre.Web.Controllers
     using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Processors.AvailabilityRulesInterpreterConfigWorkbook.Classes;
     using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Processors.AvailabilityRulesWorkbook.Classes;
     using Light.Easy.Fibre.Domain.Classes.DTO.Responses;
+    using Light.Easy.Fibre.Domain.Classes.Exceptions;
     using Light.Easy.Fibre.Domain.Enumerations;
     using Microsoft.AspNetCore.Mvc;
+    using System.Runtime.CompilerServices;
 
     [ApiController]
     [Route("[controller]")]
@@ -22,20 +24,33 @@ namespace Light.Easy.Fibre.Web.Controllers
             this.logger = logger;
         }
 
-        [HttpPost("[action]")]
-        public void UploadAvailabilityRulesWorkbook(IFormFile fileUpload)
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private ActionResult HandleWorkBookUpload(IFormFile fileUpload, WorkBookTypes workBookType)
         {
-            var bytes = fileUpload.GetBytesAsync().Result;
+            try
+            {
+                var bytes = fileUpload.GetBytesAsync().Result;
 
-            fibreService.ProcessWorkBookUpload(WorkBookTypes.AvailabilityRules, bytes);
+                fibreService.ProcessWorkBookUpload(workBookType, bytes);
+            }
+            catch (ExcelProcessingException epex)
+            {
+                return new BadRequestObjectResult($"Excel processing error: {epex.Message}.");
+            }
+
+            return new OkObjectResult($"{workBookType} workbook successfully updated.");
         }
 
         [HttpPost("[action]")]
-        public void UploadInterpreterConfigWorkBook(IFormFile fileUpload)
+        public ActionResult UploadAvailabilityRulesWorkbook(IFormFile fileUpload)
         {
-            var bytes = fileUpload.GetBytesAsync().Result;
+            return HandleWorkBookUpload(fileUpload, WorkBookTypes.AvailabilityRules);
+        }
 
-            fibreService.ProcessWorkBookUpload(WorkBookTypes.AvailabilityRulesInterpreterConfig, bytes);
+        [HttpPost("[action]")]
+        public ActionResult UploadInterpreterConfigWorkBook(IFormFile fileUpload)
+        {
+            return HandleWorkBookUpload(fileUpload, WorkBookTypes.AvailabilityRulesInterpreterConfig);
         }
 
         /// <summary>
@@ -82,6 +97,6 @@ namespace Light.Easy.Fibre.Web.Controllers
         public AvailabilityResponse GetCombinationsStatic()
         {
             return TestEndpointsImplementation.GetAvailabilityResponse();
-        }        
+        }
     }
 }
