@@ -17,11 +17,11 @@
             return result;
         }
 
-        public AvailabilityRulesRows ExtractRulesRows()
+        public AvailabilityRules ExtractRulesRows()
         {
             var rules = base.ExtractFromWorksheet();
 
-            var result = new AvailabilityRulesRows()
+            var result = new AvailabilityRules()
             {
                 Rows = rules,
                 ColumnCount = rules.First().ColumnCount

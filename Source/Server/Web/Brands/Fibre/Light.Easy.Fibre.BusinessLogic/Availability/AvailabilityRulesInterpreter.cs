@@ -36,9 +36,9 @@
         };
 
         private readonly AvailabilityRulesInterpreterConfig interpreterConfig;
-        private readonly AvailabilityRulesRows rows;
+        private readonly AvailabilityRules rows;
 
-        private AvailabilityRulesRows interpretedRows;
+        private AvailabilityRules interpretedRows;
         private Dictionary<AvailabilityRulesRowTypes, AvailabilityRulesRow> combinationPropertiesRows;
 
         private string[][] combinationColumns;
@@ -47,7 +47,7 @@
 
         public AvailabilityRulesInterpreter(
                                                 AvailabilityRulesInterpreterConfig rulesInterpreterConfig,
-                                                AvailabilityRulesRows rulesRows
+                                                AvailabilityRules rulesRows
                                             )
         {
             interpreterConfig = rulesInterpreterConfig;
@@ -341,7 +341,7 @@
             combinations.Add(DefaultCombination);
         }
 
-        public AvailabilityRulesRows Interpret()
+        public AvailabilityRules Interpret()
         {
             combinationPropertiesRows = new Dictionary<AvailabilityRulesRowTypes, AvailabilityRulesRow>();
 
