@@ -4,14 +4,18 @@
     using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Processors.Common;
     using Light.Easy.Fibre.Domain.Classes.Processing;
 
-    public class UIFieldsMapExtractor
+    public class UIFieldsMapExtractor : RowExtractorBase<UIFieldsMapItem>
     {
-        private const int uiFieldsCellIndex = DataExtraction.RowTitleCellIndex + 1;
+        private const int uiFieldsCellIndex = RowTitleCellIndex + 1;
 
-        private UIFieldsMapItem ExtractSingle(PreProcessedExcelRow row)
+        public UIFieldsMapExtractor(PreProcessedExcelSheet workSheet)
+            : base(workSheet) { }
+
+
+        protected override UIFieldsMapItem Extract(PreProcessedExcelRow row)
         {
             var uiFieldsCellText = row.Cells[uiFieldsCellIndex].TextValue;
-            var fields = uiFieldsCellText.Split(DataExtraction.MultipleValuesMarker, StringSplitOptions.RemoveEmptyEntries);
+            var fields = CommonRoutines.DeMultiplex(uiFieldsCellText);
 
             var result = new UIFieldsMapItem()
             {
@@ -21,11 +25,11 @@
             return result;
         }
 
-        public UIFieldsMap ExtractUIFieldsMap(PreProcessedExcelSheet sourceWorkSheet)
+        public UIFieldsMap ExtractUIFieldsMap()
         {
             var result = new UIFieldsMap();
 
-            var extracted = DataExtraction.ExtractFromWorksheet(sourceWorkSheet, ExtractSingle);
+            var extracted = base.ExtractFromWorksheet();
 
             result.RowTitlesToUIFields = extracted.ToDictionary(item => item.RowInfo.Title, item => item);
 

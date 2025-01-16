@@ -1,12 +1,15 @@
 namespace Light.Easy.Fibre.Web.Controllers
 {
+    using Light.Easy.Domain.Web.Mvc.Extensions;
     using Light.Easy.Fibre.BusinessLogic.Abstractions;
+    using Light.Easy.Fibre.BusinessLogic.Availability;
     using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Processors.AvailabilityRulesInterpreterConfigWorkbook.Classes;
     using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Processors.AvailabilityRulesWorkbook.Classes;
     using Light.Easy.Fibre.Domain.Classes.DTO.Responses;
+    using Light.Easy.Fibre.Domain.Classes.Exceptions;
     using Light.Easy.Fibre.Domain.Enumerations;
-    using Light.Easy.Fibre.Web.StaticResources;
     using Microsoft.AspNetCore.Mvc;
+    using System.Runtime.CompilerServices;
 
     [ApiController]
     [Route("[controller]")]
@@ -19,53 +22,81 @@ namespace Light.Easy.Fibre.Web.Controllers
         {
             this.fibreService = fibreService;
             this.logger = logger;
-
-            this.fibreService.InitializeOnce();
         }
 
-        private void ProcessUpload(IFormFile fileUpload, FileUploadTypes fileUploadType)
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private ActionResult HandleWorkBookUpload(IFormFile fileUpload, WorkBookTypes workBookType)
         {
-            switch (fileUploadType)
+            try
             {
-                case FileUploadTypes.Unknown:
-                    break;
-                case FileUploadTypes.Logic:
-                    break;
-                case FileUploadTypes.Parsing:
-                    break;
-                default:
-                    throw new NotImplementedException($"Upload type {fileUploadType} not implemented.");
+                var bytes = fileUpload.GetBytesAsync().Result;
+
+                fibreService.ProcessWorkBookUpload(workBookType, bytes);
             }
+            catch (ExcelProcessingException epex)
+            {
+                return new BadRequestObjectResult($"Excel processing error: {epex.Message}.");
+            }
+
+            return new OkObjectResult($"{workBookType} workbook successfully updated.");
         }
 
         [HttpPost("[action]")]
-        public void UploadLogic(IFormFile fileUpload)
+        public ActionResult UploadAvailabilityRulesWorkbook(IFormFile fileUpload)
         {
-            ProcessUpload(fileUpload, FileUploadTypes.Logic);
+            return HandleWorkBookUpload(fileUpload, WorkBookTypes.AvailabilityRules);
         }
 
         [HttpPost("[action]")]
-        public void UploadParsing(IFormFile fileUpload)
+        public ActionResult UploadInterpreterConfigWorkBook(IFormFile fileUpload)
         {
-            ProcessUpload(fileUpload, FileUploadTypes.Parsing);
+            return HandleWorkBookUpload(fileUpload, WorkBookTypes.AvailabilityRulesInterpreterConfig);
+        }
+
+        /// <summary>
+        /// The Fibre UI fields rules retrieval endpoint.
+        /// </summary>
+        [HttpGet("[action]")]
+        public AvailabilityResponse GetFibreFieldsRules()
+        {
+            return AvailabilityStaticResourcesShim.CachedFibreAvailabilityRulesResponse;
         }
 
         [HttpGet("[action]")]
         public AvailabilityResponse StaticRules()
         {
-            return StaticResourcesShim.ReadRulesFromStaticJson();
+            return TestEndpointsImplementation.ReadRulesFromStaticJson();
         }
 
         [HttpGet("[action]")]
         public AvailabilityRulesInterpreterConfig ReadRulesInterpreterConfigFromStaticXLSX()
         {
-            return StaticResourcesShim.ReadRulesInterpreterConfigFromStaticXLSX();
+            return TestEndpointsImplementation.ReadAvailabilityRulesInterpreterConfigFromStaticXLSX();
         }
 
         [HttpGet("[action]")]
-        public AvailabilityRulesRows ReadAvailabilityRulesRowsFromStaticXLSX()
+        public AvailabilityRules ReadAvailabilityRulesRowsFromStaticXLSX()
         {
-            return StaticResourcesShim.ReadAvailabilityRulesRowsFromStaticXLSX();
+            return TestEndpointsImplementation.ReadAvailabilityRulesRowsFromStaticXLSX();
+        }
+
+        [HttpGet("[action]")]
+        public AvailabilityRules TestInterpreterStatic()
+        {
+            return TestEndpointsImplementation.TestInterpreterStaticXLSX();
+        }
+
+        [HttpGet("[action]")]
+        public string[][] GetCombinationColumnsStatic()
+        {
+            return TestEndpointsImplementation.GetCombinationColumns();
+        }
+
+
+        [HttpGet("[action]")]
+        public AvailabilityResponse GetCombinationsStatic()
+        {
+            return TestEndpointsImplementation.GetAvailabilityResponse();
         }
     }
 }

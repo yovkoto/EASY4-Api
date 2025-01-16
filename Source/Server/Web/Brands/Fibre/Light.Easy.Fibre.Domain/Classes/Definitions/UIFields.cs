@@ -10,7 +10,8 @@
                 "previous-provider",
                 "existing-phone-numbers",
                 "ownershipStatus",
-                "previous-owner"
+                "previous-owner",
+                "porting"
             ];
     }
 }

@@ -370,11 +370,11 @@ spec:
     - name: rs0
       size: 3
       nodeSelector: 
-        node: "mongopercona"
+        node: "mongo"
       tolerations:
         - key: "node"
           operator: "Equal"
-          value: "mongopercona"
+          value: "mongo"
           effect: "NoExecute"
       affinity:
         antiAffinityTopologyKey: 'failure-domain.beta.kubernetes.io/zone'
@@ -398,14 +398,14 @@ spec:
             requests:
               storage: 64Gi
       nonvoting:
+        enabled: false
         nodeSelector: 
-          node: "mongopercona"
+          node: "mongo"
         tolerations:
         - key: "node"
           operator: "Equal"
-          value: "mongopercona"
+          value: "mongo"
           effect: "NoExecute"
-        enabled: false
         size: 3
         affinity:
           antiAffinityTopologyKey: 'failure-domain.beta.kubernetes.io/zone'
@@ -428,11 +428,11 @@ spec:
       arbiter:
         enabled: false
         nodeSelector: 
-          node: "mongopercona"
+          node: "mongo"
         tolerations:
         - key: "node"
           operator: "Equal"
-          value: "mongopercona"
+          value: "mongo"
           effect: "NoExecute"
         size: 1
         affinity:
@@ -471,11 +471,11 @@ spec:
     mongos:
       size: 1
       nodeSelector: 
-        node: "mongopercona"
+        node: "mongo"
       tolerations:
         - key: "node"
           operator: "Equal"
-          value: "mongopercona"
+          value: "mongo"
           effect: "NoExecute"
       affinity:
         antiAffinityTopologyKey: 'failure-domain.beta.kubernetes.io/zone'

@@ -1,11 +1,15 @@
 ﻿namespace Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Processors.AvailabilityRulesWorkbook
 {
     using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Processors.AvailabilityRulesWorkbook.Classes;
+    using Light.Easy.Fibre.Domain.Classes.Exceptions;
     using Light.Easy.Fibre.Domain.Classes.Processing;
 
-    public class AvailabilityRulesRowsProcessor
+    public class AvailabilityRulesRowsProcessor : ExcelWorkBookProcessorBase
     {
-        private void ValidateStructure(AvailabilityRulesRows rules)
+        public AvailabilityRulesRowsProcessor(PreProcessedExcelWorkBook sourceWorkBook)
+            : base(sourceWorkBook) { }
+
+        private void ValidateStructure(AvailabilityRules rules)
         {
             var rows = rules.Rows;
 
@@ -21,17 +25,19 @@
 
                 if (currentCellCount != expectedCellCount)
                 {
-                    throw new Exception($"Deviation in cell count for row {i} ({currentCellCount}), expected {expectedCellCount} cells for every row.");
+                    throw new ExcelProcessingException($"Deviation in cell count for row {i} ({currentCellCount}), expected {expectedCellCount} cells for every row.");
                 }
             }
         }
 
-        public AvailabilityRulesRows Process(PreProcessedExcelFile source)
+        public AvailabilityRules Process()
         {
-            var workSheet = source.PreProcessedSheets.First();
+            DeDuplicate();
 
-            var dataExtractor = new AvailabilityRulesRowsExtractor();
-            var result = dataExtractor.ExtractRulesRows(workSheet);
+            var sourceWorkSheet = sourceWorkBook.PreProcessedSheets.First();
+
+            var dataExtractor = new AvailabilityRulesRowsExtractor(sourceWorkSheet);
+            var result = dataExtractor.ExtractRulesRows();            
 
             ValidateStructure(result);
 

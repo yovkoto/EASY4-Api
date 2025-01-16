@@ -4,9 +4,11 @@
     using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Processors.Common;
     using Light.Easy.Fibre.Domain.Classes.Processing;
 
-    public class AvailabilityRulesRowsExtractor
+    public class AvailabilityRulesRowsExtractor : RowExtractorBase<AvailabilityRulesRow>
     {
-        private AvailabilityRulesRow ExtractSingle(PreProcessedExcelRow row)
+        public AvailabilityRulesRowsExtractor(PreProcessedExcelSheet workSheet) : base(workSheet) { }
+
+        protected override AvailabilityRulesRow Extract(PreProcessedExcelRow row)
         {
             var result = new AvailabilityRulesRow();
 
@@ -15,13 +17,14 @@
             return result;
         }
 
-        public AvailabilityRulesRows ExtractRulesRows(PreProcessedExcelSheet sourceWorkSheet)
+        public AvailabilityRules ExtractRulesRows()
         {
-            var rules = DataExtraction.ExtractFromWorksheet(sourceWorkSheet, ExtractSingle);
+            var rules = base.ExtractFromWorksheet();
 
-            var result = new AvailabilityRulesRows()
+            var result = new AvailabilityRules()
             {
-                Rows = rules
+                Rows = rules,
+                ColumnCount = rules.First().ColumnCount
             };
 
             return result;

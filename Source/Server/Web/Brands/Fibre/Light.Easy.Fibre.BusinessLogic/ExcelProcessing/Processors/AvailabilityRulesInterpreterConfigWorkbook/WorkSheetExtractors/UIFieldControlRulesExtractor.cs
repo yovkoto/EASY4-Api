@@ -4,72 +4,109 @@
     using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Processors.Common;
     using Light.Easy.Fibre.Domain.Classes.Definitions;
     using Light.Easy.Fibre.Domain.Classes.DTO.Responses.Availability;
+    using Light.Easy.Fibre.Domain.Classes.Exceptions;
     using Light.Easy.Fibre.Domain.Classes.Processing;
+    using Light.Easy.Fibre.Domain.Enumerations;
     using System.Runtime.CompilerServices;
 
-    public class UIFieldControlRulesExtractor
+    public class UIFieldControlRulesExtractor : RowExtractorBase<UIFieldControlRule>
     {
-        private const int DaysRestrictionCellIndex = DataExtraction.RowTitleCellIndex + 1;
+        private const int DaysRestrictionCellIndex = RowTitleCellIndex + 1;
         private const int FieldConnectionCellIndex = DaysRestrictionCellIndex + 1;
+
+        public UIFieldControlRulesExtractor(PreProcessedExcelSheet workSheet)
+            : base(workSheet) { }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private int ParseDays(string text)
         {
             if (!int.TryParse(text, out var result))
             {
-                throw new Exception($"Could not parse \"{text}\", expected an integer.");
+                throw new ExcelProcessingException($"Could not parse \"{text}\", expected an integer.");
             }
 
             if (result < 0)
             {
-                throw new Exception($"Invalid value for number of days: {result}, number must be positive.");
+                throw new ExcelProcessingException($"Invalid value for number of days: {result}, number must be positive.");
             }
 
             return result;
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private DaysRestriction ParseDaysRestriction(string cellText)
+        private UIFieldVisibilityTypes ParseVisibilityText(string visibilityText)
+        {
+
+            if (!UIFieldsVisibilityTexts.VisibilityTexts.ContainsKey(visibilityText))
+            {
+                throw new ExcelProcessingException($"Could not convert \"{visibilityText}\" to a field visibility type.");
+            }
+
+            return UIFieldsVisibilityTexts.VisibilityTexts[visibilityText];
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private DaysRestriction ParseRuleDefinition(string cellText, out UIFieldVisibilityTypes visibility)
         {
             DaysRestriction result = null;
 
             const string unit = "workdays"; //Forward compatibility: Replace with an enum once e.g. calendar days, hours, etc. are needed.
-            const int expectedRuleFieldsCount = 3;
-            const int unitFieldIndex = 0;
+            const int expectedRuleFieldsCount = 4;
+
+            const int visibilityFieldIndex = 0;
+            const int unitFieldIndex = visibilityFieldIndex + 1;
             const int minimumFieldIndex = unitFieldIndex + 1;
             const int maximumFieldIndex = minimumFieldIndex + 1;
 
-            if (DataExtraction.HasSpecificValue(cellText))
+            if (!base.HasSpecificValue(cellText))
             {
-                var structured = DataExtraction.ExtractDelimitedValuesFromCell(cellText, expectedRuleFieldsCount);
-                var unitText = structured[unitFieldIndex];
+                throw new ExcelProcessingException($"A rule definition must at least contain a visibility value.");
+            }
 
-                if (!CommonRoutines.AreSimilar(unitText, unit))
+            var isStructured = base.IsDelimitedStructure(cellText);
+
+            if (isStructured)
+            {
+                var structured = base.ExtractDelimitedValuesFromCell(cellText, expectedRuleFieldsCount);
+
+                var visibilityText = structured[visibilityFieldIndex];
+                visibility = ParseVisibilityText(visibilityText);
+
+                if (structured.Length == expectedRuleFieldsCount)
                 {
-                    throw new Exception($"Unit \"{unitText}\" not supported, expected \"{unit}\"");
-                }
+                    var unitText = structured[unitFieldIndex];
 
-                var minimumRestrictionText = structured[minimumFieldIndex];
-                var min = ParseDays(minimumRestrictionText);
-
-                var maximumRestrictionText = structured[maximumFieldIndex];
-                int? max = null;
-
-                if (DataExtraction.HasSpecificValue(maximumRestrictionText))
-                {
-                    max = ParseDays(maximumRestrictionText);
-
-                    if (max <= min)
+                    if (!CommonRoutines.AreSimilar(unitText, unit))
                     {
-                        throw new Exception($"Maximum number of days must be greater than the minimum, got {min} and {max} instead.");
+                        throw new ExcelProcessingException($"Unit \"{unitText}\" not supported, expected \"{unit}\"");
                     }
-                }
 
-                result = new DaysRestriction()
-                {
-                    Min = min,
-                    Max = max
-                };
+                    var minimumRestrictionText = structured[minimumFieldIndex];
+                    var min = ParseDays(minimumRestrictionText);
+
+                    var maximumRestrictionText = structured[maximumFieldIndex];
+                    int? max = null;
+
+                    if (base.HasSpecificValue(maximumRestrictionText))
+                    {
+                        max = ParseDays(maximumRestrictionText);
+
+                        if (max <= min)
+                        {
+                            throw new ExcelProcessingException($"Maximum number of days must be greater than the minimum, got {min} and {max} instead.");
+                        }
+                    }
+
+                    result = new DaysRestriction()
+                    {
+                        Min = min,
+                        Max = max
+                    };
+                }
+            }
+            else
+            {
+                visibility = ParseVisibilityText(cellText);
             }
 
             return result;
@@ -86,7 +123,7 @@
 
                 if (string.IsNullOrWhiteSpace(fieldName))
                 {
-                    throw new Exception($"Could not identify a field matching \"{cellText}\"");
+                    throw new ExcelProcessingException($"Could not identify a field matching \"{cellText}\"");
                 }
 
                 result = new FieldConnection() { Field = fieldName };
@@ -95,14 +132,15 @@
             return result;
         }
 
-        private UIFieldControlRule ExtractSingle(PreProcessedExcelRow row)
+        protected override UIFieldControlRule Extract(PreProcessedExcelRow row)
         {
             var daysRestrictionCellText = row.Cells[DaysRestrictionCellIndex].TextValue;
-            var daysRestriction = ParseDaysRestriction(daysRestrictionCellText);
+            var daysRestriction = ParseRuleDefinition(daysRestrictionCellText, out var visibility);
 
             var result = new UIFieldControlRule()
             {
-                DaysRestriction = daysRestriction
+                DaysRestriction = daysRestriction,
+                VisibilityType = visibility
             };
 
             if (row.LastCellIndex == FieldConnectionCellIndex)
@@ -123,11 +161,11 @@
             return result;
         }
 
-        public UIFieldControlRules ExtractUIFieldControlRules(PreProcessedExcelSheet sourceWorkSheet)
+        public UIFieldControlRules ExtractUIFieldControlRules()
         {
             var result = new UIFieldControlRules();
 
-            var extracted = DataExtraction.ExtractFromWorksheet(sourceWorkSheet, ExtractSingle);
+            var extracted = base.ExtractFromWorksheet();
 
             result.RowTitlesToRules = extracted.ToDictionary(item => item.RowInfo.Title, item => item);
 
