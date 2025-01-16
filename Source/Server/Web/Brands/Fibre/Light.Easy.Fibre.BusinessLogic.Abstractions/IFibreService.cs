@@ -1,13 +1,9 @@
 ﻿namespace Light.Easy.Fibre.BusinessLogic.Abstractions
 {
-    using Light.Easy.Fibre.Domain.Classes.DTO.Responses;
-    using Light.Easy.Fibre.Domain.Classes.Processing;
+    using Light.Easy.Fibre.Domain.Enumerations;
 
     public interface IFibreService
     {
-        void InitializeOnce();
-        void HandleLogic(PreProcessedExcelWorkBook sourceExcel);
-        void HandleParsingDefinition(PreProcessedExcelWorkBook sourceExcel);
-        AvailabilityResponse GetCombinationsResponse();
+        void ProcessWorkBookUpload(WorkBookTypes workBookType, byte[] bytes);
     }
 }

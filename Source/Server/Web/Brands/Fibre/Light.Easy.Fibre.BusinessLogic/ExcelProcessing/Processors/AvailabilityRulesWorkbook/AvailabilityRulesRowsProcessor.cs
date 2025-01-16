@@ -9,7 +9,7 @@
         public AvailabilityRulesRowsProcessor(PreProcessedExcelWorkBook sourceWorkBook)
             : base(sourceWorkBook) { }
 
-        private void ValidateStructure(AvailabilityRulesRows rules)
+        private void ValidateStructure(AvailabilityRules rules)
         {
             var rows = rules.Rows;
 
@@ -30,7 +30,7 @@
             }
         }
 
-        public AvailabilityRulesRows Process()
+        public AvailabilityRules Process()
         {
             DeDuplicate();
 

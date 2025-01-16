@@ -114,7 +114,7 @@
             return result;
         }
 
-        public PreProcessedExcelWorkBook PreProcess(Stream stream, string name)
+        public PreProcessedExcelWorkBook PreProcess(Stream stream)
         {
             stream.Position = 0;
 
@@ -134,7 +134,6 @@
 
             var result = new PreProcessedExcelWorkBook()
             {
-                Name = name,
                 PreProcessedSheets = preProcessedSheets
             };
 
