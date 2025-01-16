@@ -87,7 +87,6 @@
             var extractor = new UIFieldControlRulesExtractor(sourceWorkSheet);
             var result = extractor.ExtractUIFieldControlRules();
 
-
             parsingDefinition.UIFieldControlRules = result;
         }
 
