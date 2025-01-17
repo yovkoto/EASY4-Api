@@ -18,6 +18,7 @@
     {
         private const string DefaultCombinationDescriptorsValue = "OTHER";
         private const UIFieldVisibilityTypes DefaultFieldVisibility = UIFieldVisibilityTypes.Optional;
+        private const UIFieldVisibilityTypes DefaultUnspecifiedFieldVisibility = UIFieldVisibilityTypes.Disabled;
 
         private static readonly Combination DefaultCombination = new Combination()
         {
@@ -104,8 +105,8 @@
             }
 
             if (row.RowType == AvailabilityRulesRowTypes.Unknown)
-            {
-                throw new ExcelRowProcessingException($"Can not determine the type of row, title cell: \"{title}\" not part of interpreter config.", row.RowInfo.Row);
+            { //TODO: This must be a validation warning, not an error.
+              //  throw new ExcelRowProcessingException($"Can not determine the type of row, title cell: \"{title}\" not part of interpreter config.", row.RowInfo.Row);
             }
         }
 
@@ -295,6 +296,34 @@
             return result;
         }
 
+        private void PostProcess(List<Combination> rawCombinations)
+        {
+            foreach (var combination in rawCombinations)
+            {
+                var uifields = combination.Fields;
+
+                var enrichedUIFields = new Dictionary<string, CombinationField>();
+
+                foreach (var uiFieldName in UIFields.SerializedFieldNames)
+                {
+                    CombinationField field;
+
+                    if (uifields.ContainsKey(uiFieldName))
+                    {
+                        field = uifields[uiFieldName];
+                    }
+                    else
+                    {
+                        field = new CombinationField() { Visibility = (int)DefaultUnspecifiedFieldVisibility };
+                    }
+
+                    enrichedUIFields.Add(uiFieldName, field);
+                }
+
+                combination.Fields = enrichedUIFields;
+            }
+        }
+
         private void GenerateCombinations()
         {
             var combinationsRaw = new List<Combination>();
@@ -338,6 +367,8 @@
 
                 combinationsRaw.Add(combination);
             }
+
+            PostProcess(combinationsRaw);
 
             combinations = DeMultiplexCombinations(combinationsRaw);
 

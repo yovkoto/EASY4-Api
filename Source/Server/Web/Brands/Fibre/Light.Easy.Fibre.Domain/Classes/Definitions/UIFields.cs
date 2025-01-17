@@ -5,12 +5,13 @@
         public static string[] SerializedFieldNames { get; }
             =
             [
+                "ownershipStatus",
                 "homeId",
                 "desired-installation-date",
                 "previous-provider",
-                "existing-phone-numbers",
-                "ownershipStatus",
                 "previous-owner",
+                "details",
+                "existing-phone-numbers",
                 "porting"
             ];
     }
