@@ -10,8 +10,6 @@
         public PreProcessedExcelSheet SourceWorkSheet { get; }
         public List<string> RowTitles { get; private set; }
 
-        private int duplicatesCount = 0;
-
         public ExcelWorkSheetProcessor(PreProcessedExcelSheet workSheet)
         {
             SourceWorkSheet = workSheet;
@@ -119,6 +117,7 @@
                     result.Add(item);
                 }
             }
+
             return result;
         }
     }

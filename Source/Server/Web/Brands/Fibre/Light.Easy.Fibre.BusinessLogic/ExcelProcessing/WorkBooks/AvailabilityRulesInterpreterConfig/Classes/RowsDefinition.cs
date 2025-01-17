@@ -4,6 +4,9 @@
 
     public class RowsDefinition
     {
+        public RowDefinition? this[string rowTitle]
+            => RowDefinitions.SingleOrDefault(x => x.RowInfo.Title == rowTitle);
+
         public List<RowDefinition> RowDefinitions { get; set; }
 
         public Dictionary<string, AvailabilityRulesRowTypes> CellTitlesToRowTypes { get; set; }
