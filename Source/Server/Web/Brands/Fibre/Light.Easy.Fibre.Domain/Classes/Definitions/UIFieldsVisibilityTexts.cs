@@ -8,9 +8,9 @@
         public static readonly Dictionary<string, UIFieldVisibilityTypes> VisibilityTexts
             = new Dictionary<string, UIFieldVisibilityTypes>()
             {
-                {"No entry allowed", UIFieldVisibilityTypes.Disabled },
-                {"Allowed", UIFieldVisibilityTypes.Optional },
-                {"Mandatory", UIFieldVisibilityTypes.Mandatory }
+                { "No entry allowed", UIFieldVisibilityTypes.Disabled },
+                { "Allowed", UIFieldVisibilityTypes.Optional },
+                { "Mandatory", UIFieldVisibilityTypes.Mandatory }
             };
     }
 }

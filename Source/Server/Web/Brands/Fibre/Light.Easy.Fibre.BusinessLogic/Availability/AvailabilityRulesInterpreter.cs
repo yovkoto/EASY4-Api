@@ -16,8 +16,14 @@
 
     public class AvailabilityRulesInterpreter
     {
+        private const int FirstRowDataCellIndex = 1;
+
         private const string DefaultCombinationDescriptorsValue = "OTHER";
-        private const UIFieldVisibilityTypes DefaultFieldVisibility = UIFieldVisibilityTypes.Optional;
+
+        ///This will be set for all fiealdds of the "OTHER" combination
+        private const UIFieldVisibilityTypes DefaultFieldVisibilityForDefaultCombination = UIFieldVisibilityTypes.Optional;
+
+        ///This will be set for every field, that is not defined in the Excel.
         private const UIFieldVisibilityTypes DefaultUnspecifiedFieldVisibility = UIFieldVisibilityTypes.Disabled;
 
         private static readonly Combination DefaultCombination = new Combination()
@@ -63,7 +69,7 @@
             {
                 var combinationField = new CombinationField()
                 {
-                    Visibility = (int)DefaultFieldVisibility
+                    Visibility = (int)DefaultFieldVisibilityForDefaultCombination
                 };
 
                 result.Add(fieldName, combinationField);
@@ -110,39 +116,80 @@
             }
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private void ForEveryDataCell(AvailabilityRulesRow row, Action<int, string> textValueAction)
+        {
+            var values = row.Values;
+            var valuesCount = values.Length;
+
+            for (var i = FirstRowDataCellIndex; i < valuesCount; i++)
+            {
+                var rawValue = values[i];
+
+                textValueAction(i, rawValue);
+            }
+        }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private void PurgeCharacters(AvailabilityRulesRow row)
         {
-            var title = row.RowInfo.Title;
-            var rowDefinition = interpreterConfig.RowsDefinition.RowDefinitions.SingleOrDefault(x => x.RowInfo.Title == title);
+            var rowTitle = row.RowInfo.Title;
+            var rowDefinition = interpreterConfig.RowsDefinition[rowTitle];
+            var discardedCharacters = rowDefinition?.DiscardedCharacters;
 
-            if (rowDefinition != null)
+            if (discardedCharacters != null && discardedCharacters.Any())
             {
-                var discardedCharacters = rowDefinition.DiscardedCharacters;
-                if (discardedCharacters != null)
+                ForEveryDataCell(row, (cellIndex, rawValue) =>
                 {
-                    var values = row.Values;
-                    var valuesCount = values.Length;
+                    var sb = new StringBuilder();
 
-                    for (var i = 0; i < valuesCount; i++)
+                    for (var j = 0; j < rawValue.Length; j++)
                     {
-                        var rawValue = values[i];
+                        var character = rawValue[j];
 
-                        var sb = new StringBuilder();
-
-                        for (var j = 0; j < rawValue.Length; j++)
+                        if (!discardedCharacters.Contains(character))
                         {
-                            var character = rawValue[j];
+                            sb.Append(character);
+                        }
+                    }
 
-                            if (!discardedCharacters.Contains(character))
+                    row.Values[cellIndex] = sb.ToString();
+                });
+            }
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private void ValidateValuesRestriction(AvailabilityRulesRow row)
+        {
+            var rowTitle = row.RowInfo.Title;
+            var rowDefinition = interpreterConfig.RowsDefinition[rowTitle];
+            var allowedValues = rowDefinition?.AllowedValues;
+
+            if (allowedValues != null && allowedValues.Any())
+            {
+                var notAllowedValues = new List<string>();
+
+                ForEveryDataCell(row, (cellIndex, rawValue) =>
+                {
+                    if (!allowedValues.Contains(rawValue))
+                    {
+                        //Is it a multiplexed value?
+                        var deMultiplexedValues = CommonRoutines.DeMultiplex(rawValue);
+
+                        foreach (var deMux in deMultiplexedValues)
+                        {
+                            if (!allowedValues.Contains(deMux))
                             {
-                                sb.Append(character);
+                                notAllowedValues.Add(rawValue);
+                                break;
                             }
                         }
-
-                        values[i] = sb.ToString();
                     }
+                });
+
+                if (notAllowedValues.Any())
+                {
+                    throw new ExcelRowProcessingException($"Value (s) {string.Join(',', notAllowedValues)} not in allowed values for row.", row.RowInfo.Row);
                 }
             }
         }
@@ -189,9 +236,12 @@
 
             PurgeCharacters(row);
 
+            ValidateValuesRestriction(row);
+
             ApplyAliasMap(row);
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private void LoadInterpretedColumns()
         {
             var columnCount = interpretedRows.ColumnCount;
@@ -272,6 +322,7 @@
             }
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private List<Combination> DeMultiplexCombinations(List<Combination> rawCombinations)
         {
             var result = new List<Combination>();
@@ -296,7 +347,8 @@
             return result;
         }
 
-        private void PostProcess(List<Combination> rawCombinations)
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private void FillMissingFields(List<Combination> rawCombinations)
         {
             foreach (var combination in rawCombinations)
             {
@@ -324,9 +376,26 @@
             }
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private void PostProcess(List<Combination> rawCombinations)
+        {
+            FillMissingFields(rawCombinations);
+
+            combinations = DeMultiplexCombinations(rawCombinations);
+
+            if (!combinations.Any(x =>
+                                    x.AccessSupplier == DefaultCombination.AccessSupplier
+                                    && x.AvailabilityIndicator == DefaultCombination.AvailabilityIndicator
+                                    && x.SalesPhase == DefaultCombination.SalesPhase
+                                   ))
+            {
+                combinations.Add(DefaultCombination);
+            }
+        }
+
         private void GenerateCombinations()
         {
-            var combinationsRaw = new List<Combination>();
+            var rawCombinations = new List<Combination>();
 
             const int titleCellColumnIndex = 0;
             const int firstCombinationColumnIndex = titleCellColumnIndex + 1;
@@ -365,21 +434,10 @@
                     }
                 }
 
-                combinationsRaw.Add(combination);
+                rawCombinations.Add(combination);
             }
 
-            PostProcess(combinationsRaw);
-
-            combinations = DeMultiplexCombinations(combinationsRaw);
-
-            if (!combinations.Any(x =>
-                                    x.AccessSupplier == DefaultCombination.AccessSupplier
-                                    && x.AvailabilityIndicator == DefaultCombination.AvailabilityIndicator
-                                    && x.SalesPhase == DefaultCombination.SalesPhase
-                                   ))
-            {
-                combinations.Add(DefaultCombination);
-            }
+            PostProcess(rawCombinations);
         }
 
         public AvailabilityRules Interpret()

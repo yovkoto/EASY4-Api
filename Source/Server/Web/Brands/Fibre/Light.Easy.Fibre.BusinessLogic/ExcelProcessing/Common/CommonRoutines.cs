@@ -56,7 +56,6 @@
             return null;
         }
 
-
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static string[] DeMultiplex(string rawValue)
         {
