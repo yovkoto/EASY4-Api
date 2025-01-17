@@ -4,7 +4,8 @@
 
     public class PreProcessedExcelCell
     {
-        public ICell RawCell { get; set; }
+        public PreProcessedExcelRow Row { get; set; }
+        public ICell SourceCell { get; set; }
         public string TextValue { get; set; }
     }
 }
