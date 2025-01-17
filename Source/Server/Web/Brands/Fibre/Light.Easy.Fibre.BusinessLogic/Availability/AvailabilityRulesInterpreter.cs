@@ -1,10 +1,6 @@
 ﻿namespace Light.Easy.Fibre.BusinessLogic.Availability
 {
     using Light.Easy.Domain.Common.Extensions;
-    using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Processors.AvailabilityRulesInterpreterConfigWorkbook.Classes;
-    using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Processors.AvailabilityRulesWorkbook.Classes;
-    using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Processors.Common;
-    using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Processors.Common.Enumerations;
     using Light.Easy.Fibre.Domain.Classes.Definitions;
     using Light.Easy.Fibre.Domain.Classes.DTO.Responses;
     using Light.Easy.Fibre.Domain.Classes.DTO.Responses.Availability;
@@ -13,6 +9,10 @@
     using System.Runtime.CompilerServices;
     using System.Text;
     using System.Linq;
+    using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Common;
+    using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Common.Enumerations;
+    using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.WorkBooks.AvailabilityRules.Classes;
+    using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.WorkBooks.AvailabilityRulesInterpreterConfig.Classes;
 
     public class AvailabilityRulesInterpreter
     {
@@ -105,7 +105,7 @@
 
             if (row.RowType == AvailabilityRulesRowTypes.Unknown)
             {
-                throw new ExcelProcessingException($"Can not determine the type of row {row.RowInfo.Index + 1}, title cell: \"{title}\" not part of interpreter config.");
+                throw new ExcelRowProcessingException($"Can not determine the type of row, title cell: \"{title}\" not part of interpreter config.", row.RowInfo.Row);
             }
         }
 
@@ -177,7 +177,7 @@
 
             if (missingCombinationProperties.Any())
             {
-                throw new ExcelProcessingException($"No rows identified that correspond to combination property/ies: {string.Join(',', missingCombinationProperties)}");
+                throw new GeneralExcelProcessingException($"No rows identified that correspond to combination property/ies: {string.Join(',', missingCombinationProperties)}");
             }
         }
 
@@ -262,9 +262,12 @@
             // This will demultiplex the field rules for multiple fields.
             var fields = mapItem.UIFields;
 
-            foreach (var field in fields)
+            if (fields != null)
             {
-                combination.Fields.Add(field, combinationField);
+                foreach (var field in fields)
+                {
+                    combination.Fields.Add(field, combinationField);
+                }
             }
         }
 
@@ -338,7 +341,14 @@
 
             combinations = DeMultiplexCombinations(combinationsRaw);
 
-            combinations.Add(DefaultCombination);
+            if (!combinations.Any(x =>
+                                    x.AccessSupplier == DefaultCombination.AccessSupplier
+                                    && x.AvailabilityIndicator == DefaultCombination.AvailabilityIndicator
+                                    && x.SalesPhase == DefaultCombination.SalesPhase
+                                   ))
+            {
+                combinations.Add(DefaultCombination);
+            }
         }
 
         public AvailabilityRules Interpret()

@@ -3,8 +3,8 @@ namespace Light.Easy.Fibre.Web.Controllers
     using Light.Easy.Domain.Web.Mvc.Extensions;
     using Light.Easy.Fibre.BusinessLogic.Abstractions;
     using Light.Easy.Fibre.BusinessLogic.Availability;
-    using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Processors.AvailabilityRulesInterpreterConfigWorkbook.Classes;
-    using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Processors.AvailabilityRulesWorkbook.Classes;
+    using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.WorkBooks.AvailabilityRules.Classes;
+    using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.WorkBooks.AvailabilityRulesInterpreterConfig.Classes;
     using Light.Easy.Fibre.Domain.Classes.DTO.Responses;
     using Light.Easy.Fibre.Domain.Classes.Exceptions;
     using Light.Easy.Fibre.Domain.Enumerations;
@@ -33,9 +33,9 @@ namespace Light.Easy.Fibre.Web.Controllers
 
                 fibreService.ProcessWorkBookUpload(workBookType, bytes);
             }
-            catch (ExcelProcessingException epex)
+            catch (ExcelProcessingExceptionBase epex)
             {
-                return new BadRequestObjectResult($"Excel processing error: {epex.Message}.");
+                return new BadRequestObjectResult($"Excel processing error: {epex.Message}");
             }
 
             return new OkObjectResult($"{workBookType} workbook successfully updated.");
