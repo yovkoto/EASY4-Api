@@ -103,7 +103,7 @@
 
                 var rowProcessor = RowProcessorFactory(SourceWorkSheet, row, title);
 
-                var item = rowProcessor.Extract();
+                var item = rowProcessor.Process();
 
                 if (item != null)
                 {

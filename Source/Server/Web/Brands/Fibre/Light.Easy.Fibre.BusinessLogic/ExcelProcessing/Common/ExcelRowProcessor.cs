@@ -18,7 +18,7 @@
             TitleCell = titleCell;
         }
 
-        public abstract T Extract();
+        protected abstract T Extract();
 
         public T Process()
         {
@@ -28,7 +28,7 @@
                 {
                     var cellIndex = pair.Key;
 
-                    if (Row.LastCellIndex <= cellIndex)
+                    if (Row.LastCellIndex >= cellIndex)
                     {
                         var processor = pair.Value;
 

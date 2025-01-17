@@ -29,7 +29,7 @@
                  };
         }
 
-        public override RowDefinition Extract()
+        protected override RowDefinition Extract()
         {
             var result = new RowDefinition();
 

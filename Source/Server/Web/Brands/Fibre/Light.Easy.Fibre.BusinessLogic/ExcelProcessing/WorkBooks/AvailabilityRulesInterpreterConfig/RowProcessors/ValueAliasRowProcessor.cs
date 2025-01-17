@@ -14,7 +14,7 @@
 
         protected override Dictionary<int, IExcelCellProcessor> CellIndicesToCellProcessors { get; }
 
-        public override ValueAlias Extract()
+        protected override ValueAlias Extract()
         {
             var masterValue = Row.Cells[MasterValueCellIndex].TextValue;
 

@@ -23,7 +23,7 @@
             };
         }
 
-        public override UIFieldsMapItem Extract()
+        protected override UIFieldsMapItem Extract()
         {
             var uiFieldsCellText = Row.Cells[UiFieldsCellIndex].TextValue;
 
