@@ -65,7 +65,7 @@ namespace Light.Easy.Fibre.Web.Controllers
         [HttpGet("[action]")]
         public AvailabilityResponse GetCombinationsStatic()
         {
-            return TestEndpointsImplementation.GetAvailabilityResponse();
+            return AvailabilityStaticResourcesShim.ReadRulesFromStaticJson();
         }
     }
 }
