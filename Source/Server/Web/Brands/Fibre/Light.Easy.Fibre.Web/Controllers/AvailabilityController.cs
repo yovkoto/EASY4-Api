@@ -63,37 +63,6 @@ namespace Light.Easy.Fibre.Web.Controllers
         }
 
         [HttpGet("[action]")]
-        public AvailabilityResponse StaticRules()
-        {
-            return TestEndpointsImplementation.ReadRulesFromStaticJson();
-        }
-
-        [HttpGet("[action]")]
-        public AvailabilityRulesInterpreterConfig ReadRulesInterpreterConfigFromStaticXLSX()
-        {
-            return TestEndpointsImplementation.ReadAvailabilityRulesInterpreterConfigFromStaticXLSX();
-        }
-
-        [HttpGet("[action]")]
-        public AvailabilityRules ReadAvailabilityRulesRowsFromStaticXLSX()
-        {
-            return TestEndpointsImplementation.ReadAvailabilityRulesRowsFromStaticXLSX();
-        }
-
-        [HttpGet("[action]")]
-        public AvailabilityRules TestInterpreterStatic()
-        {
-            return TestEndpointsImplementation.TestInterpreterStaticXLSX();
-        }
-
-        [HttpGet("[action]")]
-        public string[][] GetCombinationColumnsStatic()
-        {
-            return TestEndpointsImplementation.GetCombinationColumns();
-        }
-
-
-        [HttpGet("[action]")]
         public AvailabilityResponse GetCombinationsStatic()
         {
             return TestEndpointsImplementation.GetAvailabilityResponse();
