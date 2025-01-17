@@ -10,6 +10,7 @@
     using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Common;
     using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.WorkBooks.AvailabilityRulesInterpreterConfig;
     using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.WorkBooks.AvailabilityRules;
+    using Newtonsoft.Json;
 
     public static class AvailabilityStaticResourcesShim
     {
@@ -32,6 +33,7 @@
             };
 
         private static object _lock = new object();
+        private static object _lockStaticJson = new object();
 
         private static AvailabilityResponse cachedFibreAvailabilityRulesResponse;
         private static AvailabilityRulesInterpreterConfig cachedInterpreterConfig;
@@ -54,6 +56,19 @@
                 }
 
                 return cachedFibreAvailabilityRulesResponse;
+            }
+        }
+
+        public static AvailabilityResponse ReadRulesFromStaticJson()
+        {
+            lock (_lockStaticJson)
+            {
+                var json = File.ReadAllText(AvailabilityStaticResourcesShim.RulesJson);
+
+
+                var result = JsonConvert.DeserializeObject<AvailabilityResponse>(json);
+
+                return result;
             }
         }
 
