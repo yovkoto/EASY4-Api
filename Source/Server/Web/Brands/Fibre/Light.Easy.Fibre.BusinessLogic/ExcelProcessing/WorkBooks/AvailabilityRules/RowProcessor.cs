@@ -12,7 +12,7 @@
 
         protected override Dictionary<int, IExcelCellProcessor> CellIndicesToCellProcessors { get; }
 
-        public override AvailabilityRulesRow Extract()
+        protected override AvailabilityRulesRow Extract()
         {
             var result = new AvailabilityRulesRow();
 

@@ -27,7 +27,7 @@
             };
         }
 
-        public override UIFieldControlRule Extract()
+        protected override UIFieldControlRule Extract()
         {
             var daysRestriction = daysRestrictionProcessor.Result;
             var visibilityType = daysRestrictionProcessor.VisibilityType;
