@@ -173,7 +173,9 @@
 
                     ValidateIssuer = true,
 
-                    ValidIssuer = authority,
+                    // ValidIssuer = authority,
+
+                    ValidIssuers = new List<string>(authority.Split(new char[] { ',' }, StringSplitOptions.RemoveEmptyEntries)),
 
                     ValidateIssuerSigningKey = true,
 
