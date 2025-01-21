@@ -1,10 +1,10 @@
 namespace Light.Easy.Fibre.Web.Controllers
 {
+    using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Web.Attributes;
     using Light.Easy.Domain.Web.Mvc.Extensions;
     using Light.Easy.Fibre.BusinessLogic.Abstractions;
     using Light.Easy.Fibre.BusinessLogic.Availability;
-    using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.WorkBooks.AvailabilityRules.Classes;
-    using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.WorkBooks.AvailabilityRulesInterpreterConfig.Classes;
     using Light.Easy.Fibre.Domain.Classes.DTO.Responses;
     using Light.Easy.Fibre.Domain.Classes.Exceptions;
     using Light.Easy.Fibre.Domain.Enumerations;
@@ -41,12 +41,16 @@ namespace Light.Easy.Fibre.Web.Controllers
             return new OkObjectResult($"{workBookType} workbook successfully updated.");
         }
 
+
+        [AuthorizeRoles(Roles.PortalAdministrator)]
         [HttpPost("[action]")]
         public ActionResult UploadAvailabilityRulesWorkbook(IFormFile fileUpload)
         {
             return HandleWorkBookUpload(fileUpload, WorkBookTypes.AvailabilityRules);
         }
 
+
+        [AuthorizeRoles(Roles.PortalAdministrator)]
         [HttpPost("[action]")]
         public ActionResult UploadInterpreterConfigWorkBook(IFormFile fileUpload)
         {
