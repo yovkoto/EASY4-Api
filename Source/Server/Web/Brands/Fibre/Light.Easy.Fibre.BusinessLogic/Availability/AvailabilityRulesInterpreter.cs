@@ -20,7 +20,7 @@
 
         private const string DefaultCombinationDescriptorsValue = "OTHER";
 
-        ///This will be set for all fiealdds of the "OTHER" combination
+        ///This will be set for all fields of the "OTHER" combination
         private const UIFieldVisibilityTypes DefaultFieldVisibilityForDefaultCombination = UIFieldVisibilityTypes.Optional;
 
         ///This will be set for every field, that is not defined in the Excel.
