@@ -13,6 +13,7 @@
     using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Common.Enumerations;
     using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.WorkBooks.AvailabilityRules.Classes;
     using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.WorkBooks.AvailabilityRulesInterpreterConfig.Classes;
+    using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.WorkBooks.AvailabilityRulesInterpreterConfig;
 
     public class AvailabilityRulesInterpreter
     {
@@ -264,16 +265,20 @@
             }
         }
 
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private UIFieldControlRule GetRule(string textValue)
         {
-            var uiFieldControlRules = interpreterConfig.UIFieldControlRules;
-            var result = uiFieldControlRules.RowTitlesToRules[textValue];
+            var rowTitlesToRules = interpreterConfig.UIFieldControlRules.RowTitlesToRules;
+
+            if (!rowTitlesToRules.ContainsKey(textValue))
+            {
+                throw new GeneralExcelProcessingException($"The value \"{textValue}\" is not recognized as a visibility constraint. Check the spelling, and/or \"{AvailabilityRulesInterpreterConfigWorkBookProcessor.UIFieldControlRulesWorksheetName}\" worksheet if the value is intended as a rule definition.");
+            }
+
+            var result = rowTitlesToRules[textValue];
 
             return result;
         }
 
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private void SetupUIFieldRule(Combination combination, string rowTitleCellValue, string textValue)
         {
             UIFieldVisibilityTypes visibility;
@@ -397,8 +402,7 @@
         {
             var rawCombinations = new List<Combination>();
 
-            const int titleCellColumnIndex = 0;
-            const int firstCombinationColumnIndex = titleCellColumnIndex + 1;
+            const int firstCombinationColumnIndex = CommonRoutines.RowTitleCellIndex + 1;
             var combinationColumnsCount = combinationColumns.Length;
 
             for (var i = firstCombinationColumnIndex; i < combinationColumnsCount; i++)
@@ -428,7 +432,7 @@
                             combination.SalesPhase = value;
                             break;
                         case AvailabilityRulesRowTypes.UIField:
-                            var fieldTitle = interpretedRow.Values[titleCellColumnIndex];
+                            var fieldTitle = interpretedRow.Values[CommonRoutines.RowTitleCellIndex];
                             SetupUIFieldRule(combination, fieldTitle, value);
                             break;
                     }
@@ -459,8 +463,6 @@
 
             return rows;
         }
-
-        public string[][] GetCombinationColumns() => combinationColumns;
 
         public AvailabilityResponse GenerateAvailabilityResponse()
         {
