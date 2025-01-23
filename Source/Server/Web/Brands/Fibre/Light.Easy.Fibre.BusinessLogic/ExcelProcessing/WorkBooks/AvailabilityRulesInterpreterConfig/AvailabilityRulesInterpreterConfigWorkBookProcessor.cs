@@ -9,10 +9,10 @@
 
     public class AvailabilityRulesInterpreterConfigWorkBookProcessor : ExcelWorkBookProcessorBase
     {
-        private const string RowsWorksheetName = "Rows";
-        private const string UIFieldsMapWorksheetName = "UI Fields Map";
-        private const string ValueAliasesWorksheetName = "Value Aliases";
-        private const string UIFieldControlRulesWorksheetName = "UI Field Control Rules";
+        public const string RowsWorksheetName = "Rows";
+        public const string UIFieldsMapWorksheetName = "UI Fields Map";
+        public const string ValueAliasesWorksheetName = "Value Aliases";
+        public const string UIFieldControlRulesWorksheetName = "UI Field Control Rules";
 
         private AvailabilityRulesInterpreterConfig parsingDefinition;
 

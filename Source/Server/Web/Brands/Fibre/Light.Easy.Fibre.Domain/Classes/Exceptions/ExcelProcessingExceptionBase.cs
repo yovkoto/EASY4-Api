@@ -10,7 +10,7 @@
     /// </summary>
     public class ExcelProcessingExceptionBase : Exception
     {
-        public ExcelProcessingExceptionBase() { }
+        private ExcelProcessingExceptionBase() { }
 
         private static string RenderExceptionMessage(
                                                         string? specificMessage,
