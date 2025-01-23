@@ -158,7 +158,7 @@ namespace Light.Easy.Ds.BusinessLogic
                 {
                     signStartRequest.Gender,
                     signStartRequest.Firstname,
-                    signStartRequest.Surname,
+                    Surname = !string.IsNullOrWhiteSpace(signStartRequest.Surname) ? signStartRequest.Surname : signStartRequest.Firstname, // g.p. 01-23-2025 => if we login existing business customer there is no surname and the process breaks
                     Birthdate = signStartRequest.CustomerBirthday.ToString(Defaults.DefaultDateFormatIso),
                     CollectedBy = $"{signStartRequest.Username}{signStartRequest.Firstname}{signStartRequest.Surname}" // Collected by is the name of the dealer (VOID (Username) First Name Lastname).
                 },
