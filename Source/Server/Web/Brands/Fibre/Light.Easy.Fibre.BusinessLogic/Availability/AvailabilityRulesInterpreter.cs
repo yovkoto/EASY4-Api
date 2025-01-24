@@ -63,6 +63,12 @@
             rows = rulesRows;
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private void AddWarning(string text)
+        {
+            rows.Warnings.Add(text);
+        }
+
         private static Dictionary<string, CombinationField> GetDefaultCombinationFields()
         {
             var result = new Dictionary<string, CombinationField>();
@@ -113,8 +119,8 @@
             }
 
             if (row.RowType == AvailabilityRulesRowTypes.Unknown)
-            { //TODO: This must be a validation warning, not an error.
-              //  throw new ExcelRowProcessingException($"Can not determine the type of row, title cell: \"{title}\" not part of interpreter config.", row.RowInfo.Row);
+            {
+                AddWarning($"Ignoring row, title cell: \"{title}\" not mentioned in interpreter config XLSX.");
             }
         }
 
@@ -180,7 +186,7 @@
 
                         foreach (var deMux in deMultiplexedValues)
                         {
-                            if (!allowedValues.Contains(deMux))
+                            if (!allowedValues.Any(x => CommonRoutines.AreSimilar(deMux, x, normalizeComparedTo: true)));
                             {
                                 notAllowedValues.Add(rawValue);
                                 break;
@@ -443,6 +449,10 @@
                 if (isUnique)
                 {
                     distinctCombinations.Add(combination);
+                }
+                else
+                {
+                    AddWarning($"Duplicate identical combination defined for {supplier}/{availability}/{salesPhase}.");
                 }
             }
 
