@@ -12,6 +12,11 @@
 
     public class DocumentDTO : BaseModelContext<string>, IContainsError
     {
+        public DocumentDTO()
+        {
+            this.Metadata = new DocumentMetadata();
+        }
+
         public EDocumentType Type { get; set; }
 
         /// <summary>
@@ -21,5 +26,12 @@
         public string Content { get; set; }
 
         public string ContentType { get; set; }
+
+        public DocumentMetadata Metadata { get; set; }
+    }
+
+    public class DocumentMetadata
+    {
+        public int FileSizeInBytes { get; set; }
     }
 }
