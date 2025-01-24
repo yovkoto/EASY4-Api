@@ -8,6 +8,7 @@
         public PreProcessedExcelSheet WorkSheet { get; set; }
         public int RowNumber { get; set; }
         public List<PreProcessedExcelCell> Cells { get; set; }
+        public PreProcessedExcelCell TitleCell => Cells.First();
         public int LastCellIndex => Cells.Count - 1;
     }
 }

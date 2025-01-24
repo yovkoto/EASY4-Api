@@ -144,7 +144,7 @@
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static void SwapWorkbook(WorkBookTypes workBookType, byte[] workBookBytes)
+        public static void SwapWorkbook(WorkBookTypes workBookType, byte[] workBookBytes, out List<string> warnings)
         {
             var fileName = GetWorkBookFileName(workBookType);
             var filePathAndName = GetWorkBookFilePathAndName(workBookType);
@@ -162,7 +162,7 @@
 
                 using (var ms = new MemoryStream(workBookBytes))
                 {
-                    //CLear the cache to provide a workaround for a theoretical deadlock scenario (a potential conflict between the 
+                    //Clear the cache to provide a workaround for a theoretical deadlock scenario (a potential conflict between the 
                     //interpreter config & the rules which needs both to be updated. In such case, one of them will be uploaded in Azure, while the other - via the endpoint.)
                     ThreadUnsafeClearCache();
 
@@ -180,6 +180,8 @@
                     var testResponse = GenerateAvailabilityResponse(interpreterConfig, rulesRows);
 
                     ValidatePotentialAvailabilityResponse(testResponse);
+
+                    warnings = GenerateWarnings(interpreterConfig, rulesRows);
 
                     //2. Backup the existing XLSX
 
@@ -278,6 +280,31 @@
             return processor.Process();
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private static string ToWorkBookWarning(WorkBookTypes workBookType, string text)
+        {
+            return $"[{workBookType}]: {text}";
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private static List<string> ToWorkBookWarnings(WorkBookTypes workBookType, List<string> warnings)
+        {
+            return warnings.ConvertAll(x => ToWorkBookWarning(workBookType, x));
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private static List<string> GenerateWarnings(AvailabilityRulesInterpreterConfig interpreterConfig, AvailabilityRules availabilityRulesRows)
+        {
+            var result = new List<string>();
+
+            var interpreterConfigWarnings = interpreterConfig.Warnings;
+            var rulesWarnings = availabilityRulesRows.Warnings;
+
+            result.AddRange(ToWorkBookWarnings(WorkBookTypes.AvailabilityRulesInterpreterConfig, interpreterConfigWarnings));
+            result.AddRange(ToWorkBookWarnings(WorkBookTypes.AvailabilityRules, rulesWarnings));
+
+            return result;
+        }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static AvailabilityRulesInterpreterConfig ReadAvailabilityRulesInterpreterConfigFromStaticXLSX()

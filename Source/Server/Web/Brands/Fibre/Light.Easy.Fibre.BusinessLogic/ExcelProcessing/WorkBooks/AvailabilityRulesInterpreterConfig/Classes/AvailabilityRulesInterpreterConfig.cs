@@ -1,6 +1,8 @@
 ﻿namespace Light.Easy.Fibre.BusinessLogic.ExcelProcessing.WorkBooks.AvailabilityRulesInterpreterConfig.Classes
 {
-    public class AvailabilityRulesInterpreterConfig
+    using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Common;
+
+    public class AvailabilityRulesInterpreterConfig : ProcessedWorkbookBase
     {
         public RowsDefinition RowsDefinition { get; set; }
         public UIFieldsMap UIFieldsMap { get; set; }

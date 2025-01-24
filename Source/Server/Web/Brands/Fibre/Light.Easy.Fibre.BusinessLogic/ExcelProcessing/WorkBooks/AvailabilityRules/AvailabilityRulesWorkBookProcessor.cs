@@ -5,14 +5,14 @@
     using Light.Easy.Fibre.Domain.Classes.Exceptions;
     using Light.Easy.Fibre.Domain.Classes.Processing;
 
-    public class AvailabilityRulesWorkBookProcessor : ExcelWorkBookProcessorBase
+    public class AvailabilityRulesWorkBookProcessor : ExcelWorkBookProcessorBase<AvailabilityRules>
     {
         public AvailabilityRulesWorkBookProcessor(PreProcessedExcelWorkBook sourceWorkBook)
             : base(sourceWorkBook) { }
 
-        private void ValidateStructure(AvailabilityRules rules)
+        protected override void ValidateResult()
         {
-            var rows = rules.Rows;
+            var rows = Result.Rows;
 
             //All rows should have the same amount of cells.
             var expectedCellCount = rows.First().Values.Length;
@@ -31,16 +31,12 @@
             }
         }
 
-        public AvailabilityRules Process()
+        protected override AvailabilityRules InternalProcess()
         {
-            DeDuplicate();
-
             var sourceWorkSheet = sourceWorkBook.PreProcessedSheets.First();
 
             var dataExtractor = new WorkSheetProcessor(sourceWorkSheet);
             var result = dataExtractor.ExtractRulesRows();
-
-            ValidateStructure(result);
 
             return result;
         }
