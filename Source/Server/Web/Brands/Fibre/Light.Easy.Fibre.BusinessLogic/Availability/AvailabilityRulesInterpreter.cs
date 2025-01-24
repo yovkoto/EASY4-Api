@@ -186,7 +186,7 @@
 
                         foreach (var deMux in deMultiplexedValues)
                         {
-                            if (!allowedValues.Any(x => CommonRoutines.AreSimilar(deMux, x, normalizeComparedTo: true)));
+                            if (!allowedValues.Any(x => CommonRoutines.AreSimilar(deMux, x, normalizeComparedTo: true)))
                             {
                                 notAllowedValues.Add(rawValue);
                                 break;
