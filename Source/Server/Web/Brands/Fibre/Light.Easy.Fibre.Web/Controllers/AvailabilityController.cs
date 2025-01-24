@@ -10,6 +10,7 @@ namespace Light.Easy.Fibre.Web.Controllers
     using Light.Easy.Fibre.Domain.Enumerations;
     using Microsoft.AspNetCore.Mvc;
     using System.Runtime.CompilerServices;
+    using System.Text;
 
     [ApiController]
     [Route("[controller]")]
@@ -27,18 +28,33 @@ namespace Light.Easy.Fibre.Web.Controllers
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private ActionResult HandleWorkBookUpload(IFormFile fileUpload, WorkBookTypes workBookType)
         {
+            List<string> warnings;
+
             try
             {
                 var bytes = fileUpload.GetBytesAsync().Result;
 
-                fibreService.ProcessWorkBookUpload(workBookType, bytes);
+                fibreService.ProcessWorkBookUpload(workBookType, bytes, out warnings);
             }
             catch (ExcelProcessingExceptionBase epex)
             {
                 return new BadRequestObjectResult($"Excel processing error: {epex.Message}");
             }
 
-            return new OkObjectResult($"{workBookType} workbook successfully updated.");
+            var sb = new StringBuilder($"{workBookType} workbook successfully updated");
+
+            if (warnings.Any())
+            {
+                sb.AppendLine(" with the following warning(s):");
+                sb.AppendLine();
+
+                foreach (var warning in warnings)
+                {
+                    sb.AppendLine(warning);
+                }
+            }
+
+            return new OkObjectResult(sb.ToString());
         }
 
 

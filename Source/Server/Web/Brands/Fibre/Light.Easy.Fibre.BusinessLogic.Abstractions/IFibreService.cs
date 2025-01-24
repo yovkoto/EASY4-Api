@@ -4,6 +4,6 @@
 
     public interface IFibreService
     {
-        void ProcessWorkBookUpload(WorkBookTypes workBookType, byte[] bytes);
+        void ProcessWorkBookUpload(WorkBookTypes workBookType, byte[] bytes, out List<string> warnings);
     }
 }

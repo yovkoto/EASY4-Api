@@ -7,14 +7,12 @@
     using Light.Easy.Fibre.Domain.Classes.Processing;
     using System.Runtime.CompilerServices;
 
-    public class AvailabilityRulesInterpreterConfigWorkBookProcessor : ExcelWorkBookProcessorBase
+    public class AvailabilityRulesInterpreterConfigWorkBookProcessor : ExcelWorkBookProcessorBase<AvailabilityRulesInterpreterConfig>
     {
         public const string RowsWorksheetName = "Rows";
         public const string UIFieldsMapWorksheetName = "UI Fields Map";
         public const string ValueAliasesWorksheetName = "Value Aliases";
         public const string UIFieldControlRulesWorksheetName = "UI Field Control Rules";
-
-        private AvailabilityRulesInterpreterConfig parsingDefinition;
 
         public AvailabilityRulesInterpreterConfigWorkBookProcessor(PreProcessedExcelWorkBook sourceWorkBook)
             : base(sourceWorkBook) { }
@@ -39,63 +37,58 @@
             }
         }
 
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private void ValidateCompleteness()
+        protected override void ValidateResult()
         {
-            ValidateMissingSheet(parsingDefinition.RowsDefinition, RowsWorksheetName);
-            ValidateMissingSheet(parsingDefinition.UIFieldsMap, UIFieldsMapWorksheetName);
-            ValidateMissingSheet(parsingDefinition.ValueAliasesMap, ValueAliasesWorksheetName);
-            ValidateMissingSheet(parsingDefinition.UIFieldControlRules, UIFieldControlRulesWorksheetName);
+            ValidateMissingSheet(Result.RowsDefinition, RowsWorksheetName);
+            ValidateMissingSheet(Result.UIFieldsMap, UIFieldsMapWorksheetName);
+            ValidateMissingSheet(Result.ValueAliasesMap, ValueAliasesWorksheetName);
+            ValidateMissingSheet(Result.UIFieldControlRules, UIFieldControlRulesWorksheetName);
         }
 
         #endregion Validation routines
 
         private void ParseRowsDefinition(PreProcessedExcelSheet sourceWorkSheet)
         {
-            ValidateDuplicateSheet(parsingDefinition.RowsDefinition, RowsWorksheetName, sourceWorkSheet);
+            ValidateDuplicateSheet(Result.RowsDefinition, RowsWorksheetName, sourceWorkSheet);
 
             var extractor = new RowsDefinitionWorkSheetProcessor(sourceWorkSheet);
             var result = extractor.ExtractRowsDefinition();
 
-            parsingDefinition.RowsDefinition = result;
+            Result.RowsDefinition = result;
         }
 
         private void ParseUIFieldsMap(PreProcessedExcelSheet sourceWorkSheet)
         {
-            ValidateDuplicateSheet(parsingDefinition.UIFieldsMap, UIFieldsMapWorksheetName, sourceWorkSheet);
+            ValidateDuplicateSheet(Result.UIFieldsMap, UIFieldsMapWorksheetName, sourceWorkSheet);
 
             var extractor = new UIFieldsMapWorkSheetProcessor(sourceWorkSheet);
             var result = extractor.ExtractUIFieldsMap();
 
-            parsingDefinition.UIFieldsMap = result;
+            Result.UIFieldsMap = result;
         }
 
         private void ParseValueAliasesMap(PreProcessedExcelSheet sourceWorkSheet)
         {
-            ValidateDuplicateSheet(parsingDefinition.ValueAliasesMap, ValueAliasesWorksheetName, sourceWorkSheet);
+            ValidateDuplicateSheet(Result.ValueAliasesMap, ValueAliasesWorksheetName, sourceWorkSheet);
 
             var extractor = new ValueAliasesMapWorkSheetProcessor(sourceWorkSheet);
             var result = extractor.ExtractValueAliasesMap();
 
-            parsingDefinition.ValueAliasesMap = result;
+            Result.ValueAliasesMap = result;
         }
 
         private void ParseUIFieldControlRules(PreProcessedExcelSheet sourceWorkSheet)
         {
-            ValidateDuplicateSheet(parsingDefinition.UIFieldControlRules, UIFieldControlRulesWorksheetName, sourceWorkSheet);
+            ValidateDuplicateSheet(Result.UIFieldControlRules, UIFieldControlRulesWorksheetName, sourceWorkSheet);
 
             var extractor = new UIFieldControlRulesWorkSheetProcessor(sourceWorkSheet);
             var result = extractor.ExtractUIFieldControlRules();
 
-            parsingDefinition.UIFieldControlRules = result;
+            Result.UIFieldControlRules = result;
         }
 
-        public AvailabilityRulesInterpreterConfig Process()
+        protected override AvailabilityRulesInterpreterConfig InternalProcess()
         {
-            DeDuplicate();
-
-            parsingDefinition = new AvailabilityRulesInterpreterConfig();
-
             foreach (var workSheet in sourceWorkBook.PreProcessedSheets)
             {
                 var workSheetName = workSheet.Name;
@@ -118,9 +111,7 @@
                 }
             }
 
-            ValidateCompleteness();
-
-            return parsingDefinition;
+            return Result;
         }
     }
 }
