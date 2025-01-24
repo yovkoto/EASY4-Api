@@ -14,6 +14,7 @@
     using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.WorkBooks.AvailabilityRules.Classes;
     using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.WorkBooks.AvailabilityRulesInterpreterConfig.Classes;
     using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.WorkBooks.AvailabilityRulesInterpreterConfig;
+    using Newtonsoft.Json;
 
     public class AvailabilityRulesInterpreter
     {
@@ -382,6 +383,73 @@
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private void DeDuplicateCombinations()
+        {
+            var sieve = new Dictionary<string, Dictionary<string, Dictionary<string, Dictionary<string, string>>>>();
+
+            var distinctCombinations = new List<Combination>();
+
+            foreach (var combination in combinations)
+            {
+                var supplier = combination.AccessSupplier;
+                var availability = combination.AvailabilityIndicator;
+                var salesPhase = combination.SalesPhase;
+
+                var isUnique = false;
+
+                if (!sieve.ContainsKey(supplier))
+                {
+                    sieve.Add(supplier, new Dictionary<string, Dictionary<string, Dictionary<string, string>>>());
+                }
+
+                var supplierSieve = sieve[supplier];
+
+                if (!supplierSieve.ContainsKey(availability))
+                {
+                    supplierSieve.Add(availability, new Dictionary<string, Dictionary<string, string>>());
+                }
+
+                var availabilitySieve = supplierSieve[availability];
+
+                if (!availabilitySieve.ContainsKey(salesPhase))
+                {
+                    availabilitySieve.Add(salesPhase, new Dictionary<string, string>());
+
+                    isUnique = true;
+                }
+
+                var salesPhaseSieve = availabilitySieve[salesPhase];
+
+                foreach (var pair in combination.Fields)
+                {
+                    var fieldName = pair.Key;
+                    var serializedFieldValue = JsonConvert.SerializeObject(pair.Value);
+
+                    if (isUnique)
+                    {
+                        salesPhaseSieve.Add(fieldName, serializedFieldValue);
+                    }
+                    else
+                    {
+                        var previousSerializedFieldValue = salesPhaseSieve[fieldName];
+
+                        if (!string.Equals(serializedFieldValue, previousSerializedFieldValue, StringComparison.OrdinalIgnoreCase))
+                        {
+                            throw new GeneralExcelProcessingException($"Conflicting duplicate values for \"{fieldName}\" for combination: {supplier}/{availability}/{salesPhase}. Please avoid having duplicate columns in general.");
+                        }
+                    }
+                }
+
+                if (isUnique)
+                {
+                    distinctCombinations.Add(combination);
+                }
+            }
+
+            combinations = distinctCombinations;
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private void PostProcess(List<Combination> rawCombinations)
         {
             FillMissingFields(rawCombinations);
@@ -396,6 +464,8 @@
             {
                 combinations.Add(DefaultCombination);
             }
+
+            DeDuplicateCombinations();
         }
 
         private void GenerateCombinations()

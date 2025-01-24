@@ -162,6 +162,10 @@
 
                 using (var ms = new MemoryStream(workBookBytes))
                 {
+                    //CLear the cache to provide a workaround for a theoretical deadlock scenario (a potential conflict between the 
+                    //interpreter config & the rules which needs both to be updated. In such case, one of them will be uploaded in Azure, while the other - via the endpoint.)
+                    ThreadUnsafeClearCache();
+
                     if (workBookType == WorkBookTypes.AvailabilityRulesInterpreterConfig)
                     {
                         interpreterConfig = ReadAvailabilityRulesInterpreterConfig(ms);
