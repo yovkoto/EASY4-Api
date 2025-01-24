@@ -2,10 +2,8 @@
 {
     using System;
     using System.Threading.Tasks;
-    using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Utils;
-    using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Web.Support.Abstractions;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
@@ -27,13 +25,14 @@
 
         [HttpGet]
         [Route("{orderId}")]
+        [AllowAnonymous]
         public async Task<IActionResult> Order(Guid orderId) =>
             await EasyWrapper<BaseWrapperResponse>.RunAutoAsync(
                 async () =>
                 {
-                    return BaseWrapperResponse.Ok(await tmService.GetOrder(orderId));
+                    return BaseWrapperResponse.Ok(await this.tmService.GetOrder(orderId));
                 },
-                new OperationContext() { Principal = EasyPrincipal.FromContext(HttpContext) },
+                new OperationContext() { Principal = EasyPrincipal.FromContext(this.HttpContext) },
                 null);
     }
 }
