@@ -25,7 +25,6 @@
 
         [HttpGet]
         [Route("{orderId}")]
-        [AllowAnonymous]
         public async Task<IActionResult> Order(Guid orderId) =>
             await EasyWrapper<BaseWrapperResponse>.RunAutoAsync(
                 async () =>
