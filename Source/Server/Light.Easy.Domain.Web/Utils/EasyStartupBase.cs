@@ -195,6 +195,17 @@
                         context.Response.ContentType = "text/plain";
                         return context.Response.WriteAsync("Access Denied: Invalid token.");
                     },
+                    OnTokenValidated = context =>
+                    {
+                        //var claimsIdentity = context.Principal.Identity as ClaimsIdentity;
+
+                        //if (claimsIdentity != null && !claimsIdentity.HasClaim(c => c.Type == "required-claim"))
+                        //{
+                        //    context.Fail("Missing required claim.");
+                        //}
+
+                        return Task.CompletedTask;
+                    },
                     OnMessageReceived = context =>
                     {
                         var accessToken = context.Request.Query["access_token"];
@@ -230,7 +241,9 @@
                         .AddAuthenticationSchemes(Constants.AuthSchema.SSO)
                         .Build();
 
-                    options.AddPolicy(Policies.SmsSender, policy => policy.Requirements.Add(new AuthPolicies.SmsSenderRequirement(this.configuration.GetSection("Easy:Auth:SmsSenderAllowedClients").Get<string[]>(), new string[] { Roles.Bridge.SmsSender })));
+                    var clients = this.configuration.GetSection("Easy:Auth:SmsSenderAllowedClients").Get<string[]>();
+
+                    options.AddPolicy(Policies.SmsSender, policy => policy.Requirements.Add(new AuthPolicies.SmsSenderRequirement(clients, new string[] { Roles.Bridge.SmsSender })));
                     options.AddPolicy(Policies.Authenticated, policy => policy.RequireRole(Roles.PortalAdministrator, Roles.E3User));
                     options.AddPolicy(Policies.ActivateDeactivate, policy => policy.RequireRole(Roles.PortalAdministrator, Roles.Positions.Bo, Roles.Positions.Hl, Roles.ShopManager, Roles.UserManager, Roles.Positions.Vb, Roles.Positions.Vl));
 

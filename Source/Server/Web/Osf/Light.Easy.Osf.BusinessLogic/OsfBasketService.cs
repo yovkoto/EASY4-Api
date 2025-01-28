@@ -155,10 +155,20 @@
                 // translate with epm
                 var products = await this.LoadOsfKeys(o);
 
-                // for parent only - unable to load from epm so get it from installed
-                //v.g. 20240214 !string.IsNullOrEmpty(this.customerData.CustomerId) this rule was added because of https://lightds.atlassian.net/browse/LDEV-307
+                // 2022-01-01 for parent only - unable to load from epm so get it from installed
+                // 2024-02-14 https://lightds.atlassian.net/browse/LDEV-307
                 if (o.Id == Guid.Empty && products == null && !string.IsNullOrEmpty(this.customerData.CustomerId))
                 {
+                    /* 2025-01-21 sm: very tricky case (https://lightds.atlassian.net/jira/software/projects/LDEV/boards/49?assignee=5c4ddbfc69dc034ed80b68ce&selectedIssue=LDEV-1707).
+                     * - product from epos is not present in our system.
+                     * - CustSearch returns result but the IB not. 
+                     * => to avoid missing CS -> continue with the newly booked product. e.g. skip this one
+                     */
+                    if (this.customerData.ProductInventory == null)
+                    {
+                        continue;
+                    }
+
                     products = await this.GetBookedFromInstalled(this.customerData);
                 }
 
@@ -233,6 +243,11 @@
             };
 
             var current = crm.BrandId == BrandKeys.Dsl ? crm.GetCurrentProductDSL() : crm.GetCurrentProduct();
+
+            if (current == null || current.products == null)
+            {
+                return null;
+            }
 
             var suitable = current.products.Where(x => x.productOffering != null && x.productOffering.contractSummaryVisibility).ToList();
 

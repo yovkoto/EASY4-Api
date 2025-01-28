@@ -254,7 +254,10 @@
                 {
                     var p = EasyPrincipal.FromContext(http);
 
-                    (Model as IHasCreator).Creator = p.Username;
+                    if (p != null)
+                    {
+                        (Model as IHasCreator).Creator = p.Username;
+                    }
                 }
             }
 
