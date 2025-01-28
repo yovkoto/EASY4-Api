@@ -390,3 +390,4 @@ MigrationBackup/
 # End of https://www.toptal.com/developers/gitignore/api/csharp
 /Source/Server/Light.Easy.Domain.Shared/Light.Easy.Domain.Data.DTO
 
+/Source/Server/Web/Brands/Fibre/Light.Easy.Fibre.Web/Data/Previous
