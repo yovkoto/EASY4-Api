@@ -192,8 +192,10 @@
                     {
                         // Return 403 Forbidden on authentication failure
                         context.Response.StatusCode = 403;
-                        context.Response.ContentType = "text/plain";
-                        return context.Response.WriteAsync("Access Denied: Invalid token.");
+
+                        context.Response.ContentType = Constants.HttpContentType.ApplicationJson;
+
+                        return context.Response.WriteAsync(string.Empty);
                     },
                     OnTokenValidated = context =>
                     {
