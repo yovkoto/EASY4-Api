@@ -4,6 +4,7 @@
     using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Common;
     using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.WorkBooks.AvailabilityRulesInterpreterConfig.CellProcessors;
     using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.WorkBooks.AvailabilityRulesInterpreterConfig.Classes;
+    using Light.Easy.Fibre.Domain.Classes.Exceptions;
     using Light.Easy.Fibre.Domain.Classes.Processing;
     using System.Collections.Generic;
 
@@ -11,19 +12,21 @@
     {
         private const int DaysRestrictionCellIndex = CommonRoutines.RowTitleCellIndex + 1;
         private const int FieldConnectionCellIndex = DaysRestrictionCellIndex + 1;
+        private const int VisibilityModifiersCellIndex = FieldConnectionCellIndex; //Note: It's the same cell as the FieldConnection.
 
         private DaysRestrictionProcessor daysRestrictionProcessor = new DaysRestrictionProcessor();
         private FieldConnectionProcessor fieldConnectionProcessor = new FieldConnectionProcessor();
+        private VisibilityModifiersProcessor visibilityModifiersProcessor = new VisibilityModifiersProcessor();
 
-        protected override Dictionary<int, IExcelCellProcessor> CellIndicesToCellProcessors { get; }
+        protected override Dictionary<int, IExcelCellProcessor[]> CellIndicesToCellProcessors { get; }
 
         public UIFieldControlRuleRowProcessor(PreProcessedExcelSheet workSheet, PreProcessedExcelRow row, string titleCell)
             : base(workSheet, row, titleCell)
         {
-            CellIndicesToCellProcessors = new Dictionary<int, IExcelCellProcessor>()
+            CellIndicesToCellProcessors = new Dictionary<int, IExcelCellProcessor[]>()
             {
-                { DaysRestrictionCellIndex, daysRestrictionProcessor },
-                { FieldConnectionCellIndex, fieldConnectionProcessor }
+                { DaysRestrictionCellIndex, new []{ daysRestrictionProcessor } },
+                { FieldConnectionCellIndex, new IExcelCellProcessor[]{fieldConnectionProcessor, visibilityModifiersProcessor } }
             };
         }
 
@@ -47,6 +50,20 @@
 
                 result.FieldConnection = fieldConnection;
             }
+
+            var visibilityModifiers = visibilityModifiersProcessor.Result;
+
+            // TODO: Refactor once FieldConnection/VisibilityModifiers are reconciled into a coherent structure.
+            if (
+                    !string.IsNullOrWhiteSpace(visibilityModifiersProcessor.CellText) 
+                    && fieldConnection == null 
+                    && visibilityModifiers == null
+                )
+            {
+                visibilityModifiersProcessor.ThrowCellProcessingException($"Could not convert value to a rule.");
+            }
+
+            result.VisibilityModifiers = visibilityModifiers;
 
             return result;
         }

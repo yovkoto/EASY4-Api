@@ -14,7 +14,7 @@
 
         public T? Result { get; private set; }
 
-        public string CellText => Cell.TextValue;
+        public string? CellText => Cell?.TextValue;
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool HasSpecificValue(string value)
@@ -47,6 +47,12 @@
             }
 
             return structured;
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public void ThrowCellProcessingException(string message)
+        {
+            throw new ExcelCellProcessingException(message, Cell);
         }
 
         protected abstract T Extract();

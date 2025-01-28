@@ -18,14 +18,14 @@
 
         private AllowedValuesProcessor allowedValuesProcessor = new AllowedValuesProcessor();
 
-        protected override Dictionary<int, IExcelCellProcessor> CellIndicesToCellProcessors { get; }
+        protected override Dictionary<int, IExcelCellProcessor[]> CellIndicesToCellProcessors { get; }
 
         public RowDefinitionRowProcessor(PreProcessedExcelSheet workSheet, PreProcessedExcelRow row, string titleCell)
             : base(workSheet, row, titleCell)
         {
-            CellIndicesToCellProcessors = new Dictionary<int, IExcelCellProcessor>()
+            CellIndicesToCellProcessors = new Dictionary<int, IExcelCellProcessor[]>()
                  {
-                     { AllowedValuesCellIndex, allowedValuesProcessor }
+                     { AllowedValuesCellIndex, new[]{ allowedValuesProcessor } }
                  };
         }
 

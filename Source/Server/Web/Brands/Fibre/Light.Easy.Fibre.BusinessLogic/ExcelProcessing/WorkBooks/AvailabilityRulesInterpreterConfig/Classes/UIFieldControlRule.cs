@@ -10,5 +10,6 @@
         public UIFieldVisibilityTypes VisibilityType { get; set; }
         public DaysRestriction DaysRestriction { get; set; }
         public FieldConnection FieldConnection { get; set; }
+        public VisibilityModifiers VisibilityModifiers { get; set; }
     }
 }
