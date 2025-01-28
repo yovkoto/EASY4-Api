@@ -12,6 +12,7 @@
                 if (context.User.HasClaim("aud", allowedClientId))
                 {
                     context.Succeed(requirement);
+
                     return Task.CompletedTask; // no need to check further => the roles
                 }
             }
@@ -36,6 +37,7 @@
         public SmsSenderRequirement(string[] clientIds, string[] roleNames)
         {
             this.ClientIds = clientIds;
+
             this.RoleNames = roleNames;
 
             if (this.ClientIds == null)
