@@ -328,9 +328,7 @@
 
             services.AddHealthChecks().AddCheck<Utils.HealthChecks.RedisHealthCheck>("redis_health_check");
 
-            var serviceProvider = services.BuildServiceProvider();
-            var mongoService = serviceProvider.GetRequiredService<IMongoService>();
-            mongoService.CreateIndexesAuto().GetAwaiter().GetResult();
+            this.AddPerContainer(services);
         }
 
         private bool IsBlacklisted(HttpRequest request)
@@ -366,7 +364,30 @@
             return check;
         }
 
-        public void AddMessaging(IServiceCollection services)
+        /// <summary>
+        /// Will executye some logic depending on the current container.
+        /// </summary>
+        /// <param name="services">Collection <see cref="IServiceCollection"/>.</param>
+        private void AddPerContainer(IServiceCollection services)
+        {
+            try
+            {
+                if (ContainerContext.Current.Configuration.AppKey == Constants.Containers.Gateway)
+                {
+                    var serviceProvider = services.BuildServiceProvider();
+
+                    var mongoService = serviceProvider.GetRequiredService<IMongoService>();
+
+                    mongoService.CreateIndexesAuto().GetAwaiter().GetResult();
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.ToString());
+            }
+        }
+
+        private void AddMessaging(IServiceCollection services)
         {
             services.AddMassTransit(mt =>
             {
@@ -475,7 +496,7 @@
             });
         }
 
-        public void AddCache(IServiceCollection services)
+        private void AddCache(IServiceCollection services)
         {
             Log.Logger.Information($"Configure cache for: {ContainerContext.Current.Configuration.AppKey} ({Environment.MachineName})");
 
