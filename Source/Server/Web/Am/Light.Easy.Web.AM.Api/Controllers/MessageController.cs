@@ -1,14 +1,13 @@
 ﻿namespace Light.Easy.Web.AM.Api.Controllers
 {
     using Light.Easy.Domain.Common;
-    using Light.Easy.Domain.Shared.Models.Filter;
+    using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Web.Attributes;
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Web.AM.Abstractions;
     using Light.Easy.Web.AM.Domain.DTO;
     using Light.Easy.Web.AM.Domain.Filter;
-    using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using System.Threading.Tasks;
 
@@ -39,20 +38,13 @@
         [HttpPut]
         public async Task<IActionResult> Update(MessageDTO message)
         {
-            if (message == null)
-            {
-                return this.BadRequest();
-            }
-
-            await this._messageService.Update(message);
-
-            return this.Ok();
-        }
-
-        [HttpGet]
-        public async Task<IActionResult> Get()
-        {
-            return this.Ok(await this._messageService.Get());
+            return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(
+                async () =>
+                {
+                    await this._messageService.Update(message);
+                    return new VoidResponseDTO();
+                },
+                null, null);
         }
 
         [HttpPost]
@@ -63,8 +55,14 @@
                 return this.BadRequest();
             }
 
-            message.CreatedBy = this.User.Identity.Name;
-            return this.Ok(await this._messageService.Add(message));
+            return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(
+                async () =>
+                {
+                    message.CreatedBy = this.User.Identity.Name;
+                    await this._messageService.Add(message);
+                    return new VoidResponseDTO();
+                },
+                null, null);
         }
 
         [HttpDelete]
@@ -75,9 +73,13 @@
                 return this.BadRequest();
             }
 
-            await this._messageService.Remove(message);
-
-            return this.Ok();
+            return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(
+                async () =>
+                {
+                    await this._messageService.Remove(message);
+                    return new VoidResponseDTO();
+                },
+                null, null);
         }
     }
 }
