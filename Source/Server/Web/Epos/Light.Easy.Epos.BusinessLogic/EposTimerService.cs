@@ -32,8 +32,17 @@
 
         private void OnTimerElapsed(object state)
         {
-            var failedFiles = this.eposContext.GetRejectedFilesAsync().Result;
-            this.SendAllRejectedFiles(failedFiles).ConfigureAwait(true);
+            // 2025-01-28 sm: app will crash if there is no mongo.
+            try
+            {
+                var failedFiles = this.eposContext.GetRejectedFilesAsync().Result;
+
+                this.SendAllRejectedFiles(failedFiles).ConfigureAwait(true);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.ToString());
+            }
         }
 
         /// <summary>
