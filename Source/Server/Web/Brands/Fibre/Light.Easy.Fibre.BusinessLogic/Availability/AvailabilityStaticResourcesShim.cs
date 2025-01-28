@@ -1,15 +1,16 @@
 ﻿namespace Light.Easy.Fibre.BusinessLogic.Availability
 {
-    using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Processors.AvailabilityRulesInterpreterConfigWorkbook;
-    using Light.Easy.Fibre.BusinessLogic.ExcelProcessing;
-    using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Processors.AvailabilityRulesInterpreterConfigWorkbook.Classes;
-    using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Processors.AvailabilityRulesWorkbook.Classes;
     using Light.Easy.Fibre.Domain.Classes.DTO.Responses;
-    using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Processors.AvailabilityRulesWorkbook;
     using System.Runtime.CompilerServices;
     using Light.Easy.Fibre.Domain.Enumerations;
     using Light.Easy.Fibre.Domain.Classes.Exceptions;
     using System.IO.Compression;
+    using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.WorkBooks.AvailabilityRules.Classes;
+    using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.WorkBooks.AvailabilityRulesInterpreterConfig.Classes;
+    using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Common;
+    using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.WorkBooks.AvailabilityRulesInterpreterConfig;
+    using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.WorkBooks.AvailabilityRules;
+    using Newtonsoft.Json;
 
     public static class AvailabilityStaticResourcesShim
     {
@@ -17,7 +18,7 @@
 
         private const string FilePath = "Data/";
         private const string PreviousVersionsFilePath = FilePath + "Previous/";
-        private const string CompressedFileExtenstion = ".gz";
+        private const string CompressedFileExtenstion = "gz";
 
         private const string AvailabilityRulesWorkBookFileName = "Fibre_availability_rules.xlsx";
         private const string AvailabilityRulesInterpreterConfigWorkBookFileName = "Fibre_availability_rules_interpreter_config.xlsx";
@@ -32,6 +33,7 @@
             };
 
         private static object _lock = new object();
+        private static object _lockStaticJson = new object();
 
         private static AvailabilityResponse cachedFibreAvailabilityRulesResponse;
         private static AvailabilityRulesInterpreterConfig cachedInterpreterConfig;
@@ -54,6 +56,19 @@
                 }
 
                 return cachedFibreAvailabilityRulesResponse;
+            }
+        }
+
+        public static AvailabilityResponse ReadRulesFromStaticJson()
+        {
+            lock (_lockStaticJson)
+            {
+                var json = File.ReadAllText(AvailabilityStaticResourcesShim.RulesJson);
+
+
+                var result = JsonConvert.DeserializeObject<AvailabilityResponse>(json);
+
+                return result;
             }
         }
 
@@ -122,14 +137,14 @@
         {
             if (response == null)
             {
-                throw new ExcelProcessingException("Resulting endpoint response would be null, aborting workbook substitution.");
+                throw new GeneralExcelProcessingException("Resulting endpoint response would be null, aborting workbook substitution.");
             }
 
             // More checks can be added here when/if needed.
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static void SwapWorkbook(WorkBookTypes workBookType, byte[] workBookBytes)
+        public static void SwapWorkbook(WorkBookTypes workBookType, byte[] workBookBytes, out List<string> warnings)
         {
             var fileName = GetWorkBookFileName(workBookType);
             var filePathAndName = GetWorkBookFilePathAndName(workBookType);
@@ -147,6 +162,10 @@
 
                 using (var ms = new MemoryStream(workBookBytes))
                 {
+                    //Clear the cache to provide a workaround for a theoretical deadlock scenario (a potential conflict between the 
+                    //interpreter config & the rules which needs both to be updated. In such case, one of them will be uploaded in Azure, while the other - via the endpoint.)
+                    ThreadUnsafeClearCache();
+
                     if (workBookType == WorkBookTypes.AvailabilityRulesInterpreterConfig)
                     {
                         interpreterConfig = ReadAvailabilityRulesInterpreterConfig(ms);
@@ -161,6 +180,8 @@
                     var testResponse = GenerateAvailabilityResponse(interpreterConfig, rulesRows);
 
                     ValidatePotentialAvailabilityResponse(testResponse);
+
+                    warnings = GenerateWarnings(interpreterConfig, rulesRows);
 
                     //2. Backup the existing XLSX
 
@@ -242,7 +263,7 @@
 
             var preProcessedWorkBook = preProcessor.PreProcess(stream);
 
-            var processor = new AvailabilityRulesInterpreterConfigProcessor(preProcessedWorkBook);
+            var processor = new AvailabilityRulesInterpreterConfigWorkBookProcessor(preProcessedWorkBook);
 
             return processor.Process();
         }
@@ -254,11 +275,36 @@
 
             var preProcessedWorkBook = preProcessor.PreProcess(stream);
 
-            var processor = new AvailabilityRulesRowsProcessor(preProcessedWorkBook);
+            var processor = new AvailabilityRulesWorkBookProcessor(preProcessedWorkBook);
 
             return processor.Process();
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private static string ToWorkBookWarning(WorkBookTypes workBookType, string text)
+        {
+            return $"[{workBookType}]: {text}";
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private static List<string> ToWorkBookWarnings(WorkBookTypes workBookType, List<string> warnings)
+        {
+            return warnings.ConvertAll(x => ToWorkBookWarning(workBookType, x));
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private static List<string> GenerateWarnings(AvailabilityRulesInterpreterConfig interpreterConfig, AvailabilityRules availabilityRulesRows)
+        {
+            var result = new List<string>();
+
+            var interpreterConfigWarnings = interpreterConfig.Warnings;
+            var rulesWarnings = availabilityRulesRows.Warnings;
+
+            result.AddRange(ToWorkBookWarnings(WorkBookTypes.AvailabilityRulesInterpreterConfig, interpreterConfigWarnings));
+            result.AddRange(ToWorkBookWarnings(WorkBookTypes.AvailabilityRules, rulesWarnings));
+
+            return result;
+        }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static AvailabilityRulesInterpreterConfig ReadAvailabilityRulesInterpreterConfigFromStaticXLSX()

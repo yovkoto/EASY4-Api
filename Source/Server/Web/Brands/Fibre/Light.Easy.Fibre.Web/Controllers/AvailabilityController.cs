@@ -1,15 +1,16 @@
 namespace Light.Easy.Fibre.Web.Controllers
 {
+    using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Web.Attributes;
     using Light.Easy.Domain.Web.Mvc.Extensions;
     using Light.Easy.Fibre.BusinessLogic.Abstractions;
     using Light.Easy.Fibre.BusinessLogic.Availability;
-    using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Processors.AvailabilityRulesInterpreterConfigWorkbook.Classes;
-    using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Processors.AvailabilityRulesWorkbook.Classes;
     using Light.Easy.Fibre.Domain.Classes.DTO.Responses;
     using Light.Easy.Fibre.Domain.Classes.Exceptions;
     using Light.Easy.Fibre.Domain.Enumerations;
     using Microsoft.AspNetCore.Mvc;
     using System.Runtime.CompilerServices;
+    using System.Text;
 
     [ApiController]
     [Route("[controller]")]
@@ -27,26 +28,45 @@ namespace Light.Easy.Fibre.Web.Controllers
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private ActionResult HandleWorkBookUpload(IFormFile fileUpload, WorkBookTypes workBookType)
         {
+            List<string> warnings;
+
             try
             {
                 var bytes = fileUpload.GetBytesAsync().Result;
 
-                fibreService.ProcessWorkBookUpload(workBookType, bytes);
+                fibreService.ProcessWorkBookUpload(workBookType, bytes, out warnings);
             }
-            catch (ExcelProcessingException epex)
+            catch (ExcelProcessingExceptionBase epex)
             {
-                return new BadRequestObjectResult($"Excel processing error: {epex.Message}.");
+                return new BadRequestObjectResult($"Excel processing error: {epex.Message}");
             }
 
-            return new OkObjectResult($"{workBookType} workbook successfully updated.");
+            var sb = new StringBuilder($"{workBookType} workbook successfully updated");
+
+            if (warnings.Any())
+            {
+                sb.AppendLine(" with the following warning(s):");
+                sb.AppendLine();
+
+                foreach (var warning in warnings)
+                {
+                    sb.AppendLine(warning);
+                }
+            }
+
+            return new OkObjectResult(sb.ToString());
         }
 
+
+        [AuthorizeRoles(Roles.PortalAdministrator)]
         [HttpPost("[action]")]
         public ActionResult UploadAvailabilityRulesWorkbook(IFormFile fileUpload)
         {
             return HandleWorkBookUpload(fileUpload, WorkBookTypes.AvailabilityRules);
         }
 
+
+        [AuthorizeRoles(Roles.PortalAdministrator)]
         [HttpPost("[action]")]
         public ActionResult UploadInterpreterConfigWorkBook(IFormFile fileUpload)
         {
@@ -63,40 +83,9 @@ namespace Light.Easy.Fibre.Web.Controllers
         }
 
         [HttpGet("[action]")]
-        public AvailabilityResponse StaticRules()
-        {
-            return TestEndpointsImplementation.ReadRulesFromStaticJson();
-        }
-
-        [HttpGet("[action]")]
-        public AvailabilityRulesInterpreterConfig ReadRulesInterpreterConfigFromStaticXLSX()
-        {
-            return TestEndpointsImplementation.ReadAvailabilityRulesInterpreterConfigFromStaticXLSX();
-        }
-
-        [HttpGet("[action]")]
-        public AvailabilityRules ReadAvailabilityRulesRowsFromStaticXLSX()
-        {
-            return TestEndpointsImplementation.ReadAvailabilityRulesRowsFromStaticXLSX();
-        }
-
-        [HttpGet("[action]")]
-        public AvailabilityRules TestInterpreterStatic()
-        {
-            return TestEndpointsImplementation.TestInterpreterStaticXLSX();
-        }
-
-        [HttpGet("[action]")]
-        public string[][] GetCombinationColumnsStatic()
-        {
-            return TestEndpointsImplementation.GetCombinationColumns();
-        }
-
-
-        [HttpGet("[action]")]
         public AvailabilityResponse GetCombinationsStatic()
         {
-            return TestEndpointsImplementation.GetAvailabilityResponse();
+            return AvailabilityStaticResourcesShim.ReadRulesFromStaticJson();
         }
     }
 }
