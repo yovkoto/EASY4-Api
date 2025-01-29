@@ -26,13 +26,13 @@ namespace Light.Easy.Fibre.Web.Controllers
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private ActionResult HandleWorkBookUpload(IFormFile fileUpload, WorkBookTypes workBookType)
+        private async Task<ActionResult> HandleWorkBookUpload(IFormFile fileUpload, WorkBookTypes workBookType)
         {
             List<string> warnings;
 
             try
             {
-                var bytes = fileUpload.GetBytesAsync().Result;
+                var bytes = await fileUpload.GetBytesAsync();
 
                 fibreService.ProcessWorkBookUpload(workBookType, bytes, out warnings);
             }
@@ -60,17 +60,17 @@ namespace Light.Easy.Fibre.Web.Controllers
 
         [AuthorizeRoles(Roles.PortalAdministrator)]
         [HttpPost("[action]")]
-        public ActionResult UploadAvailabilityRulesWorkbook(IFormFile fileUpload)
+        public async Task<ActionResult> UploadAvailabilityRulesWorkbook(IFormFile fileUpload)
         {
-            return HandleWorkBookUpload(fileUpload, WorkBookTypes.AvailabilityRules);
+            return await HandleWorkBookUpload(fileUpload, WorkBookTypes.AvailabilityRules);
         }
 
 
         [AuthorizeRoles(Roles.PortalAdministrator)]
         [HttpPost("[action]")]
-        public ActionResult UploadInterpreterConfigWorkBook(IFormFile fileUpload)
+        public async Task<ActionResult> UploadInterpreterConfigWorkBook(IFormFile fileUpload)
         {
-            return HandleWorkBookUpload(fileUpload, WorkBookTypes.AvailabilityRulesInterpreterConfig);
+            return await HandleWorkBookUpload(fileUpload, WorkBookTypes.AvailabilityRulesInterpreterConfig);
         }
 
         /// <summary>

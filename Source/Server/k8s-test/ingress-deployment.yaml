@@ -1507,6 +1507,16 @@ spec:
   ports:
     - port: 5601
 ---
+kind: Service
+apiVersion: v1
+metadata:
+  name: grafana-logging
+spec:
+  type: ExternalName
+  externalName: prometheus-grafana.prometheus.svc.cluster.local
+  ports:
+    - port: 80
+---
 # kind: Service
 # apiVersion: v1
 # metadata:
@@ -1682,6 +1692,21 @@ spec:
     - host: easy4-ms.tradelight.net
       http:
         paths:
+          - path: "/grafana/(.*)"
+            pathType: Prefix
+            backend:
+              service:
+                name: grafana-logging
+                port:
+                  number: 80
+          - path: "/grafana"
+            pathType: Prefix
+            backend:
+              service:
+                name: grafana-logging
+                port:
+                  number: 80
+
           - path: "/kibana/(.*)"
             pathType: Prefix
             backend:
