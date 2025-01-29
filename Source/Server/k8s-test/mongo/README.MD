@@ -368,6 +368,12 @@ spec:
     serverHost: monitoring-service
   replsets:
     - name: rs0
+      # podSecurityContext:
+      #   runAsUser: 1002
+      #   runAsGroup: 1002
+      #   sysctls:
+      #     - name: vm.max_map_count
+      #       value: "1677720"
       size: 3
       nodeSelector: 
         node: "mongo"
