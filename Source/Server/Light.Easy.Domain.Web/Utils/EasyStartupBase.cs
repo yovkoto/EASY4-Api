@@ -449,66 +449,71 @@
                 mt.AddSagas(entryAssembly);
                 mt.AddActivities(entryAssembly);
 
-                if (ContainerContext.Current.Configuration.Global.Bus.BrokerType == EBrokerType.Rabbit)
-                {
-                    mt.UsingRabbitMq((context, rmq) =>
-                    {
-                        rmq.UseNewtonsoftJsonSerializer();
-
-                        rmq.Message<CreateTransaction>(x =>
-                        {
-                            x.SetEntityName("createtransaction");
-                        });
-
-                        rmq.UseMessageData(context.GetRequiredService<IMessageDataRepository>());
-
-                        rmq.Host(ContainerContext.Current.Configuration.Global.Bus.Connection.Url, host =>
-                        {
-                            host.Username(ContainerContext.Current.Configuration.Global.Bus.Connection.Username);
-                            host.Password(ContainerContext.Current.Configuration.Global.Bus.Connection.Password);
-                        });
-
-                        // rmq.UseHealthCheck(context);
-                        rmq.UseDelayedMessageScheduler();
-                        rmq.Lazy = true;
-                        rmq.UseInMemoryOutbox(context, null);
-
-                        rmq.ConfigureEndpoints(context);
-                    });
-                }
-                else if (ContainerContext.Current.Configuration.Global.Bus.BrokerType == EBrokerType.AzureServiceBus)
-                {
-                    mt.UsingAzureServiceBus((context, asb) =>
-                    {
-                        asb.UseNewtonsoftJsonSerializer();
-
-                        asb.Message<CreateTransaction>(x =>
-                        {
-                            x.SetEntityName("createtransaction");
-                        });
-
-                        asb.UseMessageData(context.GetRequiredService<IMessageDataRepository>());
-
-                        asb.Host(new Uri(ContainerContext.Current.Configuration.Global.Bus.Connection.Url), (conf) =>
-                        {
-                            conf.TransportType = Azure.Messaging.ServiceBus.ServiceBusTransportType.AmqpWebSockets;
-
-                            // conf.TokenCredential = new ManagedIdentityCredential(ContainerContext.Current.Configuration.Global.Bus.Connection.ClientId, new TokenCredentialOptions() { AuthorityHost = new Uri($"https://login.windows.net/{ContainerContext.Current.Configuration.Global.Bus.Connection.TenantId}") });
-                            conf.TokenCredential = new ClientSecretCredential(ContainerContext.Current.Configuration.Global.Bus.Connection.TenantId, ContainerContext.Current.Configuration.Global.Bus.Connection.ClientId, ContainerContext.Current.Configuration.Global.Bus.Connection.ClientSecret);
-                        });
-
-                        // asb.UseHealthCheck(context);
-                        asb.UseServiceBusMessageScheduler();
-
-                        asb.UseInMemoryOutbox(context, null);
-                        asb.ConfigureEndpoints(context);
-                    });
-                }
-                else
-                {
-                    throw new InvalidOperationException("Invalid broker type in configuration.");
-                }
+                this.SetBrokerType(mt);
             });
+        }
+
+        private void SetBrokerType(IBusRegistrationConfigurator mt)
+        {
+            if (ContainerContext.Current.Configuration.Global.Bus.BrokerType == EBrokerType.Rabbit)
+            {
+                mt.UsingRabbitMq((context, rmq) =>
+                {
+                    rmq.UseNewtonsoftJsonSerializer();
+
+                    rmq.Message<CreateTransaction>(x =>
+                    {
+                        x.SetEntityName("createtransaction");
+                    });
+
+                    rmq.UseMessageData(context.GetRequiredService<IMessageDataRepository>());
+
+                    rmq.Host(ContainerContext.Current.Configuration.Global.Bus.Connection.Url, host =>
+                    {
+                        host.Username(ContainerContext.Current.Configuration.Global.Bus.Connection.Username);
+                        host.Password(ContainerContext.Current.Configuration.Global.Bus.Connection.Password);
+                    });
+
+                    // rmq.UseHealthCheck(context);
+                    rmq.UseDelayedMessageScheduler();
+                    rmq.Lazy = true;
+                    rmq.UseInMemoryOutbox(context, null);
+
+                    rmq.ConfigureEndpoints(context);
+                });
+            }
+            else if (ContainerContext.Current.Configuration.Global.Bus.BrokerType == EBrokerType.AzureServiceBus)
+            {
+                mt.UsingAzureServiceBus((context, asb) =>
+                {
+                    asb.UseNewtonsoftJsonSerializer();
+
+                    asb.Message<CreateTransaction>(x =>
+                    {
+                        x.SetEntityName("createtransaction");
+                    });
+
+                    asb.UseMessageData(context.GetRequiredService<IMessageDataRepository>());
+
+                    asb.Host(new Uri(ContainerContext.Current.Configuration.Global.Bus.Connection.Url), (conf) =>
+                    {
+                        conf.TransportType = Azure.Messaging.ServiceBus.ServiceBusTransportType.AmqpWebSockets;
+
+                        // conf.TokenCredential = new ManagedIdentityCredential(ContainerContext.Current.Configuration.Global.Bus.Connection.ClientId, new TokenCredentialOptions() { AuthorityHost = new Uri($"https://login.windows.net/{ContainerContext.Current.Configuration.Global.Bus.Connection.TenantId}") });
+                        conf.TokenCredential = new ClientSecretCredential(ContainerContext.Current.Configuration.Global.Bus.Connection.TenantId, ContainerContext.Current.Configuration.Global.Bus.Connection.ClientId, ContainerContext.Current.Configuration.Global.Bus.Connection.ClientSecret);
+                    });
+
+                    // asb.UseHealthCheck(context);
+                    asb.UseServiceBusMessageScheduler();
+
+                    asb.UseInMemoryOutbox(context, null);
+                    asb.ConfigureEndpoints(context);
+                });
+            }
+            else
+            {
+                throw new InvalidOperationException("Invalid broker type in configuration.");
+            }
         }
 
         private void AddCache(IServiceCollection services)
