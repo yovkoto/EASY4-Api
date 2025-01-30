@@ -7,8 +7,8 @@ metadata:
 spec:
   clusterIP: None # <= Don't forget!!
   ports:
-  - port: 5018
-    name: web
+    - port: 5018
+      name: web
   selector:
     app: easy4-fibre
 ---
@@ -28,25 +28,25 @@ spec:
         app: easy4-fibre # has to match .spec.selector.matchLabels
     spec:
       containers:
-      - env:
-        - name: TZ
-          value: Europe/Berlin
-        - name: ASPNETCORE_ENVIRONMENT
-          value: Test
-        - name: ASPNETCORE_URLS
-          value: http://+:5018
+        - env:
+            - name: TZ
+              value: Europe/Berlin
+            - name: ASPNETCORE_ENVIRONMENT
+              value: Production
+            - name: ASPNETCORE_URLS
+              value: http://+:5018
 
-        image: lightdsprod.azurecr.io/easy4-fibre
-        imagePullPolicy: Always
-        # livenessProbe:
-        #     httpGet:
-        #       path: /health
-        #       port: 5018
-        #     failureThreshold: 3
-        #     periodSeconds: 10
-        #     timeoutSeconds: 1
-        #     initialDelaySeconds: 60
-        readinessProbe:
+          image: lightdsprod.azurecr.io/easy4-fibre
+          imagePullPolicy: Always
+          # livenessProbe:
+          #     httpGet:
+          #       path: /health
+          #       port: 5018
+          #     failureThreshold: 3
+          #     periodSeconds: 10
+          #     timeoutSeconds: 1
+          #     initialDelaySeconds: 60
+          readinessProbe:
             httpGet:
               path: /health
               port: 5018
@@ -55,31 +55,31 @@ spec:
             periodSeconds: 5
             timeoutSeconds: 1
             initialDelaySeconds: 2
-        # startupProbe:
-        #     httpGet:
-        #       path: /health
-        #       port: 5018
-        #     failureThreshold: 30
-        #     periodSeconds: 10
-        #     timeoutSeconds: 1
-        #     initialDelaySeconds: 60
-        volumeMounts:
+          # startupProbe:
+          #     httpGet:
+          #       path: /health
+          #       port: 5018
+          #     failureThreshold: 30
+          #     periodSeconds: 10
+          #     timeoutSeconds: 1
+          #     initialDelaySeconds: 60
+          volumeMounts:
             - name: static-data
               mountPath: /build2/shared
               subPath: shared
             - name: static-data
               mountPath: /build2/Data
               subPath: fibre
-        name: easy4-fibre
-        ports:
-        - containerPort: 5018
-          name: web
-        resources:
-          requests:
-            memory: "150Mi"
+          name: easy4-fibre
+          ports:
+            - containerPort: 5018
+              name: web
+          resources:
+            requests:
+              memory: "150Mi"
       restartPolicy: Always
       volumes:
-          - name: static-data
-            persistentVolumeClaim:
-              claimName: static-data
+        - name: static-data
+          persistentVolumeClaim:
+            claimName: static-data
       serviceAccountName: ""
