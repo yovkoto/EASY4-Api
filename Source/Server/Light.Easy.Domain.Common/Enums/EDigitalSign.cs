@@ -9,5 +9,6 @@
         Dsl = 8,
         Vfb = 16,
         Tivano = 32,
+        NoIdScanRequired = 64,
     }
 }
