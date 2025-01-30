@@ -70,16 +70,17 @@
     --resource-group k8s-int `
     --zones 1 2 3 `
     --cluster-name k8s-int `
-    --name mngonodepool `
+    --name mongo3 `
     --mode User `
     --max-pods 110 `
     --node-count 3 `
     --labels 'node=mongo' `
     --node-taints "node=mongo:NoExecute" `
     --os-type Linux `
-    --node-vm-size Standard_B2als_v2 `
+    --node-vm-size Standard_B2ms `
     --vnet-subnet-id /subscriptions/1f0830d8-c45b-4cca-94e2-ca5206a140b8/resourceGroups/k8s-int/providers/Microsoft.Network/virtualNetworks/k8s-int-vnet/subnets/k8s-int-node-subnet `
-    --pod-subnet-id /subscriptions/1f0830d8-c45b-4cca-94e2-ca5206a140b8/resourceGroups/k8s-int/providers/Microsoft.Network/virtualNetworks/k8s-int-vnet/subnets/k8s-int-pod-subnet
+    --pod-subnet-id /subscriptions/1f0830d8-c45b-4cca-94e2-ca5206a140b8/resourceGroups/k8s-int/providers/Microsoft.Network/virtualNetworks/k8s-int-vnet/subnets/k8s-int-pod-subnet `
+    --linux-os-config ./linuxosconfig.json
     ```
 
     3.6 Add epos user mode node pool:

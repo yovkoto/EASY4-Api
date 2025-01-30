@@ -15,11 +15,17 @@
             EDocumentType type = EDocumentType.IdCardResidence;
 
             if (this.Filename.ToLower().IndexOf("idback") > 0)
+            {
                 type = EDocumentType.IdCardBack;
+            }
             else if (this.Filename.ToLower().IndexOf("idfront") > 0)
+            {
                 type = EDocumentType.IdCardFront;
+            }
             else if (this.Filename.ToLower().IndexOf("additional") > 0)
+            {
                 type = EDocumentType.IdAdditional;
+            }
 
             return new Document()
             {

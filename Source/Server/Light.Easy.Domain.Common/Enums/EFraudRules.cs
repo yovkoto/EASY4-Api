@@ -29,7 +29,7 @@
          * service pin highets prio, no possible switch to mtan etc.
          */
         ServicePin = 4096,
-        // It will be used for query the user in the BO 
+        // It will be used for query the user in the BO.
         // 2024-08-29 sm: bulshit removed
         // BOUsers = 2080,
         /* prio 5 -> replaces role LightMaster - driect login - no pass no mtan*/

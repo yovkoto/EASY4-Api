@@ -5,12 +5,16 @@
     using Light.Easy.Core.Storage.Azure.BusinessLogic.Abstractions;
     using Light.Easy.Core.Storage.Azure.Domain;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
+    using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Controllers;
+    using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Utils;
+    using Light.Easy.Domain.Web.Attributes;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
+    using static Light.Easy.Domain.Common.Constants;
 
     public class DocumentController(
         IDocumentRepository documentRepository,
@@ -57,19 +61,52 @@
 
             await service.Save(model.BlobName, model.ContainerName, await model.Data.Value, model.ContentType, model.Tags);
 
-            return Ok(new { Id = model.BlobName });
+            return this.Ok(new { Id = model.BlobName });
+        }
+
+        [HttpDelete("[action]")]
+        [AuthorizeRoles(Roles = Roles.PortalAdministrator)]
+        public async Task<IActionResult> Remove(BlobFileUploadRequest model)
+        {
+            logger.LogInformation($"Try to remove {model.Name} ");
+
+            if (model.BlobName == null || model.BlobName.Length < 3)
+            {
+                throw new EasyException(ErrorCodes.Container.Storage.Unsoficient);
+            }
+
+            var service = await storageServiceFactory.GetStorageService(model);
+
+            var r = await service.Remove(model.ContainerName, model.BlobName);
+
+            return this.Ok(r);
+        }
+
+        [HttpPost("[action]")]
+        [AuthorizeRoles(Roles = Roles.PortalAdministrator)]
+        public async Task<IActionResult> Filter(BlobFileUploadRequest model)
+        {
+            logger.LogInformation($"Try to filter {model.Name} ");
+
+            if (model.BlobName == null || model.BlobName.Length < 3)
+            {
+                throw new EasyException(ErrorCodes.Container.Storage.Unsoficient);
+            }
+
+            var service = await storageServiceFactory.GetStorageService(model);
+
+            var r = await service.Filter(model.ContainerName, model.BlobName);
+
+            return this.Ok(r);
         }
 
         [HttpGet("otelo/global")]
-        public async Task<IActionResult> GetStaticOteloGlobal()
-        {
-            return await EasyWrapper<BaseBlobResponse>.RunAutoAsync<BaseBlobResponse, OperationContext>(
+        public async Task<IActionResult> GetStaticOteloGlobal() => await EasyWrapper<BaseBlobResponse>.RunAutoAsync<BaseBlobResponse, OperationContext>(
                 async () =>
                 {
-                    return await storageService.GetByName(OteloGlobalBlobFileName, Constants.BlobContainerNames.OteloGlobal);
+                    return await storageService.GetByName(OteloGlobalBlobFileName, Core.Storage.Azure.Domain.Constants.BlobContainerNames.OteloGlobal);
                 },
                 null,
                 null);
-        }
     }
 }

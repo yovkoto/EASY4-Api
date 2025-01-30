@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Ds.Domain.Messages
 {
+    using Light.Easy.Ds.Domain.Settings;
     using System;
 
     public class DownloadExternalSignedPdfRequest
@@ -14,5 +15,9 @@
         public string ExternalOderId { get; set; }
 
         public string Brand { get; set; }
+
+        public DsSettings DsSettings { get; set; }
+
+        public bool ShouldPerformSecurityCheck { get; set; }
     }
 }

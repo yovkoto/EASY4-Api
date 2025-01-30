@@ -1,4 +1,6 @@
-﻿namespace Light.Easy.Core.Storage.Azure.BusinessLogic
+﻿using Light.Easy.Domain.Common.Extensions;
+
+namespace Light.Easy.Core.Storage.Azure.BusinessLogic
 {
     using System;
     using System.Collections.Generic;
@@ -127,6 +129,45 @@
             await res.DeleteAsync(DeleteSnapshotsOption.IncludeSnapshots);
         }
 
+        public async Task<List<string>> Remove(string containerName, string pattern)
+        {
+            List<string> res = new List<string>();
+
+            var blobClient = this.CreateBlobContainerClient(containerName);
+
+            // Fetch blobs matching the pattern
+            List<BlobItem> matchingBlobs = await this.GetBlobsByPatternAsync(blobClient, pattern);
+
+            foreach (var blob in matchingBlobs)
+            {
+                this.logger.LogInformation($"Remove blob {blob.Name} from {containerName}");
+
+                BlobClient bc = blobClient.GetBlobClient(blob.Name);
+
+                await bc.DeleteIfExistsAsync();
+
+                res.Add(blob.Name);
+            }
+
+            return res;
+        }
+
+        public async Task<List<string>> Filter(string containerName, string pattern)
+        {
+            List<string> res = new List<string>();
+
+            var blobClient = this.CreateBlobContainerClient(containerName);
+
+            List<BlobItem> matchingBlobs = await this.GetBlobsByPatternAsync(blobClient, pattern);
+
+            foreach (var blob in matchingBlobs)
+            {
+                res.Add(blob.Name);
+            }
+
+            return res;
+        }
+
         private BlobContainerClient CreateBlobContainerClient(string containerName)
         {
             BlobServiceClient blobServiceClient = this.CreateBlobServiceClient();
@@ -136,9 +177,28 @@
 
         private BlobServiceClient CreateBlobServiceClient()
         {
-            StorageSharedKeyCredential credential = new(this.settings.BlobName, this.settings.BlobKey);
+            StorageSharedKeyCredential credential = new (this.settings.BlobName, this.settings.BlobKey);
 
             return new BlobServiceClient(new Uri($"https://{this.settings.BlobName}.blob.core.windows.net"), credential, new BlobClientOptions(BlobClientOptions.ServiceVersion.V2019_12_12));
+        }
+
+        private async Task<List<BlobItem>> GetBlobsByPatternAsync(BlobContainerClient containerClient, string pattern)
+        {
+            List<BlobItem> blobs = new List<BlobItem>();
+
+            // List all blobs in the container
+            await foreach (BlobItem blobItem in containerClient.GetBlobsAsync())
+            {
+                string blobName = blobItem.Name;
+
+                // Use pattern matching (you can enhance this logic for advanced patterns)
+                if (blobName.MatchesPattern(pattern))
+                {
+                    blobs.Add(blobItem);
+                }
+            }
+
+            return blobs;
         }
     }
 }

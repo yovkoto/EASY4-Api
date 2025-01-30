@@ -8,12 +8,14 @@
     using Light.Easy.Ds.Domain.Messages;
     using MassTransit;
     using Microsoft.Extensions.Logging;
+    using Newtonsoft.Json;
     using PdfSharp.Pdf;
     using PdfSharp.Pdf.IO;
     using System;
     using System.Collections.Generic;
     using System.IO;
     using System.Linq;
+    using System.Net.Http;
     using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
 
@@ -69,8 +71,43 @@
 
                 pdfString = Convert.ToBase64String(bytes);
 
-                this.logger.LogDebug($"gp pdf value: {pdfString}");
-                await context.Publish<DownloadSignedPdfResponse>(new { context.Message.CorrelationId, Base64PdfSigned = pdfString, Name = $"{Defaults.UniqueDateTime}-{context.Message.Brand}-signed.pdf", context.Message.Ref });
+                var securityCheckFailed = false;
+
+                if (context.Message.ShouldPerformSecurityCheck)
+                {
+                    using var httpClient = new HttpClient();
+
+                    if (!httpClient.DefaultRequestHeaders.Contains(Security.Authorization))
+                    {
+                        httpClient.DefaultRequestHeaders.TryAddWithoutValidation(Security.Authorization, context.Message.DsSettings.AuthAttribute);
+                    }
+
+                    HttpResponseMessage response = await httpClient.GetAsync($"{context.Message.DsSettings.ExternalSignerUrl}/getIdentData/{context.Message.ExternalOderId}");
+
+                    if (response.IsSuccessStatusCode)
+                    {
+                        string jsonResponseStr = await response.Content.ReadAsStringAsync();
+
+                        var responseJson = JsonConvert.DeserializeObject<GetIdentDataResponse>(jsonResponseStr);
+
+                        securityCheckFailed = responseJson.SecurityCheckFailed;
+
+                        this.logger.LogInformation($"getIdentData: {jsonResponseStr}");
+                    }
+                    else
+                    {
+                        securityCheckFailed = true;
+                    }
+                }
+
+                await context.Publish<DownloadSignedPdfResponse>(new
+                {
+                    context.Message.CorrelationId,
+                    Base64PdfSigned = pdfString,
+                    Name = $"{Defaults.UniqueDateTime}-{context.Message.Brand}-signed.pdf",
+                    context.Message.Ref,
+                    SecurityCheckFailed = securityCheckFailed
+                });
             }
             catch (Exception ex)
             {
