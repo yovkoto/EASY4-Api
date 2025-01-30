@@ -166,12 +166,12 @@ services:
      image: lightdsprod.azurecr.io/easy4-support:${TAG}
      build:
        context: .
-       dockerfile: ./Web/Brands/Support/Light.Easy.Support.Api/Dockerfile
+       dockerfile: ./Web/Support/Light.Easy.Web.Support.Api/Dockerfile
        tags: 
          - lightdsprod.azurecr.io/easy4-support:latest
          - lightdsprod.azurecr.io/easy4-support:${TAG}
        args:
-         - BuildPathSuffix=./Web/Brands/Support/Light.Easy.Support.Api/bin/Release/net8.0
+         - BuildPathSuffix=./Web/Support/Light.Easy.Web.Support.Api/bin/Release/net8.0
      container_name: "easy4-support"
      networks:
        backend:
