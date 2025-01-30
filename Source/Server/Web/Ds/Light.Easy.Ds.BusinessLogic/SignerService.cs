@@ -863,8 +863,6 @@ namespace Light.Easy.Ds.BusinessLogic
 
             string jsonResponseStr = await response.Content.ReadAsStringAsync();
 
-            //this.logger.LogInformation($"DownloadSignedBase64Pdf callback: {jsonResponseStr}");
-
             var responseJson = JsonConvert.DeserializeObject<DownloadSignedPdfResponse>(jsonResponseStr);
 
             if (responseJson.PDFs == null || responseJson.PDFs.Length <= 0)
@@ -899,6 +897,13 @@ namespace Light.Easy.Ds.BusinessLogic
                 string jsonResponseStr = await response.Content.ReadAsStringAsync();
 
                 this.logger.LogInformation($"DownloadImagesBase64 {jsonResponseStr}");
+
+                // 2025-01-30 sm: in some cases there are no images so just return an empty list.
+                // length check because they deliver a wrong response e.g. "[]" which does not corresponds to the expected model.
+                if (string.IsNullOrEmpty(jsonResponseStr) || jsonResponseStr.Length < 10)
+                {
+                    return new List<Easy.Domain.Shared.Models.Document>();
+                }
 
                 var responseJson = JsonConvert.DeserializeObject<DownloadImagesResponse>(jsonResponseStr);
 
