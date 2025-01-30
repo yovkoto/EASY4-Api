@@ -1692,6 +1692,16 @@ spec:
                 name: easy4-fibre
                 port:
                   name: web
+    - host: support.vf-easy.de
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: easy4-support
+                port:
+                  name: web
     - host: tm.vf-easy.de
       http:
         paths:
