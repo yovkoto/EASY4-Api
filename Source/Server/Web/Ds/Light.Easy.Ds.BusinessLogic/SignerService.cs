@@ -105,7 +105,7 @@ namespace Light.Easy.Ds.BusinessLogic
             this.epmCache = new GlobalEpmCache(this.cache);
             this.gate = ContainerContext.Current.GetContainer(Containers.Gateway);
 
-            this.logger.LogInformation("Options: " + JsonConvert.SerializeObject(this.options));
+            this.logger.LogDebug("Options: " + JsonConvert.SerializeObject(this.options));
 
             if (this.gate == null)
             {
@@ -656,7 +656,6 @@ namespace Light.Easy.Ds.BusinessLogic
             {
                 throw new EasyException(response.StatusCode, ErrorCodes.Container.Ds.UploadFailed, $"failed {file.Name}");
             }
-
         }
 
         private async Task<ECreditDebitType> GetDebitType(OrderDTO order)
@@ -864,6 +863,8 @@ namespace Light.Easy.Ds.BusinessLogic
 
             string jsonResponseStr = await response.Content.ReadAsStringAsync();
 
+            this.logger.LogInformation($"DownloadSignedBase64Pdf callback: {jsonResponseStr}");
+
             var responseJson = JsonConvert.DeserializeObject<DownloadSignedPdfResponse>(jsonResponseStr);
 
             if (responseJson.PDFs == null || responseJson.PDFs.Length <= 0)
@@ -896,6 +897,8 @@ namespace Light.Easy.Ds.BusinessLogic
             if (response.IsSuccessStatusCode)
             {
                 string jsonResponseStr = await response.Content.ReadAsStringAsync();
+
+                this.logger.LogInformation($"DownloadImagesBase64 {jsonResponseStr}");
 
                 var responseJson = JsonConvert.DeserializeObject<DownloadImagesResponse>(jsonResponseStr);
 
