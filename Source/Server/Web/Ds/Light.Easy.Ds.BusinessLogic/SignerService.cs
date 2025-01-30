@@ -125,7 +125,7 @@ namespace Light.Easy.Ds.BusinessLogic
             }
 
             var order = (await this.easyService.GetOrder(orderId)).Data;
-            if (order == null)
+            if (order == null || order.Id == Guid.Empty)
             {
                 this.errorResponse.Error.Detail.Text = $"Ein Fehler ist bei Digitalen Unterschrift aufgetreten: Order with OrderId:{orderId} does not exist";
                 return this.errorResponse;
@@ -158,8 +158,8 @@ namespace Light.Easy.Ds.BusinessLogic
                 {
                     signStartRequest.Gender,
                     signStartRequest.Firstname,
-                    signStartRequest.Surname,
-                    Birthdate = signStartRequest.CustomerBirthday,
+                    Surname = !string.IsNullOrWhiteSpace(signStartRequest.Surname) ? signStartRequest.Surname : signStartRequest.Firstname, // g.p. 01-23-2025 => if we login existing business customer there is no surname and the process breaks
+                    Birthdate = signStartRequest.CustomerBirthday.ToString(Defaults.DefaultDateFormatIso),
                     CollectedBy = $"{signStartRequest.Username}{signStartRequest.Firstname}{signStartRequest.Surname}" // Collected by is the name of the dealer (VOID (Username) First Name Lastname).
                 },
                 eSignPDF = this.ApplyStamping(signStartRequest, pdfs)
@@ -217,7 +217,7 @@ namespace Light.Easy.Ds.BusinessLogic
                 this.errorResponse.Error.Detail.Text = $"Ein Fehler ist bei Digitalen Unterschrift aufgetreten: {response.Raw}";
                 return this.errorResponse;
             }
-            catch (Exception)
+            catch (Exception e)
             {
                 throw new EasyException(ErrorCodes.Internal.UnknownError);
             }
@@ -389,7 +389,7 @@ namespace Light.Easy.Ds.BusinessLogic
                 DsBridgeRequest body = new ()
                 {
                     FileName = model.GetFilename(),
-                    Content = JsonConvert.SerializeObject(model) //Convert.ToBase64String(Defaults.DefaultEncoding.GetBytes(JsonConvert.SerializeObject(model)))
+                    Content = JsonConvert.SerializeObject(model) 
                 };
 
                 var res = await this.apiService.RunLogAsync(new NetRequest()
@@ -409,7 +409,7 @@ namespace Light.Easy.Ds.BusinessLogic
                         ContainerName = Constants.BlobContainerNames.Signed,
                         BlobName = model.GetFilename(),
                         ContentType = HttpContentType.ApplicationJson,
-                        Data = JsonHelper.Serialize(model, JsonHelper.DefaultPreserveJsonProps), //Convert.FromBase64String(JsonHelper.Serialize(model, JsonHelper.RawIndented)),
+                        Data = JsonHelper.Serialize(model, JsonHelper.DefaultPreserveJsonProps),
                         RequiresLockedStorage = true
                     });
             }
@@ -488,7 +488,7 @@ namespace Light.Easy.Ds.BusinessLogic
                 throw new EasyException(ErrorCodes.Container.Ds.OrderNotFound, $"Order with id {orderId} not found.");
             }
 
-            var docs = await this.Download(o.RemoteOrderId, o.OrderId.ToString());
+            var docs = await this.Process(o.RemoteOrderId, o.OrderId.ToString());
 
             await this.repo.ModifyAsync(orderId, (a) =>
             {
@@ -857,6 +857,8 @@ namespace Light.Easy.Ds.BusinessLogic
 
             if (!response.IsSuccessStatusCode)
             {
+                System.Diagnostics.Trace.WriteLine(await response.Content.ReadAsStringAsync());
+
                 throw new EasyException(ErrorCodes.PdfSigner.DownloadCallPdfForSigningFailed);
             }
 

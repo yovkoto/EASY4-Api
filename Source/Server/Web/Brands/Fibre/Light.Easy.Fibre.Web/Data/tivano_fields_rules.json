@@ -1,0 +1,620 @@
+{
+    "combinations": [
+        {
+            "accessSupplier": "VFDE",
+            "availabilityIndicator": "GELB_GRAU",
+            "salesPhase": "Vorvermarktung",
+            "fields": {
+                "ownershipStatus": {
+                    "visibility": 1,
+                    "rules": {}
+                },
+                "homeId": {
+                    "visibility": 1,
+                    "rules": {}
+                },
+                "desired-installation-date": {
+                    "visibility": 1,
+                    "rules": {}
+                },
+                "previous-provider": {
+                    "visibility": 2,
+                    "rules": {}
+                },
+                "previous-owner": {
+                    "visibility": 1,
+                    "rules": {}
+                },
+                "details": {
+                    "visibility": 1,
+                    "rules": {}
+                },
+                "existing-phone-numbers": {
+                    "visibility": 2,
+                    "rules": {}
+                },
+                "porting": {
+                    "visibility": 2,
+                    "rules": {}
+                }
+            }
+        },
+        {
+            "accessSupplier": "VFDE",
+            "availabilityIndicator": "ORANGE",
+            "salesPhase": "Nachverdichtung",
+            "fields": {
+                "ownershipStatus": {
+                    "visibility": 1,
+                    "rules": {}
+                },
+                "homeId": {
+                    "visibility": 1,
+                    "rules": {}
+                },
+                "desired-installation-date": {
+                    "visibility": 1,
+                    "rules": {}
+                },
+                "previous-provider": {
+                    "visibility": 2,
+                    "rules": {}
+                },
+                "previous-owner": {
+                    "visibility": 1,
+                    "rules": {}
+                },
+                "details": {
+                    "visibility": 1,
+                    "rules": {}
+                },
+                "existing-phone-numbers": {
+                    "visibility": 2,
+                    "rules": {}
+                },
+                "porting": {
+                    "visibility": 2,
+                    "rules": {}
+                }
+            }
+        },
+        {
+            "accessSupplier": "VFDE",
+            "availabilityIndicator": "ORANGE_ROT",
+            "salesPhase": "Nachverdichtung",
+            "fields": {
+                "ownershipStatus": {
+                    "visibility": 1,
+                    "rules": {}
+                },
+                "homeId": {
+                    "visibility": 1,
+                    "rules": {}
+                },
+                "desired-installation-date": {
+                    "visibility": 1,
+                    "rules": {}
+                },
+                "previous-provider": {
+                    "visibility": 2,
+                    "rules": {}
+                },
+                "previous-owner": {
+                    "visibility": 1,
+                    "rules": {}
+                },
+                "details": {
+                    "visibility": 1,
+                    "rules": {}
+                },
+                "existing-phone-numbers": {
+                    "visibility": 2,
+                    "rules": {}
+                },
+                "porting": {
+                    "visibility": 2,
+                    "rules": {}
+                }
+            }
+        },
+        {
+            "accessSupplier": "VFDE",
+            "availabilityIndicator": "ROT_ORANGE",
+            "salesPhase": "Nachverdichtung",
+            "fields": {
+                "ownershipStatus": {
+                    "visibility": 1,
+                    "rules": {}
+                },
+                "homeId": {
+                    "visibility": 1,
+                    "rules": {}
+                },
+                "desired-installation-date": {
+                    "visibility": 1,
+                    "rules": {}
+                },
+                "previous-provider": {
+                    "visibility": 2,
+                    "rules": {}
+                },
+                "previous-owner": {
+                    "visibility": 1,
+                    "rules": {}
+                },
+                "details": {
+                    "visibility": 1,
+                    "rules": {}
+                },
+                "existing-phone-numbers": {
+                    "visibility": 2,
+                    "rules": {}
+                },
+                "porting": {
+                    "visibility": 2,
+                    "rules": {}
+                }
+            }
+        },
+        {
+            "accessSupplier": "VFDE",
+            "availabilityIndicator": "GRUEN",
+            "salesPhase": "Regelvermarktung",
+            "fields": {
+                "ownershipStatus": {
+                    "visibility": 1,
+                    "rules": {}
+                },
+                "homeId": {
+                    "visibility": 1,
+                    "rules": {}
+                },
+                "desired-installation-date": {
+                    "visibility": 2,
+                    "rules": {
+                        "daysRestriction": {
+                            "min": 15,
+                            "max": 120
+                        }
+                    }
+                },
+                "previous-provider": {
+                    "visibility": 2,
+                    "rules": {}
+                },
+                "previous-owner": {
+                    "visibility": 2,
+                    "rules": {}
+                },
+                "details": {
+                    "visibility": 2,
+                    "rules": {}
+                },
+                "existing-phone-numbers": {
+                    "visibility": 2,
+                    "rules": {}
+                },
+                "porting": {
+                    "visibility": 2,
+                    "rules": {}
+                }
+            }
+        },
+        {
+            "accessSupplier": "DTAG",
+            "availabilityIndicator": "GELB_GRAU",
+            "salesPhase": "Vorvermarktung",
+            "fields": {
+                "ownershipStatus": {
+                    "visibility": 3,
+                    "rules": {}
+                },
+                "homeId": {
+                    "visibility": 1,
+                    "rules": {}
+                },
+                "desired-installation-date": {
+                    "visibility": 2,
+                    "rules": {}
+                },
+                "previous-provider": {
+                    "visibility": 1,
+                    "rules": {}
+                },
+                "previous-owner": {
+                    "visibility": 1,
+                    "rules": {}
+                },
+                "details": {
+                    "visibility": 1,
+                    "rules": {}
+                },
+                "existing-phone-numbers": {
+                    "visibility": 1,
+                    "rules": {}
+                },
+                "porting": {
+                    "visibility": 2,
+                    "rules": {}
+                }
+            }
+        },
+        {
+            "accessSupplier": "DTAG",
+            "availabilityIndicator": "ORANGE",
+            "salesPhase": "Nachverdichtung",
+            "fields": {
+                "ownershipStatus": {
+                    "visibility": 3,
+                    "rules": {}
+                },
+                "homeId": {
+                    "visibility": 1,
+                    "rules": {}
+                },
+                "desired-installation-date": {
+                    "visibility": 1,
+                    "rules": {}
+                },
+                "previous-provider": {
+                    "visibility": 1,
+                    "rules": {}
+                },
+                "previous-owner": {
+                    "visibility": 1,
+                    "rules": {}
+                },
+                "details": {
+                    "visibility": 1,
+                    "rules": {}
+                },
+                "existing-phone-numbers": {
+                    "visibility": 1,
+                    "rules": {}
+                },
+                "porting": {
+                    "visibility": 1,
+                    "rules": {}
+                }
+            }
+        },
+        {
+            "accessSupplier": "DTAG",
+            "availabilityIndicator": "GRUEN",
+            "salesPhase": "Regelvermarktung",
+            "fields": {
+                "ownershipStatus": {
+                    "visibility": 1,
+                    "rules": {}
+                },
+                "homeId": {
+                    "visibility": 2,
+                    "rules": {}
+                },
+                "desired-installation-date": {
+                    "visibility": 2,
+                    "rules": {
+                        "fieldConnections": [
+                            {
+                                "field": "homeId"
+                            }
+                        ]
+                    }
+                },
+                "previous-provider": {
+                    "visibility": 2,
+                    "rules": {}
+                },
+                "previous-owner": {
+                    "visibility": 2,
+                    "rules": {}
+                },
+                "details": {
+                    "visibility": 2,
+                    "rules": {}
+                },
+                "existing-phone-numbers": {
+                    "visibility": 2,
+                    "rules": {}
+                },
+                "porting": {
+                    "visibility": 2,
+                    "rules": {}
+                }
+            }
+        },
+        {
+            "accessSupplier": "DGW",
+            "availabilityIndicator": "GELB_GRAU",
+            "salesPhase": "Vorvermarktung",
+            "fields": {
+                "ownershipStatus": {
+                    "visibility": 1,
+                    "rules": {}
+                },
+                "homeId": {
+                    "visibility": 1,
+                    "rules": {}
+                },
+                "desired-installation-date": {
+                    "visibility": 1,
+                    "rules": {}
+                },
+                "previous-provider": {
+                    "visibility": 1,
+                    "rules": {}
+                },
+                "previous-owner": {
+                    "visibility": 1,
+                    "rules": {}
+                },
+                "details": {
+                    "visibility": 1,
+                    "rules": {}
+                },
+                "existing-phone-numbers": {
+                    "visibility": 1,
+                    "rules": {}
+                },
+                "porting": {
+                    "visibility": 2,
+                    "rules": {}
+                }
+            }
+        },
+        {
+            "accessSupplier": "DGW",
+            "availabilityIndicator": "ORANGE",
+            "salesPhase": "Nachverdichtung",
+            "fields": {
+                "ownershipStatus": {
+                    "visibility": 1,
+                    "rules": {}
+                },
+                "homeId": {
+                    "visibility": 1,
+                    "rules": {}
+                },
+                "desired-installation-date": {
+                    "visibility": 1,
+                    "rules": {}
+                },
+                "previous-provider": {
+                    "visibility": 1,
+                    "rules": {}
+                },
+                "previous-owner": {
+                    "visibility": 1,
+                    "rules": {}
+                },
+                "details": {
+                    "visibility": 1,
+                    "rules": {}
+                },
+                "existing-phone-numbers": {
+                    "visibility": 1,
+                    "rules": {}
+                },
+                "porting": {
+                    "visibility": 2,
+                    "rules": {}
+                }
+            }
+        },
+        {
+            "accessSupplier": "DGW",
+            "availabilityIndicator": "GRUEN",
+            "salesPhase": "Regelvermarktung",
+            "fields": {
+                "ownershipStatus": {
+                    "visibility": 1,
+                    "rules": {}
+                },
+                "homeId": {
+                    "visibility": 2,
+                    "rules": {}
+                },
+                "desired-installation-date": {
+                    "visibility": 2,
+                    "rules": {
+                        "daysRestriction": {
+                            "min": 15,
+                            "max": 120
+                        },
+                        "fieldConnections": [
+                            {
+                                "field": "homeId",
+                                "daysRestriction": {
+                                    "min": 15,
+                                    "max": 120
+                                }
+                            }
+                        ]
+                    }
+                },
+                "previous-provider": {
+                    "visibility": 2,
+                    "rules": {}
+                },
+                "previous-owner": {
+                    "visibility": 2,
+                    "rules": {}
+                },
+                "details": {
+                    "visibility": 2,
+                    "rules": {}
+                },
+                "existing-phone-numbers": {
+                    "visibility": 2,
+                    "rules": {}
+                },
+                "porting": {
+                    "visibility": 2,
+                    "rules": {}
+                }
+            }
+        },
+        {
+            "accessSupplier": "OXGG",
+            "availabilityIndicator": "GELB_GRAU",
+            "salesPhase": "Vorvermarktung ",
+            "fields": {
+                "ownershipStatus": {
+                    "visibility": 1,
+                    "rules": {}
+                },
+                "homeId": {
+                    "visibility": 1,
+                    "rules": {}
+                },
+                "desired-installation-date": {
+                    "visibility": 2,
+                    "rules": {}
+                },
+                "previous-provider": {
+                    "visibility": 1,
+                    "rules": {}
+                },
+                "previous-owner": {
+                    "visibility": 1,
+                    "rules": {}
+                },
+                "details": {
+                    "visibility": 1,
+                    "rules": {}
+                },
+                "existing-phone-numbers": {
+                    "visibility": 1,
+                    "rules": {}
+                },
+                "porting": {
+                    "visibility": 2,
+                    "rules": {}
+                }
+            }
+        },
+        {
+            "accessSupplier": "OXGG",
+            "availabilityIndicator": "ORANGE",
+            "salesPhase": "Nachverdichtung",
+            "fields": {
+                "ownershipStatus": {
+                    "visibility": 1,
+                    "rules": {}
+                },
+                "homeId": {
+                    "visibility": 1,
+                    "rules": {}
+                },
+                "desired-installation-date": {
+                    "visibility": 1,
+                    "rules": {}
+                },
+                "previous-provider": {
+                    "visibility": 1,
+                    "rules": {}
+                },
+                "previous-owner": {
+                    "visibility": 1,
+                    "rules": {}
+                },
+                "details": {
+                    "visibility": 1,
+                    "rules": {}
+                },
+                "existing-phone-numbers": {
+                    "visibility": 1,
+                    "rules": {}
+                },
+                "porting": {
+                    "visibility": 2,
+                    "rules": {}
+                }
+            }
+        },
+        {
+            "accessSupplier": "OXGG",
+            "availabilityIndicator": "GRUEN",
+            "salesPhase": "Regelvermarktung",
+            "fields": {
+                "ownershipStatus": {
+                    "visibility": 1,
+                    "rules": {}
+                },
+                "homeId": {
+                    "visibility": 2,
+                    "rules": {}
+                },
+                "desired-installation-date": {
+                    "visibility": 2,
+                    "rules": {
+                        "fieldConnections": [
+                            {
+                                "field": "homeId"
+                            }
+                        ]
+                    }
+                },
+                "previous-provider": {
+                    "visibility": 2,
+                    "rules": {}
+                },
+                "previous-owner": {
+                    "visibility": 2,
+                    "rules": {}
+                },
+                "details": {
+                    "visibility": 2,
+                    "rules": {}
+                },
+                "existing-phone-numbers": {
+                    "visibility": 2,
+                    "rules": {}
+                },
+                "porting": {
+                    "visibility": 2,
+                    "rules": {}
+                }
+            }
+        },
+        {
+            "accessSupplier": "OTHER",
+            "availabilityIndicator": "OTHER",
+            "salesPhase": "OTHER",
+            "fields": {
+                "ownershipStatus": {
+                    "visibility": 2,
+                    "rules": {}
+                },
+                "homeId": {
+                    "visibility": 2,
+                    "rules": {}
+                },
+                "desired-installation-date": {
+                    "visibility": 2,
+                    "rules": {}
+                },
+                "previous-provider": {
+                    "visibility": 2,
+                    "rules": {}
+                },
+                "previous-owner": {
+                    "visibility": 2,
+                    "rules": {}
+                },
+                "details": {
+                    "visibility": 2,
+                    "rules": {}
+                },
+                "existing-phone-numbers": {
+                    "visibility": 2,
+                    "rules": {}
+                },
+                "porting": {
+                    "visibility": 2,
+                    "rules": {}
+                }
+            }
+        }
+    ]
+}

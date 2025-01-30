@@ -15,10 +15,11 @@
 
         public Task<ICommonStorageService> GetStorageService(IBlobFileRequest request)
         {
-            if (request.RequiresLockedStorage)
+            if (request != null && request.RequiresLockedStorage)
             {
                 return Task.FromResult((ICommonStorageService)this.storageLockedService);
             }
+
             return Task.FromResult((ICommonStorageService)this.storageService);
         }
     }

@@ -24,6 +24,14 @@
             return System.Text.Encoding.UTF8.GetString(data);
         }
 
+        public static bool MatchesPattern(this string value, string pattern)
+        {
+            string regexPattern = "^" + System.Text.RegularExpressions.Regex.Escape(pattern).Replace("\\*", ".*") + "$";
+
+            return Regex.IsMatch(value, regexPattern, System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        }
+
+
         public static string SafeUtf8BOM(this string xml)
         {
             string temp = xml;

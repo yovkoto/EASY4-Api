@@ -12,5 +12,7 @@
         public string Ref { get; set; }
 
         public MessageData<string> Base64PdfSigned { get; set; }
+
+        public bool SecurityCheckFailed { get; set; }
     }
 }

@@ -4,7 +4,9 @@
     using System.Threading.Tasks;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Configuration;
+    using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Models;
+    using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Web.Attributes;
@@ -22,7 +24,10 @@
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
     using Newtonsoft.Json;
+    using System.Linq;
     using static Light.Easy.Domain.Common.Constants;
+    using Light.Easy.Core.Storage.Azure.Domain.Messaging;
+    using static Light.Easy.Core.Storage.Azure.Domain.Constants;
 
     [Route("[controller]")]
     [Authorize(Policy = Policies.Authenticated)]
@@ -73,6 +78,8 @@
                             model.BusinessCase,
                             model.CustomerBirthday,
                             model.NoIdScanRequired,
+                            model.ShouldPerformSecurityCheck,
+                            DsSettings = this.settings,
                         }, timeout: RequestTimeout.None);
 
                     var response = await req.GetResponse<SignStartResponse>();
@@ -122,10 +129,23 @@
 
         [HttpGet("[action]/{orderId}")]
         [AuthorizeRoles(Roles.PortalAdministrator)]
-        public async Task<IActionResult> ReDownload(Guid orderId) =>
+        public async Task<IActionResult> ReDownload(Guid orderId, [FromQuery] bool clear) =>
             await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, OperationContext>(
                 async () =>
                 {
+                    if (clear)
+                    {
+                        NetHelper.Run(new NetRequest()
+                        {
+                            Url = NetPath.Combine(ContainerContext.Current.Configuration.Global.Containers.Where(x => x.Key == Containers.Storage).First().Url, "document/remove"),
+                            Data = new BlobFileUploadRequest()
+                            {
+                                ContainerName = BlobContainerNames.IdNow,
+                                BlobName = orderId.ToString() + "*"
+                            }
+                        });
+                    }
+
                     return BaseWrapperResponse.Ok(await this.signerService.TriggerDownload(orderId));
                 },
                 new OperationContext() { Principal = EasyPrincipal.FromContext(this.HttpContext) },
