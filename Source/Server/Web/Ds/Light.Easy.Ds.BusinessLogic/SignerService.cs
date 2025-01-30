@@ -863,7 +863,7 @@ namespace Light.Easy.Ds.BusinessLogic
 
             string jsonResponseStr = await response.Content.ReadAsStringAsync();
 
-            this.logger.LogInformation($"DownloadSignedBase64Pdf callback: {jsonResponseStr}");
+            //this.logger.LogInformation($"DownloadSignedBase64Pdf callback: {jsonResponseStr}");
 
             var responseJson = JsonConvert.DeserializeObject<DownloadSignedPdfResponse>(jsonResponseStr);
 
