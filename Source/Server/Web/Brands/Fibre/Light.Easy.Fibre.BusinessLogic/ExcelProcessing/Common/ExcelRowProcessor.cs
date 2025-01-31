@@ -9,7 +9,7 @@
         public PreProcessedExcelRow Row { get; }
         public string TitleCell { get; }
 
-        protected abstract Dictionary<int, IExcelCellProcessor> CellIndicesToCellProcessors { get; }
+        protected abstract Dictionary<int, IExcelCellProcessor[]> CellIndicesToCellProcessors { get; }
 
         public ExcelRowProcessor(PreProcessedExcelSheet workSheet, PreProcessedExcelRow row, string titleCell)
         {
@@ -30,9 +30,12 @@
 
                     if (Row.LastCellIndex >= cellIndex)
                     {
-                        var processor = pair.Value;
+                        var processors = pair.Value;
 
-                        processor.Process(Row.Cells[cellIndex]);
+                        foreach (var processor in processors)
+                        {
+                            processor.Process(Row.Cells[cellIndex]);
+                        }
                     }
                 }
             }

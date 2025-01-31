@@ -4,7 +4,6 @@
     using Light.Easy.Fibre.Domain.Classes.Definitions;
     using Light.Easy.Fibre.Domain.Classes.DTO.Responses.Availability;
     using Light.Easy.Fibre.Domain.Classes.Exceptions;
-    using Light.Easy.Fibre.Domain.Classes.Processing;
     using Light.Easy.Fibre.Domain.Enumerations;
     using System.Runtime.CompilerServices;
 
@@ -25,12 +24,12 @@
         {
             if (!int.TryParse(text, out var result))
             {
-                throw new ExcelCellProcessingException($"Could not parse value, expected an integer.", Cell);
+                ThrowCellProcessingException($"Could not parse value, expected an integer.");
             }
 
             if (result < 0)
             {
-                throw new ExcelCellProcessingException($"Invalid value for number of days: {result}, number must be positive.", Cell);
+                ThrowCellProcessingException($"Invalid value for number of days: {result}, number must be positive.");
             }
 
             return result;
@@ -42,7 +41,7 @@
 
             if (!UIFieldsVisibilityTexts.VisibilityTexts.ContainsKey(visibilityText))
             {
-                throw new ExcelCellProcessingException($"Could not parse value to a field visibility type.", Cell);
+                ThrowCellProcessingException($"Could not parse value to a field visibility type.");
             }
 
             return UIFieldsVisibilityTexts.VisibilityTexts[visibilityText];
@@ -72,7 +71,7 @@
 
                     if (!CommonRoutines.AreSimilar(unitText, SupportedTimeUnit))
                     {
-                        throw new ExcelCellProcessingException($"Time unit not supported, expected \"{SupportedTimeUnit}\"", Cell);
+                        ThrowCellProcessingException($"Time unit not supported, expected \"{SupportedTimeUnit}\"");
                     }
 
                     var minimumRestrictionText = structured[MinimumFieldIndex];
@@ -87,7 +86,7 @@
 
                         if (max <= min)
                         {
-                            throw new ExcelCellProcessingException($"Maximum number of days must be greater than the minimum.", Cell);
+                            ThrowCellProcessingException($"Maximum number of days must be greater than the minimum.");
                         }
                     }
 

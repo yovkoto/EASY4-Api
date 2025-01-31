@@ -12,14 +12,14 @@
 
         private UIFieldsMapValueProcessor uiFieldsMapValuesProcessor = new UIFieldsMapValueProcessor();
 
-        protected override Dictionary<int, IExcelCellProcessor> CellIndicesToCellProcessors { get; }
+        protected override Dictionary<int, IExcelCellProcessor[]> CellIndicesToCellProcessors { get; }
 
         public UIFieldsMapItemRowProcessor(PreProcessedExcelSheet workSheet, PreProcessedExcelRow row, string titleCell)
             : base(workSheet, row, titleCell)
         {
-            CellIndicesToCellProcessors = new Dictionary<int, IExcelCellProcessor>()
+            CellIndicesToCellProcessors = new Dictionary<int, IExcelCellProcessor[]>()
             {
-                { UiFieldsCellIndex, uiFieldsMapValuesProcessor }
+                { UiFieldsCellIndex, new[]{ uiFieldsMapValuesProcessor } }
             };
         }
 

@@ -8,6 +8,7 @@
                 "ownershipStatus",
                 "homeId",
                 "desired-installation-date",
+                "activationTime",
                 "previous-provider",
                 "previous-owner",
                 "details",
