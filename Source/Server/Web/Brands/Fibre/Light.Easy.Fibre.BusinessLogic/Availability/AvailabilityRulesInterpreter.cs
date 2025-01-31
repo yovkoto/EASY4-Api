@@ -284,7 +284,7 @@
             var result = rowTitlesToRules[textValue];
 
             return result;
-        }
+        }        
 
         private void SetupUIFieldRule(Combination combination, string rowTitleCellValue, string textValue)
         {
@@ -304,11 +304,14 @@
 
                     //Note: currently the json defines multiple field connections, however, we only have a single per-field(s) connection
                     //in the Excel.
-                    //TODO: Cleanup the json or handle multiple field connections parsing.
+                    //TODO: Cleanup the json or handle multiple field connections parsing; Refactor
+                    //with the VisibilityModifiers in mind (make it part of field connections, etc.)
                     FieldConnections =
                                         rule.FieldConnection != null
                                         ? [rule.FieldConnection]
-                                        : null
+                                        : null,
+
+                    VisibilityModifiers = rule.VisibilityModifiers
                 };
             }
             else

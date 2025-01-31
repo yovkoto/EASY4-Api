@@ -12,7 +12,7 @@
         public ValueAliasRowProcessor(PreProcessedExcelSheet workSheet, PreProcessedExcelRow row, string titleCell)
             : base(workSheet, row, titleCell) { }
 
-        protected override Dictionary<int, IExcelCellProcessor> CellIndicesToCellProcessors { get; }
+        protected override Dictionary<int, IExcelCellProcessor[]> CellIndicesToCellProcessors { get; }
 
         protected override ValueAlias Extract()
         {
