@@ -465,7 +465,8 @@
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private void PostProcess(List<Combination> rawCombinations)
         {
-            FillMissingFields(rawCombinations);
+            //TODO: Investigate if needed.
+            //FillMissingFields(rawCombinations);
 
             combinations = DeMultiplexCombinations(rawCombinations);
 
