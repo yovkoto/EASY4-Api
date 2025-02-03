@@ -105,7 +105,7 @@ namespace Light.Easy.Ds.BusinessLogic
             this.epmCache = new GlobalEpmCache(this.cache);
             this.gate = ContainerContext.Current.GetContainer(Containers.Gateway);
 
-            this.logger.LogInformation("Options: " + JsonConvert.SerializeObject(this.options));
+            this.logger.LogDebug("Options: " + JsonConvert.SerializeObject(this.options));
 
             if (this.gate == null)
             {
@@ -656,7 +656,6 @@ namespace Light.Easy.Ds.BusinessLogic
             {
                 throw new EasyException(response.StatusCode, ErrorCodes.Container.Ds.UploadFailed, $"failed {file.Name}");
             }
-
         }
 
         private async Task<ECreditDebitType> GetDebitType(OrderDTO order)
@@ -896,6 +895,15 @@ namespace Light.Easy.Ds.BusinessLogic
             if (response.IsSuccessStatusCode)
             {
                 string jsonResponseStr = await response.Content.ReadAsStringAsync();
+
+                this.logger.LogInformation($"DownloadImagesBase64 {jsonResponseStr}");
+
+                // 2025-01-30 sm: in some cases there are no images so just return an empty list.
+                // length check because they deliver a wrong response e.g. "[]" which does not corresponds to the expected model.
+                if (string.IsNullOrEmpty(jsonResponseStr) || jsonResponseStr.Length < 10)
+                {
+                    return new List<Easy.Domain.Shared.Models.Document>();
+                }
 
                 var responseJson = JsonConvert.DeserializeObject<DownloadImagesResponse>(jsonResponseStr);
 
