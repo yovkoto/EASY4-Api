@@ -3,6 +3,7 @@
     using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Security;
+    using Light.Easy.Fibre.BusinessLogic.Clients;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Tivano.BusinessLogic;
     using Microsoft.AspNetCore.Mvc;
@@ -29,7 +30,7 @@
 
             this.logger.LogInformation($"booking(step print) by: {context.Principal.Identity.Name}");
 
-            var response = await ((TivanoBrandService)this.brandService).InitiateAsync(context.Unwrap(this.HttpContext));
+            var response = await ((Fibre.BusinessLogic.Clients.TivanoBrandServiceClient)this.brandService).InitiateAsync(context.Unwrap(this.HttpContext));
 
             if (response.Error != null)
             {
@@ -51,7 +52,7 @@
             context.Principal = EasyPrincipal.FromContext(this.HttpContext);
 
             this.logger.LogInformation($"booking(step activate) by: {context.Principal.Identity.Name}");
-            var response = await ((TivanoBrandService)this.brandService).ConfirmAsync(context.Unwrap(this.HttpContext));
+            var response = await ((TivanoBrandServiceClient)this.brandService).ConfirmAsync(context.Unwrap(this.HttpContext));
 
             if (response.Error != null)
             {

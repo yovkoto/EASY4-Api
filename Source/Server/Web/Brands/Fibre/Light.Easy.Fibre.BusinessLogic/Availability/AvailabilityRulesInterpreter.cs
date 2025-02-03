@@ -2,8 +2,6 @@
 {
     using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Fibre.Domain.Classes.Definitions;
-    using Light.Easy.Fibre.Domain.Classes.DTO.Responses;
-    using Light.Easy.Fibre.Domain.Classes.DTO.Responses.Availability;
     using Light.Easy.Fibre.Domain.Classes.Exceptions;
     using Light.Easy.Fibre.Domain.Enumerations;
     using System.Runtime.CompilerServices;
@@ -15,6 +13,8 @@
     using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.WorkBooks.AvailabilityRulesInterpreterConfig.Classes;
     using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.WorkBooks.AvailabilityRulesInterpreterConfig;
     using Newtonsoft.Json;
+    using Light.Easy.Fibre.Domain.Classes.DTO.Own.Responses;
+    using Light.Easy.Fibre.Domain.Classes.DTO.Own.Responses.Availability;
 
     public class AvailabilityRulesInterpreter
     {
