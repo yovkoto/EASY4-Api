@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Tivano.BusinessLogic
+﻿namespace Light.Easy.Fibre.BusinessLogic.Clients
 {
     using System;
     using System.Linq;
@@ -15,9 +15,11 @@
     using Light.Easy.Domain.Messaging.Services;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Error;
+    using Light.Easy.Fibre.Domain.Classes.DTO.External.Responses;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Osf.BusinessLogic;
     using Light.Easy.Store.Web;
+    using Light.Easy.Tivano.BusinessLogic;
     using Light.Easy.Tivano.BusinessLogic.Abstractions;
     using Light.Easy.Tivano.Domain.Request;
     using Light.Easy.Tivano.Domain.Response;
@@ -26,7 +28,7 @@
     using static Light.Easy.Core.Storage.Azure.Domain.Constants;
     using static Light.Easy.Domain.Common.Constants;
 
-    public class TivanoBrandService : BaseService, ITivanoService
+    public class TivanoBrandServiceClient : BaseClient, ITivanoBrandServiceClient
     {
         private readonly IBrandApiService brandApiService;
         private readonly IStoreWebService storeWebService;
@@ -39,7 +41,7 @@
 
         private ContainerCache containerCache;
 
-        public TivanoBrandService(IBrandApiService brandApiService, IStoreWebService storeWebService, ILogger<TivanoBrandService> logger, IBookingService bookingService, ICache cache, IBus bus)
+        public TivanoBrandServiceClient(IBrandApiService brandApiService, IStoreWebService storeWebService, ILogger<TivanoBrandServiceClient> logger, IBookingService bookingService, ICache cache, IBus bus)
         {
             this.brandApiService = brandApiService;
             this.storeWebService = storeWebService;
@@ -47,14 +49,14 @@
             this.cache = cache;
             this.bookingService = bookingService;
             this.bus = bus;
-            this.containerCache = new ContainerCache(this.cache);
-            this.journalService = new JournalBusService(this.bus);
-            this.brandCache = new TivanoCache(cache, storeWebService, logger);
+            containerCache = new ContainerCache(this.cache);
+            journalService = new JournalBusService(this.bus);
+            brandCache = new TivanoCache(cache, storeWebService, logger);
         }
 
         public async Task<AvailabilityResponseRaw> GetAvailabilityAsync(OperationContext operation)
         {
-            IApiResponse<AvailabilityResponseRaw> res = await this.brandApiService.RunAsync<AvailabilityProductsResponse, AvailabilityResponseRaw>(this.PrepareRequest(new GetAvailabilityRequest(operation)));
+            IApiResponse<AvailabilityResponseRaw> res = await brandApiService.RunAsync<AvailabilityProductsResponse, AvailabilityResponseRaw>(this.PrepareRequest(new GetAvailabilityRequest(operation)));
 
             return res.Data;
         }
@@ -62,7 +64,7 @@
         public async Task<ActivationOrderPrintResponseRaw> InitiateAsync(OperationContext context)
         {
             OrderInitiateDTO model = context.Model as OrderInitiateDTO;
-            var process = await this.bookingService.Initiate(model.OrderId);
+            var process = await bookingService.Initiate(model.OrderId);
             ActivationOrderPrintResponseRaw resFinal = new ActivationOrderPrintResponseRaw();
 
             // new Table in E4 introduced: OrderHistory - will take care of the good old orderHistory2
@@ -70,12 +72,12 @@
             {
                 var order = process.Orders.First(x => x.BrandId == BrandKeys.Tivano);
 
-                IApiResponse<ActivationOrderPrintResponseRaw> res = await this.brandApiService.RunAsync<ActivationOrderPrintResponse, ActivationOrderPrintResponseRaw>(
-                    this.PrepareRequest(new ActivationOrderPrintRequest(context, process, this.brandCache.Data)));
+                IApiResponse<ActivationOrderPrintResponseRaw> res = await brandApiService.RunAsync<ActivationOrderPrintResponse, ActivationOrderPrintResponseRaw>(
+                    this.PrepareRequest(new ActivationOrderPrintRequest(context, process, brandCache.Data)));
 
                 if (res.Data != null && res.Data.OrderStatus != null && !string.IsNullOrEmpty(res.Data.OrderStatus.ExternalId))
                 {
-                    IApiResponse<ActivationOrderPrintResponseRaw> resPDF = await this.brandApiService.RunAsync<ActivationOrderPrintResponse, ActivationOrderPrintResponseRaw>(
+                    IApiResponse<ActivationOrderPrintResponseRaw> resPDF = await brandApiService.RunAsync<ActivationOrderPrintResponse, ActivationOrderPrintResponseRaw>(
                         this.PrepareRequest(new ActivationOrderGetDocument(context, process, res.Data.OrderStatus.ExternalId)));
 
                     if (resPDF.Data != null && resPDF.Data.Pdf != null && resPDF.Data.Pdf.Length > 0)
@@ -86,7 +88,7 @@
 
                         await this.SaveDocuments(order, context.Principal, resPDF.Data);
 
-                        await this.bookingService.AddContractToOrderAsync(order, (c) =>
+                        await bookingService.AddContractToOrderAsync(order, (c) =>
                         {
                             c.ContractId = res.Data.OrderStatus.Barcode;
                             c.ExternalId = res.Data.OrderStatus.ExternalId;
@@ -108,7 +110,7 @@
             }
             catch (Exception ex)
             {
-                this.logger.LogError($"Problem with init Order:{context.Id}{ex.Message}/{ex}");
+                logger.LogError($"Problem with init Order:{context.Id}{ex.Message}/{ex}");
 
                 await this.PublishJournalAsync(
                     context.Id,
@@ -134,13 +136,13 @@
         public async Task<ContractDTO> ConfirmAsync(OperationContext context)
         {
             OrderInitiateDTO model = context.Model as OrderInitiateDTO;
-            OrderDTO order = await this.bookingService.GetOrderAsync(model.OrderId);
+            OrderDTO order = await bookingService.GetOrderAsync(model.OrderId);
             if (order == null)
             {
                 throw new EasyException(ErrorCodes.Booking.OrderNotExist);
             }
 
-            IApiResponse<ActivationOrderActivateResponseRaw> res = await this.brandApiService.RunAsync<ActivationOrderActivateResponse, ActivationOrderActivateResponseRaw>(
+            IApiResponse<ActivationOrderActivateResponseRaw> res = await brandApiService.RunAsync<ActivationOrderActivateResponse, ActivationOrderActivateResponseRaw>(
                this.PrepareRequest(new ActivationOrderActivateRequest(context, order.Contract.ExternalId)));
 
             // in tivano the contracts is activate upon our easy step print actually
@@ -150,7 +152,7 @@
                 res.Data.ExternalId = order.Contract.ExternalId;
                 res.Data.ContractId = order.Contract.ContractId;
 
-                order.Contract = await this.bookingService.ConfirmContractAsync(order.Contract);
+                order.Contract = await bookingService.ConfirmContractAsync(order.Contract);
                 await this.PublishJournalAsync(context.Id, context.Principal, ERequestState.done, EJournalType.BookingConfirm, $"BNT {order.Contract.ContractId}");
             }
             else if (res.Data.Error != null && res.Data.Error.Message != null)
@@ -167,11 +169,11 @@
            EasyPrincipal principal,
            ActivationOrderPrintResponseRaw res)
         {
-            target.Documents ??= new System.Collections.Generic.List<DocumentDTO>();
+            target.Documents ??= new List<DocumentDTO>();
 
             string fileName = $"{DateTime.Now.ToString(Defaults.UniqueDateTime)}_{res.PdfName}";
 
-            await this.bus.Publish<IBlobFileUploadRequest>(new
+            await bus.Publish<IBlobFileUploadRequest>(new
             {
                 ContainerName = BlobContainerNames.Contracts,
                 BlobName = fileName,
@@ -179,7 +181,7 @@
                 Data = res.Pdf
             });
 
-            await this.bookingService.AddDocumentToOrderAsync(new AddDocumentToOrder()
+            await bookingService.AddDocumentToOrderAsync(new AddDocumentToOrder()
             {
                 orderId = target.Id,
                 document = new Easy.Domain.Shared.Models.Document
@@ -208,7 +210,7 @@
         {
             return Task.Run(() =>
             {
-                this.PublishJournal(contextId, principal, status, type, text);
+                PublishJournal(contextId, principal, status, type, text);
             });
         }
 
@@ -219,7 +221,7 @@
             EJournalType type,
             string text)
         {
-            this.journalService.Publish(principal, new Easy.Domain.Shared.Messaging.JournalBusRequest()
+            journalService.Publish(principal, new Easy.Domain.Shared.Messaging.JournalBusRequest()
             {
                 Username = principal.Username,
                 Container = ContainerContext.Current.Configuration.AppKey,

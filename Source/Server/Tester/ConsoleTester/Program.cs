@@ -2,6 +2,7 @@
 {
     using System;
     using System.Collections.Generic;
+    using System.IO;
     using System.Linq;
     using System.Threading.Tasks;
     using Azure.Messaging.ServiceBus;
@@ -37,6 +38,8 @@
 
         private static void Main(string[] args)
         {
+            var s = File.ReadAllText("d:\\ds-callback2.json");
+            var m = JsonConvert.DeserializeObject<Light.Easy.Ds.Domain.Dtos.IdNow.DownloadSignedPdfResponse>(s);
 
             Console.WriteLine("C: " + NetPath.Combine("aaaa", null));
 

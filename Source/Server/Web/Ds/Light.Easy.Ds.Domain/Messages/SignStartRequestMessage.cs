@@ -126,13 +126,7 @@
             }
             else if (this.Brand == BrandKeys.Otelo)
             {
-                //if (file.Name.ToLower().Contains("vvltw"))
-                if (this.BusinessCase == EBusinessCase.vvltw)
-                {
-                    return new object[] { stampings.Otelo, stampings.OteloConsent };
-                }
-                //else if (file.Name.ToLower().Contains("vvl"))
-                else if (this.BusinessCase == EBusinessCase.vvl)
+                if (this.BusinessCase == EBusinessCase.vvltw || this.BusinessCase == EBusinessCase.vvl)
                 {
                     if (this.Consent)
                     {

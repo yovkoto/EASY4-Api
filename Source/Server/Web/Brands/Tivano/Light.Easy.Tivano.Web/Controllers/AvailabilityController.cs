@@ -4,6 +4,8 @@
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Utils;
+    using Light.Easy.Fibre.BusinessLogic.Clients;
+    using Light.Easy.Fibre.Domain.Classes.DTO.External.Responses;
     using Light.Easy.Tivano.BusinessLogic;
     using Light.Easy.Tivano.Domain.Response;
     using Microsoft.AspNetCore.Mvc;
@@ -25,7 +27,7 @@
             return await EasyWrapper<AvailabilityResponseRaw>.RunAutoAsync<AvailabilityResponseRaw, object>(
                 async () =>
             {
-                var res = await ((TivanoBrandService)this.brandService).GetAvailabilityAsync(context.Unwrap(this.HttpContext));
+                var res = await ((TivanoBrandServiceClient)this.brandService).GetAvailabilityAsync(context.Unwrap(this.HttpContext));
                 return res;
             },
                 null, null);

@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Fibre.BusinessLogic.Availability
 {
-    using Light.Easy.Fibre.Domain.Classes.DTO.Responses;
     using System.Runtime.CompilerServices;
     using Light.Easy.Fibre.Domain.Enumerations;
     using Light.Easy.Fibre.Domain.Classes.Exceptions;
@@ -11,6 +10,7 @@
     using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.WorkBooks.AvailabilityRulesInterpreterConfig;
     using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.WorkBooks.AvailabilityRules;
     using Newtonsoft.Json;
+    using Light.Easy.Fibre.Domain.Classes.DTO.Own.Responses;
 
     public static class AvailabilityStaticResourcesShim
     {

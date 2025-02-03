@@ -6,7 +6,7 @@
     using Newtonsoft.Json;
     using System;
 
-    public class ActivationOrderActivateResponse : TivanoBaseResponse, IApiAfterApply, IApiResponse<ActivationOrderActivateResponseRaw>
+    public class ActivationOrderActivateResponse : TivanoBrandServiceClientBaseResponse, IApiAfterApply, IApiResponse<ActivationOrderActivateResponseRaw>
     {
         public new ActivationOrderActivateResponseRaw Data { get; set; }
 
