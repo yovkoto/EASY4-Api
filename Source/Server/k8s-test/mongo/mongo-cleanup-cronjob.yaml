@@ -4,7 +4,12 @@ metadata:
   name: cleanup-mongo-cfg
 data:
   cleanup.js: |
-    printjson(db.EposFile.deleteMany({ _timestamp: { $lte: new Date((new Date().getTime() - (60 * 24 * 60 * 60 * 1000)))}}));
+    try {
+      printjson(db.EposFile.deleteMany({ _timestampp: { $lte: new Date((new Date().getTime() - (60 * 24 * 60 * 60 * 1000)))}}));
+    } catch (err) {
+      console.error('Error deletion of old epos documents:', err);
+     	exit(1);
+    }
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -14,6 +19,7 @@ metadata:
   labels:
     k8s-app: mongodb-cleanup
 spec:
+  timeZone: Europe/Berlin
   schedule: "0 2 * * * " # Runs every day at 2 AM
   jobTemplate:
     spec:
@@ -37,7 +43,7 @@ spec:
                   mountPath: /scripts
               command: ["/bin/bash", "-c"]
               args: ["mongosh $MONGO_CON --file /scripts/cleanup.js"]
-          restartPolicy: OnFailure
+          restartPolicy: Never
           volumes:
             - name: cleanup-mongo-cfg
               configMap:
