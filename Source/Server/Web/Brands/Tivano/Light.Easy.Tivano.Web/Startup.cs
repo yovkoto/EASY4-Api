@@ -8,8 +8,10 @@ namespace Light.Easy.Tivano.Web
     using Light.Easy.Cable.BusinessLogic.Profiles;
     using Light.Easy.Domain.Web;
     using Light.Easy.Domain.Web.Extensions;
+    using Light.Easy.Fibre.BusinessLogic.Clients;
     using Light.Easy.Store.Web;
     using Light.Easy.Tivano.BusinessLogic;
+    using Light.Easy.Tivano.BusinessLogic.Abstractions;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
@@ -31,7 +33,7 @@ namespace Light.Easy.Tivano.Web
         {
             this.ConfigureServicesBase(services, profileAssemblyMarkerTypes: typeof(OrderProfile));
 
-            services.AddScoped<IBrandContainerService, TivanoBrandService>();
+            services.AddScoped<IBrandContainerService, TivanoBrandServiceClient>();
 
             services.AddScoped<IBrandApiService, BrandApiService>();
             services.AddScoped<IStoreWebService, StoreWebService>();

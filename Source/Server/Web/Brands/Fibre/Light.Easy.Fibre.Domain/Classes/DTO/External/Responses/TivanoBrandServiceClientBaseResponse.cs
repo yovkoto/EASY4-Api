@@ -3,7 +3,7 @@
     using Light.Easy.Brand.BusinessLogic;
     using Light.Easy.Domain.Common.Models;
 
-    public class TivanoBaseResponse : ApiResponse<object>
+    public class TivanoBrandServiceClientBaseResponse : ApiResponse<object>
     {
         public ApiError Error { get; set; }
 

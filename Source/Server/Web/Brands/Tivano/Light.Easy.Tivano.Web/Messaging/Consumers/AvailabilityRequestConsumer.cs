@@ -8,6 +8,7 @@
     using Light.Easy.Domain.Messaging.Responses;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Models.CheckAvailability;
+    using Light.Easy.Fibre.BusinessLogic.Clients;
     using Light.Easy.Gateway.Domain.Address.Messages;
     using Light.Easy.Tivano.BusinessLogic;
     using Light.Easy.Tivano.BusinessLogic.Abstractions;
@@ -48,7 +49,7 @@
                 operationContext.Model = context.Message.Address;
                 operationContext.Id = Guid.NewGuid();
 
-                var res = await ((TivanoBrandService)this.brandService).GetAvailabilityAsync(operationContext);
+                var res = await ((TivanoBrandServiceClient)this.brandService).GetAvailabilityAsync(operationContext);
 
                 brand.Products = res.ProductsWithDetails
                     .Select(x => new AvailabilityProduct()

@@ -1,11 +1,16 @@
 namespace Light.Easy.Fibre.Web.Controllers
 {
+    using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Web.Attributes;
     using Light.Easy.Domain.Web.Mvc.Extensions;
     using Light.Easy.Fibre.BusinessLogic.Abstractions;
     using Light.Easy.Fibre.BusinessLogic.Availability;
-    using Light.Easy.Fibre.Domain.Classes.DTO.Responses;
+    using Light.Easy.Fibre.BusinessLogic.Clients;
+    using Light.Easy.Fibre.Domain.Classes.DTO.External.Responses;
+    using Light.Easy.Fibre.Domain.Classes.DTO.Own.Responses;
     using Light.Easy.Fibre.Domain.Classes.Exceptions;
     using Light.Easy.Fibre.Domain.Enumerations;
     using Microsoft.AspNetCore.Mvc;
@@ -17,11 +22,17 @@ namespace Light.Easy.Fibre.Web.Controllers
     public class AvailabilityController : Controller
     {
         private readonly IFibreService fibreService;
+        private readonly IBrandContainerService tivanoBrandServiceClient;
         private readonly ILogger<AvailabilityController> logger;
 
-        public AvailabilityController(IFibreService fibreService, ILogger<AvailabilityController> logger)
+        public AvailabilityController(
+                                        IFibreService fibreService,
+                                        IBrandContainerService tivanoBrandServiceClient,
+                                        ILogger<AvailabilityController> logger
+                                      )
         {
             this.fibreService = fibreService;
+            this.tivanoBrandServiceClient = tivanoBrandServiceClient;
             this.logger = logger;
         }
 
@@ -80,6 +91,18 @@ namespace Light.Easy.Fibre.Web.Controllers
         public AvailabilityResponse GetFibreFieldsRules()
         {
             return AvailabilityStaticResourcesShim.CachedFibreAvailabilityRulesResponse;
+        }
+
+        [HttpPost("[action]")]
+        public async Task<IActionResult> GetAvailability(OperationContextTyped<Easy.Domain.Shared.Models.Address> context)
+        {
+            return await EasyWrapper<AvailabilityResponseRaw>.RunAutoAsync<AvailabilityResponseRaw, object>(
+                async () =>
+                {
+                    var res = await ((TivanoBrandServiceClient)this.tivanoBrandServiceClient).GetAvailabilityAsync(context.Unwrap(this.HttpContext));
+                    return res;
+                },
+                null, null);
         }
 
         [HttpGet("[action]")]

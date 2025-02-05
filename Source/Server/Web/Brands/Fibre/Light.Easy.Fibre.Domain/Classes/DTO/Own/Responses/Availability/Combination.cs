@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Fibre.Domain.Classes.DTO.Responses.Availability
+﻿namespace Light.Easy.Fibre.Domain.Classes.DTO.Own.Responses.Availability
 {
     using System.Collections.Generic;
 

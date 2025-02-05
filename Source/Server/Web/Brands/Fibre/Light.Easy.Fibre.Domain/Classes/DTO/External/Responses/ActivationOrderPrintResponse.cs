@@ -8,7 +8,7 @@
     using Light.Easy.Domain.Shared.Error;
     using Newtonsoft.Json;
 
-    public class ActivationOrderPrintResponse : TivanoBaseResponse, IApiAfterApply, IApiResponse<ActivationOrderPrintResponseRaw>
+    public class ActivationOrderPrintResponse : TivanoBrandServiceClientBaseResponse, IApiAfterApply, IApiResponse<ActivationOrderPrintResponseRaw>
     {
         public new ActivationOrderPrintResponseRaw Data { get; set; }
         public void ApplyAfter(IApiRequest request)
