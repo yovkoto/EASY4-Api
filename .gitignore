@@ -55,6 +55,7 @@ k8s-local/
 !**/Log/Light.Easy.Web.Log.Abstractions
 !**/Log/Light.Easy.Web.Log.BusinessLogic
 !**/Log/Light.Easy.Web.Log
+!**/Essentials/Connectivity/Light.Easy.Connectivity.Log
 
 [Bb]in/
 [Oo]bj/
