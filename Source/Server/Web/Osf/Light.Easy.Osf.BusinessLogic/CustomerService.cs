@@ -174,7 +174,7 @@
 
             logger.LogInformation($"Trying to log customer {JsonConvert.SerializeObject(data)}");
 
-            var resp = await this.httpHelperService.MakeRequest<CUSResponse>(data, this.settings.CUSAnonymized, null, null,EOsfCasheType.AwsAuthToken, false);
+            var resp = await this.httpHelperService.MakeRequest<CUSResponse>(data, this.settings.CUSAnonymized, null, null,EOsfCasheType.AwsAuthToken);
 
             if (resp.Ok)
             {

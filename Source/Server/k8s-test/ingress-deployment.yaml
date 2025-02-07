@@ -2066,4 +2066,5 @@ spec:
         # - checkmk-monitoring.tradelight.net
         # - easy4-dsl.tradelight.net
         # - easy4-vf.tradelight.net
+        - cv.tradelight.net
       secretName: easy4-cert

@@ -165,20 +165,19 @@
 
         public async Task<ProcessDTO> Initiate(Guid orderId)
         {
-            var order = await this.orderRepository.Query().Where(x => x.Id == orderId).FirstOrDefaultAsync()
+            var order = await this.orderRepository.Query()
+                .FirstOrDefaultAsync(x => x.Id == orderId)
                 ?? throw new EasyException(ErrorCodes.Booking.OrderNotExist);
 
             var process = await this.GetProcess(order.ProcessId);
-            var res = MappingProfile.MapperInstance.Map<ProcessDTO>(process);
+            var processDto = MappingProfile.MapperInstance.Map<ProcessDTO>(process);
 
-            foreach (var o in res.Orders)
-            {
-                o.Selection = process.Orders.Where(x => x.Id == o.Id).First().GetTree();
-            }
+            processDto.Orders.ForEach(o =>
+                o.Selection = process.Orders.First(x => x.Id == o.Id).GetTree());
 
-            res.ProcessOrder = order.Id;
+            processDto.ProcessOrder = order.Id;
 
-            return res;
+            return processDto;
         }
 
         private bool Work(string prop, object o)

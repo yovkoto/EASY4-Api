@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Web.Log.Domain
 {
+    using Light.Easy.Connectivity.Log;
     using System;
     using System.ComponentModel.DataAnnotations;
 
@@ -12,7 +13,7 @@
         Info = 8,
 
         /// <summary>
-        /// will be set if the text contains a json object
+        /// will be set if the text contains a json object. <see cref="ProcessLogBase"/>.
         /// </summary>
         Json = 16
     }
