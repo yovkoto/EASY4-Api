@@ -3,6 +3,7 @@ namespace Light.Easy.Fibre.Web.Controllers
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Web.Attributes;
     using Light.Easy.Domain.Web.Mvc.Extensions;
@@ -22,7 +23,7 @@ namespace Light.Easy.Fibre.Web.Controllers
     public class AvailabilityController : Controller
     {
         private readonly IFibreService fibreService;
-        private readonly IBrandContainerService tivanoBrandServiceClient;
+        private readonly TivanoBrandServiceClient tivanoBrandServiceClient;
         private readonly ILogger<AvailabilityController> logger;
 
         public AvailabilityController(
@@ -32,7 +33,7 @@ namespace Light.Easy.Fibre.Web.Controllers
                                       )
         {
             this.fibreService = fibreService;
-            this.tivanoBrandServiceClient = tivanoBrandServiceClient;
+            this.tivanoBrandServiceClient = (TivanoBrandServiceClient)tivanoBrandServiceClient;
             this.logger = logger;
         }
 
@@ -88,25 +89,36 @@ namespace Light.Easy.Fibre.Web.Controllers
         /// The Fibre UI fields rules retrieval endpoint.
         /// </summary>
         [HttpGet("[action]")]
-        public AvailabilityResponse GetFibreFieldsRules()
+        public AvailabilityCombinationsResponse GetFibreFieldsRules()
         {
-            return AvailabilityStaticResourcesShim.CachedFibreAvailabilityRulesResponse;
+            var combinations = AvailabilityStaticResourcesShim.CachedAvailabilityCombinations;
+
+            return new AvailabilityCombinationsResponse()
+            {
+                Combinations = combinations
+            };
         }
 
         [HttpPost("[action]")]
-        public async Task<IActionResult> GetAvailability(OperationContextTyped<Easy.Domain.Shared.Models.Address> context)
+        public async Task<IActionResult> GetAvailability(OperationContextTyped<Address> context)
         {
             return await EasyWrapper<AvailabilityResponseRaw>.RunAutoAsync<AvailabilityResponseRaw, object>(
                 async () =>
                 {
-                    var res = await ((TivanoBrandServiceClient)this.tivanoBrandServiceClient).GetAvailabilityAsync(context.Unwrap(this.HttpContext));
-                    return res;
+                    var responseRaw = await tivanoBrandServiceClient.GetAvailabilityAsync(context.Unwrap(this.HttpContext));
+
+                    var processor = new AvailabilityResponseProcessor(responseRaw);
+                    processor.Process();
+
+                    var result = processor.Result;
+
+                    return result;
                 },
                 null, null);
         }
 
         [HttpGet("[action]")]
-        public AvailabilityResponse GetCombinationsStatic()
+        public AvailabilityCombinationsResponse GetCombinationsStatic()
         {
             return AvailabilityStaticResourcesShim.ReadRulesFromStaticJson();
         }

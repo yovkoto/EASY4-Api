@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Fibre.BusinessLogic.Availability
+﻿namespace Light.Easy.Fibre.BusinessLogic.ExcelProcessing
 {
     using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Fibre.Domain.Classes.Definitions;
@@ -13,14 +13,13 @@
     using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.WorkBooks.AvailabilityRulesInterpreterConfig.Classes;
     using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.WorkBooks.AvailabilityRulesInterpreterConfig;
     using Newtonsoft.Json;
-    using Light.Easy.Fibre.Domain.Classes.DTO.Own.Responses;
-    using Light.Easy.Fibre.Domain.Classes.DTO.Own.Responses.Availability;
+    using Light.Easy.Fibre.Domain.Classes.DTO.Own.Responses.AvailabilityCombinations;
 
     public class AvailabilityRulesInterpreter
     {
         private const int FirstRowDataCellIndex = 1;
 
-        private const string DefaultCombinationDescriptorsValue = "OTHER";
+        public const string DefaultCombinationDescriptorsValue = "OTHER";
 
         ///This will be set for all fields of the "OTHER" combination
         private const UIFieldVisibilityTypes DefaultFieldVisibilityForDefaultCombination = UIFieldVisibilityTypes.Optional;
@@ -28,7 +27,7 @@
         ///This will be set for every field, that is not defined in the Excel.
         private const UIFieldVisibilityTypes DefaultUnspecifiedFieldVisibility = UIFieldVisibilityTypes.Disabled;
 
-        private static readonly Combination DefaultCombination = new Combination()
+        private static readonly AvailabilityCombination DefaultCombination = new AvailabilityCombination()
         {
             AccessSupplier = DefaultCombinationDescriptorsValue,
             AvailabilityIndicator = DefaultCombinationDescriptorsValue,
@@ -52,7 +51,7 @@
 
         private string[][] combinationColumns;
 
-        private List<Combination> combinations;
+        public List<AvailabilityCombination> Combinations { get; private set; }
 
         public AvailabilityRulesInterpreter(
                                                 AvailabilityRulesInterpreterConfig rulesInterpreterConfig,
@@ -284,9 +283,9 @@
             var result = rowTitlesToRules[textValue];
 
             return result;
-        }        
+        }
 
-        private void SetupUIFieldRule(Combination combination, string rowTitleCellValue, string textValue)
+        private void SetupUIFieldRule(AvailabilityCombination combination, string rowTitleCellValue, string textValue)
         {
             UIFieldVisibilityTypes visibility;
             UIFieldControlRule rule = null;
@@ -338,9 +337,9 @@
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private List<Combination> DeMultiplexCombinations(List<Combination> rawCombinations)
+        private List<AvailabilityCombination> DeMultiplexCombinations(List<AvailabilityCombination> rawCombinations)
         {
-            var result = new List<Combination>();
+            var result = new List<AvailabilityCombination>();
 
             foreach (var combination in rawCombinations)
             {
@@ -363,7 +362,7 @@
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private void FillMissingFields(List<Combination> rawCombinations)
+        private void FillMissingFields(List<AvailabilityCombination> rawCombinations)
         {
             foreach (var combination in rawCombinations)
             {
@@ -396,9 +395,9 @@
         {
             var sieve = new Dictionary<string, Dictionary<string, Dictionary<string, Dictionary<string, string>>>>();
 
-            var distinctCombinations = new List<Combination>();
+            var distinctCombinations = new List<AvailabilityCombination>();
 
-            foreach (var combination in combinations)
+            foreach (var combination in Combinations)
             {
                 var supplier = combination.AccessSupplier;
                 var availability = combination.AvailabilityIndicator;
@@ -459,24 +458,24 @@
                 }
             }
 
-            combinations = distinctCombinations;
+            Combinations = distinctCombinations;
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private void PostProcess(List<Combination> rawCombinations)
+        private void PostProcess(List<AvailabilityCombination> rawCombinations)
         {
             //TODO: Investigate if needed.
             //FillMissingFields(rawCombinations);
 
-            combinations = DeMultiplexCombinations(rawCombinations);
+            Combinations = DeMultiplexCombinations(rawCombinations);
 
-            if (!combinations.Any(x =>
+            if (!Combinations.Any(x =>
                                     x.AccessSupplier == DefaultCombination.AccessSupplier
                                     && x.AvailabilityIndicator == DefaultCombination.AvailabilityIndicator
                                     && x.SalesPhase == DefaultCombination.SalesPhase
                                    ))
             {
-                combinations.Add(DefaultCombination);
+                Combinations.Add(DefaultCombination);
             }
 
             DeDuplicateCombinations();
@@ -484,7 +483,7 @@
 
         private void GenerateCombinations()
         {
-            var rawCombinations = new List<Combination>();
+            var rawCombinations = new List<AvailabilityCombination>();
 
             const int firstCombinationColumnIndex = CommonRoutines.RowTitleCellIndex + 1;
             var combinationColumnsCount = combinationColumns.Length;
@@ -494,7 +493,7 @@
                 var columnValues = combinationColumns[i];
                 var rowCount = columnValues.Length;
 
-                var combination = new Combination()
+                var combination = new AvailabilityCombination()
                 {
                     Fields = new Dictionary<string, CombinationField>()
                 };
@@ -528,7 +527,7 @@
             PostProcess(rawCombinations);
         }
 
-        public AvailabilityRules Interpret()
+        public void Interpret()
         {
             combinationPropertiesRows = new Dictionary<AvailabilityRulesRowTypes, AvailabilityRulesRow>();
 
@@ -544,18 +543,6 @@
             LoadInterpretedColumns();
 
             GenerateCombinations();
-
-            return rows;
         }
-
-        public AvailabilityResponse GenerateAvailabilityResponse()
-        {
-            var response = new AvailabilityResponse();
-
-            response.Combinations = combinations;
-
-            return response;
-        }
-
     }
 }

@@ -1,8 +1,8 @@
-﻿namespace Light.Easy.Fibre.Domain.Classes.DTO.Own.Responses.Availability
+﻿namespace Light.Easy.Fibre.Domain.Classes.DTO.Own.Responses.AvailabilityCombinations
 {
     using System.Collections.Generic;
 
-    public class Combination
+    public class AvailabilityCombination
     {
         public string AccessSupplier { get; set; }
         public string AvailabilityIndicator { get; set; }
