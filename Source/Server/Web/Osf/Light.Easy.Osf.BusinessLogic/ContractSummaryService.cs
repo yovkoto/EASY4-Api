@@ -1716,7 +1716,7 @@
             IOsfOrder order,
             string productKey,
             OsfPropertyMap map,
-            List<OsfPropertyMap> hardwareMaps,
+            HashSet<OsfPropertyMap> hardwareMaps,
             ProductDTO product)
         {
             Domain.PCat.Product sourcePcat, targetPcat;
