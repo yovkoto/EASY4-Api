@@ -17,7 +17,6 @@
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Fibre.Domain.Classes.DTO.External.Responses;
     using Light.Easy.Models.DTO.Booking;
-    using Light.Easy.Osf.BusinessLogic;
     using Light.Easy.Store.Web;
     using Light.Easy.Tivano.BusinessLogic;
     using Light.Easy.Tivano.BusinessLogic.Abstractions;
@@ -39,8 +38,6 @@
         private readonly JournalBusService journalService;
         private readonly TivanoCache brandCache;
 
-        private ContainerCache containerCache;
-
         public TivanoBrandServiceClient(IBrandApiService brandApiService, IStoreWebService storeWebService, ILogger<TivanoBrandServiceClient> logger, IBookingService bookingService, ICache cache, IBus bus)
         {
             this.brandApiService = brandApiService;
@@ -49,16 +46,15 @@
             this.cache = cache;
             this.bookingService = bookingService;
             this.bus = bus;
-            containerCache = new ContainerCache(this.cache);
             journalService = new JournalBusService(this.bus);
-            brandCache = new TivanoCache(cache, storeWebService, logger);
+            brandCache = new TivanoCache(this.cache, this.storeWebService, this.logger);
         }
 
         public async Task<AvailabilityResponseRaw> GetAvailabilityAsync(OperationContext operation)
         {
-            IApiResponse<AvailabilityResponseRaw> res = await brandApiService.RunAsync<AvailabilityProductsResponse, AvailabilityResponseRaw>(this.PrepareRequest(new GetAvailabilityRequest(operation)));
+            var response = await brandApiService.RunAsync<AvailabilityProductsResponse, AvailabilityResponseRaw>(this.PrepareRequest(new GetAvailabilityRequest(operation)));
 
-            return res.Data;
+            return response.Data;
         }
 
         public async Task<ActivationOrderPrintResponseRaw> InitiateAsync(OperationContext context)
