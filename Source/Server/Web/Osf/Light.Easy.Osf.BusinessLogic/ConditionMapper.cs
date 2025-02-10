@@ -21,7 +21,7 @@
         public ConditionMapper(
             IOsfBasketService basket,
             CsOrder order,
-            List<OsfPropertyMap> source)
+            HashSet<OsfPropertyMap> source)
         {
             this.order = order;
             this.basket = basket;
@@ -188,7 +188,7 @@
             return false;
         }
 
-        private void PrepareCondition(Condition container, List<OsfPropertyMap> source)
+        private void PrepareCondition(Condition container, HashSet<OsfPropertyMap> source)
         {
             var mt = source.Where(x => x.IsCondition && !x.Linked && x.ParentId.HasValue && x.ParentId.Value == container.Main.Id && x.TargetBoolean).FirstOrDefault();
 
