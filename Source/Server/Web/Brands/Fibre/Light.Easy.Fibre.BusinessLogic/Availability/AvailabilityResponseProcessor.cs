@@ -27,17 +27,23 @@
             //The current assumption is that only a SINGLE combination (supplier & access indicator) is
             //possible for a given address. Therefore, we take the first product to determine it.
 
-            var firstProduct = Result.ProductsWithDetails.First();
+            var firstProduct = Result
+                                    .ProductsWithDetails
+                                    .FirstOrDefault(
+                                                        x => !string.IsNullOrWhiteSpace(x.accessSupplier)
+                                                        && !string.IsNullOrWhiteSpace(x.availabilityIndicator)
+                                                    );
 
-            var supplier = firstProduct.accessSupplier;
-            var availabilityIndicator = firstProduct.availabilityIndicator;
+            var supplier = firstProduct?.accessSupplier;
+            var availabilityIndicator = firstProduct?.availabilityIndicator;
             //Note: Sales phase is not in use at the moment.
 
             var combinations = AvailabilityStaticResourcesShim.CachedAvailabilityCombinations;
 
             var combination = combinations
                                             .FirstOrDefault(
-                                                                x => x.AccessSupplier.Equals(supplier, StringComparison.OrdinalIgnoreCase)
+                                                                x => firstProduct != null
+                                                                && x.AccessSupplier.Equals(supplier, StringComparison.OrdinalIgnoreCase)
                                                                 && x.AvailabilityIndicator.Equals(availabilityIndicator, StringComparison.OrdinalIgnoreCase)
                                                            );
 
