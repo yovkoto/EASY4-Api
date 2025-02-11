@@ -37,16 +37,16 @@
 
             var combination = combinations
                                             .FirstOrDefault(
-                                                                x => x.AccessSupplier == supplier
-                                                                && x.AvailabilityIndicator == availabilityIndicator
+                                                                x => x.AccessSupplier.Equals(supplier, StringComparison.OrdinalIgnoreCase)
+                                                                && x.AvailabilityIndicator.Equals(availabilityIndicator, StringComparison.OrdinalIgnoreCase)
                                                            );
 
             if (combination == null)
             {
                 combination = combinations
                                             .First(
-                                                        x => x.AccessSupplier == AvailabilityRulesInterpreter.DefaultCombinationDescriptorsValue
-                                                        && x.AvailabilityIndicator == AvailabilityRulesInterpreter.DefaultCombinationDescriptorsValue
+                                                        x => x.AccessSupplier.Equals(AvailabilityRulesInterpreter.DefaultCombinationDescriptorsValue, StringComparison.OrdinalIgnoreCase)
+                                                        && x.AvailabilityIndicator.Equals(AvailabilityRulesInterpreter.DefaultCombinationDescriptorsValue, StringComparison.OrdinalIgnoreCase)
                                                     );
             }
 
