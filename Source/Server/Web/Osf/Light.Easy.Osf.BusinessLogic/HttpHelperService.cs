@@ -18,6 +18,7 @@
     using Light.Easy.Web.Log.Domain;
     using MassTransit;
     using Microsoft.AspNetCore.Http;
+    using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
     using static Light.Easy.Domain.Common.Constants;
 
@@ -29,13 +30,20 @@
         private readonly IHttpContextAccessor httpContextAccessor;
         private readonly string uid;
         private readonly IBus bus;
+        private readonly ILogger<HttpHelperService> logger;
 
-        public HttpHelperService(ISessionService service, HttpClient client, IHttpContextAccessor httpContextAccessor, IBus bus)
+        public HttpHelperService(
+            ISessionService service,
+            HttpClient client,
+            IHttpContextAccessor httpContextAccessor,
+            IBus bus,
+            ILogger<HttpHelperService> logger)
         {
             this.bus = bus;
             this.service = service;
             this.client = client;
             this.httpContextAccessor = httpContextAccessor;
+            this.logger = logger;
             this.uid = $"{Easy.Domain.Common.Enums.EContainerNames.osf}";
         }
 
@@ -64,6 +72,8 @@
                 Data = data,
                 ReturnStream = typeof(T) == typeof(Stream),
             };
+
+            this.logger.LogInformation("call: " + req.Url);
 
             if (serializerSettings != null)
             {
