@@ -21,7 +21,7 @@ metadata:
   namespace: easy4
 data:
   proxy-buffers-number: "8"
-  proxy-buffer-size: "16k"
+  proxy-buffer-size: "64k"
 
   ssl-session-cache: "true"
   ssl-session-cache-size: "11m"
