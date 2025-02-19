@@ -25,9 +25,10 @@
         public async Task<List<string>> GetContainers()
         {
             var containers = await this.dbContext.Monitoring
-                .Select(x => x.Container)
-                .Distinct()
-                .ToListAsync();
+                     .Select(x => x.Container)
+                     .Where(x => x != null)
+                     .Distinct()
+                     .ToListAsync();
 
             return containers;
         }
