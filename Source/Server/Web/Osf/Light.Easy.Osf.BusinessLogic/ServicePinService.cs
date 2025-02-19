@@ -20,6 +20,7 @@
     using System;
     using System.Collections.Generic;
     using System.Linq;
+    using System.Net;
     using System.Text;
     using System.Threading.Tasks;
 
@@ -59,6 +60,11 @@
                 EOsfCasheType.AwsAuthToken);
 
             var spa = res.CastRaw<ServicePinActiveResponse>();
+            if (!spa.Ok)
+            {
+                res.Error = new Easy.Domain.Common.Models.ApiError();
+                res.Error.Status = 404;
+            }
 
             if (res.Error != null)
             {

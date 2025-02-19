@@ -273,16 +273,17 @@
                 }
 
                 // 2024-11-28 sm: fix mandatory if selected Gigacombi
-                if (req.Product.option.Select(x => x.Id).Contains("AllInOne.Marker"))
-                {
-                    var goody = tivanoCache.Options.FirstOrDefault(s => s.Id == "AiOTelefonFlatVorteil");
+                // 2025-02-18 sm+sp: raus
+                //if (req.Product.option.Select(x => x.Id).Contains("AllInOne.Marker"))
+                //{
+                //    var goody = tivanoCache.Options.FirstOrDefault(s => s.Id == "AiOTelefonFlatVorteil");
 
-                    req.Product.option.Add(new Option()
-                    {
-                        Id = goody.Name,
-                        Value = goody.Id
-                    });
-                }
+                //    req.Product.option.Add(new Option()
+                //    {
+                //        Id = goody.Name,
+                //        Value = goody.Id
+                //    });
+                //}
             }
 
             if (process.Current.PortingNumberType == EPortingNumberType.multiple &&
