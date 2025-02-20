@@ -1,11 +1,17 @@
 namespace Light.Easy.Fibre.Web.Controllers
 {
+    using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Models;
+    using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Web.Attributes;
     using Light.Easy.Domain.Web.Mvc.Extensions;
     using Light.Easy.Fibre.BusinessLogic.Abstractions;
     using Light.Easy.Fibre.BusinessLogic.Availability;
-    using Light.Easy.Fibre.Domain.Classes.DTO.Responses;
+    using Light.Easy.Fibre.BusinessLogic.Clients;
+    using Light.Easy.Fibre.Domain.Classes.DTO.External.Responses;
+    using Light.Easy.Fibre.Domain.Classes.DTO.Own.Responses;
     using Light.Easy.Fibre.Domain.Classes.Exceptions;
     using Light.Easy.Fibre.Domain.Enumerations;
     using Microsoft.AspNetCore.Mvc;
@@ -17,11 +23,17 @@ namespace Light.Easy.Fibre.Web.Controllers
     public class AvailabilityController : Controller
     {
         private readonly IFibreService fibreService;
+        private readonly TivanoBrandServiceClient tivanoBrandServiceClient;
         private readonly ILogger<AvailabilityController> logger;
 
-        public AvailabilityController(IFibreService fibreService, ILogger<AvailabilityController> logger)
+        public AvailabilityController(
+                                        IFibreService fibreService,
+                                        IBrandContainerService tivanoBrandServiceClient,
+                                        ILogger<AvailabilityController> logger
+                                      )
         {
             this.fibreService = fibreService;
+            this.tivanoBrandServiceClient = (TivanoBrandServiceClient)tivanoBrandServiceClient;
             this.logger = logger;
         }
 
@@ -77,13 +89,36 @@ namespace Light.Easy.Fibre.Web.Controllers
         /// The Fibre UI fields rules retrieval endpoint.
         /// </summary>
         [HttpGet("[action]")]
-        public AvailabilityResponse GetFibreFieldsRules()
+        public AvailabilityCombinationsResponse GetFibreFieldsRules()
         {
-            return AvailabilityStaticResourcesShim.CachedFibreAvailabilityRulesResponse;
+            var combinations = AvailabilityStaticResourcesShim.CachedAvailabilityCombinations;
+
+            return new AvailabilityCombinationsResponse()
+            {
+                Combinations = combinations
+            };
+        }
+
+        [HttpPost("[action]")]
+        public async Task<IActionResult> GetAvailability(OperationContextTyped<Address> context)
+        {
+            return await EasyWrapper<AvailabilityResponseRaw>.RunAutoAsync<AvailabilityResponseRaw, object>(
+                async () =>
+                {
+                    var responseRaw = await tivanoBrandServiceClient.GetAvailabilityAsync(context.Unwrap(this.HttpContext));
+
+                    var processor = new AvailabilityResponseProcessor(responseRaw);
+                    processor.Process();
+
+                    var result = processor.Result;
+
+                    return result;
+                },
+                null, null);
         }
 
         [HttpGet("[action]")]
-        public AvailabilityResponse GetCombinationsStatic()
+        public AvailabilityCombinationsResponse GetCombinationsStatic()
         {
             return AvailabilityStaticResourcesShim.ReadRulesFromStaticJson();
         }

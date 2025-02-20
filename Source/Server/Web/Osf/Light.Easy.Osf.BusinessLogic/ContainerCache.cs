@@ -32,15 +32,15 @@
 
         public string Key => $"{ContainerContext.Current.Configuration.AppKey.GlobalClean()}";
 
-        public List<OsfPropertyMap> Maps { get; set; }
+        public HashSet<OsfPropertyMap> Maps { get; set; }
 
-        public List<ProductDTO> Products { get; set; }
+        public HashSet<ProductDTO> Products { get; set; }
 
-        public List<HardwareDTO> Hardware { get; set; }
+        public HashSet<HardwareDTO> Hardware { get; set; }
 
-        public List<OptionDTO> Options { get; set; }
+        public HashSet<OptionDTO> Options { get; set; }
 
-        public List<ProductHardwareOption> OptionMaps { get; set; }
+        public HashSet<ProductHardwareOption> OptionMaps { get; set; }
 
         public RvnModel Rvn { get; set; }
 
@@ -78,7 +78,7 @@
 
                 if (res.StatusCode == HttpStatusCode.OK)
                 {
-                    this.Maps = JsonConvert.DeserializeObject<List<OsfPropertyMap>>(res.Raw);
+                    this.Maps = JsonConvert.DeserializeObject<HashSet<OsfPropertyMap>>(res.Raw);
                 }
 
                 res = NetHelper.Run(new NetRequest()
@@ -90,7 +90,7 @@
 
                 if (res.StatusCode == HttpStatusCode.OK)
                 {
-                    this.OptionMaps = JsonConvert.DeserializeObject<List<ProductHardwareOption>>(res.Raw);
+                    this.OptionMaps = JsonConvert.DeserializeObject<HashSet<ProductHardwareOption>>(res.Raw);
                 }
 
                 res = NetHelper.Run(new NetRequest()
@@ -102,7 +102,7 @@
 
                 if (res.StatusCode == HttpStatusCode.OK)
                 {
-                    this.Hardware = JsonConvert.DeserializeObject<List<HardwareDTO>>(res.Raw);
+                    this.Hardware = JsonConvert.DeserializeObject<HashSet<HardwareDTO>>(res.Raw);
                 }
 
                 res = NetHelper.Run(new NetRequest()
@@ -114,7 +114,7 @@
 
                 if (res.StatusCode == HttpStatusCode.OK)
                 {
-                    this.Options = JsonConvert.DeserializeObject<List<OptionDTO>>(res.Raw);
+                    this.Options = JsonConvert.DeserializeObject<HashSet<OptionDTO>>(res.Raw);
                 }
 
                 res = NetHelper.Run(new NetRequest()
@@ -126,7 +126,7 @@
 
                 if (res.StatusCode == HttpStatusCode.OK)
                 {
-                    this.Products = JsonConvert.DeserializeObject<List<ProductDTO>>(res.Raw);
+                    this.Products = JsonConvert.DeserializeObject<HashSet<ProductDTO>>(res.Raw);
                 }
 
                 res = NetHelper.Run(new NetRequest()

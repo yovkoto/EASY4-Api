@@ -28,6 +28,9 @@ data:
   ssl-session-tickets: "true"
   ssl-session-timeout: "11m"
 
+  log-format-escape-json: "true"
+  log-format-upstream: '$remote_addr - $remote_user [$time_local] "$request" $status $grpc_status $body_bytes_sent "$http_referer"  "$http_user_agent" "$http_x_forwarded_for" "$resource_name" "$resource_type" "$resource_namespace" "$service"'
+
   proxy-body-size: "10m"
 
   ssl-stapling: "true"
@@ -404,6 +407,13 @@ data:
         # $ingress_name
         # $service_name
         # $service_port
+
+        # log_format upstreaminfo
+        #   '$remote_addr - $remote_user [$time_local] "$request" '
+        #   '$status $body_bytes_sent "$http_referer" "$http_user_agent" '
+        #   '$request_length $request_time [$proxy_upstream_name] [$proxy_alternative_upstream_name] $upstream_addr '
+        #   '$upstream_response_length $upstream_response_time $upstream_status $req_id';
+
         log_format upstreaminfo {{ if $cfg.LogFormatEscapeJSON }}escape=json {{ end }}'{{ $cfg.LogFormatUpstream }}';
 
         {{/* map urls that should not appear in access.log */}}
@@ -1533,7 +1543,8 @@ metadata:
     nginx.ingress.kubernetes.io/cors-allow-origin: "https://easy4-sso.tradelight.net,https://easy3.tradelight.net,https://easy4-ms.tradelight.net,https://easy4-ui.tradelight.net,https://bo3.tradelight.net,https://bo33.tradelight.net:3000,https://base.tradelight.net,http://localhost:5001,http://localhost:5002,http://localhost:5003,http://localhost:5004,http://localhost:5005,http://localhost:5006,http://localhost:5007,http://localhost:5008,http://localhost:5009,http://localhost:5010,http://localhost:5011,http://localhost:5012,http://localhost:5013,http://localhost:5014,http://localhost:5015,http://localhost:5016,http://localhost:5017,http://localhost:5018,https://localhost:5001,https://localhost:5002,https://localhost:5003,https://localhost:5004,https://localhost:5005,https://localhost:5006,https://localhost:5007,https://localhost:5008,https://localhost:5009,https://localhost:5010,https://localhost:5011,https://localhost:5012,https://localhost:5013,https://localhost:5014,https://localhost:5015,https://localhost:5016,https://localhost:5017,https://localhost:5018"
     nginx.ingress.kubernetes.io/cors-allow-credentials: "true"
     nginx.ingress.kubernetes.io/cors-max-age: "1727000"
-
+    nginx.ingress.kubernetes.io/proxy-buffer-size: "256k"
+    
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     nginx.ingress.kubernetes.io/configuration-snippet: |
@@ -1763,13 +1774,15 @@ spec:
                 name: easy4-otelo
                 port:
                   name: web
+
           - path: "/cable/(.*)"
-            pathType: Prefix
+            pathType: ImplementationSpecific
             backend:
               service:
                 name: easy4-cable
                 port:
                   name: web
+
           - path: "/dsl/(.*)"
             pathType: Prefix
             backend:
@@ -2066,4 +2079,5 @@ spec:
         # - checkmk-monitoring.tradelight.net
         # - easy4-dsl.tradelight.net
         # - easy4-vf.tradelight.net
+        - cv.tradelight.net
       secretName: easy4-cert

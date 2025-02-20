@@ -375,6 +375,28 @@ spec:
       #     - name: vm.max_map_count
       #       value: "1677720"
       size: 3
+      # sidecars:
+      #   - image: percona/mongodb_exporter:0.39
+      #     env:
+      #     - name: EXPORTER_USER
+      #       valueFrom:
+      #         secretKeyRef:
+      #           name: internal-mongodb-users
+      #           key: MONGODB_DATABASE_ADMIN_USER
+      #     - name: EXPORTER_PASS
+      #       valueFrom:
+      #         secretKeyRef:
+      #           name: internal-mongodb-users
+      #           key: MONGODB_DATABASE_ADMIN_PASSWORD
+      #     - name: POD_NAME
+      #       valueFrom:
+      #         fieldRef:
+      #           apiVersion: v1
+      #           fieldPath: metadata.name
+      #     - name: MONGODB_URI
+      #       value: "mongodb://$(EXPORTER_USER):$(EXPORTER_PASS)@$(POD_NAME)"
+      #     args: ["--discovering-mode", "--compatible-mode", "--collect-all", "--log.level=debug", "--mongodb.uri=$(MONGODB_URI)"]
+      #     name: metrics
       nodeSelector: 
         node: "mongo"
       tolerations:

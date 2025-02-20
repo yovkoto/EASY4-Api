@@ -3,9 +3,9 @@
     using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Security;
-    using Light.Easy.Tivano.Domain.Response;
+    using Light.Easy.Fibre.Domain.Classes.DTO.External.Responses;
 
-    public interface ITivanoService : IBrandContainerService
+    public interface ITivanoBrandServiceClient : IBrandContainerService
     {
         Task<AvailabilityResponseRaw> GetAvailabilityAsync(OperationContext operation);
     }

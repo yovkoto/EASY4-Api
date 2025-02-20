@@ -139,7 +139,6 @@
         /// </summary>
         public object Products { get; set; }
 
-
         /// <summary>
         /// dynamic prop, for now used in multisimbooking where based on a rule a service should or should not be added from osfpropertymap
         /// </summary>

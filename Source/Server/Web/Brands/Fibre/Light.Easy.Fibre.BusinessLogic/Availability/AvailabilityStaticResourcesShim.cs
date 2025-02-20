@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Fibre.BusinessLogic.Availability
 {
-    using Light.Easy.Fibre.Domain.Classes.DTO.Responses;
     using System.Runtime.CompilerServices;
     using Light.Easy.Fibre.Domain.Enumerations;
     using Light.Easy.Fibre.Domain.Classes.Exceptions;
@@ -11,6 +10,9 @@
     using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.WorkBooks.AvailabilityRulesInterpreterConfig;
     using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.WorkBooks.AvailabilityRules;
     using Newtonsoft.Json;
+    using Light.Easy.Fibre.Domain.Classes.DTO.Own.Responses;
+    using Light.Easy.Fibre.Domain.Classes.DTO.Own.Responses.AvailabilityCombinations;
+    using Light.Easy.Fibre.BusinessLogic.ExcelProcessing;
 
     public static class AvailabilityStaticResourcesShim
     {
@@ -35,38 +37,38 @@
         private static object _lock = new object();
         private static object _lockStaticJson = new object();
 
-        private static AvailabilityResponse cachedFibreAvailabilityRulesResponse;
+        private static List<AvailabilityCombination> cachedAvailabilityCombinations;
         private static AvailabilityRulesInterpreterConfig cachedInterpreterConfig;
         private static AvailabilityRules cachedRulesRows;
 
-        public static AvailabilityResponse CachedFibreAvailabilityRulesResponse
+        public static List<AvailabilityCombination> CachedAvailabilityCombinations
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             get
             {
-                if (cachedFibreAvailabilityRulesResponse == null)
+                if (cachedAvailabilityCombinations == null)
                 {
                     lock (_lock)
                     {
-                        if (cachedFibreAvailabilityRulesResponse == null)
+                        if (cachedAvailabilityCombinations == null)
                         {
-                            cachedFibreAvailabilityRulesResponse = GenerateAvailabilityResponse();
+                            cachedAvailabilityCombinations = GenerateAvailabilityCombinations();
                         }
                     }
                 }
 
-                return cachedFibreAvailabilityRulesResponse;
+                return cachedAvailabilityCombinations;
             }
         }
 
-        public static AvailabilityResponse ReadRulesFromStaticJson()
+        public static AvailabilityCombinationsResponse ReadRulesFromStaticJson()
         {
             lock (_lockStaticJson)
             {
                 var json = File.ReadAllText(AvailabilityStaticResourcesShim.RulesJson);
 
 
-                var result = JsonConvert.DeserializeObject<AvailabilityResponse>(json);
+                var result = JsonConvert.DeserializeObject<AvailabilityCombinationsResponse>(json);
 
                 return result;
             }
@@ -133,9 +135,9 @@
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static void ValidatePotentialAvailabilityResponse(AvailabilityResponse response)
+        private static void ValidatePotentialAvailabilityCombinations(List<AvailabilityCombination> combinations)
         {
-            if (response == null)
+            if (combinations == null)
             {
                 throw new GeneralExcelProcessingException("Resulting endpoint response would be null, aborting workbook substitution.");
             }
@@ -177,9 +179,9 @@
                         rulesRows = ReadAvailabilityRulesRows(ms);
                     }
 
-                    var testResponse = GenerateAvailabilityResponse(interpreterConfig, rulesRows);
+                    var testResponse = GenerateAvailabilityCombinations(interpreterConfig, rulesRows);
 
-                    ValidatePotentialAvailabilityResponse(testResponse);
+                    ValidatePotentialAvailabilityCombinations(testResponse);
 
                     warnings = GenerateWarnings(interpreterConfig, rulesRows);
 
@@ -228,31 +230,31 @@
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private static void ThreadUnsafeClearCache()
         {
-            cachedFibreAvailabilityRulesResponse = null;
+            cachedAvailabilityCombinations = null;
             cachedInterpreterConfig = null;
             cachedRulesRows = null;
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static AvailabilityResponse GenerateAvailabilityResponse(
-                                                                            AvailabilityRulesInterpreterConfig interpreterConfig,
-                                                                            AvailabilityRules rulesRows
-                                                                         )
+        private static List<AvailabilityCombination> GenerateAvailabilityCombinations(
+                                                                                        AvailabilityRulesInterpreterConfig interpreterConfig,
+                                                                                        AvailabilityRules rulesRows
+                                                                                     )
         {
             var interpreter = new AvailabilityRulesInterpreter(interpreterConfig, rulesRows);
 
             interpreter.Interpret();
 
-            return interpreter.GenerateAvailabilityResponse();
+            return interpreter.Combinations;
         }
 
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static AvailabilityResponse GenerateAvailabilityResponse()
+        private static List<AvailabilityCombination> GenerateAvailabilityCombinations()
         {
             lock (_lock)
             {
-                return GenerateAvailabilityResponse(CachedInterpreterConfig, CachedRulesRows);
+                return GenerateAvailabilityCombinations(CachedInterpreterConfig, CachedRulesRows);
             }
         }
 

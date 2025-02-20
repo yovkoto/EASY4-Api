@@ -177,8 +177,6 @@
         [AuthorizeRoles(Roles = Roles.E3User)]
         public async Task<IActionResult> Process(OperationContextTyped<CsProcess> context, Guid processId)
         {
-            return Ok(new { ok = 1 });
-
             var res = await this.contractSummaryService.Prepare(context.Unwrap(this.HttpContext)) as ContractSummaryModel;
 
             LigDataModel output;

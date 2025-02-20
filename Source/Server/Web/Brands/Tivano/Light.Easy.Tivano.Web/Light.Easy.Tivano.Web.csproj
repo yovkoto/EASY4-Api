@@ -20,6 +20,8 @@
     <ProjectReference Include="..\..\..\..\Light.Easy.Domain.Web.Mvc\Light.Easy.Domain.Web.Mvc.csproj" />
     <ProjectReference Include="..\..\..\..\Light.Easy.Domain.Web\Light.Easy.Domain.Web.csproj" />
     <ProjectReference Include="..\..\..\Gateways\Light.Easy.Gateway.Domain\Light.Easy.Gateway.Domain.csproj" />
+    <ProjectReference Include="..\..\Fibre\Light.Easy.Fibre.BusinessLogic.Abstractions\Light.Easy.Fibre.BusinessLogic.Abstractions.csproj" />
+    <ProjectReference Include="..\..\Fibre\Light.Easy.Fibre.BusinessLogic\Light.Easy.Fibre.BusinessLogic.csproj" />
     <ProjectReference Include="..\Light.Easy.Tivano.BusinessLogic.Abstractions\Light.Easy.Tivano.BusinessLogic.Abstractions.csproj" />
     <ProjectReference Include="..\Light.Easy.Tivano.BusinessLogic\Light.Easy.Tivano.BusinessLogic.csproj" />
     <ProjectReference Include="..\Light.Easy.Tivano.Domain\Light.Easy.Tivano.Domain.csproj" />
