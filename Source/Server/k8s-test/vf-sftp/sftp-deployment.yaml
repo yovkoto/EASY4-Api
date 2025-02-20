@@ -190,7 +190,10 @@ data:
     UseDNS no
 
     #PidFile /run/sshd.pid
+
     #MaxStartups 10:30:100
+    MaxStartups 100:30:200
+
     #PermitTunnel no
     #ChrootDirectory none
     #VersionAddendum none
@@ -255,7 +258,7 @@ metadata:
   # annotations:
   #   service.beta.kubernetes.io/azure-pip-name: sftp-ip
   labels:
-    app: vf-sftp
+    role: vf-sftp-service
 spec:
   type: "LoadBalancer"
   loadBalancerIP: 4.184.245.146
@@ -263,7 +266,6 @@ spec:
     - 83.169.48.76/32 # .76 to export .zip reports
     - 83.169.48.84/32 # .84 to export .zip reports
     - 78.90.78.7/32 # Kyci home ip
-    - 10.0.0.0/8 # All inner kuber resources
   ports:
     - name: "ssh"
       port: 22
