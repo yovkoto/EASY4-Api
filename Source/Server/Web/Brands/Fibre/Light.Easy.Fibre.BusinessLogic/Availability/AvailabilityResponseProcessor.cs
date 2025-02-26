@@ -3,6 +3,7 @@
     using Light.Easy.Fibre.BusinessLogic.ExcelProcessing;
     using Light.Easy.Fibre.Domain.Classes.DTO.External.Responses;
     using Light.Easy.Fibre.Domain.Classes.DTO.Own.Responses;
+    using Light.Easy.Fibre.Domain.Classes.DTO.Own.Responses.AvailabilitySpecifics;
 
     public class AvailabilityResponseProcessor
     {
@@ -13,11 +14,18 @@
         public AvailabilityResponseProcessor(AvailabilityResponseRaw responseRaw)
         {
             this.responseRaw = responseRaw;
+
+            Result = new AvailabilityResponse();
         }
 
         private void LoadFromRawAvailabilityResponse()
         {
-            Result.ProductsWithDetails = responseRaw.ProductsWithDetails;
+            Result.ProductsWithDetails =
+                                            responseRaw
+                                            .ProductsWithDetails
+                                            .Where(x => x.productCategory == ProductCategories.Fibre)
+                                            .ToList();
+
             Result.Error = responseRaw.Error;
             Result.Context = responseRaw.Context;
         }
@@ -36,7 +44,7 @@
 
             var supplier = firstProduct?.accessSupplier;
             var availabilityIndicator = firstProduct?.availabilityIndicator;
-            //Note: Sales phase is not in use at the moment.
+            //Note: Sales phase is not in use at the moment for combination matching.
 
             var combinations = AvailabilityStaticResourcesShim.CachedAvailabilityCombinations;
 
@@ -56,16 +64,88 @@
                                                     );
             }
 
-            Result.AvailabilityCombination = combination;
+            Result.Specifics.AvailabilityCombination = combination;
+        }
+
+        private void BindProductDependencies()
+        {
+            var allDependencies = new List<ProductDependencies>();
+
+            foreach (var product in Result.ProductsWithDetails)
+            {
+                var details = product.details;
+
+                if (details != null)
+                {
+                    foreach (var detail in details)
+                    {
+                        foreach (var value in detail.values)
+                        {
+                            var id = value.id;
+
+                            var requires = value.requires;
+                            var disallows = value.disallows;
+
+                            var hasRequires = requires != null && requires.Any();
+                            var hasDisallows = disallows != null && disallows.Any();
+
+                            if (hasRequires || hasDisallows)
+                            {
+                                var dependencies = new ProductDependencies();
+
+                                dependencies.Id = id;
+
+                                if (hasRequires)
+                                {
+                                    dependencies.Requires = requires!
+                                                                    .SelectMany(x =>
+                                                                                    x
+                                                                                    .values
+                                                                                    .ConvertAll(y =>
+                                                                                                    new ProductDependency()
+                                                                                                    {
+                                                                                                        DetailKey = x.key,
+                                                                                                        Products = x.values
+                                                                                                    }
+                                                                                                )
+                                                                                )
+                                                                    .ToList();
+                                }
+
+                                if (hasDisallows)
+                                {
+                                    dependencies.Disallows = disallows!
+                                                                      .SelectMany(x =>
+                                                                                  x
+                                                                                  .values
+                                                                                  .ConvertAll(y =>
+                                                                                                    new ProductDependency()
+                                                                                                    {
+                                                                                                        DetailKey = x.key,
+                                                                                                        Products = x.values
+                                                                                                    }
+                                                                                              )
+                                                                                  )
+                                                                      .ToList();
+                                }
+
+                                allDependencies.Add(dependencies);
+                            }
+                        }
+                    }
+                }
+            }
+
+            Result.Specifics.ProductDependencies = allDependencies;
         }
 
         public void Process()
         {
-            Result = new AvailabilityResponse();
-
             LoadFromRawAvailabilityResponse();
 
             BindAvailabilityCombination();
+
+            BindProductDependencies();
         }
     }
 }

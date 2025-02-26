@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Fibre.Domain.Classes.DTO.Own.Responses.AvailabilityCombinations
+﻿namespace Light.Easy.Fibre.Domain.Classes.DTO.Own.Responses.AvailabilitySpecifics.AvailabilityCombinations
 {
     public class Rules
     {

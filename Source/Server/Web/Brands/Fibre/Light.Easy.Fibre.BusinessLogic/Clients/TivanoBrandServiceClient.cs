@@ -15,6 +15,7 @@
     using Light.Easy.Domain.Messaging.Services;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Error;
+    using Light.Easy.Fibre.Domain.Classes.DTO.External.Requests;
     using Light.Easy.Fibre.Domain.Classes.DTO.External.Responses;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Store.Web;

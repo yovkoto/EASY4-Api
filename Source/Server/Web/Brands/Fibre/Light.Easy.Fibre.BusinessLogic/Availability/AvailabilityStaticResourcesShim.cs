@@ -10,9 +10,9 @@
     using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.WorkBooks.AvailabilityRulesInterpreterConfig;
     using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.WorkBooks.AvailabilityRules;
     using Newtonsoft.Json;
-    using Light.Easy.Fibre.Domain.Classes.DTO.Own.Responses;
-    using Light.Easy.Fibre.Domain.Classes.DTO.Own.Responses.AvailabilityCombinations;
     using Light.Easy.Fibre.BusinessLogic.ExcelProcessing;
+    using Light.Easy.Fibre.Domain.Classes.DTO.Own.Responses.AvailabilitySpecifics;
+    using Light.Easy.Fibre.Domain.Classes.DTO.Own.Responses.AvailabilitySpecifics.AvailabilityCombinations;
 
     public static class AvailabilityStaticResourcesShim
     {

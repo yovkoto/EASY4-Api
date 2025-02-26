@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Tivano.Domain.Request
+﻿namespace Light.Easy.Fibre.Domain.Classes.DTO.External.Requests
 {
     using System.Collections.Generic;
     using System.Net;
@@ -9,14 +9,14 @@
     {
         public GetAvailabilityRequest(OperationContext context)
         {
-            this.Method = System.Net.Http.HttpMethod.Get;
+            Method = HttpMethod.Get;
             var m = context.Model as Easy.Domain.Shared.Models.Address;
 
             // the value is no longer the fnvoid because of https://lightds.atlassian.net/browse/LDEV-1408
-            this.Url = $"/products-with-details/" + "97564551" + "/" + m.Zip + "/" + m.City + "/" + m.Street + "/" + m.Nr + m.Nre;
-            this.Operation = context;
+            Url = $"/products-with-details/" + "97564551" + "/" + m.Zip + "/" + m.City + "/" + m.Street + "/" + m.Nr + m.Nre;
+            Operation = context;
 
-            this.SuccessCodes = new List<int>()
+            SuccessCodes = new List<int>()
             {
                 (int)HttpStatusCode.OK
             };

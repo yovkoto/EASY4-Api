@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Tivano.BusinessLogic
 {
-    using Light.Easy.Brand.Abstractions;
     using Light.Easy.Cache.Redis;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common.Context;
@@ -68,8 +67,8 @@
             }
             catch (Exception e)
             {
-                this.logger.LogError("Issue with tivano cache initial -> ", e.ToString());
-                throw e;
+                this.logger.LogError(e, "Issue with tivano cache initial");
+                throw;
             }
         }
     }
