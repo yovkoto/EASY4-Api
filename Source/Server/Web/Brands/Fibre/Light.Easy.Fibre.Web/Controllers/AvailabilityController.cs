@@ -36,7 +36,7 @@ namespace Light.Easy.Fibre.Web.Controllers
             this.tivanoBrandServiceClient = (TivanoBrandServiceClient)tivanoBrandServiceClient;
             this.logger = logger;
         }
-  
+
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private async Task<ActionResult> HandleWorkBookUpload(IFormFile fileUpload, WorkBookTypes workBookType)
         {
@@ -122,6 +122,8 @@ namespace Light.Easy.Fibre.Web.Controllers
             catch (Exception e)
             {
                 logger.LogError(e, $"{nameof(GetAvailability)}: General error.");
+
+                return new BadRequestObjectResult($"General error: {e.Message}");
             }
         }
 
