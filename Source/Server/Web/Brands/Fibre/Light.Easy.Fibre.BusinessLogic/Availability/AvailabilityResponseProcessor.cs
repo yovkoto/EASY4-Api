@@ -139,8 +139,20 @@
             Result.Specifics.ProductDependencies = allDependencies;
         }
 
+        private void HandleRemoteErrors()
+        {
+            var error = responseRaw.Error;
+
+            if (error != null)
+            {
+                throw error;
+            }
+        }
+
         public void Process()
         {
+            HandleRemoteErrors();
+
             LoadFromRawAvailabilityResponse();
 
             BindAvailabilityCombination();

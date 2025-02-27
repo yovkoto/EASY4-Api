@@ -119,6 +119,10 @@ namespace Light.Easy.Fibre.Web.Controllers
             {
                 return new BadRequestObjectResult($"Excel processing error: {epex.Message}");
             }
+            catch (Exception e)
+            {
+                logger.LogError(e, $"{nameof(GetAvailability)}: General error.");
+            }
         }
 
         [HttpGet("[action]")]
