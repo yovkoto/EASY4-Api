@@ -630,6 +630,36 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.ToTable("ApplicationType", "type");
                 });
 
+            modelBuilder.Entity("Light.Easy.Web.Am.Domain.Elearning", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ActivationCode")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTime>("Created")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("Timestamp")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Used")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Username")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Elearning", "am");
+                });
+
             modelBuilder.Entity("Light.Easy.Web.Am.Domain.Membership", b =>
                 {
                     b.Property<Guid>("UserId")
@@ -815,6 +845,9 @@ namespace Light.Easy.Migrations.Am.Migrations
 
                     b.Property<int>("TypeId")
                         .HasColumnType("int");
+
+                    b.Property<DateTime?>("UnlockDate")
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("Username")
                         .HasColumnType("nvarchar(max)");
