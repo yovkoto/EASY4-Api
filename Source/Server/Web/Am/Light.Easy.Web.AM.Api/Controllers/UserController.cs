@@ -26,6 +26,9 @@
     using Newtonsoft.Json;
     using static Light.Easy.Domain.Common.Constants;
     using Light.Easy.Web.Am.Domain;
+    using System.ComponentModel.DataAnnotations;
+    using Light.Easy.Web.AM.Domain.DTO;
+    using Light.Easy.Web.Am.DataAccess.ModelsConfiguration;
 
     // Actions in this controller are ordered by their HTTP method
     [Route("[controller]/[action]")]
@@ -35,16 +38,19 @@
         private readonly ILogger<UserController> logger;
         private readonly IUserService userService;
         private readonly IUserTanService userTanService;
+        private readonly IElearningService elearningService;
 
         public UserController(
             ILogger<UserController> logger,
             IUserService userService,
-            IUserTanService userTanService)
+            IUserTanService userTanService,
+            IElearningService elearningService)
             : base()
         {
             this.logger = logger;
             this.userService = userService;
             this.userTanService = userTanService;
+            this.elearningService = elearningService;
         }
 
         // If no username is provided in the request we just create a new user using the info in UserInfo property
@@ -765,6 +771,44 @@
                     return tan;
                 },
                 null, null);
+        }
+
+
+        [HttpPost("~/[controller]/[action]")]
+        [AllowAnonymous]
+        [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
+        public async Task<IActionResult> Initiate(ELearningDTO model)
+        {
+            return await EasyWrapper<ELearningDTO>.RunAutoAsync<ELearningDTO, object>(
+                async () =>
+            {
+                // Get user details
+                var getUser = await this.userService.GetByUsername(model.Username);
+                if (getUser == null)
+                {
+                    throw new EasyException(ErrorCodes.Container.Am.UserNotFound,"User not Found for that username");
+                }
+
+                // Handle the activation code
+                var elearning = await this.elearningService.HandleActivationCode(model.Username, model.ActivationCode);
+                if (elearning == null)
+                {
+                    throw new EasyException(ErrorCodes.Container.Am.ElearningNotFound,"ElearningNotFound for that activationCode and username");
+                }
+
+                int updatedRows = await this.userService.UpdateUserUnlockDateByEmail(getUser.Email, elearning.Timestamp);
+
+                if (updatedRows > 0)
+                {
+                    this.logger.LogInformation($"Successfully updated {updatedRows} users.");
+                }
+                else
+                {
+                    this.logger.LogInformation("No users were updated.");
+                }
+
+                return MappingProfile.MapperInstance.Map<ELearningDTO>(elearning);
+            }, null, null);
         }
     }
 }
