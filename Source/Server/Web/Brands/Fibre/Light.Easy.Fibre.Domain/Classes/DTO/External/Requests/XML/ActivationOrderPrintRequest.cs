@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Tivano.Domain.XMLrequests
+﻿namespace Light.Easy.Fibre.Domain.Classes.DTO.External.Requests.XML
 {
     using Easy.Domain.Data;
     using System;
@@ -10,7 +10,6 @@
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Models.DTO.Booking;
-    using Light.Easy.Osf.BusinessLogic;
     using static Light.Easy.Domain.Common.Constants;
     using Light.Easy.Domain.Data.DTO;
 
@@ -93,7 +92,7 @@
                 activationOrderPrintRequest.Installation.OwnershipStatus = order.InstallationSite.OwnershipStatus;
             }
 
-            if (order.DeliverySite != null && order.DeliverySite.Address != null && !String.IsNullOrEmpty(order.DeliverySite.Address.Street))
+            if (order.DeliverySite != null && order.DeliverySite.Address != null && !string.IsNullOrEmpty(order.DeliverySite.Address.Street))
             {
                 activationOrderPrintRequest.DeliveryGroup = new DeliveryGroup();
                 activationOrderPrintRequest.DeliveryGroup.Type = "SPECIFIED_ADDRESS";
@@ -116,9 +115,9 @@
             };
 
             if (!order.ExcludeXmlProps.HasValue ||
-                ((order.ExcludeXmlProps.Value & EExcludeXmlProps.DesiredInstallationDate) != EExcludeXmlProps.DesiredInstallationDate))
+                (order.ExcludeXmlProps.Value & EExcludeXmlProps.DesiredInstallationDate) != EExcludeXmlProps.DesiredInstallationDate)
             {
-                activationOrderPrintRequest.Installation.DesiredInstDate = (order.ActivationDate.Date == DateTime.Today) ? AddBusinessDays(order.ActivationDate, 21).ToString("yyyy-MM-dd") : order.ActivationDate.ToString("yyyy-MM-dd");
+                activationOrderPrintRequest.Installation.DesiredInstDate = order.ActivationDate.Date == DateTime.Today ? AddBusinessDays(order.ActivationDate, 21).ToString("yyyy-MM-dd") : order.ActivationDate.ToString("yyyy-MM-dd");
             }
 
             // then the customer selected different installation address in the ui
@@ -153,7 +152,7 @@
             activationOrderPrintRequest.Billing = new Billing();
             activationOrderPrintRequest.Billing.BillingType = process.Customer.Evn.BillingType == EBillingType.online ? EBillingType.online.ToString() : EBillingType.email.ToString();
             activationOrderPrintRequest.Billing.PaymentType = "direct-debit";
-            activationOrderPrintRequest.Billing.AccountingDetail = process.Customer.Evn.EvnType == EEvnType.shortEvn ? "short" : (process.Customer.Evn.EvnType == EEvnType.fullEvn ? "full" : "none"); // only 1 option in the ui actually
+            activationOrderPrintRequest.Billing.AccountingDetail = process.Customer.Evn.EvnType == EEvnType.shortEvn ? "short" : process.Customer.Evn.EvnType == EEvnType.fullEvn ? "full" : "none"; // only 1 option in the ui actually
             activationOrderPrintRequest.Billing.Iban = process.Customer.Payment.Iban;
             activationOrderPrintRequest.AgbAccepted = "yes";
 
@@ -190,7 +189,7 @@
             while (days > 0)
             {
                 result = result.AddDays(1);
-                
+
                 if (result.DayOfWeek != DayOfWeek.Saturday && result.DayOfWeek != DayOfWeek.Sunday)
                 {
                     days--;
@@ -298,7 +297,6 @@
             }
         }
     }
-
     [Serializable()]
     public class Product
     {

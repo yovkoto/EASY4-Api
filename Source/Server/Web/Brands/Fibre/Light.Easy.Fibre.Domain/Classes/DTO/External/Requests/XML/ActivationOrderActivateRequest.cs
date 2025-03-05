@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Tivano.Domain.XMLrequests
+﻿namespace Light.Easy.Fibre.Domain.Classes.DTO.External.Requests.XML
 {
     using System;
     using System.Xml.Serialization;

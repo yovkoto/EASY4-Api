@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Tivano.Domain.Request
+﻿namespace Light.Easy.Fibre.Domain.Classes.DTO.External.Requests
 {
     using System.Collections.Generic;
     using System.Net;
@@ -12,19 +12,19 @@
     {
         public ActivationOrderActivateRequest(OperationContext context, string externalId)
         {
-            this.Method = System.Net.Http.HttpMethod.Post;
+            Method = HttpMethod.Post;
             var xmlData = string.Empty;
-            var request = Light.Easy.Tivano.Domain.XMLrequests.ActivationOrderActivateRequest.mapOrderToXML();
+            var request = XML.ActivationOrderActivateRequest.mapOrderToXML();
             XmlSerializerNamespaces ns = new XmlSerializerNamespaces();
             ns.Add(string.Empty, string.Empty);
-            xmlData = request.Serialize<Light.Easy.Tivano.Domain.XMLrequests.ActivationOrderActivateRequest>(ns);
+            xmlData = request.Serialize(ns);
 
-            this.Model = xmlData;
-            this.Headers.Add(HttpHeaders.ContentType, HttpContentType.ApplicationXML);
-            this.Url = "orderstatus/" + context.Principal.FnVoid + "/" + externalId;
-            this.Operation = context;
+            Model = xmlData;
+            Headers.Add(HttpHeaders.ContentType, HttpContentType.ApplicationXML);
+            Url = "orderstatus/" + context.Principal.FnVoid + "/" + externalId;
+            Operation = context;
 
-            this.SuccessCodes = new List<int>()
+            SuccessCodes = new List<int>()
             {
                 (int)HttpStatusCode.OK,
                 (int)HttpStatusCode.NotAcceptable,

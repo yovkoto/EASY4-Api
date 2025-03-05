@@ -21,7 +21,6 @@
     using Light.Easy.Store.Web;
     using Light.Easy.Tivano.BusinessLogic;
     using Light.Easy.Tivano.BusinessLogic.Abstractions;
-    using Light.Easy.Tivano.Domain.Request;
     using Light.Easy.Tivano.Domain.Response;
     using MassTransit;
     using Microsoft.Extensions.Logging;
@@ -54,6 +53,13 @@
         public async Task<AvailabilityResponseRaw> GetAvailabilityAsync(OperationContext operation)
         {
             var response = await brandApiService.RunAsync<AvailabilityProductsResponse, AvailabilityResponseRaw>(this.PrepareRequest(new GetAvailabilityRequest(operation)));
+
+            return response.Data;
+        }
+
+        public async Task<ValidateOrderReponseRaw> ValidateOrderAsync(OperationContext operation)
+        {
+            var response = await brandApiService.RunAsync<ValidateOrderReponse, ValidateOrderReponseRaw>(this.PrepareRequest(new ValidateOrderApiRequest(operation)));
 
             return response.Data;
         }

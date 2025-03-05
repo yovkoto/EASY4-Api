@@ -11,9 +11,11 @@ namespace Light.Easy.Fibre.Web.Controllers
     using Light.Easy.Fibre.BusinessLogic.Availability;
     using Light.Easy.Fibre.BusinessLogic.Clients;
     using Light.Easy.Fibre.Domain.Classes.DTO.External.Responses;
+    using Light.Easy.Fibre.Domain.Classes.DTO.Own.Requests;
     using Light.Easy.Fibre.Domain.Classes.DTO.Own.Responses.AvailabilitySpecifics;
     using Light.Easy.Fibre.Domain.Classes.Exceptions;
     using Light.Easy.Fibre.Domain.Enumerations;
+    using Light.Easy.Web.Otelo.Domain.Model.Customer;
     using Microsoft.AspNetCore.Mvc;
     using System.Runtime.CompilerServices;
     using System.Text;
@@ -101,19 +103,23 @@ namespace Light.Easy.Fibre.Web.Controllers
         {
             try
             {
-                return await EasyWrapper<AvailabilityResponseRaw>.RunAutoAsync<AvailabilityResponseRaw, object>(
-                    async () =>
-                    {
-                        var responseRaw = await tivanoBrandServiceClient.GetAvailabilityAsync(context.Unwrap(this.HttpContext));
+                return
+                    await EasyWrapper<AvailabilityResponseRaw>.RunAutoAsync<AvailabilityResponseRaw, object>
+                    (
+                        async () =>
+                        {
+                            var responseRaw = await tivanoBrandServiceClient.GetAvailabilityAsync(context.Unwrap(this.HttpContext));
 
-                        var processor = new AvailabilityResponseProcessor(responseRaw);
-                        processor.Process();
+                            var processor = new AvailabilityResponseProcessor(responseRaw);
+                            processor.Process();
 
-                        var result = processor.Result;
+                            var result = processor.Result;
 
-                        return result;
-                    },
-                    null, null);
+                            return result;
+                        },
+                        null,
+                        null
+                    );
             }
             catch (ExcelProcessingExceptionBase epex)
             {
@@ -125,6 +131,26 @@ namespace Light.Easy.Fibre.Web.Controllers
 
                 return new BadRequestObjectResult($"General error: {e.Message}");
             }
+        }
+
+        [HttpPost("[action]")]
+        public async Task<IActionResult> ValidateOrder(ValidateOrderRequest dto)
+        {
+            return
+                await EasyWrapper<ValidateOrderReponseRaw>.RunAutoAsync<ValidateOrderReponseRaw, object>
+                (
+                    async () =>
+                    {
+                        var oc = OperationContext.CreateInstanceFromHttp(this.HttpContext);
+                        oc.Model = dto;
+
+                        var responseRaw = await tivanoBrandServiceClient.ValidateOrderAsync(oc);
+
+                        return responseRaw;
+                    },
+                    null,
+                    null
+                );
         }
 
         [HttpGet("[action]")]

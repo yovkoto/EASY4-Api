@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Tivano.Domain.Request
+﻿namespace Light.Easy.Fibre.Domain.Classes.DTO.External.Requests
 {
     using System.Collections.Generic;
     using System.Net;
@@ -11,13 +11,13 @@
     {
         public ActivationOrderGetDocument(OperationContext context, ProcessDTO process, string externalId)
         {
-            this.Method = HttpMethod.Get;
-            this.Url = "orderform/" + context.Principal.FnVoid + "/" + externalId;
+            Method = HttpMethod.Get;
+            Url = "orderform/" + context.Principal.FnVoid + "/" + externalId;
 
             // this.Headers.Add(HttpHeaders.ContentType, HttpContentType.ApplicationFormUrlEncoded);
-            this.Operation = context;
-            this.Model = new { };
-            this.SuccessCodes = new List<int>() { (int)HttpStatusCode.OK };
+            Operation = context;
+            Model = new { };
+            SuccessCodes = new List<int>() { (int)HttpStatusCode.OK };
         }
     }
 }

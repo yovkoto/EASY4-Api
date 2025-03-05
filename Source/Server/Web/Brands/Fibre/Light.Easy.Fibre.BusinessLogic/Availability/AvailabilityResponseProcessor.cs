@@ -69,10 +69,15 @@
 
         private void BindProductDependencies()
         {
-            var allDependencies = new List<ProductDependencies>();
+            var allProducts = new List<Product>();
 
             foreach (var product in Result.ProductsWithDetails)
             {
+                var productDto = new Product()
+                {
+                    ProductId = product.id
+                };
+
                 var details = product.details;
 
                 if (details != null)
@@ -91,18 +96,18 @@
 
                             if (hasRequires || hasDisallows)
                             {
-                                var dependencies = new ProductDependencies();
+                                var subDependencies = new SubDependencies();
 
-                                dependencies.Id = id;
+                                subDependencies.SubId = id;
 
                                 if (hasRequires)
                                 {
-                                    dependencies.Requires = requires!
+                                    subDependencies.Requires = requires!
                                                                     .SelectMany(x =>
                                                                                     x
                                                                                     .values
                                                                                     .ConvertAll(y =>
-                                                                                                    new ProductDependency()
+                                                                                                    new SubDependency()
                                                                                                     {
                                                                                                         DetailKey = x.key,
                                                                                                         Products = x.values
@@ -114,12 +119,12 @@
 
                                 if (hasDisallows)
                                 {
-                                    dependencies.Disallows = disallows!
+                                    subDependencies.Disallows = disallows!
                                                                       .SelectMany(x =>
                                                                                   x
                                                                                   .values
                                                                                   .ConvertAll(y =>
-                                                                                                    new ProductDependency()
+                                                                                                    new SubDependency()
                                                                                                     {
                                                                                                         DetailKey = x.key,
                                                                                                         Products = x.values
@@ -129,14 +134,16 @@
                                                                       .ToList();
                                 }
 
-                                allDependencies.Add(dependencies);
+                                productDto.SubDependencies = subDependencies;
                             }
                         }
                     }
                 }
+
+                allProducts.Add(productDto);
             }
 
-            Result.Specifics.ProductDependencies = allDependencies;
+            Result.Specifics.Products = allProducts;
         }
 
         private void HandleRemoteErrors()

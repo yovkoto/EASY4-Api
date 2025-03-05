@@ -5,6 +5,6 @@
     public class Specifics
     {
         public AvailabilityCombination AvailabilityCombination { get; set; }
-        public List<ProductDependencies> ProductDependencies { get; set; }
+        public List<Product> Products { get; set; }
     }
 }

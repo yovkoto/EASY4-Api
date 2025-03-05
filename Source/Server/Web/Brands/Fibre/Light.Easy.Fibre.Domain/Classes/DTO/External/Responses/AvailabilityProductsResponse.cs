@@ -8,7 +8,10 @@
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Tivano.Domain.Response;
 
-    public class AvailabilityProductsResponse : TivanoBrandServiceClientBaseResponse, IApiResponse<AvailabilityResponseRaw>, IApiAfterApply
+    public class AvailabilityProductsResponse :
+        TivanoBrandServiceClientBaseResponse,
+        IApiResponse<AvailabilityResponseRaw>,
+        IApiAfterApply
     {
         public new AvailabilityResponseRaw Data { get; set; }
 
