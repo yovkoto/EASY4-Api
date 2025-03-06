@@ -783,20 +783,22 @@
                 async () =>
             {
                 // Get user details
-                var getUser = await this.userService.GetByUsername(model.Username);
-                if (getUser == null)
+                User user = await this.userService.GetByUsername(model.Username);
+                if (user == null)
                 {
                     throw new EasyException(ErrorCodes.Container.Am.UserNotFound,"User not Found for that username");
                 }
 
-                // Handle the activation code
-                var elearning = await this.elearningService.HandleActivationCode(model.Username, model.ActivationCode);
-                if (elearning == null)
+                if (!this.userService.CheckPenalties(user))
                 {
-                    throw new EasyException(ErrorCodes.Container.Am.ElearningNotFound,"ElearningNotFound for that activationCode and username");
+                    throw EasyException.WithSupport(ErrorCodes.Container.Am.UserHasPenalty, user.GetPenalty());
                 }
 
-                int updatedRows = await this.userService.UpdateUserUnlockDateByEmail(getUser.Email, elearning.Timestamp);
+
+                // Handle the activation code
+                var elearning = await this.elearningService.HandleActivationCode(user, model.Username, model.ActivationCode);
+
+                int updatedRows = await this.userService.UpdateUserUnlockDateByEmail(user.Email, elearning.Timestamp);
 
                 if (updatedRows > 0)
                 {
