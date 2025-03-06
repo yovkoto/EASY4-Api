@@ -7,6 +7,34 @@
     public static class DtoConversionExtensions
     {
 
+        //Sometimes, we get duplicates in the Availability, e.g. the same product type twice etc.
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private static List<SubDependency> NormalizedList(this IEnumerable<SubDependency> dependencies)
+        {
+            var dictionaryByProductTypeId = new Dictionary<string, SubDependency>();
+
+            foreach (var dependency in dependencies)
+            {
+                var productTypeId = dependency.ProductTypeId;
+
+                if (!dictionaryByProductTypeId.ContainsKey(productTypeId))
+                {
+                    dictionaryByProductTypeId.Add(productTypeId, dependency);
+                }
+
+                var prunedDependency = dictionaryByProductTypeId[productTypeId];
+
+                foreach (var sub in dependency.Subs)
+                {
+                    if (!prunedDependency.Subs.Contains(sub))
+                    {
+                        prunedDependency.Subs.Add(sub);
+                    }
+                }
+            }
+            return dictionaryByProductTypeId.Values.Select(x => x).ToList();
+        }
+
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private static Sub ToSub(this DetailValue detailValue)
         {
@@ -35,7 +63,7 @@
                                                                             }
                                                                         )
                                                         )
-                                            .ToList();
+                                            .NormalizedList();
             }
 
             if (hasDisallows)
@@ -52,7 +80,7 @@
                                                                         }
                                                                     )
                                                         )
-                .ToList();
+                                            .NormalizedList();
             }
 
             return result;
