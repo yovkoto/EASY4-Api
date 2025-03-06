@@ -36,7 +36,7 @@
         private readonly ICache cache;
         private readonly IBus bus;
         private readonly JournalBusService journalService;
-        private readonly TivanoCache brandCache;
+        private readonly FibreCache brandCache;
 
         public TivanoBrandServiceClient(IBrandApiService brandApiService, IStoreWebService storeWebService, ILogger<TivanoBrandServiceClient> logger, IBookingService bookingService, ICache cache, IBus bus)
         {
@@ -47,7 +47,7 @@
             this.bookingService = bookingService;
             this.bus = bus;
             journalService = new JournalBusService(this.bus);
-            brandCache = new TivanoCache(this.cache, this.storeWebService, this.logger);
+            brandCache = new FibreCache(this.cache, this.storeWebService, this.logger);
         }
 
         public async Task<AvailabilityResponseRaw> GetAvailabilityAsync(OperationContext operation)
