@@ -23,12 +23,12 @@
         /// <summary>
         /// used for: otelo
         /// </summary>
-        ////2025-02-25 sm public string SecurityQuestion { get; set; }
+        public string SecurityQuestion { get; set; }
 
         /// <summary>
         /// used for: otelo
         /// </summary>
-        ////2025-02-25 sm public string SecurityAnswer { get; set; }
+        public string SecurityAnswer { get; set; }
 
         public List<ContractDTO> Contracts { get; set; } = new List<ContractDTO>();
 

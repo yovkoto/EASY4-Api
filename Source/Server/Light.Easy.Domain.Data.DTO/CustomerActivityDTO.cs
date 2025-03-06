@@ -16,7 +16,7 @@
 
         public DateTime PossibleFrom { get; set; }
 
-        public EBusinessCase BusinessCase { get; set; }
+        public EBusinessCase businessCase { get; set; }
 
         public List<ProductDTO> Products { get; set; }
     }

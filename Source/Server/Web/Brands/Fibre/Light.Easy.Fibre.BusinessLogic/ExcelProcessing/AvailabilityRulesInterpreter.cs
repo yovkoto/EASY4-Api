@@ -13,7 +13,7 @@
     using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.WorkBooks.AvailabilityRulesInterpreterConfig.Classes;
     using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.WorkBooks.AvailabilityRulesInterpreterConfig;
     using Newtonsoft.Json;
-    using Light.Easy.Fibre.Domain.Classes.DTO.Own.Responses.AvailabilitySpecifics.AvailabilityCombinations;
+    using Light.Easy.Fibre.Domain.Classes.DTO.Own.Responses.AvailabilityCombinations;
 
     public class AvailabilityRulesInterpreter
     {

@@ -44,7 +44,7 @@
         [InlineData("vfb")]
         [InlineData("otelo")]
         [InlineData("cable")]
-        [InlineData("fibre")]
+        [InlineData("tivano")]
         [InlineData("dsl")]
         [InlineData("unity")]
         public async Task GetByKey_ReturnsCorrectBrandForKey(string key)

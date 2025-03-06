@@ -2,7 +2,7 @@
 {
     using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Common;
     using Light.Easy.Fibre.Domain.Classes.Definitions;
-    using Light.Easy.Fibre.Domain.Classes.DTO.Own.Responses.AvailabilitySpecifics.AvailabilityCombinations;
+    using Light.Easy.Fibre.Domain.Classes.DTO.Own.Responses.AvailabilityCombinations;
     using Light.Easy.Fibre.Domain.Enumerations;
 
     public class VisibilityModifiersProcessor : ExcelCellProcessor<VisibilityModifiers>

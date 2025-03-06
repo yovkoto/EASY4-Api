@@ -15,9 +15,6 @@
 
     public class ApiRequest : IApiRequest
     {
-        // the value is no longer the fnvoid because of https://lightds.atlassian.net/browse/LDEV-1408
-        public const string Void = "97564551";
-
         public ApiRequest()
         {
             this.Headers = new Dictionary<string, string>()

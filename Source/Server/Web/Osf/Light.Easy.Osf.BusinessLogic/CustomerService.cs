@@ -290,8 +290,7 @@
             }
             else
             {
-                // 2025-02-28 sm: https://lightds.atlassian.net/browse/LDEV-1857, just continue
-                // throw new EasyException(ErrorCodes.Container.Osf.OsfCustomerSearchNotFound);
+                throw new EasyException(ErrorCodes.Container.Osf.OsfCustomerSearchNotFound);
             }
 
             return result;
