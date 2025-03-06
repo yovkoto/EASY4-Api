@@ -191,9 +191,6 @@ data:
 
     #PidFile /run/sshd.pid
     #MaxStartups 10:30:100
-
-    MaxStartups 100:30:200
-
     #PermitTunnel no
     #ChrootDirectory none
     #VersionAddendum none
@@ -301,7 +298,7 @@ metadata:
   # annotations:
   #   service.beta.kubernetes.io/azure-pip-name: sftp-ip
   labels:
-    role: vf-sftp-service
+    app: vf-sftp
 spec:
   type: "LoadBalancer"
   loadBalancerIP: 40.115.55.29
@@ -312,6 +309,7 @@ spec:
     - 78.94.231.177/32 # Office DE
     - 89.1.219.84/32 # Freddy_Home
     - 94.217.227.41/32 # Freddy_Home2
+    - 10.0.0.0/8 # All inner kuber resources
   ports:
     - name: "ssh"
       port: 22
