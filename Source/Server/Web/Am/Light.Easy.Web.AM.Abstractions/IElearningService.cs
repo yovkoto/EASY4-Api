@@ -8,7 +8,7 @@
 
     public interface IElearningService : IReadWriteService<ELearning>
     {
-        Task<ELearning> HandleActivationCode(string username, string activationCode);
+        Task<ELearning> HandleActivationCode(User user, string username, string activationCode);
         Task<ELearning> GetByActivationCode(string activationCode);
     }
 }
