@@ -7,11 +7,14 @@ namespace Light.Easy.Fibre.Web.Controllers
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Web.Attributes;
     using Light.Easy.Domain.Web.Mvc.Extensions;
+    using Light.Easy.Fibre.BusinessLogic;
     using Light.Easy.Fibre.BusinessLogic.Abstractions;
-    using Light.Easy.Fibre.BusinessLogic.Availability;
     using Light.Easy.Fibre.BusinessLogic.Clients;
+    using Light.Easy.Fibre.BusinessLogic.ExternalResponseProcessors;
     using Light.Easy.Fibre.Domain.Classes.DTO.External.Responses;
+    using Light.Easy.Fibre.Domain.Classes.DTO.Own.Requests;
     using Light.Easy.Fibre.Domain.Classes.DTO.Own.Responses;
+    using Light.Easy.Fibre.Domain.Classes.DTO.Own.Responses.AvailabilitySpecifics;
     using Light.Easy.Fibre.Domain.Classes.Exceptions;
     using Light.Easy.Fibre.Domain.Enumerations;
     using Microsoft.AspNetCore.Mvc;
@@ -85,13 +88,10 @@ namespace Light.Easy.Fibre.Web.Controllers
             return await HandleWorkBookUpload(fileUpload, WorkBookTypes.AvailabilityRulesInterpreterConfig);
         }
 
-        /// <summary>
-        /// The Fibre UI fields rules retrieval endpoint.
-        /// </summary>
         [HttpGet("[action]")]
         public AvailabilityCombinationsResponse GetFibreFieldsRules()
         {
-            var combinations = AvailabilityStaticResourcesShim.CachedAvailabilityCombinations;
+            var combinations = StaticResourcesShim.CachedAvailabilityCombinations;
 
             return new AvailabilityCombinationsResponse()
             {
@@ -102,25 +102,65 @@ namespace Light.Easy.Fibre.Web.Controllers
         [HttpPost("[action]")]
         public async Task<IActionResult> GetAvailability(OperationContextTyped<Address> context)
         {
-            return await EasyWrapper<AvailabilityResponseRaw>.RunAutoAsync<AvailabilityResponseRaw, object>(
-                async () =>
-                {
-                    var responseRaw = await tivanoBrandServiceClient.GetAvailabilityAsync(context.Unwrap(this.HttpContext));
+            try
+            {
+                return
+                    await EasyWrapper<AvailabilityResponseRaw>.RunAutoAsync<AvailabilityResponseRaw, object>
+                    (
+                        async () =>
+                        {
+                            var responseRaw = await tivanoBrandServiceClient.GetAvailabilityAsync(context.Unwrap(this.HttpContext));
 
-                    var processor = new AvailabilityResponseProcessor(responseRaw);
-                    processor.Process();
+                            var processor = new AvailabilityResponseProcessor(responseRaw);
+                            processor.Process();
 
-                    var result = processor.Result;
+                            var result = processor.Result;
 
-                    return result;
-                },
-                null, null);
+                            return result;
+                        },
+                        null,
+                        null
+                    );
+            }
+            catch (ExcelProcessingExceptionBase epex)
+            {
+                return new BadRequestObjectResult($"Excel processing error: {epex.Message}");
+            }
+            catch (Exception e)
+            {
+                logger.LogError(e, $"{nameof(GetAvailability)}: General error.");
+
+                return new BadRequestObjectResult($"General error: {e.Message}");
+            }
+        }
+
+        [HttpPost("[action]")]
+        public async Task<IActionResult> ValidateOrderConstraints(ValidateOrderConstraintsRequest dto)
+        {
+            return
+                await EasyWrapper<ValidateOrderConstraintsResponse>.RunAutoAsync<ValidateOrderConstraintsResponse, ValidateOrderConstraintsResponse>
+                (
+                    async () =>
+                    {
+                        var oc = OperationContext.CreateInstanceFromHttp(this.HttpContext);
+                        oc.Model = dto;
+
+                        var responseRaw = await tivanoBrandServiceClient.ValidateOrderConstraintsAsync(oc);
+
+                        var processor = new ValidateOrderConstraintsReponseProcessor(responseRaw, logger);
+                        processor.Process();
+
+                        return processor.Result;
+                    },
+                    null,
+                    null
+                );
         }
 
         [HttpGet("[action]")]
         public AvailabilityCombinationsResponse GetCombinationsStatic()
         {
-            return AvailabilityStaticResourcesShim.ReadRulesFromStaticJson();
+            return StaticResourcesShim.ReadRulesFromStaticJson();
         }
     }
 }

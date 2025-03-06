@@ -10,6 +10,7 @@ using Light.Easy.Domain.Web.Extensions;
 using Light.Easy.Fibre.BusinessLogic;
 using Light.Easy.Fibre.BusinessLogic.Abstractions;
 using Light.Easy.Fibre.BusinessLogic.Clients;
+using Light.Easy.Fibre.BusinessLogic.Profiles;
 using Light.Easy.Store.Web;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
@@ -30,7 +31,7 @@ public class Startup : EasyStartupBase
 
     public void ConfigureServices(IServiceCollection services)
     {
-        this.ConfigureServicesBase(services);
+        this.ConfigureServicesBase(services, profileAssemblyMarkerTypes: typeof(OrderProfile));
 
         services.AddScoped<IFibreService, FibreService>();
 

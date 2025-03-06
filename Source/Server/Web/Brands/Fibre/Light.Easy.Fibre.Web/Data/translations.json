@@ -1,0 +1,24 @@
+{
+    "translations": [
+        {
+            "keyPhrases": [
+                "Must be specified with id=",
+                " and one of the values "
+            ],
+            "translatedPhrases": [
+                "Something for ",
+                " in German "
+            ]
+        },
+        {
+            "keyPhrases": [
+                "Must be specified with id=",
+                " and one of the values "
+            ],
+            "translatedPhrases": [
+                "Something for ",
+                " in German "
+            ]
+        }
+    ]
+}

@@ -48,6 +48,9 @@
 
         public int? CommissionPoints { get; set; }
 
+        /// <summary>
+        /// Will contain the unique epos - contractid.
+        /// </summary>
         public string EposId { get; set; }
 
         public EActivationType ActivationType { get; set; }
@@ -66,7 +69,7 @@
 
         public string RvnId { get; set; }
 
-        public string ProcessContext { get; set; }
+        ////2025-02-25 sm public string ProcessContext { get; set; }
 
         /// <summary>
         /// 2023-12-12 sm: Represents the CS id from LIG. It will be filled in booking/order/get.
@@ -76,9 +79,9 @@
         /// <summary>
         /// The category of the booked product <see cref="CatKeys"/>.
         /// </summary>
-        public string CatId { get; set; }
+        ////2025-02-25 sm public string CatId { get; set; }
 
-        public List<PricePerMonth> TotalPrices { get; set; }
+        ////2025-02-25 sm public List<PricePerMonth> TotalPrices { get; set; }
 
         public string PromoCode { get; set; } = null;
 
@@ -104,7 +107,7 @@
         public EPortingType? PortingType { get; set; }
 
         /// <summary>
-        /// for cable - how much number are being ported
+        /// for cable - how much number are being ported.
         /// </summary>
         public EPortingNumberType? PortingNumberType { get; set; }
 
@@ -140,9 +143,9 @@
         public object Products { get; set; }
 
         /// <summary>
-        /// dynamic prop, for now used in multisimbooking where based on a rule a service should or should not be added from osfpropertymap
+        /// dynamic prop, for now used in multisimbooking where based on a rule a service should or should not be added from osfpropertymap.
         /// </summary>
-        public dynamic DynamicObject { get; set; }
+        ////2025-02-25 sm public dynamic DynamicObject { get; set; }
 
         /// <summary>
         /// Just for the purpose of logging - will be set in Ds.Archive.

@@ -15,12 +15,13 @@
     using Light.Easy.Domain.Messaging.Services;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Error;
+    using Light.Easy.Fibre.Domain.Classes.DTO.External.Requests;
     using Light.Easy.Fibre.Domain.Classes.DTO.External.Responses;
+    using Light.Easy.Fibre.Domain.Classes.DTO.External.Responses.ValidateOrderConstraints;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Store.Web;
     using Light.Easy.Tivano.BusinessLogic;
     using Light.Easy.Tivano.BusinessLogic.Abstractions;
-    using Light.Easy.Tivano.Domain.Request;
     using Light.Easy.Tivano.Domain.Response;
     using MassTransit;
     using Microsoft.Extensions.Logging;
@@ -36,7 +37,7 @@
         private readonly ICache cache;
         private readonly IBus bus;
         private readonly JournalBusService journalService;
-        private readonly TivanoCache brandCache;
+        private readonly FibreCache brandCache;
 
         public TivanoBrandServiceClient(IBrandApiService brandApiService, IStoreWebService storeWebService, ILogger<TivanoBrandServiceClient> logger, IBookingService bookingService, ICache cache, IBus bus)
         {
@@ -47,12 +48,19 @@
             this.bookingService = bookingService;
             this.bus = bus;
             journalService = new JournalBusService(this.bus);
-            brandCache = new TivanoCache(this.cache, this.storeWebService, this.logger);
+            brandCache = new FibreCache(this.cache, this.storeWebService, this.logger);
         }
 
         public async Task<AvailabilityResponseRaw> GetAvailabilityAsync(OperationContext operation)
         {
             var response = await brandApiService.RunAsync<AvailabilityProductsResponse, AvailabilityResponseRaw>(this.PrepareRequest(new GetAvailabilityRequest(operation)));
+
+            return response.Data;
+        }
+
+        public async Task<ValidateOrderConstraintsReponseRaw> ValidateOrderConstraintsAsync(OperationContext operation)
+        {
+            var response = await brandApiService.RunAsync<ValidateOrderConstraintsExternalResponse, ValidateOrderConstraintsReponseRaw>(this.PrepareRequest(new ValidateOrderConstraintsApiRequest(operation)));
 
             return response.Data;
         }
