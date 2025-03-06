@@ -464,6 +464,27 @@
             return MappingProfile.MapperInstance.Map<User, UserDTO>(u);
         }
 
+        public async Task<int> UpdateUserUnlockDateByEmail(string email, DateTime timestamp)
+        {
+            var users = await this.mainRepository.Query()
+                .Where(x => x.Email == email)
+                .ToListAsync();
+
+            if (!users.Any())
+            {
+                throw new EasyException(ErrorCodes.Container.Am.UserNotFound);
+            }
+
+            foreach (var user in users)
+            {
+                user.UnlockDate = timestamp;  // Update UnlockDate for each user
+            }
+
+            await this.mainRepository.UpdateRange(users);  // Save all updates at once
+
+            return users.Count;  // Return number of updated rows
+        }
+
         public async Task PatchRoles(string username, IEnumerable<string> roles)
         {
             var u = await this.GetByUsername(username);

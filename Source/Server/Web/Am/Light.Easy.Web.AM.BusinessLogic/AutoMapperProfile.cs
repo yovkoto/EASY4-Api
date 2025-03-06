@@ -22,6 +22,10 @@
     {
         public AutoMapperProfile()
         {
+
+            this.CreateMap<ELearning, ELearningDTO>();
+            this.CreateMap<ELearningDTO, ELearning>();
+
             this.CreateMap<Account, Dealer>()
                 .ForMember(des => des.AccountTypeId, opt => opt.MapFrom(src => src.AccountTypeId));
             this.CreateMap<BaseEntity<string>, Dealer>().
