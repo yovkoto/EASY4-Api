@@ -35,5 +35,11 @@
         /// is signed via ID now app digitally
         /// </summary>
         PerformDsSecurityCheck = 16,
+
+
+        /// <summary>
+        /// when set eLearning activate, else disable eLearning
+        /// </summary>
+        ParticipateElearning = 32
     }
 }
