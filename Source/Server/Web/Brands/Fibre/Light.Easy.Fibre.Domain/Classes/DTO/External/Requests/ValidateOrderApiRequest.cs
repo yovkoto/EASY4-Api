@@ -5,7 +5,6 @@
     using Light.Easy.Brand.BusinessLogic;
     using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Security;
-    using Light.Easy.Fibre.Domain.Classes.DTO.External.Requests.XML;
     using Light.Easy.Fibre.Domain.Classes.DTO.Own.Requests;
 
     public class ValidateOrderApiRequest : ApiRequest
@@ -18,7 +17,7 @@
 
             Model = m.SerializeToXmlString().Normalize();
 
-            Url = $"/order-constraints/{m.Void}/";
+            Url = $"/order-constraints/{Void}/";
 
             SuccessCodes = new List<int>()
             {

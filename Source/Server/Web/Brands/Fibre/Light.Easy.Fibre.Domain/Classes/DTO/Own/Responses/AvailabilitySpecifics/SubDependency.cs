@@ -2,7 +2,7 @@
 {
     public class SubDependency
     {
-        public string DetailKey { get; set; }
-        public List<string> Products { get; set; }
+        public string ProductTypeId { get; set; }
+        public List<string> Subs { get; set; }
     }
 }

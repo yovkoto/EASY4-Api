@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Cable.BusinessLogic.Profiles
+﻿namespace Light.Easy.Fibre.BusinessLogic.Profiles
 {
     // using AutoMapper;
     public class OrderProfile // : Profile

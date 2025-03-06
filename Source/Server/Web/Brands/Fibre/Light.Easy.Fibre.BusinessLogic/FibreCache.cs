@@ -9,7 +9,7 @@
     using System;
     using System.Threading.Tasks;
 
-    public class TivanoCache : ICacheable
+    public class FibreCache : ICacheable
     {
         private readonly ICache cache;
 
@@ -17,7 +17,7 @@
 
         private readonly ILogger logger;
 
-        public TivanoCache(ICache cache, IStoreWebService storeWebService, ILogger logger)
+        public FibreCache(ICache cache, IStoreWebService storeWebService, ILogger logger)
         {
             this.cache = cache;
             this.storeWebService = storeWebService;

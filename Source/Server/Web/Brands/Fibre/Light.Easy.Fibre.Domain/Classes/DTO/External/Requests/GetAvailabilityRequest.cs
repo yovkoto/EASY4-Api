@@ -12,8 +12,7 @@
             Method = HttpMethod.Get;
             var m = context.Model as Easy.Domain.Shared.Models.Address;
 
-            // the value is no longer the fnvoid because of https://lightds.atlassian.net/browse/LDEV-1408
-            Url = $"/products-with-details/" + "97564551" + "/" + m.Zip + "/" + m.City + "/" + m.Street + "/" + m.Nr + m.Nre;
+            Url = $"/products-with-details/{Void}/{m.Zip}/{m.City}/{m.Street}/" + m.Nr + m.Nre;
             Operation = context;
 
             SuccessCodes = new List<int>()

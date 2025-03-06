@@ -2,8 +2,8 @@
 {
     public class Product
     {
-        public string ProductId { get; set; }
+        public string Id { get; set; }
 
-        public SubDependencies SubDependencies { get; set; }
+        public List<ProductType> ProductTypes { get; set; }
     }
 }
