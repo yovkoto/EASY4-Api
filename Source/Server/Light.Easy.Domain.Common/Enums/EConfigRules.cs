@@ -35,5 +35,10 @@
         /// is signed via ID now app digitally
         /// </summary>
         PerformDsSecurityCheck = 16,
+
+        /// <summary>
+        /// if set the new rules for elearnining will apply in sso.
+        /// </summary>
+        ParticipateELearnining = 32,
     }
 }
