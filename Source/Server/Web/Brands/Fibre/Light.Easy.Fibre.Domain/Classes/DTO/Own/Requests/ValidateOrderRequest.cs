@@ -5,7 +5,5 @@
     [Serializable]
     [XmlRoot(ElementName = "product-and-location")]
     public class ValidateOrderRequest : External.Requests.XML.ValidateOrderXML
-    {
-        public string Void { get; set; }
-    }
+    { }
 }

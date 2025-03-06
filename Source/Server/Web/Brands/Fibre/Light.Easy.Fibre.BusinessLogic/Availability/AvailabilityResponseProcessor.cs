@@ -4,6 +4,7 @@
     using Light.Easy.Fibre.Domain.Classes.DTO.External.Responses;
     using Light.Easy.Fibre.Domain.Classes.DTO.Own.Responses;
     using Light.Easy.Fibre.Domain.Classes.DTO.Own.Responses.AvailabilitySpecifics;
+    using System.Runtime.CompilerServices;
 
     public class AvailabilityResponseProcessor
     {
@@ -30,7 +31,7 @@
             Result.Context = responseRaw.Context;
         }
 
-        private void BindAvailabilityCombination()
+        private void LoadAvailabilityCombination()
         {
             //The current assumption is that only a SINGLE combination (supplier & access indicator) is
             //possible for a given address. Therefore, we take the first product to determine it.
@@ -67,83 +68,99 @@
             Result.Specifics.AvailabilityCombination = combination;
         }
 
-        private void BindProductDependencies()
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private static Sub ToSub(DetailValue detailValue)
         {
-            var allProducts = new List<Product>();
-
-            foreach (var product in Result.ProductsWithDetails)
+            var result = new Sub()
             {
-                var productDto = new Product()
-                {
-                    ProductId = product.id
-                };
+                Id = detailValue.id
+            };
 
-                var details = product.details;
+            var requires = detailValue.requires;
+            var disallows = detailValue.disallows;
 
-                if (details != null)
-                {
-                    foreach (var detail in details)
-                    {
-                        foreach (var value in detail.values)
-                        {
-                            var id = value.id;
+            var hasRequires = requires != null && requires.Any();
+            var hasDisallows = disallows != null && disallows.Any();
 
-                            var requires = value.requires;
-                            var disallows = value.disallows;
-
-                            var hasRequires = requires != null && requires.Any();
-                            var hasDisallows = disallows != null && disallows.Any();
-
-                            if (hasRequires || hasDisallows)
-                            {
-                                var subDependencies = new SubDependencies();
-
-                                subDependencies.SubId = id;
-
-                                if (hasRequires)
-                                {
-                                    subDependencies.Requires = requires!
-                                                                    .SelectMany(x =>
-                                                                                    x
-                                                                                    .values
-                                                                                    .ConvertAll(y =>
-                                                                                                    new SubDependency()
-                                                                                                    {
-                                                                                                        DetailKey = x.key,
-                                                                                                        Products = x.values
-                                                                                                    }
-                                                                                                )
-                                                                                )
-                                                                    .ToList();
-                                }
-
-                                if (hasDisallows)
-                                {
-                                    subDependencies.Disallows = disallows!
-                                                                      .SelectMany(x =>
-                                                                                  x
-                                                                                  .values
-                                                                                  .ConvertAll(y =>
-                                                                                                    new SubDependency()
-                                                                                                    {
-                                                                                                        DetailKey = x.key,
-                                                                                                        Products = x.values
-                                                                                                    }
-                                                                                              )
-                                                                                  )
-                                                                      .ToList();
-                                }
-
-                                productDto.SubDependencies = subDependencies;
-                            }
-                        }
-                    }
-                }
-
-                allProducts.Add(productDto);
+            if (hasRequires)
+            {
+                result.Requires = requires!
+                                            .SelectMany(x =>
+                                                            x
+                                                            .values
+                                                            .ConvertAll(y =>
+                                                                            new SubDependency()
+                                                                            {
+                                                                                ProductTypeId = x.key,
+                                                                                Subs = x.values
+                                                                            }
+                                                                        )
+                                                        )
+                                            .ToList();
             }
 
-            Result.Specifics.Products = allProducts;
+            if (hasDisallows)
+            {
+                result.Disallows = disallows!
+                                            .SelectMany(x =>
+                                                        x
+                                                        .values
+                                                        .ConvertAll(y =>
+                                                                        new SubDependency()
+                                                                        {
+                                                                            ProductTypeId = x.key,
+                                                                            Subs = x.values
+                                                                        }
+                                                                    )
+                                                        )
+                .ToList();
+            }
+
+            return result;
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private ProductType ToProductType(Detail detail)
+        {
+            var result = new ProductType()
+            {
+                Id = detail.key
+            };
+
+            if (detail.values != null)
+            {
+                result.Subs = detail.values.ConvertAll(x => ToSub(x));
+            }
+
+            return result;
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private Product ToProduct(ProductsWithDetail productWithDetail)
+        {
+            var result = new Product()
+            {
+                Id = productWithDetail.id
+            };
+
+            var details = productWithDetail.details;
+
+            if (details != null)
+            {
+                result.ProductTypes = details.ConvertAll(x => ToProductType(x));
+            }
+
+            return result;
+        }
+
+        private void LoadProducts()
+        {
+            var productsWithDetails = Result.ProductsWithDetails;
+
+            if (productsWithDetails != null)
+            {
+                Result.Specifics.Products = productsWithDetails.ConvertAll(x => ToProduct(x));
+            }
         }
 
         private void HandleRemoteErrors()
@@ -162,9 +179,9 @@
 
             LoadFromRawAvailabilityResponse();
 
-            BindAvailabilityCombination();
+            LoadAvailabilityCombination();
 
-            BindProductDependencies();
+            LoadProducts();
         }
     }
 }
