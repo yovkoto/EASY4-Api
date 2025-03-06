@@ -7,15 +7,16 @@ namespace Light.Easy.Fibre.Web.Controllers
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Web.Attributes;
     using Light.Easy.Domain.Web.Mvc.Extensions;
+    using Light.Easy.Fibre.BusinessLogic;
     using Light.Easy.Fibre.BusinessLogic.Abstractions;
-    using Light.Easy.Fibre.BusinessLogic.Availability;
     using Light.Easy.Fibre.BusinessLogic.Clients;
+    using Light.Easy.Fibre.BusinessLogic.ExternalResponseProcessors;
     using Light.Easy.Fibre.Domain.Classes.DTO.External.Responses;
     using Light.Easy.Fibre.Domain.Classes.DTO.Own.Requests;
+    using Light.Easy.Fibre.Domain.Classes.DTO.Own.Responses;
     using Light.Easy.Fibre.Domain.Classes.DTO.Own.Responses.AvailabilitySpecifics;
     using Light.Easy.Fibre.Domain.Classes.Exceptions;
     using Light.Easy.Fibre.Domain.Enumerations;
-    using Light.Easy.Web.Otelo.Domain.Model.Customer;
     using Microsoft.AspNetCore.Mvc;
     using System.Runtime.CompilerServices;
     using System.Text;
@@ -90,7 +91,7 @@ namespace Light.Easy.Fibre.Web.Controllers
         [HttpGet("[action]")]
         public AvailabilityCombinationsResponse GetFibreFieldsRules()
         {
-            var combinations = AvailabilityStaticResourcesShim.CachedAvailabilityCombinations;
+            var combinations = StaticResourcesShim.CachedAvailabilityCombinations;
 
             return new AvailabilityCombinationsResponse()
             {
@@ -134,19 +135,22 @@ namespace Light.Easy.Fibre.Web.Controllers
         }
 
         [HttpPost("[action]")]
-        public async Task<IActionResult> ValidateOrder(ValidateOrderRequest dto)
+        public async Task<IActionResult> ValidateOrderConstraints(ValidateOrderConstraintsRequest dto)
         {
             return
-                await EasyWrapper<ValidateOrderReponseRaw>.RunAutoAsync<ValidateOrderReponseRaw, object>
+                await EasyWrapper<ValidateOrderConstraintsResponse>.RunAutoAsync<ValidateOrderConstraintsResponse, ValidateOrderConstraintsResponse>
                 (
                     async () =>
                     {
                         var oc = OperationContext.CreateInstanceFromHttp(this.HttpContext);
                         oc.Model = dto;
 
-                        var responseRaw = await tivanoBrandServiceClient.ValidateOrderAsync(oc);
+                        var responseRaw = await tivanoBrandServiceClient.ValidateOrderConstraintsAsync(oc);
 
-                        return responseRaw;
+                        var processor = new ValidateOrderConstraintsReponseProcessor(responseRaw, logger);
+                        processor.Process();
+
+                        return processor.Result;
                     },
                     null,
                     null
@@ -156,7 +160,7 @@ namespace Light.Easy.Fibre.Web.Controllers
         [HttpGet("[action]")]
         public AvailabilityCombinationsResponse GetCombinationsStatic()
         {
-            return AvailabilityStaticResourcesShim.ReadRulesFromStaticJson();
+            return StaticResourcesShim.ReadRulesFromStaticJson();
         }
     }
 }

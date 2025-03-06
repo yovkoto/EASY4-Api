@@ -1,22 +1,15 @@
-﻿namespace Light.Easy.Tivano.Web.Messaging.Consumers
+﻿namespace Light.Easy.Fibre.Web.Messaging.Consumers
 {
     using AutoMapper;
     using Light.Easy.Brand.Abstractions;
-    using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Messaging.Models;
     using Light.Easy.Domain.Messaging.Requests;
     using Light.Easy.Domain.Messaging.Responses;
     using Light.Easy.Domain.Security;
-    using Light.Easy.Domain.Shared.Models.CheckAvailability;
     using Light.Easy.Fibre.BusinessLogic.Clients;
-    using Light.Easy.Gateway.Domain.Address.Messages;
-    using Light.Easy.Tivano.BusinessLogic;
-    using Light.Easy.Tivano.BusinessLogic.Abstractions;
     using MassTransit;
     using Microsoft.Extensions.Logging;
-    using Newtonsoft.Json;
     using System;
-    using System.Collections.Generic;
     using System.Linq;
     using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
@@ -35,11 +28,11 @@
             this.bus = bus;
             this.mapper = mapper;
             this.logger = logger;
-    }
+        }
 
         public new async Task Consume(ConsumeContext<AvailabilityRequestHook> context)
         {
-            this.Log(context);
+            Log(context);
 
             AvailabilityBrand brand = new AvailabilityBrand(BrandKeys.Tivano);
 
@@ -49,7 +42,7 @@
                 operationContext.Model = context.Message.Address;
                 operationContext.Id = Guid.NewGuid();
 
-                var res = await ((TivanoBrandServiceClient)this.brandService).GetAvailabilityAsync(operationContext);
+                var res = await ((TivanoBrandServiceClient)brandService).GetAvailabilityAsync(operationContext);
 
                 brand.Products = res.ProductsWithDetails
                     .Select(x => new AvailabilityProduct()
@@ -60,10 +53,10 @@
             }
             catch (Exception ex)
             {
-                brand.Error = (new Easy.Domain.Shared.Error.EasyException(ErrorCodes.Internal.AvailabilityFailed, ex)).ToApiError();
+                brand.Error = new Easy.Domain.Shared.Error.EasyException(ErrorCodes.Internal.AvailabilityFailed, ex).ToApiError();
             }
 
-            await this.bus.Publish(brand);
+            await bus.Publish(brand);
         }
     }
 }

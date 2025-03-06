@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Fibre.BusinessLogic.Availability
+﻿namespace Light.Easy.Fibre.BusinessLogic.ExternalResponseProcessors
 {
     using Light.Easy.Fibre.Domain.Classes.DTO.External.Responses;
     using Light.Easy.Fibre.Domain.Classes.DTO.Own.Responses.AvailabilitySpecifics;

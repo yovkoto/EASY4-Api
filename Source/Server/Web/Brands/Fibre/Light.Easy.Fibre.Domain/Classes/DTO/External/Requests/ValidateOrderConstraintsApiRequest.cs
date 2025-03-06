@@ -7,13 +7,13 @@
     using Light.Easy.Domain.Security;
     using Light.Easy.Fibre.Domain.Classes.DTO.Own.Requests;
 
-    public class ValidateOrderApiRequest : ApiRequest
+    public class ValidateOrderConstraintsApiRequest : ApiRequest
     {
-        public ValidateOrderApiRequest(OperationContext context)
+        public ValidateOrderConstraintsApiRequest(OperationContext context)
         {
             Method = HttpMethod.Put;
 
-            var m = context.Model as ValidateOrderRequest;
+            var m = context.Model as ValidateOrderConstraintsRequest;
 
             Model = m.SerializeToXmlString().Normalize();
 
