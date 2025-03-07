@@ -3,6 +3,7 @@
     public class ValidateOrderConstraintsResponse
     {
         public List<OrderConstraintValidationMessage> ValidationMessages { get; set; }
+        public string ExternalAPIRawErrorText { get; set; }
 
         public ValidateOrderConstraintsResponse()
         {

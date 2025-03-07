@@ -10,6 +10,7 @@
     {
         private readonly ValidateOrderConstraintsReponseRaw responseRaw;
         private readonly ILogger logger;
+        private readonly string externalAPIRawErrorText;
 
         public VOCResult VOCResult { get; private set; }
         public ValidateOrderConstraintsResponse Result { get; private set; }
@@ -19,22 +20,22 @@
             this.responseRaw = responseRaw;
             this.logger = logger;
 
+            externalAPIRawErrorText = responseRaw?.Error?.Message;
+
             Result = new ValidateOrderConstraintsResponse();
         }
 
         private void DeserializeVOCResult()
         {
-            var json = responseRaw?.Error?.Message;
-
-            if (!string.IsNullOrWhiteSpace(json))
+            if (!string.IsNullOrWhiteSpace(externalAPIRawErrorText))
             {
                 try
                 {
-                    VOCResult = JsonConvert.DeserializeObject<VOCResult>(json);
+                    VOCResult = JsonConvert.DeserializeObject<VOCResult>(externalAPIRawErrorText);
                 }
                 catch (Exception ex)
                 {
-                    logger.LogError(ex, $"Error trying to deserialize JSON: \"{json}\" to {nameof(VOCResult)}.");
+                    logger.LogError(ex, $"Error trying to deserialize JSON: \"{externalAPIRawErrorText}\" to {nameof(VOCResult)}.");
                 }
             }
         }
@@ -59,6 +60,19 @@
                                                 })
                                                 .ToList();
             }
+            else
+            {
+                Result.ValidationMessages = new List<OrderConstraintValidationMessage>()
+                {
+                    new OrderConstraintValidationMessage()
+                    {
+                        Text = generalErrorMessage,
+                        UIText = Translator.TryTranslate(generalErrorMessage)
+                    }
+                };
+            }
+
+            Result.ExternalAPIRawErrorText = externalAPIRawErrorText;
         }
 
         public void Process()
