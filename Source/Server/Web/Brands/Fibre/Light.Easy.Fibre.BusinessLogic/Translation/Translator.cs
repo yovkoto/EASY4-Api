@@ -46,6 +46,11 @@
 
         public static string TryTranslate(string text)
         {
+            if (string.IsNullOrWhiteSpace(text))
+            {
+                return string.Empty;
+            }
+
             foreach (var translation in Translations)
             {
                 var keyPhrases = translation.KeyPhrases;

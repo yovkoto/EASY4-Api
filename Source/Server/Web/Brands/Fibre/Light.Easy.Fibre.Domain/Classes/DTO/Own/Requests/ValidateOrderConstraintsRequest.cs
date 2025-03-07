@@ -4,6 +4,6 @@
 
     [Serializable]
     [XmlRoot(ElementName = "product-and-location")]
-    public class ValidateOrderConstraintsRequest : External.Requests.XML.ValidateOrderXML
+    public class ValidateOrderConstraintsRequest : External.Requests.XML.ValidateOrderConstraintsXMLRequest
     { }
 }

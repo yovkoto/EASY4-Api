@@ -41,7 +41,10 @@
 
         private void GenerateResponse()
         {
-            var errorDetails = VOCResult?.Error?.Details;
+            var error = VOCResult?.Error;
+            var errorDetails = error?.Details;
+
+            var generalErrorMessage = error?.Text ?? string.Empty;
 
             if (errorDetails != null)
             {
@@ -51,8 +54,8 @@
                                                 {
                                                     Code = x.Code,
                                                     Location = x.Location,
-                                                    Text = x.Text,
-                                                    UIText = Translator.TryTranslate(x.Text)
+                                                    Text = x.Text ?? generalErrorMessage,
+                                                    UIText = Translator.TryTranslate(x.Text ?? generalErrorMessage)
                                                 })
                                                 .ToList();
             }
