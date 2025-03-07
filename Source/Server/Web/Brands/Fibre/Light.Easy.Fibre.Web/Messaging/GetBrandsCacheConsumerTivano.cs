@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Tivano.Web.Messaging
+﻿namespace Light.Easy.Fibre.Web.Messaging
 {
     using System.Collections.Generic;
     using System.Threading.Tasks;

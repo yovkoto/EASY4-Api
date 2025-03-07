@@ -4,7 +4,7 @@
 
     [Serializable]
     [XmlRoot(ElementName = "product-and-location")]
-    public class ValidateOrderXML
+    public class ValidateOrderConstraintsXMLRequest
     {
         [XmlElement("product")]
         public ValidatedProduct Product { get; set; }
@@ -29,10 +29,17 @@
         [XmlElement("address")]
         public Address Address { get; set; }
 
-        //[XmlElement("previous-provider")]
-        //public string Provider { get; set; }
+        [XmlElement("previous-provider", IsNullable = true)]
+        public string? PreviousProvider { get; set; }
 
-        //[XmlElement("existing-phone-numbers", IsNullable = false)]
-        //public ContactPhone PortingNumber { get; set; }
+        [XmlElement("existing-phone-numbers", IsNullable = true)]
+        public List<ValidatedPhoneNumber>? ExistingPhoneNumbers { get; set; }
+    }
+
+    [Serializable()]    
+    public class ValidatedPhoneNumber
+    {
+        [XmlElement("number")]
+        public string Number { get; set; }
     }
 }

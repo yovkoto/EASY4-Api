@@ -17,6 +17,7 @@
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Fibre.Domain.Classes.DTO.External.Requests;
     using Light.Easy.Fibre.Domain.Classes.DTO.External.Responses;
+    using Light.Easy.Fibre.Domain.Classes.DTO.External.Responses.ValidateOrderConstraints;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Store.Web;
     using Light.Easy.Tivano.BusinessLogic;
@@ -57,9 +58,9 @@
             return response.Data;
         }
 
-        public async Task<ValidateOrderReponseRaw> ValidateOrderAsync(OperationContext operation)
+        public async Task<ValidateOrderConstraintsReponseRaw> ValidateOrderConstraintsAsync(OperationContext operation)
         {
-            var response = await brandApiService.RunAsync<ValidateOrderReponse, ValidateOrderReponseRaw>(this.PrepareRequest(new ValidateOrderApiRequest(operation)));
+            var response = await brandApiService.RunAsync<ValidateOrderConstraintsExternalResponse, ValidateOrderConstraintsReponseRaw>(this.PrepareRequest(new ValidateOrderConstraintsApiRequest(operation)));
 
             return response.Data;
         }

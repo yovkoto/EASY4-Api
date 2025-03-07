@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Fibre.BusinessLogic.Availability
+﻿namespace Light.Easy.Fibre.BusinessLogic
 {
     using System.Runtime.CompilerServices;
     using Light.Easy.Fibre.Domain.Enumerations;
@@ -14,18 +14,19 @@
     using Light.Easy.Fibre.Domain.Classes.DTO.Own.Responses.AvailabilitySpecifics;
     using Light.Easy.Fibre.Domain.Classes.DTO.Own.Responses.AvailabilitySpecifics.AvailabilityCombinations;
 
-    public static class AvailabilityStaticResourcesShim
+    public static class StaticResourcesShim
     {
         private const string PreviousFileNameTimeStampFormatString = "yyyy_MM_dd_HH-mm-ss-fff";
 
-        private const string FilePath = "Data/";
         private const string PreviousVersionsFilePath = FilePath + "Previous/";
         private const string CompressedFileExtenstion = "gz";
 
         private const string AvailabilityRulesWorkBookFileName = "Fibre_availability_rules.xlsx";
         private const string AvailabilityRulesInterpreterConfigWorkBookFileName = "Fibre_availability_rules_interpreter_config.xlsx";
 
+        public const string FilePath = "Data/";
         public const string RulesJson = FilePath + "tivano_fields_rules.json";
+        public const string TranslationsJson = FilePath + "translations.json";
 
         private static readonly Dictionary<WorkBookTypes, string> WorkBookTypesToFileNames
             = new Dictionary<WorkBookTypes, string>()
@@ -65,7 +66,7 @@
         {
             lock (_lockStaticJson)
             {
-                var json = File.ReadAllText(AvailabilityStaticResourcesShim.RulesJson);
+                var json = File.ReadAllText(RulesJson);
 
 
                 var result = JsonConvert.DeserializeObject<AvailabilityCombinationsResponse>(json);

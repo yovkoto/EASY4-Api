@@ -1,5 +1,6 @@
-﻿namespace Light.Easy.Fibre.BusinessLogic.Availability
+﻿namespace Light.Easy.Fibre.BusinessLogic.ExternalResponseProcessors
 {
+    using Light.Easy.Fibre.BusinessLogic;
     using Light.Easy.Fibre.BusinessLogic.ExcelProcessing;
     using Light.Easy.Fibre.Domain.Classes.DTO.External.Responses;
     using Light.Easy.Fibre.Domain.Classes.DTO.Own.Responses;
@@ -45,7 +46,7 @@
             var availabilityIndicator = firstProduct?.availabilityIndicator;
             //Note: Sales phase is not in use at the moment for combination matching.
 
-            var combinations = AvailabilityStaticResourcesShim.CachedAvailabilityCombinations;
+            var combinations = StaticResourcesShim.CachedAvailabilityCombinations;
 
             var combination = combinations
                                             .FirstOrDefault(
