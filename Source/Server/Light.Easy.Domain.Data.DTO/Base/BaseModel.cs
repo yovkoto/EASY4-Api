@@ -48,7 +48,6 @@
         public string Creator { get; set; }
 
         // 2021-10-13 sm removed for bookService.contract
-        [JsonIgnore]
         public virtual DateTime Created { get; set; } = DateTime.Now;
 
         [JsonIgnore]

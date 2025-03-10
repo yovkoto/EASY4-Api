@@ -19,6 +19,7 @@
 
             public const string StaticFiles = "static";
             public const string IoNba = "io-nba";
+            public const string elearning = "elearning";
 
             public const string IdNow = "idnow";
 
