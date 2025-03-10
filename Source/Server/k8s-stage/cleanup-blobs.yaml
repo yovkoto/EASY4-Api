@@ -1,0 +1,67 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: clean-blobs-cfg
+data:
+  cleanup.sh: |
+    #!/bin/bash
+    apt update && apt install curl -y
+
+    # Manual install Azure CLI dependancy as its not found anymore libssl1.1
+    curl http://security.debian.org/debian-security/pool/updates/main/o/openssl/libssl1.1_1.1.1n-0+deb10u5_amd64.deb > libssl1.1_1.1.1n-0+deb10u5_amd64.deb
+    dpkg -i libssl1.1_1.1.1n-0+deb10u5_amd64.deb
+
+    # Manual install Azure CLI dependancy as its not found anymore libffi7_3.3
+    curl http://ftp.de.debian.org/debian/pool/main/libf/libffi/libffi7_3.3-6_amd64.deb > libffi7_3.3-6_amd64.deb
+    dpkg -i libffi7_3.3-6_amd64.deb
+
+    # Install Azure CLI
+    curl -sL https://aka.ms/InstallAzureCLIDeb | bash
+
+    # Clean Blob Storage
+    az storage blob delete-batch -s message-data
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: clean-blobs
+  namespace: easy4
+  labels:
+    k8s-app: clean-blobs
+spec:
+  schedule: "0 4 * * *"
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          name: clean-blobs
+          labels:
+            k8s-app: clean-blobs
+        spec:
+          restartPolicy: "Never"
+          volumes:
+            - name: clean-blobs-cfg
+              configMap:
+                name: clean-blobs-cfg
+          containers:
+            - name: ingestor
+              volumeMounts:
+                - name: clean-blobs-cfg
+                  mountPath: /scripts
+              image: bitnami/minideb:latest
+              env:
+                - name: AZURE_STORAGE_ACCOUNT
+                  valueFrom:
+                    secretKeyRef:
+                      name: easy4-stage-secrets
+                      key: AZURE_STORAGE_ACCOUNT
+
+                - name: AZURE_STORAGE_CONNECTION_STRING
+                  valueFrom:
+                    secretKeyRef:
+                      name: easy4-stage-secrets
+                      key: AZURE_STORAGE_CONNECTION_STRING
+                - name: DEBIAN_FRONTEND
+                  value: nonintercative
+              args: ["/bin/bash", "/scripts/cleanup.sh"]
+      backoffLimit: 1

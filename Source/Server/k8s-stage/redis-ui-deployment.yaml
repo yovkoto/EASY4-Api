@@ -1,0 +1,70 @@
+# apiVersion: v1
+# kind: ConfigMap
+# metadata:
+#   name: p3x-redis-ui-settings
+# data:
+#   .p3xrs-conns.json: |
+#     {
+#       "list": [
+#           {
+#               "name": "redis",
+#               "host": "redis",
+#               "port": 6379,
+#               "id": "P3Xid65fa8408d7101000355a4585fdec21",
+#               "tlsWithoutCert": false,
+#               "tlsRejectUnauthorized": true,
+#               "cluster": true,
+#               "nodes": []
+#           }
+#       ],
+#       "license": ""
+#     }
+# ---
+# apiVersion: v1
+# kind: Service
+# metadata:
+#   name:  redis-ui
+#   labels:
+#     app.kubernetes.io/name: redis-ui
+# spec:
+#   ports:
+#   - port: 7843
+#     targetPort: p3x-redis-ui
+#     name: p3x-redis-ui
+#   selector:
+#     app.kubernetes.io/name: redis-ui
+# ---
+# apiVersion: apps/v1
+# kind: StatefulSet
+# metadata:
+#   name: redis-ui
+# spec:
+#   selector:
+#     matchLabels:
+#       app: redis-ui # has to match .spec.template.metadata.labels
+#   serviceName: "redis-ui"
+#   replicas: 0 # by default is 1
+#   template:
+#     metadata:
+#       labels:
+#         app: redis-ui # has to match .spec.selector.matchLabels
+#     spec:
+#       terminationGracePeriodSeconds: 10
+#       containers:
+#       - env:
+#         - name: TZ
+#           value: Europe/Berlin
+#         name: redis-ui
+#         image: patrikx3/p3x-redis-ui
+#         imagePullPolicy: IfNotPresent
+#         ports:
+#         - name: p3x-redis-ui
+#           containerPort: 7843
+#         volumeMounts:
+#         - name: p3x-redis-ui-settings
+#           mountPath: /settings/.p3xrs-conns.json
+#           subPath: .p3xrs-conns.json
+#       volumes:
+#       - name: p3x-redis-ui-settings
+#         configMap:
+#           name: p3x-redis-ui-settings

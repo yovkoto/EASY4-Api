@@ -1,0 +1,27 @@
+config:
+  clients:
+    - url: http://loki.monitoring.svc.cluster.local:3100/loki/api/v1/push
+
+  snippets:
+    pipelineStages:
+      - json:
+          expressions:
+            time: time
+            client_ip: client_ip
+            method: method
+            url: url
+            status: status
+            response_time: response_time
+      - timestamp:
+          source: time
+          format: RFC3339
+
+  scrapeConfigs:
+    - job_name: "json-logs"
+      static_configs:
+        - targets:
+            - localhost
+          labels:
+            job: "json-logs"
+            app: "nginx"
+            __path__: /var/log/json-logs/*.log

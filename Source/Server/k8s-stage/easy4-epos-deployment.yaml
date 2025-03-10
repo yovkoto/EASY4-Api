@@ -1,0 +1,193 @@
+# In order to allow ipsec via the default azure load balancer
+# We need to create additonal nodepool (virtual machine scaleset "vmss")
+# With the option: "public ip address per instance"
+# In this way the ipsec trafic is not going thru the load balancer -> else its blocked:
+# ref: https://blog.azureinfra.com/2016/07/09/azure-3rd-party-firewalls-and-vpn/
+apiVersion: v1
+kind: Service
+metadata:
+  name: easy4-epos
+  labels:
+    app: easy4-epos
+spec:
+  type: ClusterIP
+  clusterIP: None # <= Don't forget!!
+  ports:
+    - name: web
+      port: 5012
+      targetPort: web
+  # - name: vpn-isakmp
+  #   port: 500
+  #   targetPort: vpn-isakmp
+  #   protocol: UDP
+  # - name: vpn-ike
+  #   port: 4500
+  #   targetPort: vpn-ike
+  #   protocol: UDP
+  # - name: vpn-xl2
+  #   port: 1701
+  #   targetPort: vpn-xl2
+  #   protocol: UDP
+  selector:
+    app: easy4-epos
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: easy4-epos
+spec:
+  selector:
+    matchLabels:
+      app: easy4-epos # has to match .spec.template.metadata.labels
+  serviceName: "easy4-epos"
+  replicas: 2
+  template:
+    metadata:
+      labels:
+        app: easy4-epos # has to match .spec.selector.matchLabels
+    spec:
+      terminationGracePeriodSeconds: 7
+      containers:
+        - env:
+            - name: EposSettings__ClientIp
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
+            - name: TZ
+              value: Europe/Berlin
+            - name: ASPNETCORE_ENVIRONMENT
+              value: Staging
+            - name: ASPNETCORE_URLS
+              value: http://+:5012
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  apiVersion: v1
+                  fieldPath: metadata.name
+          image: lightdsstage.azurecr.io/easy4-epos:latest
+          # command: ["/bin/sh", "-c"]
+          # args:
+          #   - echo starting;
+          #     cd /etc/ipsec.d;
+          #     openssl pkcs12 -export -out vodafone.user.p12 -inkey private/vodafonekey.pem -in certs/vodafone.user.pem -certfile cacerts/vodafone.ca.pem -passout pass:1234;
+          #     pk12util -i vodafone.user.p12 -d /var/lib/ipsec/nss -W 1234;
+          #     rm vodafone.user.p12;
+          #     certutil -d /var/lib/ipsec/nss -A -t "C,," -n FFMCSPEIPSEC10.ipsec.arcor-ip.de -i cacerts/ffmcspeipsec10.pem;
+          #     ipsec pluto --config /etc/ipsec.conf;
+          #     sh /etc/xl2tpd/xl2tpd.sh &
+          #     export EposSettings__ClientMacAddress=$(tr '[:lower:]' '[:upper:]' < /sys/class/net/eth0/address | tr ':' '-');
+          #     cd /build2;
+          #     sleep 3;
+          #     dotnet "Light.Easy.Epos.Web.dll";
+          imagePullPolicy: Always
+          # securityContext:
+          #   privileged: true
+          #   capabilities:
+          #     add:
+          #       - NET_ADMIN
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 5012
+            successThreshold: 1
+            failureThreshold: 3
+            periodSeconds: 5
+            timeoutSeconds: 1
+            initialDelaySeconds: 5
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 5012
+            successThreshold: 1
+            failureThreshold: 2
+            periodSeconds: 5
+            timeoutSeconds: 1
+            initialDelaySeconds: 2
+          volumeMounts:
+            # Dot NET
+            - name: static-data
+              mountPath: /build2/shared
+              subPath: shared
+
+            - name: static-data
+              mountPath: /build2/Data
+              subPathExpr: epos/$(POD_NAME)
+              readOnly: true
+
+            # VPN - Configs
+            # - name: static-data
+            #   mountPath: /etc/ipsec.d/voda.conf
+            #   subPath: epos/vpn-data/voda.conf
+            #   readOnly: true
+
+            # - name: static-data
+            #   mountPath: /etc/xl2tpd/xl2tpd.sh
+            #   subPath: epos/vpn-data/xl2tpd.sh
+            #   readOnly: true
+
+            # - name: static-data
+            #   mountPath: /etc/xl2tpd/xl2tpd.conf
+            #   subPath: epos/vpn-data/xl2tpd.conf
+            #   readOnly: true
+
+            # - name: static-data
+            #   mountPath: /etc/ppp/ip-up
+            #   subPath: epos/vpn-data/ip-up
+            #   readOnly: true
+
+            # - name: static-data
+            #   mountPath: /etc/ppp/ppp-options.voda
+            #   subPathExpr: epos/$(POD_NAME)/ppp-options.voda
+            #   readOnly: true
+
+            # Certs
+            # - name: static-data
+            #   mountPath: /etc/ipsec.d/cacerts/ffmcspeipsec10.pem
+            #   subPath: epos/vpn-data/ffmcspeipsec10.pem
+            #   readOnly: true
+
+            # - name: static-data
+            #   mountPath: /etc/ipsec.d/cacerts/vodafone.ca.pem
+            #   subPath: epos/vpn-data/vodafone.ca.pem
+            #   readOnly: true
+
+            # - name: static-data
+            #   mountPath: /etc/ipsec.d/certs/vodafone.user.pem
+            #   subPath: epos/vpn-data/vodafone.user.pem
+            #   readOnly: true
+
+            # - name: static-data
+            #   mountPath: /etc/ipsec.d/private/vodafonekey.pem
+            #   subPath: epos/vpn-data/vodafonekey.pem
+            #   readOnly: true
+
+          name: easy4-epos
+          ports:
+            - containerPort: 5012
+              name: web
+              protocol: TCP
+          # - containerPort: 500
+          #   name: vpn-isakmp
+          #   protocol: UDP
+          # - containerPort: 4500
+          #   name: vpn-ike
+          #   protocol: UDP
+          # - containerPort: 1701
+          #   name: vpn-xl2
+          #   protocol: UDP
+          resources:
+            requests:
+              memory: "150Mi"
+      restartPolicy: Always
+      tolerations: # <--- Add tolerations here, directly under spec.template.spec
+        - key: "node"
+          operator: "Equal"
+          value: "epos"
+          effect: "NoExecute"
+      nodeSelector:
+        node: "epos"
+      volumes:
+        - name: static-data
+          persistentVolumeClaim:
+            claimName: static-data
+      serviceAccountName: ""
