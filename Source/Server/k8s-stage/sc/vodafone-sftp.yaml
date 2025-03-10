@@ -1,0 +1,27 @@
+allowVolumeExpansion: true
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  annotations:
+  labels:
+    addonmanager.kubernetes.io/mode: EnsureExists
+    kubernetes.io/cluster-service: "true"
+  name: vodafone-sftp
+mountOptions:
+  - dir_mode=0770
+  - file_mode=0770
+  - uid=1000
+  - gid=1000
+  - mfsymlinks
+  - cache=strict
+  - nobrl
+  - nosharesock
+  - actimeo=30
+parameters:
+  resourceGroup: k8s-int
+  shareName: vodafone-sftp
+  skuName: Standard_LRS
+  storageAccount: k8sint
+provisioner: file.csi.azure.com
+reclaimPolicy: Retain
+volumeBindingMode: Immediate

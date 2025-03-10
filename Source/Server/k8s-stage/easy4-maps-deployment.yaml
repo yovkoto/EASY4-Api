@@ -1,0 +1,77 @@
+# apiVersion: v1
+# kind: Service
+# metadata:
+#  name: easy4-maps
+#  labels:
+#    app: easy4-maps
+# spec:
+#  clusterIP: None # <= Don't forget!!
+#  ports:
+#  - port: 5013
+#    name: web
+#  selector:
+#    app: easy4-maps
+# ---
+# apiVersion: apps/v1
+# kind: StatefulSet
+# metadata:
+#  name: easy4-maps
+# spec:
+#  selector:
+#    matchLabels:
+#      app: easy4-maps # has to match .spec.template.metadata.labels
+#  serviceName: "easy4-maps"
+#  replicas: 0
+#  template:
+#    metadata:
+#      labels:
+#        app: easy4-maps # has to match .spec.selector.matchLabels
+#    spec:
+#      containers:
+#      - env:
+#        - name: TZ
+#          value: Europe/Berlin
+#        - name: ASPNETCORE_ENVIRONMENT
+#          value: Staging
+#        - name: ASPNETCORE_URLS
+#          value: http://+:5013
+
+#        image: lightdsstage.azurecr.io/easy4-maps
+#        imagePullPolicy: Always
+#        readinessProbe:
+#            httpGet:
+#              path: /health
+#              port: 5013
+#            successThreshold: 1
+#            failureThreshold: 2
+#            periodSeconds: 5
+#            timeoutSeconds: 1
+#            initialDelaySeconds: 2
+#        # startupProbe:
+#        #     httpGet:
+#        #       path: /health
+#        #       port: 5013
+#        #     failureThreshold: 30
+#        #     periodSeconds: 10
+#        #     timeoutSeconds: 1
+#        #     initialDelaySeconds: 60
+#        volumeMounts:
+#            - name: static-data
+#              mountPath: /build2/shared
+#              subPath: shared
+#            - name: static-data
+#              mountPath: /build2/Data
+#              subPath: maps
+#        name: easy4-maps
+#        ports:
+#        - containerPort: 5013
+#          name: web
+#        resources:
+#          requests:
+#            memory: "200Mi"
+#      restartPolicy: Always
+#      volumes:
+#          - name: static-data
+#            persistentVolumeClaim:
+#              claimName: static-data
+#      serviceAccountName: ""

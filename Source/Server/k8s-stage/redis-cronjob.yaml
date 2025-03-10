@@ -1,0 +1,52 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: static-files-redis-clean
+data:
+  redis-cron.sh: |
+    #!/bin/bash
+    apt update
+    apt install redis-tools -y
+
+    export PATH=/root/.local/bin:$PATH
+
+    # Clean redis
+    redis-cli --cluster call redis:6379 keys 'urn:redis:*'  | cut -f 2 -d ' ' | xargs -I {} redis-cli -h redis -c del {}
+    redis-cli --cluster call redis:6379 keys 'osf:global*'  | cut -f 2 -d ' ' | xargs -I {} redis-cli -h redis -c del {}
+    redis-cli --cluster call redis:6379 keys 'otelo:dealer*' | cut -f 2 -d ' ' | xargs -I {} redis-cli -h redis -c del {}    
+    
+    # redis-cli -c -h redis --cluster rebalance --cluster-use-empty-masters $(echo `redis-cli -c -h redis CLUSTER NODES | grep myself | awk '{print $2}'` | sed "s/@16379//g")
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: redis-cron
+  namespace: easy4
+  labels:
+    k8s-app: redis-cron
+spec:
+  schedule: "0 0 * * *"
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          name: redis-cron
+          labels:
+            k8s-app: redis-cron
+        spec:
+          restartPolicy: "Never"
+          volumes:
+          - name: static-files-redis-clean
+            configMap:
+              name: static-files-redis-clean
+          containers:
+          - name: ingestor
+            volumeMounts:
+            - name: static-files-redis-clean
+              mountPath: /usr/local
+            image: bitnami/minideb:latest
+            env:
+              - name: DEBIAN_FRONTEND
+                value: nonintercative
+            args: ["/bin/bash", "/usr/local/redis-cron.sh"]
+      backoffLimit: 1
