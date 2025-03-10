@@ -408,7 +408,7 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Fibre.Domain", "
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Fibre.BusinessLogic.Abstractions", "Web\Brands\Fibre\Light.Easy.Fibre.BusinessLogic.Abstractions\Light.Easy.Fibre.BusinessLogic.Abstractions.csproj", "{5036574F-791F-4241-B693-423E4E325228}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Connectivity.Log", "Essentials\Connectivity\Light.Easy.Connectivity.Log\Light.Easy.Connectivity.Log.csproj", "{5E3625AC-A4E5-47D2-BAEB-37FD295B71DB}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Connectivity.Log", "Essentials\Connectivity\Light.Easy.Connectivity.Log\Light.Easy.Connectivity.Log.csproj", "{5E3625AC-A4E5-47D2-BAEB-37FD295B71DB}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

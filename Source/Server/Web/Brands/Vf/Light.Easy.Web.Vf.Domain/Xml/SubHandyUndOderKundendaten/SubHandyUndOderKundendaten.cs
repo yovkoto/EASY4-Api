@@ -3,6 +3,7 @@
     using System.Xml.Serialization;
     using System;
     using Light.Easy.Web.Vf.Domain.Xml.SharedModels;
+    using Light.Easy.Domain.Common.Vodafone;
 
     [Serializable()]
     public class SubHandyUndOderKundendaten
