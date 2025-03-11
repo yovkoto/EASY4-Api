@@ -19,19 +19,22 @@
     {
         private const int FirstRowDataCellIndex = 1;
 
-        public const string DefaultCombinationDescriptorsValue = "OTHER";
-
         ///This will be set for all fields of the "OTHER" combination
         private const UIFieldVisibilityTypes DefaultFieldVisibilityForDefaultCombination = UIFieldVisibilityTypes.Optional;
 
         ///This will be set for every field, that is not defined in the Excel.
         private const UIFieldVisibilityTypes DefaultUnspecifiedFieldVisibility = UIFieldVisibilityTypes.Disabled;
 
+        private const OrderKinds DefaultCombinationOrderKind = OrderKinds.Order;
+
+        public const string DefaultCombinationDescriptorsValue = "OTHER";
+
         private static readonly AvailabilityCombination DefaultCombination = new AvailabilityCombination()
         {
             AccessSupplier = DefaultCombinationDescriptorsValue,
             AvailabilityIndicator = DefaultCombinationDescriptorsValue,
             SalesPhase = DefaultCombinationDescriptorsValue,
+            OrderKind = DefaultCombinationOrderKind,
 
             Fields = GetDefaultCombinationFields()
         };
@@ -40,7 +43,8 @@
         {
             AvailabilityRulesRowTypes.AccessSupplier,
             AvailabilityRulesRowTypes.AvailabilityIndicator,
-            AvailabilityRulesRowTypes.SalesPhase
+            AvailabilityRulesRowTypes.SalesPhase,
+            AvailabilityRulesRowTypes.OrderKind
         };
 
         private readonly AvailabilityRulesInterpreterConfig interpreterConfig;
@@ -513,6 +517,13 @@
                             break;
                         case AvailabilityRulesRowTypes.SalesPhase:
                             combination.SalesPhase = value;
+                            break;
+                        case AvailabilityRulesRowTypes.OrderKind:
+                            if (!Enum.TryParse<OrderKinds>(value, ignoreCase: true, out var orderKind))
+                            {
+                                throw new GeneralExcelProcessingException($"Could not parse \"{value}\" to a valid order kind.");
+                            }
+                            combination.OrderKind = orderKind;
                             break;
                         case AvailabilityRulesRowTypes.UIField:
                             var fieldTitle = interpretedRow.Values[CommonRoutines.RowTitleCellIndex];
