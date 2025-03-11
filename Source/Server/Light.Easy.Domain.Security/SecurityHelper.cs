@@ -62,8 +62,6 @@
 
             var credentials = this.GetCredentials(username);
 
-            Console.WriteLine("Get token for " + JsonConvert.SerializeObject(credentials));
-
             // ko criteria -> crednetials should be there
             if (credentials != null)
             {
@@ -198,8 +196,6 @@
                     Headers = cfg.Headers,
                     Data = "grant_type=password&scope=openid+vodafone&username=" + credentials.Username + "&password=" + credentials.Password
                 });
-
-            Console.Write("Res from sso: " + JsonConvert.SerializeObject(res));
 
             if (res.StatusCode == System.Net.HttpStatusCode.OK)
             {

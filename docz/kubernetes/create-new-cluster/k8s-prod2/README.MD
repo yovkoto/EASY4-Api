@@ -141,7 +141,7 @@
     
         `k apply -f D:\prj_data\easy4\k8s-prod2\secrets_prod.yaml`
 
-   6. Create the redis service:
+   6. Create the redis service: *BUT NOT NEEDED FOR PROD!*
 
         `k apply -f D:\AzureDevOps\Easy4\Api\Source\Server\k8s-prod\redis-deployment.yaml`
 

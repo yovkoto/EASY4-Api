@@ -11,7 +11,6 @@
     using System.Xml.Serialization;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common.Context;
-    using Light.Easy.Domain.Common.Vodafone;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Brand;
     using Light.Easy.Domain.Shared.Error;

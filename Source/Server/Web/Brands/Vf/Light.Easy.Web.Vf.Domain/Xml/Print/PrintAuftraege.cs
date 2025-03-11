@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Web.Vf.Domain.Xml.Print
 {
-    using Light.Easy.Domain.Common.Vodafone;
     using Light.Easy.Web.Vf.Domain.Xml.SharedModels;
     using System;
     using System.Xml.Serialization;

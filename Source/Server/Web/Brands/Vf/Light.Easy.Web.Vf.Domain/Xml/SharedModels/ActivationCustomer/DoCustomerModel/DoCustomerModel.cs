@@ -1,7 +1,6 @@
 ﻿namespace Light.Easy.Web.Vf.Domain.Xml.SharedModels.ActivationCustomer.DoCustomerModel
 {
     using Light.Easy.Domain.Common.Extensions;
-    using Light.Easy.Domain.Common.Vodafone;
     using Light.Easy.Web.Vf.Domain.Xml.SharedModels.Constants;
     using Light.Easy.Web.Vf.Domain.Xml.SubHandyResponse.CustomerUi;
     using System;
