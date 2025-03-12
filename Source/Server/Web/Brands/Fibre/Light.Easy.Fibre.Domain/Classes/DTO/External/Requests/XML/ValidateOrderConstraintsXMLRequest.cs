@@ -32,6 +32,10 @@
         [XmlElement("previous-provider", IsNullable = true)]
         public string? PreviousProvider { get; set; }
 
+        [XmlElement("ownership-status", IsNullable = true)]
+        public string? OwnershipStatus { get; set; }
+
+
         [XmlElement("existing-phone-numbers", IsNullable = true)]
         public List<ValidatedPhoneNumber>? ExistingPhoneNumbers { get; set; }
     }
