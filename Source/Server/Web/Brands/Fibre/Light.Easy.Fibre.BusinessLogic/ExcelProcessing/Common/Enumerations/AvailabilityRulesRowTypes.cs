@@ -8,6 +8,9 @@
         AvailabilityIndicator = 3,
         SalesPhase = 4,
         OrderKind = 5,
-        UIField = 6
+        UIHint = 6,
+
+
+        UIField = 7
     }
 }
