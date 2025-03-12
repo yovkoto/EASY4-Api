@@ -7,7 +7,12 @@
         renewContract,
         changeTarif,
         renewContractAndChangeTarif,
-        historic
+        historic,
+
+        /// <summary>
+        /// Added for https://lightds.atlassian.net/browse/EO-5274
+        /// </summary>
+        friend
     }
 
     public enum EPromotionType
