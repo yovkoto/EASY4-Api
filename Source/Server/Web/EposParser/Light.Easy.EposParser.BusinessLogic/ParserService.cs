@@ -290,7 +290,7 @@ namespace Light.Easy.EposParser.BusinessLogic
                                                     Type = ECustomerActionType.undefined,
                                                     Name = "Tarifwechsel",
                                                     at = (int)EActivationType.updateContract,
-                                                    businessCase = EBusinessCase.tw,
+                                                    BusinessCase = EBusinessCase.tw,
                                                     Active = true,
                                                     PossibleFrom = new DateTime(1900, 1, 1),
                                                     Purchase = ECustomerActionPurchase.gelb

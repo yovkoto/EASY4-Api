@@ -8,7 +8,10 @@
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Tivano.Domain.Response;
 
-    public class AvailabilityProductsResponse : TivanoBrandServiceClientBaseResponse, IApiResponse<AvailabilityResponseRaw>, IApiAfterApply
+    public class AvailabilityProductsResponse :
+        TivanoBrandServiceClientBaseResponse,
+        IApiResponse<AvailabilityResponseRaw>,
+        IApiAfterApply
     {
         public new AvailabilityResponseRaw Data { get; set; }
 
@@ -82,6 +85,9 @@
         public string name { get; set; }
 
         public string vo { get; set; }
+
+        [XmlText]
+        public ProductCategories productCategory { get; set; }
     }
 
     public class Bandwidth
@@ -127,10 +133,6 @@
         public string unit { get; set; }
     }
 
-    // public class Details
-    // {
-    //    public List<Detail> details { get; set; }
-    // }
     public class Detail
     {
         public string key { get; set; }
@@ -149,6 +151,7 @@
         public PriceValue price { get; set; }
 
         public List<Require> requires { get; set; }
+        public List<Disallow> disallows { get; set; }
 
         public bool showInContractSummary { get; set; }
 
@@ -164,10 +167,16 @@
         public decimal onetime { get; set; }
     }
 
-    public class Require
+    public class Dependency
     {
         public string key { get; set; }
 
         public List<string> values { get; set; }
     }
+
+    // Left as separate classes in case at some future point
+    // there is a structural difference.
+    public class Require : Dependency { }
+
+    public class Disallow : Dependency { }
 }

@@ -126,5 +126,7 @@
         Task MaskInformationForOldUsers();
 
         bool CheckPenalties(User user);
+
+        Task<int> UpdateUserUnlockDateByEmail(string email, DateTime timestamp);
     }
 }

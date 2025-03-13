@@ -150,6 +150,11 @@
 
         public DateTime? PwChangedDate { get; set; }
 
+        [JsonProperty("createdDate")]
+        public override DateTime Created { get; set; }
+
+        public DateTime? UnlockDate { get; set; }
+
         public bool? IsSuperuser { get; set; }
 
         public int PwLifetime

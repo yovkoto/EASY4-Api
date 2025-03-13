@@ -66,6 +66,8 @@
 
         public DateTime? PwChangedDate { get; set; }
 
+        public DateTime? UnlockDate { get; set; }
+
         public bool? IsSuperuser { get; set; }
 
         /// <summary>

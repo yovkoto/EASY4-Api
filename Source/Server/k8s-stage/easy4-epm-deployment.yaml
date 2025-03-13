@@ -1,0 +1,85 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: easy4-epm
+  labels:
+    app: easy4-epm
+spec:
+  clusterIP: None # <= Don't forget!!
+  ports:
+    - port: 5001
+      name: web
+  selector:
+    app: easy4-epm
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: easy4-epm
+spec:
+  selector:
+    matchLabels:
+      app: easy4-epm # has to match .spec.template.metadata.labels
+  serviceName: "easy4-epm"
+  replicas: 1
+  template:
+    metadata:
+      labels:
+        app: easy4-epm # has to match .spec.selector.matchLabels
+    spec:
+      containers:
+        - env:
+            - name: TZ
+              value: Europe/Berlin
+            - name: ASPNETCORE_ENVIRONMENT
+              value: Staging
+            - name: ASPNETCORE_URLS
+              value: http://+:5001
+
+          image: lightdsstage.azurecr.io/easy4-epm
+          imagePullPolicy: Always
+          # livenessProbe:
+          #     httpGet:
+          #       path: /health
+          #       port: 5001
+          #     failureThreshold: 3
+          #     periodSeconds: 10
+          #     timeoutSeconds: 1
+          #     initialDelaySeconds: 60
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 5001
+            successThreshold: 1
+            failureThreshold: 2
+            periodSeconds: 5
+            timeoutSeconds: 1
+            initialDelaySeconds: 2
+          # startupProbe:
+          #     httpGet:
+          #       path: /health
+          #       port: 5001
+          #     failureThreshold: 30
+          #     periodSeconds: 10
+          #     timeoutSeconds: 1
+          #     initialDelaySeconds: 60
+          volumeMounts:
+            - name: static-data
+              mountPath: /build2/shared
+              subPath: shared
+            - name: static-data
+              mountPath: /build2/Data
+              subPath: epm
+          name: easy4-epm
+          ports:
+            - containerPort: 5001
+              name: web
+          resources:
+            requests:
+              memory: "150Mi"
+      restartPolicy: Always
+      volumes:
+        - name: static-data
+          persistentVolumeClaim:
+            claimName: static-data
+      serviceAccountName: ""

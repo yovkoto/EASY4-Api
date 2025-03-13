@@ -335,6 +335,8 @@
                     public const string TanExistingCustomerWrong = "7x0900047-406";
                     public const string TanExistingCustomerLifetime = "7x0900048-416";
                     public const string UserHasPenalty = "7x0900049-403";
+                    public const string ElearningNotFound = "7x0900050-500";
+                    public const string ActivationCodeHasConflicted = "7x0900051-409";
                 }
             }
 

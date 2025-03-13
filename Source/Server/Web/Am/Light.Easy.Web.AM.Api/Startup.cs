@@ -70,7 +70,9 @@
                 .AddScoped<IMessageStatusRepository, MessageStatusRepository>()
                 .AddScoped<IMessageStatusService, MessageStatusService>()
                 .AddScoped<IDealerCache, DealerCache>()
-                .AddScoped<IGroupMembershipService, GroupMembershipService>();
+                .AddScoped<IGroupMembershipService, GroupMembershipService>()
+                .AddScoped<IElearningService, ElearningService>()
+                .AddScoped<IELearningRepository, ELearningRepository>();
         }
     }
 }

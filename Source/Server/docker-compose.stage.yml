@@ -1,0 +1,639 @@
+version: "3.2"
+
+services:
+  easy4-storage:
+    container_name: "easy4-storage"
+    image: lightdsstage.azurecr.io/easy4-storage:${TAG}
+    build:
+      context: .
+      dockerfile: ./Web/Storage/Light.Easy.Storage.Web/Dockerfile
+      tags: 
+        - lightdsstage.azurecr.io/easy4-storage:latest
+        - lightdsstage.azurecr.io/easy4-storage:${TAG}
+      args:
+        - BuildPathSuffix=./Web/Storage/Light.Easy.Storage.Web/bin/Release/net8.0
+    networks:
+      backend:
+    ports:
+      - "5010"
+    labels:
+      kompose.image-pull-policy: Always
+      co.elastic.logs/json.keys_under_root: 'true'
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Test
+      - ASPNETCORE_URLS=http://+:5010
+      - Easy__Global__Bus__BrokerType=AzureServiceBus
+      - Easy__Global__Bus__MessageData__Type=InMemory
+      - Easy__Global__Bus__MessageData__ConString=${BUS_MSGDATA_CONSTR}
+      - Easy__Global__Bus__MessageData__ContainerName=${BUS_MSGDATA_CONTAINERNAME}
+      - Easy__Global__Bus__Connection__Url=${BUS_URL}
+      - Easy__Global__Bus__Connection__TenantId=${BUS_TENANT_ID}
+      - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
+      - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
+      - Easy__Global__Cache__Connection__Url=${CACHE_URL}
+      - BlobStorageSettings__BlobName=${STORAGE_BLOB_NAME}
+      - BlobStorageSettings__BlobKey=${STORAGE_BLOB_KEY}
+
+  easy4-store:
+    container_name: "easy4-store"
+    image: lightdsstage.azurecr.io/easy4-store:${TAG}
+    build:
+      context: .
+      dockerfile: ./Web/Store/Light.Easy.Web.Store/Dockerfile
+      tags: 
+        - lightdsstage.azurecr.io/easy4-store:latest
+        - lightdsstage.azurecr.io/easy4-store:${TAG}
+      args:
+        - BuildPathSuffix=./Web/Store/Light.Easy.Web.Store/bin/Release/net8.0
+    networks:
+      backend:
+    ports:
+      - "5002"
+    labels:
+      kompose.image-pull-policy: Always
+      co.elastic.logs/json.keys_under_root: 'true'
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Test
+      - ASPNETCORE_URLS=http://+:5002
+      - Easy__Global__Bus__BrokerType=AzureServiceBus
+      - Easy__Global__Bus__MessageData__Type=InMemory
+      - Easy__Global__Bus__MessageData__ConString=${BUS_MSGDATA_CONSTR}
+      - Easy__Global__Bus__MessageData__ContainerName=${BUS_MSGDATA_CONTAINERNAME}
+      - Easy__Global__Bus__Connection__Url=${BUS_URL}
+      - Easy__Global__Bus__Connection__TenantId=${BUS_TENANT_ID}
+      - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
+      - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
+      - Easy__Global__Cache__Connection__Url=${CACHE_URL}
+      - BlobStorageSettings__BlobName=${STORAGE_BLOB_NAME}
+      - BlobStorageSettings__BlobKey=${STORAGE_BLOB_KEY}
+      - ConnectionStrings__BookingDbContext=${ConnectionStrings__BookingDbContext}
+
+  easy4-osf:
+    container_name: "easy4-osf"
+    image: lightdsstage.azurecr.io/easy4-osf:${TAG}
+    build:
+      context: .
+      dockerfile: ./Web/Osf/Light.Easy.Osf.Api/Dockerfile
+      tags: 
+        - lightdsstage.azurecr.io/easy4-osf:latest
+        - lightdsstage.azurecr.io/easy4-osf:${TAG}
+      args:
+        - BuildPathSuffix=./Web/Osf/Light.Easy.Osf.Api/bin/Release/net8.0
+    restart: "always"
+    networks:
+      backend:
+    ports:
+      - "5006"
+    labels:
+      kompose.image-pull-policy: Always
+      co.elastic.logs/json.keys_under_root: 'true'
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Test
+      - ASPNETCORE_URLS=http://+:5006
+      - Easy__Global__Bus__BrokerType=AzureServiceBus
+      - Easy__Global__Bus__MessageData__Type=InMemory
+      - Easy__Global__Bus__MessageData__ConString=${BUS_MSGDATA_CONSTR}
+      - Easy__Global__Bus__MessageData__ContainerName=${BUS_MSGDATA_CONTAINERNAME}
+      - Easy__Global__Bus__Connection__Url=${BUS_URL}
+      - Easy__Global__Bus__Connection__TenantId=${BUS_TENANT_ID}
+      - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
+      - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
+      - Easy__Global__Cache__Connection__Url=${CACHE_URL}
+
+  easy4-dsl:
+    container_name: "easy4-dsl"
+    image: lightdsstage.azurecr.io/easy4-dsl:${TAG}
+    build:
+      context: .
+      dockerfile: ./Web/Brands/Dsl/Light.Easy.Dsl.Web/Dockerfile
+      tags: 
+        - lightdsstage.azurecr.io/easy4-dsl:latest
+        - lightdsstage.azurecr.io/easy4-dsl:${TAG}
+      args:
+        - BuildPathSuffix=./Web/Brands/Dsl/Light.Easy.Dsl.Web/bin/Release/net8.0
+    networks:
+      backend:
+    ports:
+      - "5011"
+    labels:
+      kompose.image-pull-policy: Always
+      co.elastic.logs/json.keys_under_root: 'true'
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Test
+      - ASPNETCORE_URLS=http://+:5011
+      - Easy__Global__Bus__BrokerType=AzureServiceBus
+      - Easy__Global__Bus__MessageData__Type=InMemory
+      - Easy__Global__Bus__MessageData__ConString=${BUS_MSGDATA_CONSTR}
+      - Easy__Global__Bus__MessageData__ContainerName=${BUS_MSGDATA_CONTAINERNAME}
+      - Easy__Global__Bus__Connection__Url=${BUS_URL}
+      - Easy__Global__Bus__Connection__TenantId=${BUS_TENANT_ID}
+      - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
+      - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
+      - Easy__Global__Cache__Connection__Url=${CACHE_URL}
+
+  easy4-fibre:
+    container_name: "easy4-fibre"
+    image: lightdsstage.azurecr.io/easy4-fibre:${TAG}
+    build:
+      context: .
+      dockerfile: ./Web/Brands/Fibre/Light.Easy.Fibre.Web/Dockerfile
+      tags: 
+        - lightdsstage.azurecr.io/easy4-fibre:latest
+        - lightdsstage.azurecr.io/easy4-fibre:${TAG}
+      args:
+        - BuildPathSuffix=./Web/Brands/Fibre/Light.Easy.Fibre.Web/bin/Release/net8.0
+    networks:
+      backend:
+    ports:
+      - "5018"
+    labels:
+      kompose.image-pull-policy: Always
+      co.elastic.logs/json.keys_under_root: 'true'
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Test
+      - ASPNETCORE_URLS=http://+:5018
+      - Easy__Global__Bus__BrokerType=AzureServiceBus
+      - Easy__Global__Bus__MessageData__Type=InMemory
+      - Easy__Global__Bus__MessageData__ConString=${BUS_MSGDATA_CONSTR}
+      - Easy__Global__Bus__MessageData__ContainerName=${BUS_MSGDATA_CONTAINERNAME}
+      - Easy__Global__Bus__Connection__Url=${BUS_URL}
+      - Easy__Global__Bus__Connection__TenantId=${BUS_TENANT_ID}
+      - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
+      - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
+      - Easy__Global__Cache__Connection__Url=${CACHE_URL}
+
+  easy4-support:
+    container_name: "easy4-support"
+    image: lightdsstage.azurecr.io/easy4-support:${TAG}
+    build:
+      context: .
+      dockerfile: ./Web/Support/Light.Easy.Web.Support.Api/Dockerfile
+      tags: 
+        - lightdsstage.azurecr.io/easy4-support:latest
+        - lightdsstage.azurecr.io/easy4-support:${TAG}
+      args:
+        - BuildPathSuffix=./Web/Support/Light.Easy.Web.Support.Api/bin/Release/net8.0
+    networks:
+      backend:
+    ports:
+      - "5019"
+    labels:
+      kompose.image-pull-policy: Always
+      co.elastic.logs/json.keys_under_root: 'true'
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Test
+      - ASPNETCORE_URLS=http://+:50189
+      - Easy__Global__Bus__BrokerType=AzureServiceBus
+      - Easy__Global__Bus__MessageData__Type=InMemory
+      - Easy__Global__Bus__MessageData__ConString=${BUS_MSGDATA_CONSTR}
+      - Easy__Global__Bus__MessageData__ContainerName=${BUS_MSGDATA_CONTAINERNAME}
+      - Easy__Global__Bus__Connection__Url=${BUS_URL}
+      - Easy__Global__Bus__Connection__TenantId=${BUS_TENANT_ID}
+      - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
+      - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
+      - Easy__Global__Cache__Connection__Url=${CACHE_URL}
+
+  easy4-cable:
+    container_name: "easy4-cable"
+    image: lightdsstage.azurecr.io/easy4-cable:${TAG}
+    build:
+      context: .
+      dockerfile: ./Web/Brands/Cable/Light.Easy.Cable.Web/Dockerfile
+      tags: 
+        - lightdsstage.azurecr.io/easy4-cable:latest
+        - lightdsstage.azurecr.io/easy4-cable:${TAG}
+      args:
+        - BuildPathSuffix=./Web/Brands/Cable/Light.Easy.Cable.Web/bin/Release/net8.0
+    networks:
+      backend:
+    ports:
+      - "5008"
+    labels:
+      kompose.image-pull-policy: Always
+      co.elastic.logs/json.keys_under_root: 'true'
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Test
+      - ASPNETCORE_URLS=http://+:5008
+      - Easy__Global__Bus__BrokerType=AzureServiceBus
+      - Easy__Global__Bus__MessageData__Type=InMemory
+      - Easy__Global__Bus__MessageData__ConString=${BUS_MSGDATA_CONSTR}
+      - Easy__Global__Bus__MessageData__ContainerName=${BUS_MSGDATA_CONTAINERNAME}
+      - Easy__Global__Bus__Connection__Url=${BUS_URL}
+      - Easy__Global__Bus__Connection__TenantId=${BUS_TENANT_ID}
+      - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
+      - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
+      - Easy__Global__Cache__Connection__Url=${CACHE_URL}
+
+  easy4-vf:
+    container_name: "easy4-vf"
+    image: lightdsstage.azurecr.io/easy4-vf:${TAG}
+    build:
+      context: .
+      dockerfile: ./Web/Brands/Vf/Light.Easy.Web.Vf/Dockerfile
+      tags: 
+        - lightdsstage.azurecr.io/easy4-vf:latest
+        - lightdsstage.azurecr.io/easy4-vf:${TAG}
+      args:
+        - BuildPathSuffix=./Web/Brands/Vf/Light.Easy.Web.Vf/bin/Release/net8.0
+  
+    networks:
+      backend:
+    ports:
+      - "5004"
+    labels:
+      kompose.image-pull-policy: Always
+      co.elastic.logs/json.keys_under_root: 'true'
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Test
+      - ASPNETCORE_URLS=http://+:5004
+      - Easy__Global__Bus__BrokerType=AzureServiceBus
+      - Easy__Global__Bus__MessageData__Type=InMemory
+      - Easy__Global__Bus__MessageData__ConString=${BUS_MSGDATA_CONSTR}
+      - Easy__Global__Bus__MessageData__ContainerName=${BUS_MSGDATA_CONTAINERNAME}
+      - Easy__Global__Bus__Connection__Url=${BUS_URL}
+      - Easy__Global__Bus__Connection__TenantId=${BUS_TENANT_ID}
+      - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
+      - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
+      - Easy__Global__Cache__Connection__Url=${CACHE_URL}
+      
+  easy4-tivano:
+   container_name: "easy4-tivano"
+   image: lightdsstage.azurecr.io/easy4-tivano:${TAG}
+   build:
+     context: .
+     dockerfile: ./Web/Brands/Tivano/Light.Easy.Tivano.Web/Dockerfile
+     tags: 
+       - lightdsstage.azurecr.io/easy4-tivano:latest
+       - lightdsstage.azurecr.io/easy4-tivano:${TAG}
+     args:
+       - BuildPathSuffix=./Web/Brands/Tivano/Light.Easy.Tivano.Web/bin/Release/net8.0
+  
+   networks:
+     backend:
+   ports:
+     - "5014"
+   labels:
+     kompose.image-pull-policy: Always
+     co.elastic.logs/json.keys_under_root: 'true'
+   environment:
+     - ASPNETCORE_ENVIRONMENT=Test
+     - ASPNETCORE_URLS=http://+:5014
+     - Easy__Global__Bus__BrokerType=AzureServiceBus
+     - Easy__Global__Bus__MessageData__Type=InMemory
+     - Easy__Global__Bus__MessageData__ConString=${BUS_MSGDATA_CONSTR}
+     - Easy__Global__Bus__MessageData__ContainerName=${BUS_MSGDATA_CONTAINERNAME}
+     - Easy__Global__Bus__Connection__Url=${BUS_URL}
+     - Easy__Global__Bus__Connection__TenantId=${BUS_TENANT_ID}
+     - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
+     - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
+     - Easy__Global__Cache__Connection__Url=${CACHE_URL}
+
+  easy4-otelo:
+    container_name: "easy4-otelo"
+    image: lightdsstage.azurecr.io/easy4-otelo:${TAG}
+    build:
+      context: .
+      dockerfile: ./Web/Brands/Otelo/Light.Easy.Web.Otelo/Dockerfile
+      tags: 
+        - lightdsstage.azurecr.io/easy4-otelo:latest
+        - lightdsstage.azurecr.io/easy4-otelo:${TAG}
+      args:
+        - BuildPathSuffix=./Web/Brands/Otelo/Light.Easy.Web.Otelo/bin/Release/net8.0
+    networks:
+      backend:
+    ports:
+      - "5003"
+    labels:
+      kompose.image-pull-policy: Always
+      co.elastic.logs/json.keys_under_root: 'true'
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Test
+      - ASPNETCORE_URLS=http://+:5003
+      - Easy__Global__Bus__BrokerType=AzureServiceBus
+      - Easy__Global__Bus__MessageData__Type=InMemory
+      - Easy__Global__Bus__MessageData__ConString=${BUS_MSGDATA_CONSTR}
+      - Easy__Global__Bus__MessageData__ContainerName=${BUS_MSGDATA_CONTAINERNAME}
+      - Easy__Global__Bus__Connection__Url=${BUS_URL}
+      - Easy__Global__Bus__Connection__TenantId=${BUS_TENANT_ID}
+      - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
+      - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
+      - Easy__Global__Cache__Connection__Url=${CACHE_URL}
+      - ConnectionStrings__BookingDbContext=${ConnectionStrings__BookingDbContext}
+      - BlobStorageSettings__BlobName=${STORAGE_BLOB_NAME}
+      - BlobStorageSettings__BlobKey=${STORAGE_BLOB_KEY}
+
+  easy4-gateway:
+    container_name: easy4-gateway
+    image: lightdsstage.azurecr.io/easy4-gateway:${TAG}
+    build:
+      context: .
+      dockerfile: ./Web/Gateways/Light.Easy.Gateway.Api/Dockerfile
+      tags: 
+        - lightdsstage.azurecr.io/easy4-gateway:latest
+        - lightdsstage.azurecr.io/easy4-gateway:${TAG}
+      args:
+        - BuildPathSuffix=./Web/Gateways/Light.Easy.Gateway.Api/bin/Release/net8.0
+    networks:
+      backend:
+    ports:
+      - "5005"
+    labels:
+      kompose.image-pull-policy: Always
+      co.elastic.logs/json.keys_under_root: 'true'
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Test
+      - ASPNETCORE_URLS=http://+:5005
+      - Easy__Global__Bus__BrokerType=AzureServiceBus
+      - Easy__Global__Bus__MessageData__Type=InMemory
+      - Easy__Global__Bus__MessageData__ConString=${BUS_MSGDATA_CONSTR}
+      - Easy__Global__Bus__MessageData__ContainerName=${BUS_MSGDATA_CONTAINERNAME}
+      - Easy__Global__Bus__Connection__Url=${BUS_URL}
+      - Easy__Global__Bus__Connection__TenantId=${BUS_TENANT_ID}
+      - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
+      - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
+      - Easy__Global__Cache__Connection__Url=${CACHE_URL}
+
+  easy4-epm:
+    container_name: easy4-epm
+    image: lightdsstage.azurecr.io/easy4-epm:${TAG}
+    build:
+      context: .
+      dockerfile: ./Web/Epm/Light.Easy.Web.EPM.Api/Dockerfile
+      tags: 
+        - lightdsstage.azurecr.io/easy4-epm:latest
+        - lightdsstage.azurecr.io/easy4-epm:${TAG}
+      args:
+        - BuildPathSuffix=./Web/Epm/Light.Easy.Web.EPM.Api/bin/Release/net8.0
+    networks:
+      backend:
+    ports:
+      - "5001"
+    labels:
+      kompose.image-pull-policy: Always
+      co.elastic.logs/json.keys_under_root: 'true'
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Test
+      - ASPNETCORE_URLS=http://+:5001
+      - Easy__Global__Bus__BrokerType=AzureServiceBus
+      - Easy__Global__Bus__MessageData__Type=InMemory
+      - Easy__Global__Bus__MessageData__ConString=${BUS_MSGDATA_CONSTR}
+      - Easy__Global__Bus__MessageData__ContainerName=${BUS_MSGDATA_CONTAINERNAME}
+      - Easy__Global__Bus__Connection__Url=${BUS_URL}
+      - Easy__Global__Bus__Connection__TenantId=${BUS_TENANT_ID}
+      - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
+      - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
+      - Easy__Global__Cache__Connection__Url=${CACHE_URL}
+      - ConnectionStrings__EpmDbContext=${ConnectionStrings__EpmDbContext}
+
+  easy4-epos:
+    container_name: easy4-epos
+    image: lightdsstage.azurecr.io/easy4-epos:${TAG}
+    build:
+      context: .
+      dockerfile: ./Web/Epos/Light.Easy.Epos.Web/Dockerfile
+      tags: 
+        - lightdsstage.azurecr.io/easy4-epos:latest
+        - lightdsstage.azurecr.io/easy4-epos:${TAG}
+      args:
+        - BuildPathSuffix=./Web/Epos/Light.Easy.Epos.Web/bin/Release/net8.0
+    networks:
+      backend:
+    ports:
+      - "5012"
+    labels:
+      kompose.image-pull-policy: Always
+      co.elastic.logs/json.keys_under_root: 'true'
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Test
+      - ASPNETCORE_URLS=http://+:5012
+      - Easy__Global__Bus__BrokerType=AzureServiceBus
+      - Easy__Global__Bus__MessageData__Type=InMemory
+      - Easy__Global__Bus__MessageData__ConString=${BUS_MSGDATA_CONSTR}
+      - Easy__Global__Bus__MessageData__ContainerName=${BUS_MSGDATA_CONTAINERNAME}
+      - Easy__Global__Bus__Connection__Url=${BUS_URL}
+      - Easy__Global__Bus__Connection__TenantId=${BUS_TENANT_ID}
+      - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
+      - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
+      - Easy__Global__Cache__Connection__Url=${CACHE_URL}
+
+  easy4-log:
+    container_name: easy4-log
+    image: lightdsstage.azurecr.io/easy4-log:${TAG}
+    build:
+      context: .
+      dockerfile: ./Web/Log/Light.Easy.Web.Log/Dockerfile
+      tags: 
+        - lightdsstage.azurecr.io/easy4-log:latest
+        - lightdsstage.azurecr.io/easy4-log:${TAG}
+      args:
+        - BuildPathSuffix=./Web/Log/Light.Easy.Web.Log/bin/Release/net8.0
+    networks:
+      backend:
+    ports:
+      - "5007"
+    labels:
+      kompose.image-pull-policy: Always
+      co.elastic.logs/json.keys_under_root: 'true'
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Test
+      - ASPNETCORE_URLS=http://+:5007
+      - Easy__Global__Bus__BrokerType=AzureServiceBus
+      - Easy__Global__Bus__MessageData__Type=InMemory
+      - Easy__Global__Bus__MessageData__ConString=${BUS_MSGDATA_CONSTR}
+      - Easy__Global__Bus__MessageData__ContainerName=${BUS_MSGDATA_CONTAINERNAME}
+      - Easy__Global__Bus__Connection__Url=${BUS_URL}
+      - Easy__Global__Bus__Connection__TenantId=${BUS_TENANT_ID}
+      - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
+      - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
+      - Easy__Global__Cache__Connection__Url=${CACHE_URL}
+      - ConnectionStrings__LogDbContext=${ConnectionStrings__LogDbContext}
+
+  #easy4-maps:
+  #  tags: lightdsstage.azurecr.io/easy4-maps:${TAG}
+  #  container_name: easy4-maps
+  #  build:
+  #    context: .
+  #    dockerfile: ./Web/Maps/Light.Easy.Maps.Api/Dockerfile
+  #    tags: 
+  #      - lightdsstage.azurecr.io/easy4-maps:latest
+  #      - lightdsstage.azurecr.io/easy4-maps:${TAG}
+  #    args:
+  #      - BuildPathSuffix=./Web/Maps/Light.Easy.Maps.Api/bin/Release/net8.0
+  #  networks:
+  #    backend:
+  #  ports:
+  #    - "5013"
+  #  labels:
+  #    kompose.image-pull-policy: Always
+  #    co.elastic.logs/json.keys_under_root: 'true'
+  #  environment:
+  #    - ASPNETCORE_ENVIRONMENT=Test
+  #    - ASPNETCORE_URLS=http://+:5013
+  #    - Easy__Global__Bus__BrokerType=AzureServiceBus
+  #    - Easy__Global__Bus__MessageData__Type=InMemory
+  #    - Easy__Global__Bus__MessageData__ConString=${BUS_MSGDATA_CONSTR}
+  #    - Easy__Global__Bus__MessageData__ContainerName=${BUS_MSGDATA_CONTAINERNAME}
+  #    - Easy__Global__Bus__Connection__Url=${BUS_URL}
+  #    - Easy__Global__Bus__Connection__TenantId=${BUS_TENANT_ID}
+  #    - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
+  #    - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
+  #    - Easy__Global__Cache__Connection__Url=${CACHE_URL}
+
+  easy4-am:
+    container_name: easy4-am
+    image: lightdsstage.azurecr.io/easy4-am:${TAG}
+    build:
+      context: .
+      dockerfile: ./Web/Am/Light.Easy.Web.AM.Api/Dockerfile
+      tags: 
+        - lightdsstage.azurecr.io/easy4-am:latest
+        - lightdsstage.azurecr.io/easy4-am:${TAG}
+      args:
+        - BuildPathSuffix=./Web/Am/Light.Easy.Web.AM.Api/bin/Release/net8.0
+    networks:
+      backend:
+    ports:
+      - "5009"
+    labels:
+      kompose.image-pull-policy: Always
+      co.elastic.logs/json.keys_under_root: 'true'
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Test
+      - ASPNETCORE_URLS=http://+:5009
+      - Easy__Global__Bus__BrokerType=AzureServiceBus
+      - Easy__Global__Bus__MessageData__Type=InMemory
+      - Easy__Global__Bus__MessageData__ConString=${BUS_MSGDATA_CONSTR}
+      - Easy__Global__Bus__MessageData__ContainerName=${BUS_MSGDATA_CONTAINERNAME}
+      - Easy__Global__Bus__Connection__Url=${BUS_URL}
+      - Easy__Global__Bus__Connection__TenantId=${BUS_TENANT_ID}
+      - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
+      - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
+      - Easy__Global__Cache__Connection__Url=${CACHE_URL}
+
+  easy4-io:
+    container_name: easy4-io
+    image: lightdsstage.azurecr.io/easy4-io:${TAG}
+    build:
+      context: .
+      dockerfile: ./Web/Io/Light.Easy.Web.IO.Api/Dockerfile
+      tags: 
+        - lightdsstage.azurecr.io/easy4-io:latest
+        - lightdsstage.azurecr.io/easy4-io:${TAG}
+      args:
+        - BuildPathSuffix=./Web/Io/Light.Easy.Web.IO.Api/bin/Release/net8.0
+    networks:
+      backend:
+    ports:
+      - "5017"
+    labels:
+      kompose.image-pull-policy: Always
+      co.elastic.logs/json.keys_under_root: 'true'
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Test
+      - ASPNETCORE_URLS=http://+:5017
+      - Easy__Global__Bus__BrokerType=AzureServiceBus
+      - Easy__Global__Bus__MessageData__Type=InMemory
+      - Easy__Global__Bus__MessageData__ConString=${BUS_MSGDATA_CONSTR}
+      - Easy__Global__Bus__MessageData__ContainerName=${BUS_MSGDATA_CONTAINERNAME}
+      - Easy__Global__Bus__Connection__Url=${BUS_URL}
+      - Easy__Global__Bus__Connection__TenantId=${BUS_TENANT_ID}
+      - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
+      - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
+      - Easy__Global__Cache__Connection__Url=${CACHE_URL}
+
+  easy4-cron:
+    container_name: easy4-cron
+    image: lightdsstage.azurecr.io/easy4-cron:${TAG}
+    build:
+      context: .
+      dockerfile: ./Web/Cron/Light.Easy.Web.Cron.Api/Dockerfile
+      tags: 
+        - lightdsstage.azurecr.io/easy4-cron:latest
+        - lightdsstage.azurecr.io/easy4-cron:${TAG}
+      args:
+        - BuildPathSuffix=./Web/Cron/Light.Easy.Web.Cron.Api/bin/Release/net8.0
+    networks:
+      backend:
+    ports:
+      - "5015"
+    labels:
+      kompose.image-pull-policy: Always
+      co.elastic.logs/json.keys_under_root: 'true'
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Test
+      - ASPNETCORE_URLS=http://+:5015
+      - Easy__Global__Bus__BrokerType=AzureServiceBus
+      - Easy__Global__Bus__MessageData__Type=InMemory
+      - Easy__Global__Bus__MessageData__ConString=${BUS_MSGDATA_CONSTR}
+      - Easy__Global__Bus__MessageData__ContainerName=${BUS_MSGDATA_CONTAINERNAME}
+      - Easy__Global__Bus__Connection__Url=${BUS_URL}
+      - Easy__Global__Bus__Connection__TenantId=${BUS_TENANT_ID}
+      - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
+      - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
+      - Easy__Global__Cache__Connection__Url=${CACHE_URL}
+
+  easy4-ds:
+    image: lightdsstage.azurecr.io/easy4-ds:${TAG}
+    container_name: easy4-ds
+    build:
+      context: .
+      dockerfile: ./Web/Ds/Light.Easy.Ds.Api/Dockerfile
+      tags: 
+      - lightdsstage.azurecr.io/easy4-ds:latest
+      - lightdsstage.azurecr.io/easy4-ds:${TAG}
+      args:
+        - BuildPathSuffix=./Web/Ds/Light.Easy.Ds.Api/bin/Release/net8.0
+    networks:
+      backend:
+    ports:
+      - "5016"
+    labels:
+      kompose.image-pull-policy: Always
+      co.elastic.logs/json.keys_under_root: 'true'
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Test
+      - ASPNETCORE_URLS=http://+:5016
+      - Easy__Global__Bus__BrokerType=AzureServiceBus
+      - Easy__Global__Bus__MessageData__Type=InMemory
+      - Easy__Global__Bus__MessageData__ConString=${BUS_MSGDATA_CONSTR}
+      - Easy__Global__Bus__MessageData__ContainerName=${BUS_MSGDATA_CONTAINERNAME}
+      - Easy__Global__Bus__Connection__Url=${BUS_URL}
+      - Easy__Global__Bus__Connection__TenantId=${BUS_TENANT_ID}
+      - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
+      - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
+      - Easy__Global__Cache__Connection__Url=${CACHE_URL}
+
+  easy4-eposparser:
+    container_name: easy4-eposparser
+    image: lightdsstage.azurecr.io/easy4-eposparser:${TAG}
+    build:
+      context: .
+      dockerfile: ./Web/EposParser/Light.Easy.EposParser.Web/Dockerfile
+      tags: 
+        - lightdsstage.azurecr.io/easy4-eposparser:latest
+        - lightdsstage.azurecr.io/easy4-eposparser:${TAG}
+      args:
+        - BuildPathSuffix=./Web/EposParser/Light.Easy.EposParser.Web/bin/Release/net8.0
+    networks:
+      backend:
+    ports:
+      - "5018"
+    labels:
+      kompose.image-pull-policy: Always
+      co.elastic.logs/json.keys_under_root: 'true'
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Test
+      - ASPNETCORE_URLS=http://+:5018
+      - Easy__Global__Bus__BrokerType=AzureServiceBus
+      - Easy__Global__Bus__MessageData__Type=InMemory
+      - Easy__Global__Bus__MessageData__ConString=${BUS_MSGDATA_CONSTR}
+      - Easy__Global__Bus__MessageData__ContainerName=${BUS_MSGDATA_CONTAINERNAME}
+      - Easy__Global__Bus__Connection__Url=${BUS_URL}
+      - Easy__Global__Bus__Connection__TenantId=${BUS_TENANT_ID}
+      - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
+      - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
+      - Easy__Global__Cache__Connection__Url=${CACHE_URL}
+      
+networks:
+  backend:
+    driver: bridge

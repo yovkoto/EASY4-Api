@@ -1,0 +1,24 @@
+{
+    "translations": [
+        {
+            "keyPhrases": [
+                "Must be specified with id=",
+                " and one of the values "
+            ],
+          "translatedPhrases": [
+            "Validierungsfehler: Der Warenkorb muss noch korrigiert werden. Für die Kategorie: [[BR]]",
+            "[[BR]] Muss eine der folgenden Optionen hinzugefügt werden: [[BR]]"
+          ]
+        },
+        {
+            "keyPhrases": [
+                "Must be specified with id=",
+                " and one of the values "
+            ],
+            "translatedPhrases": [
+                "Something for ",
+                " in German "
+            ]
+        }
+    ]
+}

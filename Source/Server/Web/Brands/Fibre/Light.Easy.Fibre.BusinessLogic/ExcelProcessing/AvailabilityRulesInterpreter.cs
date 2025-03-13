@@ -13,13 +13,11 @@
     using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.WorkBooks.AvailabilityRulesInterpreterConfig.Classes;
     using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.WorkBooks.AvailabilityRulesInterpreterConfig;
     using Newtonsoft.Json;
-    using Light.Easy.Fibre.Domain.Classes.DTO.Own.Responses.AvailabilityCombinations;
+    using Light.Easy.Fibre.Domain.Classes.DTO.Own.Responses.AvailabilitySpecifics.AvailabilityCombinations;
 
     public class AvailabilityRulesInterpreter
     {
         private const int FirstRowDataCellIndex = 1;
-
-        public const string DefaultCombinationDescriptorsValue = "OTHER";
 
         ///This will be set for all fields of the "OTHER" combination
         private const UIFieldVisibilityTypes DefaultFieldVisibilityForDefaultCombination = UIFieldVisibilityTypes.Optional;
@@ -27,11 +25,19 @@
         ///This will be set for every field, that is not defined in the Excel.
         private const UIFieldVisibilityTypes DefaultUnspecifiedFieldVisibility = UIFieldVisibilityTypes.Disabled;
 
+        private const OrderKinds DefaultCombinationOrderKind = OrderKinds.Order;
+
+        private const string DefaultCombinationUIHint = null;
+
+        public const string DefaultCombinationDescriptorsValue = "OTHER";
+
         private static readonly AvailabilityCombination DefaultCombination = new AvailabilityCombination()
         {
             AccessSupplier = DefaultCombinationDescriptorsValue,
             AvailabilityIndicator = DefaultCombinationDescriptorsValue,
             SalesPhase = DefaultCombinationDescriptorsValue,
+            OrderKind = DefaultCombinationOrderKind,
+            UIHint = DefaultCombinationUIHint,
 
             Fields = GetDefaultCombinationFields()
         };
@@ -40,7 +46,8 @@
         {
             AvailabilityRulesRowTypes.AccessSupplier,
             AvailabilityRulesRowTypes.AvailabilityIndicator,
-            AvailabilityRulesRowTypes.SalesPhase
+            AvailabilityRulesRowTypes.SalesPhase,
+            AvailabilityRulesRowTypes.OrderKind
         };
 
         private readonly AvailabilityRulesInterpreterConfig interpreterConfig;
@@ -508,12 +515,27 @@
                         case AvailabilityRulesRowTypes.AccessSupplier:
                             combination.AccessSupplier = value;
                             break;
+
                         case AvailabilityRulesRowTypes.AvailabilityIndicator:
                             combination.AvailabilityIndicator = value;
                             break;
+
                         case AvailabilityRulesRowTypes.SalesPhase:
                             combination.SalesPhase = value;
                             break;
+
+                        case AvailabilityRulesRowTypes.OrderKind:
+                            if (!Enum.TryParse<OrderKinds>(value, ignoreCase: true, out var orderKind))
+                            {
+                                throw new GeneralExcelProcessingException($"Could not parse \"{value}\" to a valid order kind.");
+                            }
+                            combination.OrderKind = orderKind;
+                            break;
+
+                        case AvailabilityRulesRowTypes.UIHint:
+                            combination.UIHint = value;
+                            break;
+
                         case AvailabilityRulesRowTypes.UIField:
                             var fieldTitle = interpretedRow.Values[CommonRoutines.RowTitleCellIndex];
                             SetupUIFieldRule(combination, fieldTitle, value);

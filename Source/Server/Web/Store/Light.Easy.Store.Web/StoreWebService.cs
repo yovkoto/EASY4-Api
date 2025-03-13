@@ -28,7 +28,9 @@
             if (res.StatusCode == HttpStatusCode.OK)
                 return JsonConvert.DeserializeObject<BrandDTO>(res.Raw);
 
-            throw new EasyException(Constants.ErrorCodes.Internal.UnknownError);
+            var resultStatusCode = res.StatusCode;
+
+            throw new EasyException(Constants.ErrorCodes.Internal.UnknownError, message: $"{nameof(GetBrandPortfolio)}: {(int)resultStatusCode} {resultStatusCode} for brand: \"{brand}\"");
         }
 
         public AccountDTO GetAccountFullInfo(string voId)
