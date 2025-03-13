@@ -234,8 +234,8 @@
 
                 if (process.Customer.Birthday.HasValue && process.Customer.Birthday.Value.Date.ToString(Defaults.DefaultDateFormatIso) == model.Birthday) match++;
                 if (process.Customer.Address.Zip == model.Zip) match++;
-                if (process.Customer.Payment.Iban == model.Iban) match++;
                 if (process.Customer.CustomerId == model.CustomerId) match++;
+                if (process.Customer.Payment != null && process.Customer.Payment.Iban == model.Iban) match++;
 
                 if (match >= TresholdSuccessMatch) return process;
             }
