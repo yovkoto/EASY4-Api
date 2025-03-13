@@ -34,5 +34,7 @@
         Task<BaseWrapperResponse> ServicepinValidate(OperationContextTyped<PasswordMaskValidate> ctx);
 
         Task<BaseWrapperResponse> ServicepinCheck(OperationContextTyped<PasswordMaskCreate> ctx);
+
+        Task<BaseWrapperResponse> TryBlockMsisdn(OperationContextTyped<TryBlockModel> context);
     }
 }
