@@ -30,7 +30,12 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
     using Light.Easy.Web.Otelo.Domain.Response;
     using MassTransit;
     using Microsoft.Extensions.Logging;
+    using Light.Easy.Web.Support.Domain.Models;
     using static Light.Easy.Domain.Common.Constants;
+    using System.Collections.Generic;
+    using Light.Easy.Booking.DataAccess;
+    using Light.Easy.Web.Am.Abstractions;
+    using Light.Easy.Web.Support.Abstractions;
 
     public class OteloBrandService : BaseService, IBrandContainerService
     {
@@ -43,6 +48,8 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
         private readonly ILegacyService legacyService;
 
+        private readonly ITmBaseService trnManagerService;
+
         private readonly ILogger<OteloBrandService> logger;
 
         public OteloBrandService(
@@ -53,13 +60,15 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             IBus bus,
             Abstractions.ICustomerService customerService,
             ILegacyService legacyService,
-            ILogger<OteloBrandService> logger)
+            ITmBaseService trnManagerService,
+        ILogger<OteloBrandService> logger)
             : base(brandApiService, bookingService, cache, bus)
         {
             this.storeWebService = storeWebService;
             this.portfolioService = new PortfolioService(this.storeWebService, this.brandApiService);
             this.legacyService = legacyService;
             this.customerService = customerService;
+            this.trnManagerService = trnManagerService;
             this.dealerCache = new DealerCache(this.brandApiService, this.storeWebService, this.cache);
             this.logger = logger;
         }
@@ -343,6 +352,9 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
                 order.Contract = await this.bookingService.ConfirmContractAsync(order.Contract);
 
+                // send order to Transaction Manager
+               // await this.trnManagerService.AddOrderTransaction(order);
+
                 await this.PublishJournalAsync(context, ERequestState.done, EJournalType.BookingConfirm, $"BNT {order.Config.First().Msisdn}");
             }
             else
@@ -427,6 +439,8 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                     document = resultDocument.Data,
                     username = context.Principal.Username
                 });
+
+               // await this.trnManagerService.AddTransactionFile(currentOrder.Id.ToString(), currentOrder.Documents);
 
                 // for easy3 we have to deliver the document as base64
                 DocumentDTO doc = currentOrder.Documents.Where(x => x.Name == resultDocument.Data.Name).FirstOrDefault();

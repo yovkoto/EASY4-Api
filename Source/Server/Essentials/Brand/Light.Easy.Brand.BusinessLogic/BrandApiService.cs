@@ -10,6 +10,7 @@
     using System.Text;
     using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;
+    using Light.Easy.Brand.BusinessLogic.Helper;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Common.Context;
@@ -508,9 +509,7 @@
             where D : class, new()
         {
             var response = new T();
-
-            // result.StatusCode = System.Net.HttpStatusCode.OK;
-            // result.Raw = "{\"orders\":{\"cable\":{\"id\":\"171627281\"}}}";
+            var wrappedJson = string.Empty;
 
             try
             {
@@ -521,7 +520,10 @@
                     {
                         if (result.Response == null || (result.Response != null && result.Response.ContentType != HttpContentType.ApplicationPdfUTF))
                         {
-                            response = JsonConvert.DeserializeObject<T>(result.Raw);
+                            // Wraps a JSON array inside an object with a "Data" property.
+                            // If the input JSON is already an object, it is returned unchanged.
+                            wrappedJson = JsonTransformationHelper.WrapArrayInObject<T>(result.Raw);
+                            response = JsonConvert.DeserializeObject<T>(wrappedJson);
                         }
                     }
 
@@ -537,7 +539,7 @@
                     {
                         if (response.Data == null)
                         {
-                            // ins some cases the response for a api is not the same and is being worked in ApplyAfter
+                            // in some cases the response for a api is not the same and is being worked in ApplyAfter
                             try
                             {
                                 if (typeof(IDynamicFieldResponse).IsAssignableFrom(typeof(T)))
@@ -548,7 +550,8 @@
                                 }
                                 else
                                 {
-                                    response.Data = JsonConvert.DeserializeObject<D>(result.Raw);
+                                    wrappedJson = JsonTransformationHelper.WrapArrayInObject<T>(result.Raw);
+                                    response.Data = JsonConvert.DeserializeObject<D>(wrappedJson);
                                 }
                             }
                             catch (Exception ex)

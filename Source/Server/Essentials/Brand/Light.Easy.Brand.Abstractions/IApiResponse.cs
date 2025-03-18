@@ -9,7 +9,7 @@
     {
         T Data { get; set; }
 
-        ApiError Error { get; set; }
+        ApiError? Error { get; set; }
 
         bool Ok { get; set; }
 

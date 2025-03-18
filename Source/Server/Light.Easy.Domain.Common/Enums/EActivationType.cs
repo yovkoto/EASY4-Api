@@ -13,8 +13,8 @@
         creditDebitChange = 128,
         partnerCardPortation = 256,
         belatedPorting = 512,
-        prolongationRed = 1024,
-        multiSimBooking = 2048,
+        prolongationRed = 1024, // Ask Fredy if we need this
+        multiSimBooking = 2048, // Ask Fredy
         vvlMitVfHardware = 4096,
         dcChangePartnerCard = 8192,
         removeService = 16384

@@ -24,6 +24,8 @@
     using Light.Easy.Domain.Web.Attributes;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Web.EPM.Domain;
+    using Light.Easy.Web.Support.Abstractions;
+    using Light.Easy.Web.Support.Domain.Models;
     using MassTransit;
     using Microsoft.AspNetCore.Mvc.ViewFeatures;
     using Microsoft.EntityFrameworkCore;
@@ -59,6 +61,7 @@
         private readonly IMongoService mongoService;
         private readonly IBus bus;
         private readonly GlobalEpmCache epmCache;
+        private readonly ITmBaseService tmService;
 
         public BookingService(
             IBookingRepository bookingReposiotry,
@@ -75,7 +78,8 @@
             IMongoService mongoService,
             IDigitalSignArchiveRepository digitalSignArchiveRepository,
             ICache cache,
-            IBus bus)
+            IBus bus,
+            ITmBaseService tmService)
         {
             this.bookingReposiotry = bookingReposiotry;
             this.orderRepository = orderReposiotry;
@@ -95,6 +99,7 @@
             this.cmSupportCache = CmSupportCache.CreateInstance(this.cache, this.mongoService, this.configuration);
             this.mapper = mapper;
             this.bookingDbContext = bookingDbContext;
+            this.tmService = tmService;
         }
 
         public async Task<ProcessDTO> Auto(ProcessDTO process)
@@ -105,7 +110,7 @@
 
             if (existing == null)
             {
-                var p = MappingProfile.MapperInstance.Map<Process>(process);
+                var p = MappingProfile.MapperInstance.Map<Process>(process.State);
 
                 // var spd = MappingProfile.MapperInstance.Map<Process>(process);
                 this.ApplySelection(postDelete, process, p);
@@ -492,6 +497,10 @@
         {
             var o = await this.orderRepository.AddDocuments(model.orderId, model.username, model.document.SingleToList());
 
+            var doc = MappingProfile.MapperInstance.Map<FileModel>(model.document);
+
+            await this.tmService.AddTransactionFile(model.orderId.ToString(), doc);
+
             return MappingProfile.MapperInstance.Map<OrderDTO>(o);
         }
 
@@ -569,10 +578,14 @@
 
             if (o == null)
             {
+                await this.tmService.AddNewTransaction(order);
+
                 return MappingProfile.MapperInstance.Map<OrderDTO>(this.orderRepository.Add(this.mapper.Map<Order>(order)));
             }
             else
             {
+                await this.tmService.UpdateExistingTransaction(order);
+
                 return MappingProfile.MapperInstance.Map<OrderDTO>(this.mapper.Map<Order>(order));
             }
         }
