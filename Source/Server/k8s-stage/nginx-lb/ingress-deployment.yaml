@@ -1784,13 +1784,7 @@ spec:
                 name: easy4-vf
                 port:
                   name: web
-          - path: "/tivano/(.*)"
-            pathType: Prefix
-            backend:
-              service:
-                name: easy4-tivano
-                port:
-                  name: web
+
           - path: "/am/(.*)"
             pathType: Prefix
             backend:
