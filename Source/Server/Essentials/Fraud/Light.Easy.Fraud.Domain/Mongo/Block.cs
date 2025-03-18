@@ -34,12 +34,21 @@
 
         public DateTime? Unitil { get; set; }
 
+        public DateTime? ResetCounterOn { get; set; }
+
         /// <summary>
         /// Will increment the counter and if suitable (AutoBlock = true) will block the item.
         /// </summary>
         public void Increment()
         {
+            if (this.ResetCounterOn != null && DateTime.UtcNow > this.ResetCounterOn)
+            {
+                this.TryCounter = 0;
+            }
+
             this.TryCounter++;
+
+            this.ResetCounterOn = DateTime.UtcNow.AddMinutes(10);
 
             if (this.TryCounter >= Block.BlockTry && Block.AutoBlock)
             {
@@ -54,5 +63,7 @@
         {
             this.Unitil = DateTime.UtcNow.AddMinutes(Block.BlockMinutes);
         }
+
+        public static int GetMaxTries() => Block.BlockTry;
     }
 }
