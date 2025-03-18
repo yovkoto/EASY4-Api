@@ -165,7 +165,7 @@
             return await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, OperationContextTyped<TryBlockModel>>(
                 async () =>
                 {
-                    this.logger.LogInformation($"Try block for {context.GetModel().FraudBaseType.ToString()}; User: {context.GetModel().Customer.LoginModel.Ecusername}; Threshold:{TryBlockModel.ThresholdBlock}");
+                    this.logger.LogInformation($"Try block User: {context.GetModel().Customer.LoginModel.Ecusername}");
 
                     return await this.fraudService.TryBlockMsisdn(context);
                 },

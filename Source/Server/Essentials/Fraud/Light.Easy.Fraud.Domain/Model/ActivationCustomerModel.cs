@@ -3,7 +3,5 @@
     public class ActivationCustomerModel
     {
         public DoCustomerModel LoginModel { get; set; }
-
-        public Fraud Fraud { get; set; }
     }
 }

@@ -406,36 +406,39 @@
         public async Task<BaseWrapperResponse> TryBlockMsisdn(OperationContextTyped<TryBlockModel> context)
         {
             var model = context.GetModel();
+            var maxTries = Block.GetMaxTries();
 
-            var target = model.FraudBaseType switch
+            var msisdnModel = new MsisdnModel
             {
-                EFraudBaseType.Password => model.Customer.Fraud.Password,
-                EFraudBaseType.Tan => model.Customer.Fraud.Tan,
-                EFraudBaseType.ServicePin => model.Customer.Fraud.ServicePin,
-                _ => model.Customer.Fraud.Password,
+                Username = model.Customer.LoginModel.Ecusername,
+                Brand = model.Brand
             };
 
-            target.WrongCounter++;
-            var isBlocked = target.WrongCounter >= TryBlockModel.ThresholdBlock;
+            var mg = await CustomerPasswordMG.LoadAsync(this.mongo, msisdnModel.Key);
 
-            if (isBlocked)
+            if (mg == null || mg.Data == null)
             {
-                await this.BlockMsisdnAsync(new OperationContextTyped<MsisdnModel>
-                {
-                    Id = Guid.NewGuid(),
-                    Model = new MsisdnModel
-                    {
-                        Username = model.Customer.LoginModel.Ecusername,
-                        Brand = model.Brand
-                    }
-                });
+                mg = await CustomerPasswordMG.AutoAsync(this.mongo, MappingProfile.MapperInstance.Map<MsisdnModel, CustomerPassword>(msisdnModel));
+                mg.Model.Blocked = new Block();
             }
+
+            // will block automatically if auto block is enabled
+            mg.Model.Blocked.Increment();
+
+            var isBlocked = mg.Model.Blocked.TryCounter >= maxTries;
+
+            if (!Block.AutoBlock && mg.Model.Blocked.TryCounter >= maxTries)
+            {
+                mg.Model.Blocked.Start();
+            }
+
+            await CustomerPasswordMG.UpdateAsync(this.mongo, mg);
 
             return BaseWrapperResponse.Ok(new 
             { 
-                WrongCounter = target.WrongCounter, 
+                WrongCounter = mg.Model.Blocked.TryCounter, 
                 IsBlocked = isBlocked,
-                Threshold = TryBlockModel.ThresholdBlock,
+                Threshold = maxTries,
             });
         }
 
