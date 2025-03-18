@@ -27,6 +27,8 @@
 
         private const OrderKinds DefaultCombinationOrderKind = OrderKinds.Order;
 
+        private const string DefaultCombinationUIHint = null;
+
         public const string DefaultCombinationDescriptorsValue = "OTHER";
 
         private static readonly AvailabilityCombination DefaultCombination = new AvailabilityCombination()
@@ -35,6 +37,7 @@
             AvailabilityIndicator = DefaultCombinationDescriptorsValue,
             SalesPhase = DefaultCombinationDescriptorsValue,
             OrderKind = DefaultCombinationOrderKind,
+            UIHint = DefaultCombinationUIHint,
 
             Fields = GetDefaultCombinationFields()
         };
@@ -512,12 +515,15 @@
                         case AvailabilityRulesRowTypes.AccessSupplier:
                             combination.AccessSupplier = value;
                             break;
+
                         case AvailabilityRulesRowTypes.AvailabilityIndicator:
                             combination.AvailabilityIndicator = value;
                             break;
+
                         case AvailabilityRulesRowTypes.SalesPhase:
                             combination.SalesPhase = value;
                             break;
+
                         case AvailabilityRulesRowTypes.OrderKind:
                             if (!Enum.TryParse<OrderKinds>(value, ignoreCase: true, out var orderKind))
                             {
@@ -525,6 +531,11 @@
                             }
                             combination.OrderKind = orderKind;
                             break;
+
+                        case AvailabilityRulesRowTypes.UIHint:
+                            combination.UIHint = value;
+                            break;
+
                         case AvailabilityRulesRowTypes.UIField:
                             var fieldTitle = interpretedRow.Values[CommonRoutines.RowTitleCellIndex];
                             SetupUIFieldRule(combination, fieldTitle, value);

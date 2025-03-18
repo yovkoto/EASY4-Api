@@ -9,6 +9,7 @@
         public string AvailabilityIndicator { get; set; }
         public string SalesPhase { get; set; }
         public OrderKinds OrderKind { get; set; }
+        public string UIHint { get; set; }
         public Dictionary<string, CombinationField> Fields { get; set; }
     }
 }

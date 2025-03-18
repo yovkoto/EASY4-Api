@@ -43,6 +43,11 @@
 
             sku = sku.ApplyVirtual();
 
+            if (string.IsNullOrEmpty(sku))
+            {
+                return null;
+            }
+
             if (await this.cache.HashExistsAsync(CacheProductsKey, sku))
             {
                 return await this.cache.HashGetAsync<Domain.PCat.Product>(CacheProductsKey, sku);

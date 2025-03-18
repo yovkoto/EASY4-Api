@@ -87,6 +87,8 @@
 
         public DbSet<ELearning> Elearning { get; set; }
 
+        public DbSet<ElearningImportHistory> ElearningImportHistory { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.ApplyConfigurationsFromAssembly(typeof(AmDbContext).Assembly);
