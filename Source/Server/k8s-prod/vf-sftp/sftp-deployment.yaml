@@ -251,6 +251,7 @@ data:
     bindmount /data/NBA /home/vodafone/data/NBA
     bindmount /data/in /home/vodafone/data/in
     bindmount /data/out /home/vodafone/data/out
+    bindmount /data/OneDMS /home/vodafone/data/OneDMS
 
     /usr/sbin/sshd -D -e -f /etc/ssh/sshd_config
 ---
