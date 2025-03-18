@@ -2222,7 +2222,7 @@
 
                         var vfp = VodafoneProductHardware.Parse(osfKey);
 
-                        if (rvn != null)
+                        if (rvn != null && rvn.Sku != null)
                         {
                             decimal discount = 0;
 
