@@ -99,8 +99,7 @@ namespace Light.Easy.Fibre.Web.Controllers
             };
         }
 
-        [HttpPost("[action]")]
-        public async Task<IActionResult> GetAvailability(OperationContextTyped<Address> context)
+        private async Task<IActionResult> GetAvailability(OperationContext context, Brands? brand)
         {
             try
             {
@@ -109,9 +108,27 @@ namespace Light.Easy.Fibre.Web.Controllers
                     (
                         async () =>
                         {
-                            var responseRaw = await tivanoBrandServiceClient.GetAvailabilityAsync(context.Unwrap(this.HttpContext));
+                            var responseRaw = await tivanoBrandServiceClient.GetAvailabilityAsync(context);
 
-                            var processor = new AvailabilityResponseProcessor(responseRaw);
+                            //MS 19.03.2025: There is a Swagger issue when using the product category enumeration
+                            //directly. Swagger only offers the XML/Json string values (e.g., FIB, DSL),
+                            //however, the supported values are the ToString() equivalents (Fibre, Dsl).
+                            //The current workaround is a separate enum;
+                            //
+                            //Should newer versions of Swagger offer the correct values, delete one of the enums.
+
+                            var productCategory
+                                = brand.HasValue
+                                ? (ProductCategories)brand
+                                : ProductCategories.Fibre;
+
+                            var loadAvailabilityCombination = productCategory == ProductCategories.Fibre;
+
+                            var processor = new AvailabilityResponseProcessor(
+                                                                                responseRaw, 
+                                                                                productCategory: productCategory, 
+                                                                                loadAvailabilityCombination: loadAvailabilityCombination
+                                                                              );
                             processor.Process();
 
                             var result = processor.Result;
@@ -132,6 +149,25 @@ namespace Light.Easy.Fibre.Web.Controllers
 
                 return new BadRequestObjectResult($"General error: {e.Message}");
             }
+        }
+
+
+        [HttpPost("[action]")]
+        public async Task<IActionResult> GetAvailabilityForAddress(Address address, [FromQuery] Brands? brand)
+        {
+            var ctx = OperationContext.CreateInstanceFromHttp(this.HttpContext);
+            ctx.Model = address;
+
+            return await GetAvailability(ctx, brand);
+        }
+
+
+        [HttpPost("[action]")]
+        public async Task<IActionResult> GetAvailability(OperationContextTyped<Address> context, [FromQuery] Brands? brand)
+        {
+            var ctx = context.Unwrap(this.HttpContext);
+
+            return await GetAvailability(ctx, brand);         
         }
 
         [HttpPost("[action]")]
