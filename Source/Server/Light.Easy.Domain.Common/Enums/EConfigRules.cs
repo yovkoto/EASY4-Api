@@ -39,6 +39,11 @@
         /// <summary>
         /// when set eLearning activate, else disable eLearning
         /// </summary>
-        ParticipateElearning = 32
+        ParticipateElearning = 32,
+
+        /// <summary>
+        /// If set the pdf conjtracts will be encrypted on the way to the customer.
+        /// </summary>
+        EncryptPdf = 64
     }
 }
