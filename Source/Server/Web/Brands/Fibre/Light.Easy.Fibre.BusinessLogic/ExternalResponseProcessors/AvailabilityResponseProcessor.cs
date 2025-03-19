@@ -4,16 +4,25 @@
     using Light.Easy.Fibre.BusinessLogic.ExcelProcessing;
     using Light.Easy.Fibre.Domain.Classes.DTO.External.Responses;
     using Light.Easy.Fibre.Domain.Classes.DTO.Own.Responses;
+    using Light.Easy.Fibre.Domain.Enumerations;
 
     public class AvailabilityResponseProcessor
     {
         private readonly AvailabilityResponseRaw responseRaw;
+        private readonly ProductCategories productCategory;
+        private readonly bool loadAvailabilityCombination;
 
         public AvailabilityResponse Result { get; private set; }
 
-        public AvailabilityResponseProcessor(AvailabilityResponseRaw responseRaw)
+        public AvailabilityResponseProcessor(
+                                                AvailabilityResponseRaw responseRaw,
+                                                ProductCategories productCategory,
+                                                bool loadAvailabilityCombination
+                                            )
         {
             this.responseRaw = responseRaw;
+            this.productCategory = productCategory;
+            this.loadAvailabilityCombination = loadAvailabilityCombination;
 
             Result = new AvailabilityResponse();
         }
@@ -23,7 +32,7 @@
             Result.ProductsWithDetails =
                                             responseRaw
                                             .ProductsWithDetails
-                                            .Where(x => x.productCategory == ProductCategories.Fibre)
+                                            .Where(x => x.productCategory == productCategory)
                                             .ToList();
 
             Result.Error = responseRaw.Error;
@@ -93,7 +102,10 @@
 
             LoadFromRawAvailabilityResponse();
 
-            LoadAvailabilityCombination();
+            if (loadAvailabilityCombination)
+            {
+                LoadAvailabilityCombination();
+            }
 
             LoadProducts();
         }
