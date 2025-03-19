@@ -158,6 +158,21 @@
                 null);
         }
 
+        [Route("try/block")]
+        [HttpPost]
+        public async Task<IActionResult> TryBlockMsisdn(OperationContextTyped<TryBlockModel> context)
+        {
+            return await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, OperationContextTyped<TryBlockModel>>(
+                async () =>
+                {
+                    this.logger.LogInformation($"Try block for {context.GetModel().FraudBaseType.ToString()}; User: {context.GetModel().Customer.LoginModel.Ecusername}; Threshold:{TryBlockModel.ThresholdBlock}");
+
+                    return await this.fraudService.TryBlockMsisdn(context);
+                },
+                context,
+                null);
+        }
+
         [Authorize(Roles = Roles.PortalAdministrator)]
         [Route("data/[action]/{id}")]
         [HttpDelete]

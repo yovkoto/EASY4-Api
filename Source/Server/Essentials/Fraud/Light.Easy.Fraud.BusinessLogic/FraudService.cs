@@ -4,6 +4,7 @@
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Common.Context;
+    using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Data.DTO;
@@ -67,7 +68,7 @@
 
                     mg.Model.Unblock();
                 }
-                
+
                 mg = await CustomerPasswordMG.AutoAsync(this.mongo, await this.Mask(context, item));
 
                 return MappingProfile.MapperInstance.Map<CustomerPassword, PasswordMaskResponse>(mg.Current);
@@ -402,15 +403,51 @@
             }
         }
 
+        public async Task<BaseWrapperResponse> TryBlockMsisdn(OperationContextTyped<TryBlockModel> context)
+        {
+            var model = context.GetModel();
+
+            var target = model.FraudBaseType switch
+            {
+                EFraudBaseType.Password => model.Customer.Fraud.Password,
+                EFraudBaseType.Tan => model.Customer.Fraud.Tan,
+                EFraudBaseType.ServicePin => model.Customer.Fraud.ServicePin,
+                _ => model.Customer.Fraud.Password,
+            };
+
+            target.WrongCounter++;
+            var isBlocked = target.WrongCounter >= TryBlockModel.ThresholdBlock;
+
+            if (isBlocked)
+            {
+                await this.BlockMsisdnAsync(new OperationContextTyped<MsisdnModel>
+                {
+                    Id = Guid.NewGuid(),
+                    Model = new MsisdnModel
+                    {
+                        Username = model.Customer.LoginModel.Ecusername,
+                        Brand = model.Brand
+                    }
+                });
+            }
+
+            return BaseWrapperResponse.Ok(new 
+            { 
+                WrongCounter = target.WrongCounter, 
+                IsBlocked = isBlocked,
+                Threshold = TryBlockModel.ThresholdBlock,
+            });
+        }
+
         public class Dummyto
-        { 
+        {
             public bool Check { get; set; }
 
             public Models.DTO.Booking.ProcessDTO Process { get; set; }
         }
-        
+
         private async Task<Dummyto> Validate(
-            OperationContextTyped<PasswordMaskValidate> ctx, 
+            OperationContextTyped<PasswordMaskValidate> ctx,
             CustomerPasswordMG mg,
             Models.DTO.Booking.ProcessDTO process)
         {
@@ -437,7 +474,8 @@
             }
             else
             {
-                var r = await mg.Model.Validate(this.cache, ctx, (p) => {
+                var r = await mg.Model.Validate(this.cache, ctx, (p) =>
+                {
                     process = (Models.DTO.Booking.ProcessDTO)p;
                 });
 
@@ -456,7 +494,7 @@
             if (model.Type == EPasswordMaskType.ServicePin)
             {
                 var sp = await this.ServicepinInitiate(ctx.Cast<PasswordMask>(MappingProfile.MapperInstance.Map<PasswordMask>(model)));
-            
+
                 mg.Model.Mask = CustomerPassword.FromServicepin((ServicePinMask)sp.Data).Mask;
             }
             else
