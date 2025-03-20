@@ -434,9 +434,9 @@
 
             await CustomerPasswordMG.UpdateAsync(this.mongo, mg);
 
-            return BaseWrapperResponse.Ok(new 
-            { 
-                WrongCounter = mg.Model.Blocked.TryCounter, 
+            return BaseWrapperResponse.Ok(new
+            {
+                WrongCounter = mg.Model.Blocked.TryCounter,
                 IsBlocked = isBlocked,
                 Threshold = maxTries,
             });
@@ -504,6 +504,14 @@
             {
                 mg.Model.ReCreate();
             }
+        }
+
+        public async Task<BaseWrapperResponse> ResetWrongAttemptsCounter(OperationContextTyped<MsisdnModel> context)
+        {
+            var model = context.GetModel();
+            await CustomerPasswordMG.RemoveAsync(this.mongo, model.Key);
+
+            return BaseWrapperResponse.Ok(new { });
         }
     }
 }
