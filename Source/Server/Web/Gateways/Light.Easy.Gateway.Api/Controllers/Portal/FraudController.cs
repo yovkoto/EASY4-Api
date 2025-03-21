@@ -232,5 +232,18 @@
             {
                 return new EasyList<CustomerPasswordMG>(await this.fraudService.List());
             }, null, null);
+
+        [Route("wrong/atempts/reset")]
+        [HttpPost]
+        public async Task<IActionResult> ResetWrongAttemptsCounter(OperationContextTyped<MsisdnModel> context)
+        {
+            return await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, OperationContextTyped<MsisdnModel>>(
+                async () =>
+                {
+                    return await this.fraudService.ResetWrongAttemptsCounter(context);
+                },
+                context,
+                null);
+        }
     }
 }
