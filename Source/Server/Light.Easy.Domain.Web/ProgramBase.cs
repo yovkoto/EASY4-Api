@@ -75,15 +75,18 @@
 
                     var cfgBuilder = config.Build();
 
-                    if (hostingContext.HostingEnvironment.IsProduction())
+                    var defAzureCredOpts = new DefaultAzureCredentialOptions();
+
+                    //if (!hostingContext.HostingEnvironment.IsDevelopment())
+                    //{
+                    //    defAzureCredOpts.ManagedIdentityClientId = cfgBuilder["AzureADManagedIdentityClientId"];
+                    //}
+
+                    if (!hostingContext.HostingEnvironment.IsDevelopment() || true) // TODO remove
                     {
                         config.AddAzureKeyVault(
-                            new Uri($"https://{cfgBuilder["KeyVault:Name"]}.vault.azure.net/"),
-                            new DefaultAzureCredential(new DefaultAzureCredentialOptions
-                            {
-                                ManagedIdentityClientId = cfgBuilder["KeyVault:AzureADManagedIdentityClientId"],
-                                ExcludeSharedTokenCacheCredential = true
-                            }));
+                             new Uri($"https://{cfgBuilder["KeyVault:Name"]}.vault.azure.net/"),
+                             new DefaultAzureCredential(defAzureCredOpts));
                     }
                 })
                 .ConfigureWebHostDefaults(webBuilder =>

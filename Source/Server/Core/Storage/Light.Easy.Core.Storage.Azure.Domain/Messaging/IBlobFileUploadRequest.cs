@@ -1,7 +1,24 @@
 ﻿namespace Light.Easy.Core.Storage.Azure.Domain.Messaging
 {
-    using MassTransit;
     using System.Collections.Generic;
+    using MassTransit;
+
+    public record BlobFileUploadRequestRecord : IBlobFileUploadRequest
+    {
+        public MessageData<byte[]> Data { get; init; }
+
+        public string ContentType { get; init; }
+
+        public string Name { get; init; }
+
+        public IDictionary<string, string> Tags { get; init; }
+
+        public bool RequiresLockedStorage { get; init; }
+
+        public string BlobName { get; init; }
+
+        public string ContainerName { get; init; }
+    }
 
     public interface IBlobFileUploadRequest : IBlobFileData, IBlobFileRequest
     {
