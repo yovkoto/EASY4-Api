@@ -20,6 +20,7 @@
     using Light.Easy.Osf.Domain.Lead.Request.External;
     using Light.Easy.Osf.Domain.Lead.Response;
     using Light.Easy.Osf.Domain.Settings;
+    using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
     using Newtonsoft.Json;
     using static Light.Easy.Domain.Common.Constants;
@@ -30,15 +31,18 @@
         private readonly ISessionService sessionService;
         private readonly ILeadRepository leadRepository;
         private readonly OsfSettings settings;
+        private readonly ILogger<LeadService> logger;
 
         public LeadService(
             ISessionService sessionService,
             ILeadRepository leadRepository,
-            IOptionsMonitor<OsfSettings> settings)
+            IOptionsMonitor<OsfSettings> settings,
+            ILogger<LeadService> logger)
         {
             this.sessionService = sessionService;
             this.leadRepository = leadRepository;
             this.settings = settings.CurrentValue ?? throw new ArgumentNullException(nameof(settings));
+            this.logger = logger;
         }
 
         public async Task<EasyList<CreateLeadResponseObject>> CreateLead(CreateLeadAppRequest request)
@@ -66,6 +70,8 @@
 
                 var responseObject = await this.ExecuteRequest<CreateLeadResponseObject>(net, ErrorCodes.Container.Osf.CreateLeadRequestError);
                 result.Add(responseObject);
+
+                this.logger.LogInformation($"Created Lead - Id: {responseObject.Id}, Data: {JsonConvert.SerializeObject(net.Data)}");
 
                 await this.leadRepository.Add(new Lead
                 {
