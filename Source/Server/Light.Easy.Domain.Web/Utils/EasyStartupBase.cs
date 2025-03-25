@@ -7,13 +7,10 @@
     using System.Net.Http;
     using System.Net.Security;
     using System.Reflection;
-    using System.Security.Claims;
     using System.Security.Cryptography.X509Certificates;
-    using System.Text;
     using System.Threading.Tasks;
     using Azure.Identity;
-    using Light.Easy.Brand.Abstractions;
-    using Light.Easy.Brand.BusinessLogic.Helper;
+    using Azure.Storage.Blobs;
     using Light.Easy.Cache.Redis;
     using Light.Easy.Connectivity.Domain.ContractManager;
     using Light.Easy.Domain.Abstractions;
@@ -24,7 +21,6 @@
     using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Messaging.Requests;
     using Light.Easy.Domain.Security;
-    using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Models.Auth;
     using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Domain.Web.Extensions;
@@ -58,7 +54,6 @@
     using Newtonsoft.Json;
     using Newtonsoft.Json.Converters;
     using Newtonsoft.Json.Linq;
-    using Sentry;
     using Serilog;
     using StackExchange.Redis.Extensions.Core.Configuration;
     using StackExchange.Redis.Extensions.Newtonsoft;
@@ -435,6 +430,8 @@
                 }
                 else if (ContainerContext.Current.Configuration.Global.Bus.MessageData.Type == EMessageDataType.AzureBlob)
                 {
+                    BlobServiceClient client = new BlobServiceClient(new Uri($"https://{ContainerContext.Current.Configuration.Global.Bus.MessageData.ConString}.blob.core.windows.net"), new DefaultAzureCredential());
+                    string containerName = ContainerContext.Current.Configuration.Global.Bus.MessageData.ContainerName;
                     messageDataRepository = new AzureStorageMessageDataRepository(ContainerContext.Current.Configuration.Global.Bus.MessageData.ConString, ContainerContext.Current.Configuration.Global.Bus.MessageData.ContainerName);
                 }
 
@@ -499,8 +496,16 @@
                     {
                         conf.TransportType = Azure.Messaging.ServiceBus.ServiceBusTransportType.AmqpWebSockets;
 
+                        var defAzureCredOpts = new DefaultAzureCredentialOptions();
+
+                        //if (!this.env.IsDevelopment())
+                        //{
+                        //    defAzureCredOpts.ManagedIdentityClientId = this.configuration.GetValue<string>("AzureADManagedIdentityClientId");
+                        //}
+
                         // conf.TokenCredential = new ManagedIdentityCredential(ContainerContext.Current.Configuration.Global.Bus.Connection.ClientId, new TokenCredentialOptions() { AuthorityHost = new Uri($"https://login.windows.net/{ContainerContext.Current.Configuration.Global.Bus.Connection.TenantId}") });
-                        conf.TokenCredential = new ClientSecretCredential(ContainerContext.Current.Configuration.Global.Bus.Connection.TenantId, ContainerContext.Current.Configuration.Global.Bus.Connection.ClientId, ContainerContext.Current.Configuration.Global.Bus.Connection.ClientSecret);
+                        // conf.TokenCredential = new ClientSecretCredential(ContainerContext.Current.Configuration.Global.Bus.Connection.TenantId, ContainerContext.Current.Configuration.Global.Bus.Connection.ClientId, ContainerContext.Current.Configuration.Global.Bus.Connection.ClientSecret);
+                         conf.TokenCredential = new DefaultAzureCredential(defAzureCredOpts);
                     });
 
                     // asb.UseHealthCheck(context);

@@ -2,7 +2,7 @@
 {
     using System.Collections.Generic;
     using System.Threading.Tasks;
-    using Domain;
+    using Light.Easy.Core.Storage.Azure.Domain;
 
     public interface IStorageService
     {
