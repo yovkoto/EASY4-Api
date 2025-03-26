@@ -3,6 +3,7 @@
     using System;
     using System.Collections.Generic;
     using System.Linq;
+    using System.Net.Http;
     using System.Security.Cryptography.X509Certificates;
     using System.ServiceModel;
     using System.ServiceModel.Channels;
@@ -366,6 +367,30 @@
                 string xPathPrefixOutput = "/*[local-name() = 'Body']/*[local-name() = 'sendDocumentOmCallbackRequest']/*[local-name() = 'BestaetigeVersandEvent']/*[local-name() = 'bestaetigeVersandOutput']";
                 string contractSummaryId = nav.SelectSingleNode(xPathPrefixOutput + "/*[local-name() = 'auftragId']", nsmgr).Value;
 
+                var csEntity = await this.contractSummaryRepository.GetByKey(contractSummaryId);
+
+                if (this.hostingEnv.IsProduction() && csEntity == null)
+                {
+                    string urlForCallbackOnStaging = this.settings.StagingCallbackUrl;
+                    using (var httpClient = new HttpClient())
+                    {
+                        StringContent xmlContent = new StringContent(xmlElement.ToString(), Encoding.UTF8, "application/xml");
+                        var stagingResp = await httpClient.PostAsync(urlForCallbackOnStaging, xmlContent);
+                        if (stagingResp.IsSuccessStatusCode)
+                        {
+                            this.logger.LogInformation("Success forward xml callback: contract-summary to Staging Env.");
+                        }
+                        else
+                        {
+                            this.logger.LogWarning("Error forward xml callback: contract-summary to Staging Env: {Error}", await stagingResp.Content.ReadAsStringAsync());
+                        }
+                    }
+                }
+                else if (csEntity == null)
+                {
+                    throw new EasyException(ErrorCodes.Container.Osf.OsfCacheProblem);
+                }
+
                 var errorCheck = nav.SelectSingleNode(xPathPrefixOutput + "/*[local-name() = 'errorText']", nsmgr);
                 string errorText = string.Empty;
 
@@ -408,15 +433,6 @@
                 var response = await request.GetResponse<IBlobFileUploadResponse<string>>();
 
                 var savedId = response.Message.Id;
-
-                // return "";
-                // ContractSummaryCache csEntity = await this.cache.GetObjectAsync<ContractSummaryCache>(new ContractSummaryCache(contractSummaryId).Key);
-                var csEntity = await this.contractSummaryRepository.GetByKey(contractSummaryId);
-
-                if (csEntity == null)
-                {
-                    throw new EasyException(ErrorCodes.Container.Osf.OsfCacheProblem);
-                }
 
                 OperationContextTyped<CsProcess> context = JsonConvert.DeserializeObject<OperationContextTyped<CsProcess>>(csEntity.Context);
 
