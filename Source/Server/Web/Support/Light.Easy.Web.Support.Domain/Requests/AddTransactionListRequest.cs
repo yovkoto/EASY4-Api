@@ -1,7 +1,6 @@
 ﻿namespace Light.Easy.Web.Support.Domain.Requests
 {
     using Light.Easy.Web.Support.Domain.Config;
-    using static Light.Easy.Domain.Common.Constants;
 
     public class AddTransactionListRequest : TrnManagerBaseRequest
     {
@@ -13,7 +12,7 @@
 
             this.Method = System.Net.Http.HttpMethod.Post;
 
-            this.Headers.Add(HttpHeaders.Authorization, $"Bearer {ConfigHelper.GetApiAuthToken()}");
+            this.AuthRequired = true;
 
             this.Model = transactions;
         }

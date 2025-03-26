@@ -2,7 +2,6 @@
 {
     using Light.Easy.Web.Support.Domain.Config;
     using Light.Easy.Web.Support.Domain.Filter;
-    using static Light.Easy.Domain.Common.Constants;
 
     public class SearchTransactionsRequest : TrnManagerBaseRequest
     {
@@ -14,7 +13,7 @@
 
             this.Method = System.Net.Http.HttpMethod.Post;
 
-            this.Headers.Add(HttpHeaders.Authorization, $"Bearer {ConfigHelper.GetApiAuthToken()}");
+            this.AuthRequired = true;
 
             this.Model = filter;
         }

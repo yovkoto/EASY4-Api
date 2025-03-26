@@ -2,6 +2,7 @@
 {
     using System;
     using System.Collections.Generic;
+    using System.Linq;
     using System.Threading.Tasks;
     using Light.Easy.Booking.DataAccess;
     using Light.Easy.Brand.Abstractions;
@@ -12,33 +13,47 @@
     using Light.Easy.Web.Support.Domain.Models;
     using Light.Easy.Web.Support.Domain.Requests;
     using Light.Easy.Web.Support.Domain.Responses;
+    using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
 
-    public class TrnManagerService : ITmBaseService
+    public class TrnManagerService : TmBaseService, ITmBaseService
     {
         private readonly IBrandApiService brandApiService;
         private readonly TrnManagerHelper trnManagerHelper;
         private readonly ILogger<TrnManagerService> logger;
+        private readonly IHttpContextAccessor httpContext;
+        private readonly string? authToken;
 
         public TrnManagerService(
             IBrandApiService brandApiService,
             BookingDbContext bookingDbContext,
             TrnManagerHelper trnManagerHelper,
-            ILogger<TrnManagerService> logger)
+            ILogger<TrnManagerService> logger,
+            IHttpContextAccessor httpContext)
         {
             this.brandApiService = brandApiService ?? throw new ArgumentNullException(nameof(brandApiService));
             this.trnManagerHelper = trnManagerHelper ?? throw new ArgumentNullException(nameof(trnManagerHelper));
             this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            this.httpContext = httpContext ?? throw new ArgumentNullException(nameof(httpContext));
+
+            this.authToken = this.httpContext.HttpContext?.Request.Headers["Authorization"].FirstOrDefault()?.Split(" ").Last();
+
+            if (string.IsNullOrEmpty(this.authToken))
+            {
+                this.logger.LogWarning("Authorization token is missing.");
+            }
         }
 
         public async Task<IApiResponse<TransactionModel>> AddNewTransaction(string processId, OrderDTO order)
         {
             var transaction = this.trnManagerHelper.MapToTransactionModel(processId, order);
 
-            string json = Newtonsoft.Json.JsonConvert.SerializeObject(transaction, Formatting.Indented); // for tests purpose, do not delete
+            // string json = Newtonsoft.Json.JsonConvert.SerializeObject(transaction, Formatting.Indented); // for tests purpose, do not delete
 
-            var response = await this.brandApiService.RunAsync<TransactionResponse<TransactionModel>, TransactionModel>(new AddTransactionRequest(transaction));
+            var response = await this.brandApiService
+                .RunAsync<TransactionResponse<TransactionModel>, TransactionModel>(
+                    this.PrepareRequest(new AddTransactionRequest(transaction), this.authToken));
 
             if (response.Ok)
             {
@@ -64,7 +79,7 @@
 
         public async Task<IApiResponse<TransactionModel>> GetTransactionById(string orderId)
         {
-            var response = await this.brandApiService.RunAsync<TransactionResponse<TransactionModel>, TransactionModel>(new GetTransactionByIdRequest(orderId));
+            var response = await this.brandApiService.RunAsync<TransactionResponse<TransactionModel>, TransactionModel>(this.PrepareRequest(new GetTransactionByIdRequest(orderId), this.authToken));
 
             if (response.Ok)
             {
@@ -93,7 +108,7 @@
         {
             var transaction = this.trnManagerHelper.MapToTransactionModel(processId, order);
 
-            var response = await this.brandApiService.RunAsync<TransactionResponse<TransactionModel>, TransactionModel>(new UpdateTransactionRequest(transaction));
+            var response = await this.brandApiService.RunAsync<TransactionResponse<TransactionModel>, TransactionModel>(this.PrepareRequest(new UpdateTransactionRequest(transaction), this.authToken));
 
             if (response.Ok)
             {
@@ -120,7 +135,7 @@
 
         public async Task<IApiResponse<TransactionModel>> DeleteTransactionById(string orderId)
         {
-            var response = await this.brandApiService.RunAsync<TransactionResponse<TransactionModel>, TransactionModel>(new DeleteTransactionByIdRequest(orderId));
+            var response = await this.brandApiService.RunAsync<TransactionResponse<TransactionModel>, TransactionModel>(this.PrepareRequest(new DeleteTransactionByIdRequest(orderId), this.authToken));
 
             if (response.Ok)
             {
@@ -147,7 +162,7 @@
 
         public async Task<IApiResponse<FileModel>> AddTransactionFile(string orderId, FileModel file)
         {
-            var response = await this.brandApiService.RunAsync<TransactionResponse<FileModel>, FileModel>(new AddTransactionFileRequest(orderId, file));
+            var response = await this.brandApiService.RunAsync<TransactionResponse<FileModel>, FileModel>(this.PrepareRequest(new AddTransactionFileRequest(orderId, file), this.authToken));
 
             if (response.Ok)
             {
@@ -176,7 +191,7 @@
         {
             var response = await this.brandApiService
                 .RunAsync<TransactionResponse<List<TransactionHistoryModel>>, List<TransactionHistoryModel>>(
-                    new GetTransactionHistoryByIdRequest(orderId));
+                    this.PrepareRequest(new GetTransactionHistoryByIdRequest(orderId), this.authToken));
 
             if (response.Ok && response.Data != null)
             {
@@ -204,7 +219,9 @@
 
         public async Task<IApiResponse<TransactionModel>> AddTransactionHistory(string orderId, TransactionHistoryModel transactionHistory)
         {
-            var response = await this.brandApiService.RunAsync<TransactionResponse<TransactionModel>, TransactionModel>(new AddTransactionHistoryByIdRequest(orderId, transactionHistory));
+            var response = await this.brandApiService
+                .RunAsync<TransactionResponse<TransactionModel>, TransactionModel>(
+                    this.PrepareRequest(new AddTransactionHistoryByIdRequest(orderId, transactionHistory), this.authToken));
 
             if (response.Ok)
             {
@@ -231,7 +248,9 @@
 
         public async Task<IApiResponse<FileModel>> DeleteTransactionFileById(string orderId, string fileId)
         {
-            var response = await this.brandApiService.RunAsync<TransactionResponse<FileModel>, FileModel>(new DeleteTransactionFileByIdRequest(orderId, fileId));
+            var response = await this.brandApiService
+                .RunAsync<TransactionResponse<FileModel>, FileModel>(
+                    this.PrepareRequest(new DeleteTransactionFileByIdRequest(orderId, fileId), this.authToken));
 
             if (response.Ok)
             {
@@ -259,7 +278,8 @@
         public async Task<IApiResponse<TransactionsFilterResponseModel>> Filter(TransactionsFilterModel filter)
         {
             var response = await this.brandApiService
-                .RunAsync<TransactionResponse<TransactionsFilterResponseModel>, TransactionsFilterResponseModel>(new SearchTransactionsRequest(filter));
+                .RunAsync<TransactionResponse<TransactionsFilterResponseModel>, TransactionsFilterResponseModel>(
+                    this.PrepareRequest(new SearchTransactionsRequest(filter), this.authToken));
 
             if (response.Ok)
             {
@@ -302,7 +322,9 @@
 
             string transactionsToJson = Newtonsoft.Json.JsonConvert.SerializeObject(wrappedTransactions, Formatting.Indented);
 
-            var response = await this.brandApiService.RunAsync<TransactionResponse<List<TransactionModel>>, List<TransactionModel>>(new AddTransactionListRequest(transactionsToJson));
+            var response = await this.brandApiService
+                .RunAsync<TransactionResponse<List<TransactionModel>>, List<TransactionModel>>(
+                    this.PrepareRequest(new AddTransactionListRequest(transactionsToJson), this.authToken));
 
             if (response.Ok)
             {
