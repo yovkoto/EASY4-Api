@@ -5,7 +5,6 @@
     using System.Threading.Tasks;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Utils;
-    using Light.Easy.Migrations.Booking.Migrations;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Web.Support.Abstractions;
     using Light.Easy.Web.Support.Domain.Filter;
@@ -55,11 +54,11 @@
 
         [HttpPut]
         [AllowAnonymous]
-        public async Task<IActionResult> UpdateExistingTransaction(OrderDTO order) =>
+        public async Task<IActionResult> UpdateExistingTransaction(string processId, OrderDTO order) =>
             await EasyWrapper<BaseWrapperResponse>.RunAutoAsync(
                 async () =>
                 {
-                    return BaseWrapperResponse.Ok(await this.trnManagerService.UpdateExistingTransaction(order));
+                    return BaseWrapperResponse.Ok(await this.trnManagerService.UpdateExistingTransaction(processId, order));
                 },
                 new OperationContext() { Principal = EasyPrincipal.FromContext(this.HttpContext) },
                 null);
@@ -88,11 +87,11 @@
 
         [HttpPost]
         [AllowAnonymous]
-        public async Task<IActionResult> AddNewTransaction(OrderDTO order) =>
+        public async Task<IActionResult> AddNewTransaction(string processId, OrderDTO order) =>
             await EasyWrapper<BaseWrapperResponse>.RunAutoAsync(
                 async () =>
                 {
-                    return BaseWrapperResponse.Ok(await this.trnManagerService.AddNewTransaction(order));
+                    return BaseWrapperResponse.Ok(await this.trnManagerService.AddNewTransaction(processId, order));
                 },
                 new OperationContext() { Principal = EasyPrincipal.FromContext(this.HttpContext) },
                 null);
@@ -143,11 +142,11 @@
 
         [HttpPost]
         [AllowAnonymous]
-        public async Task<IActionResult> AddTransactionList(List<OrderDTO> orders) =>
+        public async Task<IActionResult> AddTransactionList(string processId, List<OrderDTO> orders) =>
             await EasyWrapper<BaseWrapperResponse>.RunAutoAsync(
                 async () =>
                 {
-                    return BaseWrapperResponse.Ok(await this.trnManagerService.AddTransactionList(orders));
+                    return BaseWrapperResponse.Ok(await this.trnManagerService.AddTransactionList(processId, orders));
                 },
                 new OperationContext() { Principal = EasyPrincipal.FromContext(this.HttpContext) },
                 null);

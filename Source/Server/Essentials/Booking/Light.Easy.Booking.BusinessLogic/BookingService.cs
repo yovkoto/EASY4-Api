@@ -128,6 +128,15 @@
                     }
                 }
 
+                // Add orders to TM
+                foreach (var order in p.Orders)
+                {
+                    var processId = order.ProcessId.ToString();
+                    var transaction = MappingProfile.MapperInstance.Map<Order, OrderDTO>(order);
+
+                    await this.tmService.AddNewTransaction(processId, transaction);
+                }
+
                 p = await this.bookingReposiotry.Add(p);
             }
             else
@@ -141,6 +150,14 @@
                 postDelete = this.ApplySelection(postDelete, process, existing);
 
                 this.PrepareProcessWithChilds(existing);
+
+                // Update orders in TM
+                foreach (var order in existing.Orders)
+                {
+                    var processId = order.ProcessId.ToString();
+                    var transaction = MappingProfile.MapperInstance.Map<Order, OrderDTO>(order);
+                    await this.tmService.UpdateExistingTransaction(processId, transaction);
+                }
 
                 await this.bookingReposiotry.Update(existing);
 
@@ -396,8 +413,19 @@
             }
         }
 
-        public async Task<OrderHistoryDTO> AddOrderHistoryAsync(OrderHistoryDTO orderHistory) =>
-            MappingProfile.MapperInstance.Map<OrderHistoryDTO>(await this.orderHistoryRepository.Add(MappingProfile.MapperInstance.Map<OrderHistory>(orderHistory)));
+        public async Task<OrderHistoryDTO> AddOrderHistoryAsync(OrderHistoryDTO orderHistory)
+        {
+            await this.tmService.AddTransactionHistory(orderHistory.OrderId.ToString(), new TransactionHistoryModel
+            {
+                Id = orderHistory.Id.ToString(),
+                Changed = orderHistory.Changed.ToString(),
+                Status = ETmStatus.done,
+                Msisdn = string.Empty,
+                Text = orderHistory.Text
+            });
+
+            return MappingProfile.MapperInstance.Map<OrderHistoryDTO>(await this.orderHistoryRepository.Add(MappingProfile.MapperInstance.Map<OrderHistory>(orderHistory)));
+        }
 
         public async Task<OrderDTO> GetOrderAsync(Guid id)
         {
@@ -497,10 +525,6 @@
         {
             var o = await this.orderRepository.AddDocuments(model.orderId, model.username, model.document.SingleToList());
 
-            var doc = MappingProfile.MapperInstance.Map<FileModel>(model.document);
-
-            await this.tmService.AddTransactionFile(model.orderId.ToString(), doc);
-
             return MappingProfile.MapperInstance.Map<OrderDTO>(o);
         }
 
@@ -578,14 +602,10 @@
 
             if (o == null)
             {
-                await this.tmService.AddNewTransaction(order);
-
                 return MappingProfile.MapperInstance.Map<OrderDTO>(this.orderRepository.Add(this.mapper.Map<Order>(order)));
             }
             else
             {
-                await this.tmService.UpdateExistingTransaction(order);
-
                 return MappingProfile.MapperInstance.Map<OrderDTO>(this.mapper.Map<Order>(order));
             }
         }

@@ -352,8 +352,8 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
                 order.Contract = await this.bookingService.ConfirmContractAsync(order.Contract);
 
-                // send order to Transaction Manager
-               // await this.trnManagerService.AddOrderTransaction(order);
+                // update order in Transaction Manager
+                // await this.trnManagerService.UpdateExistingTransaction(order.Contract.RemoteProcessId, order);
 
                 await this.PublishJournalAsync(context, ERequestState.done, EJournalType.BookingConfirm, $"BNT {order.Config.First().Msisdn}");
             }
@@ -440,7 +440,18 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                     username = context.Principal.Username
                 });
 
-               // await this.trnManagerService.AddTransactionFile(currentOrder.Id.ToString(), currentOrder.Documents);
+                // add transaction file to Transaction Manager
+                await this.trnManagerService.AddTransactionFile(process.Current.Id.ToString(), new FileModel()
+                {
+                    Id = resultDocument.Data.Id,
+                    Path = resultDocument.Data.Name,
+                    Name = resultDocument.Data.Name,
+                    DateTime = resultDocument.Data.Date,
+                    InitiateId = string.Empty,
+                    ConfirmId = string.Empty,
+                    Type = (ETmFileType?)resultDocument.Data.Type,
+                    Status = (ETmStatus?)process.Current.Documents.Where(d => d.Id == resultDocument.Data.Id).FirstOrDefault().State,
+                });
 
                 // for easy3 we have to deliver the document as base64
                 DocumentDTO doc = currentOrder.Documents.Where(x => x.Name == resultDocument.Data.Name).FirstOrDefault();

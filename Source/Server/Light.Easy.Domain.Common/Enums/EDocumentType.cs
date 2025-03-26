@@ -22,6 +22,7 @@
 
         sepa = 15,
         bew = 16,
-        IdAdditional = 17
+        IdAdditional = 17,
+        contractTv = 18,
     }
 }

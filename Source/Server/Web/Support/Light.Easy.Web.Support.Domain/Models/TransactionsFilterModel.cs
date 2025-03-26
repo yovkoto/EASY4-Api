@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Web.Support.Domain.Filter
 {
-    using System;
     using System.Collections.Generic;
 
     public class TransactionsFilterModel

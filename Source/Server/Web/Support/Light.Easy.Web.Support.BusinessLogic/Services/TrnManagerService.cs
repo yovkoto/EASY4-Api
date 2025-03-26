@@ -5,7 +5,6 @@
     using System.Threading.Tasks;
     using Light.Easy.Booking.DataAccess;
     using Light.Easy.Brand.Abstractions;
-    using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Web.Support.Abstractions;
     using Light.Easy.Web.Support.BusinessLogic.Helpers;
@@ -33,145 +32,17 @@
             this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
         }
 
-        public async Task<IApiResponse<TransactionModel>> AddNewTransaction(OrderDTO order)
+        public async Task<IApiResponse<TransactionModel>> AddNewTransaction(string processId, OrderDTO order)
         {
-            var transaction = this.trnManagerHelper.MapToTransactionModel(order);
+            var transaction = this.trnManagerHelper.MapToTransactionModel(processId, order);
 
-            //TransactionModel testTran = new TransactionModel
-            //{
-            //    Id = Guid.NewGuid(),
-            //    ProcessId = "79b060b7-4967-4773-9b9e-a89fcb7a19bb",
-            //    //OrderId = Guid.NewGuid(),
-            //    Brand = "vf",
-            //    Imei = "ThisIsConfigImei",
-            //    MSISDN = "0173 8520029",
-            //    TransactionTypeName = "vf bookService",
-            //    TransDateTime = "2023-11-07T09:09:51.033",
-            //    LastUpdateDateTime = "2023-11-07T09:09:51.033",
-            //    ContractId = "108559607",
-            //    ConvergedCounter = 0,
-            //    Activity = "nba-0",
-            //    Status = "done",
-            //    Market = "1",
-            //    ProductMarket = "Prepaid",
-            //    TransactionType = "bookService",
-            //    //SimType = "electric",
-            //    Stack = "mobile",
-            //    Dealer = new DealerModel
-            //    {
-            //        Id = string.Empty,
-            //        Username = string.Empty,
-            //        Vpkn = string.Empty,
-            //        Fnvoid = string.Empty,
-            //        UnitySalesId = string.Empty,
-            //        Rmsid = string.Empty,
-            //        Void = string.Empty,
-            //    },
-            //    Customer = new CustomerModel
-            //    {
-            //        Id = "40d2a6d5-bb3a-46d8-952e-565cdb06a171",
-            //        Salutation = "Herr",
-            //        FirstName = "Armin",
-            //        Surname = "Heddenhausen",
-            //        Address = new AddressModel
-            //        {
-            //            Id = "string",
-            //            District = "R-12312",
-            //            Zip = "40549",
-            //            City = "Düsseldorf",
-            //            Street = "Ferdinand-Braun-Platz",
-            //            HouseNumber = "126",
-            //            HouseNumberExtra = "B"
-            //        },
-            //        DeliveryAddress = new AddressModel
-            //        {
-            //            Id = "string",
-            //            District = "R-12312",
-            //            Zip = "40549",
-            //            City = "Düsseldorf",
-            //            Street = "Ferdinand-Braun-Platz",
-            //            HouseNumber = "126",
-            //            HouseNumberExtra = "B"
-            //        },
-            //        InstallationAddress = new AddressModel
-            //        {
-            //            Id = string.Empty,
-            //            District = "R-12312",
-            //            Zip = "40549",
-            //            City = "Düsseldorf",
-            //            Street = "Ferdinand-Braun-Platz",
-            //            HouseNumber = "126",
-            //            HouseNumberExtra = "B"
-            //        },
-            //        PaymentAddress = new AddressModel
-            //        {
-            //            Id = string.Empty,
-            //            District = string.Empty,
-            //            Zip = string.Empty,
-            //            City = string.Empty,
-            //            Street = string.Empty,
-            //            HouseNumber = string.Empty,
-            //            HouseNumberExtra = string.Empty
-            //        }
-            //    },
-            //    Basket = new List<ProductModel>
-            //    {
-            //        new ProductModel
-            //        {
-            //            Id = string.Empty,
-            //            ParentId = string.Empty,
-            //            Name = string.Empty,
-            //            Value = string.Empty,
-            //            ConditionValue = string.Empty,
-            //            Type = "Product"
-            //        }
-            //    },
-            //    TransactionHistory = new List<TransactionHistoryModel>
-            //    {
-            //        new TransactionHistoryModel
-            //        {
-            //            Id = string.Empty,
-            //            Changed = "2019-08-24T14:15:22Z",
-            //            Msisdn = string.Empty,
-            //            Text = string.Empty,
-            //            Status = "done"
-            //        }
-            //    },
-            //    TransactionConfig = new List<TransactionConfig>
-            //    {
-            //        new TransactionConfig
-            //        {
-            //            Id = 0,
-            //            Msisdn = string.Empty,
-            //            Imei = string.Empty,
-            //            Sim = string.Empty,
-            //            Network = string.Empty,
-            //            Provider = string.Empty,
-            //        }
-            //    },
-            //    Files = new List<FileModel>
-            //    {
-            //        new FileModel
-            //        {
-            //            Id = "497f6eca-6276-4993-bfeb-53cbbbba6f08",
-            //            Path = string.Empty,
-            //            Name = string.Empty,
-            //            DateTime = "2019-08-24T14:15:22Z",
-            //            InitiateId = string.Empty,
-            //            ConfirmId = string.Empty,
-            //            Type = "Contract",
-            //            Status = "done"
-            //        }
-            //    }
-            //};
-
-           // string json = Newtonsoft.Json.JsonConvert.SerializeObject(transaction, Formatting.Indented);
+            string json = Newtonsoft.Json.JsonConvert.SerializeObject(transaction, Formatting.Indented); // for tests purpose, do not delete
 
             var response = await this.brandApiService.RunAsync<TransactionResponse<TransactionModel>, TransactionModel>(new AddTransactionRequest(transaction));
 
             if (response.Ok)
             {
-                this.logger.LogInformation("Transaction processed successfully at {Time}.", DateTime.UtcNow);
+                this.logger.LogInformation("Transaction processed successfully.");
                 return new TransactionResponse<TransactionModel>
                 {
                     Success = true,
@@ -181,8 +52,8 @@
             else
             {
                 this.logger.LogError(
-                    "Transaction processing failed. \nDateTime: {Time}. \nError: {Error}, \nResponse: {Response}, \nStatus: {Status}, \nStatus Code: {StatusCode}",
-                    DateTime.UtcNow, response.Error.Status, response.Result.Raw, response.Result.Status, response.Result.StatusCode);
+                    "Transaction processing failed.\nError: {Error}, \nResponse: {Response}, \nStatus: {Status}, \nStatus Code: {StatusCode}",
+                    response.Error.Status, response.Result.Raw, response.Result.Status, response.Result.StatusCode);
                 return new TransactionResponse<TransactionModel>
                 {
                     Success = false,
@@ -197,7 +68,7 @@
 
             if (response.Ok)
             {
-                this.logger.LogInformation("Transaction found for Order ID: {OrderId}, DateTime: {Time}", orderId, DateTime.UtcNow);
+                this.logger.LogInformation("Transaction found for OrderId: {OrderId}", orderId);
                 return new TransactionResponse<TransactionModel>
                 {
                     Success = true,
@@ -207,8 +78,8 @@
             else
             {
                 this.logger.LogWarning(
-                    "Transaction not found. \nOrder ID: {OrderId},\nDateTime: {Time}, \nError: {Error}, \nResponse: {Response}, \nStatus: {Status}, \nStatus Code: {StatusCode}",
-                    orderId, DateTime.UtcNow, response.Error.Status, response.Result.Raw, response.Result.Status, response.Result.StatusCode);
+                    "Transaction not found. \nOrderId: {OrderId},\nError: {Error}, \nResponse: {Response}, \nStatus: {Status}, \nStatus Code: {StatusCode}",
+                    orderId, response.Error.Status, response.Result.Raw, response.Result.Status, response.Result.StatusCode);
 
                 return new TransactionResponse<TransactionModel>
                 {
@@ -218,15 +89,15 @@
             }
         }
 
-        public async Task<IApiResponse<TransactionModel>> UpdateExistingTransaction(OrderDTO order)
+        public async Task<IApiResponse<TransactionModel>> UpdateExistingTransaction(string processId, OrderDTO order)
         {
-            var transaction = this.trnManagerHelper.MapToTransactionModel(order);
+            var transaction = this.trnManagerHelper.MapToTransactionModel(processId, order);
 
             var response = await this.brandApiService.RunAsync<TransactionResponse<TransactionModel>, TransactionModel>(new UpdateTransactionRequest(transaction));
 
             if (response.Ok)
             {
-                this.logger.LogInformation("Transaction updated successfully at {Time}. Order ID: {OrderId}", DateTime.UtcNow, transaction.Id.ToString());
+                this.logger.LogInformation("Transaction updated successfully.\nOrderId: {OrderId}", transaction.Id.ToString());
                 return new TransactionResponse<TransactionModel>
                 {
                     Success = true,
@@ -236,8 +107,8 @@
             else
             {
                 this.logger.LogError(
-                    "Transaction update failed. \nDateTime: {Time}. \nOrder ID: {OrderId}, \nError: {Error}, \nResponse: {Response}, \nStatus: {Status}, \nStatus Code: {StatusCode}",
-                    DateTime.UtcNow, transaction.Id.ToString(), response.Error.Status, response.Result.Raw, response.Result.Status, response.Result.StatusCode);
+                    "Transaction update failed.\nOrderId: {OrderId}, \nError: {Error}, \nResponse: {Response}, \nStatus: {Status}, \nStatus Code: {StatusCode}",
+                    transaction.Id.ToString(), response.Error.Status, response.Result.Raw, response.Result.Status, response.Result.StatusCode);
 
                 return new TransactionResponse<TransactionModel>
                 {
@@ -253,7 +124,7 @@
 
             if (response.Ok)
             {
-                this.logger.LogInformation("Transaction deleted successfully at {Time}. Order ID: {OrderId}", DateTime.UtcNow, orderId);
+                this.logger.LogInformation("Transaction deleted successfully.\nOrderId: {OrderId}", orderId);
                 return new TransactionResponse<TransactionModel>()
                 {
                     Success = true,
@@ -263,8 +134,8 @@
             else
             {
                 this.logger.LogWarning(
-                    "Transaction deletion failed. \nDateTime: {Time}, \nOrder ID: {OrderId}, \nError: {Error}, \nResponse: {Response}, \nStatus: {Status}, \nStatus Code: {StatusCode}",
-                    DateTime.UtcNow, orderId, response.Error.Status, response.Result.Raw, response.Result.Status, response.Result.StatusCode);
+                    "Transaction deletion failed.\nOrderId: {OrderId}, \nError: {Error}, \nResponse: {Response}, \nStatus: {Status}, \nStatus Code: {StatusCode}",
+                    orderId, response.Error.Status, response.Result.Raw, response.Result.Status, response.Result.StatusCode);
 
                 return new TransactionResponse<TransactionModel>
                 {
@@ -280,7 +151,7 @@
 
             if (response.Ok)
             {
-                this.logger.LogInformation("Transaction file added at {Time}. Order ID: {OrderId}, File ID: {FileId}", DateTime.UtcNow, orderId, file.Id);
+                this.logger.LogInformation("Transaction file added.\nOrderId: {OrderId},\nFile ID: {FileId}", orderId, file.Id);
                 return new TransactionResponse<FileModel>
                 {
                     Success = true,
@@ -290,8 +161,8 @@
             else
             {
                 this.logger.LogError(
-                    "Failed to add transaction file. \nDateTime: {Time}, \nOrder ID: {OrderId}, \nFile ID: {FileId}, \nError: {Error}, \nResponse: {Response}, \nStatus: {Status}, \nStatus Code: {StatusCode}",
-                    DateTime.UtcNow, orderId, file.Id, response.Error.Status, response.Result.Raw, response.Result.Status, response.Result.StatusCode);
+                    "Failed to add transaction file.\nOrderId: {OrderId}, \nFile ID: {FileId}, \nError: {Error}, \nResponse: {Response}, \nStatus: {Status}, \nStatus Code: {StatusCode}",
+                    orderId, file.Id, response.Error.Status, response.Result.Raw, response.Result.Status, response.Result.StatusCode);
 
                 return new TransactionResponse<FileModel>
                 {
@@ -309,7 +180,7 @@
 
             if (response.Ok && response.Data != null)
             {
-                this.logger.LogInformation("Transaction history found for Order ID: {OrderId}, DateTime: {Time}", orderId, DateTime.UtcNow);
+                this.logger.LogInformation("Transaction history found for OrderId: {OrderId}", orderId);
                 return new TransactionResponse<List<TransactionHistoryModel>>
                 {
                     Success = true,
@@ -319,8 +190,8 @@
             else
             {
                 this.logger.LogWarning(
-                    "Transaction history not found. \nDateTime: {Time}, \nOrder ID: {OrderId}, \nError: {Error}, \nResponse: {Response}, \nStatus: {Status}, \nStatus Code: {StatusCode}",
-                    DateTime.UtcNow, orderId, response.Error.Status, response.Result.Raw, response.Result.Status, response.Result.StatusCode);
+                    "Transaction history not found.\nOrderId: {OrderId}, \nError: {Error}, \nResponse: {Response}, \nStatus: {Status}, \nStatus Code: {StatusCode}",
+                    orderId, response.Error.Status, response.Result.Raw, response.Result.Status, response.Result.StatusCode);
 
                 return new TransactionResponse<List<TransactionHistoryModel>>
                 {
@@ -337,7 +208,7 @@
 
             if (response.Ok)
             {
-                this.logger.LogInformation("Transaction history added at {Time}. Order ID: {OrderId}, History ID: {HistoryId}", DateTime.Now, orderId, transactionHistory.Id);
+                this.logger.LogInformation("Transaction history added successfully.\nOrderId: {OrderId},\nHistory ID: {HistoryId}", orderId, transactionHistory.Id);
                 return new TransactionResponse<TransactionModel>
                 {
                     Success = true,
@@ -347,8 +218,8 @@
             else
             {
                 this.logger.LogError(
-                    "Failed to add transaction history. \nDateTime: {Time}, \nOrder ID: {OrderId}, \nHistory ID: {HistoryId}, \nError: {Error}, \nResponse: {Response}, \nStatus: {Status}, \nStatus Code: {StatusCode}",
-                    DateTime.UtcNow, orderId, transactionHistory.Id, response.Error.Status, response.Result.Raw, response.Result.Status, response.Result.StatusCode);
+                    "Failed to add transaction history.\nOrderId: {OrderId}, \nHistory ID: {HistoryId}, \nError: {Error}, \nResponse: {Response}, \nStatus: {Status}, \nStatus Code: {StatusCode}",
+                    orderId, transactionHistory.Id, response.Error.Status, response.Result.Raw, response.Result.Status, response.Result.StatusCode);
 
                 return new TransactionResponse<TransactionModel>
                 {
@@ -364,7 +235,7 @@
 
             if (response.Ok)
             {
-                this.logger.LogInformation("Transaction file deleted successfully at {Time}. Order ID: {OrderId}", DateTime.UtcNow, orderId);
+                this.logger.LogInformation("Transaction file deleted successfully.\nOrderId: {OrderId}", orderId);
                 return new TransactionResponse<FileModel>()
                 {
                     Success = true,
@@ -374,8 +245,8 @@
             else
             {
                 this.logger.LogWarning(
-                    "Transaction file deletion failed. \nDateTime: {Time}. \nOrder ID: {OrderId}, \nError: {Error}, \nResponse: {Response}, \nStatus: {Status}, \nStatus Code: {StatusCode}",
-                    DateTime.UtcNow, orderId, response.Error.Status, response.Result.Raw, response.Result.Status, response.Result.StatusCode);
+                    "Transaction file deletion failed.\nOrder ID: {OrderId}, \nError: {Error}, \nResponse: {Response}, \nStatus: {Status}, \nStatus Code: {StatusCode}",
+                    orderId, response.Error.Status, response.Result.Raw, response.Result.Status, response.Result.StatusCode);
 
                 return new TransactionResponse<FileModel>
                 {
@@ -392,7 +263,7 @@
 
             if (response.Ok)
             {
-                this.logger.LogInformation("The filter has been applied successfully at {Time}.", DateTime.UtcNow);
+                this.logger.LogInformation("The filter has been applied successfully.");
                 return new TransactionResponse<TransactionsFilterResponseModel>()
                 {
                     Success = true,
@@ -402,8 +273,8 @@
             else
             {
                 this.logger.LogWarning(
-                    "The filter application has failed. \nDateTime: {Time}. \nError: {Error}, \nResponse: {Response}, \nStatus: {Status}, \nStatus Code: {StatusCode}",
-                    DateTime.UtcNow, response.Error.Status, response.Result.Raw, response.Result.Status, response.Result.StatusCode);
+                    "The filter application has failed.\nError: {Error}, \nResponse: {Response}, \nStatus: {Status}, \nStatus Code: {StatusCode}",
+                    response.Error.Status, response.Result.Raw, response.Result.Status, response.Result.StatusCode);
 
                 return new TransactionResponse<TransactionsFilterResponseModel>
                 {
@@ -413,13 +284,13 @@
             }
         }
 
-        public async Task<IApiResponse<List<TransactionModel>>> AddTransactionList(List<OrderDTO> orders)
+        public async Task<IApiResponse<List<TransactionModel>>> AddTransactionList(string processId, List<OrderDTO> orders)
         {
             var transactions = new List<TransactionModel>();
 
             foreach (var order in orders)
             {
-                var transaction = this.trnManagerHelper.MapToTransactionModel(order);
+                var transaction = this.trnManagerHelper.MapToTransactionModel(processId, order);
 
                 transactions.Add(transaction);
             }
@@ -435,7 +306,7 @@
 
             if (response.Ok)
             {
-                this.logger.LogInformation("Transaction list processed successfully at {Time}.", DateTime.UtcNow);
+                this.logger.LogInformation("Transaction list processed successfully.");
                 return new TransactionResponse<List<TransactionModel>>
                 {
                     Success = true,
@@ -445,30 +316,14 @@
             else
             {
                 this.logger.LogError(
-                    "Transaction list processing failed. \nDateTime: {Time}. \nError: {Error}, \nResponse: {Response}, \nResponse: {Response}, \nStatus: {Status}, \nStatus Code: {StatusCode}",
-                    DateTime.UtcNow, response.Error.Status, response.Result.Raw, response.Result.Raw, response.Result.Status, response.Result.StatusCode);
+                    "Transaction list processing failed.\nError: {Error}, \nResponse: {Response}, \nResponse: {Response}, \nStatus: {Status}, \nStatus Code: {StatusCode}",
+                    response.Error.Status, response.Result.Raw, response.Result.Raw, response.Result.Status, response.Result.StatusCode);
                 return new TransactionResponse<List<TransactionModel>>
                 {
                     Success = false,
                     ErrorMessage = $"Transaction list processing failed. Please try again later."
                 };
             }
-        }
-
-        public async Task AddProcess(ProcessDTO process)
-        {
-        }
-
-        public async Task DeleteHistory(string orderHistoryId)
-        {
-        }
-
-        public async Task AddDocument(DocumentDTO document)
-        {
-        }
-
-        public async Task DeleteDocument(string documentId)
-        {
         }
     }
 }

@@ -91,6 +91,7 @@
             where D : class, new()
         {
             this.logger?.LogDebug($"Will call {request.Url}");
+            this.logger.LogInformation("Calling request URL.\n RequestId: {RequestId}", request.RequestId);
 
             // 2023-10-01 sm add the model, since it may be changed during PrepareRequest
             var log = new LogWebRequest()
@@ -501,6 +502,7 @@
                 }
             }
 
+            this.logger.LogInformation("Request prepared successfuly.\n RequestId: {RequestId}", request.RequestId);
             return nr;
         }
 
@@ -557,6 +559,7 @@
                             catch (Exception ex)
                             {
                                 System.Diagnostics.Trace.WriteLine(ex);
+                                this.logger.LogError(ex.Message);
                             }
                         }
 

@@ -32,4 +32,8 @@
     <ProjectReference Include="..\Light.Easy.Web.Otelo.BusinessLogic.Abstractions\Light.Easy.Web.Otelo.BusinessLogic.Abstractions.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="ate email\" />
+  </ItemGroup>
+
 </Project>
