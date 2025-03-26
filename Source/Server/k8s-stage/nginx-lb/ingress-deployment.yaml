@@ -29,7 +29,7 @@ data:
   ssl-session-timeout: "11m"
 
   log-format-escape-json: "true"
-  log-format-upstream: '$remote_addr - $remote_user [$time_local] "$request" $status $grpc_status $body_bytes_sent "$http_referer"  "$http_user_agent" "$http_x_forwarded_for" "$resource_name" "$resource_type" "$resource_namespace" "$service"'
+  # log-format-upstream: '$remote_addr - $remote_user [$time_local] "$request" $status $grpc_status $body_bytes_sent "$http_referer"  "$http_user_agent" "$http_x_forwarded_for" "$resource_name" "$resource_type" "$resource_namespace" "$service"'
 
   proxy-body-size: "10m"
 
@@ -1540,7 +1540,7 @@ kind: Ingress
 metadata:
   annotations:
     nginx.ingress.kubernetes.io/enable-cors: "true"
-    nginx.ingress.kubernetes.io/cors-allow-origin: "https://easy4-sso.tradelight.net,https://easy3.tradelight.net,https://easy4stage-ms.tradelight.net,https://easy4-ui.tradelight.net,https://bo3.tradelight.net,https://bo33.tradelight.net:3000,https://base.tradelight.net,http://localhost:5001,http://localhost:5002,http://localhost:5003,http://localhost:5004,http://localhost:5005,http://localhost:5006,http://localhost:5007,http://localhost:5008,http://localhost:5009,http://localhost:5010,http://localhost:5011,http://localhost:5012,http://localhost:5013,http://localhost:5014,http://localhost:5015,http://localhost:5016,http://localhost:5017,http://localhost:5018,https://localhost:5001,https://localhost:5002,https://localhost:5003,https://localhost:5004,https://localhost:5005,https://localhost:5006,https://localhost:5007,https://localhost:5008,https://localhost:5009,https://localhost:5010,https://localhost:5011,https://localhost:5012,https://localhost:5013,https://localhost:5014,https://localhost:5015,https://localhost:5016,https://localhost:5017,https://localhost:5018"
+    nginx.ingress.kubernetes.io/cors-allow-origin: "https://easy4stage-sso.vf-easy.de,https://stage.vf-easy.de,https://easy4stage-ms.vf-easy.de,https://bo-stage.vf-easy.de,https://basestage.vf-easy.de,http://localhost:5001,http://localhost:5002,http://localhost:5003,http://localhost:5004,http://localhost:5005,http://localhost:5006,http://localhost:5007,http://localhost:5008,http://localhost:5009,http://localhost:5010,http://localhost:5011,http://localhost:5012,http://localhost:5013,http://localhost:5014,http://localhost:5015,http://localhost:5016,http://localhost:5017,http://localhost:5018,https://localhost:5001,https://localhost:5002,https://localhost:5003,https://localhost:5004,https://localhost:5005,https://localhost:5006,https://localhost:5007,https://localhost:5008,https://localhost:5009,https://localhost:5010,https://localhost:5011,https://localhost:5012,https://localhost:5013,https://localhost:5014,https://localhost:5015,https://localhost:5016,https://localhost:5017,https://localhost:5018"
     nginx.ingress.kubernetes.io/cors-allow-credentials: "true"
     nginx.ingress.kubernetes.io/cors-max-age: "1727000"
     nginx.ingress.kubernetes.io/proxy-buffer-size: "256k"
@@ -1853,6 +1853,17 @@ spec:
                 port:
                   name: web
 
+    - host: easy4stage-sso.vf-easy.de
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: easy4-sso
+                port:
+                  name: web
+
     - host: basestage.vf-easy.de
       http:
         paths:
@@ -1868,6 +1879,7 @@ spec:
   tls:
     - hosts:
         - easy4stage-ms.vf-easy.de
+        - easy4stage-sso.vf-easy.de
         - basestage.vf-easy.de
         - bo-stage.vf-easy.de
       secretName: easy4-cert
