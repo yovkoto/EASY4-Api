@@ -369,7 +369,7 @@
 
                 var csEntity = await this.contractSummaryRepository.GetByKey(contractSummaryId);
 
-                if (this.hostingEnv.IsProduction() && csEntity == null)
+                if ((this.hostingEnv.IsProduction() || this.hostingEnv.IsEnvironment("Test")) && csEntity == null)
                 {
                     string urlForCallbackOnStaging = this.settings.StagingCallbackUrl;
                     using (var httpClient = new HttpClient())

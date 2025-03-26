@@ -331,7 +331,7 @@
             JsonConvert.DefaultSettings = JsonHelper.GetDefault;
             BsonSerializer.RegisterSerializer(new ObjectSerializer(type => ObjectSerializer.AllAllowedTypes(type)));
 
-            if (this.env.IsDevelopment() || this.env.IsEnvironment("Test"))
+            if (!this.env.IsProduction())
             {
                 services.AddSwaggerSetup(this.configuration);
             }
@@ -590,7 +590,7 @@
 
             app.UseMiddleware<Middlewares.EnrichSerilogMiddleware>();
 
-            if (env.IsDevelopment() || env.IsEnvironment("Test"))
+            if (!env.IsProduction())
             {
                 app.SetupSwaggerUi(this.configuration, this.env);
             }
