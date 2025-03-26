@@ -240,6 +240,7 @@
         creditDebitChange = 128,
         partnerCardPortation = 256,
         belatedPorting = 512,
+        prolongationRed = 1024,
         multiSimBooking = 2048,
         contractExtensionWithVfHardware = 4096,
         creditDebitChangePartnerCard = 8192,
