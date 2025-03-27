@@ -160,7 +160,7 @@
 
                     if (columns.Length > 0)
                     {
-                        var activationCode = columns[0].Trim();
+                        var activationCode = columns[0].Trim().Trim('"');
 
                         if (!string.IsNullOrWhiteSpace(activationCode))
                         {
