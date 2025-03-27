@@ -419,6 +419,10 @@
             if (mg == null || mg.Data == null)
             {
                 mg = await CustomerPasswordMG.AutoAsync(this.mongo, MappingProfile.MapperInstance.Map<MsisdnModel, CustomerPassword>(msisdnModel));
+            }
+
+            if (mg.Model != null && mg.Model.Blocked == null)
+            {
                 mg.Model.Blocked = new Block();
             }
 
