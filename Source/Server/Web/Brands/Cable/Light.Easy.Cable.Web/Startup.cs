@@ -13,6 +13,11 @@
     using Light.Easy.Domain.Web;
     using Light.Easy.Domain.Web.Extensions;
     using Light.Easy.Store.Web;
+    using Light.Easy.Web.Am.Abstractions;
+    using Light.Easy.Web.Am.DataAccess;
+    using Light.Easy.Web.Support.Abstractions;
+    using Light.Easy.Web.Support.BusinessLogic.Helpers;
+    using Light.Easy.Web.Support.BusinessLogic.Services;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
@@ -55,6 +60,12 @@
                 .AddScoped<IAvailabilityService, AvailabilityService>()
                 .AddScoped<IDigitalSignArchiveRepository, DigitalSignArchiveRepository>()
                 .AddSqlServerDb<BookingDbContext, BookingDbContext>();
+
+            services.AddScoped<ITmBaseService, TrnManagerService>()
+                    .AddScoped<TrnManagerHelper>()
+                    .AddScoped<TmBaseService>()
+                    .AddScoped<IAccountRepository, AccountRepository>()
+                    .AddSqlServerDb<AmDbContext, AmDbContext>();
         }
     }
 }
