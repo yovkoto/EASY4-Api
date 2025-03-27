@@ -35,6 +35,11 @@
     using MongoDB.Bson.Serialization;
     using Nest;
     using static Light.Easy.Domain.Common.Constants;
+    using Light.Easy.Web.Am.Abstractions;
+    using Light.Easy.Web.Am.DataAccess;
+    using Light.Easy.Web.Support.Abstractions;
+    using Light.Easy.Web.Support.BusinessLogic.Services;
+    using Light.Easy.Web.Support.BusinessLogic.Helpers;
 
     public class Startup : EasyStartupBase
     {
@@ -117,6 +122,12 @@
                     return new ElasticClient(settings);
                 })
                 .AddSignalR(x => x.EnableDetailedErrors = true);
+
+            services.AddScoped<ITmBaseService, TrnManagerService>()
+                    .AddScoped<TrnManagerHelper>()
+                    .AddScoped<TmBaseService>()
+                    .AddScoped<IAccountRepository, AccountRepository>()
+                    .AddSqlServerDb<AmDbContext, AmDbContext>();
 
             //Console.WriteLine($"Sys token: {EasyPrincipal.GetToken(EasyPrincipal.GetSystem())}");
         }
