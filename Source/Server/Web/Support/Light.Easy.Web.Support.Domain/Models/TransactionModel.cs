@@ -213,7 +213,8 @@
         failed = 2,
         done = 4,
         timeout = 8,
-        finalize = 16
+        finalize = 16,
+        deleted = 32,
 
         //InProcess,
         //statusChanged,
@@ -221,7 +222,6 @@
         //created,
         //corrected,
         //withoutstatusdetails,
-        //deleted,
         //notAvailable,
         //tempResult,
         //failedProcess
