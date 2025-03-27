@@ -17,6 +17,7 @@
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Models.CheckAvailability;
     using Light.Easy.Models.DTO.Booking;
+    using Light.Easy.Web.Support.Domain.Models;
     using Newtonsoft.Json;
     using static Light.Easy.Cable.Domain.Model.OrderBase;
     using static Light.Easy.Domain.Common.Constants;
@@ -374,6 +375,20 @@
         public static bool HasUnity(Tree model, Domain.Response.AvailabilityResponse availability) => availability.products.Where(x => x.selected == Constants.Properties.User && model.Children.Select(y => y.Id).ToList().Contains(x.productId))
                 .Where(x => !string.IsNullOrEmpty(x.businessUnitId) && x.businessUnitId.StartsWith(Brands.UnityMediaKey))
                 .Count() > 0;
+
+        public static ETmFileType GetTypeFromFileName(string fileName)
+        {
+            var s = fileName.ToLower();
+
+            if (string.IsNullOrEmpty(s))
+                return ETmFileType.undefined;
+            else if (s.Contains("sepa"))
+                return ETmFileType.sepa;
+            else if (s.Contains("auftragtv"))
+                return ETmFileType.ContractTv;
+            else
+                return ETmFileType.contract;
+        }
 
         private static void Reset(List<PortfolioProduct> products)
         {
