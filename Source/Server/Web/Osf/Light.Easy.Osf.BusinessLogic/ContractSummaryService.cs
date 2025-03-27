@@ -46,7 +46,7 @@
 
         private readonly IHttpHelperService httpHelperService;
 
-        private readonly ContainerCache containerCache;
+        private static ContainerCache containerCache;
 
         private IEnumerable<KeyValuePair<Guid, ProductDTO>> basket;
 
@@ -78,7 +78,10 @@
             this.settings = settings.CurrentValue ?? throw new ArgumentNullException(nameof(settings));
             this.bus = bus;
 
-            this.containerCache = new ContainerCache(this.cache);
+            if (ContractSummaryService.containerCache == null)
+            {
+                ContractSummaryService.containerCache = new ContainerCache(this.cache);
+            }
         }
 
         public async Task<object> Process(OperationContext context, bool sendToLig)
@@ -207,7 +210,7 @@
             {
                 if (o.BrandId == BrandKeys.Cable)
                 {
-                    var p = this.containerCache.Products.Where(x => x.Id == o.Selection.Children[0].Id).FirstOrDefault();
+                    var p = ContractSummaryService.containerCache.Products.Where(x => x.Id == o.Selection.Children[0].Id).FirstOrDefault();
 
                     var key = o.Selection.Children[0].OsfKey;
 
@@ -591,12 +594,12 @@
                 if (container.GetContainerType() == EOsfContainerType.Mobile)
                 {
                     productKey = product.OsfKey + product.Hardware[0].OsfKey;
-                    await csProduct.ApplyPcat(indexProduct, csOrder, productKey, this.pcatService, 0, order, false, container, this.containerCache);
+                    await csProduct.ApplyPcat(indexProduct, csOrder, productKey, this.pcatService, 0, order, false, container, ContractSummaryService.containerCache);
                 }
                 else
                 {
                     productKey = product.OsfKey;
-                    await csProduct.ApplyPcat(indexProduct, csOrder, product, this.pcatService, 0, order, false, container, this.containerCache);
+                    await csProduct.ApplyPcat(indexProduct, csOrder, product, this.pcatService, 0, order, false, container, ContractSummaryService.containerCache);
                 }
 
                 var csHardware = await this.TryAddHardware(indexProduct, container, order, product, csOrder, csProduct);
@@ -608,7 +611,7 @@
                 // 2022-03-25 sm
                 if (container.GetContainerType() == EOsfContainerType.Mobile && order.ActivationType == EActivationType.updateContract)
                 {
-                    new OptionMapper().Apply(order, this.containerCache, product);
+                    new OptionMapper().Apply(order, ContractSummaryService.containerCache, product);
                 }
 
                 if (product.Options != null)
@@ -738,7 +741,7 @@
                             throw new EasyException(ErrorCodes.Container.Osf.OsfMinRunitimeMissingInPCAT);
                         }
 
-                        await csHardware.ApplyPcat(indexProduct, csOrder, h, this.pcatService, csProduct.MinimumRuntime.Runtime, null, false, null, this.containerCache);
+                        await csHardware.ApplyPcat(indexProduct, csOrder, h, this.pcatService, csProduct.MinimumRuntime.Runtime, null, false, null, ContractSummaryService.containerCache);
                     }
                     else
                     {
@@ -771,9 +774,9 @@
             IOsfOrder csOrder,
             IOsfProduct csProduct)
         {
-            var cm = new ConditionMapper(this.basketService, order, this.containerCache.Maps);
+            var cm = new ConditionMapper(this.basketService, order, ContractSummaryService.containerCache.Maps);
 
-            var mapsL1 = this.containerCache.Maps
+            var mapsL1 = ContractSummaryService.containerCache.Maps
                 .Where(x => x.ContractSummaryType != EOsfContractSummaryType.ApplyPeriodShiftFromSource && !cm.MapsWithConditions.Contains(x.Id))
                 .ToList();
 
@@ -782,7 +785,7 @@
                 await this.ApplyMap(m, product, order, container, csOrder, csProduct);
             }
 
-            var mapsL2 = this.containerCache.Maps
+            var mapsL2 = ContractSummaryService.containerCache.Maps
                 .Where(x => x.ContractSummaryType == EOsfContractSummaryType.ApplyPeriodShiftFromSource && !cm.MapsWithConditions.Contains(x.Id))
                 .ToList();
 
@@ -807,12 +810,12 @@
             string sourceId,
             IOsfOption option)
         {
-            if (this.containerCache.Maps == null)
+            if (ContractSummaryService.containerCache.Maps == null)
             {
                 throw new EasyException(ErrorCodes.Container.Osf.OsfMapsNull);
             }
 
-            var map = this.containerCache.Maps.Where(x => x.TargetId == targetId && x.SourceId == sourceId).FirstOrDefault();
+            var map = ContractSummaryService.containerCache.Maps.Where(x => x.TargetId == targetId && x.SourceId == sourceId).FirstOrDefault();
 
             if (map == null)
             {
@@ -904,11 +907,11 @@
                     || m.ContractSummaryType == EOsfContractSummaryType.DiscountAsOption
                     || m.ContractSummaryType == EOsfContractSummaryType.DiscountAsDiscount)
                 {
-                    this.ApplyDiscount(container, csOrder, csProduct.Key, m, this.containerCache.Maps, null);
+                    this.ApplyDiscount(container, csOrder, csProduct.Key, m, ContractSummaryService.containerCache.Maps, null);
                 }
                 else if (m.ContractSummaryType == EOsfContractSummaryType.DiscountToHardware)
                 {
-                    this.ApplyDiscount(container, csOrder, csProduct.Key, m, this.containerCache.Maps, null);
+                    this.ApplyDiscount(container, csOrder, csProduct.Key, m, ContractSummaryService.containerCache.Maps, null);
                 }
                 else if (m.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelected
                     || m.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelectedLeaveAsOption
@@ -941,7 +944,7 @@
                         }
                     }
 
-                    this.ApplyDiscount(container, csOrder, csProduct.Key, m, this.containerCache.Maps, product);
+                    this.ApplyDiscount(container, csOrder, csProduct.Key, m, ContractSummaryService.containerCache.Maps, product);
                 }
             }
             catch (Exception e)
@@ -969,7 +972,7 @@
 
             foreach (var cur in selection)
             {
-                var all = this.containerCache.Maps.Where(x => (x.SourceId == cur || x.TargetId == cur) && !target.Select(x => x.Id).Contains(x.Id)).ToList();
+                var all = ContractSummaryService.containerCache.Maps.Where(x => (x.SourceId == cur || x.TargetId == cur) && !target.Select(x => x.Id).Contains(x.Id)).ToList();
 
                 target.AddRange(all);
 
@@ -1000,7 +1003,7 @@
 
             Func<List<OsfPropertyMap>, List<OsfPropertyMap>> fseekTarget = null;
             fseekTarget = x =>
-                this.containerCache.Maps
+                ContractSummaryService.containerCache.Maps
                     .Where(pc => pc.TargetId == x.First().SourceId)
                     .ToList();
 
@@ -1030,7 +1033,7 @@
             {
                 var keyPH = parent.OsfKey + parent.Hardware.First().OsfKey;
                 listP.First().OsfKey = keyPH;
-                var j = (from m in this.containerCache.Maps
+                var j = (from m in ContractSummaryService.containerCache.Maps
                          join p in listP on m.TargetId equals p.OsfKey into g_p
                          from result_p in g_p.DefaultIfEmpty()
                          join o in parent.Options on m.TargetId equals o.OsfKey into g_o
@@ -1067,7 +1070,7 @@
             }
             else
             {
-                var j = (from m in this.containerCache.Maps
+                var j = (from m in ContractSummaryService.containerCache.Maps
                          join p in listP on m.TargetId equals p.OsfKey into g_p
                          from result_p in g_p.DefaultIfEmpty()
                          join h in parent.Hardware on m.TargetId equals h.OsfKey into g_h
@@ -1743,7 +1746,7 @@
                     {
                         var prod = order.GetProducts().ToList();
                         var pcat = this.pcatService.GetProductAsync(hw.SourceId).Result;
-                        var epm = this.containerCache.Hardware
+                        var epm = ContractSummaryService.containerCache.Hardware
                             .Where(x => x.Id == product.Hardware[0].Id)
                             .FirstOrDefault();
 
