@@ -369,7 +369,7 @@
 
                 var csEntity = await this.contractSummaryRepository.GetByKey(contractSummaryId);
 
-                if ((this.hostingEnv.IsProduction() || this.hostingEnv.IsEnvironment("Test")) && csEntity == null)
+                if ((this.hostingEnv.IsProduction() || this.hostingEnv.IsEnvironment("Test")) && this.cache.GetObject<bool>($"osf:callbacks#{contractSummaryId}") == false)
                 {
                     string urlForCallbackOnStaging = this.settings.StagingCallbackUrl;
                     using (var httpClient = new HttpClient())
@@ -759,6 +759,8 @@
             res = await task;
 
             inner.ContractId = res.sendDocumentResponse.VersendeDokumentOutput.auftragId;
+
+            await this.cache.SetObjectAsync($"osf:callbacks#{inner.ContractId}", true, 12 * 60);
 
             if (!kommunikationsKonfiguration.archiv)
             {
