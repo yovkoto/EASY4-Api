@@ -87,8 +87,8 @@
                             DateTime = this.DateTimeParser(document.Created),
                             InitiateId = string.Empty,
                             ConfirmId = string.Empty,
-                            Type = (ETmFileType?)document.Type,
-                            Status = (ETmStatus?)document.State,
+                            Type = (ETmFileType?)document?.Type,
+                            Status = (ETmStatus?)document?.State,
                         }
                     };
 
@@ -241,11 +241,28 @@
             OrderDTO order,
             BookingDbContext db)
         {
-            if (order?.Selection?.Id != null || order?.Selection?.Id != string.Empty)
+            if (order == null)
+            {
+                this._logger.LogError("Order is null");
+                return;
+            }
+
+            if (!string.IsNullOrWhiteSpace(order?.Selection?.Id))
             {
                 var basket = this.MapSelectionToBasket(order?.Selection, db);
 
                 transaction.Basket = basket;
+            }
+            else
+            {
+                if (order.Selection == null)
+                {
+                    this._logger.LogError("Selection is null");
+                }
+                else
+                {
+                    this._logger.LogError("Selection Id is null or empty string");
+                }
             }
         }
 
