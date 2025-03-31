@@ -56,7 +56,7 @@
         public static ActivationOrderPrintRequestXML MapOrderToXML(ProcessDTO process, EasyPrincipal easyPrincipal, BrandDTO tivanoCache)
         {
             ActivationOrderPrintRequestXML activationOrderPrintRequest = new ActivationOrderPrintRequestXML();
-            var order = process.Orders.First(x => x.BrandId == BrandKeys.Tivano);
+            var order = process.Current;
             List<string> phoneNums = new List<string> { order.InstallationSite.Tel.Number };
 
             // activationOrderPrintRequest.AcceptEmailContactInfo = "yes";
@@ -201,7 +201,7 @@
 
         public static void PrepareBookedProducts(ActivationOrderPrintRequestXML req, ProcessDTO process, BrandDTO tivanoCache)
         {
-            var order = process.Orders.Where(x => x.BrandId == BrandKeys.Tivano).FirstOrDefault();
+            var order = process.Current;
 
             var productId = process.Orders[0].Selection.Children[0].Id;
 

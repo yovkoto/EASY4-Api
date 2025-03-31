@@ -17,18 +17,27 @@
 
         private readonly ILogger logger;
 
-        public FibreCache(ICache cache, IStoreWebService storeWebService, ILogger logger)
+        private readonly string brandKey;
+
+        public FibreCache(ICache cache, IStoreWebService storeWebService, ILogger logger, string brandKey = null)
         {
             this.cache = cache;
             this.storeWebService = storeWebService;
             this.logger = logger;
+            this.brandKey = brandKey;
 
             this.Init().GetAwaiter().GetResult();
         }
 
         public string Key
         {
-            get { return $"{ContainerContext.Current.Configuration.AppKey}:".GlobalClean(); }
+            get
+            {
+                var key = this.brandKey ?? ContainerContext.Current?.Configuration?.AppKey
+                          ?? throw new InvalidOperationException("No brand key or default AppKey available.");
+                return $"{key}:".GlobalClean();
+            }
+
         }
 
         public BrandDTO Data
@@ -61,7 +70,7 @@
             this._data = new BrandDTO();
             try
             {
-                this._data = this.storeWebService.GetBrandPortfolio(ContainerContext.Current.Configuration.AppKey);
+                this._data = this.storeWebService.GetBrandPortfolio(this.brandKey);
                 await this.cache.SetObjectAsync(this.Key, this._data, (int)(DateTime.Today.AddHours(24) - DateTime.Now).TotalMinutes);
                 return this._data;
             }
