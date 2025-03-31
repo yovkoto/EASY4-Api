@@ -222,17 +222,17 @@
             });
 
             // add transaction file to Transaction Manager
-            await this.trnManagerService.AddTransactionFile(target.Id.ToString(), new FileModel()
-            {
-                Id = Guid.NewGuid().ToString(),
-                Path = res?.PdfName,
-                Name = res?.PdfName,
-                DateTime = DateTime.UtcNow.ToString(),
-                InitiateId = string.Empty,
-                ConfirmId = string.Empty,
-                Type = ETmFileType.contract,
-                Status = ETmStatus.done,
-            });
+            //await this.trnManagerService.AddTransactionFile(target.Id.ToString(), new FileModel()
+            //{
+            //    Id = Guid.NewGuid().ToString(),
+            //    Path = res?.PdfName,
+            //    Name = res?.PdfName,
+            //    DateTime = DateTime.UtcNow.ToString(),
+            //    InitiateId = string.Empty,
+            //    ConfirmId = string.Empty,
+            //    Type = ETmFileType.contract,
+            //    Status = ETmStatus.done,
+            //});
         }
 
         public Task PublishJournalAsync(
