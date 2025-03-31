@@ -206,8 +206,8 @@
             await this.trnManagerService.AddTransactionFile(target.Id.ToString(), new FileModel()
             {
                 Id = Guid.NewGuid().ToString(),
-                Path = res.PdfName,
-                Name = res.PdfName,
+                Path = res?.PdfName,
+                Name = res?.PdfName,
                 DateTime = DateTime.UtcNow.ToString(),
                 InitiateId = string.Empty,
                 ConfirmId = string.Empty,

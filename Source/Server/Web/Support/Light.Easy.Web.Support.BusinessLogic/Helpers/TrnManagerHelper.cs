@@ -32,16 +32,16 @@
         {
             TransactionModel transaction = new TransactionModel
             {
-                Id = order.Id != Guid.Empty ? order.Id : Guid.NewGuid(),
+                Id = order?.Id != Guid.Empty ? order.Id : Guid.NewGuid(),
                 ProcessId = processId,
-                Imei = order.Config.First().Imei ?? string.Empty,
-                MSISDN = order.Config.First().Msisdn ?? string.Empty,
-                TransactionTypeName = $"{order.BrandId} {order.ActivationType.ToString()}" ?? string.Empty,
-                TransDateTime = this.DateTimeParser(order.ActivationDate),
+                Imei = order?.Config?.FirstOrDefault()?.Imei ?? string.Empty,
+                MSISDN = order?.Config?.FirstOrDefault()?.Msisdn ?? string.Empty,
+                TransactionTypeName = order != null ? $"{order.BrandId} {order.ActivationType.ToString()}" : string.Empty,
+                TransDateTime = order?.ActivationDate != null ? this.DateTimeParser(order.ActivationDate) : string.Empty,
                 LastUpdateDateTime = this.DateTimeParser(DateTime.Now),
-                ContractId = order.Contract.ContractId ?? string.Empty,
+                ContractId = order?.Contract?.ContractId ?? string.Empty,
                 ConvergedCounter = 0,
-                Activity = order.ActivityId ?? string.Empty,
+                Activity = order?.ActivityId ?? string.Empty,
                 ProductMarket = (ETmProductMarket?)order.CreditDebitType,
                 SimType = ETmSimType.Physical,
             };
@@ -73,17 +73,17 @@
         {
             try
             {
-                for (int i = 0; i < order.Documents.Count; i++)
+                for (int i = 0; i < order?.Documents?.Count; i++)
                 {
-                    var document = order.Documents[i];
+                    var document = order?.Documents[i];
 
                     transaction.Files = new List<FileModel>
                     {
                         new FileModel
                         {
-                            Id = document.Id ?? Guid.NewGuid().ToString(),
-                            Path = document.Name,
-                            Name = document.Name,
+                            Id = document?.Id ?? Guid.NewGuid().ToString(),
+                            Path = document?.Name,
+                            Name = document?.Name,
                             DateTime = this.DateTimeParser(document.Created),
                             InitiateId = string.Empty,
                             ConfirmId = string.Empty,
@@ -94,7 +94,7 @@
 
                     this._logger.LogInformation(
                         "Processed file {Name},\nId: {FileId},\nOrderId: {OrderId}",
-                        document.Name, document.Id, order.Id);
+                        document.Name, document.Id, order?.Id);
                 }
             }
             catch (Exception ex)
@@ -110,11 +110,11 @@
         {
             try
             {
-                for (int i = 0; i < order.History.Count; i++)
+                for (int i = 0; i < order?.History?.Count; i++)
                 {
                     // Format the order history id int as a 32-character zero-padded string and then convert it as guid
                     // becouse th KTM expects guid format.
-                    string guidString = order.History[i].Id.ToString("D32");
+                    string guidString = order?.History[i]?.Id.ToString("D32");
                     var orderHistoryIdAsGuid = Guid.Parse(guidString);
 
                     transaction.TransactionHistory = new List<TransactionHistoryModel>
@@ -122,16 +122,16 @@
                         new TransactionHistoryModel
                         {
                             Id = orderHistoryIdAsGuid.ToString(),
-                            Changed = this.DateTimeParser((DateTime)order.History[i].Changed),
-                            Msisdn = order.Config.First().Msisdn,
-                            Text = order.History[i].Text ?? string.Empty,
+                            Changed = this.DateTimeParser((DateTime)order?.History[i]?.Changed),
+                            Msisdn = order?.Config?.FirstOrDefault().Msisdn,
+                            Text = order?.History[i]?.Text ?? string.Empty,
                             Status = ETmStatus.done
                         }
                     };
 
                     this._logger.LogInformation(
                         "Processed transaction history,\nHistory Id: {HistoryId},\nOrderId: {OrderId}",
-                        orderHistoryIdAsGuid, order.Id);
+                        orderHistoryIdAsGuid, order?.Id);
                 }
             }
             catch (Exception ex)
@@ -147,26 +147,26 @@
         {
             try
             {
-                for (int i = 0; i < order.Config.Count; i++)
+                for (int i = 0; i < order?.Config?.Count; i++)
                 {
-                    var config = order.Config[i];
+                    var config = order?.Config[i];
 
                     transaction.TransactionConfig = new List<TransactionConfig>
                     {
                         new TransactionConfig
                         {
-                            Id = config.Id,
-                            Msisdn = config.Msisdn ?? string.Empty,
-                            Imei = config.Imei ?? string.Empty,
-                            Sim = config.Sim ?? string.Empty,
-                            Network = config.Network ?? string.Empty,
-                            Provider = config.Provider ?? string.Empty,
+                            Id = config?.Id,
+                            Msisdn = config?.Msisdn ?? string.Empty,
+                            Imei = config?.Imei ?? string.Empty,
+                            Sim = config?.Sim ?? string.Empty,
+                            Network = config?.Network ?? string.Empty,
+                            Provider = config?.Provider ?? string.Empty,
                         }
                     };
 
                     this._logger.LogInformation(
                         "Processed transaction config,\nConfigId: {ConfigId},\nOrderId: {OrderId}",
-                        config.Id, order.Id);
+                        config.Id, order?.Id);
                 }
             }
             catch (Exception ex)
@@ -193,7 +193,7 @@
                 {
                     this._logger.LogWarning(
                         "Order creator is null. Skipping account lookup.\nOrderId: {OrderId}",
-                        order.Id);
+                        order?.Id);
                     return;
                 }
 
@@ -202,7 +202,7 @@
 
 
                 var accTask = this._accountRepository.GetByKey(voId.VoId);
-                if (accTask == null)
+                if (accTask == null || !accTask.IsCompletedSuccessfully)
                 {
                     this._logger.LogWarning(
                         "No account found for VodafoneId: {VoId}.\nOrderId: {OrderId}",
@@ -215,8 +215,8 @@
                 {
                     transaction.Dealer = new DealerModel
                     {
-                        Id = acc.Id.ToString() ?? string.Empty,
-                        Username = order.Creator ?? string.Empty,
+                        Id = acc.Id?.ToString() ?? string.Empty,
+                        Username = order?.Creator ?? string.Empty,
                         Vpkn = acc.Vpkn ?? string.Empty,
                         UnitySalesId = acc.UnitySalesId ?? string.Empty,
                         Fnvoid = acc.Fnvoid ?? string.Empty,
@@ -224,14 +224,14 @@
                         Void = voId.VoId ?? string.Empty,
                     };
 
-                    this._logger.LogInformation("Dealer successfully created for Order Creator: {Creator}", order.Creator);
+                    this._logger.LogInformation("Dealer successfully created for Order Creator: {Creator}", order?.Creator);
                 }
             }
             catch (Exception ex)
             {
                 this._logger.LogError(
                     ex, "Error processing dealer for Creator: {Creator}.\nOrderId: {OrderId}",
-                    order?.Creator, order.Id);
+                    order?.Creator, order?.Id);
                 throw;
             }
         }
@@ -241,10 +241,9 @@
             OrderDTO order,
             BookingDbContext db)
         {
-            if (order.Selection.Id != null || order.Selection.Id != string.Empty)
+            if (order?.Selection?.Id != null || order?.Selection?.Id != string.Empty)
             {
-                var basket = this.MapSelectionToBasket(order.Selection, db);
-                // basket.RemoveAt(0);
+                var basket = this.MapSelectionToBasket(order?.Selection, db);
 
                 transaction.Basket = basket;
             }
@@ -256,48 +255,48 @@
             {
                 CustomerModel customer = new CustomerModel
                 {
-                    Id = order.Customer.CustomerId ?? string.Empty,
-                    FirstName = order.Customer.Firstname ?? string.Empty,
-                    Surname = order.Customer.Surname ?? string.Empty,
+                    Id = order?.Customer?.CustomerId ?? string.Empty,
+                    FirstName = order?.Customer?.Firstname ?? string.Empty,
+                    Surname = order?.Customer?.Surname ?? string.Empty,
                     Address = new AddressModel
                     {
-                        Id = order.Customer.Address.Id ?? string.Empty,
-                        District = order.Customer.Address.District ?? string.Empty,
-                        Zip = order.Customer.Address.Zip ?? string.Empty,
-                        City = order.Customer.Address.City ?? string.Empty,
-                        Street = order.Customer.Address.Street ?? string.Empty,
-                        HouseNumber = order.Customer.Address.HouseNumber ?? string.Empty,
-                        HouseNumberExtra = order.Customer.Address.HouseNumberExtra ?? string.Empty,
+                        Id = order?.Customer?.Address?.Id ?? string.Empty,
+                        District = order?.Customer?.Address?.District ?? string.Empty,
+                        Zip = order?.Customer?.Address?.Zip ?? string.Empty,
+                        City = order?.Customer?.Address?.City ?? string.Empty,
+                        Street = order?.Customer?.Address?.Street ?? string.Empty,
+                        HouseNumber = order?.Customer?.Address?.HouseNumber ?? string.Empty,
+                        HouseNumberExtra = order?.Customer?.Address?.HouseNumberExtra ?? string.Empty,
                     },
                 };
 
                 this.SetCustomerSalutation(customer, order);
 
-                if (order.DeliverySite != null && order.DeliverySite.Address != null)
+                if (order?.DeliverySite != null && order?.DeliverySite?.Address != null)
                 {
                     customer.DeliveryAddress = new AddressModel
                     {
-                        Id = order.DeliverySite.Address.Id ?? string.Empty,
-                        District = order.DeliverySite.Address.District ?? string.Empty,
-                        Zip = order.DeliverySite.Address.Zip ?? string.Empty,
-                        City = order.DeliverySite.Address.City ?? string.Empty,
-                        Street = order.DeliverySite.Address.Street ?? string.Empty,
-                        HouseNumber = order.DeliverySite.Address.HouseNumber ?? string.Empty,
-                        HouseNumberExtra = order.DeliverySite.Address?.Nre ?? string.Empty
+                        Id = order?.DeliverySite?.Address?.Id ?? string.Empty,
+                        District = order?.DeliverySite?.Address?.District ?? string.Empty,
+                        Zip = order?.DeliverySite?.Address?.Zip ?? string.Empty,
+                        City = order?.DeliverySite?.Address?.City ?? string.Empty,
+                        Street = order?.DeliverySite?.Address?.Street ?? string.Empty,
+                        HouseNumber = order?.DeliverySite?.Address?.HouseNumber ?? string.Empty,
+                        HouseNumberExtra = order?.DeliverySite?.Address?.Nre ?? string.Empty
                     };
                 }
 
-                if (order.InstallationSite != null && order.InstallationSite.Address != null)
+                if (order?.InstallationSite != null && order?.InstallationSite?.Address != null)
                 {
                     customer.InstallationAddress = new AddressModel
                     {
-                        Id = order.InstallationSite.Address.Id ?? string.Empty,
-                        District = order.InstallationSite.Address.District ?? string.Empty,
-                        Zip = order.InstallationSite.Address.Zip ?? string.Empty,
-                        City = order.InstallationSite.Address.City ?? string.Empty,
-                        Street = order.InstallationSite.Address.Street ?? string.Empty,
-                        HouseNumber = order.InstallationSite.Address.HouseNumber ?? string.Empty,
-                        HouseNumberExtra = order.InstallationSite.Address?.Nre ?? string.Empty
+                        Id = order?.InstallationSite?.Address?.Id ?? string.Empty,
+                        District = order?.InstallationSite?.Address?.District ?? string.Empty,
+                        Zip = order?.InstallationSite?.Address?.Zip ?? string.Empty,
+                        City = order?.InstallationSite?.Address?.City ?? string.Empty,
+                        Street = order?.InstallationSite?.Address?.Street ?? string.Empty,
+                        HouseNumber = order?.InstallationSite?.Address?.HouseNumber ?? string.Empty,
+                        HouseNumberExtra = order?.InstallationSite?.Address?.Nre ?? string.Empty
                     };
                 }
 
@@ -305,30 +304,40 @@
 
                 this._logger.LogInformation(
                     "Customer successfully mapped.\nCustomerId: {CustomerId},\nOrderId: {OrderId}",
-                    customer.Id, order.Id);
+                    customer.Id, order?.Id);
             }
             catch (Exception ex)
             {
                 this._logger.LogError(
                     ex, "Error occurred while mapping customer data.\nOrderId: {OrdrId}",
-                    order.Id);
+                    order?.Id);
                 throw;
             }
         }
 
         private void SetCustomerSalutation(CustomerModel customer, OrderDTO order)
         {
-            switch (order.Customer.Salutation.ToString())
+            try
             {
-                case "male":
-                    customer.Salutation = ETmSalutation.Herr;
-                    break;
-                case "female":
-                    customer.Salutation = ETmSalutation.Frau;
-                    break;
-                default:
-                    customer.Salutation = (ETmSalutation?)order.Customer.Salutation;
-                    break;
+                switch (order?.Customer?.Salutation.ToString())
+                {
+                    case "male":
+                        customer.Salutation = ETmSalutation.Herr;
+                        break;
+                    case "female":
+                        customer.Salutation = ETmSalutation.Frau;
+                        break;
+                    default:
+                        customer.Salutation = (ETmSalutation?)order?.Customer?.Salutation;
+                        break;
+                }
+            }
+            catch (Exception ex)
+            {
+                this._logger.LogError(
+                    ex, "Error occurred while mapping customer salutation.\nOrderId: {OrderId}",
+                    order?.Id);  // Safely log 'order?.Id' to prevent null reference errors
+                throw;
             }
         }
 
@@ -336,46 +345,62 @@
         {
             try
             {
-                if (order.BrandId == BrandKeys.VodafoneBusiness)
+                if (order != null)
                 {
-                    transaction.Market = ETmMarket.business;
+                    if (order.BrandId == BrandKeys.VodafoneBusiness)
+                    {
+                        transaction.Market = ETmMarket.business;
+                    }
+                    else
+                    {
+                        transaction.Market = (ETmMarket?)order.Customer?.CustomerType ?? ETmMarket.undefined;
+                    }
+
+                    this._logger.LogInformation(
+                        "Transaction market successfully mapped.\nOrderId: {OrderId}",
+                        order.Id);
                 }
                 else
                 {
-                    transaction.Market = (ETmMarket?)order.Customer.CustomerType;
+                    transaction.Market = ETmMarket.undefined;
+                    this._logger.LogWarning("Order is null. Default market assigned.\nOrderId: {OrderId}", order?.Id);
                 }
-
-                this._logger.LogInformation(
-                    "Transaction market successfully mapped.\nOrderId: {OrderId}",
-                    order.Id);
             }
             catch (Exception ex)
             {
                 this._logger.LogError(ex, "Error setting transaction market for orderId: {OrderId}",
-                    order.Id);
+                    order?.Id);
                 throw;
             }
         }
 
         private void SetTransactionType(TransactionModel transaction, OrderDTO order)
         {
-            switch (order.ActivationType)
+            if (order != null)
             {
-                case EActivationType.portPre:
-                    transaction.TransactionType = ETmTransactionType.portPredate;
-                    break;
-                case EActivationType.updateContract:
-                    transaction.TransactionType = ETmTransactionType.contractExtension;
-                    break;
-                case EActivationType.dcChangePartnerCard:
-                    transaction.TransactionType = ETmTransactionType.creditDebitChangePartnerCard;
-                    break;
-                case EActivationType.vvlMitVfHardware:
-                    transaction.TransactionType = ETmTransactionType.contractExtensionWithVfHardware;
-                    break;
-                default:
-                    transaction.TransactionType = (ETmTransactionType?)order.ActivationType;
-                    break;
+                switch (order.ActivationType)
+                {
+                    case EActivationType.portPre:
+                        transaction.TransactionType = ETmTransactionType.portPredate;
+                        break;
+                    case EActivationType.updateContract:
+                        transaction.TransactionType = ETmTransactionType.contractExtension;
+                        break;
+                    case EActivationType.dcChangePartnerCard:
+                        transaction.TransactionType = ETmTransactionType.creditDebitChangePartnerCard;
+                        break;
+                    case EActivationType.vvlMitVfHardware:
+                        transaction.TransactionType = ETmTransactionType.contractExtensionWithVfHardware;
+                        break;
+                    default:
+                        transaction.TransactionType = (ETmTransactionType?)order.ActivationType;
+                        break;
+                }
+            }
+            else
+            {
+                // If order is null continue smoothly
+                transaction.TransactionType = ETmTransactionType.undefined;
             }
         }
 
@@ -383,6 +408,11 @@
         {
             try
             {
+                if (string.IsNullOrEmpty(order?.BrandId))
+                {
+                    throw new ArgumentNullException(nameof(order.BrandId), "BrandId is null or empty");
+                }
+
                 switch (order.BrandId.ToLower())
                 {
                     case "vf":
@@ -421,17 +451,34 @@
                         transaction.Brand = ETmBrand.vfb;
                         transaction.Stack = ETmTransactionStack.mobile;
                         break;
+                    default:
+                        throw new ArgumentException($"Unsupported BrandId: {order.BrandId}");
                 }
 
                 this._logger.LogInformation(
                     "Transaction brand and stack set successfully for BrandId: {BrandId}\nOrderId: {OrdrId}",
                     order.BrandId, order.Id);
             }
+            catch (ArgumentNullException ex)
+            {
+                // Log or handle the null/empty BrandId case
+                this._logger.LogError($"Error: {ex.Message}");
+                transaction.Brand = ETmBrand.vf; // Default safe option
+                transaction.Stack = ETmTransactionStack.mobile;
+            }
+            catch (ArgumentException ex)
+            {
+                // Log or handle unknown BrandId cases
+                this._logger.LogError($"Error: {ex.Message}");
+                transaction.Brand = ETmBrand.vf; // Default safe option
+                transaction.Stack = ETmTransactionStack.mobile;
+            }
             catch (Exception ex)
             {
                 this._logger.LogError(ex, "Error setting transaction brand and stack for BrandId: {BrandId}\nOrderId: {OrdrId}",
                     order.BrandId, order.Id);
-                throw;
+                transaction.Brand = ETmBrand.vf;
+                transaction.Stack = ETmTransactionStack.mobile;
             }
         }
 

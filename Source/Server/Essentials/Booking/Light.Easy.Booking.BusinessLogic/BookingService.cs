@@ -415,13 +415,13 @@
 
         public async Task<OrderHistoryDTO> AddOrderHistoryAsync(OrderHistoryDTO orderHistory)
         {
-            await this.tmService.AddTransactionHistory(orderHistory.OrderId.ToString(), new TransactionHistoryModel
+            await this.tmService.AddTransactionHistory(orderHistory?.OrderId.ToString(), new TransactionHistoryModel
             {
-                Id = orderHistory.Id.ToString(),
-                Changed = orderHistory.Changed.ToString(),
+                Id = orderHistory?.Id.ToString(),
+                Changed = orderHistory?.Changed.ToString(),
                 Status = ETmStatus.done,
                 Msisdn = string.Empty,
-                Text = orderHistory.Text
+                Text = orderHistory?.Text
             });
 
             return MappingProfile.MapperInstance.Map<OrderHistoryDTO>(await this.orderHistoryRepository.Add(MappingProfile.MapperInstance.Map<OrderHistory>(orderHistory)));
