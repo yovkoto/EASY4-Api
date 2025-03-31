@@ -110,7 +110,7 @@
 
             if (existing == null)
             {
-                var p = MappingProfile.MapperInstance.Map<Process>(process.State);
+                var p = MappingProfile.MapperInstance.Map<Process>(process);
 
                 // var spd = MappingProfile.MapperInstance.Map<Process>(process);
                 this.ApplySelection(postDelete, process, p);
