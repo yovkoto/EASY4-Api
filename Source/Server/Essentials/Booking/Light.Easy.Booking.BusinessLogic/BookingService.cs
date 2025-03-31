@@ -129,13 +129,13 @@
                 }
 
                 // Add orders to TM
-                foreach (var order in p.Orders)
-                {
-                    var processId = order.ProcessId.ToString();
-                    var transaction = MappingProfile.MapperInstance.Map<Order, OrderDTO>(order);
+                //foreach (var order in p.Orders)
+                //{
+                //    var processId = order.ProcessId.ToString();
+                //    var transaction = MappingProfile.MapperInstance.Map<Order, OrderDTO>(order);
 
-                    await this.tmService.AddNewTransaction(processId, transaction);
-                }
+                //    await this.tmService.AddNewTransaction(processId, transaction);
+                //}
 
                 p = await this.bookingReposiotry.Add(p);
             }
@@ -152,12 +152,12 @@
                 this.PrepareProcessWithChilds(existing);
 
                 // Update orders in TM
-                foreach (var order in existing.Orders)
-                {
-                    var processId = order.ProcessId.ToString();
-                    var transaction = MappingProfile.MapperInstance.Map<Order, OrderDTO>(order);
-                    await this.tmService.UpdateExistingTransaction(processId, transaction);
-                }
+                //foreach (var order in existing.Orders)
+                //{
+                //    var processId = order.ProcessId.ToString();
+                //    var transaction = MappingProfile.MapperInstance.Map<Order, OrderDTO>(order);
+                //    await this.tmService.UpdateExistingTransaction(processId, transaction);
+                //}
 
                 await this.bookingReposiotry.Update(existing);
 
@@ -414,14 +414,14 @@
 
         public async Task<OrderHistoryDTO> AddOrderHistoryAsync(OrderHistoryDTO orderHistory)
         {
-            await this.tmService.AddTransactionHistory(orderHistory?.OrderId.ToString(), new TransactionHistoryModel
-            {
-                Id = orderHistory?.Id.ToString(),
-                Changed = orderHistory?.Changed.ToString(),
-                Status = ETmStatus.done,
-                Msisdn = string.Empty,
-                Text = orderHistory?.Text
-            });
+            //await this.tmService.AddTransactionHistory(orderHistory?.OrderId.ToString(), new TransactionHistoryModel
+            //{
+            //    Id = orderHistory?.Id.ToString(),
+            //    Changed = orderHistory?.Changed.ToString(),
+            //    Status = ETmStatus.done,
+            //    Msisdn = string.Empty,
+            //    Text = orderHistory?.Text
+            //});
 
             return MappingProfile.MapperInstance.Map<OrderHistoryDTO>(await this.orderHistoryRepository.Add(MappingProfile.MapperInstance.Map<OrderHistory>(orderHistory)));
         }
