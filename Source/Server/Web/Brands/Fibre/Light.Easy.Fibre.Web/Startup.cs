@@ -9,9 +9,8 @@ using Light.Easy.Domain.Web;
 using Light.Easy.Domain.Web.Extensions;
 using Light.Easy.Fibre.BusinessLogic;
 using Light.Easy.Fibre.BusinessLogic.Abstractions;
-using Light.Easy.Fibre.BusinessLogic.Clients;
-using Light.Easy.Fibre.BusinessLogic.Profiles;
 using Light.Easy.Store.Web;
+using Light.Easy.Tivano.BusinessLogic;
 using Light.Easy.Web.Am.Abstractions;
 using Light.Easy.Web.Am.DataAccess;
 using Light.Easy.Web.Support.Abstractions;
@@ -40,7 +39,7 @@ using Microsoft.Extensions.DependencyInjection;
 
         services.AddScoped<IFibreService, FibreService>();
 
-        services.AddScoped<IBrandContainerService, TivanoBrandServiceClient>();
+        services.AddScoped<IBrandContainerService, TivanoBrandService>();
 
         services.AddScoped<IBrandApiService, BrandApiService>();
         services.AddScoped<IStoreWebService, StoreWebService>();
