@@ -308,6 +308,7 @@
             for (int i = 0; i < process.Orders.Count; i++)
             {
                 string externalCustomerNumberType = CustomerMapper.FindCustomerType(process.Orders[i].BrandId);
+
                 if (!externalUniqueCustomerNumbersByType.ContainsKey(externalCustomerNumberType))
                 {
                     externalUniqueCustomerNumbersByType.Add(externalCustomerNumberType, new DispatchInfoTypeReceiverMultiKundennummernKundennummer()
@@ -519,16 +520,6 @@
             CsCallbackError = 4
         }
 
-        // void SaveXMLtoBlob(string data, EXmlDocumentType type, string processId)
-        // {
-        //    bus.Publish<IBlobFileUploadRequest>(new
-        //    {
-        //        ContainerName = Constants.BlobContainerNames.ContractSummaryXMLs,
-        //        BlobName = string.Format("{0}-{1}.{2}", type.ToString(), processId, "xml"),
-        //        ContentType = "application/soap+xml",
-        //        Data = new UnicodeEncoding().GetBytes(data)
-        //    }).Wait();
-        // }
         public string AssignDummyCustomerNumber(OrderDTO order)
         {
             var customerId = string.Empty;
@@ -621,7 +612,6 @@
 
             if (passCert)
             {
-                // security => // not needed proxy will do it for us
                 X509Certificate2 certificate = new X509Certificate2(this.settings.Lig.Certificate.CertName, this.settings.Lig.Certificate.CertPass);
                 client.ClientCredentials.ClientCertificate.Certificate = certificate;
                 client.ClientCredentials.ServiceCertificate.DefaultCertificate = certificate;
@@ -630,6 +620,7 @@
             client.ChannelFactory.Endpoint.EndpointBehaviors.Add(new Soap.LightEndpointBehavior(this.serviceProvider));
 
             client.ChannelFactory.Credentials.ServiceCertificate.SslCertificateAuthentication = new System.ServiceModel.Security.X509ServiceCertificateAuthentication();
+
             client.ChannelFactory.Credentials.ServiceCertificate.SslCertificateAuthentication.CertificateValidationMode = System.ServiceModel.Security.X509CertificateValidationMode.None;
 
             await client.OpenAsync();
