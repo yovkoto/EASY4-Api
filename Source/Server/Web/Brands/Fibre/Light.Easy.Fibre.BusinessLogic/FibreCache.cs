@@ -27,7 +27,7 @@
             this.logger = logger;
             if(brandKey == BrandKeys.Tivano)
             {
-                //at: ugly, has to be changed in near future
+                //at: ugly but no time
                 brandKey = BrandKeys.Fibre;
             }
             this.brandKey = brandKey;
