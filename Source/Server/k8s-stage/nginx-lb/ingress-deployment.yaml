@@ -1566,7 +1566,7 @@ metadata:
     #  set $allowed "false";
     #  set $allowed_ip 0;
     #
-    #  if ($host = easy4-sso.tradelight.net) {
+    #  if ($host = easy4stage-sso.vf-easy.de) {
     #    set $allowed "true";
     #  }
     #
