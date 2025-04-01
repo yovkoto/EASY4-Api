@@ -5,6 +5,7 @@
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Store.Web;
+    using Light.Easy.Web.Vf.Domain.Xml.SubHandyResponse.CustomerUi.Constants;
     using Microsoft.Extensions.Logging;
     using System;
     using System.Threading.Tasks;
@@ -24,6 +25,11 @@
             this.cache = cache;
             this.storeWebService = storeWebService;
             this.logger = logger;
+            if(brandKey == BrandKeys.Tivano)
+            {
+                //at: ugly but no time
+                brandKey = BrandKeys.Fibre;
+            }
             this.brandKey = brandKey;
 
             this.Init().GetAwaiter().GetResult();
