@@ -527,6 +527,7 @@
                 case BrandKeys.VodafoneBusiness:
                     return new csMobilePostPaid().Create(null);
                 case BrandKeys.Tivano:
+                case BrandKeys.Dsl2:
                     return new csFixedNet().Create(null);
                 case BrandKeys.Cable:
                     return new CableContractType().Create((c) =>
