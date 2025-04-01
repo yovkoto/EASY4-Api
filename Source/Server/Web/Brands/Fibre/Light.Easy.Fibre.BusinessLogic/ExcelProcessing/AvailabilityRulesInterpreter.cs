@@ -252,6 +252,9 @@
 
             ValidateValuesRestriction(row);
 
+            //Applying the Alias Map before the values validation opens up a question with what is considered a permitted value in the interpreter config.
+            //A value that is subject to an alias, such as "OXG -> OXGG" transformation should have both it's values specified explicitly there
+            //for better readibility.
             ApplyAliasMap(row);
         }
 
@@ -369,35 +372,6 @@
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private void FillMissingFields(List<AvailabilityCombination> rawCombinations)
-        {
-            foreach (var combination in rawCombinations)
-            {
-                var uifields = combination.Fields;
-
-                var enrichedUIFields = new Dictionary<string, CombinationField>();
-
-                foreach (var uiFieldName in UIFields.SerializedFieldNames)
-                {
-                    CombinationField field;
-
-                    if (uifields.ContainsKey(uiFieldName))
-                    {
-                        field = uifields[uiFieldName];
-                    }
-                    else
-                    {
-                        field = new CombinationField() { Visibility = (int)DefaultUnspecifiedFieldVisibility };
-                    }
-
-                    enrichedUIFields.Add(uiFieldName, field);
-                }
-
-                combination.Fields = enrichedUIFields;
-            }
-        }
-
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private void DeDuplicateCombinations()
         {
             var sieve = new Dictionary<string, Dictionary<string, Dictionary<string, Dictionary<string, string>>>>();
@@ -471,9 +445,6 @@
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private void PostProcess(List<AvailabilityCombination> rawCombinations)
         {
-            //TODO: Investigate if needed.
-            //FillMissingFields(rawCombinations);
-
             Combinations = DeMultiplexCombinations(rawCombinations);
 
             if (!Combinations.Any(x =>
@@ -565,6 +536,11 @@
             LoadInterpretedColumns();
 
             GenerateCombinations();
+        }
+
+        public byte[] GenerateInterpretedRowsXLSXBytes()
+        {
+            return interpretedRows.AsXLSXBytes();
         }
     }
 }

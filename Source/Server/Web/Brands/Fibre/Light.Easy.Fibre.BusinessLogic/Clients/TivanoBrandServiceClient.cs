@@ -37,7 +37,6 @@
         private readonly ICache cache;
         private readonly IBus bus;
         private readonly JournalBusService journalService;
-        private readonly FibreCache brandCache;
 
         public TivanoBrandServiceClient(IBrandApiService brandApiService, IStoreWebService storeWebService, ILogger<TivanoBrandServiceClient> logger, IBookingService bookingService, ICache cache, IBus bus)
         {
@@ -48,7 +47,6 @@
             this.bookingService = bookingService;
             this.bus = bus;
             journalService = new JournalBusService(this.bus);
-            brandCache = new FibreCache(this.cache, this.storeWebService, this.logger);
         }
 
         public async Task<AvailabilityResponseRaw> GetAvailabilityAsync(OperationContext operation)
@@ -73,7 +71,7 @@
 
             try
             {
-                var order = process.Orders.FirstOrDefault(x => x.BrandId == BrandKeys.Tivano);
+                var order = process.Orders.FirstOrDefault(x => x.Id == model.OrderId);
                 if (order == null)
                 {
                     logger.LogWarning("Order not found for BrandId: {BrandId}", BrandKeys.Tivano);
@@ -81,6 +79,8 @@
 
                     return resFinal;
                 }
+
+                var brandCache = new FibreCache(this.cache, this.storeWebService, this.logger, order.BrandId);
 
                 var res = await brandApiService.RunAsync<ActivationOrderPrintResponse, ActivationOrderPrintResponseRaw>(
                     PrepareRequest(new ActivationOrderPrintRequest(context, process, brandCache.Data)));
