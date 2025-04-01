@@ -5,11 +5,16 @@
     using System.Text;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Context;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
     using Light.Easy.Osf.Domain.Common.Interfaces;
     using Light.Easy.Osf.Domain.PCat;
     using Light.Easy.Osf.Domain.PcatEx;
     using Light.Easy.Osf.Domain.Settings;
+    using Light.Easy.Web.Log.Abstractions;
+    using Light.Easy.Web.Log.Domain;
+    using Light.Easy.Web.Log.Domain.Models;
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
     using Newtonsoft.Json;
@@ -20,16 +25,19 @@
         private readonly IHttpHelperService httpHelperService;
         private readonly ILogger<PcatExService> logger;
         private readonly ICache cache;
+        private readonly IMonitoringService monitoringService;
 
         public PcatExService(
             IOptionsMonitor<OsfSettings> settings,
             IHttpHelperService httpHelperService,
-            ICache cache, ILogger<PcatExService> logger)
+            ICache cache, ILogger<PcatExService> logger,
+            IMonitoringService monitoringService)
         {
             this.cache = cache;
             this.settings = settings.CurrentValue ?? throw new ArgumentNullException(nameof(settings));
             this.httpHelperService = httpHelperService;
             this.logger = logger;
+            this.monitoringService = monitoringService;
         }
 
         public async Task<ApiResponse> GetVersion(PcatExVersionRequestModel model, string sharedUrl = "/version")
@@ -95,105 +103,132 @@
             this.logger.LogInformation("start export PCAT");
 
             model.External = true;
-
-            var respVer = await this.GetVersion(model);
-
-            if (respVer.Ok)
+            var respVer = new ApiResponse();
+            try
             {
-                PcatExResponseModel remoteVersions = JsonConvert.DeserializeObject<PcatExResponseModel>(respVer.Data.ToString());
-                if (remoteVersions != null)
+                respVer = await this.GetVersion(model);
+                if (respVer.Ok)
                 {
-                    bool isNewVersion = false;
-                    string versionsStr = string.Empty;
-                    var versionFileName = $"{Easy.Domain.Common.Enums.EContainerNames.osf}_{Easy.Domain.Common.Enums.EOsfCasheType.PcatVersion}_{model.osfChannel.ToLower()}.json";
-                    string versionFilePath = Path.Combine("Data", versionFileName);
-
-                    if (!File.Exists(versionFilePath))
+                    PcatExResponseModel remoteVersions = JsonConvert.DeserializeObject<PcatExResponseModel>(respVer.Data.ToString());
+                    if (remoteVersions != null)
                     {
-                        isNewVersion = true;
-                    }
-                    else
-                    { // to do change with linq join
-                        PcatExResponseModel localVersions = JsonConvert.DeserializeObject<PcatExResponseModel>(File.ReadAllText(versionFilePath, Encoding.Default));
-                        foreach (var remoteVer in remoteVersions.ExportCatalogResponse.versions)
+                        bool isNewVersion = false;
+                        string versionsStr = string.Empty;
+                        var versionFileName = $"{Easy.Domain.Common.Enums.EContainerNames.osf}_{Easy.Domain.Common.Enums.EOsfCasheType.PcatVersion}_{model.osfChannel.ToLower()}.json";
+                        string versionFilePath = Path.Combine("Data", versionFileName);
+
+                        if (!File.Exists(versionFilePath))
                         {
-                            // use this in kibana to define version chart diagram
-                            this.logger.LogInformation("RemotePcatVer: {PcatStack} {PcatVerDate}", remoteVer.stack, remoteVer.date);
-
-                            foreach (var localVer in localVersions.ExportCatalogResponse.versions)
-                            {
-                                this.logger.LogInformation("LocalPcatVer: {PcatStack} {PcatVerDate}", localVer.stack, localVer.date);
-
-                                if (string.Equals(remoteVer.stack.ToString(), localVer.stack.ToString(), StringComparison.OrdinalIgnoreCase)
-                                    && !string.Equals(remoteVer.date.ToString(), localVer.date.ToString(), StringComparison.OrdinalIgnoreCase))
-                                {
-                                    versionsStr += $"stack:{remoteVer.stack} version:{remoteVer.date}";
-                                    isNewVersion = true;
-                                }
-                            }
-                        }
-                    }
-
-                    var resp = new ApiResponse();
-                    if (isNewVersion)
-                    {
-                        this.logger.LogInformation($"we have new pcat ver for download or we dont have it in our cache starting to export pcat ....{versionsStr}");
-                        var respCat = await this.GetCatalog(model);
-                        if (respCat.Ok && respCat.Data != null)
-                        {
-                            StreamReader reader = new StreamReader(respCat.Data as Stream);
-                            string json = reader.ReadToEnd();
-
-                            // its for testing if the remote api returned correct catalog / dont remove below line
-                            var testModel = JsonConvert.DeserializeObject<AllExportCatalogResponseModel>(json);
-
-                            bool savedFile = false;
-                            if (model.osfChannel == Domain.Constants.OsfChannels.Retail)
-                            {
-                                File.WriteAllText(Path.Combine("Data", Domain.Constants.OsfChannels.RetailJsonFileName), json);
-                                savedFile = true;
-                            }
-                            else if (model.osfChannel == Domain.Constants.OsfChannels.Telesales)
-                            {
-                                File.WriteAllText(Path.Combine("Data", Domain.Constants.OsfChannels.TelesalesJsonFileName), json);
-                                savedFile = true;
-                            }
-
-                            if (savedFile)
-                            {
-                                File.WriteAllText(versionFilePath, JsonConvert.SerializeObject(remoteVersions));
-                                var isFileWritten = true;
-
-                                await this.cache.RemoveAsync(PCatService.CacheProductsKey);
-                                this.logger.LogInformation("Cleared products cache");
-
-                                this.logger.LogInformation("Export PCAT success");
-                                if (isFileWritten)
-                                {
-                                    resp.Raw = $"Done {versionsStr}";
-                                    resp.Ok = true;
-                                    return resp;
-                                }
-                            }
-
-                            resp.Raw = $"New version saved {versionsStr}";
+                            isNewVersion = true;
                         }
                         else
-                        {
-                            resp.Raw = $"No new version {versionsStr}";
-                            this.logger.LogError("Cannot export PCAT");
+                        { // to do change with linq join
+                            PcatExResponseModel localVersions = JsonConvert.DeserializeObject<PcatExResponseModel>(File.ReadAllText(versionFilePath, Encoding.Default));
+                            foreach (var remoteVer in remoteVersions.ExportCatalogResponse.versions)
+                            {
+                                // use this in kibana to define version chart diagram
+                                this.logger.LogInformation("RemotePcatVer: {PcatStack} {PcatVerDate}", remoteVer.stack, remoteVer.date);
+
+                                foreach (var localVer in localVersions.ExportCatalogResponse.versions)
+                                {
+                                    this.logger.LogInformation("LocalPcatVer: {PcatStack} {PcatVerDate}", localVer.stack, localVer.date);
+
+                                    if (string.Equals(remoteVer.stack.ToString(), localVer.stack.ToString(), StringComparison.OrdinalIgnoreCase)
+                                        && !string.Equals(remoteVer.date.ToString(), localVer.date.ToString(), StringComparison.OrdinalIgnoreCase))
+                                    {
+                                        versionsStr += $"stack:{remoteVer.stack} version:{remoteVer.date}";
+                                        isNewVersion = true;
+                                    }
+                                }
+                            }
                         }
 
-                        return respCat; // api error
-                    }
+                        var resp = new ApiResponse();
+                        if (isNewVersion)
+                        {
+                            this.logger.LogInformation($"we have new pcat ver for download or we dont have it in our cache starting to export pcat ....{versionsStr}");
+                            var respCat = await this.GetCatalog(model);
+                            if (respCat.Ok && respCat.Data != null)
+                            {
+                                StreamReader reader = new StreamReader(respCat.Data as Stream);
+                                string json = reader.ReadToEnd();
 
-                    resp.Ok = true;
-                    return resp;
+                                // its for testing if the remote api returned correct catalog / dont remove below line
+                                var testModel = JsonConvert.DeserializeObject<AllExportCatalogResponseModel>(json);
+
+                                bool savedFile = false;
+                                if (model.osfChannel == Domain.Constants.OsfChannels.Retail)
+                                {
+                                    File.WriteAllText(Path.Combine("Data", Domain.Constants.OsfChannels.RetailJsonFileName), json);
+                                    savedFile = true;
+                                }
+                                else if (model.osfChannel == Domain.Constants.OsfChannels.Telesales)
+                                {
+                                    File.WriteAllText(Path.Combine("Data", Domain.Constants.OsfChannels.TelesalesJsonFileName), json);
+                                    savedFile = true;
+                                }
+
+                                if (savedFile)
+                                {
+                                    File.WriteAllText(versionFilePath, JsonConvert.SerializeObject(remoteVersions));
+                                    var isFileWritten = true;
+
+                                    await this.cache.RemoveAsync(PCatService.CacheProductsKey);
+                                    this.logger.LogInformation("Cleared products cache");
+
+                                    this.logger.LogInformation("Export PCAT success");
+                                    if (isFileWritten)
+                                    {
+                                        resp.Raw = $"Done {versionsStr}";
+                                        resp.Ok = true;
+                                        return resp;
+                                    }
+                                }
+
+                                resp.Raw = $"New version saved {versionsStr}";
+                            }
+                            else
+                            {
+                                resp.Raw = $"No new version {versionsStr}";
+                                this.logger.LogError("Cannot export PCAT");
+                            }
+
+                            return respCat; // api error
+                        }
+
+                        resp.Ok = true;
+                        MonitoringModel monitoringModel = new MonitoringModel()
+                        {
+                            Type = EMonitoringType.Info,
+                            Status = EMonitoringStatus.Ok,
+                            Code = "0xPcat",
+                            Container = ContainerContext.Current.Configuration.AppKey,
+                            Username = Constants.Users.UserSystem,
+                            Text = "PCAT Export successful."
+                        };
+
+                        await this.monitoringService.Log(monitoringModel);
+                        return resp;
+                    }
+                }
+                else
+                {
+                    this.logger.LogError("cannot get pcat ver");
                 }
             }
-            else
+            catch (Exception ex)
             {
-                this.logger.LogError("cannot get pcat ver");
+                MonitoringModel monitoringModel = new MonitoringModel()
+                {
+                    Type = EMonitoringType.Info,
+                    Status = EMonitoringStatus.Error,
+                    Code = "0xPcat",
+                    Container = ContainerContext.Current.Configuration.AppKey,
+                    Username = Constants.Users.UserSystem,
+                    Text = ex.Message
+                };
+
+                await this.monitoringService.Log(monitoringModel);
             }
 
             return respVer; // api error return
