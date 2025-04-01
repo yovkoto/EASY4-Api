@@ -473,12 +473,13 @@
             public const string Cable2 = "cable";
             public const string Tivano = "tivano";
             public const string Dsl = "dsl";
+            public const string Dsl2 = "dsl2";
             public const string Unity = "unity";
             public const string Multi = "multi";
 
             public static List<string> All => new List<string>()
             {
-                Vodafone, Otelo, Cable, Dsl, Unity
+                Vodafone, Otelo, Cable, Dsl, Unity, Dsl2
             };
         }
 
