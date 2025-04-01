@@ -224,7 +224,7 @@
                 if (epmService != null)
                 {
                     // v.g. because regio is type 3 and hard to exclude find a better way 20240226
-                    if (epmService.BrandId == 6 && !epmService.Id.StartsWith("RZG"))
+                    if (epmService.BrandId == 6 || epmService.BrandId == 8 && !epmService.Id.StartsWith("RZG"))
                     {
                         var option = new Option
                         {
