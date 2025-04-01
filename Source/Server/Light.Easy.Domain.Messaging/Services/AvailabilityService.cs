@@ -126,6 +126,7 @@
                     meta.Extension = ".xml";
                     break;
                 case BrandKeys.Tivano:
+                case BrandKeys.Dsl2:
                     meta.ContentType = HttpContentType.ApplicationJson;
                     meta.Extension = ".json";
                     break;
