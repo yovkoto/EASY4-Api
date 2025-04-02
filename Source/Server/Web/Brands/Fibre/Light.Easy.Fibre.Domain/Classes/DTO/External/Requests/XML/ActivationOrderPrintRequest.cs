@@ -286,7 +286,7 @@
             }
 
             if (process.Current.PortingNumberType == EPortingNumberType.multiple &&
-                process.Current.BrandId == BrandKeys.Tivano &&
+                (process.Current.BrandId == BrandKeys.Tivano || process.Current.BrandId == BrandKeys.Dsl2 )&&
                 order.ActivationType == EActivationType.portDefault)
             {
                 req.Product.option.Add(new Option() { Value = "Rufnummer2+", Id = "Phone.RufnummernPortierung" });
