@@ -25,8 +25,10 @@
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
     using Light.Easy.Osf.BusinessLogic.Models;
+    using Light.Easy.Osf.DataAccess.Abstractions;
     using Light.Easy.Osf.Domain.BundleModels;
     using Light.Easy.Osf.Domain.Common;
+    using Light.Easy.Osf.Domain.ContractSummaryModels;
     using Light.Easy.Osf.Domain.CustomerSearchModels;
     using Light.Easy.Osf.Domain.DocumentModels;
     using Light.Easy.Osf.Domain.InstalledBaseModels;
@@ -43,7 +45,7 @@
         private readonly ICache cache;
         private readonly IPCatService pcatService;
         private readonly ILigService ligService;
-
+        private readonly IContractSummaryRepository contractSummaryRepository;
         private readonly IHttpHelperService httpHelperService;
 
         private static ContainerCache containerCache;
@@ -67,7 +69,8 @@
             IHttpHelperService httpHelperService,
             IOptionsMonitor<OsfSettings> settings,
             IBus bus,
-            IOsfBasketService basketService)
+            IOsfBasketService basketService,
+            IContractSummaryRepository contractSummaryRepository)
         {
             this.pcatService = pcatService ?? throw new ArgumentNullException(nameof(pcatService));
             this.cache = cache;
@@ -77,11 +80,95 @@
             this.httpHelperService = httpHelperService;
             this.settings = settings.CurrentValue ?? throw new ArgumentNullException(nameof(settings));
             this.bus = bus;
+            this.contractSummaryRepository = contractSummaryRepository;
 
             if (ContractSummaryService.containerCache == null)
             {
                 ContractSummaryService.containerCache = new ContainerCache(this.cache);
             }
+        }
+
+        public async Task<Domain.Entities.ContractSummary> Confirm(OperationContextTyped<ConfirmSummaryRequestModel> request)
+        {
+            var csEntity = await this.contractSummaryRepository.GetByKey(request.GetModel().ContractSummaryId)
+                            ?? throw new Easy.Domain.Shared.Error.EasyException(ErrorCodes.Container.Osf.OsfContractSummaryNotFoundInDb);
+
+            ContractSummaryModel res = JsonConvert.DeserializeObject<ContractSummaryRequestModel>(csEntity.Request).ToContractSummaryModel();
+
+            res.communicationConfiguration.archiv = true; 
+
+            res.communicationConfiguration.kommunikationDurchfuehren = false;
+
+            Domain.DocumentModels.cs cs = res.cs;
+
+            ConfirmSummaryRequestModel model = request.GetModel();
+
+            foreach (var order in model.Orders)
+            {
+                if (order.BrandId == BrandKeys.Vodafone)
+                {
+                    cs.MobilePostPaid.OrderNumber = order.OrderNumber;
+                }
+                else if (order.BrandId == BrandKeys.Cable)
+                {
+                    cs.Cable[0].OrderNumber = order.OrderNumber;
+                }
+                else if (order.BrandId == BrandKeys.Dsl || order.BrandId == BrandKeys.Tivano)
+                {
+                    cs.FixedNet.OrderNumber = order.OrderNumber;
+                }
+            }
+
+            if (model.Orders.Count > 1 && res.communicationOrder.MasterData.DispatchInfo.Receiver.MultiKundennummern != null && res.communicationOrder.MasterData.DispatchInfo.Receiver.MultiKundennummern.Kundennummer != null)
+            {
+                var indexOrder = model.Orders.FindIndex(x => x.BrandId == BrandKeys.Vodafone);
+
+                var indexMultiVF = res.communicationOrder.MasterData.DispatchInfo.Receiver.MultiKundennummern.Kundennummer
+                    .Select((obj, index) => new { Object = obj, Index = index })
+                    .FirstOrDefault(x => x.Object.art == EContractSummaryCustomerType.BAN.ToString());
+
+                if (indexOrder != -1 && indexMultiVF != null)
+                {
+                    res.communicationOrder.MasterData.DispatchInfo.Receiver.MultiKundennummern.Kundennummer[indexMultiVF.Index].Value = model.Orders[indexOrder].OrderNumber;
+                }
+            }
+            else // (model.Orders.Count == 1) kp fix: https://lightds.atlassian.net/browse/EO-2818
+            {
+                EActivationType activationType;
+
+                var compare = Enum.TryParse(model.Orders[0].activationType, out activationType);
+
+                if (model.Orders[0].BrandId == BrandKeys.Vodafone && compare)
+                {
+                    if (activationType == EActivationType.actDefault || activationType == EActivationType.portDefault || activationType == EActivationType.creditDebitChange)
+                    {
+                        res.communicationOrder.MasterData.DispatchInfo.Receiver.Kundennummer = model.Orders[0].OrderNumber;
+                    }
+                }
+            }
+
+            
+
+            /*
+             * 2023-04-03 sm -> we confirm only the orders that are part of the request, e.g. DSL customer books VF and in entity are both stored
+             */
+            var process = JsonConvert.DeserializeObject<OperationContextTyped<CsProcess>>(csEntity.Context);
+
+            process.GetModel().Orders = process.GetModel().Orders
+                .Where(x => model.Orders.Select(y => y.OrderId).ToList()
+                .Contains(x.Id))
+                .ToList();
+
+            var ligResp = await (this.ligService as LigService).SendRequestToLig(
+                res.communicationConfiguration,
+                res.communicationOrder,
+                res.cs,
+                process,
+                model);
+
+            csEntity.ArchivedContractSummaryId = ligResp.ContractId;
+
+            return csEntity;
         }
 
         public async Task<object> Process(OperationContext context, bool sendToLig)
