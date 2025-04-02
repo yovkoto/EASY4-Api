@@ -113,7 +113,7 @@
                 {
                     cs.Cable[0].OrderNumber = order.OrderNumber;
                 }
-                else if (order.BrandId == BrandKeys.Dsl)
+                else if (order.BrandId == BrandKeys.Dsl || order.BrandId == BrandKeys.Tivano)
                 {
                     cs.FixedNet.OrderNumber = order.OrderNumber;
                 }
@@ -146,6 +146,8 @@
                     }
                 }
             }
+
+            
 
             /*
              * 2023-04-03 sm -> we confirm only the orders that are part of the request, e.g. DSL customer books VF and in entity are both stored
