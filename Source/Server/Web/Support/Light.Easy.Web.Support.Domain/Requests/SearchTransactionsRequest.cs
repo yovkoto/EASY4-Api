@@ -5,9 +5,9 @@
 
     public class SearchTransactionsRequest : TrnManagerBaseRequest
     {
-        public SearchTransactionsRequest(TransactionsFilterModel filter)
+        public SearchTransactionsRequest(TransactionsFilterModel filter, string url)
         {
-            this.Url = $"{ConfigHelper.GetApiBaseUrl()}/tm/api/transaction/filter";
+            this.Url = $"{url}/tm/api/transaction/filter";
 
             this.NoBrandRelatedRequest = true;
 

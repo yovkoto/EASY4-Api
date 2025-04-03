@@ -208,17 +208,17 @@
                 });
 
                 // add transaction file to Transaction Manager
-                //await this.trnManagerService.AddTransactionFile(target.Id.ToString(), new FileModel()
-                //{
-                //    Id = Guid.NewGuid().ToString(),
-                //    Path = file?.Filename,
-                //    Name = file?.Filename,
-                //    DateTime = DateTime.UtcNow.ToString(),
-                //    InitiateId = string.Empty,
-                //    ConfirmId = string.Empty,
-                //    Type = CableOrderHelper.GetTypeFromFileName(file?.Filename),
-                //    Status = ETmStatus.done,
-                //});
+                await this.trnManagerService.AddTransactionFile(target.Id.ToString(), new FileModel()
+                {
+                    Id = Guid.NewGuid().ToString(),
+                    Path = file?.Filename,
+                    Name = file?.Filename,
+                    DateTime = DateTime.UtcNow.ToString(),
+                    InitiateId = string.Empty,
+                    ConfirmId = string.Empty,
+                    Type = CableOrderHelper.GetTypeFromFileName(file?.Filename),
+                    Status = ETmStatus.done,
+                });
             }
         }
 

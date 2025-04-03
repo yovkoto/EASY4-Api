@@ -42,7 +42,6 @@
         private readonly ITmBaseService trnManagerService;
 
         public TivanoBrandServiceClient(IBrandApiService brandApiService, IStoreWebService storeWebService, ILogger<TivanoBrandServiceClient> logger, IBookingService bookingService, ICache cache, IBus bus, ITmBaseService trnManagerService)
-
         {
             this.brandApiService = brandApiService;
             this.storeWebService = storeWebService;
@@ -223,17 +222,17 @@
             });
 
             // add transaction file to Transaction Manager
-            //await this.trnManagerService.AddTransactionFile(target.Id.ToString(), new FileModel()
-            //{
-            //    Id = Guid.NewGuid().ToString(),
-            //    Path = res?.PdfName,
-            //    Name = res?.PdfName,
-            //    DateTime = DateTime.UtcNow.ToString(),
-            //    InitiateId = string.Empty,
-            //    ConfirmId = string.Empty,
-            //    Type = ETmFileType.contract,
-            //    Status = ETmStatus.done,
-            //});
+            await this.trnManagerService.AddTransactionFile(target.Id.ToString(), new FileModel()
+            {
+                Id = Guid.NewGuid().ToString(),
+                Path = res?.PdfName,
+                Name = res?.PdfName,
+                DateTime = DateTime.UtcNow.ToString(),
+                InitiateId = string.Empty,
+                ConfirmId = string.Empty,
+                Type = ETmFileType.contract,
+                Status = ETmStatus.done,
+            });
         }
 
         public Task PublishJournalAsync(
