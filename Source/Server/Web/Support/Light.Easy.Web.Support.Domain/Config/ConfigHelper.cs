@@ -1,20 +1,29 @@
 ﻿namespace Light.Easy.Web.Support.Domain.Config
 {
     using System;
-    using Microsoft.Extensions.Options;
+    using Microsoft.Extensions.Configuration;
 
-    public class ConfigHelper
+    public static class ConfigHelper
     {
-        private readonly TransactionManagerSettings settings;
+        private static readonly IConfigurationRoot Configuration;
 
-        public ConfigHelper(IOptions<TransactionManagerSettings> settings)
+        static ConfigHelper()
         {
-            this.settings = settings.Value;
+            var builder = new ConfigurationBuilder()
+                .SetBasePath(AppContext.BaseDirectory)
+                .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true);
+
+            Configuration = builder.Build();
         }
 
-        public string GetApiBaseUrl()
+        public static string GetApiBaseUrl()
         {
-            return this.settings.ApiBaseUrl ?? throw new Exception("API URL is not configured");
+            return Configuration["TransactionManager:Connection:ApiBaseUrl"] ?? throw new Exception("Api url is not configured");
+        }
+
+        public static string GetApiAuthToken()
+        {
+            return Configuration["TransactionManager:Auth:Token"] ?? throw new Exception("Auth token is not configured");
         }
     }
 }
