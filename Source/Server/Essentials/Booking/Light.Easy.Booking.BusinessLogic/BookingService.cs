@@ -41,6 +41,7 @@
     using System.Reflection;
     using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
+    using Microsoft.Extensions.Logging;
 
     public class BookingService : IBookingService
     {
@@ -62,6 +63,7 @@
         private readonly IBus bus;
         private readonly GlobalEpmCache epmCache;
         private readonly ITmBaseService tmService;
+        private readonly ILogger logger;
 
         public BookingService(
             IBookingRepository bookingReposiotry,
@@ -79,7 +81,8 @@
             IDigitalSignArchiveRepository digitalSignArchiveRepository,
             ICache cache,
             IBus bus,
-            ITmBaseService tmService)
+            ITmBaseService tmService,
+            ILogger logger)
         {
             this.bookingReposiotry = bookingReposiotry;
             this.orderRepository = orderReposiotry;
@@ -100,6 +103,7 @@
             this.mapper = mapper;
             this.bookingDbContext = bookingDbContext;
             this.tmService = tmService;
+            this.logger = logger;
         }
 
         public async Task<ProcessDTO> Auto(ProcessDTO process)
@@ -187,9 +191,18 @@
 
         public async Task<ProcessDTO> Initiate(Guid orderId)
         {
-            var order = await this.orderRepository.Query()
-                .FirstOrDefaultAsync(x => x.Id == orderId)
-                ?? throw new EasyException(ErrorCodes.Booking.OrderNotExist);
+            var order = await
+                                this
+                                .orderRepository
+                                .Query()
+                                .FirstOrDefaultAsync(x => x.Id == orderId);
+
+            if (order == null)
+            {
+                this.logger.LogError($"No order found in order repository for {nameof(orderId)} \"{orderId.ToString()}\"");
+
+                throw new EasyException(ErrorCodes.Booking.OrderNotExist);
+            }
 
             var process = await this.GetProcess(order.ProcessId);
             var processDto = MappingProfile.MapperInstance.Map<ProcessDTO>(process);
