@@ -6,6 +6,7 @@
     using MassTransit;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
+    using Microsoft.Extensions.Logging;
 
     [ApiController]
     [Route("[controller]")]
@@ -13,20 +14,30 @@
     public class AddressController : ControllerBase
     {
         private readonly IBus bus;
+        private readonly ILogger logger;
 
-        public AddressController(IBus bus)
+        public AddressController(IBus bus, ILogger logger)
         {
             this.bus = bus;
+            this.logger = logger;
         }
 
         [HttpPost("[action]")]
         public async Task<ValidateAddressesResponse> Validate(OperationContextTyped<ValidateAddressesRequest> request)
         {
+            logger.LogInformation("Validate started");
+
             request.Unwrap();
+
+            logger.LogInformation("Request unwrapped");
 
             var model = request.GetModel();
 
+            logger.LogInformation("GetModel()");
+
             var client = this.bus.CreateRequestClient<ValidateAddressesRequest>();
+
+            logger.LogInformation("CreateRequestClient()");
 
             using var req = client.Create(new ValidateAddressesRequest
             {
@@ -46,7 +57,11 @@
                 Type = model.Type
             });
 
+            logger.LogInformation("ClientCreate()");
+
             var response = await req.GetResponse<ValidateAddressesResponse>();
+
+            logger.LogInformation("GetResponse()");
 
             return response.Message;
         }
