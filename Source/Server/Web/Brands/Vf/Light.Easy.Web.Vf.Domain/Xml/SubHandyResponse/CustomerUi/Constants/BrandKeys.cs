@@ -14,6 +14,7 @@
         public static string Unity = "unity";
         public static string NoBrand = "NoBrand";
         public static string Tivano = "tivano";
+        public static string Fibre = "fibre";
 
         public static List<string> All => new List<string>() {
                     Vodafone,

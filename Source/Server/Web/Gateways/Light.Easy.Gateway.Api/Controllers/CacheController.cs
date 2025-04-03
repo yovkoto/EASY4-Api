@@ -21,6 +21,7 @@ namespace Light.Easy.Gateway.Api.Controllers
             this.cache = cache;
         }
 
+        [HttpGet]
         public async Task<IActionResult> Get()
         {
             return this.Ok(await this.cache.GetKeys("*"));

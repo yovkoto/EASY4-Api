@@ -153,7 +153,7 @@
                     return new object[] { stampings.Otelo };
                 }
             }
-            else if (this.Brand == BrandKeys.Tivano)
+            else if (this.Brand == BrandKeys.Tivano || this.Brand == BrandKeys.Dsl2)
             {
                 if (file.Name.ToLower().Contains("portdefault"))
                 {

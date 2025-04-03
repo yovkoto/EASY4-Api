@@ -56,7 +56,7 @@
         public static ActivationOrderPrintRequestXML MapOrderToXML(ProcessDTO process, EasyPrincipal easyPrincipal, BrandDTO tivanoCache)
         {
             ActivationOrderPrintRequestXML activationOrderPrintRequest = new ActivationOrderPrintRequestXML();
-            var order = process.Orders.First(x => x.BrandId == BrandKeys.Tivano);
+            var order = process.Current;
             List<string> phoneNums = new List<string> { order.InstallationSite.Tel.Number };
 
             // activationOrderPrintRequest.AcceptEmailContactInfo = "yes";
@@ -201,7 +201,7 @@
 
         public static void PrepareBookedProducts(ActivationOrderPrintRequestXML req, ProcessDTO process, BrandDTO tivanoCache)
         {
-            var order = process.Orders.Where(x => x.BrandId == BrandKeys.Tivano).FirstOrDefault();
+            var order = process.Current;
 
             var productId = process.Orders[0].Selection.Children[0].Id;
 
@@ -224,7 +224,7 @@
                 if (epmService != null)
                 {
                     // v.g. because regio is type 3 and hard to exclude find a better way 20240226
-                    if (epmService.BrandId == 6 && !epmService.Id.StartsWith("RZG"))
+                    if (epmService.BrandId == 6 || epmService.BrandId == 8 && !epmService.Id.StartsWith("RZG"))
                     {
                         var option = new Option
                         {
@@ -286,7 +286,7 @@
             }
 
             if (process.Current.PortingNumberType == EPortingNumberType.multiple &&
-                process.Current.BrandId == BrandKeys.Tivano &&
+                (process.Current.BrandId == BrandKeys.Tivano || process.Current.BrandId == BrandKeys.Dsl2 )&&
                 order.ActivationType == EActivationType.portDefault)
             {
                 req.Product.option.Add(new Option() { Value = "Rufnummer2+", Id = "Phone.RufnummernPortierung" });

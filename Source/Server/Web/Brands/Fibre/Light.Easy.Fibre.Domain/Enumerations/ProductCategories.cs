@@ -1,4 +1,6 @@
-﻿namespace Light.Easy.Fibre.Domain.Classes.DTO.External.Responses
+﻿using Light.Easy.Fibre.Domain.Classes.DTO.External.Responses;
+
+namespace Light.Easy.Fibre.Domain.Enumerations
 {
     using Newtonsoft.Json;
     using Newtonsoft.Json.Converters;

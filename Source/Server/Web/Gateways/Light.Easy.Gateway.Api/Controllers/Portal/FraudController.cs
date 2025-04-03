@@ -165,7 +165,7 @@
             return await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, OperationContextTyped<TryBlockModel>>(
                 async () =>
                 {
-                    this.logger.LogInformation($"Try block for {context.GetModel().FraudBaseType.ToString()}; User: {context.GetModel().Customer.LoginModel.Ecusername}; Threshold:{TryBlockModel.ThresholdBlock}");
+                    this.logger.LogInformation($"Try block User: {context.GetModel().Customer.LoginModel.Ecusername}");
 
                     return await this.fraudService.TryBlockMsisdn(context);
                 },
@@ -232,5 +232,18 @@
             {
                 return new EasyList<CustomerPasswordMG>(await this.fraudService.List());
             }, null, null);
+
+        [Route("wrong/atempts/reset")]
+        [HttpPost]
+        public async Task<IActionResult> ResetWrongAttemptsCounter(OperationContextTyped<MsisdnModel> context)
+        {
+            return await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, OperationContextTyped<MsisdnModel>>(
+                async () =>
+                {
+                    return await this.fraudService.ResetWrongAttemptsCounter(context);
+                },
+                context,
+                null);
+        }
     }
 }

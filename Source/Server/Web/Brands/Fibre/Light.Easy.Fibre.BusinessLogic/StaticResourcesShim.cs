@@ -32,7 +32,7 @@
             = new Dictionary<WorkBookTypes, string>()
             {
                 { WorkBookTypes.AvailabilityRulesInterpreterConfig, AvailabilityRulesInterpreterConfigWorkBookFileName },
-                { WorkBookTypes.AvailabilityRules, AvailabilityRulesWorkBookFileName },
+                { WorkBookTypes.AvailabilityRules, AvailabilityRulesWorkBookFileName }
             };
 
         private static object _lock = new object();
@@ -41,6 +41,7 @@
         private static List<AvailabilityCombination> cachedAvailabilityCombinations;
         private static AvailabilityRulesInterpreterConfig cachedInterpreterConfig;
         private static AvailabilityRules cachedRulesRows;
+        private static byte[] cachedInterpretedRulesXLSXBytes;
 
         public static List<AvailabilityCombination> CachedAvailabilityCombinations
         {
@@ -115,6 +116,26 @@
             }
         }
 
+        public static byte[] CachedInterpretedRulesXLSXBytes
+        {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            get
+            {
+                if (cachedInterpretedRulesXLSXBytes == null)
+                {
+                    lock (_lock)
+                    {
+                        if (cachedInterpretedRulesXLSXBytes == null)
+                        {
+                            cachedInterpretedRulesXLSXBytes = GenerateCachedInterpretedRulesXLSXBytes();
+                        }
+                    }
+                }
+
+                return cachedInterpretedRulesXLSXBytes;
+            }
+        }
+
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private static string GetWorkBookFileName(WorkBookTypes type)
         {
@@ -147,12 +168,160 @@
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private static byte[] GZip(byte[] inputBytes)
+        {
+            using (var resultStream = new MemoryStream())
+            {
+                using (var gzStream = new GZipStream(resultStream, CompressionMode.Compress))
+                {
+                    gzStream.Write(inputBytes, 0, inputBytes.Length);
+                    gzStream.Close();
+
+                    var result = resultStream.ToArray();
+
+                    return result;
+                }
+            }
+        }
+
+        /// <summary>
+        /// Apply locking in the <b>CALLING</b> method.
+        /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private static void ThreadUnsafeClearCache()
+        {
+            cachedAvailabilityCombinations = null;
+            cachedInterpreterConfig = null;
+            cachedRulesRows = null;
+            cachedInterpretedRulesXLSXBytes = null;
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private static List<AvailabilityCombination> GenerateAvailabilityCombinations(
+                                                                                        AvailabilityRulesInterpreterConfig interpreterConfig,
+                                                                                        AvailabilityRules rulesRows
+                                                                                     )
+        {
+            var interpreter = new AvailabilityRulesInterpreter(interpreterConfig, rulesRows);
+
+            interpreter.Interpret();
+
+            return interpreter.Combinations;
+        }
+
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private static List<AvailabilityCombination> GenerateAvailabilityCombinations()
+        {
+            lock (_lock)
+            {
+                return GenerateAvailabilityCombinations(CachedInterpreterConfig, CachedRulesRows);
+            }
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private static AvailabilityRulesInterpreterConfig ReadAvailabilityRulesInterpreterConfig(Stream stream)
+        {
+            var preProcessor = new ExcelWorkBookPreProcessor();
+
+            var preProcessedWorkBook = preProcessor.PreProcess(stream);
+
+            var processor = new AvailabilityRulesInterpreterConfigWorkBookProcessor(preProcessedWorkBook);
+
+            return processor.Process();
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private static AvailabilityRules ReadAvailabilityRulesRows(Stream stream)
+        {
+            var preProcessor = new ExcelWorkBookPreProcessor();
+
+            var preProcessedWorkBook = preProcessor.PreProcess(stream);
+
+            var processor = new AvailabilityRulesWorkBookProcessor(preProcessedWorkBook);
+
+            var result = processor.Process();
+
+            return result;
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private static string ToWorkBookWarning(WorkBookTypes workBookType, string text)
+        {
+            return $"[{workBookType}]: {text}";
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private static List<string> ToWorkBookWarnings(WorkBookTypes workBookType, List<string> warnings)
+        {
+            return warnings.ConvertAll(x => ToWorkBookWarning(workBookType, x));
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private static List<string> GenerateWarnings(AvailabilityRulesInterpreterConfig interpreterConfig, AvailabilityRules availabilityRulesRows)
+        {
+            var result = new List<string>();
+
+            var interpreterConfigWarnings = interpreterConfig.Warnings;
+            var rulesWarnings = availabilityRulesRows.Warnings;
+
+            result.AddRange(ToWorkBookWarnings(WorkBookTypes.AvailabilityRulesInterpreterConfig, interpreterConfigWarnings));
+            result.AddRange(ToWorkBookWarnings(WorkBookTypes.AvailabilityRules, rulesWarnings));
+
+            return result;
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private static AvailabilityRulesInterpreterConfig ReadAvailabilityRulesInterpreterConfigFromStaticXLSX()
+        {
+            var fileName = GetWorkBookFilePathAndName(WorkBookTypes.AvailabilityRulesInterpreterConfig);
+
+            lock (_lock)
+            {
+                using (var fs = new FileStream(fileName, FileMode.Open, FileAccess.Read))
+                {
+                    return ReadAvailabilityRulesInterpreterConfig(fs);
+                }
+            }
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private static AvailabilityRules ReadAvailabilityRulesRowsFromStaticXLSX()
+        {
+            var fileName = GetWorkBookFilePathAndName(WorkBookTypes.AvailabilityRules);
+
+            lock (_lock)
+            {
+                using (var fs = new FileStream(fileName, FileMode.Open, FileAccess.Read))
+                {
+                    return ReadAvailabilityRulesRows(fs);
+                }
+            }
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private static byte[] GenerateCachedInterpretedRulesXLSXBytes()
+        {
+            var interpreter = new AvailabilityRulesInterpreter(CachedInterpreterConfig, CachedRulesRows);
+
+            interpreter.Interpret();
+
+            return interpreter.GenerateInterpretedRowsXLSXBytes();
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static string GetFileNameTimeStamp()
+        {
+            return DateTime.Now.ToString(PreviousFileNameTimeStampFormatString);
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void SwapWorkbook(WorkBookTypes workBookType, byte[] workBookBytes, out List<string> warnings)
         {
             var fileName = GetWorkBookFileName(workBookType);
             var filePathAndName = GetWorkBookFilePathAndName(workBookType);
 
-            var timeStampString = DateTime.Now.ToString(PreviousFileNameTimeStampFormatString);
+            var timeStampString = GetFileNameTimeStamp();
             var previousFileName = $"{timeStampString}_{fileName}.{CompressedFileExtenstion}";
 
             var previousFilePathAndName = Path.Combine(PreviousVersionsFilePath, previousFileName);
@@ -204,135 +373,6 @@
 
                     //4. Clear the cache
                     ThreadUnsafeClearCache();
-                }
-            }
-        }
-
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static byte[] GZip(byte[] inputBytes)
-        {
-            using (var resultStream = new MemoryStream())
-            {
-                using (var gzStream = new GZipStream(resultStream, CompressionMode.Compress))
-                {
-                    gzStream.Write(inputBytes, 0, inputBytes.Length);
-                    gzStream.Close();
-
-                    var result = resultStream.ToArray();
-
-                    return result;
-                }
-            }
-        }
-
-        /// <summary>
-        /// Apply locking in the <b>CALLING</b> method.
-        /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static void ThreadUnsafeClearCache()
-        {
-            cachedAvailabilityCombinations = null;
-            cachedInterpreterConfig = null;
-            cachedRulesRows = null;
-        }
-
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static List<AvailabilityCombination> GenerateAvailabilityCombinations(
-                                                                                        AvailabilityRulesInterpreterConfig interpreterConfig,
-                                                                                        AvailabilityRules rulesRows
-                                                                                     )
-        {
-            var interpreter = new AvailabilityRulesInterpreter(interpreterConfig, rulesRows);
-
-            interpreter.Interpret();
-
-            return interpreter.Combinations;
-        }
-
-
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static List<AvailabilityCombination> GenerateAvailabilityCombinations()
-        {
-            lock (_lock)
-            {
-                return GenerateAvailabilityCombinations(CachedInterpreterConfig, CachedRulesRows);
-            }
-        }
-
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static AvailabilityRulesInterpreterConfig ReadAvailabilityRulesInterpreterConfig(Stream stream)
-        {
-            var preProcessor = new ExcelWorkBookPreProcessor();
-
-            var preProcessedWorkBook = preProcessor.PreProcess(stream);
-
-            var processor = new AvailabilityRulesInterpreterConfigWorkBookProcessor(preProcessedWorkBook);
-
-            return processor.Process();
-        }
-
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static AvailabilityRules ReadAvailabilityRulesRows(Stream stream)
-        {
-            var preProcessor = new ExcelWorkBookPreProcessor();
-
-            var preProcessedWorkBook = preProcessor.PreProcess(stream);
-
-            var processor = new AvailabilityRulesWorkBookProcessor(preProcessedWorkBook);
-
-            return processor.Process();
-        }
-
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static string ToWorkBookWarning(WorkBookTypes workBookType, string text)
-        {
-            return $"[{workBookType}]: {text}";
-        }
-
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static List<string> ToWorkBookWarnings(WorkBookTypes workBookType, List<string> warnings)
-        {
-            return warnings.ConvertAll(x => ToWorkBookWarning(workBookType, x));
-        }
-
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static List<string> GenerateWarnings(AvailabilityRulesInterpreterConfig interpreterConfig, AvailabilityRules availabilityRulesRows)
-        {
-            var result = new List<string>();
-
-            var interpreterConfigWarnings = interpreterConfig.Warnings;
-            var rulesWarnings = availabilityRulesRows.Warnings;
-
-            result.AddRange(ToWorkBookWarnings(WorkBookTypes.AvailabilityRulesInterpreterConfig, interpreterConfigWarnings));
-            result.AddRange(ToWorkBookWarnings(WorkBookTypes.AvailabilityRules, rulesWarnings));
-
-            return result;
-        }
-
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static AvailabilityRulesInterpreterConfig ReadAvailabilityRulesInterpreterConfigFromStaticXLSX()
-        {
-            var fileName = GetWorkBookFilePathAndName(WorkBookTypes.AvailabilityRulesInterpreterConfig);
-
-            lock (_lock)
-            {
-                using (var fs = new FileStream(fileName, FileMode.Open, FileAccess.Read))
-                {
-                    return ReadAvailabilityRulesInterpreterConfig(fs);
-                }
-            }
-        }
-
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static AvailabilityRules ReadAvailabilityRulesRowsFromStaticXLSX()
-        {
-            var fileName = GetWorkBookFilePathAndName(WorkBookTypes.AvailabilityRules);
-
-            lock (_lock)
-            {
-                using (var fs = new FileStream(fileName, FileMode.Open, FileAccess.Read))
-                {
-                    return ReadAvailabilityRulesRows(fs);
                 }
             }
         }

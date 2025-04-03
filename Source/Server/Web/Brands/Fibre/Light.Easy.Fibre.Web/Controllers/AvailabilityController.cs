@@ -72,35 +72,7 @@ namespace Light.Easy.Fibre.Web.Controllers
             return new OkObjectResult(sb.ToString());
         }
 
-
-        [AuthorizeRoles(Roles.PortalAdministrator)]
-        [HttpPost("[action]")]
-        public async Task<ActionResult> UploadAvailabilityRulesWorkbook(IFormFile fileUpload)
-        {
-            return await HandleWorkBookUpload(fileUpload, WorkBookTypes.AvailabilityRules);
-        }
-
-
-        [AuthorizeRoles(Roles.PortalAdministrator)]
-        [HttpPost("[action]")]
-        public async Task<ActionResult> UploadInterpreterConfigWorkBook(IFormFile fileUpload)
-        {
-            return await HandleWorkBookUpload(fileUpload, WorkBookTypes.AvailabilityRulesInterpreterConfig);
-        }
-
-        [HttpGet("[action]")]
-        public AvailabilityCombinationsResponse GetFibreFieldsRules()
-        {
-            var combinations = StaticResourcesShim.CachedAvailabilityCombinations;
-
-            return new AvailabilityCombinationsResponse()
-            {
-                Combinations = combinations
-            };
-        }
-
-        [HttpPost("[action]")]
-        public async Task<IActionResult> GetAvailability(OperationContextTyped<Address> context)
+        private async Task<IActionResult> GetAvailability(OperationContext context, Brands? brand)
         {
             try
             {
@@ -109,9 +81,27 @@ namespace Light.Easy.Fibre.Web.Controllers
                     (
                         async () =>
                         {
-                            var responseRaw = await tivanoBrandServiceClient.GetAvailabilityAsync(context.Unwrap(this.HttpContext));
+                            var responseRaw = await tivanoBrandServiceClient.GetAvailabilityAsync(context);
 
-                            var processor = new AvailabilityResponseProcessor(responseRaw);
+                            //MS 19.03.2025: There is a Swagger issue when using the product category enumeration
+                            //directly. Swagger only offers the XML/Json string values (e.g., FIB, DSL),
+                            //however, the supported values are the ToString() equivalents (Fibre, Dsl).
+                            //The current workaround is a separate enum;
+                            //
+                            //Should newer versions of Swagger offer the correct values, delete one of the enums.
+
+                            var productCategory
+                                = brand.HasValue
+                                ? (ProductCategories)brand
+                                : ProductCategories.Fibre;
+
+                            var loadAvailabilityCombination = productCategory == ProductCategories.Fibre;
+
+                            var processor = new AvailabilityResponseProcessor(
+                                                                                responseRaw,
+                                                                                productCategory: productCategory,
+                                                                                loadAvailabilityCombination: loadAvailabilityCombination
+                                                                              );
                             processor.Process();
 
                             var result = processor.Result;
@@ -132,6 +122,71 @@ namespace Light.Easy.Fibre.Web.Controllers
 
                 return new BadRequestObjectResult($"General error: {e.Message}");
             }
+        }
+
+        [AuthorizeRoles(Roles.PortalAdministrator)]
+        [HttpPost("[action]")]
+        public async Task<ActionResult> UploadAvailabilityRulesWorkbook(IFormFile fileUpload)
+        {
+            return await HandleWorkBookUpload(fileUpload, WorkBookTypes.AvailabilityRules);
+        }
+
+        [AuthorizeRoles(Roles.PortalAdministrator)]
+        [HttpPost("[action]")]
+        public async Task<ActionResult> UploadInterpreterConfigWorkBook(IFormFile fileUpload)
+        {
+            return await HandleWorkBookUpload(fileUpload, WorkBookTypes.AvailabilityRulesInterpreterConfig);
+        }
+
+        [AuthorizeRoles(Roles.PortalAdministrator)]
+        [HttpGet("[action]")]
+        public async Task<ActionResult> GetInterpretedRulesXLSX()
+        {
+            const string contentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+
+            try
+            {
+                var bytes = StaticResourcesShim.CachedInterpretedRulesXLSXBytes;
+
+                var result = new FileContentResult(bytes, contentType)
+                {
+                    FileDownloadName = $"Interpreted Fibre Availability Rules {StaticResourcesShim.GetFileNameTimeStamp()}.xlsx"
+                };
+
+                return result;
+            }
+            catch (ExcelProcessingExceptionBase epex)
+            {
+                return new BadRequestObjectResult($"Excel processing error: {epex.Message}");
+            }
+        }
+
+        [HttpGet("[action]")]
+        public AvailabilityCombinationsResponse GetFibreFieldsRules()
+        {
+            var combinations = StaticResourcesShim.CachedAvailabilityCombinations;
+
+            return new AvailabilityCombinationsResponse()
+            {
+                Combinations = combinations
+            };
+        }
+
+        [HttpPost("[action]")]
+        public async Task<IActionResult> GetAvailabilityForAddress(Address address, [FromQuery] Brands? brand)
+        {
+            var ctx = OperationContext.CreateInstanceFromHttp(this.HttpContext);
+            ctx.Model = address;
+
+            return await GetAvailability(ctx, brand);
+        }
+
+        [HttpPost("[action]")]
+        public async Task<IActionResult> GetAvailability(OperationContextTyped<Address> context, [FromQuery] Brands? brand)
+        {
+            var ctx = context.Unwrap(this.HttpContext);
+
+            return await GetAvailability(ctx, brand);
         }
 
         [HttpPost("[action]")]
@@ -162,5 +217,6 @@ namespace Light.Easy.Fibre.Web.Controllers
         {
             return StaticResourcesShim.ReadRulesFromStaticJson();
         }
+
     }
 }
