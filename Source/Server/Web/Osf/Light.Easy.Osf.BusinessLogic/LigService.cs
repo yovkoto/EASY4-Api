@@ -38,11 +38,22 @@
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
     using Newtonsoft.Json;
+    using Serilog;
     using static Light.Easy.Domain.Common.Constants;
+
+    public enum EContractSummaryUseCase
+    {
+        FixedNetCS,
+        CableCS,
+        MobileCS,
+        ConvergedCS
+    }
 
     internal class LigService : ILigService
     {
-        public const int MaxLenVfCustomer = 10;
+        public const int MaxLenMobileCustomer = 9;
+        public const int MaxLenFixedCustomer = 12;
+        public const int MaxLenCableCustomer = 10;
 
         private readonly OsfSettings settings;
         private readonly string callbackUrl;
@@ -108,7 +119,7 @@
                 kommunikationsZeitpunkt = DateTime.Now,
                 dokumentenFormat = DokumentenFormat.letter,
                 Item = KommunikationsArt.esb,
-                useCase = "MobileCS", // check this it was not there before
+                useCase = EContractSummaryUseCase.MobileCS.ToString(), // check this it was not there before
                 mandant = Mandant.MMC, // this is correct but it needs to be dynamic based on the if it is an existing customer or not
                 archiv = false,
                 kommunikationDurchfuehren = true,
@@ -160,7 +171,7 @@
                 dokumentenFormat = DokumentenFormat.letter,
                 Item = KommunikationsArt.esb,
                 mandant = Mandant.A, // this is correct but it needs to be dynamic based on the if it is an exsiting customer or not
-                useCase = "FixedNetCS",
+                useCase = EContractSummaryUseCase.FixedNetCS.ToString(),
                 archiv = false, // here we  check in easy3 parser for the customer/contractid value
                 kommunikationDurchfuehren = true,
                 quellenId = "EASYPORTAL",
@@ -213,7 +224,7 @@
                 dokumentenFormat = DokumentenFormat.letter,
                 Item = KommunikationsArt.esb,
                 mandant = Mandant.KD, // another case for unity make it dynamic
-                useCase = "CableCS",
+                useCase = EContractSummaryUseCase.CableCS.ToString(),
                 archiv = false,
                 kommunikationDurchfuehren = true,
                 quellenId = "EASYPORTAL",
@@ -263,15 +274,13 @@
                 dokumentenFormat = DokumentenFormat.letter,
                 Item = KommunikationsArt.esb,
                 mandant = Mandant.MMC, // currently in their system for converged cs this is not correct
-                useCase = "ConvergedCS",
+                useCase = EContractSummaryUseCase.ConvergedCS.ToString(),
                 archiv = false,
                 kommunikationDurchfuehren = true,
                 quellenId = "EASYPORTAL",
                 auftraggeber = "EASYPORTAL",
                 externeId = "EP-" + process.Id.ToString(), // check in easy3, it can not be the orderid we have more than1
                 kostenTraeger = "EASYPORTAL"
-
-                // suppressionBestaetigeVersandEvent = false,
             };
 
             var kommunikationsAuftrag = new KommunikationsAuftrag()
@@ -309,6 +318,7 @@
             for (int i = 0; i < process.Orders.Count; i++)
             {
                 string externalCustomerNumberType = CustomerMapper.FindCustomerType(process.Orders[i].BrandId);
+
                 if (!externalUniqueCustomerNumbersByType.ContainsKey(externalCustomerNumberType))
                 {
                     externalUniqueCustomerNumbersByType.Add(externalCustomerNumberType, new DispatchInfoTypeReceiverMultiKundennummernKundennummer()
@@ -527,42 +537,42 @@
             return null;
         }
 
-        private enum EXmlDocumentType
-        {
-            CsRequest = 1,
-            CsResponse = 2,
-            CsCallback = 3,
-            CsCallbackError = 4
-        }
-
-        // void SaveXMLtoBlob(string data, EXmlDocumentType type, string processId)
-        // {
-        //    bus.Publish<IBlobFileUploadRequest>(new
-        //    {
-        //        ContainerName = Constants.BlobContainerNames.ContractSummaryXMLs,
-        //        BlobName = string.Format("{0}-{1}.{2}", type.ToString(), processId, "xml"),
-        //        ContentType = "application/soap+xml",
-        //        Data = new UnicodeEncoding().GetBytes(data)
-        //    }).Wait();
-        // }
         public string AssignDummyCustomerNumber(OrderDTO order)
         {
             var customerId = string.Empty;
 
             if (order.BrandId == BrandKeys.Vodafone)
             {
-                customerId = "000000000";
+                customerId = this.GetDummyCustomerNumber(EContractSummaryUseCase.MobileCS);
             }
             else if (order.BrandId == BrandKeys.Cable)
             {
-                customerId = "000000000"; // check this
+                customerId = this.GetDummyCustomerNumber(EContractSummaryUseCase.CableCS);
             }
             else if (order.BrandId == BrandKeys.Dsl || order.BrandId == BrandKeys.Tivano)
             {
-                customerId = "000000000000";
+                customerId = this.GetDummyCustomerNumber(EContractSummaryUseCase.FixedNetCS);
             }
 
             return customerId;
+        }
+
+        private string GetDummyCustomerNumber(EContractSummaryUseCase option)
+        {
+            if (option == EContractSummaryUseCase.MobileCS)
+            {
+                return new string('0', MaxLenMobileCustomer);
+            }
+            else if (option == EContractSummaryUseCase.CableCS)
+            {
+                return new string('0', MaxLenCableCustomer);
+            }
+            else if (option == EContractSummaryUseCase.FixedNetCS)
+            {
+                return new string('0', MaxLenFixedCustomer);
+            }
+
+            return string.Empty;
         }
 
         public static CableContractTypeLegalPartnerId GetCableLegalPartner(CsOrder order)
@@ -637,7 +647,6 @@
 
             if (passCert)
             {
-                // security => // not needed proxy will do it for us
                 X509Certificate2 certificate = new X509Certificate2(this.settings.Lig.Certificate.CertName, this.settings.Lig.Certificate.CertPass);
                 client.ClientCredentials.ClientCertificate.Certificate = certificate;
                 client.ClientCredentials.ServiceCertificate.DefaultCertificate = certificate;
@@ -646,6 +655,7 @@
             client.ChannelFactory.Endpoint.EndpointBehaviors.Add(new Soap.LightEndpointBehavior(this.serviceProvider));
 
             client.ChannelFactory.Credentials.ServiceCertificate.SslCertificateAuthentication = new System.ServiceModel.Security.X509ServiceCertificateAuthentication();
+
             client.ChannelFactory.Credentials.ServiceCertificate.SslCertificateAuthentication.CertificateValidationMode = System.ServiceModel.Security.X509CertificateValidationMode.None;
 
             await client.OpenAsync();
@@ -771,6 +781,9 @@
                 this.logger.LogInformation("Confirmed Request to LIG");
             }
 
+            // 2025-04-02 sm: https://lightds.atlassian.net/browse/LDEV-2005
+            this.ApplyCustomerNumber(kommunikationsAuftrag, cs);
+
             if (!kommunikationsKonfiguration.archiv) // we create lig request so arhive is false
             {
                 string voId;
@@ -805,6 +818,52 @@
             }
 
             return inner;
+        }
+
+        /// <summary>
+        /// Will assign a dummy customer number depending on the use case if the rules for length are not met.
+        /// </summary>
+        /// <param name="ka"><see cref="KommunikationsAuftrag"/>.</param>
+        /// <param name="cs"><see cref="cs"/>.</param>
+        private void ApplyCustomerNumber(KommunikationsAuftrag ka, cs cs)
+        {
+            try
+            {
+                if (ka.MasterData.DispatchInfo.Receiver.MultiKundennummern != null)
+                {
+                    ka.MasterData.DispatchInfo.Receiver.MultiKundennummern.Kundennummer = ka.MasterData.DispatchInfo.Receiver.MultiKundennummern.Kundennummer.Take(1).ToArray();
+                }
+                else
+                {
+                    if (cs.MobilePostPaid != null)
+                    {
+                        if (string.IsNullOrEmpty(ka.MasterData.DispatchInfo.Receiver.Kundennummer) || ka.MasterData.DispatchInfo.Receiver.Kundennummer.Length > MaxLenMobileCustomer)
+                        {
+                            ka.MasterData.DispatchInfo.Receiver.Kundennummer = this.GetDummyCustomerNumber(EContractSummaryUseCase.MobileCS);
+                        }
+                    }
+
+                    if (cs.FixedNet != null)
+                    {
+                        if (string.IsNullOrEmpty(ka.MasterData.DispatchInfo.Receiver.Kundennummer) || ka.MasterData.DispatchInfo.Receiver.Kundennummer.Length > MaxLenFixedCustomer)
+                        {
+                            ka.MasterData.DispatchInfo.Receiver.Kundennummer = this.GetDummyCustomerNumber(EContractSummaryUseCase.FixedNetCS);
+                        }
+                    }
+
+                    if (cs.Cable != null)
+                    {
+                        if (string.IsNullOrEmpty(ka.MasterData.DispatchInfo.Receiver.Kundennummer) || ka.MasterData.DispatchInfo.Receiver.Kundennummer.Length > MaxLenCableCustomer)
+                        {
+                            ka.MasterData.DispatchInfo.Receiver.Kundennummer = this.GetDummyCustomerNumber(EContractSummaryUseCase.CableCS);
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex.ToDetailedString());
+            }
         }
 
         public async Task CsCacheSave(Domain.Entities.ContractSummary csEntity, bool insert = false)
@@ -926,7 +985,7 @@
                     var cid = process.GetCustomerId(BrandKeys.Vodafone);
 
                     // ensure length
-                    if (!string.IsNullOrEmpty(cid) && cid.Length <= LigService.MaxLenVfCustomer)
+                    if (!string.IsNullOrEmpty(cid) && cid.Length <= LigService.MaxLenMobileCustomer)
                     {
                         kommunikationsAuftrag.MasterData.DispatchInfo.Receiver.Kundennummer = cid;
                     }
