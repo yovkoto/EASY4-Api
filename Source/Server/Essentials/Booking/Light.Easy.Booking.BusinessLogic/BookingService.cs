@@ -129,13 +129,13 @@
                 }
 
                 // Add orders to TM
-                foreach (var order in p.Orders)
-                {
-                    var processId = order.ProcessId.ToString();
-                    var transaction = MappingProfile.MapperInstance.Map<Order, OrderDTO>(order);
+                //foreach (var order in p.Orders)
+                //{
+                //    var processId = order.ProcessId.ToString();
+                //    var transaction = MappingProfile.MapperInstance.Map<Order, OrderDTO>(order);
 
-                    await this.tmService.AddNewTransaction(processId, transaction);
-                }
+                //    await this.tmService.AddNewTransaction(processId, transaction);
+                //}
 
                 p = await this.bookingReposiotry.Add(p);
             }
@@ -152,12 +152,12 @@
                 this.PrepareProcessWithChilds(existing);
 
                 // Update orders in TM
-                foreach (var order in existing.Orders)
-                {
-                    var processId = order.ProcessId.ToString();
-                    var transaction = MappingProfile.MapperInstance.Map<Order, OrderDTO>(order);
-                    await this.tmService.UpdateExistingTransaction(processId, transaction);
-                }
+                //foreach (var order in existing.Orders)
+                //{
+                //    var processId = order.ProcessId.ToString();
+                //    var transaction = MappingProfile.MapperInstance.Map<Order, OrderDTO>(order);
+                //    await this.tmService.UpdateExistingTransaction(processId, transaction);
+                //}
 
                 await this.bookingReposiotry.Update(existing);
 
