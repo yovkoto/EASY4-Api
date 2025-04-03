@@ -1,17 +1,23 @@
 ﻿namespace Light.Easy.Web.Support.Api
 {
-    using System.Reflection;
+    using Light.Easy.Booking.BusinessLogic;
     using Light.Easy.Booking.DataAccess;
+    using Light.Easy.Booking.DataAccess.Abstractions;
+    using Light.Easy.Brand.Abstractions;
+    using Light.Easy.Brand.BusinessLogic;
     using Light.Easy.Domain.Web;
+    using Light.Easy.Domain.Web.Extensions;
+    using Light.Easy.Web.Am.Abstractions;
+    using Light.Easy.Web.Am.DataAccess;
+    using Light.Easy.Web.Support.Abstractions;
+    using Light.Easy.Web.Support.BusinessLogic.Helpers;
+    using Light.Easy.Web.Support.BusinessLogic.Services;
+    using Light.Easy.Web.Support.Domain.Config;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
+    using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
-    using Light.Easy.Domain.Web.Extensions;
-    using Light.Easy.Web.Support.BusinessLogic;
-    using Light.Easy.Web.Support.Abstractions;
-    using Light.Easy.Booking.DataAccess.Abstractions;
-    using Light.Easy.Booking.BusinessLogic;
 
     public class Startup : EasyStartupBase
     {
@@ -27,10 +33,12 @@
 
         public void ConfigureServices(IServiceCollection services)
         {
+            var configuration = services.BuildServiceProvider().GetRequiredService<IConfiguration>();
             this.ConfigureServicesBase(services);
 
             services
                 .AddSqlServerDb<BookingDbContext, BookingDbContext>()
+                .AddSqlServerDb<AmDbContext, AmDbContext>()
                 .AddScoped<IBookingRepository, BookingRepository>()
                 .AddScoped<IOrderRepository, OrderRepository>()
                 .AddScoped<ICustomerRepository, CustomerRepository>()
@@ -41,7 +49,13 @@
                 .AddScoped<IOptionRepository, OptionRepository>()
                 .AddScoped<IDigitalSignArchiveRepository, DigitalSignArchiveRepository>()
                 .AddScoped<IBookingService, BookingService>()
-                .AddScoped<ITmDataService, TmDataService>();
+                .AddScoped<ITmDataService, TmDataService>()
+                .AddScoped<IBrandApiService, BrandApiService>()
+                .AddScoped<IAccountRepository, AccountRepository>()
+                .Configure<TransactionManagerSettings>(configuration.GetSection("TransactionManager:Connection"))
+                .AddScoped<ConfigHelper>()
+                .AddScoped<ITmBaseService, TrnManagerService>()
+                .AddTransient<TrnManagerHelper>();
         }
     }
 }

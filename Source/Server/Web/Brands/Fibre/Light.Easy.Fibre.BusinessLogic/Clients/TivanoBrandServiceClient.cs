@@ -23,6 +23,8 @@
     using Light.Easy.Tivano.BusinessLogic;
     using Light.Easy.Tivano.BusinessLogic.Abstractions;
     using Light.Easy.Tivano.Domain.Response;
+    using Light.Easy.Web.Support.Abstractions;
+    using Light.Easy.Web.Support.Domain.Models;
     using MassTransit;
     using Microsoft.Extensions.Logging;
     using static Light.Easy.Core.Storage.Azure.Domain.Constants;
@@ -37,8 +39,9 @@
         private readonly ICache cache;
         private readonly IBus bus;
         private readonly JournalBusService journalService;
+        private readonly ITmBaseService trnManagerService;
 
-        public TivanoBrandServiceClient(IBrandApiService brandApiService, IStoreWebService storeWebService, ILogger<TivanoBrandServiceClient> logger, IBookingService bookingService, ICache cache, IBus bus)
+        public TivanoBrandServiceClient(IBrandApiService brandApiService, IStoreWebService storeWebService, ILogger<TivanoBrandServiceClient> logger, IBookingService bookingService, ICache cache, IBus bus, ITmBaseService trnManagerService)
         {
             this.brandApiService = brandApiService;
             this.storeWebService = storeWebService;
@@ -47,6 +50,7 @@
             this.bookingService = bookingService;
             this.bus = bus;
             journalService = new JournalBusService(this.bus);
+            this.trnManagerService = trnManagerService;
         }
 
         public async Task<AvailabilityResponseRaw> GetAvailabilityAsync(OperationContext operation)
@@ -215,6 +219,19 @@
             {
                 Name = res.PdfName,
                 Content = Convert.ToBase64String(res.Pdf)
+            });
+
+            // add transaction file to Transaction Manager
+            await this.trnManagerService.AddTransactionFile(target.Id.ToString(), new FileModel()
+            {
+                Id = Guid.NewGuid().ToString(),
+                Path = res?.PdfName,
+                Name = res?.PdfName,
+                DateTime = DateTime.UtcNow.ToString(),
+                InitiateId = string.Empty,
+                ConfirmId = string.Empty,
+                Type = ETmFileType.contract,
+                Status = ETmStatus.done,
             });
         }
 

@@ -24,6 +24,8 @@
     using Light.Easy.Domain.Web.Attributes;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Web.EPM.Domain;
+    using Light.Easy.Web.Support.Abstractions;
+    using Light.Easy.Web.Support.Domain.Models;
     using MassTransit;
     using Microsoft.AspNetCore.Mvc.ViewFeatures;
     using Microsoft.EntityFrameworkCore;
@@ -59,6 +61,7 @@
         private readonly IMongoService mongoService;
         private readonly IBus bus;
         private readonly GlobalEpmCache epmCache;
+        private readonly ITmBaseService tmService;
 
         public BookingService(
             IBookingRepository bookingReposiotry,
@@ -75,7 +78,8 @@
             IMongoService mongoService,
             IDigitalSignArchiveRepository digitalSignArchiveRepository,
             ICache cache,
-            IBus bus)
+            IBus bus,
+            ITmBaseService tmService)
         {
             this.bookingReposiotry = bookingReposiotry;
             this.orderRepository = orderReposiotry;
@@ -95,6 +99,7 @@
             this.cmSupportCache = CmSupportCache.CreateInstance(this.cache, this.mongoService, this.configuration);
             this.mapper = mapper;
             this.bookingDbContext = bookingDbContext;
+            this.tmService = tmService;
         }
 
         public async Task<ProcessDTO> Auto(ProcessDTO process)
@@ -123,6 +128,15 @@
                     }
                 }
 
+                // Add orders to TM
+                foreach (var order in p.Orders)
+                {
+                    var processId = order.ProcessId.ToString();
+                    var transaction = MappingProfile.MapperInstance.Map<Order, OrderDTO>(order);
+
+                    await this.tmService.AddNewTransaction(processId, transaction);
+                }
+
                 p = await this.bookingReposiotry.Add(p);
             }
             else
@@ -136,6 +150,14 @@
                 postDelete = this.ApplySelection(postDelete, process, existing);
 
                 this.PrepareProcessWithChilds(existing);
+
+                // Update orders in TM
+                foreach (var order in existing.Orders)
+                {
+                    var processId = order.ProcessId.ToString();
+                    var transaction = MappingProfile.MapperInstance.Map<Order, OrderDTO>(order);
+                    await this.tmService.UpdateExistingTransaction(processId, transaction);
+                }
 
                 await this.bookingReposiotry.Update(existing);
 
@@ -390,8 +412,19 @@
             }
         }
 
-        public async Task<OrderHistoryDTO> AddOrderHistoryAsync(OrderHistoryDTO orderHistory) =>
-            MappingProfile.MapperInstance.Map<OrderHistoryDTO>(await this.orderHistoryRepository.Add(MappingProfile.MapperInstance.Map<OrderHistory>(orderHistory)));
+        public async Task<OrderHistoryDTO> AddOrderHistoryAsync(OrderHistoryDTO orderHistory)
+        {
+            await this.tmService.AddTransactionHistory(orderHistory?.OrderId.ToString(), new TransactionHistoryModel
+            {
+                Id = orderHistory?.Id.ToString(),
+                Changed = orderHistory?.Changed.ToString(),
+                Status = ETmStatus.done,
+                Msisdn = string.Empty,
+                Text = orderHistory?.Text
+            });
+
+            return MappingProfile.MapperInstance.Map<OrderHistoryDTO>(await this.orderHistoryRepository.Add(MappingProfile.MapperInstance.Map<OrderHistory>(orderHistory)));
+        }
 
         public async Task<OrderDTO> GetOrderAsync(Guid id)
         {
