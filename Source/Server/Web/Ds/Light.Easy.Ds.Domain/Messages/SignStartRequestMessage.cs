@@ -59,6 +59,8 @@
 
         public bool ShouldPerformSecurityCheck { get; set; }
 
+        public string Msisdn { get; set; }
+
         public object GetTags(DocumentDTO file, Stampings stampings)
         {
             if (stampings == null)
