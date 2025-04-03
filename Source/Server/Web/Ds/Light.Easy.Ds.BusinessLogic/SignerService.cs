@@ -199,8 +199,6 @@ namespace Light.Easy.Ds.BusinessLogic
                         Details = JsonObject.ToString(responseJson)
                     });
 
-                    var a = order;
-
                     await this.repo.AutoAsync(new DigitalSignArchiveDTO()
                     {
                         OrderId = Guid.Parse(signStartRequest.OrderId),
@@ -209,7 +207,7 @@ namespace Light.Easy.Ds.BusinessLogic
                         Creator = signStartRequest.Username,
                         Brand = signStartRequest.Brand,
                         Status = EArchiveStatus.Created,
-                        Msisdn = order.GetMsisdns().FirstOrDefault()
+                        Msisdn = signStartRequest.Msisdn
                     });
 
                     return new SignStartResponse { ExternalOrderId = responseJson.OrderID };
