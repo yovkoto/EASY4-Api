@@ -199,6 +199,8 @@ namespace Light.Easy.Ds.BusinessLogic
                         Details = JsonObject.ToString(responseJson)
                     });
 
+                    var a = order;
+
                     await this.repo.AutoAsync(new DigitalSignArchiveDTO()
                     {
                         OrderId = Guid.Parse(signStartRequest.OrderId),
@@ -206,7 +208,8 @@ namespace Light.Easy.Ds.BusinessLogic
                         RemoteOrderId = responseJson.OrderID,
                         Creator = signStartRequest.Username,
                         Brand = signStartRequest.Brand,
-                        Status = EArchiveStatus.Created
+                        Status = EArchiveStatus.Created,
+                        Msisdn = order.GetMsisdns().FirstOrDefault()
                     });
 
                     return new SignStartResponse { ExternalOrderId = responseJson.OrderID };
@@ -321,6 +324,8 @@ namespace Light.Easy.Ds.BusinessLogic
                     throw new EasyException(ErrorCodes.Container.Ds.LoadOrderFailed, order.Error);
                 }
             }
+
+            order.Data.Creator = "99999999-494";
 
             if (string.IsNullOrEmpty(order.Data.Creator))
             {
