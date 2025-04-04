@@ -559,7 +559,7 @@
                             catch (Exception ex)
                             {
                                 System.Diagnostics.Trace.WriteLine(ex);
-                                this.logger.LogError(ex.Message);
+                                this.logger.LogError(ex, ex.Message);
                             }
                         }
 

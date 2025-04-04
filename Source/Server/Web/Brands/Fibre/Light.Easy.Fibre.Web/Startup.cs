@@ -12,6 +12,7 @@ using Light.Easy.Fibre.BusinessLogic.Abstractions;
 using Light.Easy.Fibre.BusinessLogic.Clients;
 using Light.Easy.Fibre.BusinessLogic.Profiles;
 using Light.Easy.Store.Web;
+using Light.Easy.Tivano.BusinessLogic;
 using Light.Easy.Web.Am.Abstractions;
 using Light.Easy.Web.Am.DataAccess;
 using Light.Easy.Web.Support.Abstractions;
@@ -62,5 +63,5 @@ public class Startup : EasyStartupBase
                 .AddScoped<TmBaseService>()
                 .AddScoped<IAccountRepository, AccountRepository>()
                 .AddSqlServerDb<AmDbContext, AmDbContext>();
-    }
+        }
 }
