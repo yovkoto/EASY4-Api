@@ -3,7 +3,7 @@
     using System;
     using Microsoft.Extensions.Configuration;
 
-    public static class ConfigHelper
+    public class ConfigHelper
     {
         private static readonly IConfigurationRoot Configuration;
 
@@ -15,6 +15,9 @@
 
             Configuration = builder.Build();
         }
+
+        public ConfigHelper()
+        { }
 
         public static string GetApiBaseUrl()
         {
