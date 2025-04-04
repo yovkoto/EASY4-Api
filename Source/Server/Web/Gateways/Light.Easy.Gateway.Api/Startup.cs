@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Gateway.Api
 {
+    using BusinessLogic;
     using System;
     using Light.Easy.Booking.BusinessLogic;
     using Light.Easy.Booking.DataAccess;
@@ -17,7 +18,6 @@
     using Light.Easy.Gateway.Abstractions;
     using Light.Easy.Gateway.Api.Hubs;
     using Light.Easy.Gateway.Api.Messaging.Sagas;
-    using Light.Easy.Gateway.BusinessLogic;
     using Light.Easy.Gateway.Domain.ElasticSearch;
     using Light.Easy.Shop.Abstractions;
     using Light.Easy.Shop.BusinessLogic;
