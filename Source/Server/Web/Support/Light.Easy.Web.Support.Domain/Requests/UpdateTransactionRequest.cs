@@ -5,9 +5,9 @@
 
     public class UpdateTransactionRequest : TrnManagerBaseRequest
     {
-        public UpdateTransactionRequest(TransactionModel transaction)
+        public UpdateTransactionRequest(TransactionModel transaction, string url)
         {
-            this.Url = $"{ConfigHelper.GetApiBaseUrl()}/tm/api/transaction/{transaction.Id}";
+            this.Url = $"{url}/tm/api/transaction/{transaction.Id}";
 
             this.NoBrandRelatedRequest = true;
 

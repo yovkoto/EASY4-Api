@@ -12,6 +12,7 @@
     using Light.Easy.Web.Support.Abstractions;
     using Light.Easy.Web.Support.BusinessLogic.Helpers;
     using Light.Easy.Web.Support.BusinessLogic.Services;
+    using Light.Easy.Web.Support.Domain.Config;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Mvc;
@@ -32,6 +33,7 @@
 
         public void ConfigureServices(IServiceCollection services)
         {
+            var configuration = services.BuildServiceProvider().GetRequiredService<IConfiguration>();
             this.ConfigureServicesBase(services);
 
             services
@@ -50,6 +52,8 @@
                 .AddScoped<ITmDataService, TmDataService>()
                 .AddScoped<IBrandApiService, BrandApiService>()
                 .AddScoped<IAccountRepository, AccountRepository>()
+                .Configure<TransactionManagerSettings>(configuration.GetSection("TransactionManager:Connection"))
+                .AddScoped<ConfigHelper>()
                 .AddScoped<ITmBaseService, TrnManagerService>()
                 .AddTransient<TrnManagerHelper>();
         }
