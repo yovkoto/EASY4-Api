@@ -155,6 +155,11 @@
         null);
         }
 
+        /// <summary>
+        /// This method is used in genereal to transfer some data from e3 to e4 for processes which are running on this side. e.g. DS/CS confirm.
+        /// </summary>
+        /// <param name="context"><see cref="OperationContextTyped"/>.</param>
+        /// <returns><see cref="VoidResponseDTO"/>.</returns>
         [HttpPut]
         [Route("[action]")]
         [AuthorizeRoles(Roles.PortalAdministrator)]
