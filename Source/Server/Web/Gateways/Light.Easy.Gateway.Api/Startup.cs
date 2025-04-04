@@ -120,11 +120,11 @@
                 })
                 .AddSignalR(x => x.EnableDetailedErrors = true);
 
-            services.AddScoped<ITmBaseService, TrnManagerService>()
-                    .AddScoped<TrnManagerHelper>()
-                    .AddScoped<TmBaseService>()
-                    .AddScoped<ConfigHelper>()
-                    .AddScoped<IAccountRepository, AccountRepository>()
+            services.AddTransient<ITmBaseService, TrnManagerService>()
+                    .AddTransient<TrnManagerHelper>()
+                    .AddTransient<TmBaseService>()
+                    .AddTransient<ConfigHelper>()
+                    .AddTransient<IAccountRepository, AccountRepository>()
                     .AddSqlServerDb<AmDbContext, AmDbContext>();
 
             //Console.WriteLine($"Sys token: {EasyPrincipal.GetToken(EasyPrincipal.GetSystem())}");
