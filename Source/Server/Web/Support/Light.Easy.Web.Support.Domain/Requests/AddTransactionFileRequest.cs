@@ -5,9 +5,9 @@
 
     public class AddTransactionFileRequest : TrnManagerBaseRequest
     {
-        public AddTransactionFileRequest(string transactionId, FileModel file)
+        public AddTransactionFileRequest(string transactionId, FileModel file, string url)
         {
-            this.Url = $"{ConfigHelper.GetApiBaseUrl()}/tm/api/transaction/{transactionId}/file";
+            this.Url = $"{url}/tm/api/transaction/{transactionId}/file";
 
             this.NoBrandRelatedRequest = true;
 
