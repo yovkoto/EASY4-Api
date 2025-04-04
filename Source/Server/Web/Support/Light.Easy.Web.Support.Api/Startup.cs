@@ -52,9 +52,9 @@
                 .AddScoped<IBrandApiService, BrandApiService>()
                 .AddScoped<IAccountRepository, AccountRepository>()
                 .Configure<TransactionManagerSettings>(this.configuration.GetSection("TransactionManager:Connection"))
-                //.AddScoped<ConfigHelper>()
+                .AddScoped<ConfigHelper>()
                 .AddScoped<ITmBaseService, TrnManagerService>()
-                .AddTransient<TrnManagerHelper>();
+                .AddScoped<TrnManagerHelper>();
         }
     }
 }
