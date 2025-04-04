@@ -4,9 +4,9 @@
 
     public class DeleteTransactionByIdRequest : TrnManagerBaseRequest
     {
-        public DeleteTransactionByIdRequest(string transactionId, string url)
+        public DeleteTransactionByIdRequest(string transactionId)
         {
-            this.Url = $"{url}/tm/api/transaction/{transactionId}";
+            this.Url = $"{ConfigHelper.GetApiBaseUrl()}/tm/api/transaction/{transactionId}";
 
             this.NoBrandRelatedRequest = true;
 

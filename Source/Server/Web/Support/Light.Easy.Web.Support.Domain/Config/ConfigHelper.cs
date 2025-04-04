@@ -1,24 +1,29 @@
 ﻿namespace Light.Easy.Web.Support.Domain.Config
 {
     using System;
-    using Microsoft.Extensions.Options;
+    using Microsoft.Extensions.Configuration;
 
-    public class ConfigHelper
+    public static class ConfigHelper
     {
-        private readonly TransactionManagerSettings settings;
+        private static readonly IConfigurationRoot Configuration;
 
-        //Kickstart the app, TODO: DI of the config section.
-        public ConfigHelper(/*IOptions<TransactionManagerSettings> settings*/)
+        static ConfigHelper()
         {
-            //this.settings = settings.Value;
-            this.settings = new TransactionManagerSettings();
+            var builder = new ConfigurationBuilder()
+                .SetBasePath(AppContext.BaseDirectory)
+                .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true);
+
+            Configuration = builder.Build();
         }
 
-        public string GetApiBaseUrl()
+        public static string GetApiBaseUrl()
         {
-            //Kickstart the app, TODO: DI of the config section.
-            return "https://easy4-ms.tradelight.net";
-            return this.settings.ApiBaseUrl ?? throw new Exception("API URL is not configured");
+            return Configuration["TransactionManager:Connection:ApiBaseUrl"] ?? throw new Exception("Api url is not configured");
+        }
+
+        public static string GetApiAuthToken()
+        {
+            return Configuration["TransactionManager:Auth:Token"] ?? throw new Exception("Auth token is not configured");
         }
     }
 }

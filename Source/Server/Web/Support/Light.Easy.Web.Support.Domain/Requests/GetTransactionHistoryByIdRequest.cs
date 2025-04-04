@@ -4,9 +4,9 @@
 
     public class GetTransactionHistoryByIdRequest : TrnManagerBaseRequest
     {
-        public GetTransactionHistoryByIdRequest(string transactionId, string url)
+        public GetTransactionHistoryByIdRequest(string transactionId)
         {
-            this.Url = $"{url}/tm/api/history/{transactionId}";
+            this.Url = $"{ConfigHelper.GetApiBaseUrl()}/tm/api/history/{transactionId}";
 
             this.NoBrandRelatedRequest = true;
 

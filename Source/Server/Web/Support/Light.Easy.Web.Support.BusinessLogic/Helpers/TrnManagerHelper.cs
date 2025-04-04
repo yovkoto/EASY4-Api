@@ -197,17 +197,20 @@
                     return;
                 }
 
-                var vodafoneId = new VodafoneId(order.Creator);
-                var voId = vodafoneId.VoId;
-                this._logger.LogInformation("Parsed VodafoneId: {VoId}", voId);
+                var voId = VodafoneId.Parse(order.Creator);
+                this._logger.LogInformation("Parsed VodafoneId: {VoId}", voId.VoId);
 
-                var accTask = this._accountRepository.GetByVoid(voId);
-                var acc = accTask.Result;
-                if (acc == null)
+
+                var accTask = this._accountRepository.GetByKey(voId.VoId);
+                if (accTask == null || !accTask.IsCompletedSuccessfully)
                 {
-                    throw new InvalidOperationException($"No account found for VodafoneId: {voId}.\nOrderId: {order.Id}");
+                    this._logger.LogWarning(
+                        "No account found for VodafoneId: {VoId}.\nOrderId: {OrderId}",
+                        voId.VoId, order.Id);
+                    return;
                 }
 
+                var acc = accTask.Result;
                 if (acc != null)
                 {
                     transaction.Dealer = new DealerModel
@@ -218,7 +221,7 @@
                         UnitySalesId = acc.UnitySalesId ?? string.Empty,
                         Fnvoid = acc.Fnvoid ?? string.Empty,
                         Rmsid = acc.RmsId ?? string.Empty,
-                        Void = voId ?? string.Empty,
+                        Void = voId.VoId ?? string.Empty,
                     };
 
                     this._logger.LogInformation("Dealer successfully created for Order Creator: {Creator}", order?.Creator);
@@ -438,17 +441,14 @@
                         transaction.Stack = ETmTransactionStack.mobile;
                         break;
                     case "dsl":
-                    case "dsl2":
                         transaction.Brand = ETmBrand.DSL;
                         transaction.Stack = ETmTransactionStack.@fixed;
                         break;
                     case "tivano":
-                    case "fibre":
                         transaction.Brand = ETmBrand.Tivano;
                         transaction.Stack = ETmTransactionStack.fiber;
                         break;
                     case "cable":
-                    case "kabel":
                         transaction.Brand = ETmBrand.cable;
                         if (order.BrandId.Contains("tv-"))
                         {

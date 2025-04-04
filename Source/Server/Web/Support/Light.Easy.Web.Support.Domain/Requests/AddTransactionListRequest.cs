@@ -4,9 +4,9 @@
 
     public class AddTransactionListRequest : TrnManagerBaseRequest
     {
-        public AddTransactionListRequest(string transactions, string url)
+        public AddTransactionListRequest(string transactions)
         {
-            this.Url = $"{url}/tm/api/transaction/list";
+            this.Url = $"{ConfigHelper.GetApiBaseUrl()}/tm/api/transaction/list";
 
             this.NoBrandRelatedRequest = true;
 
