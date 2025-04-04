@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Gateway.Api
 {
-    using BusinessLogic;
     using System;
     using Light.Easy.Booking.BusinessLogic;
     using Light.Easy.Booking.DataAccess;
@@ -18,14 +17,21 @@
     using Light.Easy.Gateway.Abstractions;
     using Light.Easy.Gateway.Api.Hubs;
     using Light.Easy.Gateway.Api.Messaging.Sagas;
+    using Light.Easy.Gateway.BusinessLogic;
     using Light.Easy.Gateway.Domain.ElasticSearch;
     using Light.Easy.Shop.Abstractions;
     using Light.Easy.Shop.BusinessLogic;
     using Light.Easy.Shop.DataAccess;
+    using Light.Easy.Web.Am.Abstractions;
+    using Light.Easy.Web.Am.DataAccess;
+    using Light.Easy.Web.Support.Abstractions;
+    using Light.Easy.Web.Support.BusinessLogic.Helpers;
+    using Light.Easy.Web.Support.BusinessLogic.Services;
     using Light.Easy.Web.Vf.BusinessLogic;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
+    using Microsoft.AspNetCore.SignalR;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
     using MongoDB.Bson.Serialization;
@@ -34,9 +40,8 @@
     using Light.Easy.Web.Am.Abstractions;
     using Light.Easy.Web.Am.DataAccess;
     using Light.Easy.Web.Support.Abstractions;
-    using Light.Easy.Web.Support.BusinessLogic.Helpers;
     using Light.Easy.Web.Support.BusinessLogic.Services;
-    using Light.Easy.Web.Support.Domain.Config;
+    using Light.Easy.Web.Support.BusinessLogic.Helpers;
 
     public class Startup : EasyStartupBase
     {
@@ -120,11 +125,10 @@
                 })
                 .AddSignalR(x => x.EnableDetailedErrors = true);
 
-            services.AddTransient<ITmBaseService, TrnManagerService>()
-                    .AddTransient<TrnManagerHelper>()
-                    .AddTransient<TmBaseService>()
-                    .AddTransient<ConfigHelper>()
-                    .AddTransient<IAccountRepository, AccountRepository>()
+            services.AddScoped<ITmBaseService, TrnManagerService>()
+                    .AddScoped<TrnManagerHelper>()
+                    .AddScoped<TmBaseService>()
+                    .AddScoped<IAccountRepository, AccountRepository>()
                     .AddSqlServerDb<AmDbContext, AmDbContext>();
 
             //Console.WriteLine($"Sys token: {EasyPrincipal.GetToken(EasyPrincipal.GetSystem())}");
