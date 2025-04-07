@@ -26,4 +26,13 @@
     <ProjectReference Include="..\Light.Easy.Fibre.Domain\Light.Easy.Fibre.Domain.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Update="Data\Fibre_availability_rules.xlsx">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="Data\Fibre_availability_rules_interpreter_config.xlsx">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
 </Project>
