@@ -3,10 +3,13 @@
     using System;
     using System.Collections.Generic;
     using System.Threading.Tasks;
+    using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Utils;
+    using Light.Easy.Domain.Web.Utils;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Web.Support.Abstractions;
+    using Light.Easy.Web.Support.Domain.Config;
     using Light.Easy.Web.Support.Domain.Filter;
     using Light.Easy.Web.Support.Domain.Models;
     using Microsoft.AspNetCore.Authorization;
@@ -28,6 +31,13 @@
             this.logger = logger;
             this.tmService = tmService;
             this.trnManagerService = trnManagerService;
+        }
+
+        [HttpGet]
+        [Route("config")]
+        public string GetConfiguration()
+        {
+            return ConfigHelper.ApiBaseUrl;
         }
 
         [HttpGet]
