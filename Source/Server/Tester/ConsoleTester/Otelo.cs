@@ -24,9 +24,9 @@
         private readonly IBookingService bookingService;
         private readonly OteloBrandService brandOtelo;
         private readonly IBus bus;
-        private readonly ITmBaseService trnManagerService;
+        private readonly ITrnManagerServiceClient trnManagerService;
 
-        public OteloTester(IBus bus, IMapper mapper, IBookingService bookingService, ICache cache, ITmBaseService trnManagerService, ILogger<OteloBrandService> logger)
+        public OteloTester(IBus bus, IMapper mapper, IBookingService bookingService, ICache cache, ITrnManagerServiceClient trnManagerService, ILogger<OteloBrandService> logger)
             : base("otelo", mapper)
         {
             this.bookingService = bookingService;

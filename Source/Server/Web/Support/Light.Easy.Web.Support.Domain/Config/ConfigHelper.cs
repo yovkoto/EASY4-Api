@@ -5,29 +5,39 @@
 
     public class ConfigHelper
     {
-        public static string ApiBaseUrl { get; }
+        private static readonly object lockObj = new object();
+        private static string apiBaseUrl = null;
 
-        static ConfigHelper()
+        public static string ApiBaseUrl
         {
-            var config = ContainerContext.Current.Configuration.Global.TransactionManager;
-
-            if (config == null)
+            get
             {
-                throw new NullReferenceException("Configuration section for Transaction Manager is missing.");
+                if (apiBaseUrl == null)
+                {
+                    lock (lockObj)
+                    {
+                        if (apiBaseUrl == null)
+                        {
+                            var config = ContainerContext.Current.Configuration.Global.TransactionManager;
+
+                            if (config == null)
+                            {
+                                throw new NullReferenceException("Configuration section for Transaction Manager is missing.");
+                            }
+
+                            var url = config.ApiBaseUrl;
+                            if (string.IsNullOrWhiteSpace(url))
+                            {
+                                throw new Exception("Api URL for Transaction Manager is not set in config.");
+                            }
+
+                            apiBaseUrl = url;
+                        }
+                    }
+                }
+
+                return apiBaseUrl;
             }
-
-            var url = config.ApiBaseUrl;
-            if (string.IsNullOrWhiteSpace(url))
-            {
-                throw new Exception("Api URL for Transaction Manager is not set in config.");
-            }
-
-            ApiBaseUrl = url;
-        }
-
-        public static string GetApiBaseUrl()
-        {
-            return ApiBaseUrl;
         }
     }
 }

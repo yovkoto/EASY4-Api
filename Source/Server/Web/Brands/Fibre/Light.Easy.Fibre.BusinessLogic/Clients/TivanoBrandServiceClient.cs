@@ -39,9 +39,9 @@
         private readonly ICache cache;
         private readonly IBus bus;
         private readonly JournalBusService journalService;
-        private readonly ITmBaseService trnManagerService;
+        private readonly ITrnManagerServiceClient trnManagerService;
 
-        public TivanoBrandServiceClient(IBrandApiService brandApiService, IStoreWebService storeWebService, ILogger<TivanoBrandServiceClient> logger, IBookingService bookingService, ICache cache, IBus bus, ITmBaseService trnManagerService)
+        public TivanoBrandServiceClient(IBrandApiService brandApiService, IStoreWebService storeWebService, ILogger<TivanoBrandServiceClient> logger, IBookingService bookingService, ICache cache, IBus bus, ITrnManagerServiceClient trnManagerService)
 
         {
             this.brandApiService = brandApiService;

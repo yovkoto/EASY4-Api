@@ -61,7 +61,7 @@
         private readonly IMongoService mongoService;
         private readonly IBus bus;
         private readonly GlobalEpmCache epmCache;
-        private readonly ITmBaseService tmService;
+        private readonly ITrnManagerServiceClient tmService;
 
         public BookingService(
             IBookingRepository bookingReposiotry,
@@ -79,7 +79,7 @@
             IDigitalSignArchiveRepository digitalSignArchiveRepository,
             ICache cache,
             IBus bus,
-            ITmBaseService tmService)
+            ITrnManagerServiceClient tmService)
         {
             this.bookingReposiotry = bookingReposiotry;
             this.orderRepository = orderReposiotry;

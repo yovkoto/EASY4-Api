@@ -41,7 +41,7 @@
         private readonly ILogger<CableBrandService> logger;
         private readonly JournalBusService journalService;
         private readonly CableCache brandCache;
-        private readonly ITmBaseService trnManagerService;
+        private readonly ITrnManagerServiceClient trnManagerService;
 
         public CableBrandService(
             IBrandApiService brandApiService,
@@ -50,7 +50,7 @@
             IBookingService bookingService,
             ICache cache,
             ILogger<CableBrandService> logger,
-            ITmBaseService trnManagerService)
+            ITrnManagerServiceClient trnManagerService)
         {
             this.brandApiService = brandApiService;
             this.storeWebService = storeWebService;

@@ -48,7 +48,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
         private readonly ILegacyService legacyService;
 
-        private readonly ITmBaseService trnManagerService;
+        private readonly ITrnManagerServiceClient trnManagerService;
 
         private readonly ILogger<OteloBrandService> logger;
 
@@ -60,7 +60,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             IBus bus,
             Abstractions.ICustomerService customerService,
             ILegacyService legacyService,
-            ITmBaseService trnManagerService,
+            ITrnManagerServiceClient trnManagerService,
         ILogger<OteloBrandService> logger)
             : base(brandApiService, bookingService, cache, bus)
         {

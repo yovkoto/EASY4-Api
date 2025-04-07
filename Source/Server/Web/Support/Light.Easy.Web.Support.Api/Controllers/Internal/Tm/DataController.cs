@@ -20,12 +20,12 @@
     {
         private readonly ILogger<DataController> logger;
         private readonly ITmDataService tmService;
-        private readonly ITmBaseService trnManagerService;
+        private readonly ITrnManagerServiceClient trnManagerService;
 
         public DataController(
             ILogger<DataController> logger,
             ITmDataService tmService,
-            ITmBaseService trnManagerService)
+            ITrnManagerServiceClient trnManagerService)
             : base()
         {
             this.logger = logger;

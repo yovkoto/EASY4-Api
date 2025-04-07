@@ -7,12 +7,8 @@
     using Light.Easy.Brand.BusinessLogic;
     using Light.Easy.Domain.Web;
     using Light.Easy.Domain.Web.Extensions;
-    using Light.Easy.Web.Am.Abstractions;
-    using Light.Easy.Web.Am.DataAccess;
     using Light.Easy.Web.Support.Abstractions;
-    using Light.Easy.Web.Support.BusinessLogic.Helpers;
     using Light.Easy.Web.Support.BusinessLogic.Services;
-    using Light.Easy.Web.Support.Domain.Config;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
@@ -37,7 +33,6 @@
 
             services
                 .AddSqlServerDb<BookingDbContext, BookingDbContext>()
-                .AddSqlServerDb<AmDbContext, AmDbContext>()
                 .AddScoped<IBookingRepository, BookingRepository>()
                 .AddScoped<IOrderRepository, OrderRepository>()
                 .AddScoped<ICustomerRepository, CustomerRepository>()
@@ -48,12 +43,10 @@
                 .AddScoped<IOptionRepository, OptionRepository>()
                 .AddScoped<IDigitalSignArchiveRepository, DigitalSignArchiveRepository>()
                 .AddScoped<IBookingService, BookingService>()
-                .AddScoped<ITmDataService, TmDataService>()
-                .AddScoped<IBrandApiService, BrandApiService>()
-                .AddScoped<IAccountRepository, AccountRepository>()
-                .AddScoped<ConfigHelper>()
-                .AddScoped<ITmBaseService, TrnManagerService>()
-                .AddScoped<TrnManagerHelper>();
+                .AddScoped<ITmDataService, TmDataService>() //TODO: Deprecate
+                .AddScoped<IBrandApiService, BrandApiService>();
+
+            TrnManagerServiceClient.InjectDependencies(services);
         }
     }
 }

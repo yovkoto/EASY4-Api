@@ -6,7 +6,10 @@
     using System.Threading.Tasks;
     using Light.Easy.Booking.DataAccess;
     using Light.Easy.Brand.Abstractions;
+    using Light.Easy.Domain.Web.Extensions;
     using Light.Easy.Models.DTO.Booking;
+    using Light.Easy.Web.Am.Abstractions;
+    using Light.Easy.Web.Am.DataAccess;
     using Light.Easy.Web.Support.Abstractions;
     using Light.Easy.Web.Support.BusinessLogic.Helpers;
     using Light.Easy.Web.Support.Domain.Config;
@@ -15,22 +18,23 @@
     using Light.Easy.Web.Support.Domain.Requests;
     using Light.Easy.Web.Support.Domain.Responses;
     using Microsoft.AspNetCore.Http;
+    using Microsoft.Extensions.DependencyInjection;
     using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
 
-    public class TrnManagerService : TmBaseService, ITmBaseService
+    public class TrnManagerServiceClient : BaseClient, ITrnManagerServiceClient
     {
         private readonly IBrandApiService brandApiService;
         private readonly TrnManagerHelper trnManagerHelper;
-        private readonly ILogger<TrnManagerService> logger;
+        private readonly ILogger<TrnManagerServiceClient> logger;
         private readonly IHttpContextAccessor httpContext;
         private readonly string? authToken;
 
-        public TrnManagerService(
+        public TrnManagerServiceClient(
             IBrandApiService brandApiService,
             BookingDbContext bookingDbContext,
             TrnManagerHelper trnManagerHelper,
-            ILogger<TrnManagerService> logger,
+            ILogger<TrnManagerServiceClient> logger,
             IHttpContextAccessor httpContext)
         {
             this.brandApiService = brandApiService ?? throw new ArgumentNullException(nameof(brandApiService));
@@ -355,6 +359,15 @@
                     ErrorMessage = $"Transaction list processing failed. Please try again later."
                 };
             }
+        }
+
+        public static void InjectDependencies(IServiceCollection services)
+        {
+            services.AddTransient<ITrnManagerServiceClient, TrnManagerServiceClient>()
+                   .AddTransient<TrnManagerHelper>()
+                   .AddTransient<BaseClient>()
+                   .AddTransient<IAccountRepository, AccountRepository>()
+                   .AddSqlServerDb<AmDbContext, AmDbContext>();
         }
     }
 }

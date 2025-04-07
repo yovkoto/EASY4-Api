@@ -4,7 +4,7 @@
     using Light.Easy.Domain.Shared.Error;
     using static Light.Easy.Domain.Common.Constants;
 
-    public class TmBaseService
+    public class BaseClient
     {
         protected IApiRequest PrepareRequest(IApiRequest request, string authorization = null, bool isBasicToken = false)
         {
