@@ -7,7 +7,7 @@
     using Light.Easy.Web.Support.Domain.Filter;
     using Light.Easy.Web.Support.Domain.Models;
 
-    public interface ITmBaseService
+    public interface ITrnManagerServiceClient
     {
         Task<IApiResponse<TransactionModel>> GetTransactionById(string transactionId);
 

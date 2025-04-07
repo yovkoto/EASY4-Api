@@ -22,26 +22,16 @@
     using Light.Easy.Shop.Abstractions;
     using Light.Easy.Shop.BusinessLogic;
     using Light.Easy.Shop.DataAccess;
-    using Light.Easy.Web.Am.Abstractions;
-    using Light.Easy.Web.Am.DataAccess;
-    using Light.Easy.Web.Support.Abstractions;
-    using Light.Easy.Web.Support.BusinessLogic.Helpers;
     using Light.Easy.Web.Support.BusinessLogic.Services;
     using Light.Easy.Web.Vf.BusinessLogic;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
-    using Microsoft.AspNetCore.SignalR;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
     using MongoDB.Bson.Serialization;
     using Nest;
     using static Light.Easy.Domain.Common.Constants;
-    using Light.Easy.Web.Am.Abstractions;
-    using Light.Easy.Web.Am.DataAccess;
-    using Light.Easy.Web.Support.Abstractions;
-    using Light.Easy.Web.Support.BusinessLogic.Services;
-    using Light.Easy.Web.Support.BusinessLogic.Helpers;
 
     public class Startup : EasyStartupBase
     {
@@ -125,11 +115,7 @@
                 })
                 .AddSignalR(x => x.EnableDetailedErrors = true);
 
-            services.AddScoped<ITmBaseService, TrnManagerService>()
-                    .AddScoped<TrnManagerHelper>()
-                    .AddScoped<TmBaseService>()
-                    .AddScoped<IAccountRepository, AccountRepository>()
-                    .AddSqlServerDb<AmDbContext, AmDbContext>();
+            TrnManagerServiceClient.InjectDependencies(services);
 
             //Console.WriteLine($"Sys token: {EasyPrincipal.GetToken(EasyPrincipal.GetSystem())}");
         }

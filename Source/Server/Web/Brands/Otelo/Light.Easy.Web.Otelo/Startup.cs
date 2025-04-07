@@ -68,11 +68,7 @@
             services.AddScoped<IContractCancellationRepository, ContractCancellationRepository>();
             services.AddScoped<IContractCancellationService, ContractCancellationService>();
 
-            services.AddScoped<ITmBaseService, TrnManagerService>()
-            .AddScoped<TrnManagerHelper>()
-            .AddScoped<TmBaseService>()
-            .AddScoped<IAccountRepository, AccountRepository>()
-            .AddSqlServerDb<AmDbContext, AmDbContext>();
+            TrnManagerServiceClient.InjectDependencies(services);
 
         }
     }

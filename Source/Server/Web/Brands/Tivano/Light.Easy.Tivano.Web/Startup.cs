@@ -55,11 +55,7 @@ namespace Light.Easy.Tivano.Web
                 .AddScoped<IDigitalSignArchiveRepository, DigitalSignArchiveRepository>()
                 .AddSqlServerDb<BookingDbContext, BookingDbContext>();
 
-            services.AddScoped<ITmBaseService, TrnManagerService>()
-                    .AddScoped<TrnManagerHelper>()
-                    .AddScoped<TmBaseService>()
-                    .AddScoped<IAccountRepository, AccountRepository>()
-                    .AddSqlServerDb<AmDbContext, AmDbContext>();
+            TrnManagerServiceClient.InjectDependencies(services);
         }
     }
 }
