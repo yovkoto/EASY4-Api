@@ -32,7 +32,7 @@
 
         public SecurityHelper(
             ICache cache,
-            ILogger logger)
+            ILogger<SecurityHelper> logger)
         {
             this.cache = cache;
 
@@ -42,7 +42,7 @@
         public static SecurityHelper CreateInstance() =>
             new SecurityHelper(
                 EasyServiceLocator.ServiceProvider.GetService<ICache>(),
-                EasyServiceLocator.ServiceProvider.GetService<ILogger>());
+                EasyServiceLocator.ServiceProvider.GetService<ILogger<SecurityHelper>>());
 
         public static JwtSecurityToken DecodeJwt(string token) => new JwtSecurityTokenHandler().ReadJwtToken(JwtToken.GetCode(token));
 
