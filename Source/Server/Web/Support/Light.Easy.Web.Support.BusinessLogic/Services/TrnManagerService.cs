@@ -54,7 +54,7 @@
 
             var response = await this.brandApiService
                 .RunAsync<TransactionResponse<TransactionModel>, TransactionModel>(
-                    this.PrepareRequest(new AddTransactionRequest(transaction, ConfigHelper.GetApiBaseUrl()), this.authToken));
+                    this.PrepareRequest(new AddTransactionRequest(transaction, ConfigHelper.ApiBaseUrl), this.authToken));
 
             if (response.Ok)
             {
@@ -82,7 +82,7 @@
         {
             var response = await this.brandApiService
                 .RunAsync<TransactionResponse<TransactionModel>, TransactionModel>(
-                    this.PrepareRequest(new GetTransactionByIdRequest(orderId, ConfigHelper.GetApiBaseUrl()), this.authToken));
+                    this.PrepareRequest(new GetTransactionByIdRequest(orderId, ConfigHelper.ApiBaseUrl), this.authToken));
 
             if (response.Ok)
             {
@@ -113,7 +113,7 @@
 
             var response = await this.brandApiService
                 .RunAsync<TransactionResponse<TransactionModel>, TransactionModel>(
-                    this.PrepareRequest(new UpdateTransactionRequest(transaction, ConfigHelper.GetApiBaseUrl()), this.authToken));
+                    this.PrepareRequest(new UpdateTransactionRequest(transaction, ConfigHelper.ApiBaseUrl), this.authToken));
 
             if (response.Ok)
             {
@@ -142,7 +142,7 @@
         {
             var response = await this.brandApiService
                 .RunAsync<TransactionResponse<TransactionModel>, TransactionModel>(
-                    this.PrepareRequest(new DeleteTransactionByIdRequest(orderId, ConfigHelper.GetApiBaseUrl()), this.authToken));
+                    this.PrepareRequest(new DeleteTransactionByIdRequest(orderId, ConfigHelper.ApiBaseUrl), this.authToken));
 
             if (response.Ok)
             {
@@ -171,7 +171,7 @@
         {
             var response = await this.brandApiService
                 .RunAsync<TransactionResponse<FileModel>, FileModel>(
-                    this.PrepareRequest(new AddTransactionFileRequest(orderId, file, ConfigHelper.GetApiBaseUrl()), this.authToken));
+                    this.PrepareRequest(new AddTransactionFileRequest(orderId, file, ConfigHelper.ApiBaseUrl), this.authToken));
 
             if (response.Ok)
             {
@@ -200,7 +200,7 @@
         {
             var response = await this.brandApiService
                 .RunAsync<TransactionResponse<List<TransactionHistoryModel>>, List<TransactionHistoryModel>>(
-                    this.PrepareRequest(new GetTransactionHistoryByIdRequest(orderId, ConfigHelper.GetApiBaseUrl()), this.authToken));
+                    this.PrepareRequest(new GetTransactionHistoryByIdRequest(orderId, ConfigHelper.ApiBaseUrl), this.authToken));
 
             if (response.Ok && response.Data != null)
             {
@@ -230,7 +230,7 @@
         {
             var response = await this.brandApiService
                 .RunAsync<TransactionResponse<TransactionModel>, TransactionModel>(
-                    this.PrepareRequest(new AddTransactionHistoryByIdRequest(orderId, transactionHistory, ConfigHelper.GetApiBaseUrl()), this.authToken));
+                    this.PrepareRequest(new AddTransactionHistoryByIdRequest(orderId, transactionHistory, ConfigHelper.ApiBaseUrl), this.authToken));
 
             if (response.Ok)
             {
@@ -259,7 +259,7 @@
         {
             var response = await this.brandApiService
                 .RunAsync<TransactionResponse<FileModel>, FileModel>(
-                    this.PrepareRequest(new DeleteTransactionFileByIdRequest(orderId, fileId, ConfigHelper.GetApiBaseUrl()), this.authToken));
+                    this.PrepareRequest(new DeleteTransactionFileByIdRequest(orderId, fileId, ConfigHelper.ApiBaseUrl), this.authToken));
 
             if (response.Ok)
             {
@@ -288,7 +288,7 @@
         {
             var response = await this.brandApiService
                 .RunAsync<TransactionResponse<TransactionsFilterResponseModel>, TransactionsFilterResponseModel>(
-                    this.PrepareRequest(new SearchTransactionsRequest(filter, ConfigHelper.GetApiBaseUrl()), this.authToken));
+                    this.PrepareRequest(new SearchTransactionsRequest(filter, ConfigHelper.ApiBaseUrl), this.authToken));
 
             if (response.Ok)
             {
@@ -333,7 +333,7 @@
 
             var response = await this.brandApiService
                 .RunAsync<TransactionResponse<List<TransactionModel>>, List<TransactionModel>>(
-                    this.PrepareRequest(new AddTransactionListRequest(transactionsToJson, ConfigHelper.GetApiBaseUrl()), this.authToken));
+                    this.PrepareRequest(new AddTransactionListRequest(transactionsToJson, ConfigHelper.ApiBaseUrl), this.authToken));
 
             if (response.Ok)
             {
