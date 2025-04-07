@@ -213,6 +213,21 @@
                 }
                 else
                 {
+                    if (respVer != null && respVer.Error != null)
+                    {
+                        MonitoringModel monitoringModel = new MonitoringModel()
+                        {
+                            Type = EMonitoringType.Info,
+                            Status = EMonitoringStatus.Error,
+                            Code = "0xPcat",
+                            Container = ContainerContext.Current.Configuration.AppKey,
+                            Username = Constants.Users.UserSystem,
+                            Text = respVer.Error.Detail.Text ?? "Error getting version."
+                        };
+
+                        await this.monitoringService.Log(monitoringModel);
+                    }
+
                     this.logger.LogError("cannot get pcat ver");
                 }
             }
