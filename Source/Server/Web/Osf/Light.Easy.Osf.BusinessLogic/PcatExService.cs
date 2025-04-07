@@ -41,6 +41,7 @@
             else
             {
                 var versionFileName = $"{Easy.Domain.Common.Enums.EContainerNames.osf}_{Easy.Domain.Common.Enums.EOsfCasheType.PcatVersion}_{model.osfChannel.ToLower()}.json";
+
                 string filePath = Path.Combine("Data", versionFileName);
 
                 if (!File.Exists(filePath))
@@ -66,11 +67,13 @@
             if (model.External)
             {
                 var resp = await this.httpHelperService.MakeRequest<Stream>(model, this.settings.PcatExport, sharedUrl);
+
                 return resp;
             }
             else
             {
                 string filePath;
+
                 if (model.osfChannel.Equals(Domain.Constants.OsfChannels.Telesales))
                 {
                     filePath = $"Data/{Domain.Constants.OsfChannels.TelesalesJsonFileName}";
@@ -86,6 +89,7 @@
                 }
 
                 Stream fileStream = File.OpenRead(filePath);
+
                 return new ApiResponse() { Data = fileStream };
             }
         }
@@ -101,6 +105,7 @@
             if (respVer.Ok)
             {
                 PcatExResponseModel remoteVersions = JsonConvert.DeserializeObject<PcatExResponseModel>(respVer.Data.ToString());
+
                 if (remoteVersions != null)
                 {
                     bool isNewVersion = false;
