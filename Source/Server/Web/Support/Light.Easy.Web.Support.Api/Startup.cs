@@ -15,7 +15,6 @@
     using Light.Easy.Web.Support.Domain.Config;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
-    using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
 
@@ -24,6 +23,7 @@
         public Startup(IConfiguration configuration, IWebHostEnvironment env)
             : base(configuration, env)
         {
+
         }
 
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
@@ -51,7 +51,6 @@
                 .AddScoped<ITmDataService, TmDataService>()
                 .AddScoped<IBrandApiService, BrandApiService>()
                 .AddScoped<IAccountRepository, AccountRepository>()
-                .Configure<TransactionManagerSettings>(this.configuration.GetSection("TransactionManager:Connection"))
                 .AddScoped<ConfigHelper>()
                 .AddScoped<ITmBaseService, TrnManagerService>()
                 .AddScoped<TrnManagerHelper>();

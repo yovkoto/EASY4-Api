@@ -15,6 +15,8 @@
 
             public EasyCacheConfiguration Cache { get; set; }
 
+            public TransactionManagerConfiguration TransactionManager { get; set; }
+
             public List<EasyConnection> Interfaces { get; set; }
         }
 
