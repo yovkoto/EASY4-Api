@@ -635,7 +635,8 @@
                 };
             }
 
-            if (model.BrandId == BrandKeys.Vodafone)
+            // 2025-04-04 sm: added vfb for the auto DS confirm.
+            if (model.BrandId == BrandKeys.Vodafone || model.BrandId == BrandKeys.VodafoneBusiness)
             {
                 foreach (var c in model.Config)
                 {
