@@ -9,6 +9,7 @@
     using MassTransit;
     using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
+    using PdfSharp.Drawing;
     using PdfSharp.Pdf;
     using PdfSharp.Pdf.IO;
     using System;
@@ -49,18 +50,37 @@
 
                 byte[] bytes;
                 List<PdfDocument> documents = new List<PdfDocument>();
+
                 foreach (var pdf in pdfs)
                 {
                     bytes = Convert.FromBase64String(pdf.Content);
-                    documents.Add(PdfReader.Open(new MemoryStream(bytes), PdfDocumentOpenMode.Import));
+                    documents.Add(PdfReader.Open(new MemoryStream(bytes), PdfDocumentOpenMode.Modify));
                 }
 
                 string pdfString;
                 using PdfDocument outPdf = new PdfDocument();
+
                 for (int i = 1; i <= documents.Count; i++)
                 {
+                    var document = documents[i];
                     foreach (PdfPage page in documents[i - 1].Pages)
                     {
+                        XGraphics gfx = XGraphics.FromPdfPage(page);
+
+                        foreach (var annotation in page.Annotations)
+                        {
+                            if (annotation is PdfSharp.Pdf.Annotations.PdfTextAnnotation textAnnotation)
+                            {
+                                XFont font = new XFont("Arial", 12, XFontStyleEx.Regular);
+                                XBrush brush = XBrushes.Black;
+
+                                gfx.DrawString(textAnnotation.Contents, font, brush,
+                                    new XPoint(textAnnotation.Rectangle.X1, textAnnotation.Rectangle.Y1));
+                            }
+                        }
+
+                        page.Annotations.Clear();
+
                         outPdf.AddPage(page);
                     }
                 }
