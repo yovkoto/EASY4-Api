@@ -42,7 +42,8 @@
             this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
             this.httpContext = httpContext ?? throw new ArgumentNullException(nameof(httpContext));
 
-            this.authToken = this.httpContext.HttpContext?.Request.Headers["Authorization"].FirstOrDefault()?.Split(" ").Last();
+            this.authToken = this.httpContext.HttpContext?.Request.Headers["Authorization"]
+                .FirstOrDefault()?.Split(" ").Last();
 
             if (string.IsNullOrEmpty(this.authToken))
             {
@@ -72,8 +73,7 @@
             else
             {
                 this.logger.LogError(
-                    "Transaction processing failed.\nError: {Error}, \nResponse: {Response}, \nStatus: {Status}, \nStatus Code: {StatusCode}",
-                    response.Error.Status, response.Result.Raw, response.Result.Status, response.Result.StatusCode);
+                    $"Transaction processing failed.\nError: {response.Error.Status}, \nResponse: {response.Result.Raw}, \nStatus: {response.Result.Status}, \nStatus Code: {response.Result.StatusCode} \n Request: \n{response.Result?.Request?.SerializeData()}");
                 return new TransactionResponse<TransactionModel>
                 {
                     Success = false,
