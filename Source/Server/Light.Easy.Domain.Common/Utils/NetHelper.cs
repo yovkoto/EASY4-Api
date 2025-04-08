@@ -402,9 +402,9 @@
 
         public DateTime Ended { get; set; }
 
-        public NetRequest Request { get; set; }
+        public NetRequest? Request { get; set; }
 
-        public string Raw { get; set; }
+        public string? Raw { get; set; }
 
         public byte[] ResponseAsBytes { get; set; }
 

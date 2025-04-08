@@ -21,9 +21,10 @@
     using Light.Easy.Domain.Messaging.Services;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Error;
-    using Light.Easy.Domain.Shared.Models.CheckAvailability;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Store.Web;
+    using Light.Easy.Web.Support.Abstractions;
+    using Light.Easy.Web.Support.Domain.Models;
     using MassTransit;
     using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
@@ -39,6 +40,7 @@
         private readonly ILogger<CableBrandService> logger;
         private readonly JournalBusService journalService;
         private readonly CableCache brandCache;
+        private readonly ITrnManagerServiceClient trnManagerService;
 
         public CableBrandService(
             IBrandApiService brandApiService,
@@ -46,7 +48,8 @@
             IBus bus,
             IBookingService bookingService,
             ICache cache,
-            ILogger<CableBrandService> logger)
+            ILogger<CableBrandService> logger,
+            ITrnManagerServiceClient trnManagerService)
         {
             this.brandApiService = brandApiService;
             this.storeWebService = storeWebService;
@@ -56,6 +59,7 @@
             this.logger = logger;
             this.journalService = new JournalBusService(this.bus);
             this.brandCache = new CableCache(this.brandApiService, this.cache);
+            this.trnManagerService = trnManagerService;
         }
 
         public async Task<BrandDTO> GetPortfolioAsync(OperationContext context)
@@ -200,6 +204,19 @@
                 {
                     Name = file.Filename,
                     Content = file.Data
+                });
+
+                // add transaction file to Transaction Manager
+                await this.trnManagerService.AddTransactionFile(target.Id.ToString(), new FileModel()
+                {
+                    Id = Guid.NewGuid().ToString(),
+                    Path = file?.Filename,
+                    Name = file?.Filename,
+                    DateTime = DateTime.UtcNow.ToString(),
+                    InitiateId = string.Empty,
+                    ConfirmId = string.Empty,
+                    Type = CableOrderHelper.GetTypeFromFileName(file?.Filename),
+                    Status = ETmStatus.done,
                 });
             }
         }
