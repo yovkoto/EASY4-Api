@@ -67,27 +67,38 @@
                     }
                 }
 
-                foreach (PdfPage page in outPdf.Pages)
+                using MemoryStream stream = new MemoryStream();
+                outPdf.Save(stream, false);
+
+                using (var document = PdfiumViewer.PdfDocument.Load(stream))
                 {
-                    XGraphics gfx = XGraphics.FromPdfPage(page);
+                    PdfDocument outputDoc = new PdfDocument();
 
-                    foreach (var annotation in page.Annotations)
+                    for (int i = 0; i < document.PageCount; i++)
                     {
-                        if (annotation is PdfSharp.Pdf.Annotations.PdfTextAnnotation textAnnotation)
+                        using (var image = document.Render(i, 2480, 3508, 300, 300, true))
                         {
-                            XFont font = new XFont("Arial", 12, XFontStyleEx.Regular);
-                            XBrush brush = XBrushes.Black;
+                            var page = outputDoc.AddPage();
+                            page.Width = XUnit.FromPoint(image.Width);
+                            page.Height = XUnit.FromPoint(image.Height);
 
-                            gfx.DrawString(textAnnotation.Contents, font, brush,
-                                new XPoint(textAnnotation.Rectangle.X1, textAnnotation.Rectangle.Y1));
+                            using (var gfx = XGraphics.FromPdfPage(page))
+                            {
+                                using (var ms = new MemoryStream())
+                                {
+                                    image.Save(ms, System.Drawing.Imaging.ImageFormat.Png);
+                                    ms.Position = 0;
+
+                                    XImage xImage = XImage.FromStream(ms);
+                                    gfx.DrawImage(xImage, 0, 0);
+                                }
+                            }
                         }
                     }
 
-                    page.Annotations.Clear();
+                    outputDoc.Save(stream);
                 }
 
-                using MemoryStream stream = new MemoryStream();
-                outPdf.Save(stream, false);
                 bytes = stream.ToArray();
 
                 pdfString = Convert.ToBase64String(bytes);
