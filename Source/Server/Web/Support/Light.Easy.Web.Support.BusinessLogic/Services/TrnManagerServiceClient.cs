@@ -226,7 +226,6 @@
             }
         }
 
-
         public async Task<IApiResponse<TransactionModel>> AddTransactionHistory(string orderId, TransactionHistoryModel transactionHistory)
         {
             var response = await this.brandApiService
