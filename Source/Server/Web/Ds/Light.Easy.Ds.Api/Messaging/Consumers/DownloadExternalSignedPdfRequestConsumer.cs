@@ -69,36 +69,6 @@
 
                 using MemoryStream stream = new MemoryStream();
                 outPdf.Save(stream, false);
-
-                using (var document = PdfiumViewer.PdfDocument.Load(stream))
-                {
-                    PdfDocument outputDoc = new PdfDocument();
-
-                    for (int i = 0; i < document.PageCount; i++)
-                    {
-                        using (var image = document.Render(i, 2480, 3508, 300, 300, true))
-                        {
-                            var page = outputDoc.AddPage();
-                            page.Width = XUnit.FromPoint(image.Width);
-                            page.Height = XUnit.FromPoint(image.Height);
-
-                            using (var gfx = XGraphics.FromPdfPage(page))
-                            {
-                                using (var ms = new MemoryStream())
-                                {
-                                    image.Save(ms, System.Drawing.Imaging.ImageFormat.Png);
-                                    ms.Position = 0;
-
-                                    XImage xImage = XImage.FromStream(ms);
-                                    gfx.DrawImage(xImage, 0, 0);
-                                }
-                            }
-                        }
-                    }
-
-                    outputDoc.Save(stream);
-                }
-
                 bytes = stream.ToArray();
 
                 pdfString = Convert.ToBase64String(bytes);
