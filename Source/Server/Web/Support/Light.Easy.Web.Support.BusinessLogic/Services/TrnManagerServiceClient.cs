@@ -45,14 +45,6 @@
             this.trnManagerHelper = trnManagerHelper ?? throw new ArgumentNullException(nameof(trnManagerHelper));
             this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
             this.httpContext = httpContext ?? throw new ArgumentNullException(nameof(httpContext));
-
-            //this.authToken = this.httpContext.HttpContext?.Request.Headers["Authorization"]
-            //    .FirstOrDefault()?.Split(" ").Last();
-
-            if (string.IsNullOrEmpty(this.authToken))
-            {
-                this.logger.LogWarning("Authorization token is missing.");
-            }
         }
 
         public async Task<IApiResponse<TransactionModel>> AddNewTransaction(string processId, OrderDTO order)
