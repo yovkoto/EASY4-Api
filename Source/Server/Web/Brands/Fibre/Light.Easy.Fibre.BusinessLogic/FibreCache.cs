@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Tivano.BusinessLogic
+﻿namespace Light.Easy.Fibre.BusinessLogic
 {
     using Light.Easy.Cache.Redis;
     using Light.Easy.Domain.Abstractions;
@@ -25,21 +25,21 @@
             this.cache = cache;
             this.storeWebService = storeWebService;
             this.logger = logger;
-            if(brandKey == BrandKeys.Tivano)
+            if (brandKey == BrandKeys.Tivano)
             {
                 //at: ugly but no time
                 brandKey = BrandKeys.Fibre;
             }
             this.brandKey = brandKey;
 
-            this.Init().GetAwaiter().GetResult();
+            Init().GetAwaiter().GetResult();
         }
 
         public string Key
         {
             get
             {
-                var key = this.brandKey ?? ContainerContext.Current?.Configuration?.AppKey
+                var key = brandKey ?? ContainerContext.Current?.Configuration?.AppKey
                           ?? throw new InvalidOperationException("No brand key or default AppKey available.");
                 return $"{key}:".GlobalClean();
             }
@@ -50,12 +50,12 @@
         {
             get
             {
-                if (this._data == null)
+                if (_data == null)
                 {
-                    this.Load().Wait();
+                    Load().Wait();
                 }
 
-                return this._data;
+                return _data;
             }
         }
 
@@ -63,26 +63,26 @@
 
         private async Task Init()
         {
-            this._data = await this.cache.GetObjectAsync<BrandDTO>(this.Key);
+            _data = await cache.GetObjectAsync<BrandDTO>(Key);
 
-            if (this._data == null)
+            if (_data == null)
             {
-                await this.Load();
+                await Load();
             }
         }
 
         private async Task<BrandDTO> Load()
         {
-            this._data = new BrandDTO();
+            _data = new BrandDTO();
             try
             {
-                this._data = this.storeWebService.GetBrandPortfolio(this.brandKey);
-                await this.cache.SetObjectAsync(this.Key, this._data, (int)(DateTime.Today.AddHours(24) - DateTime.Now).TotalMinutes);
-                return this._data;
+                _data = storeWebService.GetBrandPortfolio(brandKey);
+                await cache.SetObjectAsync(Key, _data, (int)(DateTime.Today.AddHours(24) - DateTime.Now).TotalMinutes);
+                return _data;
             }
             catch (Exception e)
             {
-                this.logger.LogError(e, "Issue with tivano cache initial");
+                logger.LogError(e, "Issue with tivano cache initial");
                 throw;
             }
         }
