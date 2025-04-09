@@ -256,38 +256,6 @@ services:
       - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
       - Easy__Global__Cache__Connection__Url=${CACHE_URL}
       
-  easy4-tivano:
-   container_name: "easy4-tivano"
-   image: lightdsstage.azurecr.io/easy4-tivano:${TAG}
-   build:
-     context: .
-     dockerfile: ./Web/Brands/Tivano/Light.Easy.Tivano.Web/Dockerfile
-     tags: 
-       - lightdsstage.azurecr.io/easy4-tivano:latest
-       - lightdsstage.azurecr.io/easy4-tivano:${TAG}
-     args:
-       - BuildPathSuffix=./Web/Brands/Tivano/Light.Easy.Tivano.Web/bin/Release/net8.0
-  
-   networks:
-     backend:
-   ports:
-     - "5014"
-   labels:
-     kompose.image-pull-policy: Always
-     co.elastic.logs/json.keys_under_root: 'true'
-   environment:
-     - ASPNETCORE_ENVIRONMENT=Test
-     - ASPNETCORE_URLS=http://+:5014
-     - Easy__Global__Bus__BrokerType=AzureServiceBus
-     - Easy__Global__Bus__MessageData__Type=InMemory
-     - Easy__Global__Bus__MessageData__ConString=${BUS_MSGDATA_CONSTR}
-     - Easy__Global__Bus__MessageData__ContainerName=${BUS_MSGDATA_CONTAINERNAME}
-     - Easy__Global__Bus__Connection__Url=${BUS_URL}
-     - Easy__Global__Bus__Connection__TenantId=${BUS_TENANT_ID}
-     - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
-     - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
-     - Easy__Global__Cache__Connection__Url=${CACHE_URL}
-
   easy4-otelo:
     container_name: "easy4-otelo"
     image: lightdsstage.azurecr.io/easy4-otelo:${TAG}
