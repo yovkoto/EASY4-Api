@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Tivano.Domain.Response
+﻿namespace Light.Easy.Fibre.Domain.Classes.DTO.External.Responses
 {
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Common.Interfaces;
@@ -26,6 +26,6 @@
         public EasyException Error { get; set; }
         public string ExternalId { get; set; }
         public object Context { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
-        public void AppendError(EasyException error) => this.Error = error;
+        public void AppendError(EasyException error) => Error = error;
     }
 }

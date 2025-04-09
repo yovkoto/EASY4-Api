@@ -3,7 +3,7 @@
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Shared.Error;
-    using Light.Easy.Tivano.Domain.Response;
+    using Light.Easy.Fibre.Domain.Classes.DTO.External.Responses;
 
     public class ValidateOrderConstraintsExternalResponse :
         TivanoBrandServiceClientBaseResponse,
