@@ -28,7 +28,11 @@
         private readonly TrnManagerHelper trnManagerHelper;
         private readonly ILogger<TrnManagerServiceClient> logger;
         private readonly IHttpContextAccessor httpContext;
-        private readonly string? authToken;
+
+        private string? authToken => this.httpContext.HttpContext?.Request.Headers["Authorization"]
+                .FirstOrDefault()?.Split(" ").Last();
+
+        private string? voId => this.httpContext.HttpContext.User.Identity.Name;
 
         public TrnManagerServiceClient(
             IBrandApiService brandApiService,
@@ -42,8 +46,8 @@
             this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
             this.httpContext = httpContext ?? throw new ArgumentNullException(nameof(httpContext));
 
-            this.authToken = this.httpContext.HttpContext?.Request.Headers["Authorization"]
-                .FirstOrDefault()?.Split(" ").Last();
+            //this.authToken = this.httpContext.HttpContext?.Request.Headers["Authorization"]
+            //    .FirstOrDefault()?.Split(" ").Last();
 
             if (string.IsNullOrEmpty(this.authToken))
             {
@@ -53,6 +57,7 @@
 
         public async Task<IApiResponse<TransactionModel>> AddNewTransaction(string processId, OrderDTO order)
         {
+            order.Creator = this.voId;
             var transaction = this.trnManagerHelper.MapToTransactionModel(processId, order);
 
             // string json = Newtonsoft.Json.JsonConvert.SerializeObject(transaction, Formatting.Indented); // for tests purpose, do not delete

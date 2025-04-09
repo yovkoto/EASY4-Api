@@ -200,7 +200,6 @@
                 var voId = VodafoneId.Parse(order.Creator);
                 this._logger.LogInformation("Parsed VodafoneId: {VoId}", voId.VoId);
 
-
                 var accTask = this._accountRepository.GetByKey(voId.VoId);
                 if (accTask == null || !accTask.IsCompletedSuccessfully)
                 {
