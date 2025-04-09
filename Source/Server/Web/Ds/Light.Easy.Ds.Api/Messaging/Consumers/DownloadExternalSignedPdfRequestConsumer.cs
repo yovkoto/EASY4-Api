@@ -1,6 +1,8 @@
 ﻿namespace Light.Easy.Ds.Api.Messaging.Consumers
 {
     using Easy.Domain.Common.Enums;
+    using Ghostscript.NET.Processor;
+    using Ghostscript.NET;
     using Light.Easy.Core.Storage.Azure.Domain;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Shared.Error;
@@ -17,6 +19,7 @@
     using System.IO;
     using System.Linq;
     using System.Net.Http;
+    using System.Reflection;
     using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
 
@@ -71,6 +74,37 @@
                 outPdf.Save(stream, false);
                 bytes = stream.ToArray();
 
+                var currentDir = Path.GetDirectoryName(Assembly.GetEntryAssembly().Location);
+                var gsVersionInfo = new GhostscriptVersionInfo(currentDir + "/gsdll64.dll");
+
+                this.logger.LogInformation($"Trying to access ghostScript dll at ${currentDir}");
+
+                var tmpFilePath = Path.Combine(currentDir, "tmp.pdf");
+                var tmpFileOutPath = Path.Combine(currentDir, "tmpOut.pdf");
+
+                File.WriteAllBytes(tmpFilePath, bytes);
+
+                using (var processor = new GhostscriptProcessor(gsVersionInfo, true))
+                {
+                    var switches = new List<string>
+                        {
+                            "-dNOPAUSE",
+                            "-dBATCH",
+                            "-dSAFER",
+                            "-sDEVICE=pdfwrite",
+                            "-dEmbedAllFonts=true",
+                            "-dSubsetFonts=true",
+                            "-dCompressFonts=true",
+                            "-dCompatibilityLevel=1.4",
+                            "-sOutputFile=" + tmpFileOutPath,
+                            tmpFilePath
+                        };
+                    processor.StartProcessing(switches.ToArray(), null);
+                }
+
+                bytes = File.ReadAllBytes(tmpFileOutPath);
+                File.Delete(tmpFilePath);
+                File.Delete(tmpFileOutPath);
                 pdfString = Convert.ToBase64String(bytes);
 
                 var securityCheckFailed = false;
