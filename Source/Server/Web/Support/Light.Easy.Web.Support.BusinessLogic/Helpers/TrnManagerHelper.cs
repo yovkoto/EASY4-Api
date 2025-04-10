@@ -429,7 +429,9 @@
                     throw new ArgumentNullException(nameof(order.BrandId), "BrandId is null or empty");
                 }
 
-                switch (order.BrandId.ToLower())
+                var brandId = order.BrandId.ToLower().Trim();
+
+                switch (brandId)
                 {
                     case "vf":
                         transaction.Brand = ETmBrand.vf;
@@ -440,14 +442,17 @@
                         transaction.Stack = ETmTransactionStack.mobile;
                         break;
                     case "dsl":
+                    case "dsl2":
                         transaction.Brand = ETmBrand.DSL;
                         transaction.Stack = ETmTransactionStack.@fixed;
                         break;
                     case "tivano":
+                    case "fibre":
                         transaction.Brand = ETmBrand.Tivano;
                         transaction.Stack = ETmTransactionStack.fiber;
                         break;
                     case "cable":
+                    case "kabel":
                         transaction.Brand = ETmBrand.cable;
                         if (order.BrandId.Contains("tv-"))
                         {
@@ -468,7 +473,7 @@
                         transaction.Stack = ETmTransactionStack.mobile;
                         break;
                     default:
-                        throw new ArgumentException($"Unsupported BrandId: {order.BrandId}");
+                        throw new ArgumentException($"Unsupported BrandId: \"{order.BrandId}\"");
                 }
 
                 this._logger.LogInformation(
