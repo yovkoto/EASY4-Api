@@ -515,23 +515,37 @@
             var productModel = new ProductModel { Id = Guid.NewGuid().ToString(), ParentId = parentId, Value = value };
 
             var product = db.Product.Where(x => x.Id.ToString() == root.Id).FirstOrDefault();
-            var hardware = db.Hardware.Where(x => x.Id.ToString() == root.Id).FirstOrDefault();
-            var option = db.Options.Where(x => x.Id.ToString() == root.Id).FirstOrDefault();
 
             if (product != null)
             {
                 productModel.Name = product.Id.ToString();
                 productModel.Type = ETmProductType.Product;
             }
-            else if (hardware != null)
+            else
             {
-                productModel.Name = hardware.HardwareId;
-                productModel.Type = ETmProductType.Hardware;
-            }
-            else if (option != null)
-            {
-                productModel.Name = option.OptionId;
-                productModel.Type = ETmProductType.Service;
+                var hardware = db.Hardware.Where(x => x.Id.ToString() == root.Id).FirstOrDefault();
+                if (hardware != null)
+                {
+                    productModel.Name = hardware.HardwareId;
+                    productModel.Type = ETmProductType.Hardware;
+                }
+                else
+                {
+                    var option = db.Options.Where(x => x.Id.ToString() == root.Id).FirstOrDefault();
+
+                    if (option != null)
+                    {
+                        productModel.Name = option.OptionId;
+                        productModel.Type = ETmProductType.Service;
+                    }
+                    else
+                    {
+                        this._logger.LogWarning($"Could not find id: {root.Id} \r\n value: {value} in DB.");
+
+                        productModel.Name = value;
+                        productModel.Type = ETmProductType.Device;
+                    }
+                }
             }
 
             products.Add(productModel);
