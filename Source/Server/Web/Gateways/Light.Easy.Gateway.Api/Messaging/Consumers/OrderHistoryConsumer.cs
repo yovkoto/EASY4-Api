@@ -31,9 +31,9 @@
                     OrderHistory = orderHistory,
                 });
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                this.logger.LogError("Unable to add order history");
+                this.logger.LogError(ex, "Unable to add order history");
                 throw;
             }
         }

@@ -185,7 +185,7 @@
             return formattedDate;
         }
 
-        private void SetTransactionDealer(TransactionModel transaction, OrderDTO order, IAccountRepository accountRepository)
+        private async void SetTransactionDealer(TransactionModel transaction, OrderDTO order, IAccountRepository accountRepository)
         {
             try
             {
@@ -200,8 +200,11 @@
                 var voId = VodafoneId.Parse(order.Creator);
                 this._logger.LogInformation("Parsed VodafoneId: {VoId}", voId.VoId);
 
-                var accTask = this._accountRepository.GetByKey(voId.VoId);
-                if (accTask == null || !accTask.IsCompletedSuccessfully)
+                var accTask = this._accountRepository.GetByVoid(voId.VoId);
+
+                var acc = await accTask;
+
+                if (acc == null)
                 {
                     this._logger.LogWarning(
                         "No account found for VodafoneId: {VoId}.\nOrderId: {OrderId}",
@@ -209,22 +212,18 @@
                     return;
                 }
 
-                var acc = accTask.Result;
-                if (acc != null)
+                transaction.Dealer = new DealerModel
                 {
-                    transaction.Dealer = new DealerModel
-                    {
-                        Id = acc.Id?.ToString() ?? string.Empty,
-                        Username = order?.Creator ?? string.Empty,
-                        Vpkn = acc.Vpkn ?? string.Empty,
-                        UnitySalesId = acc.UnitySalesId ?? string.Empty,
-                        Fnvoid = acc.Fnvoid ?? string.Empty,
-                        Rmsid = acc.RmsId ?? string.Empty,
-                        Void = voId.VoId ?? string.Empty,
-                    };
+                    Id = acc.Id?.ToString() ?? string.Empty,
+                    Username = order?.Creator ?? string.Empty,
+                    Vpkn = acc.Vpkn ?? string.Empty,
+                    UnitySalesId = acc.UnitySalesId ?? string.Empty,
+                    Fnvoid = acc.Fnvoid ?? string.Empty,
+                    Rmsid = acc.RmsId ?? string.Empty,
+                    Void = voId.VoId ?? string.Empty,
+                };
 
-                    this._logger.LogInformation("Dealer successfully created for Order Creator: {Creator}", order?.Creator);
-                }
+                this._logger.LogInformation("Dealer successfully created for Order Creator: {Creator}", order?.Creator);
             }
             catch (Exception ex)
             {
@@ -521,23 +520,37 @@
             var productModel = new ProductModel { Id = Guid.NewGuid().ToString(), ParentId = parentId, Value = value };
 
             var product = db.Product.Where(x => x.Id.ToString() == root.Id).FirstOrDefault();
-            var hardware = db.Hardware.Where(x => x.Id.ToString() == root.Id).FirstOrDefault();
-            var option = db.Options.Where(x => x.Id.ToString() == root.Id).FirstOrDefault();
 
             if (product != null)
             {
                 productModel.Name = product.Id.ToString();
                 productModel.Type = ETmProductType.Product;
             }
-            else if (hardware != null)
+            else
             {
-                productModel.Name = hardware.HardwareId;
-                productModel.Type = ETmProductType.Hardware;
-            }
-            else if (option != null)
-            {
-                productModel.Name = option.OptionId;
-                productModel.Type = ETmProductType.Service;
+                var hardware = db.Hardware.Where(x => x.Id.ToString() == root.Id).FirstOrDefault();
+                if (hardware != null)
+                {
+                    productModel.Name = hardware.HardwareId;
+                    productModel.Type = ETmProductType.Hardware;
+                }
+                else
+                {
+                    var option = db.Options.Where(x => x.Id.ToString() == root.Id).FirstOrDefault();
+
+                    if (option != null)
+                    {
+                        productModel.Name = option.OptionId;
+                        productModel.Type = ETmProductType.Service;
+                    }
+                    else
+                    {
+                        this._logger.LogWarning($"Could not find id: {root.Id} \r\n value: {value} in DB.");
+
+                        productModel.Name = value;
+                        productModel.Type = ETmProductType.Device;
+                    }
+                }
             }
 
             products.Add(productModel);

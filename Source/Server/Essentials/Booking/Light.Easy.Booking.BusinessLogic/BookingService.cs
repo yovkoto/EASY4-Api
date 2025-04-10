@@ -127,16 +127,20 @@
                     }
                 }
 
+                p = await this.bookingReposiotry.Add(p);
+
                 // Add orders to TM
-                foreach (var order in p.Orders)
+                // to do experiment: get processId from p.Id
+                // to do experiment: get creator from p.Creator
+                foreach (var order in process.Orders)
                 {
-                    var processId = order.ProcessId.ToString();
-                    var transaction = MappingProfile.MapperInstance.Map<Order, OrderDTO>(order);
+                    //var processId = order.ProcessId.ToString();
+                    //var transaction = MappingProfile.MapperInstance.Map<Order, OrderDTO>(order);
+                    var processId = process.Id.ToString();
+                    var transaction = order;
 
                     await this.tmService.AddNewTransaction(processId, transaction);
                 }
-
-                p = await this.bookingReposiotry.Add(p);
             }
             else
             {
@@ -150,6 +154,8 @@
 
                 this.PrepareProcessWithChilds(existing);
 
+                await this.bookingReposiotry.Update(existing);
+
                 // Update orders in TM
                 foreach (var order in existing.Orders)
                 {
@@ -157,8 +163,6 @@
                     var transaction = MappingProfile.MapperInstance.Map<Order, OrderDTO>(order);
                     await this.tmService.UpdateExistingTransaction(processId, transaction);
                 }
-
-                await this.bookingReposiotry.Update(existing);
 
                 if (postDelete.Count > 0)
                 {
