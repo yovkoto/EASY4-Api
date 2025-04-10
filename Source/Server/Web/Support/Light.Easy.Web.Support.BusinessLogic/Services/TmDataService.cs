@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Web.Support.BusinessLogic
+﻿namespace Light.Easy.Web.Support.BusinessLogic.Services
 {
     using System;
     using System.Threading.Tasks;

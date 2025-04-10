@@ -30,7 +30,12 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
     using Light.Easy.Web.Otelo.Domain.Response;
     using MassTransit;
     using Microsoft.Extensions.Logging;
+    using Light.Easy.Web.Support.Domain.Models;
     using static Light.Easy.Domain.Common.Constants;
+    using System.Collections.Generic;
+    using Light.Easy.Booking.DataAccess;
+    using Light.Easy.Web.Am.Abstractions;
+    using Light.Easy.Web.Support.Abstractions;
 
     public class OteloBrandService : BaseService, IBrandContainerService
     {
@@ -43,6 +48,8 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
         private readonly ILegacyService legacyService;
 
+        private readonly ITrnManagerServiceClient trnManagerService;
+
         private readonly ILogger<OteloBrandService> logger;
 
         public OteloBrandService(
@@ -53,6 +60,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             IBus bus,
             Abstractions.ICustomerService customerService,
             ILegacyService legacyService,
+            ITrnManagerServiceClient trnManagerService,
             ILogger<OteloBrandService> logger)
             : base(brandApiService, bookingService, cache, bus)
         {
@@ -60,6 +68,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             this.portfolioService = new PortfolioService(this.storeWebService, this.brandApiService);
             this.legacyService = legacyService;
             this.customerService = customerService;
+            this.trnManagerService = trnManagerService;
             this.dealerCache = new DealerCache(this.brandApiService, this.storeWebService, this.cache);
             this.logger = logger;
         }
@@ -426,6 +435,19 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                     orderId = process.Current.Id,
                     document = resultDocument.Data,
                     username = context.Principal.Username
+                });
+
+                // add transaction file to Transaction Manager
+                await this.trnManagerService.AddTransactionFile(process.Current.Id.ToString(), new FileModel()
+                {
+                    Id = resultDocument?.Data?.Id,
+                    Path = resultDocument?.Data?.Name,
+                    Name = resultDocument?.Data?.Name,
+                    DateTime = resultDocument?.Data?.Date,
+                    InitiateId = string.Empty,
+                    ConfirmId = string.Empty,
+                    Type = (ETmFileType?)resultDocument?.Data?.Type,
+                    Status = (ETmStatus?)process?.Current?.Documents?.Where(d => d.Id == resultDocument.Data.Id).FirstOrDefault().State,
                 });
 
                 // for easy3 we have to deliver the document as base64

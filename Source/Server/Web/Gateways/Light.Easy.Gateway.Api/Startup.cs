@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Gateway.Api
 {
-    using BusinessLogic;
     using System;
     using Light.Easy.Booking.BusinessLogic;
     using Light.Easy.Booking.DataAccess;
@@ -9,9 +8,6 @@
     using Light.Easy.Brand.BusinessLogic;
     using Light.Easy.Bridge.Abstractions;
     using Light.Easy.Bridge.BusinessLogic;
-    using Light.Easy.Cache.Redis;
-    using Light.Easy.Domain.Abstractions;
-    using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Web;
     using Light.Easy.Domain.Web.AuthPolicies;
     using Light.Easy.Domain.Web.Extensions;
@@ -21,15 +17,16 @@
     using Light.Easy.Gateway.Abstractions;
     using Light.Easy.Gateway.Api.Hubs;
     using Light.Easy.Gateway.Api.Messaging.Sagas;
+    using Light.Easy.Gateway.BusinessLogic;
     using Light.Easy.Gateway.Domain.ElasticSearch;
     using Light.Easy.Shop.Abstractions;
     using Light.Easy.Shop.BusinessLogic;
     using Light.Easy.Shop.DataAccess;
+    using Light.Easy.Web.Support.BusinessLogic.Services;
     using Light.Easy.Web.Vf.BusinessLogic;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
-    using Microsoft.AspNetCore.SignalR;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
     using MongoDB.Bson.Serialization;
@@ -117,6 +114,8 @@
                     return new ElasticClient(settings);
                 })
                 .AddSignalR(x => x.EnableDetailedErrors = true);
+
+            TrnManagerServiceClient.InjectDependencies(services);
 
             //Console.WriteLine($"Sys token: {EasyPrincipal.GetToken(EasyPrincipal.GetSystem())}");
         }
