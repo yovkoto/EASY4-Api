@@ -2,6 +2,8 @@
 {
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Domain.Messaging.Abstractions;
+    using Light.Easy.Domain.Messaging.Tools;
+    using Light.Easy.Domain.Security;
     using MassTransit;
     using Microsoft.Extensions.Logging;
     using System;
@@ -24,7 +26,16 @@
         {
             try
             {
-                var orderHistory = await this.bookingService.AddOrderHistoryAsync(context.Message.OrderHistory);
+                var principal = context.GetPrincipal();
+
+                if (principal == null)
+                {
+                    this.logger.LogCritical("No principal in context.");
+                }
+
+                var token = principal.GetToken();
+
+                var orderHistory = await this.bookingService.AddOrderHistoryAsync(context.Message.OrderHistory, token);
 
                 await context.RespondAsync<IOrderHistoryRequestResponse>(new
                 {

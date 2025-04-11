@@ -226,11 +226,25 @@
             }
         }
 
-        public async Task<IApiResponse<TransactionModel>> AddTransactionHistory(string orderId, TransactionHistoryModel transactionHistory)
+        public async Task<IApiResponse<TransactionModel>> AddTransactionHistory(string orderId, TransactionHistoryModel transactionHistory, string token = "")
         {
+            if (string.IsNullOrEmpty(token))
+            {
+                this.logger.LogInformation("Attempting to extract token from HTTP Headers.");
+                token = this.authToken;
+            }
+            else
+            {
+                const int maxTokenLoggedLen = 10;
+                var tokenLen = token.Length;
+                var logToken = tokenLen > maxTokenLoggedLen ? token.Substring(0, maxTokenLoggedLen) : token;
+
+                this.logger.LogInformation($"Explicit token supplied: \"{logToken}\"");
+            }
+
             var response = await this.brandApiService
                 .RunAsync<TransactionResponse<TransactionModel>, TransactionModel>(
-                    this.PrepareRequest(new AddTransactionHistoryByIdRequest(orderId, transactionHistory, ConfigHelper.ApiBaseUrl), this.authToken));
+                    this.PrepareRequest(new AddTransactionHistoryByIdRequest(orderId, transactionHistory, ConfigHelper.ApiBaseUrl), token));
 
             if (response.Ok)
             {
