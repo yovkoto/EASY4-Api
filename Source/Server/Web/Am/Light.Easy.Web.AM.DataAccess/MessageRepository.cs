@@ -1,19 +1,17 @@
 ﻿namespace Light.Easy.Web.AM.BusinessLogic
 {
+    using System;
+    using System.Collections.Generic;
+    using System.Data;
+    using System.Linq;
+    using System.Threading.Tasks;
     using Light.Easy.Domain.DataAccess;
     using Light.Easy.Web.AM.Abstractions;
     using Light.Easy.Web.Am.DataAccess;
     using Light.Easy.Web.AM.Domain;
-    using Microsoft.EntityFrameworkCore;
-    using System.Threading.Tasks;
     using Light.Easy.Web.AM.Domain.Filter;
-    using System.Security.Principal;
     using Microsoft.Data.SqlClient;
-    using System.Collections.Generic;
-    using System.Data;
-    using System;
-    using Amazon.Auth.AccessControlPolicy;
-    using System.Linq;
+    using Microsoft.EntityFrameworkCore;
 
     public class MessageRepository : EntityFrameworkReadWriteRepository<Message, DbContext>, IMessageRepository
     {

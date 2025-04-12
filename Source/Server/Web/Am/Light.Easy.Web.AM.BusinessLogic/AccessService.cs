@@ -13,7 +13,6 @@
     using Light.Easy.Web.Am.Domain;
     using Light.Easy.Web.AM.Domain;
     using Microsoft.EntityFrameworkCore;
-    using MongoDB.Driver.Linq;
     using static Light.Easy.Domain.Common.Constants;
 
     public class AccessService : IAccessService
