@@ -1,17 +1,9 @@
 ﻿namespace TestData
 {
-    using Light.Easy.Domain.Common.Utils;
-    using System;
     using System.Collections.Generic;
-    using System.Linq;
-    using System.Text;
-    using System.Threading.Tasks;
-    using Light.Easy.Domain.Common.Extensions;
-    using System.Runtime.CompilerServices;
-    using Light.Easy.Domain.Common.Models;
-    using Newtonsoft.Json;
-    using Amazon.Runtime.Internal.Endpoints.StandardLibrary;
     using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Utils;
+    using Newtonsoft.Json;
 
     public static class MockObject
     {

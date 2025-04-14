@@ -114,6 +114,7 @@
                 if (respVer.Ok)
                 {
                     PcatExResponseModel remoteVersions = JsonConvert.DeserializeObject<PcatExResponseModel>(respVer.Data.ToString());
+
                     if (remoteVersions != null)
                     {
                         bool isNewVersion = false;
