@@ -100,37 +100,6 @@ services:
       - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
       - Easy__Global__Cache__Connection__Url=${CACHE_URL}
 
-  easy4-dsl:
-    container_name: "easy4-dsl"
-    image: lightds.azurecr.io/easy4-dsl:${TAG}
-    build:
-      context: .
-      dockerfile: ./Web/Brands/Dsl/Light.Easy.Dsl.Web/Dockerfile
-      tags: 
-        - lightds.azurecr.io/easy4-dsl:latest
-        - lightds.azurecr.io/easy4-dsl:${TAG}
-      args:
-        - BuildPathSuffix=./Web/Brands/Dsl/Light.Easy.Dsl.Web/bin/Release/net8.0
-    networks:
-      backend:
-    ports:
-      - "5011"
-    labels:
-      kompose.image-pull-policy: Always
-      co.elastic.logs/json.keys_under_root: 'true'
-    environment:
-      - ASPNETCORE_ENVIRONMENT=Test
-      - ASPNETCORE_URLS=http://+:5011
-      - Easy__Global__Bus__BrokerType=AzureServiceBus
-      - Easy__Global__Bus__MessageData__Type=InMemory
-      - Easy__Global__Bus__MessageData__ConString=${BUS_MSGDATA_CONSTR}
-      - Easy__Global__Bus__MessageData__ContainerName=${BUS_MSGDATA_CONTAINERNAME}
-      - Easy__Global__Bus__Connection__Url=${BUS_URL}
-      - Easy__Global__Bus__Connection__TenantId=${BUS_TENANT_ID}
-      - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
-      - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
-      - Easy__Global__Cache__Connection__Url=${CACHE_URL}
-
   easy4-fibre:
     container_name: "easy4-fibre"
     image: lightds.azurecr.io/easy4-fibre:${TAG}
@@ -224,38 +193,6 @@ services:
       - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
       - Easy__Global__Cache__Connection__Url=${CACHE_URL}
 
-  easy4-vf:
-    container_name: "easy4-vf"
-    image: lightds.azurecr.io/easy4-vf:${TAG}
-    build:
-      context: .
-      dockerfile: ./Web/Brands/Vf/Light.Easy.Web.Vf/Dockerfile
-      tags: 
-        - lightds.azurecr.io/easy4-vf:latest
-        - lightds.azurecr.io/easy4-vf:${TAG}
-      args:
-        - BuildPathSuffix=./Web/Brands/Vf/Light.Easy.Web.Vf/bin/Release/net8.0
-  
-    networks:
-      backend:
-    ports:
-      - "5004"
-    labels:
-      kompose.image-pull-policy: Always
-      co.elastic.logs/json.keys_under_root: 'true'
-    environment:
-      - ASPNETCORE_ENVIRONMENT=Test
-      - ASPNETCORE_URLS=http://+:5004
-      - Easy__Global__Bus__BrokerType=AzureServiceBus
-      - Easy__Global__Bus__MessageData__Type=InMemory
-      - Easy__Global__Bus__MessageData__ConString=${BUS_MSGDATA_CONSTR}
-      - Easy__Global__Bus__MessageData__ContainerName=${BUS_MSGDATA_CONTAINERNAME}
-      - Easy__Global__Bus__Connection__Url=${BUS_URL}
-      - Easy__Global__Bus__Connection__TenantId=${BUS_TENANT_ID}
-      - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
-      - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
-      - Easy__Global__Cache__Connection__Url=${CACHE_URL}
-      
   easy4-otelo:
     container_name: "easy4-otelo"
     image: lightds.azurecr.io/easy4-otelo:${TAG}
@@ -571,37 +508,6 @@ services:
       - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
       - Easy__Global__Cache__Connection__Url=${CACHE_URL}
 
-  easy4-eposparser:
-    container_name: easy4-eposparser
-    image: lightds.azurecr.io/easy4-eposparser:${TAG}
-    build:
-      context: .
-      dockerfile: ./Web/EposParser/Light.Easy.EposParser.Web/Dockerfile
-      tags: 
-        - lightds.azurecr.io/easy4-eposparser:latest
-        - lightds.azurecr.io/easy4-eposparser:${TAG}
-      args:
-        - BuildPathSuffix=./Web/EposParser/Light.Easy.EposParser.Web/bin/Release/net8.0
-    networks:
-      backend:
-    ports:
-      - "5018"
-    labels:
-      kompose.image-pull-policy: Always
-      co.elastic.logs/json.keys_under_root: 'true'
-    environment:
-      - ASPNETCORE_ENVIRONMENT=Test
-      - ASPNETCORE_URLS=http://+:5018
-      - Easy__Global__Bus__BrokerType=AzureServiceBus
-      - Easy__Global__Bus__MessageData__Type=InMemory
-      - Easy__Global__Bus__MessageData__ConString=${BUS_MSGDATA_CONSTR}
-      - Easy__Global__Bus__MessageData__ContainerName=${BUS_MSGDATA_CONTAINERNAME}
-      - Easy__Global__Bus__Connection__Url=${BUS_URL}
-      - Easy__Global__Bus__Connection__TenantId=${BUS_TENANT_ID}
-      - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
-      - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
-      - Easy__Global__Cache__Connection__Url=${CACHE_URL}
-      
 networks:
   backend:
     driver: bridge

@@ -16,6 +16,10 @@
     {
     }
 
+    public interface IPortfolioProcessExpired : IStateRequestExpired
+    {
+    }
+
     public interface IPortfolioResponse : IResponseBase
     {
         string Key { get; }

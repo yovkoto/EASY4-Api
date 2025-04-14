@@ -7,7 +7,7 @@
     using Light.Easy.Domain.Messaging.Requests;
     using MassTransit;
 
-    public class PortfolioStateMachine : MassTransitStateMachine<PortfolioBusRequest>
+    public class PortfolioStateMachine : MassTransitStateMachine<PortfolioBusReqState>
     {
         public PortfolioStateMachine()
         {
@@ -19,28 +19,21 @@
 
             this.Event(() => this.RequestAccepted, x => x.CorrelateById(m => m.Message.ListenerId));
 
-            this.Event(() => this.RequestExpired, x => x.CorrelateById(m => m.Message.ListenerId));
-
             this.Event(() => this.ResponseReceived, x => x.CorrelateById(m => m.Message.ListenerId));
 
-            this.Schedule(() => this.ProcessExpired, x => x.ExpirationTokenId, x =>
+            this.Schedule(() => this.ProcessExpired, saga => saga.ExpireProcessTokenId, s =>
             {
-                x.Delay = TimeSpan.FromMilliseconds(Domain.Messaging.Defaults.TimeoutSaga);
+                s.Delay = TimeSpan.FromMilliseconds(Domain.Messaging.Defaults.TimeoutSaga);
+                s.Received = r => r.CorrelateById(context => context.Message.CorrelationId);
             });
 
             this.Initially(
                 this.When(this.Initialize)
-                    .Then(x =>
-                    {
-                        x.Saga.CorrelationId = x.Message.ListenerId;
-                        x.Saga.ExpirationTokenId = x.Message.ListenerId;
-                    })
                     .Schedule(
                         this.ProcessExpired,
-                        context => context.Init<IPortfolioRequestExpired>(new
+                        context => context.Init<IPortfolioProcessExpired>(new
                         {
-                            ListenerId = context.Saga.CorrelationId,
-                            ExpirationTokenId = context.Saga.CorrelationId
+                            CorrelationId = context.Saga.CorrelationId
                         }))
                     .TransitionTo(this.Idle));
 
@@ -72,6 +65,12 @@
                      {
                          x.Saga.Finish();
                      })
+                     .Finalize(),
+                this.When(this.ProcessExpired.Received)
+                     .Then(x =>
+                     {
+                         x.Saga.Finish();
+                     })
                      .Finalize());
 
             this.Finally(x => x.PublishAsync(y => y.Init<IPortfolioDelivery>(new
@@ -83,19 +82,19 @@
             //    When(this.RequestExpired)
             //         .Then(x =>
             //         {
-            //             x.Instance.Finish();
+            //             x.Saga.Finish();
             //         })
             //         //.PublishAsync(x => x.Init<IPortfolioDelivery>(new
             //         //{
-            //         //    Result = x.Instance
+            //         //    Result = x.Saga
             //         //}))
             //         .Finalize()
 
             // //When(this.ResponseReceived)
-            //    //     .If(x => x.Instance.Complete, x => x.Finalize())
+            //    //     .If(x => x.Saga.Complete, x => x.Finalize())
             //    //     .PublishAsync(x => x.Init<IPortfolioDelivery>(new
             //    //     {
-            //    //         Result = x.Instance
+            //    //         Result = x.Saga
             //    //     }))
             //    );
             this.SetCompletedWhenFinalized();
@@ -117,11 +116,6 @@
 
         public Event<IPortfolioRequestExpired> RequestExpired { get; }
 
-        public Schedule<PortfolioBusRequest, IPortfolioRequestExpired> ProcessExpired { get; }
-
-        public class StateRequestExpired
-        {
-            public Guid ExpirationTokenId { get; set; }
-        }
+        public Schedule<PortfolioBusReqState, IPortfolioProcessExpired> ProcessExpired { get; set; }
     }
 }

@@ -3,7 +3,7 @@
     using System;
     using MassTransit;
 
-    public class ScheduleBrandRequest : SagaStateMachineInstance, ISagaVersion
+    public class ScheduleBrandRequestState : SagaStateMachineInstance, ISagaVersion
     {
         public int Version { get; set; }
 

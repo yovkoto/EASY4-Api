@@ -5,7 +5,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="IbanNet" Version="5.14.0" />
+    <PackageReference Include="IbanNet" Version="5.17.0" />
   </ItemGroup>
 
   <ItemGroup>
