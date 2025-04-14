@@ -21,7 +21,7 @@
     using Light.Easy.Gateway.Abstractions;
     using Light.Easy.Gateway.Api.Hubs;
     using Light.Easy.Gateway.Api.Messaging.Sagas;
-    using Light.Easy.Gateway.Domain.ElasticSearch;
+    using Light.Easy.Gateway.BusinessLogic;
     using Light.Easy.Shop.Abstractions;
     using Light.Easy.Shop.BusinessLogic;
     using Light.Easy.Shop.DataAccess;
@@ -33,8 +33,6 @@
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
     using MongoDB.Bson.Serialization;
-    using Nest;
-    using static Light.Easy.Domain.Common.Constants;
 
     public class Startup : EasyStartupBase
     {
@@ -104,17 +102,6 @@
                         emailSettings["FromAddress"],
                         emailSettings["Username"],
                         emailSettings["Password"]);
-                })
-                .AddSingleton<IElasticClient>(sp =>
-                {
-                    ElasticsearchSettings elasticsearchSettings =
-                        this.configuration.GetSection("Elasticsearch").Get<ElasticsearchSettings>();
-
-                    ConnectionSettings settings = new ConnectionSettings(new Uri(elasticsearchSettings.Uri))
-                        .DefaultIndex(KibanaIndexPatterns.Logstatsh)
-                        .ServerCertificateValidationCallback((sender, certificate, chain, sslPolicyErrors) => true)
-                        .BasicAuthentication(elasticsearchSettings.Username, elasticsearchSettings.Password);
-                    return new ElasticClient(settings);
                 })
                 .AddSignalR(x => x.EnableDetailedErrors = true);
 
