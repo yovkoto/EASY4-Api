@@ -335,7 +335,6 @@
             });
 
             JsonConvert.DefaultSettings = JsonHelper.GetDefault;
-            BsonSerializer.RegisterSerializer(new ObjectSerializer(BsonSerializer.LookupDiscriminatorConvention(typeof(object)), GuidRepresentation.CSharpLegacy));
 
             if (this.env.IsDevelopment() || this.env.IsEnvironment("Test"))
             {
@@ -641,6 +640,19 @@
 
         private void ConfigureBson()
         {
+            const GuidRepresentation guidRepresentation = GuidRepresentation.Standard;
+
+            BsonSerializer.RegisterSerializer(new GuidSerializer(guidRepresentation));
+
+
+            var objectSerializer = new ObjectSerializer(
+                                                            BsonSerializer.LookupDiscriminatorConvention(typeof(object)),
+                                                            guidRepresentation,
+                                                            type => ObjectSerializer.AllAllowedTypes(type)
+                                                       );
+
+            BsonSerializer.RegisterSerializer(objectSerializer);
+
             if (!BsonClassMap.IsClassMapRegistered(typeof(EasyPrincipal)))
             {
                 BsonClassMap.RegisterClassMap<EasyPrincipal>(cm =>
