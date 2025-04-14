@@ -53,6 +53,7 @@
     using Microsoft.Extensions.Hosting;
     using Microsoft.IdentityModel.JsonWebTokens;
     using Microsoft.IdentityModel.Tokens;
+    using MongoDB.Bson;
     using MongoDB.Bson.Serialization;
     using MongoDB.Bson.Serialization.Serializers;
     using Newtonsoft.Json;
@@ -334,7 +335,7 @@
             });
 
             JsonConvert.DefaultSettings = JsonHelper.GetDefault;
-            BsonSerializer.RegisterSerializer(new ObjectSerializer(type => ObjectSerializer.AllAllowedTypes(type)));
+            BsonSerializer.RegisterSerializer(new ObjectSerializer(BsonSerializer.LookupDiscriminatorConvention(typeof(object)), GuidRepresentation.CSharpLegacy));
 
             if (this.env.IsDevelopment() || this.env.IsEnvironment("Test"))
             {
