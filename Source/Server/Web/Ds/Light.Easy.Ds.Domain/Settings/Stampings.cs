@@ -8,6 +8,8 @@
 
         public DsStamping Dsl { get; set; }
 
+        public DsStamping DslBookService { get; set; }
+
         public DsStamping DslConsent { get; set; }
 
         public DsStamping Vf { get; set; }
