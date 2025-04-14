@@ -11,25 +11,10 @@
     using Light.Easy.Domain.Shared.Error;
     using MassTransit;
 
-    public class BusRequest : SagaStateMachineInstance, ISagaVersion
+    public class PortfolioBusReqState : IBusOperation, SagaStateMachineInstance, ISagaVersion
     {
-        public int Version { get; set; }
-
-        public int CurrentState { get; set; }
-
-        public Guid CorrelationId { get; set; }
-
-        public Guid? ExpirationTokenId { get; set; }
-
-        public object Target { get; set; }
-    }
-
-    public class PortfolioBusRequest : BusRequest, SagaStateMachineInstance, IBusOperation, ISagaVersion
-    {
-        public Dictionary<string, BrandDTO> Brands { get; set; } = new Dictionary<string, BrandDTO>();
-
-        public PortfolioBusRequest()
-            : base()
+        public PortfolioBusReqState()
+           : base()
         {
             this.CorrelationId = Guid.NewGuid();
 
@@ -38,6 +23,18 @@
                 this.Brands.Add(s, new BrandDTO());
             }
         }
+
+        public Guid CorrelationId { get; set; }
+
+        public Guid? ExpireProcessTokenId { get; set; }
+
+        public int Version { get; set; }
+
+        public int CurrentState { get; set; }
+
+        public object Target { get; set; }
+
+        public Dictionary<string, BrandDTO> Brands { get; set; } = new Dictionary<string, BrandDTO>();
 
         public void ApplyState(object response)
         {
@@ -83,7 +80,7 @@
             IBus bus,
             EasyMicroserviceOperation operation)
         {
-            var p = new PortfolioBusRequest();
+            var p = new PortfolioBusReqState();
 
             await bus.Publish<INotifyListener>(new
             {
