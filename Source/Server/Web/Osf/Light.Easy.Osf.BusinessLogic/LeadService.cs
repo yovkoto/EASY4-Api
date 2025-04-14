@@ -112,6 +112,8 @@
                 {
                     record.Phone = $"0{record.Phone[4..]}";
                 }
+
+                this.logger.LogInformation($"Search Lead - Id: {record.LeadId}, Data: {JsonConvert.SerializeObject(externalRequest)}");
             }
 
             return response;
@@ -142,6 +144,11 @@
                 })
                 .ToList();
 
+            result.ProductInterests.ForEach(record =>
+            {
+                this.logger.LogInformation($"Search Lead - Id: {record.LeadId}, Data: {JsonConvert.SerializeObject(request)}");
+            });
+
             return result;
         }
 
@@ -165,7 +172,17 @@
                     Data = JsonConvert.SerializeObject(externalRequest),
                 };
 
-                await this.ExecuteRequest<ApiError>(net, ErrorCodes.Container.Osf.UpdateLeadRequestError);
+
+                var responseObject = await this.ExecuteRequest<ApiError>(net, ErrorCodes.Container.Osf.UpdateLeadRequestError);
+
+                if (string.IsNullOrEmpty(request.DiscardReason))
+                {
+                    this.logger.LogInformation($"Updated Lead - Id: {interest.LeadId}, Data: {JsonConvert.SerializeObject(externalRequest)}");
+                }
+                else
+                {
+                    this.logger.LogInformation($"Deleted Lead - Id: {interest.LeadId}, Data: {JsonConvert.SerializeObject(externalRequest)}");
+                }
             }
         }
 
