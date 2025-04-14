@@ -27,6 +27,7 @@
     <ProjectReference Include="..\..\..\Essentials\Fraud\Light.Easy.Fraud.Abstractions\Light.Easy.Fraud.Abstractions.csproj" />
     <ProjectReference Include="..\..\..\Light.Easy.Domain.Web\Light.Easy.Domain.Web.csproj" />
     <ProjectReference Include="..\..\Brands\Otelo\Light.Easy.Web.Otelo.BusinessLogic\Light.Easy.Web.Otelo.BusinessLogic.csproj" />
+    <ProjectReference Include="..\..\Log\Light.Easy.Web.Log.BusinessLogic\Light.Easy.Web.Log.BusinessLogic.csproj" />
     <ProjectReference Include="..\Light.Easy.Osf.BusinessLogic.Abstractions\Light.Easy.Osf.BusinessLogic.Abstractions.csproj" />
     <ProjectReference Include="..\Light.Easy.Osf.BusinessLogic\Light.Easy.Osf.BusinessLogic.csproj" />
     <ProjectReference Include="..\Light.Easy.Osf.DataAccess\Light.Easy.Osf.DataAccess.csproj" />

@@ -17,6 +17,8 @@ namespace Light.Easy.Osf.Api.Controllers
     using Light.Easy.Osf.Domain.PcatEx;
     using Light.Easy.Osf.Domain.SessionModels;
     using Light.Easy.Osf.Domain.Settings;
+    using Light.Easy.Web.Log.Abstractions;
+    using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Configuration;
     using Newtonsoft.Json;
@@ -29,16 +31,22 @@ namespace Light.Easy.Osf.Api.Controllers
         private readonly IConfiguration configuration;
 
         private readonly IOsfCustomerService customerService;
+        private readonly IPcatExService pcatService;
 
         private Dictionary<Environments, RemoteAuth> auth = new Dictionary<Environments, RemoteAuth>();
 
         private Dictionary<Tuple<Environments, EndPoints>, RemoteApi> api = new Dictionary<Tuple<Environments, EndPoints>, RemoteApi>();
 
-        public TestController(ISessionService sessionService, IConfiguration configuration, IOsfCustomerService customerService)
+        public TestController(
+            ISessionService sessionService,
+            IConfiguration configuration,
+            IOsfCustomerService customerService,
+            IPcatExService pcatService)
         {
             this.customerService = customerService;
             this.sessionService = sessionService;
             this.configuration = configuration;
+            this.pcatService = pcatService;
 
             var fName = "Ntest.json";
             var path = System.IO.Path.Combine(Environment.CurrentDirectory, $"./Data/{fName}");
@@ -356,6 +364,14 @@ namespace Light.Easy.Osf.Api.Controllers
             return this.Ok(result);
         }
 
+        [AllowAnonymous]
+        [HttpGet("[action]")]
+        public async Task<IActionResult> CheckPcatProccess()
+        {
+            await this.pcatService.Process(new PcatExVersionRequestModel());
+
+            return this.Ok();
+        }
         // [HttpGet("[action]")]
         // public string Configuration()
         // {
