@@ -87,7 +87,7 @@
 
             if (response.Ok)
             {
-                this.logger.LogInformation("Transaction found for OrderId: {OrderId}", orderId);
+                this.logger.LogInformation($"Transaction found for OrderId: {orderId}");
                 return new TransactionResponse<TransactionModel>
                 {
                     Success = true,
@@ -97,8 +97,7 @@
             else
             {
                 this.logger.LogWarning(
-                    "Transaction not found. \nOrderId: {OrderId},\nError: {Error}, \nResponse: {Response}, \nStatus: {Status}, \nStatus Code: {StatusCode}",
-                    orderId, response.Error.Status, response.Result.Raw, response.Result.Status, response.Result.StatusCode);
+                    $"Transaction not found. \nOrderId: {orderId},\nError: {response.Error.Status}, \nResponse: {response.Result.Raw}, \nStatus: {response.Result.Status}, \nStatus Code: {response.Result.StatusCode}, \nRequest: \n{response.Result?.Request?.SerializeData()}");
 
                 return new TransactionResponse<TransactionModel>
                 {
@@ -118,7 +117,7 @@
 
             if (response.Ok)
             {
-                this.logger.LogInformation("Transaction updated successfully.\nOrderId: {OrderId}", transaction.Id.ToString());
+                this.logger.LogInformation($"Transaction updated successfully.\nOrderId: {transaction.Id.ToString()}");
                 return new TransactionResponse<TransactionModel>
                 {
                     Success = true,
@@ -128,8 +127,7 @@
             else
             {
                 this.logger.LogError(
-                    "Transaction update failed.\nOrderId: {OrderId}, \nError: {Error}, \nResponse: {Response}, \nStatus: {Status}, \nStatus Code: {StatusCode}",
-                    transaction.Id.ToString(), response.Error.Status, response.Result.Raw, response.Result.Status, response.Result.StatusCode);
+                    $"Transaction update failed.\nOrderId: {transaction.Id.ToString()}, \nError: {response.Error.Status}, \nResponse: {response.Result.Raw}, \nStatus: {response.Result.Status}, \nStatus Code: {response.Result.StatusCode} \nRequest: \n{response.Result?.Request?.SerializeData()}");
 
                 return new TransactionResponse<TransactionModel>
                 {
@@ -147,7 +145,7 @@
 
             if (response.Ok)
             {
-                this.logger.LogInformation("Transaction deleted successfully.\nOrderId: {OrderId}", orderId);
+                this.logger.LogInformation($"Transaction deleted successfully.\nOrderId: {orderId}");
                 return new TransactionResponse<TransactionModel>()
                 {
                     Success = true,
@@ -157,8 +155,7 @@
             else
             {
                 this.logger.LogWarning(
-                    "Transaction deletion failed.\nOrderId: {OrderId}, \nError: {Error}, \nResponse: {Response}, \nStatus: {Status}, \nStatus Code: {StatusCode}",
-                    orderId, response.Error.Status, response.Result.Raw, response.Result.Status, response.Result.StatusCode);
+                    $"Transaction deletion failed.\nOrderId: {orderId}, \nError: {response.Error.Status}, \nResponse: {response.Result.Raw}, \nStatus: {response.Result.Status}, \nStatus Code: {response.Result.StatusCode}, \nRequest: \n{response.Result?.Request?.SerializeData()}");
 
                 return new TransactionResponse<TransactionModel>
                 {
@@ -176,7 +173,7 @@
 
             if (response.Ok)
             {
-                this.logger.LogInformation("Transaction file added.\nOrderId: {OrderId},\nFile ID: {FileId}", orderId, file.Id);
+                this.logger.LogInformation($"Transaction file added.\nOrderId: {orderId},\nFile ID: {file.Id}");
                 return new TransactionResponse<FileModel>
                 {
                     Success = true,
@@ -186,8 +183,7 @@
             else
             {
                 this.logger.LogError(
-                    "Failed to add transaction file.\nOrderId: {OrderId}, \nFile ID: {FileId}, \nError: {Error}, \nResponse: {Response}, \nStatus: {Status}, \nStatus Code: {StatusCode}",
-                    orderId, file.Id, response.Error.Status, response.Result.Raw, response.Result.Status, response.Result.StatusCode);
+                    $"Failed to add transaction file.\nOrderId: {orderId}, \nFile ID: {file.Id}, \nError: {response.Error.Status}, \nResponse: {response.Result.Raw}, \nStatus: {response.Result.Status}, \nStatus Code: {response.Result.StatusCode}, \nRequest: \n{response.Result?.Request?.SerializeData()}");
 
                 return new TransactionResponse<FileModel>
                 {
@@ -205,7 +201,7 @@
 
             if (response.Ok && response.Data != null)
             {
-                this.logger.LogInformation("Transaction history found for OrderId: {OrderId}", orderId);
+                this.logger.LogInformation($"Transaction history found for OrderId: {orderId}");
                 return new TransactionResponse<List<TransactionHistoryModel>>
                 {
                     Success = true,
@@ -215,8 +211,7 @@
             else
             {
                 this.logger.LogWarning(
-                    "Transaction history not found.\nOrderId: {OrderId}, \nError: {Error}, \nResponse: {Response}, \nStatus: {Status}, \nStatus Code: {StatusCode}",
-                    orderId, response.Error.Status, response.Result.Raw, response.Result.Status, response.Result.StatusCode);
+                    $"Transaction history not found.\nOrderId: {orderId}, \nError: {response.Error.Status}, \nResponse: {response.Result.Raw}, \nStatus: {response.Result.Status}, \nStatus Code: {response.Result.StatusCode}, \nRequest: \n{response.Result?.Request?.SerializeData()}");
 
                 return new TransactionResponse<List<TransactionHistoryModel>>
                 {
@@ -248,7 +243,7 @@
 
             if (response.Ok)
             {
-                this.logger.LogInformation("Transaction history added successfully.\nOrderId: {OrderId},\nHistory ID: {HistoryId}", orderId, transactionHistory.Id);
+                this.logger.LogInformation($"Transaction history added successfully.\nOrderId: {orderId},\nHistory ID: {transactionHistory.Id}");
                 return new TransactionResponse<TransactionModel>
                 {
                     Success = true,
@@ -258,8 +253,7 @@
             else
             {
                 this.logger.LogError(
-                    "Failed to add transaction history.\nOrderId: {OrderId}, \nHistory ID: {HistoryId}, \nError: {Error}, \nResponse: {Response}, \nStatus: {Status}, \nStatus Code: {StatusCode}",
-                    orderId, transactionHistory.Id, response.Error.Status, response.Result.Raw, response.Result.Status, response.Result.StatusCode);
+                    $"Failed to add transaction history.\nOrderId: {orderId}, \nHistory ID: {transactionHistory.Id}, \nError: {response.Error.Status}, \nResponse: {response.Result.Raw}, \nStatus: {response.Result.Status}, \nStatus Code: {response.Result.StatusCode}, \nRequest: \n{response.Result?.Request?.SerializeData()}");
 
                 return new TransactionResponse<TransactionModel>
                 {
@@ -277,7 +271,7 @@
 
             if (response.Ok)
             {
-                this.logger.LogInformation("Transaction file deleted successfully.\nOrderId: {OrderId}", orderId);
+                this.logger.LogInformation($"Transaction file deleted successfully.\nOrderId: {orderId}");
                 return new TransactionResponse<FileModel>()
                 {
                     Success = true,
@@ -287,8 +281,7 @@
             else
             {
                 this.logger.LogWarning(
-                    "Transaction file deletion failed.\nOrder ID: {OrderId}, \nError: {Error}, \nResponse: {Response}, \nStatus: {Status}, \nStatus Code: {StatusCode}",
-                    orderId, response.Error.Status, response.Result.Raw, response.Result.Status, response.Result.StatusCode);
+                    $"Transaction file deletion failed.\nOrder ID: {orderId}, \nError: {response.Error.Status}, \nResponse: {response.Result.Raw}, \nStatus: {response.Result.Status}, \nStatus Code: {response.Result.StatusCode}, \nRequest: \n{response.Result?.Request?.SerializeData()}");
 
                 return new TransactionResponse<FileModel>
                 {
@@ -316,8 +309,7 @@
             else
             {
                 this.logger.LogWarning(
-                    "The filter application has failed.\nError: {Error}, \nResponse: {Response}, \nStatus: {Status}, \nStatus Code: {StatusCode}",
-                    response.Error.Status, response.Result.Raw, response.Result.Status, response.Result.StatusCode);
+                    $"The filter application has failed.\nError: {response.Error.Status}, \nResponse: {response.Result.Raw}, \nStatus: {response.Result.Status}, \nStatus Code: {response.Result.StatusCode}, \nRequest: \n{response.Result?.Request?.SerializeData()}");
 
                 return new TransactionResponse<TransactionsFilterResponseModel>
                 {
@@ -361,8 +353,7 @@
             else
             {
                 this.logger.LogError(
-                    "Transaction list processing failed.\nError: {Error}, \nResponse: {Response}, \nResponse: {Response}, \nStatus: {Status}, \nStatus Code: {StatusCode}",
-                    response.Error.Status, response.Result.Raw, response.Result.Raw, response.Result.Status, response.Result.StatusCode);
+                    $"Transaction list processing failed.\nError: {response.Error.Status}, \nResponse: {response.Result.Raw}, \nResponse: {response.Result.Raw}, \nStatus: {response.Result.Status}, \nStatus Code: {response.Result.StatusCode}, \nRequest: \n{response.Result?.Request?.SerializeData()}");
                 return new TransactionResponse<List<TransactionModel>>
                 {
                     Success = false,

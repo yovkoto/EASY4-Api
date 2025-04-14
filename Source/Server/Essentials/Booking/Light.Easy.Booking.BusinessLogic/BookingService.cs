@@ -157,10 +157,10 @@
                 await this.bookingReposiotry.Update(existing);
 
                 // Update orders in TM
-                foreach (var order in existing.Orders)
+                foreach (var order in process.Orders)
                 {
-                    var processId = order.ProcessId.ToString();
-                    var transaction = MappingProfile.MapperInstance.Map<Order, OrderDTO>(order);
+                    var processId = process.Id.ToString();
+                    var transaction = order;
                     await this.tmService.UpdateExistingTransaction(processId, transaction);
                 }
 
