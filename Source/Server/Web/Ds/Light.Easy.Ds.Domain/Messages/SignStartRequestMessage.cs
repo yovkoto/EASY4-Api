@@ -70,13 +70,20 @@
 
             if (this.Brand == BrandKeys.Dsl)
             {
+                var stampingTag = stampings.Dsl;
+
+                if (this.BusinessCase == EBusinessCase.bookService)
+                {
+                    stampingTag = stampings.DslBookService;
+                }
+
                 if (this.Consent)
                 {
-                    return new object[] { stampings.Dsl, stampings.DslConsent };
+                    return new object[] { stampingTag, stampings.DslConsent };
                 }
 
                 // prev: return this.GetTagsEpos();
-                return new object[] { stampings.Dsl };
+                return new object[] { stampingTag };
             }
             else if (this.Brand == BrandKeys.Vodafone)
             {
