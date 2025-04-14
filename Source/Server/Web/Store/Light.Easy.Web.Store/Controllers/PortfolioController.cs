@@ -25,6 +25,7 @@
             return this.Ok(r);
         }
 
+        [HttpGet]
         public async Task RequestPortfolio()
         {
             await this.publisher.Publish<IPortfolioRequest>(new
