@@ -51,7 +51,7 @@
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private TransactionResponse<T> HandleFailedRequest<T>(IApiResponse<T> response, string logMessage, string errorMessage)
+        private TransactionResponse<T> HandleFailedRequest<T>(IApiResponse<T> response, string logMessage, string errorMessage, OrderDTO orderDto = null)
             where T : class, new()
         {
 
@@ -61,6 +61,13 @@
             sb.AppendLine($"Error: {response.Error.Status}");
             sb.AppendLine($"Response: {response.Result.Raw}");
             sb.AppendLine($"Status: {response.Result.Status}");
+
+            if (orderDto != null)
+            {
+                sb.AppendLine("Order DTO:");
+                sb.AppendLine(JsonConvert.SerializeObject(orderDto, Formatting.Indented));
+            }
+
             sb.AppendLine($"Request:");
             sb.AppendLine($"{response.Result?.Request?.SerializeData()}");
             sb.AppendLine("Stack trace:");
@@ -97,7 +104,7 @@
             }
             else
             {
-                return this.HandleFailedRequest(response, "Transaction processing failed.", "Transaction processing failed. Please try again later.");
+                return this.HandleFailedRequest(response, "Transaction processing failed.", "Transaction processing failed. Please try again later.", order);
             }
         }
 
@@ -143,7 +150,7 @@
             else
             {
                 var logError = $"Transaction update failed.\nOrderId: {transaction.Id.ToString()}";
-                return this.HandleFailedRequest(response, logError, "Transaction update failed. Please try again later.");
+                return this.HandleFailedRequest(response, logError, "Transaction update failed. Please try again later.", order);
             }
         }
 
