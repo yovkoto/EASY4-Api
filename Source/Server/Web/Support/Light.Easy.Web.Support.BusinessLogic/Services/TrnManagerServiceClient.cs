@@ -82,10 +82,16 @@
             };
         }
 
-        public async Task<IApiResponse<TransactionModel>> AddNewTransaction(string processId, OrderDTO order)
+        private TransactionModel GetTransactionModel(string processId, OrderDTO order)
         {
             order.Creator = this.voId;
-            var transaction = this.trnManagerHelper.MapToTransactionModel(processId, order);
+
+            return this.trnManagerHelper.MapToTransactionModel(processId, order);
+        }
+
+        public async Task<IApiResponse<TransactionModel>> AddNewTransaction(string processId, OrderDTO order)
+        {
+            var transaction = this.GetTransactionModel(processId, order);
 
             // string json = Newtonsoft.Json.JsonConvert.SerializeObject(transaction, Formatting.Indented); // for tests purpose, do not delete
 
@@ -132,7 +138,7 @@
 
         public async Task<IApiResponse<TransactionModel>> UpdateExistingTransaction(string processId, OrderDTO order)
         {
-            var transaction = this.trnManagerHelper.MapToTransactionModel(processId, order);
+            var transaction = this.GetTransactionModel(processId, order);
 
             var response = await this.brandApiService
                 .RunAsync<TransactionResponse<TransactionModel>, TransactionModel>(

@@ -54,11 +54,11 @@
 
             transaction.Status = ETmStatus.done; // "done" just for test. Need to be implemented
 
-            this.SetTransactionDealer(transaction, order, this._accountRepository);
+            this.SetTransactionDealer(transaction, order);
 
             this.SetTransactionCustomer(transaction, order);
 
-            this.SetTransactionBasket(transaction, order, this._dbContext);
+            this.SetTransactionBasket(transaction, order);
 
             this.SetTransactionHistory(transaction, order);
 
@@ -185,7 +185,7 @@
             return formattedDate;
         }
 
-        private async void SetTransactionDealer(TransactionModel transaction, OrderDTO order, IAccountRepository accountRepository)
+        private async void SetTransactionDealer(TransactionModel transaction, OrderDTO order)
         {
             try
             {
@@ -234,10 +234,7 @@
             }
         }
 
-        private void SetTransactionBasket(
-            TransactionModel transaction,
-            OrderDTO order,
-            BookingDbContext db)
+        private void SetTransactionBasket(TransactionModel transaction, OrderDTO order)
         {
             if (order == null)
             {
@@ -247,7 +244,7 @@
 
             if (!string.IsNullOrWhiteSpace(order?.Selection?.Id))
             {
-                var basket = this.MapSelectionToBasket(order?.Selection, db);
+                var basket = this.MapSelectionToBasket(order?.Selection, this._dbContext);
 
                 transaction.Basket = basket;
             }
