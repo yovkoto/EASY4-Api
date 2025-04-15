@@ -83,6 +83,14 @@
                 return this.Run<T, D>(request);
             });
 
+            if (!t.Ok)
+            {
+                var sb = new StringBuilder($"External API failure, callstack: ");
+                sb.AppendLine();
+                sb.Append(Environment.StackTrace);
+                this.logger.LogError(sb.ToString());
+            }
+
             return t;
         }
 
