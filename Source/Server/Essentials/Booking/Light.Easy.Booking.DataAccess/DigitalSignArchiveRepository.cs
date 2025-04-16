@@ -78,6 +78,7 @@
 
         public async Task<DigitalSignArchive> GetActiveByOrder(Guid orderId) => await (this.dbContext as BookingDbContext).DigitalSignArchives
                 .Where(x => x.OrderId == orderId && x.IsActive == true)
+                .OrderByDescending(x => x.CreateDate)
                 .FirstOrDefaultAsync();
 
         protected override DbContext GetDbContext() => this.dbContext;

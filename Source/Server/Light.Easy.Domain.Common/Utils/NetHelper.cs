@@ -420,7 +420,7 @@
         {
             get
             {
-                return (int)this.StatusCode > 200 && (int)this.StatusCode < 300;
+                return (int)this.StatusCode >= 200 && (int)this.StatusCode < 300;
             }
         }
 

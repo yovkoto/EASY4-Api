@@ -313,9 +313,10 @@ namespace Light.Easy.Ds.BusinessLogic
         /// Will create a new archive object.
         /// </summary>
         /// <param name="orderId">The orderId which is being processed.</param>
+        /// <param name="archive">Wil lcontain the stored information about this DS process <see cref="DigitalSignArchiveDTO"/>.</param>
         /// <returns><see cref="Archive"/>.</returns>
         /// <exception cref="EasyException"><see cref="EasyException"/>.</exception>
-        public async Task<Archive> PrepareArchive(string orderId)
+        public async Task<Archive> PrepareArchive(string orderId, DigitalSignArchiveDTO archive = null)
         {
             var order = await this.easyService.GetOrder(Guid.Parse(orderId));
 
@@ -332,7 +333,12 @@ namespace Light.Easy.Ds.BusinessLogic
                 throw new EasyException(ErrorCodes.Container.Ds.MissingCreator);
             }
 
-            var docs = order.Data.GetActual()
+            if (archive == null)
+            {
+                archive = await this.LoadArchive(Guid.Parse(orderId));
+            }
+
+            var docs = order.Data.GetActual(archive.RemoteOrderId)
                 .Where(x => x.Type == EDocumentType.IdCardFront || x.Type == EDocumentType.IdCardBack || x.Type == EDocumentType.IdCardResidence || x.Type == EDocumentType.IdSignedContract || x.Type == EDocumentType.IdAdditional)
                 .ToList();
 
@@ -376,7 +382,7 @@ namespace Light.Easy.Ds.BusinessLogic
                 throw new EasyException(ErrorCodes.Container.Ds.AlreadyConfirmed);
             }
 
-            var model = await this.PrepareArchive(config.OrderId.ToString());
+            var model = await this.PrepareArchive(config.OrderId.ToString(), entity);
 
             var response = model.Order;
 
@@ -394,7 +400,7 @@ namespace Light.Easy.Ds.BusinessLogic
                 DsBridgeRequest body = new ()
                 {
                     FileName = model.GetFilename(),
-                    Content = JsonConvert.SerializeObject(model) 
+                    Content = JsonConvert.SerializeObject(model)
                 };
 
                 var res = await this.apiService.RunLogAsync(new NetRequest()
@@ -483,6 +489,11 @@ namespace Light.Easy.Ds.BusinessLogic
             return response;
         }
 
+        /// <summary>
+        /// Will deliver the last active entity.
+        /// </summary>
+        /// <param name="orderId">The guid of the order being processed.</param>
+        /// <returns><see cref="DigitalSignArchiveDTO"/>.</returns>
         public async Task<DigitalSignArchiveDTO> LoadArchive(Guid orderId) => await this.repo.Last(orderId);
 
         public async Task<IEnumerable<DocumentDTO>> TriggerDownload(Guid orderId, string idnowOrderId)
@@ -820,7 +831,7 @@ namespace Light.Easy.Ds.BusinessLogic
         {
             foreach (var file in documents)
             {
-                var client = bus.CreateRequestClient<IBlobFileDownloadRequest>();
+                var client = this.bus.CreateRequestClient<IBlobFileDownloadRequest>();
 
                 using var request = client.Create(new
                 {
@@ -872,6 +883,7 @@ namespace Light.Easy.Ds.BusinessLogic
 
                 throw new EasyException(ErrorCodes.PdfSigner.DownloadCallPdfForSigningFailed);
             }
+
             var responseJson = JsonConvert.DeserializeObject<DownloadSignedPdfResponse>(response.Raw);
 
             if (responseJson.PDFs == null || responseJson.PDFs.Length <= 0)
@@ -906,8 +918,6 @@ namespace Light.Easy.Ds.BusinessLogic
 
             if (response.IsSuccessStatusCode)
             {
-                this.logger.LogInformation($"DownloadImagesBase64 {response.Raw}");
-
                 // 2025-01-30 sm: in some cases there are no images so just return an empty list.
                 // length check because they deliver a wrong response e.g. "[]" which does not corresponds to the expected model.
                 if (string.IsNullOrEmpty(response.Raw) || response.Raw.Length < 10)

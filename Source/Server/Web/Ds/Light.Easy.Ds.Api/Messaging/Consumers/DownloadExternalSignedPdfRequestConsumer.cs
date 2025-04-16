@@ -46,7 +46,18 @@
         {
             try
             {
-                //var docs = (await this.signerService.Process("9992371154803E", context.Message.Ref, context.Message.Brand)).ToList();
+                // in the first step let set the callback date
+                var entity = await this.repo.ModifyAsync(Guid.Parse(context.Message.Ref), context.Message.ExternalOderId, (d) =>
+                {
+                    d.CallbackDate = DateTime.Now;
+                });
+
+                // order is no more active, to prevent double work just return.
+                if (!entity.IsActive.HasValue || !entity.IsActive.Value)
+                {
+                    return;
+                }
+
                 var docs = (await this.signerService.Process(context.Message.ExternalOderId, context.Message.Ref, context.Message.Brand)).ToList();
 
                 var pdfs = docs.Where(x => x.Type == EDocumentType.IdSignedContract).ToList();
@@ -91,7 +102,7 @@
                         Url = $"{context.Message.DsSettings.ExternalSignerUrl}/getIdentData/{context.Message.ExternalOderId}",
                         Method = HttpMethod.Get,
                         Headers = new Dictionary<string, string>() {
-                            {Security.Authorization, context.Message.DsSettings.AuthAttribute }
+                            { Security.Authorization, context.Message.DsSettings.AuthAttribute }
                         }
                     });
 
