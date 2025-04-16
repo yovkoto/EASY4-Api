@@ -30,6 +30,9 @@
 
         public string Msisdn { get; set; }
 
+        // 20-25-04-16 sm: raw response of idnow getident.
+        public string Ident { get; set; }
+
         public EBusinessCase BusinessCase { get; set; }
 
         public EActivationType ActivationType { get; set; }

@@ -2,6 +2,7 @@
 {
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Booking.Domain;
+    using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.DataAccess;
     using Light.Easy.Domain.Services.Mapping;
@@ -24,9 +25,12 @@
             get { return this.dbContext as BookingDbContext; }
         }
 
-        public async Task<DigitalSignArchiveDTO> ModifyAsync(Guid orderId, Action<DigitalSignArchive> apply)
+        public async Task<DigitalSignArchiveDTO> ModifyAsync(
+            Guid orderId,
+            string idnowOrderId, 
+            Action<DigitalSignArchive> apply)
         {
-            var d = await this.GetByOrder(orderId);
+            var d = idnowOrderId.IsNullOrEmpty() ? await this.GetActiveByOrder(orderId) : await this.GetByOrder(orderId);
 
             apply?.Invoke(d);
 
@@ -69,6 +73,12 @@
         }
 
         public async Task<DigitalSignArchiveDTO> Load(Guid orderId) => MappingProfile.MapperInstance.Map<DigitalSignArchiveDTO>(await this.GetByOrder(orderId));
+
+        public async Task<DigitalSignArchiveDTO> Last(Guid orderId) => MappingProfile.MapperInstance.Map<DigitalSignArchiveDTO>(await this.GetActiveByOrder(orderId));
+
+        public async Task<DigitalSignArchive> GetActiveByOrder(Guid orderId) => await (this.dbContext as BookingDbContext).DigitalSignArchives
+                .Where(x => x.OrderId == orderId && x.IsActive == true)
+                .FirstOrDefaultAsync();
 
         protected override DbContext GetDbContext() => this.dbContext;
 

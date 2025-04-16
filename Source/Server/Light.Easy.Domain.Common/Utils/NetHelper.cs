@@ -416,6 +416,14 @@
 
         public WebExceptionStatus Status { get; set; }
 
+        public bool IsSuccessStatusCode
+        {
+            get
+            {
+                return (int)this.StatusCode > 200 && (int)this.StatusCode < 300;
+            }
+        }
+
         public Dictionary<string, string> Headers { get; set; } = new Dictionary<string, string>();
 
         public Stream Stream { get; internal set; }
