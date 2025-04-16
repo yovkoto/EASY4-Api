@@ -66,7 +66,9 @@
                 }
 
                 using MemoryStream stream = new MemoryStream();
+
                 outPdf.Save(stream, false);
+
                 bytes = stream.ToArray();
 
                 pdfString = Convert.ToBase64String(bytes);

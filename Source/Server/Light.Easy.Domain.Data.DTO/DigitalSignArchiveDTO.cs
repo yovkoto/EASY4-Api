@@ -40,6 +40,8 @@
 
         public string SessionId { get; set; }
 
+        public bool? IsActive { get; set; }
+
         public Guid? Kid { get; set; }
 
         [NotMapped]

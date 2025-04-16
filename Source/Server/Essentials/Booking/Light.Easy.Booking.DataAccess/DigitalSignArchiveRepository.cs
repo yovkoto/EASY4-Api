@@ -19,6 +19,11 @@
 
         public DigitalSignArchiveRepository(BookingDbContext dbContext) => this.dbContext = dbContext;
 
+        public BookingDbContext Context
+        {
+            get { return this.dbContext as BookingDbContext; }
+        }
+
         public async Task<DigitalSignArchiveDTO> ModifyAsync(Guid orderId, Action<DigitalSignArchive> apply)
         {
             var d = await this.GetByOrder(orderId);
@@ -31,6 +36,21 @@
         }
 
         public async Task<DigitalSignArchiveDTO> AutoAsync(DigitalSignArchiveDTO item)
+        {
+            var entity = await this.Create(item);
+
+            await this.ResetOlder(item.OrderId, item.RemoteOrderId);
+
+            return MappingProfile.MapperInstance.Map<DigitalSignArchiveDTO>(entity);
+        }
+
+        private async Task ResetOlder(Guid orderId, string remoteOrderId) =>
+            await this.Context.DigitalSignArchive
+                .Where(d => d.OrderId == orderId && d.RemoteOrderId != remoteOrderId)
+                .ExecuteUpdateAsync(setters => setters
+                    .SetProperty(d => d.IsActive, false));
+
+        public async Task<DigitalSignArchiveDTO> AutoAsync1(DigitalSignArchiveDTO item)
         {
             var entity = await this.GetByOrder(item.OrderId);
 

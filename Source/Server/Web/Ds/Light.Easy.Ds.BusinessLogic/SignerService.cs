@@ -206,6 +206,7 @@ namespace Light.Easy.Ds.BusinessLogic
                         RemoteOrderId = responseJson.OrderID,
                         Creator = signStartRequest.Username,
                         Brand = signStartRequest.Brand,
+                        IsActive = true,
                         Status = EArchiveStatus.Created
                     });
 
