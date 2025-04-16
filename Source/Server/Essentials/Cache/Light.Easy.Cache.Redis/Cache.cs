@@ -6,6 +6,7 @@ namespace Light.Easy.Cache.Redis
     using System.Threading.Tasks;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common;
+    using StackExchange.Redis;
     using StackExchange.Redis.Extensions.Core.Abstractions;
 
     public class Cache : CacheBase
@@ -98,6 +99,21 @@ namespace Light.Easy.Cache.Redis
         public override async Task<IEnumerable<string>> GetKeys(string pattern)
         {
             return await this.cache.SearchKeysAsync(pattern);
+        }
+
+        public override async Task<bool> RemoveBatch(IEnumerable<string> keys)
+        {
+            if (keys == null || keys.Count() == 0)
+            {
+                return false;
+            }
+
+            foreach (var key in keys)
+            {
+                await this.Clear(key);
+            }
+
+            return true;
         }
 
         #region Hashes
