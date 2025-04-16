@@ -516,16 +516,16 @@
             var value = root.Id.Split('!')[0];
             var productModel = new ProductModel { Id = Guid.NewGuid().ToString(), ParentId = parentId, Value = value };
 
-            var product = db.Product.Where(x => x.Id.ToString() == root.Id).FirstOrDefault();
+            var product = db.Product.Where(x => x.ProductId == root.Id).FirstOrDefault();
 
             if (product != null)
             {
-                productModel.Name = product.Id.ToString();
+                productModel.Name = product.ProductId;
                 productModel.Type = ETmProductType.Product;
             }
             else
             {
-                var hardware = db.Hardware.Where(x => x.Id.ToString() == root.Id).FirstOrDefault();
+                var hardware = db.Hardware.Where(x => x.HardwareId == root.Id).FirstOrDefault();
                 if (hardware != null)
                 {
                     productModel.Name = hardware.HardwareId;
@@ -533,7 +533,7 @@
                 }
                 else
                 {
-                    var option = db.Options.Where(x => x.Id.ToString() == root.Id).FirstOrDefault();
+                    var option = db.Options.Where(x => x.OptionId == root.Id).FirstOrDefault();
 
                     if (option != null)
                     {
