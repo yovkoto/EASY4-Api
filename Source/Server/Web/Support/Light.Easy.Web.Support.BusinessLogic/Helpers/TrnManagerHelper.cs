@@ -54,11 +54,11 @@
 
             transaction.Status = ETmStatus.done; // "done" just for test. Need to be implemented
 
-            this.SetTransactionDealer(transaction, order, this._accountRepository);
+            this.SetTransactionDealer(transaction, order);
 
             this.SetTransactionCustomer(transaction, order);
 
-            this.SetTransactionBasket(transaction, order, this._dbContext);
+            this.SetTransactionBasket(transaction, order);
 
             this.SetTransactionHistory(transaction, order);
 
@@ -185,7 +185,7 @@
             return formattedDate;
         }
 
-        private void SetTransactionDealer(TransactionModel transaction, OrderDTO order, IAccountRepository accountRepository)
+        private async void SetTransactionDealer(TransactionModel transaction, OrderDTO order)
         {
             try
             {
@@ -197,32 +197,33 @@
                     return;
                 }
 
-                var vodafoneId = new VodafoneId(order.Creator);
-                var voId = vodafoneId.VoId;
-                this._logger.LogInformation("Parsed VodafoneId: {VoId}", voId);
+                var voId = VodafoneId.Parse(order.Creator);
+                this._logger.LogInformation("Parsed VodafoneId: {VoId}", voId.VoId);
 
-                var accTask = this._accountRepository.GetByVoid(voId);
-                var acc = accTask.Result;
+                var accTask = this._accountRepository.GetByVoid(voId.VoId);
+
+                var acc = await accTask;
+
                 if (acc == null)
                 {
-                    throw new InvalidOperationException($"No account found for VodafoneId: {voId}.\nOrderId: {order.Id}");
+                    this._logger.LogWarning(
+                        "No account found for VodafoneId: {VoId}.\nOrderId: {OrderId}",
+                        voId.VoId, order.Id);
+                    return;
                 }
 
-                if (acc != null)
+                transaction.Dealer = new DealerModel
                 {
-                    transaction.Dealer = new DealerModel
-                    {
-                        Id = acc.Id?.ToString() ?? string.Empty,
-                        Username = order?.Creator ?? string.Empty,
-                        Vpkn = acc.Vpkn ?? string.Empty,
-                        UnitySalesId = acc.UnitySalesId ?? string.Empty,
-                        Fnvoid = acc.Fnvoid ?? string.Empty,
-                        Rmsid = acc.RmsId ?? string.Empty,
-                        Void = voId ?? string.Empty,
-                    };
+                    Id = acc.Id?.ToString() ?? string.Empty,
+                    Username = order?.Creator ?? string.Empty,
+                    Vpkn = acc.Vpkn ?? string.Empty,
+                    UnitySalesId = acc.UnitySalesId ?? string.Empty,
+                    Fnvoid = acc.Fnvoid ?? string.Empty,
+                    Rmsid = acc.RmsId ?? string.Empty,
+                    Void = voId.VoId ?? string.Empty,
+                };
 
-                    this._logger.LogInformation("Dealer successfully created for Order Creator: {Creator}", order?.Creator);
-                }
+                this._logger.LogInformation("Dealer successfully created for Order Creator: {Creator}", order?.Creator);
             }
             catch (Exception ex)
             {
@@ -233,10 +234,7 @@
             }
         }
 
-        private void SetTransactionBasket(
-            TransactionModel transaction,
-            OrderDTO order,
-            BookingDbContext db)
+        private void SetTransactionBasket(TransactionModel transaction, OrderDTO order)
         {
             if (order == null)
             {
@@ -246,7 +244,7 @@
 
             if (!string.IsNullOrWhiteSpace(order?.Selection?.Id))
             {
-                var basket = this.MapSelectionToBasket(order?.Selection, db);
+                var basket = this.MapSelectionToBasket(order?.Selection, this._dbContext);
 
                 transaction.Basket = basket;
             }
@@ -427,7 +425,9 @@
                     throw new ArgumentNullException(nameof(order.BrandId), "BrandId is null or empty");
                 }
 
-                switch (order.BrandId.ToLower())
+                var brandId = order.BrandId.ToLower().Trim();
+
+                switch (brandId)
                 {
                     case "vf":
                         transaction.Brand = ETmBrand.vf;
@@ -469,7 +469,7 @@
                         transaction.Stack = ETmTransactionStack.mobile;
                         break;
                     default:
-                        throw new ArgumentException($"Unsupported BrandId: {order.BrandId}");
+                        throw new ArgumentException($"Unsupported BrandId: \"{order.BrandId}\"");
                 }
 
                 this._logger.LogInformation(
@@ -516,24 +516,38 @@
             var value = root.Id.Split('!')[0];
             var productModel = new ProductModel { Id = Guid.NewGuid().ToString(), ParentId = parentId, Value = value };
 
-            var product = db.Product.Where(x => x.Id.ToString() == root.Id).FirstOrDefault();
-            var hardware = db.Hardware.Where(x => x.Id.ToString() == root.Id).FirstOrDefault();
-            var option = db.Options.Where(x => x.Id.ToString() == root.Id).FirstOrDefault();
+            var product = db.Product.Where(x => x.ProductId == root.Id).FirstOrDefault();
 
             if (product != null)
             {
-                productModel.Name = product.Id.ToString();
+                productModel.Name = product.ProductId;
                 productModel.Type = ETmProductType.Product;
             }
-            else if (hardware != null)
+            else
             {
-                productModel.Name = hardware.HardwareId;
-                productModel.Type = ETmProductType.Hardware;
-            }
-            else if (option != null)
-            {
-                productModel.Name = option.OptionId;
-                productModel.Type = ETmProductType.Service;
+                var hardware = db.Hardware.Where(x => x.HardwareId == root.Id).FirstOrDefault();
+                if (hardware != null)
+                {
+                    productModel.Name = hardware.HardwareId;
+                    productModel.Type = ETmProductType.Hardware;
+                }
+                else
+                {
+                    var option = db.Options.Where(x => x.OptionId == root.Id).FirstOrDefault();
+
+                    if (option != null)
+                    {
+                        productModel.Name = option.OptionId;
+                        productModel.Type = ETmProductType.Service;
+                    }
+                    else
+                    {
+                        this._logger.LogWarning($"Could not find id: {root.Id} \r\n value: {value} in DB.");
+
+                        productModel.Name = value;
+                        productModel.Type = ETmProductType.Device;
+                    }
+                }
             }
 
             products.Add(productModel);

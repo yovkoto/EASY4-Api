@@ -3,6 +3,7 @@
     using System;
     using System.Collections.Concurrent;
     using System.Collections.Generic;
+    using System.Diagnostics;
     using System.IO;
     using System.Linq;
     using System.Net;
@@ -82,6 +83,22 @@
             {
                 return this.Run<T, D>(request);
             });
+
+            if (!t.Ok)
+            {
+                var sb = new StringBuilder($"External API failure, callstack: ");
+                sb.AppendLine();
+
+                var stackTrace = new StackTrace(0, true);
+                var stackFrames = stackTrace.GetFrames();
+
+                foreach (var stackFrame in stackFrames)
+                {
+                    sb.AppendLine(stackFrame.ToString());
+                }
+
+                this.logger.LogError(sb.ToString());
+            }
 
             return t;
         }

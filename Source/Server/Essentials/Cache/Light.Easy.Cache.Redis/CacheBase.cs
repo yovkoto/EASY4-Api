@@ -29,6 +29,8 @@
 
         public abstract Task Clear(string pattern);
 
+        public abstract Task<bool> RemoveBatch(IEnumerable<string> keys);
+
         public abstract Task<IEnumerable<string>> GetKeys(string pattern);
 
         #region Hashes

@@ -1,7 +1,5 @@
 ﻿namespace Light.Easy.Web.Support.Domain.Requests
 {
-    using Light.Easy.Web.Support.Domain.Config;
-
     public class GetTransactionHistoryByIdRequest : TrnManagerBaseRequest
     {
         public GetTransactionHistoryByIdRequest(string transactionId, string url)

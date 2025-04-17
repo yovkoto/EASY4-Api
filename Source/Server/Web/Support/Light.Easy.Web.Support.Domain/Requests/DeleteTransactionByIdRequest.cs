@@ -1,7 +1,5 @@
 ﻿namespace Light.Easy.Web.Support.Domain.Requests
 {
-    using Light.Easy.Web.Support.Domain.Config;
-
     public class DeleteTransactionByIdRequest : TrnManagerBaseRequest
     {
         public DeleteTransactionByIdRequest(string transactionId, string url)
