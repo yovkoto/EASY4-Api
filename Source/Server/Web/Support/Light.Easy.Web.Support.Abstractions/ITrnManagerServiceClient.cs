@@ -21,7 +21,7 @@
 
         Task<IApiResponse<List<TransactionHistoryModel>>> GetTransactionHistoryById(string transactionId);
 
-        Task<IApiResponse<TransactionModel>> AddTransactionHistory(string transactionId, TransactionHistoryModel orderHistory);
+        Task<IApiResponse<TransactionModel>> AddTransactionHistory(string transactionId, TransactionHistoryModel orderHistory, string token = "");
 
         Task<IApiResponse<FileModel>> DeleteTransactionFileById(string transactionId, string fileId);
 

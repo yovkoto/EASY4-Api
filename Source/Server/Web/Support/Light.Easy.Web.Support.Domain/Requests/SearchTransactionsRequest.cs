@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Web.Support.Domain.Requests
 {
-    using Light.Easy.Web.Support.Domain.Config;
     using Light.Easy.Web.Support.Domain.Filter;
 
     public class SearchTransactionsRequest : TrnManagerBaseRequest

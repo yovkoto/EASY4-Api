@@ -1,7 +1,5 @@
 ﻿namespace Light.Easy.Web.Support.Domain.Requests
 {
-    using Light.Easy.Web.Support.Domain.Config;
-
     public class AddTransactionListRequest : TrnManagerBaseRequest
     {
         public AddTransactionListRequest(string transactions, string url)
